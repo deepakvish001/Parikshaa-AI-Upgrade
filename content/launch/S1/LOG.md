@@ -2,7 +2,7 @@
 
 **Status (29 Nov 2026, in progress):** lessons written and validated (PASS, parity 0 errors) for chapters 6–12:
 variables-and-data-types, reading-input, arithmetic-operators, overflow-and-big-numbers, casting-and-math-functions,
-dohraao-variables-io, if-else-basics. Problems: 84 / 285 (chapters 6–11 done). Lessons are committed
+dohraao-variables-io, if-else-basics. Problems: 102 / 285 (chapters 6–12 done). Lessons are committed
 ahead of their problems, so a new session does not lose them; a chapter row is ✅ only when its problems are in too.
 
 ## Chapters
@@ -15,7 +15,7 @@ ahead of their problems, so a new session does not lose them; a chapter row is �
 | 9 | `overflow-and-big-numbers` | ✅ ~1,520 words (under the 1,800 target), 8 MCQ | 14 / 14 (L0 12: A 4, B 5, C 3; L1 2) | PASS 15/15 (2 warnings: L1 editorials 2,300 and 2,212 words, under 2,500) | 0 | Lesson: expand later |
 | 10 | `casting-and-math-functions` | ✅ ~1,760 words, 7 MCQ | 12 / 12 (A 4, B 5, C 2, D 1) | PASS 13/13 | 0 | Decimal answers: validators reject exact rounding ties with integer checks |
 | 11 | `dohraao-variables-io` | ✅ ~1,350 words, 6 MCQ, 3 mixed examples | 14 / 14 (L0 12: A 3, B 5, C 4; L1 2) | PASS 15/15 (2 warnings: L1 editorials 2,244 and 2,345 words, under 2,500) | 0 | |
-| 12 | `if-else-basics` | ✅ ~1,430 words (under the 1,800 target), 8 MCQ | 0 / 18 | lesson PASS | 0 | Expand later |
+| 12 | `if-else-basics` | ✅ ~1,430 words (under the 1,800 target), 8 MCQ | 18 / 18 (A 5, B 6, C 5, D 2) | PASS 19/19 | 0 | Lesson: expand later |
 | 13 | `logical-operators` | ✅ ~1,550 words (under 1,700), 7 MCQ, leap-year dry run, 2 hands-on | 0 / 14 | lesson PASS | 0 | |
 | 14 | `else-if-and-switch` | ✅ ~1,470 words (under 1,700), 7 MCQ, slab-bill dry run, 2 hands-on | 0 / 12 | lesson PASS | 0 | |
 | 15 | `dohraao-decisions` | ✅ ~1,010 words (under the 1,300 target), 6 MCQ, 3 mixed examples, decision table | 0 / 15 | lesson PASS | 0 | Expand later |
@@ -41,6 +41,13 @@ ahead of their problems, so a new session does not lose them; a chapter row is �
   - `stacked-boxes-volume`: the starter reads the sides as `int` on purpose (each side fits; the skill is placing `1LL` first). The statement says so.
   - `total-paise-from-rupees`: the Java `nextInt` wrong solution expects RE (parse error).
   - The L1 editorials `chessboard-squares-big` (2,300 words) and `handshakes-big` (2,212) are above the 2,125 minimum but under the 2,500 target.
+
+- `if-else-basics`:
+  - `bigger-of-two-if`: inputs use the full 32-bit range (not ±10^9) so the `if (a - b > 0)` int wrong solution can really fail; the statement explains the range.
+  - `parking-fee-hours`: a `< 60` wrong solution cannot be caught (both branches give 20 at m = 60), so it was left out; the editorial says why.
+  - `compare-two-fractions`: an anti test where the two fractions are equal as doubles but differ exactly (cross products differ by 1).
+  - `clock-12-hour` pads with an `if` per number, since `%02d` is not taught in the lesson.
+  - Six items were missing `statement_rules.output_when_empty`; added in both languages.
 
 - `dohraao-variables-io`:
   - `name-age-next-year` and `metro-card-recharge`: the Java wrong solutions expect RE (`next()` then `nextInt()` meets a word; `nextInt` on a 64-bit value).
