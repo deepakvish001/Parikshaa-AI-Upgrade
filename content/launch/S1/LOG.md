@@ -16,7 +16,8 @@ ahead of their problems, so a new session does not lose them; a chapter row is �
 | 10 | `casting-and-math-functions` | ✅ ~1,760 words, 7 MCQ | 0 / 12 | lesson PASS | 0 | |
 | 11 | `dohraao-variables-io` | ✅ ~1,350 words, 6 MCQ, 3 mixed examples | 0 / 14 | lesson PASS | 0 | |
 | 12 | `if-else-basics` | ✅ ~1,430 words (under the 1,800 target), 8 MCQ | 0 / 18 | lesson PASS | 0 | Expand later |
-| 13–24 | | ⬜ | 0 / 195 | | | |
+| 13 | `logical-operators` | ✅ ~1,550 words (under 1,700), 7 MCQ, leap-year dry run, 2 hands-on | 0 / 14 | lesson PASS | 0 | |
+| 14–24 | | ⬜ | 0 / 181 | | | |
 
 ## Notes for reviewers
 

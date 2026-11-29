@@ -137,7 +137,7 @@ After swap 1, only `a` and `d` have changed. After swap 2, `b` and `c` have chan
 **Interesting observations.**
 
 - Reversing a row takes half as many swaps as there are values. With 4 values that is 2; with 6 values it would be 3. Later, with loops, you will reverse long rows the same way.
-- Reversing twice gives back the original order.
+- Reversing 2 times gives back the original order.
 - Tests with repeated numbers can hide bugs. Good tests have all values different.
 
 **Common mistakes.**
