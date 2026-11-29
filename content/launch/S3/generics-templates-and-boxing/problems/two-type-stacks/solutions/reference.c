@@ -21,13 +21,13 @@ int main(void) {
     if (scanf("%d", &q) != 1) return 0;
     char op[16], s[16], line[32];
     for (int i = 0; i < q; i++) {
-        scanf("%15s", op);
+        if (scanf("%15s", op) != 1) break;
         if (strcmp(op, "pushn") == 0) {
             int x;
-            scanf("%d", &x);
+            if (scanf("%d", &x) != 1) break;
             nums[numTop++] = x;
         } else if (strcmp(op, "pushw") == 0) {
-            scanf("%15s", s);
+            if (scanf("%15s", s) != 1) break;
             strcpy(words[wordTop++], s);
         } else if (strcmp(op, "popn") == 0) {
             if (numTop == 0) put("EMPTY");
