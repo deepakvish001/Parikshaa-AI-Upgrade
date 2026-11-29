@@ -1,8 +1,9 @@
 import { spawn, spawnSync } from "node:child_process";
-import { chmodSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { strToU8, Zip, ZipPassThrough, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { contentTypeOf, readBundle, schemaProblems } from "./content-bundle.js";
 import { ruleProblems } from "./content-rules.js";
@@ -102,6 +103,8 @@ const lesson = (expected: string) => ({
   revision_card: { front: "How do you print a sum?", back: "print(a + b)" },
 });
 
+const SAMPLES_MANIFEST = readFileSync(join(ROOT, "content", "samples", "manifest.json"), "utf8");
+
 function folder(items: Record<string, unknown>): string {
   const dir = mkdtempSync(join(tmpdir(), "content-kit-"));
   for (const [name, item] of Object.entries(items)) {
@@ -180,6 +183,73 @@ describe("content validator", () => {
     const run = validate(dir, "--no-run", "--json");
     expect(run.status).toBe(1);
     expect(JSON.parse(run.stdout).global).toEqual(["q/notes\\u202etxt.md: the name has a control or text-direction character: rename it (the upload refuses the whole ZIP)"]);
+    // A ZIP with one name twice (zipSync cannot write one; the streaming writer can, as a hostile tool would).
+    const parts: Uint8Array[] = [];
+    const writer = new Zip((error, chunk) => {
+      if (error !== null) throw error;
+      parts.push(chunk);
+    });
+    for (const [name, text] of [["manifest.json", SAMPLES_MANIFEST], ["a/item.json", JSON.stringify(quant(1, "30"))], ["a/item.json", JSON.stringify(quant(2, "30"))]] as const) {
+      const entry = new ZipPassThrough(name);
+      writer.add(entry);
+      entry.push(strToU8(text), true);
+    }
+    writer.end();
+    const twice = join(mkdtempSync(join(tmpdir(), "content-kit-zip-")), "twice.zip");
+    writeFileSync(twice, Buffer.concat(parts));
+    const refused = validate(twice, "--no-run", "--json");
+    expect(refused.status).toBe(1);
+    expect(JSON.parse(refused.stdout).global).toEqual([`${twice}: The ZIP has two files named a/item.json: zip the folder again`]);
+  });
+
+  it("gives a ZIP of the samples the same verdict, item by item, as the folder", () => {
+    const zip = join(mkdtempSync(join(tmpdir(), "content-kit-zip-")), "samples.zip");
+    writeFileSync(zip, samplesZip());
+    const verdict = (run: ReturnType<typeof validate>) => {
+      const report = JSON.parse(run.stdout) as { global: string[]; items: { path: string; slug: string; type: string; errors: string[]; warnings: string[] }[] };
+      return { global: report.global, items: report.items.map(({ path, slug, type, errors, warnings }) => ({ path, slug, type, errors, warnings })) };
+    };
+    const zipped = validate(zip, "--no-run", "--json");
+    const folderRun = validate("content/samples", "--no-run", "--json");
+    expect(verdict(zipped).items).toHaveLength(61);
+    expect(verdict(zipped)).toEqual(verdict(folderRun));
+    expect(zipped.status).toBe(0);
+  });
+
+  it("reads a folder as the upload reads its ZIP: strict UTF-8, and the ZIP's order (a-b/ before a/)", () => {
+    const dir = folder({ a: quant(1, "30"), "a-b": quant(1, "30"), c: { ...quant(1, "30"), slug: "apt-test-c", title: "Test: c", explanation: { $file: "explain.md" } } });
+    writeFileSync(join(dir, "manifest.json"), SAMPLES_MANIFEST);
+    writeFileSync(join(dir, "c", "explain.md"), Buffer.from([0x63, 0xff, 0x0a]));
+    const files: Record<string, Uint8Array> = {};
+    for (const name of ["manifest.json", "a/item.json", "a-b/item.json", "c/item.json", "c/explain.md"]) files[name] = new Uint8Array(readFileSync(join(dir, name)));
+    const zip = join(mkdtempSync(join(tmpdir(), "content-kit-zip-")), "bundle.zip");
+    writeFileSync(zip, zipSync(files));
+    const verdict = (run: ReturnType<typeof validate>) => {
+      const report = JSON.parse(run.stdout) as { global: string[]; items: { path: string; slug: string; errors: string[]; warnings: string[] }[] };
+      return { global: report.global, items: report.items.map(({ path, slug, errors, warnings }) => ({ path, slug, errors, warnings })) };
+    };
+    const offline = verdict(validate(dir, "--no-run", "--json"));
+    expect(offline).toEqual(verdict(validate(zip, "--no-run", "--json")));
+    expect(offline.global).toEqual([]);
+    expect(offline.items.map((i) => i.path)).toEqual(["a-b/item.json", "a/item.json", "c/item.json"]);
+    expect(offline.items[1]?.errors).toContain("the slug apt-test-percent is used twice in this bundle (also a-b/item.json)");
+    expect(offline.items[2]?.errors).toContain("explanation: explain.md is not UTF-8 text");
+  });
+
+  it("never reads a $file through a symbolic link, and runs nothing in a bundle that has one", () => {
+    const outside = mkdtempSync(join(tmpdir(), "content-kit-outside-"));
+    writeFileSync(join(outside, "solver.py"), "print(OUTSIDE_MARKER_42)\n");
+    const dir = folder({ q: { ...quant(1, "30"), solver: { $file: "solver.py" } }, r: { ...quant(1, "30"), slug: "apt-test-r", title: "Test: r", solver: { $file: "lib/solver.py" } } });
+    symlinkSync(join(outside, "solver.py"), join(dir, "q", "solver.py"));
+    symlinkSync(outside, join(dir, "r", "lib"));
+    const run = validate(dir, "--json", "--unsafe-local");
+    expect(run.status).toBe(1);
+    expect(run.stdout + run.stderr).not.toContain("OUTSIDE_MARKER_42");
+    const report = JSON.parse(run.stdout) as { global: string[]; items: { slug: string; errors: string[] }[] };
+    expect(report.global).toHaveLength(2);
+    for (const g of report.global) expect(g).toContain("a symbolic link");
+    expect(report.items.find((i) => i.slug === "apt-test-percent")?.errors).toContain("solver: $file solver.py is a symbolic link or leaves the bundle");
+    expect(report.items.find((i) => i.slug === "apt-test-r")?.errors).toContain("solver: $file lib/solver.py is a symbolic link or leaves the bundle");
   });
 });
 
@@ -224,6 +294,8 @@ describe("the validator's sandbox (plan P02a, D28)", () => {
       if (value !== undefined) expect(run[at + 1], flag).toBe(value);
     }
     expect(run).toContain("RUNNER_ISOLATION=unsafe-none");
+    // /tmp may run what is compiled there (Docker's tmpfs is noexec unless told): the C and C++ binaries.
+    expect(run[run.indexOf("--tmpfs") + 1]?.split(",")).toContain("exec");
     // The token goes by name, from the environment: never on the command line.
     expect(run).toContain("RUNNER_TOKEN");
     expect(run.some((a) => a.startsWith("RUNNER_TOKEN="))).toBe(false);

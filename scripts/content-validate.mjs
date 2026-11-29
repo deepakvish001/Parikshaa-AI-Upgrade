@@ -34,7 +34,7 @@
  */
 import { spawn, spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { cpus, tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
@@ -57,19 +57,38 @@ export async function loadGates() {
   if (gates !== null) return gates;
   const need = ["content-bundle.js", "content-rules.js"];
   for (const f of need) if (!existsSync(join(API_DIST, f))) throw new SetupError(`${relative(ROOT, join(API_DIST, f))} is missing: run "npm run build" first`);
-  const [bundle, rules] = await Promise.all(need.map((f) => import(pathToFileURL(join(API_DIST, f)).href)));
-  gates = { ...bundle, ...rules };
+  // Before the import: a build older than its sources may also lack a module the new code imports.
+  const stale = staleBuild();
+  let bundle, rules;
+  try {
+    [bundle, rules] = await Promise.all(need.map((f) => import(pathToFileURL(join(API_DIST, f)).href)));
+  } catch (e) {
+    if (e?.code === "ERR_MODULE_NOT_FOUND") throw new SetupError(`packages/api/dist is incomplete (${e.message.split("\n")[0]}): run "npm run build"`);
+    throw e;
+  }
+  gates = { ...bundle, ...rules, stale };
   return gates;
 }
 
-/** A warning when a gate's source is newer than its build: the checks would be the old ones. */
+/**
+ * A warning when a gate's source is newer than its build, so the checks would be the old ones: the content-*.ts
+ * modules, src/content/ (the schemas module and the types), and the JSON Schemas that src/content/schemas.ts is
+ * generated from (scripts/content-schemas.mjs).
+ */
 function staleBuild() {
   const src = join(ROOT, "packages", "api", "src");
-  const stale = readdirSync(src).filter((f) => /^content-.*\.ts$/.test(f) && !f.endsWith(".test.ts")).filter((f) => {
-    const built = join(API_DIST, f.replace(/\.ts$/, ".js"));
-    return !existsSync(built) || statSync(join(src, f)).mtimeMs > statSync(built).mtimeMs;
-  });
-  return stale.length === 0 ? null : `packages/api/dist is older than ${stale.join(", ")}: run "npm run build" so the gates are the current ones`;
+  const newer = (from, built) => !existsSync(built) || statSync(from).mtimeMs > statSync(built).mtimeMs;
+  const code = (dir) => (existsSync(join(src, dir)) ? readdirSync(join(src, dir)) : []).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts")).map((f) => (dir === "" ? f : `${dir}/${f}`));
+  const sources = [...code("").filter((f) => f.startsWith("content-")), ...code("content")];
+  const stale = sources.filter((f) => newer(join(src, f), join(API_DIST, f.replace(/\.ts$/, ".js"))));
+  const schemaDir = join(ROOT, "docs", "content", "schema");
+  const schemas = (existsSync(schemaDir) ? readdirSync(schemaDir) : []).filter((f) => f.endsWith(".schema.json"));
+  const generated = join(API_DIST, "content", "schemas.js");
+  const staleSchemas = schemas.filter((f) => newer(join(schemaDir, f), generated) || newer(join(schemaDir, f), join(src, "content", "schemas.ts")));
+  const out = [];
+  if (stale.length > 0) out.push(`packages/api/dist is older than ${stale.join(", ")}: run "npm run build" so the gates are the current ones`);
+  if (staleSchemas.length > 0) out.push(`the built schemas are older than docs/content/schema/${staleSchemas.join(", ")}: run "node scripts/content-schemas.mjs && npm run build"`);
+  return out.length === 0 ? null : out.join("; ");
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -77,19 +96,36 @@ function staleBuild() {
 // string may be {"$file": "relative/path"}, read relative to the JSON file that holds it. A folder's other files are
 // its assets, by their path below the folder, as readBundle() gives a ZIP's.
 
+const inside = (path, root) => path === root || path.startsWith(root + sep);
+
 function resolveFiles(value, baseDir, root, problems, where) {
   if (Array.isArray(value)) return value.map((v, i) => resolveFiles(v, baseDir, root, problems, `${where}[${i}]`));
   if (value !== null && typeof value === "object") {
     const keys = Object.keys(value);
-    if (keys.length === 1 && keys[0] === "$file") {
+    if (keys.length === 1 && keys[0] === "$file" && typeof value.$file === "string") {
+      const at = where || "(item)";
       const target = resolve(baseDir, value.$file);
-      if (!(target === root || target.startsWith(root + sep)) || hiddenPath(relative(root, target))) {
-        problems.push(`${where}: $file ${value.$file} is outside the bundle`);
+      if (!inside(target, root) || hiddenPath(relative(root, target))) {
+        problems.push(`${at}: $file ${value.$file} is outside the bundle`);
         return "";
       }
-      const text = readText(target);
+      // A link (the file itself, or a folder on its way) could point anywhere on this machine: the text it reads
+      // would go to the runner and into the report. A ZIP holds no links, so the upload never reads one.
+      let real;
+      try {
+        real = realpathSync(target);
+      } catch (e) {
+        if (e.code !== "ENOENT" && e.code !== "ENOTDIR") throw e;
+        problems.push(`${at}: $file ${value.$file} not found`);
+        return "";
+      }
+      if (lstatSync(target).isSymbolicLink() || !inside(real, realpathSync(root))) {
+        problems.push(`${at}: $file ${value.$file} is a symbolic link or leaves the bundle`);
+        return "";
+      }
+      const text = readText(real);
       if (typeof text !== "string") {
-        problems.push(`${where}: $file ${value.$file} ${text === null ? "is a folder" : "not found"}`);
+        problems.push(text === NOT_UTF8 ? `${at}: ${value.$file} is not UTF-8 text` : `${at}: $file ${value.$file} ${text === null ? "is a folder" : "not found"}`);
         return "";
       }
       return text;
@@ -99,15 +135,24 @@ function resolveFiles(value, baseDir, root, problems, where) {
   return value;
 }
 
-// Reads a file without checking for it first: a check and then a read races a change made in between.
-// undefined: no such file; null: a folder.
+const NOT_UTF8 = Symbol("not UTF-8");
+
+// Reads a file without checking for it first: a check and then a read races a change made in between. Decoded as
+// the upload decodes (content-bundle.ts text()): strict UTF-8, a BOM dropped. undefined: no such file; null: a
+// folder; NOT_UTF8: bytes that are not UTF-8 text.
 function readText(path) {
+  let bytes;
   try {
-    return readFileSync(path, "utf8").replace(/^\uFEFF/, "");
+    bytes = readFileSync(path);
   } catch (e) {
     if (e.code === "ENOENT") return undefined;
     if (e.code === "EISDIR") return null;
     throw e;
+  }
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes).replace(/^\uFEFF/, "");
+  } catch {
+    return NOT_UTF8;
   }
 }
 
@@ -116,7 +161,7 @@ const hiddenPath = (path) => path.split(/[\\/]/).some((s) => s.startsWith(".") |
 
 function walk(dir, root, problems, unsafeNameChar, shownName) {
   const out = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name);
     const rel = relative(root, full).split(sep).join("/");
     if (hiddenPath(entry.name)) continue;
@@ -124,7 +169,7 @@ function walk(dir, root, problems, unsafeNameChar, shownName) {
       problems.push(`${shownName(rel)}: the name has a control or text-direction character: rename it (the upload refuses the whole ZIP)`);
       continue;
     }
-    if (entry.isSymbolicLink()) problems.push(`${rel}: a symbolic link: put the file itself in the folder, so the check reads what the upload will`);
+    if (entry.isSymbolicLink()) problems.push(`${rel}: a symbolic link: put the file itself in the folder (a ZIP holds no links, and a $file through one is refused)`);
     else if (entry.isDirectory()) out.push(...walk(full, root, problems, unsafeNameChar, shownName));
     else if (entry.isFile()) out.push(full);
   }
@@ -132,17 +177,33 @@ function walk(dir, root, problems, unsafeNameChar, shownName) {
 }
 
 export async function loadContent(paths) {
-  const { readBundle, BundleRefused, unsafeNameChar, shownName } = await loadGates();
+  const { readBundle, BundleRefused, BUNDLE_LIMITS, unsafeNameChar, shownName } = await loadGates();
   const items = [];
   const manifests = [];
   const problems = [];
   const parse = (file, text) => {
+    const shown = relative(ROOT, file) || file;
     try {
+      if (text === NOT_UTF8) throw new Error(`${shown} is not UTF-8 text`);
       return { data: JSON.parse(text) };
     } catch (e) {
-      problems.push(`${relative(ROOT, file) || file}: not JSON (${e.message})`);
+      problems.push(`${shown}: not JSON (${e.message})`);
       return null;
     }
+  };
+  // A ZIP or a single-file bundle: read exactly as the upload reads it.
+  const fromBundle = (p, full, bytes) => {
+    let bundle;
+    try {
+      bundle = readBundle(bytes);
+    } catch (e) {
+      if (!(e instanceof BundleRefused)) throw e;
+      problems.push(`${p}: ${e.message}`);
+      return;
+    }
+    for (const q of bundle.problems) problems.push(`${p}: ${q.message}`);
+    if (bundle.manifest !== null) manifests.push({ file: full, data: { schema: "parikshaa.content/bundle@1", manifest: bundle.manifest }, checked: true });
+    for (const b of bundle.items) items.push({ item: b.item, file: `${full}#${b.file}`, path: b.file, assets: bundle.assets, problems: b.problems.map((q) => q.message) });
   };
   for (const p of paths) {
     const full = resolve(p);
@@ -156,8 +217,17 @@ export async function loadContent(paths) {
     if (stat.isDirectory()) {
       const manifestPath = join(full, "manifest.json");
       const assets = new Map();
-      for (const file of walk(full, full, problems, unsafeNameChar, shownName)) {
-        const rel = relative(full, file).split(sep).join("/");
+      // In the order the upload reads a ZIP: every path below the folder sorted as one list (so a-b/ comes before
+      // a/, and a slug used twice is blamed on the same item offline and online).
+      const files = walk(full, full, problems, unsafeNameChar, shownName)
+        .map((file) => ({ file, rel: relative(full, file).split(sep).join("/") }))
+        .sort((a, b) => (a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0));
+      // The upload's limits on a ZIP (BUNDLE_LIMITS), held to the folder as it would be zipped.
+      if (files.length > BUNDLE_LIMITS.entries) problems.push(`${p}: the folder has ${files.length} files; a ZIP may hold at most ${BUNDLE_LIMITS.entries}`);
+      const bytes = files.reduce((n, f) => n + statSync(f.file).size, 0);
+      if (bytes > BUNDLE_LIMITS.inflatedBytes) problems.push(`${p}: the folder holds ${(bytes / MIB).toFixed(1)} MiB; a ZIP may hold at most ${(BUNDLE_LIMITS.inflatedBytes / MIB).toFixed(1)} MiB when unpacked`);
+      let count = 0;
+      for (const { file, rel } of files) {
         if (!file.endsWith(".json")) {
           assets.set(rel, new Uint8Array(readFileSync(file)));
           continue;
@@ -170,35 +240,25 @@ export async function loadContent(paths) {
         }
         const data = doc.data;
         if (typeof data?.schema !== "string" || !data.schema.startsWith("parikshaa.content/") || data.schema.startsWith("parikshaa.content/bundle")) continue;
+        count++;
         const local = [];
         const item = resolveFiles(data, dirname(file), full, local, "");
         items.push({ item, file, path: rel, assets, problems: local });
       }
-    } else if (readFileSync(full).subarray(0, 2).toString("latin1") === "PK") {
-      // A ZIP: read exactly as the upload reads it.
-      let bundle;
-      try {
-        bundle = readBundle(new Uint8Array(readFileSync(full)));
-      } catch (e) {
-        if (!(e instanceof BundleRefused)) throw e;
-        problems.push(`${p}: ${e.message}`);
-        continue;
-      }
-      for (const q of bundle.problems) problems.push(`${p}: ${q.message}`);
-      if (bundle.manifest !== null) manifests.push({ file: full, data: { schema: "parikshaa.content/bundle@1", manifest: bundle.manifest }, checked: true });
-      for (const b of bundle.items) items.push({ item: b.item, file: `${full}#${b.file}`, path: b.file, assets: bundle.assets, problems: b.problems.map((q) => q.message) });
-    } else {
-      const doc = parse(full, readText(full));
-      if (doc === null) continue;
-      const data = doc.data;
-      if (data?.schema === "parikshaa.content/bundle@1") {
-        manifests.push({ file: full, data });
-        const none = new Map();
-        for (const [i, item] of (data.items ?? []).entries()) items.push({ item, file: `${full}#items[${i}]`, path: `items[${i}]`, assets: none, problems: [] });
-      } else {
-        const local = [];
-        items.push({ item: resolveFiles(data, dirname(full), dirname(full), local, ""), file: full, path: basename(full), assets: new Map(), problems: local });
-      }
+      if (count > BUNDLE_LIMITS.items) problems.push(`${p}: the bundle has ${count} items; at most ${BUNDLE_LIMITS.items} go in one upload`);
+      continue;
+    }
+    const bytes = new Uint8Array(readFileSync(full));
+    if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
+      fromBundle(p, full, bytes);
+      continue;
+    }
+    const doc = parse(full, readText(full));
+    if (doc === null) continue;
+    if (doc.data?.schema === "parikshaa.content/bundle@1") fromBundle(p, full, bytes);
+    else {
+      const local = [];
+      items.push({ item: resolveFiles(doc.data, dirname(full), dirname(full), local, ""), file: full, path: basename(full), assets: new Map(), problems: local });
     }
   }
   return { items, manifests, problems };
@@ -464,7 +524,7 @@ async function dockerRunner(sandbox, image, log) {
   }
   const name = `parikshaa-content-${randomBytes(6).toString("hex")}`;
   const token = randomBytes(24).toString("hex");
-  const args = ["run", "-d", "--rm", "--name", name, "--network", "none", "--read-only", "--tmpfs", "/tmp:rw,size=1g,mode=1777", "--memory", "4g", "--memory-swap", "4g", "--pids-limit", "1024", "--cpus", String(Math.min(4, cpus().length)), "-e", "RUNNER_TOKEN", "-e", "PORT=4000"];
+  const args = ["run", "-d", "--rm", "--name", name, "--network", "none", "--read-only", "--tmpfs", "/tmp:rw,exec,nosuid,nodev,size=1g,mode=1777", "--memory", "4g", "--memory-swap", "4g", "--pids-limit", "1024", "--cpus", String(Math.min(4, cpus().length)), "-e", "RUNNER_TOKEN", "-e", "PORT=4000"];
   if (sandbox.gvisor) args.push("--runtime", "runsc", "-e", "RUNNER_ISOLATION=gvisor");
   else args.push("--user", "65534:65534", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "-e", "RUNNER_ISOLATION=unsafe-none");
   args.push(tag);
@@ -981,8 +1041,7 @@ function hasCode(type, item) {
 export async function validate(paths, options = {}) {
   const g = await loadGates();
   const log = options.log ?? ((line) => process.stderr.write(`${line}\n`));
-  const stale = staleBuild();
-  if (stale !== null) log(`warning: ${stale}`);
+  if (g.stale !== null) log(`warning: ${g.stale}`);
   const { items, manifests, problems } = await loadContent(paths);
   const reports = [];
   const global = [...problems];
@@ -1021,12 +1080,12 @@ export async function validate(paths, options = {}) {
     const space = r.type === "lesson" ? "lesson" : "problem";
     const key = `${space}:${r.slug}`;
     if (seen.has(key)) r.errors.push(`the slug ${r.slug} is used twice in this bundle (also ${seen.get(key)})`);
-    else seen.set(key, r.file);
+    else seen.set(key, r.path);
     const title = `${r.type}:${String(item.title ?? "").toLowerCase()}`;
     if (titles.has(title) && item.title) r.errors.push(`the same title as ${titles.get(title)}`);
     else titles.set(title, r.slug);
     if (r.errors.length > 0) continue;
-    const doc = { label: `${r.slug} (${r.file})`, key, shingles: g.shingles(g.mainText(item)) };
+    const doc = { label: `${r.slug} (${r.path})`, key, shingles: g.shingles(g.mainText(item)) };
     const close = index.closest(doc);
     if (close !== null) {
       const share = `${Math.round(close.similarity * 100)}%`;
@@ -1035,7 +1094,10 @@ export async function validate(paths, options = {}) {
     }
     index.add(doc);
   }
-  const runnable = reports.filter((r) => !r.skipped && r.errors.length === 0);
+  // A bundle-level problem (a link, a file name, a limit, the manifest) stops every item at the upload, so nothing
+  // runs here either: a link's target must never reach the runner.
+  const runnable = global.length > 0 ? [] : reports.filter((r) => !r.skipped && r.errors.length === 0);
+  if (!options.noRun && global.length > 0 && reports.some((r) => !r.skipped && r.errors.length === 0)) log(`not running the bundle's code: the bundle has ${global.length} bundle errors, and the upload stops every item on one`);
   if (!options.noRun && runnable.length > 0) {
     const withCode = runnable.filter((r) => hasCode(r.type, items[reports.indexOf(r)].item));
     // With --unsafe-local an MCQ's solver runs on the local python3, so an MCQ-only bundle needs no runner.
