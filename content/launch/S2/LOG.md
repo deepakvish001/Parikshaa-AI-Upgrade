@@ -56,6 +56,7 @@
 | 26 | math-with-functions | written, PASS | 12 / 16 | lesson PASS; gcd-of-rods, simplify-recipe-ratio, primes-in-range, divisors-in-order, prime-locker-check, tile-the-hall, buses-meet-again, seating-arrangements, divisor-count-gifts, coprime-ticket-pair, ncr-team-pick, perfect-number-club PASS | 4 L1 still being written |
 | 27 | dohraao-functions | written, PASS | 0 / 13 | lesson PASS | |
 | 28 | arrays-intro | written, PASS | 0 / 16 | lesson PASS | |
+| 30 | structs-and-classes-basics | written, PASS | 0 / 10 | lesson PASS | |
 | 29 | scope-and-parameter-passing | written, PASS | 0 / 12 | lesson PASS (C++ and Java blocks have their own expected output where the languages differ, e.g. swap) | |
 
 ## Pictures needed
