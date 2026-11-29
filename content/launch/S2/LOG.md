@@ -2,8 +2,8 @@
 
 ## Status (top; updated whenever the lane stops)
 
-- Chapters done: 2 of 21 (functions-basics, math-with-functions); lessons of chapters 27-31 also written and PASS
-- Problems done: 39 of 313
+- Chapters done: 3 of 21 (functions-basics, math-with-functions, dohraao-functions); lessons of chapters 28-34 also written and PASS
+- Problems done: 43 of 313
 - Validator: see the chapter rows below
 - For the owner to review: see "Owner review" at the bottom
 
@@ -55,12 +55,13 @@
 |---|---|---|---|---|---|
 | 25 | functions-basics | written, PASS | 14 / 14 | lesson + 14 problems PASS (each 25-26 tests, 3-4 wrong solutions caught); parity 0 errors; viz markers OK | done |
 | 26 | math-with-functions | written, PASS | 16 / 16 | lesson + 16 problems PASS (12 L0, 4 L1 with 2,500-word editorials); parity 0 errors; viz OK | done |
-| 27 | dohraao-functions | written, PASS | 9 / 13 | lesson PASS; digit-sum-prime-tickets, three-bus-depot, narcissistic-house-numbers, gcd-and-lcm-together, leap-years-between, largest-prime-factor, twin-prime-check, digital-root-repeat, strong-number-check PASS | 4 being validated |
+| 27 | dohraao-functions | written, PASS | 13 / 13 | lesson + 13 problems PASS (10 L0, 3 L1; two L1 editorials at 2,421 and 2,473 words, a warning under the 2,500 target but above 85%) | done |
 | 28 | arrays-intro | written, PASS | 0 / 16 | lesson PASS | |
 | 30 | structs-and-classes-basics | written, PASS | 0 / 10 | lesson PASS | |
 | 31 | array-traversal-patterns | written, PASS | 0 / 19 | lesson PASS | |
 | 32 | array-modification | written, PASS | 0 / 16 | lesson PASS | |
 | 33 | frequency-arrays | written, PASS | 0 / 16 | lesson PASS | |
+| 34 | two-d-arrays | written, PASS | 0 / 16 | lesson PASS | |
 | 29 | scope-and-parameter-passing | written, PASS | 0 / 12 | lesson PASS (C++ and Java blocks have their own expected output where the languages differ, e.g. swap) | |
 
 ## Pictures needed
