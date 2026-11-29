@@ -1,0 +1,221 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "exact-ratio-standings",
+  "version": 1,
+  "title": "Win ratio table",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": { "topics": ["sorting", "math"], "patterns": ["custom-comparator", "cross-multiplication", "multi-key-sort"], "extra": ["ratio", "floating-point", "overflow", "strict-weak-ordering", "tie-break"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own online chess league story, statement, tests, solutions and editorial; comparing fractions by cross-multiplication is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 120 }],
+  "statement": "An online chess app from Hyderabad keeps a table of its `n` clubs. For each club it knows the games `g` the club has played and how many of them it won, `w`. Clubs play very different numbers of games, so the table ranks them by their win ratio `w / g`. Every club has a different name.\n\nThe table is ordered like this: the higher win ratio first, compared exactly; for the same ratio, the club that played more games first; for the same ratio and the same games, the name that comes first in dictionary order first. **Print the club names in the order of the table.**",
+  "input_format": "The first line has one integer `n`, the number of clubs.\n\nEach of the next `n` lines has a word `name` and 2 integers `w` and `g`: the club's name, its wins and its games.",
+  "output_format": "Print `n` lines: the club names from the top of the table to the bottom.",
+  "constraints": "- `1 ≤ n ≤ 3 · 10^4`\n- `1 ≤ g ≤ 10^9`\n- `0 ≤ w ≤ g`\n- every `name` has 1 to 8 lowercase English letters, and no 2 clubs have the same name",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 30000 },
+    { "name": "g", "type": "int", "min": 1, "max": 1000000000 },
+    { "name": "w", "type": "int", "min": 0, "max": 1000000000 },
+    { "name": "name_length", "type": "int", "min": 1, "max": 8 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every set of clubs can be ranked.",
+    "multiple_answers": "The names are all different, so the 3 rules decide every pair of clubs and the table is unique.",
+    "output_when_empty": "There is always at least 1 club, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-double.cpp" }, "expect": "WA", "why": "Compares w / g as doubles. 2 different ratios can become the same double, and then the games rule puts the club with the lower true ratio first." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-no-games.py" }, "expect": "WA", "why": "Compares the ratios exactly but goes straight to the name for equal ratios, skipping the rule that more games come first." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-cast-subtract.java" }, "expect": "WA", "why": "Returns (int) of the difference of the 2 cross products. The difference can be about 10^18, and the cast keeps only the low 32 bits, so its sign is often wrong." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5\nmumbai 7 10\ndelhi 3 4\npune 14 20\nagra 0 2\nsurat 3 4\n", "expected": "delhi\nsurat\npune\nmumbai\nagra\n", "explanation": "delhi and surat both won 3 of 4, the best ratio, and played the same games, so the name decides. pune (14 of 20) and mumbai (7 of 10) have the same ratio, and pune played more games. agra won 0." },
+        { "input": "3\nx 1 1\ny 1000000000 1000000000\nz 0 1\n", "expected": "y\nx\nz\n", "explanation": "x and y both won every game, ratio 1. y played 1000000000 games and x only 1, so y comes first. z won none of its games." },
+        { "input": "2\nkites 478319535 987890107\neagles 476244493 983604450\n", "expected": "eagles\nkites\n", "explanation": "The ratios are almost equal, but 476244493 · 987890107 is exactly 1 more than 478319535 · 983604450, so eagles has the higher ratio and comes first, even though kites played more games." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\na 0 1\n", "note": "1 club, the smallest values" },
+        { "input": "2\nb 1 2\na 1 2\n", "note": "2 clubs equal in ratio and games: only the name decides" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\nmax 1000000000 1000000000\nmin 0 1000000000\n", "note": "the largest games, ratio 1 and ratio 0" },
+        { "input": "2\nq 0 1\np 1 1\n", "note": "the smallest games, ratio 0 and ratio 1" }
+      ],
+      "gen": "gen",
+      "args": [[101, 30000, "big"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\nd 1 2\nc 2 4\nb 3 6\na 4 8\n", "note": "the same ratio 1 / 2 for all: games decide" },
+        { "input": "3\nzz 0 1\nyy 0 5\nxx 0 1000000000\n", "note": "every club won 0: games decide" },
+        { "input": "3\nc 5 5\nb 1 1\na 7 7\n", "note": "every club won every game" },
+        { "input": "4\nr 1 3\ns 333333333 1000000000\nt 333333334 1000000000\nu 2 6\n", "note": "ratios just below, at and just above 1 / 3" },
+        { "input": "2\nhill 123995590 972113999\ndale 123871449 971140745\n", "note": "a near tie that a double cannot see, the lower ratio with more games" },
+        { "input": "3\nb 2 3\na 2 3\nc 4 6\n", "note": "the same ratio: more games, then the name" },
+        { "input": "4\nm 999999999 1000000000\nn 999999998 999999999\no 1 1\np 0 1\n", "note": "2 ratios just below 1" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "small"], [3, 10, "near"], [4, 12, "big"], [5, 15, "equal"], [6, 20, "small"], [7, 25, "ends"], [8, 30, "random"], [9, 40, "equal"], [10, 50, "small"], [11, 14, "near"], [12, 60, "big"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 30000, "random"], [202, 30000, "equal"], [203, 30000, "ends"], [204, 30000, "small"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 30000, "near"], [302, 30000, "big"], [303, 20000, "near"], [304, 30000, "equal"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nzzzzzzzz 0 1\n", "note": "1 club with the longest name" },
+        { "input": "3\nc 1 1\nb 1 1\na 1 1\n", "note": "a full tie: the output is the input turned around" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "For positive g_a and g_b, w_a / g_a > w_b / g_b is the same as w_a · g_b > w_b · g_a. Each side is at most 10^18: which type holds it?",
+    "Write 1 comparator with 3 levels: the cross products (bigger first), then the games (more first), then the name. Use only strict > and < in C++.",
+    "Do not divide: 2 different ratios with games near 10^9 can be equal as doubles. And in Java return Long.compare of the 2 products, never (int) of their difference."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "Store each ratio as an exact fraction and pick the best club left again and again. Correct, but about 4.5 · 10^8 fraction comparisons for 3 · 10^4 clubs." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "1 comparator: compare w_a · g_b with w_b · g_a in 64 bits (bigger first), then games (more first), then name. Library sort, no division, no doubles." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "standings-dry-run",
+      "kind": "dry-run",
+      "alt": "4 clubs hawks 3 of 4, bulls 6 of 8, lions 2 of 3 and owls 0 of 5 are read. hawks and bulls tie at 3 / 4, and bulls played more games, so the table is bulls, hawks, lions, owls.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "4\nhawks 3 4\nbulls 6 8\nlions 2 3\nowls 0 5\n" },
+        "watch": ["name", "w", "g", "teams", "out"],
+        "steps": {
+          "read": { "caption": "Club {name}: {w} wins in {g} games.", "focus": { "layer": "teams", "at": "len(teams) - 1" } },
+          "sort": { "caption": "Sort the {len(teams)} clubs: cross products first, then more games, then the name.", "focus": { "layer": "teams", "at": "0" } },
+          "emit": { "caption": "Place {len(out)}: {name}, {w} of {g}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {len(out)} names from the top of the table." },
+        "view": [
+          { "id": "teams", "layer": "array", "label": "clubs (name, w, g)", "value": "teams" },
+          { "id": "vars", "layer": "vars", "names": ["name", "w", "g"] },
+          { "id": "out", "layer": "array", "label": "table so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Rank by w / g (high first) exactly, then more games, then name: the comparator, why not doubles, and why not <=?",
+    "back": "C++: l = a.w * b.g, r = b.w * a.g in long long; if (l != r) return l > r; if (a.g != b.g) return a.g > b.g; return a.name < b.name. Java: Long.compare(b.w * a.g, a.w * b.g), then Long.compare(b.g, a.g), then compareTo. O(n log n). Doubles merge ratios that differ by 1 / 10^18; <= breaks strictness and can crash std::sort."
+  },
+  "related": ["weighted-job-order", "team-stable-groups"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Win ratio ki table",
+      "statement": "Hyderabad ki ek online chess app apne `n` clubs ki table rakhti hai. Har club ke liye wo jaanti hai ki club ne kitne games `g` khele aur unme se kitne jeete, `w`. Clubs bahut alag ginti me games khelte hain, isliye table unhe win ratio `w / g` se rank karti hai. Har club ka naam alag hai.\n\nTable aise order hoti hai: zyada win ratio pehle, bilkul exact compare karke; ratio same ho to jisne zyada games khele wo pehle; ratio aur games dono same hon to jiska naam dictionary order me pehle aaye wo pehle. **Table ke order me club names print karo.**",
+      "input_format": "Pehli line me ek integer `n`, clubs ki ginti.\n\nAgli `n` lines me har line me ek word `name` aur 2 integers `w` aur `g`: club ka naam, uski jeet aur uske games.",
+      "output_format": "`n` lines print karo: table ke upar se neeche tak club names.",
+      "constraints": "- `1 ≤ n ≤ 3 · 10^4`\n- `1 ≤ g ≤ 10^9`\n- `0 ≤ w ≤ g`\n- har `name` me 1 se 8 lowercase English letters hain, aur kisi 2 clubs ka naam same nahi",
+      "statement_rules": {
+        "no_answer": "Clubs ka har set rank kiya ja sakta hai.",
+        "multiple_answers": "Saare naam alag hain, isliye 3 rules har jodi ka faisla karte hain aur table unique hai.",
+        "output_when_empty": "Kam se kam 1 club hamesha hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "Positive g_a aur g_b ke liye w_a / g_a > w_b / g_b wahi hai jo w_a · g_b > w_b · g_a. Har side zyada se zyada 10^18 hai: kaunsa type ise rakhta hai?",
+        "3 levels wala 1 comparator likho: cross products (bada pehle), phir games (zyada pehle), phir naam. C++ me sirf strict > aur < use karo.",
+        "Divide mat karo: 10^9 ke paas games wale 2 alag ratios doubles me barabar ho sakte hain. Aur Java me 2 products ka Long.compare lautao, unke difference ka (int) kabhi nahi."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har ratio ko exact fraction ki tarah rakho aur baar baar bacha hua best club chuno. Sahi hai, par 3 · 10^4 clubs ke liye lagbhag 4.5 · 10^8 fraction comparisons." },
+        { "name": "optimal", "summary": "1 comparator: 64 bits me w_a · g_b ko w_b · g_a se compare karo (bada pehle), phir games (zyada pehle), phir naam. Library sort, koi division nahi, koi doubles nahi." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "delhi aur surat dono ne 4 me se 3 jeete, sabse achha ratio, aur barabar games khele, to naam faisla karta hai. pune (20 me se 14) aur mumbai (10 me se 7) ka ratio same hai, aur pune ne zyada games khele. agra ne 0 jeete." },
+            { "explanation": "x aur y dono ne har game jeeta, ratio 1. y ne 1000000000 games khele aur x ne sirf 1, to y pehle aata hai. z ne apna koi game nahi jeeta." },
+            { "explanation": "Ratios lagbhag barabar hain, par 476244493 · 987890107 478319535 · 983604450 se theek 1 zyada hai, to eagles ka ratio zyada hai aur wo pehle aata hai, bhale hi kites ne zyada games khele." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "standings-dry-run",
+          "alt": "4 clubs hawks 4 me se 3, bulls 8 me se 6, lions 3 me se 2 aur owls 5 me se 0 padhe jaate hain. hawks aur bulls 3 / 4 par barabar hain, aur bulls ne zyada games khele, to table hai bulls, hawks, lions, owls.",
+          "data": {
+            "steps": {
+              "read": { "caption": "Club {name}: {g} games me {w} jeet." },
+              "sort": { "caption": "{len(teams)} clubs sort karo: pehle cross products, phir zyada games, phir naam." },
+              "emit": { "caption": "Jagah {len(out)}: {name}, {g} me se {w}." }
+            },
+            "end": { "caption": "Table ke upar se {len(out)} naam print hue." },
+            "view": [{ "id": "teams", "label": "clubs (name, w, g)" }, { "id": "out", "label": "ab tak table" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "w / g (zyada pehle) se exact rank karo, phir zyada games, phir naam: comparator, doubles kyun nahi, aur <= kyun nahi?",
+        "back": "C++: long long me l = a.w * b.g, r = b.w * a.g; if (l != r) return l > r; if (a.g != b.g) return a.g > b.g; return a.name < b.name. Java: Long.compare(b.w * a.g, a.w * b.g), phir Long.compare(b.g, a.g), phir compareTo. O(n log n). Doubles 1 / 10^18 ke fark wale ratios ko mila dete hain; <= strictness todta hai aur std::sort ko crash kar sakta hai."
+      }
+    }
+  }
+}

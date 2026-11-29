@@ -1,0 +1,218 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "team-stable-groups",
+  "version": 1,
+  "title": "Chess club line-up",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["sorting", "stable-sort"], "patterns": ["custom-comparator", "multi-key-sort", "group-by-sort"], "extra": ["stable-sort-cpp", "lambda", "first-appearance", "tie-break"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own chess league story, statement, tests, solutions and editorial; stable sorting by a composite key is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 116 }],
+  "statement": "A chess league in Chennai takes sign-ups for its weekend matches. The sign-up sheet has `n` lines; each line has a player's name, the club the player plays for, and the player's rating. Every player's name is different.\n\nThe organiser prints a line-up. The clubs come in the order in which they first appear on the sheet. Inside a club, the higher rating comes first, and players with the same rating keep the order of the sheet. **Print the player names in the order of the line-up.**",
+  "input_format": "The first line has one integer `n`, the number of players.\n\nEach of the next `n` lines has a word `name`, a word `club` and an integer `rating`.",
+  "output_format": "Print `n` lines: the player names in the order of the line-up.",
+  "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `0 ≤ rating ≤ 3000`\n- every `name` and every `club` has 1 to 8 lowercase English letters\n- no 2 players have the same name",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 40000 },
+    { "name": "rating", "type": "int", "min": 0, "max": 3000 },
+    { "name": "word_length", "type": "int", "min": 1, "max": 8 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every sign-up sheet has a line-up.",
+    "multiple_answers": "The 3 rules (club order, rating, place on the sheet) decide every pair of players, so the line-up is unique.",
+    "output_when_empty": "There is always at least 1 player, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-alphabetical.py" }, "expect": "WA", "why": "Uses the club name as the first key, so the clubs come in alphabetical order instead of the order of first appearance." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-unstable.cpp" }, "expect": "WA", "why": "The key is right, but std::sort is not stable: players of the same club with the same rating can swap places." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\nanu kings 2100\nbala rooks 2300\nchitra kings 2400\ndev rooks 2300\nesha pawns 1800\nfarid kings 2100\n", "expected": "chitra\nanu\nfarid\nbala\ndev\nesha\n", "explanation": "kings appears first, then rooks, then pawns. Inside kings, chitra has the highest rating, 2400. anu and farid both have 2100, and anu is earlier on the sheet. bala and dev tie at 2300, so bala stays first." },
+        { "input": "4\nzoya zeta 1500\namit alpha 2900\nyash zeta 1600\nbina alpha 2900\n", "expected": "yash\nzoya\namit\nbina\n", "explanation": "zeta is on the sheet before alpha, so zeta comes first even though alpha is first in the alphabet. Inside zeta, yash (1600) beats zoya (1500). amit and bina tie at 2900 and keep the sheet order." },
+        { "input": "5\npia owls 1900\nom owls 1900\nlata owls 1900\nkiran owls 1900\njai owls 1900\n", "expected": "pia\nom\nlata\nkiran\njai\n", "explanation": "Every player is in owls with rating 1900, so nothing separates them and the line-up is the sheet order. It is not the order of the names." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\na x 0\n", "note": "1 player" },
+        { "input": "2\nb t 5\na t 5\n", "note": "2 equal players: the sheet order, not the name order" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\naaaaaaaa zzzzzzzz 3000\nzzzzzzzz aaaaaaaa 0\n", "note": "the longest words and the extreme ratings" },
+        { "input": "3\nq t 0\nr t 3000\ns t 0\n", "note": "ratings 0 and 3000 in 1 club" }
+      ],
+      "gen": "gen",
+      "args": [[101, 40000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\na x 10\nb y 10\nc x 10\nd y 10\n", "note": "2 clubs that take turns on the sheet" },
+        { "input": "3\nc z 1\nb y 2\na x 3\n", "note": "every player in a club of their own: the sheet order" },
+        { "input": "4\na t 1\nb t 2\nc t 3\nd t 4\n", "note": "1 club, ratings rising: the output is reversed" },
+        { "input": "6\nu p 5\nv q 9\nw p 7\nx q 9\ny p 5\nz r 0\n", "note": "3 clubs mixed together, with ties inside 2 of them" },
+        { "input": "5\nmo zz 100\nlo yy 100\nko zz 100\njo yy 200\nio xx 0\n", "note": "clubs first seen in reverse alphabetical order" },
+        { "input": "3\nkiwi apple 3\napple kiwi 4\nmango apple 3\n", "note": "a club name that is also a player name" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "small"], [3, 12, "ties"], [4, 20, "small"], [5, 25, "ties"], [6, 30, "reverse"], [7, 40, "small"], [8, 50, "ties"], [9, 60, "random"], [10, 100, "ties"], [11, 200, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 40000, "random"], [202, 40000, "reverse"], [203, 40000, "allteams"], [204, 40000, "oneteam"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 40000, "ties"], [302, 40000, "same"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nzzzzzzzz zzzzzzzz 3000\n", "note": "1 line with the longest name" },
+        { "input": "3\nc t 0\nb t 0\na t 0\n", "note": "the sheet order is the reverse of the name order" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Give every player 1 number that says where the club stands in the line-up. Which position on the sheet tells you that, for every player of the club?",
+    "Sort the positions by (club, position). In each run of the same club, the first position is the club's first appearance.",
+    "Now sort by (club's first appearance, rating from high to low) with a sort that is stable: stable_sort in C++, Arrays.sort on an Integer[] in Java. Equal players then keep the sheet order."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "List the clubs by scanning the sheet. For each club, take the highest rating left again and again, the earliest player on a tie. Correct, but up to about 8 · 10^8 steps for 4 · 10^4 players." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "Sort 1 finds each club's first position. Sort 2, a stable sort by (first position, −rating), builds the line-up; stability settles equal ratings." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "lineup-dry-run",
+      "kind": "dry-run",
+      "alt": "4 players: ravi (lions, 2000), sara (tigers, 2200), meena (lions, 2500), kunal (lions, 2000). Each lions player gets the first position 0 and sara gets 1. The stable sort gives meena, ravi, kunal, sara: ravi stays before kunal because he signed up first.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "4\nravi lions 2000\nsara tigers 2200\nmeena lions 2500\nkunal lions 2000\n" },
+        "watch": ["k", "i", "start", "first", "out"],
+        "steps": {
+          "group": { "caption": "{name[i]} plays for {team[i]}; the club first appears as player {start + 1}.", "focus": { "layer": "first", "at": "i" } },
+          "sort": { "caption": "Stable sort of the {n} players by (first appearance, −rating): equal players keep the sheet order.", "focus": { "layer": "first", "at": "0" } },
+          "emit": { "caption": "Line {len(out)}: {name[i]}, club {team[i]}, rating {rating[i]}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {len(out)} names in the order of the line-up." },
+        "view": [
+          { "id": "first", "layer": "array", "label": "first position of each player's club", "value": "first" },
+          { "id": "vars", "layer": "vars", "names": ["i", "start"] },
+          { "id": "out", "layer": "array", "label": "line-up so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Group players by club in order of first appearance, rating high first, sheet order for ties: the 2 sorts, and why stable_sort?",
+    "back": "Sort 1 by (club, position) gives each club's first position. Sort 2 by (first position, −rating) with stable_sort (C++) or Arrays.sort on Integer[] (Java) keeps equal players in sheet order. O(n log n). Traps: alphabetical clubs, and std::sort, which is not stable."
+  },
+  "related": ["stable-roll-call", "word-frequency-rank"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chess club ka line-up",
+      "statement": "Chennai ki ek chess league apne weekend matches ke liye sign-ups leti hai. Sign-up sheet me `n` lines hain; har line me ek player ka naam, wo jis club ke liye khelta hai, aur uski rating hai. Har player ka naam alag hai.\n\nOrganiser ek line-up print karta hai. Clubs us order me aate hain jis order me wo sheet par pehli baar dikhte hain. Club ke andar zyada rating pehle aati hai, aur same rating wale players sheet ka order rakhte hain. **Line-up ke order me player names print karo.**",
+      "input_format": "Pehli line me ek integer `n`, players ki ginti.\n\nAgli `n` lines me har line me ek word `name`, ek word `club` aur ek integer `rating`.",
+      "output_format": "`n` lines print karo: line-up ke order me player names.",
+      "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `0 ≤ rating ≤ 3000`\n- har `name` aur har `club` me 1 se 8 lowercase English letters hain\n- kisi 2 players ka naam same nahi",
+      "statement_rules": {
+        "no_answer": "Har sign-up sheet ka ek line-up hota hai.",
+        "multiple_answers": "3 rules (club order, rating, sheet par jagah) har jodi ka faisla karte hain, isliye line-up unique hai.",
+        "output_when_empty": "Kam se kam 1 player hamesha hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "Har player ko 1 number do jo bataye ki uska club line-up me kahan khada hai. Sheet ki kaunsi position club ke har player ke liye ye batati hai?",
+        "Positions ko (club, position) se sort karo. Same club ke har run me pehli position club ki pehli appearance hai.",
+        "Ab (club ki pehli appearance, rating bade se chhote) se aise sort se sort karo jo stable ho: C++ me stable_sort, Java me Integer[] par Arrays.sort. Tab barabar players sheet ka order rakhte hain."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Sheet scan karke clubs ki list banao. Har club ke liye baar baar bachi hui sabse zyada rating lo, tie par sabse pehla player. Sahi hai, par 4 · 10^4 players ke liye lagbhag 8 · 10^8 steps tak." },
+        { "name": "optimal", "summary": "Sort 1 har club ki pehli position dhoondhta hai. Sort 2, (first position, −rating) se stable sort, line-up banata hai; stability barabar ratings ka faisla karti hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "kings pehle dikhta hai, phir rooks, phir pawns. kings ke andar chitra ki rating sabse zyada hai, 2400. anu aur farid dono ki 2100 hai, aur anu sheet par pehle hai. bala aur dev 2300 par barabar hain, to bala pehle rehta hai." },
+            { "explanation": "zeta sheet par alpha se pehle hai, to zeta pehle aata hai, bhale hi alphabet me alpha pehle hai. zeta ke andar yash (1600) zoya (1500) se aage hai. amit aur bina 2900 par barabar hain aur sheet ka order rakhte hain." },
+            { "explanation": "Har player owls me hai aur rating 1900 hai, to unhe kuch alag nahi karta aur line-up sheet ka order hai. Ye naamon ka order nahi hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "lineup-dry-run",
+          "alt": "4 players: ravi (lions, 2000), sara (tigers, 2200), meena (lions, 2500), kunal (lions, 2000). Har lions player ko first position 0 milti hai aur sara ko 1. Stable sort deta hai meena, ravi, kunal, sara: ravi kunal se pehle rehta hai kyunki usne pehle sign up kiya.",
+          "data": {
+            "steps": {
+              "group": { "caption": "{name[i]} {team[i]} ke liye khelta hai; club pehli baar player {start + 1} par dikhta hai." },
+              "sort": { "caption": "{n} players ka (pehli appearance, −rating) se stable sort: barabar players sheet ka order rakhte hain." },
+              "emit": { "caption": "Line {len(out)}: {name[i]}, club {team[i]}, rating {rating[i]}." }
+            },
+            "end": { "caption": "Line-up ke order me {len(out)} naam print hue." },
+            "view": [{ "id": "first", "label": "har player ke club ki pehli position" }, { "id": "out", "label": "ab tak line-up" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Players ko club ke hisaab se pehli appearance ke order me group karo, rating zyada pehle, tie par sheet order: 2 sorts, aur stable_sort kyun?",
+        "back": "Sort 1 (club, position) se har club ki pehli position deta hai. Sort 2 (first position, −rating) se stable_sort (C++) ya Integer[] par Arrays.sort (Java) ke saath barabar players ko sheet order me rakhta hai. O(n log n). Jaal: alphabetical clubs, aur std::sort, jo stable nahi hai."
+      }
+    }
+  }
+}

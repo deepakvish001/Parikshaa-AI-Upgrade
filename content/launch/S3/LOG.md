@@ -2,16 +2,13 @@
 
 ## Status (update at every stop)
 
-- Chapters done: 7 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
-  memory-stack-and-heap, classes-and-objects-for-dsa, generics-templates-and-boxing, containers-overview).
-  Next: sorting-with-comparators.
-- Problems done: 70 of 290 (validated)
-- Validator (29 Nov 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9, chapter 6 7/7, chapter 7 17/17 PASS
+- Chapters done: 8 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
+  memory-stack-and-heap, classes-and-objects-for-dsa, generics-templates-and-boxing, containers-overview,
+  sorting-with-comparators). Next: hash-sets-and-maps.
+- Problems done: 90 of 290 (validated)
+- Validator (29 Nov 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9, chapter 6 7/7, chapter 7 17/17,
+  chapter 8 21/21 PASS
 - Owner/reviewer: see "For the reviewer" below
-- Stopped 29 Nov 2026 15:00 UTC at five_hour 0.88 (FACTORY §5 rule: stop at 0.85). Resume is scheduled for the
-  reset at 18:00 UTC. Next chapter: sorting-with-comparators (module "STL and Collections", position 100; L0 4,
-  L1 14, L2 2). Agents draft in the scratch staging copy (`$S/staging/S3/`), the lane copies a validated chapter in
-  and pushes once.
 
 ## For the coordinating session (things this lane may not edit)
 
@@ -203,4 +200,37 @@ None so far.
     library-dependent.
   - Dry-run captions with indexing (`{a[i]}`, `{runs[-1][1]}`) and stack/queue/array layers are not machine-checked
     yet.
+
+### 8. sorting-with-comparators: done (29 Nov 2026)
+
+- Lesson: 13 sections, 3,048 English words (24% over the 2,450 target), 6 programs in C++ and Java with identical
+  output, frames@1 dry run (insertion sort with a comparator, ties keep input order), 8 quiz MCQs, hands-on
+  "Longest words first".
+- Problems 20/20 (L0 4, L1 14, L2 2): sort-heights-desc, sort-words-by-length, stable-roll-call, median-of-scores
+  (L0); event-schedule-sort, sort-by-digit-sum, custom-alphabet-order, largest-concatenation, sort-by-absolute,
+  kth-after-sort, sort-indices-by-value, closest-gap-pairs, sort-dates-text, min-max-pair-sum, interval-end-order,
+  team-stable-groups, parity-then-value, word-frequency-rank (L1); weighted-job-order, exact-ratio-standings (L2,
+  37 tests each, editorials 3,657–3,797 words). Tests 30–37 each.
+- Validator on the stripped copy: 21/21 PASS. Own parity + viz check: 0 errors (6 warnings: formula-only
+  constraints).
+- For the reviewer:
+  - Java `Arrays.sort(int[])`: the lesson says Java 8 and 11 can be pushed to O(n²) by anti-quicksort input and that
+    the primitive sort has a heap-sort fallback "since JDK 14" (confirmed present in the local JDK 21; the JDK 14
+    origin, change JDK-8226297, is from memory). Safe habits taught: shuffle, sort Integer[]/List, or encode to long[].
+  - Overflow traps needed wider ranges than the briefs said: with values ≤ 10^9 a difference or sum (≤ 2·10^9)
+    still fits in int. So sort-heights-desc |h| ≤ 2·10^9, event-schedule-sort times in ±2·10^9, sort-by-absolute the
+    full int range (`Math.abs(Integer.MIN_VALUE)`), sort-indices-by-value / closest-gap-pairs / min-max-pair-sum
+    values to 2·10^9, interval-end-order ±2·10^9.
+  - stable-roll-call and team-stable-groups: the C++ `std::sort` wrong passes small inputs (libstdc++ uses insertion
+    sort for ≤ 16 items) and fails from 17–25 items on; the editorials say so and the anti tests are large.
+  - event-schedule-sort: "tie by end only" is not a wrong (equal starts → shorter ends earlier); the wrong is
+    "length before start".
+  - interval-end-order: for equal ends, "l descending" means the later start (shorter window) first; the statement
+    says so plainly.
+  - weighted-job-order: t, w ≤ 10^9 so that doubles really misorder a near-tie (sample 3: 242 vs 243); the true
+    minimum reaches about 1.6·10^27, so the answer is printed mod 10^9+7. Brute is an exact subset DP (n ≤ 14).
+  - exact-ratio-standings: near-ties are Farey neighbours; the `<=` comparator trap is explained in the editorial only
+    (C++ UB is not a deterministic wrong).
+  - Several Java subtracting-comparator wrongs give WA on small tests and may throw "Comparison method violates its
+    general contract" on large ones; WA is caught either way.
 

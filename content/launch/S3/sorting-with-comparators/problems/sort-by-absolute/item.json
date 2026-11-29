@@ -1,0 +1,220 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sort-by-absolute",
+  "version": 1,
+  "title": "Audit by amount size",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["sorting", "comparators"], "patterns": ["computed-key-sort", "multi-key-sort"], "extra": ["absolute-value", "int-min", "integer-overflow", "long-long", "lambda"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Kochi cooperative bank audit story, statement, tests, solutions and editorial; sorting by absolute value is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 109 }],
+  "statement": "A cooperative bank in Kochi is moving its records from an old computer. Every entry is an amount in paise: a credit is positive and a debit is negative. The old computer stored each amount as a 32-bit signed integer, so every value fits in that type.\n\nThe auditor wants to check the smallest entries first, whatever their sign. So the entries are ordered by their size, the absolute value, from small to big. When 2 entries have the same size, the debit, the negative one, comes first. **Print the amounts in the auditor's order.**",
+  "input_format": "The first line has one integer `n`, the number of entries.\n\nThe second line has `n` integers `a_1, a_2, …, a_n`: the amounts.",
+  "output_format": "Print the `n` amounts on 1 line, separated by spaces, in the auditor's order.",
+  "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `−2147483648 ≤ a_i ≤ 2147483647` (every value fits in a 32-bit signed integer)",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 50000 },
+    { "name": "a_i", "type": "int", "min": -2147483648, "max": 2147483647 },
+    { "name": "size", "type": "int64", "min": 0, "max": 2147483648 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every set of entries can be ordered.",
+    "multiple_answers": "2 entries that tie on size and sign are the same amount, so the printed line is unique.",
+    "output_when_empty": "There is always at least 1 entry, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-input-order.py" }, "expect": "WA", "why": "Sorts by the size only; the stable sort keeps x before -x whenever x came first in the input." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-positive-first.cpp" }, "expect": "WA", "why": "On equal sizes it puts the bigger value first, so 4 comes before -4." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-abs.java" }, "expect": "WA", "why": "Takes Math.abs of an int; Math.abs(-2147483648) stays -2147483648, so that amount is treated as the smallest size and printed first." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n4 -7 -4 0 7 2\n", "expected": "0 2 -4 4 -7 7\n", "explanation": "The sizes are 4, 7, 4, 0, 7 and 2. 0 and 2 come first. -4 and 4 share size 4, and the negative one goes first; the same for -7 and 7." },
+        { "input": "4\n5 -5 5 -5\n", "expected": "-5 -5 5 5\n", "explanation": "Every amount has size 5, so only the sign decides: the 2 copies of -5 first, then the 2 copies of 5." },
+        { "input": "3\n2147483647 -2147483648 -2147483647\n", "expected": "-2147483647 2147483647 -2147483648\n", "explanation": "-2147483647 and 2147483647 both have size 2147483647, and the negative one goes first. -2147483648 has size 2147483648, the largest, so it is last. That size does not fit in a 32-bit int." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "1 entry of size 0" },
+        { "input": "2\n1 -1\n", "note": "x and -x with the positive one first in the input" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n-2147483648 2147483647\n", "note": "the 2 ends of the int range" },
+        { "input": "1\n-2147483648\n", "note": "1 entry, the smallest int" }
+      ],
+      "gen": "gen",
+      "args": [[101, 50000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n0 0 0\n", "note": "only zeros" },
+        { "input": "4\n-1 -2 -3 -4\n", "note": "only negative amounts" },
+        { "input": "4\n4 3 2 1\n", "note": "only positive amounts, in reverse order" },
+        { "input": "6\n3 -3 3 -3 -3 3\n", "note": "1 size, both signs, repeated" },
+        { "input": "3\n-2147483648 0 -2147483647\n", "note": "the smallest int next to 0 and -2147483647" },
+        { "input": "5\n10 -9 8 -7 6\n", "note": "signs alternate, sizes go down" },
+        { "input": "2\n1000000000 -1000000000\n", "note": "a tie of size 10^9" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "small"], [3, 10, "pairs"], [4, 12, "small"], [5, 15, "extreme"], [6, 20, "small"], [7, 9, "zeros"], [8, 30, "pairs"], [9, 25, "random"], [10, 40, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 50000, "random"], [202, 50000, "pairs"], [203, 50000, "extreme"], [204, 50000, "zeros"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 30000, "extreme"], [302, 30000, "pairs"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n7\n", "note": "1 positive entry" },
+        { "input": "3\n3 2 1\n", "note": "the output is the input turned around" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Order 4, -4 and 0 by hand. What decides first, and what decides when 2 sizes are equal? What is the size of -2147483648, and does it fit in an int?",
+    "For 2 different amounts with the same size, the negative one is also the smaller value. So the whole rule is the pair (size, value), both small first.",
+    "Widen to 64 bits before taking the absolute value: llabs((long long)a) in C++, Math.abs((long) a) in Java. Compare with <, Long.compare and Integer.compare, never by subtracting."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "Selection sort with the rule written out: smaller size first, then the negative one. Correct, but about 1.25 · 10^9 comparisons for 5 · 10^4 entries." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "Sort with the key (size, value), where the size is taken in 64 bits after widening; on equal sizes the smaller value, the negative one, comes first." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "absolute-dry-run",
+      "kind": "dry-run",
+      "alt": "5 amounts are read as the pairs (3, -3), (2, 2), (3, 3), (1, -1) and (0, 0). After sorting, the order is 0, -1, 2, -3, 3: the 2 amounts with size 3 are ordered by value, so the negative one is first.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "5\n-3 2 3 -1 0\n" },
+        "watch": ["value", "size", "rows", "out"],
+        "steps": {
+          "read": { "caption": "Amount {value}: size {abs(value)}, stored as the pair ({abs(value)}, {value}).", "focus": { "layer": "rows", "at": "len(rows) - 1" } },
+          "sort": { "caption": "Sort the {len(rows)} pairs: smaller size first, then the smaller value, which is the negative one.", "focus": { "layer": "rows", "at": "0" } },
+          "emit": { "caption": "Place {len(out)}: {value}, size {size}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {len(out)} amounts in the auditor's order." },
+        "view": [
+          { "id": "rows", "layer": "array", "label": "pairs (size, value)", "value": "rows" },
+          { "id": "vars", "layer": "vars", "names": ["value", "size"] },
+          { "id": "out", "layer": "array", "label": "audit order so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sort n 32-bit integers by absolute value, the negative one first on a tie: the key, the type of the size, and the 3 traps?",
+    "back": "Key (|a|, a): equal sizes then put the negative one first by themselves. Take |a| after widening: llabs((long long)a) in C++, Math.abs((long) a) in Java. O(n log n). Traps: size only (input order on ties), the positive one first, and abs of an int, which leaves -2147483648 negative."
+  },
+  "related": ["parity-then-value", "sort-heights-desc"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Amount ke size se audit",
+      "statement": "Kochi ka ek cooperative bank apne records ek purane computer se hata raha hai. Har entry paise me ek amount hai: credit positive hai aur debit negative. Purana computer har amount ko 32-bit signed integer ki tarah rakhta tha, isliye har value us type me fit hoti hai.\n\nAuditor sabse chhoti entries pehle check karna chahta hai, sign kuch bhi ho. To entries unke size, yaani absolute value, se chhote se bade lagti hain. Jab 2 entries ka size same ho, to debit, negative wali, pehle aati hai. **Amounts ko auditor ke order me print karo.**",
+      "input_format": "Pehli line me ek integer `n`, entries ki ginti.\n\nDoosri line me `n` integers `a_1, a_2, …, a_n`: amounts.",
+      "output_format": "`n` amounts 1 line me print karo, spaces se alag, auditor ke order me.",
+      "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `−2147483648 ≤ a_i ≤ 2147483647` (har value 32-bit signed integer me fit hoti hai)",
+      "statement_rules": {
+        "no_answer": "Entries ka har set order kiya ja sakta hai.",
+        "multiple_answers": "Jo 2 entries size aur sign par tie hain wo same amount hain, isliye print hui line unique hai.",
+        "output_when_empty": "Kam se kam 1 entry hamesha hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "4, -4 aur 0 ko haath se order karo. Pehle kya faisla karta hai, aur jab 2 sizes barabar hon to kya? -2147483648 ka size kya hai, aur kya wo int me fit hota hai?",
+        "Same size wale 2 alag amounts me negative wala chhoti value bhi hai. To poora rule pair (size, value) hai, dono chhota pehle.",
+        "Absolute value lene se pehle 64 bits me badlo: C++ me llabs((long long)a), Java me Math.abs((long) a). <, Long.compare aur Integer.compare se compare karo, kabhi subtract karke nahi."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Rule likhe hue selection sort: chhota size pehle, phir negative wala. Sahi hai, par 5 · 10^4 entries ke liye lagbhag 1.25 · 10^9 comparisons." },
+        { "name": "optimal", "summary": "Key (size, value) se sort karo, jahan size type bada karne ke baad 64 bits me liya jaata hai; barabar sizes par chhoti value, negative wali, pehle aati hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Sizes 4, 7, 4, 0, 7 aur 2 hain. 0 aur 2 pehle aate hain. -4 aur 4 ka size 4 hai, aur negative wala pehle jaata hai; -7 aur 7 ke liye bhi yahi." },
+            { "explanation": "Har amount ka size 5 hai, to sirf sign faisla karta hai: pehle -5 ki 2 copies, phir 5 ki 2 copies." },
+            { "explanation": "-2147483647 aur 2147483647 dono ka size 2147483647 hai, aur negative wala pehle jaata hai. -2147483648 ka size 2147483648 hai, sabse bada, to wo aakhri hai. Wo size 32-bit int me fit nahi hota." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "absolute-dry-run",
+          "alt": "5 amounts pairs (3, -3), (2, 2), (3, 3), (1, -1) aur (0, 0) ke roop me padhe jaate hain. Sort ke baad order 0, -1, 2, -3, 3 hai: size 3 wale 2 amounts value se lagte hain, to negative wala pehle hai.",
+          "data": {
+            "steps": {
+              "read": { "caption": "Amount {value}: size {abs(value)}, pair ({abs(value)}, {value}) ke roop me rakha." },
+              "sort": { "caption": "{len(rows)} pairs sort karo: chhota size pehle, phir chhoti value, jo negative wali hai." },
+              "emit": { "caption": "Jagah {len(out)}: {value}, size {size}." }
+            },
+            "end": { "caption": "Auditor ke order me {len(out)} amounts print hue." },
+            "view": [{ "id": "rows", "label": "pairs (size, value)" }, { "id": "out", "label": "ab tak audit order" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n 32-bit integers ko absolute value se sort karo, tie par negative wala pehle: key, size ka type, aur 3 jaal?",
+        "back": "Key (|a|, a): tab barabar sizes negative wale ko khud pehle rakhte hain. |a| type bada karne ke baad lo: C++ me llabs((long long)a), Java me Math.abs((long) a). O(n log n). Jaal: sirf size (ties par input order), positive wala pehle, aur int ka abs, jo -2147483648 ko negative chhod deta hai."
+      }
+    }
+  }
+}

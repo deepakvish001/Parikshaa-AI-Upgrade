@@ -1,0 +1,225 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "closest-gap-pairs",
+  "version": 1,
+  "title": "Closest lifeguard towers",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["sorting", "arrays"], "patterns": ["sort-then-scan-neighbours"], "extra": ["minimum-gap", "all-optimal-pairs", "overflow", "long-long", "comparator"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Goa beach lifeguard story, statement, tests, solutions and editorial; sorting and scanning neighbours for the smallest gap is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 112 }],
+  "statement": "A long, straight beach in Goa has `n` lifeguard towers. The position of each tower is its distance in centimetres from the main entrance: positive to the north, negative to the south. No 2 towers stand at the same place.\n\nThe safety officer wants to know which towers stand too close together, so their guards can be spread out. The distance between 2 towers is the difference of their positions. **Find the smallest distance between any 2 towers, and list every pair of towers at exactly that distance.**",
+  "input_format": "The first line has one integer `n`, the number of towers.\n\nThe second line has `n` different integers: the positions of the towers, in no particular order.",
+  "output_format": "On the first line print 2 integers `d` and `c`: the smallest distance, and how many pairs of towers are exactly `d` apart.\n\nThen print `c` lines, 1 per pair, as `x y` with `x < y`. List the pairs from south to north: by `x` from small to big.",
+  "constraints": "- `2 ≤ n ≤ 4 · 10^4`\n- `−2 · 10^9 ≤ position ≤ 2 · 10^9`\n- all positions are different",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 2, "max": 40000 },
+    { "name": "position", "type": "int", "min": -2000000000, "max": 2000000000 },
+    { "name": "d", "type": "int64", "min": 1, "max": 4000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "There are always at least 2 towers, so there is always a smallest distance and at least 1 pair.",
+    "multiple_answers": "The pairs are listed by their south tower, and 2 pairs never share it, so the output is unique.",
+    "output_when_empty": "c is always at least 1, so at least 1 pair line follows the first line."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-all-pairs.py" }, "expect": "TLE", "why": "Sorts, but still checks every pair i < j: right answers, but about 8 · 10^8 pairs for 4 · 10^4 towers." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-gap.cpp" }, "expect": "WA", "why": "Keeps the gap in an int; a gap of almost 4 · 10^9 wraps to a negative number, which then wins as the smallest gap." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-input-neighbours.java" }, "expect": "WA", "why": "Never sorts, so it only measures towers that are next to each other in the input, not on the beach." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n14 -2 20 -10 9 3\n", "expected": "5 2\n-2 3\n9 14\n", "explanation": "From south to north the towers are at −10, −2, 3, 9, 14, 20. The gaps between neighbours are 8, 5, 6, 5 and 6. The smallest is 5, and it appears 2 times: between −2 and 3, and between 9 and 14." },
+        { "input": "2\n-2000000000 2000000000\n", "expected": "4000000000 1\n-2000000000 2000000000\n", "explanation": "Only 2 towers, at the 2 ends of the range. Their distance is 4 · 10^9, which is more than a 32-bit int can hold, so the distance must be kept in a 64-bit type." },
+        { "input": "5\n40 10 30 50 20\n", "expected": "10 4\n10 20\n20 30\n30 40\n40 50\n", "explanation": "Sorted, the towers are 10 apart everywhere, so all 4 neighbour pairs are printed. In the input, 40 and 10 are side by side but 30 apart: neighbours in the input are not neighbours on the beach." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n0 1\n", "note": "2 towers, the smallest possible distance" },
+        { "input": "2\n5 -5\n", "note": "2 towers given north first" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n-2000000000 -1999999999\n", "note": "the 2 southmost positions" },
+        { "input": "3\n2000000000 0 -2000000000\n", "note": "the 2 ends and the middle: 2 gaps of 2 · 10^9" }
+      ],
+      "gen": "gen",
+      "args": [[101, 40000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n1 2 4 8\n", "note": "gaps double each time: 1 pair" },
+        { "input": "4\n8 4 2 1\n", "note": "the same towers given north to south" },
+        { "input": "5\n-1 -3 -5 -7 -9\n", "note": "only negative positions, all gaps equal" },
+        { "input": "4\n100 -100 2000000000 -2000000000\n", "note": "2 huge gaps around 1 small one" },
+        { "input": "5\n0 10 20 30 31\n", "note": "the closest pair is the last one" },
+        { "input": "5\n0 1 10 20 30\n", "note": "the closest pair is the first one" },
+        { "input": "4\n1 100 2 200\n", "note": "the closest towers are not side by side in the input" },
+        { "input": "3\n-1 0 1\n", "note": "2 pairs share the middle tower" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 2, "small"], [2, 5, "small"], [3, 8, "small"], [4, 10, "random"], [5, 12, "small"], [6, 15, "dense"], [7, 20, "small"], [8, 25, "split"], [9, 30, "small"], [10, 40, "ap"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 40000, "random"], [202, 40000, "ap"], [203, 40000, "dense"], [204, 30000, "random"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 40000, "split"], [302, 40000, "random"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n7 8\n", "note": "a single pair line" },
+        { "input": "4\n-6 -3 0 3\n", "note": "every neighbour pair is printed" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Put the towers in order from south to north on paper. If tower A is south of B, and B is south of C, can A and C be closer than A and B?",
+    "After sorting, only neighbours can be the closest pair, so there are just n − 1 gaps to check. Keep the best gap so far and the list of pairs that have it; when a smaller gap shows up, start the list again.",
+    "Sort, then scan i from 0 to n − 2 with gap = a[i + 1] − a[i]. The gap can be 4 · 10^9: in C++ write (long long)a[i + 1] − a[i], in Java (long) a[i + 1] − a[i], with the cast before the minus."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "Check every pair of towers, keep the smallest distance and every pair with it, then sort the pairs. Correct, but about 8 · 10^8 pairs for 4 · 10^4 towers." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "Sort the positions; the closest pairs are always neighbours, so 1 scan over the n − 1 gaps (in a 64-bit type) finds the smallest gap and every pair with it, already in order." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "gap-dry-run",
+      "kind": "dry-run",
+      "alt": "The towers 14, -2, 20, -10, 9 and 3 are sorted into -10, -2, 3, 9, 14, 20. The scan sees the gaps 8, 5, 6, 5 and 6: the best starts at 8, drops to 5 at the pair -2 and 3, and the pair 9 and 14 ties it. The answer is 5 with 2 pairs.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "i", "gap", "best", "pairs"],
+        "steps": {
+          "sort": { "caption": "Sort the towers from south to north: now only neighbours can be closest.", "focus": { "layer": "a", "at": "0" } },
+          "start": { "caption": "Start with the first gap as the best: {best}.", "focus": { "layer": "a", "at": "0" } },
+          "gap": { "caption": "Neighbours {a[i]} and {a[i + 1]} are {gap} apart; best so far {best}.", "focus": { "layer": "a", "at": "i" } },
+          "new": { "caption": "{gap} is smaller than every gap before: best = {best}, and the list starts again with this pair.", "focus": { "layer": "a", "at": "i" } },
+          "tie": { "caption": "{gap} equals the best: add the pair {a[i]} {a[i + 1]}. The list has {len(pairs)} pairs.", "focus": { "layer": "a", "at": "i" } }
+        },
+        "end": { "caption": "Smallest distance {best}, held by {len(pairs)} pairs, already from south to north." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "towers, sorted", "value": "a" },
+          { "id": "vars", "layer": "vars", "names": ["i", "gap", "best"] },
+          { "id": "pairs", "layer": "array", "label": "pair starts (index i)", "value": "pairs" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n different positions: the smallest distance and every pair at that distance. Why only neighbours, what type is the gap, and the 3 traps?",
+    "back": "Sort; for a < b < c, c − a = (c − b) + (b − a) > b − a, so the closest pair is always 2 neighbours. Scan the n − 1 gaps as (long long)a[i + 1] − a[i] (Java (long)), keep the best and restart the list on a smaller gap. O(n log n). Traps: all pairs O(n^2), an int gap (4 · 10^9 wraps), and measuring input neighbours without sorting."
+  },
+  "related": ["kth-after-sort", "min-max-pair-sum"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse paas ke lifeguard towers",
+      "statement": "Goa ke ek lambe, seedhe beach par `n` lifeguard towers hain. Har tower ki position main entrance se uski doori hai, centimetre me: north ki taraf positive, south ki taraf negative. Koi 2 towers ek hi jagah nahi khade.\n\nSafety officer jaanna chahta hai ki kaunse towers bahut paas paas khade hain, taaki unke guards faila diye jaayen. 2 towers ki doori unki positions ka farak hai. **Kinhi bhi 2 towers ke beech sabse chhoti doori dhoondho, aur theek usi doori wali towers ki har jodi ki list banao.**",
+      "input_format": "Pehli line me ek integer `n`, towers ki ginti.\n\nDoosri line me `n` alag integers: towers ki positions, kisi khaas order me nahi.",
+      "output_format": "Pehli line par 2 integers `d` aur `c` print karo: sabse chhoti doori, aur towers ki kitni jodiyan theek `d` door hain.\n\nPhir `c` lines print karo, har jodi ki 1, `x y` ke roop me jahan `x < y`. Jodiyan south se north ki taraf likho: `x` ke hisaab se chhote se bade.",
+      "constraints": "- `2 ≤ n ≤ 4 · 10^4`\n- `−2 · 10^9 ≤ position ≤ 2 · 10^9`\n- saari positions alag hain",
+      "statement_rules": {
+        "no_answer": "Kam se kam 2 towers hamesha hain, isliye sabse chhoti doori hamesha hai aur kam se kam 1 jodi.",
+        "multiple_answers": "Jodiyan apne south tower se likhi jaati hain, aur 2 jodiyon ka south tower kabhi same nahi, isliye output unique hai.",
+        "output_when_empty": "c hamesha kam se kam 1 hai, isliye pehli line ke baad kam se kam 1 jodi ki line aati hai."
+      },
+      "hints": [
+        "Kaagaz par towers ko south se north order me rakho. Agar tower A B se south me hai, aur B C se south me, to kya A aur C, A aur B se zyada paas ho sakte hain?",
+        "Sort ke baad sirf neighbours hi sabse paas wali jodi ho sakte hain, to check karne ko bas n − 1 gaps hain. Ab tak ka best gap aur us gap wali jodiyon ki list rakho; jab chhota gap aaye, list dobara shuru karo.",
+        "Sort karo, phir i ko 0 se n − 2 tak chalao, gap = a[i + 1] − a[i]. Gap 4 · 10^9 ho sakta hai: C++ me (long long)a[i + 1] − a[i] likho, Java me (long) a[i + 1] − a[i], cast minus se pehle."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Towers ki har jodi check karo, sabse chhoti doori aur us doori wali har jodi rakho, phir jodiyan sort karo. Sahi hai, par 4 · 10^4 towers ke liye lagbhag 8 · 10^8 jodiyan." },
+        { "name": "optimal", "summary": "Positions sort karo; sabse paas wali jodiyan hamesha neighbours hoti hain, to n − 1 gaps par 1 scan (64-bit type me) sabse chhota gap aur us gap wali har jodi dhoondh leta hai, pehle se order me." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "South se north towers hain −10, −2, 3, 9, 14, 20 par. Neighbours ke beech gaps hain 8, 5, 6, 5 aur 6. Sabse chhota 5 hai, aur ye 2 baar aata hai: −2 aur 3 ke beech, aur 9 aur 14 ke beech." },
+            { "explanation": "Sirf 2 towers, range ke 2 siron par. Unki doori 4 · 10^9 hai, jo 32-bit int ki kshamta se zyada hai, to doori 64-bit type me rakhni padegi." },
+            { "explanation": "Sort karne par towers har jagah 10 door hain, to saari 4 neighbour jodiyan print hoti hain. Input me 40 aur 10 bagal me hain par 30 door: input ke neighbours beach ke neighbours nahi." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "gap-dry-run",
+          "alt": "Towers 14, -2, 20, -10, 9 aur 3 sort hokar -10, -2, 3, 9, 14, 20 bante hain. Scan gaps 8, 5, 6, 5 aur 6 dekhta hai: best 8 se shuru hota hai, jodi -2 aur 3 par 5 ho jaata hai, aur jodi 9 aur 14 uski barabari karti hai. Jawab 5 hai, 2 jodiyon ke saath.",
+          "data": {
+            "steps": {
+              "sort": { "caption": "Towers ko south se north sort karo: ab sirf neighbours hi sabse paas ho sakte hain." },
+              "start": { "caption": "Pehle gap ko best maan kar shuru karo: {best}." },
+              "gap": { "caption": "Neighbours {a[i]} aur {a[i + 1]} {gap} door hain; ab tak ka best {best}." },
+              "new": { "caption": "{gap} pichhle har gap se chhota hai: best = {best}, aur list is jodi se dobara shuru hoti hai." },
+              "tie": { "caption": "{gap} best ke barabar hai: jodi {a[i]} {a[i + 1]} jodo. List me {len(pairs)} jodiyan hain." }
+            },
+            "end": { "caption": "Sabse chhoti doori {best}, {len(pairs)} jodiyon ke paas, pehle se south se north order me." },
+            "view": [{ "id": "a", "label": "towers, sorted" }, { "id": "pairs", "label": "jodiyon ki shuruaat (index i)" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n alag positions: sabse chhoti doori aur us doori wali har jodi. Sirf neighbours kyun, gap ka type kya, aur 3 jaal?",
+        "back": "Sort karo; a < b < c ke liye c − a = (c − b) + (b − a) > b − a, to sabse paas wali jodi hamesha 2 neighbours hai. n − 1 gaps ko (long long)a[i + 1] − a[i] (Java (long)) ki tarah scan karo, best rakho aur chhota gap aane par list dobara shuru karo. O(n log n). Jaal: saari jodiyan O(n^2), int gap (4 · 10^9 ghoom jaata hai), aur bina sort kiye input ke neighbours naapna."
+      }
+    }
+  }
+}

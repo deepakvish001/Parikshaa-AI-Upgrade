@@ -1,0 +1,5 @@
+DSA me sorting sabse zyada use hone wala tool hai. Data ko kram me rakho aur kai mushkil sawaal aasaan ho jaate hain: median beech me milta hai, duplicates paas-paas baithte hain, sabse kareebi 2 numbers padosi ban jaate hain, aur binary search chalne lagta hai.
+
+C++ me `sort` aur `stable_sort` hain; Java me `Arrays.sort` aur `Collections.sort`. Ye test kiye hue hain, tez hain aur O(n log n) me chalte hain. Asli hunar library ko ye batana hai ki **tumhe kaun sa kram chahiye**. Chhote se bade numbers default hai. "Sabse zyada score pehle, aur barabari par naam dictionary order me" ke liye **comparator** chahiye: ek chhota function jo 2 items dekh kar batata hai ki kaun pehle aayega.
+
+Ye chapter library calls, lambdas (comparator likhne ka chhota tareeka), kai keys wale comparators, stable sort aur jaal sikhata hai. Galat comparator C++ program ko crash kar sakta hai, Java se exception phenkwa sakta hai, ya chupchaap galat kram de sakta hai. Java me ek sort call ko khaas bana hua test O(n²) tak bhi dhakel sakta hai.

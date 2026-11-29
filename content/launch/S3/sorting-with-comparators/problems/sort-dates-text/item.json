@@ -1,0 +1,222 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sort-dates-text",
+  "version": 1,
+  "title": "Court files by date",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["sorting", "strings"], "patterns": ["parse-to-key", "stable-sort"], "extra": ["dates", "decorate-sort-undecorate", "comparator", "text-order-trap", "key-order"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Lucknow record room story, statement, tests, solutions and editorial; sorting dates by a year-month-day key is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 113 }],
+  "statement": "The record room of a district court in Lucknow keeps a register of `n` case files. Each line of the register has the date the file was opened, written the Indian way as `DD-MM-YYYY`, and a short code for the file.\n\nThe new clerk must put the files on the shelf from the oldest to the newest. Several files can be opened on the same day; those must stay in the order they appear in the register. **Print the register lines in shelf order: oldest date first, and equal dates in input order.**",
+  "input_format": "The first line has one integer `n`, the number of files.\n\nEach of the next `n` lines has a date `DD-MM-YYYY` and a code, separated by 1 space.",
+  "output_format": "Print the `n` lines of the register, each exactly as it was given, oldest date first; lines with the same date in the order of the input.",
+  "constraints": "- `1 ≤ n ≤ 3 · 10^4`\n- every date is a real calendar date from `01-01-1900` to `31-12-2100`, with 2 digits for the day, 2 for the month and 4 for the year\n- every code has 1 to 8 lowercase English letters; codes can repeat",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 30000 },
+    { "name": "year", "type": "int", "min": 1900, "max": 2100 },
+    { "name": "month", "type": "int", "min": 1, "max": 12 },
+    { "name": "day", "type": "int", "min": 1, "max": 31 },
+    { "name": "code_length", "type": "int", "min": 1, "max": 8 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every register can be put in order.",
+    "multiple_answers": "The date decides between different dates, and the input order decides between equal dates, so the order is unique.",
+    "output_when_empty": "There is always at least 1 file, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-text-sort.py" }, "expect": "WA", "why": "Sorts the lines as text, which looks at the day first, so 01-12-2024 comes before 15-06-2024; equal dates also go by code instead of input order." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-day-first.java" }, "expect": "WA", "why": "Parses the date but builds the key day first, DD · 10^6 + MM · 10^4 + YYYY, so every file from the 1st of a month comes before every file from the 2nd." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-unstable-sort.cpp" }, "expect": "WA", "why": "The key is right, but std::sort is not stable and the comparator ignores the input position, so files from the same day come out scrambled." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5\n12-03-2021 rk\n05-11-2019 ab\n12-03-2021 dl\n28-02-2020 mz\n01-01-2021 pq\n", "expected": "05-11-2019 ab\n28-02-2020 mz\n01-01-2021 pq\n12-03-2021 rk\n12-03-2021 dl\n", "explanation": "The years 2019, 2020 and 2021 decide first. In 2021, January comes before March. rk and dl were both opened on 12-03-2021, so they keep the register order: rk first, even though dl comes first by code." },
+        { "input": "3\n01-12-2024 x\n31-01-2025 y\n15-06-2024 z\n", "expected": "15-06-2024 z\n01-12-2024 x\n31-01-2025 y\n", "explanation": "June 2024 is older than December 2024, and both are older than January 2025. Read as text, the day comes first, and the order would be 01, 15, 31: wrong." },
+        { "input": "4\n29-02-2024 leap\n29-02-2000 old\n01-03-2000 next\n28-02-2100 far\n", "expected": "29-02-2000 old\n01-03-2000 next\n29-02-2024 leap\n28-02-2100 far\n", "explanation": "29-02-2000 is 1 day before 01-03-2000, although its day number is bigger. 2000 and 2024 are leap years; 2100 is not, so its February ends on the 28th." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n01-01-1900 a\n", "note": "1 file, the oldest possible date" },
+        { "input": "2\n01-01-2000 b\n01-01-2000 a\n", "note": "2 files on the same day: input order, not code order" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n31-12-2100 zzzzzzzz\n01-01-1900 a\n", "note": "the newest and the oldest date, newest given first" },
+        { "input": "2\n01-01-1900 b\n31-12-2100 a\n", "note": "the oldest and the newest date, already in order" }
+      ],
+      "gen": "gen",
+      "args": [[101, 30000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n10-10-2010 d\n10-10-2010 c\n10-10-2010 b\n10-10-2010 a\n", "note": "every file on the same day, codes in reverse order" },
+        { "input": "4\n07-07-2007 a\n07-07-1997 b\n07-07-2017 c\n07-07-1987 d\n", "note": "same day and month, only the year differs" },
+        { "input": "3\n01-12-2020 a\n15-06-2020 b\n30-01-2020 c\n", "note": "same year: the day order is the reverse of the month order" },
+        { "input": "2\n02-01-2020 a\n01-02-2020 b\n", "note": "2 January before 1 February: day and month must not swap" },
+        { "input": "4\n01-01-1999 a\n02-02-2000 b\n03-03-2001 c\n04-04-2002 d\n", "note": "already in order" },
+        { "input": "4\n04-04-2002 d\n03-03-2001 c\n02-02-2000 b\n01-01-1999 a\n", "note": "newest first" },
+        { "input": "3\n01-01-2000 a\n31-12-1999 b\n01-01-2100 c\n", "note": "the last day of a century before the first day of the next" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "small"], [3, 10, "dmtrap"], [4, 12, "random"], [5, 15, "small"], [6, 20, "sameday"], [7, 9, "years"], [8, 30, "small"], [9, 25, "dmtrap"], [10, 40, "desc"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 30000, "random"], [202, 30000, "dmtrap"], [203, 30000, "years"], [204, 30000, "desc"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 30000, "sameday"], [302, 30000, "small"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n29-02-1904 x\n", "note": "1 line, a leap day" },
+        { "input": "3\n05-05-2005 a\n05-05-2005 a\n05-05-2005 a\n", "note": "3 identical lines" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Which tells you more about how old a file is: the day, the month or the year? Which part is checked first in DD-MM-YYYY when you compare it as text?",
+    "Turn each date into 1 number whose order is the order of time: the year must count the most, then the month, then the day. Do this once per file, not inside the comparator.",
+    "key = YYYY · 10^4 + MM · 100 + DD. Sort with a stable sort on the key: C++ stable_sort with [&](int i, int j) { return key[i] < key[j]; }, Java Arrays.sort on an Integer[] (stable for objects). Print the lines as they were given."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "Insertion sort that compares (year, month, day) and moves a file only past strictly newer ones, so equal dates keep their order. Correct, but about 4.5 · 10^8 steps for 3 · 10^4 files." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "Parse each date once into the key YYYY · 10^4 + MM · 100 + DD, then stable-sort the files by the key (or sort by key and then input position) and print the lines unchanged." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "dates-dry-run",
+      "kind": "dry-run",
+      "alt": "The 5 register lines are read and each date becomes a key: 20210312, 20191105, 20210312, 20200228 and 20210101. A stable sort orders the keys; the 2 files with 20210312, rk and dl, keep their input order. The shelf order is ab, mz, pq, rk, dl.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["date", "code", "key", "rows", "out"],
+        "steps": {
+          "parse": { "caption": "File {code}, opened {date}, gets the key {key}: year, then month, then day.", "focus": { "layer": "rows", "at": "len(rows) - 1" } },
+          "sort": { "caption": "Stable sort of the {len(rows)} files by key: oldest first, equal keys keep the register order.", "focus": { "layer": "rows", "at": "0" } },
+          "emit": { "caption": "Shelf place {len(out)}: {date} {code}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {len(out)} lines, oldest first." },
+        "view": [
+          { "id": "rows", "layer": "array", "label": "files (key, date, code)", "value": "rows" },
+          { "id": "vars", "layer": "vars", "names": ["date", "code", "key"] },
+          { "id": "out", "layer": "array", "label": "shelf so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sort n dates written DD-MM-YYYY, oldest first, equal dates in input order: the key, the sort, and the 3 traps?",
+    "back": "Parse once: key = YYYY · 10^4 + MM · 100 + DD. Stable sort by the key (C++ stable_sort with [&] reading key[i] < key[j]; Java Arrays.sort on Integer[], stable for objects), or sort by (key, position). O(n log n). Traps: sorting the text (day first), a key built day first, and std::sort without the position (not stable)."
+  },
+  "related": ["stable-roll-call", "event-schedule-sort"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Date ke hisaab se court files",
+      "statement": "Lucknow ki ek district court ka record room `n` case files ka register rakhta hai. Register ki har line me wo date hai jis din file khuli, Indian tareeke se `DD-MM-YYYY` likhi, aur file ka ek chhota code.\n\nNaye clerk ko files shelf par sabse purani se sabse nayi tak lagani hain. Ek hi din kai files khul sakti hain; unhe usi order me rehna hai jis order me wo register me hain. **Register ki lines shelf ke order me print karo: sabse purani date pehle, aur barabar dates input ke order me.**",
+      "input_format": "Pehli line me ek integer `n`, files ki ginti.\n\nAgli `n` lines me har line me ek date `DD-MM-YYYY` aur ek code hai, 1 space se alag.",
+      "output_format": "Register ki `n` lines print karo, har ek bilkul waisi jaisi di gayi, sabse purani date pehle; same date wali lines input ke order me.",
+      "constraints": "- `1 ≤ n ≤ 3 · 10^4`\n- har date `01-01-1900` se `31-12-2100` tak ki asli calendar date hai, day ke 2 digits, month ke 2 aur year ke 4\n- har code me 1 se 8 lowercase English letters hain; codes repeat ho sakte hain",
+      "statement_rules": {
+        "no_answer": "Har register ko order me lagaya ja sakta hai.",
+        "multiple_answers": "Alag dates ke beech date faisla karti hai, aur barabar dates ke beech input order, isliye order unique hai.",
+        "output_when_empty": "Kam se kam 1 file hamesha hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "File kitni purani hai, ye kaun zyada batata hai: day, month ya year? Jab DD-MM-YYYY ko text ki tarah compare karte ho to kaunsa hissa pehle check hota hai?",
+        "Har date ko 1 number me badlo jiska order samay ka order ho: year sabse zyada gine, phir month, phir day. Ye har file ke liye ek baar karo, comparator ke andar nahi.",
+        "key = YYYY · 10^4 + MM · 100 + DD. Key par stable sort karo: C++ stable_sort [&](int i, int j) { return key[i] < key[j]; } ke saath, Java Integer[] par Arrays.sort (objects ke liye stable). Lines waisi hi print karo jaisi di gayi."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Insertion sort jo (year, month, day) compare karta hai aur file ko sirf strictly nayi files ke aage le jaata hai, to barabar dates apna order rakhti hain. Sahi hai, par 3 · 10^4 files ke liye lagbhag 4.5 · 10^8 steps." },
+        { "name": "optimal", "summary": "Har date ko ek baar key YYYY · 10^4 + MM · 100 + DD me parse karo, phir files ko key se stable-sort karo (ya key aur phir input position se sort karo) aur lines bina badle print karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Pehle years 2019, 2020 aur 2021 faisla karte hain. 2021 me January March se pehle aata hai. rk aur dl dono 12-03-2021 ko khuli, to wo register ka order rakhti hain: rk pehle, bhale hi code se dl pehle aata hai." },
+            { "explanation": "June 2024 December 2024 se purana hai, aur dono January 2025 se purane hain. Text ki tarah padho to day pehle aata hai, aur order 01, 15, 31 hota: galat." },
+            { "explanation": "29-02-2000 01-03-2000 se 1 din pehle hai, bhale hi uska day number bada hai. 2000 aur 2024 leap years hain; 2100 nahi, to uski February 28th ko khatam hoti hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "dates-dry-run",
+          "alt": "Register ki 5 lines padhi jaati hain aur har date ek key ban jaati hai: 20210312, 20191105, 20210312, 20200228 aur 20210101. Stable sort keys ko order me lagata hai; 20210312 wali 2 files, rk aur dl, apna input order rakhti hain. Shelf order hai ab, mz, pq, rk, dl.",
+          "data": {
+            "steps": {
+              "parse": { "caption": "File {code}, {date} ko khuli, use key {key} milti hai: year, phir month, phir day." },
+              "sort": { "caption": "{len(rows)} files ka key se stable sort: sabse purani pehle, barabar keys register ka order rakhti hain." },
+              "emit": { "caption": "Shelf par jagah {len(out)}: {date} {code}." }
+            },
+            "end": { "caption": "{len(out)} lines print hui, sabse purani pehle." },
+            "view": [{ "id": "rows", "label": "files (key, date, code)" }, { "id": "out", "label": "ab tak shelf" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "DD-MM-YYYY me likhi n dates sort karo, sabse purani pehle, barabar dates input order me: key, sort, aur 3 jaal?",
+        "back": "Ek baar parse karo: key = YYYY · 10^4 + MM · 100 + DD. Key se stable sort karo (C++ stable_sort [&] ke saath jo key[i] < key[j] padhe; Java Integer[] par Arrays.sort, objects ke liye stable), ya (key, position) se sort karo. O(n log n). Jaal: text sort karna (day pehle), day pehle wali key, aur bina position ke std::sort (stable nahi)."
+      }
+    }
+  }
+}
