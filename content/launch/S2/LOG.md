@@ -4,10 +4,10 @@
 
 Resumed 29 Nov 2026, 18:01 UTC after the usage reset (stopped 15:00 UTC at five-hour 0.87).
 
-- Chapters done: 15 of 21 (functions-basics, math-with-functions, dohraao-functions, arrays-intro, scope-and-parameter-passing, structs-and-classes-basics, array-traversal-patterns, array-modification, frequency-arrays, two-d-arrays, dynamic-arrays, story-to-code, dohraao-arrays, characters-and-ascii, strings-basics); all 21 lessons are written and PASS
-- Problems done: 234 of 313 (validated and pushed)
+- Chapters done: 16 of 21 (functions-basics, math-with-functions, dohraao-functions, arrays-intro, scope-and-parameter-passing, structs-and-classes-basics, array-traversal-patterns, array-modification, frequency-arrays, two-d-arrays, dynamic-arrays, story-to-code, dohraao-arrays, characters-and-ascii, strings-basics, string-building-and-lines); all 21 lessons are written and PASS
+- Problems done: 240 of 313 (validated and pushed)
 - Validator: every committed item PASS (see the chapter rows; a few L1 editorials warn at 2,235-2,485 words, above the 85% floor)
-- Being written now: string-patterns 33-49, string-building-and-lines 51-62, dohraao-strings 64-78
+- Being written now: string-patterns 33-49, dohraao-strings 64-78
 - Not started: the three recursion chapters (problems only; their lessons are done)
 - For the owner to review: see "Owner review" at the bottom
 
@@ -74,7 +74,7 @@ Resumed 29 Nov 2026, 18:01 UTC after the usage reset (stopped 15:00 UTC at five-
 | 38 | characters-and-ascii | written, PASS | 14 / 14 | lesson PASS (10 code blocks, 2 hands-on, 7 quiz), 14 problems PASS | done |
 | 39 | strings-basics | written, PASS | 16 / 16 | lesson PASS (10 code blocks, 2 hands-on, 8 quiz), 16 problems PASS | done |
 | 40 | string-patterns | written, PASS | 9 / 17 | lesson PASS (10 code blocks, 2 hands-on, 7 quiz), 9 problems PASS | |
-| 41 | string-building-and-lines | written, PASS | 6 / 12 | lesson PASS (8 code blocks, 2 hands-on, 7 quiz), 6 problems PASS | |
+| 41 | string-building-and-lines | written, PASS | 12 / 12 | lesson PASS (8 code blocks, 2 hands-on, 7 quiz), 12 problems PASS | done |
 | 42 | dohraao-strings | written, PASS | 0 / 15 | lesson PASS (6 code blocks, 6 quiz, 6 Q&A; no hands-on, like dohraao-arrays) | |
 | 43 | recursion-intro | written, PASS | 0 / 18 | lesson PASS (12 code blocks, 2 hands-on, 8 quiz) | |
 | 44 | recursion-arrays-strings | written, PASS | 0 / 14 | lesson PASS (10 code blocks, 2 hands-on, 7 quiz) | |
@@ -97,6 +97,8 @@ None so far (S2 uses text and dry runs).
 - dohraao-arrays limits made smaller than first planned so every test stays under 900 KB: merge-attendance n, m ≤ 5·10^4; people-per-hour n ≤ 10^5; rotate-the-roster sum of n ≤ 5·10^4; bookshelf-queries q ≤ 3·10^4 (not 2·10^5).
 - characters-and-ascii: code-of-a-char and letter-positions overlap (both map letters to positions); the editorials differ, but the owner may want one swapped. Same for string-patterns count-vowels-consonants vs characters-and-ascii vowel-or-consonant.
 - string-patterns letters-to-make-anagram: total length ≤ 8·10^5 (not 10^6) to keep tests under 900 KB.
+- C++ wrong solutions that die by an uncaught exception (std::out_of_range) show up as WA in the validator, not RE; they use expect "FAIL" (starts-and-ends-with, column-of-words). The runner may want to report these as RE.
+- string-building-and-lines: the four L1 editorials are 2,228-2,350 words (above the 85% floor); build-the-staircase editorial names O(n^2) although the name is taught in S3.
 - `copy-before-sort-free` (scope chapter) was renamed `squares-on-a-copy` to match its title.
 - `solve()` is already written in the S2 starters as part of the I/O harness; only the helper functions are TODO. Change if the learner should write solve() too.
 - `buses-meet-again` has a C++ wrong solution that names its own `lcm` and so calls `std::lcm<int>`; it is caught only when C++ is compiled as C++17 or later (true on our runner).
