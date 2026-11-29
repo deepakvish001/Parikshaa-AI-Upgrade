@@ -1,0 +1,211 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "first-repeated-roll",
+  "version": 1,
+  "title": "First repeated roll",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays"], "patterns": ["frequency-array", "seen-array", "early-exit"], "extra": ["input-order", "out-of-bounds", "no-answer"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own exam hall story, statement, tests, solutions and editorial; finding the first repeat with a count array is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 81 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of scans.\n\nThe second line has `n` integers `r_1 r_2 ... r_n`: the roll numbers, in the order they were scanned.",
+  "output_format": "Print one integer: the first roll number that is scanned for the second time, or `-1` if no roll number repeats.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ r_i ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "r_i", "type": "int", "min": 1, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "ties": "Only one scan can be the earliest repeat, so there is never a tie: the answer is decided by the position of the second scan, not by the size of the roll number.",
+    "no_answer": "If every roll number is scanned only once, print -1.",
+    "output_when_empty": "There is always at least 1 scan. With 1 scan nothing can repeat, so the answer is -1."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-smallest-repeat.py" }, "expect": "WA", "why": "Counts every scan and then walks the boxes from 1 upward, so it prints the smallest repeated roll number instead of the first one to repeat." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-size-maxv.java" }, "expect": "RE", "why": "Makes 1000000 boxes (0 to 999999), so a scan of roll number 1000000 does cnt[1000000]++ and Java throws ArrayIndexOutOfBoundsException." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8\n52 41 23 17 9 41 23 17\n", "expected": "41\n", "explanation": "The first five scans are all new. Scan 6 is 41 again, the first repeat, so the answer is 41, even though 17 is a smaller roll number that also repeats later." },
+        { "input": "4\n1000000 1 999999 2\n", "expected": "-1\n", "explanation": "All four roll numbers are different, so no card is copied and the answer is -1. The roll number 1000000 is the biggest allowed and needs its own box." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5\n", "note": "one scan: nothing can repeat" },
+        { "input": "2\n7 7\n", "note": "two scans of the same roll" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1000000 1000000 1\n", "note": "the biggest roll number repeats at once" },
+        { "input": "2\n1 1000000\n", "note": "the smallest and the biggest roll, no repeat" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 1000000, "distinct"], [102, 100000, 1000000, "max"], [103, 100000, 1000000, "late"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n3 8 5 8 3\n", "note": "the first to repeat is not the smallest repeated" },
+        { "input": "6\n4 4 4 4 4 4\n", "note": "every scan is the same roll" },
+        { "input": "5\n9 1 2 3 9\n", "note": "the only repeat is the last scan" },
+        { "input": "4\n1 2 3 4\n", "note": "all different" },
+        { "input": "6\n10 20 30 20 10 10\n", "note": "two rolls repeat; 20 repeats first" },
+        { "input": "7\n6 5 4 3 2 1 6\n", "note": "the repeat of the first scan comes last" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 6, 10], [2, 8, 20], [3, 10, 1000000, "distinct"], [4, 9, 50, "trap"], [5, 12, 30, "trap"], [6, 7, 15, "late"], [7, 10, 5]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 1000000], [202, 100000, 1000000, "trap"], [203, 99999, 100000, "late"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, 1000000, "trap"], [302, 100000, 1000000, "max"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1000000 5 1000000\n", "note": "the biggest possible answer" },
+        { "input": "2\n1 1\n", "note": "the smallest possible answer" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Walk the scans in order. At each scan, you only need to know one thing: has this roll number been scanned before?",
+    "Keep a count array with one box per roll number. Add 1 to the box at each scan. The first scan that makes a box reach 2 is the answer. How many boxes does roll number 1000000 need?",
+    "Make 1000001 boxes (a global in C++, a static field in Java). In the loop: cnt[x]++, and if cnt[x] == 2, return x at once. If the loop ends, return -1."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(1) extra", "summary": "For each scan j, look back at every earlier scan i; the first j with an equal earlier roll is the answer. Correct, but 10^5 scans make about 5·10^9 checks in the worst case." },
+    { "name": "optimal", "time": "O(n)", "space": "O(10^6)", "summary": "A count array with 1000001 boxes. Walk the scans in order, do cnt[x]++, and stop at the first scan where cnt[x] becomes 2. Walking the input, not the boxes, keeps the input order." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "first-repeated-roll-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: the scans 52, 41, 23, 17 and 9 each put a 1 in their box. The sixth scan, 41, makes box 41 reach 2, and the function returns 41 at once.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["rolls", "i", "x", "times"],
+        "steps": {
+          "scan": { "caption": "rolls[{i}] = {x}, so cnt[{x}] is now {times}.", "focus": { "layer": "rolls", "at": "i" } },
+          "found": { "caption": "cnt[{x}] reached {times}: roll {x} is the first one scanned twice, so we return it at once.", "focus": { "layer": "rolls", "at": "i" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "rolls", "layer": "array", "label": "rolls (scan order)", "value": "rolls", "pointers": [{ "name": "i", "at": "i", "tone": "pen" }] },
+          { "id": "vars", "layer": "vars", "names": ["i", "x", "times"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "First value (in input order) that appears for the second time, values up to 10^6: what do you walk, when do you stop, and which two traps?",
+    "back": "cnt with 1000001 boxes (global/static). Walk the input: cnt[x]++; if cnt[x] == 2, return x; after the loop return -1. O(n). Traps: walking the boxes instead (gives the smallest repeat) and 1000000 boxes (cnt[1000000] out of range)."
+  },
+  "related": ["all-distinct-check", "missing-and-repeated", "longest-distinct-prefix"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pehla dohraya roll",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: scans ki ginti.\n\nDoosri line me `n` integers `r_1 r_2 ... r_n`: roll numbers, usi kram me jisme wo scan hue.",
+      "output_format": "Ek integer print karo: pehla roll number jo doosri baar scan hota hai, ya `-1` agar koi roll number nahi dohrata.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ r_i ≤ 10^6`",
+      "statement_rules": {
+        "ties": "Sabse pehla dohraav sirf ek scan ho sakta hai, isliye kabhi tie nahi hota: jawab doosre scan ki jagah se tay hota hai, roll number ke size se nahi.",
+        "no_answer": "Agar har roll number sirf ek baar scan hota hai, to -1 print karo.",
+        "output_when_empty": "Hamesha kam se kam 1 scan hota hai. 1 scan me kuch dohra nahi sakta, isliye jawab -1 hai."
+      },
+      "hints": [
+        "Scans ko kram se chalo. Har scan par sirf ek baat jaanni hai: kya ye roll number pehle scan ho chuka hai?",
+        "Har roll number ka ek box rakhne wala count array lo. Har scan par box me 1 jodo. Jo scan pehli baar kisi box ko 2 tak pahunchaye, wahi jawab hai. Roll number 1000000 ko kitne boxes chahiye?",
+        "1000001 boxes banao (C++ me global, Java me static field). Loop me: cnt[x]++, aur agar cnt[x] == 2, to turant x lautao. Loop khatam ho jaaye to -1 lautao."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har scan j ke liye, har pehle wale scan i ko peeche dekho; pehla j jiske barabar pehle ka roll mile, wahi jawab hai. Sahi hai, par 10^5 scans par worst case me lagbhag 5·10^9 checks." },
+        { "name": "optimal", "summary": "1000001 boxes wala count array. Scans ko kram se chalo, cnt[x]++ karo, aur pehle us scan par ruko jahan cnt[x] 2 ho jaaye. Boxes ki jagah input par chalne se input ka kram bana rehta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Pehle paanch scans sab naye hain. Scan 6 phir se 41 hai, pehla dohraav, isliye jawab 41 hai, jabki 17 ek chhota roll number hai jo baad me dohrata bhi hai." },
+            { "explanation": "Chaaron roll numbers alag hain, isliye koi card copy nahi hua aur jawab -1 hai. Roll number 1000000 sabse bada allowed hai aur use apna box chahiye." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "first-repeated-roll-dry-run",
+          "alt": "Pehla sample: scans 52, 41, 23, 17 aur 9 har ek apne box me 1 rakhte hain. Chhatha scan, 41, box 41 ko 2 tak pahunchata hai, aur function turant 41 lautata hai.",
+          "data": {
+            "steps": {
+              "scan": { "caption": "rolls[{i}] = {x}, isliye cnt[{x}] ab {times} hai." },
+              "found": { "caption": "cnt[{x}] {times} tak pahuncha: roll {x} pehla hai jo do baar scan hua, isliye hum use turant lautate hain." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Pehli value (input ke kram me) jo doosri baar aati hai, values 10^6 tak: kis par chaloge, kab rukoge, aur kaunse do jaal?",
+        "back": "cnt me 1000001 boxes (global/static). Input par chalo: cnt[x]++; agar cnt[x] == 2, to x lautao; loop ke baad -1 lautao. O(n). Jaal: boxes par chalna (sabse chhota dohraav deta hai) aur 1000000 boxes (cnt[1000000] range ke bahar)."
+      }
+    }
+  }
+}

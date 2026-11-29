@@ -1,0 +1,207 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "missing-ticket",
+  "version": 1,
+  "title": "Missing ticket",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "math"], "patterns": ["frequency-array", "seen-array", "sum-formula"], "extra": ["int-overflow", "off-by-one"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own raffle story, statement, tests, solutions and editorial; finding one missing number with a sum or a seen array is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 82 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of tickets that were printed.\n\nThe second line has `n − 1` different integers: the numbers on the stubs that were found, in any order.",
+  "output_format": "Print one integer: the ticket number from `1` to `n` that is not on any stub.",
+  "constraints": "- `2 ≤ n ≤ 10^5`\n- every stub number is between `1` and `n`, and all `n − 1` stub numbers are different",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 2, "max": 100000 },
+    { "name": "stub", "type": "int", "min": 1, "max": 100000 }
+  ],
+  "statement_rules": {
+    "multiple_answers": "Exactly one number from 1 to n is missing, so the answer is unique.",
+    "output_when_empty": "n is at least 2, so there is always at least 1 stub on the second line, and there is always exactly one missing ticket to print."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-sum.java" }, "expect": "WA", "why": "Computes n * (n + 1) / 2 and the stub sum in int, so from n = 46341 on the product wraps around before the division and the printed number is wrong (for every n up to 65535, and for many bigger n)." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-never-last.cpp" }, "expect": "WA", "why": "Searches the seen array only from 1 to n - 1, so when ticket n is the lost one nothing is found and it prints 0." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "7\n5 2 7 1 6 3\n", "expected": "4\n", "explanation": "Tickets 1 to 7 add up to 28. The stubs add up to 24. 28 - 24 = 4, and indeed 4 is the only number from 1 to 7 that is not on a stub." },
+        { "input": "5\n4 1 3 2\n", "expected": "5\n", "explanation": "The lost ticket is the last one, 5. Tickets 1 to 5 add up to 15, the stubs to 10, and 15 - 10 = 5." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n1\n", "note": "two tickets, the last is lost" },
+        { "input": "2\n2\n", "note": "two tickets, the first is lost" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 100000, "last"], [102, 100000, "first"], [103, 100000], [104, 60000, "last"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "6\n1 2 3 4 5\n", "note": "stubs in order, ticket n lost" },
+        { "input": "6\n6 5 4 3 2\n", "note": "stubs in reverse order, ticket 1 lost" },
+        { "input": "4\n4 3 1\n", "note": "a ticket in the middle is lost" },
+        { "input": "10\n10 9 8 7 6 5 4 3 1\n", "note": "ticket 2 lost, stubs almost reversed" },
+        { "input": "3\n3 2\n", "note": "three tickets, the first lost" },
+        { "input": "8\n8 1 7 2 6 3 5\n", "note": "stubs from both ends, the middle lost" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5], [2, 9], [3, 12, "last"], [4, 10, "first"], [5, 15], [6, 20, "sorted"], [7, 8, "last"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000], [202, 99999, "sorted"], [203, 65536]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, "last"], [302, 46341], [303, 50000, "last"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n2 3 4 5\n", "note": "the smallest answer, 1" },
+        { "input": "9\n1 2 3 4 5 6 7 8\n", "note": "the answer is n" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "You know exactly which numbers should be there: 1, 2, ..., n. Can you compare what should be there with what is there?",
+    "Way 1: a seen array, mark each stub, then walk 1 to n and find the unmarked box. Way 2: the sum 1 + 2 + ... + n is n(n + 1) / 2; what do you get if you take away the sum of the stubs?",
+    "missing = n(n + 1) / 2 - (sum of stubs). For n = 10^5 the sum is about 5·10^9, more than an int holds, so use long long in C++ and long in Java, and cast before you multiply."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(1) extra", "summary": "For each t from 1 to n, search all stubs for t; the first t not found is the answer. Correct, but about 5·10^9 comparisons for n = 10^5." },
+    { "name": "better", "time": "O(n)", "space": "O(n)", "summary": "A seen array with n + 1 boxes: mark every stub, then walk t = 1..n (including n) and return the first box still 0." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1) extra", "summary": "missing = n(n + 1) / 2 minus the sum of the stubs, both in 64-bit. One pass, no extra array." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "missing-ticket-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: expected is 28. The six stubs are added one by one, and total grows 5, 7, 14, 15, 21, 24. Then 28 - 24 gives the missing ticket 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["tickets", "i", "total", "expected", "missing"],
+        "steps": {
+          "add": { "caption": "Add stub {tickets[i]}: total is now {total}.", "focus": { "layer": "tickets", "at": "i" } },
+          "result": { "caption": "expected - total = {expected} - {total} = {missing}: the lost ticket.", "focus": { "layer": "vars", "at": "'missing'" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "tickets", "layer": "array", "label": "tickets (stubs found)", "value": "tickets", "pointers": [{ "name": "i", "at": "i", "tone": "pen", "steps": ["add"] }] },
+          { "id": "vars", "layer": "vars", "names": ["expected", "total", "missing"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n - 1 different numbers from 1..n, find the missing one: two ways, and which two traps?",
+    "back": "Sum: n(n + 1) / 2 minus the sum, in 64-bit, O(1) extra. Seen array: mark, then walk 1..n, O(n) extra. Traps: int sums (wrap from n = 46341) and a search that stops at n - 1 (misses ticket n)."
+  },
+  "related": ["missing-and-repeated", "first-repeated-roll", "all-distinct-check"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gayab ticket",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: kitne tickets chhaape gaye.\n\nDoosri line me `n − 1` alag integers: jo stubs mile unke numbers, kisi bhi kram me.",
+      "output_format": "Ek integer print karo: `1` se `n` tak ka wo ticket number jo kisi stub par nahi hai.",
+      "constraints": "- `2 ≤ n ≤ 10^5`\n- har stub number `1` aur `n` ke beech hai, aur saare `n − 1` stub numbers alag hain",
+      "statement_rules": {
+        "multiple_answers": "1 se n tak theek ek number gayab hai, isliye jawab ek hi hai.",
+        "output_when_empty": "n kam se kam 2 hai, isliye doosri line par hamesha kam se kam 1 stub hota hai, aur print karne ke liye hamesha theek ek gayab ticket hota hai."
+      },
+      "hints": [
+        "Tumhe theek pata hai ki kaunse numbers hone chahiye: 1, 2, ..., n. Kya jo hona chahiye aur jo hai, unki tulna kar sakte ho?",
+        "Tareeka 1: ek seen array, har stub mark karo, phir 1 se n tak chalo aur bina mark wala box dhoondho. Tareeka 2: jod 1 + 2 + ... + n = n(n + 1) / 2 hai; isme se stubs ka jod ghataoge to kya milega?",
+        "missing = n(n + 1) / 2 - (stubs ka jod). n = 10^5 par jod lagbhag 5·10^9 hai, int ki hadd se zyada, isliye C++ me long long aur Java me long lo, aur guna karne se pehle cast karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har t ke liye 1 se n tak, saare stubs me t dhoondho; pehla t jo na mile wahi jawab hai. Sahi hai, par n = 10^5 par lagbhag 5·10^9 tulna." },
+        { "name": "better", "summary": "n + 1 boxes wala seen array: har stub mark karo, phir t = 1..n (n bhi shaamil) chalo aur pehla box lautao jo ab bhi 0 ho." },
+        { "name": "optimal", "summary": "missing = n(n + 1) / 2 me se stubs ka jod, dono 64-bit me. Ek pass, koi extra array nahi." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Tickets 1 se 7 ka jod 28 hai. Stubs ka jod 24 hai. 28 - 24 = 4, aur sach me 4 hi 1 se 7 me wo akela number hai jo kisi stub par nahi." },
+            { "explanation": "Khoya ticket aakhri wala, 5, hai. Tickets 1 se 5 ka jod 15 hai, stubs ka 10, aur 15 - 10 = 5." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "missing-ticket-dry-run",
+          "alt": "Pehla sample: expected 28 hai. Chhah stubs ek-ek karke jude, aur total 5, 7, 14, 15, 21, 24 hota jaata hai. Phir 28 - 24 se gayab ticket 4 milta hai.",
+          "data": {
+            "steps": {
+              "add": { "caption": "Stub {tickets[i]} jodo: total ab {total} hai." },
+              "result": { "caption": "expected - total = {expected} - {total} = {missing}: khoya hua ticket." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "1..n me se n - 1 alag numbers, gayab wala dhoondho: do tareeke, aur kaunse do jaal?",
+        "back": "Jod: n(n + 1) / 2 me se jod, 64-bit me, O(1) extra. Seen array: mark karo, phir 1..n chalo, O(n) extra. Jaal: int jod (n = 46341 se wrap) aur n - 1 par rukne wali search (ticket n chhoot jaata hai)."
+      }
+    }
+  }
+}
