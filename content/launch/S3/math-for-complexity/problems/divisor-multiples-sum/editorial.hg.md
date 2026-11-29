@@ -11,7 +11,7 @@ Output:
 1 2 2 3 2 4
 ```
 
-Har ghar 1 mithai bhejta hai, to ghar `j` ko apne har divisor se 1 mithai milti hai. Ghar 1 ka 1 divisor hai. Ghar 2, 3 aur 5 ke 2-2 hain (1 aur khud). Ghar 4 ke 3 hain (1, 2, 4). Ghar 6 ke 4 hain (1, 2, 3, 6).
+Har ghar 1 mithai bhejta hai, to ghar `j` ko apne har divisor se 1 mithai milti hai. Ghar 1 ka 1 divisor hai. Ghar 2, 3 aur 5 me har ek ke 2 hain (1 aur khud). Ghar 4 ke 3 hain (1, 2, 4). Ghar 6 ke 4 hain (1, 2, 3, 6).
 
 ## Samasya samjho
 
