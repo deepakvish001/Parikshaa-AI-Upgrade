@@ -86,13 +86,17 @@ for j from 1 to n:
 
 This is clearly correct: it tests every possible divisor. Now let's count the steps. For house j, the inner loop runs j times. So the total is 1 + 2 + … + n = n(n + 1) / 2. For n = 10^5 that is 5000050000, about 5 · 10^9 tests, and each test has a division (the `%`), which is one of the slower simple operations.
 
-At about 10^9 simple steps per second, that is at least 5 seconds in C++, and more like 10 with the divisions. In Python it would take many minutes. The time limit is 1 second. So the brute force is correct but too slow. We will still use it to check the fast solution on small tests.
+At about 10^9 simple steps per second, that is at least 5 seconds in C++, and more like 10 with the divisions. In Python it would take many minutes. The time limit is 1 second. You might try a small fix: no divisor of j except j itself is above j / 2, so the inner loop could stop at j / 2 and then add a_j. That halves the work to about 2.5 · 10^9 tests, which is still far too many. Halving an n^2 loop leaves an n^2 loop.
+
+So the brute force is correct but too slow. We will still use it to check the fast solution on small tests.
 
 > **Note:** "For every pair (i, j) with i ≤ j" is the sign of an n^2 / 2 loop. When n is 10^5, that pattern alone tells you the idea is too slow, before you write any code.
 
 ### Better: divisors up to √j
 
 There is a classic speed-up from house j's side. Divisors come in pairs: if i divides j, so does j / i, and one of the two is at most √j. So we only need to test i from 1 to √j, and each hit gives us 2 divisors, i and j / i.
+
+For example, take j = 36. We test i = 1, 2, 3, 4, 5, 6 and find the pairs (1, 36), (2, 18), (3, 12), (4, 9) and (6, 6). That is 6 tests instead of 36, and it finds all 9 divisors: 1, 2, 3, 4, 6, 9, 12, 18 and 36. Notice the last pair. 6 appears on both sides, so it must be counted once.
 
 The total number of tests is about √1 + √2 + … + √n, which is about (2/3) · n · √n. For n = 10^5 that is about 2.1 · 10^7. That passes easily in C++ and Java.
 
@@ -111,6 +115,16 @@ for i from 1 to n:
         b[j] = b[j] + a[i]
 ```
 
+Let's walk Example 2, with a = 3 0 2 5 1, house by house:
+
+- House 1 sends 3 to houses 1, 2, 3, 4, 5. Now b = 3 3 3 3 3.
+- House 2 sends 0 to houses 2 and 4. Nothing changes.
+- House 3 sends 2 to house 3. Now b_3 = 5.
+- House 4 sends 5 to house 4. Now b_4 = 8.
+- House 5 sends 1 to house 5. Now b_5 = 4.
+
+The result is `3 3 5 8 4`, the same as before. We never asked "does i divide j?" even once.
+
 There are no divisions and no wasted tests. Every step of the inner loop is a real delivery: it adds a box to a house that should get it. And every box that should be delivered is delivered exactly once, because each pair (i, j) with i dividing j appears exactly once, in the loop of i.
 
 **How many steps is that?** House i sends to the multiples i, 2i, …, up to n. There are ⌊n / i⌋ of them. So the total number of steps is:
@@ -119,9 +133,11 @@ There are no divisions and no wasted tests. Every step of the inner loop is a re
 n/1 + n/2 + n/3 + ... + n/n
 ```
 
-(each term rounded down). For n = 10, that is 10 + 5 + 3 + 2 + 2 + 1 + 1 + 1 + 1 + 1 = 27 steps. Compare that with 55 steps for the brute force at n = 10. The gap grows quickly with n.
+(each term rounded down). Rounding down only makes each term smaller, so the sum without rounding is an upper bound. For n = 10, that is 10 + 5 + 3 + 2 + 2 + 1 + 1 + 1 + 1 + 1 = 27 steps. Compare that with 55 steps for the brute force at n = 10. The gap grows quickly with n.
 
 Take n out of the sum: it is at most n · (1 + 1/2 + 1/3 + … + 1/n). The sum in brackets is called the **harmonic sum**, H_n. How big is it? Here are two ways to see that it grows like log n.
+
+There is a nice way to read this number. Every step is one pair (i, j) where i divides j. So the same count is also d(1) + d(2) + … + d(n), where d(j) is the number of divisors of j. For n = 6, Example 1 gives 1 + 2 + 2 + 3 + 2 + 4 = 14, and the harmonic count gives 6 + 3 + 2 + 1 + 1 + 1 = 14 too. Counting the same pairs from 2 sides gives the same total.
 
 **Proof 1: group the terms.** Put the terms in groups by powers of two:
 
@@ -182,7 +198,7 @@ Interesting observations:
 
 - **Turning the question around changed the cost.** Asking "who divides me?" needs tests. Asking "whom do I reach?" needs none.
 - **The harmonic sum is small.** 1 + 1/2 + … + 1/n grows like ln n, so even a million terms add up to only about 14.4.
-- **Big houses do little work.** Every house above n / 2 sends only to itself. Most of the work is done by the first few houses.
+- **Big houses do little work.** Every house above n / 2 sends only to itself. Most of the work is done by the first few houses. For n = 10^5, houses 1 to 10 alone make about 2.9 · 10^5 of the 1166750 deliveries, a quarter of all the work.
 
 How we tested it:
 
@@ -205,6 +221,7 @@ Interview follow-ups:
 - **What if each house sends to its divisors instead of its multiples?** Then b_i is the sum of a_j over all multiples j of i. The same harmonic loop works: for each i, walk j = i, 2i, 3i, … and add a[j] into b[i]. The cost is the same, about n ln n.
 - **What if you only need the number of divisors of every number up to n?** Set every a_i to 1. That is Example 1.
 - **What if n were 10^7?** The harmonic loop takes about 10^7 · 17 ≈ 1.7 · 10^8 steps. That is still fine in C++, but the arrays now hold 10^7 numbers each, so memory starts to matter: two `int` arrays take about 80 MB.
+- **What if, after building b, there are many questions "what is b_l + … + b_r?"** Build prefix sums of b once, in O(n). Then each question is one subtraction. The harmonic loop runs only once, at the start.
 - **Where else does this shape show up?** In the sieve of Eratosthenes, which crosses out the multiples of each prime. It is even cheaper than n ln n, because it only walks the multiples of primes.
 
 **Revision card:** b_j = sum of a_i over divisors i of j; push from senders: for i, for j = i, 2i, … ≤ n, b[j] += a[i]; steps n/1 + … + n/n ≤ n(1 + ln n) ≈ 1.2 · 10^6; start at j = i, not 2i.
