@@ -1,0 +1,6 @@
+- **"So many error lines, my code is hopeless."** Usually one small mistake makes all of them. Fix the first one and compile again.
+- **"The error is exactly on the line it names."** Often it is on the line just above, especially a missing `;` or `}`.
+- **"WA means my idea is wrong."** Very often the idea is right and the format is off: a missing space, a swapped line, a capital letter.
+- **"I fixed the crash by removing the division."** Removing the line hides the error and breaks the answer. Find why the value was zero.
+- **"Debug prints can stay, they are harmless."** A debug line on `cout` or `System.out` is part of your output and makes it wrong. Use the error stream, and delete debug lines before submitting.
+- **Changing many things at once.** Change one thing, run, and see what happened. Otherwise you will not know which change fixed it, or which one broke something new.

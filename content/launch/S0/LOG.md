@@ -9,7 +9,7 @@ Branch `claude/learn-v2-content-s0s1`. Target: 5 chapters, 32 problems (all L0),
 | 1 | `how-to-learn-coding` | ✅ en + hi-Latn, ~2,100 words en, 5 MCQ, 1 worked example (C++ + Java, runnable) | 0 / 0 | PASS | 0 errors, 0 warnings | No problems by design (DSA-CP §5a) |
 | 2 | `what-is-a-program` | ✅ en + hi-Latn, ~1,970 words en, 9 MCQ, 3 worked examples (C++ + Java, runnable), authored dry-run (frames@1, checked against block 5/2), 2 hands-on (C++, Java) | 0 / 0 | PASS | 0 errors, 0 warnings | No problems by design |
 | 3 | `hello-world-in-studio` | ✅ en + hi-Latn, ~1,920 words en, 7 MCQ, 4 worked examples, frames@1 dry run (block 8/0), 2 hands-on | 12 / 12 (A 4, B 5, C 2, D 1) | PASS 13/13 (`--mutate`: 0 mutants, references have no mutable operators) | 0 errors, 0 warnings | Trace visuals have 3–4 steps (print problems are short; F2 hard min 3) |
-| 4 | `errors-are-friends` | ⬜ | 0 / 10 | | | |
+| 4 | `errors-are-friends` | ✅ en + hi-Latn, ~2,030 words en, 7 MCQ, 4 worked examples, frames@1 dry run, 2 hands-on (fix a WA bug) | 10 / 10 (A 3, B 5, C 1, D 1) | PASS 11/11 | 0 errors, 0 warnings | Fix-the-bug: starters compile and carry the bug (gate 7 needs a compiling starter, so no compile-error starters; CE is taught in the lesson and the quiz) |
 | 5 | `exact-output-format` | ⬜ | 0 / 10 | | | |
 
 ## For the coordinating session (claude/learn-v2)
@@ -28,6 +28,8 @@ Branch `claude/learn-v2-content-s0s1`. Target: 5 chapters, 32 problems (all L0),
 - `ascii-house-sign` shows the 6-line drawing in its statement as a fenced block, with `hhh` where the digits go. That block is the output format, not an example.
 - `register-name-order`: the C++ variable is `reg`, because `register` is a C++ keyword.
 - Some stories use real place names (Indore, Bhopal, Kanpur, Jaipur, Prayagraj, Bina Junction, Sinnar). All shops, schools and people are made up.
+
+- `tiffin-share-zero-divide`: on the runner (`--runner` unsafe-none), the C and C++ starters that divide by 0 come back as **WA, not RE**, although locally they die of SIGFPE (`Floating point exception`, exit 136). The runner maps a signal to `runtime_error` (execute.ts `failure`), so the meter wrapper may lose the SIGFPE. Their `expect` is `FAIL` for now. **For the platform:** check how the runner reports SIGFPE. If learners see WA for a division by zero in C++, the lesson's line "C++ stops with Floating point exception" will confuse them in the Studio.
 
 ## Pictures needed
 

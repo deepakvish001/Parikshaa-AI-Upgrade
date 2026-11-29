@@ -1,0 +1,6 @@
+- **CE**: niyam toota, kuch nahi chalta. Pehli `error:` line padho: file, line, kaaran. Upar wali line bhi dekho.
+- **RE**: program chalte waqt rukta hai. Abhi iska matlab zero se bhaag; dhoondho kaunsi value zero thi aur kyun.
+- **WA**: error nahi, galat output. Apna output expected se line-by-line, phir character-by-character milao.
+- **Java**: exception ki kism, detail aur `at Main.main(Main.java:N)` batate hain kya aur kahan.
+- **Debug print**: variables `cerr` ya `System.err` par chhapo, haath ke kaam se milao, phir debug lines hatao.
+- Ek baar me ek cheez badlo, aur har galti diary me likho.
