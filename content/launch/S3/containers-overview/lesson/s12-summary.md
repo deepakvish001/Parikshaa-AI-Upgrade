@@ -1,6 +1,0 @@
-- **Containers:** tested tools that hold values and promise a cost for each operation. Choose by those costs.
-- **`vector` / `ArrayList`:** 1 block, size and capacity. `[i]` O(1); back amortised O(1) because capacity grows by a factor (GCC doubles; `ArrayList` about 1.5 times); front and middle O(n). `reserve(n)` sets room, not size.
-- **`deque` / `ArrayDeque`:** O(1) at both ends (Java: amortised). C++ `deque` has `[i]`; `ArrayDeque` has no index and no `null`. Not `Stack`, not `LinkedList`.
-- **Fixed size:** `array<T, N>`, `int[]`. In Java, `int[]` starts at 0 and `Integer[]` at `null`.
-- **Pairs:** C++ `pair` and `tuple` compare lexicographically; unpack with `auto [a, b]`; `emplace_back` builds in place. Java: `record`, or `int[]` / `long[]` when no names or map keys are needed.
-- **Iterating:** range-for and for-each are for reading. Never change the size while looping: ConcurrentModificationException in Java, undefined behaviour in C++. Use `it = v.erase(it)`, `it.remove()`, `remove_if` or `removeIf`.
