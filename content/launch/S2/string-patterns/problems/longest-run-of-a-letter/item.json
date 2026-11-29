@@ -1,0 +1,211 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "longest-run-of-a-letter",
+  "version": 1,
+  "title": "Longest run of a letter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["strings"], "patterns": ["run-length", "two-indices", "running-max"], "extra": ["last-run", "tie-break"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own sticky keyboard story, statement, tests, solutions and editorial; the longest run of one letter is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Strings and characters", "position": 43 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of words.\n\nEach of the next `t` lines has one word of small English letters.",
+  "output_format": "Print `t` lines. Line `k` has the letter of the longest run in word `k`, one space, and the length of that run. On a tie in length, use the run that comes first.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- every word has 1 to `10^5` letters, all from `a` to `z`\n- all words together have at most `2·10^5` letters",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "word length", "type": "int", "min": 1, "max": 100000 },
+    { "name": "sum of word lengths", "type": "int", "min": 1, "max": 200000 }
+  ],
+  "statement_rules": {
+    "ties": "If two or more runs share the longest length, print the letter of the one that starts first. The same letter in two places makes two different runs.",
+    "output_when_empty": "Every word has at least 1 letter, so the longest run has length at least 1. A word of 1 letter prints that letter and 1."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-forgets-last-run.cpp" }, "expect": "WA", "why": "Compares a run with the best only when a different letter arrives and has no check after the loop, so the last run of the word is never compared." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-ties-last.py" }, "expect": "WA", "why": "Uses >= instead of >, so a later run of the same length takes over and the last longest run wins a tie." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-reset-to-zero.java" }, "expect": "WA", "why": "Sets the counter to 0 instead of 1 when a new run starts, so every run after the first is counted one short." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "2\ncoffee\nbaaa\n", "expected": "f 2\na 3\n", "explanation": "coffee has the runs c, o, ff and ee. ff and ee both have length 2, and ff comes first, so f 2. In baaa the longest run, aaa, is at the very end of the word." },
+        { "input": "3\nbookkeeper\nx\nhmmmmmm\n", "expected": "o 2\nx 1\nm 6\n", "explanation": "bookkeeper has three runs of length 2, oo, kk and ee; the first one wins, so o 2. x is one run of length 1. hmmmmmm ends with a run of six m." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nq\n", "note": "one letter: one run of length 1" },
+        { "input": "1\nzz\n", "note": "two equal letters: one run of 2 at the end" },
+        { "input": "1\nab\n", "note": "two different letters: a tie of length 1, the first wins" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n", "note": "the whole word is one run" }
+      ],
+      "gen": "gen",
+      "args": [[101, 2, 100000, 100000, "same"], [102, 2, 100000, 100000, "distinct"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\naabaa\n", "note": "the same letter in two separate runs of equal length" },
+        { "input": "1\nabc\n", "note": "every run has length 1: >= prints the last letter" },
+        { "input": "1\nppqqrrr\n", "note": "the longest run is the last one" },
+        { "input": "1\nyyyzzz\n", "note": "a tie between the only two runs" },
+        { "input": "1\nmnnooo\n", "note": "runs of 1, 2 and 3: resetting to 0 counts them one short" },
+        { "input": "2\nkiwi\nlollipop\n", "note": "short words with a tie and a run of 2 inside" },
+        { "input": "1\nbaaab\n", "note": "the longest run is in the middle" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 6, 1, 8], [2, 8, 3, 12, "runs"], [3, 6, 6, 15, "tie"], [4, 6, 4, 12, "lastlong"], [5, 5, 3, 9, "distinct"], [6, 10, 1, 20]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 10000, 1, 20], [202, 150, 500, 1300, "runs"], [203, 600, 50, 300, "tie"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 2000, 5, 100, "lastlong"], [302, 2000, 6, 100, "tie"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\nz\nzzzzzzzzzzzz\n", "note": "the length 1 and a length of two digits, 12" },
+        { "input": "1\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n", "note": "a length of four digits, 1000" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Cut the word into runs of the same letter, like in compression. For each run you know its letter and its length. What do you keep from run to run?",
+    "Use two indices: i where a run starts, and j that moves while w[j] == w[i]. The run has length j - i. Then set i = j for the next run.",
+    "Compare every run with the best right after j stops, inside the loop, so the last run is compared too. Use strict >, so a later run of the same length does not take over."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(1)", "summary": "Try every index as the start of a run and walk forward while the letter stays the same; keep the longest with a strict >. Correct, but a word of one letter makes it about n * n / 2 steps." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1)", "summary": "The run loop from compression: i at the start, j moves while the letter is the same, the run has length j - i, then i = j. Compare each run with the best inside the loop with a strict >." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "longest-run-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, run by run: coffee splits into c, o, ff and ee, the best becomes f 2 and the equal run ee does not take over; baaa splits into b and aaa, and the last run gives a 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["w", "i", "j", "length", "best_ch", "best_len", "answer", "out"],
+        "steps": {
+          "run": { "caption": "The run of {w[i]} goes from index {i} to index {j - 1}, so its length is {length}. Best before this run: {best_ch} {best_len}.", "focus": { "layer": "vars", "at": "'length'" } },
+          "print": { "caption": "longestRun returned {answer}, and it is printed.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["w", "i", "j", "length", "best_ch", "best_len", "answer"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Longest run of one letter in a word, the first run on a tie: which loop, where do you compare, and which traps?",
+    "back": "The compression loop: i at the run start, j moves while w[j] == w[i], length j - i, then i = j. Compare inside the loop with strict >. O(n). Traps: comparing only when a new letter arrives (last run lost), >= (last run wins a tie), resetting a counter to 0."
+  },
+  "related": ["compress-runs", "expand-compressed", "palindrome-word"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek letter ki sabse lambi run",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: words ki ginti.\n\nAgli `t` lines me har line me small English letters ka ek word hai.",
+      "output_format": "`t` lines print karo. Line `k` me word `k` ki sabse lambi run ka letter, ek space, aur us run ki length. Length me tie ho to jo run pehle aati hai wo lo.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- har word me 1 se `10^5` letters hain, sab `a` se `z` tak\n- saare words milakar zyada se zyada `2·10^5` letters",
+      "statement_rules": {
+        "ties": "Agar do ya zyada runs ki length sabse lambi aur barabar ho, to jo pehle shuru hoti hai uska letter print karo. Do jagah ka same letter do alag runs banata hai.",
+        "output_when_empty": "Har word me kam se kam 1 letter hai, isliye sabse lambi run ki length kam se kam 1 hai. 1 letter ka word wahi letter aur 1 print karta hai."
+      },
+      "hints": [
+        "Word ko same letter ki runs me kaato, jaise compression me. Har run ka letter aur length pata hai. Ek run se doosri tak kya yaad rakhoge?",
+        "Do indices lo: i jahan run shuru hoti hai, aur j jo tab tak chalta hai jab tak w[j] == w[i]. Run ki length j - i hai. Phir agli run ke liye i = j karo.",
+        "j rukte hi har run ko best se compare karo, loop ke andar, taaki aakhri run bhi compare ho. Strict > lo, taaki same length ki baad wali run jagah na le."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har index ko run ki shuruaat maan kar aazmao aur jab tak letter same rahe aage chalo; strict > ke saath sabse lambi rakho. Sahi hai, par ek hi letter ka word ise lagbhag n * n / 2 kadam bana deta hai." },
+        { "name": "optimal", "summary": "Compression wala run loop: i shuru par, j tab tak chalta hai jab tak letter same hai, run ki length j - i, phir i = j. Har run ko loop ke andar strict > se best se compare karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "coffee ki runs hain c, o, ff aur ee. ff aur ee dono ki length 2 hai, aur ff pehle aati hai, to f 2. baaa me sabse lambi run, aaa, word ke bilkul end me hai." },
+            { "explanation": "bookkeeper me length 2 ki teen runs hain, oo, kk aur ee; pehli jeetti hai, to o 2. x length 1 ki ek run hai. hmmmmmm chhe m ki run par khatam hota hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "longest-run-dry-run",
+          "alt": "Pehla sample, run-dar-run: coffee c, o, ff aur ee me bantta hai, best f 2 banta hai aur barabar run ee jagah nahi leti; baaa b aur aaa me bantta hai, aur aakhri run a 3 deti hai.",
+          "data": {
+            "steps": {
+              "run": { "caption": "{w[i]} ki run index {i} se index {j - 1} tak hai, to uski length {length} hai. Is run se pehle best: {best_ch} {best_len}." },
+              "print": { "caption": "longestRun ne {answer} lautaya, aur wo print hua." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Word me ek letter ki sabse lambi run, tie par pehli run: kaunsa loop, compare kahan karoge, aur kaunse jaal?",
+        "back": "Compression wala loop: i run ke shuru par, j tab tak chalta hai jab tak w[j] == w[i], length j - i, phir i = j. Loop ke andar strict > se compare karo. O(n). Jaal: sirf naya letter aane par compare (aakhri run chhoot jaati hai), >= (tie par aakhri run jeetti hai), counter ko 0 par reset."
+      }
+    }
+  }
+}

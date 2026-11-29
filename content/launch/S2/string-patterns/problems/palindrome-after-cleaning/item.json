@@ -1,0 +1,212 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "palindrome-after-cleaning",
+  "version": 1,
+  "title": "Palindrome after cleaning",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["strings"], "patterns": ["two-pointers", "skip-characters", "case-folding"], "extra": ["full-line-input", "digits-count", "no-extra-string"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own radio quiz story, statement, tests, solutions and editorial; checking a palindrome while skipping punctuation is a basic idea, the words, the sample lines and the examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Strings and characters", "position": 46 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of lines to check.\n\nEach of the next `t` lines is one full line of text: letters (small and capital), digits, spaces and punctuation. Read each line whole, spaces included.",
+  "output_format": "Print `t` lines. Line `k` is `YES` if line `k` reads the same from both ends after you keep only its letters and digits and treat a capital and its small letter as equal, and `NO` otherwise.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- every line has 1 to `10^5` characters, and all lines together have at most `5·10^5`\n- every character is a printable one: a letter, a digit, a space or a punctuation mark (codes 32 to 126)\n- a line does not start or end with a space",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "line length", "type": "int", "min": 1, "max": 100000, "note": "letters, digits, spaces and punctuation; no space at either end" },
+    { "name": "sum of line lengths", "type": "int", "min": 1, "max": 500000 }
+  ],
+  "statement_rules": {
+    "case": "Digits are kept and must match too: 1a2 is NO. A capital and its small letter are equal: Aa is YES.",
+    "output_when_empty": "A line with no letters and no digits, like .,!?, has nothing left after cleaning, and an empty text reads the same both ways, so print YES."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-keeps-case.cpp" }, "expect": "WA", "why": "Skips spaces and punctuation but compares the characters as they are, so a capital never matches its small letter and Top spot! says NO." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-drops-digits.py" }, "expect": "WA", "why": "Keeps only letters and throws digits away with the punctuation, so Rotor 2 becomes rotor and says YES." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-skips-only-spaces.java" }, "expect": "WA", "why": "Skips only spaces, so commas, dots and other punctuation are compared like letters and Top spot! says NO." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "2\nTop spot!\nRotor 2\n", "expected": "YES\nNO\n", "explanation": "Top spot! keeps the letters topspot after cleaning, with T and t equal, and topspot reads the same both ways. Rotor 2 keeps rotor2: the digit 2 stays, and r at the start does not match 2 at the end, so NO." },
+        { "input": "3\n.,!?\nNitin, 11 nitin\nA man in Delhi\n", "expected": "YES\nYES\nNO\n", "explanation": "The first line has no letters or digits, so nothing is left and the answer is YES. Nitin, 11 nitin cleans to nitin11nitin, which reads the same both ways. A man in Delhi cleans to amanindelhi, and a does not match i." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\na\n", "note": "one letter" },
+        { "input": "1\n!\n", "note": "one punctuation mark: nothing left, YES" },
+        { "input": "1\nab\n", "note": "two different letters" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nZz\n", "note": "two characters that differ only in case" }
+      ],
+      "gen": "gen",
+      "args": [[101, 5, 100000, 100000, "pal"], [102, 10000, 1, 50, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nAa\n", "note": "a capital and its small letter" },
+        { "input": "1\n1a2\n", "note": "digits that do not match: dropping digits says YES" },
+        { "input": "1\nab,ba.\n", "note": "punctuation on one side only" },
+        { "input": "1\n12321\n", "note": "digits only" },
+        { "input": "1\n;;a;;b;;\n", "note": "punctuation all around two different letters" },
+        { "input": "2\nx.y\nx.x\n", "note": "a dot in the middle" },
+        { "input": "1\n0P\n", "note": "a digit and a letter: dropping digits leaves P alone" },
+        { "input": "1\nPa1, 1-ap!\n", "note": "a palindrome with digits inside and a capital at one end" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 6, 1, 8, "pal"], [2, 6, 2, 10, "near"], [3, 5, 3, 12, "digitbreak"], [4, 6, 2, 10, "caseonly"], [5, 4, 1, 6, "junk"], [6, 8, 1, 10, "random"], [7, 6, 5, 20, "pal"], [8, 6, 5, 20, "near"], [9, 5, 4, 15, "digitbreak"], [10, 6, 3, 16, "caseonly"], [11, 10, 1, 3, "random"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 5, 99000, 100000, "near"], [202, 1000, 400, 500, "caseonly"], [203, 50, 9000, 10000, "pal"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 5, 99000, 100000, "digitbreak"], [302, 2000, 50, 200, "caseonly"], [303, 2000, 50, 200, "pal"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n.\n??\nA\n", "note": "the shortest lines, all YES" },
+        { "input": "2\n1 2\nab\n", "note": "short lines that are both NO" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Start from the plain palindrome check with i at the left end and j at the right end. What should happen when one of them stands on a space or a comma?",
+    "A side that stands on a character that is not a letter or a digit moves on by itself, and the other side waits. Only when both stand on letters or digits do you compare.",
+    "Compare the two characters after turning capitals into small letters (ch - 'A' + 'a'). Digits stay as they are and must match too. A mismatch means NO; when i and j meet, the answer is YES."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(n)", "summary": "Build a cleaned copy with only the letters and digits, all small, then compare it with its reverse. Correct and simple, but it builds two new strings as long as the line." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1)", "summary": "Two pointers from both ends. A pointer on a character that is not a letter or digit moves alone; when both are on letters or digits, compare their small forms, stop with NO on a mismatch, else move both inwards." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "clean-palindrome-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: in Top spot! the pointers compare T with t, o with o and p with p, skipping the ! and the space, and meet in the middle for YES; in Rotor 2 the first comparison is r with 2, a mismatch, so NO.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["line", "i", "j", "a", "b", "answer", "out"],
+        "steps": {
+          "compare": { "caption": "Both pointers stand on letters or digits: index {i} gives {a} and index {j} gives {b} as small letters, and the two are compared.", "focus": { "layer": "vars", "at": "'a'" } },
+          "print": { "caption": "The line {line} gives {answer}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["line", "i", "j", "a", "b", "answer"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Is a line a palindrome if you keep only letters and digits and ignore case? How do two pointers do it without a cleaned copy, and which three traps?",
+    "back": "i from the left, j from the right, while i < j: a pointer on a non-alphanumeric moves alone; else compare lower(line[i]) with lower(line[j]), NO on a mismatch, else i++, j--. Nothing left means YES. O(n), O(1) extra. Traps: not folding case, dropping digits, skipping only spaces."
+  },
+  "related": ["palindrome-word", "almost-palindrome-pairs", "can-form-palindrome"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Saaf karke palindrome",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: jaanchne wali lines ki ginti.\n\nAgli `t` lines me har ek text ki ek poori line hai: letters (small aur capital), digits, spaces aur punctuation. Har line poori padho, spaces ke saath.",
+      "output_format": "`t` lines print karo. Line `k` `YES` hai agar line `k` ke sirf letters aur digits rakhkar, aur capital aur uske small letter ko barabar maankar, wo dono taraf se same padhi jaati hai, warna `NO`.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- har line me 1 se `10^5` characters hain, aur saari lines milakar zyada se zyada `5·10^5`\n- har character printable hai: letter, digit, space ya punctuation mark (codes 32 se 126)\n- line space se shuru ya khatam nahi hoti",
+      "statement_rules": {
+        "case": "Digits rakhe jaate hain aur unhe bhi match karna hota hai: 1a2 NO hai. Capital aur uska small letter barabar hain: Aa YES hai.",
+        "output_when_empty": "Jis line me na letters hain na digits, jaise .,!?, usme saaf karne ke baad kuch nahi bachta, aur khaali text dono taraf se same padha jaata hai, to YES print karo."
+      },
+      "hints": [
+        "Saadhe palindrome check se shuru karo, i baayen end par aur j daayen end par. Jab inme se koi space ya comma par khada ho to kya hona chahiye?",
+        "Jo side aise character par khadi hai jo letter ya digit nahi, wo akeli aage badhti hai, aur doosri side rukti hai. Compare sirf tab karo jab dono letters ya digits par hon.",
+        "Dono characters ko capitals ko small letters banakar (ch - 'A' + 'a') compare karo. Digits waise hi rehte hain aur unhe bhi match karna hai. Mismatch matlab NO; jab i aur j milein, jawab YES hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Sirf letters aur digits wali, sab small, ek saaf copy banao, phir use uske ulte se compare karo. Sahi aur seedha, par line jitni lambi do nayi strings banata hai." },
+        { "name": "optimal", "summary": "Dono ends se do pointers. Jo pointer letter ya digit ke alawa kisi character par hai wo akela badhta hai; jab dono letters ya digits par hon, unke small roop compare karo, mismatch par NO, warna dono ko andar le aao." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Top spot! saaf karne ke baad letters topspot rakhta hai, T aur t barabar, aur topspot dono taraf se same padha jaata hai. Rotor 2 rotor2 rakhta hai: digit 2 rehta hai, aur shuru ka r end ke 2 se match nahi karta, to NO." },
+            { "explanation": "Pehli line me koi letter ya digit nahi, to kuch nahi bachta aur jawab YES hai. Nitin, 11 nitin saaf hokar nitin11nitin banta hai, jo dono taraf se same padha jaata hai. A man in Delhi saaf hokar amanindelhi banta hai, aur a, i se match nahi karta." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "clean-palindrome-dry-run",
+          "alt": "Pehla sample: Top spot! me pointers T ko t se, o ko o se aur p ko p se compare karte hain, ! aur space ko chhodte hue, aur beech me milkar YES dete hain; Rotor 2 me pehla comparison r aur 2 ka hai, mismatch, to NO.",
+          "data": {
+            "steps": {
+              "compare": { "caption": "Dono pointers letters ya digits par khade hain: index {i} small letter me {a} deta hai aur index {j} {b} deta hai, aur dono compare hote hain." },
+              "print": { "caption": "Line {line} ka jawab {answer} hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Agar sirf letters aur digits rakhein aur case ko chhod dein, to kya line palindrome hai? Do pointers bina saaf copy ke ye kaise karte hain, aur kaunse teen jaal?",
+        "back": "i baayen se, j daayen se, jab tak i < j: non-alphanumeric par khada pointer akela badhta hai; warna lower(line[i]) ko lower(line[j]) se compare karo, mismatch par NO, warna i++, j--. Kuch na bache to YES. O(n), O(1) extra. Jaal: case na badalna, digits hata dena, sirf spaces chhodna."
+      }
+    }
+  }
+}

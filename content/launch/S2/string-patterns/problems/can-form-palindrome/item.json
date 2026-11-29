@@ -1,0 +1,216 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "can-form-palindrome",
+  "version": 1,
+  "title": "Rearrange into a palindrome",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["strings"], "patterns": ["count-array", "odd-even-counts", "build-from-counts"], "extra": ["smallest-in-dictionary-order", "middle-letter", "no-answer"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own rangoli tile story, statement, tests, solutions and editorial; the odd-count test for palindrome rearrangements is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Strings and characters", "position": 47 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of words.\n\nEach of the next `t` lines has one word of small English letters.",
+  "output_format": "Print `t` lines. If the letters of word `k` can be rearranged into a palindrome, line `k` is `YES`, one space, and the smallest such palindrome in dictionary order. Otherwise line `k` is `NO`.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- every word has at least 1 letter, all from `a` to `z`\n- all words together have at most `5·10^5` letters",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "word length", "type": "int", "min": 1, "max": 500000 },
+    { "name": "sum of word lengths", "type": "int", "min": 1, "max": 500000 }
+  ],
+  "statement_rules": {
+    "multiple_answers": "Many palindromes can use the same letters; print the one that comes first in dictionary order, like abba before baab.",
+    "no_answer": "If two or more letters appear an odd number of times, no palindrome is possible: print NO alone.",
+    "output_when_empty": "Every word has at least 1 letter, and a word of 1 letter is already a palindrome: q gives YES q."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-two-odd-allowed.py" }, "expect": "WA", "why": "Allows two letters with an odd count, so a word like ab, which has no palindrome, prints YES with a string that is not a palindrome of its letters." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-odd-at-end.cpp" }, "expect": "WA", "why": "Puts the odd letter after the mirrored half instead of between the halves, so nitin gives innit, which is not a palindrome." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-left-half-z-to-a.java" }, "expect": "WA", "why": "Builds the left half from z down to a, which gives a correct palindrome but the biggest one, so bbaa gives baab instead of abba." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "2\nmalayalam\nchai\n", "expected": "YES aalmymlaa\nNO\n", "explanation": "malayalam has a 4 times, l, m twice each and y once. Only y is odd, so it goes in the middle. The left half takes half of each even count in a-z order, aalm, and the right half mirrors it: aalmymlaa. chai has four letters that each appear once, four odd counts, so NO." },
+        { "input": "3\nnitin\nbbaa\nab\n", "expected": "YES intni\nYES abba\nNO\n", "explanation": "nitin has i and n twice and t once, so in + t + ni = intni. bbaa can make abba and baab; abba comes first in dictionary order. ab has two letters with an odd count, a and b, and no palindrome can hold two lonely letters." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\na\n", "note": "one letter is a palindrome" },
+        { "input": "1\nab\n", "note": "two different letters: NO" },
+        { "input": "1\naa\n", "note": "two equal letters" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nzyxwvutsrqponmlkjihgfedcbaabcdefghijklmnopqrstuvwxyz\n", "note": "every letter twice: the left half is the whole alphabet" }
+      ],
+      "gen": "gen",
+      "args": [[101, 1, 500000, 500000, "odd"], [102, 10000, 50, 50, "no"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nbbaa\n", "note": "two letters, two orders possible: the smaller is abba" },
+        { "input": "1\nccbba\n", "note": "the odd letter a is the smallest letter but must go in the middle" },
+        { "input": "1\nzzz\n", "note": "one letter three times: the odd letter also has a pair" },
+        { "input": "1\nabc\n", "note": "three odd letters: NO" },
+        { "input": "1\naabbccdd\n", "note": "four pairs and no middle letter" },
+        { "input": "1\nyxxxy\n", "note": "the odd letter x has a pair too and sits on both sides of the middle" },
+        { "input": "1\nqqqab\n", "note": "three odd counts, one of them 3" },
+        { "input": "1\nmadam\n", "note": "already a palindrome, but not the smallest one" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 6, 1, 6, "yes"], [2, 6, 2, 7, "odd"], [3, 6, 2, 8, "no"], [4, 5, 1, 8, "same"], [5, 8, 1, 7, "random"], [6, 6, 3, 8, "wide"], [7, 8, 1, 4, "random"], [8, 5, 5, 8, "yes"], [9, 6, 3, 7, "odd"], [10, 5, 4, 8, "no"], [11, 6, 6, 8, "wide"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 10000, 1, 50, "yes"], [202, 100, 4000, 5000, "wide"], [203, 5000, 50, 100, "no"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 10000, 20, 50, "no"], [302, 5000, 51, 99, "odd"], [303, 10000, 10, 50, "wide"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\nq\nab\n", "note": "the shortest YES line and a NO line" },
+        { "input": "1\nzzzzaaa\n", "note": "the odd letter a also has a pair, so a sits at both ends and in the middle: azzazza" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "In a palindrome, every letter on the left has a twin on the right. What does that say about how many times each letter may appear?",
+    "Count the letters in 26 boxes. Every count must be even, except that at most one letter may have an odd count: that one letter sits in the middle. Two or more odd counts mean NO.",
+    "To get the smallest palindrome, the left half must be as small as possible: write each letter from a to z cnt / 2 times. Then add the odd letter (if any), then the left half reversed."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n! * n)", "space": "O(n)", "summary": "Try every arrangement of the letters in dictionary order and stop at the first one that reads the same both ways. Correct, and the first hit is the smallest, but 10 letters already give 3628800 arrangements." },
+    { "name": "optimal", "time": "O(n + 26)", "space": "O(n)", "summary": "Count the letters. More than one odd count means NO. Otherwise the left half is each letter a to z written cnt / 2 times, then the odd letter, then the left half reversed: the smallest palindrome." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "form-palindrome-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: for malayalam the boxes give a 4, l 2, m 2 and y 1; walking a to z, the left half grows aa, aal, aalm, and y becomes the middle letter, so the answer is YES aalmymlaa; chai has four odd counts and prints NO.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["w", "c", "cnt", "half", "left", "mid", "answer", "out"],
+        "steps": {
+          "half": { "caption": "Letter box {c} has a count of {cnt[c]}, so it gives {half} to the left half: left = {left}.", "focus": { "layer": "vars", "at": "'left'" } },
+          "middle": { "caption": "Letter box {c} has the odd count {cnt[c]}, so its letter {mid} goes in the middle.", "focus": { "layer": "vars", "at": "'mid'" } },
+          "print": { "caption": "The word {w} gives {answer}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["w", "c", "half", "left", "mid", "answer"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Can the letters of a word make a palindrome, and what is the smallest one? Which count rule, how do you build it, and which three traps?",
+    "back": "Count 26 boxes. More than one odd count means NO. Else left = each letter a..z written cnt / 2 times, then the odd letter, then left reversed. O(n). Traps: allowing two odd letters, putting the odd letter at the end, building the left half z to a (a palindrome, but not the smallest)."
+  },
+  "related": ["anagram-check", "palindrome-word", "almost-palindrome-pairs"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Badal kar palindrome banao",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: words ki ginti.\n\nAgli `t` lines me har line me small English letters ka ek word hai.",
+      "output_format": "`t` lines print karo. Agar word `k` ke letters ko badal kar palindrome ban sakta hai, to line `k` hai `YES`, ek space, aur dictionary order me sabse chhota aisa palindrome. Warna line `k` hai `NO`.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- har word me kam se kam 1 letter hai, sab `a` se `z` tak\n- saare words milakar zyada se zyada `5·10^5` letters",
+      "statement_rules": {
+        "multiple_answers": "Same letters se kai palindromes ban sakte hain; wo print karo jo dictionary order me pehle aata hai, jaise baab se pehle abba.",
+        "no_answer": "Agar do ya zyada letters odd baar aate hain, to koi palindrome nahi ban sakta: sirf NO print karo.",
+        "output_when_empty": "Har word me kam se kam 1 letter hai, aur 1 letter ka word pehle se palindrome hai: q se YES q."
+      },
+      "hints": [
+        "Palindrome me baayen ke har letter ka daayen ek judwa hota hai. Isse kya pata chalta hai ki har letter kitni baar aa sakta hai?",
+        "Letters ko 26 boxes me gino. Har ginti even honi chahiye, bas zyada se zyada ek letter ki ginti odd ho sakti hai: wo ek letter beech me baithta hai. Do ya zyada odd ginti matlab NO.",
+        "Sabse chhota palindrome paane ke liye left half jitna ho sake chhota hona chahiye: a se z tak har letter cnt / 2 baar likho. Phir odd letter (agar ho), phir left half ulta."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Letters ka har kram dictionary order me aazmao aur pehle us kram par ruko jo dono taraf se same padha jaata hai. Sahi hai, aur pehla hi sabse chhota hai, par 10 letters hi 3628800 kram dete hain." },
+        { "name": "optimal", "summary": "Letters gino. Ek se zyada odd ginti matlab NO. Warna left half hai har letter a se z tak cnt / 2 baar likha hua, phir odd letter, phir left half ulta: sabse chhota palindrome." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "malayalam me a 4 baar hai, l, m do-do baar aur y ek baar. Sirf y odd hai, to wo beech me jaata hai. Left half har even ginti ka aadha a-z kram me leta hai, aalm, aur right half uska aaina hai: aalmymlaa. chai ke chaar letters har ek ek baar aate hain, chaar odd ginti, to NO." },
+            { "explanation": "nitin me i aur n do baar aur t ek baar hai, to in + t + ni = intni. bbaa se abba aur baab ban sakte hain; dictionary order me abba pehle aata hai. ab me do letters ki ginti odd hai, a aur b, aur koi palindrome do akele letters nahi rakh sakta." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "form-palindrome-dry-run",
+          "alt": "Pehla sample: malayalam ke liye boxes dete hain a 4, l 2, m 2 aur y 1; a se z chalte hue left half badhta hai aa, aal, aalm, aur y beech ka letter banta hai, to jawab YES aalmymlaa hai; chai me chaar odd ginti hain aur NO print hota hai.",
+          "data": {
+            "steps": {
+              "half": { "caption": "Letter box {c} ki ginti {cnt[c]} hai, to unme se {half} left half me jaate hain: left = {left}." },
+              "middle": { "caption": "Letter box {c} ki ginti odd {cnt[c]} hai, to uska letter {mid} beech me jaata hai." },
+              "print": { "caption": "Word {w} ka jawab {answer} hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kya word ke letters palindrome bana sakte hain, aur sabse chhota kaunsa hai? Ginti ka kaunsa niyam, kaise banaoge, aur kaunse teen jaal?",
+        "back": "26 boxes gino. Ek se zyada odd ginti matlab NO. Warna left = har letter a..z cnt / 2 baar, phir odd letter, phir left ulta. O(n). Jaal: do odd letters ki chhoot dena, odd letter ko end me rakhna, left half z se a banana (palindrome hai, par sabse chhota nahi)."
+      }
+    }
+  }
+}
