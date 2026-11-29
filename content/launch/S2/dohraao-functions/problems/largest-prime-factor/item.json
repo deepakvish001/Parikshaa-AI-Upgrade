@@ -1,0 +1,215 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "largest-prime-factor",
+  "version": 1,
+  "title": "Largest prime factor",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["functions", "math", "number-theory"], "patterns": ["helper-function", "trial-division"], "extra": ["prime-factors", "long-long", "square-root-bound"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own maths-club story, statement, tests, solutions and editorial; trial division up to the square root is a standard idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Functions: build your own tools", "position": 39 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: how many numbers follow.\n\nEach of the next `t` lines has one integer `n`.",
+  "output_format": "Print `t` lines. Line `k` is the largest prime that divides the `k`-th number.",
+  "constraints": "- `1 ≤ t ≤ 5`\n- `2 ≤ n ≤ 10^12`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 5 },
+    { "name": "n", "type": "int", "min": 2, "max": 1000000000000 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every n is at least 2, so it always has a prime factor and there is always an answer. If n is prime, the answer is n itself."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-forgets-leftover.py" }, "expect": "WA", "why": "Never checks what is left of n after the loop, so for 26 the factor 13 is lost and 2 is printed, and a prime n prints 1." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-sqrt-strict.cpp" }, "expect": "WA", "why": "Loops while i < sqrt(n) instead of i * i <= n, so for a prime square like 49 it never tries 7 and prints 49." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-if-not-while.java" }, "expect": "WA", "why": "Divides each factor out only once (if instead of while), so for 12 the leftover is 6 and a number that is not prime is printed." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n26\n12\n49\n", "expected": "13\n3\n7\n", "explanation": "26 = 2 × 13, so the answer is 13, which is what is left after taking out 2. 12 = 2 × 2 × 3, so the answer is 3. 49 = 7 × 7, so the answer is 7." },
+        { "input": "4\n2\n97\n360\n1000000000000\n", "expected": "2\n97\n5\n5\n", "explanation": "2 and 97 are primes, so each is its own answer. 360 = 2 × 2 × 2 × 3 × 3 × 5, so the answer is 5. 1000000000000 is 2^12 × 5^12, so the answer is 5." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n2\n", "note": "the smallest n" },
+        { "input": "1\n3\n", "note": "the smallest odd prime" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n999999999989\n", "note": "the biggest prime below 10^12" },
+        { "input": "2\n1000000000000\n999999999999\n", "note": "10^12 and 10^12 - 1" }
+      ],
+      "gen": "gen",
+      "args": [[101, 5, 999000000000, 1000000000000, "prime"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n4\n8\n1024\n", "note": "powers of 2: the answer is 2" },
+        { "input": "3\n9\n25\n49\n", "note": "squares of primes" },
+        { "input": "3\n26\n34\n38\n", "note": "2 times a prime: the prime is the leftover" },
+        { "input": "3\n3\n5\n7\n", "note": "small primes" },
+        { "input": "3\n12\n72\n18\n", "note": "repeated small factors" },
+        { "input": "2\n999983\n999966000289\n", "note": "a prime below 10^6 and its square" },
+        { "input": "1\n30030\n", "note": "2 × 3 × 5 × 7 × 11 × 13" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 2, 1000], [2, 5, 2, 1000000, "smooth"], [3, 5, 4, 1000000, "square"], [4, 5, 4, 1000000, "twop"], [5, 5, 2, 100000, "prime"], [6, 5, 2, 1000000]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 5, 100000000000, 1000000000000], [202, 5, 2, 1000000000000, "semiprime"], [203, 5, 100000000000, 1000000000000, "twop"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n999999999989\n999999999961\n999999999959\n999999999937\n999962000357\n", "note": "the slowest input: four big primes and 999983 × 999979" },
+        { "input": "3\n999966000289\n4\n549755813888\n", "note": "a big prime square and powers of 2, against i < sqrt(n)" }
+      ],
+      "gen": "gen",
+      "args": [[301, 5, 100000000000, 1000000000000, "square"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n549755813888\n999983\n", "note": "a big n whose answer is 2, and a prime that is its own answer" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Break 360 into primes by hand: divide by 2 while you can, then by 3, then by 5. What is the last prime you used?",
+    "If you divide every factor out completely, each new i that divides is a prime. You only need i while i * i <= n, because n has at most one prime factor bigger than its square root.",
+    "for i from 2 while i * i <= n: while n % i == 0: answer = i, n = n / i. After the loop, if n > 1 then n itself is the answer. Use long long / long."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(1) extra", "summary": "Try every d from 2 upward and divide it out while it divides n, until n is 1. The last d is the answer. Correct, but for a big prime n it climbs to n itself, about 10^12 steps." },
+    { "name": "optimal", "time": "O(√n)", "space": "O(1) extra", "summary": "Divide out all 2s, then odd i while i * i <= n, each one completely. Every i that divides is prime. If what is left is bigger than 1, it is a prime bigger than all the others, so it is the answer." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "largest-prime-factor-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, number by number: 26 loses one 2 and 13 is left; 12 loses two 2s and 3 is left; 49 is divided by 7 twice. Each answer is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["n", "i", "answer", "out"],
+        "steps": {
+          "two": { "caption": "2 divides {n}, so answer is now 2 and we divide by 2.", "focus": { "layer": "vars", "at": "'n'" } },
+          "factor": { "caption": "{i} divides {n}, so answer is now {answer} and we divide by {i}.", "focus": { "layer": "vars", "at": "'answer'" } },
+          "leftover": { "caption": "No i with i * i <= n divides {n}, so {n} is prime and answer becomes {answer}.", "focus": { "layer": "vars", "at": "'answer'" } },
+          "print": { "caption": "largestPrimeFactor({n}) returned {answer}, and {answer} is printed.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["n", "i", "answer"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Largest prime factor of n up to 10^12: what loop, what happens after it, and which three traps?",
+    "back": "Divide out each i completely while i * i <= n (2 first, then odd i). If n > 1 is left, that n is the answer, else the last i. O(√n). Traps: forgetting the leftover (26 → 2), if instead of while (12 → 6), i < sqrt(n) (49 → 49). Use long long."
+  },
+  "related": ["twin-prime-check", "prime-locker-check", "divisor-count-gifts"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse bada prime factor",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: aage kitne numbers hain.\n\nAgli `t` lines me har line par ek integer `n`.",
+      "output_format": "`t` lines print karo. Line `k` me wo sabse bada prime jo `k`-th number ko divide karta hai.",
+      "constraints": "- `1 ≤ t ≤ 5`\n- `2 ≤ n ≤ 10^12`",
+      "statement_rules": {
+        "output_when_empty": "Har n kam se kam 2 hai, to uska hamesha ek prime factor hota hai aur jawab hamesha hai. Agar n prime hai, to jawab n khud hai."
+      },
+      "hints": [
+        "360 ko haath se primes me todo: jab tak ho sake 2 se divide karo, phir 3 se, phir 5 se. Aakhri prime kaunsa use hua?",
+        "Agar har factor ko poora divide karke nikaalo, to har naya i jo divide kare wo prime hai. i sirf tab tak chahiye jab tak i * i <= n, kyunki n ka square root se bada prime factor zyada se zyada ek hota hai.",
+        "i ko 2 se tab tak chalao jab tak i * i <= n: jab tak n % i == 0: answer = i, n = n / i. Loop ke baad agar n > 1, to n khud jawab hai. long long / long use karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "2 se upar har d aazmao aur jab tak wo n ko divide kare, divide karo, jab tak n 1 na ho jaaye. Aakhri d jawab hai. Sahi hai, par bade prime n ke liye ye n tak chadhta hai, lagbhag 10^12 steps." },
+        { "name": "optimal", "summary": "Saare 2 nikaalo, phir odd i jab tak i * i <= n, har ek ko poora. Har i jo divide kare prime hai. Agar bacha hua hissa 1 se bada hai, to wo baaki sab se bada prime hai, to wahi jawab hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "26 = 2 × 13, to jawab 13 hai, jo 2 nikaalne ke baad bachta hai. 12 = 2 × 2 × 3, to jawab 3 hai. 49 = 7 × 7, to jawab 7 hai." },
+            { "explanation": "2 aur 97 prime hain, to har ek khud apna jawab hai. 360 = 2 × 2 × 2 × 3 × 3 × 5, to jawab 5 hai. 1000000000000 = 2^12 × 5^12, to jawab 5 hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "largest-prime-factor-dry-run",
+          "alt": "Pehla sample, number-dar-number: 26 se ek 2 nikalta hai aur 13 bachta hai; 12 se do 2 nikalte hain aur 3 bachta hai; 49 ko 7 se do baar divide kiya jaata hai. Har jawab print hota hai.",
+          "data": {
+            "steps": {
+              "two": { "caption": "2 {n} ko divide karta hai, to answer ab 2 hai aur hum 2 se divide karte hain." },
+              "factor": { "caption": "{i} {n} ko divide karta hai, to answer ab {answer} hai aur hum {i} se divide karte hain." },
+              "leftover": { "caption": "i * i <= n wala koi i {n} ko divide nahi karta, to {n} prime hai aur answer {answer} ban jaata hai." },
+              "print": { "caption": "largestPrimeFactor({n}) ne {answer} lautaya, aur {answer} print hua." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "10^12 tak ke n ka sabse bada prime factor: kaunsa loop, uske baad kya, aur kaunse teen jaal?",
+        "back": "Har i ko poora divide karke nikaalo jab tak i * i <= n (pehle 2, phir odd i). Agar n > 1 bacha, to wahi n jawab hai, warna aakhri i. O(√n). Jaal: bacha hua bhoolna (26 → 2), while ki jagah if (12 → 6), i < sqrt(n) (49 → 49). long long use karo."
+      }
+    }
+  }
+}
