@@ -1,0 +1,14 @@
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean);
+let striker = Number(data[0]);
+let nonStriker = Number(data[1]);
+const lines = [];
+lines.push(striker + " " + nonStriker);
+let temp = striker;
+striker = nonStriker;
+nonStriker = temp;
+lines.push(striker + " " + nonStriker);
+temp = striker;
+striker = nonStriker;
+nonStriker = temp;
+lines.push(striker + " " + nonStriker);
+console.log(lines.join("\n"));

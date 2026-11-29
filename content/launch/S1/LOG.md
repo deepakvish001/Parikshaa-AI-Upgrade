@@ -9,7 +9,7 @@ ahead of their problems, so a new session does not lose them; a chapter row is �
 
 | # | Chapter | Lesson | Problems done / target | Validator | Parity | Notes |
 |---|---|---|---|---|---|---|
-| 6 | `variables-and-data-types` | ✅ ~1,870 words, 10 MCQ (5 on S0), 5 examples, swap dry run, 2 hands-on | 0 / 14 | lesson PASS | 0 | |
+| 6 | `variables-and-data-types` | ✅ ~1,870 words, 10 MCQ (5 on S0), 5 examples, swap dry run, 2 hands-on | WIP: problems being written, NOT yet validated | lesson PASS | 0 | Do not copy the problems until this row says PASS |
 | 7 | `reading-input` | ✅ ~1,760 words, 7 MCQ, 5 examples, 2 hands-on (learner writes the reads) | 0 / 14 | lesson PASS | 0 | Java `In` for S1 adds `nextLine()` |
 | 8 | `arithmetic-operators` | ✅ ~1,790 words, 8 MCQ | 0 / 16 | lesson PASS | 0 | |
 | 9 | `overflow-and-big-numbers` | ✅ ~1,520 words (under the 1,800 target), 8 MCQ | 0 / 14 | lesson PASS | 0 | Expand later |

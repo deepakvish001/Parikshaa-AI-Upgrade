@@ -1,0 +1,12 @@
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean);
+let a = Number(data[0]);
+let b = Number(data[1]);
+let c = Number(data[2]);
+let d = Number(data[3]);
+let temp = a;
+a = d;
+d = temp;
+temp = b;
+b = c;
+c = temp;
+console.log(a + " " + b + " " + c + " " + d);
