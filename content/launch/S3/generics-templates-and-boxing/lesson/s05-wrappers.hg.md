@@ -15,7 +15,7 @@ Java ke 8 primitive types me se har ek ki ek **wrapper class** hai: ek object jo
 | `list.add(i);` | `list.add(Integer.valueOf(i));` |
 | `sum += list.get(i);` | `sum += list.get(i).intValue();` |
 
-To boxing saadi dikhne wali lines me chhupi rehti hai. Isse 2 jaal nikalte hain.
+Boxing saadi lines me chhupi rehti hai, aur 2 jaal laati hai.
 
 **Null unboxing.** Wrapper ek reference hai, to wo `null` ho sakta hai; `int` nahi ho sakta. `null` ko unbox karna **NullPointerException** phenkta hai. Aam misaal hai map me aisi key dhoondhna jo hai hi nahi: `int c = cnt.get("pink");` crash hota hai, kyunki `get` `null` lautata hai. `cnt.getOrDefault("pink", 0)` use karo, ya pehle `containsKey` check karo.
 

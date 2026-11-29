@@ -11,7 +11,7 @@ System.out.println(c == 1000);    // true: c is unboxed, 2 ints are compared
 
 **Why 127 and 1000 differ.** `Integer.valueOf`, which autoboxing calls, keeps a **cache** of ready `Integer` objects for -128 to 127. Every boxing of 127 returns the same cached object, so `==` happens to be true. 1000 is outside the cache, so each boxing makes a new object, and `==` is false. The Java rules require the cache to cover at least -128 to 127, and that is the default. A JVM option can raise the top end, which is 1 more reason never to rely on `==`.
 
-`Long`, `Short` and `Byte` cache the same range, `Character` caches 0 to 127, and `Double` and `Float` cache nothing. `new Integer(5)` always made a fresh object; it has been **deprecated** since Java 9, so use `Integer.valueOf` or plain boxing.
+`Long` caches the same range; `Double` caches nothing. `new Integer(5)` always made a fresh object and is **deprecated** since Java 9.
 
 **Why it is dangerous.** Small sample tests pass, and a hidden test with 1000 fails. The fixes:
 

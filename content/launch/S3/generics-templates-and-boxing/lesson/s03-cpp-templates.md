@@ -1,4 +1,4 @@
-Write `template <typename T>` just before a function or a class. (`template <class T>` means the same.)
+Write `template <typename T>` just before a function or a class.
 
 **How it works.** A template is a recipe, not code. When you call `largerOf(3, 8)`, the compiler sees that `T = int` and writes a real `int` version. Call it with strings, and it writes a second, string version. This is called **instantiation**. It all happens at compile time, so a template costs nothing at run time: `vector<int>` stores plain 4-byte `int` values, side by side.
 
@@ -6,7 +6,7 @@ Write `template <typename T>` just before a function or a class. (`template <cla
 
 **The STL is templates.** `vector<T>`, `map<K, V>`, `set<T>`, `pair<A, B>` and `priority_queue<T>` are class templates. `sort`, `max` and `swap` are function templates. `set<T>` needs `T` to have `<`.
 
-**Reading a template error.** Put a `Point` with no `operator<` into a `set` and g++ prints about 50 lines, most of them about library files. Read only 2:
+**Reading a template error.** Put a `Point` with no `operator<` into a `set` and g++ prints about 50 lines. Read only 2:
 
 1. the line with **your file name** that ends in `required from here`: it points to your line, here `s.insert({1, 2});`;
 2. the first line with **`error:`**: `no match for 'operator<' (operand types are 'const Point' and 'const Point')`.

@@ -4,8 +4,6 @@
 
 **"`list.remove(3)` value 3 hataata hai."** `List<Integer>` par ye index 3 wala item hataata hai. `list.remove(Integer.valueOf(3))` likho.
 
-**"Boxing muft hai."** Ye har value ke 4 ki jagah lagbhag 20 bytes hai, upar se har `add`, `get` aur `sum += x` par kaam. 10^6 aur usse zyaada values ke liye `int[]` chuno.
-
 **"Template error ka matlab mera template galat hai."** Aksar template theek hota hai aur tumhare type me kuch kami hoti hai jo use chahiye, jaise `operator<`. `error:` line batati hai ki kya gayab hai.
 
 **"`largerOf(3, 2.5)` `double` chun leta hai."** Deduction fail hota hai, kyunki `T` ek saath `int` aur `double` nahi ho sakta. `largerOf<double>(3, 2.5)` likho.

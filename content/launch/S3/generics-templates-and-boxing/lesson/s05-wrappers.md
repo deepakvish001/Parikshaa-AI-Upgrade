@@ -15,7 +15,7 @@ Each of Java's 8 primitive types has a **wrapper class**: an object that holds 1
 | `list.add(i);` | `list.add(Integer.valueOf(i));` |
 | `sum += list.get(i);` | `sum += list.get(i).intValue();` |
 
-So boxing hides in plain-looking lines. 2 traps come from it.
+Boxing hides in plain lines, and brings 2 traps.
 
 **Null unboxing.** A wrapper is a reference, so it can be `null`; an `int` cannot. Unboxing a `null` throws a **NullPointerException**. The classic case is a map lookup for a key that is not there: `int c = cnt.get("pink");` crashes, because `get` returns `null`. Use `cnt.getOrDefault("pink", 0)`, or check `containsKey` first.
 
