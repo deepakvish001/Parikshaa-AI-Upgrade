@@ -1,0 +1,5 @@
+- A `while` loop runs its block while the condition is true, checked before every round; possibly zero times.
+- Three parts: start, condition, change. Without the change: an infinite loop (TLE).
+- Counter: starts at 0, `++`. Accumulator: starts at 0 for a sum, 1 for a product; use 64-bit for big sums.
+- Digits: `while (n > 0) { d = n % 10; ...; n /= 10; }`, right to left. Handle n = 0; copy n if you need it later.
+- Use `while` when the number of rounds is not known in advance.

@@ -1,0 +1,4 @@
+- **`while (n)`** works in C++, because a non-zero number counts as true. In Java it is a compile error; write `while (n != 0)` or `while (n > 0)`. Writing the comparison is clearer in C++ too.
+- **Sums need 64 bits:** use `long long` / `long` for accumulators that can pass 2·10^9.
+- **Printing inside long loops:** C++ with `"\n"` (not `endl`) is fast. Java's `System.out.println` in a loop of 10^5 rounds can be slow; build the text in a `StringBuilder` and print once, as Example 1 does.
+- **Infinite loops** give TLE in both. In the Studio, press Stop and check the change line.

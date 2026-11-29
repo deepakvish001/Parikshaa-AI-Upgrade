@@ -19,7 +19,8 @@ ahead of their problems, so a new session does not lose them; a chapter row is �
 | 13 | `logical-operators` | ✅ ~1,550 words (under 1,700), 7 MCQ, leap-year dry run, 2 hands-on | 0 / 14 | lesson PASS | 0 | |
 | 14 | `else-if-and-switch` | ✅ ~1,470 words (under 1,700), 7 MCQ, slab-bill dry run, 2 hands-on | 0 / 12 | lesson PASS | 0 | |
 | 15 | `dohraao-decisions` | ✅ ~1,010 words (under the 1,300 target), 6 MCQ, 3 mixed examples, decision table | 0 / 15 | lesson PASS | 0 | Expand later |
-| 16–24 | | ⬜ | 0 / 154 | | | |
+| 16 | `while-loop` | ✅ ~1,600 words, 8 MCQ, digit-sum dry run, 2 hands-on | 0 / 16 | lesson PASS | 0 | Example 4 uses if before loops are taught to the end, which is fine: if comes before this module |
+| 17–24 | | ⬜ | 0 / 138 | | | |
 
 ## Notes for reviewers
 

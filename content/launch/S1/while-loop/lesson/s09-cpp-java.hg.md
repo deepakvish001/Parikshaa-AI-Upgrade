@@ -1,0 +1,4 @@
+- **`while (n)`** C++ me chalta hai, kyunki non-zero number sach ginta hai. Java me compile error hai; `while (n != 0)` ya `while (n > 0)` likho. Comparison likhna C++ me bhi zyada saaf hai.
+- **Jod ko 64 bits chahiye:** 2·10^9 paar kar sakne wale accumulators ke liye `long long` / `long` use karo.
+- **Lambe loops me chhapna:** `"\n"` ke saath C++ (`endl` nahi) tez hai. 10^5 round ke loop me Java ka `System.out.println` dheema ho sakta hai; text `StringBuilder` me banao aur ek baar chhapo, jaise Udaharan 1 karta hai.
+- **Infinite loops** dono me TLE dete hain. Studio me Stop dabao aur badlaav wali line jaancho.
