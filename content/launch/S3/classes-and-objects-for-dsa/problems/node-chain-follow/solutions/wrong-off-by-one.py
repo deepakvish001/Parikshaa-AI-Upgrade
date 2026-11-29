@@ -2,6 +2,7 @@ import sys
 
 # Bug: stores card i at index i - 1 and starts at h - 1 correctly, but follows the link as
 # cur = next without the - 1. From the second card on it reads the card after the right one.
+# The guards stop it from running off the list or forever, so it does not crash: it prints wrong cards.
 data = sys.stdin.buffer.read().split()
 n, h = int(data[0]), int(data[1])
 value = [int(data[2 * i]) for i in range(1, n + 1)]
