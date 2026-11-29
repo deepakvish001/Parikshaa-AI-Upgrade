@@ -1,8 +1,8 @@
 # S1 log (content lane C1)
 
 **Status (29 Nov 2026, 14:50 UTC, paused for the usage limit; resumes after 18:00 UTC):**
-- Chapters done (lesson + all problems, validator PASS, parity 0 errors): 6–20, so 15 / 19 S1 chapters.
-- Problems: 219 / 285. Lessons validated for all 19 chapters (6–24).
+- Chapters done (lesson + all problems, validator PASS, parity 0 errors): 6–20 and 23, so 16 / 19 S1 chapters.
+- Problems: 231 / 285. Lessons validated for all 19 chapters (6–24).
 - CI note: the PR's `deploy` check fails from c56ca16 on, because Vercel's free plan allows 100 deployments a day and the frequent work-in-progress pushes used them up. It is not a content error. From now on, push once per finished chapter.
 - Next: problems for chapters 14–20, then lessons and problems for 21–24.
 - Owner to review: lessons under their word target (overflow, if-else, logical, else-if, dohraao-decisions); four L1 editorials under 2,500 words (but above the 2,125 minimum); the runner reporting signal crashes (SIGFPE, SIGABRT) as WA, not RE (see the notes below).
@@ -28,7 +28,7 @@
 | 20 | `break-continue-do-while` | ✅ ~1,680 words, 6 MCQ, 4 examples, prime-flag dry run, 2 hands-on (break → continue fix) | 12 / 12 (A 3, B 4, C 3, D 2) | PASS 13/13 | 0 | Prime check uses `d < n` for simplicity |
 | 21 | `nested-loops` | ✅ ~2,760 words (lessonlib count, over the 1,800 target; prose ~2,150), 7 MCQ, 5 examples, stop-both-loops dry run, 2 hands-on | 0 / 18 | lesson PASS | 0 | Trim later if the target is a ceiling |
 | 22 | `pattern-printing` | ✅ ~2,300 words (lessonlib count, over the 1,800 target), 6 MCQ, 5 examples, pyramid dry run, 2 hands-on (right-aligned triangle) | 0 / 20 | lesson PASS | 0 | Hands-on starter fails only on leading spaces: needs a runner that keeps them |
-| 23 | `multiple-test-cases` | ✅ ~1,860 words (lessonlib count, target 1,700), 6 MCQ, 4 examples, reset-per-case dry run, 2 hands-on | 0 / 12 | lesson PASS | 0 | Java output uses `println` as the json's java_notes say (big output is in S2) |
+| 23 | `multiple-test-cases` | ✅ ~1,860 words (lessonlib count, target 1,700), 6 MCQ, 4 examples, reset-per-case dry run, 2 hands-on | 12 / 12 (L0 10: A 2, B 3, C 3, D 2; L1 2) | PASS 13/13 (warnings: L1 editorials 2,305 and 2,201 words; 4 Java references over 50% of the time limit on the biggest tests) | 0 | Java output uses `println` as the json's java_notes say (big output is in S2) |
 | 24 | `dohraao-loops` | ✅ ~1,450 words (target 1,300), 6 MCQ, 4 mixed examples (one in the patterns section: max 6 code blocks per section), savings dry run | 0 / 16 | lesson PASS | 0 | The practice section says 16 problems (12 + 4 stretch); keep it true when the problems are written |
 
 ## Notes for reviewers
@@ -46,6 +46,13 @@
   - `stacked-boxes-volume`: the starter reads the sides as `int` on purpose (each side fits; the skill is placing `1LL` first). The statement says so.
   - `total-paise-from-rupees`: the Java `nextInt` wrong solution expects RE (parse error).
   - The L1 editorials `chessboard-squares-big` (2,300 words) and `handshakes-big` (2,212) are above the 2,125 minimum but under the 2,500 target.
+
+- `multiple-test-cases`:
+  - Starters are empty shells (the learner writes all reading, including T), like `reading-input`.
+  - Bounds were lowered for time and the 1 MiB limits: `t-cases-is-prime` T ≤ 500, `t-cases-reverse-each` T ≤ 2·10^4, `t-cases-gcd-of-list` sum of n ≤ 4·10^4; other big tests use fewer full-size values.
+  - The validator warns that 4 Java references take over 50% of the time limit on the biggest tests (JVM start-up plus `println` per case); worth a check on the real judge.
+  - `t-cases-steps-to-zero` and `t-cases-cheapest-total` follow well-known contest ideas (subtract 1 or divide by k; single vs pack price). The text, stories and tests are our own, but the owner may want to judge whether that is different enough.
+  - `t-cases-count-passes` was renamed from `t-cases-count-above-average` to match its task.
 
 - `break-continue-do-while`:
   - Python has no do-while: the references use `while True:` with a `break` at the end, and the statements say so.
