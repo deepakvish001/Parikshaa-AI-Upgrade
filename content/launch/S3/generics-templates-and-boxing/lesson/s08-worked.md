@@ -1,6 +1,6 @@
 Worked examples 1 and 2 sit in the sections on C++ templates and on the `==` trap. Here is the 3rd.
 
-**Worked example 3: your own generic stack.** `MyStack<T>` keeps its items in a `vector<T>` (C++) or an `ArrayList<T>` (Java). `push` adds at the end, and `pop` removes and returns the last item, so items come out in reverse order. The same class runs twice:
+**Worked example 3: your own generic stack.** `MyStack<T>` keeps its items in a `vector<T>` (C++) or an `ArrayList<T>` (Java). `push` adds at the end, and `pop` removes and returns the last item, so items come out in reverse order. The same class runs 2 times:
 
 - `MyStack<int>` / `MyStack<Integer>`: push 1, 4, 9, 16, 25, and pop them as 25 16 9 4 1;
 - `MyStack<string>` / `MyStack<String>`: push the words of "one code many types", and pop them as "types many code one".
