@@ -31,6 +31,12 @@
 - Trace spec: some dry runs watch `array.array` values or attributes (`nums.items`); F2 lists list/tuple/str/bytes.
   Check these when the trace harness lands (generics-templates-and-boxing: primitive-memory-sum, two-type-stacks).
 
+- Deploy quota (29 Nov 2026): `deploy-web.yml` runs on every `pull_request` push, and this lane's many WIP pushes used
+  up Vercel's free 100 deployments/day (`api-deployments-free-per-day`), so PR #102's `deploy` check failed and other
+  branches' previews may fail until the quota resets. From chapter 8 on, agents draft in a scratch staging copy and the
+  lane pushes once per finished chapter. A `paths-ignore: ["content/**"]` on the pull_request trigger would avoid
+  this for content-only PRs (owner/infra decision).
+
 ## Pictures needed
 
 None so far.

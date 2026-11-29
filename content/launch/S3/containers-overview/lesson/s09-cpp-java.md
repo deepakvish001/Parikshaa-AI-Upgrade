@@ -8,9 +8,8 @@ The ideas are the same in both languages; the names, the defaults and the hidden
 | 2 values together | `pair<int, int>` | `record`, or `int[]` / `long[]` |
 | 3 or more values | `tuple<...>` or a `struct` | `record` |
 | Walk through | `for (auto& x : v)` | `for (int x : list)` |
-| Build in place | `emplace_back(a, b)` | `add(new Edge(a, b))` |
 
-**C++:** `vector`, `deque` and `array` cover nearly every sequence you need, and `pair` and `tuple` compare lexicographically out of the box. Write `auto` and range-for to keep loops short, and `const auto&` to avoid copying strings. `emplace_back` builds the item in place from its arguments. A big `array` declared inside a function lives on the stack and can overflow it; make big ones global, or use a `vector`.
+**C++:** `vector`, `deque` and `array` cover nearly every sequence; `pair` and `tuple` compare lexicographically out of the box. `auto` and range-for keep loops short; `const auto&` avoids copying strings. `emplace_back` builds the item in place from its arguments. A big `array` inside a function lives on the stack and can overflow it; make it global or use a `vector`.
 
 **Java:** use `ArrayList` for lists and `ArrayDeque` for stacks, queues and both-ends lines; leave `Stack` and `LinkedList` alone. `int[]` is lean and starts at 0; `Integer[]` is 1 reference plus 1 object per item and starts full of `null`. For a pair, write a `record` when you need names, `equals` or use as a map key, and an `int[]` or `long[]` when you only need speed and the values never go into a `HashSet` or `HashMap`.
 

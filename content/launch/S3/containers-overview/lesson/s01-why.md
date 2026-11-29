@@ -1,4 +1,4 @@
-Almost every DSA solution keeps a group of values somewhere: the marks of a class, the edges of a graph, the people in a queue. You could manage raw arrays by hand, but you would write the same grow, shift and search code again and again, with new bugs each time.
+Almost every DSA solution keeps a group of values somewhere: the marks of a class, the edges of a graph, the people in a queue. You could manage raw arrays by hand, but you would rewrite the same grow and shift code each time, with new bugs.
 
 **Containers** are ready-made, tested tools for this. C++ calls its set the **STL** (`vector`, `deque`, `array`, `pair`, `map` and more). Java calls its set the **Collections** (`ArrayList`, `ArrayDeque`, `HashMap` and more).
 

@@ -1,4 +1,4 @@
-Lagbhag har DSA solution values ka ek group kahin rakhta hai: class ke marks, graph ke edges, queue me khade log. Tum raw arrays haath se sambhaal sakte ho, par wahi grow, shift aur search ka code baar-baar likhoge, aur har baar naye bugs ke saath.
+Lagbhag har DSA solution values ka ek group kahin rakhta hai: class ke marks, graph ke edges, queue me khade log. Tum raw arrays haath se sambhaal sakte ho, par har baar wahi grow aur shift ka code dobara likhoge, naye bugs ke saath.
 
 **Containers** iske liye taiyar, test kiye hue tools hain. C++ apne set ko **STL** kehta hai (`vector`, `deque`, `array`, `pair`, `map` aur baaki). Java apne set ko **Collections** kehta hai (`ArrayList`, `ArrayDeque`, `HashMap` aur baaki).
 
