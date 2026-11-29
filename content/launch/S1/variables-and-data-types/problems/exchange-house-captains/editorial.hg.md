@@ -153,7 +153,7 @@ Teesri row dekho. Ek pal ke liye `red` aur `blue` dono me `Meher` hai. Ye theek 
 - Swap bhool kar purana board chhap dena.
 - Colon ke baad space bhool jaana, jaise `Red:Meher`.
 
-**Related sawaal.** Agla `rotate-three-seats` try karo, jahan 3 box ek temp se ek-ek jagah khiskte hain. Phir `big-two-readings`, jahan 2 values aise numbers hain jo `int` me nahi samaate.
+**Related sawaal.** `rotate-three-seats` se milaao, jahan 3 box ek temp se ek-ek jagah khiskte hain. Phir `big-two-readings` try karo, jahan 2 values aise numbers hain jo `int` me nahi samaate.
 
 **Interview follow-up.** Kya 2 whole numbers bina teesre variable ke swap ho sakte hain? Haan, `a = a + b`, `b = a - b`, `a = a - b` se. Par bade numbers par ye overflow kar sakta hai, aur strings par chalta hi nahi. Asli code me temp wala swap zyada saaf hai aur hamesha safe hai.
 

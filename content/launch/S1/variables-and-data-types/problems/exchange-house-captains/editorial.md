@@ -153,7 +153,7 @@ Look at the third row. For one moment both `red` and `blue` hold `Meher`. That i
 - Forgetting the swap and printing the old board.
 - Missing the space after the colon, like `Red:Meher`.
 
-**Related problems.** Try `rotate-three-seats` next, where 3 boxes move one place each with one temp. Then `big-two-readings`, where the 2 values are numbers too big for `int`.
+**Related problems.** Compare with `rotate-three-seats`, where 3 boxes move one place each with one temp. Then try `big-two-readings`, where the 2 values are numbers too big for `int`.
 
 **Interview follow-up.** Can you swap 2 whole numbers without a third variable? Yes, with `a = a + b`, `b = a - b`, `a = a - b`. But it can overflow when the numbers are big, and it does not work for strings. In real code the temp swap is clearer and always safe.
 

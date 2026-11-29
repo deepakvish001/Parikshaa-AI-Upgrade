@@ -138,7 +138,7 @@ The card is the only new value. The 3 input boxes are never changed.
 - In C, `%c` with no space before it, which reads the space.
 - Printing `V` from the sample instead of the variable `kind`.
 
-**Related problems.** Try `char-grade-card` next, where a `char` grade is printed in a fixed format too, and then `train-coach-reverse`, where 4 numbers change places with swaps.
+**Related problems.** Look back at `char-grade-card`, where a `char` grade is printed in a fixed format too, and then try `train-coach-reverse`, where 4 numbers change places with swaps.
 
 **Interview follow-up.** What if the card must show `Veg` or `Non-veg` instead of the letter? Then the program has to choose between 2 texts based on `kind`. That needs an `if`, which you will meet in the next module.
 

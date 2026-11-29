@@ -138,7 +138,7 @@ Card hi akeli nayi value hai. 3 input box kabhi nahi badalte.
 - C me bina pehle space ke `%c`, jo space padh leta hai.
 - Variable `kind` ki jagah sample ka `V` chhapna.
 
-**Related sawaal.** Agla `char-grade-card` try karo, jahan ek `char` grade bhi fixed format me chhapta hai, phir `train-coach-reverse`, jahan 4 numbers swaps se jagah badalte hain.
+**Related sawaal.** `char-grade-card` par wapas nazar daalo, jahan ek `char` grade bhi fixed format me chhapta hai, phir `train-coach-reverse` try karo, jahan 4 numbers swaps se jagah badalte hain.
 
 **Interview follow-up.** Agar card ko letter ki jagah `Veg` ya `Non-veg` dikhana ho to? Tab program ko `kind` ke hisaab se 2 texts me se chunna padega. Uske liye `if` chahiye, jo agle module me milega.
 
