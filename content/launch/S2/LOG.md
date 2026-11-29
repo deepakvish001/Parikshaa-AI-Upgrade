@@ -55,6 +55,7 @@
 | 25 | functions-basics | written, PASS | 14 / 14 | lesson + 14 problems PASS (each 25-26 tests, 3-4 wrong solutions caught); parity 0 errors; viz markers OK | done |
 | 26 | math-with-functions | written, PASS | 12 / 16 | lesson PASS; gcd-of-rods, simplify-recipe-ratio, primes-in-range, divisors-in-order, prime-locker-check, tile-the-hall, buses-meet-again, seating-arrangements, divisor-count-gifts, coprime-ticket-pair, ncr-team-pick, perfect-number-club PASS | 4 L1 still being written |
 | 27 | dohraao-functions | written, PASS | 0 / 13 | lesson PASS | |
+| 28 | arrays-intro | written, PASS | 0 / 16 | lesson PASS | |
 
 ## Pictures needed
 
