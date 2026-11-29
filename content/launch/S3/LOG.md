@@ -8,6 +8,10 @@
 - Problems done: 70 of 290 (validated)
 - Validator (29 Nov 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9, chapter 6 7/7, chapter 7 17/17 PASS
 - Owner/reviewer: see "For the reviewer" below
+- Stopped 29 Nov 2026 15:00 UTC at five_hour 0.88 (FACTORY §5 rule: stop at 0.85). Resume is scheduled for the
+  reset at 18:00 UTC. Next chapter: sorting-with-comparators (module "STL and Collections", position 100; L0 4,
+  L1 14, L2 2). Agents draft in the scratch staging copy (`$S/staging/S3/`), the lane copies a validated chapter in
+  and pushes once.
 
 ## For the coordinating session (things this lane may not edit)
 
