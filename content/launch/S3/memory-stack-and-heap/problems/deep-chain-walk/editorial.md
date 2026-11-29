@@ -39,6 +39,7 @@ depths(parents) -> depth[1], depth[2], ..., depth[n]
 - Can a parent come after its child? **No.** The statement promises p_i < i.
 - Can a person have many children? **Yes.** Person 1 can be the parent of everyone.
 - Can the tree be one long line? **Yes.** If p_i = i − 1 for every i, the register is a chain: 1 → 2 → 3 → … → n.
+- How big is the input file? For a chain of 10^5 people it is about 600 KB: the numbers 1 to 99999 with spaces. So reading speed matters a little, and the output is just as long.
 
 ### Questions about the output
 
@@ -110,7 +111,7 @@ for v from 1 to n:
     print steps
 ```
 
-This is clearly correct: it follows the definition of depth word for word. How fast is it? Person v makes depth[v] steps. So the total work is the sum of all depths.
+This is clearly correct: it follows the definition of depth word for word. How fast is it? Person v makes depth[v] steps. So the total work is the sum of all depths. On the sample, the climbs take 0 + 1 + 2 + 2 + 3 + 1 + 2 = 11 steps.
 
 - On the star, that is n − 1 steps in all. Very fast.
 - On the chain, it is 0 + 1 + 2 + … + (n − 1) = n(n − 1) / 2 steps. For n = 10^5 that is about 5 · 10^9.
@@ -137,6 +138,16 @@ dfs(1, 0)
 Each person is visited once, so the time is O(n). It looks perfect. It works on Examples 1, 2 and 4, and on Example 3 with n = 6. **But this gives the wrong answer!** Not a wrong number: on the chain of 10^5 people the program crashes.
 
 Here is why. A call to `dfs` does not finish until all calls inside it finish. On the chain, dfs(1) calls dfs(2), which calls dfs(3), and so on. When we reach person 10^5, all 10^5 calls are still alive, waiting. Each one has a **stack frame** in memory: its parameters `v` and `d`, the loop position over the children, and the place to return to.
+
+```
+dfs(1, 0)                      waiting for dfs(2)
+  dfs(2, 1)                    waiting for dfs(3)
+    dfs(3, 2)                  waiting for dfs(4)
+      ...
+        dfs(100000, 99999)     running: 10^5 frames alive
+```
+
+On the star the picture is very different. dfs(1) calls dfs(2), which has no children and returns at once. Then dfs(1) calls dfs(3), which also returns at once. There are never more than 2 frames alive. The same code, the same number of calls, and a stack 50000 times smaller. The shape of the tree decides.
 
 - **Python** allows about 1000 nested calls by default. At call number 1001 it raises `RecursionError`. That is a Runtime Error, already on a chain of 1001 people.
 - **C++** has no such counter, but the stack is small: often 8 MB, sometimes only 1 MB on Windows. A frame for this `dfs` takes about 50 to 100 bytes, with the loop over the children. 10^5 frames need about 5 to 10 MB. That is right at the edge, so the program may pass on one judge and crash with a segmentation fault on another.
@@ -178,7 +189,9 @@ i   p[i]   depth[p[i]]   depth[i]
 
 The answer is `0 1 2 2 3 1 2`, which matches the sample.
 
-The loop makes n − 1 steps: O(n) time. It uses two arrays of n + 1 numbers, about 400 KB each as `int`. And it uses O(1) stack: the same few local variables for the whole run, however deep the tree is. On the chain of 10^5 people it is just as fast as on the star.
+The loop makes n − 1 steps: O(n) time. It uses two arrays of n + 1 numbers, about 400 KB each as `int`, so 800 KB in all. The memory limit is 256 MB, more than 300 times that. And it uses O(1) stack: the same few local variables for the whole run, however deep the tree is. On the chain of 10^5 people it is just as fast as on the star.
+
+Notice what changed between the recursion and the loop. Both remember the depths of earlier people. The recursion also remembered *where it was* in each unfinished call, and that is what filled the stack. The loop never has unfinished work: when step i ends, person i is done for good.
 
 Now a tempting wrong turn inside the right idea. Since every person needs only their parent, maybe the order of the loop does not matter? Let's run it backwards, from i = n down to 2, on Example 1. Person 7 reads depth[6], which is still 0, so it gets 1 instead of 2. Person 5 reads depth[4], still 0, and gets 1 instead of 3. Most answers come out too small. The order matters: parents before children. The promise p_i < i makes "1, 2, 3, …" such an order.
 
@@ -238,7 +251,7 @@ Only the loop is safe on both.
 
 Interesting observations:
 
-- **The same tree can be easy or deadly, depending on its shape.** Tests with only random trees miss both bugs: a random tree of this kind is only about 12 levels deep, since each parent is picked from all earlier people.
+- **The same tree can be easy or deadly, depending on its shape.** Tests with only random trees miss both bugs. When each parent is picked at random from all earlier people, a tree of 10^5 nodes has an average depth of about 12 and a height of about 30. That is why our tests add chains and brooms on purpose.
 - **Recursion costs memory you never declared.** You wrote no array, but the program used one frame per level.
 - **A good order replaces recursion.** Recursion is one way to make sure a parent is handled before its children. A promise like p_i < i gives the same order for free.
 
@@ -263,6 +276,7 @@ Interview follow-ups:
 - **Subtree sizes.** How many people descend from each person, counting themselves? Set size[i] = 1 for everyone, then run the loop backwards: for i from n down to 2, add size[i] to size[p_i]. Now the reverse order is the right one, because every child must be finished before its parent. For Example 1 the sizes are 7, 4, 1, 2, 1, 2, 1.
 - **The height of the tree.** It is the largest depth. One more pass over the array, or keep the maximum inside the loop.
 - **Depth when the parents are in any order.** Use BFS with a queue, or DFS with an explicit stack, as shown above. Both keep the waiting nodes on the heap.
+- **Can Python keep the recursion if it really wants to?** A common trick is to run the DFS in a new thread with a bigger stack, using `threading.stack_size`, together with a higher recursion limit. It can pass, but it depends on the judge's system, and the code gets longer than the loop. In C++ some people raise the stack with compiler or system settings, which most judges do not allow. The loop needs no tricks at all.
 - **"How many generations between person a and person b?"** for many questions. That needs the lowest common ancestor, a later topic. The depths from this problem are its first step.
 
 **Revision card:** depth[1] = 0; for i = 2..n, depth[i] = depth[p_i] + 1, valid because p_i < i; O(n) time, O(1) stack; recursion is O(height) stack and climbing is O(n · height) time.
