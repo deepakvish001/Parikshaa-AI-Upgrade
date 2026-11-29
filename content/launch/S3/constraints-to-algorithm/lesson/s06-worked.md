@@ -1,4 +1,4 @@
-2 more programs, each in C++ and Java. They count operations instead of timing them. A timing changes from run to run; a count does not.
+2 more programs, each in C++ and Java. They count operations, because a timing changes from run to run.
 
 **Worked example 3: fixing the complexity class.** An array of n = 2000 numbers gets q = 2000 range-sum queries. The slow version walks each range and adds the numbers: 950540 additions here, and n · q = 4 · 10^10 in the worst case for n = q = 2 · 10^5. The fast version builds a prefix-sum array once (n steps) and then answers each query with 1 subtraction: 4000 steps here, 4 · 10^5 in the worst case. Both print the same answer, 47050860. This is step 2 of the TLE order. No constant trick turns 4 · 10^10 into something that passes.
 

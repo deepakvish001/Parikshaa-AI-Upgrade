@@ -1,4 +1,4 @@
-2 aur programs, har ek C++ aur Java me. Ye time naapne ki jagah operations ginte hain. Time har run me badalta hai; ginti nahi badalti.
+2 aur programs, har ek C++ aur Java me. Ye operations ginte hain, kyunki time har run me badalta hai.
 
 **Hal kiya udaharan 3: complexity class sudhaarna.** n = 2000 numbers ke array par q = 2000 range-sum queries aati hain. Dheema version har range par chal kar numbers jodta hai: yahan 950540 jod, aur n = q = 2 · 10^5 ke worst case me n · q = 4 · 10^10. Tez version ek baar prefix-sum array banata hai (n steps) aur phir har query ka jawab 1 subtraction se deta hai: yahan 4000 steps, worst case me 4 · 10^5. Dono same jawab chhaapte hain, 47050860. Ye TLE wale kram ka step 2 hai. Koi constant wali chaal 4 · 10^10 ko pass hone laayak nahi bana sakti.
 

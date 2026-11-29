@@ -1,6 +1,6 @@
-- **Lagbhag 10^8 simple operations per second.** Sabse bada n apne Big-O me daalo, 10^8 se divide karo, aur seconds mil jaate hain. Ye guide hai, 5 ya 10 guna tak alag: constants, memory access aur I/O ise hilaate hain.
+- **Lagbhag 10^8 simple operations per second.** Sabse bada n Big-O me, 10^8 se divide, seconds mil gaye. Sirf guide: constants, memory access aur I/O ise hilaate hain.
 - **Table:** n ≤ 10 se 11 → n!; n ≤ 20 se 25 → 2^n; n ≤ 500 → n³; n ≤ 5000 → n²; n ≤ 10^5 se 10^6 → n log n; n ≤ 10^7 se 10^8 → n; n ≤ 10^18 → log n ya O(1).
 - **Test cases par n ka jod:** kaam jod par gino, par jo kharch n ko nahi dekhte, jaise poora array saaf karna, wo har test me lagte hain.
 - **Memory:** 10^6 `int` 4 MB hai; 10^4 × 10^4 `int` table 400 MB hai, 256 MB ke liye bahut zyada.
 - **TLE par:** hot loop dhoondho, pehle complexity class ghatao, phir constants kaato: fast I/O, dobara hisaab nahi, hot loop me `map` ya boxing nahi.
-- **Bhashayein:** C++ -O2 ke saath baseline hai. Java `int[]` loops me paas hai par boxing aur warm-up ka kharch deta hai; hamare judge par 2× milta hai par baaki jagah aksar 1×. Python kaafi dheema hai.
+- **Bhashayein:** C++ -O2 ke saath baseline hai. Java boxing aur warm-up ka kharch deta hai; hamare judge par 2× milta hai par baaki jagah aksar 1×.
