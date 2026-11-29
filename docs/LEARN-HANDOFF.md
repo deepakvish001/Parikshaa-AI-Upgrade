@@ -302,6 +302,15 @@ projects (pehle par `bundleFiles` debug) → system design. `hostel-water-meter`
 (`--no-run` sirf schema + niyam, `--only mcq,sql-problem`, `--mutate`, `--pack bundle.json`). Machine par gcc, g++, javac,
 node, python3.
 
+### Row 142: Learn launch, DSA + CP curriculum aur platform (29 Nov 2026, `session_01CxKYSJpaMfGb259ZWTqTDB`)
+
+Owner (29 Nov): "bilkul zero se FAANG/MAANG aur Codeforces 2000–2200 / ICPC tak, C++ aur Java; har chapter simple English aur Hinglish; dry run animation; bahut saare tests; pictures; admin se add/edit/delete; sab secure; sab build karke launch karo". Tracker "Faisle" aur plan row 142.
+
+- [x] Curriculum ka naksha: [content/curriculum/DSA-CP.md](content/curriculum/DSA-CP.md) + `dsa-cp.json` (13 stage, 60 module, 284 chapter, 3,617 sawaal; `launch_v1`). Multi-agent workflow: 3 draft (zero se naukri, CP seedhi, FAANG + bhasha), merge, 3 critic (coverage, kram, ginti), revise.
+- [x] Platform plan: [learn/launch/PLAN.md](learn/launch/PLAN.md) (owner ka saar §0, slices §5, owner ke faisle/cheezein §9) aur designs `learn/launch/F1-bilingual.md`, `F2-dryrun.md`, `F3-media.md`, `F4-manager.md`. Security aur feasibility review ke 69 points lage.
+- [ ] Slices kram se, PLAN §5: P00 (baseline naap), P00b (CI split), P01 (mock, owner ka look), P02a (validator API ke gates par, ZIP hardening), P06 + P16, P02b/P02c/P03, P04/P05/P13, P07 → M1 (content factory shuru). Owner par ruke kaam tracker "Ruka hua kaam" me.
+- Niyam: har slice tests ke saath, `npm run check` akela; integrator ki files (openapi, bundle-budget, server/assemble wiring, Home ACTIONS, tracker/handoff) sirf ek jagah se merge.
+
 ### Row 141, part B: console me bulk upload (17 Nov 2026, `session_01CxKYSJpaMfGb259ZWTqTDB`, part B agent)
 
 **Abhi yahan ruka (18 Nov 2026, part B ka console + e2e agent, worktree se): part B poora, kadam 1–6 `claude/learn-v2`
