@@ -51,6 +51,17 @@ years_needed(a, b) -> smallest k >= 0 with a * 2^k >= b
 - How large can the answer be? The worst case is the smallest sapling and the tallest target: a = 1 and b = 10^18. We know 2^10 = 1024 ≈ 10^3, so 2^60 ≈ 10^18. More exactly, 2^59 = 576460752303423488 is below 10^18, and 2^60 = 1152921504606846976 is above it. **So the answer is at most 60.**
 - Is the answer ever "impossible"? **No.** Since a ≥ 1, the height keeps doubling and passes any `b`.
 
+It helps to remember a few landmarks. Each one comes from 2^10 ≈ 10^3:
+
+```
+2^10 = 1024                  about 10^3
+2^20 = 1048576               about 10^6
+2^30 = 1073741824            about 10^9
+2^40 = 1099511627776         about 10^12
+2^50 = 1125899906842624      about 10^15
+2^60 = 1152921504606846976   about 10^18
+```
+
 The answer is small, but the numbers inside are huge. Keep both facts in mind.
 
 ## Coming Up With The Solution
@@ -83,6 +94,14 @@ Let's walk Example 1 slowly, year by year:
 - Year 1: height = 6. Is 6 ≥ 20? No.
 - Year 2: height = 12. Is 12 ≥ 20? No.
 - Year 3: height = 24. Is 24 ≥ 20? Yes. Answer 3.
+
+Now walk Example 4, where the height lands on the target:
+
+- Year 0: height = 1. Is 1 ≥ 64? No.
+- Years 1 to 5: height = 2, 4, 8, 16, 32. All below 64.
+- Year 6: height = 64. Is 64 ≥ 64? Yes. Answer 6.
+
+The test "≥" said yes at 64 itself. A test "greater than" would have said no and gone on to 128 in year 7.
 
 Observations:
 
@@ -125,6 +144,8 @@ Each year costs 1 multiplication and 1 comparison. One question takes at most 60
 
 **Why is this correct?** After the loop has run j times, `a` holds the starting height times 2^j, and `k` equals j. The loop stops the first time `a` is at least `b`. So `k` is the first j with height · 2^j ≥ b, which is exactly what we want. If the height starts at b or above, the loop never runs and k = 0.
 
+**How many rounds, at most?** Every round doubles `a`, and `a` starts at 1 or more. So after 60 rounds a ≥ 2^60 > 10^18 ≥ b, and the loop must have stopped by then. That bound does not depend on how many questions there are or on how far apart `a` and `b` are.
+
 **Can `a * 2` overflow?** We only double when a < b. Since b ≤ 10^18, at that moment a < 10^18, so 2a < 2 · 10^18. That is far below the 64-bit limit of about 9.2 · 10^18. So the loop is safe in `long long` and `long` with no extra checks. Note that this works only because we test `a < b` before we double. The order of the test and the doubling matters.
 
 Now the first tempting wrong turn. The answer is "the number of doublings from a to b", which sounds like a logarithm. So why not compute it in one line?
@@ -137,6 +158,8 @@ k = ceil(log2((double)b / a))
 
 The same thing happens with bigger `a`. Take a = 3 and b = 3 · 2^50 + 1 = 3377699720527873. The ratio b / a is a tiny bit above 2^50. The difference is lost when the division and the logarithm round their results, so the program prints 50 instead of 51. And even when the inputs fit exactly, `log2` itself may round a value just below a whole number up to that whole number.
 
+Java makes this worse. It has no `log2`, so people write `Math.log(x) / Math.log(2)`. That is 2 roundings and a division. For x = 2^29 = 536870912 it gives 29.000000000000004, not 29. Then `Math.ceil` gives 30, but the right answer is 29. Each extra floating step is one more chance to land on the wrong side of a whole number.
+
 > **Note:** Floating point is fine for estimates, like "about 60 doublings". It is not fine for exact answers near a boundary. When an answer must be exact, stay with whole numbers.
 
 The second tempting wrong turn is the stopping test. It is easy to write `while (a <= b)`, thinking "keep growing until we pass b". That stops only when a is strictly above b. When the height lands exactly on b, it doubles once more:
@@ -146,7 +169,7 @@ The second tempting wrong turn is the stopping test. It is easy to write `while 
 
 On every other input it prints the right answer. That is why this bug hides so well: random tests rarely land exactly on b. Our tests include many questions with b = a · 2^k on purpose.
 
-A third idea is to shrink the target instead of growing the sapling: halve `b` until it is at most `a`, and count the halvings. With floor division this is wrong too. Take a = 3 and b = 7. The halving goes 7 → 3 and stops after 1 step. But 3 · 2 = 6 is still below 7. The real answer is 2. Floor division threw away the remainder 1, and that remainder was exactly what made the target too far. The fix is to round up: a · 2^k ≥ b is the same as a · 2^(k − 1) ≥ ⌈b / 2⌉ when k ≥ 1. So halving with `(b + 1) / 2` gives the right answer. Doubling `a` needs no such care, which is why the reference doubles.
+A third idea is to shrink the target instead of growing the sapling: halve `b` until it is at most `a`, and count the halvings. With floor division this is wrong too. Take a = 3 and b = 7. The halving goes 7 → 3 and stops after 1 step. But 3 · 2 = 6 is still below 7. The real answer is 2. Floor division threw away the remainder 1, and that remainder was exactly what made the target too far. The fix is to round up: a · 2^k ≥ b is the same as a · 2^(k − 1) ≥ ⌈b / 2⌉ when k ≥ 1. So halving with `(b + 1) / 2` gives the right answer. Check it on a = 3, b = 7: ⌈7 / 2⌉ = 4, still above 3, so 1 step. Then ⌈4 / 2⌉ = 2, now at most 3, so 2 steps. Answer 2, which is right. Doubling `a` needs no such care, which is why the reference doubles.
 
 **The bit-length way.** There is also an exact one-step method that uses only whole numbers. First, a · 2^k ≥ b means 2^k ≥ b / a. Since 2^k is a whole number, this is the same as 2^k ≥ c, where c = ⌈b / a⌉ = (b + a − 1) / a in integer division. Now, the smallest k with 2^k ≥ c is the number of bits of c − 1. For example:
 
@@ -198,6 +221,7 @@ How we tested it:
 
 - The brute force checked every small question.
 - Questions with b = a · 2^k catch `a <= b`. Questions with b = a · 2^k + 1 and huge numbers catch `log2`. Targets that are odd catch floor halving.
+- Why not just use random tests? A random `b` between 1 and 10^18 lands exactly on a · 2^k with a chance of about 60 in 10^18, which is never. Random tests alone would let 2 of our 3 wrong programs pass. Every special value has to be put in by hand or by a generator mode made for it.
 - The largest answer, 60, is tested with a = 1 and b near 10^18, and the answer 0 with a = b and with a > b.
 
 Common mistakes:
@@ -213,6 +237,7 @@ Interview follow-ups:
 
 - **What if the sapling triples every year?** The same loop works with `a = a * 3`. Now the overflow check needs care: 3a < 3 · 10^18 still fits in 64 bits, so the loop stays safe.
 - **What if b could be 10^19?** Then b does not fit in a signed 64-bit type. Use `unsigned long long` in C++ (up to about 1.8 · 10^19), and then 2a can overflow even that. Instead of doubling, compare a with b / 2 rounded up: stop doubling when a ≥ ⌈b / 2⌉, then do the last check.
+- **What if the question asks for the first year the sapling is strictly taller than `b`?** Then the loop test becomes `a <= b`. The bug from above is the right code for a different question. That is why reading the stopping rule carefully matters so much.
 - **What if the sapling also loses 1 cm every year, so the height becomes 2a − 1?** For a = 1 it never grows, so the answer may not exist. Ask about the "no answer" case first, then loop with a limit.
 
 **Revision card:** smallest k with a · 2^k ≥ b: loop `while (a < b) { a *= 2; k++; }` in 64-bit; at most 60 rounds; 2a < 2 · 10^18 is safe; never `ceil(log2(b / a))` in `double`; bit-length way: k = bits of ⌈b / a⌉ − 1.

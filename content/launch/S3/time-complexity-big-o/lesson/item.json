@@ -1,0 +1,989 @@
+{
+  "schema": "parikshaa.content/lesson@1",
+  "slug": "time-complexity-big-o",
+  "version": 1,
+  "title": "Time complexity and Big-O: counting work, the rules, and space",
+  "tier": "public",
+  "text_language": "en",
+  "course": "lang-cpp",
+  "difficulty": "easy",
+  "tags": {
+    "topics": [
+      "complexity",
+      "big-o"
+    ],
+    "patterns": [
+      "loop-counting",
+      "nested-loops",
+      "hidden-cost"
+    ],
+    "extra": [
+      "space-complexity",
+      "worst-case",
+      "64-bit",
+      "c++",
+      "java"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own lesson text, tables, counting programs, quiz and task on time and space complexity; the facts are common knowledge, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "How fast, how much memory: complexity",
+      "position": 100
+    }
+  ],
+  "est_minutes": 18,
+  "prerequisites": [
+    "math-for-complexity"
+  ],
+  "outcomes": [
+    "can count the operations of a loop line by line and turn the count into a Big-O",
+    "can compare O(1), O(log n), O(n), O(n log n), O(n²), O(2^n) and O(n!) and say which runs for a given n",
+    "can tell loops one after another (add) from loops inside loops (multiply)",
+    "can explain space complexity, including the recursion stack, and estimate memory in MB",
+    "can spot hidden O(n) costs in C++ and Java code"
+  ],
+  "sections": [
+    {
+      "kind": "why",
+      "heading": "Why this matters",
+      "body": {
+        "$file": "s01-why.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "Counting the work",
+      "body": {
+        "$file": "s02-counting.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Add up n ones and count every basic operation on the way.\nvoid run(int n) {\n    vector<int> a(n, 1);\n    long long ops = 0;\n    long long sum = 0;   ops++;      // 1 assignment\n    int i = 0;           ops++;      // 1 assignment\n    while (true) {\n        ops++;                       // the check i < n\n        if (!(i < n)) break;\n        sum += a[i];     ops++;      // 1 addition\n        i++;             ops++;      // 1 increment\n    }\n    cout << \"n = \" << n << \": sum = \" << sum << \", operations = \" << ops\n         << \", 3n + 3 = \" << 3LL * n + 3 << \"\\n\";\n}\n\nint main() {\n    run(10);\n    run(100);\n    run(1000);\n    run(1000000);\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "n = 10: sum = 10, operations = 33, 3n + 3 = 33\nn = 100: sum = 100, operations = 303, 3n + 3 = 303\nn = 1000: sum = 1000, operations = 3003, 3n + 3 = 3003\nn = 1000000: sum = 1000000, operations = 3000003, 3n + 3 = 3000003\n",
+          "caption": "Worked example 1: counting the operations of a sum loop (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    // Add up n ones and count every basic operation on the way.\n    static void run(int n) {\n        int[] a = new int[n];\n        java.util.Arrays.fill(a, 1);\n        long ops = 0;\n        long sum = 0;    ops++;      // 1 assignment\n        int i = 0;       ops++;      // 1 assignment\n        while (true) {\n            ops++;                   // the check i < n\n            if (!(i < n)) break;\n            sum += a[i]; ops++;      // 1 addition\n            i++;         ops++;      // 1 increment\n        }\n        System.out.println(\"n = \" + n + \": sum = \" + sum + \", operations = \" + ops\n                + \", 3n + 3 = \" + (3L * n + 3));\n    }\n\n    public static void main(String[] args) {\n        run(10);\n        run(100);\n        run(1000);\n        run(1000000);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "n = 10: sum = 10, operations = 33, 3n + 3 = 33\nn = 100: sum = 100, operations = 303, 3n + 3 = 303\nn = 1000: sum = 1000, operations = 3003, 3n + 3 = 3003\nn = 1000000: sum = 1000000, operations = 3000003, 3n + 3 = 3000003\n",
+          "caption": "Worked example 1: counting the operations of a sum loop (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "The rules of Big-O",
+      "body": {
+        "$file": "s03-rules.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n = 1000;\n\n    long long seq = 0;                          // 2 loops, one after the other\n    for (int i = 0; i < n; i++) seq++;\n    for (int j = 0; j < n; j++) seq++;\n    cout << \"one loop after another: \" << seq << \" (2n = \" << 2 * n << \")\\n\";\n\n    long long nested = 0;                       // a loop inside a loop\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < n; j++) nested++;\n    cout << \"loop inside a loop: \" << nested << \" (n * n = \" << 1LL * n * n << \")\\n\";\n\n    long long tri = 0;                          // inner loop starts at i\n    for (int i = 0; i < n; i++)\n        for (int j = i; j < n; j++) tri++;\n    cout << \"inner loop from i: \" << tri << \" (n(n + 1)/2 = \" << 1LL * n * (n + 1) / 2 << \")\\n\";\n\n    long long fixed5 = 0;                       // inner loop of fixed size 5\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < 5; j++) fixed5++;\n    cout << \"inner loop of size 5: \" << fixed5 << \" (5n = \" << 5 * n << \")\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "one loop after another: 2000 (2n = 2000)\nloop inside a loop: 1000000 (n * n = 1000000)\ninner loop from i: 500500 (n(n + 1)/2 = 500500)\ninner loop of size 5: 5000 (5n = 5000)\n",
+          "caption": "Worked example 2: loops in a row, nested and fixed-size (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        int n = 1000;\n\n        long seq = 0;                           // 2 loops, one after the other\n        for (int i = 0; i < n; i++) seq++;\n        for (int j = 0; j < n; j++) seq++;\n        System.out.println(\"one loop after another: \" + seq + \" (2n = \" + 2 * n + \")\");\n\n        long nested = 0;                        // a loop inside a loop\n        for (int i = 0; i < n; i++)\n            for (int j = 0; j < n; j++) nested++;\n        System.out.println(\"loop inside a loop: \" + nested + \" (n * n = \" + 1L * n * n + \")\");\n\n        long tri = 0;                           // inner loop starts at i\n        for (int i = 0; i < n; i++)\n            for (int j = i; j < n; j++) tri++;\n        System.out.println(\"inner loop from i: \" + tri + \" (n(n + 1)/2 = \" + 1L * n * (n + 1) / 2 + \")\");\n\n        long fixed5 = 0;                        // inner loop of fixed size 5\n        for (int i = 0; i < n; i++)\n            for (int j = 0; j < 5; j++) fixed5++;\n        System.out.println(\"inner loop of size 5: \" + fixed5 + \" (5n = \" + 5 * n + \")\");\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "one loop after another: 2000 (2n = 2000)\nloop inside a loop: 1000000 (n * n = 1000000)\ninner loop from i: 500500 (n(n + 1)/2 = 500500)\ninner loop of size 5: 5000 (5n = 5000)\n",
+          "caption": "Worked example 2: loops in a row, nested and fixed-size (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Common complexity classes",
+      "body": {
+        "$file": "s04-classes.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "Space complexity",
+      "body": {
+        "$file": "s05-space.md"
+      }
+    },
+    {
+      "kind": "example",
+      "heading": "Worked examples (C++ and Java)",
+      "body": {
+        "$file": "s06-worked.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid run(long long n) {\n    long long dbl = 0;\n    for (long long i = 1; i <= n; i *= 2) dbl++;      // i = 1, 2, 4, 8, ...\n    long long half = 0;\n    for (long long m = n; m > 0; m /= 2) half++;      // m = n, n/2, n/4, ...\n    long long root = 0;\n    for (long long i = 1; i * i <= n; i++) root++;    // i = 1, 2, 3, ... up to the square root\n    cout << \"n = \" << n << \": doubling \" << dbl << \", halving \" << half\n         << \", square root \" << root << \"\\n\";\n}\n\nint main() {\n    run(1000);\n    run(1000000);\n    run(1000000000);\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "n = 1000: doubling 10, halving 10, square root 31\nn = 1000000: doubling 20, halving 20, square root 1000\nn = 1000000000: doubling 30, halving 30, square root 31622\n",
+          "caption": "Worked example 3: doubling, halving and square-root loops (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    static void run(long n) {\n        long dbl = 0;\n        for (long i = 1; i <= n; i *= 2) dbl++;       // i = 1, 2, 4, 8, ...\n        long half = 0;\n        for (long m = n; m > 0; m /= 2) half++;       // m = n, n/2, n/4, ...\n        long root = 0;\n        for (long i = 1; i * i <= n; i++) root++;     // i = 1, 2, 3, ... up to the square root\n        System.out.println(\"n = \" + n + \": doubling \" + dbl + \", halving \" + half\n                + \", square root \" + root);\n    }\n\n    public static void main(String[] args) {\n        run(1000);\n        run(1000000);\n        run(1000000000);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "n = 1000: doubling 10, halving 10, square root 31\nn = 1000000: doubling 20, halving 20, square root 1000\nn = 1000000000: doubling 30, halving 30, square root 31622\n",
+          "caption": "Worked example 3: doubling, halving and square-root loops (Java)"
+        },
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid run(long long n) {\n    long long logLoop = 0;                       // inner loop doubles j\n    for (long long i = 0; i < n; i++)\n        for (long long j = 1; j < n; j *= 2) logLoop++;\n    long long multiples = 0;                     // inner loop walks the multiples of i\n    for (long long i = 1; i <= n; i++)\n        for (long long j = i; j <= n; j += i) multiples++;\n    long long lg = 0;\n    while ((1LL << (lg + 1)) <= n) lg++;         // lg = log2(n), n is a power of 2 here\n    cout << \"n = \" << n << \": doubling inside = \" << logLoop << \", multiples = \" << multiples\n         << \", n * log2(n) = \" << n * lg << \"\\n\";\n}\n\nint main() {\n    run(1024);\n    run(1048576);\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "n = 1024: doubling inside = 10240, multiples = 7262, n * log2(n) = 10240\nn = 1048576: doubling inside = 20971520, multiples = 14698342, n * log2(n) = 20971520\n",
+          "caption": "Worked example 4: 2 shapes of n log n (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    static void run(long n) {\n        long logLoop = 0;                        // inner loop doubles j\n        for (long i = 0; i < n; i++)\n            for (long j = 1; j < n; j *= 2) logLoop++;\n        long multiples = 0;                      // inner loop walks the multiples of i\n        for (long i = 1; i <= n; i++)\n            for (long j = i; j <= n; j += i) multiples++;\n        long lg = 0;\n        while ((1L << (lg + 1)) <= n) lg++;      // lg = log2(n), n is a power of 2 here\n        System.out.println(\"n = \" + n + \": doubling inside = \" + logLoop + \", multiples = \" + multiples\n                + \", n * log2(n) = \" + n * lg);\n    }\n\n    public static void main(String[] args) {\n        run(1024);\n        run(1048576);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "n = 1024: doubling inside = 10240, multiples = 7262, n * log2(n) = 10240\nn = 1048576: doubling inside = 20971520, multiples = 14698342, n * log2(n) = 20971520\n",
+          "caption": "Worked example 4: 2 shapes of n log n (Java)"
+        },
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long calls = 0;\nvoid subsets(int i, int n) {             // at item i: skip it or take it\n    calls++;\n    if (i == n) return;\n    subsets(i + 1, n);                   // skip item i\n    subsets(i + 1, n);                   // take item i\n}\n\nlong long orders = 0;\nvoid perms(int depth, int n, vector<bool>& used) {\n    if (depth == n) { orders++; return; }\n    for (int k = 0; k < n; k++)\n        if (!used[k]) {\n            used[k] = true;\n            perms(depth + 1, n, used);\n            used[k] = false;\n        }\n}\n\nint main() {\n    for (int n : {10, 15, 20}) {\n        calls = 0;\n        subsets(0, n);\n        cout << \"subsets, n = \" << n << \": \" << calls << \" calls (2^(n+1) - 1 = \"\n             << (1LL << (n + 1)) - 1 << \")\\n\";\n    }\n    for (int n : {5, 8, 10}) {\n        orders = 0;\n        vector<bool> used(n, false);\n        perms(0, n, used);\n        cout << \"orders, n = \" << n << \": \" << orders << \" = \" << n << \"!\\n\";\n    }\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "subsets, n = 10: 2047 calls (2^(n+1) - 1 = 2047)\nsubsets, n = 15: 65535 calls (2^(n+1) - 1 = 65535)\nsubsets, n = 20: 2097151 calls (2^(n+1) - 1 = 2097151)\norders, n = 5: 120 = 5!\norders, n = 8: 40320 = 8!\norders, n = 10: 3628800 = 10!\n",
+          "caption": "Worked example 5: counting subsets and orders (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    static long calls = 0;\n    static void subsets(int i, int n) {      // at item i: skip it or take it\n        calls++;\n        if (i == n) return;\n        subsets(i + 1, n);                   // skip item i\n        subsets(i + 1, n);                   // take item i\n    }\n\n    static long orders = 0;\n    static void perms(int depth, int n, boolean[] used) {\n        if (depth == n) { orders++; return; }\n        for (int k = 0; k < n; k++)\n            if (!used[k]) {\n                used[k] = true;\n                perms(depth + 1, n, used);\n                used[k] = false;\n            }\n    }\n\n    public static void main(String[] args) {\n        for (int n : new int[] {10, 15, 20}) {\n            calls = 0;\n            subsets(0, n);\n            System.out.println(\"subsets, n = \" + n + \": \" + calls + \" calls (2^(n+1) - 1 = \"\n                    + ((1L << (n + 1)) - 1) + \")\");\n        }\n        for (int n : new int[] {5, 8, 10}) {\n            orders = 0;\n            perms(0, n, new boolean[n]);\n            System.out.println(\"orders, n = \" + n + \": \" + orders + \" = \" + n + \"!\");\n        }\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "subsets, n = 10: 2047 calls (2^(n+1) - 1 = 2047)\nsubsets, n = 15: 65535 calls (2^(n+1) - 1 = 65535)\nsubsets, n = 20: 2097151 calls (2^(n+1) - 1 = 2097151)\norders, n = 5: 120 = 5!\norders, n = 8: 40320 = 8!\norders, n = 10: 3628800 = 10!\n",
+          "caption": "Worked example 5: counting subsets and orders (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "heading": "Dry run: step by step",
+      "body": {
+        "$file": "s07-dryrun.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n = 5;\n    long long count = 0;\n    for (int i = 0; i < n; i++) {\n        int inner = 0;\n        for (int j = i; j < n; j++) {\n            count++;                     // the innermost statement\n            inner++;\n        }\n        cout << \"i = \" << i << \": inner = \" << inner << \", count = \" << count << \"\\n\";\n    }\n    cout << \"total = \" << count << \" = n(n + 1)/2 = \" << n * (n + 1) / 2 << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "i = 0: inner = 5, count = 5\ni = 1: inner = 4, count = 9\ni = 2: inner = 3, count = 12\ni = 3: inner = 2, count = 14\ni = 4: inner = 1, count = 15\ntotal = 15 = n(n + 1)/2 = 15\n",
+          "caption": "The triangle loop of the dry run (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        int n = 5;\n        long count = 0;\n        for (int i = 0; i < n; i++) {\n            int inner = 0;\n            for (int j = i; j < n; j++) {\n                count++;                 // the innermost statement\n                inner++;\n            }\n            System.out.println(\"i = \" + i + \": inner = \" + inner + \", count = \" + count);\n        }\n        System.out.println(\"total = \" + count + \" = n(n + 1)/2 = \" + n * (n + 1) / 2);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "i = 0: inner = 5, count = 5\ni = 1: inner = 4, count = 9\ni = 2: inner = 3, count = 12\ni = 3: inner = 2, count = 14\ni = 4: inner = 1, count = 15\ntotal = 15 = n(n + 1)/2 = 15\n",
+          "caption": "The triangle loop of the dry run (Java)"
+        }
+      ],
+      "visual": {
+        "id": "triangle-loop-dry-run",
+        "kind": "dry-run",
+        "alt": "A double loop with n = 5 where j starts at i. Each frame shows i, the inner count and the running count: 5, 9, 12, 14, 15. The total 15 equals n(n + 1)/2.",
+        "data": {
+          "schema": "parikshaa.visual/frames@1",
+          "layers": [
+            {
+              "id": "vars",
+              "layer": "vars",
+              "label": "variables"
+            },
+            {
+              "id": "out",
+              "layer": "output",
+              "label": "printed"
+            }
+          ],
+          "frames": [
+            {
+              "step": "i = 0",
+              "caption": "i = 0: j goes from 0 to 4, so the inner loop runs 5 times. count becomes 5.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 5
+                    },
+                    {
+                      "name": "i",
+                      "v": 0
+                    },
+                    {
+                      "name": "inner",
+                      "v": 5
+                    },
+                    {
+                      "name": "count",
+                      "v": 5
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "i = 0: inner = 5, count = 5"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "i = 1",
+              "caption": "i = 1: j starts at 1, so the inner loop runs 4 times. count becomes 5 + 4 = 9.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 5
+                    },
+                    {
+                      "name": "i",
+                      "v": 1
+                    },
+                    {
+                      "name": "inner",
+                      "v": 4
+                    },
+                    {
+                      "name": "count",
+                      "v": 9
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "i = 0: inner = 5, count = 5",
+                    "i = 1: inner = 4, count = 9"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "i = 2",
+              "caption": "i = 2: j starts at 2, so the inner loop runs 3 times. count becomes 9 + 3 = 12.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 5
+                    },
+                    {
+                      "name": "i",
+                      "v": 2
+                    },
+                    {
+                      "name": "inner",
+                      "v": 3
+                    },
+                    {
+                      "name": "count",
+                      "v": 12
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "i = 0: inner = 5, count = 5",
+                    "i = 1: inner = 4, count = 9",
+                    "i = 2: inner = 3, count = 12"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "i = 3",
+              "caption": "i = 3: j starts at 3, so the inner loop runs 2 times. count becomes 12 + 2 = 14.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 5
+                    },
+                    {
+                      "name": "i",
+                      "v": 3
+                    },
+                    {
+                      "name": "inner",
+                      "v": 2
+                    },
+                    {
+                      "name": "count",
+                      "v": 14
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "i = 0: inner = 5, count = 5",
+                    "i = 1: inner = 4, count = 9",
+                    "i = 2: inner = 3, count = 12",
+                    "i = 3: inner = 2, count = 14"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "i = 4",
+              "caption": "i = 4: j starts at 4, so the inner loop runs 1 time. count becomes 14 + 1 = 15.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 5
+                    },
+                    {
+                      "name": "i",
+                      "v": 4
+                    },
+                    {
+                      "name": "inner",
+                      "v": 1
+                    },
+                    {
+                      "name": "count",
+                      "v": 15
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "i = 0: inner = 5, count = 5",
+                    "i = 1: inner = 4, count = 9",
+                    "i = 2: inner = 3, count = 12",
+                    "i = 3: inner = 2, count = 14",
+                    "i = 4: inner = 1, count = 15"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "end",
+              "caption": "i becomes 5, which is not less than 5, so the outer loop stops. The total is 5 + 4 + 3 + 2 + 1 = 15 = 5 · 6 / 2.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 5
+                    },
+                    {
+                      "name": "i",
+                      "v": 5
+                    },
+                    {
+                      "name": "inner",
+                      "v": 1
+                    },
+                    {
+                      "name": "count",
+                      "v": 15
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "i = 0: inner = 5, count = 5",
+                    "i = 1: inner = 4, count = 9",
+                    "i = 2: inner = 3, count = 12",
+                    "i = 3: inner = 2, count = 14",
+                    "i = 4: inner = 1, count = 15",
+                    "total = 15 = n(n + 1)/2 = 15"
+                  ]
+                }
+              }
+            }
+          ],
+          "check": {
+            "code": "6/0"
+          }
+        }
+      }
+    },
+    {
+      "kind": "note",
+      "heading": "Try it yourself (hands-on)",
+      "body": {
+        "$file": "s08-handson.md"
+      }
+    },
+    {
+      "kind": "note",
+      "heading": "C++ and Java: what is different",
+      "body": {
+        "$file": "s09-cpp-java.md"
+      }
+    },
+    {
+      "kind": "misconception",
+      "heading": "Common mistakes and misconceptions",
+      "body": {
+        "$file": "s10-mistakes.md"
+      }
+    },
+    {
+      "kind": "interview",
+      "heading": "How it shows up in interviews and contests",
+      "body": {
+        "$file": "s11-interview.md"
+      },
+      "qa": [
+        {
+          "q": "What is the time complexity of `for (i = 0; i < n; i++) for (j = 1; j < n; j *= 2)`?",
+          "a": "O(n log n). The outer loop runs n times. The inner loop doubles j, so it runs about log₂ n times for each i. Nested loops multiply: n · log₂ n. For n = 1024 that is exactly 10240 steps."
+        },
+        {
+          "q": "Inside a loop over i from 1 to n you call `s.substr(0, i)`. What is the total cost?",
+          "a": "O(n²), not O(n). Each call copies i characters, so the total is 1 + 2 + … + n = n(n + 1)/2. For n = 10^5 that is about 5 · 10^9 characters copied. Compare characters by index instead, or keep a running result."
+        },
+        {
+          "q": "A recursive function adds up an array by calling itself on the rest of the array. It creates no new arrays. What is its space complexity?",
+          "a": "O(n). Each call waits for the next one to return, so at the deepest point n + 1 calls are open on the stack at the same time. A simple loop does the same job in O(1) extra space, and it cannot overflow the stack."
+        },
+        {
+          "q": "Is O(2n) different from O(n)? And can O(n + m) be written as O(n)?",
+          "a": "O(2n) is just O(n): constant factors are dropped. But O(n + m) cannot drop m, because m is a separate input size, not a smaller term of n. If n = 10 and m = 10^6, the m part is almost all of the work."
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "heading": "Summary and revision card",
+      "body": {
+        "$file": "s12-summary.md"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "What is the Big-O of 3n² + 50n + 1000 operations?",
+      "options": [
+        "O(1000)",
+        "O(n)",
+        "O(n²)",
+        "O(n³)"
+      ],
+      "correct": 2,
+      "explanation": "Drop the constant factor 3 and keep only the fastest-growing term, n². O(1000) and O(n) keep a term that stops mattering for large n, and O(n³) is a looser bound than the code needs."
+    },
+    {
+      "stem": "A loop of n steps is followed by a separate loop of m steps. What is the Big-O?",
+      "options": [
+        "O(n)",
+        "O(m)",
+        "O(n + m)",
+        "O(n · m)"
+      ],
+      "correct": 2,
+      "explanation": "Loops one after another add. n and m are separate sizes, so neither can be dropped. O(n · m) would be right only if one loop were inside the other."
+    },
+    {
+      "stem": "How many times does `count++` run in `for (i = 0; i < 6; i++) for (j = 0; j < i; j++) count++;`?",
+      "options": [
+        "15",
+        "21",
+        "30",
+        "36"
+      ],
+      "correct": 0,
+      "explanation": "For i = 0 to 5 the inner loop runs i times: 0 + 1 + 2 + 3 + 4 + 5 = 15. 21 is the answer for j ≤ i, 30 is 6 · 5, and 36 is the full 6 · 6."
+    },
+    {
+      "stem": "What is the time complexity of `for (m = n; m > 0; m /= 2)`?",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n / 2)"
+      ],
+      "correct": 1,
+      "explanation": "m is halved each step, so the loop runs ⌊log₂ n⌋ + 1 times. It is not O(1), because the count grows with n. O(n / 2) is just O(n), and the loop is far faster than that."
+    },
+    {
+      "stem": "How many times does `for (i = 1; i * i <= n; i++)` run when n = 10^6?",
+      "options": [
+        "20",
+        "1000",
+        "500000",
+        "10^6"
+      ],
+      "correct": 1,
+      "explanation": "The loop stops when i · i passes n, so i goes up to √n = 1000. 20 is log₂ n (a halving loop), 500000 is n / 2, and 10^6 is a plain loop to n."
+    },
+    {
+      "stem": "What is the Big-O of `for (i = 0; i < n; i++) for (j = 0; j < 5; j++) count++;`?",
+      "options": [
+        "O(1)",
+        "O(n)",
+        "O(n log n)",
+        "O(n²)"
+      ],
+      "correct": 1,
+      "explanation": "The inner loop always runs 5 times, so the total is 5n, which is O(n). It is not O(n²), because the inner loop does not depend on n, and not O(1), because the outer loop does."
+    },
+    {
+      "stem": "A recursive function calls itself with n − 1 until n reaches 0. It uses no arrays. What is its extra space?",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "correct": 2,
+      "explanation": "Every unfinished call keeps a frame on the stack, and the chain is n + 1 calls deep. So the space is O(n) even with no arrays. O(1) would need a loop instead of recursion; O(log n) fits a recursion that halves n."
+    },
+    {
+      "stem": "In C++, `int f(vector<int> v)` is called once in each of n loop steps, always with the same vector of size n. What is the total cost of the calls?",
+      "options": [
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(1)"
+      ],
+      "correct": 2,
+      "explanation": "Passing by value copies all n elements on every call, so n calls cost n · n = O(n²). Write `const vector<int>& v` and each call is O(1). O(n) and O(n log n) miss the copy."
+    },
+    {
+      "stem": "In Java, a loop builds a string of n characters with `s += c`. What is the cost, and what is the fix?",
+      "options": [
+        "O(n); it is already fine",
+        "O(n²); use a StringBuilder",
+        "O(n log n); use substring",
+        "O(1) per step, because strings are cached"
+      ],
+      "correct": 1,
+      "explanation": "A String cannot change, so each += makes a new string and copies the old one: 1 + 2 + … + n = O(n²). StringBuilder appends in O(1) on average. substring also copies, and nothing caches the growing string."
+    }
+  ],
+  "hands_on": [
+    {
+      "id": "count-inner-loop-cpp",
+      "title": "Count the innermost statement (C++)",
+      "task": {
+        "$file": "s08-handson-task.md"
+      },
+      "lang": "cpp",
+      "starter": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    long long n;\n    cin >> n;\n    long long count = 0;\n    // TODO: how many times does the innermost statement run? (n can be 10^9: do not run the loops)\n    cout << count << \"\\n\";\n    return 0;\n}\n",
+      "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    long long n;\n    cin >> n;\n    // for i = 0..n-1 the inner loop runs n - i times: n + (n - 1) + ... + 1\n    long long count = n * (n + 1) / 2;   // 64-bit: n * (n + 1) can reach about 10^18\n    cout << count << \"\\n\";\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "visible-1",
+          "input": "4\n",
+          "expected": "10\n",
+          "hidden": false
+        },
+        {
+          "id": "visible-2",
+          "input": "1\n",
+          "expected": "1\n",
+          "hidden": false
+        },
+        {
+          "id": "hidden-1",
+          "input": "2\n",
+          "expected": "3\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-2",
+          "input": "10\n",
+          "expected": "55\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-3",
+          "input": "65536\n",
+          "expected": "2147516416\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-4",
+          "input": "100000\n",
+          "expected": "5000050000\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-5",
+          "input": "1000000000\n",
+          "expected": "500000000500000000\n",
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "count-inner-loop-java",
+      "title": "Count the innermost statement (Java)",
+      "task": {
+        "$file": "s08-handson-task.md"
+      },
+      "lang": "java",
+      "starter": "import java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        long n = Long.parseLong(br.readLine().trim());\n        long count = 0;\n        // TODO: how many times does the innermost statement run? (n can be 10^9: do not run the loops)\n        System.out.println(count);\n    }\n}\n",
+      "solution": "import java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        long n = Long.parseLong(br.readLine().trim());\n        // for i = 0..n-1 the inner loop runs n - i times: n + (n - 1) + ... + 1\n        long count = n * (n + 1) / 2;    // 64-bit: n * (n + 1) can reach about 10^18\n        System.out.println(count);\n    }\n}\n",
+      "tests": [
+        {
+          "id": "visible-1",
+          "input": "4\n",
+          "expected": "10\n",
+          "hidden": false
+        },
+        {
+          "id": "visible-2",
+          "input": "1\n",
+          "expected": "1\n",
+          "hidden": false
+        },
+        {
+          "id": "hidden-1",
+          "input": "2\n",
+          "expected": "3\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-2",
+          "input": "10\n",
+          "expected": "55\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-3",
+          "input": "65536\n",
+          "expected": "2147516416\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-4",
+          "input": "100000\n",
+          "expected": "5000050000\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-5",
+          "input": "1000000000\n",
+          "expected": "500000000500000000\n",
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "revision_card": {
+    "front": "Big-O: how to count a loop, the 4 rules, the common classes, space, and the hidden costs?",
+    "back": "Count cost × times per line, then drop constants and smaller terms (3n + 3 is O(n)). In a row: add. Nested: multiply. Doubling or halving: log n; multiples: n log n. 1 < log n < √n < n < n log n < n² < 2^n < n!. Space = extra memory, recursion stack included. Hidden O(n): substr, vector by value, String +=, ArrayList.remove(0); map is O(log n)."
+  },
+  "next": [
+    "constraints-to-algorithm"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Time complexity aur Big-O: kaam ginna, niyam, aur space",
+      "outcomes": [
+        "loop ke operations line by line gin kar ginti ko Big-O me badal sakta hai",
+        "O(1), O(log n), O(n), O(n log n), O(n²), O(2^n) aur O(n!) ki tulna karke bata sakta hai ki diye n par kya chalega",
+        "ek ke baad ek loops (jod) aur loop ke andar loop (guna) me farak kar sakta hai",
+        "space complexity samjha sakta hai, recursion stack ke saath, aur memory ka MB me andaaza laga sakta hai",
+        "C++ aur Java code me chhupe O(n) kharch pakad sakta hai"
+      ],
+      "sections": [
+        {
+          "heading": "Kyun zaroori hai",
+          "body": {
+            "$file": "s01-why.hg.md"
+          }
+        },
+        {
+          "heading": "Kaam gin-na",
+          "body": {
+            "$file": "s02-counting.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 1: jod wale loop ke operations ginna (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 1: jod wale loop ke operations ginna (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Big-O ke niyam",
+          "body": {
+            "$file": "s03-rules.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 2: ek ke baad ek, nested aur fixed-size loops (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 2: ek ke baad ek, nested aur fixed-size loops (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Aam complexity classes",
+          "body": {
+            "$file": "s04-classes.hg.md"
+          }
+        },
+        {
+          "heading": "Space complexity",
+          "body": {
+            "$file": "s05-space.hg.md"
+          }
+        },
+        {
+          "heading": "Hal kiye udaharan (C++ aur Java)",
+          "body": {
+            "$file": "s06-worked.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 3: doubling, halving aur square-root loops (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 3: doubling, halving aur square-root loops (Java)"
+            },
+            {
+              "caption": "Hal kiya udaharan 4: n log n ki 2 shapes (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 4: n log n ki 2 shapes (Java)"
+            },
+            {
+              "caption": "Hal kiya udaharan 5: subsets aur kram ginna (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 5: subsets aur kram ginna (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Dry run: kadam-kadam (visual)",
+          "body": {
+            "$file": "s07-dryrun.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Dry run wala triangle loop (C++)"
+            },
+            {
+              "caption": "Dry run wala triangle loop (Java)"
+            }
+          ],
+          "visual": {
+            "alt": "n = 5 wala double loop jisme j, i se shuru hota hai. Har frame me i, andar ki ginti aur chalti ginti: 5, 9, 12, 14, 15. Kul 15, n(n + 1)/2 ke barabar hai.",
+            "data": {
+              "layers": [
+                {
+                  "id": "vars",
+                  "label": "variables"
+                },
+                {
+                  "id": "out",
+                  "label": "chhapa hua"
+                }
+              ],
+              "frames": [
+                {
+                  "caption": "i = 0: j 0 se 4 tak jaata hai, to andar ka loop 5 baar chalta hai. count 5 ho gaya."
+                },
+                {
+                  "caption": "i = 1: j 1 se shuru hota hai, to andar ka loop 4 baar chalta hai. count 5 + 4 = 9 ho gaya."
+                },
+                {
+                  "caption": "i = 2: j 2 se shuru hota hai, to andar ka loop 3 baar chalta hai. count 9 + 3 = 12 ho gaya."
+                },
+                {
+                  "caption": "i = 3: j 3 se shuru hota hai, to andar ka loop 2 baar chalta hai. count 12 + 2 = 14 ho gaya."
+                },
+                {
+                  "caption": "i = 4: j 4 se shuru hota hai, to andar ka loop 1 baar chalta hai. count 14 + 1 = 15 ho gaya."
+                },
+                {
+                  "caption": "i 5 ho gaya, jo 5 se kam nahi, to bahar ka loop rukta hai. Kul 5 + 4 + 3 + 2 + 1 = 15 = 5 · 6 / 2."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "heading": "Khud karo (hands-on)",
+          "body": {
+            "$file": "s08-handson.hg.md"
+          }
+        },
+        {
+          "heading": "C++ aur Java: kya alag hai",
+          "body": {
+            "$file": "s09-cpp-java.hg.md"
+          }
+        },
+        {
+          "heading": "Aam galtiyan aur galat-fehmiyan",
+          "body": {
+            "$file": "s10-mistakes.hg.md"
+          }
+        },
+        {
+          "heading": "Interview aur contest me kaise aata hai",
+          "body": {
+            "$file": "s11-interview.hg.md"
+          },
+          "qa": [
+            {
+              "q": "`for (i = 0; i < n; i++) for (j = 1; j < n; j *= 2)` ki time complexity kya hai?",
+              "a": "O(n log n). Bahar ka loop n baar chalta hai. Andar ka loop j ko double karta hai, to har i ke liye lagbhag log₂ n baar chalta hai. Nested loops guna hote hain: n · log₂ n. n = 1024 par ye theek 10240 steps hain."
+            },
+            {
+              "q": "1 se n tak i ke loop ke andar tum `s.substr(0, i)` bulate ho. Kul kharch kya hai?",
+              "a": "O(n²), O(n) nahi. Har call i characters copy karti hai, to kul 1 + 2 + … + n = n(n + 1)/2. n = 10^5 par ye lagbhag 5 · 10^9 characters copy hain. Iski jagah index se characters milao, ya chalta hua result rakho."
+            },
+            {
+              "q": "Ek recursive function array ko jodta hai, baaki array par khud ko bula kar. Wo koi naya array nahi banata. Uski space complexity kya hai?",
+              "a": "O(n). Har call agli call ke lautne ka intezaar karti hai, to sabse gehre point par n + 1 calls ek saath stack par khuli hoti hain. Seedha loop yahi kaam O(1) extra space me karta hai, aur stack overflow bhi nahi kar sakta."
+            },
+            {
+              "q": "Kya O(2n), O(n) se alag hai? Aur kya O(n + m) ko O(n) likh sakte hain?",
+              "a": "O(2n) bas O(n) hai: constant factors hata diye jaate hain. Par O(n + m) se m nahi hata sakte, kyunki m alag input size hai, n ka chhota term nahi. Agar n = 10 aur m = 10^6, to lagbhag saara kaam m wala hissa hai."
+            }
+          ]
+        },
+        {
+          "heading": "Saar aur revision card",
+          "body": {
+            "$file": "s12-summary.hg.md"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "stem": "3n² + 50n + 1000 operations ka Big-O kya hai?",
+          "options": [
+            "O(1000)",
+            "O(n)",
+            "O(n²)",
+            "O(n³)"
+          ],
+          "explanation": "Constant factor 3 hatao aur sirf sabse tez badhne wala term, n², rakho. O(1000) aur O(n) aisa term rakhte hain jo bade n par matter nahi karta, aur O(n³) code ki zaroorat se dheeli bound hai."
+        },
+        {
+          "stem": "n steps ke loop ke baad m steps ka alag loop hai. Big-O kya hai?",
+          "options": [
+            "O(n)",
+            "O(m)",
+            "O(n + m)",
+            "O(n · m)"
+          ],
+          "explanation": "Ek ke baad ek loops jud-te hain. n aur m alag sizes hain, to koi bhi hataya nahi ja sakta. O(n · m) tabhi sahi hota jab ek loop doosre ke andar hota."
+        },
+        {
+          "stem": "`for (i = 0; i < 6; i++) for (j = 0; j < i; j++) count++;` me `count++` kitni baar chalta hai?",
+          "options": [
+            "15",
+            "21",
+            "30",
+            "36"
+          ],
+          "explanation": "i = 0 se 5 tak andar ka loop i baar chalta hai: 0 + 1 + 2 + 3 + 4 + 5 = 15. 21, j ≤ i ka jawab hai, 30 hai 6 · 5, aur 36 poora 6 · 6."
+        },
+        {
+          "stem": "`for (m = n; m > 0; m /= 2)` ki time complexity kya hai?",
+          "options": [
+            "O(1)",
+            "O(log n)",
+            "O(n)",
+            "O(n / 2)"
+          ],
+          "explanation": "m har step me aadha hota hai, to loop ⌊log₂ n⌋ + 1 baar chalta hai. Ye O(1) nahi, kyunki ginti n ke saath badhti hai. O(n / 2) bas O(n) hai, aur loop usse bahut tez hai."
+        },
+        {
+          "stem": "n = 10^6 par `for (i = 1; i * i <= n; i++)` kitni baar chalta hai?",
+          "options": [
+            "20",
+            "1000",
+            "500000",
+            "10^6"
+          ],
+          "explanation": "Loop tab rukta hai jab i · i, n se aage nikle, to i √n = 1000 tak jaata hai. 20 log₂ n hai (halving loop), 500000 hai n / 2, aur 10^6 n tak ka seedha loop."
+        },
+        {
+          "stem": "`for (i = 0; i < n; i++) for (j = 0; j < 5; j++) count++;` ka Big-O kya hai?",
+          "options": [
+            "O(1)",
+            "O(n)",
+            "O(n log n)",
+            "O(n²)"
+          ],
+          "explanation": "Andar ka loop hamesha 5 baar chalta hai, to kul 5n hai, jo O(n) hai. Ye O(n²) nahi, kyunki andar ka loop n par nirbhar nahi, aur O(1) nahi, kyunki bahar ka loop nirbhar hai."
+        },
+        {
+          "stem": "Ek recursive function khud ko n − 1 ke saath bulata hai jab tak n 0 na ho. Wo koi array use nahi karta. Uski extra space kya hai?",
+          "options": [
+            "O(1)",
+            "O(log n)",
+            "O(n)",
+            "O(n²)"
+          ],
+          "explanation": "Har adhoori call stack par ek frame rakhti hai, aur chain n + 1 calls gehri hai. To bina array ke bhi space O(n) hai. O(1) ke liye recursion ki jagah loop chahiye; O(log n) us recursion par fit hota hai jo n ko aadha karta hai."
+        },
+        {
+          "stem": "C++ me `int f(vector<int> v)` ko n loop steps me har baar ek baar bulaya jaata hai, hamesha n size ke same vector ke saath. Calls ka kul kharch kya hai?",
+          "options": [
+            "O(n)",
+            "O(n log n)",
+            "O(n²)",
+            "O(1)"
+          ],
+          "explanation": "By value bhejna har call par saare n elements copy karta hai, to n calls ka kharch n · n = O(n²). `const vector<int>& v` likho aur har call O(1) hai. O(n) aur O(n log n) copy ko bhool jaate hain."
+        },
+        {
+          "stem": "Java me ek loop `s += c` se n characters ki string banata hai. Kharch kya hai, aur ilaaj kya?",
+          "options": [
+            "O(n); ye pehle se theek hai",
+            "O(n²); StringBuilder lo",
+            "O(n log n); substring lo",
+            "Har step O(1), kyunki strings cache hoti hain"
+          ],
+          "explanation": "String badal nahi sakti, to har += nayi string banata hai aur purani copy karta hai: 1 + 2 + … + n = O(n²). StringBuilder average me O(1) me jodta hai. substring bhi copy karta hai, aur badhti string ko koi cache nahi karta."
+        }
+      ],
+      "hands_on": [
+        {
+          "id": "count-inner-loop-cpp",
+          "title": "Sabse andar ka statement gino (C++)",
+          "task": {
+            "$file": "s08-handson-task.hg.md"
+          }
+        },
+        {
+          "id": "count-inner-loop-java",
+          "title": "Sabse andar ka statement gino (Java)",
+          "task": {
+            "$file": "s08-handson-task.hg.md"
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Big-O: loop kaise ginein, 4 niyam, aam classes, space, aur chhupe kharch?",
+        "back": "Har line ka kharch × kitni baar gino, phir constants aur chhote terms hatao (3n + 3 hai O(n)). Ek ke baad ek: jod. Nested: guna. Doubling ya halving: log n; multiples: n log n. 1 < log n < √n < n < n log n < n² < 2^n < n!. Space = extra memory, recursion stack shaamil. Chhupe O(n): substr, by value vector, String +=, ArrayList.remove(0); map O(log n) hai."
+      }
+    }
+  }
+}
