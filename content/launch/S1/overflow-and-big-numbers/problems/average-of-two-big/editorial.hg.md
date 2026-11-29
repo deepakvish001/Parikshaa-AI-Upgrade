@@ -26,7 +26,7 @@ Pehle bounds padho. Wahi har box ka type tay karte hain.
 
 > **Note:** C, C++ aur Java me "neeche round" muft milta hai. Jab `/` ke dono taraf poore numbers hon, to computer point ke baad wala hissa chhod deta hai. To `17 / 2` 8 hai. Python me `//` use karo. JavaScript me `Math.floor` use karo.
 
-Beech wale step ka size kyun maayne rakhta hai? Har value ek box me rehti hai. `a + b` wale box ko 4·10^9 rakhna hai, chahe aakhri jawab phir se chhota ho jaaye. Computer aage nahi dekhta. Wo pehle jodta hai, usi type me jo dono taraf ka hai. Agar wo type `int` hai, to division shuru hone se pehle hi sum negative number par wrap ho jaata hai.
+Beech wale step ka size kyun maayne rakhta hai? Har value ek box me rehti hai. `a + b` wale box ko 4·10^9 rakhna hai, chahe aakhri jawab phir se chhota ho jaaye. Computer aage nahi dekhta. Wo pehle jodta hai, usi type me jo 2 taraf ka hai. Agar wo type `int` hai, to division shuru hone se pehle hi sum negative number par wrap ho jaata hai.
 
 ## Hal tak pahuncho
 
