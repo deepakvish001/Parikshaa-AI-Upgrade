@@ -1,0 +1,6 @@
+- **1 code, kai types:** type parameter `T`; code type ke saath jo karta hai, type ko wo support karna chahiye.
+- **C++ templates:** `template <typename T>`; har type ki 1 copy, compile time par bani, run time par koi kharch nahi. STL templates hai. Lambi error me pehli `error:` line aur apni `required from here` line padho.
+- **Java generics:** `class Box<T>`, `<T extends Comparable<T>>`; types check hote hain, phir erase. Isliye `List<int>` nahi, `new T()` nahi.
+- **Wrappers:** `Integer`, `Long`, `Double` aur baaki; autoboxing `valueOf` bulata hai, unboxing `intValue()`. `null` ko unbox karna NullPointerException phenkta hai.
+- **`==` ka jaal:** cache -128 se 127 tak hai, to 2 boxed 1000 2 alag objects hain, aur un par `==` false hai. `equals` ya `Integer.compare` use karo.
+- **Kharch:** `ArrayList<Integer>` `int[]` se mote taur par 4 se 5 guna memory leta hai, aur dheema hai. Hot code me `int[]` lo.

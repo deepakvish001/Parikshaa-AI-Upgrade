@@ -1,0 +1,6 @@
+- **1 code, many types:** a type parameter `T`; the type must support what the code does with it.
+- **C++ templates:** `template <typename T>`; 1 copy per type, made at compile time, no run-time cost. The STL is templates. In a long error, read the first `error:` line and your own `required from here` line.
+- **Java generics:** `class Box<T>`, `<T extends Comparable<T>>`; types are checked, then erased. So no `List<int>`, no `new T()`.
+- **Wrappers:** `Integer`, `Long`, `Double` and others; autoboxing calls `valueOf`, unboxing calls `intValue()`. Unboxing `null` throws a NullPointerException.
+- **`==` trap:** the cache covers -128 to 127, so 2 boxed 1000s are 2 objects, and `==` on them is false. Use `equals` or `Integer.compare`.
+- **Cost:** `ArrayList<Integer>` is roughly 4 to 5 times the memory of `int[]`, and slower. Use `int[]` in hot code.

@@ -2,11 +2,11 @@
 
 ## Status (update at every stop)
 
-- Chapters done: 3 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm). In progress:
-  memory-stack-and-heap (lesson done, 8 problems being written), classes-and-objects-for-dsa (lesson done, 10 problems
-  being written)
-- Problems done: 30 of 290 (validated)
-- Validator (29 Nov 2026): chapters 1, 2 and 3 each 11/11 PASS; lessons memory-stack-and-heap and
+- Chapters done: 4 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
+  memory-stack-and-heap). In progress: classes-and-objects-for-dsa (lesson done, 10 problems being written),
+  generics-templates-and-boxing (lesson and 6 problems being written)
+- Problems done: 38 of 290 (validated)
+- Validator (29 Nov 2026): chapters 1, 2 and 3 each 11/11 PASS, chapter 4 9/9 PASS; lesson
   classes-and-objects-for-dsa PASS
 - Owner/reviewer: see "For the reviewer" below
 
@@ -93,4 +93,24 @@ None so far.
   - Four problems list a third approach (`better`) where a real second method exists (sort, binary search, hash set).
 - Chapter 4 note (memory-stack-and-heap): the lesson uses 1 MB = 2^20 bytes everywhere, matching its problems; it
   also corrects the curriculum's `int a[10^6]` figure (it is 4 MB, about 3.8 MiB, not 8 MB).
+
+### 4. memory-stack-and-heap: done (29 Nov 2026)
+
+- Lesson: 1 MB = 2^20 bytes everywhere (rule, examples, hands-on, quiz), 2,242 English words (24.6% over the 1,800
+  target), C++/Java code blocks with identical output, frames@1 dry run, hands-on with a hidden test that catches the
+  "1 MB = 10^6" mistake. It corrects the curriculum's `int a[10^6]` figure: that is 4 MB (about 3.8 MiB), not 8 MB.
+- Problems 8/8 (L0 4, L1 4): grid-memory-check, max-elements-in-limit, iterative-total, halving-call-tree (L0);
+  deep-chain-walk, memory-plan-pick, flatten-grid-index, iterative-factorial-mod (L1). Tests 24–35 each.
+- Validator on the stripped copy: 9/9 PASS, no warnings. Own parity + viz check: 0 errors (1 warning: memory-plan-pick
+  constraints are formulas only, same in both languages).
+- For the reviewer:
+  - Constraints were lowered to keep input and output under 1 MiB: deep-chain-walk n ≤ 10^5, flatten-grid-index
+    q ≤ 5·10^4, iterative-factorial-mod t ≤ 5·10^4, the four query problems t ≤ 10^4.
+  - A deep C++ recursion (depth 10^6) segfaults locally but the validator's runner reports it as WA, not RE, so no
+    C++ stack-overflow wrong solution is used. RE wrongs are Python recursion and one Java index error. The editorial
+    says a deep C++ recursion "usually crashes, or the judge just sees no output". Worth checking when the real runner
+    lands: a stack overflow should report RE.
+  - `brute: false` on groups where the brute is too slow (halving-call-tree samples/edge/output_edge, deep-chain-walk
+    anti/output_edge, iterative-factorial-mod output_edge).
+  - flatten-grid-index's per-row overhead and deep-chain-walk's frame sizes are given as "about" (not measured).
 
