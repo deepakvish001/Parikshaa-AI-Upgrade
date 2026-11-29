@@ -1,10 +1,10 @@
 # S1 log (content lane C1)
 
-**Status (29 Nov 2026, 14:50 UTC, paused for the usage limit; resumes after 18:00 UTC):**
+**Status (29 Nov 2026, 20:50 UTC, paused near the five-hour usage limit; resumes after 23:00 UTC):**
 - Chapters done (lesson + all problems, validator PASS, parity 0 errors): 6–20 and 23, so 16 / 19 S1 chapters.
 - Problems: 231 / 285. Lessons validated for all 19 chapters (6–24).
 - CI note: the PR's `deploy` check fails from c56ca16 on, because Vercel's free plan allows 100 deployments a day and the frequent work-in-progress pushes used them up. It is not a content error. From now on, push once per finished chapter.
-- Next: problems for chapters 14–20, then lessons and problems for 21–24.
+- Next: problems for chapters 21 `nested-loops` (18), 22 `pattern-printing` (20) and 24 `dohraao-loops` (12 + 4 L1). All lessons are done.
 - Owner to review: lessons under their word target (overflow, if-else, logical, else-if, dohraao-decisions); four L1 editorials under 2,500 words (but above the 2,125 minimum); the runner reporting signal crashes (SIGFPE, SIGABRT) as WA, not RE (see the notes below).
 
 ## Chapters
