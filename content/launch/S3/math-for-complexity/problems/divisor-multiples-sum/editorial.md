@@ -135,9 +135,9 @@ n/1 + n/2 + n/3 + ... + n/n
 
 (each term rounded down). Rounding down only makes each term smaller, so the sum without rounding is an upper bound. For n = 10, that is 10 + 5 + 3 + 2 + 2 + 1 + 1 + 1 + 1 + 1 = 27 steps. Compare that with 55 steps for the brute force at n = 10. The gap grows quickly with n.
 
-Take n out of the sum: it is at most n · (1 + 1/2 + 1/3 + … + 1/n). The sum in brackets is called the **harmonic sum**, H_n. How big is it? Here are two ways to see that it grows like log n.
-
 There is a nice way to read this number. Every step is one pair (i, j) where i divides j. So the same count is also d(1) + d(2) + … + d(n), where d(j) is the number of divisors of j. For n = 6, Example 1 gives 1 + 2 + 2 + 3 + 2 + 4 = 14, and the harmonic count gives 6 + 3 + 2 + 1 + 1 + 1 = 14 too. Counting the same pairs from 2 sides gives the same total.
+
+Take n out of the sum: it is at most n · (1 + 1/2 + 1/3 + … + 1/n). The sum in brackets is called the **harmonic sum**, H_n. How big is it? Here are two ways to see that it grows like log n.
 
 **Proof 1: group the terms.** Put the terms in groups by powers of two:
 
