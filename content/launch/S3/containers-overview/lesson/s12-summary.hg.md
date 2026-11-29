@@ -1,0 +1,6 @@
+- **Containers:** test kiye hue tools jo values rakhte hain aur har operation ke kharch ka vaada karte hain. Unhi kharchon se chuno.
+- **`vector` / `ArrayList`:** 1 block, size aur capacity. `[i]` O(1); peeche amortised O(1) kyunki capacity ek factor se badhti hai (GCC double karta hai; `ArrayList` lagbhag 1.5 guna); aage aur beech O(n). `reserve(n)` jagah banata hai, size nahi.
+- **`deque` / `ArrayDeque`:** dono siron par O(1) (Java: amortised). C++ `deque` me `[i]` hai; `ArrayDeque` me index nahi aur `null` nahi. `Stack` nahi, `LinkedList` nahi.
+- **Fixed size:** `array<T, N>`, `int[]`. Java me `int[]` 0 se shuru hota hai aur `Integer[]` `null` se.
+- **Pairs:** C++ `pair` aur `tuple` lexicographic tulna karte hain; `auto [a, b]` se kholo; `emplace_back` wahin banata hai. Java: `record`, ya `int[]` / `long[]` jab naam ya map keys nahi chahiye.
+- **Chalna:** range-for aur for-each padhne ke liye hain. Loop ke dauraan size kabhi mat badlo: Java me ConcurrentModificationException, C++ me undefined behaviour. `it = v.erase(it)`, `it.remove()`, `remove_if` ya `removeIf` lo.
