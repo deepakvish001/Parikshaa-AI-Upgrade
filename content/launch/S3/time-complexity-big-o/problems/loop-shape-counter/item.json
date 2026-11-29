@@ -1,0 +1,229 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "loop-shape-counter",
+  "version": 1,
+  "title": "Loop shape counter",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["math", "complexity"], "patterns": ["counting", "formula"], "extra": ["big-o", "nested-loops", "64-bit", "overflow"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own coding-club story, statement, tests, solutions and editorial; counting loop steps is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 101 }],
+  "statement": "Every Saturday, Farida ma'am runs a coding club in a Nagpur school. Today she writes 4 loop shapes on the board. Each shape has one line in the middle, `work()`, and she wants to know how many times that line runs.\n\n```\nShape A:\nfor i in 0 .. n-1:\n    work()\n\nShape B:\nfor i in 0 .. n-1:\n    for j in 0 .. n-1:\n        work()\n\nShape C:\nfor (i = 1; i <= n; i *= 2):\n    work()\n\nShape D:\nfor i in 0 .. n-1:\n    for j in i .. n-1:\n        work()\n```\n\nHere `a .. b` means every whole number from `a` to `b`, both included. The club has `t` questions. Each question gives a shape `c` and a size `n`. **For each question, print how many times `work()` runs in shape `c` for that `n`.**\n\n`n` can be as large as 10^9, so running the loops is far too slow, and some counts need a 64-bit type.",
+  "input_format": "The first line has one integer `t`, the number of questions.\n\nEach of the next `t` lines has a capital letter `c` (`A`, `B`, `C` or `D`) and an integer `n`, separated by a space.",
+  "output_format": "Print `t` lines. Line `i` is the number of times `work()` runs for question `i`.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `c` is one of `A`, `B`, `C`, `D`\n- `1 ≤ n ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 100 },
+    { "name": "n", "type": "int", "min": 1, "max": 1000000000 },
+    { "name": "answer", "type": "int64", "min": 1, "max": 1000000000000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every question has an answer.",
+    "multiple_answers": "Each question has exactly one answer.",
+    "output_when_empty": "There is always at least 1 question, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-simulate.py" }, "expect": "TLE", "why": "Runs the loops and counts. The counts are right, but shape A with n = 10^9 is already 10^9 steps, and shape B is 10^18." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-square.java" }, "expect": "WA", "why": "Reads n into an int, so n * n and n * (n + 1) are 32-bit products. They wrap from n = 46341 on, even though the result is stored in a long." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-strict-doubling.cpp" }, "expect": "WA", "why": "Counts shape C with i < n instead of i <= n, so it misses the last step whenever n is a power of two (n = 1 gives 0)." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "brute": false,
+      "tests": [
+        { "input": "4\nA 5\nB 5\nC 5\nD 5\n", "expected": "5\n25\n3\n15\n", "explanation": "Shape A runs once for each of the 5 values of i. Shape B runs 5 times for each i: 5 · 5 = 25. Shape C takes i = 1, 2, 4 (8 is above 5): 3 runs. Shape D runs 5 + 4 + 3 + 2 + 1 = 15 times." },
+        { "input": "3\nB 1000000000\nC 1000000000\nD 1000000000\n", "expected": "1000000000000000000\n30\n500000000500000000\n", "explanation": "For n = 10^9, shape B runs 10^18 times, which needs a 64-bit type. Shape C runs only 30 times, because 2^29 ≤ 10^9 < 2^30. Shape D runs n · (n + 1) / 2 = 500000000500000000 times." },
+        { "input": "3\nC 1\nC 8\nD 1\n", "expected": "1\n4\n1\n", "explanation": "For n = 1, shape C still runs once (i = 1 ≤ 1). For n = 8 it takes i = 1, 2, 4, 8: the last value is equal to n and still counts. Shape D with n = 1 runs once." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nA 1\n", "note": "one question, smallest n" },
+        { "input": "1\nC 1\n", "note": "smallest n for the doubling loop: 1 run, not 0" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "4\nA 1\nB 1\nC 1\nD 1\n", "note": "every shape at the smallest n" },
+        { "input": "4\nA 1000000000\nB 1000000000\nC 1000000000\nD 1000000000\n", "note": "every shape at the largest n" },
+        { "input": "1\nB 1000000000\n", "note": "the largest answer alone" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100, "random"], [102, 100, "big"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "6\nC 2\nC 3\nC 4\nC 7\nC 8\nC 9\n", "note": "the doubling loop around small powers of two" },
+        { "input": "3\nC 1023\nC 1024\nC 1025\n", "note": "the doubling loop around 2^10" },
+        { "input": "2\nC 536870912\nC 536870911\n", "note": "2^29 and one less: the last step counts only when i equals n" },
+        { "input": "4\nD 2\nD 3\nB 2\nB 3\n", "note": "the first triangle and square counts" },
+        { "input": "2\nA 7\nA 7\n", "note": "the same question twice" },
+        { "input": "4\nD 300\nC 300\nB 300\nA 300\n", "note": "all four shapes for one n, in reverse order" },
+        { "input": "1\nD 299\n", "note": "odd n for the triangle: n * (n + 1) is still even" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "small"], [3, 10, "small"], [4, 6, "small"], [5, 10, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100, "random"], [202, 100, "big"], [203, 16, "all"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        { "input": "6\nB 46340\nB 46341\nB 65536\nD 46340\nD 46341\nD 65535\n", "note": "the 32-bit border: n * n and n * (n + 1) pass 2^31 − 1 from n = 46341" }
+      ],
+      "gen": "gen",
+      "args": [[301, 100, "anti"], [302, 100, "border"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        { "input": "2\nB 1000000000\nC 1\n", "note": "largest and smallest answers" },
+        { "input": "1\nD 999999999\n", "note": "odd n just below the top for the triangle" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Run each shape by hand for n = 4 and count the work() lines. Write the 4 counts next to each other. Can you see a formula in n?",
+    "Shape A is n. Shape B is n rows of n. In shape D, row i runs n − i times, so add n + (n − 1) + … + 1. In shape C, i doubles every step: how many doublings stay at or below n?",
+    "Use the formulas n, n · n, n · (n + 1) / 2 in a 64-bit type (long long in C++, long in Java, BigInt in JavaScript). For shape C a loop of at most 30 doublings is fine. Make n itself 64-bit, or n * n is done in 32 bits."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n²) per question", "space": "O(1)", "summary": "Run the four loops exactly as written and add 1 each time work() would run. Correct, but shape B with n = 10^9 needs 10^18 steps." },
+    { "name": "optimal", "time": "O(log n) per question", "space": "O(1)", "summary": "Count without running: n for A, n · n for B, n · (n + 1) / 2 for D, all in 64 bits. For C, double i from 1 while it stays ≤ n and count the steps: at most 30." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "loop-shape-dry-run",
+      "kind": "dry-run",
+      "alt": "Four questions with n = 5. Shape A gives 5, shape B gives 25, shape C counts i = 1, 2, 4 and gives 3, shape D gives 15, and the 4 counts are printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["q", "c", "n", "i", "runs", "out"],
+        "steps": {
+          "shape-a": { "caption": "Shape A with n = {n}: work() runs once per i, so runs = {runs}.", "focus": { "layer": "vars", "at": "runs" } },
+          "shape-b": { "caption": "Shape B with n = {n}: {n} rows of {n}, so runs = {runs}.", "focus": { "layer": "vars", "at": "runs" } },
+          "double": { "caption": "Shape C: i = {i} is still ≤ {n}, so this counts and runs becomes {runs}.", "focus": { "layer": "vars", "at": "i" } },
+          "shape-d": { "caption": "Shape D with n = {n}: {n} + … + 1 = n · (n + 1) / 2 = {runs}.", "focus": { "layer": "vars", "at": "runs" } },
+          "answer": { "caption": "Question {q + 1} (shape {c}) is done: answer {out[-1]}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: one count per question." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["c", "n", "i", "runs"] },
+          { "id": "out", "layer": "array", "label": "counts so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How many times does the inner line run in: one loop to n, two full nested loops, the doubling loop i = 1; i <= n; i *= 2, and the triangle loop j from i to n − 1?",
+    "back": "n, n², ⌊log₂ n⌋ + 1 and n · (n + 1) / 2. So O(n), O(n²), O(log n) and O(n²). For n = 10^9, n² = 10^18 needs long long / long, and n itself must be 64-bit before you multiply."
+  },
+  "related": ["stacked-cups-total", "halving-steps"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Loop ka aakaar ginti",
+      "statement": "Har Saturday Farida ma'am Nagpur ke ek school me coding club chalati hain. Aaj wo board par 4 loop shapes likhti hain. Har shape ke beech me ek line hai, `work()`, aur wo jaanna chahti hain ki wo line kitni baar chalti hai.\n\n```\nShape A:\nfor i in 0 .. n-1:\n    work()\n\nShape B:\nfor i in 0 .. n-1:\n    for j in 0 .. n-1:\n        work()\n\nShape C:\nfor (i = 1; i <= n; i *= 2):\n    work()\n\nShape D:\nfor i in 0 .. n-1:\n    for j in i .. n-1:\n        work()\n```\n\nYahan `a .. b` ka matlab hai `a` se `b` tak har poora number, dono shaamil. Club ke paas `t` sawaal hain. Har sawaal ek shape `c` aur ek size `n` deta hai. **Har sawaal ke liye print karo ki us `n` par shape `c` me `work()` kitni baar chalta hai.**\n\n`n` 10^9 tak ho sakta hai, isliye loops chala kar ginna bahut dheema hai, aur kuch jawab ke liye 64-bit type chahiye.",
+      "input_format": "Pehli line me ek integer `t`, sawaalon ki ginti.\n\nAgli `t` lines me har line me ek capital letter `c` (`A`, `B`, `C` ya `D`) aur ek integer `n`, beech me ek space.",
+      "output_format": "`t` lines print karo. Line `i` me sawaal `i` ke liye `work()` kitni baar chala.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `c` in me se ek hai: `A`, `B`, `C`, `D`\n- `1 ≤ n ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Har sawaal ka jawab hai.",
+        "multiple_answers": "Har sawaal ka theek ek jawab hai.",
+        "output_when_empty": "Kam se kam 1 sawaal hamesha hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "Har shape ko n = 4 ke liye haath se chalao aur work() lines gino. 4 ginti ek saath likho. Kya n me koi formula dikhta hai?",
+        "Shape A n hai. Shape B n rows of n hai. Shape D me row i n − i baar chalti hai, to n + (n − 1) + … + 1 jodo. Shape C me i har kadam double hota hai: kitni doubling n tak ya usse kam rehti hain?",
+        "Formula n, n · n, n · (n + 1) / 2 ko 64-bit type me lo (C++ me long long, Java me long, JavaScript me BigInt). Shape C ke liye zyada se zyada 30 doubling ka loop theek hai. n ko bhi 64-bit rakho, warna n * n 32 bit me hota hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Chaaron loops waise hi chalao jaise likhe hain aur har work() par 1 jodo. Sahi hai, par n = 10^9 par shape B ko 10^18 kadam chahiye." },
+        { "name": "optimal", "summary": "Bina chalaye gino: A ke liye n, B ke liye n · n, D ke liye n · (n + 1) / 2, sab 64 bit me. C ke liye i ko 1 se double karo jab tak wo ≤ n hai aur kadam gino: zyada se zyada 30." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Shape A i ki 5 values me se har ek ke liye ek baar chalta hai. Shape B har i ke liye 5 baar: 5 · 5 = 25. Shape C me i = 1, 2, 4 (8 to 5 se upar hai): 3 baar. Shape D 5 + 4 + 3 + 2 + 1 = 15 baar." },
+            { "explanation": "n = 10^9 par shape B 10^18 baar chalta hai, jiske liye 64-bit type chahiye. Shape C sirf 30 baar, kyunki 2^29 ≤ 10^9 < 2^30. Shape D n · (n + 1) / 2 = 500000000500000000 baar." },
+            { "explanation": "n = 1 par bhi shape C ek baar chalta hai (i = 1 ≤ 1). n = 8 par i = 1, 2, 4, 8: aakhri value n ke barabar hai aur phir bhi ginti me aati hai. n = 1 par shape D ek baar." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "loop-shape-dry-run",
+          "alt": "n = 5 ke saath 4 sawaal. Shape A 5 deta hai, shape B 25, shape C i = 1, 2, 4 gin kar 3 deta hai, shape D 15, aur 4 ginti print hoti hain.",
+          "data": {
+            "steps": {
+              "shape-a": { "caption": "Shape A, n = {n}: work() har i par ek baar, to runs = {runs}." },
+              "shape-b": { "caption": "Shape B, n = {n}: {n} rows of {n}, to runs = {runs}." },
+              "double": { "caption": "Shape C: i = {i} abhi bhi ≤ {n} hai, to ye ginti me aata hai aur runs ab {runs}." },
+              "shape-d": { "caption": "Shape D, n = {n}: {n} + … + 1 = n · (n + 1) / 2 = {runs}." },
+              "answer": { "caption": "Sawaal {q + 1} (shape {c}) poora: jawab {out[-1]}." }
+            },
+            "end": { "caption": "Print hua {join($out)}: har sawaal ki ek ginti." },
+            "view": [{ "id": "out", "label": "ab tak ki ginti" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Andar wali line kitni baar chalti hai: n tak ek loop, do poore nested loops, doubling loop i = 1; i <= n; i *= 2, aur triangle loop jisme j i se n − 1 tak?",
+        "back": "n, n², ⌊log₂ n⌋ + 1 aur n · (n + 1) / 2. Yaani O(n), O(n²), O(log n) aur O(n²). n = 10^9 par n² = 10^18 ke liye long long / long chahiye, aur guna se pehle n khud 64-bit hona chahiye."
+      }
+    }
+  }
+}

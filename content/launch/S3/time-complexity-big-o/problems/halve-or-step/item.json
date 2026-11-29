@@ -1,0 +1,220 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "halve-or-step",
+  "version": 1,
+  "title": "Halve or step",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["math", "bit-manipulation"], "patterns": ["simulation"], "extra": ["64-bit", "complexity-proof", "logarithm", "popcount"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own tamarind seed story, statement, tests, solutions and editorial; halving and binary digits are common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 108 }],
+  "statement": "Dadi and her grandson Arjun play a game with a heap of `n` tamarind seeds. In one move, Arjun looks at the heap. If it has an even number of seeds, he gives exactly half of them to the crows. If it has an odd number of seeds, he eats exactly 1 seed. The game ends when exactly 1 seed is left. If the heap starts with 1 seed, there is nothing to do.\n\nDadi asks `t` questions, each with a starting heap `n`. **For each question, print how many moves Arjun makes before the heap has exactly 1 seed.**\n\nThe heap can be huge. Before you write a loop, think about how many times it can run.",
+  "input_format": "The first line has one integer `t`, the number of questions.\n\nEach of the next `t` lines has one integer `n`, the starting number of seeds.",
+  "output_format": "Print `t` lines. Line `i` is the number of moves for question `i`.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^18`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "n", "type": "int64", "min": 1, "max": 1000000000000000000 },
+    { "name": "answer", "type": "int", "min": 0, "max": 117 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every heap reaches exactly 1 seed, so every question has an answer.",
+    "multiple_answers": "The rule decides every move, so each question has exactly one answer.",
+    "output_when_empty": "There is always at least 1 question, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-read.java" }, "expect": "RE", "why": "Reads n with Integer.parseInt, which throws NumberFormatException for every n above 2147483647." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-read.cpp" }, "expect": "WA", "why": "Reads n into an int. For n above 2147483647 the read fails, n becomes INT_MAX and every later read fails too." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-add-one.cpp" }, "expect": "WA", "why": "Adds 1 to an odd heap instead of taking 1 away, so 3 goes 4, 2, 1 in 3 moves instead of 2." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-extra-move.py" }, "expect": "WA", "why": "Loops while n > 0, so it also counts a move from 1 to 0 and every answer is 1 too big." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n1\n13\n100\n", "expected": "0\n5\n8\n", "explanation": "A heap of 1 needs 0 moves. 13 goes 12, 6, 3, 2, 1: 5 moves. 100 goes 50, 25, 24, 12, 6, 3, 2, 1: 8 moves." },
+        { "input": "2\n1000000000000000000\n864691128455135231\n", "expected": "82\n117\n", "explanation": "The largest heap, 10^18, needs only 82 moves. 864691128455135231 has 60 binary digits and 59 of them are 1, so it needs 59 halvings and 58 single steps: 117 moves, the largest answer." },
+        { "input": "2\n2147483648\n2147483647\n", "expected": "31\n60\n", "explanation": "2147483648 is 2^31: it is halved 31 times. 2147483647 is 2^31 − 1, which has 31 binary digits that are all 1: 30 single steps and 30 halvings. Neither value fits in a 32-bit int." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n", "note": "smallest n: 0 moves" },
+        { "input": "1\n2\n", "note": "one halving" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1000000000000000000\n", "note": "largest n alone" },
+        { "input": "2\n1\n1000000000000000000\n", "note": "smallest and largest n together" }
+      ],
+      "gen": "gen",
+      "args": [[101, 10000, "random"], [102, 10000, "big"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n3\n4\n5\n7\n", "note": "small odd and even heaps; 3 breaks the add-one rule" },
+        { "input": "5\n2\n8\n1024\n576460752303423488\n16\n", "note": "powers of two: halvings only" },
+        { "input": "4\n15\n576460752303423487\n699050\n699051\n", "note": "all ones, and alternating bits" },
+        { "input": "3\n999999999999999999\n999999999999999998\n768614336404564650\n", "note": "near the top, and alternating bits near 10^18" },
+        { "input": "4\n4294967295\n4294967296\n4294967297\n2147483649\n", "note": "the 32-bit borders" },
+        { "input": "2\n864691128455135230\n864691128455135231\n", "note": "the largest answer and its even neighbour" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 10, "small"], [2, 20, "small"], [3, 30, "small"], [4, 15, "pow"], [5, 25, "pow"], [6, 20, "random"], [7, 30, "random"], [8, 20, "dense"], [9, 30, "small"], [10, 25, "int"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 10000, "random"], [202, 10000, "dense"], [203, 10000, "big"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 10000, "int"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n864691128455135231\n1\n", "note": "largest and smallest answers" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Play the game by hand for n = 13 and n = 16. After a heap is odd and you take 1 seed, is the new heap odd or even?",
+    "So every single step is followed by a halving. How many halvings can a number below 2^60 take before it reaches 1? What does that say about the total number of moves?",
+    "Simulate the rule in a 64-bit variable (long long in C++, long in Java, BigInt in JavaScript). It takes at most about 120 moves per question. For an O(1) answer, look at n in binary: count its digits and its 1s."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(log n) per question", "space": "O(1)", "summary": "Follow the rule move by move in a 64-bit variable. Every odd step is followed by a halving, so there are at most 2 · 59 moves for n ≤ 10^18." },
+    { "name": "optimal", "time": "O(1) per question", "space": "O(1)", "summary": "In binary, a halving drops the last 0 and a single step turns the last 1 into 0. The answer is (number of binary digits − 1) + (number of 1s − 1)." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "halve-dry-run",
+      "kind": "dry-run",
+      "alt": "Two questions, n = 1 and n = 13. The heap of 1 needs 0 moves. The heap of 13 goes 12, 6, 3, 2, 1 in 5 moves. The answers 0 and 5 are printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "2\n1\n13\n" },
+        "watch": ["n", "steps", "out"],
+        "steps": {
+          "start": { "caption": "New heap: n = {n} seeds. No moves yet, steps = {steps}.", "focus": { "layer": "vars", "at": "n" } },
+          "halve": { "caption": "Move {steps}: the heap was even, so half goes to the crows. Now n = {n}.", "focus": { "layer": "vars", "at": "n" } },
+          "step": { "caption": "Move {steps}: the heap was odd, so Arjun eats 1 seed. Now n = {n}.", "focus": { "layer": "vars", "at": "n" } },
+          "answer": { "caption": "A heap of {n} needs {out[-1]} moves.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: one line per question." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["n", "steps"] },
+          { "id": "out", "layer": "array", "label": "answers so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Even: halve. Odd: take 1 away. Stop at 1. Why is the loop fast for n up to 10^18, and what is the closed form?",
+    "back": "An odd step always gives an even number, so every step is followed by a halving: at most 2 · 59 moves, O(log n). Closed form: (binary digits − 1) + (number of 1s − 1). Keep n in long long / long; never read it as int."
+  },
+  "related": ["loop-shape-counter", "divisor-count-sqrt"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aadha karo ya ek ghatao",
+      "statement": "Dadi aur unka pota Arjun `n` imli ke beejon ke dher se ek khel khelte hain. Ek move me Arjun dher dekhta hai. Agar usme beejon ki ginti even hai, to wo theek aadhe beej kauvon ko de deta hai. Agar ginti odd hai, to wo theek 1 beej kha leta hai. Khel tab khatam hota hai jab theek 1 beej bachta hai. Agar dher 1 beej se shuru ho, to kuch karna nahi.\n\nDadi `t` sawaal poochhti hain, har sawaal me ek shuruaati dher `n`. **Har sawaal ke liye print karo ki dher me theek 1 beej bachne se pehle Arjun kitne moves karta hai.**\n\nDher bahut bada ho sakta hai. Loop likhne se pehle socho ki wo kitni baar chal sakta hai.",
+      "input_format": "Pehli line me ek integer `t`, sawaalon ki ginti.\n\nAgli `t` lines me har line me ek integer `n`, shuru me beejon ki ginti.",
+      "output_format": "`t` lines print karo. Line `i` me sawaal `i` ke moves ki ginti.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^18`",
+      "statement_rules": {
+        "no_answer": "Har dher theek 1 beej tak pahunchta hai, isliye har sawaal ka jawab hai.",
+        "multiple_answers": "Niyam har move tay karta hai, isliye har sawaal ka theek ek jawab hai.",
+        "output_when_empty": "Kam se kam 1 sawaal hamesha hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "n = 13 aur n = 16 ke liye khel haath se khelo. Jab dher odd ho aur tum 1 beej hatao, to naya dher odd hai ya even?",
+        "To har single step ke baad halving aata hai. 2^60 se chhota number 1 tak pahunchne se pehle kitni halvings le sakta hai? Isse total moves ke baare me kya pata chalta hai?",
+        "Niyam ko 64-bit variable me simulate karo (C++ me long long, Java me long, JavaScript me BigInt). Har sawaal me lagbhag 120 se zyada moves nahi. O(1) jawab ke liye n ko binary me dekho: uske digits aur uske 1s gino."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Niyam ko move dar move 64-bit variable me chalao. Har odd step ke baad halving aata hai, isliye n ≤ 10^18 ke liye zyada se zyada 2 · 59 moves." },
+        { "name": "optimal", "summary": "Binary me halving aakhri 0 ko hata deta hai aur single step aakhri 1 ko 0 bana deta hai. Jawab hai (binary digits ki ginti − 1) + (1s ki ginti − 1)." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "1 ke dher ko 0 moves chahiye. 13 jaata hai 12, 6, 3, 2, 1: 5 moves. 100 jaata hai 50, 25, 24, 12, 6, 3, 2, 1: 8 moves." },
+            { "explanation": "Sabse bada dher, 10^18, sirf 82 moves leta hai. 864691128455135231 me 60 binary digits hain aur unme se 59 digit 1 hain, isliye ise 59 halvings aur 58 single steps chahiye: 117 moves, sabse bada jawab." },
+            { "explanation": "2147483648 hai 2^31: ye 31 baar aadha hota hai. 2147483647 hai 2^31 − 1, jisme 31 binary digits hain aur sab 1 hain: 30 single steps aur 30 halvings. Dono me se koi value 32-bit int me nahi aati." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "halve-dry-run",
+          "alt": "Do sawaal, n = 1 aur n = 13. 1 ke dher ko 0 moves chahiye. 13 ka dher 12, 6, 3, 2, 1 hota hai, 5 moves me. Jawab 0 aur 5 print hote hain.",
+          "data": {
+            "steps": {
+              "start": { "caption": "Naya dher: n = {n} beej. Abhi koi move nahi, steps = {steps}." },
+              "halve": { "caption": "Move {steps}: dher even tha, to aadha kauvon ko gaya. Ab n = {n}." },
+              "step": { "caption": "Move {steps}: dher odd tha, to Arjun ne 1 beej khaya. Ab n = {n}." },
+              "answer": { "caption": "{n} ke dher ko {out[-1]} moves chahiye." }
+            },
+            "end": { "caption": "Print hua {join($out)}: har sawaal ki ek line." },
+            "view": [{ "id": "out", "label": "ab tak ke jawab" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Even: aadha karo. Odd: 1 ghatao. 1 par ruko. n 10^18 tak ho to bhi loop tez kyun hai, aur closed form kya hai?",
+        "back": "Odd step ke baad hamesha even number milta hai, isliye har step ke baad halving aata hai: zyada se zyada 2 · 59 moves, O(log n). Closed form: (binary digits − 1) + (1s ki ginti − 1). n ko long long / long me rakho; kabhi int me mat padho."
+      }
+    }
+  }
+}
