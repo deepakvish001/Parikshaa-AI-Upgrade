@@ -1,8 +1,8 @@
 # S1 log (content lane C1)
 
 **Status (29 Nov 2026, 20:50 UTC, paused near the five-hour usage limit; resumes after 23:00 UTC):**
-- Chapters done (lesson + all problems, validator PASS, parity 0 errors): 6–20, 22 and 23, so 17 / 19 S1 chapters.
-- Problems: 251 / 285. Lessons validated for all 19 chapters (6–24).
+- Chapters done (lesson + all problems, validator PASS, parity 0 errors): 6–23, so 18 / 19 S1 chapters.
+- Problems: 269 / 285. Lessons validated for all 19 chapters (6–24).
 - CI note: the PR's `deploy` check fails from c56ca16 on, because Vercel's free plan allows 100 deployments a day and the frequent work-in-progress pushes used them up. It is not a content error. From now on, push once per finished chapter.
 - Next: problems for chapters 21 `nested-loops` (18), 22 `pattern-printing` (20) and 24 `dohraao-loops` (12 + 4 L1). All lessons are done.
 - Owner to review:
@@ -30,7 +30,7 @@
 | 18 | `loop-tracing-and-off-by-one` | ✅ ~1,770 words, 8 MCQ, max-invariant dry run, 2 hands-on (fix an off-by-one) | 12 / 12 (L0 10: A 3, B 4, C 3; L1 2) | PASS 13/13 (2 warnings: L1 editorials 2,353 and 2,488 words, under 2,500) | 0 | |
 | 19 | `digit-problems` | ✅ ~2,000 words (lessonlib count, incl. tables/code/Q&A), 7 MCQ, 5 examples, palindrome dry run, 2 hands-on (binary to decimal) | 20 / 20 (L0 18: A 5, B 6, C 5, D 2; L1 2) | PASS 21/21 (2 warnings: L1 editorials 2,233 and 2,230 words, under 2,500) | 0 | Base conversion prints left to right using the biggest power, so no arrays; Example 3 has a small for inside a while |
 | 20 | `break-continue-do-while` | ✅ ~1,680 words, 6 MCQ, 4 examples, prime-flag dry run, 2 hands-on (break → continue fix) | 12 / 12 (A 3, B 4, C 3, D 2) | PASS 13/13 | 0 | Prime check uses `d < n` for simplicity |
-| 21 | `nested-loops` | ✅ ~2,760 words (lessonlib count, over the 1,800 target; prose ~2,150), 7 MCQ, 5 examples, stop-both-loops dry run, 2 hands-on | 0 / 18 | lesson PASS | 0 | Trim later if the target is a ceiling |
+| 21 | `nested-loops` | ✅ ~2,760 words (lessonlib count, over the 1,800 target; prose ~2,150), 7 MCQ, 5 examples, stop-both-loops dry run, 2 hands-on | 18 / 18 (A 4, B 6, C 5, D 3) | PASS 19/19 | 0 | Trim later if the target is a ceiling |
 | 22 | `pattern-printing` | ✅ ~2,300 words (lessonlib count, over the 1,800 target), 6 MCQ, 5 examples, pyramid dry run, 2 hands-on (right-aligned triangle) | 20 / 20 (A 3, B 4, C 11, D 2) | PASS 21/21 | 0 | Hands-on starter fails only on leading spaces: needs a runner that keeps them |
 | 23 | `multiple-test-cases` | ✅ ~1,860 words (lessonlib count, target 1,700), 6 MCQ, 4 examples, reset-per-case dry run, 2 hands-on | 12 / 12 (L0 10: A 2, B 3, C 3, D 2; L1 2) | PASS 13/13 (warnings: L1 editorials 2,305 and 2,201 words; 4 Java references over 50% of the time limit on the biggest tests) | 0 | Java output uses `println` as the json's java_notes say (big output is in S2) |
 | 24 | `dohraao-loops` | ✅ ~1,450 words (target 1,300), 6 MCQ, 4 mixed examples (one in the patterns section: max 6 code blocks per section), savings dry run | 0 / 16 | lesson PASS | 0 | The practice section says 16 problems (12 + 4 stretch); keep it true when the problems are written |
@@ -50,6 +50,13 @@
   - `stacked-boxes-volume`: the starter reads the sides as `int` on purpose (each side fits; the skill is placing `1LL` first). The statement says so.
   - `total-paise-from-rupees`: the Java `nextInt` wrong solution expects RE (parse error).
   - The L1 editorials `chessboard-squares-big` (2,300 words) and `handshakes-big` (2,212) are above the 2,125 minimum but under the 2,500 target.
+
+- `nested-loops`:
+  - Where the required method is the O(n²) double loop (`dice-pair-total`, `grid-product-sum`, `row-sums-times-table`, `first-product-pair`), the editorial's "Brute force" is that submitted method and "Optimal" is the shortcut; `brute.py` holds the shortcut as the checker.
+  - `perfect-numbers-list`: n ≤ 50,000 for Python speed; the "square root added twice" mistake cannot be caught by any test (checked up to 2·10^6), so another wrong solution replaced it.
+  - `coprime-pairs-count`: the Python reference takes ~1.2 s at n = 2000 (3 s limit); lower to 1500 if the judge is slow.
+  - `two-coin-ways` has a TLE wrong solution (two full nested loops).
+  - Themes close to each other: `perfect-numbers-list` and `amicable-pairs-list` (divisor sums), `list-all-pairs` and `round-robin-fixtures` (every pair once).
 
 - `pattern-printing`:
   - Every statement shows the pattern for a small n as a text block (an exception to the no-example-block rule, because a picture is the spec).
