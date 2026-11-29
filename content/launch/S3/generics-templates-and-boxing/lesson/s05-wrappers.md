@@ -20,5 +20,3 @@ So boxing hides in plain-looking lines. 2 traps come from it.
 **Null unboxing.** A wrapper is a reference, so it can be `null`; an `int` cannot. Unboxing a `null` throws a **NullPointerException**. The classic case is a map lookup for a key that is not there: `int c = cnt.get("pink");` crashes, because `get` returns `null`. Use `cnt.getOrDefault("pink", 0)`, or check `containsKey` first.
 
 **`remove` on a `List<Integer>`.** `list.remove(1)` removes the item at **index** 1, because an `int` argument picks `remove(int index)`. To remove the **value** 1, write `list.remove(Integer.valueOf(1))`.
-
-> **Note:** A `Boolean`, `Long` or `Integer` field in your own class starts as `null`, not as `false` or 0. Use the primitive type for fields unless you really need "no value yet".

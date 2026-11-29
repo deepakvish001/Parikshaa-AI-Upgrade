@@ -13,12 +13,10 @@ System.out.println(c == 1000);    // true: c is unboxed, 2 ints are compared
 
 `Long`, `Short` aur `Byte` yahi range cache karte hain, `Character` 0 se 127 tak, aur `Double` aur `Float` kuch cache nahi karte. `new Integer(5)` hamesha naya object banata tha; Java 9 se ye **deprecated** hai, to `Integer.valueOf` ya saadi boxing use karo.
 
-**Ye khatarnaak kyun hai.** Sample tests chhote numbers use karte hain, cache `==` ko sahi dikhata hai, aur tum submit kar dete ho. Phir 1000 jaise scores wala hidden test fail hota hai. Ilaaj:
+**Ye khatarnaak kyun hai.** Chhote sample tests pass hote hain, aur 1000 wala hidden test fail hota hai. Ilaaj:
 
 - 2 wrappers ke liye `a.equals(b)` (`null.equals(...)` phir bhi phenkta hai);
 - `a.intValue() == b.intValue()`, ya `Integer.compare(a, b) == 0`;
 - sabse achha: jahan ho sake values `int` me rakho.
 
-Saath hi, `equals` type bhi check karta hai: `Long.valueOf(5).equals(5)` false hai, kyunki 5 `Integer` me box hota hai.
-
-**Hal kiya udaharan 2: barabar padosi aur word count.** List 1000, 1000, 7, 7, 1000, 300 me barabar padosiyon ke 2 jode hain. Java unhe `equals` se ginta hai; `==` se 1 print hota, kyunki 1000 ki 2 copies alag objects hain jabki 7 ki 2 copies ek cached object baant-ti hain. Phir word count: C++ `cnt[w]++` gayab key ko 0 se shuru karta hai, aur Java `getOrDefault` use karta hai, to "pink" dhoondhne par crash ki jagah 0 print hota hai.
+**Hal kiya udaharan 2: barabar padosi aur word count.** List 1000, 1000, 7, 7, 1000, 300 me barabar padosiyon ke 2 jode hain. Java unhe `equals` se ginta hai; `==` se 1 print hota, kyunki 1000 ki 2 copies alag objects hain jabki 7 ki 2 copies ek cached object baant-ti hain. Phir word count: `getOrDefault` ki wajah se "pink" dhoondhne par crash ki jagah 0 print hota hai.

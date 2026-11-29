@@ -15,4 +15,4 @@ What happens under the hood differs:
 
 Both languages catch the wrong type at compile time. Only Java pays for boxing on each `push`.
 
-> **Note:** The real tools are `stack<T>` in C++ and `ArrayDeque<T>` in Java. Write your own only to learn, or when you need something they do not offer.
+> **Note:** In real code, use `stack<T>` (C++) or `ArrayDeque<T>` (Java).

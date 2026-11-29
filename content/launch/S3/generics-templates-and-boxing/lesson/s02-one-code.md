@@ -14,5 +14,3 @@ Only the type changes. So we make the type a parameter, just like `a` and `b` ar
 - **No casts.** When you take a value out, it already has the right type.
 
 1 rule always holds: **the type must support what the code does with it.** `larger` uses `<`, so `T` must be comparable. In C++ you get a compile error if it is not. In Java you say it up front with a **bound**, `<T extends Comparable<T>>`, and then the code may call `compareTo`.
-
-> **Note:** Very old Java code kept everything as `Object` and cast on the way out. A wrong cast failed only at run time. Generics moved that check to compile time.

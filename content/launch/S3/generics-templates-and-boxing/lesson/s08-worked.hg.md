@@ -15,4 +15,4 @@ Andar jo hota hai wo alag hai:
 
 Dono bhashayein galat type compile time par pakad leti hain. Har `push` par boxing ki keemat sirf Java chukata hai.
 
-> **Note:** Asli auzaar C++ me `stack<T>` aur Java me `ArrayDeque<T>` hain. Apna sirf seekhne ke liye likho, ya jab tumhe kuch aisa chahiye jo wo nahi dete.
+> **Note:** Asli code me `stack<T>` (C++) ya `ArrayDeque<T>` (Java) use karo.
