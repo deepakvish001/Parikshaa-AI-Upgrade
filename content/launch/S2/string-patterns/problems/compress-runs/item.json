@@ -1,0 +1,598 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "compress-runs",
+  "version": 1,
+  "title": "Compress the runs",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "strings"
+    ],
+    "patterns": [
+      "run-length",
+      "two-indices-one-run"
+    ],
+    "extra": [
+      "multi-digit-count",
+      "last-run",
+      "multiple-test-cases"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own weaver's pattern story, statement, tests, solutions and editorial; run-length compression is a basic idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings and characters",
+      "position": 40
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of patterns.\n\nEach of the next `t` lines has one pattern: a word of small letters.",
+  "output_format": "Print `t` lines. Line `k` is the compressed form of pattern `k`: for every run of equal letters, from left to right, the letter followed by the length of the run in decimal.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- every word has 1 to `10^5` small letters (`a`-`z`)\n- the total length of all words is at most `3·10^5`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "word length",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "small letters only"
+    },
+    {
+      "name": "total length",
+      "type": "int",
+      "min": 1,
+      "max": 300000,
+      "note": "sum of the lengths of all words"
+    }
+  ],
+  "statement_rules": {
+    "ties": "The same letter can make several separate runs; each run is written on its own, in order (hhhyhh gives h3y1h2).",
+    "output_when_empty": "Every word has at least 1 letter, so every output has at least one letter and one count. A run of length 1 is still written with its count 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-count-as-char.java"
+      },
+      "expect": "WA",
+      "why": "Writes the run length as the single character (char) ('0' + len), which is right for 1 to 9 but gives a wrong symbol for a run of 10 or more."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-last-run-missing.cpp"
+      },
+      "expect": "WA",
+      "why": "Closes a run only when a different letter follows, so the last run of every word is never added and a one-letter word prints an empty line."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skips-ones.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the count for runs of length 1, so abc prints abc instead of a1b1c1."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "minlen",
+        "maxlen",
+        "maxrun",
+        "alpha"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nddddffs\nw\ndddddddddddd\n",
+          "expected": "d4f2s1\nw1\nd12\n",
+          "explanation": "ddddffs has three runs: four d, two f and one s, so d4f2s1. A single w is one run of length 1: w1. Twelve d make one run, and its length 12 is written with two digits: d12."
+        },
+        {
+          "input": "3\nabc\nmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm\nhhhyhh\n",
+          "expected": "a1b1c1\nm100\nh3y1h2\n",
+          "explanation": "abc has three runs of length 1, so the output a1b1c1 is longer than the input. One hundred m give m100. In hhhyhh the letter h makes two separate runs, 3 and 2, because a y sits between them."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na\n",
+          "note": "one letter"
+        },
+        {
+          "input": "1\naa\n",
+          "note": "one run of two"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          3,
+          100000,
+          100000,
+          100000,
+          1
+        ],
+        [
+          102,
+          3,
+          100000,
+          100000,
+          1,
+          2
+        ],
+        [
+          103,
+          10000,
+          1,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\naaaaaaaaa\n",
+          "note": "a run of 9: the last one-digit length"
+        },
+        {
+          "input": "1\naaaaaaaaaa\n",
+          "note": "a run of 10: the first two-digit length"
+        },
+        {
+          "input": "2\nababab\nzyxw\n",
+          "note": "every run has length 1"
+        },
+        {
+          "input": "1\nabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n",
+          "note": "a long run at the end"
+        },
+        {
+          "input": "1\naab\n",
+          "note": "the last run has length 1"
+        },
+        {
+          "input": "1\nqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqp\n",
+          "note": "a run of 99 then one letter"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          1,
+          8,
+          3
+        ],
+        [
+          2,
+          6,
+          2,
+          12,
+          5,
+          3
+        ],
+        [
+          3,
+          4,
+          10,
+          30,
+          15,
+          2
+        ],
+        [
+          4,
+          8,
+          1,
+          6,
+          1
+        ],
+        [
+          5,
+          5,
+          5,
+          20,
+          20,
+          4
+        ],
+        [
+          6,
+          7,
+          1,
+          10,
+          2,
+          2
+        ],
+        [
+          7,
+          3,
+          15,
+          40,
+          12
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          10000,
+          1,
+          30,
+          4
+        ],
+        [
+          202,
+          30,
+          5000,
+          10000,
+          30,
+          5
+        ],
+        [
+          203,
+          3,
+          90000,
+          100000,
+          2000,
+          3
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          5000,
+          10,
+          60,
+          25,
+          3
+        ],
+        [
+          302,
+          3000,
+          1,
+          99,
+          99,
+          2
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nz\n",
+          "note": "the shortest output: z1"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          3,
+          100000,
+          100000,
+          1
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at the word as a row of runs: groups of the same letter next to each other. Each run gives one piece of the answer.",
+    "Let i be where a run starts. Move j forward from i while s[j] equals s[i] (check j < n first). The run's length is j - i.",
+    "Add s[i] and the number j - i (to_string in C++, append(int) in Java), then set i = j and repeat until i reaches n. The last run is handled like every other run."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(length)",
+      "space": "O(length) for the answer",
+      "summary": "One index k and a counter: if s[k] equals s[k - 1], count up; else close the previous run. Correct, but it needs an extra step after the loop (or a loop to n) for the last run, which is easy to forget."
+    },
+    {
+      "name": "optimal",
+      "time": "O(length)",
+      "space": "O(length) for the answer",
+      "summary": "Two indices per run: i at its start, j moves while the letter is the same. Add s[i] and j - i, then jump i to j. Every index is passed once, so the two loops are O(n) together."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 1000
+  },
+  "visuals": [
+    {
+      "id": "compress-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: in ddddffs the runs dddd, ff and s give d4, f2 and s1; w gives w1; twelve d give d12. Each word's answer is printed on its own line.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "i",
+          "j",
+          "r",
+          "answer",
+          "out"
+        ],
+        "steps": {
+          "run": {
+            "caption": "s[{i}..{j - 1}] is a run of {j - i} letters {s[i]}, so r = {r}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'r'"
+            }
+          },
+          "print": {
+            "caption": "{s} is done: {answer} is printed.",
+            "focus": {
+              "layer": "out",
+              "at": "len(out) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "s",
+              "i",
+              "j",
+              "r",
+              "answer"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Run-length compression of a word: which two indices, how is the length written, and which run do people lose?",
+    "back": "i = start of a run, j moves while s[j] == s[i] (check j < n first); add s[i] and to_string(j - i); i = j. O(n), each index passed once. Traps: '0' + len breaks at 10, the last run forgotten, and dropping the 1 of a single letter."
+  },
+  "related": [
+    "expand-compressed",
+    "longest-run-of-a-letter",
+    "decode-run-pairs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Runs ko compress karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: patterns ki ginti.\n\nAgli `t` lines me har line par ek pattern hai: small letters ka ek word.",
+      "output_format": "`t` lines print karo. Line `k` me pattern `k` ka compressed roop: barabar letters ke har run ke liye, left se right, letter aur uske baad run ki length decimal me.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- har word me 1 se `10^5` small letters (`a`-`z`) hain\n- saare words ki kul length zyada se zyada `3·10^5` hai",
+      "statement_rules": {
+        "ties": "Ek hi letter kai alag runs bana sakta hai; har run apne aap, kram se likha jaata hai (hhhyhh se h3y1h2).",
+        "output_when_empty": "Har word me kam se kam 1 letter hai, isliye har output me kam se kam ek letter aur ek ginti hai. Length 1 ka run bhi apni ginti 1 ke saath likha jaata hai."
+      },
+      "hints": [
+        "Word ko runs ki ek pankti ki tarah dekho: ek doosre ke paas wale same letters ke group. Har run jawab ka ek tukda deta hai.",
+        "i ko wahan rakho jahan run shuru hota hai. Jab tak s[j] s[i] ke barabar hai, j ko aage badhao (pehle j < n check karo). Run ki length j - i hai.",
+        "s[i] aur number j - i jodo (C++ me to_string, Java me append(int)), phir i = j karo aur tab tak dohrao jab tak i n tak na pahunche. Aakhri run bhi baaki har run ki tarah sambhalta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek index k aur ek counter: agar s[k] s[k - 1] ke barabar hai to ginti badhao; warna pichhla run band karo. Sahi hai, par aakhri run ke liye loop ke baad ek extra kadam (ya n tak loop) chahiye, jo bhoolna aasan hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har run ke liye do indices: i uske shuru par, j tab tak chalta hai jab tak letter same hai. s[i] aur j - i jodo, phir i ko j par kudao. Har index ek baar paar hota hai, to dono loops milkar O(n) hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "ddddffs me teen runs hain: chaar d, do f aur ek s, to d4f2s1. Akela w length 1 ka ek run hai: w1. Baarah d ek run banate hain, aur uski length 12 do digits me likhi jaati hai: d12."
+            },
+            {
+              "explanation": "abc me length 1 ke teen runs hain, to output a1b1c1 input se lamba hai. Sau m se m100 banta hai. hhhyhh me letter h do alag runs banata hai, 3 aur 2, kyunki beech me ek y hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "compress-dry-run",
+          "alt": "Pehla sample: ddddffs me runs dddd, ff aur s se d4, f2 aur s1 bante hain; w se w1; baarah d se d12. Har word ka jawab apni line me print hota hai.",
+          "data": {
+            "steps": {
+              "run": {
+                "caption": "s[{i}..{j - 1}] letter {s[i]} ke {j - i} letters ka run hai, to r = {r}."
+              },
+              "print": {
+                "caption": "{s} poora hua: {answer} print hua."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek word ka run-length compression: kaunse do indices, length kaise likhi jaati hai, aur log kaunsa run kho dete hain?",
+        "back": "i = run ka shuru, j tab tak chalta hai jab tak s[j] == s[i] (pehle j < n check); s[i] aur to_string(j - i) jodo; i = j. O(n), har index ek baar. Jaal: '0' + len 10 par toot'ta hai, aakhri run bhool jaana, aur akele letter ka 1 chhod dena."
+      }
+    }
+  }
+}
