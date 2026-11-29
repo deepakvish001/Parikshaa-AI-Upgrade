@@ -1,0 +1,203 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "column-totals",
+  "version": 1,
+  "title": "Column totals",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "2d-arrays"], "patterns": ["column-traversal", "nested-loops"], "extra": ["index-order", "negative-numbers"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school sports day story, statement, tests, solutions and editorial; adding up the columns of a grid is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 97 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has two integers `n m`: the number of rows (events) and columns (houses).\n\nEach of the next `n` lines has `m` integers: the points of every house in one event, from house 1 to house `m`.",
+  "output_format": "Print one line with `m` integers separated by single spaces: the sum of column 1, then the sum of column 2, and so on up to column `m`.",
+  "constraints": "- `1 ≤ n, m ≤ 500`\n- `n · m ≤ 10^5`\n- `-10^6 ≤ g[r][c] ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 500 },
+    { "name": "m", "type": "int", "min": 1, "max": 500 },
+    { "name": "g[r][c]", "type": "int", "min": -1000000, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The grid always has at least 1 row and 1 column, so the line always has at least one number. A column can add up to 0 or to a negative number; print it as it is."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-row-sums.py" }, "expect": "WA", "why": "Copies the row-sum loops (fix the row, walk the columns), so it prints n row totals instead of m column totals." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-swapped-index.java" }, "expect": "RE", "why": "Writes g[c][r] instead of g[r][c]; when n != m one index runs past the grid and Java throws ArrayIndexOutOfBoundsException (on a square grid it adds up rows)." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "m", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3 2\n4 7\n1 0\n5 2\n", "expected": "10 9\n", "explanation": "House 1 is column 0: 4 + 1 + 5 = 10. House 2 is column 1: 7 + 0 + 2 = 9. There are 2 columns, so 2 numbers are printed, not 3." },
+        { "input": "2 4\n-3 10 0 1000000\n3 -20 0 1000000\n", "expected": "0 -10 0 2000000\n", "explanation": "Column 0 is -3 + 3 = 0, column 1 is 10 - 20 = -10, column 2 is 0 + 0 = 0 and column 3 is 1000000 + 1000000 = 2000000." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n5\n", "note": "one cell: the only column total is that cell" },
+        { "input": "1 1\n-1000000\n", "note": "one cell with the smallest value" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 500, 200, -1000000, 1000000, "same"], [102, 180, 500, -1000000, -1000000, "same"], [103, 1, 500, -1000000, 1000000], [104, 500, 1, -1000000, 1000000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2 2\n1 2\n3 4\n", "note": "a square grid: row sums 3 7 differ from column sums 4 6" },
+        { "input": "1 4\n1 2 3 4\n", "note": "a single row: every column total is one cell" },
+        { "input": "4 1\n1\n2\n3\n4\n", "note": "a single column: one number in the output" },
+        { "input": "3 3\n1 2 3\n2 4 5\n3 5 6\n", "note": "a symmetric grid: row sums equal column sums" },
+        { "input": "2 3\n5 -5 7\n-5 5 -7\n", "note": "every column adds up to 0" },
+        { "input": "3 2\n1000000 -1000000\n1000000 -1000000\n1000000 -1000000\n", "note": "the biggest and smallest values in each column" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 4, -9, 9], [2, 4, 3, -100, 100], [3, 2, 6, -1000000, 1000000], [4, 6, 2, 0, 50], [5, 5, 5, -20, 20, "zerocols"], [6, 7, 3, -5, 5], [7, 8, 1, -1000, 1000]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 300, 300, -1000000, 1000000], [202, 500, 180, -1000000, 1000000], [203, 180, 500, -1000000, 1000000]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 2, 500, -1000000, 1000000], [302, 500, 2, -1000000, 1000000], [303, 300, 300, 0, 1000]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1 3\n0 0 0\n", "note": "every total is 0" },
+        { "input": "2 1\n-1000000\n-1000000\n", "note": "one negative total" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "A column total looks only at one column. Which index stays fixed while you add up column c, and which one moves?",
+    "Put the column loop outside (c from 0 to m - 1) and the row loop inside (r from 0 to n - 1).",
+    "Inside, write totals[c] += g[r][c]: row first, column second, always. The answer has m numbers, one per column."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(m · n · m)", "space": "O(n · m)", "summary": "For every column c, walk the whole grid and add only the cells whose column is c. Correct, but each column walks all n · m cells again." },
+    { "name": "optimal", "time": "O(n · m)", "space": "O(m) extra", "summary": "Fix the column c and walk down the rows r = 0..n - 1, adding g[r][c] to totals[c]. Each cell is added once." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "column-totals-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, cell by cell: the column loop fixes c = 0 and walks down rows 0, 1 and 2, so totals[0] becomes 10; then c = 1 and totals[1] becomes 9.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["g", "r", "c", "totals"],
+        "steps": {
+          "add": { "caption": "Column {c}, row {r}: g[{r}][{c}] = {g[r][c]}, so totals[{c}] is now {totals[c]}.", "focus": { "layer": "totals", "at": "c" }, "compare": [{ "layer": "row", "at": "c" }] }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "row", "layer": "array", "label": "g[r] (the current row)", "value": "g[r]", "pointers": [{ "name": "c", "at": "c", "tone": "pen" }] },
+          { "id": "totals", "layer": "array", "label": "totals", "value": "totals", "pointers": [{ "name": "c", "at": "c", "tone": "tick" }] },
+          { "id": "vars", "layer": "vars", "names": ["c", "r"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sum of each column of an n × m grid: which loop is outside, how is the cell written, and which two traps?",
+    "back": "for c in 0..m - 1: for r in 0..n - 1: totals[c] += g[r][c]. O(n · m) time, m numbers out. Traps: copying the row-sum loops (n answers) and writing g[c][r] (out of range when n != m)."
+  },
+  "related": ["grid-row-sums", "transpose-the-grid", "max-in-each-row"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Column ke total",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me do integers `n m`: rows (events) aur columns (houses) ki ginti.\n\nAgli `n` lines me har line par `m` integers: ek event me har house ke points, house 1 se house `m` tak.",
+      "output_format": "Ek line me `m` integers single spaces ke saath print karo: column 1 ka sum, phir column 2 ka sum, aur aise hi column `m` tak.",
+      "constraints": "- `1 ≤ n, m ≤ 500`\n- `n · m ≤ 10^5`\n- `-10^6 ≤ g[r][c] ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Grid me hamesha kam se kam 1 row aur 1 column hota hai, isliye line me kam se kam ek number hamesha hota hai. Kisi column ka sum 0 ya negative ho sakta hai; use waise hi print karo."
+      },
+      "hints": [
+        "Column total sirf ek column ko dekhta hai. Column c jodte waqt kaunsa index ruka rehta hai, aur kaunsa chalta hai?",
+        "Column loop bahar rakho (c 0 se m - 1 tak) aur row loop andar (r 0 se n - 1 tak).",
+        "Andar likho totals[c] += g[r][c]: pehle row, phir column, hamesha. Jawab me m numbers hain, har column ka ek."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har column c ke liye poora grid chalo aur sirf wo cells jodo jinka column c hai. Sahi hai, par har column phir se saare n · m cells chalta hai." },
+        { "name": "optimal", "summary": "Column c ko fix karo aur rows r = 0..n - 1 par neeche chalo, g[r][c] ko totals[c] me jodte hue. Har cell ek hi baar judta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "House 1 column 0 hai: 4 + 1 + 5 = 10. House 2 column 1 hai: 7 + 0 + 2 = 9. Columns 2 hain, isliye 2 numbers print hote hain, 3 nahi." },
+            { "explanation": "Column 0 hai -3 + 3 = 0, column 1 hai 10 - 20 = -10, column 2 hai 0 + 0 = 0 aur column 3 hai 1000000 + 1000000 = 2000000." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "column-totals-dry-run",
+          "alt": "Pehla sample, cell-cell karke: column loop c = 0 fix karta hai aur rows 0, 1 aur 2 par neeche chalta hai, to totals[0] 10 ban jaata hai; phir c = 1 aur totals[1] 9 ban jaata hai.",
+          "data": {
+            "steps": {
+              "add": { "caption": "Column {c}, row {r}: g[{r}][{c}] = {g[r][c]}, to totals[{c}] ab {totals[c]} hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n × m grid ke har column ka sum: kaunsa loop bahar, cell kaise likhte hain, aur kaunse do jaal?",
+        "back": "for c in 0..m - 1: for r in 0..n - 1: totals[c] += g[r][c]. O(n · m) time, m numbers bahar. Jaal: row-sum wale loops copy karna (n jawab) aur g[c][r] likhna (n != m ho to range ke bahar)."
+      }
+    }
+  }
+}

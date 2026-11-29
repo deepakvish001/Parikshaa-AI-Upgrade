@@ -1,0 +1,203 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "transpose-the-grid",
+  "version": 1,
+  "title": "Turn the seating chart",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "2d-arrays"], "patterns": ["transpose", "nested-loops"], "extra": ["non-square-grid", "new-shape"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own exam-hall story, statement, tests, solutions and editorial; turning a grid so rows become columns is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 99 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has two integers `n m`: the number of rows of benches and the number of seats in each row.\n\nEach of the next `n` lines has `m` integers: the roll numbers in that row, from left to right. A `0` is an empty seat.",
+  "output_format": "Print `m` lines with `n` integers each. Line `c` (counting from 1) holds column `c` of the chart, from the front row to the back row, separated by single spaces.",
+  "constraints": "- `1 ≤ n, m ≤ 500`\n- `n · m ≤ 10^5`\n- `0 ≤ g[r][c] ≤ 10^5`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 500 },
+    { "name": "m", "type": "int", "min": 1, "max": 500 },
+    { "name": "g[r][c]", "type": "int", "min": 0, "max": 100000 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The chart always has at least 1 row and 1 seat, so the output always has at least one line. An empty seat is printed as 0 in its place."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-same-shape.java" }, "expect": "RE", "why": "Keeps the old shape (n rows of m) and fills t[i][j] = g[j][i]; on a square chart that is right, but when n != m an index runs past the grid and Java throws ArrayIndexOutOfBoundsException." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-in-place-swap.py" }, "expect": "RE", "why": "Uses the square-only trick of swapping g[r][c] with g[c][r] inside g; when n != m, g has no row c or no column r there, and Python raises IndexError." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "m", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "2 3\n11 12 13\n21 22 23\n", "expected": "11 21\n12 22\n13 23\n", "explanation": "The chart has 2 rows and 3 columns. Column 1 is 11 and 21, column 2 is 12 and 22, column 3 is 13 and 23. So the new chart has 3 lines of 2 numbers." },
+        { "input": "1 4\n7 0 3 9\n", "expected": "7\n0\n3\n9\n", "explanation": "One row of 4 seats becomes 4 lines of one number each. The empty seat 0 stays in its place." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n42\n", "note": "one seat: the chart does not change" },
+        { "input": "1 1\n0\n", "note": "one empty seat" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 500, 200, 0, 100000], [102, 200, 500, 0, 100000], [103, 1, 500, 0, 100000], [104, 500, 1, 0, 100000], [105, 316, 316, 100000, 100000, "same"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2 2\n1 2\n3 4\n", "note": "a square chart: 2 and 3 change places" },
+        { "input": "3 3\n1 2 3\n2 5 6\n3 6 9\n", "note": "a symmetric chart: the answer equals the input" },
+        { "input": "3 2\n1 2\n3 4\n5 6\n", "note": "more rows than columns: the answer has 2 lines of 3" },
+        { "input": "5 1\n1\n2\n3\n4\n5\n", "note": "a single column becomes a single line" },
+        { "input": "2 3\n0 0 0\n0 0 0\n", "note": "every seat is empty" },
+        { "input": "2 5\n100000 1 100000 1 100000\n1 100000 1 100000 1\n", "note": "the biggest and the smallest roll numbers" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 4, 0, 9], [2, 4, 3, 0, 100], [3, 2, 6, 0, 100000], [4, 6, 2, 0, 50], [5, 5, 5, 0, 20, "symmetric"], [6, 7, 3, 0, 5], [7, 1, 8, 0, 1000]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 300, 300, 0, 100000], [202, 500, 180, 0, 100000], [203, 180, 500, 0, 100000]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 2, 3, 1, 99], [302, 3, 2, 1, 99], [303, 400, 250, 0, 100000]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1 6\n5 0 0 0 0 5\n", "note": "the output is 6 lines of one number, most of them 0" },
+        { "input": "4 1\n100000\n0\n100000\n0\n", "note": "the output is one line of 4 numbers" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "The new chart has a new shape. If the old one has n rows and m columns, how many rows and columns does the new one have?",
+    "Make a new grid t with m rows and n columns. Which cell of t does g[r][c] go to?",
+    "Two loops over r and c, and one line inside: t[c][r] = g[r][c]. Do not try to swap inside g; that only works when n == m."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(m · n · m)", "space": "O(n · m)", "summary": "For every column c, walk the whole grid and collect the cells whose column is c, in row order. Correct, but each column walks all n · m cells again." },
+    { "name": "optimal", "time": "O(n · m)", "space": "O(n · m)", "summary": "Make a new grid t with m rows and n columns. For every cell, set t[c][r] = g[r][c]. Each cell is copied once." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "transpose-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, cell by cell: each value of row r, column c of g is copied into row c, column r of t, so the 2 rows of 3 become 3 rows of 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["g", "t", "r", "c"],
+        "steps": {
+          "copy": { "caption": "g[{r}][{c}] = {g[r][c]} goes to t[{c}][{r}]. Row {c} of t is now {join(t[c])}.", "focus": { "layer": "trow", "at": "r" }, "compare": [{ "layer": "grow", "at": "c" }] }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "grow", "layer": "array", "label": "g[r] (the row being read)", "value": "g[r]", "pointers": [{ "name": "c", "at": "c", "tone": "pen" }] },
+          { "id": "trow", "layer": "array", "label": "t[c] (the row being filled)", "value": "t[c]", "pointers": [{ "name": "r", "at": "r", "tone": "tick" }] },
+          { "id": "vars", "layer": "vars", "names": ["r", "c"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Transpose of an n × m grid: what shape is the answer, which line copies a cell, and which two traps?",
+    "back": "The answer is m × n. for r, for c: t[c][r] = g[r][c]. O(n · m) time and space. Traps: keeping the n × m shape, and swapping inside g; both work only when n == m."
+  },
+  "related": ["diagonal-difference", "rotate-grid-90", "mirror-check"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Seating chart ghumao",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me do integers `n m`: benches ki rows ki ginti aur har row me seats ki ginti.\n\nAgli `n` lines me har line par `m` integers: us row ke roll numbers, baayen se daayen. `0` ek khaali seat hai.",
+      "output_format": "`m` lines print karo, har line par `n` integers. Line `c` (1 se ginkar) chart ka column `c` hai, aage ki row se peeche ki row tak, single spaces ke saath.",
+      "constraints": "- `1 ≤ n, m ≤ 500`\n- `n · m ≤ 10^5`\n- `0 ≤ g[r][c] ≤ 10^5`",
+      "statement_rules": {
+        "output_when_empty": "Chart me hamesha kam se kam 1 row aur 1 seat hoti hai, isliye output me kam se kam ek line hamesha hoti hai. Khaali seat apni jagah 0 ki tarah print hoti hai."
+      },
+      "hints": [
+        "Naye chart ka shape naya hai. Agar purane me n rows aur m columns hain, to naye me kitni rows aur columns honge?",
+        "m rows aur n columns ka ek naya grid t banao. g[r][c] t ke kis cell me jaata hai?",
+        "r aur c par do loops, aur andar ek line: t[c][r] = g[r][c]. g ke andar swap karne ki koshish mat karo; wo sirf n == m par chalta hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har column c ke liye poora grid chalo aur wo cells row ke kram me ikattha karo jinka column c hai. Sahi hai, par har column phir se saare n · m cells chalta hai." },
+        { "name": "optimal", "summary": "m rows aur n columns ka naya grid t banao. Har cell ke liye t[c][r] = g[r][c] rakho. Har cell ek hi baar copy hota hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Chart me 2 rows aur 3 columns hain. Column 1 hai 11 aur 21, column 2 hai 12 aur 22, column 3 hai 13 aur 23. To naye chart me 2 numbers ki 3 lines hain." },
+            { "explanation": "4 seats ki ek row, ek-ek number ki 4 lines ban jaati hai. Khaali seat 0 apni jagah rehti hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "transpose-dry-run",
+          "alt": "Pehla sample, cell-cell karke: g ki row r, column c ki har value t ki row c, column r me copy hoti hai, to 3 ki 2 rows, 2 ki 3 rows ban jaati hain.",
+          "data": {
+            "steps": {
+              "copy": { "caption": "g[{r}][{c}] = {g[r][c]} t[{c}][{r}] me jaata hai. Ab t ki row {c} hai {join(t[c])}." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n × m grid ka transpose: jawab ka shape kya hai, kaunsi line cell copy karti hai, aur kaunse do jaal?",
+        "back": "Jawab m × n hai. for r, for c: t[c][r] = g[r][c]. O(n · m) time aur space. Jaal: n × m shape hi rakhna, aur g ke andar swap karna; dono sirf n == m par chalte hain."
+      }
+    }
+  }
+}

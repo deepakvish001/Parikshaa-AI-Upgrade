@@ -1,0 +1,206 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "border-sum",
+  "version": 1,
+  "title": "Sum of the border plots",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "2d-arrays"], "patterns": ["border-traversal", "nested-loops"], "extra": ["corners-once", "single-row-or-column"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own farm story, statement, tests, solutions and editorial; adding up the edge of a grid is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 101 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has two integers `n m`: the number of rows and columns of plots.\n\nEach of the next `n` lines has `m` integers: the profit of each plot in that row, from left to right.",
+  "output_format": "Print one integer: the sum of the profits of all plots on the outer border of the field, each plot counted once.",
+  "constraints": "- `1 ≤ n, m ≤ 500`\n- `n · m ≤ 10^5`\n- `-10^6 ≤ g[r][c] ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 500 },
+    { "name": "m", "type": "int", "min": 1, "max": 500 },
+    { "name": "g[r][c]", "type": "int", "min": -1000000, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The field always has at least 1 plot. If n = 1 or m = 1, every plot is on the border and each is counted once. The sum can be 0 or negative; print it as it is."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-corners-twice.cpp" }, "expect": "WA", "why": "Adds the top row, the bottom row, the left column and the right column as four full lines, so each of the four corners is added twice." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-one-row-twice.java" }, "expect": "WA", "why": "Adds the top row and then the bottom row without checking n > 1, so when the field has a single row that row is added twice." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-off-by-one.py" }, "expect": "WA", "why": "Tests r == n and c == m instead of n - 1 and m - 1; no cell matches those, so the bottom row and the right column are never added." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "m", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3 4\n5 1 2 7\n3 9 -4 6\n8 0 2 -1\n", "expected": "33\n", "explanation": "The top row gives 5 + 1 + 2 + 7 = 15 and the bottom row gives 8 + 0 + 2 - 1 = 9. The middle row gives only its two ends, 3 and 6. In all 15 + 9 + 3 + 6 = 33. The inner plots 9 and -4 are not on the border." },
+        { "input": "1 5\n4 -2 7 0 3\n", "expected": "12\n", "explanation": "The field is one row, so every plot is on the border. It is the top row and the bottom row at the same time, but each plot counts once: 4 - 2 + 7 + 0 + 3 = 12." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n7\n", "note": "one plot: it is all four corners, counted once" },
+        { "input": "1 1\n-1000000\n", "note": "one plot with the smallest value" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 500, 200, -1000000, 1000000], [102, 200, 500, -1000000, 1000000], [103, 1, 500, -1000000, 1000000], [104, 500, 1, -1000000, 1000000], [105, 316, 316, 1000000, 1000000, "same"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2 2\n1 2\n3 4\n", "note": "2 x 2: every plot is a corner" },
+        { "input": "2 3\n1 2 3\n4 5 6\n", "note": "two rows: no middle row, every plot on the border" },
+        { "input": "4 1\n1\n2\n3\n4\n", "note": "a single column: the left and right ends are the same plot" },
+        { "input": "3 3\n1 1 1\n1 1000000 1\n1 1 1\n", "note": "a huge inner plot must not be added" },
+        { "input": "3 3\n0 0 0\n0 0 0\n0 0 0\n", "note": "every plot is 0" },
+        { "input": "4 4\n9 0 0 9\n0 5 5 0\n0 5 5 0\n9 0 0 9\n", "note": "only the corners and the inner plots are not 0" },
+        { "input": "3 5\n-1 -1 -1 -1 -1\n-1 7 7 7 -1\n-1 -1 -1 -1 -1\n", "note": "a negative border around a positive inside" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 4, -9, 9], [2, 4, 3, -100, 100], [3, 1, 6, -1000, 1000], [4, 6, 1, 0, 50], [5, 2, 5, -20, 20], [6, 5, 5, -5, 5], [7, 7, 3, -1000000, 1000000]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 300, 300, -1000000, 1000000], [202, 500, 180, -1000000, 1000000], [203, 180, 500, -1000000, 1000000]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 1, 300, 1, 1000000], [302, 6, 6, 1, 1000000, "corners"], [303, 300, 300, -1000000, 1000000, "inner"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 500, 200, 1000000, 1000000, "same"], [402, 200, 400, -1000000, -1000000, "same"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "A plot is on the border when it is in the first row, the last row, the first column or the last column. What goes wrong if you add the four sides as four full lines?",
+    "Walk the rows. The first and the last row count whole. A middle row counts only g[r][0] and g[r][m - 1].",
+    "Watch the thin fields: if n == 1 the first row is also the last, so add it once; if m == 1 the two ends of a middle row are the same plot, so add it once."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · m)", "space": "O(1) extra", "summary": "Visit every cell and add it when r == 0, r == n - 1, c == 0 or c == m - 1. Each cell is tested once, so no cell is counted twice, but the inner cells are visited for nothing." },
+    { "name": "optimal", "time": "O(n + m)", "space": "O(1) extra", "summary": "Add the first and the last row whole (once if n == 1), and for each middle row add only its two end cells (one if m == 1). Only the border cells, fewer than 2 · (n + m), are touched." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "border-sum-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, row by row: row 0 is added whole (15), row 1 adds only its two ends 3 and 6, and row 2 is added whole, so total becomes 33.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["g", "n", "m", "r", "c", "total"],
+        "steps": {
+          "full": { "caption": "Row {r} is the first or the last row, so it counts whole: add g[{r}][{c}] = {g[r][c]}, total = {total}.", "focus": { "layer": "row", "at": "c" } },
+          "left": { "caption": "Row {r} is a middle row: add only its left end g[{r}][0] = {g[r][0]}, total = {total}.", "focus": { "layer": "row", "at": "0" } },
+          "right": { "caption": "Then its right end g[{r}][{m - 1}] = {g[r][m - 1]}, total = {total}. The cells in between are inside the field.", "focus": { "layer": "row", "at": "m - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "row", "layer": "array", "label": "g[r] (the current row)", "value": "g[r]", "pointers": [{ "name": "c", "at": "c", "tone": "pen", "steps": ["full"] }, { "name": "left end", "at": "0", "tone": "tick", "steps": ["left"] }, { "name": "right end", "at": "m - 1", "tone": "tick", "steps": ["right"] }] },
+          { "id": "vars", "layer": "vars", "names": ["r", "c", "total"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sum of the border of an n × m grid, each cell once: what does each row add, and which three traps?",
+    "back": "Row 0 and row n - 1 add whole (once if n == 1); a middle row adds g[r][0] and g[r][m - 1] (once if m == 1). O(n + m). Traps: four full sides count each corner twice, a single row added twice, and testing r == n instead of n - 1."
+  },
+  "related": ["grid-row-sums", "column-totals", "diagonal-difference"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kinaare ke plots ka sum",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me do integers `n m`: plots ki rows aur columns ki ginti.\n\nAgli `n` lines me har line par `m` integers: us row ke har plot ka munafa, baayen se daayen.",
+      "output_format": "Ek integer print karo: khet ke bahari kinaare par saare plots ke munafe ka sum, har plot ek baar gina hua.",
+      "constraints": "- `1 ≤ n, m ≤ 500`\n- `n · m ≤ 10^5`\n- `-10^6 ≤ g[r][c] ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Khet me hamesha kam se kam 1 plot hota hai. Agar n = 1 ya m = 1 ho, to har plot kinaare par hai aur har ek ek baar gina jaata hai. Sum 0 ya negative ho sakta hai; use waise hi print karo."
+      },
+      "hints": [
+        "Plot kinaare par hai jab wo pehli row, aakhri row, pehle column ya aakhri column me ho. Agar chaaron taraf ko chaar poori lines ki tarah jodo to kya galat hota hai?",
+        "Rows par chalo. Pehli aur aakhri row poori gini jaati hai. Beech ki row sirf g[r][0] aur g[r][m - 1] ginti hai.",
+        "Patle khet dhyaan se dekho: agar n == 1 to pehli row hi aakhri hai, to use ek baar jodo; agar m == 1 to beech ki row ke dono sire ek hi plot hain, to use ek baar jodo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har cell par chalo aur use jodo jab r == 0, r == n - 1, c == 0 ya c == m - 1 ho. Har cell ek baar test hota hai, to koi cell do baar nahi ginta, par andar ke cells bekaar me dekhe jaate hain." },
+        { "name": "optimal", "summary": "Pehli aur aakhri row poori jodo (n == 1 ho to ek baar), aur har beech ki row ke sirf do sire jodo (m == 1 ho to ek). Sirf kinaare ke cells, 2 · (n + m) se kam, chhue jaate hain." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Upar ki row 5 + 1 + 2 + 7 = 15 deti hai aur neeche ki row 8 + 0 + 2 - 1 = 9. Beech ki row sirf apne do sire deti hai, 3 aur 6. Kul 15 + 9 + 3 + 6 = 33. Andar ke plots 9 aur -4 kinaare par nahi hain." },
+            { "explanation": "Khet ek hi row hai, to har plot kinaare par hai. Ye ek saath upar ki row bhi hai aur neeche ki bhi, par har plot ek baar ginta hai: 4 - 2 + 7 + 0 + 3 = 12." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "border-sum-dry-run",
+          "alt": "Pehla sample, row-row karke: row 0 poori judti hai (15), row 1 sirf apne do sire 3 aur 6 jodti hai, aur row 2 poori judti hai, to total 33 ban jaata hai.",
+          "data": {
+            "steps": {
+              "full": { "caption": "Row {r} pehli ya aakhri row hai, to poori ginti hai: g[{r}][{c}] = {g[r][c]} jodo, total = {total}." },
+              "left": { "caption": "Row {r} beech ki row hai: sirf uska baayan sira g[{r}][0] = {g[r][0]} jodo, total = {total}." },
+              "right": { "caption": "Phir uska daayan sira g[{r}][{m - 1}] = {g[r][m - 1]}, total = {total}. Beech ke cells khet ke andar hain." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n × m grid ke kinaare ka sum, har cell ek baar: har row kya jodti hai, aur kaunse teen jaal?",
+        "back": "Row 0 aur row n - 1 poori judti hain (n == 1 ho to ek baar); beech ki row g[r][0] aur g[r][m - 1] jodti hai (m == 1 ho to ek baar). O(n + m). Jaal: chaar poori taraf har kone ko do baar ginti hain, ek row do baar judna, aur n - 1 ki jagah r == n test karna."
+      }
+    }
+  }
+}
