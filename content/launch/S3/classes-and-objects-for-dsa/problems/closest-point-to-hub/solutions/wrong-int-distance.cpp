@@ -20,10 +20,7 @@ int main() {
     vector<Point> pts(n);
     for (auto& p : pts) {
         cin >> p.x >> p.y;
-        unsigned dx = (unsigned)p.x - (unsigned)hx, dy = (unsigned)p.y - (unsigned)hy;   // what int arithmetic does
-        int ax = (int)dx < 0 ? -(int)dx : (int)dx;
-        int ay = (int)dy < 0 ? -(int)dy : (int)dy;
-        p.d = (int)((unsigned)ax + (unsigned)ay);
+        p.d = abs(p.x - hx) + abs(p.y - hy);
     }
     sort(pts.begin(), pts.end());
     string out;
