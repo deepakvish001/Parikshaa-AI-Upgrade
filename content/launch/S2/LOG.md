@@ -57,6 +57,7 @@
 | 27 | dohraao-functions | written, PASS | 0 / 13 | lesson PASS | |
 | 28 | arrays-intro | written, PASS | 0 / 16 | lesson PASS | |
 | 30 | structs-and-classes-basics | written, PASS | 0 / 10 | lesson PASS | |
+| 31 | array-traversal-patterns | written, PASS | 0 / 19 | lesson PASS | |
 | 29 | scope-and-parameter-passing | written, PASS | 0 / 12 | lesson PASS (C++ and Java blocks have their own expected output where the languages differ, e.g. swap) | |
 
 ## Pictures needed
