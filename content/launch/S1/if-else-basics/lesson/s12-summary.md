@@ -1,0 +1,6 @@
+- A condition is true or false, built with `== != < > <= >=`.
+- `if (c) { ... } else { ... }`: exactly one block runs. `else` is optional.
+- Two shapes: two outputs with `if/else`; a default value changed by a plain `if`.
+- Always use braces, and indent the inside.
+- `==` compares, `=` assigns. Java strings: `equals`.
+- Test three inputs: each side and the exact boundary.

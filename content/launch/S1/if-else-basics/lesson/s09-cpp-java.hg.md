@@ -1,0 +1,4 @@
+- **C++ me `if (x = 5)`** compile ho jaata hai: ye x me 5 daalta hai, aur 5 zero nahi hai, isliye condition hamesha sach. Warnings (`-Wall`) ke saath compile karo aur padho: g++ chetavni deta hai "suggest parentheses around assignment used as truth value".
+- **Java me `if (x = 5)`** compile error hai, kyunki `int` `boolean` nahi hai. Isliye Java me ye jaal kam hai.
+- **Text milaana:** C++ `string` `==` use karta hai. Java `String` ko `a.equals(b)` hi use karna hai; `==` kuch aur milaata hai (S2 samjhata hai).
+- **true/false type:** C++ `bool`, Java `boolean`. C++ me condition me koi bhi non-zero number sach ginta hai; Java sirf asli `boolean` maanti hai.

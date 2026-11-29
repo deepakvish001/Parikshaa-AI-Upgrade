@@ -1,0 +1,6 @@
+- Input is a stream read from start to end; reads never go back.
+- Numbers and words: `cin >> x` / `in.nextInt()`, `in.nextLong()`, `in.next()`. Reads skip spaces and newlines, so only the order matters.
+- Read big values straight into `long long` / `long`.
+- Whole lines with spaces: `getline(cin, s)` / `in.nextLine()`. After a number, use `getline(cin >> ws, s)` in C++.
+- Turn the Input section into a table: value, type, read; keep the statement's order.
+- Java: use the `In` box, never `Scanner`.

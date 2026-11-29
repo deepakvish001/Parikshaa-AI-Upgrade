@@ -1,0 +1,7 @@
+- Condition me **`==` ki jagah `=`**.
+- Seema par **`>=` ki jagah `>`** (ya ulta). "Kam se kam", "zyada se zyada", "se kam" aur "ya zyada" har ek ka ek operator hai: dhyaan se padho.
+- **`if (...)` ke turant baad `;`**: `if (age < 12);` `if` ko wahin khatam kar deta hai, aur neeche ka block sabke liye chalta hai.
+- `if` ke neeche do lines ke saath **braces chhoot jaana**.
+- **Strings par Java `==`.** `equals` use karo.
+- **"Dono blocks chal sakte hain."** `if` aur `else` me se bilkul ek chalta hai.
+- **Sirf sample test karna.** Dono taraf aur bilkul seema par test karo.

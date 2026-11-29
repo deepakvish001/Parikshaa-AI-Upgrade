@@ -1,0 +1,5 @@
+- **Same rules for `/` and `%`:** in both, `7 / 2` is 3, `-7 / 2` is -3 and `-7 % 3` is -1 (C++ fixed this in C++11).
+- **Java `Math.floorMod(a, b)`** gives a remainder that is never negative for positive `b`: `Math.floorMod(-7, 3)` is 2. C++ has no built-in for it; you write `((a % b) + b) % b`.
+- **char and int:** `'A' + 2` is the number 67 in both languages, because a char is stored as a number. To get the letter `C`, convert back: `(char)('A' + 2)`.
+- **Java `+` with text:** `"Sum " + 2 + 3` prints `Sum 23`, because after text `+` joins. Write `"Sum " + (2 + 3)` to get `Sum 5`. C++ `<<` never joins numbers this way.
+- **Overflow** is silent in both: `int` results above 2^31 − 1 wrap around. The next chapter is about it.

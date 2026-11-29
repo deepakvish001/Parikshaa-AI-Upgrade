@@ -1,0 +1,5 @@
+- **What overflow does:** Java wraps around, always, with no error. C++ signed overflow is undefined behaviour: the compiler may do anything, so never rely on it.
+- **The 64-bit type:** C++ `long long` (print it with `cout`, or `%lld` in C), Java `long`.
+- **Forcing 64-bit math:** C++ `1LL * a * b`, Java `(long) a * b`. Both wrong forms, `(long long)(a * b)` and `(long)(a * b)`, cast too late.
+- **Java literals:** a number that does not fit in `int` needs `L`: `10000000000L`.
+- **Catching it in Java:** `Math.multiplyExact(a, b)` and `Math.addExact(a, b)` throw an exception on overflow instead of wrapping. They are useful while debugging.

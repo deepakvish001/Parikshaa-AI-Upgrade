@@ -1,0 +1,28 @@
+# S1 log (content lane C1)
+
+**Status (29 Nov 2026, in progress):** lessons written and validated (PASS, parity 0 errors) for chapters 6–12:
+variables-and-data-types, reading-input, arithmetic-operators, overflow-and-big-numbers, casting-and-math-functions,
+dohraao-variables-io, if-else-basics. Problems: 0 / 285 committed (chapter 6 being written). Lessons are committed
+ahead of their problems, so a new session does not lose them; a chapter row is ✅ only when its problems are in too.
+
+## Chapters
+
+| # | Chapter | Lesson | Problems done / target | Validator | Parity | Notes |
+|---|---|---|---|---|---|---|
+| 6 | `variables-and-data-types` | ✅ ~1,870 words, 10 MCQ (5 on S0), 5 examples, swap dry run, 2 hands-on | 0 / 14 | lesson PASS | 0 | |
+| 7 | `reading-input` | ✅ ~1,760 words, 7 MCQ, 5 examples, 2 hands-on (learner writes the reads) | 0 / 14 | lesson PASS | 0 | Java `In` for S1 adds `nextLine()` |
+| 8 | `arithmetic-operators` | ✅ ~1,790 words, 8 MCQ | 0 / 16 | lesson PASS | 0 | |
+| 9 | `overflow-and-big-numbers` | ✅ ~1,520 words (under the 1,800 target), 8 MCQ | 0 / 14 | lesson PASS | 0 | Expand later |
+| 10 | `casting-and-math-functions` | ✅ ~1,760 words, 7 MCQ | 0 / 12 | lesson PASS | 0 | |
+| 11 | `dohraao-variables-io` | ✅ ~1,350 words, 6 MCQ, 3 mixed examples | 0 / 14 | lesson PASS | 0 | |
+| 12 | `if-else-basics` | ✅ ~1,430 words (under the 1,800 target), 8 MCQ | 0 / 18 | lesson PASS | 0 | Expand later |
+| 13–24 | | ⬜ | 0 / 195 | | | |
+
+## Notes for reviewers
+
+- C++ signed overflow is undefined behaviour, so no runnable C++ block in the lessons relies on it. The wrapped values are shown only as text (Java's -1794967296 is the defined result).
+- Doubles: every lesson prints them with a fixed format (`fixed << setprecision(2)` / `printf("%.2f%n")`), because C++ prints `7` where Java prints `7.0`. Verified: 2.675 formats to `2.67` in C++ and `2.68` in Java, and `round(-2.5)` is -3 in C++ but `Math.round(-2.5)` is -2 in Java. The lesson teaches this, and the tests avoid such values.
+
+## Pictures needed
+
+None so far.

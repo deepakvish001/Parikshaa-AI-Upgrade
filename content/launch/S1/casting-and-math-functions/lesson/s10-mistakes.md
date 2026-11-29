@@ -1,0 +1,7 @@
+- **"Putting the answer in a double makes the division a double."** `double avg = (a + b) / 2;` still divides in int. Make one side a double: `/ 2.0`, or cast first.
+- **Casting too late:** `(double) (a / b)` keeps the int cut.
+- **`(int) 7.9` is 8.** It is 7: casting to int cuts, it does not round.
+- **Ceil as `a / b + 1`.** Wrong when `a` is an exact multiple of `b`: 300 / 100 + 1 = 4, but 3 packs are enough.
+- **Using `pow` for whole numbers.** It returns a double and may be off by a tiny amount.
+- **Comparing doubles with `==`.** 0.1 + 0.2 is not exactly 0.3.
+- **Printing a double without a fixed format** and getting `7` in C++ but `7.0` in Java.

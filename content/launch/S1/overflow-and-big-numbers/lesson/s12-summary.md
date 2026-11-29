@@ -1,0 +1,5 @@
+- `int` is 32 bits: up to 2147483647 (about 2·10^9). `long long` / `long` is 64 bits: about 9·10^18.
+- Find the largest result from the constraints before coding. Products and sums of many values are the usual danger.
+- Overflow gives a wrong number silently. Java wraps; C++ signed overflow is undefined behaviour.
+- Cast **before** the operation: `1LL * a * b` (C++), `(long) a * b` (Java). Not `(long)(a * b)`.
+- When unsure, use 64-bit. Do not use `double` for big whole numbers.

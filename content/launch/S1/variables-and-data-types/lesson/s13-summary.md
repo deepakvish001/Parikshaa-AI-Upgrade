@@ -1,0 +1,6 @@
+- A variable is a named box with a type and one value at a time. `=` means "becomes".
+- Types: `int` (up to 2^31 − 1 = 2147483647, about 2·10^9), `long long` / `long` (about 9·10^18), `double`, `char` (one character, single quotes), `bool` / `boolean`, `string` / `String`.
+- Pick the type from the **largest value the answer can reach**, not only the input.
+- Big numbers: `10^9` and `2·10^9` fit in int; `3·10^9` and `10^18` need long long / long. Java needs `L` on big literals.
+- Names: letters, digits, `_`, no digit first, no spaces, case matters; say what is inside.
+- Swap needs a third box: `temp = a; a = b; b = temp;`.

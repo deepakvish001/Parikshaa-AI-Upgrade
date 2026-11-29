@@ -1,0 +1,7 @@
+- **"`/` rounds."** It cuts: `199 / 100` is 1, not 2.
+- **"`%` is the percent sign."** In code it is the remainder. A percentage is `value * p / 100`.
+- **Dividing before multiplying:** `price / 100 * 30` gives 0 for prices under 100. Multiply first.
+- **Forgetting precedence:** `a + b / 2` is not the average; write `(a + b) / 2`.
+- **Using `i++` inside a bigger expression** and expecting the new value.
+- **`%` with a negative left number** gives a negative remainder in C++ and Java.
+- **Java `"Total " + a + b`** joins the digits instead of adding.

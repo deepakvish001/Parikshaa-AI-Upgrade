@@ -1,0 +1,5 @@
+- **Variables and types:** a named box; `int` up to 2147483647, `long long` / `long` for bigger, `double` for decimals, `char`, `bool`, `string`. Swap with `temp`.
+- **Reading input:** read in the statement's order; `cin >>` and `in.nextInt()` skip spaces and newlines; whole lines with `getline(cin >> ws, s)` / `in.nextLine()`.
+- **Arithmetic:** `/` cuts, `%` is the remainder; `a = b × (a / b) + (a % b)`; brackets, then `* / %`, then `+ -`.
+- **Overflow:** check the largest result; cast before the operation: `1LL * a * b`, `(long) a * b`.
+- **Casting and math:** `(double) a / b`; print decimals with a fixed format; ceil with `(a + b − 1) / b`; multiply instead of `pow` for whole powers.

@@ -1,0 +1,5 @@
+- Har kahani ko code se pehle kaagaz par **input → process → output** me todo.
+- Input: kram, type, sabse badi value. Process: kaat ya ceil, overflow, cast. Output: bilkul text aur decimals.
+- Clues: bade guna aur jod → 64-bit; dashamlav → bhaag se pehle cast; "kitne dabbe" → `(a + b − 1) / b`; units → `/` aur `%`; spaces → line padho.
+- Jab dono hon to bhaag se pehle guna.
+- Submit se pehle sabse badi values se test karo.

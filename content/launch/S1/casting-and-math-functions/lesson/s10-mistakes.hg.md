@@ -1,0 +1,7 @@
+- **"Jawab double me rakhne se division double ho jaata hai."** `double avg = (a + b) / 2;` ab bhi int me bhaag deta hai. Ek taraf double banao: `/ 2.0`, ya pehle cast.
+- **Der se cast:** `(double) (a / b)` int ki kaat rakhta hai.
+- **`(int) 7.9` 8 hai.** Ye 7 hai: int me cast kaatta hai, round nahi karta.
+- **Ceil ko `a / b + 1` likhna.** Jab `a`, `b` ka poora multiple ho tab galat: 300 / 100 + 1 = 4, par 3 pack kaafi hain.
+- **Poore numbers ke liye `pow`.** Ye double lautata hai aur thoda sa galat ho sakta hai.
+- **Doubles ko `==` se milaana.** 0.1 + 0.2 bilkul 0.3 nahi hai.
+- **Bina fixed format ke double chhapna** aur C++ me `7` par Java me `7.0` paana.

@@ -1,0 +1,6 @@
+- Condition sach ya jhooth hoti hai, `== != < > <= >=` se bani.
+- `if (c) { ... } else { ... }`: bilkul ek block chalta hai. `else` zaroori nahi.
+- Do shakal: `if/else` se do outputs; seedhe `if` se badli jaane wali default value.
+- Hamesha braces lagao, aur andar indent karo.
+- `==` milaata hai, `=` value deta hai. Java strings: `equals`.
+- Teen inputs test karo: har taraf aur bilkul seema.

@@ -1,0 +1,5 @@
+- Break every story into **input → process → output**, on paper, before coding.
+- Input: order, type, largest value. Process: cut or ceil, overflow, cast. Output: exact text and decimals.
+- Clues: big products and sums → 64-bit; decimals → cast before dividing; "how many boxes" → `(a + b − 1) / b`; units → `/` and `%`; spaces → read a line.
+- Multiply before dividing when both appear.
+- Test with the largest values before submitting.

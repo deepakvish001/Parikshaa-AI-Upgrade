@@ -1,0 +1,859 @@
+{
+  "schema": "parikshaa.content/lesson@1",
+  "slug": "overflow-and-big-numbers",
+  "version": 1,
+  "title": "How big can a number be: overflow and the right type",
+  "tier": "public",
+  "text_language": "en",
+  "course": "dsa",
+  "difficulty": "easy",
+  "tags": {
+    "topics": [
+      "overflow",
+      "data-types"
+    ],
+    "patterns": [
+      "choose-type-by-range",
+      "cast-before-multiply"
+    ],
+    "extra": [
+      "64-bit",
+      "long-long",
+      "s1"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team (lane C1)",
+    "generated_with": "ai",
+    "tool": "AI coding assistant in the Parikshaa repository",
+    "originality": "Written for Parikshaa: our own text, examples, code, quiz and explanations; nothing copied from any site, book or course.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Storing, reading and calculating data",
+      "position": 47
+    }
+  ],
+  "est_minutes": 70,
+  "prerequisites": [
+    "arithmetic-operators"
+  ],
+  "outcomes": [
+    "can state the int limit 2^31 − 1 and recognise an overflow",
+    "can choose int or a 64-bit type from the constraints",
+    "can put the cast before a multiplication so it is done in 64-bit",
+    "can debug a wrong output caused by overflow"
+  ],
+  "sections": [
+    {
+      "kind": "why",
+      "heading": "Why this matters",
+      "body": {
+        "$file": "s01-why.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "Bits and limits",
+      "body": {
+        "$file": "s02-bits.md"
+      },
+      "visual": {
+        "id": "limit-table",
+        "kind": "table",
+        "alt": "Table of integer types with their bits and largest value: int with 32 bits and 2147483647, long long or long with 64 bits and about 9.2 times 10^18.",
+        "data": {
+          "headers": [
+            "Type",
+            "Bits",
+            "Largest value",
+            "Roughly"
+          ],
+          "rows": [
+            [
+              "int",
+              "32",
+              "2147483647",
+              "2·10^9"
+            ],
+            [
+              "long long (C++) / long (Java)",
+              "64",
+              "9223372036854775807",
+              "9·10^18"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "How overflow happens",
+      "body": {
+        "$file": "s03-how.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "Choosing the type from the constraints",
+      "body": {
+        "$file": "s04-choose.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int length, width;\n    cin >> length >> width;               // each up to 10^5\n    long long area = 1LL * length * width; // 1LL makes the multiply 64-bit\n    cout << area << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "stdin": "50000 50000\n",
+          "expected_output": "2500000000\n",
+          "caption": "Example 1, C++: the area of a big field."
+        },
+        {
+          "lang": "java",
+          "src": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        In in = new In();\n        int length = in.nextInt();            // each up to 10^5\n        int width = in.nextInt();\n        long area = (long) length * width;    // cast BEFORE multiplying\n        System.out.println(area);\n    }\n}\n\n// Reads numbers and words from the input. You do not need to change it.\nclass In {\n    private final BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    private StringTokenizer st = new StringTokenizer(\"\");\n\n    String next() {\n        try {\n            while (!st.hasMoreTokens()) {\n                String line = br.readLine();\n                if (line == null) return null;\n                st = new StringTokenizer(line);\n            }\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n        return st.nextToken();\n    }\n\n    // The rest of the current line (or the next line, if this one is used up).\n    String nextLine() {\n        try {\n            if (st.hasMoreTokens()) {\n                String rest = st.nextToken(\"\\n\").trim();\n                st = new StringTokenizer(\"\");\n                return rest;\n            }\n            return br.readLine();\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n    }\n\n    int nextInt() { return Integer.parseInt(next()); }\n    long nextLong() { return Long.parseLong(next()); }\n    double nextDouble() { return Double.parseDouble(next()); }\n}\n",
+          "runnable": true,
+          "stdin": "50000 50000\n",
+          "expected_output": "2500000000\n",
+          "caption": "Example 1, Java."
+        },
+        {
+          "lang": "cpp",
+          "src": "#include <iostream>\nusing namespace std;\n\nint main() {\n    long long a, b, c;                    // each salary up to 10^9\n    cin >> a >> b >> c;\n    long long total = a + b + c;          // can reach 3 * 10^9\n    cout << total << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "stdin": "1000000000 1000000000 999999999\n",
+          "expected_output": "2999999999\n",
+          "caption": "Example 2, C++: a total that passes 2^31 − 1."
+        },
+        {
+          "lang": "java",
+          "src": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        In in = new In();\n        long a = in.nextLong();               // each salary up to 10^9\n        long b = in.nextLong();\n        long c = in.nextLong();\n        long total = a + b + c;               // can reach 3 * 10^9\n        System.out.println(total);\n    }\n}\n\n// Reads numbers and words from the input. You do not need to change it.\nclass In {\n    private final BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    private StringTokenizer st = new StringTokenizer(\"\");\n\n    String next() {\n        try {\n            while (!st.hasMoreTokens()) {\n                String line = br.readLine();\n                if (line == null) return null;\n                st = new StringTokenizer(line);\n            }\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n        return st.nextToken();\n    }\n\n    // The rest of the current line (or the next line, if this one is used up).\n    String nextLine() {\n        try {\n            if (st.hasMoreTokens()) {\n                String rest = st.nextToken(\"\\n\").trim();\n                st = new StringTokenizer(\"\");\n                return rest;\n            }\n            return br.readLine();\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n    }\n\n    int nextInt() { return Integer.parseInt(next()); }\n    long nextLong() { return Long.parseLong(next()); }\n    double nextDouble() { return Double.parseDouble(next()); }\n}\n",
+          "runnable": true,
+          "stdin": "1000000000 1000000000 999999999\n",
+          "expected_output": "2999999999\n",
+          "caption": "Example 2, Java."
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Where the cast goes",
+      "body": {
+        "$file": "s05-cast.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int x = 2147483647;                  // the largest int\n    long long safe = 1LL * x + 1;        // done in 64-bit: no overflow\n    cout << safe << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "2147483648\n",
+          "caption": "Example 3, C++: one more than the largest int, done safely."
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        int x = 2147483647;                  // the largest int\n        long safe = (long) x + 1;            // done in 64-bit: no overflow\n        System.out.println(safe);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "2147483648\n",
+          "caption": "Example 3, Java."
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "heading": "Worked examples (C++ and Java)",
+      "body": {
+        "$file": "s06-examples.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "Dry run: step by step (visual)",
+      "body": {
+        "$file": "s07-dry-run.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int days;\n    cin >> days;                          // up to 10^5\n    long long perDay = 86400;             // seconds in one day\n    long long total = days * perDay;      // int * long long is done in 64-bit\n    cout << total << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "stdin": "100000\n",
+          "expected_output": "8640000000\n",
+          "caption": "Example 4, C++: seconds in many days."
+        },
+        {
+          "lang": "java",
+          "src": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        In in = new In();\n        int days = in.nextInt();              // up to 10^5\n        long perDay = 86400;                  // seconds in one day\n        long total = days * perDay;           // int * long is done in 64-bit\n        System.out.println(total);\n    }\n}\n\n// Reads numbers and words from the input. You do not need to change it.\nclass In {\n    private final BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    private StringTokenizer st = new StringTokenizer(\"\");\n\n    String next() {\n        try {\n            while (!st.hasMoreTokens()) {\n                String line = br.readLine();\n                if (line == null) return null;\n                st = new StringTokenizer(line);\n            }\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n        return st.nextToken();\n    }\n\n    // The rest of the current line (or the next line, if this one is used up).\n    String nextLine() {\n        try {\n            if (st.hasMoreTokens()) {\n                String rest = st.nextToken(\"\\n\").trim();\n                st = new StringTokenizer(\"\");\n                return rest;\n            }\n            return br.readLine();\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n    }\n\n    int nextInt() { return Integer.parseInt(next()); }\n    long nextLong() { return Long.parseLong(next()); }\n    double nextDouble() { return Double.parseDouble(next()); }\n}\n",
+          "runnable": true,
+          "stdin": "100000\n",
+          "expected_output": "8640000000\n",
+          "caption": "Example 4, Java."
+        }
+      ],
+      "visual": {
+        "id": "seconds-dry-run",
+        "kind": "dry-run",
+        "alt": "Dry run of Example 4 for 100000 days: days and perDay are read, the answer 8640000000 is too big for int, the multiply is done in 64-bit, and 8640000000 is printed.",
+        "data": {
+          "schema": "parikshaa.visual/frames@1",
+          "layers": [
+            {
+              "id": "vars",
+              "layer": "vars",
+              "label": "variables"
+            },
+            {
+              "id": "out",
+              "layer": "output",
+              "label": "output"
+            }
+          ],
+          "frames": [
+            {
+              "step": "read",
+              "caption": "Read days = 100000. It fits in int.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "days",
+                      "v": 100000
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "per day",
+              "caption": "perDay = 86400, stored in a long long box.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "days",
+                      "v": 100000
+                    },
+                    {
+                      "name": "perDay",
+                      "v": 86400
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "check",
+              "caption": "The answer can be 100000 × 86400 = 8640000000, more than 2147483647. It needs 64 bits.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "days",
+                      "v": 100000
+                    },
+                    {
+                      "name": "perDay",
+                      "v": 86400
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "multiply",
+              "caption": "days * perDay: one side is long long, so the multiply is done in 64-bit. total = 8640000000.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "days",
+                      "v": 100000
+                    },
+                    {
+                      "name": "perDay",
+                      "v": 86400
+                    },
+                    {
+                      "name": "total",
+                      "v": 8640000000
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "print",
+              "caption": "Print 8640000000.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "days",
+                      "v": 100000
+                    },
+                    {
+                      "name": "perDay",
+                      "v": 86400
+                    },
+                    {
+                      "name": "total",
+                      "v": 8640000000
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "8640000000"
+                  ]
+                }
+              }
+            }
+          ],
+          "check": {
+            "code": "6/0"
+          }
+        }
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "Try it yourself (hands-on)",
+      "body": {
+        "$file": "s08-hands-on.md"
+      }
+    },
+    {
+      "kind": "note",
+      "heading": "C++ and Java: what is different",
+      "body": {
+        "$file": "s09-cpp-java.md"
+      }
+    },
+    {
+      "kind": "misconception",
+      "heading": "Common mistakes and wrong beliefs",
+      "body": {
+        "$file": "s10-mistakes.md"
+      }
+    },
+    {
+      "kind": "interview",
+      "heading": "How it shows up in interviews and contests",
+      "body": {
+        "$file": "s11-interview.md"
+      },
+      "qa": [
+        {
+          "q": "Your solution multiplies two values up to 10^5. Is it correct for the largest input?",
+          "a": "Only if the product is computed in 64-bit. 10^5 × 10^5 = 10^10 is more than 2^31 − 1, so I write 1LL * a * b in C++ or (long) a * b in Java and store it in a 64-bit variable."
+        },
+        {
+          "q": "Why is (long)(a * b) wrong in Java?",
+          "a": "The cast applies to the result of a * b, which was already computed in int and has already wrapped around. The cast must be on one operand, (long) a * b, so the multiplication itself is 64-bit."
+        },
+        {
+          "q": "How would you notice an overflow bug quickly?",
+          "a": "A negative or suspiciously small answer for positive inputs, or samples passing while the max test fails. I recompute the largest possible value from the constraints, then check each multiplication and long sum for its type."
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "heading": "Summary and revision card",
+      "body": {
+        "$file": "s12-summary.md"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "What is the largest value an int can hold?",
+      "options": [
+        "2^32",
+        "2147483647",
+        "10^10",
+        "9·10^18"
+      ],
+      "correct": 1,
+      "explanation": "An int has 32 bits with one for the sign, so it goes up to 2^31 − 1 = 2147483647."
+    },
+    {
+      "stem": "a and b are each up to 10^5. Which type does a * b need?",
+      "options": [
+        "int",
+        "64-bit (long long / long)",
+        "char",
+        "It depends on the language"
+      ],
+      "correct": 1,
+      "explanation": "10^5 × 10^5 = 10^10, more than 2147483647."
+    },
+    {
+      "stem": "Java: `int a = 100000, b = 100000; long c = (long)(a * b);` Is c correct?",
+      "options": [
+        "Yes, the cast makes it long",
+        "No, a * b overflows in int before the cast",
+        "Yes, Java checks overflow",
+        "It does not compile"
+      ],
+      "correct": 1,
+      "explanation": "The multiply is done in int first and wraps; casting the broken result does not fix it. Write (long) a * b."
+    },
+    {
+      "stem": "Which C++ line computes a × b correctly when a and b are int up to 10^6?",
+      "options": [
+        "long long p = a * b;",
+        "long long p = (long long)(a * b);",
+        "long long p = 1LL * a * b;",
+        "int p = a * b;"
+      ],
+      "correct": 2,
+      "explanation": "1LL makes the first multiply 64-bit, so the whole chain is 64-bit. The other lines multiply in int first."
+    },
+    {
+      "stem": "What does Java print for `System.out.println(2147483647 + 1);`?",
+      "options": [
+        "2147483648",
+        "-2147483648",
+        "0",
+        "An overflow error"
+      ],
+      "correct": 1,
+      "explanation": "In int, one more than the largest value wraps to the smallest: -2147483648. Java never reports it."
+    },
+    {
+      "stem": "Your program prints a negative total for positive inputs on the biggest test. What is the likely cause?",
+      "options": [
+        "A missing newline",
+        "An overflow",
+        "Reading in the wrong order always",
+        "The judge is wrong"
+      ],
+      "correct": 1,
+      "explanation": "A negative answer where only positives are possible is the classic sign of an overflow."
+    },
+    {
+      "stem": "n ≤ 10^5 values, each ≤ 10^9. What type should hold their sum?",
+      "options": [
+        "int",
+        "64-bit",
+        "double",
+        "char"
+      ],
+      "correct": 1,
+      "explanation": "The sum can reach 10^5 × 10^9 = 10^14, which needs 64 bits."
+    },
+    {
+      "stem": "Why is double a bad choice for a sum near 10^18?",
+      "options": [
+        "double cannot hold big numbers at all",
+        "double keeps only about 15 to 16 correct digits, so the last digits are lost",
+        "double is slower than int",
+        "double cannot be printed"
+      ],
+      "correct": 1,
+      "explanation": "double can hold the size but not every digit; whole numbers above about 9·10^15 lose exactness."
+    }
+  ],
+  "hands_on": [
+    {
+      "id": "hall-tiles-overflow-cpp",
+      "title": "Hall tiles cost (C++)",
+      "task": "The starter reads `tiles` and `price` (each 1 to 10^6) and prints `tiles × price`. It passes the sample and fails big tests. Fix the overflow without changing the types of `tiles` and `price`.",
+      "lang": "cpp",
+      "starter": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int tiles, price;\n    cin >> tiles >> price;   // each up to 10^6, already read\n\n    // this passes the sample but fails big tests: fix the overflow\n    long long cost = tiles * price;\n    cout << cost << \"\\n\";\n    return 0;\n}\n",
+      "solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int tiles, price;\n    cin >> tiles >> price;   // each up to 10^6, already read\n\n    long long cost = 1LL * tiles * price;\n    cout << cost << \"\\n\";\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "input": "120 450\n",
+          "expected": "54000\n",
+          "hidden": false
+        },
+        {
+          "id": "t2",
+          "input": "3000 2000\n",
+          "expected": "6000000\n",
+          "hidden": false
+        },
+        {
+          "id": "t3",
+          "input": "1000000 1000000\n",
+          "expected": "1000000000000\n",
+          "hidden": true
+        },
+        {
+          "id": "t4",
+          "input": "50000 50000\n",
+          "expected": "2500000000\n",
+          "hidden": true
+        },
+        {
+          "id": "t5",
+          "input": "1 1\n",
+          "expected": "1\n",
+          "hidden": true
+        },
+        {
+          "id": "t6",
+          "input": "999999 3\n",
+          "expected": "2999997\n",
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "hall-tiles-overflow-java",
+      "title": "Hall tiles cost (Java)",
+      "task": "The starter reads `tiles` and `price` (each 1 to 10^6) and prints `tiles × price`. It passes the sample and fails big tests. Fix the overflow without changing the types of `tiles` and `price`.",
+      "lang": "java",
+      "starter": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        In in = new In();\n        int tiles = in.nextInt();   // each up to 10^6, already read\n        int price = in.nextInt();\n\n        // this passes the sample but fails big tests: fix the overflow\n        long cost = tiles * price;\n        System.out.println(cost);\n    }\n}\n\n// Reads numbers and words from the input. You do not need to change it.\nclass In {\n    private final BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    private StringTokenizer st = new StringTokenizer(\"\");\n\n    String next() {\n        try {\n            while (!st.hasMoreTokens()) {\n                String line = br.readLine();\n                if (line == null) return null;\n                st = new StringTokenizer(line);\n            }\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n        return st.nextToken();\n    }\n\n    // The rest of the current line (or the next line, if this one is used up).\n    String nextLine() {\n        try {\n            if (st.hasMoreTokens()) {\n                String rest = st.nextToken(\"\\n\").trim();\n                st = new StringTokenizer(\"\");\n                return rest;\n            }\n            return br.readLine();\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n    }\n\n    int nextInt() { return Integer.parseInt(next()); }\n    long nextLong() { return Long.parseLong(next()); }\n    double nextDouble() { return Double.parseDouble(next()); }\n}\n",
+      "solution": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        In in = new In();\n        int tiles = in.nextInt();   // each up to 10^6, already read\n        int price = in.nextInt();\n\n        long cost = (long) tiles * price;\n        System.out.println(cost);\n    }\n}\n\n// Reads numbers and words from the input. You do not need to change it.\nclass In {\n    private final BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    private StringTokenizer st = new StringTokenizer(\"\");\n\n    String next() {\n        try {\n            while (!st.hasMoreTokens()) {\n                String line = br.readLine();\n                if (line == null) return null;\n                st = new StringTokenizer(line);\n            }\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n        return st.nextToken();\n    }\n\n    // The rest of the current line (or the next line, if this one is used up).\n    String nextLine() {\n        try {\n            if (st.hasMoreTokens()) {\n                String rest = st.nextToken(\"\\n\").trim();\n                st = new StringTokenizer(\"\");\n                return rest;\n            }\n            return br.readLine();\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n    }\n\n    int nextInt() { return Integer.parseInt(next()); }\n    long nextLong() { return Long.parseLong(next()); }\n    double nextDouble() { return Double.parseDouble(next()); }\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "input": "120 450\n",
+          "expected": "54000\n",
+          "hidden": false
+        },
+        {
+          "id": "t2",
+          "input": "3000 2000\n",
+          "expected": "6000000\n",
+          "hidden": false
+        },
+        {
+          "id": "t3",
+          "input": "1000000 1000000\n",
+          "expected": "1000000000000\n",
+          "hidden": true
+        },
+        {
+          "id": "t4",
+          "input": "50000 50000\n",
+          "expected": "2500000000\n",
+          "hidden": true
+        },
+        {
+          "id": "t5",
+          "input": "1 1\n",
+          "expected": "1\n",
+          "hidden": true
+        },
+        {
+          "id": "t6",
+          "input": "999999 3\n",
+          "expected": "2999997\n",
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "revision_card": {
+    "front": "When does a value overflow, and how do you compute a × b safely?",
+    "back": "int holds up to 2147483647 (about 2·10^9). Check the largest result from the constraints: 10^5 × 10^5 = 10^10 needs 64-bit. Cast before the operation: 1LL * a * b (C++), (long) a * b (Java), never (long)(a * b). Java wraps silently; C++ signed overflow is undefined."
+  },
+  "next": [
+    "casting-and-math-functions"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Number kitna bada: overflow aur sahi type",
+      "outcomes": [
+        "int ki seema 2^31 − 1 bata sakta hai aur overflow pehchaan sakta hai",
+        "constraints dekh kar int ya 64-bit type chun sakta hai",
+        "cast ko guna se pehle laga sakta hai taaki wo 64-bit me ho",
+        "overflow wale galat output ko debug kar sakta hai"
+      ],
+      "sections": [
+        {
+          "heading": "Kyun zaroori hai",
+          "body": {
+            "$file": "s01-why.hg.md"
+          }
+        },
+        {
+          "heading": "Bits aur seema",
+          "body": {
+            "$file": "s02-bits.hg.md"
+          },
+          "visual": {
+            "id": "limit-table",
+            "alt": "Integer types ki table, unke bits aur sabse badi value: int 32 bits aur 2147483647, long long ya long 64 bits aur lagbhag 9.2 guna 10^18.",
+            "data": {
+              "headers": [
+                "Type",
+                "Bits",
+                "Sabse badi value",
+                "Lagbhag"
+              ],
+              "rows": [
+                [
+                  "int",
+                  "32",
+                  "2147483647",
+                  "2·10^9"
+                ],
+                [
+                  "long long (C++) / long (Java)",
+                  "64",
+                  "9223372036854775807",
+                  "9·10^18"
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "heading": "Overflow kaise hota hai",
+          "body": {
+            "$file": "s03-how.hg.md"
+          }
+        },
+        {
+          "heading": "Constraints se type chunna",
+          "body": {
+            "$file": "s04-choose.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Udaharan 1, C++: bade khet ka area."
+            },
+            {
+              "caption": "Udaharan 1, Java."
+            },
+            {
+              "caption": "Udaharan 2, C++: total jo 2^31 − 1 paar karta hai."
+            },
+            {
+              "caption": "Udaharan 2, Java."
+            }
+          ]
+        },
+        {
+          "heading": "Cast ki sahi jagah",
+          "body": {
+            "$file": "s05-cast.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Udaharan 3, C++: sabse bade int se ek zyada, safe tareeke se."
+            },
+            {
+              "caption": "Udaharan 3, Java."
+            }
+          ]
+        },
+        {
+          "heading": "Hal kiye udaharan (C++ aur Java)",
+          "body": {
+            "$file": "s06-examples.hg.md"
+          }
+        },
+        {
+          "heading": "Dry run: kadam-kadam (visual)",
+          "body": {
+            "$file": "s07-dry-run.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Udaharan 4, C++: bahut dino ke seconds."
+            },
+            {
+              "caption": "Udaharan 4, Java."
+            }
+          ],
+          "visual": {
+            "id": "seconds-dry-run",
+            "alt": "100000 din ke liye Udaharan 4 ka dry run: days aur perDay padhe, jawab 8640000000 int ke liye bahut bada hai, guna 64-bit me hota hai, aur 8640000000 chhapta hai.",
+            "data": {
+              "layers": [
+                {
+                  "id": "vars",
+                  "label": "variables"
+                },
+                {
+                  "id": "out",
+                  "label": "output"
+                }
+              ],
+              "frames": [
+                {
+                  "caption": "days = 100000 padho. Ye int me aata hai."
+                },
+                {
+                  "caption": "perDay = 86400, long long dabbe me."
+                },
+                {
+                  "caption": "Jawab 100000 × 86400 = 8640000000 ho sakta hai, 2147483647 se zyada. Ise 64 bits chahiye."
+                },
+                {
+                  "caption": "days * perDay: ek taraf long long hai, isliye guna 64-bit me hota hai. total = 8640000000."
+                },
+                {
+                  "caption": "8640000000 chhapo."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "heading": "Khud karo (hands-on)",
+          "body": {
+            "$file": "s08-hands-on.hg.md"
+          }
+        },
+        {
+          "heading": "C++ aur Java: kya alag hai",
+          "body": {
+            "$file": "s09-cpp-java.hg.md"
+          }
+        },
+        {
+          "heading": "Aam galtiyan aur galat-fehmiyan",
+          "body": {
+            "$file": "s10-mistakes.hg.md"
+          }
+        },
+        {
+          "heading": "Interview aur contest me kaise aata hai",
+          "body": {
+            "$file": "s11-interview.hg.md"
+          },
+          "qa": [
+            {
+              "q": "Aapka solution 10^5 tak ki do values ka guna karta hai. Kya sabse bade input par sahi hai?",
+              "a": "Tabhi jab guna 64-bit me ho. 10^5 × 10^5 = 10^10, 2^31 − 1 se zyada hai, isliye main C++ me 1LL * a * b ya Java me (long) a * b likhta hoon aur 64-bit variable me rakhta hoon."
+            },
+            {
+              "q": "Java me (long)(a * b) galat kyun hai?",
+              "a": "Cast a * b ke nateeje par lagta hai, jo pehle hi int me nikal kar ghoom chuka hai. Cast ek operand par hona chahiye, (long) a * b, taaki guna khud 64-bit ho."
+            },
+            {
+              "q": "Overflow bug jaldi kaise pakdoge?",
+              "a": "Positive inputs par negative ya shak jitna chhota jawab, ya samples pass aur max test fail. Main constraints se sabse badi sambhav value dobara nikaalta hoon, phir har guna aur lambe jod ka type jaanchta hoon."
+            }
+          ]
+        },
+        {
+          "heading": "Saar aur revision card",
+          "body": {
+            "$file": "s12-summary.hg.md"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "stem": "int sabse badi kaunsi value rakh sakta hai?",
+          "options": [
+            "2^32",
+            "2147483647",
+            "10^10",
+            "9·10^18"
+          ],
+          "explanation": "int me 32 bits hain, ek sign ke liye, isliye ye 2^31 − 1 = 2147483647 tak jaata hai."
+        },
+        {
+          "stem": "a aur b har ek 10^5 tak hain. a * b ko kaunsa type chahiye?",
+          "options": [
+            "int",
+            "64-bit (long long / long)",
+            "char",
+            "Bhasha par nirbhar"
+          ],
+          "explanation": "10^5 × 10^5 = 10^10, 2147483647 se zyada."
+        },
+        {
+          "stem": "Java: `int a = 100000, b = 100000; long c = (long)(a * b);` Kya c sahi hai?",
+          "options": [
+            "Haan, cast use long bana deta hai",
+            "Nahi, cast se pehle a * b int me overflow hota hai",
+            "Haan, Java overflow jaanchti hai",
+            "Compile nahi hota"
+          ],
+          "explanation": "Guna pehle int me hota hai aur ghoom jaata hai; tooti value ko cast karna use theek nahi karta. (long) a * b likho."
+        },
+        {
+          "stem": "a aur b 10^6 tak ke int hon to kaunsi C++ line a × b sahi nikaalti hai?",
+          "options": [
+            "long long p = a * b;",
+            "long long p = (long long)(a * b);",
+            "long long p = 1LL * a * b;",
+            "int p = a * b;"
+          ],
+          "explanation": "1LL pehla guna 64-bit banata hai, isliye poori chain 64-bit hai. Baaki lines pehle int me guna karti hain."
+        },
+        {
+          "stem": "`System.out.println(2147483647 + 1);` par Java kya chhaapti hai?",
+          "options": [
+            "2147483648",
+            "-2147483648",
+            "0",
+            "Overflow error"
+          ],
+          "explanation": "int me sabse badi value se ek zyada ghoom kar sabse chhoti ban jaati hai: -2147483648. Java kabhi batati nahi."
+        },
+        {
+          "stem": "Sabse bade test par positive inputs ke liye program negative total chhaapta hai. Sambhav kaaran?",
+          "options": [
+            "Chhoota newline",
+            "Overflow",
+            "Hamesha galat kram me padhna",
+            "Judge galat hai"
+          ],
+          "explanation": "Jahan sirf positive ho sakte hain wahan negative jawab overflow ka khaas nishaan hai."
+        },
+        {
+          "stem": "n ≤ 10^5 values, har ek ≤ 10^9. Unka jod kis type me rakhein?",
+          "options": [
+            "int",
+            "64-bit",
+            "double",
+            "char"
+          ],
+          "explanation": "Jod 10^5 × 10^9 = 10^14 tak ja sakta hai, jise 64 bits chahiye."
+        },
+        {
+          "stem": "10^18 ke paas ke jod ke liye double kharaab kyun hai?",
+          "options": [
+            "double bade numbers rakh hi nahi sakta",
+            "double sirf lagbhag 15 se 16 sahi digits rakhta hai, isliye aakhri digits kho jaate hain",
+            "double int se dheema hai",
+            "double chhapa nahi ja sakta"
+          ],
+          "explanation": "double size rakh leta hai par har digit nahi; lagbhag 9·10^15 se upar ke poore numbers ki sateekta jaati hai."
+        }
+      ],
+      "hands_on": [
+        {
+          "id": "hall-tiles-overflow-cpp",
+          "title": "Hall tiles ki keemat (C++)",
+          "task": "Starter `tiles` aur `price` (har ek 1 se 10^6) padhta hai aur `tiles × price` chhaapta hai. Ye sample pass karta hai aur bade tests fail karta hai. `tiles` aur `price` ke types badle bina overflow theek karo."
+        },
+        {
+          "id": "hall-tiles-overflow-java",
+          "title": "Hall tiles ki keemat (Java)",
+          "task": "Starter `tiles` aur `price` (har ek 1 se 10^6) padhta hai aur `tiles × price` chhaapta hai. Ye sample pass karta hai aur bade tests fail karta hai. `tiles` aur `price` ke types badle bina overflow theek karo."
+        }
+      ],
+      "revision_card": {
+        "front": "Value kab overflow hoti hai, aur a × b safe kaise nikaalein?",
+        "back": "int 2147483647 (lagbhag 2·10^9) tak rakhta hai. Constraints se sabse bada nateeja jaancho: 10^5 × 10^5 = 10^10 ko 64-bit chahiye. Operation se pehle cast karo: 1LL * a * b (C++), (long) a * b (Java), (long)(a * b) kabhi nahi. Java chup-chaap ghoomati hai; C++ signed overflow undefined hai."
+      }
+    }
+  }
+}

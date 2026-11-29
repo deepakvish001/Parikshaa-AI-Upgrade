@@ -1,0 +1,5 @@
+- **Bade poore numbers:** C++ `long long`, Java `long`. Java ke code ke number ko `L` chahiye jab wo `int` me na aaye: `10000000000L`.
+- **true/false type:** C++ `bool`, Java `boolean`. C++ ise `1`/`0` chhaapta hai jab tak `boolalpha` na use karo; Java `true`/`false` chhaapti hai.
+- **Text:** C++ `string` (`#include <string>` ke saath), Java `String` capital S ke saath.
+- **Bina value ka variable:** C++ me `main` ke andar `int x;` **kachra (garbage)** rakhta hai, jo bhi pehle us memory me tha, aur use chhapne par random number aata hai. Java me local variable ko value dene se pehle use karna **compile error** hai. Dono me: dabba use karne se pehle hamesha value do.
+- **Overflow:** jab `int` overflow hota hai, koi bhi bhasha chalte waqt chetavni nahi deti; value bas ghoom jaati hai. Agle chapters me iska abhyaas hai.

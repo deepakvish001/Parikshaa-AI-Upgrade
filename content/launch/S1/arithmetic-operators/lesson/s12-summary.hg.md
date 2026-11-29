@@ -1,0 +1,6 @@
+- Paanch operators: `+ - * / %`. Poore numbers me `/` poora hissa aur `%` remainder rakhta hai: a = b × (a / b) + (a % b).
+- `n % 10` aakhri digit, `n / 10` use hata deta hai; `n % 2 == 0` matlab even; `n % k == 0` matlab `k` ka multiple.
+- Precedence: brackets, phir `* / %`, phir `+ -`; ek level baayein se daayein. Percentage ke liye bhaag se pehle guna.
+- Shortcuts: `+= -= *= /= %=`, `++`, `--`. `++` ko apni line par rakho.
+- Negative: dono bhashaon me `-7 / 2 = -3`, `-7 % 3 = -1`; Java `Math.floorMod` 2 deta hai.
+- Zero se kabhi bhaag ya `%` mat karo.

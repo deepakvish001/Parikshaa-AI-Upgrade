@@ -1,0 +1,6 @@
+- Five operators: `+ - * / %`. With whole numbers, `/` keeps the whole part and `%` the remainder: a = b × (a / b) + (a % b).
+- `n % 10` is the last digit, `n / 10` drops it; `n % 2 == 0` means even; `n % k == 0` means a multiple of `k`.
+- Precedence: brackets, then `* / %`, then `+ -`; same level left to right. Multiply before dividing for percentages.
+- Shortcuts: `+= -= *= /= %=`, `++`, `--`. Keep `++` on its own line.
+- Negative: `-7 / 2 = -3`, `-7 % 3 = -1` in both languages; Java `Math.floorMod` gives 2.
+- Never divide or `%` by zero.
