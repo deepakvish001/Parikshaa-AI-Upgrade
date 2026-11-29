@@ -5,7 +5,7 @@
 Resumed 29 Nov 2026, 18:01 UTC after the usage reset (stopped 15:00 UTC at five-hour 0.87).
 
 - Chapters done: 16 of 21 (functions-basics, math-with-functions, dohraao-functions, arrays-intro, scope-and-parameter-passing, structs-and-classes-basics, array-traversal-patterns, array-modification, frequency-arrays, two-d-arrays, dynamic-arrays, story-to-code, dohraao-arrays, characters-and-ascii, strings-basics, string-building-and-lines); all 21 lessons are written and PASS
-- Problems done: 240 of 313 (validated and pushed)
+- Problems done: 248 of 313 (validated and pushed)
 - Validator: every committed item PASS (see the chapter rows; a few L1 editorials warn at 2,235-2,485 words, above the 85% floor)
 - Being written now: string-patterns 33-49, dohraao-strings 64-78
 - Not started: the three recursion chapters (problems only; their lessons are done)
@@ -75,7 +75,7 @@ Resumed 29 Nov 2026, 18:01 UTC after the usage reset (stopped 15:00 UTC at five-
 | 39 | strings-basics | written, PASS | 16 / 16 | lesson PASS (10 code blocks, 2 hands-on, 8 quiz), 16 problems PASS | done |
 | 40 | string-patterns | written, PASS | 9 / 17 | lesson PASS (10 code blocks, 2 hands-on, 7 quiz), 9 problems PASS | |
 | 41 | string-building-and-lines | written, PASS | 12 / 12 | lesson PASS (8 code blocks, 2 hands-on, 7 quiz), 12 problems PASS | done |
-| 42 | dohraao-strings | written, PASS | 0 / 15 | lesson PASS (6 code blocks, 6 quiz, 6 Q&A; no hands-on, like dohraao-arrays) | |
+| 42 | dohraao-strings | written, PASS | 8 / 15 | lesson PASS (6 code blocks, 6 quiz, 6 Q&A; no hands-on, like dohraao-arrays), 8 problems PASS | |
 | 43 | recursion-intro | written, PASS | 0 / 18 | lesson PASS (12 code blocks, 2 hands-on, 8 quiz) | |
 | 44 | recursion-arrays-strings | written, PASS | 0 / 14 | lesson PASS (10 code blocks, 2 hands-on, 7 quiz) | |
 | 45 | dohraao-foundations | written, PASS | 0 / 18 | lesson PASS (8 code blocks, 8 quiz, 6 Q&A; no hands-on) | |
