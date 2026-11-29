@@ -1,0 +1,5 @@
+- **Conditions** with `== != < > <= >=`; `==` compares, `=` assigns.
+- **if-else:** exactly one block runs. The default-then-override shape: set a value, change it with an `if` when needed.
+- **`&&`, `||`, `!`:** both, at least one, flip. Ranges as `a <= x && x <= b`. Guards first because of short-circuit. De Morgan to flip.
+- **else-if ladder:** the first true rung wins; order matters. **switch** for exact values, with `break`. **Ternary** for short choices.
+- **Testing:** both sides and the exact boundary of every condition.

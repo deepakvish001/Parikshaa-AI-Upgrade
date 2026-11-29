@@ -18,7 +18,8 @@ ahead of their problems, so a new session does not lose them; a chapter row is �
 | 12 | `if-else-basics` | ✅ ~1,430 words (under the 1,800 target), 8 MCQ | 0 / 18 | lesson PASS | 0 | Expand later |
 | 13 | `logical-operators` | ✅ ~1,550 words (under 1,700), 7 MCQ, leap-year dry run, 2 hands-on | 0 / 14 | lesson PASS | 0 | |
 | 14 | `else-if-and-switch` | ✅ ~1,470 words (under 1,700), 7 MCQ, slab-bill dry run, 2 hands-on | 0 / 12 | lesson PASS | 0 | |
-| 15–24 | | ⬜ | 0 / 169 | | | |
+| 15 | `dohraao-decisions` | ✅ ~1,010 words (under the 1,300 target), 6 MCQ, 3 mixed examples, decision table | 0 / 15 | lesson PASS | 0 | Expand later |
+| 16–24 | | ⬜ | 0 / 154 | | | |
 
 ## Notes for reviewers
 

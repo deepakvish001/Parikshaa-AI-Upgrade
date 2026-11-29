@@ -1,0 +1,5 @@
+**Udaharan 1: teen me sabse bada.** Default-phir-badlo, do baar: `big = a`, phir `b` aur phir `c` bade hon to use badal dein. `17 42 42` ke liye jawab 42. Barabar values sira hain: `>` ke saath pehla 42 rehta hai, jo phir bhi sahi value hai. `5 5 5` aur `9 1 1` bhi test karo.
+
+**Udaharan 2: kaunsa triangle.** Upar ki decision table seedhi deti hai. Pehle guard: teen bhujaayein triangle tabhi banati hain jab har jodi teesri se zyada ho (`1 2 3` nahi banata). Phir sabse khaas case pehle: sab barabar, phir do barabar, phir sab alag. `5 5 8` ke liye jawab `Isosceles`. "Do barabar" wala paaya pehle rakho to `4 4 4` galti se `Isosceles` chhaapega.
+
+**Udaharan 3: courier ka kharcha.** 500 g tak 40 rupaye. Usse upar, 250 g ka har shuru hua extra block 15 aur. 1100 g ke liye: 600 g extra 3 shuru hue block hain (integers se ceil: `(600 + 249) / 250`), isliye 40 + 45 = 85. Slider ise follow karta hai. Test karne wale sire: 500 (sirf 40), 501 (ek shuru hua block: 55), 750 (bilkul ek block: 55) aur 751 (do: 70).
