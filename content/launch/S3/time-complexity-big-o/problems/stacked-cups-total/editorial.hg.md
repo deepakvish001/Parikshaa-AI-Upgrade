@@ -12,7 +12,7 @@ Output:
 
 Layer 1 me 1 cup hai. Layer 2 me 1 + 2 = 3 cups hain. Layer 3 me 1 + 2 + 3 = 6 cups hain. Sab milakar 1 + 3 + 6 = 10 cups.
 
-Is samasya ke 3 sahi hal hain jinki speed bahut alag hai: double loop, single loop aur formula. Isme size ka jaal bhi hai: `n = 2 · 10^6` ke liye jawab 10^18 se upar hai. Hum teeno speeds dekhenge, formula prove karenge, aur phir use bina overflow ke kisi khatre ke nikaalenge.
+Is samasya ke 3 sahi hal hain jinki 3 speeds bahut alag hain: double loop, single loop aur formula. Isme size ka jaal bhi hai: `n = 2 · 10^6` ke liye jawab 10^18 se upar hai. Hum saari 3 speeds dekhenge, formula prove karenge, aur phir use bina overflow ke kisi khatre ke nikaalenge.
 
 ## Samasya samjho
 
