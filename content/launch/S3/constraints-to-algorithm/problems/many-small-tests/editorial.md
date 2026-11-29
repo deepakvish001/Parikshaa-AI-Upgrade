@@ -164,13 +164,13 @@ Now count the steps. Each van with n parcels costs n steps to count and n steps 
 
 **Why does the reset matter at all?** Let's see the tempting shortcut: make the table once and **never** clean it, since "a parcel is a parcel". **But this gives the wrong answer!** On Example 1, van 2 finds 5 already marked from van 1. It counts only 7 and prints 1 instead of 2. On Example 2, it prints 1, 0, 0. The table has to be empty at the start of each van, and our second loop is what makes it so, cheaply.
 
-Does the order of the cleanup matter? No. Each step of the second loop only writes a 0, and writing a 0 into a slot that is already 0 changes nothing. So we could also clean in reverse order, or clean during the next van's reading. Walking the same list in the same order is just the simplest.
+Does the order of the cleanup matter? No. Each step of the second loop only writes a 0, and writing a 0 into a slot that is already 0 changes nothing. So we could also clean in reverse order. Walking the same list in the same order is just the simplest.
 
 Sometimes the input does not give you the list of touched cells for free. For example, a search on a grid may visit cells in an order that is not stored anywhere. Then keep your own list: each time you mark a cell, also push its index onto a vector `touched`. At the end of the test, walk `touched`, clear those cells, and empty the vector. The cost is again proportional to what the test really did.
 
 > **Note:** "Undo what you changed" is a general trick. Whenever a test case touches only a few cells of a big structure, clean those cells, not the whole structure. Keep a list of what you touched if the input does not already give you one.
 
-**A second cheap way: stamps.** Instead of 0 and 1, store in `seen[v]` the number of the van that last marked it. Van k counts v as new when `seen[v] != k`, and then sets `seen[v] = k`. A mark from an older van has a smaller number, so it simply does not count, and nothing ever needs cleaning. This uses an `int` table instead of a `bool` table, but saves the second loop. Both ways cost O(sum of n).
+**A second cheap way: stamps.** Instead of 0 and 1, store in `seen[v]` the number of the van that last marked it, with the vans numbered from 1. Van k counts v as new when `seen[v] != k`, and then sets `seen[v] = k`. A mark from an older van has a smaller number, so it simply does not count, and nothing ever needs cleaning. This uses an `int` table instead of a `bool` table, but saves the second loop. Both ways cost O(sum of n).
 
 **What about a hash set per van?** In Python, `len(set(vals))` is correct and fast here, because building a set costs about n steps. A new empty set costs almost nothing, unlike a new list of 10^6 + 1 zeros. In C++, an `unordered_set` per van also works, and so does sorting each list and counting where the value changes, in O(n log n) per van. They all pass. The marker table is shown because it is the fastest, and because it teaches the cost of cleaning, which you will meet again with bigger structures.
 
