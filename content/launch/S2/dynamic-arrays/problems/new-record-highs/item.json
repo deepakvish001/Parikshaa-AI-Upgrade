@@ -1,0 +1,213 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "new-record-highs",
+  "version": 1,
+  "title": "New record days",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "vectors"], "patterns": ["dynamic-array", "running-maximum", "return-a-list"], "extra": ["negative-numbers", "ties", "one-based-positions"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own fantasy cricket story, statement, tests, solutions and editorial; listing the places where a running maximum grows is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 122 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of days.\n\nThe second line has `n` integers `s_1 s_2 ... s_n`: the points of day 1, day 2, ..., day `n`.",
+  "output_format": "Print two lines. Line 1 has `m`, the number of record days. Line 2 has those `m` day numbers from small to big, separated by single spaces.",
+  "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `-10^9 ≤ s_i ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 50000 },
+    { "name": "s_i", "type": "int", "min": -1000000000, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "ties": "A day that only equals the best earlier score is not a record day: it must be strictly more than every earlier day.",
+    "output_when_empty": "Day 1 is always a record day, so the list is never empty, even when every score is negative."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-ties-count.py" }, "expect": "WA", "why": "Uses >= instead of >, so a day that only equals the record (the second 5 in 3 5 5) is listed as a new record." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-best-zero.cpp" }, "expect": "WA", "why": "Starts the record at 0, so on negative days day 1 never beats it and every negative record is missed." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-beats-yesterday.java" }, "expect": "WA", "why": "Compares each day only with the day before, so in 9 1 9 the second 9 counts because it beats 1, though it does not beat the earlier 9." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8\n3 5 5 2 9 1 9 10\n", "expected": "4\n1 2 5 8\n", "explanation": "Day 1 always counts. Day 2 (5) beats 3. Day 3 only equals 5, so it is not a record. Day 5 (9) beats 5, day 7 only equals 9, and day 8 (10) beats 9." },
+        { "input": "5\n-4 -6 -2 -2 -1\n", "expected": "3\n1 3 5\n", "explanation": "Every score is negative, but day 1 still counts. -2 on day 3 beats -4, day 4 only equals -2, and -1 on day 5 beats -2." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n-1000000000\n", "note": "one day, the smallest score" },
+        { "input": "2\n5 5\n", "note": "two equal days: only day 1" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n-1000000000 1000000000 1000000000\n", "note": "the smallest, then the biggest twice" }
+      ],
+      "gen": "gen",
+      "args": [[101, 50000, -1000000000, 1000000000], [102, 50000, -1000000000, 1000000000, "up"], [103, 50000, -1000000000, -1, "negative"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n7 7 7 7\n", "note": "all equal: only day 1" },
+        { "input": "5\n5 4 3 2 1\n", "note": "falling: only day 1" },
+        { "input": "5\n-3 -2 -1 0 1\n", "note": "rising through zero: every day" },
+        { "input": "4\n-9 -5 -5 -7\n", "note": "all negative with a tie" },
+        { "input": "3\n-2 0 0\n", "note": "zero beats a negative record" },
+        { "input": "6\n1 3 2 3 4 4\n", "note": "a dip, then a tie with the record" },
+        { "input": "5\n9 1 9 1 10\n", "note": "better than yesterday is not a record" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, -10, 10], [2, 8, -100, 100, "ties"], [3, 6, -50, -1, "negative"], [4, 10, 0, 9], [5, 7, -5, 5, "up"], [6, 12, -1000, 1000, "zigzag"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 50000, -1000000000, 1000000000], [202, 50000, -1000000000, -1, "negative"], [203, 50000, -1000, 1000, "zigzag"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 50000, -100, 100, "up"], [302, 50000, -1000000000, -1, "zigzag"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n-1000000000 -999999999 1000000000\n", "note": "every day is a record" },
+        { "input": "4\n1000000000 1000000000 1000000000 1000000000\n", "note": "the biggest score from day 1: one record" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "To know if day i beats every earlier day, do you need all the earlier days, or only one number about them?",
+    "Keep best, the biggest score so far. Day i is a record exactly when s[i] > best. Start best at s[0] and the list with day 1.",
+    "For i from 1: if s[i] > best (strictly), set best = s[i] and push_back / add i + 1. Never start best at 0: scores can be negative."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "For each day, look at every earlier day and check that all of them are smaller. Correct, but about n · n / 2 comparisons." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "Keep best, the biggest score so far, starting at s[0], and a list starting with day 1. For each later day, if s[i] > best, update best and add i + 1." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "record-days-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one step per day: best starts at 3 with day 1 in the list. Days 2, 5 and 8 beat best and are added; days 3 and 7 only tie, and days 4 and 6 are lower.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["s", "i", "best", "days"],
+        "steps": {
+          "first": { "caption": "Day 1 always counts. best starts at {best}, and days is {join(days)}.", "focus": { "layer": "days", "at": "0" } },
+          "same": { "caption": "Day {i + 1} has {s[i]}, which is not more than the record {best}, so it is not a record day.", "focus": { "layer": "s", "at": "i" } },
+          "record": { "caption": "Day {i + 1} has {s[i]}, more than every earlier day. The record is now {best}, and days is {join(days)}.", "focus": { "layer": "days", "at": "len(days) - 1" }, "compare": [{ "layer": "s", "at": "i" }] }
+        },
+        "end": { "caption": "Printed {join($out)}: the count, then the record days in order." },
+        "view": [
+          { "id": "s", "layer": "array", "label": "s (points per day)", "value": "s", "pointers": [{ "name": "i", "at": "i", "tone": "pen", "steps": ["same", "record"] }] },
+          { "id": "days", "layer": "array", "label": "days (the new list)", "value": "days" },
+          { "id": "vars", "layer": "vars", "names": ["best"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "List the days (from 1) whose score beats every earlier day; scores can be negative or equal: which variable, and which two traps?",
+    "back": "best = s[0], days = [1]; for i from 1: if s[i] > best, best = s[i] and add i + 1. O(n). Traps: >= (a tie is not a record) and best = 0 (fails on negative scores)."
+  },
+  "related": ["skip-every-kth", "keep-above-average", "read-until-zero"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Naye record wale din",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: dinon ki ginti.\n\nDoosri line me `n` integers `s_1 s_2 ... s_n`: din 1, din 2, ..., din `n` ke points.",
+      "output_format": "Do lines print karo. Line 1 me `m`, yaani record dinon ki ginti. Line 2 me wo `m` din numbers chhote se bade tak, single spaces ke saath.",
+      "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `-10^9 ≤ s_i ≤ 10^9`",
+      "statement_rules": {
+        "ties": "Jo din sirf pichhle sabse acche score ke barabar ho, wo record din nahi hai: use har pichhle din se strictly zyada hona chahiye.",
+        "output_when_empty": "Din 1 hamesha record din hai, isliye list kabhi khaali nahi hoti, tab bhi jab har score negative ho."
+      },
+      "hints": [
+        "Din i har pichhle din ko harata hai ya nahi, ye jaanne ke liye kya saare pichhle din chahiye, ya unke baare me sirf ek number?",
+        "best rakho, ab tak ka sabse bada score. Din i tabhi record hai jab s[i] > best ho. best ko s[0] se aur list ko din 1 se shuru karo.",
+        "i ke liye 1 se: agar s[i] > best (strictly), to best = s[i] karo aur i + 1 ko push_back / add karo. best ko kabhi 0 se shuru mat karo: score negative ho sakte hain."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har din ke liye har pichhla din dekho aur jaancho ki sab chhote hain. Sahi hai, par lagbhag n · n / 2 tulna." },
+        { "name": "optimal", "summary": "best rakho, ab tak ka sabse bada score, s[0] se shuru, aur din 1 se shuru hoti list. Har agle din par, agar s[i] > best, to best badlo aur i + 1 jodo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Din 1 hamesha ginta hai. Din 2 (5) 3 ko harata hai. Din 3 sirf 5 ke barabar hai, isliye record nahi. Din 5 (9) 5 ko harata hai, din 7 sirf 9 ke barabar hai, aur din 8 (10) 9 ko harata hai." },
+            { "explanation": "Har score negative hai, par din 1 phir bhi ginta hai. Din 3 ka -2, -4 ko harata hai, din 4 sirf -2 ke barabar hai, aur din 5 ka -1, -2 ko harata hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "record-days-dry-run",
+          "alt": "Pehla sample, har din ka ek kadam: best 3 se shuru hota hai aur list me din 1 hai. Din 2, 5 aur 8 best ko harate hain aur jud jaate hain; din 3 aur 7 sirf barabar hain, aur din 4 aur 6 neeche hain.",
+          "data": {
+            "steps": {
+              "first": { "caption": "Din 1 hamesha ginta hai. best {best} se shuru hota hai, aur days {join(days)} hai." },
+              "same": { "caption": "Din {i + 1} ke {s[i]} points hain, jo record {best} se zyada nahi, isliye ye record din nahi hai." },
+              "record": { "caption": "Din {i + 1} ke {s[i]} points hain, har pichhle din se zyada. Record ab {best} hai, aur days {join(days)} hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: pehle ginti, phir record din kram me." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Wo din (1 se) list karo jinka score har pichhle din ko harata hai; score negative ya barabar ho sakte hain: kaunsa variable, aur kaunse do jaal?",
+        "back": "best = s[0], days = [1]; i ke liye 1 se: agar s[i] > best, to best = s[i] aur i + 1 jodo. O(n). Jaal: >= (tie record nahi hai) aur best = 0 (negative scores par fail)."
+      }
+    }
+  }
+}

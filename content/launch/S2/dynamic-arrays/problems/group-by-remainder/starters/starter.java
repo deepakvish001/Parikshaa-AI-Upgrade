@@ -1,0 +1,43 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    // Return k NEW lists, numbered 0..k-1. Each value x joins list x % k, in input order.
+    static ArrayList<ArrayList<Long>> groupByRemainder(ArrayList<Long> v, int k) {
+        ArrayList<ArrayList<Long>> groups = new ArrayList<>();
+        for (int r = 0; r < k; r++) groups.add(new ArrayList<>());
+        // TODO: your code here
+        return groups;
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        int n = in.nextInt(), k = in.nextInt();
+        ArrayList<Long> v = new ArrayList<>();
+        for (int i = 0; i < n; i++) v.add(in.nextLong());
+        ArrayList<ArrayList<Long>> groups = groupByRemainder(v, k);
+        StringBuilder out = new StringBuilder();
+        for (int r = 0; r < k; r++) {
+            out.append(r).append(':');
+            if (groups.get(r).isEmpty()) out.append(" -");
+            for (long x : groups.get(r)) out.append(' ').append(x);
+            out.append('\n');
+        }
+        System.out.print(out);
+    }
+}
+
+// Reads numbers fast. You only call in.nextInt() / in.nextLong().
+class In {
+    private final BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+    private StringTokenizer st;
+
+    String next() throws IOException {
+        while (st == null || !st.hasMoreTokens()) st = new StringTokenizer(br.readLine());
+        return st.nextToken();
+    }
+
+    int nextInt() throws IOException { return Integer.parseInt(next()); }
+
+    long nextLong() throws IOException { return Long.parseLong(next()); }
+}
