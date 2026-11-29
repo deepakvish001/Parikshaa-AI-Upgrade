@@ -3,7 +3,7 @@ import java.util.*;
 
 public class Main {
     // Bug: n is an int, so n * n and n * (n + 1) are 32-bit products.
-    // They wrap from n = 46341 (shape B) and n = 65536 (shape D), even though the result is stored in a long.
+    // Both wrap from n = 46341 on, even though the result is stored in a long.
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         int t = Integer.parseInt(br.readLine().trim());
