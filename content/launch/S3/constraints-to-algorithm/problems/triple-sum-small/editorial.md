@@ -92,6 +92,8 @@ The innermost line runs once for every triple i < j < k. That is C(n, 3) = n · 
 
 Look at the table from the lesson: "n up to 500 → O(n^3) is fine". Our n is 300, inside that row. So the brute force is not just a check. **It is a correct, accepted solution.** On our machine the C++ version takes a few milliseconds, and even the Python version takes about half a second.
 
+Why does the table stop at 500 for O(n^3), and not at 1000? At n = 1000 the 3 loops would run C(1000, 3), about 1.7 · 10^8 times. That is already above 10^8, and each check costs a few machine steps: 2 additions, a comparison and a jump. So n = 500, with about 2.1 · 10^7 checks, is a safe edge, and n = 300 is far inside it. The `/ 6` also helps us. A loop with i < j < k does only 1/6 of the n^3 work, because it skips the other 5 orders of every triple. The table counts n^3 to stay safe, so the real work is even smaller than the table promises.
+
 > **Note:** "Brute force" does not mean "too slow". It means "tries everything". When the limits are small, trying everything is the right answer, and a fancy method only adds bugs.
 
 Now 2 tempting wrong turns, both about where the loops start.
@@ -220,7 +222,7 @@ Interview follow-ups:
 - **What if n is 5000?** The 3 loops need about 2.1 · 10^10 checks: far too slow. The count-array method needs about 1.25 · 10^7 steps: fine. Also switch the count to a 64-bit type, as shown above.
 - **What if prices go up to 10^9?** The count array would need 10^9 slots. Use a hash map from price to count instead, or sort the prices and count with 2 pointers for each fixed i. Both stay around O(n^2).
 - **What if we only need to know whether a hamper exists?** Stop at the first `cnt[need] > 0` and print YES. The worst case is still O(n^2).
-- **What about 4 items per hamper?** Fix the 2 middle positions j < k and keep a table of the totals of pairs before j. That is the same idea one level up, and it runs in O(n^2) time with a table of pair totals.
+- **What about 4 items per hamper?** Fix the last 2 positions j < k and keep a table of the totals of pairs whose items both come before j. That is the same idea one level up, and it runs in O(n^2) time with a table of pair totals.
 
 **Revision card:** n ≤ 300 allows O(n^3): 4.5 · 10^6 checks. Start j at i + 1 and k at j + 1. Faster: fix j and k, look up T − a_j − a_k in a count array of earlier prices, after a range check.
 

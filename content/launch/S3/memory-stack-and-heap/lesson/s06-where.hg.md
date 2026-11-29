@@ -24,4 +24,4 @@ int[] c = new int[n];        // Java: every array is on the heap
 - **`vector` (C++).** Size input se aa sakta hai, to utna hi lete ho jitna chahiye. Frame me sirf chhota header (lagbhag 24 bytes) baithta hai. Zyadatar code ke liye yahi lo.
 - **`new` (C++ aur Java).** Java me array banane ka yahi ek tareeka hai. C++ me seedha `new int[n]` bhi chalta hai, par phir `delete[]` khud karna padta hai, to `vector` behtar aadat hai.
 
-Teeno phir bhi memory limit me ginte hain. Ye sirf stack ko overflow hone se rokte hain. Hal kiya udaharan 3 global array aur `vector` (aur Java ka `new`) 10^6 values ke saath dikhata hai.
+Ye 3 tareeke phir bhi memory limit me ginte hain. Ye sirf stack ko overflow hone se rokte hain. Hal kiya udaharan 3 global array aur `vector` (aur Java ka `new`) 10^6 values ke saath dikhata hai.
