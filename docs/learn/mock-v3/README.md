@@ -1,4 +1,4 @@
-# Learn v2: clickable mock v4.4 (chal raha), "Kaagaz aur Syaahi" (24 Oct 2026, 77 screens)
+# Learn v2: clickable mock v4.5 (chal raha), "Kaagaz aur Syaahi" (24 Oct 2026; Learn launch ke tukde 29 Nov, 80 screens)
 
 Mock v3 dekh kar owner ne kaha: "sab achha laga, bas font AI wala lag raha hai; har page complete dark black, sab saaf
 dikhe, light me bhi; har border, box, animation refine karo; Code Studio VS Code jaisa; admin ka har page har pehlu se;
@@ -12,6 +12,48 @@ wajah: [../DESIGN-V4.md](../DESIGN-V4.md) (v3 ka dhaancha: [../DESIGN-V3.md](../
 Doosron ko dikhana ho to page ke Share menu se.
 
 ![Saare screens ek nazar me](screens/overview.jpg)
+
+## v4.5: Learn launch ke tukde (29 Nov 2026, PLAN P01; owner ki haan O23 baaki)
+
+Launch plan [../launch/PLAN.md](../launch/PLAN.md) ka P01: bilingual content (F1), dry run (F2), pictures (F3), Content
+manager (F4) aur curriculum ke timed checkpoint + Shabdkosh (DSA-CP §8, §16 #4, #18) pehle mock me, taaki P14, P15,
+P24, P25a/b aur P26+ banane se pehle owner roop dekh kar haan bole. Screens ab **80** (3 naye: `#checkpoint`,
+`#adm-content`, `#adm-content-item`). Shots: [screens/launch/](screens/launch/). Components:
+[../DESIGN-SYSTEM.md](../DESIGN-SYSTEM.md) §8a; dry run ka roop: [../VISUAL-STYLE.md](../VISUAL-STYLE.md) §0.
+
+- **Padhne ki bhasha** (`TextLangSwitch`): UI ki bhasha (⋯ menu, en/hg/hi) aur content ki bhasha (English / Hinglish) alag.
+  Lesson me eyebrow ke daayein (phone par title ke neeche), problem workspace me Problem pane ke sir me `EN | HG`,
+  aptitude ke sawaal card me, editorial ke sir me. Switch se statement, lesson, editorial, sawaal aur options badalte
+  hain; code nahi. Yaad `parikshaa.learn.text` me; UI bhasha badli to yaad mit jaati hai. Ek bhasha wala item (checkpoint
+  ka English statement) = shaant "English" pill; "Ye abhi sirf English me hai" sirf khud Hinglish chunne par.
+- **Shabdkosh**: problem aur checkpoint ke statement par toggle; chalu par shabd dotted underline aur unka matlab padhne
+  ki bhasha me.
+- **Dry run, har layer**: editorial ke "Chalte hue dekho" me player: array (two pointers), stack (valid brackets), grid
+  (DP, deewar ke saath). Frames algorithm chala kar bane (`src/lib/dryrun-docs.ts`), haath se nahi. Pehla/Pichhla/
+  Chalao/Agla/Aakhri, slider, raftaar, caption EN | HG, Table, Code (kadam ki line), Bada karo; phone 390 aur 320 par
+  container query; keyboard aur screen reader. Admin me "Preview visuals": har frame dono bhasha me, trace report,
+  code-sync table.
+- **Pictures**: lesson me paper mat par picture (`--figure-mat`), bada karne ka dialog, load/fail ki haalat; aptitude
+  me picture wala sawaal aur picture options. Picture me shabd nahi, shabd caption me. Lesson me ek **Markdown table**.
+- **Timed checkpoint** (`#checkpoint`): niyam → live (server ki ghadi, sawaalon ki list, English statement +
+  Shabdkosh) → pass ya repair ka raasta + alag set ke saath retake. Scoreboard nahi; padhna kabhi band nahi.
+- **Content (admin)** (`#adm-content`, `#adm-content-item`): Items (labelled filters, haalat ke badge, EN/HG chips,
+  bulk bar, phone par cards), Bulk upload (gate ke naam, "HG nahi", pictures, preview visuals), Media (drop zone, mat
+  par thumbnails, alt har bhasha me, Block = 4-eyes), Approvals (maangne wala approve nahi kar sakta); item page:
+  Overview, Edit (Form | JSON, English (base) | Hinglish), Preview, Tests, Versions (Compare), Activity. Publish,
+  review, hatana aur export bina two-step sign-in ke band ("Two-step sign-in chahiye").
+- **Mock switch** (`VAR="…"` se shots): `dry=array|stack|grid`, `dryt=table`, `dryc=on`, `dryx=open` (editorial);
+  `gloss=on`, `ptab=stmt` (problem, phone par Problem tab); `pic=ok|loading|error`, `fig=open` (lesson); `aq=picture`
+  (aptitude); `cp=brief|live|pass|repair` (checkpoint); `ctab=items|upload|media|approvals`, `csel=two`, `mdraw=open`,
+  `citem=overview|edit|preview|tests|versions|activity`, `cedit=json`, `celang=hg`, `ccmp=on`, `vdraw=open`,
+  `crd=retire`, `totp=off` (Content). Focus screen ya drawer poora dikhane ko `H=1600`.
+- **Saath me theek (axe 4.14 aur 320 px):** repo ka axe-core 4.14 ab `label-content-name-mismatch` pakadta hai, isliye
+  Oct me saaf screens par bhi galti aati thi: jo button ya link apne dikhte shabd se alag naam rakhta tha (bhasha, role,
+  account, side bar ka search / badge / Sahayak / user, band `Gate` button, ticket lab / code padhna ke kadam, drill ki
+  line, file ke function) ab dikhte shabd naam me rakhta (DESIGN-SYSTEM §9). 320 px par: courses ke link, interview ka
+  mic, landing ka code dabba (focus), onboarding, Aaj ke do button, mock result, contest result aur admin messages ka
+  overflow; problem editor ka Hinglish banner (390 par bhi). Modal aur Drawer ab `<body>` me bante hain (page ka
+  `transform` unhe kaat deta tha). Jaanch ab 1440 + 390 + 320 × dark/light × en/hg par: 80 screens, 0.
 
 ## v4.4: Interview ka format, AE9 (24 Oct, Kadam 0)
 

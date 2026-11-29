@@ -1,4 +1,4 @@
-# Visuals: sketch style aur dry-run sliders (19 Oct 2026)
+# Visuals: sketch style aur dry-run sliders (19 Oct 2026; player ka roop 29 Nov 2026 me badla, §0)
 
 **Owner ne kya diya:** 5 reference images (Git snapshots; Alice → Remote → Bob par commit C ka push; packet routers
 se hote hue server tak; browser → remote website vs `localhost:3000`; internet ke upar web, email, video call,
@@ -9,6 +9,31 @@ Images repo me: [reference-visuals/](reference-visuals/). Saath ki docs: [EDITOR
 [../LEARN-V2.md](../LEARN-V2.md) §3d.
 
 ---
+
+## 0. Badla hua roop (29 Nov 2026, Learn launch F2 Q3, PLAN P01): mock wala player
+
+Launch plan ([launch/F2-dryrun.md](launch/F2-dryrun.md) §3.7.1, [launch/PLAN.md](launch/PLAN.md) O10) ne is file ke kuch
+niyam badle. Jahan neeche ke §1, §3, §4 is section se alag hain, **ye section sahi hai**. Owner ki haan (O23) baaki hai;
+mock me dekho: `#editorial` ("Chalte hue dekho", Mock: layer = Array / Stack / Grid), shots
+[mock-v3/screens/launch/](mock-v3/screens/launch/).
+
+| Cheez | Pehle (19 Oct) | Ab (29 Nov) |
+|---|---|---|
+| Frames kaise bante | Build par SVG render, CDN se frames | Runner par reference code chala kar **JSON** frames (`parikshaa.visual/frames@1`), browser me player unhe SVG me banata hai; koi PNG/SVG file store nahi |
+| Lakeer | rough.js, roughness ~0.9 | Mock ka **seeded wobble**: har dabba apne id ke seed se, isliye kadam badalne par lakeer nahi hilti; rough.js nahi |
+| Kaagaz | `#FEFEFE` / `#141A2C` | Brand ka `.paper-grid` (`--panel` par `--grid` ki halki jaali), dono theme me tokens se |
+| Highlight | coral `#F6A496`, har frame me ek | **Ek hi "abhi wala"** har frame me: `--marker-soft` hatch + 2.4 px `--ink` lakeer + "▲"; coral nahi |
+| Doosri haalatein | pudina `#9FD8B8`, grey hatch | `compare` = dashed `--pen`; `done` = `--tick-soft` + "✓"; `muted` (hata diya / bahar) = `--sunk` + grey hatch. Har haalat ka shape ya shabd bhi, sirf rang nahi |
+| Likhawat | Kalam har label | **Kalam sirf drawing ke andar ke label** (layer ka naam, pointer `L`/`R`, "target = 10"); number aur index **JetBrains Mono** (tabular); player ke buttons aur caption UI font me |
+| Pointer | arrow | Arrow + naam, rang `--pen` / `--red` / `--tick` / `--ai`; kadam badalne par 0.45 s khisakta hai (reduced motion me seedha) |
+| Layers (v1) | array, tree, graph, … | `array`, `vars`, `stack`, `queue`, `map`, `grid`, `output`, `text`; `tree`, `graph`, `list` P47 me (S5/S6 se pehle) |
+| Player | ← →, autoplay, download | Pehla / Pichhla / Chalao-Roko / Agla / Aakhri, slider, raftaar 0.5× 1× 2×, caption EN \| HG, **Table** (har kadam ek asli `<table>`), **Code** (kadam ki line `◀ line 7` ke saath, sirf rang nahi), **Bada karo** (dialog). Autoplay khud kabhi shuru nahi hota |
+| Phone | landscape | Container query: ≤ 480 px par 5 buttons 40 × 40 ek line me, slider alag line, baaki teesri line; drawing 0.6 se chhoti ho to 0.75 par, side me scroll, "abhi wala" nazar me |
+| Download | PNG/PDF (Plus) | Abhi nahi (F2 Q7, baad me S8 ya kabhi nahi) |
+
+Jo nahi badla: har frame ka alt (shabdon me state), 5–12 frames (max 20), aakhri state = reference ka output, A2Z ke
+100% visuals reviewer padhta hai (console me "Preview visuals": har frame dono bhasha ke caption ke saath, code-sync
+table), aur dry run hamesha editorial ke lock ke peeche.
 
 ## 1. Reference images se nikle niyam
 

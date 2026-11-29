@@ -9,6 +9,9 @@ dikhein, **mock sahi hai** aur is file ko theek karo.
   har mukhya screen ki 5 haalatein (§9), accessibility aur phone par 40 px touch (§5, §9).
 - **Roop final (24 Oct, owner):** Aaj = **A "Ek kaam"**, Profile = **B "Saboot ka kaagaz"** (§7a). Baaki roop (Aaj B/C,
   profile A/C, dono ka v4.2) aur unka switch mock se hata diye.
+- **Learn launch ke tukde (29 Nov 2026, PLAN P01, owner ki haan O23 baaki):** padhne ki bhasha ka switch, Shabdkosh,
+  Markdown table, paper mat par picture (`--figure-mat`), har layer ka dry-run player, timed checkpoint aur admin ka
+  Content (§8 "Learn launch"). Ye P14, P15, P24, P25a/b aur P26+ se pehle owner dekhe.
 - Purane docs ki jagah: [../LEARN-V2.md](../LEARN-V2.md) §9 (प mark, indigo + saffron, Noto) ab **purana** hai;
   [DESIGN-V4.md](DESIGN-V4.md) ka dhaancha sahi hai, bas logo aur v4.1/v4.2 ke badlav yahan.
 - Link (owner ka, private): https://claude.ai/artifact/LDK6qdh2qKj8WzWYAiN4Zn · Screenshots:
@@ -26,10 +29,14 @@ dikhein, **mock sahi hai** aur is file ko theek karo.
 | Workspace (problem/SQL panes) | `src/ui/focus.tsx`, `src/screens/problem.tsx`, `styles/focus.css`, `work.css` | `packages/web` |
 | Code Studio, notebook, interview | `src/screens/studio.tsx`, `notebook.tsx`, `interview.tsx` + unki CSS | `packages/web` |
 | Admin shell aur kit | `src/ui/admin-shell.tsx`, `src/admin/akit.tsx`, `styles/admin*.css` | `packages/console` |
-| Har screen ki list | `src/screens/registry.ts` (76 routes: 49 learner + mock, 27 admin) | product router |
+| Learn launch: padhne ki bhasha, Shabdkosh, Markdown table, picture | `src/lib/textlang.tsx`, `src/ui/content.tsx`, `styles/launch.css` | `packages/web/src/learn/text.ts` + `TextLang.tsx` (P24), `@parikshaa/brand/markdown` tables + `@parikshaa/brand/figure` (P14), Shabdkosh `LearnWorkspace.tsx` (P46) |
+| Dry-run player (array, stack, grid …) | `src/ui/dryrun.tsx`, frames `src/lib/dryrun-docs.ts` (algorithm chala kar, haath se nahi) | `@parikshaa/brand/dryrun` + `describeFrame` in `@parikshaa/core/browser` (P15) |
+| Timed checkpoint | `src/screens/checkpoint.tsx` | `packages/web/src/learn/LearnCheckpoint.tsx` (P45) |
+| Content (admin) | `src/admin/a-content.tsx` (`AdmContent`, `AdmContentItem`, `VisualPreview`), `akit.tsx` (`ReasonDialog`, `BulkBar`, `Gate twoStep`) | `packages/console/src/components/Content*.tsx`, `content-kit.tsx`, `VisualPreview.tsx`, `MediaLibrary.tsx` (P17, P26–P33) |
+| Har screen ki list | `src/screens/registry.ts` (80 routes: 51 learner + mock, 29 admin) | product router |
 
-Mock chalana: `cd docs/learn/mock-v3/app && npx tsc -p tsconfig.json && npx vite build && node build-artifact.mjs`;
-screenshots `node shots.mjs <out> <routes> 1440,390 dark en view` (`VAR="state=error"` se haalat; `lab=`, `drill=`, `ivmode=`/`ivphase=` se naye screens ke kadam); jaanch `node qa.mjs 390 dark hi` aur `node a11y.mjs 390 dark en`.
+Mock chalana: `cd docs/learn/mock-v3/app && npm ci && npx tsc -p tsconfig.json && npx vite build && node build-artifact.mjs`
+(`npm ci` sirf fonts ke liye, ek baar); screenshots `node shots.mjs <out> <routes> 1440,390 dark en view` (`VAR="state=error"` se haalat; `lab=`, `drill=`, `ivmode=`/`ivphase=` se naye screens ke kadam; launch ke switch README me; `H=1600` focus screen ya drawer ko poora dikhata hai); jaanch `node qa.mjs 320 dark hg` aur `node a11y.mjs 320 dark en` (1440, 390, 320 × dark/light × en/hg).
 
 ## 2. Logo (final: A "Pass")
 
@@ -75,6 +82,7 @@ bare `:root` par; dark do jagah: `@media (prefers-color-scheme: dark) :root:not(
 | `--marker` | Zaroori (highlighter) | `#FFD84D` | `#FFD84D` |
 | `--ai` | Sab kuch AI / Sahayak | `#6A45FF` | `#9F86FF` |
 | `--coin` | Coins, streak, chetavani | `#9A5300` | `#FFAB2E` |
+| `--figure-mat` | Upload hui picture ke neeche ka kaagaz (safed par bani drawing kaale theme me bhi padhi jaaye; F3 §3.8) | `#FFFFFF` | `#F1F1EE` |
 
 Har rang ke saath `-text`, `-soft`, `-line` (jaise `--pen-soft`) dono theme me. **Niyam:**
 - Padhne wala har text 4.5:1 se kam nahi, `--ink-3` aur `--ink-4` bhi (v4.3 me dono theme me har surface par jaancha).
@@ -211,8 +219,68 @@ Profile dashboard nahi, ek **document** hai jo HR ek nazar me maan le: har line 
   `FirstCard` pehli baar, `OfflineBanner`), FocusBar ka `more` (⋯ menu). Sirf mock: `lib/variant.tsx` (`useVariant`: haalat, lab/drill
   ke kadam, interview ka roop/kadam; roop ka switch 24 Oct ko hata) aur `StateFab` (haalat ka switch), product me nahi jaayenge.
 - **akit.tsx (admin):** `Gate` ko icon-only button par `label` dena zaroori. AdmHead, Gate, FourEyes, RowMenu, Toolbar, Pager, useSelection, Status, Masked, useFirstLoad,
-  SkelRows.
+  SkelRows; Learn launch me `ReasonDialog`, `BulkBar`, `useTotp` (neeche).
 - Har component ki haalatein (hover, focus, disabled, loading, khaali, error) `#brand` page par dikhti hain.
+
+### 8a. Learn launch ke components (29 Nov 2026, PLAN P01; owner ki haan O23 baaki)
+
+Mock me `#problem`, `#editorial`, `#lesson`, `#apt-set`, `#checkpoint`, `#adm-content`, `#adm-content-item`; shots
+[mock-v3/screens/launch/](mock-v3/screens/launch/). Sab tokens aur kit se; Tailwind/shadcn nahi; har shabd `t(en, hg, hi)`.
+
+- **`TextLangSwitch`** (`ui/content.tsx`; product `packages/web/src/learn/TextLang.tsx`, P24): label "Padhne ki bhasha"
+  (`Seg` ka group naam) + `English | Hinglish`. **UI ki bhasha aur padhne ki bhasha do alag cheezein**: default UI se
+  (`en → en`, `hg`/`hi → hi-Latn`, Devanagari content abhi nahi), chuna hua `localStorage["parikshaa.learn.text"]` me
+  (try/catch), aur ⋯ menu me UI bhasha badalne par wo yaad mit jaati hai. Sirf tab dikhta jab item me dono bhasha hon.
+  Jagah: lesson me eyebrow ke daayein (phone par title ke neeche), workspace aur SQL me Problem pane ke `PaneHead` me
+  tabs ke daayein (`compact`: `EN | HG`, naam "English (EN)"), aptitude me `.qcard` ke sir me (chuna option index se
+  bacha rehta), editorial me eyebrow ke saath. Content wrapper par `lang` (`en` / `en-IN`); switch ke baad focus wahi.
+  Code kabhi nahi badalta.
+- **`OneLangNote`** (F1-A5): ek bhasha wala item = shaant "English" pill. "Ye abhi sirf English me hai." `.ln-faint`
+  line sirf tab jab learner ne khud Hinglish chuna; warna session me ek baar band hone wala note.
+- **Shabdkosh** (`GlossaryToggle`, `GlossaryList`, `Term`; product P46): statement ke upar `Toggle` "Shabdkosh"
+  (English UI me "Glossary"); chalu par statement ke shabd par dotted `--pen` underline aur ek `--panel-2` dabba
+  (baayein 3 px `--marker`) jisme `dt` mono shabd, `dd` matlab **padhne ki bhasha me**. Checkpoint ke English statements
+  ke saath bhi.
+- **Markdown table** (`MdTable`; product `@parikshaa/brand/markdown`, P14): GFM pipe table elements se (HTML kabhi
+  nahi), `role="region"` + naam + `tabIndex=0` wala overflow dabba (phone par andar hi side scroll, page nahi), sir
+  `--panel-2`, pehla column `--ink` 560, baaki `--ink-2`, number daayein.
+- **`Figure`** (product `@parikshaa/brand/figure`, P14): picture **paper mat** par (`--figure-mat`, `--card-line` dhaar,
+  radius 12, 8 px padding); poori picture ek button "Picture bada karo: <alt>" jo `Modal.full` me khulti (Esc, focus
+  wapas); hover/focus par kone me zoom ka nishaan (touch par hamesha). Caption `--ink-3` 12.5/1.45, 68 akshar tak.
+  Haalatein: loading = picture ke shape ka `--sunk` skeleton; fail = dashed `--panel-2` dabba, "Picture load nahi
+  hui", alt, **Phir se try karo**; chhupi = alt italic. Picture me shabd nahi, shabd caption me (translate hota hai).
+  **Picture option** (`PicOption`): letter + mat par picture (160 px tak), naam = letter + alt; sahi/galat icon + shabd.
+- **`DryRun`** (`ui/dryrun.tsx`; product `@parikshaa/brand/dryrun`, P15): `figure role=group`
+  `aria-roledescription="dry run"`, focus ho sakta (← → Home End, Space/K), andar `.paper-grid` par SVG (seeded wobble
+  dabbe, Kalam sirf label, number mono), vars ke chips (badla hua `--pen-soft`), caption patti (`Kadam 4 / 11`, done par
+  hara; swipe sirf yahin), controls: Pehla, Pichhla, Chalao/Roko, Agla, Aakhri + slider (`aria-valuetext`), raftaar
+  `Seg`, caption `EN | HG` `Seg`, **Table** (har kadam `<table>`), **Code** (kadam ki line `.mark` + "◀ line 7"),
+  **Bada karo** (`Modal.full`). Haalatein: ek frame me ek hi `active` (hatch + 2.4 px + ▲), `compare` dashed pen,
+  `done` tick-soft + ✓, `muted` sunk + grey hatch. Layers: array (pointer naam ke saath khisakte), stack (upar "top"),
+  grid (row/col label, deewar = muted). Container ≤ 480 px: 5 buttons 40 × 40 ek line, slider alag, baaki niche;
+  drawing 0.6 se chhoti ho to 0.75 par side me scroll. Autoplay khud nahi; tab chhupne ya player bahar jaane par rukta;
+  screen reader ko sirf haath se badle kadam bataye jaate. Look ke niyam: [VISUAL-STYLE.md](VISUAL-STYLE.md) §0.
+- **Checkpoint timer** (`CheckpointTimer`, `screens/checkpoint.tsx`; product P45): focus bar ke beech `role="timer"`
+  pill (bacha samay tabular, "baaki · server ki ghadi", neeche patli patti `--pen`); 10 minute se kam par `--red-soft`.
+  Phone par focus bar ka beech chhupta hai, isliye timer body ke upar poori chaudai me. Screen: niyam (7 sawaal, 20 MCQ,
+  2 ghante, pass 5/7; ghadi server ki, Sahayak band, scoreboard nahi, padhna kabhi band nahi) → live (baayein sawaalon
+  ki list: haalat icon + chhupa shabd, abhi wala `aria-current`; daayein sawaal English me + Shabdkosh) → nateeja (pass:
+  agla stage "taiyaar"; chooka: 2–3 chapter ka repair ka raasta + alag set ke saath retake).
+- **Content (admin)** (`a-content.tsx`): `FigureStrip` (har ginti ek filter button, `aria-pressed`), labelled `<select>`
+  wala `Toolbar` (Type, Track, Level, Tier, State, Language, Source), haalat ke badge `.cstate` (Checking ghoomta icon,
+  Draft, Live, Live · vN ruka, Unpublished dashed, Retired + archive, Removed laal), bhasha ke chip `EN` `HG` (kami =
+  dashed `--coin` "HG nahi", opacity nahi), phone (≤ 860 px) par har row label wala card. Item page ke tabs: Overview
+  (checks ki list gate ke naam se), Edit (`Form | JSON` aur `English (base) | Hinglish`), Preview ("Solve ke baad
+  dikhta" divider ke neeche player), Tests (group-war coverage, level ka minimum), Versions (Compare: `+`/`−` aur rang),
+  Activity. **VisualPreview** `Drawer.wide`: chaudai `Computer | Phone 390`, code bhasha, caption bhasha; har frame chhota
+  aur dono bhasha ke caption; trace report; code-sync table. Media: `DropZone`, mat par thumbnails, alt har bhasha me
+  (kami = laal), Block = 4-eyes. Approvals: maangne wala Approve nahi dekhta, "Wapas lo" dekhta.
+- **`Gate` "Two-step sign-in chahiye"** (`akit.tsx`, F4-A2): `twoStep` wale kaam (publish, review, hatana, export) role
+  hone par bhi bina TOTP ke band: `KeyRound` icon (`--coin`) + tooltip "Two-step sign-in chahiye: Account settings me
+  chalu karo", aur page par ek `--coin` banner. Mock switch `totp=off`.
+- **`ReasonDialog`**: kya hoga, kis par asar, wajah (zaroori, kam se kam 10 akshar, audit me), tab tak button band;
+  retire jaise kaam `dang`. **`BulkBar`**: "N chune", "Saare N chuno (600 tak)", kaam, Hatao; phone par lapet jaata.
+  **`FourEyes`**: wahi purana, ab content hatane aur picture block karne par bhi.
 
 ## 9. Niyam jo har screen par lagte hain
 
@@ -235,6 +303,11 @@ Profile dashboard nahi, ek **document** hai jo HR ek nazar me maan le: har line 
 - **Accessibility (har PR me):** axe (WCAG 2.2 A/AA) me serious/critical 0, dono theme, computer + phone, English + Hindi
   (`mock-v3/app/a11y.mjs`). Icon-only control ka `aria-label` = uska tooltip; har field ka label; meter/progress ka naam;
   scroll hone wale code, table, canvas `tabIndex=0`; tab ke andar button nahi; rang ke alawa bhi farq (tick, shabd).
+  **Dikhte shabd naam me** (axe 4.14, P01 se): jis button/link par shabd dikhte hain uske `aria-label` me wahi shabd
+  (us kram me) hon, kosthak `( )` ke andar ke shabd axe nahi ginta ("Revision (6)" nahi, "Revision, 6"); paas-paas ke
+  span ke beech `{" "}` (axe unka text bina space jodta hai: "Search" + "Ctrl K" = "SearchCtrl K"); band (`Gate`)
+  button ka kaaran label me nahi, button ke andar chhupe `.sr-only` span me, taaki dikhta naam bacha rahe. Jaanch 1440,
+  390 aur 320 px par.
 - **Admin:** jokhim wale kaam (refund ₹5,000+, role badalna, recruiter suspend, GPU chalu) 4-eyes; keys ki value kabhi
   screen par nahi, sirf "set hai ya nahi".
 
@@ -300,5 +373,7 @@ Profile dashboard nahi, ek **document** hai jo HR ek nazar me maan le: har line 
 - [ ] Logo sirf `LogoMark` se, upar wala SVG; koi doosra P ya प nahi.
 - [ ] Naya rang ya font nahi; zaroorat ho to pehle token, phir use.
 - [ ] Naya screen pehle mock me (registry + shots + qa), owner dekhe, phir code.
-- [ ] Har text teen bhasha, dono theme, 390 px par jaancha.
-- [ ] `node a11y.mjs` (1440 + 390, dono theme) me 0; `node qa.mjs` me overflow aur console error 0.
+- [ ] Har text teen bhasha, dono theme, 390 aur 320 px par jaancha.
+- [ ] Content ka text (`useTc`, padhne ki bhasha) aur UI ke shabd (`t`, UI bhasha) alag rakhe; code dono me same.
+- [ ] `node a11y.mjs` (1440 + 390 + 320, dono theme, en + hg) me 0; `node qa.mjs` me overflow aur console error 0
+  (P01 se 320 bhi; tab se har screen 320 par bhi saaf).
