@@ -128,6 +128,8 @@ Check on our examples:
 - `n = 30`: 10 + 6 − 2 = 14. Right.
 - `n = 10^18`: 333333333333333333 + 200000000000000000 − 66666666666666666 = 466666666666666667. Right.
 
+Let's also look at the numbers around 15, where the overlap first appears. For `n = 14`: 4 + 2 − 0 = 6. For `n = 15`: 5 + 3 − 1 = 7. For `n = 16`: 5 + 3 − 1 = 7. Going from 14 to 15, two of the three counts grow at the same moment: `n / 3` goes from 4 to 5 and `n / 5` goes from 2 to 3. Without the third count, the answer would jump by 2, as if 2 new flats got a diya. The term `n / 15` grows from 0 to 1 at the same moment and takes 1 of them back. So the answer grows by exactly 1, for the 1 new flat. Then from 15 to 16 none of the three counts change, and neither does the answer, because 16 is not marked.
+
 > **Note:** The overlap of "multiple of `a`" and "multiple of `b`" is the multiples of the least common multiple of `a` and `b`, not always of `a · b`. For 3 and 5 they are the same, 15, because 3 and 5 share no factor. For 4 and 6 the overlap is the multiples of 12, not 24: the number 12 is a multiple of both 4 and 6.
 
 **Why is 30 twice 15, and 14 twice 7?** The pattern of marked numbers repeats every 15. If `x` is marked, then `x + 15` is marked too, because adding 15 keeps both the remainder mod 3 and the remainder mod 5. So every full block of 15 numbers has exactly 7 marked numbers. This gives a second correct way: `7 · (n / 15)` plus a hand count of the last at most 14 numbers. Our brute solution uses exactly this idea, so that it can still check the huge tests. It is good to have two different correct methods that agree.
@@ -154,6 +156,8 @@ If the formula and the reading are clear, this part is easy. Sanity checks first
 
 [[code-tabs]]
 
+The output needs a little care as well. With 10^5 questions there are 10^5 lines to print. Printing each line on its own, with `endl` in C++ or `System.out.println` in Java, flushes the output again and again and can cost more than all the arithmetic. So each reference appends to one string (`string` in C++, `StringBuilder` in Java, a list joined at the end in Python and JavaScript) and prints it once.
+
 In the C++ and Java references the formula sits in a small function `countMarked`. Each question calls it once, so each question costs 3 divisions, 1 addition and 1 subtraction.
 
 ## Testing / Reflection
@@ -165,6 +169,13 @@ Let's run the code on the sample, `n = 15` and then `n = 10`, and watch the thre
 For `n = 15` the code finds 5 multiples of 3, then 3 multiples of 5, then 1 multiple of 15. It returns 5 + 3 − 1 = 7. For `n = 10` it finds 3, then 2, then 0, and returns 5. The output is 7 and 5, one per line.
 
 Now think about the largest question, `n = 10^18`, without the visual. The function does the same 3 divisions: 333333333333333333, 200000000000000000 and 66666666666666666. It returns 466666666666666667 in the same tiny time as for `n = 15`. The brute force would have needed 10^18 steps.
+
+What the hidden tests look at, so you can test your own code the same way:
+
+- `n` = 14, 15 and 16, where the overlap first appears.
+- `n` = 2147483647 and 2147483648, on both sides of the 32-bit limit. The answer for 2147483647 is 1002159035, which still fits in an `int`, but `n` = 2147483648 itself does not.
+- `n` = 9007199254740993, which is 2^53 + 1, the first whole number a `double` cannot hold.
+- Many values close to 10^18, and many questions in one test, to catch slow loops and slow input.
 
 **Time complexity:** O(1) per question, so O(t) for all questions. Reading the input and building the output take more time than the arithmetic.
 
