@@ -1,0 +1,1 @@
+Contests me lagbhag har problem me t test cases hote hain, isliye ye dhaancha sabse pehle type hota hai. Interviews aur online assessments me wahi reset bug aise variable ke roop me aata hai jo calls ya rounds ke beech apni value rakh leta hai.

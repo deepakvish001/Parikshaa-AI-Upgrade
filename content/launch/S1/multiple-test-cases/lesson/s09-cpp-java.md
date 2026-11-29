@@ -1,0 +1,4 @@
+- **The loop condition.** In C++ a number can be a condition (0 is false), so `while (t--)` works. Java needs a `boolean`, so write `while (t-- > 0)`. Both run exactly t times.
+- **Fast input.** C++: `ios::sync_with_stdio(false); cin.tie(nullptr);` at the top of `main`. Java: the `In` class with its `BufferedReader`; avoid `Scanner` when the input is big.
+- **Ending a line.** C++: `"\n"`, not `endl`. Java: `System.out.println` per case is fine while t <= 10^4.
+- **Per-case variables** go inside the loop in both languages.
