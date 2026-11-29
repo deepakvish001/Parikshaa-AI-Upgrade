@@ -112,7 +112,7 @@ Sanity checks first:
 
 [[code-tabs]]
 
-> **Note:** You can also get b with `64 - __builtin_clzll(n)` in C++ or `64 - Long.numberOfLeadingZeros(n)` in Java (both give 0 for n = 0 in Java; in C++ check n = 0 first). The loop is clearer and fast enough.
+> **Note:** You can also get b with `64 - __builtin_clzll(n)` in C++ or `64 - Long.numberOfLeadingZeros(n)` in Java (in Java this gives 0 for n = 0; in C++ check n = 0 first, because `__builtin_clzll(0)` is undefined). The loop is clearer and fast enough.
 
 ## Testing / Reflection
 

@@ -112,7 +112,7 @@ Pehle sanity checks:
 
 [[code-tabs]]
 
-> **Note:** b ko C++ me `64 - __builtin_clzll(n)` ya Java me `64 - Long.numberOfLeadingZeros(n)` se bhi nikaal sakte ho (Java me n = 0 par dono 0 dete hain; C++ me pehle n = 0 jaancho). Loop zyada saaf hai aur kaafi tez hai.
+> **Note:** b ko C++ me `64 - __builtin_clzll(n)` ya Java me `64 - Long.numberOfLeadingZeros(n)` se bhi nikaal sakte ho (Java me n = 0 par ye 0 deta hai; C++ me pehle n = 0 jaancho, kyunki `__builtin_clzll(0)` undefined hai). Loop zyada saaf hai aur kaafi tez hai.
 
 ## Jaancho aur seekho
 
