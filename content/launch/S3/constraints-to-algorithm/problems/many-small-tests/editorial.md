@@ -120,7 +120,7 @@ shape                      t        clearing        counting
 100000 vans, 2 each        100000   10^11           2 * 10^5
 ```
 
-The same total of parcels, but the clearing cost grows with t. The first shape is fast, the second is already too slow, and the third is hopeless.
+The same total of parcels, but the clearing cost grows with t. The first shape is fast, the second is already at the edge of 1 second, and the third is hopeless.
 
 The clearing dominates completely, and it does not care how small the vans are. In Example 3, every van holds 1 parcel, yet each one pays for 10^6 slots. In C++ with `memset` on an `int` table, that is 4 MB of memory per van, about 4 · 10^11 bytes in all. `memset` is very fast, but not that fast: on our machine this version took about 19 seconds on that test. The time limit is 1 second.
 
@@ -199,6 +199,8 @@ Let's run the code on 2 vans, `5 2 5` and `5 7`, and watch the marks being set a
 
 In van 1, the 5 and the 2 are new, so the count goes to 2. The second 5 is already marked and is skipped. Then the cleanup loop sets the slots of 5, 2 and 5 back to 0. In van 2, the 5 is new again, because its mark was removed, and so is the 7. The count is 2. Without the cleanup, the 5 would still be marked from van 1, and van 2 would get 1.
 
+On the test with 10^5 vans of 1 parcel each, this code runs in a few tens of milliseconds in C++. The version that clears the whole table took about 19 seconds on the same test. The 2 programs differ in 1 loop, and the answers they print are the same. Only the cleaning cost differs, by a factor of more than 1000.
+
 **Time complexity:** O(sum of n) for the vans, plus O(10^6) once for making the table: about 1.4 · 10^6 steps in all. Clearing the whole table per van was O(t · 10^6), up to 10^11.
 
 **Space complexity:** O(10^6) for the table, made once.
@@ -228,7 +230,7 @@ Related problems in this chapter: `test-case-budget` (counting the total work of
 Interview follow-ups:
 
 - **What if each van asks for the most common PIN code?** Use a count table instead of marks: `cnt[v]` += 1, and track the best as you go. Clean up the same way, by walking the list and setting each `cnt[v]` back to 0.
-- **What if each van asks how many PIN codes appear exactly once?** Use a count table. First walk the list and add 1 to `cnt[v]` for each parcel. Then walk it again and count the v with `cnt[v] == 1`, but only the first time you meet each v. A third walk sets every `cnt[v]` back to 0. Still O(n) per van.
+- **What if each van asks how many PIN codes appear exactly once?** Use a count table. First walk the list and add 1 to `cnt[v]` for each parcel. Then walk it again and count the parcels whose `cnt[v]` is 1. Such a PIN code has only 1 parcel, so it is counted exactly once. A third walk sets every `cnt[v]` back to 0. Still O(n) per van.
 - **What if PIN codes could be up to 10^18?** A table is impossible. Use a hash set per van, or sort the van's list. Both cost about n or n log n per van, so the total is still fine.
 - **What if t is 10^5 but the sum of n has no limit?** Then one input can be huge, and no method can avoid reading it. The sum limit exists so that reading the input itself is cheap.
 - **How does a stamp table compare?** It saves the cleaning loop, but if the number of test cases were very large, the stamps would need a big enough type. With t ≤ 10^5, an `int` stamp is plenty.
