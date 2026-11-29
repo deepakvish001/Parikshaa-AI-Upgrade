@@ -1,0 +1,211 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "count-in-range",
+  "version": 1,
+  "title": "Count in range",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays"], "patterns": ["count-with-test", "linear-scan"], "extra": ["inclusive-range", "boolean-logic", "negative-numbers"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kirana shop ledger story, statement, tests, solutions and editorial; counting values inside a range is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 50 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of entries in the ledger.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the entries, in rupees.\n\nThe third line has two integers `L` and `R`: the two ends of the range.",
+  "output_format": "Print one integer: how many entries `a_i` satisfy `L ≤ a_i ≤ R`.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `-10^9 ≤ a_i ≤ 10^9`\n- `-10^9 ≤ L ≤ R ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": -1000000000, "max": 1000000000 },
+    { "name": "L", "type": "int", "min": -1000000000, "max": 1000000000 },
+    { "name": "R", "type": "int", "min": -1000000000, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "ties": "An entry equal to L or equal to R is inside the range and is counted. Equal entries are each counted.",
+    "output_when_empty": "If no entry is in the range, print 0. L can be equal to R; then only entries equal to L are counted."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-strict-ends.py" }, "expect": "WA", "why": "Uses < on both sides, so entries exactly equal to L or R are left out." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-or-instead-of-and.java" }, "expect": "WA", "why": "Joins the two tests with || instead of &&; since L ≤ R, every number passes one of the two tests, so it counts all n entries." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-chained-compare.cpp" }, "expect": "WA", "why": "Writes lo <= a[i] <= hi as in maths; C++ reads it as (lo <= a[i]) <= hi, which compares 0 or 1 with hi, so the count is n or 0 depending only on hi." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "L", "R", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8\n45 12 60 75 30 60 18 90\n30 60\n", "expected": "4\n", "explanation": "The entries from 30 to 60 are 45, 60, 30 and 60. Both ends count: 30 is equal to L and 60 is equal to R. 12, 75, 18 and 90 are outside." },
+        { "input": "5\n-1000000000 -5 0 5 1000000000\n-5 5\n", "expected": "3\n", "explanation": "-5, 0 and 5 lie from -5 to 5. The two extreme entries are far outside the range." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n7\n7 7\n", "note": "one entry, L = R = the entry" },
+        { "input": "1\n7\n8 9\n", "note": "one entry, outside the range" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n-1000000000 0 1000000000\n-1000000000 1000000000\n", "note": "the widest range: everything counts" }
+      ],
+      "gen": "gen",
+      "args": [[101, 70000, -1000000000, 1000000000, -500000000, 500000000], [102, 100000, -9, 9, -3, 3, "ends"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n3 3 4 2 3\n3 3\n", "note": "L equal to R" },
+        { "input": "4\n1 2 8 9\n3 7\n", "note": "nothing in the range" },
+        { "input": "4\n10 20 10 20\n10 20\n", "note": "every entry is exactly an end" },
+        { "input": "6\n-10 -7 -3 0 -7 5\n-7 -3\n", "note": "a range of negative numbers" },
+        { "input": "3\n-5 -6 -7\n-10 -1\n", "note": "every entry inside, R negative" },
+        { "input": "5\n0 0 1 -1 0\n0 0\n", "note": "the range is just 0" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, -10, 10, -3, 4], [2, 8, 1, 100, 20, 60, "ends"], [3, 6, -50, -1, -30, -10], [4, 10, -1000000000, 1000000000, -100, 100], [5, 7, 0, 9, 5, 5, "ends"], [6, 9, -20, 20, -20, -1, "ends"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 70000, -1000000000, 1000000000, 0, 1000000000], [202, 100000, -50, 50, -10, 10, "ends"], [203, 70000, -1000000000, 1000000000, -1000000000, -1]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, -20, 20, -5, 5, "ends"], [302, 70000, -1000000000, 1000000000, -700000000, -200000000, "ends"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n5 6 7 8\n5 8\n", "note": "the answer is n" },
+        { "input": "3\n-1 0 1\n2 1000000000\n", "note": "the answer is 0" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "This is counting: start count at 0 and add 1 for every entry that passes a test. The test has two parts. What are they?",
+    "x is in the range when x is at least L and x is at most R. Both parts must be true at the same time: which joining word is that, and or or?",
+    "Write it as L <= x && x <= R (Python: lo <= x and x <= hi). Use <= on both sides, because an entry equal to L or R counts, and never write lo <= x <= hi in C++ or Java."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(n)", "summary": "Copy the entries that are in the range into a new list, then print its length. Correct, but it stores entries only to count them." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1) extra", "summary": "One counting walk with the test lo <= a[i] && a[i] <= hi: two comparisons joined by and, both with <=, so the ends count." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "count-range-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one step per entry: each entry is tested against the range 30 to 60, and count goes up for 45, 60, 30 and 60, ending at 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "i", "lo", "hi", "count"],
+        "steps": {
+          "check": { "caption": "Box {i} holds {a[i]}. Is {lo} <= {a[i]} and {a[i]} <= {hi}?", "focus": { "layer": "a", "at": "i" } },
+          "hit": { "caption": "Yes: {a[i]} is in the range, so count becomes {count}.", "focus": { "layer": "vars", "at": "'count'" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (ledger entries)", "value": "a", "pointers": [{ "name": "i", "at": "i", "tone": "pen" }] },
+          { "id": "vars", "layer": "vars", "names": ["lo", "hi", "i", "count"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the values with L ≤ a[i] ≤ R: what exactly is the test, and which three ways do people get it wrong?",
+    "back": "if (L <= a[i] && a[i] <= R) count++; Both sides <=, joined with &&. Wrong: < on the ends (misses L and R), || instead of && (counts everything), and L <= a[i] <= R in C++/Java (compares a bool with R). O(n) time, O(1) extra."
+  },
+  "related": ["count-passing-marks", "even-odd-count", "first-negative-reading"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Range me ginti",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: ledger me entries ki ginti.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: entries, rupayon me.\n\nTeesri line me do integers `L` aur `R`: range ke do sire.",
+      "output_format": "Ek integer print karo: kitni entries `a_i` ke liye `L ≤ a_i ≤ R` sach hai.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `-10^9 ≤ a_i ≤ 10^9`\n- `-10^9 ≤ L ≤ R ≤ 10^9`",
+      "statement_rules": {
+        "ties": "Jo entry L ya R ke barabar hai, wo range ke andar hai aur gini jaati hai. Barabar entries har ek alag gini jaati hain.",
+        "output_when_empty": "Agar koi entry range me nahi hai, to 0 print karo. L aur R barabar ho sakte hain; tab sirf L ke barabar entries gini jaati hain."
+      },
+      "hints": [
+        "Ye ginti hai: count 0 se shuru karo aur har us entry par 1 jodo jo test paas kare. Test ke do hisse hain. Wo kya hain?",
+        "x range me hai jab x kam se kam L ho aur x zyada se zyada R ho. Dono hisse ek saath sach hone chahiye: wo kaunsa jodne wala shabd hai, and ya or?",
+        "Ise L <= x && x <= R likho (Python: lo <= x and x <= hi). Dono taraf <= lagao, kyunki L ya R ke barabar entry gini jaati hai, aur C++ ya Java me kabhi lo <= x <= hi mat likho."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Range wali entries ko ek nayi list me copy karo, phir uski lambai print karo. Sahi hai, par entries sirf ginne ke liye store karta hai." },
+        { "name": "optimal", "summary": "Ek counting walk test lo <= a[i] && a[i] <= hi ke saath: do comparisons and se jude, dono <= ke saath, taaki sire gine jaayein." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "30 se 60 tak ki entries 45, 60, 30 aur 60 hain. Dono sire ginte hain: 30 L ke barabar hai aur 60 R ke barabar. 12, 75, 18 aur 90 bahar hain." },
+            { "explanation": "-5, 0 aur 5 -5 se 5 ke beech hain. Dono sabse door wali entries range se bahut bahar hain." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "count-range-dry-run",
+          "alt": "Pehla sample, har entry ka ek kadam: har entry ko range 30 se 60 par jaancha jaata hai, aur count 45, 60, 30 aur 60 par badhta hai, aakhir me 4.",
+          "data": {
+            "steps": {
+              "check": { "caption": "Box {i} me {a[i]} hai. Kya {lo} <= {a[i]} aur {a[i]} <= {hi}?" },
+              "hit": { "caption": "Haan: {a[i]} range me hai, isliye count {count} ho gaya." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "L ≤ a[i] ≤ R wali values gino: test theek kya hai, aur log ise kin teen tareekon se galat karte hain?",
+        "back": "if (L <= a[i] && a[i] <= R) count++; Dono taraf <=, && se jude. Galat: siron par < (L aur R chhoot jaate hain), && ki jagah || (sab gin leta hai), aur C++/Java me L <= a[i] <= R (bool ko R se compare karta hai). O(n) time, O(1) extra."
+      }
+    }
+  }
+}
