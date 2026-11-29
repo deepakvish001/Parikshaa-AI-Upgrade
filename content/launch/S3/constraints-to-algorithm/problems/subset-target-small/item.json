@@ -1,0 +1,300 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "subset-target-small",
+  "version": 1,
+  "title": "Which invoices were paid?",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["recursion", "bitmasks"],
+    "patterns": ["brute-force", "subsets", "exhaustive-search"],
+    "extra": ["complexity", "constraints", "exponential", "64-bit"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Pune accountant story, statement, tests, solutions and editorial; checking whether some subset reaches a total is a well-known exercise, the words and examples are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 208}],
+  "statement": "Neha keeps the books for a small printing press in Pune. A client has `n` unpaid invoices, and invoice `i` is for `a_i` paise. Today one payment of exactly `T` paise came in, with no note. Clients here always pay some invoices in full, each invoice at most once, and never part of an invoice.\n\n**Print YES if some non-empty set of the invoices adds up to exactly T, and NO otherwise.**\n\nThe client never has more than 20 open invoices, but the amounts are large: look at both limits before you choose a method and a type.",
+  "input_format": "The first line has two integers `n` and `T`: the number of unpaid invoices and the payment, in paise.\n\nThe second line has `n` integers `a_1, a_2, …, a_n`: the invoice amounts, in paise.",
+  "output_format": "Print `YES` if some non-empty set of invoices adds up to exactly T, otherwise print `NO`.",
+  "constraints": "- `1 ≤ n ≤ 20`\n- `1 ≤ a_i ≤ 10^9`\n- `1 ≤ T ≤ 2 · 10^10`",
+  "constraints_structured": [
+    {"name": "n", "type": "int", "min": 1, "max": 20},
+    {"name": "a_i", "type": "int", "min": 1, "max": 1000000000},
+    {"name": "T", "type": "int64", "min": 1, "max": 20000000000}
+  ],
+  "statement_rules": {
+    "no_answer": "If no set of invoices adds up to exactly T, print NO.",
+    "multiple_answers": "Only YES or NO is printed, so several matching sets still give the single word YES.",
+    "output_when_empty": "The output is always exactly 1 line: YES or NO. Since T ≥ 1, the empty set (total 0) never counts."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-greedy.py"},
+      "expect": "WA",
+      "why": "Takes the largest invoices first whenever they still fit: for 6, 5, 5, 2 and T = 10 it takes 6 and 2, gets stuck at 8 and says NO, but 5 + 5 = 10."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-int.cpp"},
+      "expect": "WA",
+      "why": "Keeps the subset totals in int: 3 invoices of 10^9 already pass 2147483647, so the totals wrap around, a large T is never found and a wrapped total can match a small T by accident."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-value-dp.cpp"},
+      "expect": "MLE",
+      "why": "Builds a reachable-total table with T + 1 slots: T can be 2 · 10^10, so the table needs about 20 GB, and filling it would take n · T steps."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "n", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 10\n6 5 5 2\n",
+          "expected": "YES\n",
+          "explanation": "The 2 invoices of 5 add up to 10. Starting with the largest invoice, 6, leads nowhere: 6 + 2 = 8, and 6 + 5 = 11 is too much."
+        },
+        {
+          "input": "3 7\n2 4 8\n",
+          "expected": "NO\n",
+          "explanation": "The 7 non-empty sets give 2, 4, 8, 6, 10, 12 and 14. All of them are even, so 7 is impossible."
+        },
+        {
+          "input": "3 3000000000\n1000000000 1000000000 1000000000\n",
+          "expected": "YES\n",
+          "explanation": "All 3 invoices together make 3 · 10^9 paise. That total is above 2147483647, the largest int, so it needs a 64-bit type."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {"input": "1 5\n5\n", "note": "one invoice, paid exactly"},
+        {"input": "1 4\n5\n", "note": "one invoice, the payment is less"}
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "20 20000000000\n1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000\n",
+          "note": "largest n, amounts and T: all 20 invoices"
+        },
+        {
+          "input": "20 1\n1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000\n",
+          "note": "smallest T with the largest amounts"
+        },
+        {"input": "1 1\n1\n", "note": "smallest everything"}
+      ],
+      "gen": "gen",
+      "args": [[101, 20, "yes"], [102, 20, "big"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "6 21\n1 2 3 4 5 6\n", "note": "T is the total of every invoice"},
+        {"input": "5 1\n2 3 4 5 6\n", "note": "T smaller than every invoice"},
+        {"input": "4 9\n4 4 4 4\n", "note": "equal amounts, T not a multiple"},
+        {"input": "4 8\n4 4 4 4\n", "note": "equal amounts, 2 of them"},
+        {"input": "3 7\n5 4 3\n", "note": "largest first takes 5 and gets stuck; 4 + 3 works"},
+        {
+          "input": "5 705032704\n1000000000 1000000000 1000000000 1000000000 1000000000\n",
+          "note": "5 * 10^9 wraps around in int to exactly T: a false YES"
+        },
+        {
+          "input": "4 2000000001\n1000000000 1000000000 1 2\n",
+          "note": "the answer needs 3 invoices and a total above int"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 1, "small"],
+        [2, 2, "small"],
+        [3, 3, "small"],
+        [4, 5, "small"],
+        [5, 6, "small"],
+        [6, 8, "small"],
+        [7, 9, "small"],
+        [8, 10, "small"],
+        [9, 11, "small"],
+        [10, 12, "small"],
+        [11, 12, "greedy"],
+        [12, 10, "no"]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 20, "yes"], [202, 20, "no"], [203, 19, "greedy"]]
+    },
+    {"group": "anti", "hidden": true, "gen": "gen", "args": [[301, 20, "big"], [302, 20, "greedy"], [303, 20, "no"]]},
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {"input": "1 1000000000\n1000000000\n", "note": "YES with a single invoice of the largest amount"},
+        {"input": "2 3\n1 1\n", "note": "NO: even all invoices fall short"}
+      ]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "Find n in the table of limits. With at most 20 invoices, how many different sets of invoices can there be?",
+    "There are 2^20 = 1048576 sets. Checking each one, even by adding up to 20 amounts, is about 2 · 10^7 steps: fine. Do not try to be clever by taking the largest invoices first: that can get stuck. And a total can reach 2 · 10^10, so which type do you need?",
+    "Build the list of all subset totals step by step: start with [0], and for each invoice x add x to every total you already have and append the results. After n invoices you have 2^n totals in 64-bit numbers. Look for T among them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n)",
+      "space": "O(1)",
+      "summary": "Try every bitmask from 1 to 2^n − 1 and add up the invoices whose bits are set. About 2 · 10^7 steps for n = 20: this already passes in C++ and Java."
+    },
+    {
+      "name": "optimal",
+      "time": "O(2^n)",
+      "space": "O(2^n)",
+      "summary": "Build all 2^n subset totals by doubling: each invoice x adds x to every total so far. Each total costs 1 addition, about 10^6 in all, and then T is searched for among them. Use 64-bit totals."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "invoices-dry-run",
+      "kind": "dry-run",
+      "alt": "Invoices 2, 3 and 4 with T = 9. The list of totals starts as 0 and doubles with each invoice: 0, 2, then 0, 2, 3, 5, then 0, 2, 3, 5, 4, 6, 7, 9. The total 9 is in the list, so the answer is YES.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"stdin": "3 9\n2 3 4\n"},
+        "watch": ["x", "i", "sums", "found", "out"],
+        "steps": {
+          "add": {
+            "caption": "Invoice {x}: the old total {sums[i]} plus {x} gives a new total {sums[-1]}.",
+            "focus": {"layer": "sums", "at": "len(sums) - 1"},
+            "compare": [{"layer": "sums", "at": "i"}]
+          },
+          "check": {
+            "caption": "All {len(sums)} subset totals are ready. Is 9 among them? {found}.",
+            "focus": {"layer": "vars", "at": "found"}
+          },
+          "answer": {"caption": "So the answer is {out[-1]}.", "focus": {"layer": "out", "at": "len(out) - 1"}}
+        },
+        "end": {"caption": "Printed {join($out)}: 2 + 3 + 4 = 9."},
+        "view": [
+          {"id": "vars", "layer": "vars", "names": ["x", "i", "found"]},
+          {"id": "sums", "layer": "array", "label": "subset totals", "value": "sums"},
+          {"id": "out", "layer": "array", "label": "answer", "value": "out"},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Does some subset of n ≤ 20 amounts (each up to 10^9) add up to T ≤ 2 · 10^10? Which complexity do the limits allow, which type, and which 2 shortcuts fail?",
+    "back": "n ≤ 20 means 2^n = 1048576 subsets: trying them all, even at 2^n · n ≈ 2 · 10^7, passes. Totals reach 2 · 10^10: long long / long. Greedy largest-first gets stuck (6, 5, 5, T = 10). A table over all totals up to T needs 2 · 10^10 slots."
+  },
+  "related": ["triple-sum-small", "square-tiles-count"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunse invoices pay hue?",
+      "statement": "Neha Pune ki ek chhoti printing press ka hisaab rakhti hai. Ek client ke `n` unpaid invoices hain, aur invoice `i` `a_i` paise ka hai. Aaj bina kisi note ke theek `T` paise ka ek payment aaya. Yahan clients hamesha kuch invoices poore pay karte hain, har invoice zyada se zyada ek baar, aur kabhi invoice ka hissa nahi.\n\n**Agar invoices ka koi non-empty set theek T banata hai to YES print karo, warna NO.**\n\nClient ke kabhi 20 se zyada open invoices nahi hote, par amounts bade hain: method aur type chunne se pehle dono limits dekho.",
+      "input_format": "Pehli line me do integers `n` aur `T`: unpaid invoices ki ginti aur payment, paise me.\n\nDoosri line me `n` integers `a_1, a_2, …, a_n`: invoice amounts, paise me.",
+      "output_format": "Agar invoices ka koi non-empty set theek T banata hai to `YES` print karo, warna `NO`.",
+      "constraints": "- `1 ≤ n ≤ 20`\n- `1 ≤ a_i ≤ 10^9`\n- `1 ≤ T ≤ 2 · 10^10` (sab limits)",
+      "statement_rules": {
+        "no_answer": "Agar invoices ka koi set theek T nahi banata, to NO print karo.",
+        "multiple_answers": "Sirf YES ya NO print hota hai, to kai matching sets hone par bhi ek hi shabd YES aata hai.",
+        "output_when_empty": "Output hamesha theek 1 line hai: YES ya NO. Kyunki T ≥ 1, khaali set (total 0) kabhi nahi ginta."
+      },
+      "hints": [
+        "Limits ki table me n dhoondho. Zyada se zyada 20 invoices ke saath, invoices ke kitne alag sets ho sakte hain?",
+        "2^20 = 1048576 sets hain. Har ek ko check karna, 20 tak amounts jodkar bhi, lagbhag 2 · 10^7 steps hai: theek. Sabse bade invoices pehle lekar clever banne ki koshish mat karo: wo atak sakta hai. Aur total 2 · 10^10 tak ja sakta hai, to kaunsa type chahiye?",
+        "Saare subset totals ki list kadam kadam banao: [0] se shuru karo, aur har invoice x ke liye x ko har maujood total me jodo aur nateeje list me daalo. n invoices ke baad tumhare paas 64-bit numbers me 2^n totals hain. Unme T dhoondho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "1 se 2^n − 1 tak har bitmask try karo aur jinke bits set hain un invoices ko jodo. n = 20 par lagbhag 2 · 10^7 steps: ye C++ aur Java me pehle se pass hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Doubling se saare 2^n subset totals banao: har invoice x ab tak ke har total me x jodta hai. Har total 1 addition leta hai, kul lagbhag 10^6, aur phir unme T dhoondha jaata hai. 64-bit totals lo."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "5 ke dono, yani 2 invoices milkar 10 banate hain. Sabse bade invoice, 6, se shuru karna kahin nahi le jaata: 6 + 2 = 8, aur 6 + 5 = 11 zyada hai."
+            },
+            {"explanation": "7 non-empty sets 2, 4, 8, 6, 10, 12 aur 14 dete hain. Sab even hain, to 7 namumkin hai."},
+            {
+              "explanation": "Teeno, yani 3 invoices milkar 3 · 10^9 paise banate hain. Ye total 2147483647, sabse bade int, se upar hai, isliye ise 64-bit type chahiye."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "invoices-dry-run",
+          "alt": "Invoices 2, 3 aur 4 aur T = 9. Totals ki list 0 se shuru hoti hai aur har invoice ke saath dugni hoti hai: 0, 2, phir 0, 2, 3, 5, phir 0, 2, 3, 5, 4, 6, 7, 9. Total 9 list me hai, to jawab YES.",
+          "data": {
+            "steps": {
+              "add": {"caption": "Invoice {x}: purana total {sums[i]} plus {x} naya total {sums[-1]} deta hai."},
+              "check": {"caption": "Saare {len(sums)} subset totals taiyaar. Kya 9 unme hai? {found}."},
+              "answer": {"caption": "To jawab {out[-1]} hai."}
+            },
+            "end": {"caption": "Print hua {join($out)}: 2 + 3 + 4 = 9."},
+            "view": [{"id": "sums", "label": "subset totals"}, {"id": "out", "label": "jawab"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kya n ≤ 20 amounts (har ek 10^9 tak) ka koi subset T ≤ 2 · 10^10 banata hai? Limits kaunsi complexity allow karti hain, kaunsa type, aur kaunse 2 shortcuts fail hote hain?",
+        "back": "n ≤ 20 matlab 2^n = 1048576 subsets: sab try karna, 2^n · n ≈ 2 · 10^7 par bhi, pass hai. Totals 2 · 10^10 tak: long long / long. Greedy largest-first atak jaata hai (6, 5, 5, T = 10). T tak ke saare totals ki table ko 2 · 10^10 slots chahiye."
+      }
+    }
+  }
+}

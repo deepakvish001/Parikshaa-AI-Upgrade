@@ -54,6 +54,8 @@ Now turn the constraints into a speed limit, the way the lesson did.
 
 The lesson's table says it: n around 10^5 to 10^6 means O(n log n), and the typical idea there is sorting.
 
+It helps to see where the line is. If n were at most 5000, the pair loop would make about 1.25 · 10^7 checks, and it would pass easily. At n = 10^4 it is 5 · 10^7, still fine. The setter chose 2 · 10^5 on purpose: 400 times more pairs than at 10^4, and well past the budget.
+
 ## Coming Up With The Solution
 
 Let's try a few examples by hand.
@@ -78,6 +80,10 @@ Let's try a few examples by hand.
 
 **Why this example?** Every value is the same. It checks that a solution does not skip equal neighbours or treat "no change" as "no pair".
 
+**Example 6:** `-3 3 -2 2` → 1.
+
+**Why this example?** Signs mix. In the input order, 3 − (−3) = 6 and −2 − 3 = −5. A solution that forgets `abs` and skips the sort keeps −5 as its "smallest distance" and prints a negative number, which can never be a distance. Sorted, the list is −3 −2 2 3, the gaps are 1, 4 and 1, and the answer is 1.
+
 Let's sort Example 1 and look at it again:
 
 ```
@@ -91,7 +97,7 @@ Observations:
 
 - After sorting, the closest pair is always **two neighbours**. We prove this below.
 - So instead of n(n − 1) / 2 pairs, we only need to look at n − 1 neighbour gaps.
-- In a sorted list, a[i + 1] − a[i] is never negative, so we do not even need `abs`.
+- In a sorted list, a[i + 1] − a[i] is never negative, so we do not even need `abs`. Write it in that order: a[i] − a[i + 1] would be 0 or negative, and the minimum of those would be the most negative gap, not the smallest distance.
 
 ### Brute force
 
@@ -149,11 +155,15 @@ And Example 3, `-7 12 -3 12 40`. Sorted, it is −7 −3 12 12 40.
 a[j] - a[i] = (a[j] - a[k]) + (a[k] - a[i])
 ```
 
-Both brackets are 0 or more, because the list is sorted. So a[j] − a[i] is at least a[k] − a[i]. In words: if you skip over a number, the distance can only grow, or stay the same. Repeat this until no number is skipped, and you reach a neighbour pair that is at least as close. So the smallest of all distances is always one of the n − 1 neighbour gaps.
+Both brackets are 0 or more, because the list is sorted. So a[j] − a[i] is at least a[k] − a[i]. With real numbers from Example 1: 40 − 17 = (40 − 31) + (31 − 17) = 9 + 14 = 23, and 23 is bigger than both 9 and 14. In words: if you skip over a number, the distance can only grow, or stay the same. Repeat this until no number is skipped, and you reach a neighbour pair that is at least as close. So the smallest of all distances is always one of the n − 1 neighbour gaps.
+
+Two more quick walks. Example 4, sorted −1000000000 1000000000: there is only one gap, 2000000000, and the loop body never runs, so best stays at that first gap. Example 5, sorted 5 5 5 5: the first gap is 0, and no later gap can be smaller, so the answer is 0.
 
 The cost is O(n log n) for the sort and O(n) for the walk. At n = 2 · 10^5 the sort takes about 2 · 10^5 · 18 = 3.6 · 10^6 steps. That is far inside 10^8.
 
-Now the tempting wrong turn. Sorting "feels" like extra work, so you may try to skip it: walk the list in the input order and take |a[i + 1] − a[i]|. **But this gives the wrong answer!** Look at Example 2: `10 50 12`. The input neighbours give 40 and 38, so this prints 38. The correct answer is 2, between 10 and 12, which are not next to each other in the input. The proof above needs the list to be sorted. Without the sort, neighbours mean nothing.
+Now the tempting wrong turn. Sorting "feels" like extra work, so you may try to skip it: walk the list in the input order and take |a[i + 1] − a[i]|. **But this gives the wrong answer!** Look at Example 2: `10 50 12`. The input neighbours give 40 and 38, so this prints 38. The correct answer is 2, between 10 and 12, which are not next to each other in the input. On the sample it fails too: the input neighbours of 52 17 90 31 64 40 95 give 35, 73, 59, 33, 24 and 55, so it prints 24 instead of 5. The proof above needs the list to be sorted. Without the sort, neighbours mean nothing.
+
+Could we do better than O(n log n)? There are clever O(n) methods for this question, but they use hashing and random choices and are much harder to write. For n = 2 · 10^5, O(n log n) is a few million steps. The constraints do not ask for more, so the simple sort is the right tool.
 
 A second wrong turn is about "infinity". If you start with `best = 1e9`, thinking "no gap is bigger than that", Example 4 prints 1000000000 instead of 2000000000. Start with the first real gap, a[1] − a[0], as our code does. Then there is no made-up value at all.
 
@@ -167,6 +177,7 @@ If the examples and the pseudocode are clear, this part is easy. Sanity checks f
 - Does the loop look at every neighbour pair, from (a[0], a[1]) to (a[n − 2], a[n − 1])?
 - Is `best` started from a real gap, not a guessed "infinity"?
 - Is the input read fast? 2 · 10^5 numbers: `ios::sync_with_stdio(false)` in C++, `BufferedReader` with `StreamTokenizer` in Java.
+- Are negative numbers read correctly? `cin`, `scanf` and `StreamTokenizer` all read the minus sign. `StreamTokenizer` gives a `double`, which is exact for every whole number up to 2^53, so 10^9 is safe.
 
 [[code-tabs]]
 
@@ -186,7 +197,7 @@ Let's run the code on the sample and watch `best` shrink as we walk the sorted n
 
 [[visual:closest-dry-run]]
 
-The sorted gaps are 14, 9, 12, 12, 26 and 5. `best` drops twice: first to 9, then to 5 at the very last pair. A solution that stopped early, or skipped the last pair, would print 9.
+The sorted gaps are 14, 9, 12, 12, 26 and 5. `best` drops twice: first to 9, then to 5 at the very last pair. A solution that stopped early, or skipped the last pair, would print 9. Notice also what the dry run does not do: it never compares 17 with 95, or 31 with 64. Those 15 pairs that are not neighbours are never looked at, and the proof says they never needed to be.
 
 **Time complexity:** O(n log n) for the sort plus O(n) for the walk: about 3.6 · 10^6 steps at n = 2 · 10^5. The pair loop was O(n²), about 2 · 10^10.
 
@@ -196,6 +207,7 @@ Interesting observations:
 
 - **Sorting turns a question about all pairs into a question about neighbours.** This is one of the most common uses of sorting in contests.
 - **The constraint was the hint.** n ≤ 2 · 10^5 is too big for O(n²) and very comfortable for O(n log n). When you see it, ask: "can sorting help?"
+- **The sort is the expensive part.** The walk is n − 1 subtractions; the sort is about n log₂ n comparisons, 18 times more at this n. When an O(n log n) solution is slow, the sort is rarely the problem, but slow input reading often is.
 - **Ties are easy to miss.** With repeats the answer is 0. Equal numbers end up side by side after sorting, so the same walk finds them.
 - **The largest answer fits in `int`, but barely.** 2 · 10^9 < 2147483647. Know the margin, then choose the type on purpose.
 
@@ -206,6 +218,7 @@ How we tested it:
 - n = 2 with −10^9 and 10^9, so a small "infinity" fails.
 - Lists that are sorted up, sorted down, all equal, all negative.
 - Large lists of different values, so that the pair loop has to run to the end.
+- Large lists full of repeats, where the answer is 0 and the equal values are far apart in the input.
 
 Common mistakes:
 
@@ -213,6 +226,7 @@ Common mistakes:
 - Comparing neighbours without sorting.
 - Starting `best` at a made-up value that is too small.
 - Sorting a JavaScript array without a compare function.
+- Subtracting in the wrong order, a[i] − a[i + 1], which gives gaps that are 0 or negative.
 
 Related problems in this chapter: `pair-sum-target-exists` (another pair question where the constraints rule out the pair loop) and `count-inversions-small` (where n is small enough that checking every pair is allowed).
 
@@ -220,8 +234,9 @@ Interview follow-ups:
 
 - **What about the largest distance?** That is just max − min. No sort is needed: one pass, O(n).
 - **What if you must print the two scores?** Remember the position i where `best` was last made smaller. The pair is a[i] and a[i + 1] of the sorted list.
-- **How many pairs have the smallest distance?** After the walk, make a second pass over the neighbours and count the gaps equal to `best`. This counts neighbour pairs. If `best` is 0 and a value appears k times, those k equal values form k(k − 1) / 2 pairs, not k − 1, so count equal runs separately.
-- **What if the numbers arrive one at a time, and after each one you must print the current answer?** Then you need a structure that keeps the numbers sorted as they come, like a balanced tree or `std::set`. Each new number only has to be compared with the number just below it and the number just above it, by the same proof.
+- **How many pairs have the smallest distance?** After the walk, make a second pass over the neighbours and count the gaps equal to `best`. When `best` is more than 0 this is the full count: two pairs at the same smallest distance must both be neighbour pairs. If `best` is 0 and a value appears k times, those k equal values form k(k − 1) / 2 pairs, not k − 1, so count runs of equal values instead. For `5 5 5 5` the run has k = 4, so there are 4 · 3 / 2 = 6 pairs at distance 0.
+- **What if the two scores must come from two different leagues?** Sort both lists. Put one finger at the start of each. Compare the two current values, record their distance, and move the finger on the smaller value forward. Each step moves one finger, so the walk is O(n + m) after the two sorts. For leagues 1 8 20 and 6 15, the checks are 1 and 6, then 8 and 6, then 8 and 15, then 20 and 15: the distances are 5, 2, 7 and 5, so the answer is 2.
+- **What if the numbers arrive one at a time, and after each one you must print the current answer?** Then you need a structure that keeps the numbers sorted as they come, like a balanced tree or `std::set`. Each new number only has to be compared with the number just below it and the number just above it, by the same proof. For example, if the set holds 10 30 70 and 33 arrives, only 30 and 70 matter: 33 − 30 = 3, which is the new answer. Each step costs O(log n).
 
 **Revision card:** sort, then the answer is the smallest gap a[i + 1] − a[i]; neighbours are enough because skipping a number never makes a pair closer; O(n log n); start from the first real gap; 2 · 10^9 fits in `int`, but `long long` / `long` is the safe habit.
 
