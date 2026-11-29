@@ -22,7 +22,9 @@ ahead of their problems, so a new session does not lose them; a chapter row is �
 | 16 | `while-loop` | ✅ ~1,600 words, 8 MCQ, digit-sum dry run, 2 hands-on | 0 / 16 | lesson PASS | 0 | Example 4 uses if before loops are taught to the end, which is fine: if comes before this module |
 | 17 | `for-loop` | ✅ ~1,660 words, 8 MCQ, doubling-series dry run, 2 hands-on | 0 / 16 | lesson PASS | 0 | |
 | 18 | `loop-tracing-and-off-by-one` | ✅ ~1,770 words, 8 MCQ, max-invariant dry run, 2 hands-on (fix an off-by-one) | 0 / 12 | lesson PASS | 0 | |
-| 19–24 | | ⬜ | 0 / 110 | | | |
+| 19 | `digit-problems` | ✅ ~2,000 words (lessonlib count, incl. tables/code/Q&A), 7 MCQ, 5 examples, palindrome dry run, 2 hands-on (binary to decimal) | 0 / 20 | lesson PASS | 0 | Base conversion prints left to right using the biggest power, so no arrays; Example 3 has a small for inside a while |
+| 20 | `break-continue-do-while` | ✅ ~1,680 words, 6 MCQ, 4 examples, prime-flag dry run, 2 hands-on (break → continue fix) | 0 / 12 | lesson PASS | 0 | Prime check uses `d < n` for simplicity |
+| 21–24 | | ⬜ | 0 / 78 | | | |
 
 ## Notes for reviewers
 
