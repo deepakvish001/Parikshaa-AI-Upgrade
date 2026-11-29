@@ -1,0 +1,4 @@
+- **Fall-through:** both languages fall into the next `case` when `break` is missing. Java's compiler can warn about it with `-Xlint`; g++ warns with `-Wimplicit-fallthrough`.
+- **switch on text:** Java allows `switch (word)` on a `String`. C++ does not: compare strings with an else-if ladder.
+- **Ternary types:** both sides of `? :` should be the same type. In C++, `cond ? "even" : "odd"` gives a C-string, which `cout` prints fine. In Java the result is a `String`.
+- **`else if`:** it is not a special keyword in either language, just an `else` whose block is another `if`. The braces style in this course keeps it readable.

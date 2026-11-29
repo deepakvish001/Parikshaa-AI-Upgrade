@@ -1,0 +1,7 @@
+- **Rungs in the wrong order:** `>= 50` before `>= 90` makes the higher grades unreachable.
+- **Separate `if`s instead of a ladder:** with three plain `if`s, a mark of 95 can print A, B and C. A ladder stops at the first true rung.
+- **Repeating checks:** `else if (marks >= 75 && marks < 90)` works but the `< 90` is already known. Shorter ladders have fewer places to go wrong.
+- **Forgetting `break`** in a switch.
+- **Using switch for ranges.** `case marks >= 90:` is not allowed. Use a ladder.
+- **No final `else`** when every input must print something: some inputs then print nothing at all.
+- **Nested ternaries** that nobody can read.

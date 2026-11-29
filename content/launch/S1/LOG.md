@@ -10,14 +10,15 @@ ahead of their problems, so a new session does not lose them; a chapter row is �
 | # | Chapter | Lesson | Problems done / target | Validator | Parity | Notes |
 |---|---|---|---|---|---|---|
 | 6 | `variables-and-data-types` | ✅ ~1,870 words, 10 MCQ (5 on S0), 5 examples, swap dry run, 2 hands-on | 14 / 14 (A 4, B 6, C 3, D 1) | PASS 15/15 | 0 | |
-| 7 | `reading-input` | ✅ ~1,760 words, 7 MCQ, 5 examples, 2 hands-on (learner writes the reads) | 0 / 14 | lesson PASS | 0 | Java `In` for S1 adds `nextLine()` |
-| 8 | `arithmetic-operators` | ✅ ~1,790 words, 8 MCQ | 0 / 16 | lesson PASS | 0 | |
+| 7 | `reading-input` | ✅ ~1,760 words, 7 MCQ, 5 examples, 2 hands-on (learner writes the reads) | WIP, not validated | lesson PASS | 0 | Java `In` for S1 adds `nextLine()` |
+| 8 | `arithmetic-operators` | ✅ ~1,790 words, 8 MCQ | WIP, not validated | lesson PASS | 0 | |
 | 9 | `overflow-and-big-numbers` | ✅ ~1,520 words (under the 1,800 target), 8 MCQ | 0 / 14 | lesson PASS | 0 | Expand later |
 | 10 | `casting-and-math-functions` | ✅ ~1,760 words, 7 MCQ | 0 / 12 | lesson PASS | 0 | |
 | 11 | `dohraao-variables-io` | ✅ ~1,350 words, 6 MCQ, 3 mixed examples | 0 / 14 | lesson PASS | 0 | |
 | 12 | `if-else-basics` | ✅ ~1,430 words (under the 1,800 target), 8 MCQ | 0 / 18 | lesson PASS | 0 | Expand later |
 | 13 | `logical-operators` | ✅ ~1,550 words (under 1,700), 7 MCQ, leap-year dry run, 2 hands-on | 0 / 14 | lesson PASS | 0 | |
-| 14–24 | | ⬜ | 0 / 181 | | | |
+| 14 | `else-if-and-switch` | ✅ ~1,470 words (under 1,700), 7 MCQ, slab-bill dry run, 2 hands-on | 0 / 12 | lesson PASS | 0 | |
+| 15–24 | | ⬜ | 0 / 169 | | | |
 
 ## Notes for reviewers
 

@@ -1,0 +1,4 @@
+- **Fall-through:** `break` chhootne par dono bhashayein agle `case` me gir jaati hain. Java ka compiler `-Xlint` se iski chetavni de sakta hai; g++ `-Wimplicit-fallthrough` se.
+- **Text par switch:** Java `String` par `switch (word)` maanti hai. C++ nahi: strings ko else-if seedhi se milao.
+- **Ternary ke types:** `? :` ki dono taraf ek hi type honi chahiye. C++ me `cond ? "even" : "odd"` C-string deta hai, jise `cout` theek chhaapta hai. Java me nateeja `String` hai.
+- **`else if`:** dono bhashaon me ye koi khaas keyword nahi, bas ek `else` jiska block ek aur `if` hai. Is course ki braces style ise padhne layak rakhti hai.
