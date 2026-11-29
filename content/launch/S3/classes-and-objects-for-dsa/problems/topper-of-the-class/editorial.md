@@ -54,7 +54,7 @@ Let's try some registers by hand.
 
 **Why this example?** It has a tie at the top, and the tied students are not next to each other. A program that lets kabir replace asha prints the wrong name.
 
-**Example 2:** tara 55, bilal 100, isha 100, om 100 → bilal.
+**Example 2:** tara 55, mohan 100, isha 100, om 100 → mohan.
 
 **Why this example?** Three students share the highest possible mark. The topper is the first of them, not the last and not the alphabetically smallest (that would be isha).
 
