@@ -45,7 +45,8 @@
    "Worked examples (C++ and Java)" section holds the last 3.
 7. **Lesson dry runs** use `parikshaa.visual/frames@1` (authored) with `check.code` naming the lesson code block whose
    output the frames follow; problem dry runs use `parikshaa.visual/trace@1` on `samples-1`.
-8. **Java input.** S2 starters and references use a small `In` class (BufferedReader + StringTokenizer) at the bottom of
+8. **Undefined behaviour in C++ wrong solutions** (`% 0`, out-of-bounds reads) is marked `expect: "FAIL"`, not `RE`: the runner may give WA, RE or TLE.
+9. **Java input.** S2 starters and references use a small `In` class (BufferedReader + StringTokenizer) at the bottom of
    the file, never `Scanner`.
 
 ## Chapters

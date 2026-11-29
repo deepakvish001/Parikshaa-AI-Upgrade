@@ -37,7 +37,8 @@ The gold example is `functions-basics/problems/top-of-three-scores/`: copy its s
   output_edge).
 - **Wrong solutions**: at least 2 (the gold has 3), in different languages where possible, each a mistake a learner
   really makes (strict `>` on ties, answer started at 0, int overflow, off-by-one, `%` on negatives, forgot a case).
-  `expect` is `WA` (or `TLE`/`RE` if that is truly what happens); `why` says the mistake in one sentence. Each must
+  `expect` is `WA` (or `TLE`/`RE` if that is truly what happens; a C++ wrong solution whose bug is undefined
+  behaviour, such as `% 0` or reading out of bounds, gets `FAIL`, because the runner may report WA, RE or TLE); `why` says the mistake in one sentence. Each must
   fail at least one test, and the tests must be designed so they do.
 - **Tests** (group names are fixed by the schema): `samples` (2, `hidden: false`, each with an `explanation`),
   `minimal` (≥ 2), `boundary` (≥ 2), `edge` (≥ 5), `random_small` (≥ 5 for L0, ≥ 10 for L1), `random_large` (≥ 3),
