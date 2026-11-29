@@ -1,6 +1,7 @@
 import sys
 
 MOD = 10 ** 9 + 7
+out = []
 
 
 def main():
@@ -12,7 +13,9 @@ def main():
     for i in range(n):
         balance += digits[i] - 48                  # viz: add
         total = (total + balance) % MOD            # viz: total
-    sys.stdout.write(f"{balance}\n{total}\n")
+    out.append(balance)
+    out.append(total)
+    sys.stdout.write("\n".join(map(str, out)) + "\n")
 
 
 main()
