@@ -1,0 +1,212 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "buses-meet-again",
+  "version": 1,
+  "title": "Buses meet again",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["functions", "math"], "patterns": ["helper-function", "euclid-gcd", "lcm-from-gcd", "64-bit-arithmetic", "solve-per-test"], "extra": ["overflow", "divide-before-multiply", "name-clash-std"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own city-bus depot story, statement, tests, solutions and editorial; lcm through the gcd is a standard idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Functions: build your own tools", "position": 18 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of route pairs.\n\nEach of the next `t` lines has two integers `a b`: the gaps in minutes between two buses of the Green Line and of the Blue Line.",
+  "output_format": "Print `t` lines. Line `k` is the number of minutes after which the two buses of pair `k` next leave together, that is the lcm of `a` and `b`.",
+  "constraints": "- `1 ≤ t ≤ 2·10^4`\n- `1 ≤ a, b ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 20000 },
+    { "name": "a, b", "type": "int", "min": 1, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one pair. The answer is the next time after minute 0, so it is never 0; it is at least the bigger of a and b.",
+    "no_answer": "Every pair has an answer: a · b is always a common time, so the lcm exists and is at most 10^18."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-product-only.py" }, "expect": "WA", "why": "Prints a * b, which is a common time but not the first one whenever a and b share a divisor (4 and 6 give 24 instead of 12)." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-lcm.java" }, "expect": "WA", "why": "Uses the right formula a / gcd * b but keeps everything in int, so every lcm above 2147483647 wraps to a wrong number." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-named-lcm.cpp" }, "expect": "WA", "why": "Names its own functions gcd and lcm and reads a, b as int, so lcm(a, b) picks the library's std::lcm<int, int>, which works in int and overflows." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n4 6\n7 5\n10 10\n", "expected": "12\n35\n10\n", "explanation": "gcd(4, 6) = 2, so the lcm is 4 / 2 · 6 = 12, not 24. 7 and 5 are coprime, so the lcm is 35. Equal gaps meet after one gap, 10." },
+        { "input": "4\n1000000000 999999999\n1 1\n15 25\n65536 65537\n", "expected": "999999999000000000\n1\n75\n4295032832\n", "explanation": "Neighbours are coprime, so the biggest answer is the full product. Two buses every minute meet after 1 minute. gcd(15, 25) = 5, so 15 / 5 · 25 = 75. 4295032832 is bigger than an int can hold." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1 1\n", "note": "the smallest pair" },
+        { "input": "1\n2 3\n", "note": "two small coprime gaps" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n1000000000 1000000000\n1000000000 1\n1 1000000000\n999999999 1000000000\n", "note": "the biggest gaps, the biggest gap with 1, and the biggest answer" }
+      ],
+      "gen": "gen",
+      "args": [[101, 20000, 999000000, 1000000000, "near"], [102, 20000, 1, 1000000000, "equal"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n6 4\n4 6\n", "note": "the same pair in both orders" },
+        { "input": "3\n3 9\n9 3\n1000000000 500000000\n", "note": "one gap divides the other: the lcm is the bigger gap" },
+        { "input": "2\n46340 46341\n46341 46342\n", "note": "2147441940 still fits in int; 2147534622 is just past the limit" },
+        { "input": "3\n999999937 999999929\n999999937 999999937\n999999937 1\n", "note": "big primes: coprime, equal, and with 1" },
+        { "input": "3\n600000000 900000000\n999999000 999999\n100000 100000\n", "note": "big common factors" },
+        { "input": "3\n1 1\n1 2\n2 1\n", "note": "gaps of 1" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 1, 20], [2, 8, 1, 100], [3, 10, 1, 1000, "common"], [4, 10, 1, 1000, "coprime"], [5, 6, 1, 50, "multiple"], [6, 10, 1, 1000000000]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 20000, 1, 1000000000], [202, 20000, 1, 1000000000, "common"], [203, 20000, 1, 1000000000, "multiple"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n4 6\n12 18\n10 15\n8 12\n", "note": "small gaps that share a divisor: a * b is wrong" }
+      ],
+      "gen": "gen",
+      "args": [[301, 20000, 900000000, 1000000000, "coprime"], [302, 20000, 46341, 1000000000, "common"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n999999999 1000000000\n1000000000 1000000000\n1 1\n", "note": "the biggest answer, a big answer equal to the gaps, and the smallest answer" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "The buses leave together at minute m when m is a multiple of a and also a multiple of b. Which such m comes first?",
+    "That first m is the lcm. The lesson links it to the gcd: gcd(a, b) × lcm(a, b) = a × b. You already know how to get the gcd fast.",
+    "g = gcdOf(a, b), then return a / g * b. Divide first so nothing grows past the answer, keep every value in 64 bits, and in C++ name your functions gcdOf and lcmOf, not gcd and lcm."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(t · b)", "space": "O(1) extra", "summary": "Walk the times of the first bus, a, 2a, 3a, ... and stop at the first one that b divides. Correct, but for two big coprime gaps it takes about a billion steps." },
+    { "name": "optimal", "time": "O(t · log(min(a, b)))", "space": "O(1) extra", "summary": "gcdOf(a, b) with Euclid, then lcmOf(a, b) = a / gcdOf(a, b) * b. Dividing first keeps every middle value at most the answer, which fits in 64 bits." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "buses-meet-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, pair by pair: lcmOf gets the gcd from gcdOf (2, then 1, then 10), divides first and multiplies, and prints 12, 35 and 10.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "b", "g", "answer", "out"],
+        "steps": {
+          "gcd": { "caption": "Inside lcmOf({a}, {b}): gcdOf came back with g = {g}.", "focus": { "layer": "vars", "at": "'g'" } },
+          "lcm": { "caption": "Divide first, then multiply: {a} / {g} · {b} = {a // g} · {b} = {a // g * b}.", "focus": { "layer": "vars", "at": "'g'" } },
+          "print": { "caption": "The buses meet again after {answer} minutes, and {answer} is printed.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["a", "b", "g", "answer"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Two events repeat every a and every b minutes. When do they next happen together, and which three traps?",
+    "back": "lcmOf(a, b) = a / gcdOf(a, b) * b, with Euclid for the gcd. O(log min(a, b)). Traps: printing a * b (only right for coprime gaps), int instead of 64 bits, and naming C++ functions gcd / lcm so std::lcm<int> is called."
+  },
+  "related": ["tile-the-hall", "lcm-one-to-n", "gcd-of-rods", "coprime-ticket-pair"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Buses phir milengi",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: routes ke jodon ki ginti.\n\nAgli `t` lines me har line par do integers `a b`: Green Line aur Blue Line ki do buses ke beech ka gap, minute me.",
+      "output_format": "`t` lines print karo. Line `k` me wo minute jiske baad jodi `k` ki dono buses phir ek saath niklengi, yaani `a` aur `b` ka lcm.",
+      "constraints": "- `1 ≤ t ≤ 2·10^4`\n- `1 ≤ a, b ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek jodi hamesha hoti hai. Jawab minute 0 ke baad ka agla samay hai, isliye kabhi 0 nahi hota; ye kam se kam a aur b me se bade ke barabar hai.",
+        "no_answer": "Har jodi ka jawab hai: a · b hamesha ek common samay hai, isliye lcm hota hai aur zyada se zyada 10^18 hai."
+      },
+      "hints": [
+        "Buses minute m par saath nikalti hain jab m, a ka multiple bhi ho aur b ka bhi. Aisa kaunsa m sabse pehle aata hai?",
+        "Wo pehla m lcm hai. Lesson ise gcd se jodta hai: gcd(a, b) × lcm(a, b) = a × b. gcd tez nikaalna tum pehle se jaante ho.",
+        "g = gcdOf(a, b), phir a / g * b lautao. Pehle divide karo taaki kuch jawab se aage na badhe, har value 64 bits me rakho, aur C++ me functions ka naam gcdOf aur lcmOf rakho, gcd aur lcm nahi."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Pehli bus ke samay chalo, a, 2a, 3a, ... aur pehle us samay par ruko jise b divide kare. Sahi hai, par do bade coprime gaps ke liye lagbhag ek arab steps lagte hain." },
+        { "name": "optimal", "summary": "Euclid se gcdOf(a, b), phir lcmOf(a, b) = a / gcdOf(a, b) * b. Pehle divide karne se har beech ki value jawab se badi nahi hoti, aur jawab 64 bits me aa jaata hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "gcd(4, 6) = 2, to lcm 4 / 2 · 6 = 12 hai, 24 nahi. 7 aur 5 coprime hain, to lcm 35 hai. Barabar gaps ek gap baad milte hain, 10." },
+            { "explanation": "Padosi numbers coprime hote hain, to sabse bada jawab poora gunaa hai. Har minute wali do buses 1 minute baad milti hain. gcd(15, 25) = 5, to 15 / 5 · 25 = 75. 4295032832, int ki kshamta se bada hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "buses-meet-dry-run",
+          "alt": "Pehla sample, jodi-dar-jodi: lcmOf, gcdOf se gcd leta hai (2, phir 1, phir 10), pehle divide aur phir multiply karta hai, aur 12, 35 aur 10 print karta hai.",
+          "data": {
+            "steps": {
+              "gcd": { "caption": "lcmOf({a}, {b}) ke andar: gcdOf se g = {g} wapas aaya." },
+              "lcm": { "caption": "Pehle divide, phir multiply: {a} / {g} · {b} = {a // g} · {b} = {a // g * b}." },
+              "print": { "caption": "Buses {answer} minute baad phir milti hain, aur {answer} print hua." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Do ghatnayein har a aur har b minute me dohraati hain. Agli baar ek saath kab hongi, aur kaunse teen jaal?",
+        "back": "lcmOf(a, b) = a / gcdOf(a, b) * b, gcd ke liye Euclid. O(log min(a, b)). Jaal: a * b print karna (sirf coprime gaps par sahi), 64 bits ki jagah int, aur C++ functions ka naam gcd / lcm rakhna jisse std::lcm<int> call ho jaata hai."
+      }
+    }
+  }
+}

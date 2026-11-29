@@ -1,0 +1,212 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ncr-team-pick",
+  "version": 1,
+  "title": "nCr team pick",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["math", "functions"], "patterns": ["binomial-coefficient", "multiply-then-divide", "helper-function"], "extra": ["long-long", "overflow", "symmetry"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school-cricket story, statement, tests, solutions and editorial; nCr by the step-by-step product is a standard idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Functions: build your own tools", "position": 22 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of questions.\n\nEach of the next `t` lines has two integers `n r`: the number of players in the squad and the size of the team.",
+  "output_format": "Print `t` lines. Line `k` is C(n, r) for question `k`: the number of different teams of `r` players out of `n`.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `0 ≤ r ≤ n ≤ 60`\n- The answer is at most C(60, 30) = 118264581564861424, which fits in a 64-bit integer.",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "n", "type": "int", "min": 0, "max": 60 },
+    { "name": "r", "type": "int", "min": 0, "max": 60 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Picking 0 players is 1 way: the empty team. So C(n, 0) = 1, C(n, n) = 1, and C(0, 0) = 1. The answer is never 0.",
+    "ties": "Teams are groups, not lines: the same players in a different order are the same team."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-factorials.cpp" }, "expect": "WA", "why": "Computes n! / (r! (n - r)!) in long long, and 21! already overflows, so every question with n > 20 prints garbage." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-divide-first.py" }, "expect": "WA", "why": "Divides before it multiplies (c // (i + 1) * (n - i)), so the division is not exact and part of the value is lost: C(5, 2) gives 8." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int.java" }, "expect": "WA", "why": "Keeps c in int, so c * (n - i) overflows once the answers pass about 2·10^9 (C(34, 17) is already too big)." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n5 2\n6 4\n0 0\n", "expected": "10\n15\n1\n", "explanation": "From 5 players, 10 different pairs. Picking 4 of 6 is the same as leaving out 2 of 6, so C(6, 4) = C(6, 2) = 15. With no players and a team of 0 there is exactly 1 way: pick nobody." },
+        { "input": "4\n10 0\n10 10\n50 25\n60 30\n", "expected": "1\n1\n126410606437752\n118264581564861424\n", "explanation": "Picking nobody is 1 way, and picking everybody is also 1 way. C(50, 25) is far bigger than int can hold, and C(60, 30) is the biggest answer allowed." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0 0\n", "note": "no players, empty team" },
+        { "input": "2\n1 0\n1 1\n", "note": "one player" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n60 30\n60 0\n60 60\n60 1\n60 59\n", "note": "n = 60 with the middle and the extreme r" }
+      ],
+      "gen": "gen",
+      "args": [[101, 10000, 60, 60], [102, 10000, 55, 60, "mid"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n7 0\n7 7\n0 0\n1 0\n", "note": "r = 0 or r = n gives 1" },
+        { "input": "3\n9 1\n9 8\n60 1\n", "note": "r = 1 or n - 1 gives n" },
+        { "input": "3\n8 6\n8 2\n40 37\n", "note": "C(n, r) = C(n, n - r)" },
+        { "input": "3\n20 10\n21 10\n22 11\n", "note": "around the point where 20! fits and 21! overflows" },
+        { "input": "3\n30 15\n34 17\n40 20\n", "note": "answers that pass the int limit" },
+        { "input": "4\n4 2\n5 2\n6 3\n7 3\n", "note": "small cases where dividing first loses value" },
+        { "input": "2\n2 1\n3 1\n", "note": "tiny squads" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 0, 10], [2, 10, 0, 15], [3, 20, 0, 20], [4, 10, 0, 8, "edge"], [5, 20, 0, 20, "mid"], [6, 15, 1, 12, "high"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 10000, 0, 60], [202, 10000, 30, 60, "mid"], [203, 10000, 0, 60, "high"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n21 1\n25 5\n60 30\n", "note": "factorials overflow for n > 20 even when the answer is small" }
+      ],
+      "gen": "gen",
+      "args": [[301, 10000, 21, 60, "mid"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n60 30\n0 0\n59 29\n", "note": "the biggest answer, the smallest answer, and a big odd-n answer" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "The formula n! / (r! × (n - r)!) is right, but 21! does not fit in 64 bits, and n goes up to 60. Can you build C(n, r) without any big factorial?",
+    "Start with c = 1 and, for i = 0, 1, ..., r - 1, do c = c * (n - i) / (i + 1). After each step c equals C(n, i + 1), so the division is always exact.",
+    "Multiply first, then divide: c / (i + 1) * (n - i) loses value. Use r = min(r, n - r) so the loop is short, and keep c in long long / long (BigInt in JavaScript)."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(t·n)", "space": "O(1) extra", "summary": "Compute n!, r! and (n - r)! and divide. Correct with Python's big integers, but in C++ or Java 21! overflows 64 bits, so it fails for n > 20." },
+    { "name": "optimal", "time": "O(t·min(r, n - r))", "space": "O(1) extra", "summary": "nCr(n, r) takes r = min(r, n - r), starts c = 1 and does c = c * (n - i) / (i + 1) for i from 0 to r - 1. Each middle value is C(n, i + 1) times a small number, so for n ≤ 60 it stays under 2^63." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "ncr-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: for 5 2, c goes 5 then 10; for 6 4, r becomes 2 and c goes 6 then 15; for 0 0 the loop does not run and c stays 1. The answers 10, 15 and 1 are printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["n", "r", "i", "c", "answer", "out"],
+        "steps": {
+          "step": { "caption": "c = c × {n - i} / {i + 1} = {c}, which is C({n}, {i + 1}).", "focus": { "layer": "vars", "at": "'c'" } },
+          "print": { "caption": "nCr({n}, {r}) returned {answer}, and {answer} is printed.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["n", "r", "i", "c", "answer"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "C(n, r) for n up to 60 in 64 bits: which loop, and which three traps?",
+    "back": "r = min(r, n - r); c = 1; for i in 0..r-1: c = c * (n - i) / (i + 1). Each step gives C(n, i + 1), so the division is exact. O(r). Traps: big factorials (21! overflows), dividing before multiplying, and int for c."
+  },
+  "related": ["seating-arrangements", "trailing-zeros-factorial", "lcm-one-to-n"],
+  "translations": {
+    "hi-Latn": {
+      "title": "nCr se team chuno",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: sawaalon ki ginti.\n\nAgli `t` lines me har line par do integers `n r`: squad me players ki ginti aur team ka size.",
+      "output_format": "`t` lines print karo. Line `k` me sawaal `k` ka C(n, r): `n` me se `r` players ki alag-alag teams ki ginti.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `0 ≤ r ≤ n ≤ 60`\n- Jawab zyada se zyada C(60, 30) = 118264581564861424 hai, jo 64-bit integer me aa jaata hai.",
+      "statement_rules": {
+        "output_when_empty": "0 players chunna 1 tareeka hai: khaali team. To C(n, 0) = 1, C(n, n) = 1, aur C(0, 0) = 1. Jawab kabhi 0 nahi hota.",
+        "ties": "Team ek group hai, line nahi: wahi players alag kram me ho to bhi wahi team hai."
+      },
+      "hints": [
+        "Formula n! / (r! × (n - r)!) sahi hai, par 21! 64 bits me nahi aata, aur n 60 tak jaata hai. Kya C(n, r) bina kisi bade factorial ke bana sakte ho?",
+        "c = 1 se shuru karo aur i = 0, 1, ..., r - 1 ke liye c = c * (n - i) / (i + 1) karo. Har step ke baad c, C(n, i + 1) ke barabar hai, isliye division hamesha exact hai.",
+        "Pehle multiply, phir divide: c / (i + 1) * (n - i) value kho deta hai. r = min(r, n - r) lo taaki loop chhota rahe, aur c ko long long / long me rakho (JavaScript me BigInt)."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "n!, r! aur (n - r)! nikaalo aur divide karo. Python ke bade integers ke saath sahi hai, par C++ ya Java me 21! 64 bits se bahar jaata hai, isliye n > 20 par fail hota hai." },
+        { "name": "optimal", "summary": "nCr(n, r) r = min(r, n - r) leta hai, c = 1 se shuru karta hai aur i ko 0 se r - 1 tak chalakar c = c * (n - i) / (i + 1) karta hai. Har beech wali value C(n, i + 1) guna ek chhota number hai, isliye n ≤ 60 ke liye ye 2^63 se neeche rehti hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "5 players me se 10 alag pairs bante hain. 6 me se 4 chunna wahi hai jo 6 me se 2 ko bahar chhodna, to C(6, 4) = C(6, 2) = 15. Koi player nahi aur team 0 ki ho to theek 1 tareeka hai: kisi ko mat chuno." },
+            { "explanation": "Kisi ko na chunna 1 tareeka hai, aur sabko chunna bhi 1 tareeka hai. C(50, 25) int ki seema se bahut bada hai, aur C(60, 30) sabse bada allowed jawab hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "ncr-dry-run",
+          "alt": "Pehla sample: 5 2 ke liye c pehle 5 phir 10 banta hai; 6 4 ke liye r 2 ban jaata hai aur c pehle 6 phir 15; 0 0 ke liye loop nahi chalta aur c 1 hi rehta hai. Jawab 10, 15 aur 1 print hote hain.",
+          "data": {
+            "steps": {
+              "step": { "caption": "c = c × {n - i} / {i + 1} = {c}, jo C({n}, {i + 1}) hai." },
+              "print": { "caption": "nCr({n}, {r}) ne {answer} lautaya, aur {answer} print hua." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "60 tak ke n ke liye 64 bits me C(n, r): kaunsa loop, aur kaunse teen jaal?",
+        "back": "r = min(r, n - r); c = 1; i 0..r-1 ke liye: c = c * (n - i) / (i + 1). Har step C(n, i + 1) deta hai, isliye division exact hai. O(r). Jaal: bade factorials (21! overflow), multiply se pehle divide, aur c ke liye int."
+      }
+    }
+  }
+}
