@@ -2,9 +2,14 @@
 
 ## Status (top; updated whenever the lane stops)
 
+Stopped 29 Nov 2026, 15:00 UTC: five-hour usage reached 0.87 (FACTORY §5 limit 0.85). Resume scheduled for 18:01 UTC.
+
 - Chapters done: 7 of 21 (functions-basics, math-with-functions, dohraao-functions, arrays-intro, scope-and-parameter-passing, structs-and-classes-basics, array-traversal-patterns); all 21 lessons are written and PASS
-- Problems done: 116 of 313
-- Validator: see the chapter rows below
+- Problems done: 116 of 313 (validated and pushed)
+- Validator: every committed item PASS (see the chapter rows; a few L1 editorials warn at 2,326-2,485 words, above the 85% floor)
+- Waiting, not yet committed (written, self-checks OK, validator to run on resume): array-modification 73-77 (5), frequency-arrays 85-89 (5) and count-with-offset (brute rewritten after a TLE)
+- Stopped part-way (files on disk and in `autosave/claude/learn-v2-content-s2`; to finish on resume): frequency-arrays 90-94, two-d-arrays 96-101, 102-106, 107-111
+- Not started: dynamic-arrays, story-to-code, dohraao-arrays, the four strings chapters and the three recursion chapters (problems only; their lessons are done)
 - For the owner to review: see "Owner review" at the bottom
 
 ## How this lane checks its work
