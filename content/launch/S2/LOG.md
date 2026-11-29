@@ -3,7 +3,7 @@
 ## Status (top; updated whenever the lane stops)
 
 - Chapters done: 0 of 21 (functions-basics in progress; lessons of chapters 25-27 written and PASS)
-- Problems done: 7 of 313
+- Problems done: 10 of 313
 - Validator: see the chapter rows below
 - For the owner to review: see "Owner review" at the bottom
 
@@ -52,7 +52,7 @@
 
 | # | Chapter | Lesson | Problems done / target | Validator | Notes |
 |---|---|---|---|---|---|
-| 25 | functions-basics | written, PASS | 7 / 14 | lesson PASS; even-odd-lift, top-of-three-scores, square-plot-tiles, bus-stop-gap, class-timer-format, notice-board-banner, festival-leap-years PASS | 7 problems still being written |
+| 25 | functions-basics | written, PASS | 10 / 14 | lesson PASS; report-card-grade, ticket-digit-sum, bacteria-doubling, even-odd-lift, top-of-three-scores, square-plot-tiles, bus-stop-gap, class-timer-format, notice-board-banner, festival-leap-years PASS | 4 problems still being written |
 | 26 | math-with-functions | written, PASS | 0 / 16 | lesson PASS | |
 | 27 | dohraao-functions | written, PASS | 0 / 13 | lesson PASS | |
 
