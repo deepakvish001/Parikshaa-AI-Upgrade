@@ -14,8 +14,12 @@ import { CONTENT_SCHEMAS } from "./content/schemas.js";
  * A bundle is untrusted. The ZIP is read as a stream and every inflated byte
  * counted, so one that lies about its sizes stops at the limit instead of
  * filling the memory; a path that climbs out of the bundle (`..`, an absolute
- * path) refuses the whole file. Items are checked against the format's JSON
- * Schemas (gate 1) here; what they mean (gate 2) is `content-rules.ts`.
+ * path), two entries with one name (which ZIP readers resolve differently), or
+ * a name with a control or text-direction character (which can make a report
+ * show one name for another) refuses the whole file. Items are checked against
+ * the format's JSON Schemas (gate 1) here; what they mean (gate 2) is
+ * `content-rules.ts`. The offline validator (`scripts/content-validate.mjs`)
+ * runs this same code from `packages/api/dist/` (plan P02a, D15).
  */
 
 const MIB = 1024 * 1024;
@@ -55,7 +59,29 @@ export interface Bundle {
   readonly items: readonly BundleItem[];
   /** What is wrong with the bundle as a whole: its manifest, a file that is not JSON. */
   readonly problems: readonly GateProblem[];
+  /**
+   * The ZIP's other files (not JSON, not hidden, below the bundle's root), by
+   * their path below the root: the pictures gate 2 and intake read (F3 §3.3),
+   * and the Markdown and code `$file` pointed at. Empty for a single-file bundle.
+   */
+  readonly assets: ReadonlyMap<string, Uint8Array>;
 }
+
+/**
+ * The first character in a file name that a bundle may not have: a C0 or C1
+ * control character (and DEL), or one that changes the direction text is shown
+ * in (U+202A–U+202E, U+2066–U+2069), so a name cannot look like another one in
+ * a report. Null when the name is fine. The offline validator holds a folder's
+ * file names to the same rule.
+ */
+export function unsafeNameChar(name: string): string | null {
+  return name.match(UNSAFE_NAME)?.[0] ?? null;
+}
+
+const UNSAFE_NAME = /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/gu;
+
+/** A name for a report: every character `unsafeNameChar` refuses written as \uXXXX. */
+export const shownName = (name: string): string => name.slice(0, 120).replace(UNSAFE_NAME, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
 
 const BUNDLE_SCHEMA = "parikshaa.content/bundle@1";
 const ITEM_SCHEMA = /^parikshaa\.content\/([a-z-]+)@1$/;
@@ -105,6 +131,7 @@ function jsonBundle(bytes: Uint8Array): Bundle {
   return {
     manifest: doc.manifest ?? null,
     problems,
+    assets: new Map(),
     items: items.map((item, i) => {
       const local: GateProblem[] = [];
       const resolved = resolveFiles(item, (path, where) => {
@@ -119,6 +146,7 @@ function jsonBundle(bytes: Uint8Array): Bundle {
 /** Every file of a ZIP, inflated, by its path; refused past the limits. */
 function unzip(bytes: Uint8Array): Map<string, Uint8Array> {
   const files = new Map<string, Uint8Array>();
+  const names = new Set<string>();
   let entries = 0;
   let inflated = 0;
   let refused: BundleRefused | null = null;
@@ -132,10 +160,19 @@ function unzip(bytes: Uint8Array): Map<string, Uint8Array> {
       return;
     }
     const name = file.name;
+    if (unsafeNameChar(name) !== null) {
+      refused = new BundleRefused("invalid", `The ZIP has a file name with a control or text-direction character (${shownName(name)}): rename it`);
+      return;
+    }
     if (name.includes("\\") || name.startsWith("/") || /^[A-Za-z]:/.test(name) || name.split("/").includes("..")) {
       refused = new BundleRefused("invalid", `The ZIP has a file outside its folder (${name.slice(0, 120)}); no path may start with / or contain ..`);
       return;
     }
+    if (names.has(name)) {
+      refused = new BundleRefused("invalid", `The ZIP has two files named ${name.slice(0, 120)}: zip the folder again`);
+      return;
+    }
+    names.add(name);
     if (name.endsWith("/")) return;
     const chunks: Uint8Array[] = [];
     file.ondata = (error, chunk, final) => {
@@ -214,7 +251,9 @@ function zipBundle(bytes: Uint8Array): Bundle {
     });
     items.push({ file: path.slice(root.length), item: resolved, problems: local });
   }
-  return { manifest: isObject(manifestDoc) ? (manifestDoc.manifest ?? null) : null, items, problems };
+  const assets = new Map<string, Uint8Array>();
+  for (const [path, data] of files) if (path.startsWith(root) && !hidden(path) && !path.endsWith(".json")) assets.set(path.slice(root.length), data);
+  return { manifest: isObject(manifestDoc) ? (manifestDoc.manifest ?? null) : null, items, problems, assets };
 }
 
 /** Every `{"$file": path}` replaced by what `read` gives for it. */
@@ -299,7 +338,7 @@ export function schemaProblems(type: ContentType, item: unknown): string[] {
 }
 
 /** What the bundle schema finds wrong with a manifest document (`{schema, manifest, items?}`). */
-function manifestProblems(doc: unknown): GateProblem[] {
+export function manifestProblems(doc: unknown): GateProblem[] {
   const validate = validators().bundle;
   if (validate(doc)) return [];
   return messages(validate.errors).map((message) => ({ gate: "manifest", message: `manifest: ${message}` }));
