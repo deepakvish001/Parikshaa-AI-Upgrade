@@ -1,0 +1,6 @@
+- **Newline galat jagah.** Andar wale loop ke andar ho to har star alag line par aata hai. Bahar wale loop ke bhi bahar ho to sab kuch ek line par chhapta hai. Iski jagah andar wale loop ke baad, bahar wale loop ke andar hai.
+- **Ginne ki jagah andaaza.** Mann se `j <= n` ya `j <= i + 1` likhna. Pehle n = 4 ki row table bharo, phir formula dhoondho, phir use row 1 aur row n par jaancho.
+- **Spaces me off by one.** n − i + 1 spaces wala pyramid ek jagah daayein khisak jaata hai, aur har row space se shuru hoti hai. Jaancho: pyramid ki aakhri row me 0 spaces hote hain.
+- **"Leading spaces se fark nahi padta."** Padta hai: wahi shakal hain. Sirf trailing spaces kabhi-kabhi ignore hote hain, aur wo bhi sirf kuch judges me.
+- **Har number ke baad space.** Pehle `j` phir `" "` har row me trailing space chhodta hai. Pehle number ko chhod kar har number se pehle space chhaapo.
+- **Border test me `&&`.** Cell border par hai agar chaar me se **koi bhi** ek test sach ho, isliye unhe `||` se jodo.

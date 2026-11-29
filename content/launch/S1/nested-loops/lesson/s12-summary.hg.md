@@ -1,0 +1,6 @@
+- **Nested loop:** bahar wale loop ke har round ke liye andar wala loop poora chalta hai, shuru se ant tak. Andar wala variable tez badalta hai, bahar wala dheere.
+- **Naam:** alag naam rakho, jaise `i` aur `j`. C++ me wahi naam bahar ke variable ko chhupa deta hai; Java me compile nahi hota.
+- **Triangle range:** `j = i + 1` do alag cheezon ka har pair ek baar deta hai; `j = i` (i, i) bhi deta hai.
+- **Kaam:** poora grid n × m rounds hai; i < j wale pairs `n * (n - 1) / 2` hain. Size guna karke dekho ki code kaafi tez hai ya nahi.
+- **Trace table:** har andar ke check ki ek row, aur yaad rakho ki har bahar ke round me `j` phir se shuru hota hai.
+- **Dono loops se nikalna:** `break` sirf andar wale loop se nikalta hai; flag set karo aur andar wale loop ke theek baad use jaancho.

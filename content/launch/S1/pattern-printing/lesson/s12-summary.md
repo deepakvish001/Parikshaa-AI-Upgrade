@@ -1,0 +1,5 @@
+- **Method:** draw the pattern for n = 4, count each row's spaces and stars, write each count as a formula of i, then code an outer loop for rows and one inner loop per part.
+- **Formulas:** right triangle i stars; inverted triangle n − i + 1; right-aligned n − i spaces then i stars; pyramid n − i spaces then 2i − 1 stars.
+- **Number patterns:** same counts, print `i`, `j`, a counter, or `(char)('A' + j - 1)`.
+- **Hollow:** star only if `i == 1 || i == n || j == 1 || j == n`. **Diamond:** a pyramid, then i from n − 1 down to 1 with the same formulas.
+- **Exact output:** newline after the inner loop; leading spaces always count; never leave a space at the end of a line.
