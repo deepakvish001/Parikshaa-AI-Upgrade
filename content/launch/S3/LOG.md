@@ -2,12 +2,11 @@
 
 ## Status (update at every stop)
 
-- Chapters done: 4 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
-  memory-stack-and-heap). In progress: classes-and-objects-for-dsa (lesson done, 10 problems being written),
-  generics-templates-and-boxing (lesson and 6 problems being written)
-- Problems done: 38 of 290 (validated)
-- Validator (29 Nov 2026): chapters 1, 2 and 3 each 11/11 PASS, chapter 4 9/9 PASS; lesson
-  classes-and-objects-for-dsa PASS
+- Chapters done: 5 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
+  memory-stack-and-heap, classes-and-objects-for-dsa). In progress: generics-templates-and-boxing (lesson and 3 of 6
+  problems done, 3 being written)
+- Problems done: 48 of 290 (validated)
+- Validator (29 Nov 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9 PASS
 - Owner/reviewer: see "For the reviewer" below
 
 ## For the coordinating session (things this lane may not edit)
@@ -113,4 +112,27 @@ None so far.
   - `brute: false` on groups where the brute is too slow (halving-call-tree samples/edge/output_edge, deep-chain-walk
     anti/output_edge, iterative-factorial-mod output_edge).
   - flatten-grid-index's per-row overhead and deep-chain-walk's frame sizes are given as "about" (not measured).
+
+### 5. classes-and-objects-for-dsa: done (29 Nov 2026)
+
+- Lesson: 15 sections, 2,427 English words (21% over the 2,000 target), 5 programs in C++ and Java with identical
+  output, frames@1 dry run (copy vs alias), 8 quiz MCQs, hands-on points-by-distance with a point that overflows int.
+- Problems 10/10 (L0 4, L1 6): rectangle-area-perimeter, topper-of-the-class, shared-ticket-counter, overdraft-guard
+  (L0); closest-point-to-hub, edge-list-sort, fraction-ladder, clock-time-sort, node-chain-follow,
+  duplicate-point-pairs (L1). Tests 25–35 each. Every C++/Java editorial defines its own small type.
+- Validator on the stripped copy: 11/11 PASS. Own parity + viz check: 0 errors (8 warnings: formula-only constraints,
+  and the lesson's section 5 heading, which is the curriculum's own Hinglish heading).
+- For the reviewer:
+  - Limits lowered for the 1 MiB rule: shared-ticket-counter q ≤ 10^5, overdraft-guard q ≤ 4·10^4,
+    closest-point-to-hub n ≤ 4·10^4, node-chain-follow n ≤ 10^5. Max-n tests use small values.
+  - edge-list-sort allows −2·10^9 ≤ w ≤ 2·10^9 (negative cost = a route that earns), so the Java subtracting
+    `compareTo` really overflows and fails.
+  - fraction-ladder: the double-division wrong is caught only by the "close" fractions (e.g. 999999999/1000000000 vs
+    999999998/999999999 give the same double).
+  - node-chain-follow: the recursive Python wrong fails on the default recursion limit; with `setrecursionlimit` it
+    would pass on this machine, which the editorial says honestly. The off-by-one wrong has guards so it ends in WA.
+  - closest-point-to-hub and duplicate-point-pairs rely on C++ int overflow wrapping (undefined behaviour) for the
+    int wrong solutions; with this gcc they are caught as WA.
+  - Dry-run captions are not machine-checked (no trace engine in the repo yet).
+- Git note: the chapter 4 commit (`a693e05`) also swept in in-progress chapter 6 files; content is unaffected.
 
