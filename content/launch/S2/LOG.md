@@ -2,7 +2,7 @@
 
 ## Status (top; updated whenever the lane stops)
 
-- Chapters done: 4 of 21 (functions-basics, math-with-functions, dohraao-functions, arrays-intro); lessons of chapters 29-42 (the rest of the arrays module, characters-and-ascii, strings-basics, string-patterns, string-building-and-lines, dohraao-strings: the whole strings module) also written and PASS
+- Chapters done: 4 of 21 (functions-basics, math-with-functions, dohraao-functions, arrays-intro); lessons of chapters 29-43 (the rest of the arrays module, characters-and-ascii, strings-basics, string-patterns, string-building-and-lines, dohraao-strings: the whole strings module, and recursion-intro) also written and PASS
 - Problems done: 70 of 313
 - Validator: see the chapter rows below
 - For the owner to review: see "Owner review" at the bottom
@@ -72,6 +72,7 @@
 | 40 | string-patterns | written, PASS | 0 / 17 | lesson PASS (10 code blocks, 2 hands-on, 7 quiz) | |
 | 41 | string-building-and-lines | written, PASS | 0 / 12 | lesson PASS (8 code blocks, 2 hands-on, 7 quiz) | |
 | 42 | dohraao-strings | written, PASS | 0 / 15 | lesson PASS (6 code blocks, 6 quiz, 6 Q&A; no hands-on, like dohraao-arrays) | |
+| 43 | recursion-intro | written, PASS | 0 / 18 | lesson PASS (12 code blocks, 2 hands-on, 8 quiz) | |
 
 ## Pictures needed
 
