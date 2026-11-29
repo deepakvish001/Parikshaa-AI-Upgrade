@@ -5,7 +5,7 @@
 Resumed 29 Nov 2026, 18:01 UTC after the usage reset (stopped 15:00 UTC at five-hour 0.87).
 
 - Chapters done: 9 of 21 (functions-basics, math-with-functions, dohraao-functions, arrays-intro, scope-and-parameter-passing, structs-and-classes-basics, array-traversal-patterns, array-modification, frequency-arrays); all 21 lessons are written and PASS
-- Problems done: 143 of 313 (validated and pushed)
+- Problems done: 146 of 313 (validated and pushed)
 - Validator: every committed item PASS (see the chapter rows; a few L1 editorials warn at 2,235-2,485 words, above the 85% floor)
 - Being written now: two-d-arrays 107-111, dynamic-arrays 113-124, story-to-code 126-135; briefs ready for dynamic-arrays and story-to-code
 - Not started: dohraao-arrays, the four strings chapters and the three recursion chapters (problems only; their lessons are done)
@@ -66,7 +66,7 @@ Resumed 29 Nov 2026, 18:01 UTC after the usage reset (stopped 15:00 UTC at five-
 | 31 | array-traversal-patterns | written, PASS | 19 / 19 | lesson + 19 problems PASS (16 L0, 3 L1; longest-same-run editorial 2,445 words, a warning under the 2,500 target but above 85%); parity 0 errors; viz OK | done |
 | 32 | array-modification | written, PASS | 16 / 16 | lesson + 16 problems PASS (12 L0, 4 L1 at 2,235-2,504 words, warnings under the 2,500 target but above 85%); parity 0 errors | done |
 | 33 | frequency-arrays | written, PASS | 16 / 16 | lesson + 16 problems PASS (12 L0, 4 L1 at 2,356-2,469 words, warnings under the 2,500 target but above 85%); parity 0 errors; viz OK | done |
-| 34 | two-d-arrays | written, PASS | 11 / 16 | lesson PASS; grid-row-sums, column-totals, diagonal-difference, transpose-the-grid, count-hash-cells, border-sum, local-peaks, safe-cells, neighbour-sum-grid, max-in-each-row (L1), flip-rows PASS | 5 being written |
+| 34 | two-d-arrays | written, PASS | 14 / 16 | lesson PASS; grid-row-sums, column-totals, diagonal-difference, transpose-the-grid, count-hash-cells, border-sum, local-peaks, safe-cells, neighbour-sum-grid, max-in-each-row (L1), flip-rows, mirror-check, row-with-most-ones (L1), rotate-grid-90 (L1) PASS | grid-of-chars-count and island-cells re-validating (a `pattern` field the schema does not allow, moved to `note`) |
 | 35 | dynamic-arrays | written, PASS | 0 / 12 | lesson PASS | |
 | 36 | story-to-code | written, PASS | 0 / 14 | lesson PASS | |
 | 37 | dohraao-arrays | written, PASS | 0 / 15 | lesson PASS (from here the starter is only the skeleton) | |
