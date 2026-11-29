@@ -156,7 +156,7 @@ There is a second wrong turn: integer division. In C++ and Java, `a / b` on whol
 
 And a third: cross products in `int`. Take Example 3. The product 1000000000 · 1000000000 = 10^18. In 32 bits only the low 32 bits survive, so the result is some unrelated number, possibly negative. The sort then gets random answers to "which comes first?". On a big test Java may even throw `IllegalArgumentException: Comparison method violates its general contract!`.
 
-**Equal levels and Java's `equals`.** Here is a good place to see the difference between "equal values" and "equal objects". Our `compareTo` says that `Frac(1, 2, 1)` and `Frac(2, 4, 4)` are equal levels: it returns a positive number only because of the id. Without the id it would return 0. But `equals` of a record compares every field: 1 ≠ 2, so `equals` says false. And `==` on 2 objects asks something else again: "are these the same object in memory?". 2 separate `new Frac(...)` calls give 2 objects, so `==` is false even for identical fields. For sorting, only `compareTo` matters. For a `HashSet` or `HashMap`, `equals` and `hashCode` matter. Keep the 3 questions apart.
+**Equal levels and Java's `equals`.** Here is a good place to see the difference between "equal values" and "equal objects". Our `compareTo` says that `Frac(1, 2, 1)` and `Frac(2, 4, 4)` are equal levels: it returns a negative number only because the id 1 is smaller than 4. Without the id it would return 0. But `equals` of a record compares every field: 1 ≠ 2, so `equals` says false. And `==` on 2 objects asks something else again: "are these the same object in memory?". 2 separate `new Frac(...)` calls give 2 objects, so `==` is false even for identical fields. For sorting, only `compareTo` matters. For a `HashSet` or `HashMap`, `equals` and `hashCode` matter. Keep the 3 questions apart.
 
 **Value or reference.** In C++, `vector<Frac>` stores each tanker inside the vector, 24 bytes each (8 + 8 + 4, plus 4 bytes of padding). `operator<` takes `const Frac& o`, so a comparison copies nothing. In Java, `Frac[]` stores references to separate objects, and the sort moves only the references.
 
@@ -186,7 +186,7 @@ Let's run the code on 4 tankers with levels 3/5, 1/2, 2/3 and 2/4. We watch each
 
 [[visual:ladder-dry-run]]
 
-The sort compares 1/2 with 3/5: 1 · 5 = 5 and 3 · 2 = 6, so 1/2 is lower. It compares 2/3 with 1/2 and with 3/5 and finds it highest so far. Then 2/4 meets 1/2: 2 · 2 = 4 and 1 · 4 = 4. That is a tie, so the smaller number, tanker 2, stays first. The ladder is 2 4 1 3.
+The sort compares 1/2 with 3/5: 1 · 5 = 5 and 3 · 2 = 6, so 1/2 is lower. It compares 2/3 with 1/2 and with 3/5 and finds it highest so far. Then 2/4 is compared with 2/3 and with 3/5, and it is lower than both. At last it meets 1/2: 2 · 2 = 4 and 1 · 4 = 4. That is a tie, so the smaller number, tanker 2, stays first. The ladder is 2 4 1 3.
 
 **Time complexity:** O(n log n) for the sort, about 1.7 · 10^6 comparisons for n = 10^5. Each comparison is 2 multiplications, so it is O(1).
 
