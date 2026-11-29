@@ -60,7 +60,7 @@ Chalo kuch chhote inputs haath se karte hain.
 
 **Example 3:** `n = 8, a = 0 4 0 0 0 0 0 1` → `0 4 0 4 0 4 0 5`.
 
-**Kyun ye example?** Sirf ghar 2 aur 8 kuch bhejte hain. Ghar 2, 4, 6 aur 8 tak pahunchta hai. Ghar 8 sirf khud tak. To har even ghar ko 4 milta hai, aur ghar 8 ko 4 + 1 = 5. Ye saaf dikhata hai ki dabba multiples ke paas jaata hai, divisors ke paas nahi.
+**Kyun ye example?** Sirf ghar 2 aur 8 kuch bhejte hain. Ghar 2 gharon 2, 4, 6 aur 8 tak pahunchta hai. Ghar 8 sirf khud tak. To har even ghar ko 4 milta hai, aur ghar 8 ko 4 + 1 = 5. Ye saaf dikhata hai ki dabba multiples ke paas jaata hai, divisors ke paas nahi.
 
 **Example 4:** `n = 1, a = 7` → `7`.
 
