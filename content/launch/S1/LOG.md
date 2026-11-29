@@ -2,7 +2,7 @@
 
 **Status (29 Nov 2026, in progress):** lessons written and validated (PASS, parity 0 errors) for chapters 6–12:
 variables-and-data-types, reading-input, arithmetic-operators, overflow-and-big-numbers, casting-and-math-functions,
-dohraao-variables-io, if-else-basics. Problems: 56 / 285 (chapters 6–8 and 10 done; 9 in review). Lessons are committed
+dohraao-variables-io, if-else-basics. Problems: 70 / 285 (chapters 6–10 done). Lessons are committed
 ahead of their problems, so a new session does not lose them; a chapter row is ✅ only when its problems are in too.
 
 ## Chapters
@@ -12,7 +12,7 @@ ahead of their problems, so a new session does not lose them; a chapter row is �
 | 6 | `variables-and-data-types` | ✅ ~1,870 words, 10 MCQ (5 on S0), 5 examples, swap dry run, 2 hands-on | 14 / 14 (A 4, B 6, C 3, D 1) | PASS 15/15 | 0 | |
 | 7 | `reading-input` | ✅ ~1,760 words, 7 MCQ, 5 examples, 2 hands-on (learner writes the reads) | 14 / 14 (A 4, B 6, C 3, D 1) | PASS 15/15 | 0 | Starters are empty shells: the learner writes the reads |
 | 8 | `arithmetic-operators` | ✅ ~1,790 words, 8 MCQ | 16 / 16 (A 5, B 6, C 3, D 2) | PASS 17/17 | 0 | |
-| 9 | `overflow-and-big-numbers` | ✅ ~1,520 words (under the 1,800 target), 8 MCQ | 0 / 14 | lesson PASS | 0 | Expand later |
+| 9 | `overflow-and-big-numbers` | ✅ ~1,520 words (under the 1,800 target), 8 MCQ | 14 / 14 (L0 12: A 4, B 5, C 3; L1 2) | PASS 15/15 (2 warnings: L1 editorials 2,300 and 2,212 words, under 2,500) | 0 | Lesson: expand later |
 | 10 | `casting-and-math-functions` | ✅ ~1,760 words, 7 MCQ | 12 / 12 (A 4, B 5, C 2, D 1) | PASS 13/13 | 0 | Decimal answers: validators reject exact rounding ties with integer checks |
 | 11 | `dohraao-variables-io` | ✅ ~1,350 words, 6 MCQ, 3 mixed examples | 0 / 14 | lesson PASS | 0 | |
 | 12 | `if-else-basics` | ✅ ~1,430 words (under the 1,800 target), 8 MCQ | 0 / 18 | lesson PASS | 0 | Expand later |
@@ -33,6 +33,12 @@ ahead of their problems, so a new session does not lose them; a chapter row is �
   - Where C++ reads a value too big for `int`, `cin` fails quietly and sets the value to 2147483647. Every later read is then skipped. The program still ends normally, so the verdict is WA, while Java's `nextInt()` gives RE. The editorials explain both.
   - In `exchange-house-captains` and `train-coach-reverse`, printing the values in a different order without swapping also passes. The editorials say so and explain why the swap still matters.
   - Some editorials mention subtraction in follow-ups and side notes. Subtraction is formally taught in the next chapter.
+
+- `overflow-and-big-numbers`:
+  - Several wrong solutions compute in `int` and store in 64-bit. That is signed overflow (undefined behaviour), but each one can only print a value that fits in `int`, while every caught test's true answer is above 2^31 − 1, so they fail whatever the compiler does. Two C wrong solutions (`%d` with a `long long`, in `field-area-64bit` and `total-paise-from-rupees`) depend on x86-64 printing; a judge on another platform could differ.
+  - `stacked-boxes-volume`: the starter reads the sides as `int` on purpose (each side fits; the skill is placing `1LL` first). The statement says so.
+  - `total-paise-from-rupees`: the Java `nextInt` wrong solution expects RE (parse error).
+  - The L1 editorials `chessboard-squares-big` (2,300 words) and `handshakes-big` (2,212) are above the 2,125 minimum but under the 2,500 target.
 
 - `casting-and-math-functions`:
   - `smaller-and-larger`: with bounds ±10^9 the `(a + b ± |a − b|) / 2` trick cannot overflow `int`, so the wrong solution there is the integer `/ 2` cut on odd sums instead of an overflow one.
