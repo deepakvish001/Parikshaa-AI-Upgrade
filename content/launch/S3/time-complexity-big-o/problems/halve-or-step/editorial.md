@@ -224,6 +224,7 @@ Interview follow-ups:
 
 - **Prove that no `n ≤ 10^18` needs more than 117 moves.** Use the formula. `L ≤ 60`, and when `L = 60` the number cannot have all 60 bits set, because 2^60 − 1 is above 10^18. So `P ≤ 59` and the answer is at most 59 + 58 = 117. When `L < 60`, the answer is at most (L − 1) + (L − 1), which is at most 116.
 - **What if the rule were "divisible by 3: divide by 3, else take 1 away"?** The same idea works in base 3. Each digit except the leading one costs 1 division. A digit `d` costs `d` single steps, and the leading digit `d` costs `d − 1`. So the answer is (number of base 3 digits − 1) + (digit sum − 1). For 100, which is `10201` in base 3, that is 4 + 3 = 7 moves.
+- **What if there were 10^6 questions instead of 10^4?** The loop then does up to about 1.2 · 10^8 moves. That is fine in C++ and Java, which do about 10^8 simple steps per second. In Python it is far too slow, so switch to the closed form: 2 built-in calls per question and no loop at all. The bound tells you when the simple loop stops being enough.
 - **What if you had to print every heap on the way?** The loop is the same, but the output grows: up to 118 numbers per question, so up to about 1.2 million numbers in all. Build the output in one buffer and print it once.
 
 **Revision card:** even → halve, odd → take 1 away, stop at 1. An odd step always gives an even number, so every step is followed by a halving: at most 2 · 59 moves for `n ≤ 10^18`, O(log n). Closed form: (binary digits − 1) + (number of 1s − 1). Keep `n` in `long long` / `long` / `BigInt`.
