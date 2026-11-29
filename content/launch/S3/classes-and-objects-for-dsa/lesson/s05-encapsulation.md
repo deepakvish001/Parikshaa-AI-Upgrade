@@ -1,6 +1,6 @@
-**Encapsulation** means: keep the data **private**, and let the outside world change it only through **public** methods. The methods then guard the rules of the type.
+**Encapsulation** means: keep the data **private** and let the outside change it only through **public** methods, which guard the type's rules.
 
-Take a stack. Its rule is simple: `size` is the number of items, and you can only pop when it is not empty. If `items` and `size` are public, any line anywhere can break that rule, and you hunt the bug through the whole program. If they are private, only the stack's own methods touch them, and a bug can only be in 1 place.
+A stack's rule is that `size` matches the items and you never pop an empty stack. If the data is public, any line in the program can break that. If it is private, only the stack's own methods touch it, so a bug can only be in 1 place.
 
 ```cpp
 class IntStack {
@@ -17,8 +17,6 @@ public:
 };
 ```
 
-In Java the same class marks the field `private ArrayList<Integer> items` and the methods `public`. In both languages `s.items.clear()` from outside is now a compile error, which is the point.
+In Java the field is `private ArrayList<Integer> items` and the methods `public`. In both, `s.items.clear()` from outside no longer compiles.
 
-How much does a contest coder need this? Honestly, a 60-line solution with a public `struct Edge` is fine. Encapsulation pays off when code grows or is reused: a disjoint set union, a segment tree or a graph class you copy into every contest, and in interviews, where a class with clear public methods shows that you design, not only code.
-
-> **Note:** Do not wrap every field in a getter and a setter by habit. A setter that lets anyone write any value guards nothing. Make a field private when there is a rule to protect.
+In a short contest solution, a public `struct Edge` is fine. Encapsulation pays off in code you reuse, like a disjoint set union or a segment tree, and in interviews.

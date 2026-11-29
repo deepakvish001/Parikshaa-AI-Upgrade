@@ -1,6 +1,6 @@
-`sort` ko baar-baar poochhna padta hai, "kya a, b se pehle aata hai?". `int` ke liye use jawab pata hai. Tumhare `Edge` ke liye nahi, to tumhe batana padega.
+`sort` baar-baar poochhta hai "kya a, b se pehle aata hai?". Tumhare `Edge` ke liye jawab tumhe dena hai.
 
-**C++: `operator<`.** Ek member `bool operator<(const Edge& o) const` likho jo true lautaye jab ye edge `o` se pehle aata ho. Pehli key ki tulna karo; sirf barabari par agli key dekho:
+**C++: `operator<`.** True lautao jab ye edge pehle aaye. Pehli key ki tulna karo; sirf barabari par agli ki:
 
 ```cpp
 bool operator<(const Edge& o) const {
@@ -10,15 +10,8 @@ bool operator<(const Edge& o) const {
 }
 ```
 
-Ab `sort(edges.begin(), edges.end())` chalta hai, aur `set<Edge>`, `map<Edge, int>` aur `priority_queue<Edge>` bhi (jo **sabse bade** ko upar rakhta hai). Struct ko chhuye bina dusre kram ke liye **compare function** do, aksar lambda: `sort(v.begin(), v.end(), [](const Edge& a, const Edge& b) { return a.w > b.w; });`.
+Ab `sort`, `set<Edge>`, `map<Edge, int>` aur `priority_queue<Edge>` (sabse bada upar) chalte hain. Dusre kram ke liye lambda do: `sort(v.begin(), v.end(), [](const Edge& a, const Edge& b) { return a.w > b.w; });`. Niyam **strict** hona chahiye: 2 barabar edges ke liye `a < b` aur `b < a` dono false. Kabhi `<=` mat likho; tab `sort` crash ya loop kar sakta hai.
 
-Niyam **strict** hona chahiye: 2 barabar edges ke liye `a < b` aur `b < a` dono false hone chahiye. Kabhi `<=` mat likho. `<=` ke saath `sort` array ke aakhir se aage padh sakta hai ya kabhi khatam nahi hota.
+**Java: `Comparable` aur `Comparator`.** `implements Comparable<Edge>` aur `public int compareTo(Edge o)`, jo negative number, 0 ya positive number lautaye, ise `Collections.sort`, `Arrays.sort`, `TreeSet`, `TreeMap` aur `PriorityQueue` (sabse chhota upar) use karte hain. Dusre kram ke liye `Comparator` do, jaise `Comparator.comparingInt(Edge::w)`. `Integer.compare(w, o.w)` likho, kabhi `w - o.w` nahi, jo lagbhag 2 · 10^9 par overflow karta hai.
 
-**Java: `Comparable` aur `Comparator`.** Class `implements Comparable<Edge>` kehti hai aur `public int compareTo(Edge o)` likhti hai, jo negative number, 0 ya positive number lautata hai. `Collections.sort`, `Arrays.sort`, `TreeSet`, `TreeMap` aur `PriorityQueue` (sabse chhota upar) sab ise use karte hain. Dusre kram ke liye `Comparator` do: lambda `(a, b) -> ...` ya `Comparator.comparingInt(Edge::w)`.
-
-`compareTo` ke andar `Integer.compare(w, o.w)` use karo, kabhi `return w - o.w;` nahi. Lagbhag 2 · 10^9 ki values par ghatana overflow karta hai aur sign ulta aata hai.
-
-**Barabar hona alag sawaal hai.** Sorted set 2 objects ko ek maanta hai jab tulna 0 kahe. Hash set kuch aur poochhta hai:
-
-- Java me objects par `a == b` poochhta hai "kya ye **ek hi object** hain?", "kya contents same hain?" nahi. `a.equals(b)` contents ki tulna tabhi karta hai jab class `equals` override kare. `HashSet` aur `HashMap` ko `equals` **aur** `hashCode` chahiye, dono saath me override kiye hue. Record dono khud kar deta hai; poora contract S3 ke hashing chapter me aayega.
-- C++ me struct par `a == b` tab tak compile nahi hota jab tak tum `operator==` na likho (ya C++20 me `= default` na maango).
+**Barabar hona alag sawaal hai.** Sorted set 2 objects ko ek maanta hai jab tulna 0 kahe. Java me `a == b` poochhta hai "ek hi object?"; `equals` contents tabhi dekhta hai jab override ho, aur `HashSet` ko `equals` aur `hashCode` saath me override kiye hue chahiye (record dono karta hai; poora contract S3 ke hashing chapter me). C++ me struct par `==` tab tak compile nahi hota jab tak `operator==` na likho.

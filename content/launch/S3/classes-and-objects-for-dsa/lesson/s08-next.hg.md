@@ -1,5 +1,3 @@
-Classes aur bhi bahut kuch kar sakti hain. Ek class dusri class ko extend karke uska code dobara use kar sakti hai (inheritance), aur alag-alag classes ek hi method call ka jawab apne tareeke se de sakti hain (polymorphism). Ye, encapsulation aur abstraction ke saath, object-oriented programming ke 4 khambe hain, aur stage S8 inhe design problems ke saath theek se sikhata hai.
+Classes dusri classes ko extend bhi kar sakti hain (inheritance) aur ek hi call ka jawab alag tareekon se de sakti hain (polymorphism); stage S8 ye aur baaki object-oriented design sikhata hai. DSA ke liye isse zyada kuch nahi chahiye. Tum 1 interface pehle hi use kar chuke ho: `Comparable<Edge>`.
 
-DSA ke liye is chapter se aage kuch nahi chahiye. Tum bina dhyaan diye 1 interface use kar chuke ho: `Comparable<Edge>` ek interface hai, aur `implements` se class vaada karti hai ki uske paas wo method hai.
-
-Agla chapter, generics, templates aur boxing par, aise types likhta hai jo kisi bhi element type ke liye chalte hain, jaise `Pair<A, B>`, aur samjhata hai ki `ArrayList<Integer>` `int[]` se itna dheema kyun hai.
+Aage generics, templates aur boxing aate hain: kisi bhi types ke liye 1 `Pair<A, B>`, aur `ArrayList<Integer>` `int[]` se dheema kyun hai.

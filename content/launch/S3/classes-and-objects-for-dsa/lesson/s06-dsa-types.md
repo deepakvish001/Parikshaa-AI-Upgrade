@@ -1,15 +1,13 @@
-3 small types cover a large share of DSA code:
+3 small types cover much of DSA code:
 
 | Type | Fields | Where you meet it |
 |---|---|---|
-| `Node` | a value and a link: `next` (or `left` and `right`) | linked lists, trees, tries |
-| `Edge` | `u`, `v`, and a weight `w` | edge lists, minimum spanning tree, shortest paths |
+| `Node` | a value and `next` (or `left` and `right`) | linked lists, trees, tries |
+| `Edge` | `u`, `v` and a weight `w` | edge lists, spanning trees, shortest paths |
 | `Point` | `x`, `y` (or `row`, `col`) | geometry, grids, BFS on a board |
 
-A **Node** points to another Node. In C++ the link is a pointer, `Node* next`, and a new node comes from `new Node(...)`; the program must `delete` it later. In Java the field `Node next` is already a reference, an empty link is `null`, and the garbage collector frees nodes nobody points to.
+In C++ a Node's link is a pointer, `Node* next`; a node comes from `new` and must be `delete`d later. In Java `Node next` is already a reference, an empty link is `null`, and the garbage collector frees unused nodes. An Edge is plain data: a `struct` or a `record`.
 
-An **Edge** is plain data, so a C++ `struct` with aggregate init or a Java `record` fits it well. A **Point** often gets 1 or 2 methods, such as `dist2()`.
+**Worked example 2: a linked list of Nodes and a graph of Edges.** Inserting 10, 20 and 30 at the front makes each new node point to the old head, so the list reads 30, 20, 10 and its sum is 60. Then a graph with 4 vertices is stored as 4 edges. 1 pass adds both ends to `degree` and the weight to `total`: 4 + 7 + 2 + 5 = 18, with degrees 2, 2, 3 and 1.
 
-**Worked example 2: a linked list of Nodes and a graph of Edges.** The first half inserts 10, 20 and 30 at the front of an empty list. Each new node points to the old head and becomes the new head, so the list reads 30, 20, 10, and the walk from `head` along `next` adds up to 60. The second half stores a graph with 4 vertices as 4 edges. 1 pass over the edges adds both ends to `degree` and the weight to `total`: 4 + 7 + 2 + 5 = 18, and the degrees are 2, 2, 3 and 1.
-
-> **Note:** `new` for every node is slow when there are 10^6 of them, and each Java object carries a hidden header of about 12 to 16 bytes. Later chapters store big trees in plain arrays for this reason. For learning and for small inputs, objects are clear and fine.
+> **Note:** With 10^6 nodes, `new` per node is slow, and each Java object has a hidden header of about 12 to 16 bytes. Later chapters keep big trees in arrays for this reason.

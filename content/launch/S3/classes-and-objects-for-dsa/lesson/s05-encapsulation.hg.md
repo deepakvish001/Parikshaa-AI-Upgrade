@@ -1,6 +1,6 @@
-**Encapsulation** ka matlab: data ko **private** rakho, aur bahar ki duniya ko use sirf **public** methods se badalne do. Phir methods type ke niyamon ki raksha karte hain.
+**Encapsulation** ka matlab: data **private** rakho aur bahar ko use sirf **public** methods se badalne do, jo type ke niyamon ki raksha karte hain.
 
-Stack lo. Uska niyam seedha hai: `size` items ki ginti hai, aur pop tabhi kar sakte ho jab stack khaali na ho. Agar `items` aur `size` public hain, to kahin ki bhi koi line ye niyam tod sakti hai, aur tum poore program me bug dhoondhte ho. Agar private hain, to sirf stack ke apne methods unhe chhoote hain, aur bug sirf 1 jagah ho sakta hai.
+Stack ka niyam hai ki `size` items se mel khaaye aur khaali stack kabhi pop na ho. Data public hai to program ki koi bhi line ise tod sakti hai. Private hai to sirf stack ke apne methods use chhoote hain, to bug sirf 1 jagah ho sakta hai.
 
 ```cpp
 class IntStack {
@@ -17,8 +17,6 @@ public:
 };
 ```
 
-Java me wahi class field ko `private ArrayList<Integer> items` aur methods ko `public` likhti hai. Dono bhashaon me ab bahar se `s.items.clear()` compile error hai, aur yahi to chahiye tha.
+Java me field `private ArrayList<Integer> items` hai aur methods `public`. Dono me bahar se `s.items.clear()` ab compile nahi hota.
 
-Contest coder ko iski kitni zaroorat hai? Sach kahein to public `struct Edge` wala 60 line ka solution bilkul theek hai. Encapsulation tab kaam aata hai jab code bada ho ya dobara use ho: disjoint set union, segment tree ya graph class jo tum har contest me copy karte ho, aur interviews me, jahan saaf public methods wali class dikhati hai ki tum design karte ho, sirf code nahi.
-
-> **Note:** Aadat se har field par getter aur setter mat lagao. Jo setter kisi ko bhi koi bhi value likhne de, wo kisi cheez ki raksha nahi karta. Field ko private tab karo jab bachaane layak koi niyam ho.
+Chhote contest solution me public `struct Edge` bilkul theek hai. Encapsulation us code me kaam aata hai jo tum dobara use karte ho, jaise disjoint set union ya segment tree, aur interviews me.
