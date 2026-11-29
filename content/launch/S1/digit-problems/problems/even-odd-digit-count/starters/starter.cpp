@@ -1,0 +1,11 @@
+#include <iostream>
+using namespace std;
+
+int main() {
+    long long n;
+    cin >> n;   // the shop number is already read (64-bit: it can be 10^18)
+
+    // yahan likho: count the even digits and the odd digits of n with a while loop (0 is even; n = 0 has one digit); print "even odd"
+
+    return 0;
+}
