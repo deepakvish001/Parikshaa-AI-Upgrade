@@ -128,7 +128,7 @@ Then `6` is printed. Check it the long way: 6 buses have 270 seats, which is eno
 
 > **Note:** Always test a ceil formula on 2 inputs: one exact multiple and one with a leftover of 1. Most wrong formulas fail one of the two.
 
-**Related problems.** `average-marks-two-decimals` is the opposite case: there we want a double, and casting is the key. `packets-needed-ceil` uses the same `(a + b − 1) / b` idea for packing sweets into boxes.
+**Related problems.** `average-marks-two-decimals` is the opposite case: there we want a double, and casting is the key. `packets-needed-ceil` uses the same `(a + b − 1) / b` idea for packing mangoes into boxes.
 
 **Interview follow-up.** What if `s` could be up to 10^18? Then `s + b − 1` does not fit in `int`, so you would use `long long` / `long`. Near the very top of `long long`, adding `b − 1` could even overflow. A safe form for that case is `(s − 1) / b + 1`, which never adds before dividing. It is the same ceil for any `s` of at least 1.
 

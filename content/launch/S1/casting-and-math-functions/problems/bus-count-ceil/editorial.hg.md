@@ -47,7 +47,7 @@ Kyun ye example? Ek bhari bus se bas 1 student zyada. Jawab 1 se 2 par koodta ha
 **Observations.**
 
 - Agar leftover hai, to jawab `s / b + 1` hai. Agar nahi, to `s / b` hai. Humne abhi `if` nahi seekha, isliye humein ek formula chahiye jo dono ko sambhale.
-- Divide se pehle `s` me `b − 1` jodna bilkul yahi karta hai. 1 se `b − 1` tak ka koi bhi leftover agle multiple ke paar dhakel diya jaata hai. 0 leftover sirf `b − 1` upar jaata hai, jo agle multiple tak pahunchne ke liye kaafi nahi.
+- Divide se pehle `s` me `b − 1` jodna bilkul yahi karta hai. 1 se `b − 1` tak ka koi bhi leftover `b` ke agle multiple ke paar dhakel diya jaata hai. 0 leftover sirf `b − 1` upar jaata hai, jo agle multiple tak pahunchne ke liye kaafi nahi.
 - Isliye kisi bhi positive `s` aur `b` ke liye `(s + b − 1) / b` hi ceil hai.
 
 ### Brute force
@@ -128,7 +128,7 @@ Phir `6` chhapta hai. Lambe tareeke se check karo: 6 buses me 270 seats hain, jo
 
 > **Note:** Ceil formula ko hamesha 2 inputs par test karo: ek exact multiple aur ek jisme leftover 1 ho. Zyadatar galat formulas in dono me se ek par fail hote hain.
 
-**Related problems.** `average-marks-two-decimals` ulta case hai: wahan humein double chahiye, aur casting hi chaabi hai. `packets-needed-ceil` mithai ko dibbon me pack karne ke liye yahi `(a + b − 1) / b` idea use karta hai.
+**Related problems.** `average-marks-two-decimals` ulta case hai: wahan humein double chahiye, aur casting hi chaabi hai. `packets-needed-ceil` aamon ko dibbon me pack karne ke liye yahi `(a + b − 1) / b` idea use karta hai.
 
 **Interview follow-up.** Agar `s` 10^18 tak ho sakta? Tab `s + b − 1` `int` me fit nahi hota, isliye aap `long long` / `long` use karoge. `long long` ke bilkul upar ke paas `b − 1` jodna overflow bhi kar sakta hai. Us case ke liye safe roop hai `(s − 1) / b + 1`, jo divide se pehle kabhi nahi jodta. Kam se kam 1 wale kisi bhi `s` ke liye ye wahi ceil hai.
 
