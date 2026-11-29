@@ -1,0 +1,224 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "rotate-huge-k",
+  "version": 1,
+  "title": "Rotate by a huge k",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["arrays", "math"], "patterns": ["rotation", "three-reversals", "modulo-reduction", "in-place-update"], "extra": ["64-bit", "multiple-test-cases", "direction"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own giant wheel story, statement, tests, solutions and editorial; rotating an array with k % n and three reversals is a well-known idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 72 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of wheels.\n\nEach wheel takes two lines. The first line has two integers `n` and `k` and one letter `d`: the number of cabins, the step counter, and the direction, `L` or `R`. The second line has `n` integers `a_1 a_2 ... a_n`: the cabin numbers, starting at the boarding gate.",
+  "output_format": "Print `t` lines. Line `j` has the `n` cabin numbers of wheel `j` after `k` steps in direction `d`, separated by single spaces.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^5` for every wheel, and the sum of all `n` is at most `2 · 10^5`\n- `0 ≤ k ≤ 10^18`\n- `d` is `L` or `R`\n- `1 ≤ a_i ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "k", "type": "int64", "min": 0, "max": 1000000000000000000 },
+    { "name": "a_i", "type": "int", "min": 1, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "ties": "Two cabins can carry the same number; each is printed in its own new place.",
+    "output_when_empty": "Every wheel has at least 1 cabin, so no output line is empty. If k % n is 0 (for example k = 0, or n = 1), the row is printed unchanged."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-step-by-step.py" }, "expect": "TLE", "why": "Turns the wheel one step at a time, k times, without k % n, so the work is k times n and a k near 10^18 never finishes." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-k.java" }, "expect": "RE", "why": "Reads k with nextInt(), so any k above 2147483647 makes Integer.parseInt throw NumberFormatException." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-right-as-left.cpp" }, "expect": "WA", "why": "Never looks at d and turns every wheel left by k % n, but a right turn by s is a left turn by n - s." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "nmax", "lo", "hi", "kmode", "dmode", "nmode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "2\n7 999999999999999995 L\n4 9 1 7 3 8 6\n5 13 R\n10 20 30 40 50\n", "expected": "7 3 8 6 4 9 1\n30 40 50 10 20\n", "explanation": "Wheel 1: 999999999999999995 % 7 = 3, so it is a left turn by 3: the first 3 cabins, 4 9 1, go to the end. Wheel 2: 13 % 5 = 3, so it is a right turn by 3: the last 3 cabins, 30 40 50, come to the front." },
+        { "input": "3\n1 1000000000000000000 R\n42\n4 0 L\n5 6 7 8\n6 1000000000000 R\n1 2 3 4 5 6\n", "expected": "42\n5 6 7 8\n3 4 5 6 1 2\n", "explanation": "A wheel with 1 cabin always looks the same. With k = 0 nothing moves. For the last wheel 1000000000000 % 6 = 4, and a right turn by 4 on 6 cabins is the same as a left turn by 2." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1 0 L\n5\n", "note": "one cabin and no steps" },
+        { "input": "1\n2 1 R\n1 2\n", "note": "two cabins, one right step: they swap" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1 1000000000000000000 L\n1000000000\n", "note": "the biggest k and the biggest number on one cabin" }
+      ],
+      "gen": "gen",
+      "args": [[101, 2, 100000, 1, 99, "max", "mix", "fixed"], [102, 10000, 5, 1, 1000000, "huge", "mix", "fixed"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5 5 L\n1 2 3 4 5\n", "note": "k = n: a full turn, nothing changes" },
+        { "input": "1\n4 1000000000000000000 R\n9 8 7 6\n", "note": "10^18 is a multiple of 4: nothing changes" },
+        { "input": "1\n5 4 R\n1 2 3 4 5\n", "note": "a right turn by n - 1 is a left turn by 1" },
+        { "input": "1\n6 2147483648 L\n1 2 3 4 5 6\n", "note": "k is just past the largest 32-bit int" },
+        { "input": "2\n5 2 L\n1 2 3 4 5\n5 2 R\n1 2 3 4 5\n", "note": "the same wheel turned both ways gives different rows" },
+        { "input": "1\n4 7 R\n3 3 3 3\n", "note": "every number equal: the row looks the same" },
+        { "input": "1\n2 999999999999999999 R\n1000000000 1\n", "note": "two cabins and an odd huge k: they swap" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 3, 6, 1, 10, "small", "L"], [2, 3, 6, 1, 10, "small", "R"], [3, 4, 8, 1, 100, "huge", "mix"], [4, 5, 7, 1, 1000000000, "huge", "mix"],
+        [5, 3, 5, 1, 9, "mult", "mix"], [6, 4, 8, 1, 50, "big32", "R"], [7, 6, 4, 1, 5, "small", "mix"], [8, 2, 9, 1, 20, "max", "mix"],
+        [9, 5, 6, 1, 1000, "zero", "mix"], [10, 10, 3, 1, 9, "huge", "R"], [11, 4, 10, 1, 100, "small", "mix", "fixed"]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 1, 100000, 1, 1000000, "huge", "L", "fixed"], [202, 100, 1000, 1, 1000000000, "huge", "mix"], [203, 2000, 50, 1, 1000, "mult", "R"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 10, 10000, 1, 1000000, "big32", "R", "fixed"], [302, 10000, 10, 1, 1000, "huge", "R"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n3 7 L\n1000000000 1000000000 1000000000\n", "note": "every printed number is the biggest" },
+        { "input": "1\n1 0 R\n1\n", "note": "the shortest possible output" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "After n steps the wheel is back where it started. So which smaller number of steps gives the same row as k steps? And how is a right turn by s written as a left turn?",
+    "Let s = k % n. A left turn by s moves the block a[0..s-1] behind the block a[s..n-1]. A right turn by s is a left turn by (n - s) % n. Keep k in a 64-bit type.",
+    "To swap the two blocks in place, use three reversals: reverse a[0..s-1], reverse a[s..n-1], then reverse the whole array. Each reversal is the two-pointer loop with its own left and right ends."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(k · n)", "space": "O(1) extra", "summary": "Turn the wheel one step at a time: save the first cabin, shift the rest one box left, put the saved cabin at the end, and repeat k times (the mirror for R). Correct, but k can be 10^18." },
+    { "name": "better", "time": "O(n)", "space": "O(n) extra", "summary": "Reduce s = k % n (and s = (n - s) % n for R), then copy into a new array with b[(i - s + n) % n] = a[i] and copy back. Fast, but it needs a second array." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1) extra", "summary": "Reduce s the same way, then reverse a[0..s-1], reverse a[s..n-1] and reverse the whole array. Every value is moved at most twice, and only a few extra variables are used." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "rotate-huge-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: wheel 1 reduces k to 3 and three reversals turn 4 9 1 7 3 8 6 into 7 3 8 6 4 9 1; wheel 2 reduces 13 to 3, turns the right turn into a left turn by 2, and three reversals give 30 40 50 10 20.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "n", "k", "d", "s"],
+        "steps": {
+          "reduce": { "caption": "n = {n}, so {n} steps change nothing. k % n = {s}: only {s} steps matter.", "focus": { "layer": "a", "at": "0" } },
+          "flip": { "caption": "Direction {d}: a right turn by {k % n} is a left turn by n - {k % n} = {s}.", "focus": { "layer": "a", "at": "0" } },
+          "first": { "caption": "Reversed boxes 0 to {s - 1}: {join(a)}.", "focus": { "layer": "a", "at": "0" }, "compare": [{ "layer": "a", "at": "s - 1" }] },
+          "second": { "caption": "Reversed boxes {s} to {n - 1}: {join(a)}.", "focus": { "layer": "a", "at": "s" }, "compare": [{ "layer": "a", "at": "n - 1" }] },
+          "whole": { "caption": "Reversed all {n} boxes: {join(a)}. The wheel has turned.", "focus": { "layer": "a", "at": "0" }, "compare": [{ "layer": "a", "at": "n - 1" }] }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (the cabins, changed in place)", "value": "a", "pointers": [{ "name": "s", "at": "s", "tone": "pen", "steps": ["first", "second"] }] },
+          { "id": "vars", "layer": "vars", "names": ["n", "k", "d", "s"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Rotate an array by k (up to 10^18) to the left or right, in place, in O(n): which three steps?",
+    "back": "s = k % n (k in 64-bit); for R, s = (n - s) % n. Then reverse a[0..s-1], reverse a[s..n-1], reverse a[0..n-1]. O(n) time, O(1) extra. Traps: turning one step k times, reading k into a 32-bit int, and treating R like L."
+  },
+  "related": ["rotate-left-by-k", "rotate-right-by-k", "reverse-first-k", "is-it-a-rotation"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bahut bade k se ghumaao",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: wheels ki ginti.\n\nHar wheel do lines leta hai. Pehli line me do integers `n` aur `k` aur ek akshar `d`: cabins ki ginti, step counter, aur disha, `L` ya `R`. Doosri line me `n` integers `a_1 a_2 ... a_n`: cabin numbers, boarding gate se shuru karke.",
+      "output_format": "`t` lines print karo. Line `j` me wheel `j` ke `n` cabin numbers, disha `d` me `k` steps ke baad, single spaces ke saath.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- har wheel ke liye `1 ≤ n ≤ 10^5`, aur saare `n` ka jod zyada se zyada `2 · 10^5`\n- `0 ≤ k ≤ 10^18`\n- `d` ya to `L` hai ya `R`\n- `1 ≤ a_i ≤ 10^9`",
+      "statement_rules": {
+        "ties": "Do cabins par same number ho sakta hai; har ek apni nayi jagah par print hota hai.",
+        "output_when_empty": "Har wheel me kam se kam 1 cabin hai, isliye koi output line khaali nahi hoti. Agar k % n 0 hai (jaise k = 0, ya n = 1), to line bina badle print hoti hai."
+      },
+      "hints": [
+        "n steps ke baad wheel wahin aa jaata hai jahan se shuru hua. To kaunsi chhoti ginti ke steps k steps jaisi hi line dete hain? Aur right turn by s ko left turn ki tarah kaise likhoge?",
+        "s = k % n lo. Left turn by s block a[0..s-1] ko block a[s..n-1] ke peeche le jaata hai. Right turn by s ek left turn by (n - s) % n hai. k ko 64-bit type me rakho.",
+        "Do blocks ko in place badalne ke liye teen reversals lo: a[0..s-1] ulta karo, a[s..n-1] ulta karo, phir poora array ulta karo. Har reversal wahi two-pointer loop hai, apne left aur right ends ke saath."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Wheel ko ek-ek step ghumaao: pehla cabin bachao, baaki ko ek box left shift karo, bachaya cabin aakhir me rakho, aur ye k baar dohraao (R ke liye ulta). Sahi hai, par k 10^18 ho sakta hai." },
+        { "name": "better", "summary": "s = k % n nikalo (aur R ke liye s = (n - s) % n), phir b[(i - s + n) % n] = a[i] se ek naye array me copy karo aur wapas copy karo. Tez hai, par isme doosra array chahiye." },
+        { "name": "optimal", "summary": "s ko waise hi nikalo, phir a[0..s-1] ulta karo, a[s..n-1] ulta karo aur poora array ulta karo. Har value zyada se zyada do baar hilti hai, aur sirf kuch extra variables lagte hain." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Wheel 1: 999999999999999995 % 7 = 3, to ye left turn by 3 hai: pehle 3 cabins, 4 9 1, aakhir me jaate hain. Wheel 2: 13 % 5 = 3, to ye right turn by 3 hai: aakhri 3 cabins, 30 40 50, aage aate hain." },
+            { "explanation": "1 cabin wala wheel hamesha ek jaisa dikhta hai. k = 0 par kuch nahi hilta. Aakhri wheel ke liye 1000000000000 % 6 = 4, aur 6 cabins par right turn by 4 wahi hai jo left turn by 2." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "rotate-huge-dry-run",
+          "alt": "Pehla sample: wheel 1 k ko 3 tak chhota karta hai aur teen reversals 4 9 1 7 3 8 6 ko 7 3 8 6 4 9 1 bana dete hain; wheel 2 13 ko 3 tak chhota karta hai, right turn ko left turn by 2 me badalta hai, aur teen reversals 30 40 50 10 20 dete hain.",
+          "data": {
+            "steps": {
+              "reduce": { "caption": "n = {n}, to {n} steps kuch nahi badalte. k % n = {s}: sirf {s} steps maayne rakhte hain." },
+              "flip": { "caption": "Disha {d}: right turn by {k % n} ek left turn by n - {k % n} = {s} hai." },
+              "first": { "caption": "Boxes 0 se {s - 1} ulte kiye: {join(a)}." },
+              "second": { "caption": "Boxes {s} se {n - 1} ulte kiye: {join(a)}." },
+              "whole": { "caption": "Saare {n} boxes ulte kiye: {join(a)}. Wheel ghoom gaya." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Array ko k (10^18 tak) se left ya right, in place, O(n) me ghumaao: kaunse teen kadam?",
+        "back": "s = k % n (k 64-bit me); R ke liye s = (n - s) % n. Phir a[0..s-1] ulta karo, a[s..n-1] ulta karo, a[0..n-1] ulta karo. O(n) time, O(1) extra. Jaal: ek step k baar ghumaana, k ko 32-bit int me padhna, aur R ko L jaisa maanna."
+      }
+    }
+  }
+}

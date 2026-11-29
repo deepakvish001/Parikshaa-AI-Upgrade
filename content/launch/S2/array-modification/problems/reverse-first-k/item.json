@@ -1,0 +1,212 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "reverse-first-k",
+  "version": 1,
+  "title": "Reverse the first k",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays"], "patterns": ["two-pointers", "in-place-update", "swap-with-temp"], "extra": ["off-by-one", "out-of-bounds"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own bookshop story, statement, tests, solutions and editorial; reversing part of an array with two indexes is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 69 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has two integers `n` and `k`: the number of books on the rack and how many books at the left end are in reverse order.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the book codes, from the left end of the rack to the right end.",
+  "output_format": "Print one line with `n` integers separated by single spaces: the rack after the first `k` codes are reversed. The other codes stay in their places.",
+  "constraints": "- `1 ≤ k ≤ n ≤ 10^5`\n- `1 ≤ a_i ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "k", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": 1, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "ties": "Equal codes are all printed, each in its own new place.",
+    "output_when_empty": "The rack always has at least 1 book, so the line is never empty. With k = 1 the rack is printed unchanged."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-reverses-last-k.py" }, "expect": "WA", "why": "Starts the two indexes at n - k and n - 1, so it reverses the last k books instead of the first k." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-right-at-k.java" }, "expect": "RE", "why": "Starts right at k instead of k - 1, so for k < n it swaps the wrong boxes and for k = n the first swap uses a[n], which throws ArrayIndexOutOfBoundsException." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-full-loop.cpp" }, "expect": "WA", "why": "Swaps a[i] with a[k - 1 - i] for every i < k, so the second half of the loop swaps every pair back and the rack is printed unchanged." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "k", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "10 7\n5 9 14 2 8 11 6 3 17 12\n", "expected": "6 11 8 2 14 9 5 3 17 12\n", "explanation": "Only the first 7 books turn around: 5 and 6 swap, 9 and 11 swap, 14 and 8 swap, and 2 stays in the middle. The last 3 books, 3 17 12, do not move." },
+        { "input": "5 5\n31 4 4 18 1000000\n", "expected": "1000000 18 4 4 31\n", "explanation": "Here k = n, so the whole rack is reversed. The last box to touch is box 4, not box 5: there is no box 5." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n7\n", "note": "one book, k = 1: nothing to swap" },
+        { "input": "2 2\n1 2\n", "note": "two books, k = n: exactly one swap" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2 1\n9 4\n", "note": "k = 1 on two books: nothing moves" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, -1, 1, 1000000], [102, 100000, 1, 1, 1000000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "6 6\n1 2 3 4 5 6\n", "note": "k = n and even: the whole rack turns around" },
+        { "input": "5 3\n10 20 30 40 50\n", "note": "odd k: the middle of the part stays" },
+        { "input": "6 2\n8 3 5 5 1 9\n", "note": "k = 2: exactly one swap at the left end" },
+        { "input": "4 1\n4 3 2 1\n", "note": "k = 1 on a longer rack: nothing moves" },
+        { "input": "5 4\n7 7 7 7 7\n", "note": "every code equal: the answer looks the same" },
+        { "input": "7 4\n1 2 3 4 4 3 2\n", "note": "the first part and the last part are different" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 6, 0, 1, 10], [2, 9, 4, 1, 100], [3, 8, 0, 1, 9, "same"], [4, 10, 0, 1, 1000000], [5, 7, -1, 1, 50, "sorted"], [6, 5, 0, 1, 5], [7, 10, 9, 1, 20]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 0, 1, 1000000], [202, 100000, 50000, 1, 10], [203, 99999, -1, 1, 1000000, "sorted"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 99999, -1, 1, 1000000], [302, 100000, 30000, 1, 1000000, "sorted"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3 3\n1000000 1000000 1\n", "note": "the biggest codes move to the right end" },
+        { "input": "1 1\n1\n", "note": "the shortest possible output" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "This is the reverse in place from the lesson, but only on boxes 0 to k - 1. Which box is the last one of that part?",
+    "Keep two indexes: left = 0 and right = k - 1. Swap a[left] and a[right], then left++ and right--.",
+    "Stop when left < right is false. Check k = n: right starts at n - 1, never at n. Check k = 1: right starts at 0, so the loop does not run."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(k)", "space": "O(k) extra", "summary": "Copy the first k codes backwards into a new list, from box k - 1 down to box 0, then copy that list back into boxes 0 to k - 1. Correct, but it needs a second array." },
+    { "name": "optimal", "time": "O(k)", "space": "O(1) extra", "summary": "Two indexes, left = 0 and right = k - 1. While left < right, swap a[left] and a[right] with a temporary variable, then move both inwards. That is k / 2 swaps, and boxes k to n - 1 are never touched." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "reverse-first-k-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: right starts at box 6, and left and right swap 5 with 6, 9 with 11 and 14 with 8, then meet at the 2 in box 3; the last three boxes never move.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "k", "left", "right"],
+        "steps": {
+          "start": { "caption": "k = {k}, so the part is boxes 0 to {right}. left = {left}, right = {right}.", "focus": { "layer": "a", "at": "right" } },
+          "swap": { "caption": "Swapped: now a[{left}] = {a[left]} and a[{right}] = {a[right]}.", "focus": { "layer": "a", "at": "left" }, "compare": [{ "layer": "a", "at": "right" }] },
+          "print": { "caption": "The indexes met, so the part is done. The rack is {join(a)}.", "focus": { "layer": "a", "at": "k - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (the rack, changed in place)", "value": "a", "pointers": [{ "name": "left", "at": "left", "tone": "pen", "steps": ["start", "swap"] }, { "name": "right", "at": "right", "tone": "tick", "steps": ["start", "swap"] }] },
+          { "id": "vars", "layer": "vars", "names": ["k", "left", "right"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Reverse only the first k boxes of an array in place: where do the two indexes start, and which two traps are there?",
+    "back": "left = 0, right = k - 1; while (left < right) swap a[left], a[right], then left++, right--. k / 2 swaps, O(k) time, O(1) extra. Traps: right = k (wrong pairs, and a[n] when k = n) and touching the last k instead of the first k."
+  },
+  "related": ["reverse-the-shelf", "reverse-each-block", "rotate-huge-k"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pehle k ko ulta karo",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me do integers `n` aur `k`: rack par kitaabon ki ginti aur left end ki kitni kitaabein ulte kram me hain.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: book codes, rack ke left end se right end tak.",
+      "output_format": "Ek line me `n` integers single spaces ke saath print karo: pehle `k` codes ulte karne ke baad ka rack. Baaki codes apni jagah rehte hain.",
+      "constraints": "- `1 ≤ k ≤ n ≤ 10^5`\n- `1 ≤ a_i ≤ 10^6`",
+      "statement_rules": {
+        "ties": "Barabar codes sab print hote hain, har ek apni nayi jagah par.",
+        "output_when_empty": "Rack par hamesha kam se kam 1 kitaab hoti hai, isliye line kabhi khaali nahi hoti. k = 1 ho to rack jaisa ka taisa print hota hai."
+      },
+      "hints": [
+        "Ye lesson wala in place reverse hai, par sirf boxes 0 se k - 1 par. Us hisse ka aakhri box kaunsa hai?",
+        "Do indexes rakho: left = 0 aur right = k - 1. a[left] aur a[right] swap karo, phir left++ aur right--.",
+        "Jab left < right false ho jaaye, ruk jao. k = n jaancho: right n - 1 se shuru hota hai, kabhi n se nahi. k = 1 jaancho: right 0 se shuru hota hai, to loop chalta hi nahi."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Pehle k codes ko ulta, box k - 1 se box 0 tak, ek nayi list me copy karo, phir us list ko wapas boxes 0 se k - 1 me copy karo. Sahi hai, par isme doosra array chahiye." },
+        { "name": "optimal", "summary": "Do indexes, left = 0 aur right = k - 1. Jab tak left < right hai, a[left] aur a[right] ko temporary variable se swap karo, phir dono ko andar laao. Ye k / 2 swaps hain, aur boxes k se n - 1 tak kabhi chhue nahi jaate." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Sirf pehli 7 kitaabein ghoomti hain: 5 aur 6 swap, 9 aur 11 swap, 14 aur 8 swap, aur 2 beech me rehta hai. Aakhri 3 kitaabein, 3 17 12, nahi hilti." },
+            { "explanation": "Yahan k = n hai, isliye poora rack ulta hota hai. Chhoone wala aakhri box box 4 hai, box 5 nahi: box 5 hota hi nahi." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "reverse-first-k-dry-run",
+          "alt": "Pehla sample: right box 6 se shuru hota hai, aur left aur right 5 ko 6 se, 9 ko 11 se aur 14 ko 8 se swap karte hain, phir box 3 ke 2 par milte hain; aakhri teen boxes kabhi nahi hilte.",
+          "data": {
+            "steps": {
+              "start": { "caption": "k = {k}, to hissa boxes 0 se {right} tak hai. left = {left}, right = {right}." },
+              "swap": { "caption": "Swap hua: ab a[{left}] = {a[left]} aur a[{right}] = {a[right]}." },
+              "print": { "caption": "Indexes mil gaye, to hissa ho gaya. Rack ab {join(a)} hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Array ke sirf pehle k boxes in place ulte karo: dono indexes kahan se shuru hote hain, aur kaunse do jaal hain?",
+        "back": "left = 0, right = k - 1; while (left < right) a[left], a[right] swap karo, phir left++, right--. k / 2 swaps, O(k) time, O(1) extra. Jaal: right = k (galat jodiyan, aur k = n par a[n]) aur pehle k ki jagah aakhri k ko chhoona."
+      }
+    }
+  }
+}
