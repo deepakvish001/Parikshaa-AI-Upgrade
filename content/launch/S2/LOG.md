@@ -4,10 +4,10 @@
 
 Resumed 29 Nov 2026, 18:01 UTC after the usage reset (stopped 15:00 UTC at five-hour 0.87).
 
-- Chapters done: 8 of 21 (functions-basics, math-with-functions, dohraao-functions, arrays-intro, scope-and-parameter-passing, structs-and-classes-basics, array-traversal-patterns, array-modification); all 21 lessons are written and PASS
-- Problems done: 127 of 313 (validated and pushed)
+- Chapters done: 9 of 21 (functions-basics, math-with-functions, dohraao-functions, arrays-intro, scope-and-parameter-passing, structs-and-classes-basics, array-traversal-patterns, array-modification, frequency-arrays); all 21 lessons are written and PASS
+- Problems done: 132 of 313 (validated and pushed)
 - Validator: every committed item PASS (see the chapter rows; a few L1 editorials warn at 2,235-2,485 words, above the 85% floor)
-- Being written now: frequency-arrays 90-94, two-d-arrays 96-111; briefs ready for dynamic-arrays and story-to-code
+- Being written now: two-d-arrays 96-111, dynamic-arrays 113-124; briefs ready for dynamic-arrays and story-to-code
 - Not started: dohraao-arrays, the four strings chapters and the three recursion chapters (problems only; their lessons are done)
 - For the owner to review: see "Owner review" at the bottom
 
@@ -65,7 +65,7 @@ Resumed 29 Nov 2026, 18:01 UTC after the usage reset (stopped 15:00 UTC at five-
 | 30 | structs-and-classes-basics | written, PASS | 10 / 10 | lesson + 10 problems PASS (8 L0, 2 L1 at 2,328 and 2,390 words, a warning under the 2,500 target but above 85%); parity 0 errors; viz OK | done |
 | 31 | array-traversal-patterns | written, PASS | 19 / 19 | lesson + 19 problems PASS (16 L0, 3 L1; longest-same-run editorial 2,445 words, a warning under the 2,500 target but above 85%); parity 0 errors; viz OK | done |
 | 32 | array-modification | written, PASS | 16 / 16 | lesson + 16 problems PASS (12 L0, 4 L1 at 2,235-2,504 words, warnings under the 2,500 target but above 85%); parity 0 errors | done |
-| 33 | frequency-arrays | written, PASS | 11 / 16 | lesson PASS; count-the-votes, most-common-mark, first-repeated-roll, missing-ticket, all-distinct-check, count-with-offset, how-many-unique, mode-per-test, letters-of-a-word, missing-and-repeated (L1), least-common-value PASS | 5 being written |
+| 33 | frequency-arrays | written, PASS | 16 / 16 | lesson + 16 problems PASS (12 L0, 4 L1 at 2,356-2,469 words, warnings under the 2,500 target but above 85%); parity 0 errors; viz OK | done |
 | 34 | two-d-arrays | written, PASS | 0 / 16 | lesson PASS | |
 | 35 | dynamic-arrays | written, PASS | 0 / 12 | lesson PASS | |
 | 36 | story-to-code | written, PASS | 0 / 14 | lesson PASS | |
@@ -92,6 +92,7 @@ None so far (S2 uses text and dry runs).
 - `biggest-jump` and `nearest-to-target` use values in ±2·10^9 (not ±10^9) so the int-difference wrong solution really overflows, as in `bus-stop-gap`.
 - Some validator runs warn that a C/C++ reference took over 25% of its time limit (about 350 ms on O(n) code). These ran while five subagents were busy on the same small machine; re-check timing on the real runner.
 - `missing-ticket`: in Java, n·(n + 1) wraps from n = 46341, but for some larger n (10^5 included) the wrap happens to give the right answer, so the int wrong solution is caught by tests at n = 46341, 50000, 60000 and 65536.
+- `rarest-in-range` is close to `least-common-value` (both: the value with the smallest positive count); it differs by the L..R range and by printing -1 when nothing in the range appears. Keep both, or drop one.
 - `copy-before-sort-free` (scope chapter) was renamed `squares-on-a-copy` to match its title.
 - `solve()` is already written in the S2 starters as part of the I/O harness; only the helper functions are TODO. Change if the learner should write solve() too.
 - `buses-meet-again` has a C++ wrong solution that names its own `lcm` and so calls `std::lcm<int>`; it is caught only when C++ is compiled as C++17 or later (true on our runner).
