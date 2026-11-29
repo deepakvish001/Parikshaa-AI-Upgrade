@@ -1,0 +1,223 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "overdraft-guard",
+  "version": 1,
+  "title": "No overdraft at the bank",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["design", "simulation"], "patterns": ["simulation"], "extra": ["class", "encapsulation", "private-field", "64-bit"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own cooperative-bank story, statement, tests, solutions and editorial; a balance that may not go negative is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Your own data types: classes, objects and generics", "position": 4 }],
+  "statement": "The Godavari cooperative bank in Nashik opens `n` savings accounts, numbered from 1 to `n`, and every balance starts at 0. The bank has one strict rule: a balance can never go below 0.\n\nThen `q` operations arrive in order. `dep i x` puts `x` rupees into account `i`. `wd i x` asks to take `x` rupees out of account `i`: if `x` is larger than the balance, the withdrawal is rejected and the balance does not change; otherwise the money is paid out (taking out exactly the whole balance is allowed). **After all operations, print every final balance and the number of rejected withdrawals.**",
+  "input_format": "The first line has two integers `n` and `q`: the number of accounts and the number of operations.\n\nEach of the next `q` lines has one operation: `dep i x` or `wd i x`.",
+  "output_format": "Print two lines. The first line has `n` integers separated by spaces: the final balances of accounts 1 to `n`. The second line has one integer: the number of rejected withdrawals.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 4 · 10^4`\n- `1 ≤ i ≤ n`\n- `1 ≤ x ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "q", "type": "int", "min": 1, "max": 40000 },
+    { "name": "i", "type": "int", "min": 1, "max": 100000, "note": "at most n" },
+    { "name": "x", "type": "int", "min": 1, "max": 1000000000 },
+    { "name": "balance", "type": "int64", "min": 0, "max": 40000000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every operation has a clear result: a deposit always works, a withdrawal is paid or rejected.",
+    "multiple_answers": "The final balances and the count are unique.",
+    "output_when_empty": "There is always at least 1 account, so the first line is never empty; an account with nothing in it prints 0, and with no rejections the second line is 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-allow-negative.py" }, "expect": "WA", "why": "Has no guard: every withdrawal is paid, so balances go negative and the count of rejected withdrawals is always 0." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-balance.java" }, "expect": "WA", "why": "Keeps the balance in an int: 3 deposits of 10^9 pass 2147483647 and wrap to a negative number, which also makes later withdrawals be wrongly rejected." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-reject-equal.cpp" }, "expect": "WA", "why": "Refuses when x >= balance, so taking out exactly the whole balance is rejected although the rule allows it." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "q", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3 7\ndep 1 1000\nwd 1 400\nwd 2 10\ndep 3 250\nwd 3 250\nwd 1 601\nwd 1 599\n", "expected": "1 0 0\n2\n", "explanation": "Account 1 gets 1000 and pays 400, so it holds 600. Account 2 is empty, so wd 2 10 is rejected. Account 3 pays out exactly its 250, which is allowed. wd 1 601 asks for 1 more than account 1 has and is rejected; wd 1 599 leaves 1. 2 withdrawals were rejected." },
+        { "input": "2 4\ndep 1 1000000000\ndep 1 1000000000\ndep 1 1000000000\nwd 2 1\n", "expected": "3000000000 0\n1\n", "explanation": "Account 1 ends with 3000000000, which is too big for a 32-bit int. Account 2 never got money, so its withdrawal of 1 is rejected." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\ndep 1 1\n", "note": "one account, one deposit" },
+        { "input": "1 1\nwd 1 1\n", "note": "one account, one rejected withdrawal" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\ndep 1 1000000000\n", "note": "the largest single amount" },
+        { "input": "100000 1\nwd 100000 1000000000\n", "note": "most accounts, the last one, the largest amount, rejected" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 40000, "random"], [102, 1, 40000, "depmax"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1 3\ndep 1 5\nwd 1 5\nwd 1 1\n", "note": "take exactly the balance, then the account is empty" },
+        { "input": "1 3\ndep 1 10\nwd 1 11\nwd 1 10\n", "note": "1 too many is rejected, exactly enough is paid" },
+        { "input": "2 4\nwd 1 3\nwd 2 3\ndep 1 3\nwd 1 3\n", "note": "withdrawals before any deposit" },
+        { "input": "3 5\ndep 2 7\nwd 2 3\nwd 2 3\nwd 2 3\ndep 3 1\n", "note": "the third withdrawal of 3 finds only 1" },
+        { "input": "1 4\ndep 1 1000000000\ndep 1 1000000000\ndep 1 1000000000\nwd 1 1000000000\n", "note": "the balance passes int before a large withdrawal" },
+        { "input": "1 3\ndep 1 1000000000\ndep 1 1000000000\ndep 1 147483648\n", "note": "the balance is exactly 2^31" },
+        { "input": "4 4\nwd 1 1\nwd 2 1\nwd 3 1\nwd 4 1\n", "note": "every withdrawal rejected" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 2, 8, "small"], [2, 3, 10, "small"], [3, 1, 12, "tight"], [4, 4, 10, "random"], [5, 3, 15, "wdheavy"], [6, 5, 12, "tight"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 40000, "random"], [202, 1000, 40000, "tight"], [203, 50, 40000, "wdheavy"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 10, 40000, "depmax"], [302, 100, 40000, "tight"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\nwd 1 1000000000\n", "note": "balance 0 and 1 rejection" },
+        { "input": "2 2\ndep 1 1000000000\ndep 2 1000000000\n", "note": "no rejection at all" }
+      ],
+      "gen": "gen",
+      "args": [[401, 1, 40000, "depmax"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Try 1 account: dep 1 5, wd 1 5, wd 1 1. Which withdrawals are paid? Is taking out exactly the balance allowed?",
+    "Make a class Account with a private balance and the methods deposit(x) and withdraw(x). Let withdraw refuse when x > balance and return whether it paid; the main loop counts the refusals.",
+    "Up to 4 · 10^4 deposits of 10^9 give 4 · 10^13: the balance must be long long / long. In C++ take Account& a = accounts[i]; a copy would change only the copy."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(q) per withdrawal, O(q²) in all", "space": "O(q)", "summary": "Keep every account's history and add it all up again for each withdrawal to find the balance." },
+    { "name": "optimal", "time": "O(1) per operation", "space": "O(n)", "summary": "An Account class with a private 64-bit balance; deposit adds, withdraw refuses when x > balance and returns false, so the balance can never go negative." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "overdraft-dry-run",
+      "kind": "dry-run",
+      "alt": "Two accounts and six operations. Account 1 gets 500, pays 200 and then exactly its last 300; its next withdrawal of 1 is rejected. Account 2 is rejected once and then gets 100. Final balances 0 and 100, 2 rejections.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "2 6\ndep 1 500\nwd 1 200\nwd 2 50\ndep 2 100\nwd 1 300\nwd 1 1\n" },
+        "watch": ["op", "i", "x", "bal", "rejected", "out"],
+        "steps": {
+          "dep": { "caption": "dep {i} {x}: deposit() adds it, so account {i} now holds {bal}.", "focus": { "layer": "vars", "at": "bal" } },
+          "paid": { "caption": "wd {i} {x}: withdraw() finds enough money and pays; account {i} now holds {bal}.", "focus": { "layer": "vars", "at": "bal" } },
+          "reject": { "caption": "wd {i} {x}: x is larger than the balance, so withdraw() returns false and changes nothing. rejected = {rejected}.", "focus": { "layer": "vars", "at": "rejected" } },
+          "answer": { "caption": "All operations done. Final balances: {out[-1]}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the balances, then the number of rejections." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "x", "bal", "rejected"] },
+          { "id": "out", "layer": "array", "label": "lines so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Accounts start at 0; dep always works; wd is rejected when x is larger than the balance. Where does the rule live, the comparison, the type, and the C++ trap?",
+    "back": "Inside Account: a private balance changed only by deposit() and withdraw(); withdraw refuses when x > balance (equal is allowed) and returns false. Balances reach 4 · 10^13, so long long / long. In C++ use Account& a = accounts[i], not a copy."
+  },
+  "related": ["shared-ticket-counter", "fraction-ladder"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bank me overdraft nahi",
+      "statement": "Nashik ka Godavari cooperative bank `n` savings accounts kholta hai, 1 se `n` tak numbered, aur har balance 0 se shuru hota hai. Bank ka ek sakht rule hai: balance kabhi 0 se neeche nahi ja sakta.\n\nPhir order me `q` operations aate hain. `dep i x` account `i` me `x` rupaye daalta hai. `wd i x` account `i` se `x` rupaye nikaalna chahta hai: agar `x` balance se bada hai, to withdrawal reject hota hai aur balance nahi badalta; warna paisa de diya jaata hai (theek poora balance nikaalna allowed hai). **Saare operations ke baad har aakhri balance aur reject hue withdrawals ki ginti print karo.**",
+      "input_format": "Pehli line me do integers `n` aur `q`: accounts ki ginti aur operations ki ginti.\n\nAgli `q` lines me har line me ek operation: `dep i x` ya `wd i x`.",
+      "output_format": "Do lines print karo. Pehli line me space se alag `n` integers: accounts 1 se `n` ke aakhri balances. Doosri line me ek integer: reject hue withdrawals ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 4 · 10^4`\n- `1 ≤ i ≤ n`\n- `1 ≤ x ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Har operation ka saaf nateeja hai: deposit hamesha hota hai, withdrawal ya to diya jaata hai ya reject hota hai.",
+        "multiple_answers": "Aakhri balances aur ginti unique hain.",
+        "output_when_empty": "Kam se kam 1 account hamesha hai, isliye pehli line kabhi khaali nahi; jis account me kuch nahi wo 0 print karta hai, aur koi reject na ho to doosri line 0 hai."
+      },
+      "hints": [
+        "1 account lo: dep 1 5, wd 1 5, wd 1 1. Kaunse withdrawals diye jaate hain? Kya theek balance jitna nikaalna allowed hai?",
+        "Ek class Account banao jisme private balance aur methods deposit(x) aur withdraw(x) hon. withdraw tab refuse kare jab x > balance aur bataye ki diya ya nahi; main loop refusals ginta hai.",
+        "10^9 ke 4 · 10^4 tak deposits 4 · 10^13 dete hain: balance long long / long hona chahiye. C++ me Account& a = accounts[i] lo; copy sirf copy ko badlegi."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har account ki history rakho aur har withdrawal par balance jaanne ke liye sab dobara jodo." },
+        { "name": "optimal", "summary": "Ek Account class jisme private 64-bit balance; deposit jodta hai, withdraw tab refuse karta hai jab x > balance aur false lautaata hai, to balance kabhi negative nahi ho sakta." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Account 1 ko 1000 milte hain aur wo 400 deta hai, to uske paas 600 hain. Account 2 khaali hai, to wd 2 10 reject hota hai. Account 3 theek apne 250 deta hai, jo allowed hai. wd 1 601 account 1 ke paas se 1 zyada maangta hai aur reject hota hai; wd 1 599 ke baad 1 bachta hai. 2 withdrawals reject hue." },
+            { "explanation": "Account 1 3000000000 par khatam hota hai, jo 32-bit int ke liye bahut bada hai. Account 2 ko kabhi paisa nahi mila, to uska 1 ka withdrawal reject hota hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "overdraft-dry-run",
+          "alt": "Do accounts aur chhe operations. Account 1 ko 500 milte hain, wo 200 deta hai aur phir theek apne aakhri 300; uska agla 1 ka withdrawal reject hota hai. Account 2 ek baar reject hota hai aur phir use 100 milte hain. Aakhri balances 0 aur 100, 2 rejections.",
+          "data": {
+            "steps": {
+              "dep": { "caption": "dep {i} {x}: deposit() ise jodta hai, to account {i} me ab {bal} hain." },
+              "paid": { "caption": "wd {i} {x}: withdraw() ko kaafi paisa milta hai aur wo deta hai; account {i} me ab {bal} hain." },
+              "reject": { "caption": "wd {i} {x}: x balance se bada hai, to withdraw() false lautaata hai aur kuch nahi badalta. rejected = {rejected}." },
+              "answer": { "caption": "Saare operations ho gaye. Aakhri balances: {out[-1]}." }
+            },
+            "end": { "caption": "Print hua {join($out)}: balances, phir rejections ki ginti." },
+            "view": [{ "id": "out", "label": "ab tak ki lines" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Accounts 0 se shuru; dep hamesha chalta hai; wd tab reject hota hai jab x balance se bada ho. Rule kahan rehta hai, comparison, type, aur C++ ka jaal?",
+        "back": "Account ke andar: private balance jo sirf deposit() aur withdraw() se badalta hai; withdraw tab refuse karta hai jab x > balance (barabar allowed hai) aur false lautaata hai. Balances 4 · 10^13 tak jaate hain, to long long / long. C++ me Account& a = accounts[i] lo, copy nahi."
+      }
+    }
+  }
+}

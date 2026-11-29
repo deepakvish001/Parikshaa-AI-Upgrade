@@ -62,7 +62,7 @@ Let's try some operations by hand.
 
 **Why this example?** Taking exactly the balance must work. After that the account is empty, so even 1 is too much.
 
-**Example 3:** 1 account: 3 deposits of 10^9, then `wd 1 2999999999` → balance 1, rejected 0.
+**Example 3:** 1 account: 3 deposits of 10^9, then `wd 1 1000000000` → balance 2000000000, rejected 0.
 
 **Why this example?** The balance is 3000000000, which does not fit in an `int`. In 32 bits it wraps to −1294967296, and then the withdrawal is wrongly rejected.
 
