@@ -157,6 +157,15 @@ With this tool:
 - `n·L ≤ B` can be computed directly: it is at most 3 · 10^10.
 - `n ≤ B` is a plain comparison.
 
+Let's test Tool 1 on a nasty value: `n = 2642246` and `B = 10^13`. The true cube is about 1.8 · 10^19, far above `B`, so the answer must be NO.
+
+- The overflow way computes `n * n * n` in 64 bits. The true cube is just above 2^64, so it wraps to 1054987151320. That is about 10^12, which is less than `B`, so it prints YES. Wrong.
+- The division way computes `n * n` = 6981463924516, which fits easily. Then `B / n` = 10000000000000 / 2642246 = 3784658 (integer division). Is 6981463924516 at most 3784658? No. So it prints NO. Right.
+
+Notice that the division way never handles a number larger than `B` or `n * n`. Every value it touches is at most 10^18.
+
+Now the other side: `n = 10^6` and `B = 10^18`. Here `n^3` is exactly 10^18, so the answer is YES. The division way computes `n * n` = 10^12 and `B / n` = 10^12. They are equal, so `≤` holds and it prints YES. If `B` is 10^18 − 1 instead, then `B / n` is 999999999999 (rounded down), which is less than 10^12, and it prints NO. The rounding down of integer division is exactly what makes the test correct.
+
 **Tool 2: build with an early stop.** For `2^n`:
 
 ```
@@ -208,6 +217,8 @@ Let's run the code on one question, `n = 5` and `B = 100`, and watch the two loo
 [[visual:growth-dry-run]]
 
 The power loop doubles 5 times: 2, 4, 8, 16, 32. It never passes 100, so `2^5` is a YES. The factorial loop goes 2, 6, 24. At `i = 5` the check sees that 24 is more than 100 / 5 = 20, so 24 · 5 = 120 would pass `B`. The loop stops and `5!` is a NO.
+
+Now think about the biggest question, `n = 10^9` and `B = 10^18`, without the visual. The power loop doubles `p` up to 2^59 = 576460752303423488. At the next step it sees that 2^59 is more than 10^18 / 2, so it answers NO after 60 checks. The factorial loop reaches 19! = 121645100408832000. At `i = 20` it sees that 19! is more than 10^18 / 20, so it answers NO after 19 checks. Neither loop cares that `n` is 10^9: they stop because the values got big, not because they reached `n`.
 
 **Time complexity:** O(1) per question: 4 direct checks plus at most about 60 steps for `2^n` and about 20 steps for `n!`. For 10^4 questions that is under a million steps in all.
 
