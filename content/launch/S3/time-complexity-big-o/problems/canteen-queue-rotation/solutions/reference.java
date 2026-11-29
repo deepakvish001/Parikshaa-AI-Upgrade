@@ -6,7 +6,7 @@ public class Main {
 
     static long nextLong() throws IOException {
         int c = in.read();
-        while (c < '0' || c > '9') c = in.read();
+        while (c != -1 && (c < '0' || c > '9')) c = in.read();
         long v = 0;
         while (c >= '0' && c <= '9') {
             v = v * 10 + (c - '0');
