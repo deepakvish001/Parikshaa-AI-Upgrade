@@ -86,7 +86,7 @@ Ye O(n) time aur O(1) extra memory hai.
 Ab lalchane wala galat raasta. Definition hai "din k ke baad balance = din k − 1 ke baad balance plus d_k", jo recursion jaisa padhta hai. To tum ek function `walk(i, balance)` likhte ho jo din `i` sambhalta hai aur baaki ke liye `walk(i + 1, ...)` call karta hai. Chhota hai aur Example 1 par chalta hai. **Lekin ye galat jawab deta hai!** Galat number nahi, balki crash. Har call agle call ke return hone ka intezaar karti hai, to din 10^6 par ek saath 10^6 calls zinda hain. Har ek ek **stack frame** rakhti hai: apne parameters, apne local variables aur wapas kahan jaana hai.
 
 - Python default me lagbhag 1000 nested calls deta hai. 1001 din ki passbook par wo `RecursionError` ke saath ruk jaata hai: Runtime Error.
-- C++ me har frame kuch dasiyon bytes leta hai. 10^6 frames ko dasiyon MB chahiye, aur stack aksar 8 MB ka hota hai. Program segmentation fault se crash hota hai.
+- C++ me har frame kuch dasiyon bytes leta hai. 10^6 frames ko dasiyon MB chahiye, aur stack aksar 8 MB ka hota hai. Program aksar segmentation fault se crash hota hai, ya judge ko bas koi output nahi milta.
 - Java ka stack bhi seemit hai. Judge bada stack de sakta hai, par uspar bharosa nahi kar sakte.
 
 > **Note:** Recursion wo memory use karta hai jo tumne kabhi declare nahi ki. Recursion ki gehraai, calls ki ginti nahi, tay karti hai ki kitna stack chahiye. Loop saare 10^6 dinon ke liye wahi 2 variables use karta hai.

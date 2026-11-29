@@ -95,7 +95,7 @@ Ab is chapter ka design wala hissa. Hum 4 corners ko ek type `Rect` me rakhte ha
 - C++ me hum `struct` lete hain. Iske members default se public hote hain, jo data ke ek seedhe bundle ke liye theek hai. Methods `const` hain kyunki wo sirf padhte hain.
 - Java me `record` achha baithta hai: `record Rect(long x1, long y1, long x2, long y2)`. Java constructor aur getters khud likh deta hai, aur fields kabhi badal nahi sakte.
 
-> **Note:** C++ `struct` copy karne par chaaron 4 number copy hote hain, to copy badle to original nahi badalta. Java me `Rect b = a;` sirf reference copy karta hai: dono naam ek hi object ki taraf ishaara karte hain. Record share karna safe hai kyunki koi uske fields badal nahi sakta.
+> **Note:** C++ `struct` copy karne par saare 4 number copy hote hain, to copy badle to original nahi badalta. Java me `Rect b = a;` sirf reference copy karta hai: dono naam ek hi object ki taraf ishaara karte hain. Record share karna safe hai kyunki koi uske fields badal nahi sakta.
 
 Ab lalchane wala galat raasta. Har side `int` me aati hai, to tum corners `int` me rakh kar `long long area = (x2 - x1) * (y2 - y1);` likh sakte ho. **Lekin ye galat jawab deta hai!** Dono factor `int` hain, to guna 32 bit me hota hai aur `long long` tak pahunchne se pehle hi wrap ho jaata hai. Kamre (0, 0)–(46341, 46341) par ye negative number print karta hai. Ilaaj: fields 64-bit rakho (C++ me `long long`, Java me `long`), taaki har guna 64 bit me shuru ho.
 

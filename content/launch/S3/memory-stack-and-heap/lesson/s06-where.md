@@ -1,4 +1,4 @@
-A local array is part of the function's frame, so this puts 4 MB on the stack before `main` does anything:
+A local array is part of the function's frame, so this puts about 4 MB on the stack before `main` does anything:
 
 ```
 int main() {
@@ -7,7 +7,7 @@ int main() {
 }
 ```
 
-On a 1 MB stack it crashes at once. On an 8 MB stack it fits, but a `long long` array of the same length (8 MB) or an `int` array of 10^7 (40 MB) breaks even that. A big memory limit does not help: it is a separate number. Move the array off the stack, in 1 of 3 ways:
+On a 1 MB stack it crashes at once. On an 8 MB stack it fits, but a `long long` array of the same length (about 7.6 MB) leaves almost nothing, and an `int` array of 10^7 (about 38 MB) breaks it. A big memory limit does not help: it is a separate number. Move the array off the stack, in 1 of 3 ways:
 
 ```
 const int MAXN = 1000005;

@@ -86,7 +86,7 @@ That is O(n) time and O(1) extra memory.
 Now the tempting wrong turn. The definition is "balance after day k = balance after day k − 1 plus d_k", which reads like recursion. So you write a function `walk(i, balance)` that handles day `i` and then calls `walk(i + 1, ...)` for the rest. It is short and it works on Example 1. **But this gives the wrong answer!** Not a wrong number, but a crash. Every call waits for the next call to return, so on day 10^6 there are 10^6 calls alive at once. Each one keeps a **stack frame**: its parameters, its local variables and the place to return to.
 
 - Python allows about 1000 nested calls by default. On a passbook of 1001 days it stops with `RecursionError`: a Runtime Error.
-- In C++ each frame takes some tens of bytes. 10^6 frames need tens of MB, and the stack is usually 8 MB. The program crashes with a segmentation fault.
+- In C++ each frame takes some tens of bytes. 10^6 frames need tens of MB, and the stack is usually 8 MB. The program usually crashes with a segmentation fault, or the judge just sees no output.
 - Java's stack is also limited. A judge may give a large stack, but you can't count on it.
 
 > **Note:** Recursion uses memory you never declared. The depth of the recursion, not the number of calls, decides how much stack it needs. A loop uses the same 2 variables for all 10^6 days.

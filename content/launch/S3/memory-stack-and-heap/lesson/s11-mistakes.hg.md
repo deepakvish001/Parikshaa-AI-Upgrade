@@ -6,8 +6,8 @@
 
 **"Java me stack overflow nahi hota, kyunki sab heap par hai."** Objects heap par hain, par har call phir bhi frame push karti hai. 10^5 gehra recursion `StackOverflowError` de sakta hai.
 
-**"`ArrayList<Integer>` ka kharch `int[]` jitna hai."** Har value 4 ki jagah lagbhag 20 bytes: 10^7 values ke liye 40 MB ki jagah lagbhag 200 MB.
+**"`ArrayList<Integer>` ka kharch `int[]` jitna hai."** Har value 4 ki jagah lagbhag 20 bytes: 10^7 values ke liye 38 MB ki jagah lagbhag 191 MB.
 
-**"10^4 chhota hai, to 10^4 × 10^4 table chhoti hai."** Size guna hote hain: 10^8 cells, `int` me 400 MB.
+**"10^4 chhota hai, to 10^4 × 10^4 table chhoti hai."** Size guna hote hain: 10^8 cells, `int` me lagbhag 382 MB.
 
 **"Chhote input par crash matlab logic galat hai."** Shayad, par pehle bada local array dhoondho.

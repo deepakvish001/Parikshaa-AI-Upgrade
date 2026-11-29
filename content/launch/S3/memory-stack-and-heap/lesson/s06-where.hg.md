@@ -1,4 +1,4 @@
-Local array function ke frame ka hissa hai, to ye `main` ke kuch karne se pehle hi stack par 4 MB rakh deta hai:
+Local array function ke frame ka hissa hai, to ye `main` ke kuch karne se pehle hi stack par lagbhag 4 MB rakh deta hai:
 
 ```
 int main() {
@@ -7,7 +7,7 @@ int main() {
 }
 ```
 
-1 MB stack par ye turant crash hota hai. 8 MB stack par fit hota hai, par usi lambai ka `long long` array (8 MB) ya 10^7 ka `int` array (40 MB) use bhi tod deta hai. Badi memory limit madad nahi karti: wo alag number hai. Array ko stack se hatao, 3 me se 1 tareeke se:
+1 MB stack par ye turant crash hota hai. 8 MB stack par fit hota hai, par usi lambai ka `long long` array (lagbhag 7.6 MB) lagbhag kuch nahi chhodta, aur 10^7 ka `int` array (lagbhag 38 MB) use tod deta hai. Badi memory limit madad nahi karti: wo alag number hai. Array ko stack se hatao, 3 me se 1 tareeke se:
 
 ```
 const int MAXN = 1000005;

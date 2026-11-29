@@ -6,8 +6,8 @@
 
 **"Java has no stack overflow, because everything is on the heap."** Objects are, but every call still pushes a frame. A recursion 10^5 deep can throw `StackOverflowError`.
 
-**"`ArrayList<Integer>` costs the same as `int[]`."** About 20 bytes per value instead of 4: for 10^7 values, about 200 MB instead of 40 MB.
+**"`ArrayList<Integer>` costs the same as `int[]`."** About 20 bytes per value instead of 4: for 10^7 values, about 191 MB instead of 38 MB.
 
-**"10^4 is small, so a 10^4 × 10^4 table is small."** The sizes multiply: 10^8 cells, 400 MB as `int`.
+**"10^4 is small, so a 10^4 × 10^4 table is small."** The sizes multiply: 10^8 cells, about 382 MB as `int`.
 
 **"A crash on a tiny input means my logic is wrong."** Maybe, but look first for a big local array.
