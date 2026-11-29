@@ -254,7 +254,7 @@ describe("the validator's sandbox (plan P02a, D28)", () => {
         child.stderr.on("data", (d) => (stderr += d));
         child.on("exit", (status) => done({ status, stdout, stderr }));
       });
-      expect(run.stderr).toContain(`running the bundle's code in the runner at http://127.0.0.1:${port}`);
+      expect(run.stderr).toContain(`running the bundle's code on the runner at http://127.0.0.1:${port}`);
       expect(JSON.parse(run.stdout).items[0].stats.solver).toBe("ok");
       expect(run.status).toBe(0);
     } finally {

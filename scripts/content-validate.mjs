@@ -248,7 +248,7 @@ export class Runner {
    * @param stop   ends the runner, if this process started it
    * @param where  what the code runs in, for the report's first line
    */
-  constructor(send, stop = () => undefined, where = "a runner") {
+  constructor(send, stop = () => undefined, where = "on a runner") {
     this.send = send;
     this.stop = stop;
     this.where = where;
@@ -266,7 +266,7 @@ export class Runner {
         return { status: res.status, text: await res.text() };
       },
       () => undefined,
-      `the runner at ${base}`,
+      `on the runner at ${base}`,
     );
   }
 
@@ -293,7 +293,7 @@ export class Runner {
       try {
         if ((await fetch(`${url}/health`)).ok) {
           const runner = Runner.http(url, token);
-          return new Runner(runner.send, stop, "this machine, without a sandbox (--unsafe-local)");
+          return new Runner(runner.send, stop, "on this machine, without a sandbox (--unsafe-local)");
         }
       } catch {
         /* not up yet */
@@ -542,7 +542,7 @@ async function dockerRunner(sandbox, image, log) {
       waiting.set(id, { ok, fail: reject });
       relay.stdin.write(`${JSON.stringify({ id, body })}\n`);
     });
-  return new Runner(send, stop, `the runner image ${tag} in Docker, ${sandbox.gvisor ? "under gVisor" : "without gVisor (unprivileged, no capabilities)"}, with no network`);
+  return new Runner(send, stop, `in the runner image ${tag} in Docker, ${sandbox.gvisor ? "under gVisor" : "without gVisor (unprivileged, no capabilities)"}, with no network`);
 }
 
 /** How many items have code to run, and the runner to run it on: the sandbox unless --unsafe-local or --runner-url. */
@@ -1042,7 +1042,7 @@ export async function validate(paths, options = {}) {
     const needsRunner = options.unsafeLocal ? withCode.some((r) => r.type !== "mcq" && !(r.type === "system-design" && items[reports.indexOf(r)].item.kata === undefined)) : withCode.length > 0;
     if (options.unsafeLocal && !needsRunner && withCode.length > 0) log("WARNING: --unsafe-local: the answer solvers run on this machine's python3, without a sandbox.");
     const runner = needsRunner ? await startRunner(options, withCode.length, log) : null;
-    if (runner !== null) log(`running the bundle's code in ${runner.where}`);
+    if (runner !== null) log(`running the bundle's code ${runner.where}`);
     try {
       for (const report of runnable) {
         const item = items[reports.indexOf(report)].item;
