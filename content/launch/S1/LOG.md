@@ -2,7 +2,7 @@
 
 **Status (29 Nov 2026, in progress):** lessons written and validated (PASS, parity 0 errors) for chapters 6–12:
 variables-and-data-types, reading-input, arithmetic-operators, overflow-and-big-numbers, casting-and-math-functions,
-dohraao-variables-io, if-else-basics. Problems: 44 / 285 (chapters 6–8 done). Lessons are committed
+dohraao-variables-io, if-else-basics. Problems: 56 / 285 (chapters 6–8 and 10 done; 9 in review). Lessons are committed
 ahead of their problems, so a new session does not lose them; a chapter row is ✅ only when its problems are in too.
 
 ## Chapters
@@ -13,7 +13,7 @@ ahead of their problems, so a new session does not lose them; a chapter row is �
 | 7 | `reading-input` | ✅ ~1,760 words, 7 MCQ, 5 examples, 2 hands-on (learner writes the reads) | 14 / 14 (A 4, B 6, C 3, D 1) | PASS 15/15 | 0 | Starters are empty shells: the learner writes the reads |
 | 8 | `arithmetic-operators` | ✅ ~1,790 words, 8 MCQ | 16 / 16 (A 5, B 6, C 3, D 2) | PASS 17/17 | 0 | |
 | 9 | `overflow-and-big-numbers` | ✅ ~1,520 words (under the 1,800 target), 8 MCQ | 0 / 14 | lesson PASS | 0 | Expand later |
-| 10 | `casting-and-math-functions` | ✅ ~1,760 words, 7 MCQ | 0 / 12 | lesson PASS | 0 | |
+| 10 | `casting-and-math-functions` | ✅ ~1,760 words, 7 MCQ | 12 / 12 (A 4, B 5, C 2, D 1) | PASS 13/13 | 0 | Decimal answers: validators reject exact rounding ties with integer checks |
 | 11 | `dohraao-variables-io` | ✅ ~1,350 words, 6 MCQ, 3 mixed examples | 0 / 14 | lesson PASS | 0 | |
 | 12 | `if-else-basics` | ✅ ~1,430 words (under the 1,800 target), 8 MCQ | 0 / 18 | lesson PASS | 0 | Expand later |
 | 13 | `logical-operators` | ✅ ~1,550 words (under 1,700), 7 MCQ, leap-year dry run, 2 hands-on | 0 / 14 | lesson PASS | 0 | |
@@ -33,6 +33,12 @@ ahead of their problems, so a new session does not lose them; a chapter row is �
   - Where C++ reads a value too big for `int`, `cin` fails quietly and sets the value to 2147483647. Every later read is then skipped. The program still ends normally, so the verdict is WA, while Java's `nextInt()` gives RE. The editorials explain both.
   - In `exchange-house-captains` and `train-coach-reverse`, printing the values in a different order without swapping also passes. The editorials say so and explain why the swap still matters.
   - Some editorials mention subtraction in follow-ups and side notes. Subtraction is formally taught in the next chapter.
+
+- `casting-and-math-functions`:
+  - `smaller-and-larger`: with bounds ±10^9 the `(a + b ± |a − b|) / 2` trick cannot overflow `int`, so the wrong solution there is the integer `/ 2` cut on odd sums instead of an overflow one.
+  - The C references for `smaller-and-larger` and `temperature-change-abs` use `a < b ? a : b` (C has no `min` for `int`); a code comment says it is a short `if`.
+  - `perfect-square-side`: the Java `nextInt` wrong solution expects RE (parse error), not WA.
+  - `floor-division-negatives` and `minutes-rounded-hours`: `int` is safe for every allowed input, so there is no overflow test; the editorials say why.
 
 - `reading-input`:
   - I fixed `constraints_structured` entries that used `int32` or `min_length`/`max_length`. For a string, `min`/`max` now mean its length, and the `note` says so.

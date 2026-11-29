@@ -97,7 +97,7 @@ Check these before you submit:
 
 Let us dry-run the code on the sample `135`.
 
-[[visual:solar-hours-dry-run]]
+[[visual:wind-hours-dry-run]]
 
 | Step | m | shifted | h |
 |---|---|---|---|

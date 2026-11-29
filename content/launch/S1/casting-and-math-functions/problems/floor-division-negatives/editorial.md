@@ -101,7 +101,7 @@ Check these before you submit:
 
 Let us dry-run the code on the sample `-7 2`.
 
-[[visual:kota-slot-dry-run]]
+[[visual:prayagraj-slot-dry-run]]
 
 | Step | a | b | r | q |
 |---|---|---|---|---|

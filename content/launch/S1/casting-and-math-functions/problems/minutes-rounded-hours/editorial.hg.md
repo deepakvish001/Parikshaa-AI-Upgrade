@@ -97,7 +97,7 @@ Submit se pehle ye check karo:
 
 Chalo code ko sample `135` par dry-run karte hain.
 
-[[visual:solar-hours-dry-run]]
+[[visual:wind-hours-dry-run]]
 
 | Step | m | shifted | h |
 |---|---|---|---|

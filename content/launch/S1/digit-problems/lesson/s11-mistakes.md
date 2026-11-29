@@ -1,0 +1,8 @@
+- **Forgetting n = 0.** 0 has one digit, and in any base it is `0`.
+- **Using `n` after the loop.** It is 0 by then. Copy it first.
+- **Keeping `rev` in an `int`.** Fine for 9071, wrong for 1000000009.
+- **Mixing up the reverse step.** Shift first (`rev * 10`), then add the digit.
+- **Expecting zeros to survive.** As a number, the reverse of 1200 is 21.
+- **Printing remainders in the order they come out:** 13 would print as `1011`, not `1101`.
+- **Using `pow` for Armstrong.** A `double` like 124.99999 becomes 124 in an `int`. Multiply in a loop.
+- **Printing hex digits as numbers:** 250 would show as `1510`, not `FA`.

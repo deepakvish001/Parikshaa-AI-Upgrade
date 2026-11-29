@@ -1,0 +1,929 @@
+{
+  "schema": "parikshaa.content/lesson@1",
+  "slug": "digit-problems",
+  "version": 1,
+  "title": "Digit problems: reverse, sum, palindrome and base change",
+  "tier": "public",
+  "text_language": "en",
+  "course": "dsa",
+  "difficulty": "easy",
+  "tags": {
+    "topics": [
+      "loops",
+      "math"
+    ],
+    "patterns": [
+      "digit-extraction",
+      "number-reversal",
+      "base-conversion"
+    ],
+    "extra": [
+      "palindrome-number",
+      "armstrong-number",
+      "s1"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team (lane C1)",
+    "generated_with": "ai",
+    "tool": "AI coding assistant in the Parikshaa repository",
+    "originality": "Written for Parikshaa: our own text, examples, code, quiz and explanations; nothing copied from any site, book or course.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Doing things again and again: loops",
+      "position": 47
+    }
+  ],
+  "est_minutes": 81,
+  "prerequisites": [
+    "while-loop"
+  ],
+  "outcomes": [
+    "can take digits out with % 10 and / 10 to count them, add them and find the biggest",
+    "can reverse a number in 64 bits and check a palindrome",
+    "can check Armstrong and perfect numbers",
+    "can handle n = 0, overflow and negative remainders",
+    "can change a number from decimal to binary, octal or hex by repeated division, and back"
+  ],
+  "sections": [
+    {
+      "kind": "why",
+      "heading": "Why this matters",
+      "body": {
+        "$file": "s01-why.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "The digit-taking pattern",
+      "body": {
+        "$file": "s02-digit-pattern.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;                    // n >= 0\n    int count = 0, sum = 0, biggest = 0;\n    if (n == 0) count = 1;       // 0 has one digit\n    while (n > 0) {\n        int d = n % 10;          // the last digit\n        count++;\n        sum += d;\n        if (d > biggest) biggest = d;\n        n /= 10;                 // drop it\n    }\n    cout << count << \" \" << sum << \" \" << biggest << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "stdin": "40719\n",
+          "expected_output": "5 21 9\n",
+          "caption": "Example 1, C++: count, sum and biggest digit in one loop."
+        },
+        {
+          "lang": "java",
+          "src": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        In in = new In();\n        int n = in.nextInt();        // n >= 0\n        int count = 0, sum = 0, biggest = 0;\n        if (n == 0) count = 1;       // 0 has one digit\n        while (n > 0) {\n            int d = n % 10;          // the last digit\n            count++;\n            sum += d;\n            if (d > biggest) biggest = d;\n            n /= 10;                 // drop it\n        }\n        System.out.println(count + \" \" + sum + \" \" + biggest);\n    }\n}\n\n// Reads numbers and words from the input. You do not need to change it.\nclass In {\n    private final BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    private StringTokenizer st = new StringTokenizer(\"\");\n\n    String next() {\n        try {\n            while (!st.hasMoreTokens()) {\n                String line = br.readLine();\n                if (line == null) return null;\n                st = new StringTokenizer(line);\n            }\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n        return st.nextToken();\n    }\n\n    // The rest of the current line (or the next line, if this one is used up).\n    String nextLine() {\n        try {\n            if (st.hasMoreTokens()) {\n                String rest = st.nextToken(\"\\n\").trim();\n                st = new StringTokenizer(\"\");\n                return rest;\n            }\n            return br.readLine();\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n    }\n\n    int nextInt() { return Integer.parseInt(next()); }\n    long nextLong() { return Long.parseLong(next()); }\n    double nextDouble() { return Double.parseDouble(next()); }\n}\n",
+          "runnable": true,
+          "stdin": "40719\n",
+          "expected_output": "5 21 9\n",
+          "caption": "Example 1, Java."
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Reversing a number",
+      "body": {
+        "$file": "s03-reverse.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;                    // n >= 0\n    long long rev = 0;           // 64 bits: the reverse may not fit in an int\n    while (n > 0) {\n        rev = rev * 10 + n % 10; // make room, then add the last digit\n        n /= 10;\n    }\n    cout << rev << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "stdin": "9071\n",
+          "expected_output": "1709\n",
+          "caption": "Example 2, C++: reversing a number."
+        },
+        {
+          "lang": "java",
+          "src": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        In in = new In();\n        int n = in.nextInt();        // n >= 0\n        long rev = 0;                // 64 bits: the reverse may not fit in an int\n        while (n > 0) {\n            rev = rev * 10 + n % 10; // make room, then add the last digit\n            n /= 10;\n        }\n        System.out.println(rev);\n    }\n}\n\n// Reads numbers and words from the input. You do not need to change it.\nclass In {\n    private final BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    private StringTokenizer st = new StringTokenizer(\"\");\n\n    String next() {\n        try {\n            while (!st.hasMoreTokens()) {\n                String line = br.readLine();\n                if (line == null) return null;\n                st = new StringTokenizer(line);\n            }\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n        return st.nextToken();\n    }\n\n    // The rest of the current line (or the next line, if this one is used up).\n    String nextLine() {\n        try {\n            if (st.hasMoreTokens()) {\n                String rest = st.nextToken(\"\\n\").trim();\n                st = new StringTokenizer(\"\");\n                return rest;\n            }\n            return br.readLine();\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n    }\n\n    int nextInt() { return Integer.parseInt(next()); }\n    long nextLong() { return Long.parseLong(next()); }\n    double nextDouble() { return Double.parseDouble(next()); }\n}\n",
+          "runnable": true,
+          "stdin": "9071\n",
+          "expected_output": "1709\n",
+          "caption": "Example 2, Java."
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Properties of a number",
+      "body": {
+        "$file": "s04-number-checks.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;                    // n >= 1\n\n    // pass 1: count the digits (on a copy)\n    int k = 0;\n    int t = n;\n    while (t > 0) {\n        k++;\n        t /= 10;\n    }\n\n    // pass 2: add each digit to the power k\n    long long total = 0;\n    t = n;\n    while (t > 0) {\n        int d = t % 10;\n        long long power = 1;\n        for (int i = 1; i <= k; i++) power *= d;\n        total += power;\n        t /= 10;\n    }\n    if (total == n) cout << \"armstrong YES\\n\";\n    else cout << \"armstrong NO\\n\";\n\n    // perfect: the divisors smaller than n add up to n\n    long long divSum = 0;\n    for (int i = 1; i < n; i++) {\n        if (n % i == 0) divSum += i;\n    }\n    if (divSum == n) cout << \"perfect YES\\n\";\n    else cout << \"perfect NO\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "stdin": "153\n",
+          "expected_output": "armstrong YES\nperfect NO\n",
+          "caption": "Example 3, C++: Armstrong and perfect checks."
+        },
+        {
+          "lang": "java",
+          "src": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        In in = new In();\n        int n = in.nextInt();        // n >= 1\n\n        // pass 1: count the digits (on a copy)\n        int k = 0;\n        int t = n;\n        while (t > 0) {\n            k++;\n            t /= 10;\n        }\n\n        // pass 2: add each digit to the power k\n        long total = 0;\n        t = n;\n        while (t > 0) {\n            int d = t % 10;\n            long power = 1;\n            for (int i = 1; i <= k; i++) power *= d;\n            total += power;\n            t /= 10;\n        }\n        if (total == n) System.out.println(\"armstrong YES\");\n        else System.out.println(\"armstrong NO\");\n\n        // perfect: the divisors smaller than n add up to n\n        long divSum = 0;\n        for (int i = 1; i < n; i++) {\n            if (n % i == 0) divSum += i;\n        }\n        if (divSum == n) System.out.println(\"perfect YES\");\n        else System.out.println(\"perfect NO\");\n    }\n}\n\n// Reads numbers and words from the input. You do not need to change it.\nclass In {\n    private final BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    private StringTokenizer st = new StringTokenizer(\"\");\n\n    String next() {\n        try {\n            while (!st.hasMoreTokens()) {\n                String line = br.readLine();\n                if (line == null) return null;\n                st = new StringTokenizer(line);\n            }\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n        return st.nextToken();\n    }\n\n    // The rest of the current line (or the next line, if this one is used up).\n    String nextLine() {\n        try {\n            if (st.hasMoreTokens()) {\n                String rest = st.nextToken(\"\\n\").trim();\n                st = new StringTokenizer(\"\");\n                return rest;\n            }\n            return br.readLine();\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n    }\n\n    int nextInt() { return Integer.parseInt(next()); }\n    long nextLong() { return Long.parseLong(next()); }\n    double nextDouble() { return Double.parseDouble(next()); }\n}\n",
+          "runnable": true,
+          "stdin": "153\n",
+          "expected_output": "armstrong YES\nperfect NO\n",
+          "caption": "Example 3, Java."
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Changing the base: decimal ↔ binary, octal, hex",
+      "body": {
+        "$file": "s05-base-change.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <iostream>\nusing namespace std;\n\nint main() {\n    long long n;\n    int b;\n    cin >> n >> b;               // n >= 0, b from 2 to 16\n    long long p = 1;\n    while (p * b <= n) p *= b;   // the biggest place value that is <= n\n    while (p > 0) {\n        long long d = n / p;     // the digit at this place\n        if (d < 10) cout << d;\n        else cout << (char)('A' + d - 10);\n        n = n % p;               // what is left for the places to the right\n        p = p / b;               // move one place right\n    }\n    cout << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "stdin": "250 16\n",
+          "expected_output": "FA\n",
+          "caption": "Example 4, C++: decimal to base b, biggest place first."
+        },
+        {
+          "lang": "java",
+          "src": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        In in = new In();\n        long n = in.nextLong();      // n >= 0\n        int b = in.nextInt();        // b from 2 to 16\n        long p = 1;\n        while (p * b <= n) p *= b;   // the biggest place value that is <= n\n        while (p > 0) {\n            long d = n / p;          // the digit at this place\n            if (d < 10) System.out.print(d);\n            else System.out.print((char) ('A' + d - 10));\n            n = n % p;               // what is left for the places to the right\n            p = p / b;               // move one place right\n        }\n        System.out.println();\n    }\n}\n\n// Reads numbers and words from the input. You do not need to change it.\nclass In {\n    private final BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    private StringTokenizer st = new StringTokenizer(\"\");\n\n    String next() {\n        try {\n            while (!st.hasMoreTokens()) {\n                String line = br.readLine();\n                if (line == null) return null;\n                st = new StringTokenizer(line);\n            }\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n        return st.nextToken();\n    }\n\n    // The rest of the current line (or the next line, if this one is used up).\n    String nextLine() {\n        try {\n            if (st.hasMoreTokens()) {\n                String rest = st.nextToken(\"\\n\").trim();\n                st = new StringTokenizer(\"\");\n                return rest;\n            }\n            return br.readLine();\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n    }\n\n    int nextInt() { return Integer.parseInt(next()); }\n    long nextLong() { return Long.parseLong(next()); }\n    double nextDouble() { return Double.parseDouble(next()); }\n}\n",
+          "runnable": true,
+          "stdin": "250 16\n",
+          "expected_output": "FA\n",
+          "caption": "Example 4, Java."
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Overflow and the n = 0 edge case",
+      "body": {
+        "$file": "s06-edge-cases.md"
+      }
+    },
+    {
+      "kind": "example",
+      "heading": "Worked examples (C++ and Java)",
+      "body": {
+        "$file": "s07-examples.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "Dry run: step by step (visual)",
+      "body": {
+        "$file": "s08-dry-run.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;                    // n >= 0\n    int original = n;            // keep a copy: the loop destroys n\n    long long rev = 0;\n    while (n > 0) {\n        rev = rev * 10 + n % 10;\n        n /= 10;\n    }\n    if (rev == original) cout << \"YES\\n\";\n    else cout << \"NO\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "stdin": "1221\n",
+          "expected_output": "YES\n",
+          "caption": "Example 5, C++: is the number a palindrome?"
+        },
+        {
+          "lang": "java",
+          "src": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        In in = new In();\n        int n = in.nextInt();        // n >= 0\n        int original = n;            // keep a copy: the loop destroys n\n        long rev = 0;\n        while (n > 0) {\n            rev = rev * 10 + n % 10;\n            n /= 10;\n        }\n        if (rev == original) System.out.println(\"YES\");\n        else System.out.println(\"NO\");\n    }\n}\n\n// Reads numbers and words from the input. You do not need to change it.\nclass In {\n    private final BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    private StringTokenizer st = new StringTokenizer(\"\");\n\n    String next() {\n        try {\n            while (!st.hasMoreTokens()) {\n                String line = br.readLine();\n                if (line == null) return null;\n                st = new StringTokenizer(line);\n            }\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n        return st.nextToken();\n    }\n\n    // The rest of the current line (or the next line, if this one is used up).\n    String nextLine() {\n        try {\n            if (st.hasMoreTokens()) {\n                String rest = st.nextToken(\"\\n\").trim();\n                st = new StringTokenizer(\"\");\n                return rest;\n            }\n            return br.readLine();\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n    }\n\n    int nextInt() { return Integer.parseInt(next()); }\n    long nextLong() { return Long.parseLong(next()); }\n    double nextDouble() { return Double.parseDouble(next()); }\n}\n",
+          "runnable": true,
+          "stdin": "1221\n",
+          "expected_output": "YES\n",
+          "caption": "Example 5, Java."
+        }
+      ],
+      "visual": {
+        "id": "palindrome-dry-run",
+        "kind": "dry-run",
+        "alt": "Dry run of the palindrome check for 1221: rev grows 1, 12, 122, 1221 while n shrinks 122, 12, 1, 0; rev equals the copy 1221, so YES is printed.",
+        "data": {
+          "schema": "parikshaa.visual/frames@1",
+          "layers": [
+            {
+              "id": "vars",
+              "layer": "vars",
+              "label": "variables"
+            },
+            {
+              "id": "out",
+              "layer": "output",
+              "label": "output"
+            }
+          ],
+          "frames": [
+            {
+              "step": "start",
+              "caption": "n = 1221. original = 1221 is the copy. rev = 0.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 1221
+                    },
+                    {
+                      "name": "original",
+                      "v": 1221
+                    },
+                    {
+                      "name": "rev",
+                      "v": 0
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "round 1",
+              "caption": "Last digit 1. rev = 0 * 10 + 1 = 1. n = 122.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 122
+                    },
+                    {
+                      "name": "original",
+                      "v": 1221
+                    },
+                    {
+                      "name": "rev",
+                      "v": 1
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "round 2",
+              "caption": "Last digit 2. rev = 1 * 10 + 2 = 12. n = 12.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 12
+                    },
+                    {
+                      "name": "original",
+                      "v": 1221
+                    },
+                    {
+                      "name": "rev",
+                      "v": 12
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "round 3",
+              "caption": "Last digit 2. rev = 12 * 10 + 2 = 122. n = 1.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 1
+                    },
+                    {
+                      "name": "original",
+                      "v": 1221
+                    },
+                    {
+                      "name": "rev",
+                      "v": 122
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "round 4",
+              "caption": "Last digit 1. rev = 122 * 10 + 1 = 1221. n = 0.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 0
+                    },
+                    {
+                      "name": "original",
+                      "v": 1221
+                    },
+                    {
+                      "name": "rev",
+                      "v": 1221
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "check",
+              "caption": "n > 0 is false: the loop stops. n is 0 now, so we compare with original, not n.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 0
+                    },
+                    {
+                      "name": "original",
+                      "v": 1221
+                    },
+                    {
+                      "name": "rev",
+                      "v": 1221
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "print",
+              "caption": "rev = 1221 equals original = 1221, so print YES.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 0
+                    },
+                    {
+                      "name": "original",
+                      "v": 1221
+                    },
+                    {
+                      "name": "rev",
+                      "v": 1221
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "YES"
+                  ]
+                }
+              }
+            }
+          ],
+          "check": {
+            "code": "7/0"
+          }
+        }
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "Try it yourself (hands-on)",
+      "body": {
+        "$file": "s09-hands-on.md"
+      }
+    },
+    {
+      "kind": "note",
+      "heading": "C++ and Java: what is different",
+      "body": {
+        "$file": "s10-cpp-java.md"
+      }
+    },
+    {
+      "kind": "misconception",
+      "heading": "Common mistakes and wrong beliefs",
+      "body": {
+        "$file": "s11-mistakes.md"
+      }
+    },
+    {
+      "kind": "interview",
+      "heading": "How interviews ask about this",
+      "body": {
+        "$file": "s12-interview.md"
+      },
+      "qa": [
+        {
+          "q": "Reverse an integer. What can go wrong?",
+          "a": "The reverse may not fit: 1000000009 becomes 9000000001, above the `int` limit. I build it in 64 bits and say what happens to zeros at the end (1200 gives 21), to 0, and to negatives."
+        },
+        {
+          "q": "How do you check a palindrome number without a string?",
+          "a": "Copy it, reverse it with `rev = rev * 10 + n % 10` and `n /= 10`, and compare with the copy. One round per digit."
+        },
+        {
+          "q": "Convert 45 to binary by hand.",
+          "a": "Divide by 2 and note the remainders: 45 → 22 r 1, 22 → 11 r 0, 11 → 5 r 1, 5 → 2 r 1, 2 → 1 r 0, 1 → 0 r 1. Read from the last: 101101 (32 + 8 + 4 + 1 = 45)."
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "heading": "Summary and revision card",
+      "body": {
+        "$file": "s13-summary.md"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "What does `n % 10` give for n = 5083?",
+      "options": [
+        "508",
+        "3",
+        "5",
+        "8"
+      ],
+      "correct": 1,
+      "explanation": "The remainder after dividing by 10 is the last digit, 3. `n / 10` would give 508."
+    },
+    {
+      "stem": "With n = 3906 and s = 0, what is s after `while (n > 0) { s += n % 10; n /= 10; }`?",
+      "options": [
+        "18",
+        "3906",
+        "6",
+        "9"
+      ],
+      "correct": 0,
+      "explanation": "It adds the digits 6, 0, 9, 3: 6 + 0 + 9 + 3 = 18."
+    },
+    {
+      "stem": "What is the reverse of 4500 with `rev = rev * 10 + n % 10`?",
+      "options": [
+        "0054",
+        "54",
+        "5400",
+        "45"
+      ],
+      "correct": 1,
+      "explanation": "The rounds give rev = 0, 0, 5, 54. A number has no leading zeros, so it is 54."
+    },
+    {
+      "stem": "A digit-count loop prints 0 for the input 0. Why?",
+      "options": [
+        "`n % 10` does not work for 0",
+        "The condition `n > 0` is false at once, so the loop never runs",
+        "0 really has no digits",
+        "Dividing 0 by 10 is an error"
+      ],
+      "correct": 1,
+      "explanation": "The loop runs zero times, so the count stays 0. Add `if (n == 0) count = 1;` before it."
+    },
+    {
+      "stem": "Which of these is an Armstrong number?",
+      "options": [
+        "370",
+        "100",
+        "200",
+        "123"
+      ],
+      "correct": 0,
+      "explanation": "370 has 3 digits: 27 + 343 + 0 = 370. For 123: 1 + 8 + 27 = 36, not 123."
+    },
+    {
+      "stem": "What is 26 in binary?",
+      "options": [
+        "11010",
+        "10110",
+        "01011",
+        "11001"
+      ],
+      "correct": 0,
+      "explanation": "26 → 13 r 0, 13 → 6 r 1, 6 → 3 r 0, 3 → 1 r 1, 1 → 0 r 1. Read from the last: 11010, which is 16 + 8 + 2."
+    },
+    {
+      "stem": "In Java, the reverse of 1000000009 is built in an `int`. What do you get?",
+      "options": [
+        "9000000001",
+        "An exception that stops the program",
+        "A wrong number, because the value wraps around",
+        "0"
+      ],
+      "correct": 2,
+      "explanation": "9000000001 is bigger than `Integer.MAX_VALUE` (2147483647). Java does not stop; it wraps around. Keep the reverse in a `long`."
+    }
+  ],
+  "hands_on": [
+    {
+      "id": "binary-to-decimal-cpp",
+      "title": "Binary back to decimal (C++)",
+      "task": "The input is one binary number `n`, written as an ordinary integer with only the digits 0 and 1 (at most 10 digits, no sign). Print its value in decimal. For `1101` print `13`; for `0` print `0`.",
+      "lang": "cpp",
+      "starter": "#include <iostream>\nusing namespace std;\n\nint main() {\n    long long n;\n    cin >> n;   // already read: only the digits 0 and 1, at most 10 of them\n\n    long long value = 0;\n    // write here: take the digits from the right with % 10 and / 10,\n    // and add digit * place to value, where place is 1, 2, 4, 8, ...\n\n    cout << value << \"\\n\";\n    return 0;\n}\n",
+      "solution": "#include <iostream>\nusing namespace std;\n\nint main() {\n    long long n;\n    cin >> n;   // already read: only the digits 0 and 1, at most 10 of them\n\n    long long value = 0;\n    long long place = 1;\n    while (n > 0) {\n        long long digit = n % 10;\n        value += digit * place;\n        place *= 2;\n        n /= 10;\n    }\n\n    cout << value << \"\\n\";\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "input": "1101\n",
+          "expected": "13\n",
+          "hidden": false
+        },
+        {
+          "id": "t2",
+          "input": "0\n",
+          "expected": "0\n",
+          "hidden": false
+        },
+        {
+          "id": "t3",
+          "input": "1\n",
+          "expected": "1\n",
+          "hidden": true
+        },
+        {
+          "id": "t4",
+          "input": "10\n",
+          "expected": "2\n",
+          "hidden": true
+        },
+        {
+          "id": "t5",
+          "input": "11111111\n",
+          "expected": "255\n",
+          "hidden": true
+        },
+        {
+          "id": "t6",
+          "input": "1000000000\n",
+          "expected": "512\n",
+          "hidden": true
+        },
+        {
+          "id": "t7",
+          "input": "1111111111\n",
+          "expected": "1023\n",
+          "hidden": true
+        },
+        {
+          "id": "t8",
+          "input": "101010\n",
+          "expected": "42\n",
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "binary-to-decimal-java",
+      "title": "Binary back to decimal (Java)",
+      "task": "The input is one binary number `n`, written as an ordinary integer with only the digits 0 and 1 (at most 10 digits, no sign). Print its value in decimal. For `1101` print `13`; for `0` print `0`.",
+      "lang": "java",
+      "starter": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        In in = new In();\n        long n = in.nextLong();   // already read: only the digits 0 and 1, at most 10 of them\n\n        long value = 0;\n        // write here: take the digits from the right with % 10 and / 10,\n        // and add digit * place to value, where place is 1, 2, 4, 8, ...\n\n        System.out.println(value);\n    }\n}\n\n// Reads numbers and words from the input. You do not need to change it.\nclass In {\n    private final BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    private StringTokenizer st = new StringTokenizer(\"\");\n\n    String next() {\n        try {\n            while (!st.hasMoreTokens()) {\n                String line = br.readLine();\n                if (line == null) return null;\n                st = new StringTokenizer(line);\n            }\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n        return st.nextToken();\n    }\n\n    // The rest of the current line (or the next line, if this one is used up).\n    String nextLine() {\n        try {\n            if (st.hasMoreTokens()) {\n                String rest = st.nextToken(\"\\n\").trim();\n                st = new StringTokenizer(\"\");\n                return rest;\n            }\n            return br.readLine();\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n    }\n\n    int nextInt() { return Integer.parseInt(next()); }\n    long nextLong() { return Long.parseLong(next()); }\n    double nextDouble() { return Double.parseDouble(next()); }\n}\n",
+      "solution": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        In in = new In();\n        long n = in.nextLong();   // already read: only the digits 0 and 1, at most 10 of them\n\n        long value = 0;\n        long place = 1;\n        while (n > 0) {\n            long digit = n % 10;\n            value += digit * place;\n            place *= 2;\n            n /= 10;\n        }\n\n        System.out.println(value);\n    }\n}\n\n// Reads numbers and words from the input. You do not need to change it.\nclass In {\n    private final BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    private StringTokenizer st = new StringTokenizer(\"\");\n\n    String next() {\n        try {\n            while (!st.hasMoreTokens()) {\n                String line = br.readLine();\n                if (line == null) return null;\n                st = new StringTokenizer(line);\n            }\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n        return st.nextToken();\n    }\n\n    // The rest of the current line (or the next line, if this one is used up).\n    String nextLine() {\n        try {\n            if (st.hasMoreTokens()) {\n                String rest = st.nextToken(\"\\n\").trim();\n                st = new StringTokenizer(\"\");\n                return rest;\n            }\n            return br.readLine();\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n    }\n\n    int nextInt() { return Integer.parseInt(next()); }\n    long nextLong() { return Long.parseLong(next()); }\n    double nextDouble() { return Double.parseDouble(next()); }\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "input": "1101\n",
+          "expected": "13\n",
+          "hidden": false
+        },
+        {
+          "id": "t2",
+          "input": "0\n",
+          "expected": "0\n",
+          "hidden": false
+        },
+        {
+          "id": "t3",
+          "input": "1\n",
+          "expected": "1\n",
+          "hidden": true
+        },
+        {
+          "id": "t4",
+          "input": "10\n",
+          "expected": "2\n",
+          "hidden": true
+        },
+        {
+          "id": "t5",
+          "input": "11111111\n",
+          "expected": "255\n",
+          "hidden": true
+        },
+        {
+          "id": "t6",
+          "input": "1000000000\n",
+          "expected": "512\n",
+          "hidden": true
+        },
+        {
+          "id": "t7",
+          "input": "1111111111\n",
+          "expected": "1023\n",
+          "hidden": true
+        },
+        {
+          "id": "t8",
+          "input": "101010\n",
+          "expected": "42\n",
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "revision_card": {
+    "front": "How do you take a number apart digit by digit, and what are the traps?",
+    "back": "Loop while n > 0: d = n % 10 is the last digit, n /= 10 drops it; digits come out right to left. Reverse: rev = rev * 10 + d in 64 bits. Base b: % b and / b give digits last-first, so print from the biggest place down, with 'A' + d - 10 for hex. Traps: n = 0 (count is 1), overflow of the reverse, using n after the loop."
+  },
+  "next": [
+    "break-continue-do-while"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Digits ka khel: ulta, jod, palindrome aur base badalna",
+      "outcomes": [
+        "% 10 aur / 10 se digits nikaal kar gin, jod aur sabse bada dhoondh sakta hai",
+        "64 bits me number ulta kar sakta hai aur palindrome jaanch sakta hai",
+        "Armstrong aur perfect numbers jaanch sakta hai",
+        "n = 0, overflow aur negative remainders sambhal sakta hai",
+        "bar-bar bhaag se number ko decimal se binary, octal ya hex me badal sakta hai, aur wapas"
+      ],
+      "sections": [
+        {
+          "heading": "Kyun zaroori hai",
+          "body": {
+            "$file": "s01-why.hg.md"
+          }
+        },
+        {
+          "heading": "Digit nikaalne ka pattern",
+          "body": {
+            "$file": "s02-digit-pattern.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Udaharan 1, C++: ek loop me ginti, jod aur sabse bada digit."
+            },
+            {
+              "caption": "Udaharan 1, Java."
+            }
+          ]
+        },
+        {
+          "heading": "Ulta number banana",
+          "body": {
+            "$file": "s03-reverse.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Udaharan 2, C++: number ulta karna."
+            },
+            {
+              "caption": "Udaharan 2, Java."
+            }
+          ]
+        },
+        {
+          "heading": "Number ke gun",
+          "body": {
+            "$file": "s04-number-checks.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Udaharan 3, C++: Armstrong aur perfect ki jaanch."
+            },
+            {
+              "caption": "Udaharan 3, Java."
+            }
+          ]
+        },
+        {
+          "heading": "Base badalna: decimal ↔ binary, octal, hex",
+          "body": {
+            "$file": "s05-base-change.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Udaharan 4, C++: decimal se base b, sabse badi jagah pehle."
+            },
+            {
+              "caption": "Udaharan 4, Java."
+            }
+          ]
+        },
+        {
+          "heading": "Overflow aur n = 0 ka edge case",
+          "body": {
+            "$file": "s06-edge-cases.hg.md"
+          }
+        },
+        {
+          "heading": "Hal kiye udaharan (C++ aur Java)",
+          "body": {
+            "$file": "s07-examples.hg.md"
+          }
+        },
+        {
+          "heading": "Dry run: kadam-kadam (visual)",
+          "body": {
+            "$file": "s08-dry-run.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Udaharan 5, C++: kya number palindrome hai?"
+            },
+            {
+              "caption": "Udaharan 5, Java."
+            }
+          ],
+          "visual": {
+            "id": "palindrome-dry-run",
+            "alt": "1221 ke palindrome check ka dry run: rev 1, 12, 122, 1221 badhta hai jabki n 122, 12, 1, 0 ghatta hai; rev copy 1221 ke barabar hai, isliye YES chhapta hai.",
+            "data": {
+              "layers": [
+                {
+                  "id": "vars",
+                  "label": "variables"
+                },
+                {
+                  "id": "out",
+                  "label": "output"
+                }
+              ],
+              "frames": [
+                {
+                  "caption": "n = 1221. original = 1221 copy hai. rev = 0."
+                },
+                {
+                  "caption": "Aakhri digit 1. rev = 0 * 10 + 1 = 1. n = 122."
+                },
+                {
+                  "caption": "Aakhri digit 2. rev = 1 * 10 + 2 = 12. n = 12."
+                },
+                {
+                  "caption": "Aakhri digit 2. rev = 12 * 10 + 2 = 122. n = 1."
+                },
+                {
+                  "caption": "Aakhri digit 1. rev = 122 * 10 + 1 = 1221. n = 0."
+                },
+                {
+                  "caption": "n > 0 jhooth: loop rukta hai. n ab 0 hai, isliye original se milate hain, n se nahi."
+                },
+                {
+                  "caption": "rev = 1221 aur original = 1221 barabar, isliye YES chhapo."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "heading": "Khud karo (hands-on)",
+          "body": {
+            "$file": "s09-hands-on.hg.md"
+          }
+        },
+        {
+          "heading": "C++ aur Java: kya alag hai",
+          "body": {
+            "$file": "s10-cpp-java.hg.md"
+          }
+        },
+        {
+          "heading": "Aam galtiyan aur galat-fehmiyan",
+          "body": {
+            "$file": "s11-mistakes.hg.md"
+          }
+        },
+        {
+          "heading": "Interview me kaise poocha jaata hai",
+          "body": {
+            "$file": "s12-interview.hg.md"
+          },
+          "qa": [
+            {
+              "q": "Ek integer ulta karo. Kya galat ho sakta hai?",
+              "a": "Ulta fit na ho: 1000000009 ban jaata hai 9000000001, `int` ki seema se upar. Main use 64 bits me banata hoon aur batata hoon ki aakhir ke zero (1200 se 21 milta hai), 0 aur negatives ka kya hota hai."
+            },
+            {
+              "q": "String ke bina palindrome number kaise jaanchoge?",
+              "a": "Copy karo, `rev = rev * 10 + n % 10` aur `n /= 10` se ulta karo, aur copy se milao. Har digit ka ek round."
+            },
+            {
+              "q": "45 ko haath se binary me badlo.",
+              "a": "2 se bhaag do aur remainders likho: 45 → 22 r 1, 22 → 11 r 0, 11 → 5 r 1, 5 → 2 r 1, 2 → 1 r 0, 1 → 0 r 1. Aakhri se padho: 101101 (32 + 8 + 4 + 1 = 45)."
+            }
+          ]
+        },
+        {
+          "heading": "Saar aur revision card",
+          "body": {
+            "$file": "s13-summary.hg.md"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "stem": "n = 5083 ke liye `n % 10` kya deta hai?",
+          "options": [
+            "508",
+            "3",
+            "5",
+            "8"
+          ],
+          "explanation": "10 se bhaag ke baad remainder aakhri digit hai, 3. `n / 10` 508 deta."
+        },
+        {
+          "stem": "n = 3906 aur s = 0 ke saath `while (n > 0) { s += n % 10; n /= 10; }` ke baad s kya hai?",
+          "options": [
+            "18",
+            "3906",
+            "6",
+            "9"
+          ],
+          "explanation": "Ye digits 6, 0, 9, 3 jodta hai: 6 + 0 + 9 + 3 = 18."
+        },
+        {
+          "stem": "`rev = rev * 10 + n % 10` se 4500 ka ulta kya hai?",
+          "options": [
+            "0054",
+            "54",
+            "5400",
+            "45"
+          ],
+          "explanation": "Rounds rev = 0, 0, 5, 54 dete hain. Number me aage zero nahi hote, isliye ye 54 hai."
+        },
+        {
+          "stem": "Digit ginne wala loop input 0 ke liye 0 chhaapta hai. Kyun?",
+          "options": [
+            "`n % 10` 0 ke liye kaam nahi karta",
+            "Shart `n > 0` turant jhooth hai, isliye loop kabhi nahi chalta",
+            "0 me sach me koi digit nahi",
+            "0 ko 10 se bhaag dena error hai"
+          ],
+          "explanation": "Loop zero baar chalta hai, isliye ginti 0 rehti hai. Usse pehle `if (n == 0) count = 1;` jodo."
+        },
+        {
+          "stem": "Inme se kaunsa Armstrong number hai?",
+          "options": [
+            "370",
+            "100",
+            "200",
+            "123"
+          ],
+          "explanation": "370 me 3 digits: 27 + 343 + 0 = 370. 123 ke liye: 1 + 8 + 27 = 36, 123 nahi."
+        },
+        {
+          "stem": "26 binary me kya hai?",
+          "options": [
+            "11010",
+            "10110",
+            "01011",
+            "11001"
+          ],
+          "explanation": "26 → 13 r 0, 13 → 6 r 1, 6 → 3 r 0, 3 → 1 r 1, 1 → 0 r 1. Aakhri se padho: 11010, jo 16 + 8 + 2 hai."
+        },
+        {
+          "stem": "Java me 1000000009 ka ulta `int` me banaya. Kya milega?",
+          "options": [
+            "9000000001",
+            "Exception jo program rok de",
+            "Galat number, kyunki value ghoom jaati hai",
+            "0"
+          ],
+          "explanation": "9000000001 `Integer.MAX_VALUE` (2147483647) se bada hai. Java rukta nahi; ghoom jaata hai. Ulta `long` me rakho."
+        }
+      ],
+      "hands_on": [
+        {
+          "id": "binary-to-decimal-cpp",
+          "title": "Binary se wapas decimal (C++)",
+          "task": "Input ek binary number `n` hai, aam integer ki tarah likha, sirf digits 0 aur 1 ke saath (zyada se zyada 10 digits, koi sign nahi). Uski decimal value chhaapo. `1101` ke liye `13` chhaapo; `0` ke liye `0` chhaapo."
+        },
+        {
+          "id": "binary-to-decimal-java",
+          "title": "Binary se wapas decimal (Java)",
+          "task": "Input ek binary number `n` hai, aam integer ki tarah likha, sirf digits 0 aur 1 ke saath (zyada se zyada 10 digits, koi sign nahi). Uski decimal value chhaapo. `1101` ke liye `13` chhaapo; `0` ke liye `0` chhaapo."
+        }
+      ],
+      "revision_card": {
+        "front": "Number ko digit-digit kaise todte ho, aur jaal kya hain?",
+        "back": "n > 0 rehne tak loop: d = n % 10 aakhri digit, n /= 10 use hatata hai; digits daayein se baayein nikalte hain. Ulta: 64 bits me rev = rev * 10 + d. Base b: % b aur / b digits aakhri-pehle dete hain, isliye sabse badi jagah se neeche chhaapo, hex ke liye 'A' + d - 10. Jaal: n = 0 (ginti 1), ulte ka overflow, loop ke baad n use karna."
+      }
+    }
+  }
+}

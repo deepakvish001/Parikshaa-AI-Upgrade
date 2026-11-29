@@ -101,7 +101,7 @@ Submit se pehle ye check karo:
 
 Chalo code ko sample `-7 2` par dry-run karte hain.
 
-[[visual:kota-slot-dry-run]]
+[[visual:prayagraj-slot-dry-run]]
 
 | Step | a | b | r | q |
 |---|---|---|---|---|

@@ -1,0 +1,6 @@
+- **"`break` saare loops se nikalta hai."** Ye sirf usi loop se nikalta hai jisme likha hai.
+- **"`break` `if` se nikalta hai."** `if` loop nahi hai. Loop ke andar `if` ke andar ka `break` loop khatam karta hai.
+- **`break` aur `continue` me gadbad.** `break` loop khatam karta hai; `continue` sirf ye round. Type karne se pehle zor se bolo.
+- **`while` loop me update se pehle `continue`.** Update chhoot jaata hai, variable kabhi nahi badalta, aur loop kabhi khatam nahi hota (TLE).
+- **Loop ke andar faisla karna.** "2 se nahi bantta, isliye prime" galat hai. Flag set karo, aur loop ke baad faisla karo.
+- **`do-while` me `while (condition)` ke baad semicolon nahi.** Ye compile error hai.
