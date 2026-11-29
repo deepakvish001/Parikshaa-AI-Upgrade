@@ -1,0 +1,214 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "update-stock-records",
+  "version": 1,
+  "title": "Update stock records",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["structs-and-classes", "arrays", "functions"], "patterns": ["record-type", "linear-search", "update-in-place"], "extra": ["pass-by-reference", "ignore-invalid"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kirana shop story, statement, tests, solutions and editorial; finding a record by a key and changing one field is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 39 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of items.\n\nEach of the next `n` lines has a code and an integer `qty`, separated by one space: one item, in shelf order.\n\nThe next line has one integer `m`: the number of updates.\n\nEach of the next `m` lines has a code and an integer `delta`, separated by one space: one update, in the order it happened.",
+  "output_format": "Print `n` lines, in the same order as the input. Line `k` has the code of item `k` and its final quantity, separated by one space.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `0 ≤ m ≤ 2000`\n- `0 ≤ qty ≤ 10^5`\n- `-10^5 ≤ delta ≤ 10^5`\n- Each code has 1 to 10 characters, each a capital letter `A`–`Z` or a digit `0`–`9`. The codes of the `n` items are all different, and every update uses one of them.",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 1000 },
+    { "name": "m", "type": "int", "min": 0, "max": 2000 },
+    { "name": "qty", "type": "int", "min": 0, "max": 100000 },
+    { "name": "delta", "type": "int", "min": -100000, "max": 100000 },
+    { "name": "code", "type": "string", "min": 1, "max": 10 }
+  ],
+  "statement_rules": {
+    "no_answer": "An update that would make a quantity negative is ignored: the quantity stays as it was. An update that makes it exactly 0 is applied.",
+    "output_when_empty": "With m = 0 there are no updates, so every item is printed with its starting quantity. All n items are always printed, even those that never changed."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-by-value.cpp" }, "expect": "WA", "why": "Takes the vector by value (no &), so every update changes a copy that is thrown away, and main prints the starting quantities." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-no-check.py" }, "expect": "WA", "why": "Adds every delta without the 'not below 0' check, so a quantity like 0 with -1 becomes -1 instead of staying 0." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-clamp-to-zero.java" }, "expect": "WA", "why": "Sets the quantity to 0 when an update would go below 0, instead of ignoring the update, so 5 with -7 gives 0 instead of 5." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "m", "qlo", "qhi", "dlo", "dhi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\nRICE 10\nDAL 4\nOIL 0\n4\nDAL -3\nOIL -1\nRICE 5\nDAL -2\n", "expected": "RICE 15\nDAL 1\nOIL 0\n", "explanation": "DAL goes 4 to 1. OIL would go 0 to -1, so that update is ignored. RICE goes 10 to 15. DAL would go 1 to -1, so that update is ignored too. The items are printed in shelf order." },
+        { "input": "2\nSOAP 5\nTEA 2\n3\nSOAP -5\nSOAP 3\nTEA -2\n", "expected": "SOAP 3\nTEA 0\n", "explanation": "SOAP goes 5 to exactly 0, which is allowed, and then 0 to 3. TEA goes 2 to exactly 0." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nX 0\n0\n", "note": "one item, no updates" },
+        { "input": "1\nPEN 3\n1\nPEN -4\n", "note": "the only update would go below 0 and is ignored" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\nA1 100000\nB2 0\n3\nA1 -100000\nB2 100000\nA1 -1\n", "note": "the biggest quantity and changes, down to exactly 0 and then one below" }
+      ],
+      "gen": "gen",
+      "args": [[101, 1000, 2000, 0, 100000, -100000, 100000], [102, 1000, 2000, 100000, 100000, 100000, 100000], [103, 1000, 0, 0, 100000, 0, 0]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\nRICE 10\nDAL 4\nOIL 0\n2\nOIL -1\nOIL 1\n", "note": "only the last item changes, after one ignored update" },
+        { "input": "1\nSALT 5\n1\nSALT 0\n", "note": "a change of 0" },
+        { "input": "2\nJAM 5\nTEA 3\n2\nJAM -7\nTEA -3\n", "note": "an update below 0 must keep 5, not set 0" },
+        { "input": "1\nGHEE 6\n4\nGHEE -2\nGHEE -4\nGHEE -1\nGHEE 2\n", "note": "many updates on one item, through exactly 0" },
+        { "input": "1\nMILK 2\n3\nMILK -5\nMILK 3\nMILK -5\n", "note": "an ignored update, then one that is allowed" },
+        { "input": "3\nA1B2C3D4E5 0\nZ 1\nQ9 8\n2\nQ9 -8\nA1B2C3D4E5 -1\n", "note": "a 10-character code at 0 ignores -1; Q9 drops to exactly 0" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 4, 6, 0, 10, -8, 8, "exact"], [2, 5, 10, 0, 5, -6, 3, "drain"], [3, 3, 8, 0, 20, -10, 10, "one"], [4, 6, 6, 0, 100, -50, 50], [5, 2, 9, 0, 3, -3, 3, "exact"], [6, 7, 5, 0, 1000, -1000, 1000, "long"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 1000, 2000, 0, 100000, -100000, 100000], [202, 1000, 2000, 0, 1000, -1000, 1000, "exact"], [203, 999, 2000, 0, 50, -100, 40, "drain"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 1000, 2000, 0, 100, -1000, 500, "drain"], [302, 1000, 2000, 0, 1000, -2000, 1000, "one"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\nZZZZZZZZZZ 100000\nY 0\n2\nZZZZZZZZZZ 100000\nZZZZZZZZZZ 100000\n", "note": "the longest code grows to 300000" }
+      ],
+      "gen": "gen",
+      "args": [[401, 1000, 2000, 50000, 100000, 0, 100000, "long"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "One update touches one item. How do you find the item whose code matches? Walk the list and compare stock[i].code with the code.",
+    "When you find it, compute newQty = stock[i].qty + delta first. Only if newQty >= 0 do you store it back with stock[i].qty = newQty; otherwise do nothing.",
+    "In C++ the parameter must be vector<Item>& stock. Without the &, the function changes a copy and main never sees it. In Java an Item[] already shares the objects with main."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · m)", "space": "O(n)", "summary": "Keep two plain lists, codes and quantities, and find each update's code with a search on the code list. Correct, but the two lists can drift apart, which the record avoids." },
+    { "name": "optimal", "time": "O(n · m)", "space": "O(1) extra", "summary": "applyUpdate takes the list by reference, walks it to the item with the matching code, computes qty + delta, and stores it only when it is not below 0. With n ≤ 1000 and m ≤ 2000 the scan per update is fast enough." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "stock-update-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: DAL goes from 4 to 1, the OIL update is ignored because 0 - 1 is below 0, RICE goes to 15, the second DAL update is ignored, and the three items are printed in shelf order.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["code", "delta", "new_qty", "kept", "line"],
+        "steps": {
+          "apply": { "caption": "Update {code} by {delta}: the new quantity {new_qty} is not below 0, so it is stored.", "focus": { "layer": "vars", "at": "'new_qty'" } },
+          "skip": { "caption": "Update {code} by {delta}: {new_qty} is below 0, so the update is ignored and the quantity stays {kept}.", "focus": { "layer": "vars", "at": "'kept'" } },
+          "print": { "caption": "Back in main, the list holds the updated records, and we print {line}.", "focus": { "layer": "vars", "at": "'line'" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["code", "delta", "new_qty", "kept", "line"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Change one field of a record found by its code, inside a function, and skip changes that go below 0: what must the parameter be, and which three traps?",
+    "back": "C++: void applyUpdate(vector<Item>& stock, ...) (Java Item[] shares the objects). Find stock[i].code == code; newQty = qty + delta; store only if newQty >= 0. O(n) per update. Traps: passing the vector by value (no change reaches main), no check (negative qty), and setting 0 instead of ignoring."
+  },
+  "related": ["bill-from-items", "rank-of-a-student", "pass-list-by-name"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Stock records update karo",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: items ki ginti.\n\nAgli `n` lines me har line par ek code aur ek integer `qty`, beech me ek space: ek item, shelf ke kram me.\n\nAgli line me ek integer `m`: updates ki ginti.\n\nAgli `m` lines me har line par ek code aur ek integer `delta`, beech me ek space: ek update, jis kram me hua.",
+      "output_format": "`n` lines print karo, input wale kram me hi. Line `k` me item `k` ka code aur uski final quantity, beech me ek space.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `0 ≤ m ≤ 2000`\n- `0 ≤ qty ≤ 10^5`\n- `-10^5 ≤ delta ≤ 10^5`\n- Har code me 1 se 10 characters hain, har ek capital letter `A`–`Z` ya digit `0`–`9`. `n` items ke codes sab alag hain, aur har update inhi me se ek code use karta hai.",
+      "statement_rules": {
+        "no_answer": "Jo update kisi quantity ko negative bana de, use ignore karo: quantity jaisi thi waisi rehti hai. Jo update use theek 0 kar de, wo lagta hai.",
+        "output_when_empty": "m = 0 ho to koi update nahi, isliye har item apni shuru wali quantity ke saath print hota hai. Saare n items hamesha print hote hain, wo bhi jo kabhi nahi badle."
+      },
+      "hints": [
+        "Ek update ek item ko chhoota hai. Jis item ka code match kare use kaise dhoondhoge? List par chalo aur stock[i].code ki tulna code se karo.",
+        "Jab mil jaaye, pehle newQty = stock[i].qty + delta nikalo. Sirf agar newQty >= 0 ho to use stock[i].qty = newQty se wapas rakho; warna kuch mat karo.",
+        "C++ me parameter vector<Item>& stock hona chahiye. & ke bina function ek copy badalta hai aur main ko kabhi pata nahi chalta. Java me Item[] pehle se hi objects main ke saath share karta hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Do saadi lists rakho, codes aur quantities, aur har update ka code code-list me search karke dhoondho. Sahi hai, par do lists ek doosre se alag ho sakti hain, jo record hone nahi deta." },
+        { "name": "optimal", "summary": "applyUpdate list ko reference se leta hai, matching code wale item tak chalta hai, qty + delta nikalta hai, aur use tabhi rakhta hai jab wo 0 se neeche na ho. n ≤ 1000 aur m ≤ 2000 ke saath har update ka scan kaafi tez hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "DAL 4 se 1 hota hai. OIL 0 se -1 ho jaata, isliye wo update ignore hota hai. RICE 10 se 15 hota hai. DAL 1 se -1 ho jaata, isliye wo update bhi ignore hota hai. Items shelf ke kram me print hote hain." },
+            { "explanation": "SOAP 5 se theek 0 hota hai, jo allowed hai, aur phir 0 se 3. TEA 2 se theek 0 hota hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "stock-update-dry-run",
+          "alt": "Pehla sample: DAL 4 se 1 hota hai, OIL ka update ignore hota hai kyunki 0 - 1, 0 se neeche hai, RICE 15 hota hai, DAL ka doosra update ignore hota hai, aur teeno items shelf ke kram me print hote hain.",
+          "data": {
+            "steps": {
+              "apply": { "caption": "{code} ko {delta} se update karo: nayi quantity {new_qty} 0 se neeche nahi hai, isliye wo rakh li gayi." },
+              "skip": { "caption": "{code} ko {delta} se update karo: {new_qty} 0 se neeche hai, isliye update ignore hua aur quantity {kept} hi rahi." },
+              "print": { "caption": "Wapas main me list ke records updated hain, aur hum {line} print karte hain." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Code se mile record ka ek field function ke andar badalna, aur 0 se neeche jaane wale badlav chhodna: parameter kaisa ho, aur kaunse teen jaal?",
+        "back": "C++: void applyUpdate(vector<Item>& stock, ...) (Java ka Item[] objects share karta hai). stock[i].code == code dhoondho; newQty = qty + delta; sirf newQty >= 0 ho to rakho. Har update O(n). Jaal: vector ko by value bhejna (main tak badlav nahi pahunchta), check na karna (negative qty), aur ignore ki jagah 0 kar dena."
+      }
+    }
+  }
+}

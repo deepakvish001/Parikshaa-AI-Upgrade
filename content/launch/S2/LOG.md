@@ -2,8 +2,8 @@
 
 ## Status (top; updated whenever the lane stops)
 
-- Chapters done: 5 of 21 (functions-basics, math-with-functions, dohraao-functions, arrays-intro, scope-and-parameter-passing); all 21 lessons are written and PASS
-- Problems done: 76 of 313
+- Chapters done: 6 of 21 (functions-basics, math-with-functions, dohraao-functions, arrays-intro, scope-and-parameter-passing, structs-and-classes-basics); all 21 lessons are written and PASS
+- Problems done: 81 of 313
 - Validator: see the chapter rows below
 - For the owner to review: see "Owner review" at the bottom
 
@@ -58,7 +58,7 @@
 | 26 | math-with-functions | written, PASS | 16 / 16 | lesson + 16 problems PASS (12 L0, 4 L1 with 2,500-word editorials); parity 0 errors; viz OK | done |
 | 27 | dohraao-functions | written, PASS | 13 / 13 | lesson + 13 problems PASS (10 L0, 3 L1; two L1 editorials at 2,421 and 2,473 words, a warning under the 2,500 target but above 85%) | done |
 | 28 | arrays-intro | written, PASS | 16 / 16 | lesson + 16 problems PASS (all L0, 25-27 tests each, 3 wrong solutions caught each); parity 0 errors; viz OK | done |
-| 30 | structs-and-classes-basics | written, PASS | 5 / 10 | lesson PASS; class-topper-record, cheapest-in-the-cart, bill-from-items, pass-list-by-name, oldest-and-youngest PASS | 5 being written |
+| 30 | structs-and-classes-basics | written, PASS | 10 / 10 | lesson + 10 problems PASS (8 L0, 2 L1 at 2,328 and 2,390 words, a warning under the 2,500 target but above 85%); parity 0 errors; viz OK | done |
 | 31 | array-traversal-patterns | written, PASS | 0 / 19 | lesson PASS | |
 | 32 | array-modification | written, PASS | 0 / 16 | lesson PASS | |
 | 33 | frequency-arrays | written, PASS | 0 / 16 | lesson PASS | |
@@ -84,6 +84,7 @@ None so far (S2 uses text and dry runs).
 
 - `bus-stop-gap`: markers widened to -2·10^9..2·10^9 so the gap (up to 4·10^9) really overflows a 32-bit int; with ±10^9 the int trap could not happen.
 - `mirror-number-check`: n up to 4·10^9 (not 2·10^9) so the int-reverse wrong solution really fails; `weekday-after-days` Java wrong solution is RE (Integer.parseInt on k > 2^31 − 1).
+- PR #103's `deploy` check (Vercel staging preview) fails on the free plan's 100-deploys-per-day cap, not on this content; frequent content pushes use up that quota.
 - `copy-before-sort-free` (scope chapter) was renamed `squares-on-a-copy` to match its title.
 - `solve()` is already written in the S2 starters as part of the I/O harness; only the helper functions are TODO. Change if the learner should write solve() too.
 - `buses-meet-again` has a C++ wrong solution that names its own `lcm` and so calls `std::lcm<int>`; it is caught only when C++ is compiled as C++17 or later (true on our runner).
