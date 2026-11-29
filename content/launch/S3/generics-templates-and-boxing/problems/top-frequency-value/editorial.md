@@ -81,6 +81,7 @@ The answer is `4 3`.
 Observations:
 
 - After sorting, each distinct reading is 1 block, and we can measure all the blocks in 1 walk.
+- A block can have length 1. A reading that appears once is still a block, and when all counts are 1 it is even the answer.
 - We walk from the smallest reading to the largest.
 - So if a later block has the **same** count as the best so far, its reading is **larger**. The tie rule says the earlier, smaller one must stay.
 
@@ -216,6 +217,7 @@ How we tested it:
 - The brute force, which counts every reading against all the others, checked every small test.
 - Tests with ties, some between negative readings, catch a `>=` update.
 - Tests with repeated readings above 127 and below −128, for example `127 127 128 128 128`, catch `==` on `Integer`. Large tests with 40 repeated readings near ±10^9 catch it too.
+- Tests where the winning block is the first, a middle or the last one after sorting check both ends of the walk. The last block is the one that a loop with an off-by-one error forgets to measure.
 - A test with 10^5 readings catches any O(n^2) counting.
 
 Common mistakes:
