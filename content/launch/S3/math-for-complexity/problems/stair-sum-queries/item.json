@@ -1,0 +1,218 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "stair-sum-queries",
+  "version": 1,
+  "title": "Diyas on the temple steps",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["math", "arithmetic-series"], "patterns": ["formula"], "extra": ["64-bit", "overflow", "fast-io", "complexity-math"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Diwali diya story, statement, tests, solutions and editorial; the sum 1 + 2 + … + n is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 3 }],
+  "statement": "For Diwali, the people of Rampur light diyas on the steps of their hill temple. Step 1 gets 1 diya, step 2 gets 2 diyas, step 3 gets 3 diyas, and so on: step `i` gets `i` diyas.\n\nThe temple committee is planning for many temples at once and asks `t` questions. Each question gives the number of steps `n`. **For each question, print the total number of diyas needed for steps 1 to `n`, that is 1 + 2 + … + `n`.**\n\nThere can be 10^5 questions and `n` can be 10^9: think about both the time and the size of the answer.",
+  "input_format": "The first line has one integer `t`, the number of questions.\n\nEach of the next `t` lines has one integer `n`.",
+  "output_format": "Print `t` lines. Line `i` is the total number of diyas for the `n` of question `i`.",
+  "constraints": "- `1 ≤ t ≤ 10^5`\n- `1 ≤ n ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 100000 },
+    { "name": "n", "type": "int", "min": 1, "max": 1000000000 },
+    { "name": "answer", "type": "int64", "min": 1, "max": 500000000500000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every question has an answer.",
+    "multiple_answers": "Each question has exactly one answer.",
+    "output_when_empty": "There is always at least 1 question, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-loop-each.py" }, "expect": "TLE", "why": "Adds 1 + 2 + … + n with a loop for every question. A single n near 10^9, or 10^5 questions with n in the tens of thousands, is billions of additions." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-formula.cpp" }, "expect": "WA", "why": "Reads n into an int, so n * (n + 1) is computed in 32 bits and overflows from n = 46341 on, even though the result is stored in long long." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "brute": false,
+      "tests": [
+        { "input": "3\n1\n4\n10\n", "expected": "1\n10\n55\n", "explanation": "1 step needs 1 diya. 4 steps need 1 + 2 + 3 + 4 = 10. 10 steps need 10 · 11 / 2 = 55." },
+        { "input": "2\n100000\n1000000000\n", "expected": "5000050000\n500000000500000000\n", "explanation": "100000 · 100001 / 2 = 5000050000, already above the 32-bit limit 2147483647. For n = 10^9 the answer 500000000500000000 has 18 digits and needs a 64-bit type." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n", "note": "one question, smallest n" },
+        { "input": "1\n2\n", "note": "one question, two steps" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1000000000\n", "note": "largest n: a loop needs 10^9 additions" },
+        { "input": "2\n1\n1000000000\n", "note": "smallest and largest n together" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, "small"], [102, 50000, "big"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n1\n2\n3\n4\n", "note": "the first few sums: 1, 3, 6, 10" },
+        { "input": "3\n46340\n46341\n46342\n", "note": "the 32-bit border: n * (n + 1) passes 2^31 − 1 at 46341" },
+        { "input": "3\n65535\n65536\n65537\n", "note": "near 2^16, where n * (n + 1) in 32 bits wraps right round" },
+        { "input": "3\n99\n100\n101\n", "note": "odd and even n: the halving must be exact for both" },
+        { "input": "1\n10000000\n", "note": "a larger n, still small enough for the brute" },
+        { "input": "3\n2000000\n1999999\n3000000\n", "note": "answers past 2^32, not sorted" },
+        { "input": "2\n7\n7\n", "note": "the same question twice" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 10, "small"], [3, 8, "mid"], [4, 10, "small"], [5, 10, "mid"], [6, 6, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 50000, "big"], [202, 50000, "random"], [203, 100000, "mid"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, "anti"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        { "input": "2\n1000000000\n1\n", "note": "largest and smallest answers" },
+        { "input": "1\n999999999\n", "note": "odd n just below the top" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Write 1 + 2 + … + 10 forwards, and under it 10 + 9 + … + 1 backwards. What does each column add up to?",
+    "There are n columns and each one adds up to n + 1. The two rows together are twice the answer. So the answer is n · (n + 1) / 2, one step per question.",
+    "For n = 10^9, n · (n + 1) is about 10^18. Do the multiplication in long long (C++) or long (Java), not in int, and read the input fast: there can be 10^5 lines."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n) per question", "space": "O(1)", "summary": "Add the steps one by one in a loop. Correct, but 10^5 questions with n up to 10^9 means up to 10^14 additions." },
+    { "name": "optimal", "time": "O(1) per question", "space": "O(1)", "summary": "Pair the first step with the last: every pair has n + 1 diyas and there are n / 2 pairs, so the answer is n · (n + 1) / 2, computed in 64 bits." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "stair-sum-dry-run",
+      "kind": "dry-run",
+      "alt": "Three questions, n = 1, 4 and 100. For each one, n · (n + 1) is computed and halved: 2 gives 1, 20 gives 10, 10100 gives 5050.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "3\n1\n4\n100\n" },
+        "watch": ["n", "both", "total", "out"],
+        "steps": {
+          "pairs": { "caption": "n = {n}: n · (n + 1) = {both}, the sum counted twice.", "focus": { "layer": "vars", "at": "both" } },
+          "halve": { "caption": "Half of {both} is total = {total}.", "focus": { "layer": "vars", "at": "total" } },
+          "answer": { "caption": "Steps 1 to {n} need {out[-1]} diyas.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: one line per question." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["n", "both", "total"] },
+          { "id": "out", "layer": "array", "label": "answers so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "1 + 2 + … + n for 10^5 questions with n up to 10^9: the formula, its proof in one line, and the type trap?",
+    "back": "n · (n + 1) / 2: write the sum forwards and backwards, every column is n + 1, n columns, so twice the sum. For n = 10^9 the product is about 10^18: use long long / long, never int · int. A loop per question is up to 10^14 steps."
+  },
+  "related": ["ticket-range-sums", "jar-of-doubling-coins"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mandir ki seedhiyon par diye",
+      "statement": "Diwali par Rampur ke log apne pahadi mandir ki seedhiyon par diye jalate hain. Step 1 par 1 diya, step 2 par 2 diye, step 3 par 3 diye, aur aise hi aage: step `i` par `i` diye.\n\nMandir committee ek saath kai mandiron ki planning kar rahi hai aur `t` sawaal poochhti hai. Har sawaal seedhiyon ki ginti `n` deta hai. **Har sawaal ke liye print karo ki step 1 se `n` tak kul kitne diye chahiye, yaani 1 + 2 + … + `n`.**\n\n10^5 sawaal ho sakte hain aur `n` 10^9 tak ho sakta hai: samay aur jawab ka size, dono socho.",
+      "input_format": "Pehli line me ek integer `t`, sawaalon ki ginti.\n\nAgli `t` lines me har line me ek integer `n`.",
+      "output_format": "`t` lines print karo. Line `i` me sawaal `i` ke `n` ke liye kul diyon ki ginti.",
+      "constraints": "- `1 ≤ t ≤ 10^5`\n- `1 ≤ n ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Har sawaal ka jawab hai.",
+        "multiple_answers": "Har sawaal ka theek ek jawab hai.",
+        "output_when_empty": "Kam se kam 1 sawaal hamesha hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "1 + 2 + … + 10 seedha likho, aur uske neeche 10 + 9 + … + 1 ulta. Har column ka jod kya hai?",
+        "n columns hain aur har ek ka jod n + 1 hai. Dono rows milkar jawab ka do guna hain. To jawab n · (n + 1) / 2 hai, har sawaal me ek kadam.",
+        "n = 10^9 par n · (n + 1) lagbhag 10^18 hai. Guna long long (C++) ya long (Java) me karo, int me nahi, aur input tez padho: 10^5 lines ho sakti hain."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Loop me ek ek step jodo. Sahi hai, par 10^5 sawaal aur n 10^9 tak matlab 10^14 tak jod." },
+        { "name": "optimal", "summary": "Pehle step ko aakhri ke saath jodo: har jodi me n + 1 diye aur n / 2 jodiyan, to jawab n · (n + 1) / 2, 64 bit me." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "1 step ko 1 diya. 4 steps ko 1 + 2 + 3 + 4 = 10. 10 steps ko 10 · 11 / 2 = 55." },
+            { "explanation": "100000 · 100001 / 2 = 5000050000, jo 32-bit seema 2147483647 se pehle hi upar hai. n = 10^9 par jawab 500000000500000000 me 18 digit hain aur 64-bit type chahiye." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "stair-sum-dry-run",
+          "alt": "Teen sawaal, n = 1, 4 aur 100. Har ek ke liye n · (n + 1) nikalta hai aur aadha hota hai: 2 se 1, 20 se 10, 10100 se 5050.",
+          "data": {
+            "steps": {
+              "pairs": { "caption": "n = {n}: n · (n + 1) = {both}, jo jod ka do guna hai." },
+              "halve": { "caption": "{both} ka aadha: total = {total}." },
+              "answer": { "caption": "Step 1 se {n} tak {out[-1]} diye chahiye." }
+            },
+            "end": { "caption": "Print hua {join($out)}: har sawaal ki ek line." },
+            "view": [{ "id": "out", "label": "ab tak ke jawab" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "10^5 sawaal, n 10^9 tak, 1 + 2 + … + n: formula, ek line ka proof, aur type ka jaal?",
+        "back": "n · (n + 1) / 2: jod ko seedha aur ulta likho, har column n + 1, n columns, to jod ka do guna. n = 10^9 par guna lagbhag 10^18: long long / long lo, kabhi int · int nahi. Har sawaal ka loop 10^14 kadam tak."
+      }
+    }
+  }
+}
