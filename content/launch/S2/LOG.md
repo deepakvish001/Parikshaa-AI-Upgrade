@@ -3,7 +3,7 @@
 ## Status (top; updated whenever the lane stops)
 
 - Chapters done: 1 of 21 (functions-basics); lessons of chapters 26-27 also written and PASS
-- Problems done: 22 of 313
+- Problems done: 26 of 313
 - Validator: see the chapter rows below
 - For the owner to review: see "Owner review" at the bottom
 
@@ -53,7 +53,7 @@
 | # | Chapter | Lesson | Problems done / target | Validator | Notes |
 |---|---|---|---|---|---|
 | 25 | functions-basics | written, PASS | 14 / 14 | lesson + 14 problems PASS (each 25-26 tests, 3-4 wrong solutions caught); parity 0 errors; viz markers OK | done |
-| 26 | math-with-functions | written, PASS | 8 / 16 | lesson PASS; prime-locker-check, tile-the-hall, buses-meet-again, seating-arrangements, divisor-count-gifts, coprime-ticket-pair, ncr-team-pick, perfect-number-club PASS | 8 still being written |
+| 26 | math-with-functions | written, PASS | 12 / 16 | lesson PASS; gcd-of-rods, simplify-recipe-ratio, primes-in-range, divisors-in-order, prime-locker-check, tile-the-hall, buses-meet-again, seating-arrangements, divisor-count-gifts, coprime-ticket-pair, ncr-team-pick, perfect-number-club PASS | 4 L1 still being written |
 | 27 | dohraao-functions | written, PASS | 0 / 13 | lesson PASS | |
 
 ## Pictures needed
