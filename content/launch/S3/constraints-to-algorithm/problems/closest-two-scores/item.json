@@ -1,0 +1,228 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "closest-two-scores",
+  "version": 1,
+  "title": "Closest two scores",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["arrays", "sorting"], "patterns": ["sort-then-scan", "adjacent-pairs"], "extra": ["constraints-to-complexity", "negative-numbers", "sentinel"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own league story, statement, tests, solutions and editorial; checking sorted neighbours is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 204 }],
+  "statement": "Nisha runs an online coding league from Kochi. Each of the `n` teams has a score: solved problems add points, and wrong submissions take points away, so a score can be below 0. To make the next round exciting, she wants to know how close the two closest teams are.\n\n**Print the smallest value of |a_i − a_j| over two different positions i ≠ j.**\n\nThere can be 2 · 10^5 teams: count your steps before you compare every pair.",
+  "input_format": "The first line has one integer `n`, the number of teams.\n\nThe second line has `n` integers `a_1, a_2, …, a_n`, the scores.",
+  "output_format": "Print one integer: the smallest distance between the scores of two different teams.",
+  "constraints": "- `2 ≤ n ≤ 2 · 10^5`\n- `−10^9 ≤ a_i ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 2, "max": 200000 },
+    { "name": "a_i", "type": "int", "min": -1000000000, "max": 1000000000 },
+    { "name": "answer", "type": "int", "min": 0, "max": 2000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "n is at least 2, so there is always a pair and always an answer.",
+    "multiple_answers": "Many pairs may share the smallest distance; print the distance, which is unique.",
+    "output_when_empty": "The output is always exactly one integer."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-double-loop.py" }, "expect": "TLE", "why": "Checks every pair: about n · n / 2 differences, billions on the large tests, far beyond 10^8 per second." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-small-infinity.cpp" }, "expect": "WA", "why": "Starts the minimum at 1e9 as an infinity, but a gap can be 2 · 10^9, so −10^9 and 10^9 print 1000000000." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-no-sort.java" }, "expect": "WA", "why": "Compares only neighbours in the input order; the closest two scores need not stand next to each other (10 50 12 prints 38, not 2)." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "7\n52 17 90 31 64 40 95\n", "expected": "5\n", "explanation": "Sorted, the scores are 17 31 40 52 64 90 95 and the gaps are 14, 9, 12, 12, 26 and 5. The smallest is 5, between 90 and 95, which are not next to each other in the input." },
+        { "input": "2\n-1000000000 1000000000\n", "expected": "2000000000\n", "explanation": "Only one pair, and it is the largest possible distance, 2 · 10^9. It still fits in a 32-bit int, but a made-up infinity of 10^9 is too small." },
+        { "input": "5\n-7 12 -3 12 40\n", "expected": "0\n", "explanation": "12 appears twice, at 2 different positions, so the distance is 0. Sorted, the list is −7 −3 12 12 40." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n7 7\n", "note": "smallest n, equal scores" },
+        { "input": "2\n3 10\n", "note": "smallest n, different scores" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n-1000000000 -1000000000\n", "note": "smallest values, equal" },
+        { "input": "2\n1000000000 1000000000\n", "note": "largest values, equal" },
+        { "input": "2\n1000000000 -999999999\n", "note": "largest value and one above the smallest, answer 1999999999" }
+      ],
+      "gen": "gen",
+      "args": [[101, 200000, "dup"], [102, 100000, "dense"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n10 50 12\n", "note": "closest pair is the first and the last" },
+        { "input": "4\n5 5 5 5\n", "note": "all equal" },
+        { "input": "5\n1 2 3 4 5\n", "note": "sorted up" },
+        { "input": "5\n50 40 30 20 10\n", "note": "sorted down" },
+        { "input": "4\n-100 -50 -1 -75\n", "note": "all negative" },
+        { "input": "3\n-1000000000 0 1000000000\n", "note": "two gaps of exactly 10^9" },
+        { "input": "3\n-1000000000 999999999 1000000000\n", "note": "the closest pair is at the top" },
+        { "input": "4\n-3 3 -2 2\n", "note": "mixed signs; forgetting abs goes negative" },
+        { "input": "6\n100 1 99 2 98 3\n", "note": "alternating high and low" },
+        { "input": "3\n-1000000000 1000000000 -1000000000\n", "note": "equal values far apart in the input" },
+        { "input": "4\n0 -1 1 0\n", "note": "zeros around 0" },
+        { "input": "5\n1000 -1000 500 -500 1\n", "note": "symmetric values, answer 499" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 2, "small"], [2, 3, "small"], [3, 5, "small"], [4, 6, "small"], [5, 8, "small"], [6, 10, "small"], [7, 10, "small"], [8, 9, "small"], [9, 8, "spread"], [10, 10, "spread"], [11, 10, "random"], [12, 10, "gapped"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 80000, "random"], [202, 100000, "dense"], [203, 80000, "gapped"], [204, 200000, "dup"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n-999999999 1000000000\n", "note": "one gap above 10^9: breaks a small infinity" }
+      ],
+      "gen": "gen",
+      "args": [[301, 80000, "gapped"], [302, 109999, "dense"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n1000000000 -1000000000\n", "note": "the largest answer, 2 * 10^9, in reverse order" },
+        { "input": "3\n4 4 9\n", "note": "answer 0 at the start" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Count the pairs when n = 2 · 10^5 and compare with 10^8 steps per second. The lesson's table says which complexity fits.",
+    "Sort the scores and write down the gaps between neighbours for the sample. Is the answer always one of those gaps? Try to prove it.",
+    "Sort, then take the smallest a[i + 1] − a[i]. Start from the first real gap, not a made-up infinity: a gap can be as large as 2 · 10^9."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n²)", "space": "O(1)", "summary": "Try every pair and keep the smallest |a_i − a_j|. Correct, but about 2 · 10^10 pairs when n = 2 · 10^5." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "Sort, then the answer is the smallest gap between neighbours; skipping over a number never makes a pair closer." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "closest-dry-run",
+      "kind": "dry-run",
+      "alt": "The sample sorted is 17 31 40 52 64 90 95. The gaps are 14, 9, 12, 12, 26 and 5; best goes 14, then 9, then 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "i", "gap", "best"],
+        "steps": {
+          "first": { "caption": "Sorted. The first gap is {a[1]} − {a[0]} = {best}, so best = {best}.", "focus": { "layer": "vars", "at": "best" } },
+          "gap": { "caption": "Neighbours {a[i]} and {a[i + 1]}: gap = {gap}.", "focus": { "layer": "vars", "at": "gap" } },
+          "better": { "caption": "{gap} is smaller than the best so far, so best = {best}.", "focus": { "layer": "vars", "at": "best" } }
+        },
+        "end": { "caption": "Every neighbour gap was checked; the smallest one is the answer." },
+        "view": [
+          { "id": "list", "layer": "array", "label": "sorted scores", "value": "a" },
+          { "id": "vars", "layer": "vars", "names": ["i", "gap", "best"] },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n ≤ 2 · 10^5 scores in −10^9..10^9. Smallest |a_i − a_j| over i ≠ j: allowed complexity, method, why it works, and the type of the answer?",
+    "back": "O(n²) is 2 · 10^10, so sort: O(n log n). The answer is the smallest a[i + 1] − a[i], because a pair that skips a number is never closer. Start from the first real gap. The answer is at most 2 · 10^9, which fits in int by a small margin."
+  },
+  "related": ["pair-sum-target-exists", "count-inversions-small"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse paas ke do score",
+      "statement": "Nisha Kochi se ek online coding league chalati hai. `n` teams me se har ek ka ek score hai: solve hue problems points jodte hain, aur galat submissions points ghatate hain, isliye score 0 se neeche bhi ho sakta hai. Agla round mazedaar banane ke liye wo jaanna chahti hai ki sabse paas ki do teams kitni paas hain.\n\n**Do alag positions i ≠ j par |a_i − a_j| ki sabse chhoti value print karo.**\n\n2 · 10^5 teams tak ho sakti hain: har pair milane se pehle apne kadam gino.",
+      "input_format": "Pehli line me ek integer `n`, teams ki ginti.\n\nDoosri line me `n` integers `a_1, a_2, …, a_n`, scores.",
+      "output_format": "Ek integer print karo: do alag teams ke scores ke beech sabse chhoti doori.",
+      "constraints": "- `2 ≤ n ≤ 2 · 10^5`\n- `−10^9 ≤ a_i ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "n kam se kam 2 hai, to pair hamesha hai aur jawab bhi hamesha hai.",
+        "multiple_answers": "Kai pairs ki sabse chhoti doori same ho sakti hai; doori print karo, jo ek hi hai.",
+        "output_when_empty": "Output hamesha theek ek integer hai."
+      },
+      "hints": [
+        "n = 2 · 10^5 par pairs gino aur har second 10^8 kadam se milao. Lesson ki table batati hai kaunsi complexity fit hoti hai.",
+        "Scores sort karo aur sample ke liye padosiyon ke beech ke gaps likho. Kya jawab hamesha unme se ek gap hai? Prove karne ki koshish karo.",
+        "Sort karo, phir sabse chhota a[i + 1] − a[i] lo. Pehle asli gap se shuru karo, banawati infinity se nahi: gap 2 · 10^9 jitna bada ho sakta hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har pair try karo aur sabse chhota |a_i − a_j| rakho. Sahi hai, par n = 2 · 10^5 par lagbhag 2 · 10^10 pairs." },
+        { "name": "optimal", "summary": "Sort karo, phir jawab padosiyon ke beech sabse chhota gap hai; kisi number ko laanghne se pair kabhi paas nahi hota." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Sort karke scores 17 31 40 52 64 90 95 hain aur gaps 14, 9, 12, 12, 26 aur 5. Sabse chhota 5 hai, 90 aur 95 ke beech, jo input me bagal me nahi hain." },
+            { "explanation": "Sirf ek pair, aur wo sabse badi mumkin doori hai, 2 · 10^9. Ye abhi bhi 32-bit int me aata hai, par 10^9 ki banawati infinity bahut chhoti hai." },
+            { "explanation": "12 do baar aata hai, 2 alag positions par, to doori 0 hai. Sort karke list −7 −3 12 12 40 hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "closest-dry-run",
+          "alt": "Sample sort karke 17 31 40 52 64 90 95 hai. Gaps 14, 9, 12, 12, 26 aur 5 hain; best 14, phir 9, phir 5 hota hai.",
+          "data": {
+            "steps": {
+              "first": { "caption": "Sort ho gaya. Pehla gap {a[1]} − {a[0]} = {best} hai, to best = {best}." },
+              "gap": { "caption": "Padosi {a[i]} aur {a[i + 1]}: gap = {gap}." },
+              "better": { "caption": "{gap} ab tak ke best se chhota hai, to best = {best}." }
+            },
+            "end": { "caption": "Har padosi gap jaancha gaya; sabse chhota hi jawab hai." },
+            "view": [{ "id": "list", "label": "sorted scores" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "−10^9..10^9 me n ≤ 2 · 10^5 scores. i ≠ j par sabse chhota |a_i − a_j|: allowed complexity, tareeka, ye kyun chalta hai, aur jawab ka type?",
+        "back": "O(n²) 2 · 10^10 hai, to sort karo: O(n log n). Jawab sabse chhota a[i + 1] − a[i] hai, kyunki number laanghne wala pair kabhi paas nahi hota. Pehle asli gap se shuru karo. Jawab zyada se zyada 2 · 10^9 hai, jo chhote margin se int me aata hai."
+      }
+    }
+  }
+}
