@@ -1,0 +1,211 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "bus-stop-gap",
+  "version": 1,
+  "title": "Bus stop gap",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["functions", "math"], "patterns": ["helper-function", "absolute-difference", "64-bit-arithmetic"], "extra": ["negative-numbers", "overflow"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own highway and ticket story, statement, tests, solutions and editorial; the distance between two numbers is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Functions: build your own tools", "position": 4 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of tickets.\n\nEach of the next `t` lines has two integers `x y`: the km markers of the two stops on that ticket. Markers west of the depot are negative.",
+  "output_format": "Print `t` lines. Line `k` is the distance in km between the two stops of ticket `k`. It is never negative.",
+  "constraints": "- `1 ≤ t ≤ 2·10^4`\n- `-2·10^9 ≤ x, y ≤ 2·10^9`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 20000 },
+    { "name": "x, y", "type": "int", "min": -2000000000, "max": 2000000000 }
+  ],
+  "statement_rules": {
+    "ties": "If both stops have the same marker, the distance is 0.",
+    "output_when_empty": "There is always at least one ticket, and every ticket has an answer: 0 when the markers are equal, otherwise a positive distance up to 4000000000."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-no-abs.py" }, "expect": "WA", "why": "Returns x - y without checking which marker is bigger, so it prints a negative distance whenever the first stop is behind the second." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-diff.java" }, "expect": "WA", "why": "Uses int: the markers fit, but a gap above 2147483647 wraps around to a negative number." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-subtract.cpp" }, "expect": "WA", "why": "Returns long long but takes int parameters, so x - y is done in 32 bits and overflows before it is widened." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n12 5\n-4 7\n-6 -6\n", "expected": "7\n11\n0\n", "explanation": "From 12 to 5 is 7 km. From -4, west of the depot, to 7, east of it, is 4 + 7 = 11 km. Two stops at the same marker -6 are 0 km apart." },
+        { "input": "3\n-2000000000 2000000000\n250 -250\n0 -9\n", "expected": "4000000000\n500\n9\n", "explanation": "The two ends of the highway are 4000000000 km apart: the markers fit in a 32-bit int, but this distance does not. 250 and -250 are 500 km apart, and the depot 0 is 9 km from marker -9." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0 0\n", "note": "one ticket, both stops at the depot" },
+        { "input": "1\n0 1\n", "note": "one ticket, first stop smaller" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n-2000000000 2000000000\n2000000000 -2000000000\n2000000000 2000000000\n-2000000000 -2000000000\n", "note": "the two ends of the highway in both orders, and each end with itself" }
+      ],
+      "gen": "gen",
+      "args": [[101, 20000, -2000000000, 2000000000, "far"], [102, 20000, -2000000000, 2000000000, "same"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n5 12\n12 5\n", "note": "the same pair in both orders" },
+        { "input": "2\n0 -9\n-9 0\n", "note": "the depot as one stop" },
+        { "input": "2\n-7 -3\n-3 -7\n", "note": "both stops west of the depot" },
+        { "input": "1\n-1 1\n", "note": "one km on each side of the depot" },
+        { "input": "3\n-147483648 2000000000\n-147483649 2000000000\n2000000000 -147483649\n", "note": "gaps of exactly 2147483648 and 2147483649, just past the int limit" },
+        { "input": "1\n-1000000000 1000000000\n", "note": "a gap of 2000000000, which still fits in int" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, -10, 10], [2, 8, -100, 100, "firstsmaller"], [3, 6, -50, 50, "opposite"], [4, 10, -1000, 1000], [5, 7, -20, 20, "same"], [6, 9, 0, 99]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 20000, -2000000000, 2000000000], [202, 20000, -2000000000, 2000000000, "opposite"], [203, 20000, -1000000, 1000000, "firstsmaller"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 20000, -2000000000, 2000000000, "far"], [302, 20000, -2000000000, 2000000000, "firstsmaller"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n123 123\n2000000000 -2000000000\n", "note": "the smallest answer 0 and the biggest answer 4000000000" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Draw the highway as a number line with the depot at 0. The distance between two points is the bigger one minus the smaller one. Which one is bigger?",
+    "absDiff(x, y): if x > y, return x - y; otherwise return y - x. When x == y, both give 0, so equal stops need no extra case.",
+    "The markers fit in a 32-bit int, but the gap can be 4·10^9. Make x, y and the result long long (C++) or long (Java), so the subtraction itself is done in 64 bits."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(|x - y|) per ticket", "space": "O(1) extra", "summary": "Walk like the bus: start at the smaller marker and count km by km until the bigger one. Correct, but a gap of 4·10^9 km means four billion steps for one ticket." },
+    { "name": "optimal", "time": "O(t)", "space": "O(1) extra", "summary": "absDiff(x, y) uses one if: x - y when x > y, else y - x. With 64-bit parameters the gap up to 4·10^9 does not overflow, and equal markers give 0." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "bus-gap-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, ticket by ticket: absDiff takes the x > y branch for 12 and 5, the other branch for -4 and 7 and for -6 and -6, and 7, 11 and 0 are printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["x", "y", "d", "gap", "out"],
+        "steps": {
+          "x-bigger": { "caption": "{x} is bigger than {y}, so d = x - y = {d}.", "focus": { "layer": "vars", "at": "'d'" } },
+          "y-bigger": { "caption": "{x} is not bigger than {y}, so d = y - x = {d}.", "focus": { "layer": "vars", "at": "'d'" } },
+          "gap": { "caption": "absDiff({x}, {y}) returned {gap}.", "focus": { "layer": "vars", "at": "'gap'" } },
+          "print": { "caption": "{gap} km is printed for this ticket.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["x", "y", "d", "gap"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "absDiff(x, y) for markers from -2·10^9 to 2·10^9: what if, what type, and which two traps?",
+    "back": "if (x > y) d = x - y; else d = y - x; with long long / long. O(1) per call. Traps: returning plain x - y (negative distance) and int arithmetic (the gap up to 4·10^9 overflows even though x and y fit)."
+  },
+  "related": ["temperature-swing", "square-plot-tiles", "top-of-three-scores"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bus stops ki doori",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: tickets ki ginti.\n\nAgli `t` lines me har line par do integers `x y`: us ticket ke dono stops ke km markers. Depot ke pashchim wale markers negative hain.",
+      "output_format": "`t` lines print karo. Line `k` me ticket `k` ke dono stops ke beech ki doori km me. Ye kabhi negative nahi hoti.",
+      "constraints": "- `1 ≤ t ≤ 2·10^4`\n- `-2·10^9 ≤ x, y ≤ 2·10^9`",
+      "statement_rules": {
+        "ties": "Agar dono stops ka marker ek hi ho, to doori 0 hai.",
+        "output_when_empty": "Kam se kam ek ticket hamesha hota hai, aur har ticket ka jawab hota hai: markers barabar hon to 0, warna 4000000000 tak ki ek positive doori."
+      },
+      "hints": [
+        "Highway ko number line ki tarah banao, depot 0 par. Do points ke beech ki doori bade me se chhota ghatao hai. Bada kaunsa hai?",
+        "absDiff(x, y): agar x > y, to x - y lautao; warna y - x lautao. Jab x == y ho, dono 0 dete hain, isliye barabar stops ke liye alag case nahi chahiye.",
+        "Markers 32-bit int me aa jaate hain, par doori 4·10^9 ho sakti hai. x, y aur result ko long long (C++) ya long (Java) banao, taaki ghataana khud 64 bits me ho."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Bus ki tarah chalo: chhote marker se shuru karo aur bade marker tak km-dar-km gino. Sahi hai, par 4·10^9 km ki doori ka matlab ek ticket ke liye chaar arab kadam." },
+        { "name": "optimal", "summary": "absDiff(x, y) ek if use karta hai: x > y ho to x - y, warna y - x. 64-bit parameters ke saath 4·10^9 tak ki doori overflow nahi hoti, aur barabar markers 0 dete hain." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "12 se 5 tak 7 km hai. -4 se, jo depot ke pashchim me hai, 7 tak, jo poorab me hai, 4 + 7 = 11 km hai. Ek hi marker -6 wale do stops 0 km door hain." },
+            { "explanation": "Highway ke dono sire 4000000000 km door hain: markers 32-bit int me aa jaate hain, par ye doori nahi aati. 250 aur -250 500 km door hain, aur depot 0 marker -9 se 9 km door hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "bus-gap-dry-run",
+          "alt": "Pehla sample, ticket-dar-ticket: absDiff 12 aur 5 ke liye x > y wala hissa leta hai, -4 aur 7 ke liye aur -6 aur -6 ke liye doosra hissa, aur 7, 11 aur 0 print hote hain.",
+          "data": {
+            "steps": {
+              "x-bigger": { "caption": "{x} {y} se bada hai, isliye d = x - y = {d}." },
+              "y-bigger": { "caption": "{x} {y} se bada nahi hai, isliye d = y - x = {d}." },
+              "gap": { "caption": "absDiff({x}, {y}) ne {gap} lautaya." },
+              "print": { "caption": "Is ticket ke liye {gap} km print hua." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "-2·10^9 se 2·10^9 tak ke markers ke liye absDiff(x, y): kaunsa if, kaunsa type, aur kaunse do jaal?",
+        "back": "if (x > y) d = x - y; else d = y - x; long long / long ke saath. Har call O(1). Jaal: seedha x - y lautana (negative doori) aur int arithmetic (4·10^9 tak ki doori overflow hoti hai, chahe x aur y fit ho jaayein)."
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+# Lane C2 log: stage S2
+
+## Status (top; updated whenever the lane stops)
+
+- Chapters done: 0 of 21 (functions-basics in progress; lessons of chapters 25-27 written and PASS)
+- Problems done: 7 of 313
+- Validator: see the chapter rows below
+- For the owner to review: see "Owner review" at the bottom
+
+## How this lane checks its work
+
+- Validator: `npm ci && npm run build` once, then `node scripts/content-validate.mjs <copy>` on a copy of this folder
+  made by the lane's prep script: `translations` removed from every item, the manifest's `languages`,
+  `text_language` and `tracks[].translations` removed (bundle schema v1 has no such keys yet), and lesson
+  `course: "dsa"` changed to `"lang-cpp"` in the copy only (the v1 schema has no `dsa` yet; `lang-cpp` is the stricter
+  path: it requires runnable examples and a hands-on task). Run one item set at a time.
+- Parity (F1 §3.2, own script, not committed): every Hinglish text key present and non-empty, arrays the same length,
+  fenced code byte-equal, the same `##`/`###`/Note/`[[code-tabs]]`/`[[visual:]]` counts, the same digits (error in
+  statement, formats, constraints, rules, hints, quiz; warning elsewhere), no Devanagari, length ratio, not a copy,
+  Hinglish editorial headings and word count, a `.hg.md` twin for every base `.md`.
+- Viz markers (F2 §3.2, own script): the `# viz:` ids in the Python reference equal the `// viz:` ids in the C++ and Java
+  references and the visual's `steps`; `watch` names appear in the Python reference; `input.test` is a sample.
+- A local mini-judge (own script) for subagents: builds every test, runs the input validator, checks references, brute,
+  wrong solutions and starters, and input sizes, before the validator runs.
+
+## Decisions taken in this lane (for the coordinator to copy into the tracker's "Faisle" if agreed)
+
+1. **Test group names.** FACTORY §3 names `basic, edge, corner, hard, long`; the dsa-problem schema only allows
+   `samples, minimal, boundary, edge, random_small, random_large, anti, output_edge`, and the validator needs those.
+   Mapping used: basic → `minimal` + `random_small`, edge → `edge`, corner → `boundary` + `output_edge`,
+   hard → `anti`, long → `random_large`.
+2. **Input size.** Every test input and output stays under 900 KB (the runner returns at most 1 MiB; a 100,000-line
+   test failed with OLE). So `t ≤ 2·10^4` when a line has 3 numbers.
+3. **L0 editorial.** FACTORY's 1,000–1,500 words is used (`target_words: 1000`, form standard), with both
+   `### Brute force` and `### Optimal`, because today's validator requires both (the DSA-CP §5d L0 exemption is not in
+   the validator yet).
+4. **Base language.** `text_language: "en"` with `translations["hi-Latn"]`, as FACTORY says (DSA-CP §5d said S0–S2
+   statements in `hi-Latn`; FACTORY is newer).
+5. **Module titles.** The track's base module titles are English ("Functions: build your own tools", "Arrays: one name,
+   many boxes", "Strings and characters", "A first taste of recursion, and the foundations revised"); the dsa-cp.json
+   Hinglish titles are in `tracks[].translations["hi-Latn"].modules`. `placement.module` uses the English title.
+   Positions restart in each module: a chapter's lesson at p, its problems at p+1, p+2, ...
+6. **Worked examples and the 6-block limit.** A lesson section holds at most 6 code blocks (3 examples in C++ and Java).
+   So in each chapter the first worked examples sit inside the concept sections that teach them, and the
+   "Worked examples (C++ and Java)" section holds the last 3.
+7. **Lesson dry runs** use `parikshaa.visual/frames@1` (authored) with `check.code` naming the lesson code block whose
+   output the frames follow; problem dry runs use `parikshaa.visual/trace@1` on `samples-1`.
+8. **Java input.** S2 starters and references use a small `In` class (BufferedReader + StringTokenizer) at the bottom of
+   the file, never `Scanner`.
+
+## Chapters
+
+| # | Chapter | Lesson | Problems done / target | Validator | Notes |
+|---|---|---|---|---|---|
+| 25 | functions-basics | written, PASS | 7 / 14 | lesson PASS; even-odd-lift, top-of-three-scores, square-plot-tiles, bus-stop-gap, class-timer-format, notice-board-banner, festival-leap-years PASS | 7 problems still being written |
+| 26 | math-with-functions | written, PASS | 0 / 16 | lesson PASS | |
+| 27 | dohraao-functions | written, PASS | 0 / 13 | lesson PASS | |
+
+## Pictures needed
+
+None so far (S2 uses text and dry runs).
+
+## Owner review
+
+- `bus-stop-gap`: markers widened to -2·10^9..2·10^9 so the gap (up to 4·10^9) really overflows a 32-bit int; with ±10^9 the int trap could not happen.
+- C++ wrong solutions that rely on signed int overflow are WA with g++ -O2 here; signed overflow is undefined in C++, so on another compiler they could behave differently.
