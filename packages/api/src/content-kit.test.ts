@@ -1,21 +1,46 @@
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { chmodSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { contentTypeOf, readBundle, schemaProblems } from "./content-bundle.js";
+import { ruleProblems } from "./content-rules.js";
+import { dsaItem } from "./testing/content-fixtures.js";
+import { samplesZip } from "./testing/samples.js";
 
 /**
- * The content kit's validator (scripts/content-validate.mjs, plan row 141): the samples meet the schemas and the
- * semantic gates, and a small item is run on the real runner: a right one passes, a broken one fails for the
- * reasons the gates name. The full sample run (every reference in five languages) is a developer's step:
+ * The content kit's validator (scripts/content-validate.mjs, plan row 141, P02a): the samples meet the schemas and
+ * the rule gates, which are the upload's own code (the same verdict as `schemaProblems` and `ruleProblems` here), and
+ * a small item is run on the real runner: a right one passes, a broken one fails for the reasons the gates name. A
+ * bundle's code runs only in a sandbox unless --unsafe-local is given. The full sample run (every reference in five
+ * languages) is a developer's step, in the sandbox:
  *
- *   node scripts/content-validate.mjs content/samples
+ *   npm run build && node scripts/content-validate.mjs content/samples
  */
 
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const SCRIPT = join(ROOT, "scripts", "content-validate.mjs");
+const FAKE_DOCKER = fileURLToPath(new URL("./testing/fake-docker.mjs", import.meta.url));
 const validate = (...args: string[]) => spawnSync(process.execPath, [SCRIPT, ...args], { cwd: ROOT, encoding: "utf8", timeout: 120_000 });
+const validateWith = (env: NodeJS.ProcessEnv, ...args: string[]) => spawnSync(process.execPath, [SCRIPT, ...args], { cwd: ROOT, encoding: "utf8", timeout: 120_000, env });
+
+/** A PATH whose `docker` is testing/fake-docker.mjs, writing its calls into the returned folder. */
+function fakeDocker(extra: NodeJS.ProcessEnv = {}): { env: NodeJS.ProcessEnv; calls: () => string[][] } {
+  const dir = mkdtempSync(join(tmpdir(), "content-kit-docker-"));
+  const bin = join(dir, "bin");
+  mkdirSync(bin);
+  writeFileSync(join(bin, "docker"), `#!/bin/sh\nexec "${process.execPath}" "${FAKE_DOCKER}" "$@"\n`);
+  chmodSync(join(bin, "docker"), 0o755);
+  return {
+    env: { ...process.env, PATH: `${bin}${delimiter}${process.env.PATH ?? ""}`, FAKE_DOCKER_STATE: dir, ...extra },
+    calls: () =>
+      readFileSync(join(dir, "calls.log"), "utf8")
+        .trim()
+        .split("\n")
+        .map((l) => JSON.parse(l) as string[]),
+  };
+}
 
 const quant = (correct: number, solverAnswer: string) => ({
   schema: "parikshaa.content/mcq@1",
@@ -87,19 +112,33 @@ function folder(items: Record<string, unknown>): string {
 }
 
 describe("content validator", () => {
-  it("passes every sample on the schemas and the semantic gates", () => {
+  it("passes every sample on the schemas and the rule gates, with the upload's verdict on each", () => {
     const run = validate("content/samples", "--no-run", "--json");
-    const report = JSON.parse(run.stdout) as { global: string[]; items: { slug: string; errors: string[] }[] };
+    const report = JSON.parse(run.stdout) as { global: string[]; items: { slug: string; type: string; path: string; errors: string[]; warnings: string[] }[] };
     expect(report.global).toEqual([]);
-    expect(report.items.length).toBeGreaterThan(0);
+    expect(report.items).toHaveLength(61);
     expect(report.items.filter((i) => i.errors.length > 0)).toEqual([]);
     expect(run.status).toBe(0);
+    // One code path (plan D15): what the upload's gates 1 and 2 say about each sample, the validator says too.
+    const bundle = readBundle(samplesZip());
+    const online = new Map(bundle.items.map((b) => [b.file, b]));
+    for (const item of report.items) {
+      const b = online.get(item.path);
+      expect(b, item.path).toBeDefined();
+      const type = contentTypeOf(b!.item)!;
+      expect(item.type).toBe(type);
+      expect(schemaProblems(type, b!.item), item.path).toEqual([]);
+      const rules = ruleProblems(type, b!.item, { assets: bundle.assets, file: b!.file });
+      expect(item.errors, item.path).toEqual(rules.errors);
+      expect(item.warnings, item.path).toEqual(rules.warnings);
+    }
   });
 
   it("checks an aptitude key against its solver", () => {
-    const good = validate(folder({ q: quant(1, "30") }), "--json");
+    const good = validate(folder({ q: quant(1, "30") }), "--json", "--unsafe-local");
     expect(good.status).toBe(0);
-    const bad = validate(folder({ q: quant(2, "30") }), "--json");
+    expect(good.stderr).toContain("WARNING: --unsafe-local");
+    const bad = validate(folder({ q: quant(2, "30") }), "--json", "--unsafe-local");
     expect(bad.status).toBe(1);
     expect(bad.stdout).toContain("the key is");
   });
@@ -112,10 +151,117 @@ describe("content validator", () => {
   });
 
   it("runs a lesson's code and hands-on task on the runner", () => {
-    const good = validate(folder({ l: lesson("5\n") }), "--json");
+    const good = validate(folder({ l: lesson("5\n") }), "--json", "--unsafe-local");
     expect(JSON.parse(good.stdout).items[0].errors).toEqual([]);
-    const bad = validate(folder({ l: lesson("6\n") }), "--json");
+    const bad = validate(folder({ l: lesson("6\n") }), "--json", "--unsafe-local");
     expect(bad.status).toBe(1);
     expect(bad.stdout).toContain("does not pass");
+  });
+
+  it("runs a DSA item and gives each reference's slowest test against its language's limit (the time-limit preview)", () => {
+    const run = validate(folder({ d: dsaItem() }), "--json", "--unsafe-local");
+    const report = JSON.parse(run.stdout) as { items: { errors: string[]; times: { lang: string; slowestMs: number; limitMs: number; allowed: number; within: boolean }[] }[] };
+    expect(report.items[0]?.errors).toEqual([]);
+    // C and C++ references may take a quarter of their limit, the others half (plan P35g).
+    expect(report.items[0]?.times.map((t) => [t.lang, t.limitMs, t.allowed])).toEqual([
+      ["c", 1000, 0.25],
+      ["cpp", 1000, 0.25],
+      ["java", 2000, 0.5],
+      ["javascript", 2000, 0.5],
+      ["python", 3000, 0.5],
+    ]);
+    for (const t of report.items[0]?.times ?? []) expect(t.slowestMs).toBeGreaterThanOrEqual(0);
+    expect(run.status).toBe(0);
+  }, 120_000);
+
+  it("refuses a ZIP the upload would refuse, and a folder file name the upload would refuse", () => {
+    const dir = folder({ q: quant(1, "30") });
+    writeFileSync(join(dir, "q", "notes\u202etxt.md"), "x");
+    const run = validate(dir, "--no-run", "--json");
+    expect(run.status).toBe(1);
+    expect(JSON.parse(run.stdout).global).toEqual(["q/notes\\u202etxt.md: the name has a control or text-direction character: rename it (the upload refuses the whole ZIP)"]);
+  });
+});
+
+describe("the validator's sandbox (plan P02a, D28)", () => {
+  it("refuses to run a bundle's code without Docker, --runner-url or --unsafe-local, and names them", () => {
+    // No docker command at all: PATH is an empty folder (the validator itself is started by its full path).
+    const empty = mkdtempSync(join(tmpdir(), "content-kit-nopath-"));
+    const run = validateWith({ ...process.env, PATH: empty }, folder({ l: lesson("5\n") }), "--json");
+    expect(run.status).toBe(2);
+    expect(run.stdout).toBe("");
+    expect(run.stderr).toContain("there is no sandbox to run it in: Docker is not installed");
+    for (const flag of ["--runner-url URL", "--unsafe-local", "--no-run"]) expect(run.stderr).toContain(flag);
+    // Docker installed but its daemon not running.
+    const down = fakeDocker({ FAKE_DOCKER_DOWN: "1" });
+    const stopped = validateWith(down.env, folder({ q: quant(1, "30") }), "--json");
+    expect(stopped.status).toBe(2);
+    expect(stopped.stderr).toContain("Docker is not running (Cannot connect to the Docker daemon");
+    expect(down.calls().map((c) => c[0])).toEqual(["version"]);
+    // Nothing to run: no sandbox needed.
+    expect(validateWith({ ...process.env, PATH: empty }, folder({ q: quant(1, "30") }), "--no-run", "--json").status).toBe(0);
+  });
+
+  it("runs it by default in the runner image, with no network, read-only, unprivileged, and removes the container", () => {
+    const fake = fakeDocker();
+    const good = validateWith(fake.env, folder({ q: quant(1, "30"), l: lesson("5\n") }), "--json");
+    expect(good.stderr).toContain("running the bundle's code in the runner image parikshaa-runner:");
+    expect(good.stderr).toContain("without gVisor (unprivileged, no capabilities), with no network");
+    expect(good.stderr).not.toContain("--unsafe-local");
+    const report = JSON.parse(good.stdout) as { items: { slug: string; errors: string[]; stats: Record<string, unknown> }[] };
+    expect(report.items.map((i) => [i.slug, i.errors])).toEqual([
+      ["lang-python-test", []],
+      ["apt-test-percent", []],
+    ]);
+    // The MCQ's solver ran on the runner too, not on this machine's python3.
+    expect(report.items[1]?.stats.solver).toBe("ok");
+    expect(good.status).toBe(0);
+    const calls = fake.calls();
+    const run = calls.find((c) => c[0] === "run")!;
+    for (const [flag, value] of [["--network", "none"], ["--read-only", undefined], ["--user", "65534:65534"], ["--cap-drop", "ALL"], ["--security-opt", "no-new-privileges"]] as const) {
+      const at = run.indexOf(flag);
+      expect(at, flag).toBeGreaterThan(0);
+      if (value !== undefined) expect(run[at + 1], flag).toBe(value);
+    }
+    expect(run).toContain("RUNNER_ISOLATION=unsafe-none");
+    // The token goes by name, from the environment: never on the command line.
+    expect(run).toContain("RUNNER_TOKEN");
+    expect(run.some((a) => a.startsWith("RUNNER_TOKEN="))).toBe(false);
+    expect(run.some((a) => a.startsWith("-p") || a === "--publish")).toBe(false);
+    const name = run[run.indexOf("--name") + 1]!;
+    expect(calls.find((c) => c[0] === "exec")?.slice(0, 4)).toEqual(["exec", "-i", name, "node"]);
+    expect(calls.at(-1)).toEqual(["rm", "-f", name]);
+  });
+
+  it("uses a runner that is already up with --runner-url, and refuses two ways at once", async () => {
+    // A runner of this test's own, for this test's own bundle.
+    const port = 20_000 + Math.floor(Math.random() * 20_000);
+    const token = "content-kit-runner-url-test-token-0123456789";
+    const runner = spawn(process.execPath, [join(ROOT, "packages", "runner", "dist", "main.js")], {
+      env: { ...process.env, RUNNER_ISOLATION: "unsafe-none", RUNNER_TOKEN: token, PORT: String(port), RUNNER_WORKDIR: mkdtempSync(join(tmpdir(), "content-kit-runner-")) },
+      stdio: "ignore",
+    });
+    try {
+      for (let i = 0; i < 100; i++) {
+        if (await fetch(`http://127.0.0.1:${port}/health`).then((r) => r.ok, () => false)) break;
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      const run = await new Promise<{ status: number | null; stdout: string; stderr: string }>((done) => {
+        const child = spawn(process.execPath, [SCRIPT, folder({ q: quant(1, "30") }), "--json", "--runner-url", `http://127.0.0.1:${port}`], { cwd: ROOT, env: { ...process.env, RUNNER_TOKEN: token } });
+        let stdout = "";
+        let stderr = "";
+        child.stdout.on("data", (d) => (stdout += d));
+        child.stderr.on("data", (d) => (stderr += d));
+        child.on("exit", (status) => done({ status, stdout, stderr }));
+      });
+      expect(run.stderr).toContain(`running the bundle's code in the runner at http://127.0.0.1:${port}`);
+      expect(JSON.parse(run.stdout).items[0].stats.solver).toBe("ok");
+      expect(run.status).toBe(0);
+    } finally {
+      runner.kill();
+    }
+    const both = validate(folder({ q: quant(1, "30") }), "--unsafe-local", "--runner-url", "http://127.0.0.1:9");
+    expect(both.status).toBe(2);
+    expect(both.stderr).toContain("give one of --runner-url, --runner-image and --unsafe-local");
   });
 });
