@@ -1,8 +1,8 @@
 # S1 log (content lane C1)
 
 **Status (29 Nov 2026, 14:50 UTC, paused for the usage limit; resumes after 18:00 UTC):**
-- Chapters done (lesson + all problems, validator PASS, parity 0 errors): 6–15, so 10 / 19 S1 chapters.
-- Problems: 143 / 285. Lessons validated for chapters 6–20 (15 / 19); chapters 21–24 have no lesson yet.
+- Chapters done (lesson + all problems, validator PASS, parity 0 errors): 6–16, so 11 / 19 S1 chapters.
+- Problems: 159 / 285. Lessons validated for chapters 6–20 (15 / 19); chapters 21–24 have no lesson yet.
 - CI note: the PR's `deploy` check fails from c56ca16 on, because Vercel's free plan allows 100 deployments a day and the frequent work-in-progress pushes used them up. It is not a content error. From now on, push once per finished chapter.
 - Next: problems for chapters 14–20, then lessons and problems for 21–24.
 - Owner to review: lessons under their word target (overflow, if-else, logical, else-if, dohraao-decisions); four L1 editorials under 2,500 words (but above the 2,125 minimum); the runner reporting signal crashes (SIGFPE, SIGABRT) as WA, not RE (see the notes below).
@@ -21,7 +21,7 @@
 | 13 | `logical-operators` | ✅ ~1,550 words (under 1,700), 7 MCQ, leap-year dry run, 2 hands-on | 14 / 14 (A 4, B 5, C 4, D 1) | PASS 15/15 | 0 | |
 | 14 | `else-if-and-switch` | ✅ ~1,470 words (under 1,700), 7 MCQ, slab-bill dry run, 2 hands-on | 12 / 12 (A 4, B 4, C 3, D 1) | PASS 13/13 | 0 | |
 | 15 | `dohraao-decisions` | ✅ ~1,010 words (under the 1,300 target), 6 MCQ, 3 mixed examples, decision table | 15 / 15 (L0 12: A 3, B 5, C 4; L1 3) | PASS 16/16 (lesson warning: 1,011 words, under the 1,200 aim) | 0 | Expand later |
-| 16 | `while-loop` | ✅ ~1,600 words, 8 MCQ, digit-sum dry run, 2 hands-on | 0 / 16 | lesson PASS | 0 | Example 4 uses if before loops are taught to the end, which is fine: if comes before this module |
+| 16 | `while-loop` | ✅ ~1,600 words, 8 MCQ, digit-sum dry run, 2 hands-on | 16 / 16 (A 4, B 6, C 4, D 2) | PASS 17/17 | 0 | Example 4 uses if before loops are taught to the end, which is fine: if comes before this module |
 | 17 | `for-loop` | ✅ ~1,660 words, 8 MCQ, doubling-series dry run, 2 hands-on | 0 / 16 | lesson PASS | 0 | |
 | 18 | `loop-tracing-and-off-by-one` | ✅ ~1,770 words, 8 MCQ, max-invariant dry run, 2 hands-on (fix an off-by-one) | 0 / 12 | lesson PASS | 0 | |
 | 19 | `digit-problems` | ✅ ~2,000 words (lessonlib count, incl. tables/code/Q&A), 7 MCQ, 5 examples, palindrome dry run, 2 hands-on (binary to decimal) | 0 / 20 | lesson PASS | 0 | Base conversion prints left to right using the biggest power, so no arrays; Example 3 has a small for inside a while |
@@ -43,6 +43,13 @@
   - `stacked-boxes-volume`: the starter reads the sides as `int` on purpose (each side fits; the skill is placing `1LL` first). The statement says so.
   - `total-paise-from-rupees`: the Java `nextInt` wrong solution expects RE (parse error).
   - The L1 editorials `chessboard-squares-big` (2,300 words) and `handshakes-big` (2,212) are above the 2,125 minimum but under the 2,500 target.
+
+- `while-loop`:
+  - Two wrong solutions expect **TLE**: `gcd-by-remainder` (subtraction method) and `savings-target-days` (Java `int` money never reaches a target above 2^31 − 1). Please confirm the real runner reports time limits as TLE.
+  - `biggest-and-where` uses n ≤ 50000 (not 10^5) to keep test inputs under 1 MiB; `sum-until-zero` keeps big-value inputs under 1 MiB the same way.
+  - `first-power-over-limit`: the reference checks `p <= L / a` before multiplying; overflow tests are inputs where the plain multiply really wraps.
+  - `collatz-steps`: the true maximum value for n ≤ 10^6 is 56991483520 (n = 704511), so 64-bit is needed; the Java `int` wrong solution gets WA (and on some inputs also loops).
+  - C `%d` int-read wrong solutions rely on glibc keeping the low 32 bits, as before.
 
 - `dohraao-decisions`:
   - `middle-of-three`: the overflow wrong solution is `long sum = a + b + c;` with int inputs (plain Java int wraps back to the right answer, so that form would not fail).

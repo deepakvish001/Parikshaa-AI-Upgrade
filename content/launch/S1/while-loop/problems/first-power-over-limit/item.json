@@ -1,0 +1,550 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "first-power-over-limit",
+  "version": 1,
+  "title": "When the message goes too far",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "while-loop",
+      "long-long",
+      "overflow"
+    ],
+    "patterns": [
+      "loop-until-condition",
+      "overflow-safe-check",
+      "powers"
+    ],
+    "extra": [
+      "s1",
+      "while-loop",
+      "stretch"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team (lane C1)",
+    "generated_with": "ai",
+    "tool": "AI coding assistant in the Parikshaa repository",
+    "originality": "Written for Parikshaa: our own Nashik festival message story, statement, tests, solutions and editorial; nothing copied from another site or book.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Doing things again and again: loops",
+      "position": 15
+    }
+  ],
+  "statement": "⭐ Stretch problem. It asks you to stop a growing loop **before** its value overflows.\n\nTrupti in Nashik starts a festival greeting chain. In round 1 she sends the message to `a` people. In every next round, each person who got it in the last round sends it to `a` new people. So round `k` reaches `a^k` new people: `a`, `a * a`, `a * a * a`, and so on.\n\nThe phone company's server can take at most `L` messages in one round. Find the **first round** that is too much for it: the smallest `k ≥ 1` with `a^k > L`.\n\nThe 2 numbers are already read for you, in 64-bit variables. Be careful: `L` can be 10^18, and with `a` up to 10^9 the next power can be as big as 10^27, far above the 64-bit limit 9223372036854775807. So never compute a power that could pass `L`. Keep `p = a^k`, and before you multiply, check `p <= L / a` (whole-number division). If that is false, the next power `p * a` is surely above `L`, and you must not compute it.\n\nPrint the smallest `k`.",
+  "input_format": "One line with 2 whole numbers `a` and `L`, separated by a single space.",
+  "output_format": "Print one line with 1 whole number: the smallest `k ≥ 1` with `a^k > L`.",
+  "constraints": "- 2 ≤ a ≤ 10^9.\n- 1 ≤ L ≤ 10^18.\n- The answer is at most 60 (for `a = 2` and `L = 10^18`).",
+  "constraints_structured": [
+    {
+      "name": "a",
+      "type": "int64",
+      "min": 2,
+      "max": 1000000000,
+      "note": "the base; at least 2, so the powers keep growing"
+    },
+    {
+      "name": "L",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000000000,
+      "note": "the limit; a^k must go strictly above it"
+    }
+  ],
+  "statement_rules": {
+    "case": "Print only the number, like `5`.",
+    "output_when_empty": "There is never an empty output: since `a ≥ 2`, the powers always pass `L` at some round.",
+    "no_answer": "Every input has an answer, at most 60.",
+    "multiple_answers": "Only the smallest `k` is right.",
+    "ties": "If a power is exactly equal to `L`, it is not above `L`, so the answer is the next round."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-plain-multiply.java"
+      },
+      "expect": "WA",
+      "why": "Multiplies `p = p * a` while `p <= L` with no check. On `999999995 1000000000000000000` the third power passes 2^63 - 1, wraps to a value that is `<= L` again, and the loop goes on: it prints 4 instead of 3. On the sample `1000000000 1000000000000000000` the wrapped value becomes 0 and stays 0, so the loop never ends."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-at-least.py"
+      },
+      "expect": "WA",
+      "why": "Stops when `p >= L`, so it finds the first power that is at least `L`, not above it. When `L` is exactly a power, like `2 8`, it prints 3 instead of 4."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-k-from-zero.cpp"
+      },
+      "expect": "WA",
+      "why": "Starts `k` at 0 while `p` already starts as `a^1`, so every answer is 1 too small. The sample `3 100` prints 4 instead of 5."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "amax",
+        "Lmax",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 100\n",
+          "expected": "5\n",
+          "explanation": "The powers of 3 are 3, 9, 27, 81, 243. 81 is still not above 100, but 243 is. 243 is 3^5, so the answer is 5."
+        },
+        {
+          "input": "1000000000 1000000000000000000\n",
+          "expected": "3\n",
+          "explanation": "10^9 and 10^18 are not above L (10^18 is equal to L). The next power, 10^27, would overflow, so we do not compute it: 10^18 is more than L / a = 10^9, so the next power is surely above L. The answer is 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n",
+          "note": "a is already above L: 1"
+        },
+        {
+          "input": "2 2\n",
+          "note": "a equals L, so the next round: 2"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1000000000000000000\n",
+          "note": "the most rounds: 2^60 is the first above 10^18, so 60"
+        },
+        {
+          "input": "1000000000 1\n",
+          "note": "the biggest a, the smallest L: 1"
+        },
+        {
+          "input": "1000000000 999999999999999999\n",
+          "note": "10^18 is just above L: 2"
+        },
+        {
+          "input": "2 999999999999999999\n",
+          "note": "60"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 1000\n",
+          "note": "L is exactly 10^3, which is not above it: 4"
+        },
+        {
+          "input": "7 6\n",
+          "note": "7 > 6 at once: 1"
+        },
+        {
+          "input": "2 1023\n",
+          "note": "1024 is the first above 1023: 10"
+        },
+        {
+          "input": "999999999 999999998000000001\n",
+          "note": "L is exactly a^2: 3"
+        },
+        {
+          "input": "3 1000000000000000000\n",
+          "note": "3^38 is the first above 10^18: 38"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          10,
+          1000
+        ],
+        [
+          2,
+          10,
+          1000,
+          "pow"
+        ],
+        [
+          3,
+          100,
+          1000000,
+          "pow"
+        ],
+        [
+          4,
+          1000,
+          1000000000
+        ],
+        [
+          5,
+          5,
+          100
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          1000000000,
+          1000000000000000000,
+          "big"
+        ],
+        [
+          202,
+          1000000,
+          1000000000000000000,
+          "pow"
+        ],
+        [
+          203,
+          1000000000,
+          1000000000000000000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "999999995 1000000000000000000\n",
+          "note": "answer 3; the plain multiply wraps past 2^63 - 1 and says 4"
+        },
+        {
+          "input": "10 1000000000000000000\n",
+          "note": "answer 19; 10^19 wraps in the plain multiply, which says 20"
+        },
+        {
+          "input": "2 8\n",
+          "note": "8 equals L: answer 4 (stopping at p >= L says 3)"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep `k = 1` and `p = a`, so `p` is always `a^k`. You want to climb while the next power `p * a` is still not above `L`.",
+    "`p * a <= L` is the same as `p <= L / a` for whole numbers, and the second form never overflows. So loop `while (p <= L / a) { p = p * a; k++; }`.",
+    "After the loop, the next power is above `L`. If `p` itself is still `<= L`, the answer is `k + 1`; if `p` is already above `L` (only when `a > L`), the answer is `k`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(answer)",
+      "space": "O(1)",
+      "summary": "In Python, integers never overflow, so just multiply `p` by `a` while `p <= L` and count the rounds. Right, but in C++ or Java the last multiply can pass 2^63 - 1."
+    },
+    {
+      "name": "optimal",
+      "time": "O(answer)",
+      "space": "O(1)",
+      "summary": "Climb `while (p <= L / a)`, which means the next power still fits under `L`, so `p * a` never overflows. After the loop add 1 more round if `p <= L`. At most 60 rounds."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 1000
+  },
+  "visuals": [
+    {
+      "id": "first-power-over-limit-dry-run",
+      "kind": "dry-run",
+      "alt": "Dry run on the sample 3 100: p goes 3, 9, 27, 81 while k goes 1 to 4; 81 is more than 100 / 3 = 33, so the loop stops; 81 is not above 100, so k becomes 5, and 5 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "L",
+          "p",
+          "k"
+        ],
+        "steps": {
+          "read": {
+            "caption": "Start with the first power: p = a = {p}, k = {k}.",
+            "focus": {
+              "layer": "vars",
+              "at": "p"
+            }
+          },
+          "round": {
+            "caption": "p was at most L / a, so the next power is safe: p = {p}, k = {k}.",
+            "focus": {
+              "layer": "vars",
+              "at": "k"
+            }
+          },
+          "last": {
+            "caption": "p = {p} is not above L = {L}, but the next power surely is: k = {k}.",
+            "focus": {
+              "layer": "vars",
+              "at": "k"
+            }
+          },
+          "print": {
+            "caption": "Print k, the first round above L.",
+            "focus": {
+              "layer": "out",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "a",
+              "L",
+              "p",
+              "k"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output",
+            "label": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find the smallest `k` with `a^k > L` (`L` up to 10^18) without overflow?",
+    "back": "`k = 1; p = a;` then `while (p <= L / a) { p = p * a; k++; }` and after it `if (p <= L) k++;`. `p <= L / a` means `p * a <= L`, tested without computing `p * a`. Use `>` in the meaning: if `a^k == L`, go 1 round further."
+  },
+  "related": [
+    "fibonacci-mod",
+    "digital-root-rounds"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jab message bahut door jaaye",
+      "statement": "⭐ Stretch problem. Ye tumse badhte hue loop ko uski value overflow hone se **pehle** rokne ko kehta hai.\n\nNashik me Trupti tyohaar ki badhai ki ek chain shuru karti hai. Round 1 me wo message `a` logon ko bhejti hai. Har agle round me, jis bhi insaan ko pichhle round me mila, wo use `a` naye logon ko bhejta hai. Isliye round `k` `a^k` naye logon tak pahunchta hai: `a`, `a * a`, `a * a * a`, aur aage.\n\nPhone company ka server ek round me zyaada se zyaada `L` messages le sakta hai. Wo **pehla round** dhoondho jo uske liye zyaada hai: sabse chhota `k ≥ 1` jisme `a^k > L`.\n\n2 numbers aapke liye pehle se 64-bit variables me padhe hue hain. Dhyan do: `L` 10^18 ho sakta hai, aur 10^9 tak ke `a` ke saath agli power 10^27 jitni badi ho sakti hai, jo 64-bit limit 9223372036854775807 se bahut upar hai. Isliye kabhi aisi power mat nikaalo jo `L` se aage ja sakti ho. `p = a^k` rakho, aur guna karne se pehle `p <= L / a` (poore number ka division) check karo. Agar ye false hai, to agli power `p * a` pakka `L` se upar hai, aur use nikaalna nahi hai.\n\nSabse chhota `k` chhapo.",
+      "input_format": "Ek line me 2 poore numbers `a` aur `L`, single space se alag.",
+      "output_format": "Ek line chhapo jisme 1 poora number ho: sabse chhota `k ≥ 1` jisme `a^k > L`.",
+      "constraints": "- 2 ≤ a ≤ 10^9.\n- 1 ≤ L ≤ 10^18.\n- Jawab zyaada se zyaada 60 hai (`a = 2` aur `L = 10^18` ke liye).",
+      "statement_rules": {
+        "case": "Sirf number chhapo, jaise `5`.",
+        "output_when_empty": "Output kabhi khaali nahi hota: kyunki `a ≥ 2`, powers kisi round me `L` se aage nikal hi jaati hain.",
+        "no_answer": "Har input ka jawab hai, zyaada se zyaada 60.",
+        "multiple_answers": "Sirf sabse chhota `k` sahi hai.",
+        "ties": "Agar koi power bilkul `L` ke barabar hai, to wo `L` se upar nahi, isliye jawab agla round hai."
+      },
+      "hints": [
+        "`k = 1` aur `p = a` rakho, taaki `p` hamesha `a^k` rahe. Tumhe tab tak chadhna hai jab tak agli power `p * a` abhi bhi `L` se upar nahi.",
+        "Poore numbers ke liye `p * a <= L` wahi hai jo `p <= L / a`, aur doosra roop kabhi overflow nahi hota. Isliye `while (p <= L / a) { p = p * a; k++; }` loop karo.",
+        "Loop ke baad agli power `L` se upar hai. Agar `p` khud abhi bhi `<= L` hai, to jawab `k + 1` hai; agar `p` pehle se `L` se upar hai (sirf jab `a > L`), to jawab `k` hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Python me integers kabhi overflow nahi hote, isliye bas jab tak `p <= L`, `p` ko `a` se guna karo aur rounds gino. Sahi hai, par C++ ya Java me aakhri guna 2^63 - 1 se aage ja sakta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "`while (p <= L / a)` se chadho, jiska matlab hai agli power abhi bhi `L` ke neeche fit hoti hai, isliye `p * a` kabhi overflow nahi hota. Loop ke baad agar `p <= L`, to 1 round aur jodo. Zyaada se zyaada 60 rounds."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "3 ki powers hain 3, 9, 27, 81, 243. 81 abhi bhi 100 se upar nahi, par 243 hai. 243 3^5 hai, isliye jawab 5 hai."
+            },
+            {
+              "explanation": "10^9 aur 10^18 L se upar nahi (10^18 L ke barabar hai). Agli power, 10^27, overflow ho jaati, isliye hum use nahi nikaalte: 10^18, L / a = 10^9 se zyaada hai, isliye agli power pakka L se upar hai. Jawab 3 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "first-power-over-limit-dry-run",
+          "alt": "Sample 3 100 par dry run: p 3, 9, 27, 81 hota hai aur k 1 se 4; 81, 100 / 3 = 33 se zyaada hai, isliye loop rukta hai; 81, 100 se upar nahi, isliye k 5 ho jaata hai, aur 5 chhapta hai.",
+          "data": {
+            "steps": {
+              "read": {
+                "caption": "Pehli power se shuru: p = a = {p}, k = {k}."
+              },
+              "round": {
+                "caption": "p, L / a se zyaada nahi tha, isliye agli power safe hai: p = {p}, k = {k}."
+              },
+              "last": {
+                "caption": "p = {p}, L = {L} se upar nahi, par agli power pakka hai: k = {k}."
+              },
+              "print": {
+                "caption": "k chhapo, L se upar ka pehla round."
+              }
+            },
+            "end": {
+              "caption": "Chhapa {join($out)}: expected output jaisa hi."
+            },
+            "view": [
+              {
+                "id": "out",
+                "label": "output"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Bina overflow ke sabse chhota `k` kaise nikaaloge jisme `a^k > L` (`L` 10^18 tak)?",
+        "back": "`k = 1; p = a;` phir `while (p <= L / a) { p = p * a; k++; }` aur uske baad `if (p <= L) k++;`. `p <= L / a` matlab `p * a <= L`, bina `p * a` nikaale test kiya hua. Matlab me `>` lo: agar `a^k == L`, to 1 round aage jao."
+      }
+    }
+  }
+}
