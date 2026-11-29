@@ -18,13 +18,17 @@ Gold samples: [content/samples/](../../content/samples/). Tracker: plan row 141.
    apne folder me (`<batch>/<slug>/item.json` + files).
 5. **Validator chalao** (repo ki jad me, `npm run build` ek baar ke baad):
    ```
-   node scripts/content-validate.mjs <batch-folder>             # sab gates, runner par
-   node scripts/content-validate.mjs <batch-folder> --no-run    # sirf schema + niyam (jaldi)
+   node scripts/content-validate.mjs <batch-folder>             # sab gates, runner par (Docker sandbox me)
+   node scripts/content-validate.mjs <batch-folder> --no-run    # sirf schema + niyam (jaldi; kuch nahi chalta)
    node scripts/content-validate.mjs <batch-folder> --mutate    # DSA: tests kitne galat code pakadte hain
    node scripts/content-validate.mjs <batch-folder> --pack batch.json   # upload ke liye ek JSON
    ```
-   Har item `PASS` ya `FAIL` ke saath kaaran. Runner ke liye machine par gcc, g++, Java (javac), Node aur python3
-   chahiye.
+   Har item `PASS` ya `FAIL` ke saath kaaran. Gate 1 (schema) aur gate 2 (niyam) wahi code hai jo upload chalata hai
+   (`packages/api/dist/`), isliye niyam badle to `npm run build` dobara. Bundle ka code (AI ka likha) **sirf sandbox
+   me** chalta hai: default me runner image (`Dockerfile.runner`) Docker me, bina network ke (pehli baar image banti
+   hai); ya `--runner-url URL` (pehle se chalta runner, token `RUNNER_TOKEN` me). `--unsafe-local` code isi machine par
+   bina sandbox chalata hai (gcc, g++, javac, Node, python3 chahiye): sirf ek disposable container me, apne hi bundle
+   par. Teeno me se kuch na ho to validator code nahi chalata aur yahi flags batata hai.
 6. **Jo laal ho, theek karo** (§3 ki table). AI ko error wapas do: "Validator ne ye kaha: ... Sirf ye theek karke
    poora JSON dobara do." Jab tak sab `PASS` na ho, upload mat karo.
 7. **Khud padho** (§5 ka review niyam), `authoring.review.state` ko `self-checked` karo.
