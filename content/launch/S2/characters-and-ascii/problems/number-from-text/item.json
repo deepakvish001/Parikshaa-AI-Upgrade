@@ -1,0 +1,205 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "number-from-text",
+  "version": 1,
+  "title": "Number from text",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["strings", "characters"], "patterns": ["digit-to-number", "build-number-left-to-right"], "extra": ["leading-zeros", "64-bit", "int-overflow"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own parcel office story, statement, tests, solutions and editorial; turning digit characters into a number is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Strings and characters", "position": 13 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of parcel codes.\n\nEach of the next `t` lines has one code `s`: a string of digits, maybe with leading zeros.",
+  "output_format": "Print `t` lines. Line `k` has two integers separated by a single space: the number that code `k` stands for, written without leading zeros, and that number plus 1.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ |s| ≤ 18`\n- `s` has only the digits `0` to `9`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "|s|", "type": "int", "min": 1, "max": 18 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A code made only of zeros stands for 0, so print 0 1. The number is never written with leading zeros. The largest answer is 10^18, which fits in a signed 64-bit integer."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-accumulator.java" }, "expect": "WA", "why": "Builds the number in a 32-bit int, which wraps round past 2^31 - 1, so 4294967296 prints as 0 1." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-keeps-zeros.py" }, "expect": "WA", "why": "Prints the code text itself as the first number, so 007 is printed as 007 instead of 7." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-overflow.cpp" }, "expect": "FAIL", "why": "Builds the number in an int; past 2^31 - 1 that is signed overflow, undefined behaviour in C++, and big codes come out wrong." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "lmin", "lmax", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n007\n2026\n0\n", "expected": "7 8\n2026 2027\n0 1\n", "explanation": "007 stands for 7, and 7 + 1 = 8. 2026 has no leading zeros. The code 0 stands for 0, so the line is 0 1." },
+        { "input": "2\n999999999999999999\n000000004294967296\n", "expected": "999999999999999999 1000000000000000000\n4294967296 4294967297\n", "explanation": "The first code is the biggest 18-digit number; plus 1 it becomes 10^18, which still fits in 64 bits. The second code has 8 leading zeros and stands for 4294967296, which is too big for a 32-bit int." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "the smallest code" },
+        { "input": "1\n5\n", "note": "one digit that is not zero" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n999999999999999999\n", "note": "the biggest value: the answer plus 1 is 10^18" },
+        { "input": "1\n000000000000000000\n", "note": "18 zeros" }
+      ],
+      "gen": "gen",
+      "args": [[101, 10000, 18, 18], [102, 10000, 1, 18, "big"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n2147483647\n", "note": "the biggest int: plus 1 no longer fits in 32 bits" },
+        { "input": "1\n2147483648\n", "note": "just past the biggest int" },
+        { "input": "2\n0000000001\n10\n", "note": "a 1 after many zeros, and a 0 that is not leading" },
+        { "input": "1\n100000000000000000\n", "note": "10^17: one 1 and seventeen zeros" },
+        { "input": "3\n09\n90\n009900\n", "note": "zeros at the front, at the back and in the middle" },
+        { "input": "1\n4294967295\n", "note": "2^32 - 1" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 1, 5], [2, 8, 1, 18], [3, 6, 1, 9, "zeros"], [4, 5, 1, 18, "allzero"], [5, 7, 10, 18, "big"], [6, 4, 1, 18, "nines"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 10000, 1, 18], [202, 10000, 10, 18, "big"], [203, 10000, 1, 18, "zeros"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 10000, 12, 18, "big"], [302, 10000, 2, 18, "zeros"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n999999999999999999\n000000000000000000\n", "note": "the biggest and the smallest answers" },
+        { "input": "1\n099999999999999999\n", "note": "plus 1 adds a digit: 99999999999999999 becomes 10^17" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Read the code from left to right. When one more digit arrives on the right, what happens to the number you already have?",
+    "Each new digit shifts the old number one place left: n = n * 10 + d, where d = c - '0'. Leading zeros keep n at 0, so they vanish by themselves.",
+    "18 digits can reach almost 10^18, far past 2^31 - 1. Keep n in a long long (C++) or a long (Java), start it at 0, and print n and n + 1."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(t · |s|)", "space": "O(|s|)", "summary": "Strip the leading zeros by hand, then walk the digits from the right and add digit times its place value 1, 10, 100 and so on. Correct, but it needs a second variable for the place value and an extra pass to strip zeros." },
+    { "name": "optimal", "time": "O(t · |s|)", "space": "O(1) extra", "summary": "One left-to-right pass: n = n * 10 + (c - '0') in a 64-bit variable. Leading zeros keep n at 0, so they disappear on their own, and an all-zero code gives 0." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "number-from-text-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, digit by digit: 007 keeps n at 0, 0 and then 7; 2026 builds n as 2, 20, 202 and 2026; the code 0 leaves n at 0.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["s", "c", "d", "n"],
+        "steps": {
+          "digit": { "caption": "'{c}' - '0' = {d}, so n = n * 10 + {d} = {n}.", "focus": { "layer": "vars", "at": "'n'" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["s", "c", "d", "n"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Turn a string of up to 18 digits (maybe with leading zeros) into a number without a library: which loop, which type, and which two traps?",
+    "back": "n = 0; for each c: n = n * 10 + (c - '0'), in long long / long. O(length). Leading zeros vanish on their own. Traps: an int accumulator (wraps past 2^31 - 1) and printing the text itself (keeps the zeros)."
+  },
+  "related": ["digit-sum-of-text", "is-it-a-digit-word", "code-of-a-char"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Text se number",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: parcel codes ki ginti.\n\nAgli `t` lines me har line par ek code `s`: digits ki ek string, shayad aage zeros ke saath.",
+      "output_format": "`t` lines print karo. Line `k` me do integers, beech me ek space: code `k` jis number ko dikhata hai, bina aage ke zeros ke, aur wo number plus 1.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ |s| ≤ 18`\n- `s` me sirf digits `0` se `9` hain",
+      "statement_rules": {
+        "output_when_empty": "Sirf zeros wala code 0 dikhata hai, to 0 1 print karo. Number kabhi aage ke zeros ke saath nahi likha jaata. Sabse bada jawab 10^18 hai, jo signed 64-bit integer me aa jaata hai."
+      },
+      "hints": [
+        "Code ko baayein se daayein padho. Jab daayein ek aur digit aata hai, to jo number tumhare paas hai uska kya hota hai?",
+        "Har naya digit purane number ko ek jagah baayein khiskaata hai: n = n * 10 + d, jahan d = c - '0'. Aage ke zeros n ko 0 hi rakhte hain, to wo apne aap gaayab ho jaate hain.",
+        "18 digits lagbhag 10^18 tak pahunch sakte hain, jo 2^31 - 1 se bahut aage hai. n ko long long (C++) ya long (Java) me rakho, 0 se shuru karo, aur n aur n + 1 print karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Aage ke zeros haath se hatao, phir digits ko daayein se padho aur har digit guna uski jagah ki value 1, 10, 100 waghera jodo. Sahi hai, par jagah ki value ke liye ek aur variable aur zeros hatane ke liye ek aur pass chahiye." },
+        { "name": "optimal", "summary": "Baayein se daayein ek pass: 64-bit variable me n = n * 10 + (c - '0'). Aage ke zeros n ko 0 rakhte hain, to wo khud gaayab ho jaate hain, aur sirf zeros wala code 0 deta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "007 ka matlab 7 hai, aur 7 + 1 = 8. 2026 me aage koi zero nahi. Code 0 ka matlab 0 hai, to line 0 1 hai." },
+            { "explanation": "Pehla code sabse bada 18-digit number hai; plus 1 karne par ye 10^18 ban jaata hai, jo ab bhi 64 bits me aata hai. Doosre code me aage 8 zeros hain aur ye 4294967296 dikhata hai, jo 32-bit int ke liye bahut bada hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "number-from-text-dry-run",
+          "alt": "Pehla sample, digit-dar-digit: 007 me n 0, 0 aur phir 7 rehta hai; 2026 me n 2, 20, 202 aur 2026 banta hai; code 0 me n 0 hi rehta hai.",
+          "data": {
+            "steps": {
+              "digit": { "caption": "'{c}' - '0' = {d}, to n = n * 10 + {d} = {n}." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "18 digits tak ki string (shayad aage zeros ke saath) ko bina library ke number banao: kaunsa loop, kaunsa type, aur kaunse do jaal?",
+        "back": "n = 0; har c ke liye: n = n * 10 + (c - '0'), long long / long me. O(lambai). Aage ke zeros khud gaayab. Jaal: int accumulator (2^31 - 1 ke baad ghoom jaata hai) aur text ko hi print karna (zeros reh jaate hain)."
+      }
+    }
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "caesar-shift-word",
+  "version": 1,
+  "title": "Caesar shift word",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["strings", "characters"], "patterns": ["char-arithmetic", "wrap-with-mod"], "extra": ["huge-k", "ascii"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own hostel story, statement, tests, solutions and editorial; shifting letters round the alphabet is a classic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Strings and characters", "position": 8 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has the word `s`.\n\nThe second line has one integer `k`: how many places every letter moves forward.",
+  "output_format": "Print one line: the word after every letter of `s` moves `k` places forward, with `z` going round to `a`.",
+  "constraints": "- `1 ≤ |s| ≤ 10^5`\n- `s` has only the lowercase letters `a` to `z`\n- `0 ≤ k ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "|s|", "type": "int", "min": 1, "max": 100000 },
+    { "name": "k", "type": "int", "min": 0, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The word always has at least 1 letter, so the output is never empty. When k is 0 (or any multiple of 26), print the word unchanged."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-wraps-once.java" }, "expect": "WA", "why": "Uses no % 26 and subtracts 26 only once past 'z', so for k of 26 or more the position stays far above 25 and the printed characters are not letters." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-backward.py" }, "expect": "WA", "why": "Computes (pos - shift) % 26, which moves every letter backward, so 'a' with k = 1 prints 'z' instead of 'b'." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-mod-on-code.cpp" }, "expect": "WA", "why": "Takes % 26 of the code c + k instead of the position c - 'a' + k, so even with k = 0 the letter 'a' (code 97) becomes 'a' + 19 = 't'." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "klo", "khi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "wizard\n29\n", "expected": "zlcdug\n", "explanation": "29 % 26 = 3, so every letter moves 3 places. w becomes z, i becomes l, and z goes round the end of the alphabet to c. Then a becomes d, r becomes u and d becomes g." },
+        { "input": "pqrstuvwxyz\n1000000000\n", "expected": "bcdefghijkl\n", "explanation": "1000000000 % 26 = 12, so every letter moves 12 places. p is at position 15, and (15 + 12) % 26 = 1, which is b. All the other letters follow in order." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "a\n0\n", "note": "one letter, no shift" },
+        { "input": "z\n1\n", "note": "one letter that wraps to a" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "z\n1000000000\n", "note": "the biggest k on the last letter" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 1000000000, 1000000000], [102, 100000, 0, 0]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "abc\n26\n", "note": "a full turn: the word comes back unchanged" },
+        { "input": "xyz\n3\n", "note": "every letter wraps" },
+        { "input": "hello\n25\n", "note": "25 forward is 1 backward" },
+        { "input": "zzzz\n52\n", "note": "two full turns" },
+        { "input": "abcdefghijklmnopqrstuvwxyz\n13\n", "note": "the whole alphabet, half a turn" },
+        { "input": "q\n999999999\n", "note": "a big k that is not a multiple of 26" },
+        { "input": "mango\n27\n", "note": "just past one full turn: same as k = 1" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 0, 25], [2, 8, 0, 100], [3, 6, 26, 1000000000], [4, 10, 0, 1000000000, "tail"], [5, 7, 1, 30, "same"], [6, 26, 0, 1000, "alphabet"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 0, 1000000000], [202, 100000, 0, 25], [203, 99999, 26, 1000000000, "alphabet"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, 500000000, 1000000000, "tail"], [302, 100000, 1, 25, "tail"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "abcdefghijklmnopqrstuvwxyz\n25\n", "note": "the output starts with z and then runs a to y" },
+        { "input": "bbbbbbbb\n1000000000\n", "note": "every output letter is the same, n" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Work with the position of a letter, not its code: c - 'a' is 0 for a and 25 for z. Where is the letter after it moves k places?",
+    "Moving 26 places brings a letter back to itself. So only k % 26 matters, and a new position past 25 must go round to the start: (pos + shift) % 26.",
+    "For each letter: pos = c - 'a', newPos = (pos + k % 26) % 26, and the new letter is 'a' + newPos. In Java write (char) ('a' + newPos)."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · k)", "space": "O(n)", "summary": "Move every letter one place at a time, k times, turning z into a. Correct, but with k up to 10^9 it never finishes; even k % 26 steps repeat the same work up to 25 times." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "Take shift = k % 26 once. For each letter, pos = c - 'a', newPos = (pos + shift) % 26, and write 'a' + newPos. One step per letter, and the % 26 handles the wrap." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "caesar-shift-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one letter at a time: shift is 29 % 26 = 3, and w, i, z, a, r, d move to z, l, c, d, u, g, with z going round to c.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["s", "k", "shift", "c", "pos", "new_pos", "res"],
+        "steps": {
+          "shift": { "caption": "{c} is at position {pos}. ({pos} + {shift}) % 26 = {new_pos}, so it becomes {res[len(res) - 1]}.", "focus": { "layer": "res", "at": "len(res) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["c", "pos", "shift", "new_pos"] },
+          { "id": "res", "layer": "array", "label": "res (new word so far)", "value": "res" },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Move every lowercase letter k places forward, k up to 10^9: which formula, and which two traps?",
+    "back": "shift = k % 26; new letter = 'a' + (c - 'a' + shift) % 26. O(n). Traps: no % 26 (the position runs far past 25) and % 26 on the code c instead of the position c - 'a'."
+  },
+  "related": ["next-letter-wrap", "alphabet-distance", "letter-positions"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Caesar shift word",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me word `s`.\n\nDoosri line me ek integer `k`: har letter kitni jagah aage jaata hai.",
+      "output_format": "Ek line print karo: `s` ka har letter `k` jagah aage jaane ke baad wala word, jahan `z` ghoom kar `a` par aata hai.",
+      "constraints": "- `1 ≤ |s| ≤ 10^5`\n- `s` me sirf lowercase letters `a` se `z` hain\n- `0 ≤ k ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Word me hamesha kam se kam 1 letter hota hai, isliye output kabhi khaali nahi hota. Jab k 0 ho (ya 26 ka koi bhi multiple), word bina badle print karo."
+      },
+      "hints": [
+        "Letter ke code se nahi, uski position se kaam karo: c - 'a' a ke liye 0 aur z ke liye 25 hai. k jagah aage jaane ke baad letter kahan hoga?",
+        "26 jagah aage jaane par letter wapas khud par aa jaata hai. To sirf k % 26 maayne rakhta hai, aur 25 se aage gayi nayi position ko shuru par ghoomna hai: (pos + shift) % 26.",
+        "Har letter ke liye: pos = c - 'a', newPos = (pos + k % 26) % 26, aur naya letter 'a' + newPos hai. Java me (char) ('a' + newPos) likho."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har letter ko ek-ek jagah, k baar aage badhao, aur z ko a bana do. Sahi hai, par k 10^9 tak ho sakta hai to ye kabhi khatam nahi hota; k % 26 kadam bhi wahi kaam 25 baar tak dohraate hain." },
+        { "name": "optimal", "summary": "Ek baar shift = k % 26 nikaalo. Har letter ke liye pos = c - 'a', newPos = (pos + shift) % 26, aur 'a' + newPos likho. Har letter par ek kadam, aur % 26 ghoomna sambhaal leta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "29 % 26 = 3, to har letter 3 jagah aage jaata hai. w ka z banta hai, i ka l, aur z alphabet ke sire se ghoom kar c ban jaata hai. Phir a ka d, r ka u aur d ka g banta hai." },
+            { "explanation": "1000000000 % 26 = 12, to har letter 12 jagah aage jaata hai. p position 15 par hai, aur (15 + 12) % 26 = 1, jo b hai. Baaki saare letters kram se peeche-peeche aate hain." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "caesar-shift-dry-run",
+          "alt": "Pehla sample, ek-ek letter: shift 29 % 26 = 3 hai, aur w, i, z, a, r, d badal kar z, l, c, d, u, g bante hain, jahan z ghoom kar c par aata hai.",
+          "data": {
+            "steps": {
+              "shift": { "caption": "{c} position {pos} par hai. ({pos} + {shift}) % 26 = {new_pos}, to ye {res[len(res) - 1]} ban jaata hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har lowercase letter ko k jagah aage le jaana, k 10^9 tak: kaunsa formula, aur kaunse do jaal?",
+        "back": "shift = k % 26; naya letter = 'a' + (c - 'a' + shift) % 26. O(n). Jaal: % 26 bhool jaana (position 25 se bahut aage chali jaati hai) aur position c - 'a' ki jagah code c par % 26 lagana."
+      }
+    }
+  }
+}
