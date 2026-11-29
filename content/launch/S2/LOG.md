@@ -4,10 +4,10 @@
 
 Resumed 29 Nov 2026, 18:01 UTC after the usage reset (stopped 15:00 UTC at five-hour 0.87).
 
-- Chapters done: 12 of 21 (functions-basics, math-with-functions, dohraao-functions, arrays-intro, scope-and-parameter-passing, structs-and-classes-basics, array-traversal-patterns, array-modification, frequency-arrays, two-d-arrays, dynamic-arrays, story-to-code); all 21 lessons are written and PASS
-- Problems done: 184 of 313 (validated and pushed)
+- Chapters done: 13 of 21 (functions-basics, math-with-functions, dohraao-functions, arrays-intro, scope-and-parameter-passing, structs-and-classes-basics, array-traversal-patterns, array-modification, frequency-arrays, two-d-arrays, dynamic-arrays, story-to-code, dohraao-arrays); all 21 lessons are written and PASS
+- Problems done: 189 of 313 (validated and pushed)
 - Validator: every committed item PASS (see the chapter rows; a few L1 editorials warn at 2,235-2,485 words, above the 85% floor)
-- Being written now: dohraao-arrays 141-155, characters-and-ascii 1-14, strings-basics 16-23; briefs ready for dynamic-arrays and story-to-code
+- Being written now: characters-and-ascii 1-14, strings-basics 16-31, string-patterns 33-49, string-building-and-lines 51-56
 - Not started: dohraao-arrays, the four strings chapters and the three recursion chapters (problems only; their lessons are done)
 - For the owner to review: see "Owner review" at the bottom
 
@@ -94,7 +94,8 @@ None so far (S2 uses text and dry runs).
 - `missing-ticket`: in Java, n·(n + 1) wraps from n = 46341, but for some larger n (10^5 included) the wrap happens to give the right answer, so the int wrong solution is caught by tests at n = 46341, 50000, 60000 and 65536.
 - `rarest-in-range` is close to `least-common-value` (both: the value with the smallest positive count); it differs by the L..R range and by printing -1 when nothing in the range appears. Keep both, or drop one.
 - `electricity-slab-bill` allows up to 10^9 units (not 10^7) so the bill really needs 64-bit.
-- dohraao-arrays limits made smaller than first planned so every test stays under 900 KB: merge-attendance n, m ≤ 5·10^4; people-per-hour n ≤ 10^5; rotate-the-roster sum of n ≤ 5·10^4.
+- dohraao-arrays limits made smaller than first planned so every test stays under 900 KB: merge-attendance n, m ≤ 5·10^4; people-per-hour n ≤ 10^5; rotate-the-roster sum of n ≤ 5·10^4; bookshelf-queries q ≤ 3·10^4 (not 2·10^5).
+- characters-and-ascii: code-of-a-char and letter-positions overlap (both map letters to positions); the editorials differ, but the owner may want one swapped.
 - `copy-before-sort-free` (scope chapter) was renamed `squares-on-a-copy` to match its title.
 - `solve()` is already written in the S2 starters as part of the I/O harness; only the helper functions are TODO. Change if the learner should write solve() too.
 - `buses-meet-again` has a C++ wrong solution that names its own `lcm` and so calls `std::lcm<int>`; it is caught only when C++ is compiled as C++17 or later (true on our runner).

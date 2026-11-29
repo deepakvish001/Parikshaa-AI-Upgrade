@@ -1,0 +1,253 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "clean-the-list",
+  "version": 1,
+  "title": "Clean the list",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays"], "patterns": ["write-index", "in-place-compaction"], "extra": ["zeros", "empty-output"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own water-tank sensor story, statement, tests, solutions and editorial; removing values in place with a write index is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 151 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of readings.\n\nThe second line has `n` integers: the readings, in the order the sensor sent them.",
+  "output_format": "Print two lines. The first line has one integer: how many readings are kept. The second line has the kept readings in their old order, separated by single spaces; it is empty if no reading is kept.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `-1000 ≤` reading `≤ 1000`",
+  "constraints_structured": [{ "name": "n", "type": "int", "min": 1, "max": 100000 }, { "name": "reading", "type": "int", "min": -1000, "max": 1000 }],
+  "statement_rules": {
+    "output_when_empty": "If every reading is negative, print 0 on the first line and an empty second line.",
+    "case": "A reading of 0 is not negative, so it is always kept."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": { "$file": "solutions/wrong-drops-zeros.py" },
+      "expect": "WA",
+      "why": "Skips every reading that is <= 0, so the real zeros (an empty tank) are removed along with the junk."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": { "$file": "solutions/wrong-old-count.cpp" },
+      "expect": "WA",
+      "why": "Moves the kept readings correctly but prints n, the old count, instead of w, the number kept."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": { "$file": "solutions/wrong-prints-whole-array.java" },
+      "expect": "WA",
+      "why": "Prints all n boxes after the compaction, so the old values left behind box w - 1 are printed too."
+    }
+  ],
+  "generators": [{ "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode"] }],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\n12 -3 0 25 -1 -40 8\n",
+          "expected": "4\n12 0 25 8\n",
+          "explanation": "The readings -3, -1 and -40 are negative, so they go. The 0 is a real reading and stays. The 4 kept readings keep their old order: 12, 0, 25, 8."
+        },
+        {
+          "input": "4\n-6 -1 -30 -2\n",
+          "expected": "0\n\n",
+          "explanation": "Every reading is negative, so nothing is kept. The first line is 0 and the second line is empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5\n", "note": "one reading, kept" },
+        { "input": "1\n-5\n", "note": "one reading, junk: 0 and an empty line" },
+        { "input": "1\n0\n", "note": "one reading, zero: kept" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [{ "input": "3\n-1000 1000 0\n", "note": "the smallest and largest readings and a zero" }],
+      "gen": "gen",
+      "args": [[101, 100000, -1000, 1000], [102, 100000, -1000, -1, "allneg"], [103, 100000, 0, 1000, "nonneg"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n0 0 0 0 0\n", "note": "only zeros: everything stays" },
+        { "input": "4\n-1 -2 7 9\n", "note": "junk only at the start" },
+        { "input": "4\n7 9 -1 -2\n", "note": "junk only at the end" },
+        { "input": "6\n-1 2 -3 4 -5 6\n", "note": "junk and good readings take turns" },
+        { "input": "5\n-4 -4 6 -4 -4\n", "note": "one kept reading in the middle" },
+        { "input": "4\n-1 0 -1 0\n", "note": "-1 next to 0" },
+        { "input": "5\n0 0 -7 0 3\n", "note": "most kept readings are zeros" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 8, -10, 10], [2, 10, -5, 5, "zeros"], [3, 6, -100, 100], [4, 12, -3, 3], [5, 9, -50, 50, "tailneg"], [6, 7, -1000, 1000, "zeros"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, -1000, 1000], [202, 100000, -10, 10, "zeros"], [203, 80000, -1000, 1000, "tailneg"]]
+    },
+    { "group": "anti", "hidden": true, "gen": "gen", "args": [[301, 100000, -1000, 1000, "zeros"], [302, 50000, -1000, 1000, "tailneg"]] },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "6\n3 1 4 1 5 9\n", "note": "nothing removed: the output repeats the input" },
+        { "input": "3\n-7 -7 -7\n", "note": "everything removed: 0 and an empty line" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Which readings stay? Write the test for one reading before you write any loop. Is 0 junk?",
+    "Keep a second index w: the next free box at the front. Walk i over every box, and copy only the readings that stay.",
+    "For each i: if a[i] < 0, skip it; else a[w] = a[i] and w += 1. Then print w and a[0] .. a[w - 1]."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n) extra",
+      "summary": "Build a second list with every reading that is not negative, then print its length and its values. Correct and fast, but it needs a second list instead of cleaning the same array."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1) extra",
+      "summary": "Write index w starts at 0. Walk i over the readings: skip a[i] < 0, else copy a[i] to box w and move w on. Boxes 0 .. w - 1 hold the answer, and w is the count."
+    }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "clean-list-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: i walks over all 7 boxes; 12, 0, 25 and 8 are copied to boxes 0 to 3 as w moves, and -3, -1 and -40 are skipped.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "i", "w"],
+        "steps": {
+          "keep": {
+            "caption": "a[{i}] = {a[i]} is not negative, so it is copied to box {w}.",
+            "focus": { "layer": "a", "at": "w" },
+            "compare": [{ "layer": "a", "at": "i" }]
+          },
+          "skip": { "caption": "a[{i}] = {a[i]} is negative, so it is skipped and w stays {w}.", "focus": { "layer": "a", "at": "i" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "a (the readings)",
+            "value": "a",
+            "pointers": [{ "name": "i", "at": "i", "tone": "pen" }, { "name": "w", "at": "w", "tone": "tick" }]
+          },
+          { "id": "vars", "layer": "vars", "names": ["i", "w"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Remove every negative value from an array in place, keep the order, print the count and the values: which loop, and which three traps?",
+    "back": "w = 0; for each i: if a[i] < 0 skip, else a[w] = a[i], w += 1. Print w and a[0..w-1]. O(n), O(1) extra. Traps: <= 0 (drops real zeros), printing n instead of w, printing all n boxes."
+  },
+  "related": ["odd-one-out-id", "merge-attendance", "remove-all-of-value", "move-zeros-to-end"],
+  "translations": {
+    "hi-Latn": {
+      "title": "List saaf karo",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: readings ki ginti.\n\nDoosri line me `n` integers: readings, usi kram me jisme sensor ne bheji.",
+      "output_format": "Do lines print karo. Pehli line me ek integer: kitni readings bachi. Doosri line me bachi hui readings unke purane kram me, single spaces ke saath; agar koi reading nahi bachti to ye line khaali hai.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `-1000 ≤` reading `≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Agar har reading negative hai, to pehli line me 0 aur doosri line khaali print karo.",
+        "case": "0 wali reading negative nahi hai, isliye wo hamesha rehti hai."
+      },
+      "hints": [
+        "Kaunsi readings rehti hain? Koi bhi loop likhne se pehle ek reading ka test likho. Kya 0 kachra hai?",
+        "Ek doosra index w rakho: aage ka agla khaali box. i ko har box par chalao, aur sirf rehne wali readings copy karo.",
+        "Har i ke liye: agar a[i] < 0, to chhodo; warna a[w] = a[i] aur w += 1. Phir w aur a[0] .. a[w - 1] print karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har wo reading jo negative nahi hai ek doosri list me daalo, phir uski length aur values print karo. Sahi aur tez hai, par usi array ko saaf karne ki jagah doosri list chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Write index w 0 se shuru hota hai. Readings par i chalao: a[i] < 0 ho to chhodo, warna a[i] ko box w me copy karo aur w aage badhao. Boxes 0 .. w - 1 me jawab hai, aur w ginti hai."
+        }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Readings -3, -1 aur -40 negative hain, isliye hat jaati hain. 0 asli reading hai aur rehti hai. Bachi hui 4 readings apna purana kram rakhti hain: 12, 0, 25, 8."
+            },
+            { "explanation": "Har reading negative hai, isliye kuch nahi bachta. Pehli line 0 hai aur doosri line khaali hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "clean-list-dry-run",
+          "alt": "Pehla sample: i saare 7 boxes par chalta hai; 12, 0, 25 aur 8 boxes 0 se 3 me copy hote hain jaise-jaise w aage badhta hai, aur -3, -1 aur -40 chhode jaate hain.",
+          "data": {
+            "steps": {
+              "keep": { "caption": "a[{i}] = {a[i]} negative nahi hai, isliye ye box {w} me copy hota hai." },
+              "skip": { "caption": "a[{i}] = {a[i]} negative hai, isliye ye chhoda jaata hai aur w {w} hi rehta hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Array se har negative value usi jagah hatao, kram rakho, ginti aur values print karo: kaunsa loop, aur kaunse teen jaal?",
+        "back": "w = 0; har i ke liye: a[i] < 0 ho to chhodo, warna a[w] = a[i], w += 1. w aur a[0..w-1] print karo. O(n), extra O(1). Jaal: <= 0 (asli zero phenk deta hai), w ki jagah n print karna, saare n boxes print karna."
+      }
+    }
+  }
+}
