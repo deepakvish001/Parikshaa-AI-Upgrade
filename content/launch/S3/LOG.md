@@ -2,11 +2,11 @@
 
 ## Status (update at every stop)
 
-- Chapters done: 5 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
-  memory-stack-and-heap, classes-and-objects-for-dsa). In progress: generics-templates-and-boxing (lesson and 3 of 6
-  problems done, 3 being written)
-- Problems done: 48 of 290 (validated)
-- Validator (29 Nov 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9 PASS
+- Chapters done: 6 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
+  memory-stack-and-heap, classes-and-objects-for-dsa, generics-templates-and-boxing). In progress: containers-overview
+  (lesson and 6 L0 problems being written; 10 L1 not started)
+- Problems done: 54 of 290 (validated)
+- Validator (29 Nov 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9 PASS, chapter 6 7/7 PASS
 - Owner/reviewer: see "For the reviewer" below
 
 ## For the coordinating session (things this lane may not edit)
@@ -23,6 +23,13 @@
   them. Today's validator does not run the trace harness, so the lane checks marker ids itself (Python = steps =
   C++ = Java). When P-slices land the harness, re-run the gates.
 - Placement positions: `chapter_index_in_module * 100 + n` (lesson n = 0, problems 1, 2, …).
+
+- Runner (packages/runner, not lane-editable): a C++ program that dies on a signal (`std::bad_alloc` abort, deep
+  recursion segfault) is reported as WA, not MLE/RE. Probable cause noted by a problem agent: the meter in
+  `packages/runner/src/execute.ts` ends with WEXITSTATUS of a signalled status (0). Lanes therefore avoid C++
+  wrong solutions that crash. Worth a fix and a re-run of the gates.
+- Trace spec: some dry runs watch `array.array` values or attributes (`nums.items`); F2 lists list/tuple/str/bytes.
+  Check these when the trace harness lands (generics-templates-and-boxing: primitive-memory-sum, two-type-stacks).
 
 ## Pictures needed
 
@@ -135,4 +142,25 @@ None so far.
     int wrong solutions; with this gcc they are caught as WA.
   - Dry-run captions are not machine-checked (no trace engine in the repo yet).
 - Git note: the chapter 4 commit (`a693e05`) also swept in in-progress chapter 6 files; content is unaffected.
+
+### 6. generics-templates-and-boxing: done (29 Nov 2026)
+
+- Lesson: 14 sections, 2,496 English words (24.8% over the 2,000 target), 4 programs in C++ and Java with identical
+  output, frames@1 dry run (`maxOf` on ints then strings), 7 quiz MCQs, hands-on score board with the learner's own
+  generic Pair (a wrong `Integer !=` tie check fails its tests). The Java-only `Integer ==` demo is a non-runnable
+  snippet, byte-equal in both languages.
+- Problems 6/6 (L0 2, L1 4): bigger-of-two-any, same-number-check (L0); generic-pair-ranking, two-type-stacks,
+  top-frequency-value, primitive-memory-sum (L1). Tests 29–43 each.
+- Validator on the stripped copy: 7/7 PASS, no warnings. Own parity + viz check: 0 errors, 0 warnings.
+- For the reviewer:
+  - Boxing memory: the curriculum says "~4x"; the lesson says "roughly 4 to 5 times" with the bytes (4-byte
+    reference + 16-byte Integer ≈ 20 bytes vs 4), matching the memory-stack-and-heap lesson.
+  - generic-pair-ranking scores use the full 32-bit range (not ±10^9) so the subtracting comparator really overflows;
+    on big tests Java's sort may throw instead of WA (stated in its `why`).
+  - primitive-memory-sum: memory limit 64 MB, n ≤ 5·10^6 (not 10^7) so the Python reference fits; the Java
+    `ArrayList<Integer>` wrong is a verified MLE (OutOfMemoryError). A C++ `vector<long long>` wrong was dropped
+    because the runner reports bad_alloc as WA (see the coordinating-session note).
+  - Limits lowered for 1 MiB: same-number-check and generic-pair-ranking n ≤ 4·10^4, two-type-stacks q ≤ 10^5,
+    top-frequency-value n ≤ 10^5.
+  - Prerequisite `dynamic-arrays` comes from the curriculum (another lane's chapter); not checked here.
 
