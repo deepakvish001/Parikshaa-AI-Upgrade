@@ -84,7 +84,7 @@ PRINT title + " (" + year + ")"
 
 **Another wrong turn.** In Java, a learner may read the year first: `int year = in.nextInt();`. But line 1 is the title. `nextInt()` gets the word `Barish`, `Integer.parseInt` throws an exception, and the program crashes. The fix is the order from the table.
 
-**Compare it with the opposite order.** Suppose the year came first and the title second. `cin >> year` reads `1987` and stops just **before** the newline. A plain `getline` right after it reads the empty rest of line 1. That is the trap of the next problem, `number-then-line`, and the fix there is `getline(cin >> ws, title)`. Here the line is read first, so there is no newline left behind.
+**Compare it with the opposite order.** Suppose the year came first and the title second. `cin >> year` reads `1987` and stops just **before** the newline. A plain `getline` right after it reads the empty rest of line 1. That is the trap of the problem `number-then-line`, and the fix there is `getline(cin >> ws, title)`. Here the line is read first, so there is no newline left behind.
 
 > **Note:** In C, `fgets(title, sizeof title, stdin)` reads a line **and keeps the newline** at its end. Remove it with `title[strcspn(title, "\r\n")] = '\0';`, or the card is printed on 2 lines. Make the array at least 60 + 2 bytes: 60 characters, the newline and the closing `'\0'`.
 
@@ -133,7 +133,7 @@ Now run the same table in your head for `cin >> title`. After the first row, tit
 - Forgetting that `fgets` and `readline` keep the newline.
 - Printing `(1987)` with no space before it, or `( 1987 )` with spaces inside.
 
-**Related problems.** Next, try `number-then-line`, where the year-like number comes first and the trap appears. Then try `number-line-number`, which has the trap between line 1 and line 2.
+**Related problems.** Try `number-then-line`, where a number comes first and the trap appears. Then try `number-line-number`, which has the trap between line 1 and line 2.
 
 **Interview follow-up.** What if a title line could end with extra spaces that must be kept? Then you must not trim the line, only remove the newline. Ask yourself, for every read, exactly which characters it keeps and which it throws away.
 

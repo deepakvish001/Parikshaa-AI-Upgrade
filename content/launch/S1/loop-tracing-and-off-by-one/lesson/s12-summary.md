@@ -1,0 +1,5 @@
+- A **trace table**: one column per variable, one row per round, filled after the round. Start values as row 0.
+- **Off-by-one:** check the first and last value of the loop variable. From a to b inclusive is b − a + 1 values.
+- **Invariant:** one sentence true before and after each round; make it true at the start, keep it true, read the answer from it at the end.
+- **Fixing a loop:** smallest failing input → trace → debug print to `cerr` / `System.err` → compare → change one thing → remove the debug lines.
+- "Best so far" starts from the first value, not from 0.

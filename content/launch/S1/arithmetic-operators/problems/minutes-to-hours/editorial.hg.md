@@ -1,6 +1,6 @@
 ## Samasya
 
-**Tanvi ne aaj `t` minute padhai ki (0 ≤ t ≤ 10^6). `t` me poore ghante, ek space, aur bache hue minute chhapo. Ek ghante me 60 minute hote hain.**
+**Tanvi ne kul `t` minute padhai ki hai (0 ≤ t ≤ 10^6). `t` me poore ghante, ek space, aur bache hue minute chhapo. Ek ghante me 60 minute hote hain.**
 
 ```text
 Input:  135

@@ -84,7 +84,7 @@ PRINT title + " (" + year + ")"
 
 **Ek aur galat raasta.** Java me learner year pehle padh sakta hai: `int year = in.nextInt();`. Par line 1 title hai. `nextInt()` ko shabd `Barish` milta hai, `Integer.parseInt` exception throw karta hai, aur program crash hota hai. Ilaaj table wala kram hai.
 
-**Ulte kram se milao.** Maan lo year pehle aata aur title baad me. `cin >> year` `1987` padhta hai aur newline se theek **pehle** ruk jaata hai. Uske turant baad saada `getline` line 1 ka khaali bacha hissa padhta hai. Yahi agle sawaal `number-then-line` ka jaal hai, aur wahan ilaaj `getline(cin >> ws, title)` hai. Yahan line pehle padhi jaati hai, isliye koi newline peeche nahi chhootta.
+**Ulte kram se milao.** Maan lo year pehle aata aur title baad me. `cin >> year` `1987` padhta hai aur newline se theek **pehle** ruk jaata hai. Uske turant baad saada `getline` line 1 ka khaali bacha hissa padhta hai. Yahi sawaal `number-then-line` ka jaal hai, aur wahan ilaaj `getline(cin >> ws, title)` hai. Yahan line pehle padhi jaati hai, isliye koi newline peeche nahi chhootta.
 
 > **Note:** C me `fgets(title, sizeof title, stdin)` ek line padhta hai **aur uske ant ka newline rakh leta hai**. Use `title[strcspn(title, "\r\n")] = '\0';` se hatao, warna card 2 line me chhapega. Array kam se kam 60 + 2 bytes ka banao: 60 characters, newline aur aakhri `'\0'`.
 
@@ -133,7 +133,7 @@ Ab yahi table dimaag me `cin >> title` ke liye chalao. Pehli row ke baad title s
 - Bhool jaana ki `fgets` aur `readline` newline rakh lete hain.
 - `(1987)` ko bina space ke chhapna, ya andar spaces ke saath `( 1987 )`.
 
-**Related sawaal.** Aage `number-then-line` try karo, jahan number pehle aata hai aur jaal dikhta hai. Phir `number-line-number` try karo, jisme line 1 aur line 2 ke beech jaal hai.
+**Related sawaal.** `number-then-line` try karo, jahan number pehle aata hai aur jaal dikhta hai. Phir `number-line-number` try karo, jisme line 1 aur line 2 ke beech jaal hai.
 
 **Interview follow-up.** Agar title wali line ke ant me extra spaces ho sakte jo rakhne zaroori hain, to kya? Tab line ko trim nahi karna, sirf newline hatana hai. Har read ke liye khud se poocho: ye bilkul kaunse characters rakhta hai aur kaunse phenk deta hai.
 

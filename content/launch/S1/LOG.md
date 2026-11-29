@@ -2,7 +2,7 @@
 
 **Status (29 Nov 2026, in progress):** lessons written and validated (PASS, parity 0 errors) for chapters 6–12:
 variables-and-data-types, reading-input, arithmetic-operators, overflow-and-big-numbers, casting-and-math-functions,
-dohraao-variables-io, if-else-basics. Problems: 14 / 285 (chapter 6 done; chapter 7 being written). Lessons are committed
+dohraao-variables-io, if-else-basics. Problems: 28 / 285 (chapters 6–7 done; chapter 8 being validated). Lessons are committed
 ahead of their problems, so a new session does not lose them; a chapter row is ✅ only when its problems are in too.
 
 ## Chapters
@@ -10,7 +10,7 @@ ahead of their problems, so a new session does not lose them; a chapter row is �
 | # | Chapter | Lesson | Problems done / target | Validator | Parity | Notes |
 |---|---|---|---|---|---|---|
 | 6 | `variables-and-data-types` | ✅ ~1,870 words, 10 MCQ (5 on S0), 5 examples, swap dry run, 2 hands-on | 14 / 14 (A 4, B 6, C 3, D 1) | PASS 15/15 | 0 | |
-| 7 | `reading-input` | ✅ ~1,760 words, 7 MCQ, 5 examples, 2 hands-on (learner writes the reads) | WIP, not validated | lesson PASS | 0 | Java `In` for S1 adds `nextLine()` |
+| 7 | `reading-input` | ✅ ~1,760 words, 7 MCQ, 5 examples, 2 hands-on (learner writes the reads) | 14 / 14 (A 4, B 6, C 3, D 1) | PASS 15/15 | 0 | Starters are empty shells: the learner writes the reads |
 | 8 | `arithmetic-operators` | ✅ ~1,790 words, 8 MCQ | WIP, not validated | lesson PASS | 0 | |
 | 9 | `overflow-and-big-numbers` | ✅ ~1,520 words (under the 1,800 target), 8 MCQ | 0 / 14 | lesson PASS | 0 | Expand later |
 | 10 | `casting-and-math-functions` | ✅ ~1,760 words, 7 MCQ | 0 / 12 | lesson PASS | 0 | |
@@ -32,6 +32,11 @@ ahead of their problems, so a new session does not lose them; a chapter row is �
   - Where C++ reads a value too big for `int`, `cin` fails quietly and sets the value to 2147483647. Every later read is then skipped. The program still ends normally, so the verdict is WA, while Java's `nextInt()` gives RE. The editorials explain both.
   - In `exchange-house-captains` and `train-coach-reverse`, printing the values in a different order without swapping also passes. The editorials say so and explain why the swap still matters.
   - Some editorials mention subtraction in follow-ups and side notes. Subtraction is formally taught in the next chapter.
+
+- `reading-input`:
+  - I fixed `constraints_structured` entries that used `int32` or `min_length`/`max_length`. For a string, `min`/`max` now mean its length, and the `note` says so.
+  - `values-across-lines`: a C++ wrong solution that crashes with an uncaught `std::invalid_argument` from `stoi` is reported by the runner as **WA**, not RE. It is the same signal-reporting issue as the SIGFPE in S0 `tiffin-share-zero-divide`, so `expect` is `FAIL`. **For the platform:** the runner may not report deaths by signal (SIGFPE, SIGABRT) as runtime errors.
+  - `full-address-line` allows 2 spaces in a row on purpose, which a browser may render as one space inside inline code.
 
 ## Pictures needed
 

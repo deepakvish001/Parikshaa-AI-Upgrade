@@ -1,0 +1,4 @@
+- **Debug output:** C++ `cerr << ...`, Java `System.err.println(...)`. Dono error stream me jaate hain, jise judge nahi milaata. Phir bhi submit se pehle hatao; hazaaron debug lines program dheema karti hain.
+- **Variables dekhna:** trace tables ke saath dono bhashayein ek jaise kaam karti hain. Debugger (S3, local setup) har kadam par variables dikha sakta hai, par chhote loops ke liye kaagaz tez hai.
+- **Bina value ke variables:** C++ me bina shuruaati value ke loop me use hua variable kachra rakhta hai, isliye row 0 me "?" wala trace bug hai. Java ise compile hi nahi karti.
+- **Loops ke andar integer division** ek jaisa chalta hai: zero ki taraf kaatta hai.

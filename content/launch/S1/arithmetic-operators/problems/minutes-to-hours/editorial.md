@@ -1,6 +1,6 @@
 ## Problem
 
-**Tanvi studied `t` minutes today (0 ≤ t ≤ 10^6). Print the full hours in `t`, a space, and the minutes left over. An hour has 60 minutes.**
+**Tanvi has studied `t` minutes in total (0 ≤ t ≤ 10^6). Print the full hours in `t`, a space, and the minutes left over. An hour has 60 minutes.**
 
 ```text
 Input:  135

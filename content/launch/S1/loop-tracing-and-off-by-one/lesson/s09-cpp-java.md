@@ -1,0 +1,4 @@
+- **Debug output:** C++ `cerr << ...`, Java `System.err.println(...)`. Both go to the error stream, which the judge does not compare. Delete them before submitting anyway; thousands of debug lines slow a program down.
+- **Watching variables:** both languages work the same with trace tables. A debugger (S3, local setup) can show variables at each step, but on paper is faster for small loops.
+- **Uninitialised variables:** in C++ a variable used in the loop without a start value holds garbage, so a trace with "?" in row 0 is a bug. Java refuses to compile it.
+- **Integer division inside loops** behaves the same: cuts toward zero.
