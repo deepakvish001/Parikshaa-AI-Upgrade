@@ -7,7 +7,7 @@ Branch `claude/learn-v2-content-s0s1`. Target: 5 chapters, 32 problems (all L0),
 | # | Chapter | Lesson | Problems done / target | Validator (copy without `translations`) | Parity | Notes |
 |---|---|---|---|---|---|---|
 | 1 | `how-to-learn-coding` | ✅ en + hi-Latn, ~2,100 words en, 5 MCQ, 1 worked example (C++ + Java, runnable) | 0 / 0 | PASS | 0 errors, 0 warnings | No problems by design (DSA-CP §5a) |
-| 2 | `what-is-a-program` | ⬜ | 0 / 0 | | | |
+| 2 | `what-is-a-program` | ✅ en + hi-Latn, ~1,970 words en, 9 MCQ, 3 worked examples (C++ + Java, runnable), authored dry-run (frames@1, checked against block 5/2), 2 hands-on (C++, Java) | 0 / 0 | PASS | 0 errors, 0 warnings | No problems by design |
 | 3 | `hello-world-in-studio` | ⬜ | 0 / 12 | | | |
 | 4 | `errors-are-friends` | ⬜ | 0 / 10 | | | |
 | 5 | `exact-output-format` | ⬜ | 0 / 10 | | | |
