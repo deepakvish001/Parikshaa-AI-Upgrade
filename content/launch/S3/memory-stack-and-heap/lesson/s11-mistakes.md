@@ -9,5 +9,3 @@
 **"`ArrayList<Integer>` costs the same as `int[]`."** About 20 bytes per value instead of 4: for 10^7 values, about 191 MB instead of 38 MB.
 
 **"10^4 is small, so a 10^4 × 10^4 table is small."** The sizes multiply: 10^8 cells, about 382 MB as `int`.
-
-**"A crash on a tiny input means my logic is wrong."** Maybe, but look first for a big local array.

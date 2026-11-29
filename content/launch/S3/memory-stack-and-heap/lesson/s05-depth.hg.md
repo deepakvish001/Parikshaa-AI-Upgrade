@@ -6,7 +6,7 @@ Stack ka size program shuru hone se pehle fixed ho jaata hai:
 | Windows, main thread | 1 MB |
 | Java thread, default | lagbhag 512 KB se 1 MB |
 
-Kuch judges ise badha dete hain, par is par bharosa nahi kar sakte. Jab frames fit nahi hote, program crash hota hai: C++ me **Segmentation fault** (Runtime Error), Java me `StackOverflowError`.
+Jab frames fit nahi hote, program crash hota hai: C++ me **Segmentation fault** (Runtime Error), Java me `StackOverflowError`.
 
 Andaaza lagao. Maan lo simple recursive function har frame me lagbhag 100 bytes leta hai. To 1 MB (1048576 bytes) me lagbhag 10^4 frames aate hain aur 8 MB me lagbhag 8 · 10^4. Isliye lagbhag 10^4 tak ki depth (balanced tree, binary search, n ≤ 10^4 par recursion) lagbhag har jagah safe hai, jabki 10^5 se 10^6 ki depth (lambe path par DFS, n = 10^6 par kadam-kadam chalta recursion) ko lagbhag 9.5 MB se 95 MB chahiye: khatarnaak.
 

@@ -13,4 +13,4 @@ Counting memory is one multiplication: **bytes = number of values × bytes per v
 - **n `long long` = 8n bytes:** 10^6 of them is about 7.6 MB. `int` to `long long` doubles an array.
 - **A grid multiplies:** 10^4 × 10^4 = 10^8 cells, about 382 MB as `int`, far over 256 MB. 5000 × 5000 is about 96 MB as `int`, 191 MB as `long long`.
 
-This is the **space complexity** of the Big-O lesson, turned into a number. Keep a margin: the judge also counts the program, the stored input and the containers' own overhead (a `vector<vector<int>>` pays about 24 extra bytes per row). Worked example 1 prints the sizes and does these sums.
+This is the **space complexity** of the Big-O lesson, turned into a number. Keep a margin: the judge also counts the program, the input and container overhead. Worked example 1 prints the sizes and does these sums.

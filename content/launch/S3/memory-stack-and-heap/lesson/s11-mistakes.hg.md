@@ -9,5 +9,3 @@
 **"`ArrayList<Integer>` ka kharch `int[]` jitna hai."** Har value 4 ki jagah lagbhag 20 bytes: 10^7 values ke liye 38 MB ki jagah lagbhag 191 MB.
 
 **"10^4 chhota hai, to 10^4 × 10^4 table chhoti hai."** Size guna hote hain: 10^8 cells, `int` me lagbhag 382 MB.
-
-**"Chhote input par crash matlab logic galat hai."** Shayad, par pehle bada local array dhoondho.

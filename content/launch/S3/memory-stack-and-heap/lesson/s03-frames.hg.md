@@ -8,6 +8,6 @@ top ->  square(x = 4)
 
 **Recursion ek hi function ke bahut saare frames hai.** Har call ka apna frame aur `n` ki apni copy hoti hai, isiliye `sum(4)` aur `sum(3)` apni values nahi milate.
 
-Memory ke liye **depth** maayne rakhti hai: ek saath kitne frames khule hain. Recursion laakhon calls karke bhi uthla reh sakta hai, agar har call agla khulne se pehle return ho jaaye. Aisi chain jisme har call agle ka intezaar karti hai, utni hi gehri hai jitni lambi.
+Memory ke liye **depth** maayne rakhti hai: ek saath kitne frames khule hain. Aisi chain jisme har call agle ka intezaar karti hai, utni hi gehri hai jitni lambi.
 
 To recursion lagbhag **depth × frame size** stack leta hai. Frame chhota hota hai, aksar das se kuch sau bytes, par har local variable ke saath badhta hai, aur local array ke saath bahut zyada.

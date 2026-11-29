@@ -13,4 +13,4 @@ Memory ginna ek guna hai: **bytes = values ki ginti × har value ke bytes**.
 - **n `long long` = 8n bytes:** unke 10^6 matlab lagbhag 7.6 MB. `int` se `long long` karna array ko double karta hai.
 - **Grid guna karta hai:** 10^4 × 10^4 = 10^8 cells, `int` me lagbhag 382 MB, 256 MB se bahut upar. 5000 × 5000 `int` me lagbhag 96 MB hai, `long long` me 191 MB.
 
-Ye Big-O lesson wali **space complexity** hai, number me badli hui. Margin rakho: judge program, store kiya input aur containers ka apna overhead bhi ginta hai (`vector<vector<int>>` har row ke lagbhag 24 extra bytes deta hai). Hal kiya udaharan 1 size print karta hai aur ye hisaab karta hai.
+Ye Big-O lesson wali **space complexity** hai, number me badli hui. Margin rakho: judge program, input aur container overhead bhi ginta hai. Hal kiya udaharan 1 size print karta hai aur ye hisaab karta hai.

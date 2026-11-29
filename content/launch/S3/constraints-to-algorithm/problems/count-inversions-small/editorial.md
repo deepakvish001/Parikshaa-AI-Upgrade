@@ -70,6 +70,20 @@ Observations:
 - Ties never count.
 - The answer is at most n · (n − 1) / 2, the number of pairs.
 
+Here is the first observation as a table for Example 1:
+
+```
+position  token  smaller tokens behind   count
+0         4      2, 1, 3                 3
+1         2      1                       1
+2         5      1, 3                    2
+3         1      -                       0
+4         3      -                       0
+total                                    6
+```
+
+Each row looks only backwards in the line, at the people behind. So no pair is counted twice: the pair (4, 1) is counted in the row of 4, and never in the row of 1.
+
 ### Brute force
 
 The direct way: check every pair.
@@ -88,6 +102,8 @@ The inner loop starts at `i + 1`. So j is always behind i, and each pair is chec
 Now the question of this chapter: is it fast enough? Count the steps. For i = 0 the inner loop runs n − 1 times, for i = 1 it runs n − 2 times, and so on down to 0. The total is (n − 1) + (n − 2) + … + 1 + 0 = n · (n − 1) / 2. For n = 3000 that is 4,498,500 checks, about 4.5 · 10^6.
 
 Look at the table from the lesson: "n up to 5000 → O(n^2), check every pair". Our n is 3000, inside that row. 4.5 · 10^6 is about 1/20 of the 10^8 simple steps a computer does in about 1 second. So **the pair loop is an accepted solution**. On our machine the C++ version runs in a few milliseconds, and even the Python version takes well under a second.
+
+How much room is left? Let's push the limit in our heads. At n = 10^4 the loop would make about 5 · 10^7 checks. C++ and Java still pass that in well under a second. Python would need about 3 seconds or more, right at its limit, because each Python step is much slower than a machine step. So the row "n up to 5000" in the table is a safe edge for every language, and n = 3000 is safely inside it. This is also why the time limit for Python is 3 times larger: the setter expects the same O(n^2) method in every language, not a different one.
 
 > **Note:** n = 3000 is a deliberate choice by the setter. It is big enough that O(n^3) would fail (2.7 · 10^10 steps), but small enough that O(n^2) passes. When you see a limit like this, the setter is telling you: "pairs are fine, triples are not".
 
@@ -115,6 +131,18 @@ What about starting j at i? Then the loop also checks each person against themse
 For these limits, the pair loop **is** the right answer. A faster method exists, and every interviewer will ask about it, but here it is not needed. Let's see why the pair loop is correct, then sketch the faster idea for bigger n.
 
 **Why the pair loop is correct.** Every pair of positions {p, q} with p < q is visited exactly once: when i = p and j = q. The loop never visits j ≤ i. At that visit it adds 1 if and only if a[p] > a[q]. So the final total is the number of out-of-order pairs, no more and no less.
+
+Let's check the rule on Example 2, `7 7 3 7`, row by row, the way the loop sees it:
+
+```
+i = 0 (7): behind are 7, 3, 7 -> only 3 is smaller -> 1
+i = 1 (7): behind are 3, 7    -> only 3 is smaller -> 1
+i = 2 (3): behind is 7        -> nothing smaller   -> 0
+i = 3 (7): nobody behind                           -> 0
+total 2
+```
+
+Each tie, 7 against 7, is looked at and rejected by the strict test. The pair (3, 7) is looked at once, from the 3, and rejected because 3 is smaller. So the loop gives 2, the right answer, and the 3 pairs it rejected as ties are exactly the ones `>=` would add.
 
 **Cutting the constant.** We can make each step a little cheaper without changing the class. Read a[i] once into a local variable `ai` before the inner loop, so the inner loop compares `ai` with `a[j]`. The reference code does this. It matters a bit in Python, where each list read costs time. In C++ and Java the compiler usually does it for us. It does not change O(n^2), and at 4.5 · 10^6 steps it is not needed for the time limit. It just keeps the inner loop clean.
 
@@ -189,6 +217,8 @@ Interview follow-ups:
 - **What if n is 2 · 10^5?** n^2 / 2 is 2 · 10^10: too slow. Count during merge sort, in O(n log n), as sketched above. The answer can then reach about 2 · 10^10, so it **must** be `long long` or `long`.
 - **What is the fewest swaps of neighbours that sort the line?** Exactly the number of inversions. Each swap of 2 neighbours that are out of order fixes exactly 1 inversion and changes no other pair. Bubble sort does this, which is why it makes exactly that many swaps.
 - **What if we only want pairs where the one ahead is at least 2 bigger?** Change the test to `a[i] - a[j] >= 2`. The pair loop handles any rule about 2 numbers. Merge sort counting needs a separate pass for such rules, which is one more reason to prefer the pair loop when n is small.
+- **How many pairs are in the right order, a_i < a_j?** Every pair is out of order, a tie, or in order. So in order = all pairs − out of order − ties. Ties can be counted from how often each value appears: a value that appears c times makes c · (c − 1) / 2 tie pairs. For `7 7 3 7` there are 6 pairs, 2 out of order and 3 ties (the three 7s), so 1 pair is in order: the 3 ahead of the last 7.
+- **What if the tokens are only 1, 2 or 3?** Walk the line once and keep how many of each value you have seen so far. When you reach a token v, every bigger value already seen stands ahead of it and makes an out-of-order pair. That is O(n · 3) work, so the value range, not n, sets the cost.
 - **What if the line keeps changing, one swap at a time, with a query after each?** That needs a data structure, like a Fenwick tree, to update the count quickly. It is a much harder problem.
 
 **Revision card:** n ≤ 3000 → O(n^2): 4.5 · 10^6 checks. Inner loop from i + 1, strict `>`. Ties are not out of order. For n = 2 · 10^5 count inversions during merge sort, O(n log n), with a 64-bit answer.
