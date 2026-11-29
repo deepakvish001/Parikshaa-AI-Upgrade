@@ -35,9 +35,35 @@ import {
   Clock,
   Play,
 } from "lucide-react";
+import {
+  RefreshCw,
+  EyeOff,
+  Download,
+  FileJson,
+  ImageUp,
+  Ban,
+  Search,
+  Info,
+  KeyRound,
+  Undo2,
+  Stamp,
+  Monitor,
+  Smartphone,
+  PenLine,
+  Languages,
+  ClipboardCheck,
+  GitCompare,
+  Activity,
+  Check,
+} from "lucide-react";
 import { Link, navigate, useT, useToast } from "../lib/core";
+import { useVariant } from "../lib/variant";
+import { useTc, useTextLang, langAttr } from "../lib/textlang";
+import { DOCS, type CodeLang } from "../lib/dryrun-docs";
 import { Badge, Level, Tabs, Code, Card, Toggle, Drawer, Meter, Seg } from "../ui/kit";
-import { AdmHead, Gate, Toolbar, Pager, RowMenu, Status, useSelection, FourEyes, useFirstLoad, SkelRows } from "./akit";
+import { DryRun, DryStage } from "../ui/dryrun";
+import { PICS, TextLangSwitch } from "../ui/content";
+import { AdmHead, Gate, Toolbar, Pager, RowMenu, Status, useSelection, FourEyes, useFirstLoad, SkelRows, BulkBar, ReasonDialog, useTotp } from "./akit";
 
 /* ---------------- problems list ---------------- */
 
@@ -226,9 +252,10 @@ export function AdmProblemEditor() {
             <Save />
             {t("Save", "Save", "सहेजें")}
           </Gate>
-          <button className="btn pri" disabled aria-label={t(`${failing} checks failing · review pending`, `${failing} checks fail · review baaki`, "जाँच विफल")} data-tip={t(`${failing} checks failing · review pending`, `${failing} checks fail · review baaki`, "जाँच विफल")}>
+          <button className="btn pri" disabled data-tip={t(`${failing} checks failing · review pending`, `${failing} checks fail · review baaki`, "जाँच विफल")}>
             <Lock />
             {t("Publish", "Publish", "प्रकाशित")}
+            <span className="sr-only">. {t(`${failing} checks failing · review pending`, `${failing} checks fail · review baaki`, "जाँच विफल")}</span>
           </button>
         </div>
       </div>
@@ -1396,6 +1423,1192 @@ export function AdmFactory() {
         </div>
       </Card>
       <FourEyes open={kill} onClose={() => setKill(false)} title={t("Stop batch #14", "Batch #14 roko", "बैच रोकें")} what="Stops all running stages; drafted items stay for review." needs="Content admin" />
+    </div>
+  );
+}
+
+/* ================= Content (Learn launch F4 §3.11, F1 §3.9, F2 §3.7.3, F3 §3.9; P01 mock) =================
+   One screen for every problem, quiz and lesson on the practice site: Items | Bulk upload | Media | Approvals, and an
+   item page with Overview, Edit (both languages), Preview, Tests, Versions and Activity. Publish, review, delete and
+   export need two-step sign-in (mock switch totp=off shows that). Mock switches (VAR="…"): ctab, csel, mdraw (Content
+   page); citem, cedit, celang, ccmp, crd, vdraw (item page). */
+
+type CState = "checking" | "draft" | "live" | "waiting" | "unpub" | "retired" | "removed";
+type CRow = {
+  id: string;
+  k: "DSA" | "SQL" | "MCQ" | "Lesson";
+  title: string;
+  slug: string;
+  lv: 1 | 2 | 3 | 4 | 5;
+  tier: "Free" | "Plus";
+  st: CState;
+  ver: string;
+  langs: ("EN" | "HG")[];
+  needHg?: boolean;
+  solved: string;
+  upd: string;
+  by: string;
+  chips?: string[];
+  pics?: number;
+  vis?: number;
+};
+
+const CROWS: CRow[] = [
+  { id: "c1", k: "DSA", title: "Valid brackets", slug: "dsa/valid-brackets", lv: 2, tier: "Free", st: "waiting", ver: "v4 · live v3", langs: ["EN", "HG"], solved: "1,906", upd: "10:02", by: "Kabir", vis: 1 },
+  { id: "c2", k: "DSA", title: "Pair with target sum", slug: "dsa/pair-with-target-sum", lv: 2, tier: "Free", st: "live", ver: "v5", langs: ["EN", "HG"], solved: "2,140", upd: "2 h", by: "Riya", vis: 1 },
+  { id: "c3", k: "DSA", title: "Grid paths around a wall", slug: "dsa/grid-paths-wall", lv: 3, tier: "Plus", st: "checking", ver: "v1", langs: ["EN", "HG"], solved: "—", upd: "now", by: "Upload 4471", vis: 1 },
+  { id: "c4", k: "Lesson", title: "Prefix sums in one pass", slug: "dsa/prefix-sums-1d", lv: 1, tier: "Free", st: "draft", ver: "v1", langs: ["EN"], needHg: true, solved: "—", upd: "Yesterday", by: "Riya", chips: ["AI draft"] },
+  { id: "c5", k: "MCQ", title: "Figure series: dot and triangle", slug: "apt/figure-series-dot", lv: 2, tier: "Free", st: "live", ver: "v2", langs: ["EN", "HG"], solved: "812", upd: "18 Nov", by: "Neha", pics: 5 },
+  { id: "c6", k: "SQL", title: "Top 3 per branch without an offer", slug: "sql/top3-no-offer", lv: 3, tier: "Plus", st: "unpub", ver: "v2", langs: ["EN", "HG"], solved: "344", upd: "12 Nov", by: "Kabir" },
+  { id: "c7", k: "Lesson", title: "Deadlocks: the four conditions", slug: "os/deadlock-conditions", lv: 2, tier: "Free", st: "live", ver: "—", langs: ["EN", "HG"], solved: "5,210", upd: "12 Oct", by: "Aditi", chips: ["Not versioned"], pics: 1 },
+  { id: "c8", k: "DSA", title: "Pair sum (old)", slug: "dsa/pair-sum-old", lv: 2, tier: "Free", st: "retired", ver: "v2", langs: ["EN"], solved: "1,120", upd: "2 Sep", by: "Aditi" },
+];
+
+function StateBadge({ st, v }: { st: CState; v?: string }) {
+  const t = useT();
+  const m: Record<CState, [string, string, ReactElement | null]> = {
+    checking: ["info", t("Checking", "Jaanch chal rahi", "जाँच जारी"), <RefreshCw key="i" className="spin-slow" />],
+    draft: ["draft", t("Draft", "Draft", "मसौदा"), null],
+    live: ["live", t("Live", "Live", "लाइव"), null],
+    waiting: ["pen", t(`Live · ${v ?? "v4"} waiting`, `Live · ${v ?? "v4"} ruka hua`, `लाइव · ${v ?? "v4"} प्रतीक्षा`), null],
+    unpub: ["unpub", t("Unpublished", "Unpublished", "अप्रकाशित"), null],
+    retired: ["retired", t("Retired", "Retired", "हटाया"), <Archive key="i" />],
+    removed: ["bad", t("Removed", "Removed", "मिटाया"), null],
+  };
+  const [cls, label, icon] = m[st];
+  return (
+    <span className={`cstate ${cls}`}>
+      {icon}
+      {label}
+    </span>
+  );
+}
+
+function LangChips({ langs, needHg }: { langs: ("EN" | "HG")[]; needHg?: boolean }) {
+  const t = useT();
+  return (
+    <span className="lang-chips">
+      {langs.map((l) => (
+        <span key={l} className="lchip" aria-label={l === "EN" ? "English" : "Hinglish"}>
+          {l}
+        </span>
+      ))}
+      {needHg && (
+        <span className="lchip missing" aria-label={t("Hinglish missing", "Hinglish nahi hai", "हिंग्लिश नहीं")}>
+          {t("HG missing", "HG nahi", "HG नहीं")}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** A row of figures that also filter the list (F4: FigureStrip, each figure a button). */
+function FigureStrip({ items, value, onChange }: { items: [string, string, string][]; value?: string; onChange?: (id: string) => void }) {
+  return (
+    <div className="fstrip">
+      {items.map(([id, n, l]) => (
+        <button key={id} className="fs-item" aria-pressed={value === id} onClick={() => onChange?.(value === id ? "" : id)}>
+          <b className="num">{n}</b>
+          <span>{l}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ContentFilters() {
+  const t = useT();
+  const sels: [string, string[]][] = [
+    [t("Type", "Type", "प्रकार"), ["All", "DSA", "SQL", "MCQ", "Lesson"]],
+    [t("Track", "Track", "ट्रैक"), ["All", "DSA + CP", "Aptitude", "OS"]],
+    [t("Level", "Level", "स्तर"), ["All", "L0", "L1", "L2", "L3", "L4"]],
+    [t("Tier", "Tier", "स्तर"), ["All", "Free", "Plus"]],
+    [t("State", "State", "स्थिति"), ["All", "Live", "Draft", "Waiting", "Unpublished", "Retired"]],
+    [t("Language", "Bhasha", "भाषा"), ["All", "Both", "English only", "Hinglish missing"]],
+    [t("Source", "Source", "स्रोत"), ["All", "Bundle", "Console", "Hand-made"]],
+  ];
+  return (
+    <div className="toolbar ct-bar">
+      <label className="input-ic ct-search">
+        <Search />
+        <span className="sr-only">{t("Search", "Khojo", "खोजें")}</span>
+        <input className="input sm" placeholder={t("Title or address", "Title ya address", "शीर्षक या पता")} />
+      </label>
+      {sels.map(([l, o]) => (
+        <label key={l} className="ct-sel">
+          <span>{l}</span>
+          <select className="select sm" defaultValue={o[0]}>
+            {o.map((x) => (
+              <option key={x}>{x}</option>
+            ))}
+          </select>
+        </label>
+      ))}
+    </div>
+  );
+}
+
+function ItemsTab() {
+  const t = useT();
+  const toast = useToast();
+  const [csel] = useVariant("csel", "none");
+  const s = useSelection(
+    CROWS.map((r) => r.id),
+    csel === "two" ? ["c2", "c5"] : [],
+  );
+  const [retire, setRetire] = useState(false);
+  const loading = useFirstLoad();
+  return (
+    <section className="card">
+      <ContentFilters />
+      <div style={{ padding: s.count ? "8px 12px" : 0 }}>
+        <BulkBar count={s.count} total={1284} onAll={() => toast(t("600 keys selected: the rest stay for the next batch", "600 chune: baaki agle batch me", "600 चुने"))} onClear={s.clear}>
+          <Gate mod="review" need="full" twoStep className="btn" onClick={() => toast(t("2 publish, 0 skipped", "2 publish, 0 chhoote", "2 प्रकाशित"))}>
+            <Send />
+            {t("Publish", "Publish", "प्रकाशित")}
+          </Gate>
+          <Gate mod="review" need="full" twoStep className="btn">
+            <EyeOff />
+            {t("Unpublish", "Unpublish", "अप्रकाशित")}
+          </Gate>
+          <Gate mod="content" className="btn" onClick={() => toast(t("Checks re-run for 2 items", "2 items ke checks dobara", "जाँच दोबारा"))}>
+            <RotateCw />
+            {t("Re-run checks", "Checks dobara", "जाँच दोबारा")}
+          </Gate>
+          <Gate mod="content" need="full" twoStep className="btn">
+            <Download />
+            {t("Export", "Export", "निर्यात")}
+          </Gate>
+          <Gate mod="review" need="full" twoStep className="btn" onClick={() => setRetire(true)}>
+            <Archive />
+            {t("Retire", "Retire", "हटाएँ")}
+          </Gate>
+        </BulkBar>
+      </div>
+      <div className="tbl-wrap" tabIndex={0} role="region" aria-label={t("Content items", "Content items", "सामग्री")}>
+        <table className="tbl ctbl">
+          <thead>
+            <tr>
+              <th style={{ width: 36 }}>{s.box("__all")}</th>
+              <th scope="col">{t("Item", "Item", "आइटम")}</th>
+              <th scope="col">{t("Type", "Type", "प्रकार")}</th>
+              <th scope="col">{t("Level", "Level", "स्तर")}</th>
+              <th scope="col">{t("Tier", "Tier", "स्तर")}</th>
+              <th scope="col">{t("State", "State", "स्थिति")}</th>
+              <th scope="col">{t("Languages", "Bhasha", "भाषा")}</th>
+              <th scope="col">Ver</th>
+              <th scope="col" className="r">
+                {t("Solved by", "Solve kiya", "हल किया")}
+              </th>
+              <th scope="col">{t("Updated", "Updated", "अद्यतन")}</th>
+              <th>
+                <span className="sr-only">{t("Actions", "Kaam", "कार्य")}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              <SkelRows cols={11} rows={6} />
+            ) : (
+              CROWS.map((r) => (
+                <tr key={r.id} aria-selected={!!s.sel[r.id]}>
+                  <td data-label="">{s.box(r.id)}</td>
+                  <td data-label={t("Item", "Item", "आइटम")}>
+                    <span className="ct-item">
+                      <Link to="adm-content-item" className="ct-title">
+                        {r.title}
+                      </Link>
+                      <span className="tiny mono faint">{r.slug}</span>
+                      {(r.chips?.length || r.pics || r.vis) && (
+                        <span className="row wrap g4">
+                          {r.chips?.map((c) => (
+                            <span key={c} className={`chip-s ${c === "AI draft" ? "ai" : ""}`}>
+                              {c === "AI draft" ? <Sparkles /> : null}
+                              {c}
+                            </span>
+                          ))}
+                          {r.vis ? (
+                            <span className="chip-s">
+                              <Play />
+                              {t(`${r.vis} dry run`, `${r.vis} dry run`, `${r.vis} ड्राई रन`)}
+                            </span>
+                          ) : null}
+                          {r.pics ? (
+                            <span className="chip-s">
+                              <Image />
+                              {r.pics === 1 ? t("1 picture", "1 picture", "1 चित्र") : t(`${r.pics} pictures`, `${r.pics} pictures`, `${r.pics} चित्र`)}
+                            </span>
+                          ) : null}
+                        </span>
+                      )}
+                    </span>
+                  </td>
+                  <td data-label={t("Type", "Type", "प्रकार")}>{r.k}</td>
+                  <td data-label={t("Level", "Level", "स्तर")}>
+                    <Level n={r.lv} short />
+                  </td>
+                  <td data-label={t("Tier", "Tier", "स्तर")}>{r.tier === "Plus" ? <Badge tone="coin">Plus</Badge> : <span className="small">{t("Free", "Free", "फ़्री")}</span>}</td>
+                  <td data-label={t("State", "State", "स्थिति")}>
+                    <StateBadge st={r.st} />
+                  </td>
+                  <td data-label={t("Languages", "Bhasha", "भाषा")}>
+                    <LangChips langs={r.langs} needHg={r.needHg} />
+                  </td>
+                  <td data-label="Ver" className="mono tiny nowrap">
+                    {r.ver}
+                  </td>
+                  <td data-label={t("Solved by", "Solve kiya", "हल किया")} className="r num">
+                    {r.solved}
+                  </td>
+                  <td data-label={t("Updated", "Updated", "अद्यतन")} className="small">
+                    {r.upd}
+                    <span className="tiny faint"> · {r.by}</span>
+                  </td>
+                  <td data-label="">
+                    <RowMenu
+                      items={[
+                        { label: t("Open", "Kholo", "खोलें"), icon: <ExternalLink />, onClick: () => navigate("adm-content-item") },
+                        { label: t("Preview on Learn", "Learn par dekho", "लर्न पर देखें"), icon: <Eye /> },
+                        { label: t("Duplicate", "Duplicate", "प्रतिलिपि"), icon: <Copy /> },
+                        { label: t("Export JSON", "JSON export", "JSON निर्यात"), icon: <FileJson /> },
+                        { label: t("Unpublish…", "Unpublish…", "अप्रकाशित…"), icon: <EyeOff /> },
+                        { label: t("Retire…", "Retire…", "हटाएँ…"), icon: <Archive />, danger: true, onClick: () => setRetire(true) },
+                      ]}
+                    />
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+      <Pager total="1,284" shown="1–8" />
+      <ReasonDialog
+        open={retire}
+        onClose={() => setRetire(false)}
+        title={t("Retire these items?", "In items ko retire karein?", "इन्हें हटाएँ?")}
+        what={t("They stop showing on Learn and leave their tracks. The address stays taken; you can restore them.", "Learn par dikhna band, tracks se hat jaate hain. Address wahi rehta hai; wapas laa sakte ho.", "लर्न से हटेंगे; वापस ला सकते हैं।")}
+        who={t("2,952 learners keep their submissions, notes and streaks; their history shows the title with 'retired'.", "2,952 learners ke submissions, notes aur streak bache rehte; unki history me title ke saath 'retired'.", "सीखने वालों का इतिहास बचा रहता है।")}
+        confirm={t("Retire 2 items", "2 items retire karo", "2 हटाएँ")}
+        danger
+        done={t("Retired 2 · logged", "2 retire · log hua", "2 हटाए · लॉग")}
+      />
+    </section>
+  );
+}
+
+function UploadTab({ openVisuals }: { openVisuals: () => void }) {
+  const t = useT();
+  const [f, setF] = useState("all");
+  const rows: [string, string, boolean, ("EN" | "HG")[], boolean, number, number, string][] = [
+    ["dsa/valid-brackets", "Valid brackets", true, ["EN", "HG"], false, 1, 0, ""],
+    ["dsa/grid-paths-wall", "Grid paths around a wall", true, ["EN", "HG"], false, 1, 0, ""],
+    ["apt/figure-series-dot", "Figure series: dot and triangle", true, ["EN", "HG"], false, 0, 5, ""],
+    ["dsa/prefix-sums-1d", "Prefix sums in one pass", false, ["EN"], true, 0, 0, t("Language: Hinglish is missing (L1). Add translations.hi-Latn.", "Bhasha: Hinglish nahi hai (L1). translations.hi-Latn jodo.", "भाषा: हिंग्लिश नहीं।")],
+  ];
+  return (
+    <section className="card">
+      <div className="card-h">
+        <Upload className="ic" />
+        <span className="h3">{t("Upload 4471 · dsa-cp-s3-batch-2.zip", "Upload 4471 · dsa-cp-s3-batch-2.zip", "अपलोड 4471")}</span>
+        <span className="grow" />
+        <Seg
+          label={t("Show", "Dikhao", "दिखाएँ")}
+          value={f}
+          onChange={setF}
+          items={[
+            { id: "all", label: t("All 4", "Saare 4", "सभी 4") },
+            { id: "fail", label: t("Failed 1", "Fail 1", "विफल 1") },
+            { id: "pass", label: t("Passed 3", "Pass 3", "पास 3") },
+            { id: "lang", label: t("Missing a language", "Bhasha kam", "भाषा कम") },
+          ]}
+        />
+      </div>
+      <ul className="up-rows">
+        {rows
+          .filter((r) => (f === "fail" ? !r[2] : f === "pass" ? r[2] : f === "lang" ? r[4] : true))
+          .map(([slug, n, ok, langs, miss, vis, pics, why]) => (
+            <li key={slug} className={`up-row ${ok ? "" : "bad"}`}>
+              {ok ? <CircleCheck className="t-tick" aria-label={t("Passed", "Pass", "पास")} /> : <CircleX className="t-red" aria-label={t("Failed", "Fail", "विफल")} />}
+              <div className="grow">
+                <b className="small">{n}</b>
+                <span className="tiny mono faint"> {slug}</span>
+                <div className="row wrap g6 mt4">
+                  <LangChips langs={langs} needHg={miss} />
+                  {["schema", "rules", "language", "runner", vis ? "visual" : "", pics ? "media" : "", "time-limit", "mutation"]
+                    .filter(Boolean)
+                    .map((g) => (
+                      <span key={g} className={`gate-w ${!ok && g === "language" ? "bad" : ""}`}>
+                        {!ok && g === "language" ? <CircleX /> : <Check />}
+                        {g}
+                      </span>
+                    ))}
+                </div>
+                {why && <p className="small t-red mt4">{why}</p>}
+                {pics > 0 && (
+                  <details className="up-pics">
+                    <summary className="small">{t(`Pictures (${pics})`, `Pictures (${pics})`, `चित्र (${pics})`)}</summary>
+                    <div className="row wrap g8 mt8">
+                      {[PICS.stem, ...PICS.opts].map((p, k) => (
+                        <span key={k} className="fig-mat thumb">
+                          <img src={p.src} width={64} height={Math.round((64 * p.h) / p.w)} alt={k === 0 ? "Series of three squares and a question mark" : `Option ${String.fromCharCode(64 + k)}`} />
+                        </span>
+                      ))}
+                    </div>
+                  </details>
+                )}
+              </div>
+              {vis > 0 && (
+                <button className="btn sm" onClick={openVisuals}>
+                  <Play />
+                  {t(`Preview visuals (${vis})`, `Visuals dekho (${vis})`, `दृश्य देखें (${vis})`)}
+                </button>
+              )}
+            </li>
+          ))}
+      </ul>
+    </section>
+  );
+}
+
+type MediaCard = { name: string; src: string; w: number; h: number; kb: number; uses: number; en: boolean; hg: boolean };
+const MEDIA: MediaCard[] = [
+  { name: "dining-table.webp", src: PICS.dining.src, w: 1600, h: 1025, kb: 64, uses: 1, en: true, hg: true },
+  { name: "series-stem.webp", src: PICS.stem.src, w: 1600, h: 420, kb: 21, uses: 1, en: true, hg: true },
+  { name: "series-opt-a.webp", src: PICS.opts[0].src, w: 800, h: 800, kb: 9, uses: 1, en: true, hg: true },
+  { name: "venn-two-sets.webp", src: PICS.venn.src, w: 1600, h: 990, kb: 33, uses: 3, en: true, hg: false },
+  { name: "clock-4-40.webp", src: PICS.clock.src, w: 1200, h: 1200, kb: 27, uses: 0, en: true, hg: true },
+  { name: "di-bars-5.webp", src: PICS.bars.src, w: 1600, h: 990, kb: 18, uses: 2, en: true, hg: true },
+];
+
+function MediaTab() {
+  const t = useT();
+  const toast = useToast();
+  const [mdraw, setMdraw] = useVariant("mdraw", "closed");
+  const [f, setF] = useState("all");
+  const [block, setBlock] = useState(false);
+  const cur = MEDIA[3];
+  return (
+    <section className="col g12">
+      <div className="dropzone">
+        <ImageUp aria-hidden="true" />
+        <div className="grow">
+          <b className="small">{t("Drop pictures here, or choose files", "Pictures yahan daalo, ya files chuno", "चित्र यहाँ डालें")}</b>
+          <p className="tiny faint">{t("PNG, JPEG, GIF or WebP up to 5 MB. We re-encode to WebP at 1600 and 800 px and keep them in a private bucket.", "PNG, JPEG, GIF ya WebP, 5 MB tak. Hum WebP 1600 aur 800 px me badal kar private bucket me rakhte hain.", "5 MB तक; WebP 1600/800 px में।")}</p>
+        </div>
+        <Gate mod="content" className="btn">
+          <Upload />
+          {t("Choose files", "Files chuno", "फ़ाइलें चुनें")}
+        </Gate>
+      </div>
+      <section className="card">
+        <div className="toolbar">
+          <label className="input-ic" style={{ width: 260, maxWidth: "100%" }}>
+            <Search />
+            <span className="sr-only">{t("Search pictures", "Pictures khojo", "चित्र खोजें")}</span>
+            <input className="input sm" placeholder={t("Name or item address", "Naam ya item ka address", "नाम या पता")} />
+          </label>
+          <Seg
+            label={t("Show", "Dikhao", "दिखाएँ")}
+            value={f}
+            onChange={setF}
+            items={[
+              { id: "all", label: t("All", "Saare", "सभी") },
+              { id: "used", label: t("Used", "Use me", "उपयोग में") },
+              { id: "unused", label: t("Unused", "Use nahi", "अप्रयुक्त") },
+            ]}
+          />
+        </div>
+        <div className="media-grid">
+          {MEDIA.filter((m) => (f === "used" ? m.uses > 0 : f === "unused" ? m.uses === 0 : true)).map((m) => (
+            <button key={m.name} className="media-card" onClick={() => setMdraw("open")}>
+              <span className="fig-mat">
+                <img src={m.src} width={m.w} height={m.h} alt="" />
+              </span>
+              <span className="mc-name mono tiny">{m.name}</span>
+              <span className="tiny faint num">
+                {m.w} × {m.h} · {m.kb} KB
+              </span>
+              <span className="row between">
+                <span className={`tiny ${m.uses ? "" : "t-coin"}`}>{m.uses ? t(`Used by ${m.uses}`, `${m.uses} me use`, `${m.uses} में उपयोग`) : t("Unused since 2 Dec", "2 Dec se use nahi", "2 दिस. से अप्रयुक्त")}</span>
+                <span className="lang-chips">
+                  <span className="lchip" aria-label={t("English alt written", "English alt likha", "अंग्रेज़ी alt")}>
+                    EN
+                  </span>
+                  <span className={`lchip ${m.hg ? "" : "missing"}`} aria-label={m.hg ? t("Hinglish alt written", "Hinglish alt likha", "हिंग्लिश alt") : t("Hinglish alt missing", "Hinglish alt nahi", "हिंग्लिश alt नहीं")}>
+                    {m.hg ? "HG" : t("HG missing", "HG nahi", "HG नहीं")}
+                  </span>
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+      <Drawer
+        open={mdraw === "open"}
+        onClose={() => setMdraw("closed")}
+        title={cur.name}
+        footer={
+          <>
+            <Gate mod="review" need="full" twoStep className="btn dang" onClick={() => setBlock(true)}>
+              <Ban />
+              {t("Block (two people)", "Block (do log)", "ब्लॉक (दो लोग)")}
+            </Gate>
+            <span className="grow" />
+            <Gate mod="content" className="btn">
+              <Archive />
+              {t("Retire", "Retire", "हटाएँ")}
+            </Gate>
+          </>
+        }
+      >
+        <div className="col g14">
+          <span className="fig-mat big">
+            <img src={cur.src} width={cur.w} height={cur.h} alt={t("Two overlapping circles in a box: a Venn diagram of two sets", "Box me do overlapping circle: do sets ka Venn diagram", "दो वृत्त: वेन आरेख")} />
+          </span>
+          <div className="tiny faint num">
+            {cur.w} × {cur.h} · {cur.kb} KB · WebP 1600 + 800 · {t("checked by signature, re-encoded in a sandbox", "signature se jaancha, sandbox me re-encode", "सैंडबॉक्स में")}
+          </div>
+          <div className="field">
+            <label htmlFor="alt-en">{t("Alt text · English (base)", "Alt text · English (base)", "Alt · अंग्रेज़ी")}</label>
+            <textarea id="alt-en" className="textarea" defaultValue="Two overlapping circles in a box: a Venn diagram of two sets with a shared middle." />
+          </div>
+          <div className="field">
+            <label htmlFor="alt-hg">{t("Alt text · Hinglish (required before use)", "Alt text · Hinglish (use se pehle zaroori)", "Alt · हिंग्लिश (ज़रूरी)")}</label>
+            <textarea id="alt-hg" className="textarea bad" placeholder={t("Write what the picture shows that matters for the question", "Likho picture me sawaal ke liye kya zaroori hai", "चित्र में क्या ज़रूरी है")} />
+            <span className="err">{t("Missing: this picture cannot be used in a Hinglish item yet.", "Nahi hai: Hinglish item me abhi use nahi ho sakti.", "अभी हिंग्लिश में उपयोग नहीं।")}</span>
+          </div>
+          <div className="field">
+            <span className="label">{t("Reference for a bundle", "Bundle ke liye reference", "बंडल संदर्भ")}</span>
+            <div className="row g8">
+              <code className="mono tiny ref-code">"media": "9f2c41e7…b03d"</code>
+              <button className="btn sm" onClick={() => toast(t("Copied", "Copy hua", "कॉपी हुआ"))}>
+                <Copy />
+                {t("Copy", "Copy", "कॉपी")}
+              </button>
+            </div>
+          </div>
+          <div className="col g6">
+            <span className="label">{t("Used by 3", "3 me use", "3 में उपयोग")}</span>
+            {["apt/venn-two-clubs · v3 · live", "apt/venn-overlap-count · v1 · draft", "dbms/sets-and-joins · v2 · live"].map((u) => (
+              <Link key={u} to="adm-content-item" className="link small">
+                {u}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </Drawer>
+      <FourEyes open={block} onClose={() => setBlock(false)} title={t("Block this picture?", "Ye picture block karein?", "यह चित्र ब्लॉक करें?")} what={t("venn-two-sets.webp is hidden from 3 items, its source hash goes on the block list and the CDN copy is purged.", "venn-two-sets.webp 3 items se chhupegi, uska source hash block list me jaayega aur CDN copy hategi.", "3 आइटम से छिपेगा।")} needs={t("a second Content reviewer or the Owner", "doosra Content reviewer ya Owner", "दूसरा समीक्षक")} />
+    </section>
+  );
+}
+
+function ApprovalsTab() {
+  const t = useT();
+  const toast = useToast();
+  const reqs = [
+    {
+      what: t("Remove for good: dsa/pair-sum-old (retired 2 Sep)", "Hamesha ke liye hatao: dsa/pair-sum-old (2 Sep se retired)", "हमेशा के लिए हटाएँ"),
+      who: "Aditi Rao",
+      mine: false,
+      why: t("Statement copied from a book by mistake; originality takedown.", "Galti se kitaab se copy hua statement; originality takedown.", "मौलिकता हटाना।"),
+      when: "28 Nov, 16:20",
+      exp: t("expires in 6 days", "6 din me khatam", "6 दिन में समाप्त"),
+      note: t("Account created by the requester", "Account requester ne banaya", "खाता अनुरोधकर्ता ने बनाया"),
+    },
+    {
+      what: t("Block picture: venn-two-sets.webp (3 uses)", "Picture block: venn-two-sets.webp (3 use)", "चित्र ब्लॉक"),
+      who: t("You", "Aap", "आप"),
+      mine: true,
+      why: t("The circles match a textbook figure too closely.", "Circles ek textbook figure se bahut milte hain.", "पाठ्यपुस्तक से मिलता।"),
+      when: "29 Nov, 09:05",
+      exp: t("expires in 7 days", "7 din me khatam", "7 दिन में समाप्त"),
+      note: "",
+    },
+  ];
+  return (
+    <section className="col g12">
+      <p className="small muted">{t("Removing an item for good and blocking a picture need a second person. The person who asked cannot approve; approvers need two-step sign-in and an account older than 7 days.", "Item ko hamesha ke liye hatana aur picture block karna doosre insaan se hota hai. Maangne wala approve nahi kar sakta; approver ko two-step sign-in aur 7 din se purana account chahiye.", "दूसरा व्यक्ति ज़रूरी।")}</p>
+      {reqs.map((r) => (
+        <article key={r.what} className="card ca-req">
+          <div className="card-b col g8">
+            <div className="row wrap g8">
+              <Stamp className="t-coin" aria-hidden="true" />
+              <b className="grow">{r.what}</b>
+              <Badge tone="coin">{r.exp}</Badge>
+            </div>
+            <div className="ca-meta small">
+              <span>
+                {t("Asked by", "Kisne maanga", "अनुरोधकर्ता")}: <b>{r.who}</b> · {r.when}
+              </span>
+              {r.note && <span className="tiny faint">{r.note}</span>}
+            </div>
+            <blockquote className="ca-why small">{r.why}</blockquote>
+          </div>
+          <div className="card-f">
+            {r.mine ? (
+              <button className="btn" onClick={() => toast(t("Request withdrawn · logged", "Request wapas · log hua", "अनुरोध वापस"))}>
+                <Undo2 />
+                {t("Withdraw", "Wapas lo", "वापस लें")}
+              </button>
+            ) : (
+              <>
+                <button className="btn ghost" onClick={() => toast(t("Declined · logged", "Mana kiya · log hua", "अस्वीकार"))}>
+                  {t("Decline", "Mana karo", "अस्वीकार")}
+                </button>
+                <Gate mod="review" need="full" twoStep className="btn pri" onClick={() => toast(t("Approved · the item is now a tombstone", "Approve · item ab tombstone", "स्वीकृत"))}>
+                  <CircleCheck />
+                  {t("Approve removal", "Hatana approve karo", "हटाना स्वीकारें")}
+                </Gate>
+              </>
+            )}
+          </div>
+        </article>
+      ))}
+    </section>
+  );
+}
+
+export function AdmContent() {
+  const t = useT();
+  const [tab, setTab] = useVariant("ctab", "items");
+  const [fs, setFs] = useState("");
+  const [vis, setVis] = useState(false);
+  const totp = useTotp();
+  return (
+    <div className="col g16">
+      <AdmHead
+        title={t("Content", "Content", "सामग्री")}
+        sub={t("Every problem, quiz and lesson on your practice site", "Aapki practice site ka har problem, quiz aur lesson", "हर प्रश्न, क्विज़ और पाठ")}
+        actions={
+          <>
+            <Gate mod="content" className="btn" onClick={() => setTab("upload")}>
+              <Upload />
+              {t("Upload a bundle", "Bundle upload", "बंडल अपलोड")}
+            </Gate>
+            <Gate mod="content" className="btn pri" onClick={() => navigate("adm-content-item")}>
+              <Plus />
+              {t("New item", "Naya item", "नया आइटम")}
+            </Gate>
+          </>
+        }
+      />
+      {!totp && (
+        <div className="banner coin">
+          <KeyRound />
+          <span className="small grow">{t("Turn on two-step sign-in in Account settings to publish, review, remove or export. You can still read and edit drafts.", "Publish, review, hatana ya export ke liye Account settings me two-step sign-in chalu karo. Padhna aur draft edit karna chalta rahega.", "प्रकाशन के लिए दो-चरण साइन-इन चालू करें।")}</span>
+          <button className="btn sm">{t("Turn it on", "Chalu karo", "चालू करें")}</button>
+        </div>
+      )}
+      <FigureStrip
+        value={fs}
+        onChange={setFs}
+        items={[
+          ["all", "1,284", t("Total", "Kul", "कुल")],
+          ["live", "1,102", t("Live", "Live", "लाइव")],
+          ["waiting", "37", t("Drafts waiting", "Draft ruke", "प्रतीक्षा में")],
+          ["unpub", "12", t("Unpublished", "Unpublished", "अप्रकाशित")],
+          ["retired", "9", t("Retired", "Retired", "हटाए")],
+          ["review", "14", t("Needs review", "Review chahiye", "समीक्षा चाहिए")],
+        ]}
+      />
+      <Tabs
+        value={tab}
+        onChange={setTab}
+        items={[
+          { id: "items", label: t("Items", "Items", "आइटम") },
+          { id: "upload", label: t("Bulk upload", "Bulk upload", "थोक अपलोड") },
+          { id: "media", label: t("Media", "Media", "मीडिया") },
+          { id: "approvals", label: t("Approvals", "Approvals", "मंज़ूरी"), count: 2 },
+        ]}
+      />
+      {tab === "items" && <ItemsTab />}
+      {tab === "upload" && <UploadTab openVisuals={() => setVis(true)} />}
+      {tab === "media" && <MediaTab />}
+      {tab === "approvals" && <ApprovalsTab />}
+      <VisualPreview open={vis} onClose={() => setVis(false)} />
+    </div>
+  );
+}
+
+/* ---------------- the reviewer's visual preview (F2 §3.7.3) ---------------- */
+
+function VisualPreview({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const t = useT();
+  const [w, setW] = useState("desk");
+  const [code, setCode] = useState<CodeLang>("C++");
+  const doc = DOCS.stack;
+  return (
+    <Drawer open={open} onClose={onClose} title={t("Visuals · Valid brackets v4", "Visuals · Valid brackets v4", "दृश्य · v4")} className="wide">
+      <div className="col g16 vp">
+        <div className="row wrap g8">
+          <Seg
+            label={t("Width", "Chaudai", "चौड़ाई")}
+            value={w}
+            onChange={setW}
+            items={[
+              { id: "desk", label: t("Computer", "Computer", "कंप्यूटर"), icon: <Monitor /> },
+              { id: "phone", label: t("Phone 390", "Phone 390", "फ़ोन 390"), icon: <Smartphone /> },
+            ]}
+          />
+          <Seg
+            label={t("Code language", "Code ki bhasha", "कोड की भाषा")}
+            value={code}
+            onChange={setCode}
+            items={[
+              { id: "C++", label: "C++" },
+              { id: "Java", label: "Java" },
+              { id: "Python", label: "Python" },
+            ]}
+          />
+          <span className="grow" />
+          <TextLangSwitch compact />
+        </div>
+        <div className={`vp-frame vp-${w}`}>
+          <DryRun doc={doc} codeLang={code} codeOpen />
+        </div>
+        <section className="col g8">
+          <span className="h3">{t("Trace report", "Trace report", "ट्रेस रिपोर्ट")}</span>
+          <ul className="vp-facts small">
+            <li>
+              <CircleCheck className="t-tick" aria-hidden="true" />
+              {t("Traced test samples-1: the reference's output matches the sample (true)", "Traced test samples-1: reference ka output sample se milta hai (true)", "आउटपुट मेल खाता")}
+            </li>
+            <li>
+              <CircleCheck className="t-tick" aria-hidden="true" />
+              {t(`${doc.report.hits} steps hit, ${doc.report.kept} kept · harness viz-harness@1 · no warnings`, `${doc.report.hits} kadam, ${doc.report.kept} rakhe · harness viz-harness@1 · koi warning nahi`, "कोई चेतावनी नहीं")}
+            </li>
+            <li>
+              <CircleCheck className="t-tick" aria-hidden="true" />
+              {t("Captions in English and Hinglish; numbers and code the same in both", "Captions English aur Hinglish dono me; number aur code dono me same", "दोनों भाषाओं में")}
+            </li>
+          </ul>
+        </section>
+        <section className="col g8">
+          <span className="h3">{t("Every frame", "Har frame", "हर फ़्रेम")}</span>
+          <div className="frames vp-sheet">
+            {doc.frames.map((f, k) => (
+              <div key={k} className="frame">
+                <span className="tiny faint">
+                  {k + 1} · {f.step}
+                </span>
+                <div className="vp-mini paper-grid">
+                  <DryStage doc={doc} frame={f} lang="en" still />
+                </div>
+                <p className="tiny" lang="en">
+                  <b>EN</b> {f.caption.en}
+                </p>
+                <p className="tiny" lang="en-IN">
+                  <b>HG</b> {f.caption["hi-Latn"]}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+        <section className="col g8">
+          <span className="h3">{t("Code sync: each step's line in every language", "Code sync: har kadam ki line har bhasha me", "कोड सिंक")}</span>
+          <div className="tbl-wrap" tabIndex={0} role="region" aria-label={t("Code sync", "Code sync", "कोड सिंक")}>
+            <table className="tbl dense">
+              <thead>
+                <tr>
+                  <th scope="col">{t("Step", "Kadam", "चरण")}</th>
+                  {(["C++", "Java", "Python"] as CodeLang[]).map((l) => (
+                    <th key={l} scope="col">
+                      {l}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {Object.keys(doc.code["C++"].lines).map((st) => (
+                  <tr key={st}>
+                    <td className="mono tiny">{st}</td>
+                    {(["C++", "Java", "Python"] as CodeLang[]).map((l) => {
+                      const n = doc.code[l].lines[st];
+                      return (
+                        <td key={l} className="mono tiny">
+                          <b>{n}</b> <span className="faint">{doc.code[l].src.split("\n")[n - 1]?.trim()}</span>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </Drawer>
+  );
+}
+
+/* ---------------- item page ---------------- */
+
+const GATES: [string, boolean, string][] = [
+  ["schema", true, "content-format v1.1"],
+  ["rules", true, "34 tests ≥ 30 for L2 · 3 hints"],
+  ["language", true, "EN base + HG · numbers and code match · links on the allow-list"],
+  ["runner", true, "4 languages · 34/34 · slowest 0.21 s of 1 s"],
+  ["visual", true, "1 dry run traced from Python · stdout matches samples-1"],
+  ["time-limit", true, "O(n²) brute: TLE on test 31 as planned"],
+  ["mutation", true, "97% of mutants killed (needs 95%)"],
+];
+
+function EditTab() {
+  const t = useT();
+  const toast = useToast();
+  const [mode, setMode] = useVariant("cedit", "form");
+  const [lang, setLang] = useVariant("celang", "en");
+  const hg = lang === "hg";
+  return (
+    <section className="card">
+      <div className="card-h ed-bar">
+        <Seg
+          label={t("Editor", "Editor", "संपादक")}
+          value={mode}
+          onChange={setMode}
+          items={[
+            { id: "form", label: t("Form", "Form", "फ़ॉर्म"), icon: <PenLine /> },
+            { id: "json", label: "JSON", icon: <FileJson /> },
+          ]}
+        />
+        {mode === "form" && (
+          <Seg
+            label={t("Language you are editing", "Kis bhasha ko edit kar rahe", "किस भाषा का संपादन")}
+            value={lang}
+            onChange={setLang}
+            items={[
+              { id: "en", label: t("English (base)", "English (base)", "अंग्रेज़ी (मूल)") },
+              { id: "hg", label: "Hinglish" },
+            ]}
+          />
+        )}
+        <span className="grow" />
+        <button className="btn sm" onClick={() => toast(t("Checks: 0 errors, 1 warning (sentence 2 is 31 words)", "Checks: 0 error, 1 warning (vakya 2 me 31 shabd)", "जाँच: 0 त्रुटि"))}>
+          <ClipboardCheck />
+          {t("Check", "Check", "जाँचें")}
+        </button>
+        <Gate mod="content" className="btn sm pri" onClick={() => toast(t("Draft v5 saved: every check passed", "Draft v5 save: saare checks pass", "मसौदा v5 सहेजा"))}>
+          <Save />
+          {t("Save draft", "Draft save", "मसौदा सहेजें")}
+        </Gate>
+      </div>
+      {mode === "form" ? (
+        <div className="card-b col g14">
+          {hg && (
+            <div className="banner pen">
+              <Languages />
+              <span className="small">{t("Hinglish mirrors the English base: numbers, code and examples must stay the same (checked on save, L4–L6).", "Hinglish English base ka aaina hai: number, code aur examples same rahein (save par jaanch, L4–L6).", "हिंग्लिश मूल का दर्पण है।")}</span>
+            </div>
+          )}
+          <div className="field">
+            <label htmlFor="ce-title">{t("Title", "Title", "शीर्षक")}</label>
+            <input id="ce-title" className="input" defaultValue="Valid brackets" key={`t-${lang}`} />
+          </div>
+          <div className="field">
+            <label htmlFor="ce-stmt">{t("Statement (Markdown)", "Statement (Markdown)", "प्रश्न (Markdown)")}</label>
+            <textarea
+              id="ce-stmt"
+              key={`s-${lang}`}
+              className="textarea mono md-ed mid"
+              defaultValue={
+                hg
+                  ? "Ek string di hai jisme sirf ()[]{} hain. Agar har kholne wala bracket usi kism ke bracket se sahi kram me band hota hai to true print karo, warna false.\n\nKhaali string valid maani jaati hai."
+                  : "Given a string made of the characters ()[]{}, print true if every opening bracket is closed by the same type of bracket in the right order, else false.\n\nAn empty string counts as valid."
+              }
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="ce-ed">{t("Editorial (Markdown, shown after solving)", "Editorial (Markdown, solve ke baad dikhta)", "हल (हल करने के बाद)")}</label>
+            <textarea id="ce-ed" key={`e-${lang}`} className="textarea mono md-ed short" defaultValue={hg ? "## Idea\nHar kholne wala bracket stack par jaata hai...\n\n[[visual:stack-run]]" : "## Idea\nPush every opening bracket on a stack...\n\n[[visual:stack-run]]"} />
+            <span className="help">{t("[[visual:stack-run]] is the dry run; its captions are edited with the visual, not here.", "[[visual:stack-run]] dry run hai; uske captions visual ke saath badalte hain, yahan nahi.", "ड्राई रन का कैप्शन यहाँ नहीं।")}</span>
+          </div>
+          <div className="grid-3">
+            {[1, 2, 3].map((n) => (
+              <div className="field" key={n}>
+                <label htmlFor={`ce-h${n}`}>
+                  {t("Hint", "Hint", "संकेत")} {n}
+                </label>
+                <input id={`ce-h${n}`} className="input" key={`h${n}-${lang}`} defaultValue={n === 1 ? (hg ? "Aakhri khula bracket pehle band hota hai." : "The last bracket opened is the first to close.") : ""} />
+              </div>
+            ))}
+          </div>
+          <p className="tiny faint">{t("Tests, solutions, generators, limits and visuals are edited in the JSON tab.", "Tests, solutions, generators, limits aur visuals JSON tab me edit hote hain.", "बाकी JSON टैब में।")}</p>
+        </div>
+      ) : (
+        <div className="card-b col g8">
+          <textarea
+            className="textarea mono json-ed"
+            spellCheck={false}
+            aria-label={t("Item JSON", "Item JSON", "आइटम JSON")}
+            defaultValue={`{\n  "schema": "parikshaa.content/dsa-problem@1",\n  "slug": "valid-brackets",\n  "version": 4,\n  "text_language": "en",\n  "title": "Valid brackets",\n  "level": "L2",\n  "translations": {\n    "hi-Latn": { "title": "Valid brackets", "statement": "Ek string di hai…" }\n  },\n  "visuals": [{ "id": "stack-run", "data": { "schema": "parikshaa.visual/trace@1" } }],\n  "test_plan": { "basic": 6, "edge": 8, "corner": 6, "hard": 8, "long": 6 }\n}`}
+          />
+          <div className="row g8">
+            <button className="btn sm">{t("Format", "Format", "फ़ॉर्मैट")}</button>
+            <span className="tiny faint">{t("Parses: switching to Form is allowed", "Parse hota hai: Form par ja sakte ho", "पार्स होता है")}</span>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function TestsTab() {
+  const t = useT();
+  const groups: [string, number, number, string, string, boolean][] = [
+    ["basic", 6, 2, "n = 6", "true", true],
+    ["edge", 8, 0, "empty string", "true", true],
+    ["corner", 6, 0, "99,999 × '('", "false", true],
+    ["hard", 8, 0, "1 · 10⁵ mixed", "true", true],
+    ["long", 6, 0, "1 · 10⁵ nested", "true", true],
+  ];
+  return (
+    <section className="card">
+      <div className="card-h">
+        <ListChecks className="ic" />
+        <span className="h3">{t("34 tests · L2 needs at least 30", "34 tests · L2 ko kam se kam 30", "34 टेस्ट · L2 को 30")}</span>
+        <span className="grow" />
+        <Badge tone="tick" icon={<CircleCheck />}>
+          {t("Enough", "Kaafi", "पर्याप्त")}
+        </Badge>
+      </div>
+      <div className="tbl-wrap" tabIndex={0} role="region" aria-label={t("Test coverage", "Test coverage", "टेस्ट कवरेज")}>
+        <table className="tbl">
+          <thead>
+            <tr>
+              <th scope="col">{t("Group", "Group", "समूह")}</th>
+              <th scope="col" className="r">
+                {t("Tests", "Tests", "टेस्ट")}
+              </th>
+              <th scope="col" className="r">
+                {t("Shown", "Dikhte", "दिखते")}
+              </th>
+              <th scope="col">{t("Largest input", "Sabse bada input", "सबसे बड़ा इनपुट")}</th>
+              <th scope="col">{t("Brute held", "Brute ruka", "ब्रूट रुका")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {groups.map(([g, n, shown, big, , brute]) => (
+              <tr key={g}>
+                <td>
+                  <span className="gate-w">{g}</span>
+                </td>
+                <td className="r num">{n}</td>
+                <td className="r num">{shown}</td>
+                <td className="mono tiny">{big}</td>
+                <td>{brute ? <CircleCheck className="t-tick" aria-label={t("yes", "haan", "हाँ")} /> : "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <details className="card-b ci-tests">
+        <summary className="small">{t("corner · test 19: first 2 KB", "corner · test 19: pehle 2 KB", "पहले 2 KB")}</summary>
+        <pre className="ex-b mt8" tabIndex={0}>{"(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((…\n\nexpected: false"}</pre>
+      </details>
+    </section>
+  );
+}
+
+function VersionsTab() {
+  const t = useT();
+  const [cmp] = useVariant("ccmp", "off");
+  const vs: [string, string, string, string, string, string, string][] = [
+    ["v4", "a3f9c210", t("Console edit", "Console edit", "कंसोल"), "Kabir", "29 Nov 10:02", t("passed · 1 warning", "pass · 1 warning", "पास"), "—"],
+    ["v3", "71be04dd", "dsa-cp-s3-batch-1.zip", "Riya", "18 Nov", t("passed", "pass", "पास"), "18 Nov →"],
+    ["v2", "0c94e1a7", "dsa-cp-s3-batch-1.zip", "Riya", "2 Nov", t("passed", "pass", "पास"), "2–18 Nov"],
+    ["v1", "e5d2203b", "starter.zip", "Aditi", "1 Nov", t("passed", "pass", "पास"), "1–2 Nov"],
+  ];
+  return (
+    <section className="col g12">
+      <section className="card">
+        <div className="tbl-wrap" tabIndex={0} role="region" aria-label={t("Versions", "Versions", "संस्करण")}>
+          <table className="tbl">
+            <thead>
+              <tr>
+                <th scope="col">Ver</th>
+                <th scope="col">Hash</th>
+                <th scope="col">{t("Source", "Source", "स्रोत")}</th>
+                <th scope="col">{t("By · when", "Kisne · kab", "किसने · कब")}</th>
+                <th scope="col">{t("Checks", "Checks", "जाँच")}</th>
+                <th scope="col">{t("Live", "Live", "लाइव")}</th>
+                <th>
+                  <span className="sr-only">{t("Actions", "Kaam", "कार्य")}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {vs.map(([v, h, src, by, when, ck, live]) => (
+                <tr key={v}>
+                  <td>
+                    <b>{v}</b>
+                    {v === "v4" && <span className="tiny faint"> · {t("waiting", "ruka", "प्रतीक्षा")}</span>}
+                  </td>
+                  <td className="mono tiny">{h}</td>
+                  <td className="small">{src}</td>
+                  <td className="small">
+                    {by} · <span className="faint">{when}</span>
+                  </td>
+                  <td className="small">{ck}</td>
+                  <td className="small">{live}</td>
+                  <td>
+                    <span className="row g4">
+                      <button className="btn sm ghost">{t("View", "Dekho", "देखें")}</button>
+                      {v !== "v4" && (
+                        <Gate mod="review" need="full" twoStep className="btn sm ghost">
+                          <History />
+                          {t("Roll back…", "Wapas jao…", "वापस…")}
+                        </Gate>
+                      )}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      {cmp === "on" && (
+        <section className="card">
+          <div className="card-h">
+            <GitCompare className="ic" />
+            <span className="h3">{t("Compare v3 → v4: 2 paths changed", "v3 → v4: 2 path badle", "v3 → v4: 2 बदलाव")}</span>
+          </div>
+          <div className="card-b col g8">
+            <span className="mono tiny faint">/statement</span>
+            <pre className="diff" tabIndex={0}>
+              <span className="d-del">− Given a string of brackets, print true if it is balanced.</span>
+              {"\n"}
+              <span className="d-add">+ Given a string made of the characters ()[]{"{}"}, print true if every opening bracket is closed by the same type of bracket in the right order, else false.</span>
+            </pre>
+            <span className="mono tiny faint">/translations/hi-Latn/statement</span>
+            <pre className="diff" tabIndex={0}>
+              <span className="d-add">+ Ek string di hai jisme sirf ()[]{"{}"} hain…</span>
+            </pre>
+          </div>
+        </section>
+      )}
+    </section>
+  );
+}
+
+export function AdmContentItem() {
+  const t = useT();
+  const toast = useToast();
+  const [tab, setTab] = useVariant("citem", "overview");
+  const [vd, setVd] = useVariant("vdraw", "closed");
+  const [rd, setRd] = useVariant("crd", "none");
+  const [removal, setRemoval] = useState(false);
+  const totp = useTotp();
+  const doc = DOCS.stack;
+  return (
+    <div className="col g16">
+      <div className="ed-head">
+        <div className="grow" style={{ minWidth: 0 }}>
+          <Link to="adm-content" className="link tiny">
+            ← {t("Content", "Content", "सामग्री")}
+          </Link>
+          <h1 className="h2" style={{ fontSize: 22 }}>
+            Valid brackets
+          </h1>
+          <div className="row wrap g6 mt4 ci-meta">
+            <StateBadge st="waiting" />
+            <span className="tiny">{t("DSA problem", "DSA problem", "DSA प्रश्न")}</span>
+            <span className="tiny">· {t("Free", "Free", "फ़्री")} ·</span>
+            <Level n={2} short />
+            <span className="tiny mono faint">dsa/valid-brackets</span>
+            <span className="tiny mono">v4 · live v3</span>
+            <span className="tiny faint">{t("edited by Kabir at 10:02", "Kabir ne 10:02 par badla", "कबीर ने बदला")}</span>
+          </div>
+        </div>
+        <div className="row wrap g8">
+          <Gate mod="content" className="btn" onClick={() => setTab("edit")}>
+            <PenLine />
+            {t("Edit", "Edit", "संपादित")}
+          </Gate>
+          <Gate mod="review" need="full" twoStep className="btn pri" onClick={() => toast(t("Approved and published v4 · 2 audit entries", "v4 approve aur publish · 2 audit entries", "v4 प्रकाशित"))}>
+            <Send />
+            {t("Approve and publish v4", "Approve karke v4 publish", "स्वीकारें और v4 प्रकाशित")}
+          </Gate>
+          <RowMenu
+            items={[
+              { label: t("Duplicate", "Duplicate", "प्रतिलिपि"), icon: <Copy /> },
+              { label: t("Export JSON", "JSON export", "JSON निर्यात"), icon: <FileJson /> },
+              { label: t("Roll back…", "Wapas jao…", "वापस…"), icon: <History />, onClick: () => setTab("versions") },
+              { label: t("Unpublish…", "Unpublish…", "अप्रकाशित…"), icon: <EyeOff />, onClick: () => setRd("unpublish") },
+              { label: t("Retire…", "Retire…", "हटाएँ…"), icon: <Archive />, danger: true, onClick: () => setRd("retire") },
+              { label: t("Request removal…", "Hatane ki request…", "हटाने का अनुरोध…"), icon: <Trash2 />, danger: true, onClick: () => setRemoval(true) },
+            ]}
+          />
+        </div>
+      </div>
+      {!totp && (
+        <div className="banner coin">
+          <KeyRound />
+          <span className="small grow">{t("Publishing needs two-step sign-in. Turn it on in Account settings; you can still edit and save drafts.", "Publish ke liye two-step sign-in chahiye. Account settings me chalu karo; draft edit aur save chalta rahega.", "प्रकाशन के लिए दो-चरण साइन-इन चाहिए।")}</span>
+          <button className="btn sm">{t("Turn it on", "Chalu karo", "चालू करें")}</button>
+        </div>
+      )}
+      <div className="banner pen">
+        <Info />
+        <span className="small grow">{t("v4 is waiting: published v3 is what learners see.", "v4 ruka hua hai: learners published v3 dekhte hain.", "v4 प्रतीक्षा में; लर्नर v3 देखते हैं।")}</span>
+        <button className="link small" onClick={() => setTab("versions")}>
+          {t("Compare", "Tulna", "तुलना")}
+        </button>
+      </div>
+      <div className="banner coin">
+        <TriangleAlert />
+        <span className="small grow">{t("Review: sampled. A reviewer reads the preview and the tests before v4 goes live.", "Review: sample me aaya. v4 live hone se pehle reviewer preview aur tests padhta hai.", "समीक्षा: नमूने में।")}</span>
+      </div>
+      <Tabs
+        value={tab}
+        onChange={setTab}
+        items={[
+          { id: "overview", label: t("Overview", "Overview", "सारांश") },
+          { id: "edit", label: t("Edit", "Edit", "संपादन") },
+          { id: "preview", label: t("Preview", "Preview", "पूर्वावलोकन") },
+          { id: "tests", label: t("Tests", "Tests", "टेस्ट"), count: 34 },
+          { id: "versions", label: t("Versions", "Versions", "संस्करण"), count: 4 },
+          { id: "activity", label: t("Activity", "Activity", "गतिविधि") },
+        ]}
+      />
+      {tab === "overview" && (
+        <div className="ci-over">
+          <FigureStrip
+            items={[
+              ["subs", "8,412", t("Submissions", "Submissions", "सबमिशन")],
+              ["solved", "1,906", t("Solved by", "Solve kiya", "हल किया")],
+              ["tracks", "2", t("In tracks", "Tracks me", "ट्रैक में")],
+              ["warn", "1", t("Warnings", "Warnings", "चेतावनी")],
+            ]}
+          />
+          <section className="card">
+            <div className="card-h">
+              <ClipboardCheck className="ic" />
+              <span className="h3">{t("Checks on v4", "v4 ke checks", "v4 की जाँच")}</span>
+              <span className="grow" />
+              <span className="tiny faint">GATES_VERSION 3</span>
+            </div>
+            <ul className="gate-list">
+              {GATES.map(([g, ok, note]) => (
+                <li key={g}>
+                  {ok ? <CircleCheck className="t-tick" aria-label={t("passed", "pass", "पास")} /> : <CircleX className="t-red" aria-label={t("failed", "fail", "विफल")} />}
+                  <span className="gate-w">{g}</span>
+                  <span className="small muted grow">{note}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <div className="ci-cols">
+            <section className="card">
+              <div className="card-h">
+                <Play className="ic" />
+                <span className="h3">{t("Dry run (1)", "Dry run (1)", "ड्राई रन (1)")}</span>
+                <span className="grow" />
+                <button className="btn sm" onClick={() => setVd("open")}>
+                  {t("Preview visuals (1)", "Visuals dekho (1)", "दृश्य देखें (1)")}
+                </button>
+              </div>
+              <div className="card-b row g10 wrap">
+                {[0, 2, doc.frames.length - 1].map((k) => (
+                  <div key={k} className="vp-mini paper-grid small">
+                    <DryStage doc={doc} frame={doc.frames[k]} lang="en" still />
+                  </div>
+                ))}
+              </div>
+            </section>
+            <section className="card">
+              <div className="card-h">
+                <Languages className="ic" />
+                <span className="h3">{t("Languages and places", "Bhasha aur jagah", "भाषा और जगह")}</span>
+              </div>
+              <div className="card-b col g10 small">
+                <span className="row g8">
+                  <LangChips langs={["EN", "HG"]} />
+                  <span className="muted">{t("English is the base; Hinglish read in full (sampled item)", "English base; Hinglish poora padha (sample item)", "अंग्रेज़ी मूल")}</span>
+                </span>
+                <span>DSA + CP › S5 › {t("Stack and queue", "Stack aur queue", "स्टैक")} · {t("position 4", "position 4", "स्थान 4")}</span>
+                <span>{t("Practice › Stacks track", "Abhyas › Stacks track", "अभ्यास › स्टैक")}</span>
+                <span className="muted">{t("1,906 learners solved it, so Retire keeps their history; removing it for good needs a second person after retiring.", "1,906 learners ne solve kiya, isliye Retire unki history rakhta hai; hamesha ke liye hatana retire ke baad doosre insaan se hota hai.", "इतिहास बचा रहता है।")}</span>
+              </div>
+            </section>
+          </div>
+        </div>
+      )}
+      {tab === "edit" && <EditTab />}
+      {tab === "preview" && (
+        <section className="card ci-prev">
+          <div className="card-h">
+            <Eye className="ic" />
+            <span className="h3">{t("What learners will see in v4", "v4 me learner kya dekhenge", "v4 में लर्नर क्या देखेंगे")}</span>
+            <span className="grow" />
+            <TextLangSwitch compact />
+          </div>
+          <div className="card-b col g12">
+            <PreviewText />
+            <div className="ci-divider">
+              <Lock aria-hidden="true" />
+              {t("Shown after solving", "Solve karne ke baad dikhta", "हल करने के बाद")}
+            </div>
+            <DryRun doc={doc} />
+          </div>
+        </section>
+      )}
+      {tab === "tests" && <TestsTab />}
+      {tab === "versions" && <VersionsTab />}
+      {tab === "activity" && (
+        <section className="card">
+          <ul className="act-list">
+            {[
+              ["29 Nov 10:02", "Kabir", t("saved draft v4 (Console edit)", "draft v4 save kiya (Console edit)", "v4 सहेजा"), "v4 · a3f9c210"],
+              ["28 Nov 18:40", "Neha", t("hid the dry run for a typo, then showed it again", "typo ke liye dry run chhupaya, phir dikhaya", "छिपाया, फिर दिखाया"), "v3"],
+              ["18 Nov 11:12", "Meera Iyer", t("approved and published v3", "v3 approve aur publish kiya", "v3 प्रकाशित"), "v3 · 71be04dd"],
+              ["2 Nov 09:30", "Meera Iyer", t("published v2", "v2 publish kiya", "v2 प्रकाशित"), "v2 · 0c94e1a7"],
+            ].map(([w, who, what, v]) => (
+              <li key={w}>
+                <Activity aria-hidden="true" />
+                <span className="grow small">
+                  <b>{who}</b> {what}
+                </span>
+                <span className="mono tiny faint">{v}</span>
+                <span className="tiny faint">{w}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <VisualPreview open={vd === "open"} onClose={() => setVd("closed")} />
+      <ReasonDialog
+        open={rd === "retire" || rd === "unpublish"}
+        onClose={() => setRd("none")}
+        title={rd === "retire" ? t("Retire Valid brackets?", "Valid brackets retire karein?", "हटाएँ?") : t("Unpublish Valid brackets?", "Valid brackets unpublish karein?", "अप्रकाशित करें?")}
+        what={
+          rd === "retire"
+            ? t("It stops showing on Learn and leaves its 2 tracks. The address dsa/valid-brackets stays taken; Restore brings it back.", "Learn par dikhna band, 2 tracks se hatega. Address dsa/valid-brackets wahi rahega; Restore se wapas.", "लर्न से हटेगा।")
+            : t("It stops showing on Learn but keeps its place in its tracks, so Republish puts it back where it was.", "Learn par dikhna band, par tracks me jagah bani rehti, isliye Republish wahi wapas laata hai.", "जगह बनी रहती है।")
+        }
+        who={t("1,906 learners keep their submissions, notes, coins and streaks.", "1,906 learners ke submissions, notes, coins aur streak bache rehte hain.", "सीखने वालों का सब बचा।")}
+        confirm={rd === "retire" ? t("Retire", "Retire", "हटाएँ") : t("Unpublish", "Unpublish", "अप्रकाशित")}
+        danger={rd === "retire"}
+        done={t("Done · logged with your reason", "Ho gaya · wajah ke saath log", "हो गया · लॉग")}
+      />
+      <FourEyes open={removal} onClose={() => setRemoval(false)} title={t("Ask to remove this item for good?", "Is item ko hamesha ke liye hatane ki request?", "हमेशा के लिए हटाने का अनुरोध?")} what={t("Retire it first. After a second person approves within 7 days, every version's text becomes a 'removed' placeholder; rows stay for learners' history.", "Pehle retire karo. Doosre insaan ke 7 din me approve karne par har version ka text 'removed' placeholder ban jaata; learners ki history ke liye rows bani rehti.", "पहले हटाएँ, फिर दूसरी मंज़ूरी।")} needs={t("a second Content reviewer or the Owner", "doosra Content reviewer ya Owner", "दूसरा समीक्षक")} />
+    </div>
+  );
+}
+
+function PreviewText() {
+  const tc = useTc();
+  const [tl] = useTextLang();
+  return (
+    <div className="prose" lang={langAttr(tl)}>
+      <h2 className="h2">Valid brackets</h2>
+      <p>{tc("Given a string made of the characters ()[]{}, print true if every opening bracket is closed by the same type of bracket in the right order, else false.", "Ek string di hai jisme sirf ()[]{} hain. Agar har kholne wala bracket usi kism ke bracket se sahi kram me band hota hai to true print karo, warna false.")}</p>
+      <p>{tc("An empty string counts as valid.", "Khaali string valid maani jaati hai.")}</p>
+      <pre className="ex-b">{"Input   ([]{})\nOutput  true"}</pre>
+      <p className="small muted">
+        <b>{tc("Hint 1", "Hint 1")}:</b> {tc("The last bracket opened is the first to close.", "Aakhri khula bracket pehle band hota hai.")}
+      </p>
     </div>
   );
 }

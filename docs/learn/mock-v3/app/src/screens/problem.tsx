@@ -36,6 +36,9 @@ import { Badge, Level, Code, Tabs, Seg, Tick, PenNote, Menu, Moment } from "../u
 import { SahayakPanel } from "../ui/sahayak";
 import { useAi } from "../lib/state";
 import { FocusBar, PaneToggles, Panes, PaneHead, usePanes } from "../ui/focus";
+import { useVariant } from "../lib/variant";
+import { useTc, useTextLang, langAttr } from "../lib/textlang";
+import { TextLangSwitch, GlossaryToggle, GlossaryList, Term, type GlossTerm } from "../ui/content";
 
 export const BUGGY = `vector<int> pairWithSum(vector<int>& a, long long target) {
     int L = 0, R = a.size() - 1;
@@ -52,11 +55,23 @@ type Verdict = "idle" | "wa" | "tle" | "ac";
 
 /* ---------------- statement pane ---------------- */
 
+/** Glossary of the statement (DSA-CP §16 #18): English technical words with their meaning in the reading language. */
+export const STMT_GLOSS: GlossTerm[] = [
+  { term: "sorted", en: "arranged from smallest to largest", hg: "chhote se bade ke kram me lagaya hua" },
+  { term: "integer", en: "a whole number, with no fraction part", hg: "poora number, bina dashamlav ke" },
+  { term: "0-indexed", en: "positions are counted from 0, not 1", hg: "position 0 se gini jaati hai, 1 se nahi" },
+  { term: "constraints", en: "the limits the input stays inside", hg: "input ki seemayein, jinke andar hi rehta hai" },
+];
+
 function Statement() {
   const t = useT();
+  const tc = useTc();
+  const [tl] = useTextLang();
   const [hints, setHints] = useState(1);
+  const [gl, setGl] = useVariant("gloss", "off");
+  const on = gl === "on";
   return (
-    <div className="stmt">
+    <div className="stmt" lang={langAttr(tl)}>
       <h1 className="stmt-h">Pair with target sum</h1>
       <div className="row wrap g6">
         <Level n={2} />
@@ -65,60 +80,67 @@ function Statement() {
         <Badge tone="pen">Nimbu Labs · {t("sample", "sample", "नमूना")}</Badge>
         <span className="tiny faint">{t("Solved by 61% who tried", "Try karne walon me 61% ne solve kiya", "61% ने हल किया")}</span>
       </div>
+      <div className="stmt-tools">
+        <GlossaryToggle on={on} setOn={(v) => setGl(v ? "on" : "off")} />
+        <span className="tiny faint">{t("4 words explained", "4 shabd samjhaye", "4 शब्द समझाए")}</span>
+      </div>
+      {on && <GlossaryList terms={STMT_GLOSS} />}
       <div className="prose stmt-p">
         <p>
-          {t("You are given a sorted array ", "Ek sorted array ", "एक क्रमबद्ध ऐरे ")}
+          {tc("You are given a ", "Ek ")}
+          <Term on={on}>sorted</Term>
+          {tc(" array ", " array ")}
           <code className="inl">a</code>
-          {t(" of n integers and a number ", " (n integers) aur ek number ", " (n पूर्णांक) और संख्या ")}
+          {tc(" of n ", " (n ")}
+          <Term on={on}>{tc("integers", "integers")}</Term>
+          {tc(" and a number ", ") aur ek number ")}
           <code className="inl">target</code>.{" "}
-          {t("Find two different positions i < j such that a[i] + a[j] = target and print them (0-indexed).", "Do alag positions i < j dhoondho jahan a[i] + a[j] = target, aur unhe print karo (0 se gin kar).", "दो स्थान i < j खोजें जहाँ a[i] + a[j] = target।")}
+          {tc("Find two different positions i < j such that a[i] + a[j] = target and print them (", "Do alag positions i < j dhoondho jahan a[i] + a[j] = target, aur unhe print karo (")}
+          <Term on={on}>0-indexed</Term>
+          {tc(").", ").")}
         </p>
-        <p>{t("If there are many answers, print any one. If there is no pair, print -1.", "Kai jawab hon to koi ek. Koi pair na ho to -1.", "कोई जोड़ी न हो तो -1।")}</p>
+        <p>{tc("If there are many answers, print any one. If there is no pair, print -1.", "Kai jawab hon to koi ek print karo. Koi pair na ho to -1.")}</p>
       </div>
       <div className="ex">
-        <div className="ex-h">{t("Example 1", "Example 1", "उदाहरण 1")}</div>
+        <div className="ex-h">{tc("Example 1", "Example 1")}</div>
         <pre className="ex-b">
           <span className="faint">Input   </span>n = 6, a = [1, 3, 4, 6, 8, 11], target = 10{"\n"}
           <span className="faint">Output  </span>2 3{"\n"}
-          <span className="faint">Why     </span>a[2] + a[3] = 4 + 6 = 10
+          <span className="faint">{tc("Why     ", "Kyun    ")}</span>a[2] + a[3] = 4 + 6 = 10
         </pre>
       </div>
       <div className="ex">
-        <div className="ex-h">{t("Example 2", "Example 2", "उदाहरण 2")}</div>
+        <div className="ex-h">{tc("Example 2", "Example 2")}</div>
         <pre className="ex-b">
           <span className="faint">Input   </span>n = 3, a = [2, 5, 9], target = 4{"\n"}
           <span className="faint">Output  </span>-1
         </pre>
       </div>
       <div className="ex">
-        <div className="ex-h">{t("Constraints", "Constraints", "सीमाएँ")}</div>
+        <div className="ex-h">
+          <Term on={on}>Constraints</Term>
+        </div>
         <ul className="cons mono">
           <li>2 ≤ n ≤ 2 · 10⁵</li>
-          <li>0 ≤ a[i] ≤ 1.5 · 10⁹, {t("sorted", "sorted", "क्रमबद्ध")}</li>
+          <li>0 ≤ a[i] ≤ 1.5 · 10⁹, {tc("sorted", "sorted")}</li>
           <li>0 ≤ target ≤ 3 · 10⁹</li>
-          <li>{t("Time 1 s · memory 256 MB", "Samay 1 s · memory 256 MB", "समय 1 s · मेमोरी 256 MB")}</li>
+          <li>{tc("Time 1 s · memory 256 MB", "Samay 1 s · memory 256 MB")}</li>
         </ul>
       </div>
       <div className="hints">
         <div className="ex-h">{t("Hints", "Hints", "संकेत")}</div>
         {[
-          t("The array is sorted. What does that tell you when a sum is too small?", "Array sorted hai. Sum chhota ho to isse kya pata chalta hai?", "ऐरे क्रमबद्ध है।"),
-          t("Start one pointer at each end and move only one of them each step.", "Dono kinaron se ek-ek pointer, har kadam ek hi hilao.", "दोनों सिरों से एक-एक पॉइंटर।"),
-          t("Check the largest possible sum against the type you store it in.", "Sabse bada sum kis type me rakh rahe ho, jaancho.", "सबसे बड़ा योग किस टाइप में है?"),
+          tc("The array is sorted. What does that tell you when a sum is too small?", "Array sorted hai. Sum chhota ho to isse kya pata chalta hai?"),
+          tc("Start one pointer at each end and move only one of them each step.", "Dono kinaron se ek-ek pointer, har kadam ek hi hilao."),
+          tc("Check the largest possible sum against the type you store it in.", "Sabse bada sum kis type me rakh rahe ho, jaancho."),
         ].map((h, i) => (
           <div key={i} className={`hint ${i < hints ? "open" : i === hints ? "next" : "lock"}`}>
-            <button
-              onClick={() => i === hints && setHints(hints + 1)}
-              disabled={i > hints}
-              className="hint-h"
-            >
+            <button onClick={() => i === hints && setHints(hints + 1)} disabled={i > hints} className="hint-h">
               {i < hints ? <Lightbulb /> : i === hints ? <ChevronRight /> : <Lock />}
               <b>
                 {t("Hint", "Hint", "संकेत")} {i + 1}
               </b>
-              <span className="tiny faint">
-                {i < hints ? "" : i === hints ? t("click to open", "kholne ke liye click", "खोलें") : t(`opens after hint ${i}`, `hint ${i} ke baad`, `संकेत ${i} के बाद`)}
-              </span>
+              <span className="tiny faint">{i < hints ? "" : i === hints ? t("click to open", "kholne ke liye click", "खोलें") : t(`opens after hint ${i}`, `hint ${i} ke baad`, `संकेत ${i} के बाद`)}</span>
             </button>
             {i < hints && <p className="small">{h}</p>}
           </div>
@@ -204,6 +226,7 @@ function ProblemPane({ onClose }: { onClose: () => void }) {
             { id: "subs", label: t("Submissions", "Submissions", "सबमिशन"), count: 4 },
           ]}
         />
+        {tab === "stmt" && <TextLangSwitch compact className="pane-tl" />}
       </PaneHead>
       <div className="pane-body">{tab === "stmt" ? <Statement /> : <Submissions />}</div>
     </>
@@ -525,7 +548,8 @@ function Workspace({
 }) {
   const t = useT();
   const { open, toggle, show } = usePanes({ stmt: true, code: true, ai: false });
-  const [phoneTab, setPhoneTab] = useState("code");
+  // Mock switch pk43-v-ptab: which pane a phone opens on (VAR="ptab=stmt" shows the problem tab and its switch).
+  const [phoneTab, setPhoneTab] = useVariant("ptab", "code");
   // Sahayak follows the global Ctrl+J state, so the toggle, Ctrl+J and "Ask Sahayak" all open the same third pane.
   const ai = useAi();
   useEffect(() => show("ai", ai.open), [ai.open, show]);

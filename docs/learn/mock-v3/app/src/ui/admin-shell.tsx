@@ -35,9 +35,9 @@ function AdminSide({ route, onSearch, open, onClose }: { route: string; onSearch
           </span>
           <ChevronDown />
         </button>
-        <button className="side-search" onClick={onSearch} aria-label={t("Search", "Search", "खोजें")}>
+        <button className="side-search" onClick={onSearch} aria-label={`${t("Search", "Khojo", "खोजें")} Ctrl K`}>
           <Search />
-          <span className="grow">{t("Search", "Khojo", "खोजें")}</span>
+          <span className="grow">{t("Search", "Khojo", "खोजें")}</span>{" "}
           <Kbd>Ctrl K</Kbd>
         </button>
         <nav className="side-nav">
@@ -55,10 +55,10 @@ function AdminSide({ route, onSearch, open, onClose }: { route: string; onSearch
                       to={s.id}
                       className={`side-item ${ok ? "" : "locked"}`}
                       current={active === s.id}
-                      aria-label={ok ? tri(s.title) : `${tri(s.title)}: ${t("not in your role", "aapke role me nahi", "आपकी भूमिका में नहीं")}`} data-tip={ok ? undefined : t("Not in your role", "Aapke role me nahi", "आपकी भूमिका में नहीं")}
+                      aria-label={ok ? `${tri(s.title)}${s.badge ? `, ${s.badge}` : ""}` : `${tri(s.title)}: ${t("not in your role", "aapke role me nahi", "आपकी भूमिका में नहीं")}`} data-tip={ok ? undefined : t("Not in your role", "Aapke role me nahi", "आपकी भूमिका में नहीं")}
                     >
                       <I />
-                      <span className="grow ellipsis">{tri(s.title)}</span>
+                      <span className="grow ellipsis">{tri(s.title)}</span>{" "}
                       {!ok ? <Lock className="lock" /> : s.badge && <span className="side-count">{s.badge}</span>}
                     </Link>
                   );
@@ -88,9 +88,9 @@ function RoleSwitch() {
     <Menu
       width={300}
       trigger={(_, toggle) => (
-        <button className="role-btn" onClick={toggle} aria-label={t("Preview the panel as another role", "Doosre role ki nazar se dekho", "दूसरी भूमिका से देखें")} data-tip={t("Preview the panel as another role", "Doosre role ki nazar se dekho", "दूसरी भूमिका से देखें")} data-tip-pos="bottom">
+        <button className="role-btn" onClick={toggle} aria-label={`${t("Viewing as", "Role", "भूमिका")} ${tri(cur.name)}: ${t("preview the panel as another role", "doosre role ki nazar se dekho", "दूसरी भूमिका से देखें")}`} data-tip={t("Preview the panel as another role", "Doosre role ki nazar se dekho", "दूसरी भूमिका से देखें")} data-tip-pos="bottom">
           <Eye />
-          <span className="hide-phone tiny">{t("Viewing as", "Role", "भूमिका")}</span>
+          <span className="hide-phone tiny">{t("Viewing as", "Role", "भूमिका")}</span>{" "}
           <b>{tri(cur.name)}</b>
           <ChevronDown />
         </button>
@@ -185,7 +185,7 @@ function AdminTop({ route, onMenu }: { route: string; onMenu: () => void }) {
       <Menu
         width={220}
         trigger={(_, toggle) => (
-          <button className="acct-btn" onClick={toggle} aria-label="Account" style={{ display: "inline-flex", marginLeft: 4 }}>
+          <button className="acct-btn" onClick={toggle} aria-label="MI: Meera Iyer, account" style={{ display: "inline-flex", marginLeft: 4 }}>
             <Avatar name="Meera Iyer" size={30} tone={3} />
           </button>
         )}

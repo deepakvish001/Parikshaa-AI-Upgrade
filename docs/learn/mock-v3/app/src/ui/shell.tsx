@@ -71,7 +71,7 @@ export function LangButton({ compact }: { compact?: boolean }) {
     <Menu
       width={180}
       trigger={(_, toggle) => (
-        <button className={compact ? "icon-btn" : "btn ghost sm"} onClick={toggle} aria-label="Language">
+        <button className={compact ? "icon-btn" : "btn ghost sm"} onClick={toggle} aria-label={compact ? "Language" : `Language: ${lang === "en" ? "EN" : lang === "hg" ? "HG" : "हि"}`}>
           <Languages />
           {!compact && <span>{lang === "en" ? "EN" : lang === "hg" ? "HG" : "हि"}</span>}
         </button>
@@ -210,11 +210,11 @@ function SideNav({ route, onSearch }: { route: string; onSearch: () => void }) {
           <PanelLeftOpen />
         </button>
       )}
-      <button className="side-search" onClick={onSearch} aria-label={t("Search", "Search", "खोजें")}>
+      <button className="side-search" onClick={onSearch} aria-label={`${t("Search", "Khojo", "खोजें")} Ctrl K`}>
         <Search />
         {!mini && (
           <>
-            <span className="grow">{t("Search", "Khojo", "खोजें")}</span>
+            <span className="grow">{t("Search", "Khojo", "खोजें")}</span>{" "}
             <Kbd>Ctrl K</Kbd>
           </>
         )}
@@ -229,10 +229,10 @@ function SideNav({ route, onSearch }: { route: string; onSearch: () => void }) {
               {items.map((s) => {
                 const I = s.icon;
                 return (
-                  <Link key={s.id} to={s.id} className="side-item" current={active === s.id} aria-label={`${tri(s.title)}${s.badge ? ` (${s.badge})` : ""}`} data-tip={mini ? tri(s.title) : undefined}>
+                  <Link key={s.id} to={s.id} className="side-item" current={active === s.id} aria-label={`${tri(s.title)}${s.badge ? `, ${s.badge}` : ""}`} data-tip={mini ? tri(s.title) : undefined}>
                     <I />
                     {!mini && <span className="grow ellipsis">{tri(s.title)}</span>}
-                    {!mini && s.badge && <span className="side-count">{s.badge}</span>}
+                    {!mini && s.badge && <> <span className="side-count">{s.badge}</span></>}
                   </Link>
                 );
               })}
@@ -241,11 +241,11 @@ function SideNav({ route, onSearch }: { route: string; onSearch: () => void }) {
         })}
       </nav>
       <div className="side-foot">
-        <button className={`side-ai ${ai.open ? "on" : ""}`} onClick={ai.toggle} aria-label={t("Ask Sahayak", "Sahayak kholo", "सहायक खोलें")}>
+        <button className={`side-ai ${ai.open ? "on" : ""}`} onClick={ai.toggle} aria-label={`${t("Ask Sahayak", "Sahayak kholo", "सहायक खोलें")} Ctrl J`}>
           <Sparkles />
           {!mini && (
             <>
-              <span className="grow">{t("Ask Sahayak", "Sahayak kholo", "सहायक खोलें")}</span>
+              <span className="grow">{t("Ask Sahayak", "Sahayak kholo", "सहायक खोलें")}</span>{" "}
               <Kbd>Ctrl J</Kbd>
             </>
           )}
@@ -274,13 +274,17 @@ function UserMenu({ mini }: { mini: boolean }) {
       up
       width={220}
       trigger={(_, toggle) => (
-        <button className="side-user" onClick={toggle} aria-label={t("Aarav Sharma, account menu", "Aarav Sharma, account menu", "आरव शर्मा, खाता मेन्यू")}>
-          <Avatar name="Aarav Sharma" size={30} tone={0} />
+        <button
+          className="side-user"
+          onClick={toggle}
+          aria-label={mini ? t("Aarav Sharma, account menu", "Aarav Sharma, account menu", "आरव शर्मा, खाता मेन्यू") : `AS Aarav Sharma ${t("3rd year · Free", "3rd year · Free", "तीसरा वर्ष · फ़्री")}: ${t("account menu", "account menu", "खाता मेन्यू")}`}
+        >
+          <Avatar name="Aarav Sharma" size={30} tone={0} />{" "}
           {!mini && (
             <span className="grow" style={{ minWidth: 0, textAlign: "left" }}>
               <b className="ellipsis" style={{ display: "block" }}>
                 Aarav Sharma
-              </b>
+              </b>{" "}
               <span className="tiny faint">{t("3rd year · Free", "3rd year · Free", "तीसरा वर्ष · फ़्री")}</span>
             </span>
           )}
