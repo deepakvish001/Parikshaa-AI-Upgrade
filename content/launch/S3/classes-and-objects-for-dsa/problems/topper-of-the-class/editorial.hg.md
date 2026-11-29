@@ -15,7 +15,7 @@ Output:
 asha
 ```
 
-Top marks 91 hain. asha aur kabir dono ke 91 hain, aur asha pehle aati hai, isliye asha topper hai.
+Top marks 91 hain. asha aur kabir dono ke paas ye mark hai, aur asha pehle aati hai, isliye asha topper hai.
 
 ## Samasya samjho
 
