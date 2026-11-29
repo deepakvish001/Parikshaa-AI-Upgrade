@@ -1,0 +1,42 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    // Return the second highest DISTINCT score in a, or Long.MIN_VALUE if every score is
+    // equal (main prints NONE for Long.MIN_VALUE). Use one walk with two variables.
+    static long secondHighest(long[] a) {
+        // TODO: your code here
+        return Long.MIN_VALUE;
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        int t = in.nextInt();
+        StringBuilder out = new StringBuilder();
+        while (t-- > 0) {
+            int n = in.nextInt();
+            long[] a = new long[n];
+            for (int i = 0; i < n; i++) a[i] = in.nextLong();
+            long answer = secondHighest(a);
+            if (answer == Long.MIN_VALUE) out.append("NONE");
+            else out.append(answer);
+            out.append('\n');
+        }
+        System.out.print(out);
+    }
+}
+
+// Reads numbers fast. You only call in.nextInt() / in.nextLong().
+class In {
+    private final BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+    private StringTokenizer st;
+
+    String next() throws IOException {
+        while (st == null || !st.hasMoreTokens()) st = new StringTokenizer(br.readLine());
+        return st.nextToken();
+    }
+
+    int nextInt() throws IOException { return Integer.parseInt(next()); }
+
+    long nextLong() throws IOException { return Long.parseLong(next()); }
+}
