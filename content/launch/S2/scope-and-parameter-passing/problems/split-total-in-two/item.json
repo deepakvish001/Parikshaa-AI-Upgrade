@@ -1,0 +1,201 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "split-total-in-two",
+  "version": 1,
+  "title": "Split the total in two",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["arrays", "functions"], "patterns": ["running-sum", "two-return-values", "reference-parameters", "best-so-far"], "extra": ["negative-numbers", "ties-smallest-index", "overflow-64bit", "tle-trap"] },
+  "authoring": { "author": "Parikshaa content team", "generated_with": "ai+human", "originality": "Written for Parikshaa: our own market-lane story, statement, tests, solutions and editorial; splitting an array where the two sums are closest is a common idea, the words and examples are ours.", "review": { "state": "self-checked" } },
+  "placement": [
+    { "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 28 }
+  ],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of shops.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the profits of the shops, from the start of the lane.",
+  "output_format": "Print one line with two integers: the best `k` and the smallest difference.",
+  "constraints": "- `2 ≤ n ≤ 5·10^4`\n- `-10^9 ≤ a_i ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 2, "max": 50000 },
+    { "name": "a_i", "type": "int", "min": -1000000000, "max": 1000000000 }
+  ],
+  "statement_rules": { "ties": "If several k give the same smallest difference, print the smallest such k.", "output_when_empty": "There are always at least 2 shops, so k = 1 is always a valid split and there is always an answer. The difference is 0 or more; it is 0 when both parts have the same sum.", "no_answer": "k = 0 and k = n are not allowed, because one brother would get no shop." },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": { "python": { "$file": "starters/starter.py" }, "cpp": { "$file": "starters/starter.cpp" }, "java": { "$file": "starters/starter.java" }, "c": { "$file": "starters/starter.c" }, "javascript": { "$file": "starters/starter.js" } },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-recompute-sums.py" }, "expect": "TLE", "why": "Adds up both parts again with loops for every k, about n * n steps, which is far too slow for 5 * 10^4 shops." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-allows-ends.java" }, "expect": "WA", "why": "Also tries k = 0 and k = n, where one brother gets no shop; when the lane adds up to about 0 that empty split wins." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-ties-last.cpp" }, "expect": "WA", "why": "Uses <= against the best so far, so on a tie a later k replaces the earlier one and the largest best k is printed." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-sums.cpp" }, "expect": "FAIL", "why": "Keeps total and the running sum in int, which overflows (undefined behaviour) once the sums pass 2^31 - 1." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n4 -2 7 1 -3 5\n", "expected": "5 2\n", "explanation": "The total is 12. The splits give differences 4, 8, 6, 8 and 2 for k = 1 to 5. With k = 5 Raghav gets 4 - 2 + 7 + 1 - 3 = 7 and Sohan gets 5, so the difference is 2, the smallest." },
+        { "input": "5\n-5 2 3 0 0\n", "expected": "3 0\n", "explanation": "With k = 3 both brothers get a sum of 0. k = 4 also gives 0, but the smaller k is printed. k = 0 and k = 5 would also give 0, but they leave one brother with no shop, so they are not allowed." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n3 3\n", "note": "two equal shops: the only split is perfect" },
+        { "input": "2\n-1 5\n", "note": "two shops, one with a loss: the only split, k = 1" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1000000000 1000000000 1000000000\n", "note": "sums pass 2^31 - 1; k = 1 and k = 2 tie" }
+      ],
+      "gen": "gen",
+      "args": [[101, 50000, -1000000000, 1000000000], [102, 50000, 999999000, 1000000000, "big"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n5 0 0 5\n", "note": "every split ties at 0: print k = 1" },
+        { "input": "3\n-4 -4 -4\n", "note": "all losses, k = 1 and k = 2 tie" },
+        { "input": "4\n1 -1 1 -1\n", "note": "the whole lane adds up to 0, so k = 0 would look perfect" },
+        { "input": "5\n10 1 1 1 1\n", "note": "the best split is the first one" },
+        { "input": "5\n1 1 1 1 10\n", "note": "the best split is the last one" },
+        { "input": "6\n0 0 0 0 0 0\n", "note": "all zero: every split ties" },
+        { "input": "5\n-3 7 -2 9 -11\n", "note": "mixed signs, the best split is in the middle" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, -10, 10], [2, 8, -100, 100], [3, 6, -5, 5, "zeros"], [4, 10, 1, 1000], [5, 7, -50, 50, "zerosum"], [6, 9, -1000000000, 1000000000], [7, 2, -20, 20], [8, 12, -9, 9, "mirror"], [9, 11, -1000, -1], [10, 6, 1, 30, "early"], [11, 10, 0, 3]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 50000, -1000000000, 1000000000], [202, 50000, -1000, 1000, "zeros"], [203, 49999, -1000000000, 1000000000, "mirror"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 50000, -1000000000, 1000000000, "zerosum"], [302, 50000, 1, 1000000000, "early"], [303, 50000, 999999000, 1000000000, "big"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n1000000000 -1000000000\n", "note": "the biggest possible difference, 2000000000" },
+        { "input": "2\n7 7\n", "note": "the smallest answer, 1 0" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "If you know the total of the whole lane and Raghav's sum left, what is Sohan's sum without adding it up?",
+    "Walk k from 1 to n - 1 and keep a running sum: left += a[k - 1]. Then right = total - left and the difference is |left - right|. Each k is O(1).",
+    "Start the best from the first real split (k = 1), not from 0. Replace it only when the new difference is strictly smaller, so ties keep the smaller k. Use long long / long for the sums."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(1) extra", "summary": "For every k from 1 to n - 1, add up a[0..k-1] and a[k..n-1] from scratch and keep the smallest difference. Correct, but about n * n additions: 2.5 * 10^9 for 5 * 10^4 shops." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1) extra", "summary": "Add up the total once. Walk k = 1..n-1 with a running left sum; right = total - left; the difference is |left - right|. Keep the best with strict <, starting from k = 1. The function hands back bestK and bestDiff through references (C++) or a long[] (Java)." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "split-total-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample with total 12: k walks from 1 to 5, left becomes 4, 2, 9, 10, 7, the differences are 4, 8, 6, 8, 2, and the best changes at k = 1 and at k = 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "total", "k", "left", "right", "gap", "best_k", "best_diff"],
+        "steps": {
+          "try": {
+            "caption": "k = {k}: Raghav has {left}, Sohan has {total} - {left} = {right}, difference {gap}.",
+            "focus": { "layer": "vars", "at": "'gap'" },
+            "compare": [
+              { "layer": "a", "at": "k - 1" }
+            ]
+          },
+          "better": { "caption": "{gap} is the smallest difference so far, so best_k = {best_k} and best_diff = {best_diff}.", "focus": { "layer": "vars", "at": "'best_diff'" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "a (profits)",
+            "value": "a",
+            "pointers": [
+              { "name": "k-1", "at": "k - 1", "tone": "pen" }
+            ]
+          },
+          { "id": "vars", "layer": "vars", "names": ["total", "k", "left", "right", "gap", "best_k", "best_diff"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": { "front": "Split an array into a non-empty prefix and suffix with the closest sums: the O(n) idea, the range of k, and the tie rule?", "back": "total once; walk k = 1..n-1 with left += a[k-1], right = total - left, diff = |left - right|; keep the best with strict < starting at k = 1. O(n) time, O(1) extra, 64-bit sums. Traps: recomputing both sums per k (O(n^2), TLE), allowing k = 0 or k = n, and <= (ties pick the last k)." },
+  "related": ["sum-and-count-even", "min-and-max-together", "before-and-after-change"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Total ko do me baanto",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: dukaanon ki ginti.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: dukaanon ke profits, lane ki shuruaat se.",
+      "output_format": "Ek line me do integers print karo: sabse achha `k` aur sabse chhota difference.",
+      "constraints": "- `2 ≤ n ≤ 5·10^4`\n- `-10^9 ≤ a_i ≤ 10^9`",
+      "statement_rules": { "ties": "Agar kai k ek hi sabse chhota difference dein, to unme se sabse chhota k print karo.", "output_when_empty": "Hamesha kam se kam 2 dukaanein hoti hain, isliye k = 1 hamesha ek sahi bantwara hai aur jawab hamesha hota hai. Difference 0 ya usse zyada hai; jab dono hisson ka sum barabar ho to wo 0 hai.", "no_answer": "k = 0 aur k = n allowed nahi hain, kyunki tab ek bhai ko koi dukaan nahi milti." },
+      "hints": [
+        "Agar poori lane ka total aur Raghav ka sum left pata hai, to Sohan ka sum bina jode kya hai?",
+        "k ko 1 se n - 1 tak chalao aur ek chalta hua sum rakho: left += a[k - 1]. Phir right = total - left aur difference |left - right| hai. Har k O(1) hai.",
+        "Best ko pehle asli bantware (k = 1) se shuru karo, 0 se nahi. Use tabhi badlo jab naya difference strictly chhota ho, taaki tie par chhota k bana rahe. Sums ke liye long long / long use karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "1 se n - 1 tak har k ke liye a[0..k-1] aur a[k..n-1] ko shuru se jodo aur sabse chhota difference rakho. Sahi hai, par lagbhag n * n jod: 5 * 10^4 dukaanon ke liye 2.5 * 10^9." },
+        { "name": "optimal", "summary": "Total ek baar jodo. k = 1..n-1 par ek chalte hue left sum ke saath chalo; right = total - left; difference |left - right| hai. Best ko strict < se rakho, k = 1 se shuru karke. Function bestK aur bestDiff ko references (C++) ya long[] (Java) se wapas deta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Total 12 hai. k = 1 se 5 tak bantware 4, 8, 6, 8 aur 2 difference dete hain. k = 5 par Raghav ko 4 - 2 + 7 + 1 - 3 = 7 milta hai aur Sohan ko 5, to difference 2 hai, sabse chhota." },
+            { "explanation": "k = 3 par dono bhaiyon ka sum 0 hai. k = 4 bhi 0 deta hai, par chhota k print hota hai. k = 0 aur k = 5 bhi 0 dete, par unme ek bhai ke paas koi dukaan nahi rehti, isliye wo allowed nahi hain." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "split-total-dry-run",
+          "alt": "Total 12 wala pehla sample: k 1 se 5 tak chalta hai, left 4, 2, 9, 10, 7 banta hai, differences 4, 8, 6, 8, 2 hain, aur best k = 1 aur k = 5 par badalta hai.",
+          "data": {
+            "steps": { "try": { "caption": "k = {k}: Raghav ke paas {left}, Sohan ke paas {total} - {left} = {right}, difference {gap}." }, "better": { "caption": "{gap} ab tak ka sabse chhota difference hai, to best_k = {best_k} aur best_diff = {best_diff}." } },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": { "front": "Array ko ek non-empty prefix aur suffix me baanto jinke sums sabse paas hon: O(n) idea, k ki range, aur tie ka niyam?", "back": "total ek baar; k = 1..n-1 par left += a[k-1], right = total - left, diff = |left - right|; best ko strict < se rakho, k = 1 se shuru. O(n) time, O(1) extra, 64-bit sums. Jaal: har k par dono sums phir se jodna (O(n^2), TLE), k = 0 ya k = n allow karna, aur <= (tie par aakhri k)." }
+    }
+  }
+}

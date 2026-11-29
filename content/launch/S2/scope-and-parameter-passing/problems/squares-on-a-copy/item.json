@@ -1,0 +1,207 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "squares-on-a-copy",
+  "version": 1,
+  "title": "Squares on a copy",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "functions"], "patterns": ["return-new-array", "do-not-mutate-input", "const-reference"], "extra": ["aliasing", "overflow-64bit", "negative-numbers"] },
+  "authoring": { "author": "Parikshaa content team", "generated_with": "ai+human", "originality": "Written for Parikshaa: our own physics-lab story, statement, tests, solutions and editorial; squaring into a new array is a basic idea, the words and examples are ours.", "review": { "state": "self-checked" } },
+  "placement": [
+    { "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 26 }
+  ],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of groups.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the errors, in the order of the register.",
+  "output_format": "Print three lines, each with `n` integers separated by single spaces. Line 1: the errors as given. Line 2: the square of every error, in the same order. Line 3: the errors as given, again.",
+  "constraints": "- `1 ≤ n ≤ 2·10^4`\n- `-10^5 ≤ a_i ≤ 10^5`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 20000 },
+    { "name": "a_i", "type": "int", "min": -100000, "max": 100000 }
+  ],
+  "statement_rules": { "output_when_empty": "There is always at least 1 group, so every line has at least one number. An error of 0 has the square 0.", "ties": "Equal errors give equal squares, and -3 and 3 both give 9. Print every value, repeats too, in the input order." },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": { "python": { "$file": "starters/starter.py" }, "cpp": { "$file": "starters/starter.cpp" }, "java": { "$file": "starters/starter.java" }, "c": { "$file": "starters/starter.c" }, "javascript": { "$file": "starters/starter.js" } },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-square-in-place.py" }, "expect": "WA", "why": "Squares a in place and returns it; a is the caller's list, so the third line prints the squares instead of the original errors." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-alias.java" }, "expect": "WA", "why": "long[] b = a copies only the reference, so b and a are the same boxes and writing b[i] changes the caller's array." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-square.cpp" }, "expect": "FAIL", "why": "Squares in int, and 100000 * 100000 = 10^10 overflows (undefined behaviour) for big errors." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n3 -4 0 7 -1 2\n", "expected": "3 -4 0 7 -1 2\n9 16 0 49 1 4\n3 -4 0 7 -1 2\n", "explanation": "Every error is squared: -4 gives 16 and -1 gives 1, because a negative times a negative is positive. The third line is the same as the first: the function did not touch the original list." },
+        { "input": "3\n-100000 46341 5\n", "expected": "-100000 46341 5\n10000000000 2147488281 25\n-100000 46341 5\n", "explanation": "100000 * 100000 = 10000000000 and 46341 * 46341 = 2147488281. Both are bigger than 2^31 - 1, so a 32-bit int is not enough." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "one reading of 0" },
+        { "input": "1\n-3\n", "note": "one negative reading" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n100000 -100000\n", "note": "the two extreme errors, square 10^10" }
+      ],
+      "gen": "gen",
+      "args": [[101, 20000, -100000, 100000, "big"], [102, 20000, 100000, 100000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n-2 -1 0 1 2\n", "note": "symmetric around 0: squares 4 1 0 1 4" },
+        { "input": "4\n0 0 0 0\n", "note": "all zero: squaring changes nothing" },
+        { "input": "3\n46340 46341 -46341\n", "note": "the largest square that fits in int, and the first one that does not" },
+        { "input": "4\n5 5 -5 5\n", "note": "repeats and a negative twin" },
+        { "input": "2\n10 -10\n", "note": "two readings with the same square" },
+        { "input": "6\n1 2 3 4 5 6\n", "note": "growing positive errors" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, -10, 10], [2, 8, -1000, 1000], [3, 6, 0, 0, "tiny"], [4, 10, -100000, 100000, "big"], [5, 7, -50, -1], [6, 9, 1, 100]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 20000, -100000, 100000], [202, 20000, -100, 100], [203, 19999, -1000, 1000]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 20000, -100000, 100000, "big"], [302, 20000, 46341, 100000]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n-100000 -100000 -100000\n", "note": "the longest numbers on every line" },
+        { "input": "3\n-1 0 1\n", "note": "squares that look like the input: 1 0 1" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "main prints a again after your call. So where must the squares go, if not into a?",
+    "Make a new array b of the same size first, then fill b[i] = a[i] * a[i] and return b. Only read from a.",
+    "In Java, long[] b = a does not make a new array: it is a second name for the same boxes. Use new long[a.length]. Keep the squares in long long / long: 10^5 * 10^5 = 10^10."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(1) extra", "summary": "Skip the function: print a, then print x * x for every x as you go, then print a again. Correct, but it does not build the new list that the report needs." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n) extra", "summary": "squaredCopy makes a new array b of size n, sets b[i] = a[i] * a[i] and returns b. a is only read: const & in C++, and in Java no write to a[i]." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "squares-copy-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: a new list b of six zeros is made, then box by box b becomes 9 16 0 49 1 4 while a stays 3 -4 0 7 -1 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "b", "i"],
+        "steps": {
+          "made": { "caption": "A new list b with {len(b)} boxes is made. a is not touched.", "focus": { "layer": "b", "at": "0" } },
+          "square": {
+            "caption": "b[{i}] = {a[i]} * {a[i]} = {b[i]}. a[{i}] is still {a[i]}.",
+            "focus": { "layer": "b", "at": "i" },
+            "compare": [
+              { "layer": "a", "at": "i" }
+            ]
+          }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "a (original errors)",
+            "value": "a",
+            "pointers": [
+              { "name": "i", "at": "i", "tone": "pen", "steps": ["square"] }
+            ]
+          },
+          {
+            "id": "b",
+            "layer": "array",
+            "label": "b (squares, new list)",
+            "value": "b",
+            "pointers": [
+              { "name": "i", "at": "i", "tone": "tick", "steps": ["square"] }
+            ]
+          },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": { "front": "A function must return a changed version of an array but leave the original alone: how, and which two traps wait?", "back": "Make a new array b of the same size, write b[i] = f(a[i]) and return b; only read a (C++ const vector<long long>&). O(n) time, O(n) extra. Traps: writing into a (it is the caller's array) and Java long[] b = a (a second name for the same boxes, not a copy)." },
+  "related": ["double-the-prices", "add-bonus-in-place", "rotate-by-one-in-place"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Copy par squares",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: groups ki ginti.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: errors, register ke kram me.",
+      "output_format": "Teen lines print karo, har line me `n` integers single spaces ke saath. Line 1: errors jaise diye gaye. Line 2: har error ka square, usi kram me. Line 3: errors jaise diye gaye, phir se.",
+      "constraints": "- `1 ≤ n ≤ 2·10^4`\n- `-10^5 ≤ a_i ≤ 10^5`",
+      "statement_rules": { "output_when_empty": "Kam se kam 1 group hamesha hota hai, isliye har line me kam se kam ek number hai. Error 0 ka square 0 hai.", "ties": "Barabar errors ke squares barabar hote hain, aur -3 aur 3 dono 9 dete hain. Har value print karo, repeats bhi, input ke kram me." },
+      "hints": [
+        "Tumhari call ke baad main a ko phir se print karta hai. To squares kahan jaane chahiye, agar a me nahi?",
+        "Pehle usi size ka naya array b banao, phir b[i] = a[i] * a[i] bharo aur b lautao. a se sirf padho.",
+        "Java me long[] b = a naya array nahi banata: ye unhi dabbon ka doosra naam hai. new long[a.length] use karo. Squares ko long long / long me rakho: 10^5 * 10^5 = 10^10."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Function chhod do: a print karo, phir chalte-chalte har x ka x * x print karo, phir a dobara. Sahi hai, par wo nayi list nahi banata jo report ko chahiye." },
+        { "name": "optimal", "summary": "squaredCopy size n ka naya array b banata hai, b[i] = a[i] * a[i] set karta hai aur b lautata hai. a sirf padha jaata hai: C++ me const &, aur Java me a[i] me koi likhai nahi." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Har error ka square hota hai: -4 se 16 aur -1 se 1, kyunki negative guna negative positive hota hai. Teesri line pehli jaisi hai: function ne asli list ko nahi chhua." },
+            { "explanation": "100000 * 100000 = 10000000000 aur 46341 * 46341 = 2147488281. Dono 2^31 - 1 se bade hain, isliye 32-bit int kaafi nahi." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "squares-copy-dry-run",
+          "alt": "Pehla sample: chhe zero wali nayi list b banti hai, phir box-dar-box b 9 16 0 49 1 4 banti hai jabki a 3 -4 0 7 -1 2 hi rehti hai.",
+          "data": {
+            "steps": { "made": { "caption": "{len(b)} boxes wali nayi list b bani. a ko chhua nahi gaya." }, "square": { "caption": "b[{i}] = {a[i]} * {a[i]} = {b[i]}. a[{i}] abhi bhi {a[i]} hai." } },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": { "front": "Function ko array ka badla hua roop lautana hai par original ko nahi chhoona: kaise, aur kaunse do jaal hain?", "back": "Usi size ka naya array b banao, b[i] = f(a[i]) likho aur b lautao; a ko sirf padho (C++ const vector<long long>&). O(n) time, O(n) extra. Jaal: a me likhna (wo caller ka array hai) aur Java long[] b = a (unhi dabbon ka doosra naam, copy nahi)." }
+    }
+  }
+}

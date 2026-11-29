@@ -2,8 +2,8 @@
 
 ## Status (top; updated whenever the lane stops)
 
-- Chapters done: 4 of 21 (functions-basics, math-with-functions, dohraao-functions, arrays-intro); lessons of chapters 29-44 (the rest of the arrays module, characters-and-ascii, strings-basics, string-patterns, string-building-and-lines, dohraao-strings: the whole strings module, recursion-intro, recursion-arrays-strings) also written and PASS
-- Problems done: 70 of 313
+- Chapters done: 5 of 21 (functions-basics, math-with-functions, dohraao-functions, arrays-intro, scope-and-parameter-passing); all 21 lessons are written and PASS
+- Problems done: 76 of 313
 - Validator: see the chapter rows below
 - For the owner to review: see "Owner review" at the bottom
 
@@ -66,7 +66,7 @@
 | 35 | dynamic-arrays | written, PASS | 0 / 12 | lesson PASS | |
 | 36 | story-to-code | written, PASS | 0 / 14 | lesson PASS | |
 | 37 | dohraao-arrays | written, PASS | 0 / 15 | lesson PASS (from here the starter is only the skeleton) | |
-| 29 | scope-and-parameter-passing | written, PASS | 6 / 12 | lesson PASS (C++ and Java blocks have their own expected output where the languages differ, e.g. swap); double-the-prices, swap-two-shelves, min-and-max-together, add-bonus-in-place, clamp-the-readings, reset-negatives PASS | 6 being written |
+| 29 | scope-and-parameter-passing | written, PASS | 12 / 12 | lesson + 12 problems PASS (10 L0, 2 L1 at 2,479 and 2,485 words, a warning under the 2,500 target but above 85%); parity 0 errors; viz OK | done |
 | 38 | characters-and-ascii | written, PASS | 0 / 14 | lesson PASS (10 code blocks, 2 hands-on, 7 quiz) | |
 | 39 | strings-basics | written, PASS | 0 / 16 | lesson PASS (10 code blocks, 2 hands-on, 8 quiz) | |
 | 40 | string-patterns | written, PASS | 0 / 17 | lesson PASS (10 code blocks, 2 hands-on, 7 quiz) | |
@@ -74,6 +74,7 @@
 | 42 | dohraao-strings | written, PASS | 0 / 15 | lesson PASS (6 code blocks, 6 quiz, 6 Q&A; no hands-on, like dohraao-arrays) | |
 | 43 | recursion-intro | written, PASS | 0 / 18 | lesson PASS (12 code blocks, 2 hands-on, 8 quiz) | |
 | 44 | recursion-arrays-strings | written, PASS | 0 / 14 | lesson PASS (10 code blocks, 2 hands-on, 7 quiz) | |
+| 45 | dohraao-foundations | written, PASS | 0 / 18 | lesson PASS (8 code blocks, 8 quiz, 6 Q&A; no hands-on) | |
 
 ## Pictures needed
 
@@ -83,6 +84,7 @@ None so far (S2 uses text and dry runs).
 
 - `bus-stop-gap`: markers widened to -2·10^9..2·10^9 so the gap (up to 4·10^9) really overflows a 32-bit int; with ±10^9 the int trap could not happen.
 - `mirror-number-check`: n up to 4·10^9 (not 2·10^9) so the int-reverse wrong solution really fails; `weekday-after-days` Java wrong solution is RE (Integer.parseInt on k > 2^31 − 1).
+- `copy-before-sort-free` (scope chapter) was renamed `squares-on-a-copy` to match its title.
 - `solve()` is already written in the S2 starters as part of the I/O harness; only the helper functions are TODO. Change if the learner should write solve() too.
 - `buses-meet-again` has a C++ wrong solution that names its own `lcm` and so calls `std::lcm<int>`; it is caught only when C++ is compiled as C++17 or later (true on our runner).
 - For problems whose slow brute force cannot finish values near 10^9, `brute.py` uses a different correct method (school prime factors, or the formula without a helper); the editorial still explains the slow idea. Boundary values then sit in groups the brute does not run (boundary, random_large, anti).
