@@ -3,7 +3,7 @@
 ## Status (top; updated whenever the lane stops)
 
 - Chapters done: 4 of 21 (functions-basics, math-with-functions, dohraao-functions, arrays-intro); lessons of chapters 29-41 (the rest of the arrays module, characters-and-ascii, strings-basics, string-patterns, string-building-and-lines) also written and PASS
-- Problems done: 59 of 313
+- Problems done: 65 of 313
 - Validator: see the chapter rows below
 - For the owner to review: see "Owner review" at the bottom
 
@@ -66,7 +66,7 @@
 | 35 | dynamic-arrays | written, PASS | 0 / 12 | lesson PASS | |
 | 36 | story-to-code | written, PASS | 0 / 14 | lesson PASS | |
 | 37 | dohraao-arrays | written, PASS | 0 / 15 | lesson PASS (from here the starter is only the skeleton) | |
-| 29 | scope-and-parameter-passing | written, PASS | 0 / 12 | lesson PASS (C++ and Java blocks have their own expected output where the languages differ, e.g. swap) | |
+| 29 | scope-and-parameter-passing | written, PASS | 6 / 12 | lesson PASS (C++ and Java blocks have their own expected output where the languages differ, e.g. swap); double-the-prices, swap-two-shelves, min-and-max-together, add-bonus-in-place, clamp-the-readings, reset-negatives PASS | 6 being written |
 | 38 | characters-and-ascii | written, PASS | 0 / 14 | lesson PASS (10 code blocks, 2 hands-on, 7 quiz) | |
 | 39 | strings-basics | written, PASS | 0 / 16 | lesson PASS (10 code blocks, 2 hands-on, 8 quiz) | |
 | 40 | string-patterns | written, PASS | 0 / 17 | lesson PASS (10 code blocks, 2 hands-on, 7 quiz) | |
