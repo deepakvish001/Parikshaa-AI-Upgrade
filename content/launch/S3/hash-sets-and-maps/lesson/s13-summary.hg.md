@@ -1,0 +1,8 @@
+- **Idea:** key → hash → `hash % buckets` → sirf wahin dekho. Average O(1); worst case O(n).
+- **Collisions:** chaining har bucket ki list rakhta hai (C++ aur Java); open addressing doosre slots probe karta hai, clusters banata hai, aur "deleted" nishaan chahiye.
+- **Load factor** = size ÷ buckets. Maximum ke paar (default me Java 0.75, C++ 1.0) table lagbhag 2 guna buckets par rehash karta hai. n inserts O(n) ke: amortised O(1). n pata ho to reserve karo.
+- **Patterns:** ginti, pehle dekha, key se index (two sum), key se list.
+- **Hash ya sorted:** membership aur counts → hash; kram, agla bada, ranges → sorted (agla chapter).
+- **C++:** `m[key]` se padhna insert karta hai; `count` / `find` use karo. `pair` ka hash nahi.
+- **Java:** boxing dheemi aur bhaari hai; `get` null de sakta hai; `equals` aur `hashCode` saath override karo; iteration order tay nahi, `LinkedHashMap` insertion order rakhta hai.
+- **Printing:** kabhi hash order me nahi; pehle keys sort karo.

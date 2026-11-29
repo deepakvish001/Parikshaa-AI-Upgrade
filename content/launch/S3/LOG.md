@@ -2,12 +2,12 @@
 
 ## Status (update at every stop)
 
-- Chapters done: 8 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
+- Chapters done: 9 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
   memory-stack-and-heap, classes-and-objects-for-dsa, generics-templates-and-boxing, containers-overview,
-  sorting-with-comparators). Next: hash-sets-and-maps.
-- Problems done: 90 of 290 (validated)
+  sorting-with-comparators, hash-sets-and-maps). Next: ordered-sets-and-maps.
+- Problems done: 107 of 290 (validated)
 - Validator (29 Nov 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9, chapter 6 7/7, chapter 7 17/17,
-  chapter 8 21/21 PASS
+  chapter 8 21/21, chapter 9 18/18 PASS
 - Owner/reviewer: see "For the reviewer" below
 
 ## For the coordinating session (things this lane may not edit)
@@ -233,4 +233,33 @@ None so far.
     (C++ UB is not a deterministic wrong).
   - Several Java subtracting-comparator wrongs give WA on small tests and may throw "Comparison method violates its
     general contract" on large ones; WA is caught either way.
+
+### 9. hash-sets-and-maps: done (29 Nov 2026)
+
+- Lesson: 13 sections, 2,606 English words (24% over the 2,100 target), 6 programs in C++ and Java with identical
+  output (keys always sorted before printing), frames@1 dry run (a chaining set of 4 buckets, then a rehash to 8),
+  8 quiz MCQs, hands-on add/del/has/count. Difficulty set to medium (the chapter has L2 problems and covers internals).
+  Library defaults were read from the local toolchains: Java HashMap load factor 0.75, 16 buckets, treeify at 8/64;
+  C++ max_load_factor 1.0 with GCC prime bucket counts.
+- Problems 17/17 (L0 4, L1 9, L2 4): first-repeat-ticket, distinct-visitor-count, phonebook-lookup,
+  vote-tally-winner (L0); pair-sum-count, anagram-groups-count, map-api-trace, isomorphic-codes, common-and-unique,
+  distinct-in-windows, first-unique-letter, duplicate-within-k, frequency-of-frequencies (L1);
+  longest-distinct-streak, subarray-sum-count, two-pair-sum-exists, anagram-window-count (L2, 41–42 tests,
+  editorials 3,668–3,829 words). No anti-hash tests (S4 `hashing-pitfalls`).
+- Validator on the stripped copy: 18/18 PASS. Own parity + viz check: 0 errors (5 warnings: formula-only
+  constraints).
+- For the reviewer:
+  - two-pair-sum-exists uses a custom checker (`checker.py`, any valid answer), the first in S3; check that the
+    importer handles `checker.kind: "custom"`. n ≤ 1000 (not 2000: the Python pair map used ~224 MB of 256 MB);
+    time limits doubled (C/C++ 2 s, Java 4 s, Python/JS 6 s). Its dry run ends in YES, so the `none` step never fires.
+  - Hash-iteration-order wrongs (vote-tally-winner, common-and-unique, frequency-of-frequencies) really fail on the
+    runner; frequency-of-frequencies only differs when counts exceed the bucket count, so its anti tests do that.
+  - map-api-trace values are 1–10^9 so the C++ `m[k]` read bug shows only in a later `size`/`del`, as the editorial
+    teaches. The `m[key]` read trap is explained in the lesson prose and quiz, not a code block (the two languages
+    behave differently).
+  - Dry runs use the F2 `map` layer (with `sort: "key"`) and array layers for sets, new in this bundle; check the
+    player draws them. The trace harness has not been run.
+  - Limits lowered for 1 MiB in most problems (e.g. phonebook-lookup n, q ≤ 2·10^4; anagram-groups-count n ≤ 6·10^4).
+  - Several C/C++ references drew "over 25% of the time limit" warnings during busy runs (250–440 ms vs 20–50 ms
+    locally); the final runs were clean apart from those noted.
 

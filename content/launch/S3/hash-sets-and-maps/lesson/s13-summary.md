@@ -1,0 +1,8 @@
+- **Idea:** key → hash → `hash % buckets` → look only there. Average O(1); worst case O(n).
+- **Collisions:** chaining keeps a list per bucket (C++ and Java); open addressing probes other slots, makes clusters, and needs a "deleted" marker.
+- **Load factor** = size ÷ buckets. Past the maximum (Java 0.75, C++ 1.0 by default) the table rehashes to about 2 times the buckets. n inserts cost O(n): amortised O(1). Reserve when you know n.
+- **Patterns:** count, seen before, key to index (two sum), key to list.
+- **Hash or sorted:** membership and counts → hash; order, next bigger, ranges → sorted (next chapter).
+- **C++:** reading with `m[key]` inserts; use `count` / `find`. No hash for `pair`.
+- **Java:** boxing is slow and big; `get` can return null; override `equals` and `hashCode` together; iteration order is not defined, `LinkedHashMap` keeps insertion order.
+- **Printing:** never in hash order; sort the keys first.

@@ -1,0 +1,223 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "subarray-sum-count",
+  "version": 1,
+  "title": "Stretches that hit the target",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": { "topics": ["hashing", "arrays", "prefix-sums"], "patterns": ["prefix-sum-count-map", "count-earlier-matches"], "extra": ["unordered-map", "hashmap", "merge", "overflow", "negative-values"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kirana shop story, statement, tests, solutions and editorial; counting subarrays with a given sum by prefix sums is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 215 }],
+  "statement": "A kirana shop in Indore writes down its result for each of `n` days: a profit as a positive number of rupees, a loss as a negative number, or 0 for a day that broke even. The owner's bank gives a small reward for every stretch of consecutive days whose total is exactly `k` rupees, and 2 stretches count as different when they start or end on different days.\n\n**Count the stretches of 1 or more consecutive days whose results add up to exactly `k`.**",
+  "input_format": "The first line has 2 integers `n` and `k`: the number of days and the target total.\n\nThe second line has `n` integers `a_1, a_2, ..., a_n`: the result of each day.",
+  "output_format": "Print 1 integer: the number of pairs `(l, r)` with `1 ≤ l ≤ r ≤ n` and `a_l + a_(l+1) + ... + a_r = k`. It can be larger than 2^31, and it is 0 when no stretch works.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `-10^9 ≤ a_i ≤ 10^9`\n- `-10^14 ≤ k ≤ 10^14`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "k", "type": "int64", "min": -100000000000000, "max": 100000000000000 },
+    { "name": "a_i", "type": "int", "min": -1000000000, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "If no stretch adds up to k, the answer is 0.",
+    "multiple_answers": "The count is 1 number, so the output is unique.",
+    "output_when_empty": "The output is always 1 number; it is 0 when no stretch works and can be as large as n * (n + 1) / 2."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-no-zero.py" }, "expect": "WA", "why": "Starts the map empty instead of with seen[0] = 1, so every stretch that starts on day 1 is missed." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-window.cpp" }, "expect": "WA", "why": "A sliding window that shrinks while the total is above k. It is only right when every day is a profit; with losses many stretches are never looked at." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-prefix.cpp" }, "expect": "WA", "why": "Keeps the running total in int. It passes 2^31 - 1 after a few thousand big days, wraps around, and the differences of prefix totals come out wrong." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-all-pairs.cpp" }, "expect": "TLE", "why": "Tries every start and every end with a running total: n * (n + 1) / 2 sums, about 5 * 10^9 for n = 10^5." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode", "v"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6 5\n2 3 -1 1 5 -5\n", "expected": "5\n", "explanation": "The 5 stretches are days 1 to 2 (2 + 3), days 1 to 4 (2 + 3 − 1 + 1), days 3 to 5 (−1 + 1 + 5), day 5 alone (5) and days 1 to 6 (all 6 days add up to 5). 3 of them start on day 1." },
+        { "input": "4 0\n0 0 0 0\n", "expected": "10\n", "explanation": "Every day is 0, so every stretch adds up to 0. There are 4 + 3 + 2 + 1 = 10 stretches in 4 days." },
+        { "input": "3 3000000000\n1000000000 1000000000 1000000000\n", "expected": "1\n", "explanation": "Only all 3 days together reach 3000000000. That total does not fit in a 32-bit int, which holds at most 2147483647." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 7\n7\n", "note": "1 day equal to k" },
+        { "input": "1 0\n5\n", "note": "1 day, no stretch works" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1000000000\n1000000000\n", "note": "the largest day" },
+        { "input": "2 -1000000000\n-1000000000 1000000000\n", "note": "the smallest and the largest day" },
+        { "input": "3 100000000000000\n1 2 3\n", "note": "the largest k" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, "zeros"], [102, 80000, "big"], [103, 90000, "bigpos"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5 -2\n-1 -1 2 -2 0\n", "note": "a negative k" },
+        { "input": "6 0\n1 -1 1 -1 1 -1\n", "note": "k = 0 with the total coming back to 0 again and again" },
+        { "input": "5 10\n1 2 3 4 5\n", "note": "only a stretch from day 1 works" },
+        { "input": "4 100\n1 2 3 4\n", "note": "no stretch works" },
+        { "input": "7 4\n3 1 -2 6 -4 4 0\n", "note": "losses in the middle, a 0 day at the end" },
+        { "input": "3 0\n5 -5 5\n", "note": "a profit and a loss that cancel, twice" },
+        { "input": "4 -3000000000\n-1000000000 -1000000000 -1000000000 1000000000\n", "note": "a negative k beyond 32 bits" },
+        { "input": "5 1\n1 0 0 0 0\n", "note": "every stretch from day 1 works, no other does" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 10, "small"], [2, 15, "small", 2], [3, 12, "random", 5], [4, 10, "wave", 3], [5, 8, "zeros"], [6, 14, "pos", 5], [7, 3, "bigpos"], [8, 20, "small", 1], [9, 12, "wrap", 1000000000], [10, 25, "wave", 2], [11, 30, "random", 3], [12, 18, "big"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, "random"], [202, 80000, "big"], [203, 100000, "wave", 1000], [204, 100000, "small", 2]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, "wrap"], [302, 100000, "wrap", 60000], [303, 90000, "bigpos"], [304, 100000, "zeros"], [305, 100000, "wave", 5]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3 7\n1 2 3\n", "note": "the answer is 0" },
+        { "input": "2 0\n0 0\n", "note": "every stretch of 2 zero days: 3" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Let P[r] be the total of days 1 to r, with P[0] = 0. The total of days l to r is P[r] − P[l − 1]. When is it equal to k?",
+    "For each r you need the number of earlier prefix totals equal to P[r] − k. A count map from total to how many times it appeared answers that in O(1) on average. Put P[0] = 0 in the map before you start.",
+    "Prefix totals reach 10^14 and the answer can be about 5 · 10^9, so both need 64 bits: long long or long. A sliding window does not work here, because losses make the total go down as well as up."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(1)", "summary": "For every start l, walk r to the right with a running total and count the times it equals k. Plainly correct, but about 5 * 10^9 additions for n = 10^5." },
+    { "name": "optimal", "time": "O(n) on average", "space": "O(n)", "summary": "Walk the days once with a running total pre. Before adding the current total to a count map, add count[pre - k] to the answer. Start the map with count[0] = 1 for the empty prefix, and keep pre and the answer in 64 bits." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "prefix-count-dry-run",
+      "kind": "dry-run",
+      "alt": "The days 1, 2, −2, 3 with k = 3. The running totals are 1, 3, 1, 4. The map starts with the total 0 once. On day 2 the total 3 finds the earlier total 0, 1 stretch. On day 4 the total 4 finds the earlier total 1 twice, 2 stretches. The answer is 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "4 3\n1 2 -2 3\n" },
+        "watch": ["a", "k", "r", "x", "pre", "ans", "seen", "out"],
+        "steps": {
+          "start": { "caption": "Before day 1 the running total is 0, and it has been seen once: the empty prefix.", "focus": { "layer": "seen", "at": "0" } },
+          "look": { "caption": "Day {r + 1} adds {x}: pre = {pre}. Each earlier total equal to pre − k = {pre - k} ends a stretch here. ans = {ans}.", "focus": { "layer": "a", "at": "r" } },
+          "add": { "caption": "Remember the total {pre}. The map now holds {len(seen)} different totals.", "focus": { "layer": "a", "at": "r" } }
+        },
+        "end": { "caption": "Printed {out[0]}: {ans} stretches add up to exactly {k}." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "days (index from 0)", "value": "a", "pointers": [{ "name": "r", "at": "r", "tone": "pen" }] },
+          { "id": "seen", "layer": "map", "label": "total -> how many times", "value": "seen" },
+          { "id": "vars", "layer": "vars", "names": ["x", "pre", "k", "ans"] },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count subarrays with sum exactly k when values can be negative: the method, the start value, and the 2 types to watch?",
+    "back": "Prefix sums and a count map. seen = {0: 1}; for each x: pre += x; ans += seen.get(pre - k, 0); seen[pre] += 1. The 0 counts stretches that start at day 1. pre needs 64 bits (n * 10^9), and so does ans (up to n * (n + 1) / 2). A sliding window fails with negatives. O(n) on average."
+  },
+  "related": ["pair-sum-count", "longest-distinct-streak"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Target chhoone wale hisse",
+      "statement": "Indore ki ek kirana dukaan `n` dinon me se har din ka nateeja likhti hai: munaafa positive rupaye ke roop me, nuksaan negative number ke roop me, ya barabar raha din 0. Maalik ka bank lagataar dinon ke har us hisse ke liye ek chhota inaam deta hai jiska total theek `k` rupaye ho, aur 2 hisse alag gine jaate hain jab wo alag dinon par shuru ya khatam hon.\n\n**1 ya zyada lagataar dinon ke wo hisse gino jinke nateeje jud kar theek `k` banate hain.**",
+      "input_format": "Pehli line me 2 integers `n` aur `k`: dinon ki ginti aur target total.\n\nDoosri line me `n` integers `a_1, a_2, ..., a_n`: har din ka nateeja.",
+      "output_format": "1 integer print karo: un pairs `(l, r)` ki ginti jinme `1 ≤ l ≤ r ≤ n` aur `a_l + a_(l+1) + ... + a_r = k`. Ye 2^31 se bada ho sakta hai, aur jab koi hissa kaam na kare to 0 hai.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `-10^9 ≤ a_i ≤ 10^9`\n- `-10^14 ≤ k ≤ 10^14`",
+      "statement_rules": {
+        "no_answer": "Agar koi hissa jud kar k nahi banta, to jawab 0 hai.",
+        "multiple_answers": "Ginti 1 number hai, isliye output unique hai.",
+        "output_when_empty": "Output hamesha 1 number hai; jab koi hissa kaam na kare to 0, aur n * (n + 1) / 2 jitna bada ho sakta hai."
+      },
+      "hints": [
+        "P[r] ko din 1 se r tak ka total maano, P[0] = 0 ke saath. Din l se r tak ka total P[r] − P[l − 1] hai. Ye k ke barabar kab hai?",
+        "Har r ke liye tumhe pehle ke un prefix totals ki ginti chahiye jo P[r] − k ke barabar hain. Total se uski ginti tak ka ek count map iska jawab average O(1) me deta hai. Shuru karne se pehle map me P[0] = 0 daalo.",
+        "Prefix totals 10^14 tak jaate hain aur jawab lagbhag 5 · 10^9 ho sakta hai, isliye dono ko 64 bits chahiye: long long ya long. Sliding window yahan nahi chalta, kyunki nuksaan total ko upar ke saath neeche bhi le jaata hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har start l ke liye r ko running total ke saath right ki taraf chalao aur gino kitni baar wo k ke barabar hota hai. Saaf taur par sahi, par n = 10^5 ke liye lagbhag 5 * 10^9 jod." },
+        { "name": "optimal", "summary": "Dinon par ek baar running total pre ke saath chalo. Current total ko count map me daalne se pehle count[pre - k] ko jawab me jodo. Map ko khaali prefix ke liye count[0] = 1 se shuru karo, aur pre aur jawab ko 64 bits me rakho." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "5 hisse ye hain: din 1 se 2 (2 + 3), din 1 se 4 (2 + 3 − 1 + 1), din 3 se 5 (−1 + 1 + 5), akela din 5 (5) aur din 1 se 6 (saare 6 din jud kar 5). Inme se 3 din 1 par shuru hote hain." },
+            { "explanation": "Har din 0 hai, isliye har hissa jud kar 0 banta hai. 4 dinon me 4 + 3 + 2 + 1 = 10 hisse hain." },
+            { "explanation": "Sirf saare 3 din milkar 3000000000 tak pahunchte hain. Wo total 32-bit int me nahi aata, jo zyada se zyada 2147483647 rakhta hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "prefix-count-dry-run",
+          "alt": "Din 1, 2, −2, 3 aur k = 3. Running totals 1, 3, 1, 4 hain. Map total 0 ko ek baar rakh kar shuru hota hai. Din 2 par total 3 pehle ka total 0 dhoondhta hai, 1 hissa. Din 4 par total 4 pehle ka total 1 do baar dhoondhta hai, 2 hisse. Jawab 3 hai.",
+          "data": {
+            "steps": {
+              "start": { "caption": "Din 1 se pehle running total 0 hai, aur wo ek baar dekha ja chuka hai: khaali prefix." },
+              "look": { "caption": "Din {r + 1} {x} jodta hai: pre = {pre}. pre − k = {pre - k} ke barabar har pehle ka total yahan ek hissa khatam karta hai. ans = {ans}." },
+              "add": { "caption": "Total {pre} yaad rakho. Map me ab {len(seen)} alag totals hain." }
+            },
+            "end": { "caption": "{out[0]} print hua: {ans} hisse jud kar theek {k} banate hain." },
+            "view": [{ "id": "a", "label": "din (index 0 se)" }, { "id": "seen", "label": "total -> kitni baar" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Jab values negative ho sakti hain, tab sum theek k wale subarrays gino: tareeka, shuruaati value, aur dhyaan dene wale 2 types?",
+        "back": "Prefix sums aur ek count map. seen = {0: 1}; har x ke liye: pre += x; ans += seen.get(pre - k, 0); seen[pre] += 1. Wo 0 din 1 par shuru hone wale hisse ginta hai. pre ko 64 bits chahiye (n * 10^9), aur ans ko bhi (n * (n + 1) / 2 tak). Negatives ke saath sliding window fail hota hai. Average O(n)."
+      }
+    }
+  }
+}

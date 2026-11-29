@@ -1,0 +1,217 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "anagram-groups-count",
+  "version": 1,
+  "title": "Jumbled word families",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["hashing", "strings", "counting"], "patterns": ["canonical-key", "frequency-map"], "extra": ["anagram", "unordered-map", "hashmap", "sorted-letters", "group-by-key"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own children's magazine story, statement, tests, solutions and editorial; grouping anagrams by a sorted key is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 206 }],
+  "statement": "Meera runs the word-jumble corner of a children's magazine in Lucknow. Readers send in words, and she puts them into families: 2 words are in the same family when one is a rearrangement of the other's letters, with every letter used the same number of times. So `naam` and `maan` are in 1 family, but `kal` and `kaal` are not. The same word can arrive more than once, and every copy counts as a member.\n\nMeera has `n` words this month. **Print the number of families and the number of words in the largest family.**",
+  "input_format": "The first line has one integer `n`, the number of words.\n\nThe next lines have the `n` words, separated by spaces or line breaks.",
+  "output_format": "Print 1 line with 2 integers separated by a space: the number of families, then the size of the largest family.",
+  "constraints": "- `1 ≤ n ≤ 6 · 10^4`\n- every word has 1 to 10 lowercase English letters",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 60000 },
+    { "name": "word_length", "type": "int", "min": 1, "max": 10 }
+  ],
+  "statement_rules": {
+    "no_answer": "There is always at least 1 word, so there is at least 1 family.",
+    "multiple_answers": "The families are fixed by the letters of the words, so both numbers are unique.",
+    "output_when_empty": "There is always at least 1 word, so the output is always 1 line with 2 numbers."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-length-first-letter.java" }, "expect": "WA", "why": "Uses the length and the first letter as the key: abc and abd share a key though they are not anagrams, and abc and cab get different keys." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-pairwise.cpp" }, "expect": "TLE", "why": "Checks every word against the first word of every family found so far: about 1.8 · 10^9 letter checks when all 6 · 10^4 words are in different families." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8\nnaam maan raat taar mana dil lid naam\n", "expected": "3 4\n", "explanation": "naam, maan, mana and the second naam use the letters a, a, m, n: 1 family of 4. raat and taar make a family of 2, and so do dil and lid. That is 3 families, and the largest has 4 words." },
+        { "input": "4\nkal lak alk kaal\n", "expected": "2 3\n", "explanation": "kal, lak and alk use the letters a, k, l. kaal has 2 copies of a, so it is not their anagram and starts its own family. 2 families; the largest has 3 words." },
+        { "input": "4\nabc abd abe abf\n", "expected": "4 1\n", "explanation": "All 4 words have 3 letters and start with a, but no 2 of them use the same letters. 4 families of 1 word each." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\na\n", "note": "1 word of 1 letter" },
+        { "input": "2\nab ba\n", "note": "2 words, 1 family" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nabcdefghij\n", "note": "1 word of the largest length" }
+      ],
+      "gen": "gen",
+      "args": [[101, 60000, "distinct"], [102, 60000, "one"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\nzz zz zz zz zz\n", "note": "1 word sent 5 times: every copy counts" },
+        { "input": "4\na aa aaa aaaa\n", "note": "the same letter, different counts: 4 families" },
+        { "input": "6\naab abb aba bab baa bba\n", "note": "same letter set, different counts: a letter-set key would merge them" },
+        { "input": "26\na b c d e f g h i j k l m n o p q r s t u v w x y z\n", "note": "26 families of 1" },
+        { "input": "6\nabc bca cab xyz zyx abc\n", "note": "a repeat inside a family" },
+        { "input": "3\nab ba abc\n", "note": "a word that is a prefix of a longer one" },
+        { "input": "7\nrasta tasar sarat taras star tsar rats\n", "note": "2 families that differ by 1 letter a" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 12, "small"], [3, 20, "random"], [4, 30, "near"], [5, 40, "trap"], [6, 60, "big"], [7, 80, "small"], [8, 100, "random"], [9, 150, "near"], [10, 200, "trap"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 60000, "random"], [202, 60000, "near"], [203, 60000, "big"], [204, 60000, "trap"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 60000, "distinct"], [302, 59999, "distinct"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\nabc def ghi\n", "note": "the number of families equals n" },
+        { "input": "2\nqwertyuiop poiuytrewq\n", "note": "2 words of 10 letters, 1 family" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "2 words are anagrams exactly when they have the same letters with the same counts. Can you turn each word into 1 string that all its anagrams share?",
+    "Sort the letters of each word: naam, maan and mana all become aamn. That sorted string is the family's key.",
+    "Count the keys in a hash map: the number of keys is the number of families, and the biggest count is the largest family. In C++ ++cnt[key] is fine here because you want the key inserted; in Java use merge(key, 1, Integer::sum)."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · g · L)", "space": "O(n)", "summary": "Compare every word with the first word of every family found so far, letter count by letter count. Correct, but about 1.8 · 10^9 checks when all 6 · 10^4 words are in different families." },
+    { "name": "optimal", "time": "O(n · L log L) on average", "space": "O(n · L)", "summary": "Sort the letters of each word to get its key, and count the keys in a hash map. The map's size is the number of families; the largest count is the largest family." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "anagram-dry-run",
+      "kind": "dry-run",
+      "alt": "The 5 words pal, lap, ek, alp, ke become the keys alp, alp, ek, alp, ek. The map grows to alp: 3 and ek: 2, so there are 2 families and the largest has 3 words.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "5\npal lap ek alp ke\n" },
+        "watch": ["i", "w", "key", "count", "best", "out"],
+        "steps": {
+          "key": { "caption": "Word {w} sorts to the key {key}.", "focus": { "layer": "vars", "at": "key" } },
+          "add": { "caption": "Family {key} now has {count[key]} words; {len(count)} families so far.", "focus": { "layer": "count", "at": "key" } },
+          "answer": { "caption": "{len(count)} families, and the largest has {best} words.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "w", "key", "best"] },
+          { "id": "count", "layer": "array", "label": "map: key to family size", "value": "count" },
+          { "id": "out", "layer": "array", "label": "answer line", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count anagram families and the largest one among n words: what key, what container, what cost?",
+    "back": "Key = the word's letters sorted (or its 26 letter counts); count keys in unordered_map / HashMap; families = map size, largest = biggest count. O(n · L log L) on average. Traps: a key of length and first letter, a letter-set key that forgets counts, and comparing every pair."
+  },
+  "related": ["isomorphic-codes", "anagram-window-count"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jumbled words ke parivaar",
+      "statement": "Meera Lucknow ki ek bachchon ki magazine ka word-jumble corner chalati hai. Readers words bhejte hain, aur wo unhe parivaaron me rakhti hai: 2 words ek parivaar me hain jab ek doosre ke letters ka rearrangement ho, aur har letter utni hi baar use ho. To `naam` aur `maan` 1 parivaar me hain, par `kal` aur `kaal` nahi. Ek hi word ek se zyada baar aa sakta hai, aur har copy ek member ginti hai.\n\nIs mahine Meera ke paas `n` words hain. **Parivaaron ki ginti aur sabse bade parivaar ke words ki ginti print karo.**",
+      "input_format": "Pehli line me ek integer `n`, words ki ginti.\n\nAgli lines me `n` words hain, spaces ya line breaks se alag.",
+      "output_format": "1 line print karo jisme 2 integers space se alag hon: parivaaron ki ginti, phir sabse bade parivaar ka size.",
+      "constraints": "- `1 ≤ n ≤ 6 · 10^4`\n- har word me 1 se 10 lowercase English letters hain",
+      "statement_rules": {
+        "no_answer": "Kam se kam 1 word hamesha hai, isliye kam se kam 1 parivaar hai.",
+        "multiple_answers": "Parivaar words ke letters se tay hote hain, isliye dono numbers unique hain.",
+        "output_when_empty": "Kam se kam 1 word hamesha hai, isliye output hamesha 2 numbers wali 1 line hai."
+      },
+      "hints": [
+        "2 words anagrams tabhi hain jab unke letters same counts ke saath same hon. Kya har word ko aisi 1 string me badal sakte ho jo uske saare anagrams share karein?",
+        "Har word ke letters sort karo: naam, maan aur mana sab aamn ban jaate hain. Wahi sorted string parivaar ki key hai.",
+        "Keys ko hash map me gino: keys ki ginti parivaaron ki ginti hai, aur sabse bada count sabse bada parivaar. C++ me ++cnt[key] yahan theek hai kyunki key insert karni hi hai; Java me merge(key, 1, Integer::sum) use karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har word ko ab tak mile har parivaar ke pehle word se, letter count by letter count, milao. Sahi hai, par jab saare 6 · 10^4 words alag parivaaron me hon to lagbhag 1.8 · 10^9 checks." },
+        { "name": "optimal", "summary": "Har word ke letters sort karke uski key banao, aur keys ko hash map me gino. Map ka size parivaaron ki ginti hai; sabse bada count sabse bada parivaar." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "naam, maan, mana aur doosra naam letters a, a, m, n use karte hain: 4 ka 1 parivaar. raat aur taar 2 ka parivaar banate hain, aur dil aur lid bhi. Ye 3 parivaar hain, aur sabse bade me 4 words hain." },
+            { "explanation": "kal, lak aur alk letters a, k, l use karte hain. kaal me a ki 2 copies hain, to wo unka anagram nahi aur apna parivaar shuru karta hai. 2 parivaar; sabse bade me 3 words." },
+            { "explanation": "Saare 4 words me 3 letters hain aur sab a se shuru hote hain, par koi 2 same letters use nahi karte. 1 word ke 4 parivaar." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "anagram-dry-run",
+          "alt": "5 words pal, lap, ek, alp, ke keys alp, alp, ek, alp, ek bante hain. Map badh kar alp: 3 aur ek: 2 hota hai, to 2 parivaar hain aur sabse bade me 3 words.",
+          "data": {
+            "steps": {
+              "key": { "caption": "Word {w} sort hokar key {key} banta hai." },
+              "add": { "caption": "Parivaar {key} me ab {count[key]} words; ab tak {len(count)} parivaar." },
+              "answer": { "caption": "{len(count)} parivaar, aur sabse bade me {best} words." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "count", "label": "map: key se parivaar ka size" }, { "id": "out", "label": "jawab ki line" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n words me anagram parivaar aur sabse bada parivaar gino: kaunsi key, kaunsa container, kitna kharcha?",
+        "back": "Key = word ke letters sorted (ya uske 26 letter counts); keys ko unordered_map / HashMap me gino; parivaar = map ka size, sabse bada = sabse bada count. Average O(n · L log L). Jaal: length aur pehle letter ki key, letter-set key jo counts bhool jaaye, aur har jodi milana."
+      }
+    }
+  }
+}
