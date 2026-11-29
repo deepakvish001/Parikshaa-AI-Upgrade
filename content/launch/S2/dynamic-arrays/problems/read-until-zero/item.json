@@ -1,0 +1,209 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "read-until-zero",
+  "version": 1,
+  "title": "Read until zero",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "vectors"], "patterns": ["dynamic-array", "read-until-marker", "reverse-loop"], "extra": ["empty-list", "unknown-size"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own shop story, statement, tests, solutions and editorial; reading until a 0 marker is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 113 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "One line of integers separated by single spaces. The last integer is `0`, the end marker. Every integer before it is a non-zero entry.",
+  "output_format": "Print two lines. Line 1 has `k`, the number of entries before the `0`. Line 2 has the `k` entries from the last to the first, separated by single spaces (an empty line when `k = 0`).",
+  "constraints": "- `0 ≤ k ≤ 10^5` (the count is not given in the input)\n- `-10^9 ≤ entry ≤ 10^9`, and no entry is `0`",
+  "constraints_structured": [
+    { "name": "k", "type": "int", "min": 0, "max": 100000 },
+    { "name": "entry", "type": "int", "min": -1000000000, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "ties": "Equal entries are all printed, each in its own place in the reversed order.",
+    "output_when_empty": "If the first number is the 0 marker, print 0 on line 1 and an empty line 2."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-counts-zero.py" }, "expect": "WA", "why": "Adds each number to the list before checking for 0, so the 0 marker is stored too: the count is one too big and the reversed list starts with 0." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-fixed-1000.cpp" }, "expect": "FAIL", "why": "Stores the entries in a fixed array of 1000 boxes, so an input with more than 1000 entries writes past the end of the array (undefined behaviour)." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-fixed-1000.java" }, "expect": "RE", "why": "Guesses that a long[1000] is enough; the 1001st entry goes to a[1000] and Java throws ArrayIndexOutOfBoundsException." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "k", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8 -15 42 7 -3 11 0\n", "expected": "6\n11 -3 7 42 -15 8\n", "explanation": "Six entries come before the 0, so the count is 6. The last entry 11 is printed first and the first entry 8 is printed last. The 0 is only the end marker, so it is neither counted nor printed." },
+        { "input": "0\n", "expected": "0\n\n", "explanation": "The very first number is the 0 marker, so the shop had no entries today. Print 0, and then an empty line for the empty list." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "5 0\n", "note": "one entry" },
+        { "input": "-1000000000 0\n", "note": "one entry, the smallest value" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1000000000 -1000000000 0\n", "note": "the biggest and smallest values" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, -100000, 100000], [102, 60000, -1000000000, 1000000000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "7 7 7 0\n", "note": "all entries equal" },
+        { "input": "-1 -2 -3 0\n", "note": "all entries negative" },
+        { "input": "1 -1 1 -1 0\n", "note": "signs alternate" },
+        { "input": "-5 3 0\n", "note": "two entries swap places" },
+        { "input": "9 8 7 6 5 4 3 2 1 0\n", "note": "the list looks like a countdown into the marker" }
+      ],
+      "gen": "gen",
+      "args": [[401, 1000, -1000, 1000]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, -10, 10], [2, 8, -100, 100], [3, 3, 1, 9], [4, 10, -1000000000, 1000000000], [5, 6, -5, 5, "same"], [6, 9, -50, 50, "sign"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, -1000, 1000], [202, 50000, -1000000000, 1000000000], [203, 80000, 1, 10000, "sign"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 1001, -100, 100], [302, 5000, -1000000, 1000000]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "-1000000000 1000000000 -1000000000 0\n", "note": "every printed value is an extreme" },
+        { "input": "0\n", "note": "no entries: 0 and an empty line" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "You cannot make an array of the right size first, because nobody tells you the size. Which kind of list can grow by one at a time?",
+    "Start with an empty vector (C++) or ArrayList (Java). Read one number at a time; if it is 0, stop; else push_back / add it. After the loop, size() is the count.",
+    "Check for 0 before you add, so the marker never enters the list. Then build the answer with a reverse loop: i from size - 1 down to 0, adding v[i] to a new list."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(k)", "space": "O(k)", "summary": "Read the whole input as words, find the position of the 0, cut the words there and reverse them with a slice. Correct, but it skips the real skill: building a list whose size you learn only at the end." },
+    { "name": "optimal", "time": "O(k)", "space": "O(k)", "summary": "readUntilZero reads one number at a time and stops at 0, adding each entry with push_back / add. reversedList walks i from size - 1 down to 0 and adds v[i] to a new list. Each entry is stored once and copied once." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "read-until-zero-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample after reading: v holds 8, -15, 42, 7, -3, 11. The index i walks v from box 5 down to box 0, and each value is added to the end of r, so r becomes 11, -3, 7, 42, -15, 8.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["v", "r", "i"],
+        "steps": {
+          "back": { "caption": "Box {i} of v holds {v[i]}. It is added to the end of r, and the size of r is now {len(r)}.", "focus": { "layer": "r", "at": "len(r) - 1" }, "compare": [{ "layer": "v", "at": "i" }] }
+        },
+        "end": { "caption": "Printed {join($out)}: the count, then the entries from the last to the first." },
+        "view": [
+          { "id": "v", "layer": "array", "label": "v (as read)", "value": "v", "pointers": [{ "name": "i", "at": "i", "tone": "pen" }] },
+          { "id": "r", "layer": "array", "label": "r (last to first)", "value": "r" },
+          { "id": "vars", "layer": "vars", "names": ["i"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Numbers come until a 0 and the count is not given: which list do you use, where do you check for 0, and how do you print them reversed?",
+    "back": "A vector / ArrayList: while (cin >> x && x != 0) v.push_back(x); then size() is the count. Check for 0 before adding, so the marker is not stored. Reverse: i from size - 1 down to 0. O(k) time and space. Traps: storing the 0, and a fixed array of a guessed size."
+  },
+  "related": ["collect-the-evens", "stack-of-plates", "sums-of-lines"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Zero tak padho",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Ek line me integers, single spaces ke saath. Aakhri integer `0` hai, ant ka marker. Usse pehle ka har integer ek non-zero entry hai.",
+      "output_format": "Do lines print karo. Line 1 me `k`, yaani `0` se pehle ki entries ki ginti. Line 2 me `k` entries aakhri se pehli tak, single spaces ke saath (`k = 0` ho to khaali line).",
+      "constraints": "- `0 ≤ k ≤ 10^5` (ginti input me nahi di jaati)\n- `-10^9 ≤ entry ≤ 10^9`, aur koi entry `0` nahi hai",
+      "statement_rules": {
+        "ties": "Barabar entries sab print hoti hain, har ek ulte kram me apni jagah par.",
+        "output_when_empty": "Agar pehla number hi 0 marker ho, to line 1 par 0 aur line 2 khaali print karo."
+      },
+      "hints": [
+        "Pehle sahi size ka array nahi bana sakte, kyunki size koi nahi batata. Kaunsi list ek-ek karke badh sakti hai?",
+        "Khaali vector (C++) ya ArrayList (Java) se shuru karo. Ek baar me ek number padho; agar 0 hai to ruko; warna push_back / add karo. Loop ke baad size() hi ginti hai.",
+        "Add karne se pehle 0 check karo, taaki marker list me kabhi na aaye. Phir reverse loop se jawab banao: i size - 1 se 0 tak neeche, aur v[i] ko nayi list me add karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Poora input words me padho, 0 ki jagah dhoondho, wahan se words kaato aur slice se ulta karo. Sahi hai, par asli hunar chhoot jaata hai: aisi list banana jiska size sirf aakhir me pata chalta hai." },
+        { "name": "optimal", "summary": "readUntilZero ek-ek number padhta hai aur 0 par rukta hai, har entry push_back / add se jodta hai. reversedList i ko size - 1 se 0 tak neeche chalata hai aur v[i] ko nayi list me jodta hai. Har entry ek baar rakhi jaati hai aur ek baar copy hoti hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "0 se pehle chhe entries hain, isliye ginti 6 hai. Aakhri entry 11 sabse pehle print hoti hai aur pehli entry 8 sabse aakhir me. 0 sirf ant ka marker hai, isliye na gina jaata hai na print hota hai." },
+            { "explanation": "Sabse pehla number hi 0 marker hai, isliye aaj shop me koi entry nahi hui. 0 print karo, aur phir khaali list ke liye ek khaali line." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "read-until-zero-dry-run",
+          "alt": "Padhne ke baad pehla sample: v me 8, -15, 42, 7, -3, 11 hain. Index i v par box 5 se box 0 tak neeche chalta hai, aur har value r ke ant me judti hai, to r 11, -3, 7, 42, -15, 8 ban jaata hai.",
+          "data": {
+            "steps": {
+              "back": { "caption": "v ke box {i} me {v[i]} hai. Ye r ke ant me judta hai, aur ab r ka size {len(r)} hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: pehle ginti, phir entries aakhri se pehli tak." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Numbers 0 tak aate hain aur ginti nahi di gayi: kaunsi list loge, 0 kahan check karoge, aur ulta kaise print karoge?",
+        "back": "Ek vector / ArrayList: while (cin >> x && x != 0) v.push_back(x); phir size() hi ginti hai. Add karne se pehle 0 check karo, taaki marker na rakha jaaye. Ulta: i size - 1 se 0 tak neeche. O(k) time aur space. Jaal: 0 ko rakh lena, aur andaaze ke size ka fixed array."
+      }
+    }
+  }
+}
