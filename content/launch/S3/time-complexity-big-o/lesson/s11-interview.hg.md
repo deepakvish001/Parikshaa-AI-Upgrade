@@ -1,0 +1,1 @@
+Interview me "time aur space complexity kya hai?" sawaal lagbhag har solution ke baad aata hai. Dono bolo, aur kyun bhi bolo: loops ke naam lo aur har ek kitni baar chalta hai. Contests me koi nahi poochhta, par constraints chupchaap bata deti hain ki problem ko kaunsi complexity chahiye, jo agle chapter ka topic hai.
