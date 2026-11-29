@@ -1,0 +1,219 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "clock-time-sort",
+  "version": 1,
+  "title": "The platform log",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["sorting", "strings", "custom-types"], "patterns": ["parse-once", "normalise-key"], "extra": ["struct", "operator-less", "comparable", "time-format", "zero-padding"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own railway platform log story, statement, tests, solutions and editorial; turning a clock time into seconds is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Your own data types: classes, objects and generics", "position": 8 }],
+  "statement": "At Patna Junction, Sunita keeps the log of platform 4. Every time a train arrives she writes the time in a hurry as `h:m:s`, with no leading zeros: half past nine and 5 seconds is written `9:30:5`, and midnight is `0:0:0`. All times are from the same day.\n\nThe station master wants the log as a clean timetable: the times from the earliest to the latest, each written with 2 digits per part, like `09:30:05`. 2 trains can arrive at the same time, and then that time is printed 2 times. **Print the times in order, each as HH:MM:SS.**",
+  "input_format": "The first line has one integer `n`, the number of arrivals.\n\nEach of the next `n` lines has one time `h:m:s`: hours, minutes and seconds as whole numbers without leading zeros, separated by `:`.",
+  "output_format": "Print `n` lines: the times from the earliest to the latest, each as `HH:MM:SS` with exactly 2 digits in every part.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ h ≤ 23`\n- `0 ≤ m ≤ 59`\n- `0 ≤ s ≤ 59`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "h", "type": "int", "min": 0, "max": 23 },
+    { "name": "m", "type": "int", "min": 0, "max": 59 },
+    { "name": "s", "type": "int", "min": 0, "max": 59 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every list of times can be put in order.",
+    "multiple_answers": "Equal times print the same line, so exactly 1 output is right.",
+    "output_when_empty": "There is always at least 1 time, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-string-sort.py" }, "expect": "WA", "why": "Sorts the times as text: \"10:0:0\" comes before \"9:0:0\" because '1' < '9', and \"1:59:59\" before \"1:9:59\" because '5' < '9'." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-nopad.cpp" }, "expect": "WA", "why": "Sorts correctly but prints 9:5:0 instead of 09:05:00: the output needs 2 digits in every part." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-no-seconds.java" }, "expect": "WA", "why": "compareTo checks the hours and the minutes but forgets the seconds, so 12:0:1 and 12:0:0 tie and keep their input order." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5\n10:0:0\n9:30:15\n9:5:0\n23:59:59\n0:0:7\n", "expected": "00:00:07\n09:05:00\n09:30:15\n10:00:00\n23:59:59\n", "explanation": "7 seconds after midnight is the earliest. 9:5:0 is 9 hours and 5 minutes, before 9:30:15. 10:0:0 comes after both 9 o'clock times, although as text \"10\" sorts before \"9\"." },
+        { "input": "4\n12:0:1\n12:0:0\n7:7:7\n12:0:0\n", "expected": "07:07:07\n12:00:00\n12:00:00\n12:00:01\n", "explanation": "2 trains arrived at 12:0:0, so that time is printed 2 times. 12:0:1 is 1 second later, so it comes after them: the seconds matter." },
+        { "input": "3\n1:59:59\n2:0:0\n1:9:59\n", "expected": "01:09:59\n01:59:59\n02:00:00\n", "explanation": "1:9:59 is 1 hour and 9 minutes, earlier than 1 hour and 59 minutes. As text, \"1:59:59\" would come first, because '5' < '9'." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0:0:0\n", "note": "one time, midnight" },
+        { "input": "1\n5:6:7\n", "note": "one time, every part needs a leading zero" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n23:59:59\n0:0:0\n23:59:58\n", "note": "the first and the last second of the day" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, "random"], [102, 100000, "digits"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n10:0:0\n9:0:0\n2:0:0\n19:0:0\n", "note": "hours with 1 and 2 digits" },
+        { "input": "4\n8:10:0\n8:9:0\n8:1:0\n8:59:0\n", "note": "minutes with 1 and 2 digits" },
+        { "input": "4\n8:8:10\n8:8:9\n8:8:1\n8:8:59\n", "note": "seconds with 1 and 2 digits" },
+        { "input": "3\n12:0:59\n12:1:0\n11:59:59\n", "note": "a minute and an hour roll over" },
+        { "input": "4\n3:3:3\n3:3:3\n3:3:3\n3:3:3\n", "note": "all times equal" },
+        { "input": "5\n0:0:5\n0:0:4\n0:0:3\n0:0:2\n0:0:1\n", "note": "in reverse order, only the seconds differ" },
+        { "input": "3\n1:0:0\n0:59:59\n0:60:0\n", "note": "placeholder" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "small"], [3, 10, "small"], [4, 12, "small"], [5, 7, "digits"], [6, 15, "small"], [7, 20, "digits"], [8, 9, "same"], [9, 30, "small"], [10, 6, "late"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, "random"], [202, 100000, "same"], [203, 100000, "late"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, "digits"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n0:0:0\n0:0:0\n", "note": "every output part is 00" },
+        { "input": "3\n9:9:9\n1:2:3\n4:5:6\n", "note": "every output part needs a leading zero" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Try sorting \"10:0:0\" and \"9:0:0\" as text. Text is compared letter by letter, so which one comes first? Is that the right order for times?",
+    "Turn each time into 1 number once, when you read it: the seconds since midnight, h · 3600 + m · 60 + s. A later time always gives a bigger number. Keep it in a small Time type with an operator< or compareTo.",
+    "Sort the numbers, then turn each back: hours = sec / 3600, minutes = sec / 60 % 60, seconds = sec % 60. Print every part with 2 digits: %02d, or add a '0' when the part is below 10."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "Pick the earliest remaining time again and again, comparing hours, then minutes, then seconds. Correct, but about 5 · 10^9 comparisons for 10^5 times." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "Parse each time once into a Time object holding the seconds since midnight, compare 2 Time objects by that 1 number, sort with the library, and print each as HH:MM:SS with leading zeros." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "clock-dry-run",
+      "kind": "dry-run",
+      "alt": "4 times 10:5:0, 9:45:9, 10:0:30 and 9:45:9 become 36300, 35109, 36030 and 35109 seconds. After sorting, they print as 09:45:09, 09:45:09, 10:00:30 and 10:05:00.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "4\n10:5:0\n9:45:9\n10:0:30\n9:45:9\n" },
+        "watch": ["h", "m", "s", "sec", "n", "out"],
+        "steps": {
+          "parse": { "caption": "{h}:{m}:{s} becomes {h} · 3600 + {m} · 60 + {s} = {sec} seconds since midnight.", "focus": { "layer": "vars", "at": "sec" } },
+          "sort": { "caption": "Sort the {n} numbers: an earlier time is always a smaller number.", "focus": { "layer": "vars", "at": "n" } },
+          "emit": { "caption": "{sec} seconds is {out[-1]}: 2 digits for each part.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {len(out)} times from the earliest to the latest." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["h", "m", "s", "sec", "n"] },
+          { "id": "out", "layer": "array", "label": "timetable so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sort n times written h:m:s without leading zeros and print them as HH:MM:SS: the key, the type, and the 2 traps?",
+    "back": "Parse once: sec = h · 3600 + m · 60 + s (0 to 86399). A Time type compares by sec (operator< / compareTo); library sort, O(n log n). Print h = sec / 3600, m = sec / 60 % 60, s = sec % 60 with %02d. Traps: sorting the raw text (\"10:0:0\" < \"9:0:0\"), and printing without leading zeros."
+  },
+  "related": ["edge-list-sort", "fraction-ladder"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Platform ka log",
+      "statement": "Patna Junction par Sunita platform 4 ka log rakhti hai. Har baar train aane par wo jaldi me time `h:m:s` likhti hai, bina leading zeros ke: saadhe nau baje aur 5 second `9:30:5` likha jaata hai, aur aadhi raat `0:0:0`. Saare times ek hi din ke hain.\n\nStation master ko log ek saaf timetable ki tarah chahiye: times sabse pehle se sabse baad tak, har hissa 2 digits me, jaise `09:30:05`. 2 trains ek hi time par aa sakti hain, aur tab wo time 2 baar print hota hai. **Times order me print karo, har ek HH:MM:SS ke roop me.**",
+      "input_format": "Pehli line me ek integer `n`, aane wali trains ki ginti.\n\nAgli `n` lines me har line me ek time `h:m:s`: ghante, minute aur second whole numbers ki tarah bina leading zeros ke, `:` se alag.",
+      "output_format": "`n` lines print karo: times sabse pehle se sabse baad tak, har ek `HH:MM:SS` ke roop me, har hisse me theek 2 digits.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ h ≤ 23`\n- `0 ≤ m ≤ 59`\n- `0 ≤ s ≤ 59`",
+      "statement_rules": {
+        "no_answer": "Times ki har list ko order me rakha ja sakta hai.",
+        "multiple_answers": "Barabar times same line print karte hain, isliye theek 1 output sahi hai.",
+        "output_when_empty": "Kam se kam 1 time hamesha hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "\"10:0:0\" aur \"9:0:0\" ko text ki tarah sort karke dekho. Text akshar dar akshar compare hota hai, to pehle kaun aata hai? Kya times ke liye wo sahi order hai?",
+        "Har time ko padhte waqt ek baar 1 number me badlo: aadhi raat se seconds, h · 3600 + m · 60 + s. Baad ka time hamesha bada number deta hai. Ise operator< ya compareTo wale ek chhote Time type me rakho.",
+        "Numbers sort karo, phir har ek ko wapas badlo: ghante = sec / 3600, minute = sec / 60 % 60, second = sec % 60. Har hissa 2 digits me print karo: %02d, ya hissa 10 se chhota ho to aage '0' lagao."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Bache hue times me se sabse pehla baar baar uthao, ghante, phir minute, phir second compare karke. Sahi hai, par 10^5 times ke liye lagbhag 5 · 10^9 comparisons." },
+        { "name": "optimal", "summary": "Har time ko ek baar parse karke aadhi raat se seconds wale Time object me rakho, 2 Time objects ko us 1 number se compare karo, library se sort karo, aur har ek ko leading zeros ke saath HH:MM:SS me print karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Aadhi raat ke 7 second baad sabse pehla hai. 9:5:0 matlab 9 ghante 5 minute, jo 9:30:15 se pehle hai. 10:0:0 dono 9 baje wale times ke baad aata hai, bhale text me \"10\" \"9\" se pehle sort hota hai." },
+            { "explanation": "12:0:0 par 2 trains aayin, to wo time 2 baar print hota hai. 12:0:1 1 second baad hai, to wo unke baad aata hai: seconds maayne rakhte hain." },
+            { "explanation": "1:9:59 matlab 1 ghanta 9 minute, jo 1 ghanta 59 minute se pehle hai. Text ki tarah \"1:59:59\" pehle aata, kyunki '5' < '9'." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "clock-dry-run",
+          "alt": "4 times 10:5:0, 9:45:9, 10:0:30 aur 9:45:9 36300, 35109, 36030 aur 35109 seconds bante hain. Sort ke baad wo 09:45:09, 09:45:09, 10:00:30 aur 10:05:00 print hote hain.",
+          "data": {
+            "steps": {
+              "parse": { "caption": "{h}:{m}:{s} banta hai {h} · 3600 + {m} · 60 + {s} = aadhi raat se {sec} seconds." },
+              "sort": { "caption": "{n} numbers sort karo: pehle ka time hamesha chhota number hai." },
+              "emit": { "caption": "{sec} seconds matlab {out[-1]}: har hisse ke 2 digits." }
+            },
+            "end": { "caption": "{len(out)} times sabse pehle se sabse baad tak print hue." },
+            "view": [{ "id": "out", "label": "ab tak ka timetable" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Bina leading zeros ke h:m:s me likhe n times sort karo aur HH:MM:SS me print karo: key, type, aur 2 jaal?",
+        "back": "Ek baar parse karo: sec = h · 3600 + m · 60 + s (0 se 86399). Time type sec se compare hota hai (operator< / compareTo); library sort, O(n log n). h = sec / 3600, m = sec / 60 % 60, s = sec % 60 ko %02d se print karo. Jaal: kachcha text sort karna (\"10:0:0\" < \"9:0:0\"), aur bina leading zeros ke print karna."
+      }
+    }
+  }
+}
