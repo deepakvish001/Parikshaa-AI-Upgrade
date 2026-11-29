@@ -35,7 +35,10 @@ bante hain, aur aakhir me launch items aur final sweep (**M5**).
 
 **Size.** 57 slices hain, har ek ek PR (P34 optional, P40 sirf premium problems bechne par). Andaaza, agar 2–3
 worktree parallel chalein: M1 ~2–3 hafte, M2a ~6–8 hafte, M4/M5 ~13–16 hafte. P00 me budget aur CI ka naap lene ke
-baad ye pakka hoga. 920 sawaal likhne ka kaam isi ke saath content factory me chalta hai.
+baad ye pakka hoga. **P00 ka naap (29 Nov, §4b):** budget ki har line hari, par Learn ke chunks me sirf 0.2–1.1 KB jagah
+bachi hai (har UI slice apni line usi PR me badhayega); CI ka e2e job 18 se 39 minute (seema 45), aur farq browser
+install ka hai (0.6 se 22.8 minute). Isliye P00b (e2e do job me, browsers ka cache) jaldi chahiye, aur uske liye
+GitHub Actions minutes (O38). Andaaza abhi wahi hai. 920 sawaal likhne ka kaam isi ke saath content factory me chalta hai.
 
 **Aapko kya tay karna hai** (sab "Ruka hua kaam" me jayenge, §9): dono bhasha har naye upload me zaroori (O1); launch
 cut S0–S3 = 920 sawaal + 78 checkpoint pool (O13); launch par premium problems nahi, isliye P40 nahi banega (O15);
@@ -197,9 +200,61 @@ plus assertions that names are unique and numbered in sequence; each migration's
 `scripts/bundle-budget.mjs` fails on a pattern that matches no file and on a built file without a pattern, and its
 glob is case-sensitive; Rollup names shared chunks after the module file. So a line is added **only in the slice whose
 build first emits the file**, with the measured size + 0.5 KB, and every web/console slice lists its raises in the
-same PR. Headroom at the last green CI (run 44323151524): web `index-*.css` 18.7/19, `data-*.js` 15.8/16,
-`LearnWorkspace-*.js` 13.6/14, `LearnApp-*.js` 10.5/11, `LearnApp-*.css` 8.6/9, `LearnAptitude-*.js` 7.3/8,
-`LearnSql-*.js` 2.7/3, `LearnProblems-*.js` 4.7/5; console `index-*.js` 182.3/184. P00 re-measures on `5539435`.
+same PR.
+
+**P00 measurements (29 Nov 2026).** `npm run build && npm run build:clients && npm run budget`, run inside the check
+lock on `3dfa24b`. Every commit after `5539435` is docs only, so this is the code of `5539435`. Every line is green.
+Sizes are gzip KB as `scripts/bundle-budget.mjs` prints them (one decimal), against the line in `bundle-budget.json`:
+
+| Package | Chunk | Size / line (KB) | Headroom (KB) | Raised in (table below) |
+|---|---|---|---|---|
+| web | `index-*.js` (entry) | 123.5 / 142 | 18.5 | none: D10 keeps the entry to marker callbacks |
+| web | `index-*.css` (entry) | 18.7 / 19 | 0.3 | P14 (19 → 20) |
+| web | `data-*.js` | 15.8 / 16 | 0.2 | P24, P25a, P25b |
+| web | `LearnWorkspace-*.js` | 13.6 / 14 | 0.4 | P25a, P35u, P46 |
+| web | `LearnApp-*.js` | 10.5 / 11 | 0.5 | P24, P25a, P25b |
+| web | `LearnApp-*.css` | 8.6 / 9 | 0.4 | P24, P25a, P25b |
+| web | `LearnAptitude-*.js` | 7.3 / 8 | 0.7 | P24, P25a, P25b |
+| web | `LearnLesson-*.js` | 5.9 / 7 | 1.1 | P24, P25a, P25b |
+| web | `LearnProblems-*.js` | 4.7 / 5 | 0.3 | P24, P25a, P25b |
+| web | `LearnSql-*.js` | 2.7 / 3 | 0.3 | P24, P25a, P25b |
+| console | `index-*.js` (entry) | 182.3 / 184 | 1.7 | none: new console code only in lazy chunks (D13) |
+| console | `index-*.css` (entry) | 18.9 / 20 | 1.1 | none |
+| console | `Practice-*.js` | 16.1 / 17 | 0.9 | none: Content is its own screen (P17) |
+| console | `BulkUpload-*.js` | 4.1 / 5 | 0.9 | P08 moves code out to `content-shared.tsx`; P17 adds that chunk's line |
+
+Lines this plan does not mean to touch, with 0.3 KB or less left (a slice that does touch them raises them in the
+same PR): web `ml-*.js` 11.9/12, `prep-*.css` 2.9/3, `te-*.js` 11.8/12, `data-*.js` (above), `PublicPages-*.css`
+0.8/1, `i18n-*.js` 26.7/27, `ta-*.js` 11.7/12, `CommunityPages-*.js` 11.7/12, `LearnAccount-*.js` 3.7/4,
+`PublicPages-*.js` 6.7/7, `LearnSql-*.css` 0.7/1; console `Interviews-*.js` 3.8/4, `Sales-*.js` 2.8/3,
+`Signup-*.js` 1.7/2. Learn's own words live in `packages/web/src/learn/text.ts`, not in `i18n-*.js` or the locale
+chunks, so P24's switch labels land in a Learn chunk.
+
+**CI minutes (P00, VF6).** From the GitHub Actions API, `ci.yml`, the two latest green runs. Both ran the same code
+(`f75a404` is `5539435` plus docs):
+
+| Step | Run 46253959488 (29 Nov, `f75a404`) | Run 44323151524 (18 Nov, `5539435`) |
+|---|---|---|
+| **e2e job, whole** (timeout 45 min) | **18.1 min** | **38.9 min** |
+| `npx playwright install --with-deps chromium firefox webkit` | 0.6 | **22.8** |
+| `npx playwright test` (29 Nov: 204 tests, 2 workers, 200 passed, 4 skipped) | 10.9 | 9.5 |
+| `npm run visual` (29 Nov: 147 images, 1 worker) | 3.6 | 3.5 |
+| `npm run perf` | 0.3 | 0.3 |
+| `npm run chaos -- 60 3` | 0.3 | 0.3 |
+| `npm run load -- 300 1 500 8` | 1.6 | 1.7 |
+| Containers, checkout, `npm ci`, build, Postgres client, restore drill, RDS import | 0.8 | 0.8 |
+| check job, whole (its `npm test` step) | 11.6 (10.9) | 9.9 (9.4) |
+
+On 29 Nov the Playwright tests summed to 300.7 s on Chromium (68 tests), 402.0 s on Firefox (66) and 574.1 s on WebKit
+(66). The slowest specs are `accessibility.spec.ts` (WebKit 123.7 s, Firefox 87.5 s, Chromium 50.1 s) and
+`practice.spec.ts` (98.9, 87.4, 60.5 s). **`content-upload.spec.ts`** is one test of **25.5 s**, on Chromium only
+(skipped on Firefox and WebKit, two of the four skips).
+
+What this means for P00b: the tests themselves take about 17 minutes (Playwright 10.9 + visual 3.6 + perf, chaos and
+load 2.2). The time that varies is the browser install: 0.6 minutes on 29 Nov, 22.8 on 18 Nov, and 8 on 10 Nov (the
+comment in `ci.yml`). With the 18 Nov install, an `e2e-browsers` job would take about 33 minutes, so P00b's "each under
+30 minutes" needs the browser install made shorter as well as the split, for example a cached `~/.cache/ms-playwright`
+keyed on the pinned Playwright version (1.64.1).
 
 | Package | Line | Slice | Note |
 |---|---|---|---|
@@ -304,11 +359,16 @@ visual baselines from the `visual-update.yml` artifact (P00b). Each slice's PR s
   done-when, including P44–P46; "Ruka hua kaam" rows for every §9 owner item, **first O28 key rotation (blocks the
   staging deploy of P11 and P37) and O33 owner TOTP (blocks publishing after P06)**; "Faisle" rows for D1, D6, D10,
   D15, D18, D23–D27 and F2's "frames from JSON, not pictures"), `docs/LEARN-HANDOFF.md` (§3 task rows, §5 next step),
-  `docs/HANDOFF.md`, this plan as `docs/learn/LAUNCH-BUILD-PLAN.md`, the designs as `docs/learn/F1-BILINGUAL.md`,
-  `F2-DRY-RUN.md`, `F3-PICTURES.md`, `F4-CONTENT-MANAGER.md`, `docs/content/curriculum/` committed.
+  `docs/HANDOFF.md`; this plan, committed as `docs/learn/launch/PLAN.md`, and the designs, committed as
+  `docs/learn/launch/F1-bilingual.md`, `F2-dryrun.md`, `F3-media.md`, `F4-manager.md` (they stay in
+  `docs/learn/launch/`, not under the names `docs/learn/LAUNCH-BUILD-PLAN.md`, `F1-BILINGUAL.md` etc. first
+  planned); `docs/content/curriculum/` committed.
 - Measurements into §4b of the committed plan: `npm run build:clients && npm run budget` on `5539435` (headroom per
   chunk); the e2e job's step minutes from the last green CI; `content-upload.spec.ts` duration.
 - Done when: the owner can read the plan row and the open questions; headroom and CI minutes are recorded.
+- **Status (29 Nov 2026): done.** Tracker: plan rows 142a–142i, eleven "Faisle" rows, "Ruka hua kaam" rows O28 and
+  O33 first and then the rest of §9 in one row, a Build log line; handoff §3/§5/§6/§7; `docs/HANDOFF.md`. The
+  measurements are in §4b.
 
 **P00b · CI split and content CI** (VF6, VF36; owner: Actions minutes, O38)
 - Files: `.github/workflows/ci.yml` (the e2e job becomes `e2e-browsers` (Playwright) and `e2e-ops` (visual, perf,
