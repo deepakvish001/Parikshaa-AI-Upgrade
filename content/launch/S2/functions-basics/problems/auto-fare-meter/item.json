@@ -1,0 +1,209 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "auto-fare-meter",
+  "version": 1,
+  "title": "Auto fare meter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["functions", "conditionals"], "patterns": ["helper-function", "slab-pricing", "solve-per-test"], "extra": ["off-by-one", "boundaries"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own auto-rickshaw story, fare slabs, statement, tests, solutions and editorial; slab pricing is a common everyday idea, the words, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Functions: build your own tools", "position": 11 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of rides.\n\nEach of the next `t` lines has one integer `km`: the length of that ride in whole kilometres.",
+  "output_format": "Print `t` lines. Line `i` is the fare of ride `i` in rupees.",
+  "constraints": "- `1 ≤ t ≤ 5·10^4`\n- `1 ≤ km ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 50000 },
+    { "name": "km", "type": "int", "min": 1, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every ride is at least 1 km long, so every ride has a fare of at least 30 rupees."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-slab-starts-late.py" }, "expect": "WA", "why": "Counts the 15-rupee km as km - 3 instead of km - 2, so every ride of 3 km or more is one km short (3 km costs 30 instead of 45)." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-whole-ride-at-12.cpp" }, "expect": "WA", "why": "Charges the whole ride at 12 per km once it passes 10 km, forgetting the prices of the first 10 km (11 km costs 132 instead of 162)." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-nine-km-slab.java" }, "expect": "WA", "why": "Adds 9 km of the 15-rupee slab for long rides instead of 8 (km 3 to 10), so every ride over 10 km costs 15 too much." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n2\n10\n13\n", "expected": "30\n150\n186\n", "explanation": "A 2 km ride is all in the flat part: 30. A 10 km ride is 30 + 8 × 15 = 150. A 13 km ride is 150 for the first 10 km and 3 × 12 = 36 more: 186." },
+        { "input": "5\n1\n3\n7\n11\n1000000\n", "expected": "30\n45\n105\n162\n12000030\n", "explanation": "1 km still pays the flat 30. 3 km is the first km of the 15-rupee part: 45. 7 km is 30 + 5 × 15 = 105. 11 km is 150 + 12 = 162. The longest ride is 150 + 999990 × 12 = 12000030." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n", "note": "one ride, shortest length" },
+        { "input": "1\n2\n", "note": "one ride, last km of the flat part" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n1\n1000000\n999999\n2\n", "note": "smallest and largest km" }
+      ],
+      "gen": "gen",
+      "args": [[101, 50000, 1, 1000000], [102, 50000, 999000, 1000000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n2\n3\n10\n11\n", "note": "both slab edges, from each side" },
+        { "input": "1\n3\n", "note": "first km of the 15-rupee part" },
+        { "input": "1\n10\n", "note": "last km of the 15-rupee part" },
+        { "input": "1\n11\n", "note": "first km of the 12-rupee part" },
+        { "input": "3\n9\n10\n12\n", "note": "around the 10 km edge" },
+        { "input": "2\n1\n2\n", "note": "only flat rides" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 1, 12], [2, 8, 1, 20, "edges"], [3, 6, 1, 100], [4, 10, 3, 10], [5, 7, 11, 60], [6, 9, 1, 1000000, "spread"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 50000, 1, 1000000, "spread"], [202, 50000, 1, 30], [203, 50000, 1, 1000000]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 50000, 1, 12, "edges"], [302, 50000, 11, 1000000, "spread"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n1\n1000000\n", "note": "the smallest fare 30 and the biggest fare 12000030" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Split every ride into three parts: the first 2 km, km 3 to 10, and every km after 10. Which part does a ride of 2 km end in? And 10 km?",
+    "Inside fare(km), use if / else if / else, one branch per part. How many km of the 15-rupee part are there in a ride of km kilometres, when km is between 3 and 10? Count km 3, 4, ..., km.",
+    "Middle part: 30 + (km - 2) * 15. Long ride: the first 10 km always cost 30 + 8 * 15 = 150, so the fare is 150 + (km - 10) * 12. solve() reads one km and prints fare(km); main calls solve() t times."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(km) per ride", "space": "O(1) extra", "summary": "Start at 30 and walk the ride one km at a time from km 3, adding 15 or 12 for each km. Easy to trust, but a 10^6 km ride takes 10^6 steps, and 5·10^4 such rides are far too slow." },
+    { "name": "optimal", "time": "O(1) per ride, O(t) in all", "space": "O(1) extra", "summary": "fare(km) picks the slab with if / else if / else and uses one formula per slab: 30, 30 + (km - 2) * 15, or 150 + (km - 10) * 12. solve() reads one ride and prints its fare, and main calls it t times." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "auto-fare-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, ride by ride: fare picks the flat slab for 2 km, the 15-rupee slab for 10 km and the 12-rupee slab for 13 km, and solve prints 30, 150 and 186.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["km", "cost", "answer", "out"],
+        "steps": {
+          "flat": { "caption": "{km} km is inside the first 2 km, so cost = {cost}, the flat fare.", "focus": { "layer": "vars", "at": "'cost'" } },
+          "middle": { "caption": "{km} km ends in the 15-rupee slab: 30 + ({km} - 2) × 15 = {cost}.", "focus": { "layer": "vars", "at": "'cost'" } },
+          "long": { "caption": "{km} km goes past 10: 150 + ({km} - 10) × 12 = {cost}.", "focus": { "layer": "vars", "at": "'cost'" } },
+          "print": { "caption": "fare returned {answer}, and solve prints {answer}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["km", "cost", "answer"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Slab fare: first 2 km flat 30, km 3 to 10 at 15, after 10 at 12. Which formulas, and which two traps?",
+    "back": "fare(km) = 30 if km ≤ 2; 30 + (km - 2) * 15 if km ≤ 10; else 150 + (km - 10) * 12. O(1) per ride, solve() once per test. Traps: counting the middle slab as km - 3 or 9 km (check 2, 3, 10, 11), and charging the whole long ride at 12."
+  },
+  "related": ["bus-stop-gap", "report-card-grade", "class-timer-format"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Auto ka fare meter",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: rides ki ginti.\n\nAgli `t` lines me har line par ek integer `km`: us ride ki lambai, poore kilometre me.",
+      "output_format": "`t` lines print karo. Line `i` me ride `i` ka fare, rupees me.",
+      "constraints": "- `1 ≤ t ≤ 5·10^4`\n- `1 ≤ km ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Har ride kam se kam 1 km ki hai, isliye har ride ka fare kam se kam 30 rupees hai."
+      },
+      "hints": [
+        "Har ride ko teen hisson me todo: pehle 2 km, km 3 se 10, aur 10 ke baad ka har km. 2 km ki ride kis hisse me khatam hoti hai? Aur 10 km ki?",
+        "fare(km) ke andar if / else if / else lagao, har hisse ke liye ek branch. Jab km 3 aur 10 ke beech ho, to km kilometre ki ride me 15 rupees wale kitne km hain? km 3, 4, ..., km gino.",
+        "Beech ka hissa: 30 + (km - 2) * 15. Lambi ride: pehle 10 km hamesha 30 + 8 * 15 = 150 ke hote hain, to fare 150 + (km - 10) * 12 hai. solve() ek km padhta hai aur fare(km) print karta hai; main solve() ko t baar bulata hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "30 se shuru karo aur km 3 se ride ko ek-ek km chalo, har km par 15 ya 12 jodo. Bharosa karna aasan hai, par 10^6 km ki ride me 10^6 kadam lagte hain, aur aisi 5·10^4 rides bahut dheemi hain." },
+        { "name": "optimal", "summary": "fare(km) if / else if / else se slab chunta hai aur har slab ka ek formula lagata hai: 30, 30 + (km - 2) * 15, ya 150 + (km - 10) * 12. solve() ek ride padhta hai aur uska fare print karta hai, aur main use t baar bulata hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "2 km ki ride poori flat hisse me hai: 30. 10 km ki ride 30 + 8 × 15 = 150. 13 km ki ride pehle 10 km ke 150 aur 3 × 12 = 36 aur: 186." },
+            { "explanation": "1 km bhi flat 30 deta hai. 3 km, 15 rupees wale hisse ka pehla km hai: 45. 7 km 30 + 5 × 15 = 105. 11 km 150 + 12 = 162. Sabse lambi ride 150 + 999990 × 12 = 12000030." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "auto-fare-dry-run",
+          "alt": "Pehla sample, ride-dar-ride: fare 2 km ke liye flat slab, 10 km ke liye 15 rupees wala slab aur 13 km ke liye 12 rupees wala slab chunta hai, aur solve 30, 150 aur 186 print karta hai.",
+          "data": {
+            "steps": {
+              "flat": { "caption": "{km} km pehle 2 km ke andar hai, to cost = {cost}, flat fare." },
+              "middle": { "caption": "{km} km 15 rupees wale slab me khatam hota hai: 30 + ({km} - 2) × 15 = {cost}." },
+              "long": { "caption": "{km} km, 10 se aage jaata hai: 150 + ({km} - 10) × 12 = {cost}." },
+              "print": { "caption": "fare ne {answer} lautaya, aur solve {answer} print karta hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Slab fare: pehle 2 km flat 30, km 3 se 10 tak 15, 10 ke baad 12. Kaunse formulas, aur kaunse do jaal?",
+        "back": "fare(km) = 30 agar km ≤ 2; 30 + (km - 2) * 15 agar km ≤ 10; warna 150 + (km - 10) * 12. Har ride O(1), har test ke liye ek baar solve(). Jaal: beech ke slab ko km - 3 ya 9 km ginna (2, 3, 10, 11 check karo), aur poori lambi ride ko 12 par charge karna."
+      }
+    }
+  }
+}

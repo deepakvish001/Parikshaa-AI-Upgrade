@@ -2,8 +2,8 @@
 
 ## Status (top; updated whenever the lane stops)
 
-- Chapters done: 0 of 21 (functions-basics in progress; lessons of chapters 25-27 written and PASS)
-- Problems done: 10 of 313
+- Chapters done: 1 of 21 (functions-basics); lessons of chapters 26-27 also written and PASS
+- Problems done: 14 of 313
 - Validator: see the chapter rows below
 - For the owner to review: see "Owner review" at the bottom
 
@@ -52,7 +52,7 @@
 
 | # | Chapter | Lesson | Problems done / target | Validator | Notes |
 |---|---|---|---|---|---|
-| 25 | functions-basics | written, PASS | 10 / 14 | lesson PASS; report-card-grade, ticket-digit-sum, bacteria-doubling, even-odd-lift, top-of-three-scores, square-plot-tiles, bus-stop-gap, class-timer-format, notice-board-banner, festival-leap-years PASS | 4 problems still being written |
+| 25 | functions-basics | written, PASS | 14 / 14 | lesson + 14 problems PASS (each 25-26 tests, 3-4 wrong solutions caught); parity 0 errors; viz markers OK | done |
 | 26 | math-with-functions | written, PASS | 0 / 16 | lesson PASS | |
 | 27 | dohraao-functions | written, PASS | 0 / 13 | lesson PASS | |
 
@@ -63,4 +63,6 @@ None so far (S2 uses text and dry runs).
 ## Owner review
 
 - `bus-stop-gap`: markers widened to -2·10^9..2·10^9 so the gap (up to 4·10^9) really overflows a 32-bit int; with ±10^9 the int trap could not happen.
+- `mirror-number-check`: n up to 4·10^9 (not 2·10^9) so the int-reverse wrong solution really fails; `weekday-after-days` Java wrong solution is RE (Integer.parseInt on k > 2^31 − 1).
+- `solve()` is already written in the S2 starters as part of the I/O harness; only the helper functions are TODO. Change if the learner should write solve() too.
 - C++ wrong solutions that rely on signed int overflow are WA with g++ -O2 here; signed overflow is undefined in C++, so on another compiler they could behave differently.
