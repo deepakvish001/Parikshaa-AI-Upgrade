@@ -2,7 +2,7 @@
 
 ## Status (top; updated whenever the lane stops)
 
-- Chapters done: 3 of 21 (functions-basics, math-with-functions, dohraao-functions); lessons of chapters 28-34 also written and PASS
+- Chapters done: 3 of 21 (functions-basics, math-with-functions, dohraao-functions); lessons of chapters 28-35 also written and PASS
 - Problems done: 43 of 313
 - Validator: see the chapter rows below
 - For the owner to review: see "Owner review" at the bottom
@@ -62,6 +62,7 @@
 | 32 | array-modification | written, PASS | 0 / 16 | lesson PASS | |
 | 33 | frequency-arrays | written, PASS | 0 / 16 | lesson PASS | |
 | 34 | two-d-arrays | written, PASS | 0 / 16 | lesson PASS | |
+| 35 | dynamic-arrays | written, PASS | 0 / 12 | lesson PASS | |
 | 29 | scope-and-parameter-passing | written, PASS | 0 / 12 | lesson PASS (C++ and Java blocks have their own expected output where the languages differ, e.g. swap) | |
 
 ## Pictures needed
