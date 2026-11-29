@@ -21,7 +21,7 @@ Pehle program ko 2.5 seconds ka kaam chahiye, isliye wo machine ko 3 seconds rok
 
 Turant hal par mat koodo. Pehle statement dheere padho aur sawaal poochho; isse chhoti galti ka mauka kam hota hai.
 
-> **Note:** Ye samasya lesson ka rule of thumb hai, bas code me. Judge machine 1 second me lagbhag 10^8 simple operations karti hai, to 10^10 operations wale program ko lagbhag 100 seconds chahiye. Yahan speed `s` di gayi hai, aur tum wahi division karte ho.
+> **Note:** Ye samasya lesson ka rule of thumb hai, bas code me. Judge machine har second lagbhag 10^8 simple operations karti hai, to 10^10 operations wale program ko lagbhag 100 seconds chahiye. Yahan speed `s` di gayi hai, aur tum wahi division karte ho.
 
 Statement ko tod kar dekho:
 
@@ -86,7 +86,7 @@ while done < c:
 print seconds
 ```
 
-Ye sahi hai, par pehle iske kadam gino. Loop jawab ke har second ke liye ek baar chalta hai, yaani c / s baar tak. c = 10^18 aur s = 1 par ye 10^18 chakkar hain. 1 second me 10^8 operations ke hisaab se ye 10^10 seconds hain, 300 saal se bhi zyada. 10^4 programs ke saath aur bhi bura.
+Ye sahi hai, par pehle iske kadam gino. Loop jawab ke har second ke liye ek baar chalta hai, yaani c / s baar tak. c = 10^18 aur s = 1 par ye 10^18 chakkar hain. Har second 10^8 operations ke hisaab se ye 10^10 seconds hain, 300 saal se bhi zyada. 10^4 programs ke saath aur bhi bura.
 
 > **Note:** Idea chunne se pehle constraints padho. c ≤ 10^18 har us cheez ko rok deta hai jo `c` tak kadam-kadam chalti hai. Lesson ki table kehti hai: 10^18 ke paas values ke liye O(1) ya O(log n) chahiye. Yahan O(1) aasan hai.
 
@@ -136,12 +136,12 @@ Chalo code ko teen programs par chalate hain aur poore seconds aur remainder dek
 Dilchasp observations:
 
 - **Jawab bahut bada ho sakta hai jabki kaam chhota rehta hai.** 10^18 seconds 3 operations ke baad print hota hai.
-- **10^8 ka rule yahi division hai.** Agar koi hal 2 · 10^9 operations karta hai aur machine 1 second me 10^8 karti hai, to use 20 seconds chahiye. Isi se code likhne se pehle pata chalta hai ki hal TLE hoga.
+- **10^8 ka rule yahi division hai.** Agar koi hal 2 · 10^9 operations karta hai aur machine har second 10^8 karti hai, to use 20 seconds chahiye. Isi se code likhne se pehle pata chalta hai ki hal TLE hoga.
 - **Upar round karna ek pattern hai jo baar-baar milega.** n students ke liye kitni buses, n lines ke liye kitne pages, size k ke kitne blocks array ko dhakte hain: sab (n + k − 1) / k hain.
 
 Humne kaise test kiya:
 
-- Aise tests jahan `c`, `s` ka multiple hai, multiple se 1 zyada, aur 1 kam.
+- Aise tests jahan `c`, `s` ka multiple hai, multiple se ek zyada, aur ek kam.
 - Aise tests jahan `c`, `s` se chhota hai, to jawab 1.
 - 10^18 ke paas `c` ki bahut values chhote `s` ke saath: ye `double` aur har `int` ko todti hain.
 

@@ -88,7 +88,16 @@ for k = 1 to n:
     total += layer
 ```
 
-Now each layer costs 2 additions. That is 2 · 2 · 10^6 = 4 · 10^6 steps, a few milliseconds. This O(n) solution is fast enough for this problem. It is also a good habit: when an inner loop recomputes something that only changes a little, carry it forward instead.
+Let's trace it for `n = 4`:
+
+| k | layer | total |
+|---|---|---|
+| 1 | 1 | 1 |
+| 2 | 3 | 4 |
+| 3 | 6 | 10 |
+| 4 | 10 | 20 |
+
+The `layer` column is the triangle numbers, and the `total` column is our answers for `n` = 1 to 4. Now each layer costs 2 additions. That is 2 · 2 · 10^6 = 4 · 10^6 steps, a few milliseconds. This O(n) solution is fast enough for this problem. It is also a good habit: when an inner loop recomputes something that only changes a little, carry it forward instead.
 
 > **Note:** `layer` and `total` must both be 64-bit. `layer` alone reaches about 2 · 10^12 at `k = 2 · 10^6`, which is already far above 2^31 − 1.
 
@@ -122,6 +131,8 @@ Write the second part with 6 below: n(n + 1) / 2 = 3n(n + 1) / 6. Now both parts
 total(n) = n(n + 1) · ((n − 1) + 3) / 6 = n(n + 1)(n + 2) / 6.
 
 That is the formula for `n`. So it holds for every `n ≥ 1`. Check it on `n = 10`: 10 · 11 · 12 / 6 = 1320 / 6 = 220. It matches Example 5.
+
+**A second proof, by counting.** Number the positions 1 to n + 2 and pick 3 different positions, a < b < c. How many ways are there? Count by the largest one, `c`. If `c = k + 2`, then `a` and `b` are 2 different numbers from 1 to k + 1, and there are (k + 1)k / 2 ways to pick them. That is exactly T(k), the cups in layer `k`. So adding layers 1 to `n` counts all the ways to pick 3 positions from n + 2, which is (n + 2)(n + 1)n / 6. This also shows why the division by 6 is always exact: the result counts something, so it must be a whole number.
 
 **How large does it get?** At `n = 2 · 10^6` the product is 2000000 · 2000001 · 2000002 = 8000012000004000000. The limit of a signed 64-bit type is 2^63 − 1 = 9223372036854775807. So the product fits, with about 1.2 · 10^18 to spare. Then dividing by 6 gives 1333335333334000000.
 
@@ -176,6 +187,16 @@ The 3 factors start as 10, 11 and 12. The first loop finds 12, the multiple of 3
 
 Now think about the largest input, `n = 2 · 10^6`, without the visual. The factors are 2000000, 2000001 and 2000002. The digit sum of 2000001 is 3, so it is the multiple of 3 and becomes 666667. 2000000 is even and becomes 1000000. The product is 1000000 · 666667 · 2000002 = 1333335333334000000. The largest intermediate value is the answer itself, about 1.33 · 10^18, never the 8 · 10^18 of the plain product.
 
+Here is how the 3 approaches compare at the largest input, `n = 2 · 10^6`:
+
+| approach | steps | time |
+|---|---|---|
+| double loop, O(n^2) | about 2 · 10^12 | more than 5 hours |
+| single loop, O(n) | about 4 · 10^6 | a few milliseconds |
+| formula, O(1) | about 10 | nothing measurable |
+
+If you test your own code, pick inputs that each break one idea. Take 1 and 2 for the smallest pyramids. Take 4 and 7, where `n(n + 1)` is not a multiple of 3, to catch an early division in the wrong place. Take 1290 for a 32-bit product. Take 2 · 10^6 for the largest answer and the double loop. The expected answers for 1, 2, 4 and 7 are 1, 4, 20 and 84.
+
 **Time complexity:** O(1) for the formula: 2 tiny loops over 3 numbers and 2 multiplications. The single loop is O(n), and the double loop is O(n^2).
 
 **Space complexity:** O(1).
@@ -184,6 +205,7 @@ Interesting observations:
 
 - **3 speeds for the same answer.** O(n^2) takes hours, O(n) takes milliseconds, O(1) takes nothing. The single loop is already enough here; the formula is enough for any `n`.
 - **Carrying a running value removes a whole loop.** The step from the double loop to the single loop is the most common speed-up in this chapter.
+- **Each sum adds 1 factor.** Adding 1s gives `n`. Adding `k` gives n(n + 1) / 2. Adding triangles gives n(n + 1)(n + 2) / 6. Each new level of summing multiplies by the next number and divides by the next count: 1, then 2, then 3. If Raju ever stacked whole pyramids, the total would be n(n + 1)(n + 2)(n + 3) / 24.
 - **The answer is a choice count.** n(n + 1)(n + 2) / 6 is the number of ways to choose 3 items from n + 2. That is why it is always a whole number.
 
 Common mistakes:
