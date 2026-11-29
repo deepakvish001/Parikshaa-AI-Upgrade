@@ -1,0 +1,224 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "row-and-column-sums",
+  "version": 1,
+  "title": "Row and column sums",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "matrix"], "patterns": ["running-sum", "simulation"], "extra": ["2d-vector", "long-array", "64-bit", "rows-vs-columns"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own farm-plot story, statement, tests, solutions and editorial; adding up rows and columns of a grid is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 6 }],
+  "statement": "A farmers' cooperative near Ludhiana splits its land into a grid of plots with `r` rows from north to south and `c` columns from west to east. After the wheat season, the accountant Harpreet writes each plot's result in paise: a profit is positive and a loss is negative. Each row of plots belongs to one family, and each column is watered by one canal.\n\n**Print the total of every row, from north to south, and then the total of every column, from west to east.**",
+  "input_format": "The first line has two integers `r` and `c`: the number of rows and the number of columns.\n\nEach of the next `r` lines has `c` integers: the results of one row of plots, from west to east.",
+  "output_format": "Print 2 lines. The first line has the `r` row totals, and the second line has the `c` column totals, each separated by single spaces.",
+  "constraints": "- `1 ≤ r, c` and `r · c ≤ 8 · 10^4`\n- `−10^9 ≤` each result `≤ 10^9`",
+  "constraints_structured": [
+    { "name": "r", "type": "int", "min": 1, "max": 80000, "note": "r * c <= 80000" },
+    { "name": "c", "type": "int", "min": 1, "max": 80000, "note": "r * c <= 80000" },
+    { "name": "a_ij", "type": "int", "min": -1000000000, "max": 1000000000 },
+    { "name": "sum", "type": "int64", "min": -80000000000000, "max": 80000000000000, "note": "a row or column total" }
+  ],
+  "statement_rules": {
+    "no_answer": "There is always at least 1 plot, so every row and every column has a total.",
+    "multiple_answers": "Exactly one answer: each total is a fixed sum.",
+    "output_when_empty": "The output always has 2 lines: `r` numbers, then `c` numbers. A total of 0 is printed as 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-sums.cpp" }, "expect": "WA", "why": "Keeps the sums in int; 3 plots of 10^9 already make 3000000000, past 2147483647, so the sum wraps around to -1294967296." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-swapped-dims.java" }, "expect": "WA", "why": "Reads the first number as the column count and the second as the row count; on a square grid it is right, but a 3 x 1 grid is read as 1 x 3 and the 2 output lines come out swapped." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "r", "c", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "2 3\n1 2 3\n4 5 6\n", "expected": "6 15\n5 7 9\n", "explanation": "Row 1 is 1 + 2 + 3 = 6 and row 2 is 4 + 5 + 6 = 15. The columns are 1 + 4 = 5, 2 + 5 = 7 and 3 + 6 = 9. The grid is not square, so there are 2 row totals and 3 column totals." },
+        { "input": "2 3\n1000000000 1000000000 1000000000\n-1000000000 -1000000000 -1000000000\n", "expected": "3000000000 -3000000000\n0 0 0\n", "explanation": "Row 1 adds up to 3000000000 and row 2 to -3000000000, both outside the 32-bit int range. Every column has 1 profit and 1 equal loss, so each column total is 0." },
+        { "input": "3 1\n-5\n7\n-2\n", "expected": "-5 7 -2\n0\n", "explanation": "3 rows of 1 plot each: every row total is its only plot. The 1 column holds all 3 plots: -5 + 7 - 2 = 0." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n0\n", "note": "one plot with 0" },
+        { "input": "1 1\n-1000000000\n", "note": "one plot with the largest loss" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n1000000000\n", "note": "one plot with the largest profit" },
+        { "input": "1 2\n1000000000 1000000000\n", "note": "2000000000 still fits in int" }
+      ],
+      "gen": "gen",
+      "args": [[101, 1, 80000, "min"], [102, 80000, 1, "max"], [103, 283, 282, "big"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1 5\n1 2 3 4 5\n", "note": "1 row: the column totals are the cells" },
+        { "input": "5 1\n1\n2\n3\n4\n5\n", "note": "1 column: the row totals are the cells" },
+        { "input": "2 2\n1 -1\n-1 1\n", "note": "every total is 0" },
+        { "input": "3 3\n1000000000 1000000000 1000000000\n1000000000 1000000000 1000000000\n1000000000 1000000000 1000000000\n", "note": "square grid where every total passes int" },
+        { "input": "2 3\n-1000000000 -1000000000 -1000000000\n-1000000000 -1000000000 -1000000000\n", "note": "row totals below the smallest int" },
+        { "input": "4 1\n1000000000\n1000000000\n1000000000\n-1\n", "note": "a column total of 2999999999" },
+        { "input": "1 3\n1000000000 1000000000 147483648\n", "note": "a row total of 2147483648, just 1 past int" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 2, 3, "small"], [2, 4, 4, "random"], [3, 1, 6, "big"], [4, 5, 2, "random"], [5, 3, 7, "small"], [6, 6, 1, "big"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200, 400, "random"], [202, 400, 200, "big"], [203, 40000, 2, "random"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 283, 282, "max"], [302, 2, 40000, "big"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2 1\n-1000000000\n-1000000000\n", "note": "the column total is -2000000000" },
+        { "input": "2 2\n0 0\n0 0\n", "note": "every total is 0" }
+      ],
+      "gen": "gen",
+      "args": [[401, 1, 80000, "random"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Every plot belongs to exactly 1 row and 1 column. So each plot is added to 2 totals.",
+    "Walk the grid once, row by row, and do rowSum[i] += a and colSum[j] += a. Store the grid as vector<vector<long long>> in C++ or long[][] in Java.",
+    "A total can reach 8 · 10^13, far past 2147483647: the sums must be long long / long. Read r before c, and test on a grid that is not square."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(r · c)", "space": "O(r · c)", "summary": "Store the grid, add up each row, then walk down each column separately: 2 passes." },
+    { "name": "optimal", "time": "O(r · c)", "space": "O(r + c) besides the grid", "summary": "One pass over the grid that adds each cell to rowSum[i] and colSum[j], with 64-bit sums (the grid need not even be stored)." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "grid-sums-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, a 2 by 3 grid 1 2 3 and 4 5 6: each cell is added to its row total and its column total, giving row totals 6 15 and column totals 5 7 9.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["r", "c", "i", "j", "v", "grid", "row_sum", "col_sum", "out"],
+        "steps": {
+          "grid": { "caption": "The grid has {r} rows and {c} columns. Both lists of totals start at 0.", "focus": { "layer": "grid", "at": "0" } },
+          "add": { "caption": "Cell ({i}, {j}) = {v} goes into row total {i} (now {row_sum[i]}) and column total {j} (now {col_sum[j]}).", "focus": { "layer": "cols", "at": "j" } },
+          "answer": { "caption": "Every cell is added. Rows: {out[0]}. Columns: {out[1]}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "j", "v"] },
+          { "id": "grid", "layer": "grid", "label": "the farm", "value": "grid" },
+          { "id": "rows", "layer": "array", "label": "row totals", "value": "row_sum" },
+          { "id": "cols", "layer": "array", "label": "column totals", "value": "col_sum" },
+          { "id": "out", "layer": "array", "label": "printed lines", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "An r x c grid, cells up to 10^9 in size, r · c up to 8 · 10^4: print every row total, then every column total. Which containers, which type for the sums, and which 2 traps?",
+    "back": "vector<vector<long long>> grid(r, vector<long long>(c)) or long[r][c], grid[i][j] = row i, column j; one pass with rowSum[i] += a and colSum[j] += a; sums are long long / long. Traps: int sums overflow at 3 cells of 10^9; reading c before r only shows on a grid that is not square."
+  },
+  "related": ["transpose-jagged-grid", "insert-at-positions"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Row aur column ke sum",
+      "statement": "Ludhiana ke paas kisaanon ki ek cooperative apni zameen ko plots ke grid me baant-ti hai, jisme uttar se dakshin `r` rows aur pashchim se poorab `c` columns hain. Gehun ke season ke baad accountant Harpreet har plot ka result paise me likhti hai: profit positive hai aur loss negative. Plots ki har row ek parivaar ki hai, aur har column ko ek nahar paani deti hai.\n\n**Har row ka total print karo, uttar se dakshin, aur phir har column ka total, pashchim se poorab.**",
+      "input_format": "Pehli line me do integers `r` aur `c`: rows ki ginti aur columns ki ginti.\n\nAgli `r` lines me har line me `c` integers: plots ki ek row ke results, pashchim se poorab.",
+      "output_format": "2 lines print karo. Pehli line me `r` row totals, aur doosri line me `c` column totals, ek-ek space se alag.",
+      "constraints": "- `1 ≤ r, c` aur `r · c ≤ 8 · 10^4`\n- `−10^9 ≤` har result `≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Kam se kam 1 plot hamesha hai, isliye har row aur har column ka total hai.",
+        "multiple_answers": "Theek ek jawab: har total ek tay jod hai.",
+        "output_when_empty": "Output me hamesha 2 lines hain: `r` numbers, phir `c` numbers. 0 ka total 0 hi print hota hai."
+      },
+      "hints": [
+        "Har plot theek 1 row aur 1 column ka hissa hai. To har plot 2 totals me judta hai.",
+        "Grid par ek baar chalo, row by row, aur rowSum[i] += a aur colSum[j] += a karo. Grid ko C++ me vector<vector<long long>> ya Java me long[][] me rakho.",
+        "Ek total 8 · 10^13 tak ja sakta hai, 2147483647 se bahut aage: sums long long / long hone chahiye. c se pehle r padho, aur aise grid par test karo jo square na ho."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Grid store karo, har row jodo, phir har column me alag se neeche chalo: 2 passes." },
+        { "name": "optimal", "summary": "Grid par ek pass jo har cell ko rowSum[i] aur colSum[j] me jodta hai, 64-bit sums ke saath (grid store karna bhi zaroori nahi)." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Row 1 hai 1 + 2 + 3 = 6 aur row 2 hai 4 + 5 + 6 = 15. Columns hain 1 + 4 = 5, 2 + 5 = 7 aur 3 + 6 = 9. Grid square nahi hai, to 2 row totals aur 3 column totals hain." },
+            { "explanation": "Row 1 ka jod 3000000000 aur row 2 ka -3000000000 hai, dono 32-bit int ki range ke bahar. Har column me 1 profit aur 1 barabar loss hai, to har column total 0 hai." },
+            { "explanation": "3 rows, har ek me 1 plot: har row total uska akela plot hai. 1 column me saare 3 plots hain: -5 + 7 - 2 = 0." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "grid-sums-dry-run",
+          "alt": "Pehla sample, 2 by 3 grid 1 2 3 aur 4 5 6: har cell apne row total aur column total me judta hai, jisse row totals 6 15 aur column totals 5 7 9 bante hain.",
+          "data": {
+            "steps": {
+              "grid": { "caption": "Grid me {r} rows aur {c} columns hain. Totals ki dono lists 0 se shuru hoti hain." },
+              "add": { "caption": "Cell ({i}, {j}) = {v} row total {i} (ab {row_sum[i]}) aur column total {j} (ab {col_sum[j]}) me judta hai." },
+              "answer": { "caption": "Har cell jud gaya. Rows: {out[0]}. Columns: {out[1]}." }
+            },
+            "end": { "caption": "Print hua {join($out)}." },
+            "view": [{ "id": "grid", "label": "farm" }, { "id": "rows", "label": "row totals" }, { "id": "cols", "label": "column totals" }, { "id": "out", "label": "print hui lines" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek r x c grid, cells ka size 10^9 tak, r · c 8 · 10^4 tak: har row total, phir har column total print karo. Kaunse containers, sums ke liye kaunsa type, aur kaunse 2 jaal?",
+        "back": "vector<vector<long long>> grid(r, vector<long long>(c)) ya long[r][c], grid[i][j] = row i, column j; ek pass me rowSum[i] += a aur colSum[j] += a; sums long long / long. Jaal: 10^9 ke 3 cells par int sums overflow hote hain; r se pehle c padhna sirf non-square grid par dikhta hai."
+      }
+    }
+  }
+}

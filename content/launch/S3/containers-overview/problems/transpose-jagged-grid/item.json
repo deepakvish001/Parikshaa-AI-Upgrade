@@ -1,0 +1,223 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "transpose-jagged-grid",
+  "version": 1,
+  "title": "Turning the relay sheet",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["arrays", "matrix"], "patterns": ["transpose", "simulation"], "extra": ["jagged-array", "vector-of-vectors", "arraylist", "push-back", "index-bounds"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own relay scoring story, statement, tests, solutions and editorial; turning rows into columns is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 13 }],
+  "statement": "At the inter-school relay in Pune, `r` teams run, and teams can have different numbers of runners. The scorer wrote 1 row per team: the times of its runners in seconds, in running order. So the rows have different lengths.\n\nThe judges want the sheet turned the other way: 1 row per leg. New row `j` lists the time of runner `j` of every team that has at least `j` runners, from team 1 down to team `r`. **Print the new sheet.**",
+  "input_format": "The first line has one integer `r`, the number of teams.\n\nEach of the next `r` lines starts with an integer `L`, the number of runners of that team, followed by `L` integers: their times in running order.",
+  "output_format": "Let `c` be the largest `L`. Print `c` lines. Line `j` has the time of runner `j` of every team that has at least `j` runners, in team order, separated by single spaces.",
+  "constraints": "- `1 ≤ r ≤ 10^5`\n- `1 ≤ L ≤ 10^5` for every team\n- the sum of all `L` is at most `10^5`\n- every time is an integer from `1` to `10^6`",
+  "constraints_structured": [
+    { "name": "r", "type": "int", "min": 1, "max": 100000 },
+    { "name": "L", "type": "int", "min": 1, "max": 100000 },
+    { "name": "total_cells", "type": "int", "min": 1, "max": 100000 },
+    { "name": "time", "type": "int", "min": 1, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every sheet can be turned.",
+    "multiple_answers": "The order inside each line is fixed by the team order, so the output is unique.",
+    "output_when_empty": "Every team has at least 1 runner, so line 1 always lists all `r` teams and no line is ever empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-first-row.java" }, "expect": "RE", "why": "Uses the length of row 1 as the number of columns. A later, shorter row is read past its end and throws ArrayIndexOutOfBoundsException; a longer one loses its last items." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-square.cpp" }, "expect": "WA", "why": "Treats the sheet as an r × r square and prints exactly r lines: empty lines when there are fewer columns than rows, missing lines when there are more." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-scan-all.py" }, "expect": "TLE", "why": "For every column it checks every row: r · c checks, about 2.5 · 10^9 for 50001 rows and 1 row of length 49999, although there are only 10^5 cells." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "r", "maxlen", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "4\n3 12 15 11\n1 20\n5 9 14 10 13 17\n2 16 18\n", "expected": "12 20 9 16\n15 14 18\n11 10\n13\n17\n", "explanation": "Leg 1 has all 4 teams. Team 2 has only 1 runner, so leg 2 has 3 times. Only teams 1 and 3 have a runner 3, and only team 3 has runners 4 and 5. The longest row has 5 times, so there are 5 lines, more than the 4 teams." },
+        { "input": "3\n3 7 8 9\n1 4\n2 5 6\n", "expected": "7 4 5\n8 6\n9\n", "explanation": "Row 1 is the longest. Code that takes the number of columns from row 1 expects 3 lines, which is right here by luck, but on line 2 it reads runner 2 of team 2, which has only 1 runner." },
+        { "input": "2\n1 1000000\n3 1 2 3\n", "expected": "1000000 1\n2\n3\n", "explanation": "Row 1 is the shortest, so its length says nothing about the number of lines. There are 2 teams but 3 lines." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1 1\n", "note": "1 team, 1 runner" },
+        { "input": "2\n1 5\n1 6\n", "note": "2 rows of length 1 become 1 line" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1 1000000\n", "note": "the largest time" },
+        { "input": "2\n2 1 1000000\n1 1\n", "note": "the smallest and largest times together" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 1, "big"], [102, 1, 100000, "full"], [103, 1000, 100, "full"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n2 1 2\n2 3 4\n2 5 6\n", "note": "a full rectangle with fewer columns than rows" },
+        { "input": "3\n3 1 2 3\n3 4 5 6\n3 7 8 9\n", "note": "a full square" },
+        { "input": "4\n1 1\n2 2 2\n3 3 3 3\n4 4 4 4 4\n", "note": "lengths grow: row 1 is the shortest" },
+        { "input": "4\n4 1 2 3 4\n3 5 6 7\n2 8 9\n1 10\n", "note": "lengths shrink: row 1 is the longest" },
+        { "input": "5\n1 1\n1 2\n6 3 4 5 6 7 8\n1 9\n1 10\n", "note": "1 long row in the middle" },
+        { "input": "5\n1 9\n1 8\n1 7\n1 6\n1 5\n", "note": "every row has length 1: 1 line" },
+        { "input": "1\n4 4 3 2 1\n", "note": "1 row becomes 4 lines" },
+        { "input": "2\n2 1000000 1000000\n2 1 1\n", "note": "repeated values" },
+        { "input": "3\n1 5\n1 6\n3 7 8 9\n", "note": "the last row is the longest" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 4, "small"], [2, 5, 3, "small"], [3, 6, 6, "firstlong"], [4, 4, 5, "firstshort"], [5, 8, 4, "small"], [6, 10, 7, "small"], [7, 12, 3, "firstlong"], [8, 7, 9, "firstshort"], [9, 15, 5, "small"], [10, 20, 8, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 1000, 150, "big"], [202, 300, 600, "big"], [203, 20000, 9, "tiny"], [204, 2000, 100, "firstlong"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 50001, 49999, "spike"], [302, 40000, 60000, "spike"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "6\n1 1000000\n1 1000000\n1 1000000\n1 1000000\n1 1000000\n1 1000000\n", "note": "1 output line with every team" },
+        { "input": "1\n1 7\n", "note": "the shortest possible output" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Item j of row i goes to new row j. Where does item j of the next row go? Write a small jagged sheet and its turned version side by side.",
+    "Keep the new sheet as a list of lists: vector<vector<int>> in C++, ArrayList<ArrayList<Integer>> in Java. Walk the old rows top to bottom and append each item to the end of new row j.",
+    "Never assume every row is as long as row 1, or that the sheet is square. Make new row j the first time some row has an item j. The number of lines is the largest row length."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(r · c)", "space": "O(r · c)", "summary": "Pad every row up to the longest length so the sheet is a full rectangle, then read each column top to bottom and skip the padding. Fine when the sheet is close to a rectangle, but r · c can be about 2.5 · 10^9 when 1 row is long and the rest are short." },
+    { "name": "optimal", "time": "O(r + cells)", "space": "O(cells)", "summary": "Walk the old rows top to bottom and push item j of each row to the back of new row j, making new row j when it is first needed. Every cell is touched once, and push_back / add is amortised O(1)." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "turn-dry-run",
+      "kind": "dry-run",
+      "alt": "3 rows: 5 8 2, then 9, then 4 6. Row 1 creates 3 new rows holding 5, 8 and 2. Row 2 adds 9 to new row 1. Row 3 adds 4 to new row 1 and 6 to new row 2. The printed sheet is 5 9 4, then 8 6, then 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "3\n3 5 8 2\n1 9\n2 4 6\n" },
+        "watch": ["i", "j", "x", "cols", "out"],
+        "steps": {
+          "grow": { "caption": "Row {i + 1} has an item {j + 1}, but new row {j + 1} does not exist yet: add an empty one.", "focus": { "layer": "vars", "at": "j" } },
+          "place": { "caption": "Item {j + 1} of row {i + 1} is {x}: it goes to the end of new row {j + 1}.", "focus": { "layer": "vars", "at": "x" } },
+          "emit": { "caption": "Print new row {len(out)}: {out[-1]}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {len(out)} new rows, 1 per column of the old sheet." },
+        "view": [
+          { "id": "cols", "layer": "grid", "label": "new rows (columns of the old sheet)", "value": "cols" },
+          { "id": "vars", "layer": "vars", "names": ["i", "j", "x"] },
+          { "id": "out", "layer": "array", "label": "printed rows", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Turn a jagged sheet (r rows of different lengths, at most 10^5 cells) so that column j becomes row j: the container, the loop, and the 2 traps?",
+    "back": "vector<vector<int>> / ArrayList<ArrayList<Integer>> cols. Walk rows top to bottom; for item j: if j == cols.size() add an empty row, then cols[j].push_back(x). O(r + cells). Traps: taking the column count from row 1, and treating the sheet as r × r. Lines = the longest row length."
+  },
+  "related": ["row-and-column-sums", "insert-at-positions"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Relay sheet ko ghumana",
+      "statement": "Pune ki inter-school relay me `r` teams daudti hain, aur teams me runners ki ginti alag ho sakti hai. Scorer ne har team ki 1 row likhi: uske runners ke time seconds me, daudne ke order me. Isliye rows ki lambai alag alag hai.\n\nJudges ko sheet doosri taraf ghumi hui chahiye: har leg ki 1 row. Nayi row `j` me har us team ke runner `j` ka time hai jiske kam se kam `j` runners hain, team 1 se team `r` tak. **Nayi sheet print karo.**",
+      "input_format": "Pehli line me ek integer `r`, teams ki ginti.\n\nAgli `r` lines me har line ek integer `L` se shuru hoti hai, us team ke runners ki ginti, uske baad `L` integers: unke time daudne ke order me.",
+      "output_format": "Maan lo `c` sabse bada `L` hai. `c` lines print karo. Line `j` me har us team ke runner `j` ka time hai jiske kam se kam `j` runners hain, team ke order me, ek ek space se alag.",
+      "constraints": "- `1 ≤ r ≤ 10^5`\n- har team ke liye `1 ≤ L ≤ 10^5`\n- saare `L` ka sum zyada se zyada `10^5`\n- har time `1` se `10^6` tak ka integer",
+      "statement_rules": {
+        "no_answer": "Har sheet ghumayi ja sakti hai.",
+        "multiple_answers": "Har line ke andar order team ke order se fixed hai, isliye output unique hai.",
+        "output_when_empty": "Har team me kam se kam 1 runner hai, isliye line 1 me hamesha saari `r` teams hoti hain aur koi line kabhi khaali nahi."
+      },
+      "hints": [
+        "Row i ka item j nayi row j me jaata hai. Agli row ka item j kahan jaata hai? Ek chhoti jagged sheet aur uska ghuma hua roop saath saath likho.",
+        "Nayi sheet ko lists ki list me rakho: C++ me vector<vector<int>>, Java me ArrayList<ArrayList<Integer>>. Purani rows upar se neeche chalo aur har item ko nayi row j ke aakhir me jodo.",
+        "Kabhi mat maano ki har row row 1 jitni lambi hai, ya sheet square hai. Nayi row j tab banao jab pehli baar kisi row me item j ho. Lines ki ginti sabse lambi row ki lambai hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har row ko sabse lambi lambai tak bharo taaki sheet poora rectangle ban jaaye, phir har column upar se neeche padho aur bharaav chhod do. Jab sheet rectangle ke kareeb ho tab theek, par jab 1 row lambi aur baaki chhoti hon tab r · c lagbhag 2.5 · 10^9 ho sakta hai." },
+        { "name": "optimal", "summary": "Purani rows upar se neeche chalo aur har row ka item j nayi row j ke peeche push karo, nayi row j tab banao jab pehli baar zaroorat ho. Har cell ek baar chhua jaata hai, aur push_back / add amortised O(1) hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Leg 1 me saari 4 teams hain. Team 2 me sirf 1 runner hai, isliye leg 2 me 3 time hain. Sirf team 1 aur 3 me runner 3 hai, aur sirf team 3 me runner 4 aur 5 hain. Sabse lambi row me 5 time hain, isliye 5 lines hain, 4 teams se zyada." },
+            { "explanation": "Row 1 sabse lambi hai. Jo code columns ki ginti row 1 se leta hai wo 3 lines maanta hai, jo yahan kismat se sahi hai, par line 2 par wo team 2 ka runner 2 padhta hai, jabki usme sirf 1 runner hai." },
+            { "explanation": "Row 1 sabse chhoti hai, isliye uski lambai lines ki ginti ke baare me kuch nahi batati. 2 teams hain par 3 lines." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "turn-dry-run",
+          "alt": "3 rows: 5 8 2, phir 9, phir 4 6. Row 1 3 nayi rows banati hai jinme 5, 8 aur 2 hain. Row 2 nayi row 1 me 9 jodti hai. Row 3 nayi row 1 me 4 aur nayi row 2 me 6 jodti hai. Print hui sheet 5 9 4, phir 8 6, phir 2 hai.",
+          "data": {
+            "steps": {
+              "grow": { "caption": "Row {i + 1} me item {j + 1} hai, par nayi row {j + 1} abhi nahi hai: ek khaali row jodo." },
+              "place": { "caption": "Row {i + 1} ka item {j + 1} hai {x}: ye nayi row {j + 1} ke aakhir me jaata hai." },
+              "emit": { "caption": "Nayi row {len(out)} print karo: {out[-1]}." }
+            },
+            "end": { "caption": "{len(out)} nayi rows print hui, purani sheet ke har column ki 1." },
+            "view": [{ "id": "cols", "label": "nayi rows (purani sheet ke columns)" }, { "id": "out", "label": "print hui rows" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek jagged sheet (r rows alag lambai ki, zyada se zyada 10^5 cells) ko aise ghumao ki column j row j ban jaaye: container, loop, aur 2 jaal?",
+        "back": "vector<vector<int>> / ArrayList<ArrayList<Integer>> cols. Rows upar se neeche chalo; item j ke liye: agar j == cols.size() to khaali row jodo, phir cols[j].push_back(x). O(r + cells). Jaal: columns ki ginti row 1 se lena, aur sheet ko r × r maanna. Lines = sabse lambi row ki lambai."
+      }
+    }
+  }
+}

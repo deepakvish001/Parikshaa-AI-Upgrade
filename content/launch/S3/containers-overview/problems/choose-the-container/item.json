@@ -1,0 +1,224 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "choose-the-container",
+  "version": 1,
+  "title": "Choose the container",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["deque", "arrays"], "patterns": ["simulation", "container-choice"], "extra": ["random-access", "both-ends", "arraydeque", "linkedlist", "offset-array", "1-based-index"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own token counter story, statement, tests, solutions and editorial; a deque with random access is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 16 }],
+  "statement": "At the passport office in Lucknow, Imran keeps the line of waiting token numbers on a screen. A senior citizen's token is added at the front of the line, and a normal token at the back. The counter calls people from the front, and now and then the last person in the line gives up and leaves. A supervisor sometimes asks who is at place `i` in the line, counting from 1 at the front.\n\nThere are `q` operations: `pf x` adds token `x` at the front, `pb x` adds it at the back, `of` removes the front token, `ob` removes the back token, and `get i` asks for the token at place `i`. **Run the operations in order and print the answer to every `get`.**",
+  "input_format": "The first line has one integer `q`.\n\nEach of the next `q` lines has one operation: `pf x`, `pb x`, `get i`, `of` or `ob`.",
+  "output_format": "For every `get i`, print one line: the token at place `i` of the line at that moment.",
+  "constraints": "- `2 ≤ q ≤ 2 · 10^5`\n- `1 ≤ x ≤ 10^9`\n- `of` and `ob` are only given when the line is not empty\n- `get i` is only given with `1 ≤ i ≤` the current length of the line\n- there is at least 1 `get`",
+  "constraints_structured": [
+    { "name": "q", "type": "int", "min": 2, "max": 200000 },
+    { "name": "x", "type": "int", "min": 1, "max": 1000000000 },
+    { "name": "i", "type": "int", "min": 1, "max": 200000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every get asks for a place that exists, so every get has an answer.",
+    "multiple_answers": "The line changes in only one way, so each get has exactly one answer.",
+    "output_when_empty": "There is at least 1 get, so at least 1 line is printed."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-vector-front.cpp" }, "expect": "TLE", "why": "A vector with insert(begin()) for pf: each one shifts every item, about 2 · 10^10 moves for 2 · 10^5 front pushes." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-linkedlist.java" }, "expect": "TLE", "why": "LinkedList.get(i) walks node by node: 50000 gets near the middle of 10^5 tokens walk about 2.5 · 10^9 nodes." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-off-by-one.py" }, "expect": "WA", "why": "Reads buf[head + i] for get i, as if places counted from 0: it prints the token after the one asked for, or a stale slot for the last place." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "q", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "9\npb 10\npb 20\npf 5\nget 1\nget 3\nof\npb 30\nget 2\nget 3\n", "expected": "5\n20\n20\n30\n", "explanation": "After 3 adds the line is 5 10 20: place 1 is 5 and place 3 is 20. of removes 5 and pb 30 adds at the back, so the line is 10 20 30: place 2 is 20 and place 3 is 30." },
+        { "input": "6\npf 1000000000\npf 7\nget 1\nget 2\nob\nget 1\n", "expected": "7\n1000000000\n7\n", "explanation": "2 front adds give 7 1000000000: the newer front token is at place 1. ob removes the back token, so only 7 is left, at place 1 and also at the last place." },
+        { "input": "7\npb 3\nof\npf 8\npb 2\nget 2\nob\nget 1\n", "expected": "2\n8\n", "explanation": "The line becomes empty after of and then fills again: 8 2. Place 2 is 2. After ob only 8 is left." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "2\npb 1\nget 1\n", "note": "the smallest q" },
+        { "input": "2\npf 9\nget 1\n", "note": "1 front add" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\npb 1000000000\npf 1\nget 2\n", "note": "the largest and smallest x" }
+      ],
+      "gen": "gen",
+      "args": [[101, 200000, "front"], [102, 100000, "tiny"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "6\npf 1\npf 2\npf 3\nget 1\nget 2\nget 3\n", "note": "only front adds: the order is reversed" },
+        { "input": "6\npb 1\npb 2\npb 3\nget 1\nget 2\nget 3\n", "note": "only back adds" },
+        { "input": "8\npb 4\npb 5\nof\nof\npf 6\nget 1\npb 7\nget 2\n", "note": "empty in the middle, then front and back again" },
+        { "input": "7\npf 1\npb 2\npf 3\npb 4\nget 4\nob\nget 3\n", "note": "the last place before and after ob" },
+        { "input": "7\npb 5\npb 5\npb 5\nget 2\nof\nob\nget 1\n", "note": "equal tokens" },
+        { "input": "9\npb 1\npb 2\npb 3\npb 4\nof\nof\nof\nget 1\nget 1\n", "note": "the front moves 3 places; get asks the same place 2 times" },
+        { "input": "8\npf 10\npf 20\nob\nob\npb 30\npf 40\nget 1\nget 2\n", "note": "ob empties the line from the back" },
+        { "input": "5\npb 1000000000\npb 999999999\nget 2\nof\nget 1\n", "note": "large tokens" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "small"], [3, 10, "ends"], [4, 12, "small"], [5, 15, "small"], [6, 20, "ends"], [7, 25, "small"], [8, 30, "small"], [9, 40, "ends"], [10, 60, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, "tiny"], [202, 50000, "random"], [203, 100000, "ends"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, "front"], [302, 150000, "middle"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\npb 1000000000\nget 1\nget 1\nget 1\n", "note": "the same largest token 3 times" },
+        { "input": "4\npb 2\npf 1\nob\nget 1\n", "note": "1 line of output after an ob" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "List the 5 operations and, for each container you know (vector / ArrayList, deque / ArrayDeque, list / LinkedList), write its cost for that operation. Which container has no O(n) entry?",
+    "In C++ the answer is deque: push_front, push_back, pop_front, pop_back and d[i] are all O(1). Java's ArrayDeque has O(1) ends but no get(i), so build your own.",
+    "Make 1 int array of size 2q + 1 and keep the line in buf[head .. tail), starting with head = tail = q. pf: buf[--head] = x. pb: buf[tail++] = x. get i: buf[head + i − 1]. Places count from 1."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(q^2)", "space": "O(q)", "summary": "A plain growable array: insert at the front and remove from the front by shifting every item. Correct, but about 2 · 10^10 moves when there are 2 · 10^5 front adds." },
+    { "name": "optimal", "time": "O(q)", "space": "O(q)", "summary": "deque<int> in C++. In Java (no ArrayDeque.get) 1 int array of size 2q + 1 with head and tail indices that start in the middle. Every operation is O(1)." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "line-dry-run",
+      "kind": "dry-run",
+      "alt": "8 operations on an array of 17 slots with head = tail = 8 at the start. pb 4, pf 9 and pb 6 make the line 9 4 6. get 3 prints 6. of moves head right, get 1 prints 4, ob moves tail left, and get 1 prints 4 again.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "8\npb 4\npf 9\npb 6\nget 3\nof\nget 1\nob\nget 1\n" },
+        "watch": ["x", "i", "head", "tail", "buf", "out"],
+        "steps": {
+          "pf": { "caption": "pf {x}: head moves left to {head} and the token goes there. The line is buf[{head} .. {tail}).", "focus": { "layer": "buf", "at": "head" } },
+          "pb": { "caption": "pb {x}: the token goes at slot {tail - 1} and tail moves right to {tail}.", "focus": { "layer": "buf", "at": "tail - 1" } },
+          "get": { "caption": "get {i}: place {i} is slot head + {i} − 1 = {head + i - 1}, which holds {out[-1]}.", "focus": { "layer": "buf", "at": "head + i - 1" } },
+          "of": { "caption": "of: head moves right to {head}; the old front slot is simply no longer part of the line.", "focus": { "layer": "buf", "at": "head" } },
+          "ob": { "caption": "ob: tail moves left to {tail}; the line is now {tail - head} long.", "focus": { "layer": "vars", "at": "tail" } }
+        },
+        "end": { "caption": "Printed {join($out)}: one line per get." },
+        "view": [
+          { "id": "buf", "layer": "array", "label": "buf (the line is buf[head .. tail))", "value": "buf", "pointers": [{ "name": "head", "at": "head", "tone": "pen" }, { "name": "tail", "at": "tail", "tone": "red" }] },
+          { "id": "vars", "layer": "vars", "names": ["x", "i", "head", "tail"] },
+          { "id": "out", "layer": "array", "label": "answers so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "q ≤ 2 · 10^5 operations: add or remove at both ends, and read the i-th item (1-based). The C++ container, the Java plan, and the 2 slow traps?",
+    "back": "C++: deque<int>, all 5 operations O(1), d[i − 1]. Java: ArrayDeque has no get(i), so 1 int[2q + 1] with head = tail = q; pf buf[--head], pb buf[tail++], get buf[head + i − 1]. Traps: vector insert(begin()) is O(n) per add, LinkedList.get(i) is O(n) per read."
+  },
+  "related": ["two-ended-line", "rotate-the-queue"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Container chuno",
+      "statement": "Lucknow ke passport office me Imran screen par intezaar karte token numbers ki line rakhta hai. Senior citizen ka token line ke aage joda jaata hai, aur aam token peeche. Counter aage se logon ko bulata hai, aur kabhi kabhi line ka aakhri insaan thak kar chala jaata hai. Ek supervisor kabhi kabhi poochhta hai ki line me jagah `i` par kaun hai, aage se 1 se ginti karke.\n\n`q` operations hain: `pf x` token `x` ko aage jodta hai, `pb x` use peeche jodta hai, `of` aage ka token hatata hai, `ob` peeche ka token hatata hai, aur `get i` jagah `i` ka token poochhta hai. **Operations order me chalao aur har `get` ka jawab print karo.**",
+      "input_format": "Pehli line me ek integer `q`.\n\nAgli `q` lines me har line me ek operation: `pf x`, `pb x`, `get i`, `of` ya `ob`.",
+      "output_format": "Har `get i` ke liye ek line print karo: us pal line ki jagah `i` ka token.",
+      "constraints": "- `2 ≤ q ≤ 2 · 10^5`\n- `1 ≤ x ≤ 10^9`\n- `of` aur `ob` sirf tab diye jaate hain jab line khaali na ho\n- `get i` sirf `1 ≤ i ≤` line ki maujooda lambai ke saath diya jaata hai\n- kam se kam 1 `get` hai",
+      "statement_rules": {
+        "no_answer": "Har get aisi jagah poochhta hai jo maujood hai, isliye har get ka jawab hai.",
+        "multiple_answers": "Line sirf ek tareeke se badalti hai, isliye har get ka theek ek jawab hai.",
+        "output_when_empty": "Kam se kam 1 get hai, isliye kam se kam 1 line print hoti hai."
+      },
+      "hints": [
+        "5 operations likho aur har us container ke liye jo tum jaante ho (vector / ArrayList, deque / ArrayDeque, list / LinkedList), us operation ki keemat likho. Kis container me koi O(n) nahi?",
+        "C++ me jawab deque hai: push_front, push_back, pop_front, pop_back aur d[i] sab O(1). Java ke ArrayDeque ke sire O(1) hain par get(i) nahi, to apna banao.",
+        "Size 2q + 1 ka 1 int array banao aur line buf[head .. tail) me rakho, shuru me head = tail = q. pf: buf[--head] = x. pb: buf[tail++] = x. get i: buf[head + i − 1]. Jagah 1 se ginti hoti hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Saada badhne wala array: aage jodna aur aage se hatana har item khiskakar. Sahi hai, par 2 · 10^5 aage jodne par lagbhag 2 · 10^10 moves." },
+        { "name": "optimal", "summary": "C++ me deque<int>. Java me (ArrayDeque.get nahi hai) size 2q + 1 ka 1 int array, head aur tail indices ke saath jo beech se shuru hote hain. Har operation O(1)." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "3 jodne ke baad line 5 10 20 hai: jagah 1 par 5 aur jagah 3 par 20. of 5 hatata hai aur pb 30 peeche jodta hai, to line 10 20 30 hai: jagah 2 par 20 aur jagah 3 par 30." },
+            { "explanation": "2 baar aage jodne se 7 1000000000 banta hai: naya aage wala token jagah 1 par hai. ob peeche ka token hatata hai, to sirf 7 bachta hai, jagah 1 par aur aakhri jagah par bhi." },
+            { "explanation": "of ke baad line khaali hoti hai aur phir bharti hai: 8 2. Jagah 2 par 2 hai. ob ke baad sirf 8 bachta hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "line-dry-run",
+          "alt": "17 slots ke array par 8 operations, shuru me head = tail = 8. pb 4, pf 9 aur pb 6 line ko 9 4 6 banate hain. get 3 6 print karta hai. of head ko right karta hai, get 1 4 print karta hai, ob tail ko left karta hai, aur get 1 phir 4 print karta hai.",
+          "data": {
+            "steps": {
+              "pf": { "caption": "pf {x}: head left khisak kar {head} par aata hai aur token wahan jaata hai. Line hai buf[{head} .. {tail})." },
+              "pb": { "caption": "pb {x}: token slot {tail - 1} par jaata hai aur tail right khisak kar {tail} par aata hai." },
+              "get": { "caption": "get {i}: jagah {i} slot head + {i} − 1 = {head + i - 1} hai, jisme {out[-1]} hai." },
+              "of": { "caption": "of: head right khisak kar {head} par; purana aage wala slot bas ab line ka hissa nahi." },
+              "ob": { "caption": "ob: tail left khisak kar {tail} par; line ab {tail - head} lambi hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: har get ki ek line." },
+            "view": [{ "id": "buf", "label": "buf (line hai buf[head .. tail))" }, { "id": "out", "label": "ab tak ke jawab" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "q ≤ 2 · 10^5 operations: dono siron par jodo ya hatao, aur i-th item padho (1-based). C++ container, Java plan, aur 2 dheeme jaal?",
+        "back": "C++: deque<int>, saare 5 operations O(1), d[i − 1]. Java: ArrayDeque me get(i) nahi, to 1 int[2q + 1] jisme head = tail = q; pf buf[--head], pb buf[tail++], get buf[head + i − 1]. Jaal: vector insert(begin()) har jod par O(n), LinkedList.get(i) har read par O(n)."
+      }
+    }
+  }
+}

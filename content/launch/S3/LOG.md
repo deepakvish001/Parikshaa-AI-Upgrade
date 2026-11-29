@@ -2,11 +2,11 @@
 
 ## Status (update at every stop)
 
-- Chapters done: 6 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
-  memory-stack-and-heap, classes-and-objects-for-dsa, generics-templates-and-boxing). In progress: containers-overview
-  (lesson and 6 L0 problems being written; 10 L1 not started)
-- Problems done: 54 of 290 (validated)
-- Validator (29 Nov 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9 PASS, chapter 6 7/7 PASS
+- Chapters done: 7 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
+  memory-stack-and-heap, classes-and-objects-for-dsa, generics-templates-and-boxing, containers-overview).
+  Next: sorting-with-comparators.
+- Problems done: 70 of 290 (validated)
+- Validator (29 Nov 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9, chapter 6 7/7, chapter 7 17/17 PASS
 - Owner/reviewer: see "For the reviewer" below
 
 ## For the coordinating session (things this lane may not edit)
@@ -169,4 +169,34 @@ None so far.
   - Limits lowered for 1 MiB: same-number-check and generic-pair-ranking n ≤ 4·10^4, two-type-stacks q ≤ 10^5,
     top-frequency-value n ≤ 10^5.
   - Prerequisite `dynamic-arrays` comes from the curriculum (another lane's chapter); not checked here.
+
+### 7. containers-overview: done (29 Nov 2026)
+
+- Lesson: 12 sections, 2,750 English words (exactly 25% over the 2,200 target), 5 programs in C++ and Java with
+  identical output, frames@1 dry run (a self-written array that doubles, with an `array` layer), 8 quiz MCQs,
+  hands-on "a line with 2 doors" (deque / ArrayDeque).
+- Problems 16/16 (L0 6, L1 10): last-item-tracker, rotate-the-queue, best-pair-score, two-ended-line,
+  drop-the-negatives, row-and-column-sums (L0); insert-at-positions, josephus-with-deque, merge-two-sorted-lists,
+  sort-pairs-by-second, collapse-adjacent-repeats, last-k-readings, transpose-jagged-grid, erase-while-walking,
+  three-key-ranking, choose-the-container (L1). Tests 29–38 each.
+- Validator on the stripped copy: 17/17 PASS. Own parity + viz check: 0 errors (1 warning: formula-only constraints).
+- Drafted in the scratch staging copy (see the deploy-quota note) and copied in once. Early partial copies of
+  last-item-tracker, rotate-the-queue, insert-at-positions and last-k-readings went into WIP commits and were later
+  deleted; this commit holds the final versions.
+- For the reviewer:
+  - rotate-the-queue is many rotations (m ≤ 10^4 runs, k_i ≤ 10^18) on a board of names, so it does not repeat
+    time-complexity-big-o's canteen-queue-rotation.
+  - Vector-front TLE wrongs (two-ended-line, choose-the-container) use `vector<long long>`: a `vector<int>` at the
+    largest 1 MiB input took about 1.6 s against 1 s, too close to call. The erase-while-walking O(n²) wrong uses
+    `list.remove` (search from the front) because `del a[i]` is too fast to time out.
+  - josephus-with-deque: the Java `ArrayList.remove(0)` wrong is only about 2x over its limit (4.0 s vs 2 s).
+  - Limits lowered for 1 MiB in most problems (e.g. last-k-readings n ≤ 10^5, transpose-jagged-grid ≤ 10^5 cells,
+    insert-at-positions q ≤ 5·10^4, merge-two-sorted-lists n, m ≤ 4·10^4, three-key-ranking n ≤ 5·10^4).
+  - choose-the-container: C++ uses deque indexing; Java and Python use a centred array of size 2q + 1 (Java's
+    ArrayDeque has no index access; Python's deque indexing is O(n) in the middle).
+  - Lesson: the Java `Arrays.sort` note says "on older Java versions" quicksort on int[] can be forced to O(n²);
+    re-check that wording before the sorting chapter. Growth factors (ArrayList ≈ 1.5x, GCC vector 2x) are stated as
+    library-dependent.
+  - Dry-run captions with indexing (`{a[i]}`, `{runs[-1][1]}`) and stack/queue/array layers are not machine-checked
+    yet.
 

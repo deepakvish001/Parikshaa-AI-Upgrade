@@ -1,0 +1,220 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "two-ended-line",
+  "version": 1,
+  "title": "Two-ended line",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["queue", "deque"], "patterns": ["simulation"], "extra": ["deque", "arraydeque", "ring-buffer", "push-front", "empty-check"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own toy-train story, statement, tests, solutions and editorial; a double-ended queue is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 4 }],
+  "statement": "The toy train at a children's park in Mysuru has numbered coaches, and the track is open at both ends. Every evening Shalini, who runs the ride, joins coaches at the engine end or at the guard's end, and takes them off from either end too. Each time she takes a coach off, she calls out its number for the logbook.\n\nThere are `q` operations: `pf x` joins coach `x` at the front, `pb x` joins it at the back, `of` takes off the front coach and `ob` takes off the back coach. **Run the operations in order, and for every `of` and `ob` print the number of the coach taken off, or `EMPTY` if the train has no coach.**",
+  "input_format": "The first line has one integer `q`, the number of operations.\n\nEach of the next `q` lines has one operation: `pf x`, `pb x`, `of` or `ob`.",
+  "output_format": "For every `of` and `ob`, print one line: the coach number, or `EMPTY`.",
+  "constraints": "- `1 ≤ q ≤ 2 · 10^5`\n- `1 ≤ x ≤ 10^9`\n- at least 1 operation is `of` or `ob`",
+  "constraints_structured": [
+    { "name": "q", "type": "int", "min": 1, "max": 200000 },
+    { "name": "x", "type": "int", "min": 1, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "An `of` or `ob` on a train with no coach has nothing to take off, so it prints `EMPTY` and changes nothing.",
+    "multiple_answers": "Exactly one answer for every `of` and `ob`: each end holds exactly 1 coach at a time.",
+    "output_when_empty": "There is at least 1 `of` or `ob`, so at least 1 line is printed."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-vector-front.cpp" }, "expect": "TLE", "why": "Keeps the train in a vector<long long> and uses insert(begin()) for pf and erase(begin()) for of; each shifts every coach, so 2 * 10^5 pf in a row is about 2 * 10^10 moves." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-push-end.java" }, "expect": "WA", "why": "Uses ArrayDeque.push(x) for pb, but push is addFirst: every pb coach lands at the front, so pb 1, pb 2, pb 3, ob prints 1 instead of 3." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "q", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "7\npb 4\npb 6\npf 2\nof\nob\nob\nob\n", "expected": "2\n6\n4\nEMPTY\n", "explanation": "After 3 joins the train is 2 4 6. of takes 2 from the front, ob takes 6 from the back, the next ob takes 4, and the last ob finds no coach, so it prints EMPTY." },
+        { "input": "6\nof\npf 10\npf 20\npf 30\nob\nob\n", "expected": "EMPTY\n10\n20\n", "explanation": "The first of sees an empty train. Then 3 coaches join at the front, so the train is 30 20 10 and the back holds the oldest coach: ob prints 10 and then 20." },
+        { "input": "5\npb 1000000000\npf 1\nob\nof\nof\n", "expected": "1000000000\n1\nEMPTY\n", "explanation": "The train is 1 1000000000. ob takes the back coach 1000000000, of takes the front coach 1, and the last of finds the train empty." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nof\n", "note": "one operation on an empty train" },
+        { "input": "2\npf 1\nob\n", "note": "join at the front, take off at the back" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\npf 1000000000\npb 1\nof\n", "note": "largest and smallest coach number" },
+        { "input": "2\npb 1\nof\n", "note": "join at the back, take off at the front" }
+      ],
+      "gen": "gen",
+      "args": [[101, 200000, "small"], [102, 70000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\npb 1\npb 2\npb 3\nob\n", "note": "only pb, then ob: the newest back coach" },
+        { "input": "5\npf 1\npf 2\npf 3\nof\nof\n", "note": "only pf, then of: works as a stack at the front" },
+        { "input": "4\nob\nof\nob\nof\n", "note": "every take-off on an empty train" },
+        { "input": "6\npb 7\nof\npb 8\nof\npb 9\nob\n", "note": "the train empties again and again" },
+        { "input": "5\npf 5\npb 5\nof\nob\nob\n", "note": "the same coach number 2 times" },
+        { "input": "7\npb 1\npf 2\npb 3\npf 4\nob\nob\nob\n", "note": "joins alternate ends, then the back is emptied past the middle" },
+        { "input": "3\npb 42\nob\nof\n", "note": "the only coach leaves by the back, then of finds nothing" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "random"], [2, 8, "small"], [3, 10, "empty"], [4, 12, "queue"], [5, 9, "stack"], [6, 15, "random"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, "queue"], [202, 200000, "stack"], [203, 70000, "random"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, "front"], [302, 200000, "empty"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\npb 1000000000\nof\n", "note": "the answer has 10 digits" },
+        { "input": "4\npb 999999999\npf 1000000000\nob\nob\n", "note": "large numbers leave by the back in the order they were placed there" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "List every place the train changes: join at the front, join at the back, take off at the front, take off at the back. Which container is fast at all 4?",
+    "A vector or ArrayList is fast only at the back: inserting at the front shifts every coach. Use deque<int> in C++ or ArrayDeque<Integer> in Java; all 4 operations are O(1).",
+    "Check for an empty train before every take-off and print EMPTY. In Java use addFirst, addLast, pollFirst and pollLast; push is addFirst, so it is the wrong call for pb."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(q²)", "space": "O(q)", "summary": "A plain list where every front join or take-off builds a new list by copying all coaches." },
+    { "name": "optimal", "time": "O(q)", "space": "O(q)", "summary": "A deque (C++ deque, Java ArrayDeque, Python collections.deque, or a ring buffer by hand) with O(1) joins and take-offs at both ends." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "two-ended-dry-run",
+      "kind": "dry-run",
+      "alt": "9 operations: pb 5, pf 3 and pb 9 build the train 3 5 9; of prints 3 and ob prints 9; pf 7 gives 7 5; ob prints 5, ob prints 7, and the last ob prints EMPTY.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "9\npb 5\npf 3\npb 9\nof\nob\npf 7\nob\nob\nob\n" },
+        "watch": ["x", "line", "out"],
+        "steps": {
+          "pf": { "caption": "pf: coach {x} joins at the front. The train has {len(line)} coaches.", "focus": { "layer": "vars", "at": "x" } },
+          "pb": { "caption": "pb: coach {x} joins at the back. The train has {len(line)} coaches.", "focus": { "layer": "vars", "at": "x" } },
+          "of": { "caption": "of: the front coach is taken off. Printed {out[-1]}; {len(line)} coaches are left.", "focus": { "layer": "out", "at": "len(out) - 1" } },
+          "ob": { "caption": "ob: the back coach is taken off. Printed {out[-1]}; {len(line)} coaches are left.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["x"] },
+          { "id": "line", "layer": "queue", "label": "the train (front on the left)", "value": "line" },
+          { "id": "out", "layer": "array", "label": "printed so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "pf x / pb x / of / ob, a take-off on an empty train prints EMPTY. Which container in C++ and Java, which calls, and which 2 traps?",
+    "back": "Both ends change, so a deque: C++ push_front, push_back, pop_front, pop_back; Java ArrayDeque addFirst, addLast, pollFirst, pollLast (null when empty), all O(1). Traps: vector insert(begin()) is O(n) per join (TLE); Java push is addFirst, not addLast."
+  },
+  "related": ["last-item-tracker", "josephus-with-deque"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do munh wali line",
+      "statement": "Mysuru ke ek children's park ki toy train me numbered coaches hain, aur track dono taraf khula hai. Har shaam ride chalane wali Shalini coaches ko engine wale end par ya guard wale end par jodti hai, aur dono end se hatati bhi hai. Jab bhi wo koi coach hatati hai, logbook ke liye uska number bolti hai.\n\n`q` operations hain: `pf x` coach `x` ko front par jodta hai, `pb x` use back par jodta hai, `of` front coach hatata hai aur `ob` back coach hatata hai. **Operations ko order me chalao, aur har `of` aur `ob` ke liye hataye gaye coach ka number print karo, ya train me koi coach na ho to `EMPTY`.**",
+      "input_format": "Pehli line me ek integer `q`, operations ki ginti.\n\nAgli `q` lines me har line me ek operation: `pf x`, `pb x`, `of` ya `ob`.",
+      "output_format": "Har `of` aur `ob` ke liye ek line print karo: coach ka number, ya `EMPTY`.",
+      "constraints": "- `1 ≤ q ≤ 2 · 10^5`\n- `1 ≤ x ≤ 10^9`\n- kam se kam 1 operation `of` ya `ob` hai",
+      "statement_rules": {
+        "no_answer": "Bina coach wali train par `of` ya `ob` ke paas hatane ko kuch nahi, isliye wo `EMPTY` print karta hai aur kuch nahi badalta.",
+        "multiple_answers": "Har `of` aur `ob` ka theek ek jawab: har end par ek samay me theek 1 coach hota hai.",
+        "output_when_empty": "Kam se kam 1 `of` ya `ob` hai, to kam se kam 1 line print hoti hai."
+      },
+      "hints": [
+        "Har wo jagah likho jahan train badalti hai: front par jodna, back par jodna, front se hatana, back se hatana. Kaunsa container in 4 par tez hai?",
+        "Vector ya ArrayList sirf back par tez hain: front par insert har coach ko khiskata hai. C++ me deque<int> ya Java me ArrayDeque<Integer> use karo; chaaron 4 operations O(1) hain.",
+        "Har hatane se pehle khaali train check karo aur EMPTY print karo. Java me addFirst, addLast, pollFirst aur pollLast use karo; push addFirst hai, isliye pb ke liye galat call hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Ek seedhi list jisme har front join ya take-off saare coaches copy karke nayi list banata hai." },
+        { "name": "optimal", "summary": "Ek deque (C++ deque, Java ArrayDeque, Python collections.deque, ya haath se bana ring buffer) jisme dono ends par O(1) join aur take-off." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "3 joins ke baad train 2 4 6 hai. of front se 2 leta hai, ob back se 6 leta hai, agla ob 4 leta hai, aur aakhri ob ko koi coach nahi milta, to wo EMPTY print karta hai." },
+            { "explanation": "Pehla of khaali train dekhta hai. Phir 3 coaches front par judte hain, to train 30 20 10 hai aur back par sabse purana coach hai: ob pehle 10 aur phir 20 print karta hai." },
+            { "explanation": "Train 1 1000000000 hai. ob back coach 1000000000 leta hai, of front coach 1 leta hai, aur aakhri of ko train khaali milti hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "two-ended-dry-run",
+          "alt": "9 operations: pb 5, pf 3 aur pb 9 train 3 5 9 banate hain; of 3 print karta hai aur ob 9; pf 7 se 7 5 banta hai; ob 5 print karta hai, ob 7, aur aakhri ob EMPTY print karta hai.",
+          "data": {
+            "steps": {
+              "pf": { "caption": "pf: coach {x} front par juda. Train me {len(line)} coaches hain." },
+              "pb": { "caption": "pb: coach {x} back par juda. Train me {len(line)} coaches hain." },
+              "of": { "caption": "of: front coach hata. Print hua {out[-1]}; {len(line)} coaches bache." },
+              "ob": { "caption": "ob: back coach hata. Print hua {out[-1]}; {len(line)} coaches bache." }
+            },
+            "end": { "caption": "Print hua {join($out)}." },
+            "view": [{ "id": "line", "label": "train (front left me)" }, { "id": "out", "label": "ab tak print hua" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "pf x / pb x / of / ob, khaali train par take-off EMPTY print karta hai. C++ aur Java me kaunsa container, kaunse calls, aur kaunse 2 jaal?",
+        "back": "Dono ends badalte hain, to deque: C++ push_front, push_back, pop_front, pop_back; Java ArrayDeque addFirst, addLast, pollFirst, pollLast (khaali par null), sab O(1). Jaal: vector insert(begin()) har join par O(n) (TLE); Java push addFirst hai, addLast nahi."
+      }
+    }
+  }
+}

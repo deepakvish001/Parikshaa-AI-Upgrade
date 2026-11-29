@@ -1,0 +1,214 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "collapse-adjacent-repeats",
+  "version": 1,
+  "title": "The knitting pattern",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["arrays", "simulation"], "patterns": ["run-length", "one-pass"], "extra": ["vector-of-pairs", "back", "arraylist", "int-array-pair", "last-group"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own knitting story, statement, tests, solutions and editorial; grouping equal neighbours is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 11 }],
+  "statement": "Sushma knits woollen scarves in Shimla and sells the patterns to a craft magazine. A row of a scarf is `n` stitches, and each stitch has a colour code from 1 to 99. The magazine wants each row written short: every block of neighbouring stitches with the same colour is written once, with its length. A colour can appear again later in the row; that later block is a new block.\n\n**Print the colour of every block from left to right, and on the next line the length of every block.**",
+  "input_format": "The first line has one integer `n`, the number of stitches.\n\nThe second line has `n` integers: the colour codes of the stitches from left to right.",
+  "output_format": "Print 2 lines. The first line has the colour of each block, from left to right. The second line has the length of each block, in the same order. Numbers on a line are separated by spaces.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- every colour code `v` has `1 ≤ v ≤ 99`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "v", "type": "int", "min": 1, "max": 99 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every row splits into blocks, so there is always an answer.",
+    "multiple_answers": "A block ends exactly where the colour changes, so the blocks are unique.",
+    "output_when_empty": "There is at least 1 stitch, so there is at least 1 block and both lines have at least 1 number."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-forget-last.cpp" }, "expect": "WA", "why": "Saves the current block only when a different colour arrives. The last block never meets a different colour, so it is lost: the first sample prints 4 7 1 4 without the final 9." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-all-dups.java" }, "expect": "WA", "why": "Removes all repeats, not only neighbours: each colour is printed once at its first place with its total count. In the first sample the second block of 4 merges into the first, giving 4 7 1 9 and 5 2 1 2." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "10\n4 4 4 7 7 1 4 4 9 9\n", "expected": "4 7 1 4 9\n3 2 1 2 2\n", "explanation": "The blocks are 4 4 4, 7 7, 1, 4 4 and 9 9. Colour 4 appears in 2 blocks, because a 7 and a 1 stand between them, so it is written 2 times." },
+        { "input": "5\n6 6 6 6 6\n", "expected": "6\n5\n", "explanation": "Every stitch has colour 6, so the whole row is 1 block of length 5." },
+        { "input": "6\n1 2 1 2 1 2\n", "expected": "1 2 1 2 1 2\n1 1 1 1 1 1\n", "explanation": "No 2 neighbours share a colour, so every stitch is its own block of length 1 and the first line is the row itself." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n", "note": "1 stitch, the smallest colour" },
+        { "input": "1\n99\n", "note": "1 stitch, the largest colour" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n1 99\n", "note": "smallest and largest colour side by side" }
+      ],
+      "gen": "gen",
+      "args": [[101, 200000, "alt"], [102, 200000, "one"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n5 5\n", "note": "2 stitches, 1 block" },
+        { "input": "3\n5 5 6\n", "note": "the last block has length 1" },
+        { "input": "3\n6 5 5\n", "note": "the first block has length 1" },
+        { "input": "7\n3 3 8 8 8 3 3\n", "note": "the first colour comes back at the end" },
+        { "input": "4\n9 8 8 9\n", "note": "the outer colour is split by a middle block" },
+        { "input": "8\n1 1 2 2 1 1 2 2\n", "note": "2 colours in blocks of 2" },
+        { "input": "5\n10 10 1 1 10\n", "note": "a 2-digit colour comes back alone at the end" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "small"], [3, 10, "small"], [4, 12, "small"], [5, 15, "small"], [6, 20, "small"], [7, 25, "small"], [8, 30, "small"], [9, 1, "small"], [10, 40, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, "random"], [202, 200000, "runs"], [203, 199999, "few"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, "back"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n12 12 12 12\n", "note": "each line has 1 number" },
+        { "input": "6\n99 1 99 1 99 1\n", "note": "2-digit and 1-digit colours in turn" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Walk the row once from left to right. At every stitch there are only 2 cases: it has the same colour as the block you are building, or it starts a new block.",
+    "Keep the blocks in a vector of pairs (colour, length) in C++, or an ArrayList of int[2] in Java. Only the last block can grow, so look at back() only: same colour means back().second++, a new colour means push_back({v, 1}).",
+    "Neighbours only: a colour that comes back after another colour starts a new block. And make sure the last block is in your list too; if you save a block only when the colour changes, the last one is never saved."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(n)", "summary": "From the start of each block, walk right while the colour stays the same, write the colour and the distance walked, and jump to the first new colour. Correct and also linear, but the 2 nested loops make the end of the row easy to get wrong." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "1 loop and a vector of pairs (colour, length): if the list is not empty and back().first equals the colour, grow back().second; otherwise push_back({v, 1}). Every block, the last one included, is in the list when the loop ends." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "knitting-dry-run",
+      "kind": "dry-run",
+      "alt": "The row 2 2 5 5 5 2. Colour 2 starts a block, the next 2 grows it to 2. Colour 5 starts a new block that grows to 3. The last 2 starts a third block of length 1, because a 5 stands before it.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "6\n2 2 5 5 5 2\n" },
+        "watch": ["i", "v", "runs"],
+        "steps": {
+          "new": { "caption": "Colour {v} differs from the block before, so it starts block {len(runs)} with length 1.", "focus": { "layer": "runs", "at": "len(runs) - 1" } },
+          "grow": { "caption": "Colour {v} again: the last block grows to {runs[-1][1]}.", "focus": { "layer": "runs", "at": "len(runs) - 1" } }
+        },
+        "end": { "caption": "{len(runs)} blocks. Print every colour, then every length." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "v"] },
+          { "id": "runs", "layer": "array", "label": "blocks (colour, length)", "value": "runs" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Collapse each block of equal neighbours to (value, length), n ≤ 2 · 10^5. Which container, which 2 cases per item, and which 2 traps?",
+    "back": "vector<pair<int, int>> (Java ArrayList<int[]>). Per item: same as back().first → back().second++, else push_back({v, 1}). O(n). Traps: removing all repeats instead of neighbours only, and losing the last block when blocks are saved only on a change."
+  },
+  "related": ["drop-the-negatives", "erase-while-walking"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bunai ka pattern",
+      "statement": "Sushma Shimla me oon ke scarf bunti hai aur unke patterns ek craft magazine ko bechti hai. Scarf ki ek row `n` stitches ki hai, aur har stitch ka colour code 1 se 99 tak hai. Magazine chahti hai ki har row chhoti likhi jaaye: same colour wale padosi stitches ka har block ek baar likha jaaye, apni lambai ke saath. Koi colour row me baad me phir aa sakta hai; wo baad wala block naya block hai.\n\n**Har block ka colour left se right print karo, aur agli line me har block ki lambai.**",
+      "input_format": "Pehli line me ek integer `n`, stitches ki ginti.\n\nDoosri line me `n` integers: stitches ke colour codes left se right.",
+      "output_format": "2 lines print karo. Pehli line me har block ka colour, left se right. Doosri line me har block ki lambai, usi order me. Ek line ke numbers spaces se alag hain.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- har colour code `v` ke liye `1 ≤ v ≤ 99`",
+      "statement_rules": {
+        "no_answer": "Har row blocks me batti hai, isliye jawab hamesha hai.",
+        "multiple_answers": "Block theek wahan khatam hota hai jahan colour badalta hai, isliye blocks unique hain.",
+        "output_when_empty": "Kam se kam 1 stitch hai, isliye kam se kam 1 block hai aur dono lines me kam se kam 1 number hai."
+      },
+      "hints": [
+        "Row par left se right ek baar chalo. Har stitch par sirf 2 cases hain: uska colour us block jaisa hai jo tum bana rahe ho, ya wo naya block shuru karta hai.",
+        "Blocks ko C++ me pairs (colour, lambai) ke vector me rakho, ya Java me int[2] ki ArrayList me. Sirf aakhri block badh sakta hai, to sirf back() dekho: same colour matlab back().second++, naya colour matlab push_back({v, 1}).",
+        "Sirf padosi: jo colour kisi doosre colour ke baad wapas aata hai wo naya block shuru karta hai. Aur pakka karo ki aakhri block bhi tumhari list me hai; agar tum block sirf colour badalne par save karte ho, to aakhri wala kabhi save nahi hota."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har block ki shuruat se right chalo jab tak colour same rahe, colour aur chali hui doori likho, aur pehle naye colour par koodo. Sahi aur linear bhi, par 2 nested loops row ka end galat karna aasaan bana dete hain." },
+        { "name": "optimal", "summary": "1 loop aur pairs (colour, lambai) ka vector: agar list khaali nahi aur back().first colour ke barabar hai, to back().second badhao; warna push_back({v, 1}). Loop khatam hone par har block, aakhri samet, list me hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Blocks hain 4 4 4, 7 7, 1, 4 4 aur 9 9. Colour 4 2 blocks me aata hai, kyunki unke beech ek 7 aur ek 1 khade hain, isliye wo 2 baar likha jaata hai." },
+            { "explanation": "Har stitch ka colour 6 hai, to poori row lambai 5 ka 1 block hai." },
+            { "explanation": "Koi 2 padosi colour share nahi karte, to har stitch lambai 1 ka apna block hai aur pehli line khud row hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "knitting-dry-run",
+          "alt": "Row 2 2 5 5 5 2. Colour 2 ek block shuru karta hai, agla 2 use 2 tak badhata hai. Colour 5 naya block shuru karta hai jo 3 tak badhta hai. Aakhri 2 lambai 1 ka teesra block shuru karta hai, kyunki uske pehle 5 khada hai.",
+          "data": {
+            "steps": {
+              "new": { "caption": "Colour {v} pichhle block se alag hai, to wo block {len(runs)} lambai 1 ke saath shuru karta hai." },
+              "grow": { "caption": "Colour {v} phir se: aakhri block {runs[-1][1]} tak badhta hai." }
+            },
+            "end": { "caption": "{len(runs)} blocks. Har colour print karo, phir har lambai." },
+            "view": [{ "id": "runs", "label": "blocks (colour, lambai)" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Barabar padosiyon ke har block ko (value, lambai) me badlo, n ≤ 2 · 10^5. Kaunsa container, har item ke 2 cases kaunse, aur kaunse 2 jaal?",
+        "back": "vector<pair<int, int>> (Java ArrayList<int[]>). Har item: back().first jaisa → back().second++, warna push_back({v, 1}). O(n). Jaal: sirf padosiyon ki jagah saare repeats hatana, aur jab blocks sirf badlaav par save hon to aakhri block kho dena."
+      }
+    }
+  }
+}

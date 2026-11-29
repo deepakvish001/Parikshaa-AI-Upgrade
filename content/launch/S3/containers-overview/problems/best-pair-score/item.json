@@ -1,0 +1,221 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "best-pair-score",
+  "version": 1,
+  "title": "Best pair score",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "strings"], "patterns": ["linear-scan", "running-best"], "extra": ["pair", "record", "tie-break", "lexicographic-order"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own para-club quiz story, statement, tests, solutions and editorial; comparing pairs field by field is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 3 }],
+  "statement": "The para club in Salt Lake, Kolkata holds a quiz night during Durga Puja. Every team gets a score, and a wrong answer on a bonus question takes points away, so a score can be negative. The result sheet lists each team's name and score, in no special order, and a team can even appear on it 2 times.\n\nThe trophy goes to 1 team. **Print the name and score of the team with the highest score; if several teams share the highest score, print the one whose name comes first in dictionary order.**",
+  "input_format": "The first line has one integer `n`, the number of lines on the result sheet.\n\nEach of the next `n` lines has a name and an integer `score`, separated by a space.",
+  "output_format": "Print one line: the winner's name and score, separated by a space.",
+  "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- every name has 1 to 8 lowercase English letters\n- `−10^9 ≤ score ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 50000 },
+    { "name": "name", "type": "string", "min": 1, "max": 8, "note": "length; lowercase letters a-z only" },
+    { "name": "score", "type": "int", "min": -1000000000, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "There is always at least 1 line, so there is always a winner.",
+    "multiple_answers": "Exactly one answer: the highest score first, and on a tie the smallest name in dictionary order; 2 equal lines print the same thing.",
+    "output_when_empty": "The output is always one real line from the sheet, even when every score is negative."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-ge-last.cpp" }, "expect": "WA", "why": "Takes a line whenever score >= best score, so on a tie the team read last wins whatever its name: meena 72, arjun 90, zoya 90 gives zoya." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-name-first.java" }, "expect": "WA", "why": "Compares names first and scores only on equal names, like a pair<string, int>; it prints the smallest name, abha 3, instead of the highest score." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-zero-start.py" }, "expect": "WA", "why": "Starts from a made-up best (\"\", 0); when no score is above 0, nothing replaces it and it prints an empty name with 0." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5\nmeena 72\narjun 90\nzoya 90\ndev 65\nbina 88\n", "expected": "arjun 90\n", "explanation": "The highest score is 90. arjun and zoya both have it, and arjun comes before zoya in dictionary order, so arjun wins." },
+        { "input": "3\nrohit -5\nsunita -5\nanil -7\n", "expected": "rohit -5\n", "explanation": "Every score is negative. The highest is -5, shared by rohit and sunita, and rohit is the smaller name. The winner is a real team even though nobody scored above 0." },
+        { "input": "4\nneel 100\nabha 3\nneel 100\nkiran 99\n", "expected": "neel 100\n", "explanation": "abha has the smallest name, but the score decides first: neel has 100, the most. neel is on the sheet 2 times with the same score, which changes nothing." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\na 0\n", "note": "one team with score 0" },
+        { "input": "1\nabcdefgh -1000000000\n", "note": "one team, longest name, lowest score" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\nz 1000000000\na -1000000000\n", "note": "highest and lowest score" },
+        { "input": "2\naaaaaaaa 1000000000\naaaaaaa 1000000000\n", "note": "tie at the highest score; the shorter name is a prefix" }
+      ],
+      "gen": "gen",
+      "args": [[101, 50000, "random"], [102, 50000, "negative"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\nb 5\nab 5\nabc 5\n", "note": "a prefix is smaller than the longer name" },
+        { "input": "4\nkiran 10\nkiran 10\nkiran 10\nkiran 10\n", "note": "the same line 4 times" },
+        { "input": "4\nd 1\nc 2\nb 3\na 4\n", "note": "the winner is the last line" },
+        { "input": "3\nmohan 0\nlata -1\nravi 0\n", "note": "the top score is exactly 0" },
+        { "input": "5\nzeb 7\nyug 7\nxen 7\nwil 7\nvan 7\n", "note": "tied names in falling order: the smallest is read last" },
+        { "input": "5\nvan 7\nwil 7\nxen 7\nyug 7\nzeb 7\n", "note": "tied names in rising order: the smallest is read first" },
+        { "input": "3\naa -1000000000\nab -999999999\nac -1000000000\n", "note": "scores near the lowest value" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "random"], [2, 8, "tie"], [3, 10, "negative"], [4, 6, "prefix"], [5, 12, "rising"], [6, 9, "tie"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 50000, "random"], [202, 50000, "tie"], [203, 50000, "rising"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 50000, "negative"], [302, 50000, "prefix"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\nabcdefgh -999999999\nzz -1000000000\n", "note": "the longest possible output line" },
+        { "input": "1\nq 7\n", "note": "a 1-letter name" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "There are 2 rules, and the score is checked first. The name only matters when 2 scores are equal.",
+    "A C++ pair compares .first, and .second only on a tie. Build the key {-score, name}: the smallest key is the highest score with the smallest name.",
+    "Keep the best key so far, starting from the first real line, and replace it only when key < best. In Java, write a beats() method on a record that uses compareTo for the names."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n log n)", "space": "O(n)", "summary": "Sort every line by score from high to low and by name on equal scores, then print the first line." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1)", "summary": "One pass with key = pair {-score, name} (a record with beats() in Java); keep the smallest key, starting from the first line." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "best-pair-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: meena 72 starts as the best, arjun 90 replaces her, zoya 90 ties with arjun but has a larger name and does not replace him, dev and bina score less, and arjun 90 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["name", "score", "best_name", "best_score", "out"],
+        "steps": {
+          "first": { "caption": "The first line starts as the best: {best_name} with {best_score}.", "focus": { "layer": "vars", "at": "best_name" } },
+          "read": { "caption": "Next line: {name} with {score}. Its key is ({-score}, {name}); the best is {best_name} with {best_score}.", "focus": { "layer": "vars", "at": "score" } },
+          "take": { "caption": "key < best, so {best_name} with {best_score} is the new best.", "focus": { "layer": "vars", "at": "best_name" } },
+          "answer": { "caption": "Every line is read. The winner is {out[-1]}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["name", "score", "best_name", "best_score"] },
+          { "id": "out", "layer": "array", "label": "printed line", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Highest score wins, smallest name breaks a tie, scores can be negative. Which key, which comparison, and how in Java?",
+    "back": "Key = pair {-score, name}; keep the smallest key, starting from the first real line (a pair compares .first, then .second). Java has no pair order: a record with beats() that checks score, then name.compareTo. Traps: name first in the pair, >= on scores, a made-up start of 0."
+  },
+  "related": ["sort-pairs-by-second", "three-key-ranking"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse achha pair score",
+      "statement": "Kolkata ke Salt Lake ka para club Durga Puja me ek quiz night karta hai. Har team ko score milta hai, aur bonus sawaal par galat jawab points kaat leta hai, isliye score negative bhi ho sakta hai. Result sheet me har team ka naam aur score likha hai, kisi khaas order me nahi, aur ek team us par 2 baar bhi aa sakti hai.\n\nTrophy 1 team ko milti hai. **Sabse uche score wali team ka naam aur score print karo; agar kai teams ka sabse uncha score barabar hai, to wo print karo jiska naam dictionary order me pehle aata hai.**",
+      "input_format": "Pehli line me ek integer `n`, result sheet ki lines ki ginti.\n\nAgli `n` lines me har line me ek naam aur ek integer `score`, space se alag.",
+      "output_format": "Ek line print karo: winner ka naam aur score, space se alag.",
+      "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- har naam me 1 se 8 chhote angrezi letters\n- `−10^9 ≤ score ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Kam se kam 1 line hamesha hai, isliye winner hamesha hai.",
+        "multiple_answers": "Theek ek jawab: pehle sabse uncha score, aur tie par dictionary order me sabse chhota naam; 2 barabar lines ek hi cheez print karti hain.",
+        "output_when_empty": "Output hamesha sheet ki ek asli line hai, tab bhi jab har score negative ho."
+      },
+      "hints": [
+        "2 rules hain, aur score pehle check hota hai. Naam sirf tab maayne rakhta hai jab 2 scores barabar hon.",
+        "C++ pair .first compare karta hai, aur .second sirf tie par. Key {-score, name} banao: sabse chhoti key sabse uncha score aur sabse chhota naam hai.",
+        "Ab tak ki best key rakho, pehli asli line se shuru karke, aur use tabhi badlo jab key < best. Java me record par ek beats() method likho jo naamon ke liye compareTo use kare."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har line ko score ke hisaab se uche se neeche aur barabar score par naam se sort karo, phir pehli line print karo." },
+        { "name": "optimal", "summary": "key = pair {-score, name} ke saath ek pass (Java me beats() wala record); pehli line se shuru karke sabse chhoti key rakho." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Sabse uncha score 90 hai. arjun aur zoya dono ke paas hai, aur dictionary order me arjun zoya se pehle aata hai, isliye arjun jeet-ta hai." },
+            { "explanation": "Har score negative hai. Sabse uncha -5 hai, jo rohit aur sunita ka hai, aur rohit chhota naam hai. Winner ek asli team hai, chahe kisi ka score 0 se upar nahi." },
+            { "explanation": "abha ka naam sabse chhota hai, par pehle score faisla karta hai: neel ke 100 hain, sabse zyada. neel sheet par 2 baar ek hi score ke saath hai, jisse kuch nahi badalta." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "best-pair-dry-run",
+          "alt": "Pehla sample: meena 72 best se shuru hoti hai, arjun 90 uski jagah leta hai, zoya 90 arjun ke barabar hai par uska naam bada hai aur wo jagah nahi leti, dev aur bina ke score kam hain, aur arjun 90 print hota hai.",
+          "data": {
+            "steps": {
+              "first": { "caption": "Pehli line best se shuru hoti hai: {best_name}, score {best_score}." },
+              "read": { "caption": "Agli line: {name}, score {score}. Iski key ({-score}, {name}) hai; best hai {best_name}, score {best_score}." },
+              "take": { "caption": "key < best, to {best_name}, score {best_score} naya best hai." },
+              "answer": { "caption": "Saari lines padh li. Winner hai {out[-1]}." }
+            },
+            "end": { "caption": "Print hua {join($out)}." },
+            "view": [{ "id": "out", "label": "print hui line" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Sabse uncha score jeet-ta hai, sabse chhota naam tie todta hai, score negative ho sakte hain. Kaunsi key, kaunsa comparison, aur Java me kaise?",
+        "back": "Key = pair {-score, name}; pehli asli line se shuru karke sabse chhoti key rakho (pair .first, phir .second compare karta hai). Java me pair order nahi: beats() wala record jo score, phir name.compareTo check kare. Jaal: pair me naam pehle, scores par >=, 0 se banawati shuruaat."
+      }
+    }
+  }
+}
