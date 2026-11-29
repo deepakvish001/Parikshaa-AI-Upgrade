@@ -1,0 +1,8 @@
+- **while:** jab tak condition sach hai, dohraao. Jab ginti pata na ho tab use karo. Andar kuch badalna chahiye.
+- **for:** start, condition, step ek line me. Jab ginti pata ho tab use karo. `for (int i = 1; i <= n; i++)` n baar chalta hai.
+- **Tracing aur off-by-one:** har pass ki ek table row; pehla, aakhri aur ginti jaancho. `<` banaam `<=` aam bug hai.
+- **Digits:** `n % 10` aakhri digit deta hai, `n / 10` use hata deta hai, `while (n > 0)` sab par chalta hai. Baad me n chahiye to copy rakho.
+- **break, continue, do-while:** `break` loop se nikalta hai, `continue` agle pass par jaata hai, `do-while` kam se kam ek baar chalta hai.
+- **Nested loops:** outer ke har pass par inner loop poora chalta hai. Rows bahar, columns andar.
+- **Patterns:** row i kya chhaapti hai uska formula dhundho, phir har row newline se khatam karo.
+- **Kai test cases:** T padho, T baar loop karo, andar sab reset karo, har jawab chhapo.

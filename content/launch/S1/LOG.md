@@ -2,7 +2,7 @@
 
 **Status (29 Nov 2026, 14:50 UTC, paused for the usage limit; resumes after 18:00 UTC):**
 - Chapters done (lesson + all problems, validator PASS, parity 0 errors): 6–20, so 15 / 19 S1 chapters.
-- Problems: 219 / 285. Lessons validated for chapters 6–23 (18 / 19); the chapter 24 lesson is written and being fixed.
+- Problems: 219 / 285. Lessons validated for all 19 chapters (6–24).
 - CI note: the PR's `deploy` check fails from c56ca16 on, because Vercel's free plan allows 100 deployments a day and the frequent work-in-progress pushes used them up. It is not a content error. From now on, push once per finished chapter.
 - Next: problems for chapters 14–20, then lessons and problems for 21–24.
 - Owner to review: lessons under their word target (overflow, if-else, logical, else-if, dohraao-decisions); four L1 editorials under 2,500 words (but above the 2,125 minimum); the runner reporting signal crashes (SIGFPE, SIGABRT) as WA, not RE (see the notes below).
@@ -29,7 +29,7 @@
 | 21 | `nested-loops` | ✅ ~2,760 words (lessonlib count, over the 1,800 target; prose ~2,150), 7 MCQ, 5 examples, stop-both-loops dry run, 2 hands-on | 0 / 18 | lesson PASS | 0 | Trim later if the target is a ceiling |
 | 22 | `pattern-printing` | ✅ ~2,300 words (lessonlib count, over the 1,800 target), 6 MCQ, 5 examples, pyramid dry run, 2 hands-on (right-aligned triangle) | 0 / 20 | lesson PASS | 0 | Hands-on starter fails only on leading spaces: needs a runner that keeps them |
 | 23 | `multiple-test-cases` | ✅ ~1,860 words (lessonlib count, target 1,700), 6 MCQ, 4 examples, reset-per-case dry run, 2 hands-on | 0 / 12 | lesson PASS | 0 | Java output uses `println` as the json's java_notes say (big output is in S2) |
-| 24 | `dohraao-loops` | 🟡 ~1,450 words (target 1,300), 6 MCQ, 4 mixed examples, savings dry run | 0 / 16 | lesson being fixed (too many code blocks in one section) | 0 | |
+| 24 | `dohraao-loops` | ✅ ~1,450 words (target 1,300), 6 MCQ, 4 mixed examples (one in the patterns section: max 6 code blocks per section), savings dry run | 0 / 16 | lesson PASS | 0 | The practice section says 16 problems (12 + 4 stretch); keep it true when the problems are written |
 
 ## Notes for reviewers
 
