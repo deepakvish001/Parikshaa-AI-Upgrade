@@ -2,7 +2,8 @@ import java.io.*;
 
 public class Main {
     // Bug: StreamTokenizer stores every number as a double, which has only 53 bits of precision.
-    // 999999999999999999 becomes 10^18, so the answer for it is 1 too large.
+    // A value near 10^18 comes back as a nearby but different number, so its answer is wrong
+    // (999999999999999999 prints 466666666666666726 instead of 466666666666666666).
     public static void main(String[] args) throws IOException {
         StreamTokenizer in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
         in.nextToken();
