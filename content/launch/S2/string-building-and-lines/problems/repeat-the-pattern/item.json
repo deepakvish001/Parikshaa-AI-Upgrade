@@ -1,0 +1,209 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "repeat-the-pattern",
+  "version": 1,
+  "title": "Repeat the pattern",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["strings"], "patterns": ["build-new-string", "separator-between-items"], "extra": ["string-builder", "big-output", "off-by-one"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Diwali art club story, statement, tests, solutions and editorial; repeating a word with a separator is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Strings and characters", "position": 52 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of requests.\n\nEach of the next `t` lines has a word `w` and an integer `k`, separated by one space.",
+  "output_format": "Print `t` lines. Line `q` is the border for request `q`: `k` copies of `w` with one `-` between two copies, and no `-` at the start or the end.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `w` has 1 to 10 small English letters (`a`-`z`)\n- `1 ≤ k ≤ 10^5`\n- the sum of `k · (length of w + 1)` over all requests is at most `8·10^5`, so the whole output has at most `8·10^5` characters",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "length of w", "type": "int", "min": 1, "max": 10, "note": "small letters a-z only" },
+    { "name": "k", "type": "int", "min": 1, "max": 100000 },
+    { "name": "sum of k * (length of w + 1)", "type": "int", "min": 2, "max": 800000, "note": "the total size of the output" }
+  ],
+  "statement_rules": {
+    "output_when_empty": "k is at least 1, so every border has at least one copy of w. With k = 1 the border is just w, with no dash."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-dash-after-last.py" }, "expect": "WA", "why": "Adds \"-\" after every copy, the last one too, so every border ends with a dash." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-one-copy-short.java" }, "expect": "WA", "why": "Loops while j < k - 1, counting dashes instead of copies, so it prints k - 1 copies and an empty line for k = 1." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-dash-first.cpp" }, "expect": "WA", "why": "Adds '-' before every copy, the first one too, so every border starts with a dash." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "budget", "wmax", "kmax", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\nchai 3\nla 1\nab 2\n", "expected": "chai-chai-chai\nla\nab-ab\n", "explanation": "Three copies of chai need two dashes. One copy of la needs no dash at all. Two copies of ab need one dash in the middle." },
+        { "input": "2\nx 4\nbadminton 2\n", "expected": "x-x-x-x\nbadminton-badminton\n", "explanation": "Four copies of x give 4 letters and 3 dashes, 7 characters in all. The long word badminton twice has one dash between the copies and none at the ends." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\na 1\n", "note": "one letter, one copy" },
+        { "input": "1\nz 2\n", "note": "the smallest border with a dash" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nrangoli 100000\n", "note": "the largest k, a line of 799999 characters" },
+        { "input": "1\nabcdefghij 72727\n", "note": "the longest word with the largest k that fits" }
+      ],
+      "gen": "gen",
+      "args": [[101, 10000, 800000, 10, 100000, "big"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\ndiya 1\nphool 1\nm 1\n", "note": "k = 1 on every line: no dash at all" },
+        { "input": "2\naaa 3\na 5\n", "note": "repeated letters inside and across copies" },
+        { "input": "1\nshubhdeepa 3\n", "note": "ten-letter word" },
+        { "input": "4\nab 1\nab 2\nab 3\nab 4\n", "note": "same word, k growing by one" },
+        { "input": "2\nq 10\nzz 1\n", "note": "one-letter word many times, then a single copy" },
+        { "input": "1\nmela 100\n", "note": "a hundred copies" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 200, 4, 6], [2, 8, 400, 10, 10], [3, 6, 100, 1, 8], [4, 10, 500, 5, 3, "one"], [5, 7, 700, 6, 20], [6, 9, 900, 3, 15, "big"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 50, 800000, 10, 100000], [202, 10000, 800000, 10, 100000], [203, 8, 800000, 3, 100000, "big"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 10000, 800000, 10, 100000, "one"], [302, 10000, 40000, 2, 2]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nq 1\n", "note": "the shortest output: one letter" },
+        { "input": "2\nab 1\nrangoli 99999\n", "note": "a two-letter line next to a line of almost 800000 characters" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "With k copies, how many dashes are there? Try k = 1, 2 and 3 on paper.",
+    "There are k - 1 dashes, one between each pair of neighbouring copies. Put the dash before every copy except the first one.",
+    "Loop j from 0 to k - 1: if j > 0 add '-', then add w. The loop counts copies, so it runs k times. Use += in C++ and a StringBuilder in Java."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(output length)", "space": "O(k) strings", "summary": "Put k copies of w in a list and join the list with \"-\". Correct, but it keeps k separate strings in memory first, and in C++ or Java you still have to write the join yourself." },
+    { "name": "optimal", "time": "O(output length)", "space": "O(length of one border)", "summary": "Build the border in one pass: for copy j, add '-' if j > 0, then add w. Each character is written once with += in C++ or a StringBuilder in Java." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "repeat-pattern-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, copy by copy: r grows chai, chai-chai, chai-chai-chai and is printed; la is printed alone; then ab and ab-ab, with a dash only before the second copy.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["w", "k", "j", "r", "answer", "out"],
+        "steps": {
+          "copy": { "caption": "Copy {j + 1} of {k}: now r = {r}.", "focus": { "layer": "vars", "at": "'r'" } },
+          "print": { "caption": "repeatPattern returned {answer}, and {answer} is printed.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["w", "k", "j", "r", "answer"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "k copies of a word with one dash between copies: how many dashes, where do they go, and what does the loop count?",
+    "back": "k copies need k - 1 dashes. Loop j = 0 .. k - 1 (it counts copies): if j > 0 add '-', then add w. Build with += in C++ or a StringBuilder in Java. O(output length). Traps: a dash after the last copy, and j < k - 1 giving one copy too few."
+  },
+  "related": ["join-with-commas", "build-the-staircase", "zigzag-merge"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pattern dohrao",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: requests ki ginti.\n\nAgli `t` lines me har line par ek word `w` aur ek integer `k`, ek space se alag.",
+      "output_format": "`t` lines print karo. Line `q` me request `q` ka border: `w` ki `k` copies, do copies ke beech ek `-`, aur shuru ya aakhir me koi `-` nahi.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `w` me 1 se 10 small English letters (`a`-`z`) hain\n- `1 ≤ k ≤ 10^5`\n- saari requests par `k · (length of w + 1)` ka jod zyada se zyada `8·10^5` hai, to poore output me zyada se zyada `8·10^5` characters hain",
+      "statement_rules": {
+        "output_when_empty": "k kam se kam 1 hai, to har border me w ki kam se kam ek copy hai. k = 1 par border bas w hai, bina dash."
+      },
+      "hints": [
+        "k copies me kitne dash hain? Kaagaz par k = 1, 2 aur 3 aazmao.",
+        "k - 1 dash hain, har do padosi copies ke beech ek. Pehli copy ko chhodkar har copy se pehle dash lagao.",
+        "j ko 0 se k - 1 tak chalao: agar j > 0 to '-' jodo, phir w jodo. Loop copies ginta hai, to k baar chalta hai. C++ me += aur Java me StringBuilder lo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "w ki k copies ek list me daalo aur list ko \"-\" se jodo. Sahi hai, par pehle k alag strings memory me rakhta hai, aur C++ ya Java me join tumhe khud likhna padta hai." },
+        { "name": "optimal", "summary": "Border ek pass me banao: copy j ke liye, agar j > 0 to '-' jodo, phir w jodo. C++ me += ya Java me StringBuilder se har character ek baar likha jaata hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "chai ki teen copies me do dash chahiye. la ki ek copy me koi dash nahi. ab ki do copies me beech me ek dash." },
+            { "explanation": "x ki chaar copies se 4 letters aur 3 dash bante hain, kul 7 characters. Lamba word badminton do baar, copies ke beech ek dash aur kinaron par koi nahi." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "repeat-pattern-dry-run",
+          "alt": "Pehla sample, copy-dar-copy: r badhta hai chai, chai-chai, chai-chai-chai aur print hota hai; la akela print hota hai; phir ab aur ab-ab, dash sirf doosri copy se pehle.",
+          "data": {
+            "steps": {
+              "copy": { "caption": "{k} me se copy {j + 1}: ab r = {r}." },
+              "print": { "caption": "repeatPattern ne {answer} lautaya, aur {answer} print hua." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek word ki k copies, copies ke beech ek dash: kitne dash, kahan jaate hain, aur loop kya ginta hai?",
+        "back": "k copies me k - 1 dash. Loop j = 0 .. k - 1 (copies ginta hai): agar j > 0 to '-' jodo, phir w. C++ me += ya Java me StringBuilder se banao. O(output length). Jaal: aakhri copy ke baad dash, aur j < k - 1 se ek copy kam."
+      }
+    }
+  }
+}
