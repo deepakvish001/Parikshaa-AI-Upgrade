@@ -1,0 +1,212 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "next-prime-bus-pass",
+  "version": 1,
+  "title": "Next prime bus pass",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["functions", "math", "primes"], "patterns": ["helper-function", "trial-division", "search-upward"], "extra": ["square-root-bound", "zero-and-one"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own bus depot story, statement, tests, solutions and editorial; checking primes up to the square root is a standard idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Functions: build your own tools", "position": 28 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of students.\n\nEach of the next `t` lines has one integer `n`: the pass number that student asks for.",
+  "output_format": "Print `t` lines. Line `k` is the smallest prime number that is greater than or equal to the `n` of student `k`.",
+  "constraints": "- `1 ≤ t ≤ 10`\n- `0 ≤ n ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10 },
+    { "name": "n", "type": "int", "min": 0, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "ties": "If n itself is prime, the answer is n itself, not the prime after it.",
+    "output_when_empty": "There is always at least one student, and every n has an answer: there is always a prime at or above n. For n = 0 and n = 1 the answer is 2."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-starts-after-n.py" }, "expect": "WA", "why": "Starts the search at n + 1, so when n is already prime (29) it prints the next prime (31) instead of n." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-one-is-prime.cpp" }, "expect": "WA", "why": "isPrime has no 'n < 2' check, so 0 and 1 count as prime and the answers for them come out as 0 and 1 instead of 2." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-slow-isprime.java" }, "expect": "TLE", "why": "isPrime tries every divisor up to n - 1, about 10^9 steps for one prime near 10^9, so ten such numbers are far too slow." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n1\n14\n29\n", "expected": "2\n17\n29\n", "explanation": "1 is not prime, and the first prime after it is 2. 14, 15 and 16 are not prime, so 14 gets 17. 29 is already prime, so 29 gets 29 itself." },
+        { "input": "4\n0\n2\n90\n1000000000\n", "expected": "2\n2\n97\n1000000007\n", "explanation": "0 gets 2. 2 is prime, so it stays 2. From 90 we must walk to 97, because 91 = 7 × 13 is not prime. The smallest prime at or above 1000000000 is 1000000007, which is bigger than 10^9." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "smallest n" },
+        { "input": "1\n1\n", "note": "one is not prime" },
+        { "input": "1\n2\n", "note": "the smallest prime asks for itself" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1000000000\n", "note": "largest n, answer goes past 10^9" },
+        { "input": "3\n999999937\n999999938\n999999930\n", "note": "the largest prime below 10^9, the number after it, and a number just below it" }
+      ],
+      "gen": "gen",
+      "args": [[101, 10, 999990000, 1000000000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n0\n1\n2\n", "note": "zero, one and two" },
+        { "input": "4\n3\n4\n5\n6\n", "note": "small numbers, prime and not prime" },
+        { "input": "6\n4\n9\n25\n49\n994009\n999002449\n", "note": "squares of primes: isPrime must try i with i * i == n" },
+        { "input": "4\n999999883\n999999893\n999999929\n999999937\n", "note": "four large primes: each must print itself" },
+        { "input": "2\n436273010\n436273009\n", "note": "the start of a long gap between primes, and the prime before it" },
+        { "input": "4\n90\n114\n524\n888\n", "note": "numbers that walk past several composites" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 0, 10], [2, 10, 0, 100], [3, 10, 2, 100, "prime"], [4, 10, 2, 1000, "after"], [5, 8, 0, 5], [6, 10, 100, 10000], [7, 10, 1000, 100000, "prime"], [8, 10, 1, 1000000], [9, 6, 0, 3], [10, 10, 10000, 1000000, "after"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 10, 1, 1000000000], [202, 10, 900000000, 1000000000, "prime"], [203, 10, 100000000, 1000000000, "after"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        { "input": "10\n999999937\n999999929\n999999893\n999999883\n999999937\n999999929\n999999893\n999999883\n999999937\n999999929\n", "note": "ten large primes: the slow isPrime takes about 10^10 steps, and starting after n prints the wrong prime" }
+      ],
+      "gen": "gen",
+      "args": [[301, 10, 999000000, 1000000000, "prime"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n0\n999999938\n1000000000\n", "note": "the smallest answer 2 and the largest answer 1000000007" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Split the job in two. First write isPrime(n) that only answers yes or no. Then nextPrime(n) can ask isPrime about n, n + 1, n + 2, ... until it hears yes.",
+    "Start the search at n itself, not at n + 1: if n is prime, n is the answer. And isPrime must say no for 0 and 1.",
+    "Inside isPrime, try divisors i = 2, 3, 4, ... only while i * i <= n. For n near 10^9 that is about 31,623 steps, not 10^9. Primes are close together, so nextPrime calls isPrime only a few hundred times at most."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(g · n) per student, g = numbers walked", "space": "O(1) extra", "summary": "Walk candidate = n, n + 1, ... and test each with a loop over every divisor from 2 to candidate - 1. Correct, but one prime near 10^9 already needs about 10^9 steps." },
+    { "name": "optimal", "time": "O(g · √n) per student, g ≤ 300 here", "space": "O(1) extra", "summary": "isPrime(n) returns false for n < 2 and tries i only while i * i <= n, because every divisor pair has one member at most √n. nextPrime(n) starts at n and calls isPrime until it says yes." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "next-prime-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, student by student: nextPrime asks isPrime about 1 and 2 and returns 2; about 14, 15, 16 and 17 and returns 17; about 29 and returns 29 at once.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["n", "candidate", "found", "answer", "out"],
+        "steps": {
+          "try": { "caption": "isPrime({candidate}) said {found}.", "focus": { "layer": "vars", "at": "'candidate'" } },
+          "print": { "caption": "nextPrime({n}) returned {answer}, and {answer} is printed.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["n", "candidate", "found", "answer"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Smallest prime that is at least n (n up to 10^9): which two functions, which loop bound, and which two traps?",
+    "back": "isPrime(n): false if n < 2, else try i while i * i <= n (about 31,623 steps). nextPrime(n): candidate = n, call isPrime until true. Gaps are short (under 300 here). Traps: starting at n + 1 (a prime n must print itself) and calling 0 or 1 prime."
+  },
+  "related": ["prime-locker-check", "primes-in-range", "three-divisor-numbers"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Agla prime bus pass",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: students ki ginti.\n\nAgli `t` lines me har line par ek integer `n`: wo pass number jo us student ne maanga.",
+      "output_format": "`t` lines print karo. Line `k` me wo sabse chhota prime number jo student `k` ke `n` ke barabar ya usse bada ho.",
+      "constraints": "- `1 ≤ t ≤ 10`\n- `0 ≤ n ≤ 10^9`",
+      "statement_rules": {
+        "ties": "Agar n khud prime hai, to jawab n hi hai, uske baad wala prime nahi.",
+        "output_when_empty": "Kam se kam ek student hamesha hota hai, aur har n ka jawab hota hai: n par ya usse upar ek prime hamesha milta hai. n = 0 aur n = 1 ke liye jawab 2 hai."
+      },
+      "hints": [
+        "Kaam ko do hisson me todo. Pehle isPrime(n) likho jo sirf haan ya nahi bataye. Phir nextPrime(n) isPrime se n, n + 1, n + 2, ... ke baare me poochh sakta hai, jab tak haan na mile.",
+        "Search n se hi shuru karo, n + 1 se nahi: agar n prime hai, to jawab n hai. Aur isPrime ko 0 aur 1 ke liye nahi bolna chahiye.",
+        "isPrime ke andar divisors i = 2, 3, 4, ... sirf tab tak try karo jab tak i * i <= n. 10^9 ke paas n ke liye ye lagbhag 31,623 steps hain, 10^9 nahi. Primes paas-paas hote hain, isliye nextPrime isPrime ko zyada se zyada kuch sau baar hi bulata hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "candidate = n, n + 1, ... par chalo aur har ek ko 2 se candidate - 1 tak har divisor wale loop se jaancho. Sahi hai, par 10^9 ke paas ek prime ke liye hi lagbhag 10^9 steps lagte hain." },
+        { "name": "optimal", "summary": "isPrime(n) n < 2 par false lautata hai aur i ko sirf tab tak try karta hai jab tak i * i <= n, kyunki har divisor pair me ek sadasya zyada se zyada √n hota hai. nextPrime(n) n se shuru karta hai aur isPrime ko tab tak bulata hai jab tak wo haan na kahe." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "1 prime nahi hai, aur uske baad pehla prime 2 hai. 14, 15 aur 16 prime nahi hain, isliye 14 ko 17 milta hai. 29 pehle se prime hai, isliye 29 ko 29 hi milta hai." },
+            { "explanation": "0 ko 2 milta hai. 2 prime hai, isliye 2 hi rehta hai. 90 se 97 tak chalna padta hai, kyunki 91 = 7 × 13 prime nahi hai. 1000000000 ya usse upar sabse chhota prime 1000000007 hai, jo 10^9 se bada hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "next-prime-dry-run",
+          "alt": "Pehla sample, student-dar-student: nextPrime isPrime se 1 aur 2 ke baare me poochhta hai aur 2 lautata hai; 14, 15, 16 aur 17 ke baare me poochh kar 17 lautata hai; 29 par turant 29 lautata hai.",
+          "data": {
+            "steps": {
+              "try": { "caption": "isPrime({candidate}) ne kaha {found}." },
+              "print": { "caption": "nextPrime({n}) ne {answer} lautaya, aur {answer} print hua." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Sabse chhota prime jo kam se kam n ho (n 10^9 tak): kaunse do functions, kaunsi loop seema, aur kaunse do jaal?",
+        "back": "isPrime(n): n < 2 par false, warna i ko tab tak try karo jab tak i * i <= n (lagbhag 31,623 steps). nextPrime(n): candidate = n, isPrime ko true milne tak bulao. Gaps chhote hain (yahan 300 se kam). Jaal: n + 1 se shuru karna (prime n ko khud print hona chahiye) aur 0 ya 1 ko prime maanna."
+      }
+    }
+  }
+}

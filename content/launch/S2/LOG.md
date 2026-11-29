@@ -2,8 +2,8 @@
 
 ## Status (top; updated whenever the lane stops)
 
-- Chapters done: 1 of 21 (functions-basics); lessons of chapters 26-27 also written and PASS
-- Problems done: 26 of 313
+- Chapters done: 2 of 21 (functions-basics, math-with-functions); lessons of chapters 27-31 also written and PASS
+- Problems done: 30 of 313
 - Validator: see the chapter rows below
 - For the owner to review: see "Owner review" at the bottom
 
@@ -53,7 +53,7 @@
 | # | Chapter | Lesson | Problems done / target | Validator | Notes |
 |---|---|---|---|---|---|
 | 25 | functions-basics | written, PASS | 14 / 14 | lesson + 14 problems PASS (each 25-26 tests, 3-4 wrong solutions caught); parity 0 errors; viz markers OK | done |
-| 26 | math-with-functions | written, PASS | 12 / 16 | lesson PASS; gcd-of-rods, simplify-recipe-ratio, primes-in-range, divisors-in-order, prime-locker-check, tile-the-hall, buses-meet-again, seating-arrangements, divisor-count-gifts, coprime-ticket-pair, ncr-team-pick, perfect-number-club PASS | 4 L1 still being written |
+| 26 | math-with-functions | written, PASS | 16 / 16 | lesson + 16 problems PASS (12 L0, 4 L1 with 2,500-word editorials); parity 0 errors; viz OK | done |
 | 27 | dohraao-functions | written, PASS | 0 / 13 | lesson PASS | |
 | 28 | arrays-intro | written, PASS | 0 / 16 | lesson PASS | |
 | 30 | structs-and-classes-basics | written, PASS | 0 / 10 | lesson PASS | |
