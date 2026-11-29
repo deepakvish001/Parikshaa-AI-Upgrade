@@ -2,9 +2,12 @@
 
 ## Status (update at every stop)
 
-- Chapters done: 2 of 23 (math-for-complexity, time-complexity-big-o). In progress: constraints-to-algorithm (lesson done, 10 problems being written), memory-stack-and-heap (lesson and 8 problems being written), classes-and-objects-for-dsa (lesson being written)
-- Problems done: 20 of 290 (validated)
-- Validator (29 Nov 2026): chapters 1 and 2 each 11/11 PASS; lesson constraints-to-algorithm PASS
+- Chapters done: 3 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm). In progress:
+  memory-stack-and-heap (lesson done, 8 problems being written), classes-and-objects-for-dsa (lesson done, 10 problems
+  being written)
+- Problems done: 30 of 290 (validated)
+- Validator (29 Nov 2026): chapters 1, 2 and 3 each 11/11 PASS; lessons memory-stack-and-heap and
+  classes-and-objects-for-dsa PASS
 - Owner/reviewer: see "For the reviewer" below
 
 ## For the coordinating session (things this lane may not edit)
@@ -66,3 +69,28 @@ None so far.
     with n near 10^12; the `brute` approach text is still the O(n) loop.
   - same-badge-pairs dry run: captions now read a watched scalar `c` (= f[x] / f[v]) instead of indexing the 10^6
     array `f`, which is not in `watch` (fixed by the lane).
+
+### 3. constraints-to-algorithm: done (29 Nov 2026)
+
+- Lesson: 12 sections, 2,503 English words, C++/Java code blocks with identical output, frames@1 dry run, quiz, hands-on.
+- Problems 10/10 (L0 2, L1 8): operations-to-seconds, test-case-budget (L0); pair-sum-target-exists,
+  closest-two-scores, max-pair-product, triple-sum-small, square-tiles-count, subset-target-small,
+  count-inversions-small, many-small-tests (L1). Tests 31–45 each; every wrong solution caught with its verdict.
+- Validator on the stripped copy: 11/11 PASS, no warnings. Own parity + viz check: 0 errors (4 warnings: constraints
+  text identical in both languages, which is fine for formula lists).
+- For the reviewer:
+  - closest-two-scores: with |a_i| ≤ 10^9 the largest difference (2·10^9) fits in a 32-bit int, so an int-overflow
+    wrong solution cannot fail. A too-small start value (`best = 1e9`) is used instead, and the editorial says why
+    64-bit is still the safe habit. Raise the bound to about 1.5·10^9 if a real overflow trap is wanted.
+  - subset-target-small: the "reachable-total table" wrong is marked `expect: FAIL`, not `MLE`, because the runner
+    reports `std::bad_alloc` as WA.
+  - square-tiles-count: the bare-`sqrt` claim was checked numerically (wrong on k²−1 for k from 2^26+1 to about
+    9.5·10^7, and above 2^53 because n itself is rounded). Binary search is both the `better` approach and the brute.
+  - count-inversions-small: only 2 wrong solutions (counting `>=`; j from 0). Starting j at i is not wrong with a
+    strict `>`, and the editorial explains that. Merge-sort counting is pointed to S5.
+  - Large tests are shaped to stay under the 1 MiB input limit (n 8·10^4–1.2·10^5 with full-range values; short
+    values or 1-item tests for t = 10^5). TLE wrong solutions still time out clearly.
+  - Four problems list a third approach (`better`) where a real second method exists (sort, binary search, hash set).
+- Chapter 4 note (memory-stack-and-heap): the lesson uses 1 MB = 2^20 bytes everywhere, matching its problems; it
+  also corrects the curriculum's `int a[10^6]` figure (it is 4 MB, about 3.8 MiB, not 8 MB).
+

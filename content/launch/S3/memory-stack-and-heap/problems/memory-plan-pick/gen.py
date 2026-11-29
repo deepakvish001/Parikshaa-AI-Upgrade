@@ -25,7 +25,7 @@ def query():
         n = rng.choice([lim // 4, lim, 8 * lim]) + rng.choice([0, 0, 1])
         return min(n, NMAX), m
     if mode == "bitedge":
-        m = rng.randint(1, NMAX // (8 * MB) - 1)
+        m = rng.randint(1, 1024)
         n = 8 * m * MB + rng.choice([0, 1, 2, 3, 4, 5, 6, 7])
         return n, m
     if mode == "big":
