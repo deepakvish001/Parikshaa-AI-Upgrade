@@ -2,7 +2,7 @@
 
 **Status (29 Nov 2026, in progress):** lessons written and validated (PASS, parity 0 errors) for chapters 6–12:
 variables-and-data-types, reading-input, arithmetic-operators, overflow-and-big-numbers, casting-and-math-functions,
-dohraao-variables-io, if-else-basics. Problems: 28 / 285 (chapters 6–7 done; chapter 8 being validated). Lessons are committed
+dohraao-variables-io, if-else-basics. Problems: 44 / 285 (chapters 6–8 done). Lessons are committed
 ahead of their problems, so a new session does not lose them; a chapter row is ✅ only when its problems are in too.
 
 ## Chapters
@@ -11,7 +11,7 @@ ahead of their problems, so a new session does not lose them; a chapter row is �
 |---|---|---|---|---|---|---|
 | 6 | `variables-and-data-types` | ✅ ~1,870 words, 10 MCQ (5 on S0), 5 examples, swap dry run, 2 hands-on | 14 / 14 (A 4, B 6, C 3, D 1) | PASS 15/15 | 0 | |
 | 7 | `reading-input` | ✅ ~1,760 words, 7 MCQ, 5 examples, 2 hands-on (learner writes the reads) | 14 / 14 (A 4, B 6, C 3, D 1) | PASS 15/15 | 0 | Starters are empty shells: the learner writes the reads |
-| 8 | `arithmetic-operators` | ✅ ~1,790 words, 8 MCQ | WIP, not validated | lesson PASS | 0 | |
+| 8 | `arithmetic-operators` | ✅ ~1,790 words, 8 MCQ | 16 / 16 (A 5, B 6, C 3, D 2) | PASS 17/17 | 0 | |
 | 9 | `overflow-and-big-numbers` | ✅ ~1,520 words (under the 1,800 target), 8 MCQ | 0 / 14 | lesson PASS | 0 | Expand later |
 | 10 | `casting-and-math-functions` | ✅ ~1,760 words, 7 MCQ | 0 / 12 | lesson PASS | 0 | |
 | 11 | `dohraao-variables-io` | ✅ ~1,350 words, 6 MCQ, 3 mixed examples | 0 / 14 | lesson PASS | 0 | |
@@ -21,7 +21,8 @@ ahead of their problems, so a new session does not lose them; a chapter row is �
 | 15 | `dohraao-decisions` | ✅ ~1,010 words (under the 1,300 target), 6 MCQ, 3 mixed examples, decision table | 0 / 15 | lesson PASS | 0 | Expand later |
 | 16 | `while-loop` | ✅ ~1,600 words, 8 MCQ, digit-sum dry run, 2 hands-on | 0 / 16 | lesson PASS | 0 | Example 4 uses if before loops are taught to the end, which is fine: if comes before this module |
 | 17 | `for-loop` | ✅ ~1,660 words, 8 MCQ, doubling-series dry run, 2 hands-on | 0 / 16 | lesson PASS | 0 | |
-| 18–24 | | ⬜ | 0 / 122 | | | |
+| 18 | `loop-tracing-and-off-by-one` | ✅ ~1,770 words, 8 MCQ, max-invariant dry run, 2 hands-on (fix an off-by-one) | 0 / 12 | lesson PASS | 0 | |
+| 19–24 | | ⬜ | 0 / 110 | | | |
 
 ## Notes for reviewers
 
