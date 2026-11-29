@@ -61,7 +61,7 @@ Let's run some logs by hand.
 
 **Example 2:** last, add 7, add 7, undo, last, last → EMPTY, 7, 7.
 
-**Why this example?** It starts with `last` on an empty log. It also has the same weight twice, so undo must remove one entry, not every 7. And 2 `last` in a row show that `last` does not remove anything.
+**Why this example?** It starts with `last` on an empty log. It also has the same weight 2 times, so undo must remove one entry, not every 7. And 2 `last` in a row show that `last` does not remove anything.
 
 **Example 3:** add 3, add 9, add 4, undo, undo, add 6, last → 6.
 

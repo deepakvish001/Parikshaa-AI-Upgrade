@@ -1,0 +1,218 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "last-item-tracker",
+  "version": 1,
+  "title": "Last item tracker",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "stack"], "patterns": ["simulation"], "extra": ["vector", "arraylist", "push-back", "pop-back", "empty-check"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own parcel-office story, statement, tests, solutions and editorial; a list changed only at its end is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 1 }],
+  "statement": "Ramesh works at the parcel office of Itarsi Junction. He types the weight of every parcel into a log on his tablet, one after another. When he types a wrong weight, he presses undo, which deletes the newest entry still in the log. If the log is already empty, undo does nothing. Now and then his supervisor asks for the newest entry.\n\nThere are `q` operations: `add x` writes the weight `x` at the end of the log, `undo` deletes the newest entry, and `last` asks for the newest entry. **Run the operations in order, and for every `last` print the newest weight in the log, or `EMPTY` if the log is empty.**",
+  "input_format": "The first line has one integer `q`, the number of operations.\n\nEach of the next `q` lines has one operation: `add x`, `undo` or `last`.",
+  "output_format": "For every `last`, print one line: the newest weight in the log, or `EMPTY`.",
+  "constraints": "- `1 ≤ q ≤ 10^5`\n- `1 ≤ x ≤ 10^6`\n- at least 1 operation is `last`",
+  "constraints_structured": [
+    { "name": "q", "type": "int", "min": 1, "max": 100000 },
+    { "name": "x", "type": "int", "min": 1, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "A `last` on an empty log has no weight to show, so it prints `EMPTY`.",
+    "multiple_answers": "Exactly one answer for every `last`: the log changes in only one way.",
+    "output_when_empty": "There is at least 1 `last`, so at least 1 line is printed. An `undo` on an empty log prints nothing and changes nothing."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-queue-front.cpp" }, "expect": "WA", "why": "Keeps the log in a queue<int>, so undo removes the oldest entry from the front instead of the newest one; after add 1, add 2, undo, last it prints 2 instead of 1." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-pop-empty.py" }, "expect": "RE", "why": "Calls items.pop() for every undo without checking for an empty log; the first undo on an empty log raises IndexError." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "q", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8\nadd 40\nadd 25\nlast\nundo\nlast\nundo\nundo\nlast\n", "expected": "25\n40\nEMPTY\n", "explanation": "After 2 adds the log is 40 25, so last prints 25. 1 undo leaves 40. The next undo empties the log, the third undo finds nothing to delete, and the final last prints EMPTY." },
+        { "input": "6\nlast\nadd 7\nadd 7\nundo\nlast\nlast\n", "expected": "EMPTY\n7\n7\n", "explanation": "The first last sees an empty log. The weight 7 is added 2 times and undo deletes only 1 of them, so 7 is still the newest entry. last only reads, so asking 2 times gives 7 both times." },
+        { "input": "7\nadd 3\nadd 9\nadd 4\nundo\nundo\nadd 6\nlast\n", "expected": "6\n", "explanation": "2 undos delete 4 and then 9, leaving only 3. Then 6 goes after it, so the log is 3 6 and the newest entry is 6." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nlast\n", "note": "one operation, empty log" },
+        { "input": "2\nadd 1000000\nlast\n", "note": "one add, one last" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\nadd 1\nundo\nlast\n", "note": "smallest weight, deleted again" },
+        { "input": "4\nadd 1\nadd 1000000\nlast\nlast\n", "note": "smallest and largest weight" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, "random"], [102, 100000, "grow"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\nadd 1\nadd 2\nundo\nlast\n", "note": "undo must delete the newest entry, not the oldest" },
+        { "input": "5\nundo\nundo\nundo\nadd 5\nlast\n", "note": "undo on an empty log 3 times before the first add" },
+        { "input": "4\nlast\nlast\nundo\nlast\n", "note": "only last and undo, the log is never filled" },
+        { "input": "9\nadd 8\nadd 8\nadd 8\nundo\nlast\nundo\nlast\nundo\nlast\n", "note": "the same weight 3 times, deleted one by one" },
+        { "input": "8\nadd 10\nadd 20\nadd 30\nundo\nundo\nundo\nundo\nlast\n", "note": "more undos than entries" },
+        { "input": "7\nadd 5\nundo\nadd 6\nundo\nadd 7\nlast\nlast\n", "note": "add and undo in turns" },
+        { "input": "6\nadd 4\nadd 9\nlast\nadd 2\nundo\nlast\n", "note": "last does not delete; an add then an undo leaves the log as before" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "random"], [2, 8, "undoheavy"], [3, 10, "empty"], [4, 12, "zigzag"], [5, 9, "grow"], [6, 15, "random"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, "random"], [202, 99999, "zigzag"], [203, 100000, "empty"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, "undoheavy"], [302, 100000, "grow"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\nadd 999999\nadd 1000000\nlast\n", "note": "the answer has 7 digits" },
+        { "input": "3\nlast\nlast\nlast\n", "note": "every line is EMPTY" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Every change and every read happens at one end of the log: the newest entry. Which container is fast at its end?",
+    "Use a vector<int> in C++ (push_back, pop_back, back) or an ArrayList<Integer> in Java (add, remove(size() - 1), get(size() - 1)). Each is O(1).",
+    "undo on an empty log must do nothing, and last on an empty log prints EMPTY. Check empty() before every pop_back() and back(); a queue would delete the oldest entry instead."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(q²)", "space": "O(q)", "summary": "Keep every weight ever added with a flag; undo and last walk back from the newest entry to the first one still flagged as in the log." },
+    { "name": "optimal", "time": "O(q)", "space": "O(q)", "summary": "A vector or ArrayList used only at its end: add is push_back, undo is pop_back when not empty, last reads back() or prints EMPTY." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "last-item-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: add 40 and add 25 fill the list, last prints 25, undo deletes 25, last prints 40, undo deletes 40, the third undo finds an empty list and does nothing, and last prints EMPTY.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["x", "items", "out"],
+        "steps": {
+          "add": { "caption": "add: {x} goes to the end of the list. The list has {len(items)} entries now.", "focus": { "layer": "items", "at": "len(items) - 1" } },
+          "undo": { "caption": "undo: {x} is deleted from the end. {len(items)} entries are left.", "focus": { "layer": "vars", "at": "x" } },
+          "last": { "caption": "last: read the end of the list without deleting it. Printed {out[-1]}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}. The third undo found an empty list and did nothing." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["x"] },
+          { "id": "items", "layer": "array", "label": "the log", "value": "items" },
+          { "id": "out", "layer": "array", "label": "printed so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "add x / undo / last on a log, undo on empty does nothing, last on empty prints EMPTY. Which container, which 3 calls, and which 2 traps?",
+    "back": "A list changed only at its end: vector push_back, pop_back, back (Java ArrayList add, remove(size() - 1), get(size() - 1)), all O(1). Traps: a queue deletes the oldest entry; pop or back on an empty list crashes, so check empty first."
+  },
+  "related": ["two-ended-line", "drop-the-negatives"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aakhri entry ka hisaab",
+      "statement": "Ramesh Itarsi Junction ke parcel office me kaam karta hai. Wo har parcel ka weight apne tablet ke log me ek ke baad ek type karta hai. Jab wo galat weight type kar deta hai, to undo dabata hai, jo log me bachi sabse nayi entry mita deta hai. Agar log pehle se khaali hai, to undo kuch nahi karta. Beech-beech me uska supervisor sabse nayi entry poochhta hai.\n\n`q` operations hain: `add x` weight `x` ko log ke end me likhta hai, `undo` sabse nayi entry mitata hai, aur `last` sabse nayi entry poochhta hai. **Operations ko order me chalao, aur har `last` ke liye log ka sabse naya weight print karo, ya log khaali ho to `EMPTY`.**",
+      "input_format": "Pehli line me ek integer `q`, operations ki ginti.\n\nAgli `q` lines me har line me ek operation: `add x`, `undo` ya `last`.",
+      "output_format": "Har `last` ke liye ek line print karo: log ka sabse naya weight, ya `EMPTY`.",
+      "constraints": "- `1 ≤ q ≤ 10^5`\n- `1 ≤ x ≤ 10^6`\n- kam se kam 1 operation `last` hai",
+      "statement_rules": {
+        "no_answer": "Khaali log par `last` ke paas dikhane ko koi weight nahi, isliye wo `EMPTY` print karta hai.",
+        "multiple_answers": "Har `last` ka theek ek jawab: log sirf ek tarah se badalta hai.",
+        "output_when_empty": "Kam se kam 1 `last` hai, to kam se kam 1 line print hoti hai. Khaali log par `undo` kuch print nahi karta aur kuch nahi badalta."
+      },
+      "hints": [
+        "Har badlaav aur har read log ke ek hi end par hota hai: sabse nayi entry. Kaunsa container apne end par tez hai?",
+        "C++ me vector<int> (push_back, pop_back, back) ya Java me ArrayList<Integer> (add, remove(size() - 1), get(size() - 1)) use karo. Har ek O(1) hai.",
+        "Khaali log par undo kuch nahi kare, aur khaali log par last EMPTY print kare. Har pop_back() aur back() se pehle empty() check karo; queue iski jagah sabse purani entry mita degi."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Ab tak add hua har weight ek flag ke saath rakho; undo aur last sabse nayi entry se peeche chalte hain jab tak aisi entry na mile jo abhi log me hai." },
+        { "name": "optimal", "summary": "Sirf end par use hone wala vector ya ArrayList: add hai push_back, undo hai khaali na ho to pop_back, last back() padhta hai ya EMPTY print karta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "2 adds ke baad log 40 25 hai, to last 25 print karta hai. 1 undo ke baad 40 bachta hai. Agla undo log khaali karta hai, teesre undo ko mitane ko kuch nahi milta, aur aakhri last EMPTY print karta hai." },
+            { "explanation": "Pehla last khaali log dekhta hai. Weight 7 ko 2 baar add kiya gaya aur undo unme se sirf 1 mitata hai, to 7 abhi bhi sabse nayi entry hai. last sirf padhta hai, to 2 baar poochhne par dono baar 7 milta hai." },
+            { "explanation": "2 undos pehle 4 aur phir 9 mitate hain, sirf 3 bachta hai. Phir 6 uske baad aata hai, to log 3 6 hai aur sabse nayi entry 6 hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "last-item-dry-run",
+          "alt": "Pehla sample: add 40 aur add 25 list bharte hain, last 25 print karta hai, undo 25 mitata hai, last 40 print karta hai, undo 40 mitata hai, teesre undo ko khaali list milti hai aur wo kuch nahi karta, aur last EMPTY print karta hai.",
+          "data": {
+            "steps": {
+              "add": { "caption": "add: {x} list ke end me jaata hai. Ab list me {len(items)} entries hain." },
+              "undo": { "caption": "undo: {x} end se mit gaya. {len(items)} entries bachi hain." },
+              "last": { "caption": "last: list ka end bina mitaye padho. Print hua {out[-1]}." }
+            },
+            "end": { "caption": "Print hua {join($out)}. Teesre undo ko khaali list mili aur usne kuch nahi kiya." },
+            "view": [{ "id": "items", "label": "log" }, { "id": "out", "label": "ab tak print hua" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Log par add x / undo / last, khaali par undo kuch nahi karta, khaali par last EMPTY print karta hai. Kaunsa container, kaunse 3 calls, aur kaunse 2 jaal?",
+        "back": "Sirf end par badalne wali list: vector push_back, pop_back, back (Java ArrayList add, remove(size() - 1), get(size() - 1)), sab O(1). Jaal: queue sabse purani entry mitati hai; khaali list par pop ya back crash karta hai, isliye pehle empty check karo."
+      }
+    }
+  }
+}
