@@ -1,0 +1,223 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "canteen-queue-rotation",
+  "version": 1,
+  "title": "Canteen queue rotation",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "math", "complexity"], "patterns": ["rotation", "modulo"], "extra": ["big-o", "64-bit", "hidden-cost", "fast-io"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own canteen story, statement, tests, solutions and editorial; rotating an array is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 103 }],
+  "statement": "At lunch time, `n` students stand in a queue at the canteen of a Pune engineering college. Each student holds a token with a number on it. The canteen bhaiya rings a bell whenever the next plate is not ready yet. At every ring, the student at the front walks to the back of the queue; everyone else moves up by one place.\n\nThe bell rings `k` times, and `k` can be huge. **Print the token numbers in the queue, from front to back, after `k` rings.**",
+  "input_format": "The first line has two integers `n` and `k`.\n\nThe second line has `n` integers: the token numbers from the front of the queue to the back.",
+  "output_format": "Print one line with `n` integers separated by single spaces: the token numbers from front to back after `k` rings.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ k ≤ 10^18`\n- `1 ≤` token number `≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "k", "type": "int64", "min": 0, "max": 1000000000000000000 },
+    { "name": "token", "type": "int", "min": 1, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every input has an answer.",
+    "multiple_answers": "The final queue is fixed, so there is exactly one correct line.",
+    "output_when_empty": "n is at least 1, so the line always has at least 1 number."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-simulate-erase.cpp" }, "expect": "TLE", "why": "Does all k moves with vector erase(begin()) and push_back. Each erase shifts the whole vector (O(n)), and k can be 10^18." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-k.java" }, "expect": "RE", "why": "Reads k with Integer.parseInt. Any k above 2147483647 throws NumberFormatException, so the program crashes." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-right-rotate.py" }, "expect": "WA", "why": "Moves students from the back to the front (a right rotation), the opposite of what the bell does." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "vmax", "kmode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5 2\n11 22 33 44 55\n", "expected": "33 44 55 11 22\n", "explanation": "Ring 1: 11 goes to the back, giving 22 33 44 55 11. Ring 2: 22 goes to the back, giving 33 44 55 11 22." },
+        { "input": "3 1000000000000000000\n7 8 9\n", "expected": "8 9 7\n", "explanation": "Every 3 rings bring the queue of 3 back to the start. 10^18 leaves remainder 1 when divided by 3, so the answer is the queue after 1 ring." },
+        { "input": "4 8\n40 30 20 10\n", "expected": "40 30 20 10\n", "explanation": "8 is a multiple of 4, so after 8 rings every student is back in their first place." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 0\n7\n", "note": "one student, no ring" },
+        { "input": "1 1000000000000000000\n42\n", "note": "one student, the largest k: nothing changes" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2 1\n1 1000000000\n", "note": "smallest and largest token numbers" },
+        { "input": "3 0\n1000000000 1000000000 1000000000\n", "note": "k = 0 with the largest tokens" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 100000000, "max"], [102, 100000, 100000000, "zero"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4 3\n1 2 3 4\n", "note": "k = n - 1: the last student ends at the front" },
+        { "input": "4 4\n1 2 3 4\n", "note": "k = n: back to the start" },
+        { "input": "4 5\n1 2 3 4\n", "note": "k = n + 1: same as 1 ring" },
+        { "input": "6 1\n1 2 3 4 5 6\n", "note": "one ring: the direction matters" },
+        { "input": "7 2147483648\n1 2 3 4 5 6 7\n", "note": "k just above the 32-bit limit" },
+        { "input": "5 999999999999999999\n9 9 9 9 9\n", "note": "all tokens equal, huge k" },
+        { "input": "2 3\n10 20\n", "note": "two students, odd k: they swap" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 50, "small"], [2, 8, 1000, "huge"], [3, 10, 1000000000, "small"], [4, 3, 9, "multiple"], [5, 10, 100, "worst"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 100000000, "huge"], [202, 99999, 100000000, "worst"], [203, 60000, 1000000000, "multiple"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        { "input": "3 2147483648\n1 2 3\n", "note": "k does not fit in a 32-bit int" }
+      ],
+      "gen": "gen",
+      "args": [[301, 100000, 100000000, "worst"], [302, 1000, 1000, "border"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1 5\n1000000000\n", "note": "a single number on the line" },
+        { "input": "3 2\n1000000000 999999999 1\n", "note": "large and small tokens mixed" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Take 4 students and ring the bell 4 times by hand. Where is everyone now? What about 5 rings?",
+    "Every n rings bring the queue back to where it started. So only r = k mod n rings matter, and r is less than n.",
+    "After r rings, the queue starts with the student who was at position r. Print a[r], a[r + 1], …, a[n − 1], then a[0], …, a[r − 1]: that is a[(r + j) mod n] for j = 0 to n − 1. Read k as a 64-bit number."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(k · n) with erase, O(k) with a deque", "space": "O(n)", "summary": "Ring the bell k times, moving the front to the back each time. With erase(begin()) or remove(0) each ring costs O(n), and k itself can be 10^18." },
+    { "name": "better", "time": "O(n · (k mod n))", "space": "O(n)", "summary": "Take r = k mod n first, then do r rings one by one. Correct and much smaller, but with erase or remove(0) it is still O(n²) in the worst case." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "With r = k mod n, the answer is a[(r + j) mod n] for j = 0 to n − 1. One pass, no shifting at all." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "canteen-dry-run",
+      "kind": "dry-run",
+      "alt": "n = 5, k = 2 and tokens 11 22 33 44 55. r = 2, so the answer starts at position 2 and wraps around: 33 44 55 11 22.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["n", "k", "r", "j", "a", "out"],
+        "steps": {
+          "shift": { "caption": "k = {k} rings, but every {n} rings bring the queue back, so only r = k mod n = {r} rings matter.", "focus": { "layer": "vars", "at": "r" } },
+          "place": { "caption": "Place {j} of the answer is a[({r} + {j}) mod {n}] = a[{(r + j) % n}] = {out[-1]}.", "focus": { "layer": "a", "at": "(r + j) % n" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the queue after k rings, with no student moved one by one." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["n", "k", "r", "j"] },
+          { "id": "a", "layer": "array", "label": "queue at the start", "value": "a" },
+          { "id": "out", "layer": "array", "label": "answer so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "k times, the front of a queue of n goes to the back (k up to 10^18). What is the final queue, and why is erase(begin()) / remove(0) a trap?",
+    "back": "Only r = k mod n moves matter (n moves are a full circle). Answer: a[(r + j) mod n] for j = 0 to n − 1, O(n). erase(begin()) and ArrayList.remove(0) shift every element, so each move is O(n). Read k as long long / long (BigInt in JavaScript)."
+  },
+  "related": ["loop-shape-counter", "running-best-score"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen ki ghoomti line",
+      "statement": "Lunch ke time Pune ke ek engineering college ki canteen me `n` students line me khade hain. Har student ke haath me ek token hai jis par ek number hai. Jab bhi agli plate taiyaar nahi hoti, canteen wale bhaiya ghanti bajate hain. Har ghanti par sabse aage wala student line ke peeche chala jaata hai; baaki sab ek jagah aage aa jaate hain.\n\nGhanti `k` baar bajti hai, aur `k` bahut bada ho sakta hai. **`k` ghantiyon ke baad line ke token numbers aage se peeche tak print karo.**",
+      "input_format": "Pehli line me do integers `n` aur `k`.\n\nDoosri line me `n` integers: line ke aage se peeche tak token numbers.",
+      "output_format": "Ek line me `n` integers print karo, beech me ek ek space: `k` ghantiyon ke baad aage se peeche tak token numbers.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ k ≤ 10^18`\n- `1 ≤` har token ka number `≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Har input ka jawab hai.",
+        "multiple_answers": "Aakhri line tay hai, isliye theek ek sahi line hai.",
+        "output_when_empty": "n kam se kam 1 hai, isliye line me hamesha kam se kam 1 number hai."
+      },
+      "hints": [
+        "4 students lo aur haath se 4 baar ghanti bajao. Ab sab kahan hain? 5 ghantiyon par kya hota hai?",
+        "Har n ghantiyan line ko wapas shuru wali jagah le aati hain. To sirf r = k mod n ghantiyan matter karti hain, aur r, n se chhota hai.",
+        "r ghantiyon ke baad line us student se shuru hoti hai jo position r par tha. a[r], a[r + 1], …, a[n − 1], phir a[0], …, a[r − 1] print karo: yaani j = 0 se n − 1 tak a[(r + j) mod n]. k ko 64-bit number me padho."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "k baar ghanti bajao, har baar aage wale ko peeche bhejo. erase(begin()) ya remove(0) ke saath har ghanti O(n) hai, aur k khud 10^18 ho sakta hai." },
+        { "name": "better", "summary": "Pehle r = k mod n lo, phir r ghantiyan ek ek karke bajao. Sahi aur bahut chhota, par erase ya remove(0) ke saath worst case me phir bhi O(n²)." },
+        { "name": "optimal", "summary": "r = k mod n ke saath jawab j = 0 se n − 1 tak a[(r + j) mod n] hai. Ek pass, koi shifting nahi." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Ghanti 1: 11 peeche jaata hai, line 22 33 44 55 11. Ghanti 2: 22 peeche jaata hai, line 33 44 55 11 22." },
+            { "explanation": "3 ki line har 3 ghantiyon me wapas shuru par aa jaati hai. 10^18 ko 3 se bhaag dene par remainder 1 bachta hai, isliye jawab 1 ghanti ke baad wali line hai." },
+            { "explanation": "8, 4 ka multiple hai, isliye 8 ghantiyon ke baad har student apni pehli jagah par wapas hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "canteen-dry-run",
+          "alt": "n = 5, k = 2 aur tokens 11 22 33 44 55. r = 2, to jawab position 2 se shuru hokar ghoom kar aata hai: 33 44 55 11 22.",
+          "data": {
+            "steps": {
+              "shift": { "caption": "k = {k} ghantiyan, par har {n} ghantiyan line ko wapas le aati hain, to sirf r = k mod n = {r} ghantiyan matter karti hain." },
+              "place": { "caption": "Jawab ki jagah {j} par a[({r} + {j}) mod {n}] = a[{(r + j) % n}] = {out[-1]}." }
+            },
+            "end": { "caption": "Print hua {join($out)}: k ghantiyon ke baad ki line, bina kisi student ko ek ek karke hilaye." },
+            "view": [{ "id": "a", "label": "shuru ki line" }, { "id": "out", "label": "ab tak ka jawab" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n ki line me k baar aage wala peeche jaata hai (k 10^18 tak). Aakhri line kya hai, aur erase(begin()) / remove(0) jaal kyun hai?",
+        "back": "Sirf r = k mod n moves matter karte hain (n moves ek poora chakkar hain). Jawab: j = 0 se n − 1 tak a[(r + j) mod n], O(n). erase(begin()) aur ArrayList.remove(0) har element ko khiskaate hain, isliye har move O(n) hai. k ko long long / long (JavaScript me BigInt) me padho."
+      }
+    }
+  }
+}

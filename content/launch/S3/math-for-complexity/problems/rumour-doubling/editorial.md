@@ -144,7 +144,7 @@ Common mistakes:
 - Storing the answer in `int`.
 - Writing `1 << k` and storing it in a `long long`.
 
-Related problems in this chapter: `halving-steps` (the reverse question: how many doublings to reach a number) and `jar-of-doubling-coins` (adding powers of two).
+Related problems in this chapter: `halving-steps` (the reverse question: how many halvings bring a number down to 1) and `jar-of-doubling-coins` (adding powers of two).
 
 Interview follow-ups:
 

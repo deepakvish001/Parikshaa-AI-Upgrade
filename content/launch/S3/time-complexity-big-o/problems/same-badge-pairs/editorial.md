@@ -99,6 +99,8 @@ If we sort the badges, equal badges end up next to each other. The sample become
 
 Sorting takes O(n log n). For `n = 2·10^5` that is about 2·10^5 · 18, roughly 3.6·10^6 steps. That passes easily. It is a real improvement from O(n²) to O(n log n), and it would also work if the codes were as large as 10^9.
 
+Let's check it on Example 5, `5 5 5 8 8 8`. It is already sorted. The walk sees a run of three 5s and then a run of three 8s. Each run gives 3 · 2 / 2 = 3 pairs, so the answer is 6. The walk only compares each badge with the one just before it, so after sorting it needs only `n − 1` comparisons, not `n(n − 1)/2`.
+
 But in this problem the codes are small, at most 10^6. So we can do even better, without sorting at all.
 
 ### Optimal
@@ -124,6 +126,8 @@ So the answer is the sum of `f(f − 1)/2` over all badges `v`.
 Why `f(f − 1)/2`? Each of the `f` visitors can be paired with the other `f − 1`. That gives `f(f − 1)` ordered pairs. Each unordered pair appears twice in that list, once as (x, y) and once as (y, x). So we divide by 2. The division is exact, because one of `f` and `f − 1` is even.
 
 On the sample: badge 2 gives 2 · 1 / 2 = 1, badge 4 gives 3 · 2 / 2 = 3, and badge 9 gives 1 · 0 / 2 = 0. The answer is 1 + 3 + 0 = 4. It matches.
+
+Let's do Example 2 as well, `1000000 1 1000000 7 1000000`. After the first pass `f[1]` = 1, `f[7]` = 1 and `f[1000000]` = 3. The first two add 0 each. The last one adds 3 · 2 / 2 = 3. The answer is 3. Here the second loop has to run all the way up to index 10^6, because that is where the only group lives.
 
 Notice that a group of size 0 or 1 adds 0 by itself. So the loop can add `f(f − 1)/2` for every `v`, or it can skip the values with `f[v] < 2`. Both give the same answer. The references skip them, just so the dry run shows only the groups that matter.
 

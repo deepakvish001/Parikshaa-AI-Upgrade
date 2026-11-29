@@ -144,7 +144,7 @@ Aam galtiyan:
 - Jawab `int` me rakhna.
 - `1 << k` likh kar use `long long` me rakhna.
 
-Is chapter ke related sawaal: `halving-steps` (ulta sawaal: kitni baar aadha karein) aur `jar-of-doubling-coins` (powers of two ka jod).
+Is chapter ke related sawaal: `halving-steps` (ulta sawaal: kitni baar aadha karein ki number 1 tak aa jaaye) aur `jar-of-doubling-coins` (powers of two ka jod).
 
 Interview follow-ups:
 
