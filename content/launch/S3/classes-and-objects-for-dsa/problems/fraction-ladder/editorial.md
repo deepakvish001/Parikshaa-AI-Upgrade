@@ -43,6 +43,7 @@ read n tankers -> sort them by a / b, ties by number -> print the numbers
 - Can `a` be 0? **Yes.** The level is then 0, the lowest possible.
 - Can `b` be 0? **No.** b ≥ 1, so we never divide by zero, and every level exists.
 - Can 2 tankers be equal? **Yes.** Both stay in the output.
+- Can a level be above 1? **Yes.** a can be bigger than b. The highest level is 10^9 / 1 = 10^9.
 
 ### Questions about the output
 
@@ -138,6 +139,18 @@ right = 999999999 * 999999999  = 999999998000000001
 
 left < right by exactly 1. So tanker 2 is cleaner, just barely. The ladder starts 2, 1.
 
+Let's also run the rule over Example 1, comparing tanker 1 (level 1/2) with each of the others:
+
+```
+tanker j   level   a_1 * b_j   a_j * b_1   result
+   2        3/4    1 * 4 = 4   3 * 2 = 6   tanker 1 first
+   3        0/7    1 * 7 = 7   0 * 2 = 0   tanker 3 first
+   4        2/4    1 * 4 = 4   2 * 2 = 4   equal: tanker 1 first (1 < 4)
+   5        5/3    1 * 3 = 3   5 * 2 = 10  tanker 1 first
+```
+
+Only tanker 3 comes before tanker 1, so tanker 1 is second on the ladder. That matches the expected output 3 1 4 2 5. Look at the third row: the cross products are equal, and only the tie rule decides.
+
 Now the tempting wrong turn. Why not just divide? Store `double level = (double) a / b`, and sort by `level`. It is short, and on Example 1 it works. **But this gives the wrong answer!** On Example 2 both levels come out as the same `double`, 0.999999999. The sort sees a tie, puts the smaller number first, and prints `1 2 3`. The correct answer is `2 1 3`.
 
 Why does the `double` lose? A `double` stores 53 binary digits of a number, about 16 decimal digits. Near 1, 2 neighbouring `double` values are about 1.1 · 10^-16 apart. Our 2 levels are about 10^-18 apart, 100 times closer than that. There is simply no `double` between them, so both round to the same one.
@@ -149,6 +162,8 @@ How close can 2 different levels be in this problem? If a / b ≠ c / d, then a 
 ```
 
 So 2 levels can be as close as 10^-18, and Example 2 is that case. A `double` can't separate such levels. No choice of "epsilon" fixes it: an epsilon either merges different levels, or it is smaller than the rounding error.
+
+**What about `long double` in C++?** With many compilers on a normal PC it keeps 64 binary digits, which is enough to separate levels 10^-18 apart near 1. But its size depends on the compiler and the machine; on some it is no bigger than a `double`. Code that is right only on some machines is not right. Cross products work everywhere, in every language.
 
 > **Note:** If the inputs are whole numbers, keep the comparison in whole numbers. Cross multiplication is exact. Division is not.
 
@@ -196,6 +211,7 @@ Interesting observations:
 
 - **Exact beats fast-looking.** The division looks simpler, but the cross product is exact, and it is just as fast.
 - **The gap between 2 values decides the type.** Levels 10^-18 apart need about 18 exact digits. A `double` has about 16.
+- **The number travels with the data.** Because the id lives inside the object, the sort can move tankers freely, and at the end every tanker still knows its number.
 - **"Fits in int" is about the inputs. "Fits in long" is about the products.** The inputs fit in 32 bits; the work needs 64.
 
 How we tested it:
@@ -219,6 +235,7 @@ Interview follow-ups:
 - **What if `b` could be negative?** Then multiplying by b · d may flip the inequality. First make every denominator positive: if b < 0, change the signs of both `a` and `b`. Then the same rule works.
 - **What if you must group equal levels, for example to count them?** Reduce each fraction with g = gcd(a, b): (a / g, b / g) is the same pair for every way of writing the same level. Then equal levels have equal fields, and a hash map can count them.
 - **What if a and b could reach 10^18?** The products reach 10^36. Use `__int128` in C++, `Math.multiplyHigh` or `BigInteger` in Java, or plain integers in Python.
+- **What if the ladder must go from the saltiest to the cleanest, with ties still by the smaller number?** Flip only the product test, `return left > right;`, and keep `id < o.id` as it is. Reversing the whole sorted list would be wrong: it would also reverse the ties.
 - **What if you only need the k cleanest tankers?** Use a heap of size k with the same compare rule, in O(n log k). The type and its rule stay exactly the same.
 
 **Revision card:** a / b < c / d exactly when a · d < c · b for positive b, d; products up to 10^18 need 64-bit; never divide, never use `double`; ties by the saved number.
