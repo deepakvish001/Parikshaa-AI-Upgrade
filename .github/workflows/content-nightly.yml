@@ -4,7 +4,8 @@ name: Content nightly
 # once a night (plan P00b, VF36): the schemas and the gates, every reference
 # solution in every language and every wrong one against the tests on the
 # runner, and the mutation run (--mutate) that says how strong each problem's
-# tests are. Too slow for every pull request; the PR suites run one small item.
+# tests are. Too slow for every pull request: the PR suites run one small
+# item, and this runs only on those that change the content or what checks it.
 #
 # The validator starts its own runner here with no isolation: this machine is
 # thrown away after the run, and the code it runs is the samples' own. Once
@@ -12,16 +13,29 @@ name: Content nightly
 # (plan P02a), the run asks for that with --unsafe-local.
 #
 # The JSON report is uploaded as the artifact "content-report" and summed up
-# on the run's page. The run fails when any item does. A schedule runs on the
-# default branch; on any other branch, start it by hand (Actions → Content
-# nightly → Run workflow). GitHub offers both only once this file is on the
-# default branch (main).
+# on the run's page. The run fails when any item does.
+#
+# GitHub runs a schedule, and offers Actions → Content nightly → Run workflow,
+# only once this file is on the default branch (main). A pull request runs it
+# from its own copy, so one that changes the content, the validator, the
+# schemas, the gates or the runner runs it as well: the Learn branch's pull
+# request to main does, before this file is there, and so does each content
+# lane's merge after.
 
 on:
   schedule:
     # 02:17 IST, off the hour when every scheduled workflow starts.
     - cron: "47 20 * * *"
   workflow_dispatch:
+  pull_request:
+    paths:
+      - content/**
+      - scripts/content-validate.mjs
+      - scripts/content-report.mjs
+      - docs/content/schema/**
+      - packages/api/src/content-*.ts
+      - packages/runner/src/**
+      - .github/workflows/content-nightly.yml
 
 permissions:
   contents: read
@@ -35,7 +49,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      # The samples' code runs below with this machine's network and no
+      # sandbox, and an AI may have written it (plan D28): no token is left
+      # in .git for it to read.
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:

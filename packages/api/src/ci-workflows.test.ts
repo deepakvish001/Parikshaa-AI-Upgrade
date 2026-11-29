@@ -9,15 +9,18 @@ import { parse } from "yaml";
 /**
  * CI's shape (plan P00b, VF6, VF36). GitHub runs these files only after a push, so what can be held here is held
  * here: the e2e work is split into two halves that run side by side and lose nothing of what the one job ran; the
- * name `e2e` a required check may know stays, green only when both halves are; the nightly content run builds,
- * validates every sample with mutation and fails on any item; the visual update draws images on CI's runner and
- * commits nothing. Plus the content report's summary (scripts/content-report.mjs), and the validator's --help the
- * nightly reads its flags from.
+ * name `e2e` a required check may know stays, green only when both halves are (and red, not skipped, when one was
+ * cancelled); the browsers come through the Actions cache, keyed on the pinned Playwright version; the nightly content
+ * run builds, validates every sample with mutation and fails on any item, also on a pull request that changes the
+ * content; the visual update draws images on CI's runner, also on a labelled pull request, and commits nothing; and
+ * neither leaves a token in .git. Plus the content report's summary (scripts/content-report.mjs), and the validator's
+ * --help the nightly reads its flags from.
  */
 
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 
 interface Step {
+  id?: string;
   name?: string;
   uses?: string;
   run?: string;
@@ -38,6 +41,7 @@ interface Job {
 interface Workflow {
   on: Record<string, unknown>;
   permissions?: Record<string, string>;
+  concurrency?: { group: string; "cancel-in-progress"?: boolean };
   jobs: Record<string, Job>;
 }
 interface CompositeAction {
@@ -123,8 +127,8 @@ describe("ci.yml: e2e in two halves", () => {
   it("keeps the name e2e, green only when both halves are", () => {
     const gate = job(ci, "e2e");
     expect(gate.needs?.slice().sort()).toEqual(["e2e-browsers", "e2e-ops"]);
-    // Runs after a failed half, to fail too; skips a cancelled run.
-    expect(gate.if).toBe("${{ !cancelled() }}");
+    // Runs after a failed, cancelled or timed-out half, to fail too: a skipped job would read as passed.
+    expect(gate.if).toBe("${{ always() }}");
     const step = gate.steps[0];
     expect(gate.steps).toHaveLength(1);
     expect(step?.env).toEqual({ BROWSERS: "${{ needs.e2e-browsers.result }}", OPS: "${{ needs.e2e-ops.result }}" });
@@ -140,30 +144,92 @@ describe("ci.yml: e2e in two halves", () => {
 });
 
 describe("the e2e setup action", () => {
-  it("is composite: Node, npm ci, the roles, the full build, then the browsers asked for", () => {
+  const steps = setup.runs.steps;
+  const byId = (id: string) => steps.find((s) => s.id === id);
+
+  it("is composite: Node, npm ci, the roles, the full build, then the browsers asked for, through the cache", () => {
     expect(setup.runs.using).toBe("composite");
-    const runs = setup.runs.steps.map((s) => s.run ?? s.uses ?? "");
+    const runs = steps.map((s) => s.run ?? s.uses ?? "");
     expect(runs[0]).toBe("actions/setup-node@v7");
     expect(runs[1]).toBe("npm ci");
     expect(runs[2]).toContain("CREATE ROLE parikshaa_backup LOGIN BYPASSRLS");
     expect(runs[2]).toContain("CREATE DATABASE parikshaa_e2e OWNER parikshaa_owner");
     expect(runs[3]).toBe("npm run build && npm run build:clients && npm run build -w @parikshaa/e2e");
-    expect(runs[4]).toContain("npx playwright install --with-deps");
-    expect(setup.runs.steps[4]?.env).toEqual({ BROWSERS: "${{ inputs.browsers }}" });
+    expect(steps[4]?.id).toBe("pw-key");
+    expect(runs[5]).toBe("actions/cache/restore@v6");
+    expect(runs[6]).toContain("npx playwright install --with-deps");
+    expect(runs[7]).toBe("actions/cache/save@v6");
+    expect(steps).toHaveLength(8);
     expect(setup.inputs["browsers"]?.default).toBe("chromium");
     // A composite step names its shell.
-    for (const s of setup.runs.steps) if (s.run !== undefined) expect(s).toHaveProperty("shell", "bash");
+    for (const s of steps) if (s.run !== undefined) expect(s).toHaveProperty("shell", "bash");
+  });
+
+  it("restores and saves the browsers folder under the one key, and saves only what it downloaded", () => {
+    const restore = steps[5];
+    const save = steps[7];
+    expect(restore?.id).toBe("pw-cache");
+    for (const s of [restore, save]) expect(s?.with).toEqual({ path: "~/.cache/ms-playwright", key: "${{ steps.pw-key.outputs.key }}" });
+    // Right after the install, so a run whose tests then fail still saves it.
+    expect(save?.if).toBe("steps.pw-cache.outputs.cache-hit != 'true'");
+  });
+
+  it("on a hit installs only the system packages, on a miss the browsers too", () => {
+    const install = steps[6];
+    expect(install?.env).toEqual({ BROWSERS: "${{ inputs.browsers }}", CACHED: "${{ steps.pw-cache.outputs.cache-hit }}" });
+    const dir = mkdtempSync(join(tmpdir(), "pw-install-"));
+    // A stand-in npx that only says what it was asked.
+    writeFileSync(join(dir, "npx"), '#!/bin/sh\necho "$@"\n', { mode: 0o755 });
+    const run = (cached: string) =>
+      spawnSync("bash", ["-eo", "pipefail", "-c", install?.run ?? ""], {
+        encoding: "utf8",
+        env: { PATH: `${dir}:${process.env["PATH"] ?? ""}`, BROWSERS: "chromium firefox webkit", CACHED: cached },
+      });
+    expect(run("true").stdout).toBe("playwright install-deps chromium firefox webkit\n");
+    // actions/cache/restore leaves cache-hit empty on a miss, and "false" on a match of another key.
+    for (const miss of ["", "false"]) expect(run(miss).stdout).toBe("playwright install --with-deps chromium firefox webkit\n");
+  });
+
+  it("keys the cache on the installed Playwright version (the pin), the runner image and the browsers", () => {
+    const key = byId("pw-key");
+    expect(key?.["working-directory"]).toBe("packages/e2e");
+    expect(key?.env).toEqual({ BROWSERS: "${{ inputs.browsers }}" });
+    const pin = (JSON.parse(read("packages/e2e/package.json")) as { devDependencies: Record<string, string> }).devDependencies["@playwright/test"];
+    expect(pin).toMatch(/^\d+\.\d+\.\d+$/);
+    const keyFor = (env: Record<string, string>) => {
+      const out = join(mkdtempSync(join(tmpdir(), "pw-key-")), "output");
+      writeFileSync(out, "");
+      const r = spawnSync("bash", ["-eo", "pipefail", "-c", key?.run ?? ""], {
+        cwd: join(ROOT, "packages", "e2e"),
+        encoding: "utf8",
+        env: { PATH: process.env["PATH"] ?? "", GITHUB_OUTPUT: out, RUNNER_OS: "Linux", ...env },
+      });
+      expect(r.status).toBe(0);
+      return readFileSync(out, "utf8");
+    };
+    expect(keyFor({ ImageOS: "ubuntu24", BROWSERS: "chromium firefox webkit" })).toBe(`key=playwright-${pin}-ubuntu24-chromium-firefox-webkit\n`);
+    expect(keyFor({ BROWSERS: "chromium" })).toBe(`key=playwright-${pin}-Linux-chromium\n`);
   });
 });
 
 describe("content-nightly.yml", () => {
   const validate = job(nightly, "validate");
 
-  it("runs every night and by hand, with read-only access and no secrets", () => {
-    expect(Object.keys(nightly.on).sort()).toEqual(["schedule", "workflow_dispatch"]);
+  it("runs every night, by hand, and on a pull request that changes the content or what checks it, with read-only access and no secrets", () => {
+    expect(Object.keys(nightly.on).sort()).toEqual(["pull_request", "schedule", "workflow_dispatch"]);
     expect(nightly.on["schedule"]).toEqual([{ cron: "47 20 * * *" }]);
+    // A schedule and the Run workflow button need the file on main; a pull request runs its own copy.
+    const paths = (nightly.on["pull_request"] as { paths: string[] }).paths;
+    for (const p of ["content/**", "scripts/content-validate.mjs", "scripts/content-report.mjs", "docs/content/schema/**", "packages/api/src/content-*.ts", "packages/runner/src/**", ".github/workflows/content-nightly.yml"]) {
+      expect(paths).toContain(p);
+    }
     expect(nightly.permissions).toEqual({ contents: "read" });
     expect(read(".github/workflows/content-nightly.yml")).not.toContain("secrets.");
+  });
+
+  it("leaves no token in .git for the samples' code to read", () => {
+    expect(validate.steps[0]?.uses).toBe("actions/checkout@v7");
+    expect(validate.steps[0]?.with).toEqual({ "persist-credentials": false });
   });
 
   it("builds, then validates every sample with mutation into a JSON report, and fails on any item", () => {
@@ -200,23 +266,31 @@ describe("visual-update.yml", () => {
   const update = job(visualUpdate, "update");
   const text = read(".github/workflows/visual-update.yml");
 
-  it("runs only by hand, reads the repository and never writes to it", () => {
-    expect(Object.keys(visualUpdate.on)).toEqual(["workflow_dispatch"]);
+  it("runs by hand or on the label visual-update, reads the repository and never writes to it", () => {
+    expect(Object.keys(visualUpdate.on).sort()).toEqual(["pull_request", "workflow_dispatch"]);
+    // The label works before the file is on main, since a pull request runs its own copy.
+    expect(visualUpdate.on["pull_request"]).toEqual({ types: ["labeled"] });
+    expect(update.if).toBe("github.event_name == 'workflow_dispatch' || github.event.label.name == 'visual-update'");
     expect(visualUpdate.permissions).toEqual({ contents: "read" });
     expect(text).not.toMatch(/git (commit|push)/);
     expect(text).not.toContain("secrets.");
   });
 
-  it("draws the images on CI's own setup: Postgres 16, Chromium", () => {
+  it("does not let a run for another label cancel a drawing in progress", () => {
+    expect(visualUpdate.concurrency?.group).toBe("visual-update-${{ github.ref }}-${{ github.event.label.name || github.event_name }}");
+  });
+
+  it("draws the images on CI's own setup: Postgres 16, Chromium, no token left in .git", () => {
     expect(update.services?.["postgres"]?.image).toBe("postgres:16");
     expect(update.steps[0]?.uses).toBe("actions/checkout@v7");
+    expect(update.steps[0]?.with).toEqual({ "persist-credentials": false });
     expect(browsersOf(update)).toEqual(["chromium"]);
     expect(commands(update)).toContain('npm run visual:update -w @parikshaa/e2e -- "${args[@]}"');
   });
 
-  it("passes the pattern through the environment, never into the script", () => {
+  it("passes the pattern through the environment, never into the script, and none from a label", () => {
     const draw = update.steps.find((s) => s.run?.includes("visual:update"));
-    expect(draw?.env).toEqual({ GREP: "${{ inputs.grep }}" });
+    expect(draw?.env).toEqual({ GREP: "${{ inputs.grep || '' }}" });
     for (const s of update.steps) expect(s.run ?? "").not.toContain("${{");
   });
 

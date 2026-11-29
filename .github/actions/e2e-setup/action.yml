@@ -3,8 +3,9 @@ description: >-
   What every job that drives the product against a real Postgres needs before
   its first test (ci.yml's e2e-browsers and e2e-ops, visual-update.yml): Node,
   the dependencies, the throwaway database's roles, a full build and the
-  Playwright browsers asked for. The job brings the checkout and the postgres
-  service on port 5432.
+  Playwright browsers asked for (kept in the Actions cache, keyed on the
+  installed Playwright version, the runner image and the list). The job
+  brings the checkout and the postgres service on port 5432.
 
 inputs:
   browsers:
@@ -40,11 +41,51 @@ runs:
     - run: npm run build && npm run build:clients && npm run build -w @parikshaa/e2e
       shell: bash
 
-    - name: Playwright browsers
+    # Installing the browsers took 0.6 minutes on 29 Nov 2026 and 22.8 on 18
+    # Nov (docs/learn/launch/PLAN.md §4b, "CI minutes"), so they are kept in
+    # the Actions cache. What Playwright downloads depends on its installed
+    # version (the pin in packages/e2e/package.json), the runner's image and
+    # the browsers asked for, so the key names all three: a new pin, a new
+    # image or another list starts a cache of its own.
+    - name: Playwright browsers cache key
+      id: pw-key
       shell: bash
       working-directory: packages/e2e
       env:
         BROWSERS: ${{ inputs.browsers }}
       run: |
         read -ra list <<<"$BROWSERS"
-        npx playwright install --with-deps "${list[@]}"
+        version="$(node -p 'require("@playwright/test/package.json").version')"
+        (IFS=-; echo "key=playwright-$version-${ImageOS:-$RUNNER_OS}-${list[*]}") >>"$GITHUB_OUTPUT"
+
+    - name: Playwright browsers from the cache
+      id: pw-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/.cache/ms-playwright
+        key: ${{ steps.pw-key.outputs.key }}
+
+    # On a hit only the system packages the browsers need are installed (the
+    # cache holds the browsers, not the machine's libraries).
+    - name: Playwright browsers
+      shell: bash
+      working-directory: packages/e2e
+      env:
+        BROWSERS: ${{ inputs.browsers }}
+        CACHED: ${{ steps.pw-cache.outputs.cache-hit }}
+      run: |
+        read -ra list <<<"$BROWSERS"
+        if [ "$CACHED" = true ]; then
+          npx playwright install-deps "${list[@]}"
+        else
+          npx playwright install --with-deps "${list[@]}"
+        fi
+
+    # Saved right after the download, not at the job's end, so a run whose
+    # tests fail still leaves the browsers for the next one.
+    - name: Playwright browsers into the cache
+      if: steps.pw-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: ~/.cache/ms-playwright
+        key: ${{ steps.pw-key.outputs.key }}

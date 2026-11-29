@@ -502,7 +502,8 @@ Three checks in CI keep the detail from drifting:
   until the images are updated on purpose: run
   `npm run visual:update -w @parikshaa/e2e`, then review and commit the
   images with the change. The "Visual update" workflow
-  (`.github/workflows/visual-update.yml`, run by hand on a branch, with an
+  (`.github/workflows/visual-update.yml`, started by the label
+  `visual-update` on a pull request, or by hand on a branch with an
   optional `--grep` pattern) draws them on CI's own runner and uploads them
   as an artifact to review and commit; it commits nothing itself.
 - **Lighthouse** (`packages/e2e/perf`): its mobile run — a mid-range phone
