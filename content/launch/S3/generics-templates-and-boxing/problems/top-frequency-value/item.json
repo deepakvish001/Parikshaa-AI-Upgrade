@@ -1,0 +1,257 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "top-frequency-value",
+  "version": 1,
+  "title": "The most common reading",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {"topics": ["sorting", "counting"], "patterns": ["sort-then-scan", "runs"], "extra": ["template", "boxing", "integer-cache", "tie-break"]},
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own weighbridge story, statement, tests, solutions and editorial; finding the most frequent value by sorting is common knowledge, the words and examples are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Your own data types: classes, objects and generics", "position": 105}],
+  "statement": "Lakshmi checks the weighbridge at a sugar mill near Kolhapur. Every truck is weighed empty and full, and the machine logs 1 whole number per truck: the difference from the reference weight, in kilograms, which can be negative. When the scale drifts, one reading starts to repeat far more often than the others, and Lakshmi wants to see it at a glance.\n\nYou get the `n` readings. **Print the reading that appears the most times and how many times it appears; if several readings share the top count, print the smallest of them.**",
+  "input_format": "The first line has one integer `n`, the number of readings.\n\nThe second line has `n` integers `v_1, v_2, ..., v_n`, the readings.",
+  "output_format": "Print 2 integers separated by a space: the most frequent reading (the smallest one on a tie) and its count.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `−10^9 ≤ v_i ≤ 10^9`",
+  "constraints_structured": [{"name": "n", "type": "int", "min": 1, "max": 100000}, {"name": "v_i", "type": "int", "min": -1000000000, "max": 1000000000}],
+  "statement_rules": {
+    "no_answer": "There is always at least 1 reading, so there is always an answer.",
+    "multiple_answers": "The tie rule picks the smallest of the readings with the top count, so the answer is unique.",
+    "output_when_empty": "The output is always exactly 1 line with 2 numbers."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-boxed-equals.java"},
+      "expect": "WA",
+      "why": "Sorts an Integer[] and compares neighbours with ==, which compares boxes: equal readings outside -128..127 are different boxes, so their runs break into runs of length 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-tie-larger.py"},
+      "expect": "WA",
+      "why": "Updates the best on count >= best count, so every later run with the same count wins and a tie prints the largest reading."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-count-each.py"},
+      "expect": "TLE",
+      "why": "Calls list.count for each of the n readings: about n^2 = 10^10 comparisons for 10^5 readings."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "n", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\n4 -2 4 9 -2 4 7\n",
+          "expected": "4 3\n",
+          "explanation": "4 appears 3 times, −2 appears 2 times, and 9 and 7 appear 1 time each. So the answer is 4 with a count of 3."
+        },
+        {
+          "input": "6\n500 300 500 300 800 800\n",
+          "expected": "300 2\n",
+          "explanation": "300, 500 and 800 each appear 2 times. On a tie the smallest reading wins, so the answer is 300. All 3 values are above 127, which matters for a Java trap explained in the editorial."
+        },
+        {
+          "input": "5\n-1000000000 1000000000 -1000000000 1000000000 0\n",
+          "expected": "-1000000000 2\n",
+          "explanation": "−10^9 and 10^9 both appear 2 times. −10^9 is the smaller one. Both fit in a 32-bit int."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [{"input": "1\n0\n", "note": "1 reading"}, {"input": "1\n-1000000000\n", "note": "1 reading, the smallest value"}]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [{"input": "2\n1000000000 -1000000000\n", "note": "largest and smallest value, a tie of 1"}],
+      "gen": "gen",
+      "args": [[101, 100000, "mid"], [102, 100000, "small"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "5\n7 7 7 7 7\n", "note": "all equal"},
+        {"input": "5\n9 8 7 6 5\n", "note": "all distinct, in descending order: the answer is the smallest"},
+        {"input": "6\n3 1 2 3 1 2\n", "note": "a 3-way tie"},
+        {"input": "5\n127 127 128 128 128\n", "note": "the winner is just above the Integer cache"},
+        {"input": "6\n-128 -128 -129 -129 -129 0\n", "note": "the winner is just below the Integer cache"},
+        {"input": "7\n-5 -5 -5 2 2 2 2\n", "note": "the winner is the last run after sorting"},
+        {"input": "7\n1000000000 1000000000 3 3 3 -7 -7\n", "note": "the winner is the middle run"},
+        {"input": "4\n0 -1 0 -1\n", "note": "a tie between 0 and a negative value"},
+        {"input": "8\n200 200 200 200 100 100 100 100\n", "note": "a tie between 2 values above 127"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 5, "small"],
+        [2, 8, "cache"],
+        [3, 10, "big"],
+        [4, 12, "small"],
+        [5, 20, "ties"],
+        [6, 25, "cache"],
+        [7, 30, "big"],
+        [8, 40, "small"],
+        [9, 50, "ties"],
+        [10, 60, "random"]
+      ]
+    },
+    {"group": "random_large", "hidden": true, "gen": "gen", "args": [[201, 70000, "random"], [202, 100000, "mid"], [203, 70000, "big"], [204, 80000, "ties"]]},
+    {"group": "anti", "hidden": true, "gen": "gen", "args": [[301, 100000, "mid"], [302, 70000, "big"], [303, 80000, "ties"]]},
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [{"input": "3\n-1000000000 -1000000000 -1000000000\n", "note": "the longest printed value"}],
+      "gen": "gen",
+      "args": [[401, 100000, "same"]]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "Counting each reading against all the others is n^2 work. What happens to equal readings if you sort the list first?",
+    "After sorting, equal readings form 1 block. Walk the list and measure each block. Because you walk from small to large, replace the best only when a block is strictly longer: then a tie keeps the smaller reading.",
+    "In Java, keep the readings in an int[], not an Integer[]. On 2 Integer objects, == compares the boxes, and it is only right for values from -128 to 127."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "For every reading, count how many times it appears by scanning the whole list, and keep the best (smaller reading on a tie). About 10^10 comparisons for 10^5 readings."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort, then scan the blocks of equal readings and keep the longest block, replacing it only on a strictly longer one. In C++ a template function works for any vector<T>; in Java an int[] keeps == a number comparison."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "top-frequency-dry-run",
+      "kind": "dry-run",
+      "alt": "8 readings 6 2 6 9 2 6 2 1 are sorted to 1 2 2 2 6 6 6 9. The blocks have counts 1, 3, 3 and 1. The block of 2 becomes the best, and the block of 6 only ties it, so the answer is 2 with a count of 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"stdin": "8\n6 2 6 9 2 6 2 1\n"},
+        "watch": ["items", "i", "j", "value", "count", "best", "best_count"],
+        "steps": {
+          "sort": {"caption": "Sorted all {len(items)} readings: equal readings now sit side by side.", "focus": {"layer": "items", "at": "0"}},
+          "run": {"caption": "Block of {value}: indexes {i} to {j - 1}, so count = {count}.", "focus": {"layer": "items", "at": "i"}},
+          "best": {"caption": "Count {count} is longer than every block before it: best = {best}, best_count = {best_count}.", "focus": {"layer": "vars", "at": "best"}}
+        },
+        "end": {"caption": "Printed {join($out)}: the blocks of 2 and 6 both have 3 readings, and the smaller 2 came first."},
+        "view": [
+          {"id": "items", "layer": "array", "label": "sorted readings", "value": "items"},
+          {"id": "vars", "layer": "vars", "names": ["value", "count", "best", "best_count"]},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Most frequent value among 10^5 numbers, smallest on a tie, without a hash map. And why does Java's a[i] == a[j] fail on an Integer[] for 128 but not for 127?",
+    "back": "Sort, then scan the blocks of equal values; keep the longest, replacing only on a strictly longer block (ascending scan, so ties keep the smaller value). O(n log n). Java caches Integer boxes only for -128..127, so == on Integer compares references; use int[] or .equals()."
+  },
+  "related": ["generic-pair-ranking", "same-number-check"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse aam reading",
+      "statement": "Lakshmi Kolhapur ke paas ek sugar mill me weighbridge jaanchti hai. Har truck khaali aur bhara tauli jaata hai, aur machine har truck ka 1 poora number log karti hai: reference weight se farak, kilogram me, jo negative bhi ho sakta hai. Jab scale bhatakta hai, to ek reading baaki sab se kahin zyada baar dohraane lagti hai, aur Lakshmi use ek nazar me dekhna chahti hai.\n\nTumhe `n` readings milti hain. **Wo reading print karo jo sabse zyada baar aati hai aur kitni baar aati hai; agar kai readings ki top ginti barabar ho, to unme sabse chhoti print karo.**",
+      "input_format": "Pehli line me ek integer `n`, readings ki ginti.\n\nDoosri line me `n` integers `v_1, v_2, ..., v_n`, readings.",
+      "output_format": "Space se alag 2 integers print karo: sabse zyada aane wali reading (tie par sabse chhoti) aur uski ginti.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `−10^9 ≤ v_i ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Kam se kam 1 reading hamesha hai, isliye jawab hamesha hai.",
+        "multiple_answers": "Tie ka niyam top ginti wali readings me sabse chhoti chunta hai, isliye jawab ek hi hai.",
+        "output_when_empty": "Output hamesha theek 1 line hai jisme 2 numbers hain."
+      },
+      "hints": [
+        "Har reading ko baaki sab se ginna n^2 kaam hai. List ko pehle sort karo to barabar readings ka kya hota hai?",
+        "Sort ke baad barabar readings 1 block banati hain. List par chalo aur har block naapo. Kyunki tum chhote se bade ki taraf chalte ho, best ko sirf tab badlo jab block strictly lamba ho: tab tie me chhoti reading bachti hai.",
+        "Java me readings ko Integer[] me nahi, int[] me rakho. 2 Integer objects par == box compare karta hai, aur wo sirf -128 se 127 tak ki values par sahi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har reading ke liye poori list scan karke gino wo kitni baar aati hai, aur best rakho (tie par chhoti reading). 10^5 readings ke liye lagbhag 10^10 comparisons."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sort karo, phir barabar readings ke blocks scan karo aur sabse lamba block rakho, sirf strictly lambe par badlo. C++ me template function kisi bhi vector<T> par chalta hai; Java me int[] se == number ka comparison rehta hai."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {"explanation": "4 3 baar aata hai, −2 2 baar, aur 9 aur 7 har ek 1 baar. To jawab 4 hai, ginti 3."},
+            {
+              "explanation": "300, 500 aur 800 har ek 2 baar aata hai. Tie par sabse chhoti reading jeetti hai, isliye jawab 300 hai. Ye 3 values 127 se upar hain, jo editorial me samjhaye gaye ek Java jaal ke liye maayne rakhta hai."
+            },
+            {"explanation": "−10^9 aur 10^9 dono 2 baar aate hain. −10^9 chhota hai. Dono 32-bit int me aate hain."}
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "top-frequency-dry-run",
+          "alt": "8 readings 6 2 6 9 2 6 2 1 sort hokar 1 2 2 2 6 6 6 9 banti hain. Blocks ki ginti 1, 3, 3 aur 1 hai. 2 ka block best banta hai, aur 6 ka block sirf barabari karta hai, isliye jawab 2 hai, ginti 3.",
+          "data": {
+            "steps": {
+              "sort": {"caption": "Saari {len(items)} readings sort hui: barabar readings ab paas-paas hain."},
+              "run": {"caption": "{value} ka block: index {i} se {j - 1}, to count = {count}."},
+              "best": {"caption": "Count {count} pichhle har block se lamba hai: best = {best}, best_count = {best_count}."}
+            },
+            "end": {"caption": "Print hua {join($out)}: 2 aur 6 dono ke blocks me 3 readings hain, aur chhota 2 pehle aaya."},
+            "view": [{"id": "items", "label": "sorted readings"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "10^5 numbers me sabse zyada aane wali value, tie par sabse chhoti, bina hash map ke. Aur Java ka a[i] == a[j] Integer[] par 128 ke liye kyun fail hota hai par 127 ke liye nahi?",
+        "back": "Sort karo, phir barabar values ke blocks scan karo; sabse lamba rakho, sirf strictly lambe block par badlo (badhte kram me scan, isliye tie me chhoti value bachti hai). O(n log n). Java Integer box sirf -128..127 ke liye cache karta hai, isliye Integer par == reference compare karta hai; int[] ya .equals() lo."
+      }
+    }
+  }
+}

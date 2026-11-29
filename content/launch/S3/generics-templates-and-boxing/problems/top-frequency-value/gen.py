@@ -7,6 +7,7 @@
 #   ties     - n / k values, each exactly k times, shuffled: the answer is the smallest of them
 #   distinct - all values different: every count is 1, the answer is the smallest value
 #   cache    - values around the Integer cache border -129..-127 and 126..129
+#   same     - every value is 999999: the largest possible count, n
 import random
 import sys
 
@@ -31,6 +32,8 @@ elif mode == "ties":
     rng.shuffle(vals)
 elif mode == "distinct":
     vals = rng.sample(range(-X, X + 1), n)
+elif mode == "same":
+    vals = [999999] * n
 elif mode == "cache":
     vals = [rng.choice([-129, -128, -127, 126, 127, 128, 129]) for _ in range(n)]
 else:
