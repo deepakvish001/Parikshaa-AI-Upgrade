@@ -18,7 +18,7 @@ while i < n:
 
 Aakhri column jodo: **3n + 3 operations**. Dhyan do, check n + 1 baar chalta hai, n baar nahi: aakhri check wahi hai jo fail hota hai aur loop rokta hai.
 
-Ab dekho humne kya maan liya. Humne kaha ek jod ka kharch 1 aur ek tulna ka kharch 1. Asli CPU unme se 2 ek saath kar sakta hai, ya compiler ek hata sakta hai. Koi aur `sum = sum + a[i]` ko 3 operations (read, add, write) gin kar 5n + 3 paa sakta hai. To **exact** number ka zyada matlab nahi.
+Ab dekho humne kya maan liya. Humne kaha ek jod ka kharch 1 aur ek tulna ka kharch 1. Koi aur `sum = sum + a[i]` ko 3 operations (read, add, write) gin kar 5n + 3 paa sakta hai. To **exact** number ka zyada matlab nahi.
 
 Jo nahi badalta, chahe jaise gino, wo hai **shape**: n double karo to kaam double. Ginti n ki tarah badhti hai. Yahi ek baat hum rakhte hain, aur Big-O use likhne ka tareeka hai.
 

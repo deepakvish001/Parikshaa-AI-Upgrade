@@ -16,5 +16,3 @@ Yaad rakhne layak size:
 | 10^6 `long long` / `long` | 8 MB |
 | 10^7 `int` | 40 MB |
 | 10^8 `int` | 400 MB (256 MB ke liye bahut zyada) |
-
-> **Note:** Time aur space aksar ek doosre ke badle milte hain. Zyada store karna (prefix-sum array, jawabon ki table) ek O(n) step ko O(1) bana sakta hai. Sawaal hamesha ye hai ki extra memory phir bhi aati hai ya nahi.

@@ -1,6 +1,6 @@
 3 aur programs, har ek C++ aur Java me. Har program apne steps khud ginta hai, to tum Big-O par bharosa karne ki jagah use asli number se jaanch sakte ho.
 
-**Hal kiya udaharan 3: guna karke badhne wale loops.** n = 10^3, 10^6 aur 10^9 ke liye program ek doubling loop, ek halving loop aur ek square-root loop (`i · i ≤ n`) chalata hai. Doubling aur halving loops 10, 20 aur 30 steps lete hain: n 10^6 guna bada hua, steps sirf 20 badhe. Square-root loop 31, 1000 aur 31622 steps leta hai. Ise seedhe loop se milao, jise aakhri n ke liye 10^9 steps chahiye hote.
+**Hal kiya udaharan 3: guna karke badhne wale loops.** n = 10^3, 10^6 aur 10^9 ke liye program ek doubling loop, ek halving loop aur ek square-root loop (`i · i ≤ n`) chalata hai. Doubling aur halving loops 10, 20 aur 30 steps lete hain: n 10^6 guna bada hua, steps sirf 20 badhe. Square-root loop 31, 1000 aur 31622 steps leta hai.
 
 **Hal kiya udaharan 4: 2 alag shapes se n log n.** n = 1024 aur n = 1048576 (yaani 2^10 aur 2^20) ke liye program ginta hai: n ka bahar ka loop jiske andar doubling loop hai, aur multiples wala loop. Pehla theek n · log₂ n deta hai: 10240 aur 20971520. Multiples wala loop 7262 aur 14698342 deta hai, thoda kam, kyunki ye lagbhag n ln n hai aur ln n ≈ 0.69 · log₂ n. Dono O(n log n) hain: n ≈ 10^6 par lagbhag 2 · 10^7 steps, jo 1 second se kaafi kam me chalte hain.
 

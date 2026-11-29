@@ -9,5 +9,3 @@
 **"Big-O mujhe running time seconds me batata hai."** Ye batata hai ki time kaise badhta hai. Seconds ke liye sabse bada n formula me daalo aur lagbhag 10^8 simple steps per second ka budget lo. Ye mota andaaza hai, waada nahi.
 
 **"Recursion memory me free hai."** Har khuli call stack space leti hai. 10^6 calls gehra recursion O(n) space leta hai aur crash ho sakta hai, chahe time theek ho.
-
-**"Input space complexity me gina jaata hai."** Aam taur par nahi. Space complexity wo extra memory hai jo tum input ke upar jodte ho.

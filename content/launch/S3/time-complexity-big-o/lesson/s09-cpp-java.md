@@ -9,7 +9,6 @@ Big-O is the same in every language. But some single lines of code hide a loop i
 | `map` / `set`: insert, find, erase | O(log n) | a balanced tree; `unordered_map` is O(1) on average |
 | `s = s + c` in a loop | O(n) per step | builds a new string each time; `s += c` or `s.push_back(c)` is O(1) on average |
 | `v.erase(v.begin())` | O(n) | every later element moves 1 place left |
-| `strlen(s)` in a loop condition | O(n) per check | it walks the whole string every time |
 
 **Hidden costs in Java:**
 
@@ -20,7 +19,6 @@ Big-O is the same in every language. But some single lines of code hide a loop i
 | `ArrayList<Integer>` | same Big-O, slower | **boxing**: each number is a separate object, several times bigger than an `int`; use `int[]` when you can |
 | `s.substring(i, j)` | O(j − i) | copies the characters into a new string |
 | `TreeMap` / `TreeSet` | O(log n) | a balanced tree; `HashMap` is O(1) on average |
-| `list.contains(x)` | O(n) | it checks the elements one by one |
 
 Recursion depth is another difference. A C++ program on a typical judge can go about 10^5 to 10^6 calls deep. Java's default stack is smaller, and a deep recursion throws `StackOverflowError` much sooner. In Java, either rewrite the recursion as a loop, or run the work in a `new Thread(null, task, "main", 1 << 26)` with a bigger stack.
 

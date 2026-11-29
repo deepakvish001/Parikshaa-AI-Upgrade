@@ -9,7 +9,6 @@ Big-O har bhasha me same hai. Par code ki kuch akeli lines apne andar loop chhup
 | `map` / `set`: insert, find, erase | O(log n) | balanced tree; `unordered_map` average me O(1) hai |
 | loop me `s = s + c` | har step O(n) | har baar nayi string banata hai; `s += c` ya `s.push_back(c)` average me O(1) hai |
 | `v.erase(v.begin())` | O(n) | baad ka har element 1 jagah left khiskta hai |
-| loop condition me `strlen(s)` | har check par O(n) | ye har baar poori string par chalta hai |
 
 **Java ke chhupe kharch:**
 
@@ -20,7 +19,6 @@ Big-O har bhasha me same hai. Par code ki kuch akeli lines apne andar loop chhup
 | `ArrayList<Integer>` | Big-O same, par dheema | **boxing**: har number alag object hai, `int` se kai guna bada; jahan ho sake `int[]` lo |
 | `s.substring(i, j)` | O(j − i) | characters ko nayi string me copy karta hai |
 | `TreeMap` / `TreeSet` | O(log n) | balanced tree; `HashMap` average me O(1) hai |
-| `list.contains(x)` | O(n) | elements ek-ek karke check karta hai |
 
 Recursion ki gehrai ek aur farak hai. Aam judge par C++ program lagbhag 10^5 se 10^6 calls gehra ja sakta hai. Java ka default stack chhota hai, aur gehra recursion kaafi pehle `StackOverflowError` deta hai. Java me ya to recursion ko loop me badlo, ya kaam ko bade stack wale `new Thread(null, task, "main", 1 << 26)` me chalao.
 

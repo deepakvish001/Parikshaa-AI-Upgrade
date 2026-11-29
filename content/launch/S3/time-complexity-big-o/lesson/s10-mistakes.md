@@ -9,5 +9,3 @@
 **"Big-O tells me the running time in seconds."** It tells you how the time grows. To get seconds, put the largest n into the formula and use the budget of about 10^8 simple steps per second. That is a rough guide, not a promise.
 
 **"Recursion is free in memory."** Every open call uses stack space. A recursion 10^6 calls deep uses O(n) space and may crash, even if the time is fine.
-
-**"The input counts towards space complexity."** Usually it does not. Space complexity is the extra memory you add on top of the input.

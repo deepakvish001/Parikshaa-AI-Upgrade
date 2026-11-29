@@ -16,5 +16,3 @@ Quick sizes to remember:
 | 10^6 `long long` / `long` | 8 MB |
 | 10^7 `int` | 40 MB |
 | 10^8 `int` | 400 MB (too much for 256 MB) |
-
-> **Note:** Time and space often trade against each other. Storing more (a prefix-sum array, a table of answers) can turn an O(n) step into O(1). The question is always whether the extra memory still fits.

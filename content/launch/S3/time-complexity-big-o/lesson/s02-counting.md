@@ -18,7 +18,7 @@ while i < n:
 
 Add the last column: **3n + 3 operations**. Notice the check runs n + 1 times, not n: the last check is the one that fails and stops the loop.
 
-Now look at what we assumed. We said an addition costs 1 and a comparison costs 1. A real CPU may do 2 of them at once, or the compiler may remove one. Someone else could count `sum = sum + a[i]` as 3 operations (read, add, write) and get 5n + 3. So the **exact** number is not very meaningful.
+Now look at what we assumed. We said an addition costs 1 and a comparison costs 1. Someone else could count `sum = sum + a[i]` as 3 operations (read, add, write) and get 5n + 3. So the **exact** number is not very meaningful.
 
 What does not change, however you count, is the **shape**: double n and the work doubles. The count grows like n. This is the one fact we keep, and Big-O is the way to write it down.
 

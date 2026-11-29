@@ -1,8 +1,8 @@
 Big-O ginti ki shape rakhta hai aur details phenk deta hai. 4 niyam lagbhag saara kaam karte hain.
 
-**Niyam 1: constant factor hatao.** 3n + 3 ban jaata hai O(n). 5n ban jaata hai O(n). n/2 ban jaata hai O(n). Factor computer aur ginne ke tareeke ke saath badalta hai, isliye hum use chhod dete hain.
+**Niyam 1: constant factor hatao.** 3n + 3 ban jaata hai O(n). 5n ban jaata hai O(n). n/2 ban jaata hai O(n).
 
-**Niyam 2: sirf sabse tez badhne wala term rakho.** n² + 100n + 7 ban jaata hai O(n²). n = 10^5 par n² hai 10^10 aur 100n hai 10^7: chhota term kul ka 0.1% hai. Bade n par ye bas matter nahi karta.
+**Niyam 2: sirf sabse tez badhne wala term rakho.** n² + 100n + 7 ban jaata hai O(n²). n = 10^5 par n² hai 10^10 aur 100n hai 10^7: chhota term kul ka 0.1% hai.
 
 **Niyam 3: ek ke baad ek loops jud-te hain.** n steps ka loop, phir n steps ka doosra loop, n + n = 2n hai, yaani O(n). n steps ka loop aur uske baad n² steps ka double loop O(n + n²) = O(n²) hai. Jab 2 inputs ke size alag hon, dono rakho: n numbers padhna aur phir m queries, O(n + m) hai.
 
@@ -20,7 +20,7 @@ Pichhle chapter se 4 loop shapes yaad rakhne layak hain:
 | `i` badhta hai jab tak `i · i ≤ n` | ⌊√n⌋ | O(√n) |
 | `i` 1 se n, `j` `i` ke multiples par | lagbhag n ln n | O(n log n) |
 
-Doubling aur halving loops log n hain kyunki log₂ n wahi hai ki n ko kitni baar aadha kar sakte ho. Multiples wala loop n/1 + n/2 + … + n/n hai, pichhle chapter ka harmonic jod.
+log₂ n aadha karne ki ginti hai, aur multiples wala loop harmonic jod n/1 + n/2 + … + n/n hai.
 
 > **Note:** Big-O badhne ki upper bound hai. "Ye loop O(n²) hai" ka matlab: bade n par steps kisi constant guna n² se zyada nahi. Jab hum code ka Big-O kehte hain, to sabse tight bound matlab hota hai jo hum dikha sakein.
 
