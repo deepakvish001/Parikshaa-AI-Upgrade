@@ -135,6 +135,22 @@ Let `L` be the number of binary digits and `P` the number of 1s. Then:
 
 `moves = (L − 1) + (P − 1)`
 
+Let's watch it happen on 100, move by move, with the binary form next to each heap:
+
+| move | heap | binary | what happened |
+|---|---|---|---|
+| start | 100 | 1100100 | |
+| 1 | 50 | 110010 | even: the last 0 is dropped |
+| 2 | 25 | 11001 | even: the last 0 is dropped |
+| 3 | 24 | 11000 | odd: the last 1 becomes 0 |
+| 4 | 12 | 1100 | even: the last 0 is dropped |
+| 5 | 6 | 110 | even: the last 0 is dropped |
+| 6 | 3 | 11 | even: the last 0 is dropped |
+| 7 | 2 | 10 | odd: the last 1 becomes 0 |
+| 8 | 1 | 1 | even: the last 0 is dropped |
+
+Count the rows. There are 6 rows that drop a digit: 100 has 7 digits, and all but the leading one are dropped. There are 2 rows that turn a 1 into a 0: 100 has 3 ones, and all but the leading one are turned. The table is the formula, written out.
+
 Let's check it on the samples:
 
 - 13 is `1101`: L = 4 and P = 3. Moves = 3 + 2 = 5. Correct.
@@ -181,6 +197,8 @@ Let's run the code on two small questions, `n = 1` and `n = 13`, and watch every
 The heap of 1 skips the loop: 0 moves. The heap of 13 is odd, so Arjun eats 1 seed and it is 12. Then 12 halves to 6, and 6 halves to 3. 3 is odd, so it becomes 2. Then 2 halves to 1. That is 5 moves. Notice that each of the 2 single steps is followed right away by a halving, just as Fact 1 says.
 
 Now think about the slowest heap, 864691128455135231, without the visual. In binary it is `1011...1`. The first move takes 1 away and the last 1 turns into a 0. The next move halves and drops that 0. This pair repeats for each of the 58 ones after the leading part. The single 0 near the front costs 1 more halving. In total: 58 single steps and 59 halvings, 117 moves. The loop ran 117 times for a number near 10^18.
+
+If you test your own code, pick inputs that each break one idea. Take 1 for the empty loop and 2 for the shortest real game. Take 3 for the add-one mistake. Take a power of two such as 1024 for halvings only. Take 2^k − 1, such as 15, for the slowest pattern. Take 2147483648 for the 32-bit read. Take 10^18 for the largest input. Each of these has a known answer that you can work out with the formula in a few seconds: 0, 1, 2, 10, 6, 31 and 82.
 
 **Time complexity:** O(log n) per question, at most 117 moves. For 10^4 questions that is at most about 1.2 million loop steps. The closed form is O(1) per question.
 
