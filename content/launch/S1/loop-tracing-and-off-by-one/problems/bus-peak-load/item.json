@@ -1,0 +1,585 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "bus-peak-load",
+  "version": 1,
+  "title": "The fullest moment on the bus",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 800,
+  "tags": {
+    "topics": [
+      "for-loop",
+      "loops",
+      "overflow"
+    ],
+    "patterns": [
+      "running-total",
+      "running-maximum",
+      "order-inside-loop",
+      "trace-table",
+      "64-bit-sum"
+    ],
+    "extra": [
+      "s1",
+      "loop-tracing-and-off-by-one",
+      "revision",
+      "stretch",
+      "city-bus"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team (lane C1)",
+    "generated_with": "ai",
+    "tool": "AI coding assistant in the Parikshaa repository",
+    "originality": "Written for Parikshaa: our own Ratlam city-bus story, statement, tests, solutions and editorial; nothing copied from another site or book.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Doing things again and again: loops",
+      "position": 46
+    }
+  ],
+  "statement": "Ishwar bhaiya is the conductor of a city bus in Ratlam. The bus leaves the depot empty and makes `n` stops. At stop `i`, first `a_i` people get off, and then `b_i` people get on. Nobody gets off who is not on the bus.\n\nThe transport office wants to know how crowded the bus gets. Find the largest number of people on the bus at any moment of the trip. The bus is empty at the start, so the answer is at least 0.\n\nThe number of stops `n` is already read for you, and so are `a_i` and `b_i` inside the loop. With up to 10^5 stops and up to 10^9 people boarding at a stop, the count can pass 2^31 − 1, so keep it in a 64-bit integer.",
+  "input_format": "Line 1 has 1 whole number `n`. Each of the next `n` lines has 2 whole numbers `a_i` and `b_i`, separated by a space: the people who get off and the people who get on at stop `i`.",
+  "output_format": "Print 1 whole number: the largest number of people on the bus at any moment.",
+  "constraints": "- 1 ≤ n ≤ 10^5.\n- 0 ≤ a_i ≤ the number of people on the bus when it reaches stop `i`.\n- 0 ≤ b_i ≤ 10^9.\n- The count can reach about 10^14, so it needs `long long` in C and C++ and `long` in Java.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the number of stops"
+    },
+    {
+      "name": "a_i",
+      "type": "int64",
+      "min": 0,
+      "max": 100000000000000,
+      "note": "people who get off at stop i; never more than are on board"
+    },
+    {
+      "name": "b_i",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000,
+      "note": "people who get on at stop i"
+    }
+  ],
+  "statement_rules": {
+    "case": "Print only the number, with no words.",
+    "output_when_empty": "There is always exactly 1 number to print. If nobody ever gets on, the bus is always empty and the answer is 0.",
+    "no_answer": "Every input has an answer.",
+    "multiple_answers": "There is exactly one right number. If the largest count happens at several stops, print it once."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-board-first.c"
+      },
+      "expect": "WA",
+      "why": "Adds the people who get on before taking away the people who get off, and checks the maximum in between. For that moment both groups are counted, so the peak is too big: the sample `0 2 / 2 4 / 1 0` prints 6 instead of 4."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-max-before-boarding.py"
+      },
+      "expect": "WA",
+      "why": "Takes away `a_i`, checks the maximum, and only then adds `b_i`. The load after each boarding is checked 1 stop late, and the load after the last stop is never checked: `1` / `0 7` prints 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-count.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the count in an `int`. With 3 stops of 10^9 people each, the count passes 2147483647 and wraps to a negative number, so the largest count it keeps is 2000000000 instead of 3000000000."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n0 6\n3 5\n2 1\n4 0\n",
+          "expected": "8\n",
+          "explanation": "After stop 1 there are 0 + 6 = 6 people. At stop 2, 3 get off (3 left) and 5 get on: 8. At stop 3: 8 - 2 + 1 = 7. At stop 4: 7 - 4 + 0 = 3. The largest count is 8."
+        },
+        {
+          "input": "3\n0 2\n2 4\n1 0\n",
+          "expected": "4\n",
+          "explanation": "After stop 1 there are 2 people. At stop 2 both get off, so the bus is empty for a moment, and then 4 get on: 4. At stop 3, 1 gets off: 3. The largest count is 4. Letting the 4 get on before the 2 get off would wrongly count 6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 0\n",
+          "note": "1 stop, nobody gets on: the answer is 0"
+        },
+        {
+          "input": "1\n0 7\n",
+          "note": "1 stop: the peak comes after the last boarding"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          "grow"
+        ],
+        [
+          12,
+          "maxn"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n0 5\n5 5\n5 5\n",
+          "note": "everyone gets off and the same number get on: boarding first gives 10"
+        },
+        {
+          "input": "2\n0 3\n3 0\n",
+          "note": "the bus ends empty: the peak is at stop 1"
+        },
+        {
+          "input": "4\n0 1\n0 1\n0 1\n0 1\n",
+          "note": "the peak is at the very last stop"
+        },
+        {
+          "input": "3\n0 10\n4 0\n0 2\n",
+          "note": "the peak is at stop 1 and never comes back"
+        },
+        {
+          "input": "3\n0 0\n0 0\n0 0\n",
+          "note": "nobody ever gets on: 0"
+        },
+        {
+          "input": "5\n0 4\n2 3\n5 6\n0 0\n6 2\n",
+          "note": "the same peak of 6 at 2 stops in a row"
+        },
+        {
+          "input": "1\n0 1000000000\n",
+          "note": "the largest b on a single stop"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "small"
+        ],
+        [
+          2,
+          "small"
+        ],
+        [
+          3,
+          "small"
+        ],
+        [
+          4,
+          "small"
+        ],
+        [
+          5,
+          "small"
+        ],
+        [
+          6,
+          "small"
+        ],
+        [
+          7,
+          "allout"
+        ],
+        [
+          8,
+          "allout"
+        ],
+        [
+          9,
+          "big"
+        ],
+        [
+          10,
+          "big"
+        ],
+        [
+          11,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          "large"
+        ],
+        [
+          202,
+          "maxn"
+        ],
+        [
+          203,
+          "grow"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n0 1000000000\n0 1000000000\n0 1000000000\n",
+          "note": "3000000000 people: an int count goes negative"
+        },
+        {
+          "input": "2\n0 4\n4 4\n",
+          "note": "boarding before leaving counts 8"
+        },
+        {
+          "input": "3\n0 1\n1 1\n1 9\n",
+          "note": "checking before the boarding never sees the 9"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Make a table for the first sample with one row per stop: the count when the bus arrives, after the people get off, and after the people get on.",
+    "Inside the loop, follow the story: first `onBoard = onBoard - a`, then `onBoard = onBoard + b`. The count only goes up when people get on, so the new peak can only appear after the second line.",
+    "Start `best` at 0 (the empty bus) and check `if (onBoard > best)` right after the boarding, inside the loop. Use `long long` (C, C++) or `long` (Java) for both."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Store all stops. For each stop `k`, add up from scratch everyone who got on before it and everyone who got off up to it, to get the load after the leaving and after the boarding. Keep the largest."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Keep a running count `onBoard` and a running maximum `best = 0`. At each stop subtract `a_i`, then add `b_i`, then update `best`. Both are 64-bit."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "bus-peak-dry-run",
+      "kind": "dry-run",
+      "alt": "Dry run on the first sample: the count goes 6 after stop 1, then 3 and 8 at stop 2, then 6 and 7 at stop 3, then 3 and 3 at stop 4. The largest count, 8, is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "i",
+          "a",
+          "b",
+          "on_board",
+          "best"
+        ],
+        "steps": {
+          "read": {
+            "caption": "The bus will make n = {n} stops. It starts empty.",
+            "focus": {
+              "layer": "vars",
+              "at": "n"
+            }
+          },
+          "off": {
+            "caption": "Stop {i}: {a} people get off first. On board: {on_board}.",
+            "focus": {
+              "layer": "vars",
+              "at": "on_board"
+            }
+          },
+          "on": {
+            "caption": "Then {b} people get on. On board: {on_board}.",
+            "focus": {
+              "layer": "vars",
+              "at": "on_board"
+            }
+          },
+          "best": {
+            "caption": "{on_board} is the most so far, so best = {best}.",
+            "focus": {
+              "layer": "vars",
+              "at": "best"
+            }
+          },
+          "show": {
+            "caption": "All stops are done. Print best = {best}.",
+            "focus": {
+              "layer": "out",
+              "at": "len($out) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "n",
+              "i",
+              "a",
+              "b",
+              "on_board",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output",
+            "label": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A bus starts empty. At each stop `a` people get off, then `b` get on. How do you find the fullest moment?",
+    "back": "`best = 0`; each stop: `onBoard -= a`, then `onBoard += b`, then `best = max(best, onBoard)`, all 64-bit. Boarding first makes the peak too big; checking before boarding misses the last stop."
+  },
+  "related": [
+    "snail-climb-days",
+    "running-minimum-print"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bus ka sabse bhara pal",
+      "statement": "Ishwar bhaiya Ratlam ki ek city bus ke conductor hain. Bus depot se khaali nikalti hai aur `n` stops par rukti hai. Stop `i` par pehle `a_i` log utarte hain, aur phir `b_i` log chadhte hain. Jo bus me nahi hai, wo nahi utarta.\n\nTransport office jaanna chahta hai ki bus kitni bhar jaati hai. Safar ke kisi bhi pal bus me logon ki sabse badi ginti dhoondho. Shuruaat me bus khaali hai, isliye jawab kam se kam 0 hai.\n\nStops ki ginti `n` aapke liye pehle se padhi hui hai, aur loop ke andar `a_i` aur `b_i` bhi. 10^5 tak stops aur ek stop par 10^9 tak chadhne wale logon ke saath ginti 2^31 − 1 se aage ja sakti hai, isliye use 64-bit integer me rakho.",
+      "input_format": "Line 1 me 1 poora number `n` hai. Agli `n` lines me se har ek me 2 poore numbers `a_i` aur `b_i` hain, ek space se alag: stop `i` par utarne wale aur chadhne wale log.",
+      "output_format": "1 poora number chhapo: kisi bhi pal bus me logon ki sabse badi ginti.",
+      "constraints": "- 1 ≤ n ≤ 10^5.\n- 0 ≤ a_i ≤ stop `i` par pahunchte waqt bus me logon ki ginti.\n- 0 ≤ b_i ≤ 10^9.\n- Ginti lagbhag 10^14 tak ja sakti hai, isliye C aur C++ me `long long` aur Java me `long` chahiye.",
+      "statement_rules": {
+        "case": "Sirf number chhapo, koi shabd nahi.",
+        "output_when_empty": "Hamesha bilkul 1 number chhapna hai. Agar koi kabhi nahi chadhta, to bus hamesha khaali hai aur jawab 0 hai.",
+        "no_answer": "Har input ka jawab hai.",
+        "multiple_answers": "Bilkul ek sahi number hai. Agar sabse badi ginti kai stops par aaye, to use ek hi baar chhapo."
+      },
+      "hints": [
+        "Pehle sample ke liye har stop ki ek row wali table banao: bus pahunchte waqt ginti, logon ke utarne ke baad, aur logon ke chadhne ke baad.",
+        "Loop ke andar kahaani follow karo: pehle `onBoard = onBoard - a`, phir `onBoard = onBoard + b`. Ginti sirf logon ke chadhne par badhti hai, isliye naya peak sirf doosri line ke baad aa sakta hai.",
+        "`best` ko 0 (khaali bus) se shuru karo aur boarding ke turant baad, loop ke andar, `if (onBoard > best)` check karo. Dono ke liye `long long` (C, C++) ya `long` (Java) lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare stops rakho. Har stop `k` ke liye shuru se jodo ki usse pehle kitne chadhe aur us tak kitne utre, taaki utarne ke baad aur chadhne ke baad ka load mile. Sabse bada rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek chalti ginti `onBoard` aur ek chalta maximum `best = 0` rakho. Har stop par `a_i` ghatao, phir `b_i` jodo, phir `best` update karo. Dono 64-bit hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Stop 1 ke baad 0 + 6 = 6 log hain. Stop 2 par 3 utarte hain (3 bache) aur 5 chadhte hain: 8. Stop 3 par: 8 - 2 + 1 = 7. Stop 4 par: 7 - 4 + 0 = 3. Sabse badi ginti 8 hai."
+            },
+            {
+              "explanation": "Stop 1 ke baad 2 log hain. Stop 2 par dono utarte hain, isliye ek pal ke liye bus khaali hai, aur phir 4 chadhte hain: 4. Stop 3 par 1 utarta hai: 3. Sabse badi ginti 4 hai. 2 ke utarne se pehle 4 ko chadhne dena galat tarah se 6 ginta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "bus-peak-dry-run",
+          "alt": "Pehle sample par dry run: ginti stop 1 ke baad 6, phir stop 2 par 3 aur 8, phir stop 3 par 6 aur 7, phir stop 4 par 3 aur 3. Sabse badi ginti 8 chhapti hai.",
+          "data": {
+            "steps": {
+              "read": {
+                "caption": "Bus n = {n} stops par rukegi. Wo khaali shuru hoti hai."
+              },
+              "off": {
+                "caption": "Stop {i}: pehle {a} log utarte hain. Bus me: {on_board}."
+              },
+              "on": {
+                "caption": "Phir {b} log chadhte hain. Bus me: {on_board}."
+              },
+              "best": {
+                "caption": "{on_board} ab tak sabse zyada hai, isliye best = {best}."
+              },
+              "show": {
+                "caption": "Saare stops ho gaye. best = {best} chhapo."
+              }
+            },
+            "end": {
+              "caption": "Chhapa {join($out)}: expected output jaisa hi."
+            },
+            "view": [
+              {
+                "id": "out",
+                "label": "output"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Bus khaali shuru hoti hai. Har stop par `a` log utarte hain, phir `b` chadhte hain. Sabse bhara pal kaise dhoondhoge?",
+        "back": "`best = 0`; har stop: `onBoard -= a`, phir `onBoard += b`, phir `best = max(best, onBoard)`, sab 64-bit. Pehle chadhana peak ko bahut bada banata hai; chadhne se pehle check karna aakhri stop chhod deta hai."
+      }
+    }
+  }
+}
