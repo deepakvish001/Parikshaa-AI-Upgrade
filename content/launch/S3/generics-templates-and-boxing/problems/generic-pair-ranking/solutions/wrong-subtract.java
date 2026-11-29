@@ -12,8 +12,8 @@ public class Main {
         }
     }
 
-    // Bug: y.second - x.second is done in int. For 10^9 and -10^9 the true gap is 2 * 10^9,
-    // which wraps to a negative number, so -10^9 is ranked above 10^9.
+    // Bug: y.second - x.second is done in int. Each score fits in int, but the gap may not:
+    // -2147483648 - 2147483647 is -4294967295, which wraps to 1, so the order flips.
     public static void main(String[] args) throws IOException {
         StreamTokenizer in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
         in.nextToken();

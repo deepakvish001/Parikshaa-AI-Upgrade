@@ -23,5 +23,5 @@ for i in range(n):
         fail(f"entry {i + 1}: name {name!r} is not 1 to 10 lowercase letters")
     if not NUM.fullmatch(score) or score == "-0":
         fail(f"entry {i + 1}: score {score!r} is not a plain integer")
-    if abs(int(score)) > 10 ** 9:
-        fail(f"entry {i + 1}: score {score} is outside -10^9..10^9")
+    if not -2 ** 31 <= int(score) <= 2 ** 31 - 1:
+        fail(f"entry {i + 1}: score {score} is outside -2^31..2^31 - 1")

@@ -26,7 +26,7 @@ public class Main {
             int score = (int) in.nval;
             pairs.add(new Pair<>(name, score));                  // viz: read
         }
-        // Integer.compare unboxes and compares values: no reference ==, no overflow from subtraction.
+        // Integer.compare unboxes and compares values: no reference ==, and no subtraction to overflow.
         Comparator<Pair<String, Integer>> rank = (x, y) -> {
             int byScore = Integer.compare(y.second, x.second);   // higher score first
             if (byScore != 0) return byScore;

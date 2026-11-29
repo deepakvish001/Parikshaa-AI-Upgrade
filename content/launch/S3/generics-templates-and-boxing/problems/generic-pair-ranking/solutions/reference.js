@@ -1,4 +1,4 @@
-// Scores are at most 10^9 in size, far below 2^53, so plain numbers are exact.
+// Scores fit in 32 bits, far below 2^53, so plain numbers are exact.
 const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean);
 const n = Number(data[0]);
 const pairs = [];

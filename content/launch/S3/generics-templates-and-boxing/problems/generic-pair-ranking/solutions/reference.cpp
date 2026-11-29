@@ -2,7 +2,7 @@
 using namespace std;
 
 // Our own generic pair: A and B can be any types. Here A = string (name), B = int (score).
-// int is enough: |score| <= 10^9 < 2^31 - 1, and we never subtract two scores.
+// Every score fits in int, but the gap between two scores may not (up to 2^32 - 1), so we never subtract.
 template <typename A, typename B>
 struct Pair {
     A first;
