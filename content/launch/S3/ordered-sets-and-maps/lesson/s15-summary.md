@@ -1,0 +1,8 @@
+- **Idea:** keys stay sorted, in a red-black tree. Insert, find, erase: O(log n) in the worst case.
+- **Bounds:** ≥ x `lower_bound` / `ceiling`; > x `upper_bound` / `higher`; ≤ x 1 step back from `upper_bound` / `floor`; < x 1 step back from `lower_bound` / `lower`. "None" is `end()` or `begin()` in C++, `null` in Java.
+- **Member, not free:** `s.lower_bound(x)` is O(log n); `std::lower_bound` on a set is O(n).
+- **Repeats:** C++ `multiset` (`erase(x)` removes all, `erase(find(x))` removes 1); Java `TreeMap` of counts, key dropped at 0.
+- **Ranges:** `lower_bound(a)` to `upper_bound(b)`, or `subMap(a, true, b, true)`: O(log n) to start, O(k) for k keys.
+- **Smallest out:** `erase(begin())`; `pollFirst()` / `pollFirstEntry()`.
+- **Traps:** `m[key]` inserts in C++; `floorKey` can be `null`; a comparator that calls 2 keys equal keeps 1.
+- **Pick:** order, nearest or ranges → ordered; only "is it there?" or "how many?" → hash.

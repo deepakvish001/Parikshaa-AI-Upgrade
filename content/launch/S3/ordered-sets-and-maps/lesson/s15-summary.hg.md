@@ -1,0 +1,8 @@
+- **Idea:** keys sorted rehti hain, red-black tree me. Insert, find, erase: worst case me O(log n).
+- **Bounds:** ≥ x `lower_bound` / `ceiling`; > x `upper_bound` / `higher`; ≤ x `upper_bound` se 1 step peeche / `floor`; < x `lower_bound` se 1 step peeche / `lower`. "Koi nahi" C++ me `end()` ya `begin()`, Java me `null`.
+- **Member, free nahi:** `s.lower_bound(x)` O(log n) hai; set par `std::lower_bound` O(n).
+- **Repeats:** C++ `multiset` (`erase(x)` sab hataata hai, `erase(find(x))` 1); Java me counts ka `TreeMap`, 0 par key hatao.
+- **Ranges:** `lower_bound(a)` se `upper_bound(b)`, ya `subMap(a, true, b, true)`: shuru karne me O(log n), k keys ke liye O(k).
+- **Sabse chhota bahar:** `erase(begin())`; `pollFirst()` / `pollFirstEntry()`.
+- **Jaal:** C++ me `m[key]` insert karta hai; `floorKey` `null` ho sakta hai; jo comparator 2 keys ko barabar kahe, wo 1 rakhta hai.
+- **Chuno:** kram, sabse paas ya ranges → ordered; sirf "kya ye hai?" ya "kitne?" → hash.

@@ -1,0 +1,622 @@
+{
+ "schema": "parikshaa.content/dsa-problem@1",
+ "slug": "booking-conflict-check",
+ "version": 1,
+ "title": "The studio booking clerk",
+ "text_language": "en",
+ "tier": "public",
+ "difficulty": "easy",
+ "level": "L1",
+ "tags": {
+  "topics": [
+   "ordered-map",
+   "intervals"
+  ],
+  "patterns": [
+   "neighbour-interval-check"
+  ],
+  "extra": [
+   "std-map-lower-bound",
+   "treemap-ceilingentry",
+   "treemap-lowerentry",
+   "half-open-interval",
+   "online"
+  ]
+ },
+ "authoring": {
+  "author": "Parikshaa content team",
+  "generated_with": "ai+human",
+  "originality": "Written for Parikshaa: our own Mumbai recording studio story, statement, tests, solutions and editorial; checking only the 2 neighbouring intervals in a sorted map is common knowledge, the words and examples are ours.",
+  "review": {
+   "state": "self-checked"
+  }
+ },
+ "placement": [
+  {
+   "track": "dsa-cp",
+   "module": "STL and Collections: ready-made tools",
+   "position": 307
+  }
+ ],
+ "statement": "Farhan keeps the booking book of a small recording studio in Mumbai. Time is counted in seconds from the day the studio opened, and a booking `[l, r)` holds the studio from second `l` up to, but not including, second `r`. Requests arrive by phone 1 at a time, and Farhan must answer each caller at once. 2 bookings may touch (one ends at the very second the other starts), but they may never share a second.\n\n**For each request `[l, r)`, in order, print `ACCEPT` and book it if it overlaps no booking accepted so far, or print `REJECT` and forget it.**",
+ "input_format": "The first line has 1 integer `n`, the number of requests.\n\nEach of the next `n` lines has 2 integers `l` and `r`: the request `[l, r)`.",
+ "output_format": "Print `n` lines: `ACCEPT` or `REJECT` for each request, in the input order.",
+ "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `0 ≤ l < r ≤ 10^9`",
+ "constraints_structured": [
+  {
+   "name": "n",
+   "type": "int",
+   "min": 1,
+   "max": 40000
+  },
+  {
+   "name": "l",
+   "type": "int",
+   "min": 0,
+   "max": 999999999
+  },
+  {
+   "name": "r",
+   "type": "int",
+   "min": 1,
+   "max": 1000000000
+  }
+ ],
+ "statement_rules": {
+  "no_answer": "Every request gets an answer: ACCEPT or REJECT.",
+  "multiple_answers": "The requests are judged in input order against the bookings accepted before them, so every answer is fixed.",
+  "output_when_empty": "There is at least 1 request, so the output is never empty."
+ },
+ "languages": [
+  "c",
+  "cpp",
+  "java",
+  "python",
+  "javascript"
+ ],
+ "starters": {
+  "python": {
+   "$file": "starters/starter.py"
+  },
+  "cpp": {
+   "$file": "starters/starter.cpp"
+  },
+  "java": {
+   "$file": "starters/starter.java"
+  },
+  "c": {
+   "$file": "starters/starter.c"
+  },
+  "javascript": {
+   "$file": "starters/starter.js"
+  }
+ },
+ "solutions": [
+  {
+   "role": "reference",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/reference.py"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/reference.cpp"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/reference.java"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "c",
+   "src": {
+    "$file": "solutions/reference.c"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "javascript",
+   "src": {
+    "$file": "solutions/reference.js"
+   }
+  },
+  {
+   "role": "brute",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/brute.py"
+   }
+  },
+  {
+   "role": "wrong",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/wrong-next-only.cpp"
+   },
+   "expect": "WA",
+   "why": "Checks only the first booking starting at or after l, never the one before it: with [10, 20) booked, [15, 25) is accepted although [10, 20) is still running at 15."
+  },
+  {
+   "role": "wrong",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/wrong-touching.java"
+   },
+   "expect": "WA",
+   "why": "Uses <= and >= in the clash test, so touching bookings clash: [20, 30) is rejected next to [10, 20)."
+  },
+  {
+   "role": "wrong",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/wrong-scan-all.py"
+   },
+   "expect": "TLE",
+   "why": "Compares every request with every accepted booking: right answers, but when all 4 · 10^4 requests are accepted that is about 8 · 10^8 comparisons (over 15 s measured)."
+  }
+ ],
+ "generators": [
+  {
+   "name": "gen",
+   "lang": "python",
+   "src": {
+    "$file": "gen.py"
+   },
+   "params": [
+    "seed",
+    "n",
+    "mode"
+   ]
+  }
+ ],
+ "validator": {
+  "lang": "python",
+  "src": {
+   "$file": "validator.py"
+  }
+ },
+ "test_plan": [
+  {
+   "group": "samples",
+   "hidden": false,
+   "tests": [
+    {
+     "input": "6\n10 20\n15 25\n20 30\n5 10\n0 6\n25 28\n",
+     "expected": "ACCEPT\nREJECT\nACCEPT\nACCEPT\nREJECT\nREJECT\n",
+     "explanation": "[15, 25) shares the seconds 15 to 20 with [10, 20). [20, 30) and [5, 10) only touch [10, 20) at its ends, which is allowed. [0, 6) shares 5 to 6 with [5, 10), and [25, 28) lies inside [20, 30)."
+    },
+    {
+     "input": "3\n100 200\n50 300\n150 160\n",
+     "expected": "ACCEPT\nREJECT\nREJECT\n",
+     "explanation": "[50, 300) covers the whole booking [100, 200). [150, 160) lies inside it: no booking starts at or after 150, but [100, 200) is still running at 150."
+    },
+    {
+     "input": "3\n0 1\n999999999 1000000000\n1 999999999\n",
+     "expected": "ACCEPT\nACCEPT\nACCEPT\n",
+     "explanation": "The smallest and the largest seconds. The 3rd request fills the gap exactly and touches both bookings, so it is accepted."
+    }
+   ]
+  },
+  {
+   "group": "minimal",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1\n0 1\n",
+     "note": "1 request of 1 second"
+    },
+    {
+     "input": "2\n0 1\n0 1\n",
+     "note": "the same request 2 times"
+    }
+   ]
+  },
+  {
+   "group": "boundary",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "2\n0 1000000000\n500000000 500000001\n",
+     "note": "the whole range, then 1 second inside it"
+    },
+    {
+     "input": "3\n999999999 1000000000\n0 999999999\n0 1000000000\n",
+     "note": "the last second, the rest, then everything"
+    }
+   ],
+   "gen": "gen",
+   "args": [
+    [
+     101,
+     40000,
+     "random"
+    ],
+    [
+     102,
+     40000,
+     "fill"
+    ]
+   ]
+  },
+  {
+   "group": "edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "3\n10 20\n20 30\n0 10\n",
+     "note": "touching on both sides: all accepted"
+    },
+    {
+     "input": "3\n10 20\n19 21\n9 11\n",
+     "note": "1 second of overlap on each side"
+    },
+    {
+     "input": "3\n10 20\n12 18\n10 20\n",
+     "note": "inside, then exactly the same booking"
+    },
+    {
+     "input": "4\n10 20\n30 40\n20 30\n15 35\n",
+     "note": "fills a gap, then spans 3 bookings"
+    },
+    {
+     "input": "4\n50 60\n0 100\n55 56\n60 61\n",
+     "note": "a rejected request must not block later ones"
+    },
+    {
+     "input": "5\n100 200\n300 400\n150 350\n199 201\n200 300\n",
+     "note": "starts inside the booking before it"
+    },
+    {
+     "input": "4\n5 6\n4 5\n6 7\n4 7\n",
+     "note": "1-second bookings side by side"
+    }
+   ]
+  },
+  {
+   "group": "random_small",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     1,
+     6,
+     "small"
+    ],
+    [
+     2,
+     10,
+     "small"
+    ],
+    [
+     3,
+     12,
+     "touch"
+    ],
+    [
+     4,
+     15,
+     "nest"
+    ],
+    [
+     5,
+     18,
+     "before"
+    ],
+    [
+     6,
+     20,
+     "small"
+    ],
+    [
+     7,
+     25,
+     "fill"
+    ],
+    [
+     8,
+     30,
+     "touch"
+    ],
+    [
+     9,
+     35,
+     "small"
+    ],
+    [
+     10,
+     40,
+     "before"
+    ],
+    [
+     11,
+     50,
+     "nest"
+    ],
+    [
+     12,
+     60,
+     "small"
+    ]
+   ]
+  },
+  {
+   "group": "random_large",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     201,
+     40000,
+     "random"
+    ],
+    [
+     202,
+     40000,
+     "nest"
+    ],
+    [
+     203,
+     40000,
+     "before"
+    ],
+    [
+     204,
+     40000,
+     "touch"
+    ]
+   ]
+  },
+  {
+   "group": "anti",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     301,
+     40000,
+     "fill"
+    ],
+    [
+     302,
+     40000,
+     "fill"
+    ]
+   ]
+  },
+  {
+   "group": "output_edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "4\n0 100\n0 100\n50 60\n99 100\n",
+     "note": "every answer after the 1st is REJECT"
+    },
+    {
+     "input": "4\n3 4\n2 3\n1 2\n0 1\n",
+     "note": "every answer is ACCEPT, from right to left"
+    }
+   ]
+  }
+ ],
+ "checker": {
+  "kind": "exact"
+ },
+ "limits": {
+  "time_ms": {
+   "c": 1000,
+   "cpp": 1000,
+   "java": 2000,
+   "python": 3000,
+   "javascript": 3000
+  },
+  "memory_mb": 256
+ },
+ "hints": [
+  "Accepted bookings never overlap. Draw them on a time line, sorted by start. Where does a new request [l, r) fall, and which bookings are next to it?",
+  "Only 2 accepted bookings can clash: the first one starting at or after l, and the one just before it. Why can no booking further away reach the request?",
+  "Keep a sorted map start → end. In C++ use it = lower_bound(l) and prev(it); in Java ceilingEntry(l) and lowerEntry(l). Reject if the next start is < r or the previous end is > l; touching is fine."
+ ],
+ "approaches": [
+  {
+   "name": "brute",
+   "time": "O(n^2)",
+   "space": "O(n)",
+   "summary": "Compare every request with every accepted booking using l < b and a < r. Correct, but about 8 · 10^8 comparisons when every request is accepted."
+  },
+  {
+   "name": "optimal",
+   "time": "O(n log n)",
+   "space": "O(n)",
+   "summary": "A sorted map start → end (C++ map, Java TreeMap). Only the first booking starting at or after l and the one before it can clash: check next.start < r and before.end > l, and insert on success."
+  }
+ ],
+ "editorial": {
+  "$file": "editorial.md"
+ },
+ "editorial_length": {
+  "form": "standard",
+  "target_words": 2500
+ },
+ "visuals": [
+  {
+   "id": "booking-dry-run",
+   "kind": "dry-run",
+   "alt": "The 6 requests of the first sample on 2 sorted lists of starts and ends. [10, 20) is booked; [15, 25) clashes with the booking before it; [20, 30) and [5, 10) only touch and are booked; [0, 6) clashes with the booking at its position; [25, 28) clashes with [20, 30) before it.",
+   "data": {
+    "schema": "parikshaa.visual/trace@1",
+    "input": {
+     "test": "samples-1"
+    },
+    "watch": [
+     "j",
+     "l",
+     "r",
+     "i",
+     "starts",
+     "ends",
+     "out"
+    ],
+    "steps": {
+     "accept": {
+      "caption": "Request {j + 1}: [{l}, {r}) clashes with neither neighbour, so it is booked at position {i}; {len(starts)} bookings now.",
+      "focus": {
+       "layer": "starts",
+       "at": "i"
+      }
+     },
+     "reject": {
+      "caption": "Request {j + 1}: [{l}, {r}) would go at position {i}, but a neighbour there overlaps it, so it is rejected.",
+      "focus": {
+       "layer": "starts",
+       "at": "i"
+      }
+     }
+    },
+    "end": {
+     "caption": "Printed {len(out)} answers, 1 per request; {len(starts)} bookings were accepted."
+    },
+    "view": [
+     {
+      "id": "starts",
+      "layer": "array",
+      "label": "starts of accepted bookings, sorted",
+      "value": "starts",
+      "pointers": [
+       {
+        "name": "i",
+        "at": "i",
+        "tone": "pen"
+       }
+      ]
+     },
+     {
+      "id": "ends",
+      "layer": "array",
+      "label": "their ends",
+      "value": "ends"
+     },
+     {
+      "id": "vars",
+      "layer": "vars",
+      "names": [
+       "j",
+       "l",
+       "r",
+       "i"
+      ]
+     },
+     {
+      "id": "printed",
+      "layer": "output"
+     }
+    ],
+    "frames": {
+     "min": 5,
+     "max": 12,
+     "sample": "spread"
+    },
+    "code_sync": [
+     "cpp",
+     "java",
+     "python"
+    ]
+   }
+  }
+ ],
+ "revision_card": {
+  "front": "Online booking of half-open intervals [l, r) with no overlaps: what do you store, which bookings do you check, and the 3 traps?",
+  "back": "A sorted map start → end (C++ map, Java TreeMap). Check only the first booking starting at or after l (lower_bound / ceilingEntry): clash if its start < r; and the one before it (prev / lowerEntry): clash if its end > l. O(log n) per request. Traps: checking only the next booking, <= / >= rejecting touching bookings, scanning every booking."
+ },
+ "related": [
+  "merge-bookings-online",
+  "timeline-map-events"
+ ],
+ "translations": {
+  "hi-Latn": {
+   "title": "Studio booking ka clerk",
+   "statement": "Farhan Mumbai ke ek chhote recording studio ki booking book rakhta hai. Time studio khulne ke din se seconds me gina jaata hai, aur booking `[l, r)` studio ko second `l` se second `r` tak rakhti hai, par `r` shaamil nahi. Requests phone par ek baar me 1 aati hain, aur Farhan ko har caller ko turant jawab dena hai. 2 bookings chhoo sakti hain (ek theek usi second khatam ho jab doosri shuru ho), par wo kabhi koi second share nahi kar sakti.\n\n**Har request `[l, r)` ke liye, order me, `ACCEPT` print karo aur use book karo agar wo ab tak accept hui kisi booking se overlap nahi karti, warna `REJECT` print karo aur use bhool jao.**",
+   "input_format": "Pehli line me 1 integer `n`, requests ki ginti.\n\nAgli `n` lines me se har ek me 2 integers `l` aur `r`: request `[l, r)`.",
+   "output_format": "`n` lines print karo: har request ke liye `ACCEPT` ya `REJECT`, input ke order me.",
+   "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `0 ≤ l < r ≤ 10^9`",
+   "statement_rules": {
+    "no_answer": "Har request ko jawab milta hai: ACCEPT ya REJECT.",
+    "multiple_answers": "Requests input ke order me unse pehle accept hui bookings ke against jaanchi jaati hain, isliye har jawab tay hai.",
+    "output_when_empty": "Kam se kam 1 request hai, isliye output kabhi khaali nahi."
+   },
+   "hints": [
+    "Accept hui bookings kabhi overlap nahi karti. Unhe start se sorted ek time line par banao. Nayi request [l, r) kahan girti hai, aur kaunsi bookings uske bagal me hain?",
+    "Sirf 2 accept hui bookings takra sakti hain: l par ya baad me shuru hone wali pehli, aur usse theek pehle wali. Koi aur door ki booking request tak kyun nahi pahunch sakti?",
+    "Sorted map start → end rakho. C++ me it = lower_bound(l) aur prev(it) use karo; Java me ceilingEntry(l) aur lowerEntry(l). Reject karo agar agla start < r ho ya pichhla end > l; chhoona theek hai."
+   ],
+   "approaches": [
+    {
+     "name": "brute",
+     "summary": "Har request ko har accept hui booking se l < b aur a < r se compare karo. Sahi hai, par jab har request accept ho to lagbhag 8 · 10^8 comparisons."
+    },
+    {
+     "name": "optimal",
+     "summary": "Sorted map start → end (C++ map, Java TreeMap). Sirf l par ya baad me shuru hone wali pehli booking aur usse pehle wali takra sakti hain: next.start < r aur before.end > l jaancho, aur safal hone par insert karo."
+    }
+   ],
+   "editorial": {
+    "$file": "editorial.hg.md"
+   },
+   "test_plan": [
+    {
+     "group": "samples",
+     "tests": [
+      {
+       "explanation": "[15, 25) [10, 20) ke saath seconds 15 se 20 share karti hai. [20, 30) aur [5, 10) [10, 20) ko sirf uske ends par chhooti hain, jo allowed hai. [0, 6) [5, 10) ke saath 5 se 6 share karti hai, aur [25, 28) [20, 30) ke andar hai."
+      },
+      {
+       "explanation": "[50, 300) poori booking [100, 200) ko dhak leti hai. [150, 160) uske andar hai: 150 par ya baad me koi booking shuru nahi hoti, par [100, 200) 150 par abhi chal rahi hai."
+      },
+      {
+       "explanation": "Sabse chhote aur sabse bade seconds. 3rd request gap ko theek bharti hai aur dono bookings ko chhooti hai, to wo accept hoti hai."
+      }
+     ]
+    }
+   ],
+   "visuals": [
+    {
+     "id": "booking-dry-run",
+     "alt": "Pehle sample ki 6 requests starts aur ends ki 2 sorted lists par. [10, 20) book hoti hai; [15, 25) pehle wali booking se takraati hai; [20, 30) aur [5, 10) sirf chhooti hain aur book hoti hain; [0, 6) apni position wali booking se takraati hai; [25, 28) pehle wali [20, 30) se takraati hai.",
+     "data": {
+      "steps": {
+       "accept": {
+        "caption": "Request {j + 1}: [{l}, {r}) kisi padosi se nahi takraati, to position {i} par book hoti hai; ab {len(starts)} bookings."
+       },
+       "reject": {
+        "caption": "Request {j + 1}: [{l}, {r}) position {i} par jaati, par wahan ka ek padosi usse overlap karta hai, to wo reject hoti hai."
+       }
+      },
+      "end": {
+       "caption": "{len(out)} jawab print hue, har request ka 1; {len(starts)} bookings accept huin."
+      },
+      "view": [
+       {
+        "id": "starts",
+        "label": "accept hui bookings ke starts, sorted"
+       },
+       {
+        "id": "ends",
+        "label": "unke ends"
+       }
+      ]
+     }
+    }
+   ],
+   "revision_card": {
+    "front": "Bina overlap ke half-open intervals [l, r) ki online booking: kya store karte ho, kaunsi bookings jaanchte ho, aur 3 jaal?",
+    "back": "Sorted map start → end (C++ map, Java TreeMap). Sirf l par ya baad me shuru hone wali pehli booking jaancho (lower_bound / ceilingEntry): takraav agar uska start < r; aur usse pehle wali (prev / lowerEntry): takraav agar uska end > l. Har request O(log n). Jaal: sirf agli booking jaanchna, <= / >= jo chhooti bookings reject kare, har booking scan karna."
+   }
+  }
+ }
+}

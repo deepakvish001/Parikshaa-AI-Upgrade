@@ -1,0 +1,226 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "greedy-price-match",
+  "version": 1,
+  "title": "The Diwali gift card counter",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["multiset", "ordered-map"],
+    "patterns": ["floor-and-remove"],
+    "extra": ["std-multiset-upper-bound", "treemap-floorkey", "erase-one-copy", "count-map-as-multiset", "greedy"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Lucknow gift card counter story, statement, tests, solutions and editorial; taking the largest value at most b from a sorted multiset is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 310 }],
+  "statement": "Raghav runs the gift card counter at a mall in Lucknow in the week before Diwali. He starts the day with `n` gift cards, each worth some rupees, and many cards can have the same value. Customers come 1 by 1, and each one says a budget `b`. Raghav always gives the most valuable card he still has that costs at most `b`, and that card leaves the counter for good. If every card left costs more than `b`, the customer goes home with nothing.\n\n**For each customer, in order, print the value of the card Raghav gives, or `-1` if no card fits the budget.**",
+  "input_format": "The first line has 2 integers `n` and `m`: the number of cards and the number of customers.\n\nThe second line has `n` integers: the values of the cards, in any order.\n\nThe third line has `m` integers: the budgets `b` of the customers, in the order they arrive.",
+  "output_format": "Print `m` lines. Line `j` is the value of the card given to customer `j`, or `-1` if that customer gets no card.",
+  "constraints": "- `1 ≤ n ≤ 6 · 10^4`\n- `1 ≤ m ≤ 6 · 10^4`\n- `1 ≤` card value `≤ 10^6`\n- `1 ≤ b ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 60000 },
+    { "name": "m", "type": "int", "min": 1, "max": 60000 },
+    { "name": "value", "type": "int", "min": 1, "max": 1000000 },
+    { "name": "b", "type": "int", "min": 1, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "A customer for whom every remaining card costs more than b gets -1, and no card leaves.",
+    "multiple_answers": "Each line has exactly 1 correct value: cards with the same value are the same to the customer, so it does not matter which copy leaves.",
+    "output_when_empty": "There is always at least 1 customer, so the output has at least 1 line."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-lower-bound.cpp" }, "expect": "WA", "why": "Takes lower_bound(b), the first card at least b, without stepping back: in sample 1 the customer with 600 gets the card of 800, above the budget, instead of 500." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-erase-value.cpp" }, "expect": "WA", "why": "Finds the right card but removes it with multiset::erase(value), which removes every copy: in sample 2 the 3 cards of 300 all vanish after the 1st customer, so the 2nd and 3rd print -1." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-linear-scan.cpp" }, "expect": "TLE", "why": "Right answers, but each customer checks all n cards: 6 · 10^4 customers times 6 · 10^4 cards are 3.6 · 10^9 checks (about 11 s measured)." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "m", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6 5\n500 200 800 200 1000 350\n600 200 199 1000 250\n", "expected": "500\n200\n-1\n1000\n200\n", "explanation": "Sorted, the cards are 200, 200, 350, 500, 800, 1000. Budget 600 gets 500. Budget 200 gets 1 of the 2 cards of 200. Budget 199 is below every card, so -1. Budget 1000 gets 1000. Budget 250 gets the other card of 200." },
+        { "input": "3 4\n300 300 300\n300 300 300 300\n", "expected": "300\n300\n300\n-1\n", "explanation": "3 cards share the value 300. Each customer takes exactly 1 of them, so the first 3 customers get 300 and the 4th finds the counter empty." },
+        { "input": "1 2\n1000000\n999999\n1000000\n", "expected": "-1\n1000000\n", "explanation": "The only card is worth 1000000. A budget of 999999 is 1 rupee short, so -1; the next customer can pay exactly 1000000 and gets it." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n5\n5\n", "note": "1 card, the budget equals it" },
+        { "input": "1 1\n5\n4\n", "note": "1 card, the budget is 1 short" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n1\n1\n", "note": "the smallest value and budget" },
+        { "input": "2 2\n1000000 1\n1\n1000000\n", "note": "the smallest and the largest value and budget" }
+      ],
+      "gen": "gen",
+      "args": [[101, 60000, 60000, "random"], [102, 60000, 60000, "dup"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3 2\n10 20 30\n25\n25\n", "note": "a budget between 2 cards: 20, then 10" },
+        { "input": "2 2\n5 6\n4\n1\n", "note": "every budget is below every card" },
+        { "input": "2 4\n7 7\n100\n100\n100\n7\n", "note": "the cards run out" },
+        { "input": "3 3\n50 60 70\n60\n60\n60\n", "note": "an exact match, then smaller cards, then nothing" },
+        { "input": "4 4\n1 2 3 4\n4\n3\n2\n1\n", "note": "budgets falling 1 by 1" },
+        { "input": "4 4\n1 2 3 4\n1\n1\n4\n4\n", "note": "a small budget is refused once its card is gone" },
+        { "input": "5 3\n9 9 4 4 4\n9\n8\n8\n", "note": "2 values with copies: erase(value) wipes them out" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 4, 5, "small"], [2, 6, 8, "small"], [3, 8, 10, "tight"], [4, 10, 12, "dup"], [5, 12, 15, "small"], [6, 15, 20, "scarce"], [7, 20, 20, "random"], [8, 25, 30, "tight"], [9, 30, 25, "low"], [10, 35, 40, "small"], [11, 40, 45, "dup"], [12, 50, 60, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 60000, 60000, "random"], [202, 60000, 60000, "tight"], [203, 20000, 60000, "scarce"], [204, 60000, 60000, "low"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 60000, 60000, "anti"], [302, 60000, 60000, "anti"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3 3\n100 200 300\n1\n50\n99\n", "note": "every line is -1" },
+        { "input": "4 4\n8 8 8 8\n1000000\n1000000\n1000000\n1000000\n", "note": "every line is the same value" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "For 1 customer, which card is the answer if you look at the cards in sorted order? Where does it sit compared with b?",
+    "The answer is the largest card that is at most b. Which call finds the first card greater than b, and how do you get from there to the card you want?",
+    "Keep the cards in a C++ multiset: it = upper_bound(b); if it is begin() print -1, else step back, print *it and erase(it), never erase(value). In Java keep a TreeMap value → count and use floorKey(b)."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · m)", "space": "O(n)", "summary": "For each customer, look at every card left, take the largest one at most b and remove that 1 card. Correct, but 3.6 · 10^9 checks on the largest tests." },
+    { "name": "optimal", "time": "O((n + m) log n)", "space": "O(n)", "summary": "A sorted bag of cards: C++ multiset with upper_bound(b), 1 step back and erase(it); Java TreeMap value → count with floorKey(b). Each customer is O(log n)." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "counter-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1 with the sorted cards 200, 200, 350, 500, 800, 1000. Budget 600 takes 500, budget 200 takes a 200, budget 199 gets -1, budget 1000 takes 1000, and budget 250 takes the other 200.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["j", "b", "i", "r", "vals", "parent", "out"],
+        "steps": {
+          "take": { "caption": "Customer {j + 1} has {b}: the most valuable card left that is at most {b} is {vals[r - 1]}, and it leaves the counter.", "focus": { "layer": "vals", "at": "r - 1" } },
+          "none": { "caption": "Customer {j + 1} has {b}: every card left costs more than {b}, so -1.", "focus": { "layer": "printed", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {len(out)} lines, 1 for each customer." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["j", "b", "i", "r"] },
+          { "id": "vals", "layer": "array", "label": "cards in sorted order", "value": "vals" },
+          { "id": "parent", "layer": "array", "label": "parent: slot → free slot to its left", "value": "parent" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A bag of values with copies; each request b takes the largest value ≤ b and removes 1 copy, or gets -1. Which container and calls in C++ and Java, and the 2 traps?",
+    "back": "C++ multiset<int>: it = upper_bound(b); if it == begin() → -1, else --it, use *it, erase(it). Java TreeMap value → count: floorKey(b), null → -1, then lower the count and remove the key at 0. O(log n) per request. Traps: lower_bound(b) gives a value ≥ b, and multiset::erase(value) removes every copy."
+  },
+  "related": ["ticket-multiset-ops", "best-ticket-for-each"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Diwali gift card ka counter",
+      "statement": "Raghav Diwali se pehle wale hafte me Lucknow ke ek mall me gift card counter chalata hai. Wo din ki shuruaat `n` gift cards se karta hai, har ek kuch rupees ka, aur kai cards ki value same ho sakti hai. Customers 1 by 1 aate hain, aur har ek apna budget `b` batata hai. Raghav hamesha apne paas bacha sabse keemti card deta hai jo zyada se zyada `b` ka ho, aur wo card hamesha ke liye counter se chala jaata hai. Agar bacha har card `b` se mehenga hai, to customer khaali haath ghar jaata hai.\n\n**Har customer ke liye, order me, Raghav jo card deta hai uski value print karo, ya `-1` agar koi card budget me nahi aata.**",
+      "input_format": "Pehli line me 2 integers `n` aur `m`: cards ki ginti aur customers ki ginti.\n\nDoosri line me `n` integers: cards ki values, kisi bhi order me.\n\nTeesri line me `m` integers: customers ke budgets `b`, us order me jisme wo aate hain.",
+      "output_format": "`m` lines print karo. Line `j` customer `j` ko diye gaye card ki value hai, ya `-1` agar us customer ko koi card nahi milta.",
+      "constraints": "- `1 ≤ n ≤ 6 · 10^4`\n- `1 ≤ m ≤ 6 · 10^4`\n- `1 ≤` card ki value `≤ 10^6`\n- `1 ≤ b ≤ 10^6`",
+      "statement_rules": {
+        "no_answer": "Jis customer ke liye bacha har card b se mehenga hai use -1 milta hai, aur koi card nahi jaata.",
+        "multiple_answers": "Har line ki theek 1 sahi value hai: same value wale cards customer ke liye ek jaise hain, isliye farak nahi padta ki kaunsi copy jaati hai.",
+        "output_when_empty": "Hamesha kam se kam 1 customer hai, isliye output me kam se kam 1 line hai."
+      },
+      "hints": [
+        "1 customer ke liye, agar cards ko sorted order me dekho to jawab kaunsa card hai? Wo b ke mukable kahan baitha hai?",
+        "Jawab sabse bada card hai jo zyada se zyada b ka ho. Kaunsi call b se bada pehla card dhoondhti hai, aur wahan se chahiye wale card tak kaise pahunchoge?",
+        "Cards ko C++ multiset me rakho: it = upper_bound(b); agar wo begin() hai to -1 print karo, warna ek step peeche jao, *it print karo aur erase(it) karo, kabhi erase(value) nahi. Java me TreeMap value → count rakho aur floorKey(b) use karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har customer ke liye bache har card ko dekho, zyada se zyada b wala sabse bada card lo aur wo 1 card hatao. Sahi hai, par sabse bade tests par 3.6 · 10^9 checks." },
+        { "name": "optimal", "summary": "Cards ka sorted thaila: C++ multiset ke saath upper_bound(b), 1 step peeche aur erase(it); Java TreeMap value → count ke saath floorKey(b). Har customer O(log n)." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Sorted karne par cards 200, 200, 350, 500, 800, 1000 hain. Budget 600 ko 500 milta hai. Budget 200 ko 200 ke 2 cards me se 1 milta hai. Budget 199 har card se neeche hai, to -1. Budget 1000 ko 1000 milta hai. Budget 250 ko 200 wala doosra card milta hai." },
+            { "explanation": "3 cards ki value 300 hai. Har customer unme se theek 1 leta hai, to pehle 3 customers ko 300 milta hai aur 4th ko counter khaali milta hai." },
+            { "explanation": "Akela card 1000000 ka hai. 999999 ka budget 1 rupee kam hai, to -1; agla customer theek 1000000 de sakta hai aur use card milta hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "counter-dry-run",
+          "alt": "Sample 1, sorted cards 200, 200, 350, 500, 800, 1000 ke saath. Budget 600 500 leta hai, budget 200 ek 200 leta hai, budget 199 ko -1 milta hai, budget 1000 1000 leta hai, aur budget 250 doosra 200 leta hai.",
+          "data": {
+            "steps": {
+              "take": { "caption": "Customer {j + 1} ke paas {b} hai: zyada se zyada {b} wala sabse keemti bacha card {vals[r - 1]} hai, aur wo counter se chala jaata hai." },
+              "none": { "caption": "Customer {j + 1} ke paas {b} hai: bacha har card {b} se mehenga hai, to -1." }
+            },
+            "end": { "caption": "{len(out)} lines print huin, har customer ki 1." },
+            "view": [
+              { "id": "vals", "label": "sorted order me cards" },
+              { "id": "parent", "label": "parent: slot → uske baayen ka free slot" }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Copies wale values ka thaila; har request b sabse badi value ≤ b leti hai aur 1 copy hataati hai, ya -1 paati hai. C++ aur Java me kaunsa container aur calls, aur 2 jaal?",
+        "back": "C++ multiset<int>: it = upper_bound(b); agar it == begin() → -1, warna --it, *it use karo, erase(it). Java TreeMap value → count: floorKey(b), null → -1, phir count ghatao aur 0 par key hatao. Har request O(log n). Jaal: lower_bound(b) ≥ b wali value deta hai, aur multiset::erase(value) har copy hata deta hai."
+      }
+    }
+  }
+}

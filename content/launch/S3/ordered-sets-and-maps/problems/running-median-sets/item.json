@@ -1,0 +1,299 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "running-median-sets",
+  "version": 1,
+  "title": "Middle of the trade book",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": ["ordered-set", "multiset", "heaps"],
+    "patterns": ["two-halves-median", "lazy-deletion"],
+    "extra": ["std-multiset", "erase-find", "treemap-count", "lastkey-firstkey", "rebalance"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Surat trading club story, statement, tests, solutions and editorial; keeping a running median in 2 sorted halves is common knowledge, the words and examples are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 314}],
+  "statement": "Ishita is the treasurer of a small trading club in Surat. Every trade a member closes goes into the club's book as 1 number: the profit in paise, or a negative number for a loss. Sometimes the broker cancels a trade, and Ishita strikes off 1 entry with that value. In the weekly meeting the members keep asking for the \"middle trade\": sort the `k` entries now in the book from smallest to largest and take the one at position `(k + 1) / 2`, rounded down. For an even `k` this is the lower of the 2 middle entries.\n\n**Process the `q` lines in order: `add x` writes `x` into the book, `remove x` strikes off 1 entry equal to `x`, and `median` prints the lower median of the book, or `EMPTY` if the book has no entries.**",
+  "input_format": "The first line has 1 integer `q`, the number of lines.\n\nEach of the next `q` lines is `add x`, `remove x` or `median`.",
+  "output_format": "For every `median` line, in order, print 1 line: the lower median of the entries in the book at that moment, or the word `EMPTY` if the book is empty. `add` and `remove` print nothing.",
+  "constraints": "- `1 ≤ q ≤ 10^5`\n- `-2·10^9 ≤ x ≤ 2·10^9`\n- every `remove x` names a value that is in the book at that moment\n- at least 1 line is `median`",
+  "constraints_structured": [{"name": "q", "type": "int", "min": 1, "max": 100000}, {"name": "x", "type": "int", "min": -2000000000, "max": 2000000000}],
+  "statement_rules": {
+    "ties": "Equal entries are separate copies: 3 entries of 25 count as 3 values, and `remove 25` strikes off only 1 of them.",
+    "no_answer": "A `median` on an empty book prints `EMPTY` in capitals.",
+    "multiple_answers": "The lower median is 1 fixed value of the sorted book, so every `median` line has exactly 1 correct answer.",
+    "output_when_empty": "At least 1 line is `median`, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-no-rebalance.cpp"},
+      "expect": "WA",
+      "why": "Removes from the right half but balances the halves only after an add. After add 10, 20, 30, 40, 50 and remove 50, remove 40, low still holds 10 20 30 and it prints 30 instead of 20."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-erase-all.cpp"},
+      "expect": "WA",
+      "why": "Removes with multiset::erase(x), which erases every copy of x. With 3 entries of 5 in the book, 1 remove 5 takes all 3 out, and the next median is wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-treeset.java"},
+      "expect": "WA",
+      "why": "Keeps each half in a TreeSet<Integer>, which holds 1 copy of each value. A 2nd add of the same value is lost while the size counter still counts it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-sort-each.cpp"},
+      "expect": "TLE",
+      "why": "Keeps a plain vector and sorts a copy for every median. 5 * 10^4 entries and 5 * 10^4 medians are about 4 * 10^10 steps."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "q", "mode", "k"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "12\nadd 40\nadd -10\nadd 25\nmedian\nadd 25\nmedian\nremove 25\nmedian\nremove 40\nmedian\nremove -10\nmedian\n",
+          "expected": "25\n25\n25\n-10\n25\n",
+          "explanation": "After 3 adds the book is -10 25 40, and the middle entry is 25. A 2nd entry of 25 makes -10 25 25 40: 4 entries, so the answer is the lower of the 2 middle ones, 25. `remove 25` strikes off only 1 copy, so the book is -10 25 40 again and the median stays 25. After `remove 40` the book is -10 25, and the lower median is -10. After `remove -10` only 25 is left."
+        },
+        {
+          "input": "7\nmedian\nadd 7\nmedian\nremove 7\nmedian\nadd -7\nmedian\n",
+          "expected": "EMPTY\n7\nEMPTY\n-7\n",
+          "explanation": "The 1st `median` finds an empty book and prints EMPTY. After `add 7` the only entry is 7. `remove 7` empties the book again, so the answer is EMPTY. At the end -7 is the only entry."
+        },
+        {
+          "input": "7\nadd 2000000000\nadd -2000000000\nadd 1999999999\nadd -1999999999\nmedian\nremove -2000000000\nmedian\n",
+          "expected": "-1999999999\n1999999999\n",
+          "explanation": "The 4 entries in sorted order are -2000000000 -1999999999 1999999999 2000000000, and the lower of the 2 middle ones is -1999999999. After `remove -2000000000` the book is -1999999999 1999999999 2000000000, and the middle entry is 1999999999. Each value still fits in a 32-bit int."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [{"input": "1\nmedian\n", "note": "1 line: a median on an empty book"}, {"input": "2\nadd 0\nmedian\n", "note": "1 entry"}]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {"input": "3\nadd -2000000000\nadd 2000000000\nmedian\n", "note": "the smallest and the largest value"},
+        {"input": "2\nadd 2000000000\nmedian\n", "note": "1 entry with the largest value"}
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, "random", 10000], [102, 100000, "dup", 5], [103, 60000, "big", 1000000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "9\nadd 1\nadd 5\nadd 5\nadd 5\nadd 9\nremove 5\nmedian\nremove 5\nmedian\n", "note": "3 copies of the median value; each remove takes 1"},
+        {"input": "10\nadd 3\nadd 3\nadd 3\nadd 3\nremove 3\nmedian\nadd 2\nmedian\nremove 3\nmedian\n", "note": "equal values in both halves"},
+        {
+          "input": "10\nadd 10\nadd 20\nadd 30\nadd 40\nadd 50\nremove 50\nremove 40\nmedian\nadd 35\nmedian\n",
+          "note": "2 removes from the high half: low must give 1 value back"
+        },
+        {
+          "input": "9\nadd 10\nadd 20\nadd 30\nadd 40\nremove 10\nremove 20\nmedian\nadd 5\nmedian\n",
+          "note": "2 removes from the low half: high must give values back"
+        },
+        {"input": "8\nadd -5\nadd -9\nadd -1\nmedian\nremove -5\nmedian\nremove -9\nmedian\n", "note": "only negative values"},
+        {
+          "input": "10\nadd 4\nremove 4\nmedian\nadd 4\nremove 4\nadd 4\nmedian\nremove 4\nmedian\nmedian\n",
+          "note": "the same value in and out, EMPTY in between"
+        },
+        {"input": "8\nadd 1\nadd 2\nadd 3\nmedian\nremove 2\nmedian\nremove 1\nmedian\n", "note": "the current median is removed"},
+        {
+          "input": "10\nadd 50\nadd 40\nadd 30\nadd 20\nadd 10\nmedian\nremove 30\nmedian\nremove 10\nmedian\n",
+          "note": "decreasing adds: every value enters low first"
+        },
+        {"input": "11\nadd 7\nadd 7\nadd 8\nadd 8\nmedian\nremove 7\nmedian\nremove 7\nmedian\nremove 8\nmedian\n", "note": "2 values with 2 copies each"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 15, "random", 20],
+        [2, 20, "dup"],
+        [3, 12, "big", 5],
+        [4, 24, "churn", 30],
+        [5, 9, "ladder", 1],
+        [6, 10, "ladder", -1],
+        [7, 14, "fill", 9],
+        [8, 13, "drain", 5],
+        [9, 30, "random", 6],
+        [10, 28, "dup", 2],
+        [11, 25, "churn", 4],
+        [12, 30, "drain", 3]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, "random", 1000], [202, 100000, "churn", 100000], [203, 90000, "drain", 50], [204, 80000, "ladder", 1], [205, 80000, "ladder", -1]]
+    },
+    {"group": "anti", "hidden": true, "gen": "gen", "args": [[301, 100000, "fill", 30000], [302, 100000, "fill", 99], [303, 100000, "dup", 2]]},
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {"input": "3\nmedian\nmedian\nmedian\n", "note": "every answer is EMPTY"},
+        {"input": "6\nadd -2000000000\nadd -2000000000\nadd 2000000000\nmedian\nremove -2000000000\nmedian\n", "note": "answers at -2*10^9"},
+        {"input": "4\nadd 2000000000\nadd 2000000000\nremove 2000000000\nmedian\n", "note": "the answer is 2*10^9"}
+      ]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "If the book were sorted, the lower median would sit at index (k - 1) / 2, counting from 0. Sorting again for every question is too slow. What could stay sorted between questions?",
+    "Split the book into a low half and a high half: every low value is at most every high value, and low has the same size as high or 1 more. Where is the lower median then?",
+    "Keep each half in a sorted container that keeps copies (C++ multiset, Java TreeMap value → count). Add or remove in the right half, then move 1 value across if the sizes break the rule. Remove 1 copy with erase(find(x)), never erase(x)."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2 log q)",
+      "space": "O(q)",
+      "summary": "Keep every entry in a list and sort a copy for each median. Plainly correct, but 5 · 10^4 medians on a book of 5 · 10^4 entries are about 4 · 10^10 steps."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "2 sorted halves with copies, low and high. Add to low if x ≤ max(low), else to high; remove 1 copy from the half that holds x; then move 1 value across so that low has the size of high or 1 more. The answer is max(low)."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 3500},
+  "visuals": [
+    {
+      "id": "median-dry-run",
+      "kind": "dry-run",
+      "alt": "7 lines are read: median, add 40, add -10, add 25, median, remove 40, median. The 1st median prints EMPTY. After the adds, low holds -10 25 and high holds 40, so the median is 25. Removing 40 empties high, 25 moves back to high, and the median is -10.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"stdin": "7\nmedian\nadd 40\nadd -10\nadd 25\nmedian\nremove 40\nmedian\n"},
+        "watch": ["x", "y", "med", "nlow", "nhigh", "out"],
+        "steps": {
+          "empty": {"caption": "The book has no entries, so this median prints EMPTY.", "focus": {"layer": "printed", "at": "len(out) - 1"}},
+          "to-low": {"caption": "{x} goes into the low half. Now low has {nlow} values and high has {nhigh}."},
+          "to-high": {"caption": "{x} is bigger than the top of the low half, so it goes into high. Now low has {nlow} values and high has {nhigh}."},
+          "drop": {"caption": "1 copy of {x} is struck off from the half that holds it. Now low has {nlow} values and high has {nhigh}."},
+          "shift": {"caption": "The sizes broke the rule, so {y} moves to the other half. Now low has {nlow} values and high has {nhigh}."},
+          "median": {"caption": "The top of the low half is the lower median: {med}.", "focus": {"layer": "printed", "at": "len(out) - 1"}}
+        },
+        "end": {"caption": "Printed {len(out)} lines, 1 for each median."},
+        "view": [{"id": "vars", "layer": "vars", "names": ["x", "y", "nlow", "nhigh", "med"]}, {"id": "printed", "layer": "output"}],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Running lower median with add, remove 1 copy and median: the structure, the balance rule, and the 2 traps?",
+    "back": "2 sorted halves with copies, low and high: every low value ≤ every high value, and size(low) is size(high) or size(high) + 1, so the median is max(low). Add to low if x ≤ max(low), else to high; remove from low if x ≤ max(low), else from high; then move 1 value across. C++ multiset with erase(find(x)); Java TreeMap value → count plus 2 size counters. O(log q) per line. Traps: erase(x) removes every copy, and no rebalance after a remove."
+  },
+  "related": ["window-max-multiset", "ticket-multiset-ops"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Trade book ka beech",
+      "statement": "Ishita Surat ke ek chhote trading club ki treasurer hai. Member jo bhi trade band karta hai, wo club ki book me 1 number ke roop me jaata hai: paise me profit, ya loss ke liye ek negative number. Kabhi kabhi broker ek trade cancel kar deta hai, aur Ishita us value wali 1 entry kaat deti hai. Weekly meeting me members baar baar \"beech wala trade\" poochhte hain: book ki abhi ki `k` entries ko chhote se bade sort karo aur position `(k + 1) / 2` wali lo, neeche round karke. Even `k` ke liye ye 2 beech wali entries me se lower wali hai.\n\n**`q` lines ko order me process karo: `add x` book me `x` likhta hai, `remove x` `x` ke barabar 1 entry kaat-ta hai, aur `median` book ka lower median print karta hai, ya `EMPTY` agar book me koi entry nahi.**",
+      "input_format": "Pehli line me 1 integer `q`, lines ki ginti.\n\nAgli `q` lines me se har ek `add x`, `remove x` ya `median` hai.",
+      "output_format": "Har `median` line ke liye, order me, 1 line print karo: us pal book ki entries ka lower median, ya shabd `EMPTY` agar book khaali hai. `add` aur `remove` kuch print nahi karte.",
+      "constraints": "- `1 ≤ q ≤ 10^5`\n- `-2·10^9 ≤ x ≤ 2·10^9`\n- har `remove x` aisi value batata hai jo us pal book me hai\n- kam se kam 1 line `median` hai",
+      "statement_rules": {
+        "ties": "Barabar entries alag copies hain: 25 ki 3 entries 3 values ginti hain, aur `remove 25` unme se sirf 1 kaat-ta hai.",
+        "no_answer": "Khaali book par `median` capitals me `EMPTY` print karta hai.",
+        "multiple_answers": "Lower median sorted book ki 1 tay value hai, isliye har `median` line ka theek 1 sahi jawab hai.",
+        "output_when_empty": "Kam se kam 1 line `median` hai, isliye output kabhi khaali nahi hota."
+      },
+      "hints": [
+        "Agar book sorted hoti, to lower median 0 se ginti me index (k - 1) / 2 par hota. Har sawaal par phir se sort karna bahut dheema hai. Sawaalon ke beech kya sorted reh sakta hai?",
+        "Book ko ek low half aur ek high half me baanto: har low value har high value se badi nahi, aur low ka size high jitna ya 1 zyada. Tab lower median kahan hai?",
+        "Har half ko aise sorted container me rakho jo copies rakhe (C++ multiset, Java TreeMap value → count). Sahi half me add ya remove karo, phir agar sizes rule todein to 1 value paar le jao. 1 copy erase(find(x)) se hatao, kabhi erase(x) se nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har entry ek list me rakho aur har median ke liye ek copy sort karo. Saaf taur par sahi, par 5 · 10^4 entries ki book par 5 · 10^4 medians lagbhag 4 · 10^10 steps hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Copies wale 2 sorted halves, low aur high. Agar x ≤ max(low) to low me add, warna high me; jis half me x hai usse 1 copy hatao; phir 1 value paar le jao taaki low ka size high jitna ya 1 zyada ho. Jawab max(low) hai."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "3 adds ke baad book -10 25 40 hai, aur beech wali entry 25 hai. 25 ki 2nd entry -10 25 25 40 banati hai: 4 entries, to jawab 2 beech wali me se lower wali, 25. `remove 25` sirf 1 copy kaat-ta hai, to book phir -10 25 40 hai aur median 25 rehta hai. `remove 40` ke baad book -10 25 hai, aur lower median -10 hai. `remove -10` ke baad sirf 25 bachta hai."
+            },
+            {
+              "explanation": "1st `median` ko khaali book milti hai aur wo EMPTY print karta hai. `add 7` ke baad akeli entry 7 hai. `remove 7` book ko phir khaali karta hai, to jawab EMPTY hai. Aakhir me -7 akeli entry hai."
+            },
+            {
+              "explanation": "Sorted order me 4 entries -2000000000 -1999999999 1999999999 2000000000 hain, aur 2 beech wali me se lower -1999999999 hai. `remove -2000000000` ke baad book -1999999999 1999999999 2000000000 hai, aur beech wali entry 1999999999 hai. Har value ab bhi 32-bit int me fit hoti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "median-dry-run",
+          "alt": "7 lines padhi jaati hain: median, add 40, add -10, add 25, median, remove 40, median. 1st median EMPTY print karta hai. Adds ke baad low me -10 25 aur high me 40 hai, to median 25 hai. 40 hatne se high khaali hota hai, 25 wapas high me jaata hai, aur median -10 hai.",
+          "data": {
+            "steps": {
+              "empty": {"caption": "Book me koi entry nahi, isliye ye median EMPTY print karta hai."},
+              "to-low": {"caption": "{x} low half me jaata hai. Ab low me {nlow} values hain aur high me {nhigh}."},
+              "to-high": {"caption": "{x} low half ke top se bada hai, isliye high me jaata hai. Ab low me {nlow} values hain aur high me {nhigh}."},
+              "drop": {"caption": "{x} ki 1 copy us half se kaati jaati hai jisme wo hai. Ab low me {nlow} values hain aur high me {nhigh}."},
+              "shift": {"caption": "Sizes ne rule toda, isliye {y} doosre half me jaata hai. Ab low me {nlow} values hain aur high me {nhigh}."},
+              "median": {"caption": "Low half ka top lower median hai: {med}."}
+            },
+            "end": {"caption": "{len(out)} lines print hui, har median ke liye 1."}
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "add, 1 copy remove aur median ke saath chalta hua lower median: structure, balance rule, aur 2 traps?",
+        "back": "Copies wale 2 sorted halves, low aur high: har low value ≤ har high value, aur size(low) size(high) ya size(high) + 1 hai, to median max(low) hai. Agar x ≤ max(low) to low me add, warna high me; agar x ≤ max(low) to low se remove, warna high se; phir 1 value paar le jao. C++ multiset erase(find(x)) ke saath; Java TreeMap value → count plus 2 size counters. Har line O(log q). Traps: erase(x) har copy hata deta hai, aur remove ke baad rebalance na karna."
+      }
+    }
+  }
+}

@@ -2,17 +2,13 @@
 
 ## Status (update at every stop)
 
-- Chapters done: 9 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
+- Chapters done: 10 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
   memory-stack-and-heap, classes-and-objects-for-dsa, generics-templates-and-boxing, containers-overview,
-  sorting-with-comparators, hash-sets-and-maps). Next: ordered-sets-and-maps.
-- Problems done: 107 of 290 (validated)
-- Stopped 29 Nov 2026 21:20 UTC (five-hour usage at about 0.80, stop line 0.85; resets 23:00 UTC). Chapter 10
-  ordered-sets-and-maps is in progress in the lane's staging folder, not yet in the repo: the lesson and 10 of 17
-  problems (positions 301-310) are written and each passes the validator alone. Left: price-update-board,
-  count-in-range-map, rank-on-insert (L1), running-median-sets, best-ticket-for-each, merge-bookings-online,
-  k-nearest-after-updates (L2). The whole chapter is validated, copied in and pushed in one commit when they are done.
+  sorting-with-comparators, hash-sets-and-maps, ordered-sets-and-maps). Next: stack-queue-deque-pq-apis
+  (in progress in the lane's staging folder).
+- Problems done: 124 of 290 (validated)
 - Validator (29 Nov 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9, chapter 6 7/7, chapter 7 17/17,
-  chapter 8 21/21, chapter 9 18/18 PASS
+  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18 PASS
 - Owner/reviewer: see "For the reviewer" below
 
 ## For the coordinating session (things this lane may not edit)
@@ -268,3 +264,42 @@ None so far.
   - Several C/C++ references drew "over 25% of the time limit" warnings during busy runs (250–440 ms vs 20–50 ms
     locally); the final runs were clean apart from those noted.
 
+### 10. ordered-sets-and-maps: done (29–30 Nov 2026)
+
+- Lesson: 15 sections, 2,856 English words (24% over the 2,300 target), 6 programs in C++ and Java with identical
+  output, frames@1 dry run (a price set through insert, erase, ceil and floor, 11 frames), 8 quiz MCQs, hands-on
+  multiset add/del/ceil/floor (7 tests). Some figures come from the local toolchains, not a standard: about 40 bytes
+  per `set<int>` node (GCC 13), Java submap view `size()` is O(k) (OpenJDK 21). Some English headings are the
+  writer's own rendering of the curriculum's Hinglish headings.
+- Problems 17/17 (L0 4, L1 9, L2 4): sorted-unique-roster, floor-price-lookup, next-free-seat, top-and-bottom-board
+  (L0); ticket-multiset-ops, closest-value-queries, booking-conflict-check, window-max-multiset, timeline-map-events,
+  greedy-price-match, price-update-board, count-in-range-map, rank-on-insert (L1); running-median-sets,
+  best-ticket-for-each, merge-bookings-online, k-nearest-after-updates (L2, 40–43 tests, editorials 3,939–4,265
+  words).
+- Validator on the stripped copy: 18/18 PASS. Own parity + viz check: 0 errors (6 warnings: formula-only
+  constraints).
+- For the reviewer:
+  - Python, JS and C have no ordered set/map, so their references use other tools (sorted arrays + binary search,
+    `bisect`, lazy-deletion heaps, offline compression + Fenwick, a jump array, a monotonic deque). Editorials say
+    so; C++ and Java always use the ordered container. Where the dry run follows Python (next-free-seat,
+    price-update-board) it shows that structure, not a set.
+  - rank-on-insert's C++ reference uses GCC's `__gnu_pbds` tree (`order_of_key`); it compiles in the runner, and
+    the editorial says it is a GCC extension. Java has no order statistics, so Java uses compression + Fenwick and
+    `headSet(x).size()` is the TLE wrong.
+  - ticket-multiset-ops: `sell` prints YES as well as NO. Its C++ reference uses `map<int,int>`, because
+    `multiset::count` is O(log n + copies); that is the TLE wrong and is taught as a trap.
+  - Brief changes made by the writers: timeline-map-events is a water-tank log (a 64-bit level is believable in
+    litres, not people); count-in-range-map allows at most 1000 distinct values (2000 put the Java reference near
+    its limit) and has the 2-argument `subMap` trap in place of an overflow wrong (totals cannot overflow);
+    best-ticket-for-each fixes the serving order in the statement (larger family first) so a sweep works;
+    k-nearest-after-updates caps the sum of k at 7·10^4 (output would pass 1 MiB otherwise).
+  - Some TLE wrongs are in Python because a C++ scan was too fast to fail clearly under the 1 MiB input cap
+    (booking-conflict-check, merge-bookings-online, top-and-bottom-board, floor-price-lookup).
+  - Two editorials quote timings measured on this machine: next-free-seat ("about 3.5 seconds" for the C++ walk) and
+    sorted-unique-roster (the order GCC's `unordered_set` printed in example 1).
+  - Some Java readers use `StreamTokenizer(new BufferedReader(...))` instead of the deprecated
+    `StreamTokenizer(InputStream)` form used earlier.
+  - Some crash-prone wrongs (running-median-sets) also segfault on a few tests; each also gives a plain WA on
+    others, so the verdicts do not rely on the runner's signal quirk.
+  - "Over 25% of the time limit" warnings appeared on busy runs for some C/C++ references (250–470 ms vs 10–60 ms
+    locally).
