@@ -1,1 +1,1 @@
-Interviewers like this topic because it shows whether you know what your code does under the hood. Expect "stack or heap?" questions and a quick memory estimate. In contests it shows up as Memory Limit Exceeded, or as a Runtime Error on test 1.
+Interviewers ask "stack or heap?" to see if you know what your code does underneath, and they expect a quick memory estimate. In contests the topic shows up as Memory Limit Exceeded, or a Runtime Error on test 1.

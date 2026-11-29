@@ -1,0 +1,7 @@
+- **Class = data + kaam.** Object class se bani 1 cheez hai. Fields data rakhte hain; methods 1 object par chalte hain, jise `this` kehte hain.
+- **Constructor** har field bharta hai. C++: initializer list `: x(x), y(y)`; Java: `this.x = x;`.
+- **Static** matlab class ke liye 1 copy; instance fields har object me ek baar hote hain.
+- **Encapsulation:** private data, public methods, taaki type apne niyam khud bachaye.
+- **C++ `struct` vs `class`:** sirf default access alag hai. Saada data: `{a, b}` ke saath `struct`. Java: kabhi na badalne wale data ke liye `record` (Java 16+), `Main` ke andar `static class`.
+- **Tulna:** C++ `operator<` (strict, kabhi `<=` nahi) ya lambda; Java `Comparable.compareTo` ya `Comparator`, `Integer.compare` ke saath, kabhi ghatana nahi. Har barabari todo.
+- **Copy vs reference:** C++ `b = a` copy karta hai; Java `b = a` 1 object ke 2 naam banata hai. C++ me bade objects `const T&` ki tarah bhejo.

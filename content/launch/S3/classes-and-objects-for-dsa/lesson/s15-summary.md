@@ -1,0 +1,7 @@
+- **Class = data + work.** An object is 1 thing made from the class. Fields hold the data; methods work on 1 object, reached as `this`.
+- **Constructor** fills every field. C++: initializer list `: x(x), y(y)`; Java: `this.x = x;`.
+- **Static** means 1 copy for the class; instance fields exist once per object.
+- **Encapsulation:** private data, public methods, so the type guards its own rules.
+- **C++ `struct` vs `class`:** only the default access differs. Plain data: `struct` with `{a, b}`. Java: `record` (Java 16+) for data that never changes, `static class` inside `Main`.
+- **Compare:** C++ `operator<` (strict, never `<=`) or a lambda; Java `Comparable.compareTo` or a `Comparator`, with `Integer.compare`, never subtraction. Break every tie.
+- **Copy vs reference:** C++ `b = a` copies; Java `b = a` makes 2 names for 1 object. In C++ pass big objects as `const T&`.

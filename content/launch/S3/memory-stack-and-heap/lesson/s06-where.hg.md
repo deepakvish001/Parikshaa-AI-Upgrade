@@ -1,4 +1,4 @@
-Local array function ke frame ka hissa hota hai. To ye line `main` ke kuch bhi karne se pehle stack par 4 MB rakh deti hai:
+Local array function ke frame ka hissa hai, to ye `main` ke kuch karne se pehle hi stack par 4 MB rakh deta hai:
 
 ```
 int main() {
@@ -7,9 +7,7 @@ int main() {
 }
 ```
 
-1 MB stack par ye turant crash hota hai. 8 MB stack par fit ho jaata hai, par thodi hi jagah chhodta hai, aur usi lambai ka `long long` array (8 MB) ya 10^7 ka `int` array (40 MB) use bhi tod deta hai. Memory limit madad nahi karti: wo alag, bahut bada number hai.
-
-Array ko stack se hatao. Tumhare paas 3 achhe tareeke hain:
+1 MB stack par ye turant crash hota hai. 8 MB stack par fit hota hai, par usi lambai ka `long long` array (8 MB) ya 10^7 ka `int` array (40 MB) use bhi tod deta hai. Badi memory limit madad nahi karti: wo alag number hai. Array ko stack se hatao, 3 me se 1 tareeke se:
 
 ```
 const int MAXN = 1000005;
@@ -20,8 +18,8 @@ vector<int> b(n);            // C++: the elements are on the heap, size from the
 int[] c = new int[n];        // Java: every array is on the heap
 ```
 
-- **Global array (C++).** Seedha aur tez. Iska size fixed hai, to constraints ka sabse bada n aur kuch extra cells lo. Ye 0 se bhara shuru hota hai.
-- **`vector` (C++).** Size input se aa sakta hai, to utna hi lete ho jitna chahiye. Frame me sirf chhota header (lagbhag 24 bytes) baithta hai. Zyadatar code ke liye yahi lo.
-- **`new` (C++ aur Java).** Java me array banane ka yahi ek tareeka hai. C++ me seedha `new int[n]` bhi chalta hai, par phir `delete[]` khud karna padta hai, to `vector` behtar aadat hai.
+- **Global array (C++):** seedha aur tez, 0 se shuru. Size fixed hai, to sabse bada n aur kuch cells extra lo.
+- **`vector` (C++):** size input se; frame me sirf lagbhag 24 bytes ka header. Sabse achha default.
+- **`new`:** Java me yahi ek tareeka. C++ me seedhe `new int[n]` ko `delete[]` chahiye, to `vector` lo.
 
-Ye 3 tareeke phir bhi memory limit me ginte hain. Ye sirf stack ko overflow hone se rokte hain. Hal kiya udaharan 3 global array aur `vector` (aur Java ka `new`) 10^6 values ke saath dikhata hai.
+Ye phir bhi memory limit me ginte hain; ye sirf stack ko safe rakhte hain. Hal kiya udaharan 3 inhe 10^6 values ke saath use karta hai.

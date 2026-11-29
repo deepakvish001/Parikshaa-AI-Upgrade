@@ -1,0 +1,1187 @@
+{
+  "schema": "parikshaa.content/lesson@1",
+  "slug": "memory-stack-and-heap",
+  "version": 1,
+  "title": "Memory: stack, heap and how many MB",
+  "tier": "public",
+  "text_language": "en",
+  "course": "lang-cpp",
+  "difficulty": "easy",
+  "tags": {
+    "topics": [
+      "complexity",
+      "memory"
+    ],
+    "patterns": [
+      "memory-estimate",
+      "recursion-depth"
+    ],
+    "extra": [
+      "stack",
+      "heap",
+      "space-complexity",
+      "memory-limit",
+      "boxing",
+      "c++",
+      "java"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own lesson text, tables, size and depth programs, dry run, quiz and task on the stack, the heap and memory estimates; the facts are common knowledge, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "How fast, how much memory: complexity",
+      "position": 300
+    }
+  ],
+  "est_minutes": 16,
+  "prerequisites": [
+    "time-complexity-big-o",
+    "scope-and-parameter-passing"
+  ],
+  "outcomes": [
+    "can say, with examples, what lives on the stack (parameters, local variables, call frames) and what lives on the heap (`vector` and `new` elements, every Java array and object)",
+    "can explain how every call pushes a frame and why the recursion depth, not the number of calls, decides how much stack is used",
+    "can count memory as values × bytes per value (10^6 `int` = 4 MB) and compare it with a 256 MB limit",
+    "can explain why a big local array crashes and move it to a global array, a `vector` or `new`",
+    "can explain why `Integer` costs about 5 times as much as `int` in Java"
+  ],
+  "sections": [
+    {
+      "kind": "why",
+      "heading": "Why this matters",
+      "body": {
+        "$file": "s01-why.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "The memory map: stack and heap",
+      "body": {
+        "$file": "s02-map.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "Function calls and stack frames",
+      "body": {
+        "$file": "s03-frames.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "Counting space: n ints = how many MB",
+      "body": {
+        "$file": "s04-counting.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // bytes per value on a typical judge\n    cout << \"int: \" << sizeof(int) << \" bytes\\n\";\n    cout << \"long long / long: \" << sizeof(long long) << \" bytes\\n\";\n    cout << \"double: \" << sizeof(double) << \" bytes\\n\";\n\n    long long n = 1000000;                     // 10^6 values\n    long long a = n * sizeof(int);\n    long long b = n * sizeof(long long);\n    cout << \"10^6 int: \" << a << \" bytes = \" << a / 1000000 << \" MB\\n\";\n    cout << \"10^6 long long / long: \" << b << \" bytes = \" << b / 1000000 << \" MB\\n\";\n\n    long long cells = 10000LL * 10000;         // a 10^4 x 10^4 grid\n    long long grid = cells * sizeof(int);\n    cout << \"10^4 x 10^4 int grid: \" << grid / 1000000 << \" MB\\n\";\n    cout << \"fits in 256 MB? \" << (grid <= 256LL * 1000000 ? \"yes\" : \"no\") << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "int: 4 bytes\nlong long / long: 8 bytes\ndouble: 8 bytes\n10^6 int: 4000000 bytes = 4 MB\n10^6 long long / long: 8000000 bytes = 8 MB\n10^4 x 10^4 int grid: 400 MB\nfits in 256 MB? no\n",
+          "caption": "Worked example 1: bytes per type and MB per array (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        // bytes per value: fixed by the Java language\n        System.out.println(\"int: \" + Integer.BYTES + \" bytes\");\n        System.out.println(\"long long / long: \" + Long.BYTES + \" bytes\");\n        System.out.println(\"double: \" + Double.BYTES + \" bytes\");\n\n        long n = 1000000;                      // 10^6 values\n        long a = n * Integer.BYTES;\n        long b = n * Long.BYTES;\n        System.out.println(\"10^6 int: \" + a + \" bytes = \" + a / 1000000 + \" MB\");\n        System.out.println(\"10^6 long long / long: \" + b + \" bytes = \" + b / 1000000 + \" MB\");\n\n        long cells = 10000L * 10000;           // a 10^4 x 10^4 grid\n        long grid = cells * Integer.BYTES;\n        System.out.println(\"10^4 x 10^4 int grid: \" + grid / 1000000 + \" MB\");\n        System.out.println(\"fits in 256 MB? \" + (grid <= 256L * 1000000 ? \"yes\" : \"no\"));\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "int: 4 bytes\nlong long / long: 8 bytes\ndouble: 8 bytes\n10^6 int: 4000000 bytes = 4 MB\n10^6 long long / long: 8000000 bytes = 8 MB\n10^4 x 10^4 int grid: 400 MB\nfits in 256 MB? no\n",
+          "caption": "Worked example 1: bytes per type and MB per array (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Recursion depth: when the stack runs out",
+      "body": {
+        "$file": "s05-depth.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint depth = 0, deepest = 0;\n\n// each call opens 1 frame; the frame closes when the call returns\nvoid dive(int k) {\n    depth++;\n    deepest = max(deepest, depth);\n    if (k > 1) dive(k - 1);\n    depth--;\n}\n\nint main() {\n    for (int k : {1, 10, 1000}) {\n        depth = deepest = 0;\n        dive(k);\n        cout << \"dive(\" << k << \"): deepest = \" << deepest << \" frames, open after return = \" << depth << \"\\n\";\n    }\n    // an estimate only: say every frame takes about 100 bytes\n    long long frame = 100;\n    for (long long mb : {1, 8}) {\n        cout << mb << \" MB stack holds about \" << mb * 1000000 / frame << \" frames\\n\";\n    }\n    long long need = 1000000 * frame;          // a chain 10^6 calls deep\n    cout << \"depth 10^6 needs about \" << need / 1000000 << \" MB of stack\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "dive(1): deepest = 1 frames, open after return = 0\ndive(10): deepest = 10 frames, open after return = 0\ndive(1000): deepest = 1000 frames, open after return = 0\n1 MB stack holds about 10000 frames\n8 MB stack holds about 80000 frames\ndepth 10^6 needs about 100 MB of stack\n",
+          "caption": "Worked example 2: measuring recursion depth with a counter (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    static int depth = 0, deepest = 0;\n\n    // each call opens 1 frame; the frame closes when the call returns\n    static void dive(int k) {\n        depth++;\n        deepest = Math.max(deepest, depth);\n        if (k > 1) dive(k - 1);\n        depth--;\n    }\n\n    public static void main(String[] args) {\n        for (int k : new int[]{1, 10, 1000}) {\n            depth = 0;\n            deepest = 0;\n            dive(k);\n            System.out.println(\"dive(\" + k + \"): deepest = \" + deepest + \" frames, open after return = \" + depth);\n        }\n        // an estimate only: say every frame takes about 100 bytes\n        long frame = 100;\n        for (long mb : new long[]{1, 8}) {\n            System.out.println(mb + \" MB stack holds about \" + mb * 1000000 / frame + \" frames\");\n        }\n        long need = 1000000 * frame;           // a chain 10^6 calls deep\n        System.out.println(\"depth 10^6 needs about \" + need / 1000000 + \" MB of stack\");\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "dive(1): deepest = 1 frames, open after return = 0\ndive(10): deepest = 10 frames, open after return = 0\ndive(1000): deepest = 1000 frames, open after return = 0\n1 MB stack holds about 10000 frames\n8 MB stack holds about 80000 frames\ndepth 10^6 needs about 100 MB of stack\n",
+          "caption": "Worked example 2: measuring recursion depth with a counter (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Where to put a big array: global, vector or new",
+      "body": {
+        "$file": "s06-where.md"
+      }
+    },
+    {
+      "kind": "example",
+      "heading": "Worked examples (C++ and Java)",
+      "body": {
+        "$file": "s07-worked.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst int N = 1000000;\nint marks[N];                       // global: lives outside the stack, starts as all 0\n\nint main() {\n    vector<long long> big(N);       // the vector's elements live on the heap\n    for (int i = 0; i < N; i++) {\n        marks[i] = i % 7;\n        big[i] = 1LL * i * i;\n    }\n    long long s1 = 0, s2 = 0;\n    for (int i = 0; i < N; i++) {\n        s1 += marks[i];\n        s2 += big[i] % 1000;\n    }\n    cout << \"sum of marks = \" << s1 << \"\\n\";\n    cout << \"sum of big % 1000 = \" << s2 << \"\\n\";\n    cout << \"marks uses \" << 1LL * N * sizeof(int) / 1000000 << \" MB, big uses \"\n         << 1LL * N * sizeof(long long) / 1000000 << \" MB\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "sum of marks = 2999997\nsum of big % 1000 = 461500000\nmarks uses 4 MB, big uses 8 MB\n",
+          "caption": "Worked example 3: a big array, the safe way (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    static final int N = 1000000;\n    static int[] marks = new int[N];        // new: the array lives on the heap, starts as all 0\n\n    public static void main(String[] args) {\n        long[] big = new long[N];           // big is a local reference; the array itself is on the heap\n        for (int i = 0; i < N; i++) {\n            marks[i] = i % 7;\n            big[i] = 1L * i * i;\n        }\n        long s1 = 0, s2 = 0;\n        for (int i = 0; i < N; i++) {\n            s1 += marks[i];\n            s2 += big[i] % 1000;\n        }\n        System.out.println(\"sum of marks = \" + s1);\n        System.out.println(\"sum of big % 1000 = \" + s2);\n        System.out.println(\"marks uses \" + 1L * N * Integer.BYTES / 1000000 + \" MB, big uses \"\n                + 1L * N * Long.BYTES / 1000000 + \" MB\");\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "sum of marks = 2999997\nsum of big % 1000 = 461500000\nmarks uses 4 MB, big uses 8 MB\n",
+          "caption": "Worked example 3: a big array, the safe way (Java)"
+        },
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst long long LIMIT_MB = 256;\n\n// count values, each taking `each` bytes; 1 MB = 10^6 bytes here\nvoid plan(string name, long long count, long long each) {\n    long long mb = (count * each + 999999) / 1000000;      // round up\n    cout << name << \": \" << mb << \" MB -> \" << (mb <= LIMIT_MB ? \"fits\" : \"too big\") << \"\\n\";\n}\n\nint main() {\n    plan(\"int grid 5000 x 5000\", 5000LL * 5000, 4);\n    plan(\"long long grid 5000 x 5000\", 5000LL * 5000, 8);\n    plan(\"int grid 10^4 x 10^4\", 10000LL * 10000, 4);\n    plan(\"int array of 10^7\", 10000000, 4);\n    plan(\"Integer list of 10^7 (Java)\", 10000000, 20);   // about 16 bytes object + 4 bytes reference\n    plan(\"3 long long arrays of 10^7\", 3 * 10000000LL, 8);\n    plan(\"4 long long arrays of 10^7\", 4 * 10000000LL, 8);\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "int grid 5000 x 5000: 100 MB -> fits\nlong long grid 5000 x 5000: 200 MB -> fits\nint grid 10^4 x 10^4: 400 MB -> too big\nint array of 10^7: 40 MB -> fits\nInteger list of 10^7 (Java): 200 MB -> fits\n3 long long arrays of 10^7: 240 MB -> fits\n4 long long arrays of 10^7: 320 MB -> too big\n",
+          "caption": "Worked example 4: does the plan fit in 256 MB? (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    static final long LIMIT_MB = 256;\n\n    // count values, each taking `each` bytes; 1 MB = 10^6 bytes here\n    static void plan(String name, long count, long each) {\n        long mb = (count * each + 999999) / 1000000;       // round up\n        System.out.println(name + \": \" + mb + \" MB -> \" + (mb <= LIMIT_MB ? \"fits\" : \"too big\"));\n    }\n\n    public static void main(String[] args) {\n        plan(\"int grid 5000 x 5000\", 5000L * 5000, 4);\n        plan(\"long long grid 5000 x 5000\", 5000L * 5000, 8);\n        plan(\"int grid 10^4 x 10^4\", 10000L * 10000, 4);\n        plan(\"int array of 10^7\", 10000000, 4);\n        plan(\"Integer list of 10^7 (Java)\", 10000000, 20);   // about 16 bytes object + 4 bytes reference\n        plan(\"3 long long arrays of 10^7\", 3 * 10000000L, 8);\n        plan(\"4 long long arrays of 10^7\", 4 * 10000000L, 8);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "int grid 5000 x 5000: 100 MB -> fits\nlong long grid 5000 x 5000: 200 MB -> fits\nint grid 10^4 x 10^4: 400 MB -> too big\nint array of 10^7: 40 MB -> fits\nInteger list of 10^7 (Java): 200 MB -> fits\n3 long long arrays of 10^7: 240 MB -> fits\n4 long long arrays of 10^7: 320 MB -> too big\n",
+          "caption": "Worked example 4: does the plan fit in 256 MB? (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "heading": "Dry run: step by step",
+      "body": {
+        "$file": "s08-dryrun.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint depth = 0;\n\n// sum(n) = n + (n - 1) + ... + 1, one frame per call\nint sum(int n) {\n    depth++;\n    cout << \"push sum(\" << n << \"), depth \" << depth << \"\\n\";\n    int r = (n == 1) ? 1 : n + sum(n - 1);\n    cout << \"pop sum(\" << n << \") = \" << r << \", depth \" << depth << \"\\n\";\n    depth--;\n    return r;\n}\n\nint main() {\n    int total = sum(4);\n    cout << \"main got \" << total << \", depth \" << depth << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "push sum(4), depth 1\npush sum(3), depth 2\npush sum(2), depth 3\npush sum(1), depth 4\npop sum(1) = 1, depth 4\npop sum(2) = 3, depth 3\npop sum(3) = 6, depth 2\npop sum(4) = 10, depth 1\nmain got 10, depth 0\n",
+          "caption": "The recursive sum(4) of the dry run (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    static int depth = 0;\n\n    // sum(n) = n + (n - 1) + ... + 1, one frame per call\n    static int sum(int n) {\n        depth++;\n        System.out.println(\"push sum(\" + n + \"), depth \" + depth);\n        int r = (n == 1) ? 1 : n + sum(n - 1);\n        System.out.println(\"pop sum(\" + n + \") = \" + r + \", depth \" + depth);\n        depth--;\n        return r;\n    }\n\n    public static void main(String[] args) {\n        int total = sum(4);\n        System.out.println(\"main got \" + total + \", depth \" + depth);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "push sum(4), depth 1\npush sum(3), depth 2\npush sum(2), depth 3\npush sum(1), depth 4\npop sum(1) = 1, depth 4\npop sum(2) = 3, depth 3\npop sum(3) = 6, depth 2\npop sum(4) = 10, depth 1\nmain got 10, depth 0\n",
+          "caption": "The recursive sum(4) of the dry run (Java)"
+        }
+      ],
+      "visual": {
+        "id": "recursive-sum-stack-dry-run",
+        "kind": "dry-run",
+        "alt": "The call stack while sum(4) runs. Frames for sum(4), sum(3), sum(2) and sum(1) are pushed on top of main, up to depth 4; then they are popped one by one with answers 1, 3, 6 and 10, and main gets 10 with depth 0.",
+        "data": {
+          "schema": "parikshaa.visual/frames@1",
+          "layers": [
+            {
+              "id": "stack",
+              "layer": "stack",
+              "label": "call stack"
+            },
+            {
+              "id": "vars",
+              "layer": "vars",
+              "label": "variables"
+            },
+            {
+              "id": "out",
+              "layer": "output",
+              "label": "printed"
+            }
+          ],
+          "frames": [
+            {
+              "step": "start",
+              "caption": "Only main is on the stack. It is about to call sum(4). depth is 0 and nothing is printed yet.",
+              "state": {
+                "stack": {
+                  "items": [
+                    "main()"
+                  ],
+                  "active": 0
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "depth",
+                      "v": 0
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "push sum(4)",
+              "caption": "Push: a new frame for sum(4) with its own n = 4. depth becomes 1. n is not 1, so it calls sum(3) and waits.",
+              "state": {
+                "stack": {
+                  "items": [
+                    "main()",
+                    "sum(n = 4)"
+                  ],
+                  "active": 1
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 4
+                    },
+                    {
+                      "name": "depth",
+                      "v": 1
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "push sum(4), depth 1"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "push sum(3)",
+              "caption": "Push: a new frame for sum(3) with its own n = 3. depth becomes 2. n is not 1, so it calls sum(2) and waits.",
+              "state": {
+                "stack": {
+                  "items": [
+                    "main()",
+                    "sum(n = 4)",
+                    "sum(n = 3)"
+                  ],
+                  "active": 2
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 3
+                    },
+                    {
+                      "name": "depth",
+                      "v": 2
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "push sum(4), depth 1",
+                    "push sum(3), depth 2"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "push sum(2)",
+              "caption": "Push: a new frame for sum(2) with its own n = 2. depth becomes 3. n is not 1, so it calls sum(1) and waits.",
+              "state": {
+                "stack": {
+                  "items": [
+                    "main()",
+                    "sum(n = 4)",
+                    "sum(n = 3)",
+                    "sum(n = 2)"
+                  ],
+                  "active": 3
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 2
+                    },
+                    {
+                      "name": "depth",
+                      "v": 3
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "push sum(4), depth 1",
+                    "push sum(3), depth 2",
+                    "push sum(2), depth 3"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "push sum(1)",
+              "caption": "Push: sum(1) on top, depth 4. This is the deepest point: 4 sum frames are open at once.",
+              "state": {
+                "stack": {
+                  "items": [
+                    "main()",
+                    "sum(n = 4)",
+                    "sum(n = 3)",
+                    "sum(n = 2)",
+                    "sum(n = 1)"
+                  ],
+                  "active": 4
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 1
+                    },
+                    {
+                      "name": "depth",
+                      "v": 4
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "push sum(4), depth 1",
+                    "push sum(3), depth 2",
+                    "push sum(2), depth 3",
+                    "push sum(1), depth 4"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "pop sum(1)",
+              "caption": "sum(1) answers 1 without a new call. It prints its line, then its frame is popped.",
+              "state": {
+                "stack": {
+                  "items": [
+                    "main()",
+                    "sum(n = 4)",
+                    "sum(n = 3)",
+                    "sum(n = 2)",
+                    "sum(n = 1)"
+                  ],
+                  "active": 4
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 1
+                    },
+                    {
+                      "name": "r",
+                      "v": 1
+                    },
+                    {
+                      "name": "depth",
+                      "v": 4
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "push sum(4), depth 1",
+                    "push sum(3), depth 2",
+                    "push sum(2), depth 3",
+                    "push sum(1), depth 4",
+                    "pop sum(1) = 1, depth 4"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "pop sum(2)",
+              "caption": "sum(2) gets 1 back and adds its own n: 2 + 1 = 3. It prints, then its frame is popped.",
+              "state": {
+                "stack": {
+                  "items": [
+                    "main()",
+                    "sum(n = 4)",
+                    "sum(n = 3)",
+                    "sum(n = 2)"
+                  ],
+                  "active": 3
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 2
+                    },
+                    {
+                      "name": "r",
+                      "v": 3
+                    },
+                    {
+                      "name": "depth",
+                      "v": 3
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "push sum(4), depth 1",
+                    "push sum(3), depth 2",
+                    "push sum(2), depth 3",
+                    "push sum(1), depth 4",
+                    "pop sum(1) = 1, depth 4",
+                    "pop sum(2) = 3, depth 3"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "pop sum(3)",
+              "caption": "sum(3) gets 3 back and adds its own n: 3 + 3 = 6. It prints, then its frame is popped.",
+              "state": {
+                "stack": {
+                  "items": [
+                    "main()",
+                    "sum(n = 4)",
+                    "sum(n = 3)"
+                  ],
+                  "active": 2
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 3
+                    },
+                    {
+                      "name": "r",
+                      "v": 6
+                    },
+                    {
+                      "name": "depth",
+                      "v": 2
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "push sum(4), depth 1",
+                    "push sum(3), depth 2",
+                    "push sum(2), depth 3",
+                    "push sum(1), depth 4",
+                    "pop sum(1) = 1, depth 4",
+                    "pop sum(2) = 3, depth 3",
+                    "pop sum(3) = 6, depth 2"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "pop sum(4)",
+              "caption": "sum(4) gets 6 back and adds its own n: 4 + 6 = 10. It prints, then its frame is popped.",
+              "state": {
+                "stack": {
+                  "items": [
+                    "main()",
+                    "sum(n = 4)"
+                  ],
+                  "active": 1
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 4
+                    },
+                    {
+                      "name": "r",
+                      "v": 10
+                    },
+                    {
+                      "name": "depth",
+                      "v": 1
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "push sum(4), depth 1",
+                    "push sum(3), depth 2",
+                    "push sum(2), depth 3",
+                    "push sum(1), depth 4",
+                    "pop sum(1) = 1, depth 4",
+                    "pop sum(2) = 3, depth 3",
+                    "pop sum(3) = 6, depth 2",
+                    "pop sum(4) = 10, depth 1"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "end",
+              "caption": "Only main is left. It got 10, and depth is back to 0: every frame that was pushed has been popped.",
+              "state": {
+                "stack": {
+                  "items": [
+                    "main()"
+                  ],
+                  "active": 0
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "total",
+                      "v": 10
+                    },
+                    {
+                      "name": "depth",
+                      "v": 0
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "push sum(4), depth 1",
+                    "push sum(3), depth 2",
+                    "push sum(2), depth 3",
+                    "push sum(1), depth 4",
+                    "pop sum(1) = 1, depth 4",
+                    "pop sum(2) = 3, depth 3",
+                    "pop sum(3) = 6, depth 2",
+                    "pop sum(4) = 10, depth 1",
+                    "main got 10, depth 0"
+                  ]
+                }
+              }
+            }
+          ],
+          "check": {
+            "code": "7/0"
+          }
+        }
+      }
+    },
+    {
+      "kind": "note",
+      "heading": "Try it yourself (hands-on)",
+      "body": {
+        "$file": "s09-handson.md"
+      }
+    },
+    {
+      "kind": "note",
+      "heading": "C++ and Java: what is different",
+      "body": {
+        "$file": "s10-cpp-java.md"
+      }
+    },
+    {
+      "kind": "misconception",
+      "heading": "Common mistakes and misconceptions",
+      "body": {
+        "$file": "s11-mistakes.md"
+      }
+    },
+    {
+      "kind": "interview",
+      "heading": "How it shows up in interviews and contests",
+      "body": {
+        "$file": "s12-interview.md"
+      },
+      "qa": [
+        {
+          "q": "What is the difference between the stack and the heap?",
+          "a": "The stack holds the frames of running calls: parameters, locals and the return address. It is small, fast and freed on return. The heap holds what you ask for at run time, such as `vector` elements, `new` objects and every Java array. It is big, up to the memory limit, and lives until it is freed or collected."
+        },
+        {
+          "q": "Your recursive DFS works on random trees but crashes on a path of 10^6 nodes. Why?",
+          "a": "On a path every call waits for the next, so the depth is 10^6: about 100 MB of stack at 100 bytes per frame, far over 1 MB to 8 MB. I would use an explicit stack on the heap, or a thread with a bigger stack."
+        },
+        {
+          "q": "Estimate the memory of `long long dp[5000][5000]`. Is it OK for 256 MB?",
+          "a": "5000 · 5000 = 2.5 · 10^7 cells, 8 bytes each: 200 MB. It fits with little margin, and it must be global or a `vector`. If each row needs only the previous one, 2 rows are enough: about 80 KB."
+        },
+        {
+          "q": "Why does `int a[10000000];` crash inside `main` but work above `main`?",
+          "a": "Inside `main` it is local, so all 40 MB go into main's frame on a stack of a few MB. Above `main` it is global, in a fixed data area outside the stack, and only the memory limit applies."
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "heading": "Summary and revision card",
+      "body": {
+        "$file": "s13-summary.md"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "In C++, where does a local variable `int x` inside a function live?",
+      "options": [
+        "On the stack, in the function's frame",
+        "On the heap",
+        "In the global data area",
+        "Only in a CPU register, never in memory"
+      ],
+      "correct": 0,
+      "explanation": "Locals and parameters are part of the call's frame on the stack, and they disappear when the call returns. The heap holds `vector` elements and `new` objects, and the global area holds variables declared outside functions. The compiler may keep x in a register for speed, but the rule to reason with is: locals live in the frame."
+    },
+    {
+      "stem": "About how much memory do 10^6 values of `long long` take?",
+      "options": [
+        "1 MB",
+        "4 MB",
+        "8 MB",
+        "64 MB"
+      ],
+      "correct": 2,
+      "explanation": "Each `long long` is 8 bytes, so 10^6 of them is 8 · 10^6 bytes = 8 MB. 4 MB is the size for `int` (4 bytes), 1 MB would be 1 byte each, and 64 MB mixes up 8 bytes with 64 bits."
+    },
+    {
+      "stem": "The memory limit is 256 MB. You need a `long long` table of 5000 × 5000. What is true?",
+      "options": [
+        "About 100 MB, fits easily",
+        "About 200 MB, fits, but it must not be a local array",
+        "About 400 MB, too big",
+        "About 2 GB, too big"
+      ],
+      "correct": 1,
+      "explanation": "5000 · 5000 = 2.5 · 10^7 cells, times 8 bytes, is 200 MB: under 256 MB with little margin. As a local array it would also blow the stack, so make it global or a `vector`. 100 MB is the `int` version, and 400 MB is an `int` table of 10^4 × 10^4."
+    },
+    {
+      "stem": "f(n) calls f(n − 1) and then f(n − 2), and returns at once when n ≤ 1. For f(5), what is the largest number of f frames open at the same time?",
+      "options": [
+        "2",
+        "5",
+        "15",
+        "32"
+      ],
+      "correct": 1,
+      "explanation": "The deepest chain is f(5) → f(4) → f(3) → f(2) → f(1): 5 frames. f(5) makes 15 calls in total, but most of them have already returned when the others run, so 15 is the number of calls, not the depth. 2 counts only the calls inside one frame, and 32 is 2^5, which this recursion never reaches."
+    },
+    {
+      "stem": "`long long a[2000000];` inside `main` crashes on the first test, though the memory limit is 256 MB. Why?",
+      "options": [
+        "16 MB is over the memory limit",
+        "The 16 MB array goes on the stack, which is usually only 1 MB to 8 MB",
+        "C++ does not allow arrays of `long long`",
+        "Filling the array with zeros takes too long"
+      ],
+      "correct": 1,
+      "explanation": "2 · 10^6 · 8 bytes = 16 MB, far under 256 MB, but as a local it is part of main's frame, and the stack is much smaller than the memory limit. `long long` arrays are allowed, and a local array is not even filled with zeros. Make it global or a `vector`."
+    },
+    {
+      "stem": "In Java, a method has `int[] a = new int[n];`. Where are `a` and the array?",
+      "options": [
+        "Both on the stack",
+        "`a` (a reference) on the stack, the array of n ints on the heap",
+        "Both on the heap",
+        "On the stack when n is small, on the heap when n is large"
+      ],
+      "correct": 1,
+      "explanation": "The local variable `a` only holds a reference, and locals live in the frame on the stack. The `new` array itself is always on the heap in Java, whatever its size. That is why a big Java array cannot overflow the stack."
+    },
+    {
+      "stem": "An `int[]` of 10^7 values takes about 40 MB. About how much does an `ArrayList<Integer>` with 10^7 different values take?",
+      "options": [
+        "About 40 MB",
+        "About 80 MB",
+        "About 200 MB",
+        "About 4 GB"
+      ],
+      "correct": 2,
+      "explanation": "Each value becomes an `Integer` object of about 16 bytes, plus a 4-byte reference in the list: about 20 bytes instead of 4, so about 200 MB. 40 MB ignores the boxing, 80 MB counts only 8 bytes per value, and 4 GB is far too high."
+    },
+    {
+      "stem": "A recursion goes 10^6 calls deep and each frame takes about 100 bytes. About how much stack does it need?",
+      "options": [
+        "About 100 KB",
+        "About 1 MB",
+        "About 100 MB",
+        "About 100 GB"
+      ],
+      "correct": 2,
+      "explanation": "10^6 · 100 bytes = 10^8 bytes = 100 MB, far over a 1 MB to 8 MB stack, so it crashes. 100 KB and 1 MB are off by a factor of 1000 and 100, and 100 GB by a factor of 1000 the other way. The fix is a loop or an explicit stack."
+    }
+  ],
+  "hands_on": [
+    {
+      "id": "will-the-array-fit-cpp",
+      "title": "Will the array fit? (C++)",
+      "task": {
+        "$file": "s09-handson-task.md"
+      },
+      "lang": "cpp",
+      "starter": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long n, limit;\n    string type;\n    cin >> n >> type >> limit;\n    // TODO: bytes = n * (4 for int, 8 for long); MB = bytes / 10^6 rounded up\n    // then print MB and YES if MB <= limit, otherwise NO\n    cout << 0 << \" \" << \"YES\" << \"\\n\";\n    return 0;\n}\n",
+      "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long n, limit;\n    string type;\n    cin >> n >> type >> limit;\n    long long each = (type == \"int\") ? 4 : 8;\n    long long bytes = n * each;                       // up to 8 * 10^12: needs 64 bits\n    long long mb = (bytes + 999999) / 1000000;        // round up\n    cout << mb << \" \" << (mb <= limit ? \"YES\" : \"NO\") << \"\\n\";\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "visible-1",
+          "input": "1000000 int 256\n",
+          "expected": "4 YES\n",
+          "hidden": false
+        },
+        {
+          "id": "visible-2",
+          "input": "100000000 long 256\n",
+          "expected": "800 NO\n",
+          "hidden": false
+        },
+        {
+          "id": "hidden-1",
+          "input": "1 int 1\n",
+          "expected": "1 YES\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-2",
+          "input": "250000 int 1\n",
+          "expected": "1 YES\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-3",
+          "input": "250001 int 1\n",
+          "expected": "2 NO\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-4",
+          "input": "64000000 int 256\n",
+          "expected": "256 YES\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-5",
+          "input": "32000001 long 256\n",
+          "expected": "257 NO\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-6",
+          "input": "1000000000000 long 4096\n",
+          "expected": "8000000 NO\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-7",
+          "input": "100000000 int 400\n",
+          "expected": "400 YES\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-8",
+          "input": "999999999999 int 4000000\n",
+          "expected": "4000000 YES\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-9",
+          "input": "1000000000000 long 10000000\n",
+          "expected": "8000000 YES\n",
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "will-the-array-fit-java",
+      "title": "Will the array fit? (Java)",
+      "task": {
+        "$file": "s09-handson-task.md"
+      },
+      "lang": "java",
+      "starter": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        StringTokenizer st = new StringTokenizer(br.readLine());\n        long n = Long.parseLong(st.nextToken());\n        String type = st.nextToken();\n        long limit = Long.parseLong(st.nextToken());\n        // TODO: bytes = n * (4 for int, 8 for long); MB = bytes / 10^6 rounded up\n        // then print MB and YES if MB <= limit, otherwise NO\n        System.out.println(0 + \" \" + \"YES\");\n    }\n}\n",
+      "solution": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        StringTokenizer st = new StringTokenizer(br.readLine());\n        long n = Long.parseLong(st.nextToken());\n        String type = st.nextToken();\n        long limit = Long.parseLong(st.nextToken());\n        long each = type.equals(\"int\") ? 4 : 8;\n        long bytes = n * each;                        // up to 8 * 10^12: needs 64 bits\n        long mb = (bytes + 999999) / 1000000;         // round up\n        System.out.println(mb + \" \" + (mb <= limit ? \"YES\" : \"NO\"));\n    }\n}\n",
+      "tests": [
+        {
+          "id": "visible-1",
+          "input": "1000000 int 256\n",
+          "expected": "4 YES\n",
+          "hidden": false
+        },
+        {
+          "id": "visible-2",
+          "input": "100000000 long 256\n",
+          "expected": "800 NO\n",
+          "hidden": false
+        },
+        {
+          "id": "hidden-1",
+          "input": "1 int 1\n",
+          "expected": "1 YES\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-2",
+          "input": "250000 int 1\n",
+          "expected": "1 YES\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-3",
+          "input": "250001 int 1\n",
+          "expected": "2 NO\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-4",
+          "input": "64000000 int 256\n",
+          "expected": "256 YES\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-5",
+          "input": "32000001 long 256\n",
+          "expected": "257 NO\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-6",
+          "input": "1000000000000 long 4096\n",
+          "expected": "8000000 NO\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-7",
+          "input": "100000000 int 400\n",
+          "expected": "400 YES\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-8",
+          "input": "999999999999 int 4000000\n",
+          "expected": "4000000 YES\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-9",
+          "input": "1000000000000 long 10000000\n",
+          "expected": "8000000 YES\n",
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "revision_card": {
+    "front": "Memory: what lives on the stack and on the heap, how to count MB, how deep recursion can go, and where to put a big array?",
+    "back": "Stack: parameters, locals, return address, 1 frame per open call; about 1 MB to 8 MB. Heap: vector and new elements, every Java array and object; up to the memory limit. Bytes = values × size: int 4, long long/long 8; 10^6 int = 4 MB; 10^4 × 10^4 int = 400 MB, too much for 256 MB. Depth fills the stack: at about 100 bytes per frame, 8 MB ≈ 8 · 10^4 frames. Big array: global, vector or new, never local. Java Integer ≈ 20 bytes, int 4."
+  },
+  "next": [
+    "classes-and-objects-for-dsa"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Memory: stack, heap aur kitni MB",
+      "outcomes": [
+        "udaharan ke saath bata sakta hai ki stack par kya rehta hai (parameters, local variables, call frames) aur heap par kya (`vector` aur `new` ke elements, Java ka har array aur object)",
+        "samjha sakta hai ki har call ek frame push karti hai aur stack kitna lagega ye calls ki ginti nahi, recursion ki depth tay karti hai",
+        "memory ko values × har value ke bytes se gin sakta hai (10^6 `int` = 4 MB) aur 256 MB limit se tulna kar sakta hai",
+        "samjha sakta hai ki bada local array crash kyun karta hai aur use global array, `vector` ya `new` me le ja sakta hai",
+        "samjha sakta hai ki Java me `Integer` `int` se lagbhag 5 guna mehnga kyun hai"
+      ],
+      "sections": [
+        {
+          "heading": "Kyun zaroori hai",
+          "body": {
+            "$file": "s01-why.hg.md"
+          }
+        },
+        {
+          "heading": "Memory ka nakshaa: stack aur heap",
+          "body": {
+            "$file": "s02-map.hg.md"
+          }
+        },
+        {
+          "heading": "Function call aur stack frame",
+          "body": {
+            "$file": "s03-frames.hg.md"
+          }
+        },
+        {
+          "heading": "Space complexity ginna: n ints = kitni MB",
+          "body": {
+            "$file": "s04-counting.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 1: har type ke bytes aur har array ke MB (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 1: har type ke bytes aur har array ke MB (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Recursion ki gehrai: stack kab khatam hota hai",
+          "body": {
+            "$file": "s05-depth.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 2: counter se recursion ki gehrai naapna (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 2: counter se recursion ki gehrai naapna (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Bada array kahan banao: global, vector ya new",
+          "body": {
+            "$file": "s06-where.hg.md"
+          }
+        },
+        {
+          "heading": "Hal kiye udaharan (C++ aur Java)",
+          "body": {
+            "$file": "s07-worked.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 3: bada array, safe tareeke se (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 3: bada array, safe tareeke se (Java)"
+            },
+            {
+              "caption": "Hal kiya udaharan 4: kya plan 256 MB me fit hota hai? (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 4: kya plan 256 MB me fit hota hai? (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Dry run: kadam-kadam (visual)",
+          "body": {
+            "$file": "s08-dryrun.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Dry run wala recursive sum(4) (C++)"
+            },
+            {
+              "caption": "Dry run wala recursive sum(4) (Java)"
+            }
+          ],
+          "visual": {
+            "alt": "sum(4) chalte waqt call stack. main ke upar sum(4), sum(3), sum(2) aur sum(1) ke frames push hote hain, depth 4 tak; phir ek-ek karke 1, 3, 6 aur 10 jawab ke saath pop hote hain, aur main ko depth 0 par 10 milta hai.",
+            "data": {
+              "layers": [
+                {
+                  "id": "stack",
+                  "label": "call stack"
+                },
+                {
+                  "id": "vars",
+                  "label": "variables"
+                },
+                {
+                  "id": "out",
+                  "label": "chhapa hua"
+                }
+              ],
+              "frames": [
+                {
+                  "caption": "Stack par sirf main hai. Wo sum(4) call karne wala hai. depth 0 hai aur abhi kuch print nahi hua."
+                },
+                {
+                  "caption": "Push: sum(4) ka naya frame, apne n = 4 ke saath. depth 1 ho gayi. n 1 nahi hai, to ye sum(3) call karta hai aur intezaar karta hai."
+                },
+                {
+                  "caption": "Push: sum(3) ka naya frame, apne n = 3 ke saath. depth 2 ho gayi. n 1 nahi hai, to ye sum(2) call karta hai aur intezaar karta hai."
+                },
+                {
+                  "caption": "Push: sum(2) ka naya frame, apne n = 2 ke saath. depth 3 ho gayi. n 1 nahi hai, to ye sum(1) call karta hai aur intezaar karta hai."
+                },
+                {
+                  "caption": "Push: sum(1) upar, depth 4. Ye sabse gehra point hai: ek saath 4 sum frames khule hain."
+                },
+                {
+                  "caption": "sum(1) bina nayi call ke 1 jawab deta hai. Wo apni line print karta hai, phir uska frame pop hota hai."
+                },
+                {
+                  "caption": "sum(2) ko 1 wapas milta hai aur wo apna n jodta hai: 2 + 1 = 3. Wo print karta hai, phir uska frame pop hota hai."
+                },
+                {
+                  "caption": "sum(3) ko 3 wapas milta hai aur wo apna n jodta hai: 3 + 3 = 6. Wo print karta hai, phir uska frame pop hota hai."
+                },
+                {
+                  "caption": "sum(4) ko 6 wapas milta hai aur wo apna n jodta hai: 4 + 6 = 10. Wo print karta hai, phir uska frame pop hota hai."
+                },
+                {
+                  "caption": "Sirf main bacha hai. Use 10 mila, aur depth wapas 0 hai: jo bhi frame push hua tha, sab pop ho gaye."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "heading": "Khud karo (hands-on)",
+          "body": {
+            "$file": "s09-handson.hg.md"
+          }
+        },
+        {
+          "heading": "C++ aur Java: kya alag hai",
+          "body": {
+            "$file": "s10-cpp-java.hg.md"
+          }
+        },
+        {
+          "heading": "Aam galtiyan aur galat-fehmiyan",
+          "body": {
+            "$file": "s11-mistakes.hg.md"
+          }
+        },
+        {
+          "heading": "Interview aur contest me kaise aata hai",
+          "body": {
+            "$file": "s12-interview.hg.md"
+          },
+          "qa": [
+            {
+              "q": "Stack aur heap me kya farq hai?",
+              "a": "Stack chal rahi calls ke frames rakhta hai: parameters, locals aur return address. Ye chhota, tez hai aur return par free hota hai. Heap wo rakhta hai jo tum run time par maangte ho, jaise `vector` ke elements, `new` objects aur Java ka har array. Ye bada hai, memory limit tak, aur free ya collect hone tak rehta hai."
+            },
+            {
+              "q": "Tumhara recursive DFS random trees par chalta hai par 10^6 nodes ke path par crash hota hai. Kyun?",
+              "a": "Path par har call agle ka intezaar karti hai, to depth 10^6 hai: 100 bytes per frame par lagbhag 100 MB stack, 1 MB se 8 MB se bahut upar. Main heap par explicit stack lunga, ya bade stack wala thread."
+            },
+            {
+              "q": "`long long dp[5000][5000]` ki memory ka andaaza lagao. Kya 256 MB ke liye theek hai?",
+              "a": "5000 · 5000 = 2.5 · 10^7 cells, har ek 8 bytes: 200 MB. Kam margin ke saath fit hota hai, aur ise global ya `vector` hona chahiye. Agar har row ko sirf pichhli row chahiye, to 2 rows kaafi hain: lagbhag 80 KB."
+            },
+            {
+              "q": "`int a[10000000];` `main` ke andar crash kyun karta hai par `main` ke upar chalta kyun hai?",
+              "a": "`main` ke andar ye local hai, to poore 40 MB kuch MB ke stack par main ke frame me jaate hain. `main` ke upar ye global hai, stack ke bahar fixed data area me, aur sirf memory limit lagti hai."
+            }
+          ]
+        },
+        {
+          "heading": "Saar aur revision card",
+          "body": {
+            "$file": "s13-summary.hg.md"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "stem": "C++ me function ke andar local variable `int x` kahan rehta hai?",
+          "options": [
+            "Stack par, function ke frame me",
+            "Heap par",
+            "Global data area me",
+            "Sirf CPU register me, memory me kabhi nahi"
+          ],
+          "explanation": "Locals aur parameters stack par call ke frame ka hissa hain, aur call return hote hi gayab ho jaate hain. Heap `vector` ke elements aur `new` objects rakhta hai, aur global area functions ke bahar declare kiye variables. Compiler speed ke liye x ko register me rakh sakta hai, par sochne ka niyam ye hai: locals frame me rehte hain."
+        },
+        {
+          "stem": "`long long` ki 10^6 values lagbhag kitni memory leti hain?",
+          "options": [
+            "1 MB",
+            "4 MB",
+            "8 MB",
+            "64 MB"
+          ],
+          "explanation": "Har `long long` 8 bytes hai, to unke 10^6 matlab 8 · 10^6 bytes = 8 MB. 4 MB `int` (4 bytes) ka size hai, 1 MB har ek 1 byte hota, aur 64 MB 8 bytes ko 64 bits se mila deta hai."
+        },
+        {
+          "stem": "Memory limit 256 MB hai. Tumhe 5000 × 5000 ki `long long` table chahiye. Kya sach hai?",
+          "options": [
+            "Lagbhag 100 MB, aaraam se fit",
+            "Lagbhag 200 MB, fit hai, par local array nahi hona chahiye",
+            "Lagbhag 400 MB, bahut bada",
+            "Lagbhag 2 GB, bahut bada"
+          ],
+          "explanation": "5000 · 5000 = 2.5 · 10^7 cells, guna 8 bytes, 200 MB hai: 256 MB se neeche, kam margin ke saath. Local array hone par ye stack bhi tod deta, to global ya `vector` banao. 100 MB `int` wala version hai, aur 400 MB 10^4 × 10^4 ki `int` table hai."
+        },
+        {
+          "stem": "f(n) pehle f(n − 1) aur phir f(n − 2) call karta hai, aur n ≤ 1 par turant return karta hai. f(5) ke liye ek saath zyada se zyada kitne f frames khule hote hain?",
+          "options": [
+            "2",
+            "5",
+            "15",
+            "32"
+          ],
+          "explanation": "Sabse gehri chain f(5) → f(4) → f(3) → f(2) → f(1) hai: 5 frames. f(5) kul 15 calls karta hai, par jab baaki chalti hain tab tak zyadatar return ho chuki hoti hain, to 15 calls ki ginti hai, depth nahi. 2 sirf ek frame ke andar ki calls ginta hai, aur 32 2^5 hai, jahan tak ye recursion kabhi nahi pahunchta."
+        },
+        {
+          "stem": "`main` ke andar `long long a[2000000];` pehle test par crash hota hai, jabki memory limit 256 MB hai. Kyun?",
+          "options": [
+            "16 MB memory limit se upar hai",
+            "16 MB ka array stack par jaata hai, jo aam taur par sirf 1 MB se 8 MB hota hai",
+            "C++ `long long` ke arrays allow nahi karta",
+            "Array ko zeros se bharne me bahut time lagta hai"
+          ],
+          "explanation": "2 · 10^6 · 8 bytes = 16 MB, 256 MB se bahut neeche, par local hone se ye main ke frame ka hissa hai, aur stack memory limit se bahut chhota hai. `long long` arrays allowed hain, aur local array zeros se bhara bhi nahi jaata. Ise global ya `vector` banao."
+        },
+        {
+          "stem": "Java me ek method me `int[] a = new int[n];` hai. `a` aur array kahan hain?",
+          "options": [
+            "Dono stack par",
+            "`a` (reference) stack par, n ints ka array heap par",
+            "Dono heap par",
+            "n chhota ho to stack par, bada ho to heap par"
+          ],
+          "explanation": "Local variable `a` sirf reference rakhta hai, aur locals stack par frame me rehte hain. `new` wala array khud Java me hamesha heap par hota hai, size kuch bhi ho. Isiliye bada Java array stack overflow nahi kar sakta."
+        },
+        {
+          "stem": "10^7 values ka `int[]` lagbhag 40 MB leta hai. 10^7 alag values wala `ArrayList<Integer>` lagbhag kitna leta hai?",
+          "options": [
+            "Lagbhag 40 MB",
+            "Lagbhag 80 MB",
+            "Lagbhag 200 MB",
+            "Lagbhag 4 GB"
+          ],
+          "explanation": "Har value lagbhag 16 bytes ka `Integer` object ban jaati hai, aur list me 4-byte reference: 4 ki jagah lagbhag 20 bytes, to lagbhag 200 MB. 40 MB boxing ko bhool jaata hai, 80 MB har value ke sirf 8 bytes ginta hai, aur 4 GB bahut zyada hai."
+        },
+        {
+          "stem": "Ek recursion 10^6 calls gehra jaata hai aur har frame lagbhag 100 bytes leta hai. Use lagbhag kitna stack chahiye?",
+          "options": [
+            "Lagbhag 100 KB",
+            "Lagbhag 1 MB",
+            "Lagbhag 100 MB",
+            "Lagbhag 100 GB"
+          ],
+          "explanation": "10^6 · 100 bytes = 10^8 bytes = 100 MB, 1 MB se 8 MB ke stack se bahut upar, to crash hota hai. 100 KB aur 1 MB 1000 aur 100 guna kam hain, aur 100 GB doosri taraf 1000 guna. Ilaaj loop ya explicit stack hai."
+        }
+      ],
+      "hands_on": [
+        {
+          "id": "will-the-array-fit-cpp",
+          "title": "Kya array fit hoga? (C++)",
+          "task": {
+            "$file": "s09-handson-task.hg.md"
+          }
+        },
+        {
+          "id": "will-the-array-fit-java",
+          "title": "Kya array fit hoga? (Java)",
+          "task": {
+            "$file": "s09-handson-task.hg.md"
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Memory: stack aur heap par kya rehta hai, MB kaise ginein, recursion kitna gehra ja sakta hai, aur bada array kahan rakhein?",
+        "back": "Stack: parameters, locals, return address, har khuli call ka 1 frame; lagbhag 1 MB se 8 MB. Heap: vector aur new ke elements, Java ka har array aur object; memory limit tak. Bytes = values × size: int 4, long long/long 8; 10^6 int = 4 MB; 10^4 × 10^4 int = 400 MB, 256 MB ke liye bahut zyada. Depth stack bharti hai: lagbhag 100 bytes per frame par 8 MB ≈ 8 · 10^4 frames. Bada array: global, vector ya new, kabhi local nahi. Java Integer ≈ 20 bytes, int 4."
+      }
+    }
+  }
+}
