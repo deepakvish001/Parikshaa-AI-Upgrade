@@ -1,0 +1,214 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "insert-at-position",
+  "version": 1,
+  "title": "Insert at a position",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays"], "patterns": ["shift-right", "in-place-update", "size-counter"], "extra": ["off-by-one", "one-based-position"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own plant nursery story, statement, tests, solutions and editorial; inserting into an array by shifting is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 65 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of pots on the bench.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the heights, from the left end to the right end.\n\nThe third line has two integers `p` and `x`: the place for the new pot (counting from 1) and its height.",
+  "output_format": "Print one line with `n + 1` integers separated by single spaces: the heights after the new pot is in place, from left to right.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ a_i ≤ 10^6`\n- `1 ≤ p ≤ n + 1`\n- `1 ≤ x ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": 1, "max": 1000000 },
+    { "name": "p", "type": "int", "min": 1, "max": 100001 },
+    { "name": "x", "type": "int", "min": 1, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "ties": "If x equals a height already on the bench, the new pot still goes exactly at place p; equal heights keep their own places.",
+    "output_when_empty": "The bench always has at least 1 pot before the insert, so the output has at least 2 numbers."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-shift-from-left.java" }, "expect": "WA", "why": "Shifts from the left with a[i + 1] = a[i], so each box is overwritten before it moves and the old p-th height is copied into every box after the hole." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-zero-based.cpp" }, "expect": "FAIL", "why": "Uses p as the box number instead of p - 1, so x lands one place too far right, and for p = n + 1 it writes a[n + 1], outside the vector (undefined behaviour)." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-starts-at-last.py" }, "expect": "WA", "why": "Starts the shift at box size - 1 instead of the free box size, so the last height is overwritten before it moves and the free box keeps its 0." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n12 30 25 8 40 17\n2 99\n", "expected": "12 99 30 25 8 40 17\n", "explanation": "The new pot must be the 2nd pot, so it goes into box 1. The 5 pots from 30 to 17 each move one box to the right first, starting with 17." },
+        { "input": "3\n5 5 9\n4 1000000\n", "expected": "5 5 9 1000000\n", "explanation": "p = 4 = n + 1, so the new pot goes after every old pot. Nothing has to move; the free box at the end takes 1000000." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n7\n1 3\n", "note": "one pot, insert at the front" },
+        { "input": "1\n7\n2 3\n", "note": "one pot, insert at the back" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1000000\n2 1000000\n", "note": "biggest heights, insert at the back" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 1, 1000000, "front"], [102, 100000, 1, 1000000, "back"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n1 2 3 4 5\n1 9\n", "note": "p = 1: every pot moves" },
+        { "input": "5\n1 2 3 4 5\n6 9\n", "note": "p = n + 1: no pot moves" },
+        { "input": "5\n1 2 3 4 5\n5 9\n", "note": "p = n: only the last pot moves" },
+        { "input": "4\n6 6 6 6\n3 6\n", "note": "every height equal, x equal too" },
+        { "input": "4\n10 20 30 40\n3 25\n", "note": "x fits between its neighbours" },
+        { "input": "2\n1 2\n2 1000000\n", "note": "insert in the middle of two pots" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 1, 10], [2, 8, 1, 100], [3, 3, 1, 9, "front"], [4, 10, 1, 1000000, "back"], [5, 6, 1, 5, "same"], [6, 9, 1, 50, "middle"], [7, 1, 1, 10], [8, 7, 1, 1000]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 1, 1000000], [202, 99999, 1, 1000000, "middle"], [203, 100000, 1, 10]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        { "input": "6\n1 2 3 4 5 6\n6 7\n", "note": "p = n: a 0-based p puts 7 after the 6, and starting the shift one box early loses the 6" }
+      ],
+      "gen": "gen",
+      "args": [[301, 100000, 1, 1000000, "front"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1000000 1000000 1000000\n2 1000000\n", "note": "every printed number is the biggest height" },
+        { "input": "1\n1\n1 1\n", "note": "the shortest possible output: two numbers" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "p counts from 1, but boxes count from 0. Which box will hold x at the end?",
+    "x goes into box pos = p - 1. Before that, every value in boxes pos .. size - 1 must move one box to the right. Which of them must move first, so that nothing is lost?",
+    "Move them from the right end: for i from size down to pos + 1, set a[i] = a[i - 1]. Then a[pos] = x. With p = size + 1 the loop does not run at all."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(n) extra", "summary": "Build a new list: copy the first p - 1 heights, then x, then the rest. Correct, but it needs a second array, while the bench already has a free box." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1) extra", "summary": "pos = p - 1. Shift from the end: for i from size down to pos + 1, a[i] = a[i - 1]. Then a[pos] = x. At most n moves, and nothing is overwritten before it has moved." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "insert-position-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: starting from the free box at the end, 17, 40, 8, 25 and 30 each move one box right, which opens a hole at box 1, and then 99 goes into the hole.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "size", "pos", "x", "i"],
+        "steps": {
+          "shift": { "caption": "a[{i}] = a[{i - 1}]: the height {a[i]} moves one box to the right.", "focus": { "layer": "a", "at": "i" }, "compare": [{ "layer": "a", "at": "i - 1" }] },
+          "place": { "caption": "The hole is at box {pos}, so a[{pos}] = x = {x}.", "focus": { "layer": "a", "at": "pos" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (the bench, with one free box at the end)", "value": "a", "pointers": [{ "name": "i", "at": "i", "tone": "pen", "steps": ["shift"] }, { "name": "pos", "at": "pos", "tone": "tick", "steps": ["place"] }] },
+          { "id": "vars", "layer": "vars", "names": ["size", "pos", "x", "i"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Insert x at 1-based place p in an array with one free box: which box, which loop direction, and which two traps?",
+    "back": "pos = p - 1; for (i = size; i > pos; i--) a[i] = a[i - 1]; a[pos] = x; size++. O(n) time, O(1) extra. Traps: shifting from the left (copies one value everywhere) and forgetting p - 1 (one box too far, and out of bounds at p = n + 1)."
+  },
+  "related": ["delete-at-position", "insert-in-sorted", "apply-shelf-operations"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek jagah par daalo",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: bench par pots ki ginti.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: heights, left end se right end tak.\n\nTeesri line me do integers `p` aur `x`: naye pot ki jagah (1 se ginti) aur uski height.",
+      "output_format": "Ek line me `n + 1` integers single spaces ke saath print karo: naya pot rakhne ke baad ki heights, left se right.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ a_i ≤ 10^6`\n- `1 ≤ p ≤ n + 1`\n- `1 ≤ x ≤ 10^6`",
+      "statement_rules": {
+        "ties": "Agar x bench par pehle se kisi height ke barabar hai, to bhi naya pot theek jagah p par jaata hai; barabar heights apni-apni jagah rakhti hain.",
+        "output_when_empty": "Insert se pehle bench par hamesha kam se kam 1 pot hota hai, isliye output me kam se kam 2 numbers hote hain."
+      },
+      "hints": [
+        "p 1 se ginta hai, par boxes 0 se. Aakhir me x kaunse box me hoga?",
+        "x box pos = p - 1 me jaata hai. Usse pehle boxes pos .. size - 1 ki har value ko ek box right jaana hai. Inme se pehle kaun hilega, taaki kuch na khoye?",
+        "Unhe right end se hilao: i ke liye size se neeche pos + 1 tak, a[i] = a[i - 1]. Phir a[pos] = x. p = size + 1 par loop bilkul nahi chalta."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Ek nayi list banao: pehli p - 1 heights copy karo, phir x, phir baaki. Sahi hai, par isme doosra array chahiye, jabki bench par pehle se ek khaali box hai." },
+        { "name": "optimal", "summary": "pos = p - 1. End se khiskao: i ke liye size se neeche pos + 1 tak, a[i] = a[i - 1]. Phir a[pos] = x. Zyada se zyada n moves, aur koi value hilne se pehle overwrite nahi hoti." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Naya pot 2nd pot hona chahiye, isliye wo box 1 me jaata hai. Pehle 30 se 17 tak ke 5 pots ek-ek box right khisakte hain, 17 se shuru karke." },
+            { "explanation": "p = 4 = n + 1, isliye naya pot har purane pot ke baad jaata hai. Kuch hilana nahi padta; end ka khaali box 1000000 le leta hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "insert-position-dry-run",
+          "alt": "Pehla sample: end ke khaali box se shuru karke 17, 40, 8, 25 aur 30 ek-ek box right khisakte hain, jisse box 1 par ek chhed khulta hai, aur phir 99 us chhed me jaata hai.",
+          "data": {
+            "steps": {
+              "shift": { "caption": "a[{i}] = a[{i - 1}]: height {a[i]} ek box right khisakti hai." },
+              "place": { "caption": "Chhed box {pos} par hai, to a[{pos}] = x = {x}." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek khaali box wale array me x ko 1-based jagah p par daalna: kaunsa box, loop ki kaunsi disha, aur kaunse do jaal?",
+        "back": "pos = p - 1; for (i = size; i > pos; i--) a[i] = a[i - 1]; a[pos] = x; size++. O(n) time, O(1) extra. Jaal: left se khiskana (ek value har jagah copy ho jaati hai) aur p - 1 bhoolna (ek box zyada door, aur p = n + 1 par out of bounds)."
+      }
+    }
+  }
+}

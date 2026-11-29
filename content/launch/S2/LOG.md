@@ -3,7 +3,7 @@
 ## Status (top; updated whenever the lane stops)
 
 - Chapters done: 7 of 21 (functions-basics, math-with-functions, dohraao-functions, arrays-intro, scope-and-parameter-passing, structs-and-classes-basics, array-traversal-patterns); all 21 lessons are written and PASS
-- Problems done: 100 of 313
+- Problems done: 106 of 313
 - Validator: see the chapter rows below
 - For the owner to review: see "Owner review" at the bottom
 
@@ -60,7 +60,7 @@
 | 28 | arrays-intro | written, PASS | 16 / 16 | lesson + 16 problems PASS (all L0, 25-27 tests each, 3 wrong solutions caught each); parity 0 errors; viz OK | done |
 | 30 | structs-and-classes-basics | written, PASS | 10 / 10 | lesson + 10 problems PASS (8 L0, 2 L1 at 2,328 and 2,390 words, a warning under the 2,500 target but above 85%); parity 0 errors; viz OK | done |
 | 31 | array-traversal-patterns | written, PASS | 19 / 19 | lesson + 19 problems PASS (16 L0, 3 L1; longest-same-run editorial 2,445 words, a warning under the 2,500 target but above 85%); parity 0 errors; viz OK | done |
-| 32 | array-modification | written, PASS | 0 / 16 | lesson PASS | |
+| 32 | array-modification | written, PASS | 6 / 16 | lesson PASS; reverse-the-shelf, rotate-left-by-k, rotate-right-by-k, insert-at-position, delete-at-position, move-zeros-to-end PASS | 10 being written |
 | 33 | frequency-arrays | written, PASS | 0 / 16 | lesson PASS | |
 | 34 | two-d-arrays | written, PASS | 0 / 16 | lesson PASS | |
 | 35 | dynamic-arrays | written, PASS | 0 / 12 | lesson PASS | |
@@ -86,6 +86,7 @@ None so far (S2 uses text and dry runs).
 - `mirror-number-check`: n up to 4·10^9 (not 2·10^9) so the int-reverse wrong solution really fails; `weekday-after-days` Java wrong solution is RE (Integer.parseInt on k > 2^31 − 1).
 - PR #103's `deploy` check (Vercel staging preview) fails on the free plan's 100-deploys-per-day cap, not on this content; frequent content pushes use up that quota.
 - `biggest-jump` and `nearest-to-target` use values in ±2·10^9 (not ±10^9) so the int-difference wrong solution really overflows, as in `bus-stop-gap`.
+- Some validator runs warn that a C/C++ reference took over 25% of its time limit (about 350 ms on O(n) code). These ran while five subagents were busy on the same small machine; re-check timing on the real runner.
 - `copy-before-sort-free` (scope chapter) was renamed `squares-on-a-copy` to match its title.
 - `solve()` is already written in the S2 starters as part of the I/O harness; only the helper functions are TODO. Change if the learner should write solve() too.
 - `buses-meet-again` has a C++ wrong solution that names its own `lcm` and so calls `std::lcm<int>`; it is caught only when C++ is compiled as C++17 or later (true on our runner).

@@ -1,0 +1,210 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "reverse-the-shelf",
+  "version": 1,
+  "title": "Reverse the shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays"], "patterns": ["two-pointers", "in-place-update", "swap-with-temp"], "extra": ["off-by-one", "multiple-test-cases"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own stationery shop story, statement, tests, solutions and editorial; reversing an array with two indexes is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 62 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of shelves.\n\nEach shelf takes two lines. The first line has one integer `n`: the number of boxes on the shelf. The second line has `n` integers `a_1 a_2 ... a_n`: the prices, from the left end of the shelf to the right end.",
+  "output_format": "Print `t` lines. Line `k` has the `n` prices of shelf `k` after the reverse (`a_n` first, `a_1` last), separated by single spaces.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n` for every shelf, and the sum of all `n` is at most `10^5`\n- `1 ≤ a_i ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": 1, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "ties": "Equal prices are all printed, each in its own new place.",
+    "output_when_empty": "Every shelf has at least 1 box, so no output line is empty. A shelf with 1 box prints that one price."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-full-loop.java" }, "expect": "WA", "why": "The swap loop runs for every i < n, so the second half swaps every pair back and each shelf is printed unchanged." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-right-is-n.cpp" }, "expect": "FAIL", "why": "Starts right at n instead of n - 1, so the first swap uses a[n], which is outside the vector (undefined behaviour), and every swap pairs the wrong boxes." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-no-temp.py" }, "expect": "WA", "why": "Swaps with a[left] = a[right] and then a[right] = a[left] without a third variable, so the old a[left] is lost and both boxes get the right-hand price." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "2\n6\n4 18 7 25 11 9\n5\n3 3 50 8 1\n", "expected": "9 11 25 7 18 4\n1 8 50 3 3\n", "explanation": "Shelf 1 has 6 boxes, so 3 swaps: 4 with 9, 18 with 11, 7 with 25. Shelf 2 has 5 boxes, so 2 swaps: 3 with 1, then 3 with 8. The middle box 50 stays where it is." },
+        { "input": "3\n1\n42\n2\n1000000 1\n4\n6 6 2 6\n", "expected": "42\n1 1000000\n6 2 6 6\n", "explanation": "A shelf with 1 box needs no swap. A shelf with 2 boxes needs 1 swap. On the last shelf the two 6 boxes at the ends swap, and so do 6 and 2 in the middle." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n5\n", "note": "one shelf with one box: no swap at all" },
+        { "input": "1\n2\n1 2\n", "note": "two boxes: exactly one swap" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n1000000\n", "note": "one box with the biggest price" }
+      ],
+      "gen": "gen",
+      "args": [[101, 1, 100000, 1, 1000000, "fixed"], [102, 10000, 10, 1, 1000000, "fixed"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n3\n7 7 7\n", "note": "every price equal: the answer looks the same" },
+        { "input": "1\n5\n1 2 3 2 1\n", "note": "the shelf reads the same from both ends" },
+        { "input": "1\n4\n10 20 30 40\n", "note": "even length: the two indexes cross without meeting" },
+        { "input": "1\n7\n1 2 3 4 5 6 7\n", "note": "odd length: the middle box stays" },
+        { "input": "2\n2\n9 4\n3\n1 1000000 1\n", "note": "two short shelves, smallest and biggest prices" },
+        { "input": "3\n1\n8\n1\n3\n1\n6\n", "note": "every shelf has one box" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 6, 1, 10], [2, 5, 8, 1, 100], [3, 4, 5, 1, 9, "same"], [4, 6, 10, 1, 1000000], [5, 3, 9, 1, 50, "sorted"], [6, 4, 7, 1, 5, "palin"], [7, 10, 3, 1, 20]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 1, 100000, 1, 1000000, "fixed"], [202, 1000, 100, 1, 1000000], [203, 10000, 10, 1, 10]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 2, 50000, 1, 1000000, "fixed"], [302, 5000, 2, 1, 1000000, "fixed"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5\n1000000 1000000 1000000 1000000 1000000\n", "note": "every printed number is the biggest price" },
+        { "input": "1\n1\n1\n", "note": "the shortest possible output" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Box 0 and box n - 1 must change places. After that, which two boxes are the next pair?",
+    "Keep two indexes: left = 0 and right = n - 1. Swap a[left] and a[right], then move left one step right and right one step left.",
+    "Stop while left < right is still the test: when the indexes meet or cross, every pair is done. Swap with a third variable: tmp = a[left]; a[left] = a[right]; a[right] = tmp."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n) per shelf", "space": "O(n) extra", "summary": "Copy the shelf into a new array from the last box to the first, then copy that array back into a. Correct, but it needs a second shelf, which Kavya does not have." },
+    { "name": "optimal", "time": "O(n) per shelf", "space": "O(1) extra", "summary": "Two indexes, left = 0 and right = n - 1. While left < right, swap a[left] and a[right] with a temporary variable, then left++ and right--. That is n / 2 swaps, and only one extra variable." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "reverse-shelf-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: on the shelf 4 18 7 25 11 9, left and right swap three pairs and meet in the middle; on the shelf 3 3 50 8 1 they swap two pairs and the middle 50 stays.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "left", "right", "out"],
+        "steps": {
+          "swap": { "caption": "Swapped the ends: now a[{left}] = {a[left]} and a[{right}] = {a[right]}.", "focus": { "layer": "a", "at": "left" }, "compare": [{ "layer": "a", "at": "right" }] },
+          "print": { "caption": "The two indexes met or crossed, so this shelf is done: {join(a)}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (the shelf, changed in place)", "value": "a", "pointers": [{ "name": "left", "at": "left", "tone": "pen", "steps": ["swap"] }, { "name": "right", "at": "right", "tone": "tick", "steps": ["swap"] }] },
+          { "id": "vars", "layer": "vars", "names": ["left", "right"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Reverse an array in place: which two indexes, which loop test, and which two traps?",
+    "back": "left = 0, right = n - 1; while (left < right) { tmp = a[left]; a[left] = a[right]; a[right] = tmp; left++; right--; }. n / 2 swaps, O(n) time, O(1) extra. Traps: looping over all n (swaps everything back) and starting right at n (out of bounds)."
+  },
+  "related": ["reverse-first-k", "reverse-each-block", "swap-neighbour-pairs"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shelf ko ulta karo",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: shelves ki ginti.\n\nHar shelf do lines leti hai. Pehli line me ek integer `n`: shelf par boxes ki ginti. Doosri line me `n` integers `a_1 a_2 ... a_n`: prices, shelf ke left end se right end tak.",
+      "output_format": "`t` lines print karo. Line `k` me shelf `k` ki `n` prices reverse ke baad (`a_n` pehle, `a_1` aakhir me), single spaces ke saath.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- har shelf ke liye `1 ≤ n`, aur saare `n` ka jod zyada se zyada `10^5`\n- `1 ≤ a_i ≤ 10^6`",
+      "statement_rules": {
+        "ties": "Barabar prices sab print hoti hain, har ek apni nayi jagah par.",
+        "output_when_empty": "Har shelf par kam se kam 1 box hota hai, isliye koi output line khaali nahi hoti. 1 box wali shelf wahi ek price print karti hai."
+      },
+      "hints": [
+        "Box 0 aur box n - 1 ko jagah badalni hai. Uske baad agli jodi kaunse do boxes ki hai?",
+        "Do indexes rakho: left = 0 aur right = n - 1. a[left] aur a[right] swap karo, phir left ko ek kadam right aur right ko ek kadam left le jao.",
+        "Test hai left < right: jab indexes mil jaayein ya ek doosre ko paar kar lein, har jodi ho chuki hai. Teesre variable se swap karo: tmp = a[left]; a[left] = a[right]; a[right] = tmp."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Shelf ko aakhri box se pehle tak ek naye array me copy karo, phir us array ko wapas a me copy karo. Sahi hai, par isme doosri shelf chahiye, jo Kavya ke paas nahi hai." },
+        { "name": "optimal", "summary": "Do indexes, left = 0 aur right = n - 1. Jab tak left < right hai, a[left] aur a[right] ko temporary variable se swap karo, phir left++ aur right--. Ye n / 2 swaps hain, aur sirf ek extra variable." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Shelf 1 par 6 boxes hain, to 3 swaps: 4 ka 9 se, 18 ka 11 se, 7 ka 25 se. Shelf 2 par 5 boxes hain, to 2 swaps: 3 ka 1 se, phir 3 ka 8 se. Beech wala box 50 apni jagah rehta hai." },
+            { "explanation": "1 box wali shelf ko koi swap nahi chahiye. 2 boxes wali shelf ko 1 swap chahiye. Aakhri shelf par dono ends wale 6 boxes swap hote hain, aur beech me 6 aur 2 bhi." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "reverse-shelf-dry-run",
+          "alt": "Pehla sample: shelf 4 18 7 25 11 9 par left aur right teen jodiyan swap karte hain aur beech me milte hain; shelf 3 3 50 8 1 par do jodiyan swap hoti hain aur beech wala 50 wahi rehta hai.",
+          "data": {
+            "steps": {
+              "swap": { "caption": "Dono ends swap hue: ab a[{left}] = {a[left]} aur a[{right}] = {a[right]}." },
+              "print": { "caption": "Dono indexes mil gaye ya ek doosre ke paar chale gaye, to ye shelf ho gayi: {join(a)}." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Array ko in place ulta karna: kaunse do indexes, loop ka kaunsa test, aur kaunse do jaal?",
+        "back": "left = 0, right = n - 1; while (left < right) { tmp = a[left]; a[left] = a[right]; a[right] = tmp; left++; right--; }. n / 2 swaps, O(n) time, O(1) extra. Jaal: saare n par loop chalana (sab wapas swap ho jaata hai) aur right ko n se shuru karna (out of bounds)."
+      }
+    }
+  }
+}
