@@ -163,7 +163,7 @@ Khaali set list me total 0 ki tarah hai. Kyunki T ≥ 1, ye kabhi match nahi kar
 
 > **Note:** Ek item ka nahi, total ka type check karo. Har amount `int` me aata hai, par unme se 20 ka jod nahi. Poochhne wala sawaal hai "ye variable sabse badi kaunsi value rakh sakta hai?"
 
-**Kya hum jaldi ruk sakte hain?** Haan: har naya total banate hi check karke T dikhte hi ruk sakte hain. YES cases me isse samay bachta hai. NO cases me waise bhi sab banana padta hai, to worst case O(2^n) hi rehta hai. Reference dono phases alag rakhta hai, kyunki wo padhne me aasaan hai.
+**Kya hum jaldi ruk sakte hain?** Haan: har naya total banate hi check karke T dikhte hi ruk sakte hain. YES cases me isse samay bachta hai. NO cases me waise bhi sab banana padta hai, to worst case O(2^n) hi rehta hai. Reference dono, yani 2 phases alag rakhta hai, kyunki wo padhne me aasaan hai.
 
 **Teesra tareeka: recursion.** Tum ek function `go(i, total)` bhi likh sakte ho jo invoice i ke baare me faisla karta hai. Ye invoice chhodne ke liye `go(i + 1, total)` aur lene ke liye `go(i + 1, total + a[i])` call karta hai. Jab i n tak pahunchta hai, ye check karta hai ki total T ke barabar hai ya nahi. Calls 2^n leaves wala ek tree banate hain, har set ki ek leaf, to ye bhi O(2^n) leta hai aur call stack ke liye sirf O(n) memory. Ye doubling list wala hi idea hai, upar se neeche likha hua. Teeno, yani 3 versions n = 20 par pass hote hain, aur unme chunna pasand ki baat hai. Wo chuno jo tum time pressure me bina bugs ke likh sako.
 
