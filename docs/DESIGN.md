@@ -501,7 +501,10 @@ Three checks in CI keep the detail from drifting:
   caught, not only a broken layout. A change to how any of them looks fails
   until the images are updated on purpose: run
   `npm run visual:update -w @parikshaa/e2e`, then review and commit the
-  images with the change.
+  images with the change. The "Visual update" workflow
+  (`.github/workflows/visual-update.yml`, run by hand on a branch, with an
+  optional `--grep` pattern) draws them on CI's own runner and uploads them
+  as an artifact to review and commit; it commits nothing itself.
 - **Lighthouse** (`packages/e2e/perf`): its mobile run — a mid-range phone
   on slow 4G — on the candidate's access page and the console's sign-in.
   Performance must stay at 85 or above, accessibility at 100, best practices

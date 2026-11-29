@@ -1,0 +1,333 @@
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { parse } from "yaml";
+
+/**
+ * CI's shape (plan P00b, VF6, VF36). GitHub runs these files only after a push, so what can be held here is held
+ * here: the e2e work is split into two halves that run side by side and lose nothing of what the one job ran; the
+ * name `e2e` a required check may know stays, green only when both halves are; the nightly content run builds,
+ * validates every sample with mutation and fails on any item; the visual update draws images on CI's runner and
+ * commits nothing. Plus the content report's summary (scripts/content-report.mjs), and the validator's --help the
+ * nightly reads its flags from.
+ */
+
+const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
+
+interface Step {
+  name?: string;
+  uses?: string;
+  run?: string;
+  if?: string;
+  env?: Record<string, string>;
+  with?: Record<string, unknown>;
+  "working-directory"?: string;
+  "continue-on-error"?: boolean;
+}
+interface Job {
+  "runs-on"?: string;
+  "timeout-minutes"?: number;
+  needs?: string[];
+  if?: string;
+  services?: Record<string, { image: string; ports?: string[]; env?: Record<string, string> }>;
+  steps: Step[];
+}
+interface Workflow {
+  on: Record<string, unknown>;
+  permissions?: Record<string, string>;
+  jobs: Record<string, Job>;
+}
+interface CompositeAction {
+  inputs: Record<string, { default?: string }>;
+  runs: { using: string; steps: Step[] };
+}
+
+const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
+const workflow = (name: string) => parse(read(`.github/workflows/${name}`)) as Workflow;
+const setup = parse(read(".github/actions/e2e-setup/action.yml")) as CompositeAction;
+const ci = workflow("ci.yml");
+const nightly = workflow("content-nightly.yml");
+const visualUpdate = workflow("visual-update.yml");
+
+const job = (wf: Workflow, name: string): Job => {
+  const j = wf.jobs[name];
+  if (j === undefined) throw new Error(`no job ${name}`);
+  return j;
+};
+/** Every shell line a job runs, comments and blank lines left out. */
+const commands = (j: Job) =>
+  j.steps
+    .flatMap((s) => (s.run ?? "").split("\n"))
+    .map((l) => l.trim())
+    .filter((l) => l !== "" && !l.startsWith("#"));
+const setupStep = (j: Job) => j.steps.find((s) => s.uses === "./.github/actions/e2e-setup");
+const browsersOf = (j: Job) => String(setupStep(j)?.with?.["browsers"] ?? setup.inputs["browsers"]?.default).split(/\s+/).sort();
+
+describe("ci.yml: e2e in two halves", () => {
+  const browsers = job(ci, "e2e-browsers");
+  const ops = job(ci, "e2e-ops");
+
+  it("keeps every other job's name", () => {
+    expect(Object.keys(ci.jobs).sort()).toEqual(["check", "deploy", "docker", "e2e", "e2e-browsers", "e2e-ops", "security"]);
+  });
+
+  it("gives each half its own Postgres 16 and 45 minutes, and neither waits for the other", () => {
+    for (const half of [browsers, ops]) {
+      expect(half["timeout-minutes"]).toBe(45);
+      expect(half.services?.["postgres"]?.image).toBe("postgres:16");
+      expect(half.services?.["postgres"]?.ports).toEqual(["5432:5432"]);
+      expect(half.services?.["postgres"]?.env).toEqual({ POSTGRES_HOST_AUTH_METHOD: "trust" });
+      expect(half.needs).toBeUndefined();
+      expect(half.steps[0]?.uses).toBe("actions/checkout@v7");
+      expect(half.steps[1]).toBe(setupStep(half));
+    }
+  });
+
+  it("installs three browsers for Playwright and only Chromium for the rest", () => {
+    expect(browsersOf(browsers)).toEqual(["chromium", "firefox", "webkit"]);
+    expect(browsersOf(ops)).toEqual(["chromium"]);
+  });
+
+  it("runs Playwright in one half and visual, perf, chaos, load, the drill and the RDS import in the other", () => {
+    expect(commands(browsers)).toEqual(["npx playwright test"]);
+    const opsRuns = commands(ops);
+    const order = [
+      "npm run visual -w @parikshaa/e2e",
+      "npm run perf -w @parikshaa/e2e",
+      "npm run chaos -w @parikshaa/e2e -- 60 3",
+      "npm run load -w @parikshaa/e2e -- 300 1 500 8",
+      "sudo apt-get install -y -q postgresql-client-16",
+      "./scripts/restore-drill.sh",
+      "./deploy/aws/scripts/import-dump.sh pilot.dump",
+    ].map((c) => opsRuns.indexOf(c));
+    expect(order.every((i) => i >= 0)).toBe(true);
+    // The drill dumps what the load run left, so the order is the old job's.
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(opsRuns.some((c) => c.includes("playwright test"))).toBe(false);
+  });
+
+  it("uploads each half's report under its own name, only on failure", () => {
+    const uploads = [browsers, ops].map((j) => j.steps.filter((s) => s.uses === "actions/upload-artifact@v7"));
+    expect(uploads.map((u) => u.length)).toEqual([1, 1]);
+    const [b, o] = uploads.map((u) => u[0]);
+    expect(b?.with?.["name"]).toBe("playwright-report");
+    expect(o?.with?.["name"]).toBe("e2e-ops-report");
+    expect([b?.if, o?.if]).toEqual(["failure()", "failure()"]);
+    expect(String(b?.with?.["path"])).toContain("packages/e2e/playwright-report");
+    expect(String(o?.with?.["path"])).toContain("packages/e2e/visual-report");
+  });
+
+  it("keeps the name e2e, green only when both halves are", () => {
+    const gate = job(ci, "e2e");
+    expect(gate.needs?.slice().sort()).toEqual(["e2e-browsers", "e2e-ops"]);
+    // Runs after a failed half, to fail too; skips a cancelled run.
+    expect(gate.if).toBe("${{ !cancelled() }}");
+    const step = gate.steps[0];
+    expect(gate.steps).toHaveLength(1);
+    expect(step?.env).toEqual({ BROWSERS: "${{ needs.e2e-browsers.result }}", OPS: "${{ needs.e2e-ops.result }}" });
+    expect(step?.run).toContain('test "$BROWSERS" = success && test "$OPS" = success');
+  });
+
+  it("gates the browsers on the shell: success passes, anything else fails", () => {
+    const run = job(ci, "e2e").steps[0]?.run ?? "";
+    const outcome = (b: string, o: string) => spawnSync("bash", ["-eo", "pipefail", "-c", run], { env: { PATH: process.env["PATH"] ?? "", BROWSERS: b, OPS: o } }).status;
+    expect(outcome("success", "success")).toBe(0);
+    for (const [b, o] of [["failure", "success"], ["success", "failure"], ["success", "skipped"], ["cancelled", "success"]] as const) expect(outcome(b, o)).not.toBe(0);
+  });
+});
+
+describe("the e2e setup action", () => {
+  it("is composite: Node, npm ci, the roles, the full build, then the browsers asked for", () => {
+    expect(setup.runs.using).toBe("composite");
+    const runs = setup.runs.steps.map((s) => s.run ?? s.uses ?? "");
+    expect(runs[0]).toBe("actions/setup-node@v7");
+    expect(runs[1]).toBe("npm ci");
+    expect(runs[2]).toContain("CREATE ROLE parikshaa_backup LOGIN BYPASSRLS");
+    expect(runs[2]).toContain("CREATE DATABASE parikshaa_e2e OWNER parikshaa_owner");
+    expect(runs[3]).toBe("npm run build && npm run build:clients && npm run build -w @parikshaa/e2e");
+    expect(runs[4]).toContain("npx playwright install --with-deps");
+    expect(setup.runs.steps[4]?.env).toEqual({ BROWSERS: "${{ inputs.browsers }}" });
+    expect(setup.inputs["browsers"]?.default).toBe("chromium");
+    // A composite step names its shell.
+    for (const s of setup.runs.steps) if (s.run !== undefined) expect(s).toHaveProperty("shell", "bash");
+  });
+});
+
+describe("content-nightly.yml", () => {
+  const validate = job(nightly, "validate");
+
+  it("runs every night and by hand, with read-only access and no secrets", () => {
+    expect(Object.keys(nightly.on).sort()).toEqual(["schedule", "workflow_dispatch"]);
+    expect(nightly.on["schedule"]).toEqual([{ cron: "47 20 * * *" }]);
+    expect(nightly.permissions).toEqual({ contents: "read" });
+    expect(read(".github/workflows/content-nightly.yml")).not.toContain("secrets.");
+  });
+
+  it("builds, then validates every sample with mutation into a JSON report, and fails on any item", () => {
+    const runs = commands(validate);
+    const build = runs.indexOf("npm run build");
+    const run = runs.findIndex((c) => c.startsWith("node scripts/content-validate.mjs content/samples"));
+    expect(build).toBeGreaterThanOrEqual(0);
+    expect(run).toBeGreaterThan(build);
+    expect(runs[run]).toBe('node scripts/content-validate.mjs content/samples "${flags[@]}" >content-report.json');
+    expect(runs).toContain("flags=(--mutate --json)");
+    // Nothing swallows the validator's exit code.
+    const step = validate.steps.find((s) => s.run?.includes("content/samples"));
+    expect(step?.["continue-on-error"]).toBeUndefined();
+    expect(step?.run).not.toMatch(/\|\|\s*(true|:)/);
+    expect(validate.steps.some((s) => s["continue-on-error"] === true)).toBe(false);
+  });
+
+  it("asks for the in-process runner only when the validator knows the flag", () => {
+    const step = validate.steps.find((s) => s.run?.includes("content/samples"));
+    expect(step?.run).toContain("if grep -q -- '--unsafe-local' <<<\"$usage\"; then flags+=(--unsafe-local); fi");
+  });
+
+  it("sums the report up and uploads it, also when the run failed", () => {
+    const summary = validate.steps.find((s) => s.run?.includes("content-report.mjs"));
+    expect(summary?.if).toBe("always()");
+    expect(summary?.run).toBe('node scripts/content-report.mjs content-report.json >>"$GITHUB_STEP_SUMMARY"');
+    const upload = validate.steps.find((s) => s.uses === "actions/upload-artifact@v7");
+    expect(upload?.if).toBe("always()");
+    expect(upload?.with).toMatchObject({ name: "content-report", path: "content-report.json", "if-no-files-found": "error" });
+  });
+});
+
+describe("visual-update.yml", () => {
+  const update = job(visualUpdate, "update");
+  const text = read(".github/workflows/visual-update.yml");
+
+  it("runs only by hand, reads the repository and never writes to it", () => {
+    expect(Object.keys(visualUpdate.on)).toEqual(["workflow_dispatch"]);
+    expect(visualUpdate.permissions).toEqual({ contents: "read" });
+    expect(text).not.toMatch(/git (commit|push)/);
+    expect(text).not.toContain("secrets.");
+  });
+
+  it("draws the images on CI's own setup: Postgres 16, Chromium", () => {
+    expect(update.services?.["postgres"]?.image).toBe("postgres:16");
+    expect(update.steps[0]?.uses).toBe("actions/checkout@v7");
+    expect(browsersOf(update)).toEqual(["chromium"]);
+    expect(commands(update)).toContain('npm run visual:update -w @parikshaa/e2e -- "${args[@]}"');
+  });
+
+  it("passes the pattern through the environment, never into the script", () => {
+    const draw = update.steps.find((s) => s.run?.includes("visual:update"));
+    expect(draw?.env).toEqual({ GREP: "${{ inputs.grep }}" });
+    for (const s of update.steps) expect(s.run ?? "").not.toContain("${{");
+  });
+
+  it("uploads the screenshots folder whatever happened, and names what changed", () => {
+    const upload = update.steps.find((s) => s.uses === "actions/upload-artifact@v7" && s.with?.["name"] === "visual-screenshots");
+    expect(upload?.if).toBe("always()");
+    expect(upload?.with?.["path"]).toBe("packages/e2e/visual/__screenshots__");
+    const changed = update.steps.find((s) => s.run?.includes("git status --porcelain"));
+    expect(changed?.if).toBe("always()");
+    expect(changed?.run).toContain("-- packages/e2e/visual/__screenshots__");
+  });
+});
+
+describe("every workflow P00b touches", () => {
+  it("keeps expressions out of shell scripts (no injection from inputs or refs)", () => {
+    for (const j of [...Object.values(ci.jobs), ...Object.values(nightly.jobs), ...Object.values(visualUpdate.jobs)]) {
+      for (const s of j.steps) expect(s.run ?? "").not.toContain("${{");
+    }
+    for (const s of setup.runs.steps) expect(s.run ?? "").not.toContain("${{");
+  });
+});
+
+describe("the content report's summary (scripts/content-report.mjs)", () => {
+  const dir = mkdtempSync(join(tmpdir(), "content-report-"));
+  const summary = (text: string | null) => {
+    const file = join(dir, `r${Math.random().toString(36).slice(2)}.json`);
+    if (text !== null) writeFileSync(file, text);
+    const out = spawnSync(process.execPath, [join(ROOT, "scripts", "content-report.mjs"), file], { encoding: "utf8" });
+    expect(out.status).toBe(0);
+    return out.stdout;
+  };
+  const item = (type: string, slug: string, errors: string[] = [], extra: Record<string, unknown> = {}) => ({ type, slug, errors, warnings: [], stats: {}, ...extra });
+
+  it("counts by type and names every failing item with its errors", () => {
+    const out = summary(
+      JSON.stringify({
+        global: [],
+        items: [
+          item("mcq", "apt-a"),
+          item("mcq", "apt-b", ["correct: the solver says 2, the item says 1"]),
+          item("dsa-problem", "two-sums", ["tests: a | b <script>"]),
+          item("lesson", "skipped-one", ["never shown"], { skipped: true }),
+        ],
+      }),
+    );
+    expect(out).toContain("### Content run: 1/3 items pass (FAILED)");
+    expect(out).toContain("| dsa-problem | 0 | 1 |");
+    expect(out).toContain("| mcq | 1 | 2 |");
+    expect(out).toContain("- `mcq apt-b`\n  - correct: the solver says 2, the item says 1");
+    // A pipe or tag in an error cannot break the page.
+    expect(out).toContain("  - tests: a \\| b &lt;script&gt;");
+    expect(out).not.toContain("skipped-one");
+    expect(out).not.toContain("never shown");
+  });
+
+  it("says all pass, lists the weakest tests by mutation, and folds the warnings", () => {
+    const out = summary(
+      JSON.stringify({
+        global: [],
+        items: [
+          item("dsa-problem", "strong", [], { stats: { mutation: "20/20" } }),
+          item("dsa-problem", "weak", [], { stats: { mutation: "3/4" }, warnings: ["mutation: 3/4 killed (goal 95%)"] }),
+          item("dsa-problem", "none", [], { stats: { mutation: "0/0" } }),
+          item("lesson", "short-one", [], { warnings: ["sections: 948 words, under the 1,200 aim"] }),
+        ],
+      }),
+    );
+    expect(out).toContain("### Content run: 4/4 items pass (all pass)");
+    expect(out).toContain("**Mutation: the weakest tests (2 of 2)**");
+    expect(out.indexOf("| weak | 3/4 |")).toBeLessThan(out.indexOf("| strong | 20/20 |"));
+    expect(out).not.toContain("| none |");
+    expect(out).toContain("<details><summary>Warnings (2 items)</summary>");
+    expect(out).toContain("- `short-one`: sections: 948 words, under the 1,200 aim");
+    expect(out).not.toContain("Failing");
+  });
+
+  it("caps long lists", () => {
+    const many = Array.from({ length: 14 }, (_, i) => item("dsa-problem", `p${String(i).padStart(2, "0")}`, [], { stats: { mutation: `${i}/20` } }));
+    const errors = Array.from({ length: 8 }, (_, i) => `error ${i}`);
+    const out = summary(JSON.stringify({ global: ["manifest: no tracks"], items: [...many, item("mcq", "broken", errors)] }));
+    expect(out).toContain("**Bundle errors (1)**\n\n- manifest: no tracks");
+    expect(out).toContain("(FAILED)");
+    expect(out).toContain("**Mutation: the weakest tests (10 of 14)**");
+    expect(out).toContain("| p00 | 0/20 |");
+    expect(out).not.toContain("| p10 |");
+    expect(out).toContain("  - error 4\n  - … and 3 more");
+    expect(out).not.toContain("error 5");
+  });
+
+  it("says so when there is no report to read", () => {
+    expect(summary(null)).toContain("### Content run: no report");
+    expect(summary("")).toContain("the validator stopped before it finished");
+    expect(summary("{ not json")).toContain("### Content run: unreadable report");
+  });
+});
+
+describe("the validator's flags, as the nightly reads them", () => {
+  const validator = (...args: string[]) =>
+    spawnSync(process.execPath, [join(ROOT, "scripts", "content-validate.mjs"), ...args], { cwd: ROOT, encoding: "utf8", timeout: 60_000 });
+
+  it("prints its usage with --help, naming the flags the nightly passes", () => {
+    const help = validator("--help");
+    expect(help.status).toBe(0);
+    expect(help.stdout).toContain("--mutate");
+    expect(help.stdout).toContain("--json");
+  });
+
+  it("names --unsafe-local in its usage exactly when it accepts the flag", () => {
+    const named = validator("--help").stdout.includes("--unsafe-local");
+    const run = validator("--unsafe-local", join(ROOT, "content", "no-such-folder"));
+    expect(run.status).not.toBe(0);
+    expect(run.stderr.includes("unknown option --unsafe-local")).toBe(!named);
+  });
+});

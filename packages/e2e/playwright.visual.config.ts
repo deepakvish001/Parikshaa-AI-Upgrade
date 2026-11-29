@@ -9,6 +9,10 @@ import base from "./playwright.config.js";
  *
  *   npm run visual:update -w @parikshaa/e2e      # then review the diff and commit it
  *
+ * or on CI's own runner: the "Visual update" workflow
+ * (.github/workflows/visual-update.yml), whose artifact holds the folder of
+ * images to review and commit.
+ *
  * Chromium only, at one size, with the fonts the app bundles itself, so the
  * same pixels come out on a laptop and on CI.
  */

@@ -1,0 +1,50 @@
+name: E2E setup
+description: >-
+  What every job that drives the product against a real Postgres needs before
+  its first test (ci.yml's e2e-browsers and e2e-ops, visual-update.yml): Node,
+  the dependencies, the throwaway database's roles, a full build and the
+  Playwright browsers asked for. The job brings the checkout and the postgres
+  service on port 5432.
+
+inputs:
+  browsers:
+    description: The Playwright browsers to install, separated by spaces.
+    required: false
+    default: chromium
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22
+        cache: npm
+
+    - run: npm ci
+      shell: bash
+
+    # The roles the harnesses expect. The owner may terminate the runtime
+    # role's connections, which the chaos run does on purpose; the backup
+    # role bypasses row-level security, which a dump of the ledger needs.
+    - name: Database and roles
+      shell: bash
+      run: |
+        psql -h localhost -U postgres -v ON_ERROR_STOP=1 \
+          -c "CREATE ROLE parikshaa_owner LOGIN" \
+          -c "CREATE ROLE parikshaa_app LOGIN" \
+          -c "GRANT pg_signal_backend TO parikshaa_owner" \
+          -c "CREATE ROLE parikshaa_backup LOGIN BYPASSRLS" \
+          -c "GRANT pg_read_all_data TO parikshaa_backup" \
+          -c "CREATE DATABASE parikshaa_e2e OWNER parikshaa_owner"
+
+    - run: npm run build && npm run build:clients && npm run build -w @parikshaa/e2e
+      shell: bash
+
+    - name: Playwright browsers
+      shell: bash
+      working-directory: packages/e2e
+      env:
+        BROWSERS: ${{ inputs.browsers }}
+      run: |
+        read -ra list <<<"$BROWSERS"
+        npx playwright install --with-deps "${list[@]}"

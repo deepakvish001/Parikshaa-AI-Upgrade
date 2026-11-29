@@ -358,8 +358,11 @@ To be on the Play Store too, the site is wrapped in a Trusted Web Activity:
 
 ## The hardening suites
 
-`packages/e2e` holds three runs against a real Postgres, each also in CI
-(the `e2e` job):
+`packages/e2e` holds three runs against a real Postgres, each also in CI.
+There the work is split in two jobs that run side by side, each with its
+own Postgres: `e2e-browsers` (Playwright in three browsers) and `e2e-ops`
+(visual, Lighthouse, chaos, load, the restore drill and the import as RDS
+would). The `e2e` job is green only when both are:
 
 - **Browsers** — `npm run e2e -w @parikshaa/e2e`: a whole sitting with a
   follow-up and a receipt checked by the standalone verifier; answers typed
