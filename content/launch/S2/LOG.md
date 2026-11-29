@@ -5,7 +5,7 @@
 Resumed 29 Nov 2026, 18:01 UTC after the usage reset (stopped 15:00 UTC at five-hour 0.87).
 
 - Chapters done: 12 of 21 (functions-basics, math-with-functions, dohraao-functions, arrays-intro, scope-and-parameter-passing, structs-and-classes-basics, array-traversal-patterns, array-modification, frequency-arrays, two-d-arrays, dynamic-arrays, story-to-code); all 21 lessons are written and PASS
-- Problems done: 174 of 313 (validated and pushed)
+- Problems done: 179 of 313 (validated and pushed)
 - Validator: every committed item PASS (see the chapter rows; a few L1 editorials warn at 2,235-2,485 words, above the 85% floor)
 - Being written now: dohraao-arrays 141-155, characters-and-ascii 1-14, strings-basics 16-23; briefs ready for dynamic-arrays and story-to-code
 - Not started: dohraao-arrays, the four strings chapters and the three recursion chapters (problems only; their lessons are done)
@@ -69,7 +69,7 @@ Resumed 29 Nov 2026, 18:01 UTC after the usage reset (stopped 15:00 UTC at five-
 | 34 | two-d-arrays | written, PASS | 16 / 16 | lesson + 16 problems PASS (12 L0, 4 L1 at 2,411-2,823 words); parity 0 errors; viz OK | done |
 | 35 | dynamic-arrays | written, PASS | 12 / 12 | lesson + 12 problems PASS (10 L0, 2 L1); parity 0 errors; viz OK. The two L1 starters already hold the reading code (getline / list of lists); move it out if the learner should write it | done |
 | 36 | story-to-code | written, PASS | 14 / 14 | lesson + 14 problems PASS (10 L0, 4 L1 at 2,322-2,469 words, warnings under the 2,500 target but above 85%); parity 0 errors; viz OK | done |
-| 37 | dohraao-arrays | written, PASS | 0 / 15 | lesson PASS (from here the starter is only the skeleton) | |
+| 37 | dohraao-arrays | written, PASS | 5 / 15 | lesson PASS, 5 problems PASS (from here the starter is only the skeleton) | |
 | 29 | scope-and-parameter-passing | written, PASS | 12 / 12 | lesson + 12 problems PASS (10 L0, 2 L1 at 2,479 and 2,485 words, a warning under the 2,500 target but above 85%); parity 0 errors; viz OK | done |
 | 38 | characters-and-ascii | written, PASS | 0 / 14 | lesson PASS (10 code blocks, 2 hands-on, 7 quiz) | |
 | 39 | strings-basics | written, PASS | 0 / 16 | lesson PASS (10 code blocks, 2 hands-on, 8 quiz) | |

@@ -1,0 +1,211 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "longest-calm-stretch",
+  "version": 1,
+  "title": "Longest calm stretch",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays"], "patterns": ["run-length-counter", "neighbour-compare"], "extra": ["absolute-difference", "last-group", "64-bit"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own shop-balance story, statement, tests, solutions and editorial; counting the longest run of small steps is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 144 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has two integers `n` and `d`: the number of readings and the largest calm change.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the balance readings in paise, in time order.",
+  "output_format": "Print one integer: the length of the longest calm stretch.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ d ≤ 2·10^9`\n- `-10^9 ≤ a_i ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "d", "type": "int", "min": 0, "max": 2000000000 },
+    { "name": "a_i", "type": "int", "min": -1000000000, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "ties": "If several stretches share the longest length, the answer is that length; it does not matter which one it is.",
+    "output_when_empty": "There is always at least 1 reading, and one reading alone is a calm stretch of length 1, so the answer is at least 1."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-forgets-last.java" }, "expect": "WA", "why": "Compares a stretch with the best only when it breaks and has no check after the loop, so the last stretch is never counted." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-no-abs.py" }, "expect": "WA", "why": "Tests a[i] - a[i - 1] <= d without abs, so a big drop counts as calm and two stretches are joined." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-reset-zero.cpp" }, "expect": "WA", "why": "Resets cur to 0 when a step is not calm, so every stretch after the first is counted one reading short." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "d", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8 5\n10 12 9 30 33 31 36 35\n", "expected": "5\n", "explanation": "The changes are 2, 3, 21, 3, 2, 5 and 1. Only 21 is bigger than 5, so it splits the readings into 10 12 9 (length 3) and 30 33 31 36 35 (length 5). The longer one is at the very end." },
+        { "input": "6 10\n500 490 480 -100 -95 -90\n", "expected": "3\n", "explanation": "From 480 to -100 the balance falls by 580, which is far more than 10, so the readings split into two stretches of length 3. A fall counts as a change just like a rise." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 0\n7\n", "note": "one reading is a stretch of length 1" },
+        { "input": "2 0\n5 5\n", "note": "d = 0 and two equal readings" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2 2000000000\n-1000000000 1000000000\n", "note": "the largest change equals the largest d" },
+        { "input": "2 1999999999\n1000000000 -1000000000\n", "note": "the largest change, one more than d" }
+      ],
+      "gen": "gen",
+      "args": [[101, 70000, -1000000000, 1000000000, 300000000, "walk"], [102, 100000, -10000, 10000, 0, "walk"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5 0\n3 3 3 3 3\n", "note": "d = 0 and every reading equal" },
+        { "input": "5 0\n1 2 3 4 5\n", "note": "d = 0 and no two readings equal" },
+        { "input": "4 3\n10 7 4 1\n", "note": "a steady fall, every change exactly d" },
+        { "input": "4 3\n1 10 20 30\n", "note": "every step is a big rise" },
+        { "input": "6 2\n0 100 0 100 0 100\n", "note": "big rises and big falls in turn" },
+        { "input": "7 1\n5 6 7 0 1 2 3\n", "note": "the longest stretch is at the end" },
+        { "input": "3 5\n-1000000000 -999999995 -999999990\n", "note": "the smallest readings, changes exactly d" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 8, -20, 20, 3, "walk"], [2, 10, -100, 100, 10, "walk"], [3, 6, -5, 5, 0], [4, 9, -1000000000, 1000000000, 500000000, "walk"], [5, 7, 0, 10, 2, "endlong"], [6, 10, -50, 50, 5, "drops"], [7, 5, 1, 9, 9, "allcalm"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 70000, -1000000000, 1000000000, 300000000, "walk"], [202, 100000, -10000, 10000, 50, "walk"], [203, 70000, -1000000000, 1000000000, 1000000, "endlong"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, -10000, 10000, 20, "drops"], [302, 70000, -1000000000, 1000000000, 2000000000, "allcalm"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1 2000000000\n-1000000000\n", "note": "the smallest answer, 1" }
+      ],
+      "gen": "gen",
+      "args": [[401, 2000, -100, 100, 200, "allcalm"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Whether a step is calm depends only on two neighbours, a[i - 1] and a[i]. What should you remember while walking the list once?",
+    "Keep cur, the length of the calm stretch that ends at box i, and best. A calm step adds 1 to cur; a big step starts a new stretch.",
+    "Use the size of the change, abs(a[i] - a[i - 1]), in 64-bit. A new stretch starts at 1, not 0, and update best at every step so the last stretch is not missed."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(1)", "summary": "Try every reading as the start of a stretch and walk forward while each change is at most d; keep the longest walk. Correct, but on an all-calm list it walks almost n steps from every start." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1)", "summary": "One walk with cur, the length of the calm stretch ending at box i: cur + 1 when abs(a[i] - a[i - 1]) <= d, else 1. Take best = max(best, cur) at every step, so the last stretch needs no extra check." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "calm-stretch-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one step per reading: cur grows to 3, drops back to 1 at the change of 21, then grows to 5 at the end, and best follows it to 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "d", "i", "gap", "cur", "best"],
+        "steps": {
+          "step": { "caption": "i = {i}: from {a[i - 1]} to {a[i]} the change is {gap}, and d is {d}. The stretch ending here is {cur} long, and the best so far is {best}.", "focus": { "layer": "a", "at": "i" }, "compare": [{ "layer": "a", "at": "i - 1" }] }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (balance readings)", "value": "a", "pointers": [{ "name": "i", "at": "i", "tone": "pen" }] },
+          { "id": "vars", "layer": "vars", "names": ["d", "i", "gap", "cur", "best"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Longest block of neighbours with |a[i] - a[i - 1]| <= d: which counter, and which three traps?",
+    "back": "cur = (abs(a[i] - a[i - 1]) <= d) ? cur + 1 : 1; best = max(best, cur) at every step; start cur = best = 1. O(n), O(1) extra, 64-bit gaps. Traps: checking only when a stretch breaks (misses the last one), no abs (a big drop looks calm), and resetting cur to 0."
+  },
+  "related": ["odd-one-out-id", "above-class-average", "warehouse-restock", "longest-same-run"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse lamba shaant hissa",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me do integers `n` aur `d`: readings ki ginti aur sabse bada shaant badlav.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: paise me balance ki readings, samay ke kram me.",
+      "output_format": "Ek integer print karo: sabse lambe shaant hisse ki lambai.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ d ≤ 2·10^9`\n- `-10^9 ≤ a_i ≤ 10^9`",
+      "statement_rules": {
+        "ties": "Agar kai hisson ki lambai sabse lambi aur barabar ho, to jawab wahi lambai hai; fark nahi padta ki wo kaunsa hissa hai.",
+        "output_when_empty": "Hamesha kam se kam 1 reading hoti hai, aur akeli ek reading lambai 1 ka shaant hissa hai, isliye jawab kam se kam 1 hai."
+      },
+      "hints": [
+        "Koi kadam shaant hai ya nahi, ye sirf do padosiyon a[i - 1] aur a[i] par nirbhar hai. List par ek baar chalte hue kya yaad rakhna chahiye?",
+        "cur rakho, box i par khatam hone wale shaant hisse ki lambai, aur best. Shaant kadam cur me 1 jodta hai; bada kadam naya hissa shuru karta hai.",
+        "Badlav ka size, abs(a[i] - a[i - 1]), 64-bit me lo. Naya hissa 1 se shuru hota hai, 0 se nahi, aur best har kadam par update karo taaki aakhri hissa na chhoote."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har reading ko ek hisse ki shuruaat maano aur tab tak aage chalo jab tak har badlav zyada se zyada d ho; sabse lambi walk rakho. Sahi hai, par poori shaant list par ye har shuruaat se lagbhag n kadam chalta hai." },
+        { "name": "optimal", "summary": "Ek walk, cur ke saath, box i par khatam hone wale shaant hisse ki lambai: abs(a[i] - a[i - 1]) <= d ho to cur + 1, warna 1. Har kadam par best = max(best, cur) lo, taaki aakhri hisse ke liye alag check na lage." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Badlav 2, 3, 21, 3, 2, 5 aur 1 hain. Sirf 21 hi 5 se bada hai, isliye wo readings ko 10 12 9 (lambai 3) aur 30 33 31 36 35 (lambai 5) me baant deta hai. Lamba wala bilkul aakhir me hai." },
+            { "explanation": "480 se -100 tak balance 580 girta hai, jo 10 se kahin zyada hai, isliye readings lambai 3 ke do hisson me bant jaati hain. Girna bhi utna hi badlav hai jitna badhna." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "calm-stretch-dry-run",
+          "alt": "Pehla sample, har reading ka ek kadam: cur 3 tak badhta hai, 21 ke badlav par wapas 1 ho jaata hai, phir aakhir me 5 tak badhta hai, aur best uske peeche 5 tak jaata hai.",
+          "data": {
+            "steps": {
+              "step": { "caption": "i = {i}: {a[i - 1]} se {a[i]} tak badlav {gap} hai, aur d {d} hai. Yahan khatam hone wala hissa {cur} lamba hai, aur ab tak ka best {best} hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "|a[i] - a[i - 1]| <= d wale padosiyon ka sabse lamba block: kaunsa counter, aur kaunse teen jaal?",
+        "back": "cur = (abs(a[i] - a[i - 1]) <= d) ? cur + 1 : 1; har kadam par best = max(best, cur); shuruaat cur = best = 1. O(n), O(1) extra, 64-bit gaps. Jaal: sirf hissa tootne par check karna (aakhri chhoot jaata hai), abs nahi (bada girna shaant lagta hai), aur cur ko 0 par reset karna."
+      }
+    }
+  }
+}

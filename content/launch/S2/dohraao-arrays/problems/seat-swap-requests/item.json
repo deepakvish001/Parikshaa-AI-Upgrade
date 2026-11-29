@@ -1,0 +1,212 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "seat-swap-requests",
+  "version": 1,
+  "title": "Seat swap requests",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays"], "patterns": ["swap-with-temp", "one-based-to-zero-based"], "extra": ["off-by-one", "pass-by-reference"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own classroom story, statement, tests, solutions and editorial; swapping two boxes is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 142 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has two integers `n` and `q`: the number of seats and the number of requests.\n\nThe second line has `n` integers: the roll numbers in seats 1 to `n`, from left to right.\n\nEach of the next `q` lines has two integers `i` and `j`: a request to swap the students in seat `i` and seat `j`.",
+  "output_format": "Print one line with `n` integers: the roll numbers in seats 1 to `n` after all the requests, separated by single spaces.",
+  "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `1 ≤ q ≤ 5·10^4`\n- `1 ≤` roll number `≤ 10^6`\n- `1 ≤ i, j ≤ n` (`i` can be equal to `j`)",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 50000 },
+    { "name": "q", "type": "int", "min": 1, "max": 50000 },
+    { "name": "roll", "type": "int", "min": 1, "max": 1000000 },
+    { "name": "i", "type": "int", "min": 1, "max": 50000 },
+    { "name": "j", "type": "int", "min": 1, "max": 50000 }
+  ],
+  "statement_rules": {
+    "ties": "Two students can have the same roll number on the list; each is still moved as its own student. A request with i equal to j changes nothing.",
+    "output_when_empty": "There is always at least 1 seat, so the output line is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-zero-based.java" }, "expect": "RE", "why": "Uses the seat numbers as box numbers, so every swap hits the wrong seats and a request for seat n reads a[n], which throws ArrayIndexOutOfBoundsException." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-no-temp.cpp" }, "expect": "WA", "why": "Swaps with a[x] = a[y]; a[y] = a[x] and no temporary variable, so both seats end up with the roll from seat j." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "q", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6 4\n11 24 35 47 52 68\n1 6\n2 3\n4 4\n3 5\n", "expected": "68 35 52 47 24 11\n", "explanation": "Seats 1 and 6 swap, so 68 goes to the front and 11 to the end. Then seats 2 and 3 swap 24 and 35. The request 4 4 changes nothing. Last, seats 3 and 5 swap 24 and 52." },
+        { "input": "4 3\n101 102 103 104\n4 1\n4 2\n4 3\n", "expected": "104 101 102 103\n", "explanation": "Every request uses seat 4. Roll 104 goes to seat 1, and then the student in seat 4 is swapped on twice more, so 101, 102 and 103 each move one seat to the right." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n7\n1 1\n", "note": "one seat, a swap with itself" },
+        { "input": "2 1\n1 2\n1 2\n", "note": "two seats, one swap" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2 1\n1000000 1\n2 1\n", "note": "largest roll number, request given as 2 1" }
+      ],
+      "gen": "gen",
+      "args": [[101, 50000, 35000, 1, 1000000], [102, 20000, 50000, 1, 1000000, "chain"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3 2\n4 5 6\n2 2\n2 2\n", "note": "only swaps of a seat with itself" },
+        { "input": "3 2\n4 5 6\n1 3\n1 3\n", "note": "the same swap twice gives the starting row back" },
+        { "input": "5 1\n10 20 30 40 50\n5 1\n", "note": "the bigger seat number comes first" },
+        { "input": "4 3\n9 9 9 9\n1 4\n2 3\n1 2\n", "note": "every roll equal" },
+        { "input": "5 4\n1 2 3 4 5\n1 2\n2 3\n3 4\n4 5\n", "note": "neighbour swaps walk the first student to the last seat" },
+        { "input": "4 2\n7 8 9 10\n2 3\n3 2\n", "note": "a swap and its mirror cancel out" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 3, 1, 10], [2, 8, 6, 1, 100], [3, 3, 5, 1, 9, "self"], [4, 10, 10, 1, 1000000, "ends"], [5, 6, 4, 1, 5, "same"], [6, 7, 7, 1, 50, "chain"], [7, 6, 5, 1, 20, "inner"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 50000, 30000, 1, 1000000], [202, 30000, 40000, 1, 100, "self"], [203, 1000, 50000, 1, 1000000, "ends"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 40000, 30000, 1, 1000000, "inner"], [302, 10, 50000, 1, 1000000, "chain"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3 1\n1000000 1000000 1\n1 3\n", "note": "the largest roll moves to the end" }
+      ],
+      "gen": "gen",
+      "args": [[401, 30000, 1, 1000000, 1000000, "same"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Seat 1 is the first box of your array. Which box is seat i?",
+    "A swap needs three moves. Keep one roll in a spare variable before you overwrite its box.",
+    "With x = i - 1 and y = j - 1: tmp = a[x]; a[x] = a[y]; a[y] = tmp. Do it for each request in order, then print the array once."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · q)", "space": "O(n)", "summary": "For every request, build a whole new row seat by seat, taking each student from where they sit after this swap. Correct, but it copies all n seats for every request." },
+    { "name": "optimal", "time": "O(n + q)", "space": "O(n)", "summary": "Keep the row in one array and change it in place: for each request, x = i - 1 and y = j - 1, then tmp = a[x], a[x] = a[y], a[y] = tmp. Print the array once at the end." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "seat-swap-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, two steps per request: tmp keeps one roll, then the two boxes trade places, and the row becomes 68, 35, 52, 47, 24, 11.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "i", "j", "x", "y", "tmp"],
+        "steps": {
+          "hold": { "caption": "Request {i} {j}: seats {i} and {j} are boxes {x} and {y}. tmp keeps {tmp} safe.", "focus": { "layer": "a", "at": "x" } },
+          "done": { "caption": "Box {x} now holds {a[x]} and box {y} holds {a[y]}.", "focus": { "layer": "a", "at": "y" }, "compare": [{ "layer": "a", "at": "x" }] }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (seats 1 to n)", "value": "a", "pointers": [{ "name": "x", "at": "x", "tone": "pen" }, { "name": "y", "at": "y", "tone": "tick" }] },
+          { "id": "vars", "layer": "vars", "names": ["i", "j", "x", "y", "tmp"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Apply q swap requests 'i j' (1-based seats) to an array in order: which three lines, and which two traps?",
+    "back": "x = i - 1, y = j - 1; tmp = a[x]; a[x] = a[y]; a[y] = tmp. O(1) per request, O(n + q) in all; pass the array by reference. Traps: using i and j as box numbers (off by one, a[n] is out of bounds) and swapping without tmp (both seats get the same roll)."
+  },
+  "related": ["rotate-the-roster", "clean-the-list", "bookshelf-queries", "swap-ends"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Seat badalne ki requests",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me do integers `n` aur `q`: seats ki ginti aur requests ki ginti.\n\nDoosri line me `n` integers: seat 1 se `n` tak ke roll numbers, baayein se daayein.\n\nAgli `q` lines me se har ek me do integers `i` aur `j`: seat `i` aur seat `j` ke students ko badalne ki request.",
+      "output_format": "Ek line me `n` integers print karo: saari requests ke baad seat 1 se `n` tak ke roll numbers, single spaces ke saath.",
+      "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `1 ≤ q ≤ 5·10^4`\n- `1 ≤` roll number `≤ 10^6`\n- `1 ≤ i, j ≤ n` (`i` aur `j` barabar ho sakte hain)",
+      "statement_rules": {
+        "ties": "List me do students ka roll number ek jaisa ho sakta hai; har ek phir bhi apne aap me ek student ki tarah hilta hai. Jis request me i aur j barabar hain, wo kuch nahi badalti.",
+        "output_when_empty": "Hamesha kam se kam 1 seat hoti hai, isliye output line kabhi khaali nahi hoti."
+      },
+      "hints": [
+        "Seat 1 tumhare array ka pehla box hai. Seat i kaunsa box hai?",
+        "Swap me teen kadam lagte hain. Kisi box ko overwrite karne se pehle uska roll ek alag variable me rakh lo.",
+        "x = i - 1 aur y = j - 1 ke saath: tmp = a[x]; a[x] = a[y]; a[y] = tmp. Har request ke liye kram se karo, phir array ek baar print karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har request ke liye seat-dar-seat poori nayi row banao, har student ko wahan se lo jahan wo is swap ke baad baithta hai. Sahi hai, par ye har request par saari n seats copy karta hai." },
+        { "name": "optimal", "summary": "Row ko ek array me rakho aur wahin badlo: har request ke liye x = i - 1 aur y = j - 1, phir tmp = a[x], a[x] = a[y], a[y] = tmp. Aakhir me array ek baar print karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Seats 1 aur 6 badalti hain, to 68 aage aa jaata hai aur 11 aakhir me. Phir seats 2 aur 3, 24 aur 35 ko badalti hain. Request 4 4 kuch nahi badalti. Aakhir me seats 3 aur 5, 24 aur 52 ko badalti hain." },
+            { "explanation": "Har request seat 4 use karti hai. Roll 104 seat 1 me jaata hai, phir seat 4 wale student ko do baar aur badla jaata hai, to 101, 102 aur 103 har ek ek seat daayein khisak jaate hain." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "seat-swap-dry-run",
+          "alt": "Pehla sample, har request ke do kadam: tmp ek roll sambhalta hai, phir dono boxes jagah badalte hain, aur row 68, 35, 52, 47, 24, 11 ban jaati hai.",
+          "data": {
+            "steps": {
+              "hold": { "caption": "Request {i} {j}: seats {i} aur {j} boxes {x} aur {y} hain. tmp {tmp} ko sambhal kar rakhta hai." },
+              "done": { "caption": "Ab box {x} me {a[x]} hai aur box {y} me {a[y]}." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek array par q swap requests 'i j' (1-based seats) kram se lagao: kaunsi teen lines, aur kaunse do jaal?",
+        "back": "x = i - 1, y = j - 1; tmp = a[x]; a[x] = a[y]; a[y] = tmp. Har request O(1), kul O(n + q); array ko reference se bhejo. Jaal: i aur j ko box number maan lena (off by one, a[n] out of bounds) aur bina tmp ke swap (dono seats ko ek hi roll milta hai)."
+      }
+    }
+  }
+}
