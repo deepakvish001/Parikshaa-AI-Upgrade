@@ -1,0 +1,539 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ticket-pnr-check",
+  "version": 1,
+  "title": "Ticket PNR check",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "strings"
+    ],
+    "patterns": [
+      "validation-order",
+      "digit-value"
+    ],
+    "extra": [
+      "check-length-first",
+      "checksum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own railway counter story, statement, tests, solutions and editorial; checking a code against simple rules is a basic idea, the rules, words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings and characters",
+      "position": 74
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of strings.\n\nEach of the next `t` lines has one string: a PNR as the passenger read it out. It has no spaces.",
+  "output_format": "Print `t` lines. Line `k` is `VALID`, `LENGTH`, `NOT_DIGITS` or `CHECKSUM` for string `k`.",
+  "constraints": "- `1 ≤ t ≤ 2·10^4`\n- each string has 1 to 20 characters: printable ASCII (codes 33 to 126), no spaces",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 20,
+      "note": "length; printable ASCII without spaces"
+    }
+  ],
+  "statement_rules": {
+    "ties": "When a string breaks more than one rule, print only the first rule it breaks, in the order LENGTH, NOT_DIGITS, CHECKSUM.",
+    "output_when_empty": "Every string gets an answer: VALID or the name of a rule."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sum-all-ten.py"
+      },
+      "expect": "WA",
+      "why": "Adds all 10 digits for the checksum instead of the first 9, so 1234567895 gives 50 % 10 = 0, not 5, and a valid PNR is reported as CHECKSUM."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-digits-first.java"
+      },
+      "expect": "RE",
+      "why": "Checks the 10 digit positions before the length, so charAt(9) on the 9-character string 123456789 throws StringIndexOutOfBoundsException."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-digits-first.cpp"
+      },
+      "expect": "FAIL",
+      "why": "Checks s[0..9] for digits before the length, so on a short string it reads past the end (undefined behaviour), and PNR-12345678 says NOT_DIGITS instead of LENGTH."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n1234567895\n123456789\n12345A7895\n1234567890\n4400000008\n",
+          "expected": "VALID\nLENGTH\nNOT_DIGITS\nCHECKSUM\nVALID\n",
+          "explanation": "1234567895: the first 9 digits add up to 45, 45 % 10 = 5, the last digit is 5, so VALID. 123456789 has only 9 characters. 12345A7895 has the letter A. 1234567890 has 45 % 10 = 5 but ends in 0. 4400000008: 4 + 4 = 8, and it ends in 8."
+        },
+        {
+          "input": "5\nPNR-12345678\n2026112903\n2O26112903\n7\n9876543210\n",
+          "expected": "LENGTH\nVALID\nNOT_DIGITS\nLENGTH\nCHECKSUM\n",
+          "explanation": "PNR-12345678 has 12 characters, so LENGTH comes first even though it has letters too. 2026112903: 2+0+2+6+1+1+2+9+0 = 23, and it ends in 3. 2O26112903 has a capital O, not a zero. 7 is one character. 9876543210: the first 9 add up to 45, so the last digit should be 5, not 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0000000000\n",
+          "note": "one PNR, all zeros, valid"
+        },
+        {
+          "input": "1\n5\n",
+          "note": "one PNR of one digit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n12345678901234567890\n12345678950\n123456789\n9999999991\n",
+          "note": "lengths 20, 11 and 9, and the largest digit sum 81"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          20000
+        ],
+        [
+          102,
+          20000,
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nABCDEFGHIJK\nABCDEFGHIJ\n12/45678-95\n",
+          "note": "letters with length 11 and 10, symbols with length 11"
+        },
+        {
+          "input": "3\n1900000000\n1900000005\n5500000000\n",
+          "note": "first 9 digits add up to 10: a 0 at the end is valid, a 5 is not"
+        },
+        {
+          "input": "2\n#########1\n----------\n",
+          "note": "length 10 made of symbols"
+        },
+        {
+          "input": "3\n123456789O\nO123456789\n12345-6789\n",
+          "note": "a capital O at the end or the start, and a dash in the middle"
+        },
+        {
+          "input": "4\n1\n12\n1234\n12345678\n",
+          "note": "short strings of digits only"
+        },
+        {
+          "input": "3\n0000000001\n1000000001\n0000000010\n",
+          "note": "a single 1 in different places"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8
+        ],
+        [
+          2,
+          10,
+          "valid"
+        ],
+        [
+          3,
+          9,
+          "short"
+        ],
+        [
+          4,
+          10,
+          "long"
+        ],
+        [
+          5,
+          12,
+          "letters"
+        ],
+        [
+          6,
+          10,
+          "zero"
+        ],
+        [
+          7,
+          15
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          20000
+        ],
+        [
+          202,
+          20000,
+          "valid"
+        ],
+        [
+          203,
+          20000,
+          "letters"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          20000,
+          "zero"
+        ],
+        [
+          302,
+          20000,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nNOT_DIGITS\nCHECKSUM12\nVALID12345\n",
+          "note": "strings that look like the answers"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          20000,
+          "letters"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The rules are checked in a fixed order and only the first failure counts. Can you write one function that returns at the first rule that fails?",
+    "Check the length first. Only when the length is 10 do indices 0..9 all exist, so the digit check and the checksum are safe.",
+    "if length != 10 return LENGTH; for each c, if c is not in '0'..'9' return NOT_DIGITS; total = sum of (s[k] - '0') for k = 0..8; if total % 10 != s[9] - '0' return CHECKSUM; else VALID. Add only the first 9 digits."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(t · L)",
+      "space": "O(L)",
+      "summary": "Test every rule on every string, collect the names of the rules that fail and print the first. Correct, but the checksum has to repeat the first two checks to keep s[9] safe."
+    },
+    {
+      "name": "optimal",
+      "time": "O(t · L)",
+      "space": "O(t)",
+      "summary": "Check the rules in order and return at the first failure: the length, then each character is a digit, then (sum of the first 9 digits) % 10 against the last digit. O(L) per string."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 1000
+  },
+  "visuals": [
+    {
+      "id": "ticket-pnr-check-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, string by string: 1234567895 and 4400000008 pass all three rules, 123456789 fails the length, 12345A7895 fails the digits, and 1234567890 fails the checksum because 45 % 10 = 5 is not 0.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "total",
+          "verdict",
+          "out"
+        ],
+        "steps": {
+          "sum": {
+            "caption": "{s} has 10 digits. The first 9 add up to {total}, and {total} % 10 = {total % 10}; the last digit is {s[9]}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'total'"
+            }
+          },
+          "verdict": {
+            "caption": "{s} ({len(s)} characters) gets the verdict {verdict}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'verdict'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "s",
+              "total",
+              "verdict"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Check three rules in order (length 10, all digits, last = sum of first 9 % 10) and print the first failure. Which method, and which two traps?",
+    "back": "One function that returns at the first failure: length, then '0'..'9', then sum of (c - '0') for k < 9. O(L) per string. Traps: checking digits before the length (Java crash, C++ reads past the end) and adding all 10 digits."
+  },
+  "related": [
+    "train-coach-codes",
+    "shop-receipt-total",
+    "valid-roll-number",
+    "password-rules"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ticket PNR ki jaanch",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: strings ki ginti.\n\nAgli `t` lines me se har ek me ek string hai: passenger ka bola hua PNR. Isme koi space nahi hota.",
+      "output_format": "`t` lines print karo. Line `k` me string `k` ke liye `VALID`, `LENGTH`, `NOT_DIGITS` ya `CHECKSUM`.",
+      "constraints": "- `1 ≤ t ≤ 2·10^4`\n- har string me 1 se 20 characters hain: printable ASCII (codes 33 se 126), koi space nahi",
+      "statement_rules": {
+        "ties": "Jab string ek se zyada niyam tode, to sirf pehla toda niyam print karo, kram LENGTH, NOT_DIGITS, CHECKSUM me.",
+        "output_when_empty": "Har string ka ek jawab hota hai: VALID ya kisi niyam ka naam."
+      },
+      "hints": [
+        "Niyam ek tay kram me jaanche jaate hain, aur sirf pehla fail ginta hai. Kya ek function bana sakte ho jo pehle fail par return kare?",
+        "Pehle length jaancho. Jab length 10 ho, tabhi har index 0..9 maujood hai, to digit check aur checksum surakshit hain.",
+        "if length != 10 return LENGTH; har c ke liye agar c '0'..'9' me nahi to return NOT_DIGITS; total = k = 0..8 ke liye (s[k] - '0') ka jod; agar total % 10 != s[9] - '0' to return CHECKSUM; warna VALID. Sirf pehle 9 digits jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har string par har niyam jaancho, fail hue niyamon ke naam jama karo aur pehla print karo. Sahi hai, par checksum ko s[9] surakshit rakhne ke liye pehle do checks dohraane padte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Niyam kram se jaancho aur pehle fail par return karo: length, phir har character digit, phir (pehle 9 digits ka jod) % 10 aakhri digit se milao. Har string O(L)."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "1234567895: pehle 9 digits ka jod 45, 45 % 10 = 5, aakhri digit 5, to VALID. 123456789 me sirf 9 characters hain. 12345A7895 me letter A hai. 1234567890 me 45 % 10 = 5 hai par end 0 par hota hai. 4400000008: 4 + 4 = 8, aur end 8 par."
+            },
+            {
+              "explanation": "PNR-12345678 me 12 characters hain, to LENGTH pehle aata hai, chahe letters bhi hon. 2026112903: 2+0+2+6+1+1+2+9+0 = 23, aur end 3 par. 2O26112903 me capital O hai, zero nahi. 7 ek character hai. 9876543210: pehle 9 ka jod 45, to aakhri digit 5 hona chahiye, 0 nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "ticket-pnr-check-dry-run",
+          "alt": "Pehla sample, string-dar-string: 1234567895 aur 4400000008 teeno niyam paas karte hain, 123456789 length me fail, 12345A7895 digits me fail, aur 1234567890 checksum me fail kyunki 45 % 10 = 5 hai, 0 nahi.",
+          "data": {
+            "steps": {
+              "sum": {
+                "caption": "{s} me 10 digits hain. Pehle 9 ka jod {total} hai, aur {total} % 10 = {total % 10}; aakhri digit {s[9]} hai."
+              },
+              "verdict": {
+                "caption": "{s} ({len(s)} characters) ka faisla {verdict} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Teen niyam kram se jaancho (length 10, saare digits, aakhri = pehle 9 ka jod % 10) aur pehla fail print karo. Kaunsa tareeka, aur kaunse do jaal?",
+        "back": "Ek function jo pehle fail par return kare: length, phir '0'..'9', phir k < 9 tak (c - '0') ka jod. Har string O(L). Jaal: length se pehle digits jaanchna (Java crash, C++ end ke paar padhna) aur saare 10 digits jodna."
+      }
+    }
+  }
+}
