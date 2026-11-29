@@ -154,6 +154,8 @@ Agar formula aur padhna saaf hai, to ye hissa aasaan hai. Pehle sanity checks:
 - Kya division integer division hai, neeche round karta hua? C++ aur Java me poore numbers par `/` positive values ke liye pehle se yahi karta hai. Python me `//` lo, `/` nahi, kyunki `/` float deta hai.
 - Kya output ek string me banke ek baar print hota hai? 10^5 lines ke saath ye matter karta hai.
 
+[[code-tabs]]
+
 Output par bhi thoda dhyan chahiye. 10^5 sawaalon ke saath print karne ko 10^5 lines hain. Har line alag se print karna, C++ me `endl` ya Java me `System.out.println` ke saath, output ko baar-baar flush karta hai aur poore hisaab se zyada mehnga pad sakta hai. Isliye har reference ek string me jodta hai (C++ me `string`, Java me `StringBuilder`, Python aur JavaScript me aakhir me join hone wali list) aur use ek baar print karta hai.
 
 C++ aur Java references me formula ek chhote function `countMarked` me hai. Har sawaal use ek baar bulata hai, to har sawaal ki keemat 3 divisions, 1 jod aur 1 ghatana hai.
