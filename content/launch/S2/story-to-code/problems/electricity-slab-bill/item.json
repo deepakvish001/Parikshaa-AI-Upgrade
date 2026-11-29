@@ -1,0 +1,573 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "electricity-slab-bill",
+  "version": 1,
+  "title": "Electricity slab bill",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "arrays",
+      "implementation",
+      "math"
+    ],
+    "patterns": [
+      "slab-pricing",
+      "helper-function"
+    ],
+    "extra": [
+      "off-by-one",
+      "long-long",
+      "story-to-code"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own electricity office story with our own slab rates, statement, tests, solutions and editorial; slab pricing is an everyday idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Arrays: one name, many boxes",
+      "position": 132
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the number of meters.\n\nThe second line has `n` integers `u_1 u_2 ... u_n`: the units shown on each meter, in order.",
+  "output_format": "Print one line with `n` integers: the bill of each meter, in the same order, separated by single spaces.",
+  "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `0 ≤ u_i ≤ 10^9`\n- a bill can reach about `8 · 10^9`, so use a 64-bit type",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "u_i",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A meter that shows 0 units still pays the fixed charge, so its bill is 50. There is always at least 1 meter, so the line is never empty."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-top-slab.py"
+      },
+      "expect": "WA",
+      "why": "Charges every unit at the rate of the top slab the meter reached, so 180 units cost 5 * 180 + 50 instead of 3 * 100 + 5 * 80 + 50."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-slab-edges.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts the second slab as u - 101 and the third as u - 301, one unit short at each slab edge, so every bill above 100 units is too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-bill.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the bill in an int, so for readings above about 2.7 * 10^8 the bill passes 2^31 - 1 and wraps around."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "lo",
+        "hi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n40 100 180 300 450 1000\n",
+          "expected": "170 350 750 1350 2550 6950\n",
+          "explanation": "40 units are all in the first slab: 3 × 40 + 50 = 170. 180 units are 100 at 3 and 80 at 5: 300 + 400 + 50 = 750. 1000 units are 100 at 3, 200 at 5 and 700 at 8: 300 + 1000 + 5600 + 50 = 6950."
+        },
+        {
+          "input": "3\n0 301 1000000000\n",
+          "expected": "50 1358 7999998950\n",
+          "explanation": "0 units pay only the fixed 50. 301 units are one unit into the third slab: 300 + 1000 + 8 + 50 = 1358. The last meter's bill is about 8 × 10^9, too big for a 32-bit int."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n",
+          "note": "one meter at 0: only the fixed charge"
+        },
+        {
+          "input": "1\n1\n",
+          "note": "one unit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000000\n",
+          "note": "the biggest reading"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          50000,
+          1000000000,
+          1000000000
+        ],
+        [
+          102,
+          50000,
+          0,
+          1000000000
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n99 100 101 102 299 300 301 302\n",
+          "note": "both sides of both slab edges"
+        },
+        {
+          "input": "3\n100 100 100\n",
+          "note": "exactly the first slab"
+        },
+        {
+          "input": "1\n300\n",
+          "note": "exactly the end of the second slab"
+        },
+        {
+          "input": "1\n301\n",
+          "note": "the first unit of the third slab"
+        },
+        {
+          "input": "1\n101\n",
+          "note": "the first unit of the second slab"
+        },
+        {
+          "input": "2\n268435587 268435588\n",
+          "note": "the bill crosses 2^31 - 1 between these two readings"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          10,
+          0,
+          400
+        ],
+        [
+          2,
+          8,
+          90,
+          110
+        ],
+        [
+          3,
+          8,
+          290,
+          310
+        ],
+        [
+          4,
+          6,
+          0,
+          100
+        ],
+        [
+          5,
+          10,
+          0,
+          2000
+        ],
+        [
+          6,
+          5,
+          0,
+          1000000
+        ],
+        [
+          7,
+          10,
+          0,
+          400,
+          "edges"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          50000,
+          0,
+          1000000000
+        ],
+        [
+          202,
+          50000,
+          0,
+          1000
+        ],
+        [
+          203,
+          50000,
+          0,
+          400,
+          "edges"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n101 150 200 250 300\n",
+          "note": "all in the second slab: the top-slab rate and the - 101 slip both go wrong"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          50000,
+          250000000,
+          1000000000
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1000000000 1000000000 999999999 0\n",
+          "note": "the biggest bills next to the smallest"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each rate is for the units inside its own slab only. How many of 180 units are in the first slab, and how many in the second?",
+    "The first slab holds min(u, 100) units. The second holds min(u, 300) - 100 units, but only when u > 100. The third holds u - 300 units, but only when u > 300.",
+    "bill = 50 + 3 * (first slab units) + 5 * (second slab units) + 8 * (third slab units), all in a 64-bit type. Check by hand: 100 gives 350, 300 gives 1350, 301 gives 1358."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Walk the slabs one by one for each meter: take as many of the remaining units as the slab holds, charge them at its rate, and move on. Correct and close to the story, with a small loop over 3 slabs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "A helper billFor(u) adds 50, 3 * min(u, 100), 5 * (min(u, 300) - 100) when u > 100, and 8 * (u - 300) when u > 300, in 64 bits. A loop calls it for every meter."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 1000
+  },
+  "visuals": [
+    {
+      "id": "electricity-slab-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one meter per step: each reading is split into its three slabs, the slab charges and the fixed 50 are added, and the bills 170, 350, 750, 1350, 2550 and 6950 fill the array bills.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "units",
+          "bills",
+          "i",
+          "n"
+        ],
+        "steps": {
+          "bill": {
+            "caption": "Meter {i + 1} shows {units[i]} units: 3 × {min(units[i], 100)} + 5 × {max(0, min(units[i], 300) - 100)} + 8 × {max(0, units[i] - 300)} + 50 = {bills[i]}.",
+            "focus": {
+              "layer": "bills",
+              "at": "i"
+            },
+            "compare": [
+              {
+                "layer": "units",
+                "at": "i"
+              }
+            ]
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "units",
+            "layer": "array",
+            "label": "units",
+            "value": "units",
+            "pointers": [
+              {
+                "name": "i",
+                "at": "i",
+                "tone": "pen"
+              }
+            ]
+          },
+          {
+            "id": "bills",
+            "layer": "array",
+            "label": "bills",
+            "value": "bills",
+            "pointers": [
+              {
+                "name": "i",
+                "at": "i",
+                "tone": "tick"
+              }
+            ]
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "n",
+              "i"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Slab bill: first 100 units at 3, next 200 at 5, the rest at 8, plus 50. What is the formula, and which two traps wait?",
+    "back": "50 + 3 * min(u, 100) + 5 * (min(u, 300) - 100 if u > 100) + 8 * (u - 300 if u > 300), in 64 bits. O(1) per meter. Traps: charging all units at the top rate, and counting a slab from 101 (u - 101) instead of u - 100."
+  },
+  "related": [
+    "auto-fare-meter",
+    "parking-fee",
+    "phone-plan-choice"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bijli ka slab bill",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: meters ki ginti.\n\nDoosri line me `n` integers `u_1 u_2 ... u_n`: har meter par dikhe units, kram se.",
+      "output_format": "Ek line me `n` integers print karo: har meter ka bill, usi kram me, single spaces ke saath.",
+      "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `0 ≤ u_i ≤ 10^9`\n- ek bill lagbhag `8 · 10^9` tak ja sakta hai, isliye 64-bit type lo",
+      "statement_rules": {
+        "output_when_empty": "Jo meter 0 units dikhata hai wo bhi fixed charge deta hai, isliye uska bill 50 hai. Hamesha kam se kam 1 meter hota hai, isliye line kabhi khaali nahi hoti."
+      },
+      "hints": [
+        "Har rate sirf apne slab ke andar ke units ke liye hai. 180 units me se kitne pehle slab me hain, aur kitne doosre me?",
+        "Pehla slab min(u, 100) units rakhta hai. Doosra min(u, 300) - 100 units rakhta hai, par sirf jab u > 100. Teesra u - 300 units rakhta hai, par sirf jab u > 300.",
+        "bill = 50 + 3 * (pehle slab ke units) + 5 * (doosre slab ke units) + 8 * (teesre slab ke units), sab 64-bit type me. Haath se jaancho: 100 se 350, 300 se 1350, 301 se 1358 aata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har meter ke liye slabs par ek-ek karke chalo: bache units me se jitne slab me aate hain utne lo, unhe slab ki rate se charge karo, aur aage badho. Sahi aur kahani ke kareeb, 3 slabs par ek chhote loop ke saath."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek helper billFor(u) 50, 3 * min(u, 100), u > 100 hone par 5 * (min(u, 300) - 100), aur u > 300 hone par 8 * (u - 300) jodta hai, 64 bits me. Ek loop har meter ke liye ise call karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "40 units sab pehle slab me hain: 3 × 40 + 50 = 170. 180 units me 100 rate 3 par aur 80 rate 5 par: 300 + 400 + 50 = 750. 1000 units me 100 rate 3 par, 200 rate 5 par aur 700 rate 8 par: 300 + 1000 + 5600 + 50 = 6950."
+            },
+            {
+              "explanation": "0 units sirf fixed 50 dete hain. 301 units teesre slab me ek unit andar hain: 300 + 1000 + 8 + 50 = 1358. Aakhri meter ka bill lagbhag 8 × 10^9 hai, jo 32-bit int ke liye bahut bada hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "electricity-slab-dry-run",
+          "alt": "Pehla sample, har kadam ek meter: har reading ko uske teen slabs me toda jaata hai, slab ke charges aur fixed 50 jode jaate hain, aur bills 170, 350, 750, 1350, 2550 aur 6950 array bills me bharte hain.",
+          "data": {
+            "steps": {
+              "bill": {
+                "caption": "Meter {i + 1} {units[i]} units dikhata hai: 3 × {min(units[i], 100)} + 5 × {max(0, min(units[i], 300) - 100)} + 8 × {max(0, units[i] - 300)} + 50 = {bills[i]}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Slab bill: pehle 100 units 3 par, agle 200 5 par, baaki 8 par, plus 50. Formula kya hai, aur kaunse do jaal hain?",
+        "back": "50 + 3 * min(u, 100) + 5 * (min(u, 300) - 100 agar u > 100) + 8 * (u - 300 agar u > 300), 64 bits me. Har meter O(1). Jaal: saare units top rate par lagana, aur slab ko 101 se ginna (u - 101) u - 100 ki jagah."
+      }
+    }
+  }
+}

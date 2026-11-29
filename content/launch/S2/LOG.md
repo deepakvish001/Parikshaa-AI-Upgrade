@@ -5,7 +5,7 @@
 Resumed 29 Nov 2026, 18:01 UTC after the usage reset (stopped 15:00 UTC at five-hour 0.87).
 
 - Chapters done: 11 of 21 (functions-basics, math-with-functions, dohraao-functions, arrays-intro, scope-and-parameter-passing, structs-and-classes-basics, array-traversal-patterns, array-modification, frequency-arrays, two-d-arrays, dynamic-arrays); all 21 lessons are written and PASS
-- Problems done: 165 of 313 (validated and pushed)
+- Problems done: 170 of 313 (validated and pushed)
 - Validator: every committed item PASS (see the chapter rows; a few L1 editorials warn at 2,235-2,485 words, above the 85% floor)
 - Being written now: story-to-code 131-139, dohraao-arrays 141-155, characters-and-ascii 1-7; briefs ready for dynamic-arrays and story-to-code
 - Not started: dohraao-arrays, the four strings chapters and the three recursion chapters (problems only; their lessons are done)
@@ -68,7 +68,7 @@ Resumed 29 Nov 2026, 18:01 UTC after the usage reset (stopped 15:00 UTC at five-
 | 33 | frequency-arrays | written, PASS | 16 / 16 | lesson + 16 problems PASS (12 L0, 4 L1 at 2,356-2,469 words, warnings under the 2,500 target but above 85%); parity 0 errors; viz OK | done |
 | 34 | two-d-arrays | written, PASS | 16 / 16 | lesson + 16 problems PASS (12 L0, 4 L1 at 2,411-2,823 words); parity 0 errors; viz OK | done |
 | 35 | dynamic-arrays | written, PASS | 12 / 12 | lesson + 12 problems PASS (10 L0, 2 L1); parity 0 errors; viz OK. The two L1 starters already hold the reading code (getline / list of lists); move it out if the learner should write it | done |
-| 36 | story-to-code | written, PASS | 5 / 14 | lesson PASS; auto-fare-meter, mess-bill-split, overs-to-balls, exam-hall-seat, train-berth-type PASS | 9 being written |
+| 36 | story-to-code | written, PASS | 10 / 14 | lesson PASS; auto-fare-meter, mess-bill-split, overs-to-balls, exam-hall-seat, train-berth-type, phone-plan-choice, electricity-slab-bill, parking-fee, sweet-box-packing, ration-queue (L1) PASS | 4 validating |
 | 37 | dohraao-arrays | written, PASS | 0 / 15 | lesson PASS (from here the starter is only the skeleton) | |
 | 29 | scope-and-parameter-passing | written, PASS | 12 / 12 | lesson + 12 problems PASS (10 L0, 2 L1 at 2,479 and 2,485 words, a warning under the 2,500 target but above 85%); parity 0 errors; viz OK | done |
 | 38 | characters-and-ascii | written, PASS | 0 / 14 | lesson PASS (10 code blocks, 2 hands-on, 7 quiz) | |
@@ -93,6 +93,7 @@ None so far (S2 uses text and dry runs).
 - Some validator runs warn that a C/C++ reference took over 25% of its time limit (about 350 ms on O(n) code). These ran while five subagents were busy on the same small machine; re-check timing on the real runner.
 - `missing-ticket`: in Java, n·(n + 1) wraps from n = 46341, but for some larger n (10^5 included) the wrap happens to give the right answer, so the int wrong solution is caught by tests at n = 46341, 50000, 60000 and 65536.
 - `rarest-in-range` is close to `least-common-value` (both: the value with the smallest positive count); it differs by the L..R range and by printing -1 when nothing in the range appears. Keep both, or drop one.
+- `electricity-slab-bill` allows up to 10^9 units (not 10^7) so the bill really needs 64-bit.
 - `copy-before-sort-free` (scope chapter) was renamed `squares-on-a-copy` to match its title.
 - `solve()` is already written in the S2 starters as part of the I/O harness; only the helper functions are TODO. Change if the learner should write solve() too.
 - `buses-meet-again` has a C++ wrong solution that names its own `lcm` and so calls `std::lcm<int>`; it is caught only when C++ is compiled as C++17 or later (true on our runner).
