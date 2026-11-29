@@ -1,0 +1,217 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "jar-of-doubling-coins",
+  "version": 1,
+  "title": "Jar of doubling coins",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["math", "powers-of-two", "geometric-series"], "patterns": ["formula"], "extra": ["64-bit", "overflow", "bit-shift", "complexity-math"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own gullak story, statement, tests, solutions and editorial; the sum of powers of two is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 4 }],
+  "statement": "Meher in Lucknow gets a clay gullak, a coin jar, for her birthday. On day 0 she puts 1 coin in it. Every day after that she puts in twice as many coins as the day before: on day `i` she puts in `2^i` coins. She never takes a coin out.\n\nHer grandfather asks `t` questions. Each question gives a day `k`. **For each question, print the total number of coins in the jar after day `k`, counting every day from 0 to `k`.**\n\nThe largest answer is exactly the largest value a signed 64-bit integer can hold: compute it with care.",
+  "input_format": "The first line has one integer `t`, the number of questions.\n\nEach of the next `t` lines has one integer `k`.",
+  "output_format": "Print `t` lines. Line `i` is the number of coins in the jar after day `k` of question `i`.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `0 ≤ k ≤ 62`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 100 },
+    { "name": "k", "type": "int", "min": 0, "max": 62 },
+    { "name": "answer", "type": "int64", "min": 1, "max": 9223372036854775807 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every question has an answer.",
+    "multiple_answers": "Each question has exactly one answer.",
+    "output_when_empty": "There is always at least 1 question, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-total.java" }, "expect": "WA", "why": "Keeps the total in an int. Up to k = 30 the total 2^31 − 1 just fits; from k = 31 it wraps to negative numbers." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-shift.cpp" }, "expect": "WA", "why": "1 << (k + 1) is a 32-bit int shift, so the formula is wrong from k = 31 on, even though the result is stored in long long." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-forgets-last-day.py" }, "expect": "WA", "why": "Adds days 0 to k − 1 only and prints 2^k − 1: 0 for k = 0 and about half the answer on every other day." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n0\n1\n4\n", "expected": "1\n3\n31\n", "explanation": "After day 0 the jar has the first 1 coin. After day 1 it has 1 + 2 = 3. After day 4 it has 1 + 2 + 4 + 8 + 16 = 31, which is 2^5 − 1." },
+        { "input": "2\n30\n62\n", "expected": "2147483647\n9223372036854775807\n", "explanation": "After day 30 the total is 2^31 − 1 = 2147483647, exactly the largest 32-bit int. After day 62 it is 2^63 − 1 = 9223372036854775807, exactly the largest signed 64-bit value." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "one question, smallest day" },
+        { "input": "1\n1\n", "note": "one question, two days" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n62\n", "note": "largest k: the answer is 2^63 − 1" },
+        { "input": "2\n0\n62\n", "note": "smallest and largest k together" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100, "random"], [102, 100, "top"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n29\n30\n31\n", "note": "the 32-bit border: k = 30 just fits, k = 31 does not" },
+        { "input": "3\n61\n62\n60\n", "note": "the top three days, not sorted" },
+        { "input": "2\n62\n62\n", "note": "the largest answer twice" },
+        { "input": "2\n52\n53\n", "note": "2^53 − 1 and 2^54 − 1, around the JavaScript Number limit" },
+        { "input": "4\n5\n15\n25\n35\n", "note": "spread out days, one past 32 bits" },
+        { "input": "3\n2\n1\n0\n", "note": "descending small days" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "random"], [2, 8, "low"], [3, 10, "random"], [4, 6, "high"], [5, 10, "low"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100, "random"], [202, 100, "high"], [203, 63, "all"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100, "high"], [302, 100, "top"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n62\n0\n", "note": "largest and smallest answers" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Write the totals after days 0, 1, 2, 3 and 4. Add 1 to each total. What do you notice?",
+    "Each day's coins are 1 more than everything already in the jar. So the total after day k is 2^(k+1) − 1. How big is that for k = 62?",
+    "For k = 62 the answer is 2^63 − 1, the largest long long / long. Do not form 2^63 itself: compute (1LL << k) − 1 + (1LL << k) in C++, or the same with 1L in Java."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(k) per question", "space": "O(1)", "summary": "Add the coins of days 0 to k one by one, doubling the day's coins each time. Safe in Python; in C++ or Java stop doubling after day k, or 2^63 overflows." },
+    { "name": "optimal", "time": "O(1) per question", "space": "O(1)", "summary": "The total is 2^(k+1) − 1. Compute it as (2^k − 1) + 2^k with 1LL << k (C++) or 1L << k (Java), so the value 2^63 is never formed." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "jar-dry-run",
+      "kind": "dry-run",
+      "alt": "Two questions, k = 0 and k = 3. For k = 0, top is 1, before is 0 and the total is 1. For k = 3, top is 8, before is 7 and the total is 15.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "2\n0\n3\n" },
+        "watch": ["k", "top", "before", "total", "out"],
+        "steps": {
+          "top": { "caption": "Day {k} alone adds top = {top} coins.", "focus": { "layer": "vars", "at": "top" } },
+          "before": { "caption": "All the days before it hold 1 coin less: before = {before}.", "focus": { "layer": "vars", "at": "before" } },
+          "total": { "caption": "Total = before + top = {total}.", "focus": { "layer": "vars", "at": "total" } },
+          "answer": { "caption": "After day {k} the jar has {out[-1]} coins.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: one line per question." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["k", "top", "before", "total"] },
+          { "id": "out", "layer": "array", "label": "answers so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "1 + 2 + 4 + … + 2^k: the formula, the one-line proof, and how to compute it for k = 62 without overflow?",
+    "back": "2^(k+1) − 1: each power of two is 1 more than the sum of all smaller ones. For k = 62 that is 2^63 − 1 = 9223372036854775807, the largest long long / long (Long.MAX_VALUE). Compute (1LL << k) − 1 + (1LL << k); never 1LL << 63, never an int shift."
+  },
+  "related": ["rumour-doubling", "stair-sum-queries"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Double hote sikkon ka gullak",
+      "statement": "Lucknow ki Meher ko birthday par mitti ka ek gullak, yaani sikkon ka jar, milta hai. Day 0 par wo usme 1 sikka daalti hai. Uske baad har din wo pichhle din se do guna sikke daalti hai: day `i` par wo `2^i` sikke daalti hai. Wo kabhi koi sikka nahi nikaalti.\n\nUske dada ji `t` sawaal poochhte hain. Har sawaal ek din `k` deta hai. **Har sawaal ke liye print karo ki day `k` ke baad gullak me kul kitne sikke hain, day 0 se `k` tak har din gin kar.**\n\nSabse bada jawab theek utna hai jitna signed 64-bit integer me sabse bada aata hai: dhyan se nikalo.",
+      "input_format": "Pehli line me ek integer `t`, sawaalon ki ginti.\n\nAgli `t` lines me har line me ek integer `k`.",
+      "output_format": "`t` lines print karo. Line `i` me sawaal `i` ke day `k` ke baad gullak ke sikkon ki ginti.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `0 ≤ k ≤ 62`",
+      "statement_rules": {
+        "no_answer": "Har sawaal ka jawab hai.",
+        "multiple_answers": "Har sawaal ka theek ek jawab hai.",
+        "output_when_empty": "Kam se kam 1 sawaal hamesha hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "Day 0, 1, 2, 3 aur 4 ke baad ke totals likho. Har total me 1 jodo. Kya dikhta hai?",
+        "Har din ke sikke gullak me pehle se pade sab sikkon se 1 zyada hain. To day k ke baad total 2^(k+1) − 1 hai. k = 62 par ye kitna bada hai?",
+        "k = 62 par jawab 2^63 − 1 hai, sabse bada long long / long. 2^63 khud mat banao: C++ me (1LL << k) − 1 + (1LL << k) nikalo, Java me wahi 1L ke saath."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Day 0 se k tak ke sikke ek ek karke jodo, har baar din ke sikke double karte hue. Python me safe; C++ ya Java me day k ke baad double karna roko, warna 2^63 overflow hota hai." },
+        { "name": "optimal", "summary": "Total 2^(k+1) − 1 hai. Ise (2^k − 1) + 2^k ki tarah 1LL << k (C++) ya 1L << k (Java) se nikalo, taaki value 2^63 kabhi na bane." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Day 0 ke baad gullak me pehla 1 sikka hai. Day 1 ke baad 1 + 2 = 3. Day 4 ke baad 1 + 2 + 4 + 8 + 16 = 31, jo 2^5 − 1 hai." },
+            { "explanation": "Day 30 ke baad total 2^31 − 1 = 2147483647 hai, theek sabse bada 32-bit int. Day 62 ke baad ye 2^63 − 1 = 9223372036854775807 hai, theek sabse badi signed 64-bit value." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "jar-dry-run",
+          "alt": "Do sawaal, k = 0 aur k = 3. k = 0 par top 1, before 0 aur total 1 hai. k = 3 par top 8, before 7 aur total 15 hai.",
+          "data": {
+            "steps": {
+              "top": { "caption": "Akela day {k} top = {top} sikke daalta hai." },
+              "before": { "caption": "Usse pehle ke saare din milkar 1 sikka kam: before = {before}." },
+              "total": { "caption": "Total = before + top = {total}." },
+              "answer": { "caption": "Day {k} ke baad gullak me {out[-1]} sikke hain." }
+            },
+            "end": { "caption": "Print hua {join($out)}: har sawaal ki ek line." },
+            "view": [{ "id": "out", "label": "ab tak ke jawab" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "1 + 2 + 4 + … + 2^k: formula, ek line ka proof, aur k = 62 par bina overflow kaise nikalein?",
+        "back": "2^(k+1) − 1: har power of two apne se chhoti sab powers ke jod se 1 zyada hai. k = 62 par ye 2^63 − 1 = 9223372036854775807 hai, sabse bada long long / long (Long.MAX_VALUE). (1LL << k) − 1 + (1LL << k) nikalo; 1LL << 63 kabhi nahi, int shift kabhi nahi."
+      }
+    }
+  }
+}

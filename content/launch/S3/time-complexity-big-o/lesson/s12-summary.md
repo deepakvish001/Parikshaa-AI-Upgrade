@@ -1,0 +1,8 @@
+- **Count line by line:** cost of each line × how many times it runs. A sum loop does 3n + 3 operations.
+- **Big-O keeps the shape:** drop constant factors and drop smaller terms. 3n + 3 is O(n); n² + 100n is O(n²).
+- **Loops one after another add; loops inside loops multiply.** An inner loop of fixed size does not add a factor of n.
+- **Doubling or halving loops are O(log n); `i · i ≤ n` loops are O(√n); a loop over multiples is O(n log n).**
+- **Order:** 1 < log n < √n < n < n log n < n² < 2^n < n!. 2^n only for n up to about 25, n! up to about 11.
+- **Worst case** is what Big-O usually means, and what the judge tests.
+- **Space:** extra memory only, input not counted. The recursion stack counts. 10^6 `int` is 4 MB.
+- **Hidden costs:** `substr`, a vector passed by value, `s = s + c`, `String +=`, `ArrayList.remove(0)` are O(n); `map`/`TreeMap` are O(log n); boxing in `ArrayList<Integer>` is slow.

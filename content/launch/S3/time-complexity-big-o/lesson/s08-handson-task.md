@@ -1,0 +1,1 @@
+Read one integer `n` (1 ≤ n ≤ 10^9) and print how many times the innermost statement runs in `for (i = 0; i < n; i++) for (j = i; j < n; j++) count++;`. For `n = 4` the answer is 10. The answer can be close to 10^18, so use 64-bit integers, and do not run the loops: count them. Print one integer.
