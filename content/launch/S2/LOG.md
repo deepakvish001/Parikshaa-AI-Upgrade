@@ -3,7 +3,7 @@
 ## Status (top; updated whenever the lane stops)
 
 - Chapters done: 3 of 21 (functions-basics, math-with-functions, dohraao-functions); lessons of chapters 28-37 (the whole arrays module) also written and PASS
-- Problems done: 51 of 313
+- Problems done: 55 of 313
 - Validator: see the chapter rows below
 - For the owner to review: see "Owner review" at the bottom
 
@@ -57,7 +57,7 @@
 | 25 | functions-basics | written, PASS | 14 / 14 | lesson + 14 problems PASS (each 25-26 tests, 3-4 wrong solutions caught); parity 0 errors; viz markers OK | done |
 | 26 | math-with-functions | written, PASS | 16 / 16 | lesson + 16 problems PASS (12 L0, 4 L1 with 2,500-word editorials); parity 0 errors; viz OK | done |
 | 27 | dohraao-functions | written, PASS | 13 / 13 | lesson + 13 problems PASS (10 L0, 3 L1; two L1 editorials at 2,421 and 2,473 words, a warning under the 2,500 target but above 85%) | done |
-| 28 | arrays-intro | written, PASS | 8 / 16 | lesson PASS; roll-call-lookup, swap-ends, numbered-list, above-average-days, reverse-the-queue, first-last-middle, squares-table, odd-seats-only PASS | 8 being written or validated |
+| 28 | arrays-intro | written, PASS | 12 / 16 | lesson PASS; roll-call-lookup, swap-ends, numbered-list, above-average-days, reverse-the-queue, first-last-middle, squares-table, odd-seats-only, gap-from-first, neighbour-sum, rising-days, mirror-pair-sums PASS | 4 being written or validated |
 | 30 | structs-and-classes-basics | written, PASS | 0 / 10 | lesson PASS | |
 | 31 | array-traversal-patterns | written, PASS | 0 / 19 | lesson PASS | |
 | 32 | array-modification | written, PASS | 0 / 16 | lesson PASS | |
