@@ -1,0 +1,1 @@
+Interviewers ko ye topic pasand hai kyunki isse pata chalta hai ki tum jaante ho ki tumhara code andar se kya karta hai. "Stack ya heap?" wale sawaal aur memory ka jaldi andaaza ummeed rakho. Contests me ye Memory Limit Exceeded ke roop me aata hai, ya test 1 par Runtime Error ke roop me.

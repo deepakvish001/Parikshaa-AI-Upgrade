@@ -8,4 +8,4 @@
 
 Limits: 1 ≤ n ≤ 10^12 aur 1 ≤ L ≤ 10^7.
 
-2 jaal. Pehla, n · 8 8 · 10^12 tak ja sakta hai, `int` se bahut aage, to n aur bytes ko `long long` / `long` me rakho. Doosra, integers se upar round karo: (bytes + 999999) / 1000000. `ceil` ke saath `double` ki zaroorat nahi, aur bade values par galat ho sakta hai. Kaam C++ ya Java me karo (ya dono me); tests same hain.
+2 jaal. Pehla, n · 8 ki value 8 · 10^12 tak ja sakti hai, `int` se bahut aage, to n aur bytes ko `long long` / `long` me rakho. Doosra, integers se upar round karo: (bytes + 999999) / 1000000. `ceil` ke saath `double` ki zaroorat nahi, aur bade values par galat ho sakta hai. Kaam C++ ya Java me karo (ya dono me); tests same hain.
