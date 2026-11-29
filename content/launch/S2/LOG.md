@@ -4,10 +4,10 @@
 
 Stopped 29 Nov 2026, 15:00 UTC: five-hour usage reached 0.87 (FACTORY §5 limit 0.85). Resume scheduled for 18:01 UTC.
 
-- Chapters done: 7 of 21 (functions-basics, math-with-functions, dohraao-functions, arrays-intro, scope-and-parameter-passing, structs-and-classes-basics, array-traversal-patterns); all 21 lessons are written and PASS
-- Problems done: 116 of 313 (validated and pushed)
+- Chapters done: 8 of 21 (functions-basics, math-with-functions, dohraao-functions, arrays-intro, scope-and-parameter-passing, structs-and-classes-basics, array-traversal-patterns, array-modification); all 21 lessons are written and PASS
+- Problems done: 122 of 313 (validated and pushed)
 - Validator: every committed item PASS (see the chapter rows; a few L1 editorials warn at 2,326-2,485 words, above the 85% floor)
-- Waiting, not yet committed (written, self-checks OK, validator to run on resume): array-modification 73-77 (5), frequency-arrays 85-89 (5) and count-with-offset (brute rewritten after a TLE)
+- Waiting, not yet committed (written, self-checks OK, validator to run on resume): frequency-arrays 85-89 (5)
 - Stopped part-way (files on disk and in `autosave/claude/learn-v2-content-s2`; to finish on resume): frequency-arrays 90-94, two-d-arrays 96-101, 102-106, 107-111
 - Not started: dynamic-arrays, story-to-code, dohraao-arrays, the four strings chapters and the three recursion chapters (problems only; their lessons are done)
 - For the owner to review: see "Owner review" at the bottom
@@ -65,8 +65,8 @@ Stopped 29 Nov 2026, 15:00 UTC: five-hour usage reached 0.87 (FACTORY §5 limit 
 | 28 | arrays-intro | written, PASS | 16 / 16 | lesson + 16 problems PASS (all L0, 25-27 tests each, 3 wrong solutions caught each); parity 0 errors; viz OK | done |
 | 30 | structs-and-classes-basics | written, PASS | 10 / 10 | lesson + 10 problems PASS (8 L0, 2 L1 at 2,328 and 2,390 words, a warning under the 2,500 target but above 85%); parity 0 errors; viz OK | done |
 | 31 | array-traversal-patterns | written, PASS | 19 / 19 | lesson + 19 problems PASS (16 L0, 3 L1; longest-same-run editorial 2,445 words, a warning under the 2,500 target but above 85%); parity 0 errors; viz OK | done |
-| 32 | array-modification | written, PASS | 11 / 16 | lesson PASS; reverse-the-shelf, rotate-left-by-k, rotate-right-by-k, insert-at-position, delete-at-position, move-zeros-to-end, remove-all-of-value, reverse-first-k, swap-neighbour-pairs, insert-in-sorted, rotate-huge-k (L1) PASS | 5 being written |
-| 33 | frequency-arrays | written, PASS | 5 / 16 | lesson PASS; count-the-votes, most-common-mark, first-repeated-roll, missing-ticket, all-distinct-check PASS | count-with-offset re-validating (brute was too slow); 10 being written |
+| 32 | array-modification | written, PASS | 16 / 16 | lesson + 16 problems PASS (12 L0, 4 L1 at 2,235-2,504 words, warnings under the 2,500 target but above 85%); parity 0 errors | done |
+| 33 | frequency-arrays | written, PASS | 6 / 16 | lesson PASS; count-the-votes, most-common-mark, first-repeated-roll, missing-ticket, all-distinct-check, count-with-offset PASS | 85-89 written, to validate; 90-94 part-way |
 | 34 | two-d-arrays | written, PASS | 0 / 16 | lesson PASS | |
 | 35 | dynamic-arrays | written, PASS | 0 / 12 | lesson PASS | |
 | 36 | story-to-code | written, PASS | 0 / 14 | lesson PASS | |

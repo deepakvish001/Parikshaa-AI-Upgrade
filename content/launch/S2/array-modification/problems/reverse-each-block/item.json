@@ -1,0 +1,216 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "reverse-each-block",
+  "version": 1,
+  "title": "Reverse each block",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["arrays"], "patterns": ["two-pointers", "reverse-in-place", "helper-function"], "extra": ["short-last-block", "out-of-bounds", "k-bigger-than-n"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school assembly story, statement, tests, solutions and editorial; reversing parts of an array with two pointers is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 73 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has two integers `n` and `k`: the number of students in the line and the size of a group.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the roll numbers, from the front of the line to the back.",
+  "output_format": "Print one line with `n` integers separated by single spaces: the roll numbers from the front of the line to the back, after every group has turned around.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ k ≤ 10^5` (`k` can be bigger than `n`)\n- `1 ≤ a_i ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "k", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": 1, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "ties": "Two students can have the same roll number; each one moves with its own box.",
+    "output_when_empty": "The line always has at least 1 student, so the output is never empty. If the last group has fewer than k students, it turns around too. If k ≥ n, the whole line is one group. If k = 1, nothing changes."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-skips-short-block.py" }, "expect": "WA", "why": "Starts a block only while a full block of k fits (start ≤ n - k), so a shorter last group, or the whole line when k > n, is left as it was." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-whole-array.cpp" }, "expect": "WA", "why": "Reverses the whole line once and never uses k, so it is right only when k ≥ n." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-no-clamp.java" }, "expect": "RE", "why": "Sets the block end to start + k - 1 without clamping it to n - 1, so a shorter last block reads a box past the end and Java throws ArrayIndexOutOfBoundsException." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "k", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8 3\n11 12 13 14 15 16 17 18\n", "expected": "13 12 11 16 15 14 18 17\n", "explanation": "The groups are 11 12 13, then 14 15 16, then the short group 17 18. Each one turns around: 13 12 11, 16 15 14 and 18 17." },
+        { "input": "5 7\n4 9 2 6 1\n", "expected": "1 6 2 9 4\n", "explanation": "k = 7 is bigger than n = 5, so the whole line is one short group, and it turns around." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n5\n", "note": "one student, k = 1" },
+        { "input": "1 100000\n5\n", "note": "one student, the biggest k" },
+        { "input": "2 1\n1 2\n", "note": "k = 1: nothing changes" },
+        { "input": "2 2\n1 2\n", "note": "one full group of 2" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3 100000\n1 1000000 2\n", "note": "biggest k and biggest roll number on a short line" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 99999, 1, 1000000], [102, 100000, 100000, 1, 1000000], [103, 100000, 1, 1, 1000000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "6 2\n1 2 3 4 5 6\n", "note": "n is a multiple of k: no short block" },
+        { "input": "7 2\n1 2 3 4 5 6 7\n", "note": "the last block has 1 student" },
+        { "input": "7 3\n1 2 3 4 5 6 7\n", "note": "groups of 3, the last block has 1 student" },
+        { "input": "6 6\n1 2 3 4 5 6\n", "note": "k = n: the whole line turns" },
+        { "input": "6 5\n1 2 3 4 5 6\n", "note": "k = n - 1: one long group and one of 1" },
+        { "input": "5 4\n9 9 9 9 9\n", "note": "every roll number equal" },
+        { "input": "9 4\n1 2 3 4 5 6 7 8 9\n", "note": "two full groups and one of 1" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 8, 3, 1, 20], [2, 10, 4, 1, 100], [3, 7, 7, 1, 9], [4, 12, 5, 1, 1000000], [5, 9, 2, 1, 50, "sorted"], [6, 11, 20, 1, 30], [7, 6, 1, 1, 10], [8, 10, 3, 1, 5], [9, 12, 12, 1, 99, "sorted"], [10, 5, 2, 1, 1000], [11, 12, 5, 1, 40, "sorted"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 3, 1, 1000000], [202, 99999, 1000, 1, 1000000], [203, 100000, 317, 1, 1000000, "sorted"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        { "input": "10 4\n1 2 3 4 5 6 7 8 9 10\n", "note": "a short last block of 2: skipping it or not clamping the end both break" }
+      ],
+      "gen": "gen",
+      "args": [[301, 100000, 99998, 1, 1000000], [302, 99999, 50000, 1, 1000000, "sorted"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n1000000\n", "note": "the shortest output" },
+        { "input": "4 3\n1000000 1 1 1000000\n", "note": "biggest numbers at both ends, short last block of 1" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "First write a helper reverseRange(a, left, right) that reverses only the boxes from left to right, with two pointers and swaps. Then the problem is: which ranges?",
+    "The blocks start at 0, k, 2k, ... while start < n. A block starting at start ends at start + k - 1, unless that is past the end of the line.",
+    "Use end = min(start + k, n) - 1. That one min handles the short last block and the case k > n; without it the last block reads past box n - 1."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(n)", "summary": "Cut the line into slices of k, reverse each slice into a new list, and join the lists. Correct, but it builds a second array instead of changing the line in place." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1) extra", "summary": "For start = 0, k, 2k, ... while start < n, set end = min(start + k, n) - 1 and reverse a[start..end] in place with two pointers. Each box is touched at most once." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "reverse-blocks-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample with k = 3: the blocks are boxes 0 to 2, 3 to 5 and the short block 6 to 7; in each block the two ends swap, and the line becomes 13 12 11 16 15 14 18 17.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "start", "end", "left", "right"],
+        "steps": {
+          "block": { "caption": "New block: boxes {start} to {end}, so {end - start + 1} students turn around.", "focus": { "layer": "a", "at": "start" }, "compare": [{ "layer": "a", "at": "end" }] },
+          "swap": { "caption": "Swap boxes {left} and {right}: now a[{left}] = {a[left]} and a[{right}] = {a[right]}.", "focus": { "layer": "a", "at": "left" }, "compare": [{ "layer": "a", "at": "right" }] }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (the line, changed in place)", "value": "a", "pointers": [{ "name": "start", "at": "start", "tone": "pen", "steps": ["block"] }, { "name": "end", "at": "end", "tone": "red", "steps": ["block"] }, { "name": "left", "at": "left", "tone": "pen", "steps": ["swap"] }, { "name": "right", "at": "right", "tone": "red", "steps": ["swap"] }] },
+          { "id": "vars", "layer": "vars", "names": ["start", "end", "left", "right"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Reverse every block of k boxes in place, the last block maybe shorter: which loop, which end, and which three traps?",
+    "back": "for start = 0, k, 2k, ... while start < n: end = min(start + k, n) - 1, then reverse a[start..end] with two pointers. O(n) time, O(1) extra. Traps: skipping the short last block, reversing the whole array, and not clamping end (index past n - 1)."
+  },
+  "related": ["reverse-the-shelf", "reverse-first-k", "swap-neighbour-pairs"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har block ulta karo",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me do integers `n` aur `k`: line me students ki ginti aur ek group ka size.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: roll numbers, line ke aage se peeche tak.",
+      "output_format": "Ek line me `n` integers single spaces ke saath print karo: har group ke ghoomne ke baad roll numbers, line ke aage se peeche tak.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ k ≤ 10^5` (`k` `n` se bada ho sakta hai)\n- `1 ≤ a_i ≤ 10^6`",
+      "statement_rules": {
+        "ties": "Do students ka roll number same ho sakta hai; har ek apne box ke saath chalta hai.",
+        "output_when_empty": "Line me hamesha kam se kam 1 student hota hai, isliye output kabhi khaali nahi hota. Agar aakhri group me k se kam students hain, to wo bhi ghoomta hai. Agar k ≥ n, to poori line ek group hai. Agar k = 1, to kuch nahi badalta."
+      },
+      "hints": [
+        "Pehle ek helper reverseRange(a, left, right) likho jo sirf left se right tak ke boxes ulta kare, do pointers aur swaps se. Phir sawaal bachta hai: kaunse ranges?",
+        "Blocks 0, k, 2k, ... par shuru hote hain jab tak start < n. start par shuru hone wala block start + k - 1 par khatam hota hai, jab tak wo line ke aakhir se aage na ho.",
+        "end = min(start + k, n) - 1 use karo. Ye ek min chhote aakhri block aur k > n wale case dono ko sambhaalta hai; iske bina aakhri block box n - 1 ke aage padhta hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Line ko k ke tukdon me kaato, har tukda ulta karke nayi list me daalo, aur sab jod do. Sahi hai, par line ko in place badalne ki jagah doosra array banata hai." },
+        { "name": "optimal", "summary": "start = 0, k, 2k, ... jab tak start < n, end = min(start + k, n) - 1 rakho aur a[start..end] ko do pointers se in place ulta karo. Har box zyada se zyada ek baar chhua jaata hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Groups hain 11 12 13, phir 14 15 16, phir chhota group 17 18. Har group ghoomta hai: 13 12 11, 16 15 14 aur 18 17." },
+            { "explanation": "k = 7, n = 5 se bada hai, isliye poori line ek chhota group hai, aur wo ghoom jaata hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "reverse-blocks-dry-run",
+          "alt": "Pehla sample, k = 3 ke saath: blocks hain boxes 0 se 2, 3 se 5 aur chhota block 6 se 7; har block me dono sire swap hote hain, aur line 13 12 11 16 15 14 18 17 ban jaati hai.",
+          "data": {
+            "steps": {
+              "block": { "caption": "Naya block: boxes {start} se {end}, yaani {end - start + 1} students ghoomte hain." },
+              "swap": { "caption": "Boxes {left} aur {right} swap karo: ab a[{left}] = {a[left]} aur a[{right}] = {a[right]}." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "k boxes ke har block ko in place ulta karna, aakhri block shayad chhota: kaunsa loop, kaunsa end, aur kaunse teen jaal?",
+        "back": "start = 0, k, 2k, ... jab tak start < n: end = min(start + k, n) - 1, phir a[start..end] ko do pointers se ulta karo. O(n) time, O(1) extra. Jaal: chhota aakhri block chhod dena, poora array ulta karna, aur end ko clamp na karna (index n - 1 ke aage)."
+      }
+    }
+  }
+}
