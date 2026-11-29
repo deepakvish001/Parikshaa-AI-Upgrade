@@ -2,14 +2,14 @@
 
 **Status (29 Nov 2026, in progress):** lessons written and validated (PASS, parity 0 errors) for chapters 6–12:
 variables-and-data-types, reading-input, arithmetic-operators, overflow-and-big-numbers, casting-and-math-functions,
-dohraao-variables-io, if-else-basics. Problems: 0 / 285 committed (chapter 6 being written). Lessons are committed
+dohraao-variables-io, if-else-basics. Problems: 14 / 285 (chapter 6 done; chapter 7 being written). Lessons are committed
 ahead of their problems, so a new session does not lose them; a chapter row is ✅ only when its problems are in too.
 
 ## Chapters
 
 | # | Chapter | Lesson | Problems done / target | Validator | Parity | Notes |
 |---|---|---|---|---|---|---|
-| 6 | `variables-and-data-types` | ✅ ~1,870 words, 10 MCQ (5 on S0), 5 examples, swap dry run, 2 hands-on | WIP: problems being written, NOT yet validated | lesson PASS | 0 | Do not copy the problems until this row says PASS |
+| 6 | `variables-and-data-types` | ✅ ~1,870 words, 10 MCQ (5 on S0), 5 examples, swap dry run, 2 hands-on | 14 / 14 (A 4, B 6, C 3, D 1) | PASS 15/15 | 0 | |
 | 7 | `reading-input` | ✅ ~1,760 words, 7 MCQ, 5 examples, 2 hands-on (learner writes the reads) | 0 / 14 | lesson PASS | 0 | Java `In` for S1 adds `nextLine()` |
 | 8 | `arithmetic-operators` | ✅ ~1,790 words, 8 MCQ | 0 / 16 | lesson PASS | 0 | |
 | 9 | `overflow-and-big-numbers` | ✅ ~1,520 words (under the 1,800 target), 8 MCQ | 0 / 14 | lesson PASS | 0 | Expand later |
@@ -23,6 +23,11 @@ ahead of their problems, so a new session does not lose them; a chapter row is �
 
 - C++ signed overflow is undefined behaviour, so no runnable C++ block in the lessons relies on it. The wrapped values are shown only as text (Java's -1794967296 is the defined result).
 - Doubles: every lesson prints them with a fixed format (`fixed << setprecision(2)` / `printf("%.2f%n")`), because C++ prints `7` where Java prints `7.0`. Verified: 2.675 formats to `2.67` in C++ and `2.68` in Java, and `round(-2.5)` is -3 in C++ but `Math.round(-2.5)` is -2 in Java. The lesson teaches this, and the tests avoid such values.
+
+- `variables-and-data-types`:
+  - Where C++ reads a value too big for `int`, `cin` fails quietly and sets the value to 2147483647. Every later read is then skipped. The program still ends normally, so the verdict is WA, while Java's `nextInt()` gives RE. The editorials explain both.
+  - In `exchange-house-captains` and `train-coach-reverse`, printing the values in a different order without swapping also passes. The editorials say so and explain why the swap still matters.
+  - Some editorials mention subtraction in follow-ups and side notes. Subtraction is formally taught in the next chapter.
 
 ## Pictures needed
 
