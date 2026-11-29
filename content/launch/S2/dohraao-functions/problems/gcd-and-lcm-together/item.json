@@ -1,0 +1,209 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "gcd-and-lcm-together",
+  "version": 1,
+  "title": "Gcd and lcm together",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["functions", "number-theory"], "patterns": ["gcd", "lcm", "euclid"], "extra": ["long-long", "overflow", "integer-division"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own maths club story, statement, tests, solutions and editorial; gcd and lcm with Euclid are basic ideas, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Functions: build your own tools", "position": 37 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of pairs.\n\nEach of the next `t` lines has two integers `a b`.",
+  "output_format": "Print `t` lines. Line `k` has two integers: the gcd and then the lcm of pair `k`, with one space between them.",
+  "constraints": "- `1 ≤ t ≤ 2·10^4`\n- `1 ≤ a, b ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 20000 },
+    { "name": "a, b", "type": "int", "min": 1, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one pair, and every pair has exactly one gcd and one lcm. Both are whole numbers: print 36, not 36.0.",
+    "ties": "When a equals b, the gcd and the lcm are both a."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-product.cpp" }, "expect": "WA", "why": "lcmOf returns long long but works out a * b in int first, so the product wraps past 2147483647 before the division." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-float-division.py" }, "expect": "WA", "why": "Uses / instead of // for the lcm, so Python makes a float: 12 18 prints 6 36.0, and big lcms lose their last digits." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-returns-b.java" }, "expect": "RE", "why": "Euclid returns b after the loop, which is always 0, so the gcd is 0 and lcmOf divides by zero." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n12 18\n7 5\n9 9\n", "expected": "6 36\n1 35\n9 9\n", "explanation": "12 and 18: the gcd is 6 and the lcm is 36, and 6 × 36 = 216 = 12 × 18. 7 and 5 share nothing, so the gcd is 1 and the lcm is 35. Equal numbers give 9 and 9." },
+        { "input": "3\n1000000000 999999999\n1 1000000000\n1000000000 1000000000\n", "expected": "1 999999999000000000\n1 1000000000\n1000000000 1000000000\n", "explanation": "Two neighbours have gcd 1, so the lcm is their product, 999999999000000000, which needs 64 bits. With 1, the gcd is 1 and the lcm is the other number. Two equal numbers give that number twice." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1 1\n", "note": "the smallest pair" },
+        { "input": "1\n2 3\n", "note": "two small primes" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1000000000 999999999\n999999937 999999929\n1000000000 1\n", "note": "the largest values and two big primes" }
+      ],
+      "gen": "gen",
+      "args": [[101, 20000, 999000000, 1000000000, "coprime"], [102, 20000, 1, 1000000000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n9 9\n1 1\n1000000000 1000000000\n", "note": "equal pairs" },
+        { "input": "3\n4 12\n12 4\n1000000 1000000000\n", "note": "one number divides the other, in both orders" },
+        { "input": "3\n7 5\n8 9\n999999937 2\n", "note": "gcd 1: the lcm is the product" },
+        { "input": "3\n1 999999999\n999999999 1\n1 2\n", "note": "a 1 on either side" },
+        { "input": "2\n701408733 433494437\n433494437 701408733\n", "note": "neighbour Fibonacci numbers: the most rounds for Euclid" },
+        { "input": "3\n60000 60000\n50000 100000\n46342 92684\n", "note": "the product passes 2^31 although the lcm is small" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 1, 20], [2, 8, 1, 1000, "common"], [3, 6, 1, 1000000000, "coprime"], [4, 10, 1, 1000000], [5, 7, 1, 1000000000, "divides"], [6, 9, 1, 1000000000, "mixed"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 20000, 1, 1000000000], [202, 20000, 1, 1000000000, "mixed"], [203, 20000, 100000000, 1000000000, "common"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 20000, 40000, 1000000000, "common"], [302, 20000, 1, 1000000000, "fib"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n1 1\n999999999 1000000000\n", "note": "the shortest line and the largest lcm" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "You already have the tools: Euclid gives the gcd fast. Is there a link between the gcd, the lcm and a × b?",
+    "gcd × lcm = a × b, so lcm = a / gcd × b. Write lcmOf(a, b) that calls gcdOf(a, b), divides first and multiplies after.",
+    "Two traps: a * b in int overflows even when the result goes into a long long, and in Python / makes a float (36.0), so use //. Check your output with gcd × lcm = a × b."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(t · min(a, b))", "space": "O(1) extra", "summary": "Try every d from min(a, b) down for the gcd, and every multiple of max(a, b) for the lcm. Correct, but about 10^9 steps when the numbers are big and share nothing." },
+    { "name": "optimal", "time": "O(t · log 10^9)", "space": "O(1) extra", "summary": "gcdOf with Euclid: replace (a, b) with (b, a % b) until b is 0, and return a. lcmOf(a, b) = a / gcdOf(a, b) * b in 64 bits. Print the gcd, a space, then the lcm." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "gcd-lcm-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, pair by pair: gcdOf gives 6, 1 and 9, lcmOf gives 36, 35 and 9, the check gcd × lcm = a × b holds each time, and each line is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "b", "g", "l", "out"],
+        "steps": {
+          "gcd": { "caption": "gcdOf({a}, {b}) returned {g}.", "focus": { "layer": "vars", "at": "'g'" } },
+          "lcm": { "caption": "lcmOf({a}, {b}) returned {l}. Check: {g * l} = {a * b}.", "focus": { "layer": "vars", "at": "'l'" } },
+          "print": { "caption": "{g} {l} is printed.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["a", "b", "g", "l"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "gcd and lcm of a, b up to 10^9: which rule links them, and which two traps break the lcm?",
+    "back": "gcdOf with Euclid, lcmOf(a, b) = a / gcdOf(a, b) * b, since gcd × lcm = a × b. O(log) per pair. Traps: a * b in int (overflows even into a long long) and Python / instead of // (prints 36.0). The lcm can be close to 10^18."
+  },
+  "related": ["three-bus-depot", "lowest-terms-fraction", "coprime-pairs-up-to-n", "gcd-of-rods"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gcd aur lcm ek saath",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: pairs ki ginti.\n\nAgli `t` lines me har line par do integers `a b`.",
+      "output_format": "`t` lines print karo. Line `k` me do integers: pair `k` ka pehle gcd aur phir lcm, beech me ek space.",
+      "constraints": "- `1 ≤ t ≤ 2·10^4`\n- `1 ≤ a, b ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek pair hamesha hota hai, aur har pair ka theek ek gcd aur ek lcm hota hai. Dono poore numbers hain: 36 print karo, 36.0 nahi.",
+        "ties": "Jab a aur b barabar hon, gcd aur lcm dono a hain."
+      },
+      "hints": [
+        "Tools tumhare paas pehle se hain: Euclid gcd tez deta hai. Kya gcd, lcm aur a × b ke beech koi rishta hai?",
+        "gcd × lcm = a × b, to lcm = a / gcd × b. lcmOf(a, b) likho jo gcdOf(a, b) bulaye, pehle divide kare aur baad me multiply.",
+        "Do jaal: int me a * b overflow hota hai chahe nateeja long long me jaaye, aur Python me / float banata hai (36.0), isliye // use karo. Apna output gcd × lcm = a × b se check karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "gcd ke liye min(a, b) se neeche har d try karo, aur lcm ke liye max(a, b) ka har multiple. Sahi hai, par jab numbers bade hon aur kuch share na karein to lagbhag 10^9 kadam." },
+        { "name": "optimal", "summary": "Euclid se gcdOf: (a, b) ko (b, a % b) se badlo jab tak b 0 na ho, aur a lautao. lcmOf(a, b) = a / gcdOf(a, b) * b, 64 bits me. Pehle gcd, ek space, phir lcm print karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "12 aur 18: gcd 6 hai aur lcm 36, aur 6 × 36 = 216 = 12 × 18. 7 aur 5 kuch share nahi karte, to gcd 1 hai aur lcm 35. Barabar numbers se 9 aur 9 milte hain." },
+            { "explanation": "Do padosi numbers ka gcd 1 hai, to lcm unka product 999999999000000000 hai, jise 64 bits chahiye. 1 ke saath gcd 1 hai aur lcm doosra number. Do barabar numbers se wahi number do baar milta hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "gcd-lcm-dry-run",
+          "alt": "Pehla sample, pair-dar-pair: gcdOf 6, 1 aur 9 deta hai, lcmOf 36, 35 aur 9 deta hai, check gcd × lcm = a × b har baar sahi baithta hai, aur har line print hoti hai.",
+          "data": {
+            "steps": {
+              "gcd": { "caption": "gcdOf({a}, {b}) ne {g} lautaya." },
+              "lcm": { "caption": "lcmOf({a}, {b}) ne {l} lautaya. Check: {g * l} = {a * b}." },
+              "print": { "caption": "{g} {l} print hota hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "10^9 tak ke a, b ka gcd aur lcm: kaunsa niyam unhe jodta hai, aur kaunse do jaal lcm todte hain?",
+        "back": "Euclid se gcdOf, lcmOf(a, b) = a / gcdOf(a, b) * b, kyunki gcd × lcm = a × b. Har pair O(log). Jaal: int me a * b (long long me jaakar bhi overflow) aur Python me // ki jagah / (36.0 print hota hai). lcm 10^18 ke kareeb ho sakta hai."
+      }
+    }
+  }
+}
