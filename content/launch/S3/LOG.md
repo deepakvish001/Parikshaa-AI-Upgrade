@@ -6,6 +6,11 @@
   memory-stack-and-heap, classes-and-objects-for-dsa, generics-templates-and-boxing, containers-overview,
   sorting-with-comparators, hash-sets-and-maps). Next: ordered-sets-and-maps.
 - Problems done: 107 of 290 (validated)
+- Stopped 29 Nov 2026 21:20 UTC (five-hour usage at about 0.80, stop line 0.85; resets 23:00 UTC). Chapter 10
+  ordered-sets-and-maps is in progress in the lane's staging folder, not yet in the repo: the lesson and 10 of 17
+  problems (positions 301-310) are written and each passes the validator alone. Left: price-update-board,
+  count-in-range-map, rank-on-insert (L1), running-median-sets, best-ticket-for-each, merge-bookings-online,
+  k-nearest-after-updates (L2). The whole chapter is validated, copied in and pushed in one commit when they are done.
 - Validator (29 Nov 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9, chapter 6 7/7, chapter 7 17/17,
   chapter 8 21/21, chapter 9 18/18 PASS
 - Owner/reviewer: see "For the reviewer" below
