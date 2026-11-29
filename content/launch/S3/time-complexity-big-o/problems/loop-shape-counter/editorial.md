@@ -107,7 +107,7 @@ run shape c with size n, adding 1 where work() is
 print runs
 ```
 
-This is always correct, and it is a good way to check your formulas for small `n`. **But this gives the wrong answer!** Not a wrong number: a verdict of Time Limit Exceeded. A computer does about 10^8 simple steps per second. Shape A with `n = 10^9` is already 10 seconds. Shape B is 10^18 steps, which is over 300 years.
+This is always correct, and it is a good way to check your formulas for small `n`. The trouble is time. The verdict is Time Limit Exceeded. A computer does about 10^8 simple steps per second. Shape A with `n = 10^9` is already 10 seconds. Shape B is 10^18 steps, which is over 300 years.
 
 > **Note:** "Correct but too slow" is still a failed submission. Before you code, multiply: (largest `n`) × (work per step). If it is far above 10^8, you need a better idea.
 
@@ -122,9 +122,9 @@ C: steps = 0; i = 1; while i <= n: steps += 1; i *= 2
 D: n * (n + 1) / 2
 ```
 
-A, B and D are one line each: O(1). For C we keep a tiny loop, because it runs at most 30 times; `__lg(n) + 1` in C++ also works, and so does `63 - Long.numberOfLeadingZeros(n)` + 1 in Java.
+A, B and D are one line each: O(1). For C we keep a tiny loop, because it runs at most 30 times; `__lg(n) + 1` in C++ also works, and so does `64 - Long.numberOfLeadingZeros(n)` in Java.
 
-The second trap is size. In C++, if `n` is an `int`, then `n * n` is computed in 32 bits and wraps from `n = 46341` on, because 46341² = 2147488281 is just above 2147483647. Storing the result in a `long long` afterwards does not help. Read `n` as `long long` in C++ and `long` in Java. In JavaScript, use `BigInt`, since 10^18 is far above 2^53.
+The second trap is size. A tempting shortcut is to read `n` as an `int`, since `n` itself fits, and store `n * n` in a `long long`. **But this gives the wrong answer!** If `n` is an `int`, then `n * n` is computed in 32 bits and wraps from `n = 46341` on, because 46341² = 2147488281 is just above 2147483647. Storing the result in a `long long` afterwards does not help. Read `n` as `long long` in C++ and `long` in Java. In JavaScript, use `BigInt`, since 10^18 is far above 2^53.
 
 > **Note:** The type of `n * n` is the type of `n`. Make the operands 64-bit before you multiply, not after.
 
