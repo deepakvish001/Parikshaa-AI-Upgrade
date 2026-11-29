@@ -1,0 +1,6 @@
+- Coding is a skill built by **daily practice**, 1 to 2 hours, not by talent.
+- The course is a ladder: **stage → module → chapter → practice ladder**, with a **checkpoint** and a repair path at the end of each stage.
+- Daily routine: **read, run, try, practise**. Guess the output before you press Run.
+- Wrong answers come back after **1, 3, 7, 21, 60 and 120 days**. Solve them again from a blank page. Keep a **mistake diary** with 3 lines per mistake.
+- Pick **one main language**. Both are fine for jobs; **C++** is better for a 2000+ Codeforces rating and ICPC; **Java** gives clearer errors and gets about 2 times the time limit on our judge.
+- When stuck: re-read, try a tiny example, then hints 1 to 3, then the editorial one step at a time. Give each problem 20 to 30 minutes before the first hint.
