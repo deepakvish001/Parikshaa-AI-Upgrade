@@ -3,7 +3,7 @@
 ## Status (top; updated whenever the lane stops)
 
 - Chapters done: 3 of 21 (functions-basics, math-with-functions, dohraao-functions); lessons of chapters 28-35 also written and PASS
-- Problems done: 43 of 313
+- Problems done: 47 of 313
 - Validator: see the chapter rows below
 - For the owner to review: see "Owner review" at the bottom
 
@@ -20,6 +20,7 @@
   Hinglish editorial headings and word count, a `.hg.md` twin for every base `.md`.
 - Viz markers (F2 §3.2, own script): the `# viz:` ids in the Python reference equal the `// viz:` ids in the C++ and Java
   references and the visual's `steps`; `watch` names appear in the Python reference; `input.test` is a sample.
+- A rough dry-run stand-in harness (scratchpad `agent-h/vizsim.py`, by a subagent) snapshots after each marked line so captions can be checked before the real harness exists.
 - A local mini-judge (own script) for subagents: builds every test, runs the input validator, checks references, brute,
   wrong solutions and starters, and input sizes, before the validator runs.
 
@@ -56,7 +57,7 @@
 | 25 | functions-basics | written, PASS | 14 / 14 | lesson + 14 problems PASS (each 25-26 tests, 3-4 wrong solutions caught); parity 0 errors; viz markers OK | done |
 | 26 | math-with-functions | written, PASS | 16 / 16 | lesson + 16 problems PASS (12 L0, 4 L1 with 2,500-word editorials); parity 0 errors; viz OK | done |
 | 27 | dohraao-functions | written, PASS | 13 / 13 | lesson + 13 problems PASS (10 L0, 3 L1; two L1 editorials at 2,421 and 2,473 words, a warning under the 2,500 target but above 85%) | done |
-| 28 | arrays-intro | written, PASS | 0 / 16 | lesson PASS | |
+| 28 | arrays-intro | written, PASS | 4 / 16 | lesson PASS; reverse-the-queue, first-last-middle, squares-table, odd-seats-only PASS | 12 being written |
 | 30 | structs-and-classes-basics | written, PASS | 0 / 10 | lesson PASS | |
 | 31 | array-traversal-patterns | written, PASS | 0 / 19 | lesson PASS | |
 | 32 | array-modification | written, PASS | 0 / 16 | lesson PASS | |
