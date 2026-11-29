@@ -1,0 +1,5 @@
+- **Same syntax:** `for (int i = 0; i < n; i++)` dono me bilkul ek jaisa hai.
+- **Scope:** `for` line me declare kiya variable dono bhashaon me sirf loop ke andar maujood hai.
+- **for-each:** Java aur C++ dono me collection par chalne ka chhota roop hai (`for (int x : a)`), jo S2 me arrays ke saath use karoge.
+- **Output speed:** C++ me loop ke andar `"\n"` ke saath `cout` theek hai. Java me hazaaron lines ek-ek karke `println` se chhapna dheema hai; unhe `StringBuilder` me banao aur ek baar chhapo, jaise Udaharan 1 aur 2 karte hain.
+- **Loops ke andar overflow:** guna aur series tezi se badhte hain. `long long` / `long` use karo, aur guna se pehle cast karo (`1LL * i * i`, `(long) i * i`).
