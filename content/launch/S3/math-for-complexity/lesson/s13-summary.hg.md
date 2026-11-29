@@ -1,0 +1,7 @@
+- **2^10 ≈ 10^3.** To 2^20 ≈ 10^6, 2^30 ≈ 10^9, 2^60 ≈ 10^18. `int` lagbhag 2 · 10^9 par rukta hai, `long long`/`long` lagbhag 9.2 · 10^18 par.
+- **log₂ n = n ko kitni baar aadha kar sakte ho.** 64-bit numbers ke liye lagbhag 60 tak, to log factor sasta hai.
+- **1 + 2 + … + n = n(n + 1)/2** (lagbhag n²/2): pairs wala loop.
+- **1 + 2 + 4 + … + 2^k = 2^(k + 1) − 1**: doubling series apni aakhri term ke double se kam hai.
+- **n/1 + n/2 + … + n/n ≈ n ln n**: multiples wala loop O(n log n) hai.
+- **Growth table:** lagbhag 10^8 steps per second; n ≤ 10^5 ko n log n chahiye, n ≤ 10^4 me n² chalta hai, n ≤ 500 me n³, n ≤ 25 me 2^n, n ≤ 11 me n!.
+- Code me: `1LL << k` / `1L << k`; integer log `__lg` ya `numberOfLeadingZeros` se; badi powers ke paas `double` log par kabhi bharosa nahi.

@@ -1,0 +1,215 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "rumour-doubling",
+  "version": 1,
+  "title": "Rumour that doubles",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["math", "powers-of-two"], "patterns": ["simulation"], "extra": ["64-bit", "bit-shift", "complexity-math"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own rumour story, statement, tests, solutions and editorial; powers of two are common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 1 }],
+  "statement": "On day 0, exactly 1 person in Shanti Nagar knows a rumour. Every day after that, each person who knows the rumour tells exactly 1 new person, so the number of people who know it doubles every day. Nobody ever forgets it.\n\nThe panchayat has `t` questions. Each question gives a day `k`. **For each question, print how many people know the rumour on day `k`.**\n\nThe answer can be very large: check how big it can get before you choose a type.",
+  "input_format": "The first line has one integer `t`, the number of questions.\n\nEach of the next `t` lines has one integer `k`.",
+  "output_format": "Print `t` lines. Line `i` is the number of people who know the rumour on day `k` of question `i`.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `0 ≤ k ≤ 62`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 100 },
+    { "name": "k", "type": "int", "min": 0, "max": 62 },
+    { "name": "answer", "type": "int64", "min": 1, "max": 4611686018427387904 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every question has an answer.",
+    "multiple_answers": "Each question has exactly one answer.",
+    "output_when_empty": "There is always at least 1 question, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-shift.cpp" }, "expect": "WA", "why": "1 << k is a 32-bit int shift, so every k from 31 to 62 prints a wrong number even though the result is stored in long long." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-loop.java" }, "expect": "WA", "why": "Keeps the count in int, so doubling past 2^30 wraps to negative numbers and then to 0." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-day-one.py" }, "expect": "WA", "why": "Treats day 1 as the start and prints 2^(k-1): 0 on day 0 and half the answer on every other day." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n0\n5\n40\n", "expected": "1\n32\n1099511627776\n", "explanation": "Day 0 has the 1 person who started it. Day 5 has 2^5 = 32 people. Day 40 has 2^40 = 1099511627776 people, already far above what a 32-bit int can hold." },
+        { "input": "2\n30\n62\n", "expected": "1073741824\n4611686018427387904\n", "explanation": "2^30 = 1073741824 still fits in a 32-bit int. 2^62 = 4611686018427387904 is the largest answer; it needs a 64-bit type." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "one question, smallest day" },
+        { "input": "1\n1\n", "note": "one question, first doubling" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n62\n", "note": "largest k" },
+        { "input": "2\n0\n62\n", "note": "smallest and largest k together" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100, "random"], [102, 100, "high"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n30\n31\n32\n", "note": "the 32-bit border" },
+        { "input": "2\n31\n31\n", "note": "the same question twice, first value past int" },
+        { "input": "4\n61\n62\n60\n59\n", "note": "near the top, not sorted" },
+        { "input": "5\n10\n20\n30\n40\n50\n", "note": "every tenth power" },
+        { "input": "3\n2\n1\n0\n", "note": "descending small days" },
+        { "input": "1\n33\n", "note": "a value where 1 << k in int is 2 (the shift count wraps)" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "random"], [2, 8, "low"], [3, 10, "random"], [4, 6, "high"], [5, 10, "random"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100, "random"], [202, 100, "high"], [203, 63, "all"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100, "high"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n62\n0\n", "note": "largest and smallest answers" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Write down the count for days 0, 1, 2, 3 and 4. What do you multiply by each day?",
+    "The count on day k is a power of two. How many digits does it have when k is 62? Which type in your language can hold it?",
+    "Start from 1 and multiply by 2 exactly k times in a 64-bit variable, or use the shift 1LL << k (C++) / 1L << k (Java). Never 1 << k: that shift is done in 32 bits."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(k) per question", "space": "O(1)", "summary": "Start from 1 and double k times in a 64-bit variable. At most 62 multiplications per question." },
+    { "name": "optimal", "time": "O(1) per question", "space": "O(1)", "summary": "2^k is one 64-bit shift: 1LL << k in C++ or 1L << k in Java, valid for 0 ≤ k ≤ 62." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "rumour-dry-run",
+      "kind": "dry-run",
+      "alt": "Two questions, k = 0 and k = 5. For k = 0 the count stays 1. For k = 5 the count goes 1, 2, 4, 8, 16, 32, and 1 and 32 are printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "2\n0\n5\n" },
+        "watch": ["k", "day", "count", "out"],
+        "steps": {
+          "start": { "caption": "New question: day {k}. Day 0 has count = {count} person.", "focus": { "layer": "vars", "at": "count" } },
+          "double": { "caption": "Day {day + 1}: count doubles to {count}.", "focus": { "layer": "vars", "at": "count" } },
+          "answer": { "caption": "Answer for day {k}: {out[-1]} people.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: one line per question." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["k", "day", "count"] },
+          { "id": "out", "layer": "array", "label": "answers so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Day 0 has 1 person and the count doubles daily. Count on day k, the largest k a 64-bit signed type allows, and the shift trap?",
+    "back": "Day k has 2^k people. 2^10 ≈ 10^3, so 2^62 ≈ 4.6·10^18 still fits in long long / long (max 2^63 − 1). Use 1LL << k (C++) or 1L << k (Java); 1 << k is a 32-bit shift and is wrong from k = 31."
+  },
+  "related": ["halving-steps", "jar-of-doubling-coins"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Double hoti afwaah",
+      "statement": "Day 0 par Shanti Nagar me theek 1 insaan ek afwaah jaanta hai. Uske baad har din, jo bhi afwaah jaanta hai wo theek 1 naye insaan ko batata hai, isliye jaanne walon ki ginti har din double hoti hai. Koi bhi afwaah bhoolta nahi.\n\nPanchayat ke paas `t` sawaal hain. Har sawaal ek din `k` deta hai. **Har sawaal ke liye print karo ki day `k` par kitne log afwaah jaante hain.**\n\nJawab bahut bada ho sakta hai: type chunne se pehle dekho wo kitna bada ho sakta hai.",
+      "input_format": "Pehli line me ek integer `t`, sawaalon ki ginti.\n\nAgli `t` lines me har line me ek integer `k`.",
+      "output_format": "`t` lines print karo. Line `i` me sawaal `i` ke day `k` par afwaah jaanne walon ki ginti.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `0 ≤ k ≤ 62`",
+      "statement_rules": {
+        "no_answer": "Har sawaal ka jawab hai.",
+        "multiple_answers": "Har sawaal ka theek ek jawab hai.",
+        "output_when_empty": "Kam se kam 1 sawaal hamesha hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "Day 0, 1, 2, 3 aur 4 ki ginti likho. Har din kis number se guna hota hai?",
+        "Day k ki ginti power of two hai. k = 62 par usme kitne digit hain? Tumhari bhasha ka kaunsa type use rakh sakta hai?",
+        "1 se shuru karo aur 64-bit variable me theek k baar 2 se guna karo, ya shift 1LL << k (C++) / 1L << k (Java) lo. 1 << k kabhi nahi: wo shift 32 bit me hota hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "1 se shuru karke 64-bit variable me k baar double karo. Har sawaal me zyada se zyada 62 guna." },
+        { "name": "optimal", "summary": "2^k ek 64-bit shift hai: C++ me 1LL << k, Java me 1L << k, 0 ≤ k ≤ 62 ke liye sahi." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Day 0 par wahi 1 insaan jisne shuru kiya. Day 5 par 2^5 = 32 log. Day 40 par 2^40 = 1099511627776 log, jo 32-bit int ki seema se bahut upar hai." },
+            { "explanation": "2^30 = 1073741824 abhi bhi 32-bit int me aata hai. 2^62 = 4611686018427387904 sabse bada jawab hai; iske liye 64-bit type chahiye." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "rumour-dry-run",
+          "alt": "Do sawaal, k = 0 aur k = 5. k = 0 par count 1 hi rehta hai. k = 5 par count 1, 2, 4, 8, 16, 32 hota hai, aur 1 aur 32 print hote hain.",
+          "data": {
+            "steps": {
+              "start": { "caption": "Naya sawaal: day {k}. Day 0 par count = {count} insaan." },
+              "double": { "caption": "Day {day + 1}: count double hokar {count}." },
+              "answer": { "caption": "Day {k} ka jawab: {out[-1]} log." }
+            },
+            "end": { "caption": "Print hua {join($out)}: har sawaal ki ek line." },
+            "view": [{ "id": "out", "label": "ab tak ke jawab" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Day 0 par 1 insaan, ginti roz double. Day k ki ginti, 64-bit signed type me sabse bada k, aur shift ka jaal?",
+        "back": "Day k par 2^k log. 2^10 ≈ 10^3, to 2^62 ≈ 4.6·10^18 abhi bhi long long / long me aata hai (max 2^63 − 1). 1LL << k (C++) ya 1L << k (Java) lo; 1 << k 32-bit shift hai aur k = 31 se galat hai."
+      }
+    }
+  }
+}

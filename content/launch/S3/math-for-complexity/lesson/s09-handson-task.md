@@ -1,0 +1,1 @@
+Read one integer `n` (1 ≤ n ≤ 10^6) and print how many times the inner step runs in the harmonic loop: for every `i` from 1 to `n`, the inner loop visits `j = i, 2i, 3i, …` while `j ≤ n`. For `n = 6` the answer is 14. Print one integer.
