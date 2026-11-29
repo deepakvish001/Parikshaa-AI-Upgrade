@@ -1,0 +1,213 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "class-photo-rows",
+  "version": 1,
+  "title": "Class photo rows",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "array-traversal"], "patterns": ["blocks-of-k", "running-max"], "extra": ["last-partial-block", "off-by-one"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school photo story, statement, tests, solutions and editorial; taking the maximum of each block of a list is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "A first taste of recursion, and the foundations revised", "position": 38 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has two integers `n` and `k`: the number of students and the row size.\n\nThe second line has `n` integers separated by single spaces: the heights of the students in line order, in centimetres.",
+  "output_format": "Print one line: the tallest height of row 1, row 2 and so on up to the last row, separated by single spaces.",
+  "constraints": "- `1 ≤ k ≤ n ≤ 10^5`\n- `90 ≤ height ≤ 200`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "k", "type": "int", "min": 1, "max": 100000, "note": "k is at most n" },
+    { "name": "height", "type": "int", "min": 90, "max": 200 }
+  ],
+  "statement_rules": {
+    "ties": "If several students in a row share the tallest height, that height is printed once for the row.",
+    "output_when_empty": "There is at least one student, so there is at least one row. The last row may have fewer than k students and is printed like the others; the line has (n + k - 1) / k numbers."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-drops-short-row.py" }, "expect": "WA", "why": "Counts the rows as n // k, so when n is not a multiple of k the last short row is never printed." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-misses-last-in-row.cpp" }, "expect": "WA", "why": "The inner loop stops at start + k - 1, so each row is checked as if it had k - 1 students and the last student of a full row is never compared." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-carry-max.java" }, "expect": "WA", "why": "Sets best to 0 once before all rows, so a row after a taller row prints the old maximum again." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "k", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "7 3\n150 162 158 149 171 140 155\n", "expected": "162 171 155\n", "explanation": "Row 1 is 150 162 158, row 2 is 149 171 140, and row 3 has only the 7th student, 155. Their tallest heights are 162, 171 and 155." },
+        { "input": "5 2\n120 135 140 128 133\n", "expected": "135 140 133\n", "explanation": "Rows of 2: 120 135, then 140 128, then 133 alone. In row 1 the tallest stands last. Row 3 prints 133, not the 140 of the row before." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n150\n", "note": "one student, one row" },
+        { "input": "2 1\n90 200\n", "note": "k = 1: every student is a row" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3 3\n200 200 200\n", "note": "k = n, all heights the largest" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 1], [102, 100000, 100000], [103, 100000, 7, "extremes"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4 4\n101 99 180 150\n", "note": "one row, the plain maximum" },
+        { "input": "6 2\n100 110 120 130 140 150\n", "note": "the tallest is last in every row" },
+        { "input": "7 3\n200 190 180 170 160 150 140\n", "note": "heights only go down: each row is shorter than the one before" },
+        { "input": "5 3\n130 120 140 125 135\n", "note": "a full row with its tallest last, then a short row" },
+        { "input": "5 5\n90 90 90 90 91\n", "note": "one row, the tallest is the very last student" },
+        { "input": "9 4\n150 150 150 150 150 150 150 150 150\n", "note": "all the same height, last row of one" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 10, 3], [2, 12, 4, "lastbig"], [3, 9, 2, "falling"], [4, 8, 8], [5, 11, 5, "extremes"], [6, 6, 1]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 3], [202, 100000, 1000, "lastbig"], [203, 99999, 10, "falling"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, 4, "lastbig"], [302, 99997, 100, "falling"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5 1\n200 90 200 90 200\n", "note": "k = 1 prints the whole line back" }
+      ],
+      "gen": "gen",
+      "args": [[401, 2000, 1, "extremes"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Row 1 starts at index 0, row 2 at index k, row 3 at index 2k. Can a loop jump straight from one row start to the next?",
+    "For start = 0, k, 2k, ... while start < n: take best = heights[start] and walk the rest of that row only, keeping the biggest. Start best again for every row.",
+    "The last row ends at min(start + k, n), not at start + k. With that, the short row is printed too, and the number of rows is (n + k - 1) / k."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · rows)", "space": "O(n)", "summary": "For each row number r, walk the whole line, collect the students with i // k == r and take their maximum. Correct, but with k = 1 it walks the line n times." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "Loop start = 0, k, 2k, ...; set best to the row's first height and compare the rest of the row up to min(start + k, n). Each student is seen once, and the last short row is handled by the min." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "class-photo-rows-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample with rows of 3: row 1 starts at 150 and grows to 162, row 2 starts at 149 and grows to 171, and the short row 3 has only 155, so 162 171 155 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["heights", "start", "j", "best", "result"],
+        "steps": {
+          "start": { "caption": "A new row starts at index {start}, so best starts at its first height, {best}.", "focus": { "layer": "vars", "at": "'best'" } },
+          "taller": { "caption": "Index {j} has height {heights[j]}, taller than before, so best = {best}.", "focus": { "layer": "vars", "at": "'best'" } },
+          "row": { "caption": "This row is done: its tallest is {best}. The answers so far are {join(result)}.", "focus": { "layer": "result", "at": "len(result) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "heights", "layer": "array", "label": "heights in line order", "value": "heights", "pointers": [{ "name": "start", "at": "start", "tone": "pen" }, { "name": "j", "at": "j", "tone": "ink", "steps": ["taller"] }] },
+          { "id": "vars", "layer": "vars", "names": ["start", "best"] },
+          { "id": "result", "layer": "array", "label": "tallest of each row", "value": "result" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A line of n values cut into blocks of k (the last block may be shorter): the maximum of each block. Which loop shape, and which three traps?",
+    "back": "for start = 0, k, 2k, ... < n: best = a[start], then compare a[start + 1 .. min(start + k, n) - 1]. O(n). Traps: n / k rows drops the short block, stopping the inner loop at start + k - 1, and not resetting best per block."
+  },
+  "related": ["exam-hall-seating", "monsoon-rain-days", "warehouse-grid-sweep"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Class photo ki rows",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me do integers `n` aur `k`: students ki ginti aur row ka size.\n\nDoosri line me `n` integers, single spaces ke saath: line ke kram me students ki heights, centimetre me.",
+      "output_format": "Ek line print karo: row 1, row 2 aur aage aakhri row tak ki sabse lambi height, single spaces ke saath.",
+      "constraints": "- `1 ≤ k ≤ n ≤ 10^5`\n- `90 ≤ height ≤ 200`",
+      "statement_rules": {
+        "ties": "Agar ek row me kai students ki sabse lambi height barabar ho, to us row ke liye wo height ek baar print hoti hai.",
+        "output_when_empty": "Kam se kam ek student hota hai, isliye kam se kam ek row hoti hai. Aakhri row me k se kam students ho sakte hain aur wo baaki rows ki tarah print hoti hai; line me (n + k - 1) / k numbers hote hain."
+      },
+      "hints": [
+        "Row 1 index 0 par shuru hoti hai, row 2 index k par, row 3 index 2k par. Kya ek loop seedhe ek row ke shuru se agli row ke shuru par kood sakta hai?",
+        "start = 0, k, 2k, ... ke liye jab tak start < n: best = heights[start] lo aur sirf usi row ke baaki students par chalo, sabse bada rakhte hue. Har row ke liye best dobara shuru karo.",
+        "Aakhri row min(start + k, n) par khatam hoti hai, start + k par nahi. Isse chhoti row bhi print hoti hai, aur rows ki ginti (n + k - 1) / k hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har row number r ke liye poori line par chalo, i // k == r wale students jamaa karo aur unka maximum lo. Sahi hai, par k = 1 par ye line par n baar chalta hai." },
+        { "name": "optimal", "summary": "start = 0, k, 2k, ... ka loop; best ko row ki pehli height rakho aur row ke baaki students ko min(start + k, n) tak milao. Har student ek baar dikhta hai, aur aakhri chhoti row min se sambhal jaati hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Row 1 150 162 158 hai, row 2 149 171 140 hai, aur row 3 me sirf 7th student, 155. Unki sabse lambi heights 162, 171 aur 155 hain." },
+            { "explanation": "2 ki rows: 120 135, phir 140 128, phir akela 133. Row 1 me sabse lamba aakhir me khada hai. Row 3 133 print karti hai, pichhli row ka 140 nahi." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "class-photo-rows-dry-run",
+          "alt": "3 ki rows ke saath pehla sample: row 1 150 se shuru hokar 162 tak badhti hai, row 2 149 se shuru hokar 171 tak, aur chhoti row 3 me sirf 155 hai, to 162 171 155 print hota hai.",
+          "data": {
+            "steps": {
+              "start": { "caption": "Index {start} par nayi row shuru hoti hai, to best uski pehli height {best} se shuru hota hai." },
+              "taller": { "caption": "Index {j} ki height {heights[j]} hai, pehle se lambi, to best = {best}." },
+              "row": { "caption": "Ye row poori hui: iski sabse lambi {best} hai. Ab tak ke jawab {join(result)} hain." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n values ki line k ke blocks me kaati gayi (aakhri block chhota ho sakta hai): har block ka maximum. Kaunsi loop shakal, aur kaunse teen jaal?",
+        "back": "start = 0, k, 2k, ... < n: best = a[start], phir a[start + 1 .. min(start + k, n) - 1] ko milao. O(n). Jaal: n / k rows chhota block chhod deta hai, andar wala loop start + k - 1 par rokna, aur har block me best reset na karna."
+      }
+    }
+  }
+}
