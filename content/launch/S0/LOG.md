@@ -1,5 +1,7 @@
 # S0 log (content lane C1)
 
+**Status (29 Nov 2026): S0 done.** 5 / 5 chapters, 32 / 32 problems, 34 MCQ. Validator on the stage bundle: 37 / 37 PASS (runner gates checked chapter by chapter). Parity: 0 errors.
+
 Branch `claude/learn-v2-content-s0s1`. Target: 5 chapters, 32 problems (all L0), 34 MCQ.
 
 ## Chapters
@@ -10,7 +12,7 @@ Branch `claude/learn-v2-content-s0s1`. Target: 5 chapters, 32 problems (all L0),
 | 2 | `what-is-a-program` | ✅ en + hi-Latn, ~1,970 words en, 9 MCQ, 3 worked examples (C++ + Java, runnable), authored dry-run (frames@1, checked against block 5/2), 2 hands-on (C++, Java) | 0 / 0 | PASS | 0 errors, 0 warnings | No problems by design |
 | 3 | `hello-world-in-studio` | ✅ en + hi-Latn, ~1,920 words en, 7 MCQ, 4 worked examples, frames@1 dry run (block 8/0), 2 hands-on | 12 / 12 (A 4, B 5, C 2, D 1) | PASS 13/13 (`--mutate`: 0 mutants, references have no mutable operators) | 0 errors, 0 warnings | Trace visuals have 3–4 steps (print problems are short; F2 hard min 3) |
 | 4 | `errors-are-friends` | ✅ en + hi-Latn, ~2,030 words en, 7 MCQ, 4 worked examples, frames@1 dry run, 2 hands-on (fix a WA bug) | 10 / 10 (A 3, B 5, C 1, D 1) | PASS 11/11 | 0 errors, 0 warnings | Fix-the-bug: starters compile and carry the bug (gate 7 needs a compiling starter, so no compile-error starters; CE is taught in the lesson and the quiz) |
-| 5 | `exact-output-format` | ⬜ | 0 / 10 | | | |
+| 5 | `exact-output-format` | ✅ en + hi-Latn, ~1,450 words en, 6 MCQ, 4 worked examples, frames@1 dry run, 2 hands-on | 10 / 10 (A 3, B 5, C 1, D 1) | PASS 11/11 | 0 errors, 0 warnings | Tabs are written `<TAB>` in prose; tests hold real tabs |
 
 ## For the coordinating session (claude/learn-v2)
 
@@ -30,6 +32,11 @@ Branch `claude/learn-v2-content-s0s1`. Target: 5 chapters, 32 problems (all L0),
 - Some stories use real place names (Indore, Bhopal, Kanpur, Jaipur, Prayagraj, Bina Junction, Sinnar). All shops, schools and people are made up.
 
 - `tiffin-share-zero-divide`: on the runner (`--runner` unsafe-none), the C and C++ starters that divide by 0 come back as **WA, not RE**, although locally they die of SIGFPE (`Floating point exception`, exit 136). The runner maps a signal to `runtime_error` (execute.ts `failure`), so the meter wrapper may lose the SIGFPE. Their `expect` is `FAIL` for now. **For the platform:** check how the runner reports SIGFPE. If learners see WA for a division by zero in C++, the lesson's line "C++ stops with Floating point exception" will confuse them in the Studio.
+
+- `date-three-formats` accepts only real calendar dates (29 February only in leap years); its validator checks this.
+- `receipt-box` and `ascii-house-sign` show the layout in the statement as a fenced block with placeholders. It is a format diagram, not an example.
+- `marks-on-one-line` gives the 3 marks one per line on purpose, so echoing the input does not pass.
+- `folder-path-print`: one JS wrong solution relies on `"\P"` meaning `P` (non-strict mode). If the judge ever runs JS in strict mode, it becomes RE instead of WA.
 
 ## Pictures needed
 

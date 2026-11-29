@@ -1,0 +1,5 @@
+- **C++ `endl` banaam `"\n"`:** dono line khatam karte hain, par `endl` har baar output flush bhi karta hai, jo bahut lines chhapte waqt dheema hai. `"\n"` use karo.
+- **Java `print` banaam `println`:** `println` newline jodta hai, `print` nahi. Inhe mila dena do lines ke chipakne ka aam kaaran hai.
+- **Java me numbers ke saath `+`:** `a + b` jodta hai, `a + " " + b` text ki tarah jodta hai. C++ ka `<<` kabhi jodta nahi; har tukda chhaapta hai.
+- **Java me bada output:** hazaaron lines ke liye `System.out.println` dheema hai. Stage S3 `PrintWriter` ke saath tez tareeka sikhata hai.
+- **Escape sequences** (`\n`, `\t`, `\"`, `\\`) dono bhashaon me same hain.

@@ -1,0 +1,5 @@
+- **C++ `endl` against `"\n"`:** both end the line, but `endl` also flushes the output each time, which is slow when you print many lines. Use `"\n"`.
+- **Java `print` against `println`:** `println` adds a newline, `print` does not. Mixing them up is a common source of two lines stuck together.
+- **Java `+` with numbers:** `a + b` adds, `a + " " + b` joins as text. C++ `<<` never adds; it prints each piece.
+- **Big output in Java:** for thousands of lines, `System.out.println` is slow. Stage S3 teaches a faster way with `PrintWriter`.
+- **Escape sequences** (`\n`, `\t`, `\"`, `\\`) are the same in both languages.

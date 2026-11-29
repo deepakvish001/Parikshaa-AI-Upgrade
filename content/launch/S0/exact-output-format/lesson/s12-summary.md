@@ -1,0 +1,6 @@
+- The judge compares text exactly. Ours forgives only spaces at line ends and newlines at the very end; print as if nothing is forgiven.
+- A space is a character. Put exactly one between values on a line unless the statement shows otherwise; no separator after the last value.
+- One newline after each line: `"\n"` in C++, `println` in Java. Blank lines only when asked.
+- Escape sequences: `\n` newline, `\t` tab, `\"` quote, `\\` backslash.
+- Java: `a + b` adds numbers; use `a + " " + b` to print both.
+- C++: prefer `"\n"` to `endl`.

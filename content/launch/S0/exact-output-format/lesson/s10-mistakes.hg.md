@@ -1,0 +1,6 @@
+- **"Lagbhag theek hai to chalega."** Judge ke liye "lagbhag" nahi hota. `Total : 5`, `total: 5` aur `Total:5` sab `Total: 5` se alag hain.
+- **Har value ke baad space chhapna.** Isse line ke aakhir me space reh jaata hai. Separators values ke **beech** chhapo.
+- **Tab ki jagah spaces, ya ulta.** Dikhte same hain aur alag characters hain.
+- **Ek `"\` kam.** Code me `"C:\data"` `C:\data` nahi chhaapta; `"C:\\data"` chahiye.
+- **Do numbers chhapne ke liye Java `println(a + b)`.** Ye unka jod chhaapta hai.
+- **"Saaf dikhne ke liye" extra khaali lines.** Output ke beech khaali line asli farq hai.
