@@ -1,4 +1,4 @@
-The same algorithm does not run at the same speed in every language.
+Speed depends on the language too.
 
 | Language | Speed of simple loops | Where the time goes |
 |---|---|---|

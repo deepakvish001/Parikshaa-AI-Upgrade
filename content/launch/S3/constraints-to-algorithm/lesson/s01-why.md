@@ -2,4 +2,4 @@ You code a correct idea, and the judge says **Time Limit Exceeded** on test 14. 
 
 In the last chapter you learned to count the work of code as a Big-O. Now turn it around. Put the largest n into the Big-O and you get a number of operations. Divide by 10^8 and you get seconds. If n is 10^5 and your idea is O(n²), that is 10^10 operations, about 100 seconds. The limit is 1 or 2 seconds. So you need a better idea, probably O(n log n), and you know it before you start.
 
-This chapter gives you the table that maps n to a complexity, shows what to do when a TLE comes anyway, and explains why the same idea can pass in C++ and fail in Java.
+This chapter gives you the table from n to a complexity, the steps to take on TLE, and the C++ and Java differences.

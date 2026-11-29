@@ -9,7 +9,7 @@ Algorithm dono bhashaon me same hai. Speed aur limits same nahi.
 | Tez output | `'\n'`, `endl` nahi | 1 `StringBuilder` ya `PrintWriter`, aakhir me print |
 | Numbers ki list | `vector<int>`: saadi values | `ArrayList<Integer>`: har number ke liye 1 object; `int[]` behtar |
 
-**C++:** C++ -O2 ke saath ~10^8 saade ops/sec. Isiliye constraint table isi par bani hai. Dhyan output ka rakho: `endl` har baar flush karta hai, aur `endl` ke saath 10^6 lines algorithm se zyada time le sakti hain.
+**C++:** C++ -O2 ke saath ~10^8 saade ops/sec. Isiliye constraint table isi par bani hai. Output par dhyan do: `endl` har baar flush karta hai, jo 10^6 lines ke liye dheema hai.
 
 **Java:** JIT warm-up aur boxing ka kharch. `ArrayList<Integer>` ka har `Integer` alag object hai, isliye 10^6 boxed numbers par loop `int[]` ke loop se kai guna dheema ho sakta hai. Hamare judge par Java ko ~2× TL milta hai, par Codeforces/ICPC par aksar same TL. Isliye Integer lists se bacho aur tez I/O rakho, 2× par bharosa nahi.
 

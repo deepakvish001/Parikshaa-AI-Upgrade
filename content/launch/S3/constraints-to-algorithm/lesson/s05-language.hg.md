@@ -1,4 +1,4 @@
-Ek hi algorithm har bhasha me ek hi speed se nahi chalta.
+Speed bhasha par bhi nirbhar hai.
 
 | Bhasha | Simple loops ki speed | Time kahan jaata hai |
 |---|---|---|

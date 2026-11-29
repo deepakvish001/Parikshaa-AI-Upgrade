@@ -1,4 +1,4 @@
-Division ko ulta karo aur competitive programming ki sabse kaam ki table mil jaati hai. Constraints se n padho, uski row dhoondho, aur pata chal jaata hai ki sabse dheemi kaunsi complexity lagbhag 1 second me phir bhi pass hogi.
+Division ko ulta karo aur ye table mil jaati hai. Apne n ki row dhoondho, aur pata chal jaata hai ki sabse dheemi kaunsi complexity lagbhag 1 second me phir bhi pass hogi.
 
 | Agar n itna tak hai | Nishana | Aam idea |
 |---|---|---|
@@ -14,7 +14,7 @@ Division ko ulta karo aur competitive programming ki sabse kaam ki table mil jaa
 
 **Limit ek ishaara bhi hai.** Agar n ≤ 2 · 10^5, to setter O(n²) ko rokna aur O(n log n) ko aane dena chahta hai. Agar n ≤ 18, to exponential solution ki ummeed hai.
 
-**Test cases par n ka jod.** Agar problem me t test cases hain aur likha hai "n ka jod 2 · 10^5 se zyada nahi", to apna kaam us jod par gino, har test par alag nahi. O(n log n) solution ka kul kharch lagbhag 2 · 10^5 · 18 hai, t kuch bhi ho. Par un kharchon par nazar rakho jo n par nirbhar nahi karte. Agar har test me 2 · 10^5 size ka poora array saaf karte ho aur t = 10^4 hai, to akele wahi 2 · 10^9 steps hain. Hal kiya udaharan 4 yahi dikhata hai.
+**Test cases par n ka jod.** Agar problem me t test cases hain aur likha hai "n ka jod 2 · 10^5 se zyada nahi", to apna kaam us jod par gino, har test par alag nahi. O(n log n) solution ka kul kharch lagbhag 2 · 10^5 · 18 hai, t kuch bhi ho. Par agar har test me 2 · 10^5 size ka poora array saaf karte ho aur t = 10^4 hai, to akele wahi 2 · 10^9 steps hain.
 
 **Memory limit bhi padho.** Aam limit 256 MB hoti hai. Ek `int` 4 bytes leta hai aur ek `long long` 8.
 

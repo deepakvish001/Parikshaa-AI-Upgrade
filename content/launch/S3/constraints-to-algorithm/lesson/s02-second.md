@@ -20,4 +20,4 @@ So a 1-second limit gives you a budget of about 10^8 operations, and a 2-second 
 
 So treat 10^8 as a guide: well below it is safe, close to it is risky.
 
-**Worked example 1 (C++ and Java).** For 7 cases the program works out the operation count, turns it into milliseconds, and gives a verdict: "fits" up to 10^8, "tight" up to 3 · 10^8, "too slow" above that. n² at n = 10^5 needs about 100 seconds. n³ at n = 500 is tight: 1.25 · 10^8 steps, fine in C++ when the inner loop is tiny.
+**Worked example 1 (C++ and Java).** For 7 cases the program works out the operation count, turns it into milliseconds, and gives a verdict: "fits" up to 10^8, "tight" up to 3 · 10^8, "too slow" above that. n³ at n = 500 is tight: 1.25 · 10^8 steps, fine in C++ when the inner loop is tiny.

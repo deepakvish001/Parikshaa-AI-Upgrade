@@ -20,4 +20,4 @@ To 1-second limit tumhe lagbhag 10^8 operations ka budget deti hai, aur 2-second
 
 To 10^8 ko guide samjho: usse kaafi neeche safe hai, uske paas risky.
 
-**Hal kiya udaharan 1 (C++ aur Java).** 7 cases ke liye program operations ki ginti nikalta hai, use milliseconds me badalta hai, aur faisla deta hai: 10^8 tak "fits", 3 · 10^8 tak "tight", usse upar "too slow". n = 10^5 par n² ko lagbhag 100 second chahiye. n = 500 par n³ tight hai: 1.25 · 10^8 steps, C++ me theek jab andar ka loop chhota sa ho.
+**Hal kiya udaharan 1 (C++ aur Java).** 7 cases ke liye program operations ki ginti nikalta hai, use milliseconds me badalta hai, aur faisla deta hai: 10^8 tak "fits", 3 · 10^8 tak "tight", usse upar "too slow". n = 500 par n³ tight hai: 1.25 · 10^8 steps, C++ me theek jab andar ka loop chhota sa ho.

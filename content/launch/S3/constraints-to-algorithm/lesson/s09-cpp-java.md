@@ -9,7 +9,7 @@ The algorithm is the same in both languages. The speed and the limits are not.
 | Fast output | `'\n'`, not `endl` | 1 `StringBuilder` or `PrintWriter`, printed at the end |
 | A list of numbers | `vector<int>`: plain values | `ArrayList<Integer>`: 1 object per number; prefer `int[]` |
 
-**C++:** C++ with -O2 does about 10^8 simple operations per second, which is why the constraint table is built on it. The cost to watch is output: `endl` flushes every time, and 10^6 lines with `endl` can take longer than the algorithm.
+**C++:** C++ with -O2 does about 10^8 simple operations per second, which is why the constraint table is built on it. Watch the output: `endl` flushes every time, which is slow for 10^6 lines.
 
 **Java:** the costs are JIT warm-up and boxing. Every `Integer` in an `ArrayList<Integer>` is a separate object, so a loop over 10^6 boxed numbers can be several times slower than over an `int[]`. On our judge Java gets about 2× the time limit, but on Codeforces and at ICPC it often gets the same limit as C++. So stay away from `Integer` lists in hot code, keep fast I/O, and do not count on the 2×.
 

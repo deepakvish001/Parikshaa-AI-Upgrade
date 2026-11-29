@@ -1,4 +1,4 @@
-Do the division in reverse and you get the most useful table in competitive programming. Read n from the constraints, find its row, and you know the slowest complexity that still passes in about 1 second.
+Do the division in reverse and you get this table. Find the row for your n, and you know the slowest complexity that still passes in about 1 second.
 
 | If n is up to | Aim for | Typical idea |
 |---|---|---|
@@ -14,7 +14,7 @@ Do the division in reverse and you get the most useful table in competitive prog
 
 **The limit is also a hint.** If n ≤ 2 · 10^5, the setter wants to stop O(n²) and allow O(n log n). If n ≤ 18, an exponential solution is expected.
 
-**The sum of n over test cases.** If a problem has t test cases and says "the sum of n does not exceed 2 · 10^5", count your work over that sum, not per test. An O(n log n) solution costs about 2 · 10^5 · 18 in total, whatever t is. But watch costs that do not depend on n. If you clear a full array of size 2 · 10^5 in every test and t = 10^4, that alone is 2 · 10^9 steps. Worked example 4 shows this.
+**The sum of n over test cases.** If a problem has t test cases and says "the sum of n does not exceed 2 · 10^5", count your work over that sum, not per test. An O(n log n) solution costs about 2 · 10^5 · 18 in total, whatever t is. But if you clear a full array of size 2 · 10^5 in every test and t = 10^4, that alone is 2 · 10^9 steps.
 
 **Read the memory limit too.** A common limit is 256 MB. An `int` takes 4 bytes and a `long long` takes 8.
 
