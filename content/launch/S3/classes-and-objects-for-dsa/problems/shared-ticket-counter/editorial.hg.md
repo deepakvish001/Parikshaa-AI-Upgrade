@@ -23,7 +23,7 @@ Output:
 4
 ```
 
-Counter 2 do 2 tickets bechta hai aur counter 1 ek 1. To `get 2` 2 print karta hai aur `total` 3. Counter 3 ne abhi tak kuch nahi becha, to `get 3` 0 print karta hai. Counter 3 ke ek ticket bechne ke baad total 4 hai.
+Counter 2 2 tickets bechta hai aur counter 1 sirf 1. To `get 2` 2 print karta hai aur `total` 3. Counter 3 ne abhi tak kuch nahi becha, to `get 3` 0 print karta hai. Counter 3 ke ek ticket bechne ke baad total 4 hai.
 
 ## Samasya samjho
 
@@ -61,7 +61,7 @@ Chalo kuch operations haath se karte hain.
 
 **Example 1:** upar wala sample → 2, 3, 0, 1, 4.
 
-**Kyun ye example?** Isme teeno 3 operations mile hue hain, aur ye ek aise counter (3) ke baare me poochhta hai jisne abhi kuch nahi becha. Ginti 0 se shuru honi chahiye, gayab nahi.
+**Kyun ye example?** Isme saare 3 operations mile hue hain, aur ye ek aise counter (3) ke baare me poochhta hai jisne abhi kuch nahi becha. Ginti 0 se shuru honi chahiye, gayab nahi.
 
 **Example 2:** ek counter: `total`, `inc 1`, `get 1`, `total` → 0, 1, 1.
 
