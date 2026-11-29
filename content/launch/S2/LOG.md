@@ -2,7 +2,7 @@
 
 ## Status (top; updated whenever the lane stops)
 
-- Chapters done: 3 of 21 (functions-basics, math-with-functions, dohraao-functions); lessons of chapters 28-37 (the whole arrays module) also written and PASS
+- Chapters done: 3 of 21 (functions-basics, math-with-functions, dohraao-functions); lessons of chapters 28-38 (the whole arrays module and characters-and-ascii) also written and PASS
 - Problems done: 55 of 313
 - Validator: see the chapter rows below
 - For the owner to review: see "Owner review" at the bottom
@@ -67,6 +67,7 @@
 | 36 | story-to-code | written, PASS | 0 / 14 | lesson PASS | |
 | 37 | dohraao-arrays | written, PASS | 0 / 15 | lesson PASS (from here the starter is only the skeleton) | |
 | 29 | scope-and-parameter-passing | written, PASS | 0 / 12 | lesson PASS (C++ and Java blocks have their own expected output where the languages differ, e.g. swap) | |
+| 38 | characters-and-ascii | written, PASS | 0 / 14 | lesson PASS (10 code blocks, 2 hands-on, 7 quiz) | |
 
 ## Pictures needed
 
