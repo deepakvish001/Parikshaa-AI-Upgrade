@@ -1,0 +1,5 @@
+- **Start:** C++ starts at `int main()`. Java starts at `public static void main(String[] args)` inside `public class Main`.
+- **Tools:** C++ needs `#include <iostream>` for `cin` and `cout`, and `using namespace std;` for the short names. Java's `System.out` is always there; our `In` class does the reading.
+- **Printing:** C++ joins pieces with `<<` and needs `"\n"` for a newline. Java joins text with `+` and `println` adds the newline; `print` does not.
+- **Semicolons:** both end every statement with `;`.
+- **One public class:** a Java file may have only one `public` class, and on our judge it is `Main`.

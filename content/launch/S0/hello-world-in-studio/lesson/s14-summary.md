@@ -1,0 +1,6 @@
+- C++ starts at `int main()`; Java at `main` inside `public class Main`. Code inside `{ }` runs top to bottom.
+- Every statement ends with `;`. Every `{` needs its `}`.
+- C++ prints with `cout << ... << "\n";`, Java with `System.out.println(...)`.
+- The starter already reads the input into variables. Use the variables, never the sample values, and do not delete the reading lines.
+- Run first (samples and one input of your own), then Submit.
+- Verdicts: **AC** all right, **WA** some output differs, **CE** a rule broken, **RE** crashed, **TLE** too slow.
