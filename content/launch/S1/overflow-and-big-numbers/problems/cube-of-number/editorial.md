@@ -87,7 +87,7 @@ PRINT cube
 
 ## Writing The Solution
 
-The work is 1 or 2 short lines. Check these before you submit:
+The work is 1 or 2 short lines. Write the chain so the very first multiply already sees a 64-bit value. C and Java work from left to right, so then every later multiply in the chain is 64-bit too. Check these before you submit:
 
 - Is `n` (or the first multiply) a `long long` (C, C++) or `long` (Java)?
 - Did I avoid `pow` and `Math.pow`?

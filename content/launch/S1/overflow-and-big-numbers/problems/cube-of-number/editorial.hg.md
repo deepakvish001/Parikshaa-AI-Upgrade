@@ -87,7 +87,7 @@ PRINT cube
 
 ## Code likho
 
-Kaam 1 ya 2 chhoti lines ka hai. Submit se pehle ye check karo:
+Kaam 1 ya 2 chhoti lines ka hai. Chain aise likho ki sabse pehla multiply hi 64-bit value dekhe. C aur Java left se right kaam karte hain, isliye tab chain ka har agla multiply bhi 64-bit hota hai. Submit se pehle ye check karo:
 
 - Kya `n` (ya pehla multiply) `long long` (C, C++) ya `long` (Java) hai?
 - Kya maine `pow` aur `Math.pow` se bacha?
