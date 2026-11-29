@@ -1,4 +1,4 @@
-3 more programs, each in C++ and Java. Each one counts its own steps, so you can check the Big-O against a real number instead of trusting it.
+3 more programs, each in C++ and Java, that count their own steps.
 
 **Worked example 3: loops that grow by multiplying.** For n = 10^3, 10^6 and 10^9 the program runs a doubling loop, a halving loop and a square-root loop (`i · i ≤ n`). The doubling and halving loops take 10, 20 and 30 steps: n grew 10^6 times, the steps only went up by 20. The square-root loop takes 31, 1000 and 31622 steps.
 

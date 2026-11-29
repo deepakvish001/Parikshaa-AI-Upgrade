@@ -1,4 +1,4 @@
-3 aur programs, har ek C++ aur Java me. Har program apne steps khud ginta hai, to tum Big-O par bharosa karne ki jagah use asli number se jaanch sakte ho.
+3 aur programs, har ek C++ aur Java me, jo apne steps khud ginte hain.
 
 **Hal kiya udaharan 3: guna karke badhne wale loops.** n = 10^3, 10^6 aur 10^9 ke liye program ek doubling loop, ek halving loop aur ek square-root loop (`i · i ≤ n`) chalata hai. Doubling aur halving loops 10, 20 aur 30 steps lete hain: n 10^6 guna bada hua, steps sirf 20 badhe. Square-root loop 31, 1000 aur 31622 steps leta hai.
 
