@@ -1,0 +1,212 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "nearest-to-target",
+  "version": 1,
+  "title": "Nearest to the target",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays"], "patterns": ["running-min", "two-variables", "single-pass"], "extra": ["tie-break", "overflow", "absolute-value"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Bengaluru robotics meet story, statement, tests, solutions and editorial; finding the value nearest to a target is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 58 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has two integers `n` and `t`: the number of robots and the target mark.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: where each robot stopped, in micrometres from the start line.",
+  "output_format": "Print one integer: the value `a_i` with the smallest `|a_i - t|`. If two different values have the same smallest gap, print the smaller value.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `-2·10^9 ≤ t ≤ 2·10^9`\n- `-2·10^9 ≤ a_i ≤ 2·10^9`\n- A gap can be as large as `4·10^9`, so it needs a 64-bit integer.",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "t", "type": "int", "min": -2000000000, "max": 2000000000 },
+    { "name": "a_i", "type": "int", "min": -2000000000, "max": 2000000000 }
+  ],
+  "statement_rules": {
+    "ties": "If two different values are equally close to t (one is t - d, the other t + d), print the smaller one, t - d. If the same value appears several times, it is printed once.",
+    "output_when_empty": "There is always at least 1 robot, so there is always an answer. With 1 robot, print its position."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-first-on-tie.cpp" }, "expect": "WA", "why": "Takes a new value only when its gap is strictly smaller, so on a tie it keeps the value seen first even when the later one is smaller." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-gap.java" }, "expect": "WA", "why": "Works out the gap |a[i] - t| in an int, so a gap bigger than 2147483647 wraps around, looks small, and a far value wins." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "t", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6 50\n38 75 59 62 41 90\n", "expected": "41\n", "explanation": "The gaps to 50 are 12, 25, 9, 12, 9 and 40. Both 59 and 41 are 9 away, so it is a tie, and the smaller position 41 wins even though 59 came first." },
+        { "input": "3 -2000000000\n2000000000 -1 0\n", "expected": "-1\n", "explanation": "The gaps are 4000000000, 1999999999 and 2000000000, so -1 is the nearest. The first gap is bigger than 2147483647, so the gaps need 64 bits." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 7\n7\n", "note": "one robot right on the mark" },
+        { "input": "1 -2000000000\n2000000000\n", "note": "one robot as far away as possible" },
+        { "input": "2 10\n12 8\n", "note": "a tie with the bigger value first: keeping the first prints 12" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2 2000000000\n-2000000000 2000000000\n", "note": "the target is the biggest value and one robot is on it" },
+        { "input": "2 0\n2000000000 -2000000000\n", "note": "a tie between the two extremes: print -2000000000" }
+      ],
+      "gen": "gen",
+      "args": [[101, 70000, -2000000000, 2000000000, 0], [102, 100000, -1000, 1000, 5]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4 7\n1 7 13 7\n", "note": "the target appears twice: gap 0" },
+        { "input": "3 4\n9 9 9\n", "note": "every value equal" },
+        { "input": "3 1000\n1 2 3\n", "note": "the target is past every value" },
+        { "input": "3 -1000\n1 2 3\n", "note": "the target is before every value" },
+        { "input": "3 0\n5 -5 6\n", "note": "a tie around 0 with the positive value first" },
+        { "input": "5 10\n12 8 12 8 11\n", "note": "ties at gap 2, then a closer value at gap 1" },
+        { "input": "2 -2000000000\n2000000000 147483647\n", "note": "the first gap wraps around in an int and looks smaller" },
+        { "input": "4 -3\n-1 -5 -1 -5\n", "note": "a tie between negative values, the bigger one first" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, -10, 10, 0], [2, 8, -100, 100, 7], [3, 10, -2000000000, 2000000000, 0], [4, 9, -2000000000, 2000000000, 3, "ties"], [5, 6, -2000000000, 2000000000, -2000000000, "far"], [6, 8, -20, 20, -4, "exact"], [7, 7, -5, 5, 2, "same"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 70000, -2000000000, 2000000000, 123456789], [202, 100000, -1000, 1000, 0], [203, 70000, -2000000000, 2000000000, -2000000000, "far"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 70000, -2000000000, 2000000000, 0, "ties"], [302, 70000, -2000000000, 2000000000, -2000000000, "far"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1 2000000000\n-2000000000\n", "note": "the smallest possible answer, as far as possible from the target" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Keep the best value so far and its gap to t. What are they after box 0?",
+    "Start with best = a[0] and bestGap = |a[0] - t|. For each i from 1, work out gap = |a[i] - t|. The new value wins if gap < bestGap, or if gap == bestGap and a[i] < best.",
+    "A gap can reach 4000000000, so make t, the array, gap and bestGap long long in C++ and long in Java. Change best and bestGap together, inside the same if."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(n)", "summary": "Work out every gap into a list, find the smallest gap, then take the smallest value with that gap. Correct, but it walks the data three times and stores all the gaps." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1)", "summary": "One walk keeping best and its 64-bit bestGap: a value wins on a smaller gap, or on an equal gap with a smaller value. Each value is looked at once." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "nearest-to-target-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample with target 50: the best starts at 38 with gap 12, becomes 59 with gap 9, and then 41 takes over on the tie at gap 9 because it is smaller.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "t", "i", "gap", "best", "best_gap"],
+        "steps": {
+          "look": { "caption": "Box {i} holds {a[i]}, {gap} away from {t}. The best so far is {best}, {best_gap} away.", "focus": { "layer": "a", "at": "i" } },
+          "closer": { "caption": "{a[i]} wins: the best is now {best} with gap {best_gap}.", "focus": { "layer": "a", "at": "i" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (stop positions)", "value": "a", "pointers": [{ "name": "i", "at": "i", "tone": "pen" }] },
+          { "id": "vars", "layer": "vars", "names": ["t", "i", "gap", "best", "best_gap"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "The value closest to t, the smaller one on a tie: which two variables do you keep, what is the full test for a new winner, and what type holds the gap?",
+    "back": "best = a[0], bestGap = |a[0] - t|; for i from 1: gap = |a[i] - t|; if gap < bestGap or (gap == bestGap and a[i] < best), update both. O(n) time, O(1) extra. Gaps reach 4·10^9: long long / long. Traps: strict < only (keeps the first on a tie), int gap."
+  },
+  "related": ["find-the-ticket", "coldest-and-hottest", "second-lowest-price"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Target ke sabse paas",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me do integers `n` aur `t`: robots ki ginti aur target mark.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: har robot kahan ruka, start line se micrometres me.",
+      "output_format": "Ek integer print karo: wo value `a_i` jiska `|a_i - t|` sabse chhota hai. Agar do alag values ka sabse chhota gap barabar ho, to chhoti value print karo.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `-2·10^9 ≤ t ≤ 2·10^9`\n- `-2·10^9 ≤ a_i ≤ 2·10^9`\n- Ek gap `4·10^9` tak ho sakta hai, isliye 64-bit integer chahiye.",
+      "statement_rules": {
+        "ties": "Agar do alag values t se barabar door hon (ek t - d, doosri t + d), to chhoti wali, t - d, print karo. Agar ek hi value kai baar aaye, to wo ek baar print hoti hai.",
+        "output_when_empty": "Hamesha kam se kam 1 robot hota hai, isliye jawab hamesha hota hai. 1 robot ho to uski position print karo."
+      },
+      "hints": [
+        "Ab tak ki best value aur t se uska gap rakho. Box 0 ke baad inki value kya hai?",
+        "best = a[0] aur bestGap = |a[0] - t| se shuru karo. Har i ke liye 1 se, gap = |a[i] - t| nikaalo. Nayi value jeetti hai agar gap < bestGap, ya agar gap == bestGap aur a[i] < best.",
+        "Gap 4000000000 tak ja sakta hai, isliye t, array, gap aur bestGap ko C++ me long long aur Java me long banao. best aur bestGap ko saath me, ek hi if ke andar badlo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har gap ek list me nikaalo, sabse chhota gap dhoondho, phir us gap wali sabse chhoti value lo. Sahi hai, par ye data par teen baar chalta hai aur saare gaps store karta hai." },
+        { "name": "optimal", "summary": "Ek walk jo best aur uska 64-bit bestGap rakhta hai: value chhote gap par jeetti hai, ya barabar gap par chhoti value hone se. Har value ek baar dekhi jaati hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "50 se gaps 12, 25, 9, 12, 9 aur 40 hain. 59 aur 41 dono 9 door hain, to ye tie hai, aur chhoti position 41 jeetti hai, bhale hi 59 pehle aaya." },
+            { "explanation": "Gaps 4000000000, 1999999999 aur 2000000000 hain, isliye -1 sabse paas hai. Pehla gap 2147483647 se bada hai, isliye gaps ko 64 bits chahiye." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "nearest-to-target-dry-run",
+          "alt": "Target 50 ke saath pehla sample: best 38 aur gap 12 se shuru hota hai, 59 aur gap 9 banta hai, aur phir gap 9 ke tie par 41 aage aa jaata hai kyunki wo chhota hai.",
+          "data": {
+            "steps": {
+              "look": { "caption": "Box {i} me {a[i]} hai, {t} se {gap} door. Ab tak best {best} hai, {best_gap} door." },
+              "closer": { "caption": "{a[i]} jeetta hai: ab best {best} hai, gap {best_gap} ke saath." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "t ke sabse paas wali value, tie par chhoti: kaunse do variables rakhoge, naye winner ka poora test kya hai, aur gap kis type me rahega?",
+        "back": "best = a[0], bestGap = |a[0] - t|; i ke liye 1 se: gap = |a[i] - t|; agar gap < bestGap ya (gap == bestGap aur a[i] < best), to dono update karo. O(n) time, O(1) extra. Gaps 4·10^9 tak: long long / long. Jaal: sirf strict < (tie par pehli rakhta hai), int gap."
+      }
+    }
+  }
+}

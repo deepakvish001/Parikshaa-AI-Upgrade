@@ -1,0 +1,205 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sum-at-even-positions",
+  "version": 1,
+  "title": "Sum at even positions",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays"], "patterns": ["array-sum", "step-loop", "single-pass"], "extra": ["overflow", "off-by-one", "one-based-positions"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Chennai tiffin service story, statement, tests, solutions and editorial; adding every second value of an array is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 57 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of orders.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the result of each order in paise, order 1 first.",
+  "output_format": "Print one integer: `a_2 + a_4 + a_6 + ...`, the sum of the values at even positions (counting from 1).",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `-10^9 ≤ a_i ≤ 10^9`\n- The sum can be as large as `5·10^13` or as small as `-5·10^13`, so it needs a 64-bit integer.",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": -1000000000, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least 1 order. With only 1 order there are no even positions, so the sum is 0 and you print 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-odd-boxes.py" }, "expect": "WA", "why": "Reads \"even positions\" as even box numbers and adds boxes 0, 2, 4, ..., which are positions 1, 3, 5, ...." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-total.java" }, "expect": "WA", "why": "Keeps the total in an int, so once the sum passes 2147483647 or goes below -2147483648 it wraps around and prints a wrong number." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "10\n500 -200 300 800 -100 400 900 -350 250 600\n", "expected": "1250\n", "explanation": "Positions 2, 4, 6, 8 and 10 hold -200, 800, 400, -350 and 600, and -200 + 800 + 400 - 350 + 600 = 1250. The other five orders are Ravi's and are not added." },
+        { "input": "6\n1000000000 1000000000 1000000000 1000000000 1000000000 1000000000\n", "expected": "3000000000\n", "explanation": "Positions 2, 4 and 6 each hold 1000000000, so the sum is 3000000000. That is bigger than 2147483647, the largest 32-bit int, so the total needs 64 bits." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n77\n", "note": "one order: no even position, answer 0" },
+        { "input": "2\n5 -9\n", "note": "two orders: only position 2 counts" },
+        { "input": "1\n-1000000000\n", "note": "one order with the biggest refund: still 0" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n-1000000000 -1000000000\n", "note": "two orders with the biggest refund" }
+      ],
+      "gen": "gen",
+      "args": [[101, 75000, -1000000000, 1000000000], [102, 75000, 1000000000, 1000000000, "same"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n3 3 3 3\n", "note": "every value equal" },
+        { "input": "5\n1 2 3 4 5\n", "note": "odd n: the last box is position 5 and is not added" },
+        { "input": "6\n-1 -2 -3 -4 -5 -6\n", "note": "only refunds: a negative answer" },
+        { "input": "4\n1000000000 0 1000000000 0\n", "note": "big values only at odd positions: the answer is 0" },
+        { "input": "4\n0 1000000000 0 1000000000\n", "note": "big values only at even positions" },
+        { "input": "6\n0 1000000000 0 1000000000 0 147483648\n", "note": "sum is exactly 2147483648, one more than an int can hold" },
+        { "input": "6\n0 -1000000000 0 -1000000000 0 -147483649\n", "note": "sum is exactly -2147483649, one less than an int can hold" },
+        { "input": "3\n7 -7 7\n", "note": "the only even position holds a refund" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, -10, 10], [2, 8, -1000, 1000], [3, 10, -1000000000, 1000000000], [4, 9, -50, 50, "negative"], [5, 7, -100, 100, "split"], [6, 10, -1000000000, 1000000000, "bigeven"], [7, 6, -5, 5, "same"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 75000, -1000000000, 1000000000], [202, 100000, -1000, 1000], [203, 75000, -1000000000, -1, "negative"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 75000, -1000000000, 1000000000, "bigeven"], [302, 75000, -1000000000, 1000000000, "split"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 70000, -1000000000, -1000000000, "same"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Write a tiny table: position 1 is box 0, position 2 is box 1. Which boxes hold positions 2, 4, 6, ...?",
+    "Positions 2, 4, 6, ... are boxes 1, 3, 5, .... Start the loop at i = 1 and jump with i += 2 while i < n, adding a[i] to a total that starts at 0.",
+    "Make the total long long in C++ and long in Java: 50000 even positions of 1000000000 add up to 5·10^13. With n = 1 the loop does not run and the answer is 0."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(1)", "summary": "Count positions from 1 to n the human way and add the order in box pos - 1 when pos is even. Correct, but it visits every order and mixes positions with box numbers." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1)", "summary": "A loop that starts at box 1 and jumps by 2, adding a[i] to a 64-bit total. It visits only the boxes it needs." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "sum-at-even-positions-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: i visits boxes 1, 3, 5, 7 and 9, which are positions 2, 4, 6, 8 and 10, and the total moves -200, 600, 1000, 650, 1250.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "i", "total"],
+        "steps": {
+          "add": { "caption": "Box {i} is position {i + 1}, an even position. It adds {a[i]}, so the total is now {total}.", "focus": { "layer": "a", "at": "i" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (result of each order)", "value": "a", "pointers": [{ "name": "i", "at": "i", "tone": "pen" }] },
+          { "id": "vars", "layer": "vars", "names": ["i", "total"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sum of the values at 1-based even positions (2nd, 4th, ...): which box does the loop start at, how does it move, and what type holds the sum?",
+    "back": "Position p is box p - 1, so the loop is for (i = 1; i < n; i += 2) total += a[i], with total = 0. O(n) time, O(1) extra. Use long long / long: the sum can reach 5·10^13. Traps: starting at box 0 (odd positions) and an int total."
+  },
+  "related": ["sum-of-sales", "even-odd-count", "count-in-range"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Even positions ka sum",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: orders ki ginti.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: har order ka result paise me, order 1 pehle.",
+      "output_format": "Ek integer print karo: `a_2 + a_4 + a_6 + ...`, even positions (1 se ginkar) ki values ka sum.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `-10^9 ≤ a_i ≤ 10^9`\n- Sum `5·10^13` jitna bada ya `-5·10^13` jitna chhota ho sakta hai, isliye 64-bit integer chahiye.",
+      "statement_rules": {
+        "output_when_empty": "Hamesha kam se kam 1 order hota hai. Sirf 1 order ho to koi even position nahi hoti, isliye sum 0 hai aur 0 print karo."
+      },
+      "hints": [
+        "Ek chhoti table likho: position 1 box 0 hai, position 2 box 1. Positions 2, 4, 6, ... kaunse boxes me hain?",
+        "Positions 2, 4, 6, ... boxes 1, 3, 5, ... hain. Loop i = 1 se shuru karo aur jab tak i < n hai i += 2 se koodo, a[i] ko ek total me jodte hue jo 0 se shuru ho.",
+        "Total ko C++ me long long aur Java me long banao: 1000000000 ki 50000 even positions 5·10^13 ban jaati hain. n = 1 par loop nahi chalta aur jawab 0 hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Positions ko insaani tareeke se 1 se n tak gino aur jab pos even ho to box pos - 1 ka order jodo. Sahi hai, par ye har order dekhta hai aur positions ko box numbers se mila deta hai." },
+        { "name": "optimal", "summary": "Ek loop jo box 1 se shuru hota hai aur 2 se koodta hai, a[i] ko 64-bit total me jodte hue. Ye sirf zaroori boxes dekhta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Positions 2, 4, 6, 8 aur 10 par -200, 800, 400, -350 aur 600 hain, aur -200 + 800 + 400 - 350 + 600 = 1250. Baaki paanch orders Ravi ke hain aur nahi jude." },
+            { "explanation": "Positions 2, 4 aur 6 me se har ek par 1000000000 hai, isliye sum 3000000000 hai. Ye 2147483647 se bada hai, jo sabse bada 32-bit int hai, isliye total ko 64 bits chahiye." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "sum-at-even-positions-dry-run",
+          "alt": "Pehla sample: i boxes 1, 3, 5, 7 aur 9 par jaata hai, jo positions 2, 4, 6, 8 aur 10 hain, aur total -200, 600, 1000, 650, 1250 banta jaata hai.",
+          "data": {
+            "steps": {
+              "add": { "caption": "Box {i} position {i + 1} hai, ek even position. Isme {a[i]} judta hai, to ab total {total} hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "1-based even positions (2nd, 4th, ...) ki values ka sum: loop kaunse box se shuru hoga, kaise aage badhega, aur sum kis type me rahega?",
+        "back": "Position p box p - 1 hai, isliye loop for (i = 1; i < n; i += 2) total += a[i] hai, total = 0 ke saath. O(n) time, O(1) extra. long long / long lo: sum 5·10^13 tak ja sakta hai. Jaal: box 0 se shuru karna (odd positions) aur int total."
+      }
+    }
+  }
+}

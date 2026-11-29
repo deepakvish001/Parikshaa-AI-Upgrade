@@ -1,0 +1,210 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "biggest-jump",
+  "version": 1,
+  "title": "Biggest jump",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays"], "patterns": ["running-max", "neighbours", "single-pass"], "extra": ["overflow", "absolute-value"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own test rig story, statement, tests, solutions and editorial; the largest difference between neighbours is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 55 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of readings.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the positions in micrometres, in time order.",
+  "output_format": "Print one integer: the biggest value of `|a_i - a_(i-1)|` over all `i` from 2 to `n`.",
+  "constraints": "- `2 ≤ n ≤ 10^5`\n- `-2·10^9 ≤ a_i ≤ 2·10^9`\n- A jump can be as large as `4·10^9`, so it needs a 64-bit integer.",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 2, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": -2000000000, "max": 2000000000 }
+  ],
+  "statement_rules": {
+    "ties": "If several jumps share the biggest size, print that size once. A jump up and a jump down of the same size are equal.",
+    "output_when_empty": "There are always at least 2 readings, so there is always at least one jump. If all the readings are equal, every jump is 0 and you print 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-difference.java" }, "expect": "WA", "why": "Works out a[i] - a[i - 1] in an int, so a jump bigger than 2147483647 wraps around and its size comes out wrong." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-no-abs.py" }, "expect": "WA", "why": "Forgets to take the size of a[i] - a[i - 1], so every drop is negative and only the rises are compared." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n120 -340 -300 500 480 -1000\n", "expected": "1480\n", "explanation": "The jumps are 460, 40, 800, 20 and 1480. The biggest is the drop from 480 to -1000, and a drop counts as much as a rise." },
+        { "input": "3\n-2000000000 2000000000 0\n", "expected": "4000000000\n", "explanation": "From -2000000000 to 2000000000 is a jump of 4000000000, and from 2000000000 to 0 is 2000000000. The first one is bigger than 2147483647, so it needs 64 bits." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n9 9\n", "note": "two equal readings: the only jump is 0" },
+        { "input": "2\n7 3\n", "note": "one drop: forgetting the size prints 0" },
+        { "input": "2\n-5 5\n", "note": "one rise across the zero mark" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n2000000000 -2000000000\n", "note": "the biggest possible jump, as a drop" },
+        { "input": "2\n-2000000000 -2000000000\n", "note": "both readings at the lowest value" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, -1000, 1000], [102, 70000, -2000000000, 2000000000, "extreme"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n3 3 3 3\n", "note": "every jump is 0" },
+        { "input": "5\n1 2 4 8 16\n", "note": "only rises" },
+        { "input": "5\n16 8 4 2 1\n", "note": "only drops: forgetting the size prints 0" },
+        { "input": "2\n-147483647 2000000000\n", "note": "a jump of exactly 2147483647, the last value an int can hold" },
+        { "input": "2\n2000000000 -147483648\n", "note": "a jump of exactly 2147483648, one more than an int can hold" },
+        { "input": "6\n0 10 0 10 0 -11\n", "note": "the biggest jump is a drop at the very end" },
+        { "input": "3\n-2000000000 0 2000000000\n", "note": "two jumps of 2000000000: big, but each fits in an int" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, -10, 10], [2, 8, -1000, 1000], [3, 10, -2000000000, 2000000000], [4, 6, 0, 100, "falling"], [5, 7, -50, 50, "rising"], [6, 9, -2000000000, 2000000000, "extreme"], [7, 10, -100, 100, "bigdrop"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 70000, -2000000000, 2000000000], [202, 100000, -1000000, 1000000, "falling"], [203, 100000, -1000, 1000, "bigdrop"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 70000, -2000000000, 2000000000, "extreme"], [302, 70000, -2000000000, 2000000000, "bigdrop"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n-2000000000 2000000000\n", "note": "the biggest possible answer, 4000000000" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "With n readings there are n - 1 jumps, one for each pair of neighbours. Which i gives the first pair?",
+    "Walk i from 1 to n - 1 and make d = a[i] - a[i - 1]. If d is negative, flip its sign. Keep the biggest d in best, which can start at 0 because no jump is negative.",
+    "A reading fits in an int, but d can reach 4000000000. Make the array, d and best long long in C++ and long in Java, so the subtraction itself is done in 64 bits."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(n)", "summary": "Write the size of every neighbour change into a list, then take the biggest. Correct, but it stores n - 1 jumps only to pick one." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1)", "summary": "One walk from i = 1 with a 64-bit best starting at 0: d = |a[i] - a[i - 1]|, and best = d when d > best. Each jump is made once and thrown away." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "biggest-jump-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one step per pair of neighbours: the jumps are 460, 40, 800, 20 and 1480, and best grows 460, 800, 1480.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "i", "d", "best"],
+        "steps": {
+          "jump": { "caption": "From {a[i - 1]} to {a[i]} is a jump of {d}. The best so far is {best}.", "focus": { "layer": "a", "at": "i" }, "compare": [{ "layer": "a", "at": "i - 1" }] },
+          "record": { "caption": "{d} is the new biggest jump, so best = {best}.", "focus": { "layer": "a", "at": "i" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (positions in time order)", "value": "a", "pointers": [{ "name": "i", "at": "i", "tone": "pen" }] },
+          { "id": "vars", "layer": "vars", "names": ["i", "d", "best"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Biggest |a[i] - a[i - 1]| when every a[i] fits in an int: where does the loop start, how do you start best, and what type holds the jump?",
+    "back": "best = 0 (no jump is negative), then for i from 1: d = a[i] - a[i - 1], flip it if negative, keep it if d > best. O(n) time, O(1) extra. A jump can reach 4·10^9, so use long long / long. Traps: no abs (only rises), int subtraction."
+  },
+  "related": ["coldest-and-hottest", "hottest-day-index", "profit-and-loss-days"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse bada jump",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: readings ki ginti.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: positions micrometres me, samay ke kram me.",
+      "output_format": "Ek integer print karo: `i` ke liye 2 se `n` tak `|a_i - a_(i-1)|` ki sabse badi value.",
+      "constraints": "- `2 ≤ n ≤ 10^5`\n- `-2·10^9 ≤ a_i ≤ 2·10^9`\n- Ek jump `4·10^9` tak ho sakta hai, isliye 64-bit integer chahiye.",
+      "statement_rules": {
+        "ties": "Agar kai jumps ka size sabse bada ho, to wo size ek baar print karo. Same size ka upar ka jump aur neeche ka jump barabar hain.",
+        "output_when_empty": "Hamesha kam se kam 2 readings hoti hain, isliye hamesha kam se kam ek jump hota hai. Agar saari readings barabar hain, to har jump 0 hai aur 0 print karo."
+      },
+      "hints": [
+        "n readings me n - 1 jumps hote hain, padosiyon ki har jodi ka ek. Kaunsa i pehli jodi deta hai?",
+        "i ko 1 se n - 1 tak chalao aur d = a[i] - a[i - 1] banao. Agar d negative hai, to uska sign palto. Sabse bada d best me rakho, jo 0 se shuru ho sakta hai kyunki koi jump negative nahi hota.",
+        "Reading int me aa jaati hai, par d 4000000000 tak ja sakta hai. C++ me array, d aur best ko long long aur Java me long banao, taaki subtraction khud 64 bits me ho."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har padosi badlaav ka size ek list me likho, phir sabse bada lo. Sahi hai, par ye sirf ek chunne ke liye n - 1 jumps store karta hai." },
+        { "name": "optimal", "summary": "i = 1 se ek walk, 64-bit best ke saath jo 0 se shuru ho: d = |a[i] - a[i - 1]|, aur jab d > best ho to best = d. Har jump ek baar banta hai aur phenk diya jaata hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Jumps 460, 40, 800, 20 aur 1480 hain. Sabse bada 480 se -1000 tak ki giraavat hai, aur giraavat utni hi ginti hai jitna rise." },
+            { "explanation": "-2000000000 se 2000000000 tak 4000000000 ka jump hai, aur 2000000000 se 0 tak 2000000000 ka. Pehla 2147483647 se bada hai, isliye use 64 bits chahiye." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "biggest-jump-dry-run",
+          "alt": "Pehla sample, padosiyon ki har jodi ka ek kadam: jumps 460, 40, 800, 20 aur 1480 hain, aur best 460, 800, 1480 banta jaata hai.",
+          "data": {
+            "steps": {
+              "jump": { "caption": "{a[i - 1]} se {a[i]} tak {d} ka jump hai. Ab tak best {best} hai." },
+              "record": { "caption": "{d} naya sabse bada jump hai, isliye best = {best}." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Sabse bada |a[i] - a[i - 1]| jab har a[i] int me aata ho: loop kahan se shuru hoga, best kaise shuru karoge, aur jump kis type me rahega?",
+        "back": "best = 0 (koi jump negative nahi), phir i ke liye 1 se: d = a[i] - a[i - 1], negative ho to palto, d > best ho to rakho. O(n) time, O(1) extra. Jump 4·10^9 tak ja sakta hai, isliye long long / long lo. Jaal: abs nahi (sirf rises), int subtraction."
+      }
+    }
+  }
+}
