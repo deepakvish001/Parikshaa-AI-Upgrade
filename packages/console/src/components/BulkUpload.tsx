@@ -37,6 +37,13 @@ const GATE_WORDS: Record<string, string> = {
   solver: "Answer solver",
   code: "Code example",
   "hands-on": "Hands-on task",
+  // Gates the launch plan adds (docs/learn/launch/PLAN.md D16): the language rules L1–L15, the dry-run visual
+  // (gate 12), pictures (gate 13, at intake), the time-limit rule and the mutation gate (gate 10).
+  language: "Language",
+  visual: "Dry-run visual",
+  media: "Pictures",
+  "time-limit": "Time limit",
+  mutation: "Mutation test",
   runner: "Code runner",
   store: "Saving",
   internal: "The check itself",
