@@ -1,0 +1,211 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cheapest-in-the-cart",
+  "version": 1,
+  "title": "Cheapest in the cart",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["structs-and-classes", "arrays"], "patterns": ["record-type", "index-of-best"], "extra": ["ties", "min-start-value", "null-objects"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Diwali shopping story, statement, tests, solutions and editorial; finding the smallest record in a list is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 32 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of items in the cart.\n\nEach of the next `n` lines has a name and an integer `price`, separated by one space: one item, in the order it was added to the cart.",
+  "output_format": "Print one line: the name and the price of the cheapest item, separated by one space.",
+  "constraints": "- `1 ≤ n ≤ 2·10^4`\n- `1 ≤ price ≤ 10^9`\n- Each name has 1 to 20 English letters (`A`–`Z`, `a`–`z`) and no spaces.",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 20000 },
+    { "name": "price", "type": "int", "min": 1, "max": 1000000000 },
+    { "name": "name", "type": "string", "min": 1, "max": 20 }
+  ],
+  "statement_rules": {
+    "ties": "If two or more items share the lowest price, print the one that comes first in the input.",
+    "output_when_empty": "The cart always has at least 1 item, so there is always a cheapest item. With 1 item, print that item."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-min-at-zero.cpp" }, "expect": "WA", "why": "Starts the lowest price at 0; every price is at least 1, so nothing is ever lower and it prints the first item's name with price 0." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-forgets-new.java" }, "expect": "RE", "why": "new Item[n] only makes n null slots; it never writes cart[i] = new Item(...), so cart[i].name = ... throws NullPointerException." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-last-on-tie.py" }, "expect": "WA", "why": "Moves best when cart[i].price <= cart[best].price, so on a tie for the lowest price it ends on the last tied item instead of the first." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\nAtta 320\nGhee 540\nRice 95\nSugar 48\nDal 130\nSalt 48\n", "expected": "Sugar 48\n", "explanation": "The lowest price is 48. Sugar and Salt both cost 48, and Sugar comes first in the cart, so Sugar is printed." },
+        { "input": "3\nPressureCooker 1000000000\nTawa 999999999\nKadhai 1000000000\n", "expected": "Tawa 999999999\n", "explanation": "Prices can be very big. The tawa is 1 rupee cheaper than the other two, so it is the cheapest item." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nChai 1\n", "note": "one item at the lowest price" },
+        { "input": "2\nDiya 15\nRangoli 15\n", "note": "two items tie: the first one wins" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\nA 1000000000\nB 1\nC 1\n", "note": "one-letter names, biggest and smallest prices, tie at 1" }
+      ],
+      "gen": "gen",
+      "args": [[101, 20000, 1, 1000000000], [102, 20000, 1, 1000000000, "long"], [103, 20000, 1000000000, 1000000000, "same"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\nKaju 450\nBadam 600\nPista 900\n", "note": "the cheapest item is the first one" },
+        { "input": "3\nSoap 40\nBread 35\nEggs 7\n", "note": "the cheapest item is the last one" },
+        { "input": "4\nPapad 20\nAchaar 20\nPoha 20\nRava 20\n", "note": "every item has the same price: the first one wins" },
+        { "input": "5\nMaida 50\nBesan 30\nJeera 30\nHaldi 30\nSaunf 80\n", "note": "three items tie for the lowest price in the middle" },
+        { "input": "2\nMithai 999999999\nKishmish 1000000000\n", "note": "two big prices, one rupee apart" },
+        { "input": "3\nAbcdefghijklmnopqrst 7\nZ 7\nMnop 8\n", "note": "a 20-letter name ties with a 1-letter name" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 1, 100], [2, 8, 1, 10, "ties"], [3, 6, 1, 1000, "lastcheap"], [4, 10, 1, 1000000000, "firstcheap"], [5, 7, 30, 40, "tielow"], [6, 9, 1, 1000000000]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 20000, 1, 1000000000], [202, 20000, 1, 1000000000, "tielow"], [203, 19999, 2, 1000000000, "lastcheap"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 20000, 1, 100, "ties"], [302, 20000, 1, 1000000000, "firstcheap"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\nAbcdefghijklmnopqrst 1000000000\nB 1000000000\n", "note": "the longest name with the biggest price" },
+        { "input": "1\nQ 1\n", "note": "the shortest possible output" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "You need the name and the price of one item. Which single number tells you which item it is?",
+    "Do not start the lowest price at 0: no price is below it. Start from a real item instead: best = 0, the index of the first item.",
+    "Walk i from 1 to n - 1. If cart[i].price < cart[best].price, set best = i. Strict < keeps the first item on a tie. Return best."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(n)", "summary": "The first pass finds the lowest price. The second pass walks the cart again and stops at the first item with that price. Correct, but it reads the list twice." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1) extra", "summary": "One pass that keeps the index best of the cheapest record so far, starting at the first item, never at price 0. Move it only when cart[i].price < cart[best].price, so the first item stays on a tie." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "cheapest-cart-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one step per item: best starts at 0 (Atta, 320), moves to 2 for Rice at 95, then to 3 for Sugar at 48, and stays at 3 when Salt ties at 48, so Sugar 48 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["i", "cur", "best", "best_price", "b"],
+        "steps": {
+          "check": { "caption": "cart[{i}] costs {cur}. The cheapest so far is cart[{best}] at {best_price}.", "focus": { "layer": "vars", "at": "'cur'" } },
+          "move": { "caption": "{cur} is strictly lower, so best moves to {best}.", "focus": { "layer": "vars", "at": "'best'" } },
+          "print": { "caption": "cheapestIndex returned {b}, so we print the name and price of cart[{b}].", "focus": { "layer": "vars", "at": "'b'" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "cur", "best", "best_price", "b"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Find the cheapest record in a list, first one on a tie: where do you start, and which three traps?",
+    "back": "best = 0 (a real item); for i = 1..n-1, if cart[i].price < cart[best].price then best = i. O(n) time, O(1) extra. Traps: starting the minimum at 0 (nothing is lower), <= (the last tied item wins) and, in Java, forgetting cart[i] = new Item(...) (NullPointerException)."
+  },
+  "related": ["class-topper-record", "bill-from-items", "oldest-and-youngest"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cart me sabse sasta",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: cart me items ki ginti.\n\nAgli `n` lines me har line par ek naam aur ek integer `price`, beech me ek space: ek item, usi kram me jisme wo cart me daala gaya.",
+      "output_format": "Ek line print karo: sabse saste item ka naam aur price, beech me ek space.",
+      "constraints": "- `1 ≤ n ≤ 2·10^4`\n- `1 ≤ price ≤ 10^9`\n- Har naam me 1 se 20 English letters (`A`–`Z`, `a`–`z`) hain, koi space nahi.",
+      "statement_rules": {
+        "ties": "Agar do ya zyada items ki sabse kam price barabar ho, to jo input me pehle aata hai use print karo.",
+        "output_when_empty": "Cart me hamesha kam se kam 1 item hota hai, isliye sabse sasta item hamesha hota hai. 1 item ho to wahi print karo."
+      },
+      "hints": [
+        "Tumhe ek item ka naam aur price chahiye. Kaunsa ek number batata hai ki wo item kaunsa hai?",
+        "Sabse kam price ko 0 se shuru mat karo: koi price usse kam nahi hai. Ek asli item se shuru karo: best = 0, pehle item ka index.",
+        "i ko 1 se n - 1 tak chalao. Agar cart[i].price < cart[best].price, to best = i. Strict < tie par pehle item ko rakhta hai. best lautao."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Pehla pass sabse kam price dhoondhta hai. Doosra pass cart ko phir se chalta hai aur us price wale pehle item par ruk jaata hai. Sahi hai, par list do baar padhta hai." },
+        { "name": "optimal", "summary": "Ek pass jo ab tak ke sabse saste record ka index best rakhta hai, pehle item se shuru, price 0 se kabhi nahi. Use tabhi badlo jab cart[i].price < cart[best].price ho, taaki tie par pehla item ruke." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Sabse kam price 48 hai. Sugar aur Salt dono 48 ke hain, aur cart me Sugar pehle hai, isliye Sugar print hota hai." },
+            { "explanation": "Price bahut badi ho sakti hai. Tawa baaki dono se 1 rupaya sasta hai, isliye wahi sabse sasta item hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "cheapest-cart-dry-run",
+          "alt": "Pehla sample, har item ka ek kadam: best 0 (Atta, 320) se shuru hota hai, Rice ke 95 par 2 par jaata hai, phir Sugar ke 48 par 3 par, aur Salt ke 48 barabar hain to 3 par hi rukta hai, isliye Sugar 48 print hota hai.",
+          "data": {
+            "steps": {
+              "check": { "caption": "cart[{i}] ki price {cur} hai. Ab tak ka sabse sasta cart[{best}] hai, {best_price} par." },
+              "move": { "caption": "{cur} strictly kam hai, isliye best ab {best} hai." },
+              "print": { "caption": "cheapestIndex ne {b} lautaya, isliye hum cart[{b}] ka naam aur price print karte hain." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "List me sabse sasta record dhoondhna, tie par pehla wala: kahan se shuru karte ho, aur kaunse teen jaal?",
+        "back": "best = 0 (ek asli item); i = 1..n-1 ke liye, agar cart[i].price < cart[best].price to best = i. O(n) time, O(1) extra. Jaal: minimum ko 0 se shuru karna (kuch bhi usse kam nahi), <= (tie par aakhri item jeetta hai) aur Java me cart[i] = new Item(...) bhool jaana (NullPointerException)."
+      }
+    }
+  }
+}

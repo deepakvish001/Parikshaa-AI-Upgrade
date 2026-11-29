@@ -3,7 +3,7 @@
 ## Status (top; updated whenever the lane stops)
 
 - Chapters done: 4 of 21 (functions-basics, math-with-functions, dohraao-functions, arrays-intro); lessons of chapters 29-42 (the rest of the arrays module, characters-and-ascii, strings-basics, string-patterns, string-building-and-lines, dohraao-strings: the whole strings module) also written and PASS
-- Problems done: 65 of 313
+- Problems done: 70 of 313
 - Validator: see the chapter rows below
 - For the owner to review: see "Owner review" at the bottom
 
@@ -58,7 +58,7 @@
 | 26 | math-with-functions | written, PASS | 16 / 16 | lesson + 16 problems PASS (12 L0, 4 L1 with 2,500-word editorials); parity 0 errors; viz OK | done |
 | 27 | dohraao-functions | written, PASS | 13 / 13 | lesson + 13 problems PASS (10 L0, 3 L1; two L1 editorials at 2,421 and 2,473 words, a warning under the 2,500 target but above 85%) | done |
 | 28 | arrays-intro | written, PASS | 16 / 16 | lesson + 16 problems PASS (all L0, 25-27 tests each, 3 wrong solutions caught each); parity 0 errors; viz OK | done |
-| 30 | structs-and-classes-basics | written, PASS | 0 / 10 | lesson PASS | |
+| 30 | structs-and-classes-basics | written, PASS | 5 / 10 | lesson PASS; class-topper-record, cheapest-in-the-cart, bill-from-items, pass-list-by-name, oldest-and-youngest PASS | 5 being written |
 | 31 | array-traversal-patterns | written, PASS | 0 / 19 | lesson PASS | |
 | 32 | array-modification | written, PASS | 0 / 16 | lesson PASS | |
 | 33 | frequency-arrays | written, PASS | 0 / 16 | lesson PASS | |
