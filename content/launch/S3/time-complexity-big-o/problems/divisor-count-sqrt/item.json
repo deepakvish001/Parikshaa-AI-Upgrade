@@ -1,0 +1,218 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "divisor-count-sqrt",
+  "version": 1,
+  "title": "Laddoo box sizes",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["math", "number-theory"], "patterns": ["divisor-pairs"], "extra": ["64-bit", "square-root-loop", "complexity-proof"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own laddoo box story, statement, tests, solutions and editorial; counting divisors is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 109 }],
+  "statement": "Before Diwali, Meenakshi's sweet shop has made exactly `n` laddoos. She wants to pack all of them into boxes of one fixed size, with no laddoo left over. A box size `k` works when `n` laddoos fill a whole number of boxes of `k` laddoos each. A box of 1 laddoo works, and so does one big box of all `n` laddoos.\n\n**Print how many different box sizes work for `n` laddoos.**\n\nThe shop is big this year: `n` can be up to 10^12, so trying every box size from 1 to `n` is far too slow.",
+  "input_format": "One line with one integer `n`, the number of laddoos.",
+  "output_format": "Print one integer: the number of box sizes `k` (from 1 to `n`) that divide `n` exactly.",
+  "constraints": "- `1 ≤ n ≤ 10^12`",
+  "constraints_structured": [
+    { "name": "n", "type": "int64", "min": 1, "max": 1000000000000 },
+    { "name": "answer", "type": "int", "min": 1, "max": 6720 }
+  ],
+  "statement_rules": {
+    "no_answer": "Box size 1 always works, so the answer is at least 1.",
+    "multiple_answers": "The count is a single number, so there is exactly one answer.",
+    "output_when_empty": "The output is always exactly 1 number."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-full-loop.cpp" }, "expect": "TLE", "why": "Tries every i from 1 to n. For n near 10^12 that is about 10^12 divisions, far more than fit in 1 second." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-square-twice.java" }, "expect": "WA", "why": "Adds 2 for every divisor i up to the square root, so for a perfect square such as 36 or 10^12 the root is counted twice." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-square.java" }, "expect": "TLE", "why": "Keeps i in an int, so i * i wraps to a negative number from i = 46341 on. For n above 2^31 the test i * i <= n then stays true and the loop does not stop in time." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "12\n", "expected": "6\n", "explanation": "The sizes 1, 2, 3, 4, 6 and 12 work. They come in 3 pairs whose product is 12: (1, 12), (2, 6) and (3, 4)." },
+        { "input": "36\n", "expected": "9\n", "explanation": "The sizes 1, 2, 3, 4, 6, 9, 12, 18 and 36 work. 36 is 6 · 6, so the size 6 pairs with itself and is counted only once: 4 pairs and 1 single size." },
+        { "input": "999999999989\n", "expected": "2\n", "explanation": "999999999989 is a prime number, so only a box of 1 laddoo and one box of all of them work. A loop up to the square root still checks every i up to 999999." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n", "note": "smallest n: 1 is a perfect square with 1 divisor" },
+        { "input": "2\n", "note": "smallest prime" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1000000000000\n", "note": "largest n, a perfect square: 169 divisors" }
+      ],
+      "gen": "gen",
+      "args": [[101, "big"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "999998000001\n", "note": "999999 squared: 567 divisors, the root counted once" },
+        { "input": "999966000289\n", "note": "a prime squared: exactly 3 divisors" },
+        { "input": "4\n", "note": "the smallest square above 1" },
+        { "input": "2147395600\n", "note": "46340 squared, the last square below 2^31" },
+        { "input": "2147483648\n", "note": "2^31: a 32-bit i * i passes the int range before reaching the root" },
+        { "input": "549755813888\n", "note": "2^39: only powers of two divide it" },
+        { "input": "999999999999\n", "note": "a large odd composite with 256 divisors" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, "small"], [2, "small"], [3, "small"], [4, "mid"], [5, "mid"], [6, "mid"], [7, "square"], [8, "smooth"], [9, "small"], [10, "mid"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, "big"], [202, "square"], [203, "smooth"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, "prime"], [302, "prime"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "963761198400\n", "note": "the largest answer for n up to 10^12: 6720 divisors" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "List the working sizes for 12 and pair them up so that each pair multiplies to 12. In every pair, how does the smaller number compare with the square root of 12?",
+    "So you only need to try i while i · i ≤ n. Each i that divides n gives 2 sizes, i and n / i. When does that pair hold only 1 size?",
+    "Loop i from 1 while i * i <= n, with i in a 64-bit type (long long, long). Add 2 for each divisor, but only 1 when i * i == n. That is at most 10^6 steps."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(1)", "summary": "Try every size from 1 to n and count the ones that divide n. Correct, but up to 10^12 steps." },
+    { "name": "optimal", "time": "O(√n)", "space": "O(1)", "summary": "Divisors come in pairs (i, n / i) with i ≤ √n. Loop i while i · i ≤ n in 64 bits, add 2 per divisor and 1 when i · i = n. At most 10^6 steps." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "divisor-dry-run",
+      "kind": "dry-run",
+      "alt": "n = 36. The loop tries i from 1 to 6. The divisors 1, 2, 3 and 4 each add 2, for the pairs with 36, 18, 12 and 9. At i = 6, 6 · 6 = 36, so it adds only 1. The answer 9 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-2" },
+        "watch": ["n", "i", "count", "out"],
+        "steps": {
+          "start": { "caption": "n = {n}. Try every i with i · i ≤ n. count = {count}.", "focus": { "layer": "vars", "at": "count" } },
+          "pair": { "caption": "{i} divides {n}: the pair ({i}, {n // i}) adds 2, so count = {count}.", "focus": { "layer": "vars", "at": "count" } },
+          "square": { "caption": "{i} · {i} = {n}: {i} pairs with itself, so it adds only 1. count = {count}.", "focus": { "layer": "vars", "at": "count" } },
+          "answer": { "caption": "{n} has {out[-1]} divisors.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["n", "i", "count"] },
+          { "id": "out", "layer": "array", "label": "answer", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the divisors of n ≤ 10^12. Why only up to √n, what is the perfect square trap, and what is the overflow trap?",
+    "back": "Divisors pair up as (i, n / i) with i ≤ √n, so loop while i * i <= n: at most 10^6 steps. Add 2 per divisor, but 1 when i * i == n. Keep i in long long / long: a 32-bit i * i wraps from i = 46341."
+  },
+  "related": ["halve-or-step", "stacked-cups-total"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Laddoo ke dibbon ke size",
+      "statement": "Diwali se pehle Meenakshi ki mithai ki dukaan ne theek `n` laddoo banaye hain. Wo saare laddoo ek tay size ke dibbon me pack karna chahti hai, bina koi laddoo bache. Box size `k` tab chalta hai jab `n` laddoo `k`-`k` laddoo wale poore dibbon me bhar jaayein. 1 laddoo ka box chalta hai, aur saare `n` laddoo wala ek bada box bhi.\n\n**Print karo ki `n` laddoo ke liye kitne alag box size chalte hain.**\n\nIs saal dukaan badi hai: `n` 10^12 tak ho sakta hai, isliye 1 se `n` tak har box size try karna bahut dheema hai.",
+      "input_format": "Ek line me ek integer `n`, laddoo ki ginti.",
+      "output_format": "Ek integer print karo: box sizes `k` (1 se `n` tak) ki ginti jo `n` ko poora divide karte hain.",
+      "constraints": "- `1 ≤ n ≤ 10^12`",
+      "statement_rules": {
+        "no_answer": "Box size 1 hamesha chalta hai, isliye jawab kam se kam 1 hai.",
+        "multiple_answers": "Ginti ek hi number hai, isliye theek ek jawab hai.",
+        "output_when_empty": "Output hamesha theek 1 number hai."
+      },
+      "hints": [
+        "12 ke chalne wale sizes likho aur unki jodiyan banao taaki har jodi ka guna 12 ho. Har jodi me chhota number 12 ke square root se kaisa hai?",
+        "To tumhe i sirf tab tak try karna hai jab tak i · i ≤ n. Har i jo n ko divide kare 2 sizes deta hai, i aur n / i. Wo jodi kab sirf 1 size rakhti hai?",
+        "i ko 1 se tab tak chalao jab tak i * i <= n, aur i ko 64-bit type (long long, long) me rakho. Har divisor par 2 jodo, par i * i == n par sirf 1. Ye zyada se zyada 10^6 steps hain."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "1 se n tak har size try karo aur jo n ko divide karein unhe gino. Sahi hai, par 10^12 steps tak." },
+        { "name": "optimal", "summary": "Divisors jodiyon (i, n / i) me aate hain jahan i ≤ √n. i ko tab tak chalao jab tak i · i ≤ n, 64 bits me, har divisor par 2 jodo aur i · i = n par 1. Zyada se zyada 10^6 steps." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Sizes 1, 2, 3, 4, 6 aur 12 chalte hain. Ye 3 jodiyon me aate hain jinka guna 12 hai: (1, 12), (2, 6) aur (3, 4)." },
+            { "explanation": "Sizes 1, 2, 3, 4, 6, 9, 12, 18 aur 36 chalte hain. 36 hai 6 · 6, isliye size 6 apne aap se jodi banata hai aur sirf ek baar gina jaata hai: 4 jodiyan aur 1 akela size." },
+            { "explanation": "999999999989 ek prime number hai, isliye sirf 1 laddoo ka box aur sabka ek box chalta hai. Square root tak ka loop phir bhi 999999 tak har i check karta hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "divisor-dry-run",
+          "alt": "n = 36. Loop i ko 1 se 6 tak try karta hai. Divisors 1, 2, 3 aur 4 har ek 2 jodte hain, 36, 18, 12 aur 9 ke saath jodiyon ke liye. i = 6 par 6 · 6 = 36, isliye ye sirf 1 jodta hai. Jawab 9 print hota hai.",
+          "data": {
+            "steps": {
+              "start": { "caption": "n = {n}. Har i try karo jisme i · i ≤ n. count = {count}." },
+              "pair": { "caption": "{i}, {n} ko divide karta hai: jodi ({i}, {n // i}) 2 jodti hai, to count = {count}." },
+              "square": { "caption": "{i} · {i} = {n}: {i} apne aap se jodi banata hai, isliye sirf 1 jodta hai. count = {count}." },
+              "answer": { "caption": "{n} ke {out[-1]} divisors hain." }
+            },
+            "end": { "caption": "Print hua {join($out)}." },
+            "view": [{ "id": "out", "label": "jawab" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n ≤ 10^12 ke divisors gino. Sirf √n tak kyun, perfect square ka jaal kya hai, aur overflow ka jaal kya hai?",
+        "back": "Divisors (i, n / i) jodiyon me aate hain jahan i ≤ √n, isliye loop jab tak i * i <= n: zyada se zyada 10^6 steps. Har divisor par 2 jodo, par i * i == n par 1. i ko long long / long me rakho: 32-bit i * i, i = 46341 se ghoom jaata hai."
+      }
+    }
+  }
+}
