@@ -4,8 +4,8 @@ using namespace std;
 // Products reach 10^18 in size, so values and products are long long.
 // hi1 >= hi2 are the two largest values so far, lo1 <= lo2 the two smallest.
 long long bestProduct(const vector<long long>& a) {
-    long long hi1 = max(a[0], a[1]), hi2 = min(a[0], a[1]);    // viz: init
-    long long lo1 = hi2, lo2 = hi1;
+    long long hi1 = max(a[0], a[1]), hi2 = min(a[0], a[1]);
+    long long lo1 = hi2, lo2 = hi1;                            // viz: init
     for (size_t k = 2; k < a.size(); k++) {
         long long x = a[k];
         if (x > hi1) {

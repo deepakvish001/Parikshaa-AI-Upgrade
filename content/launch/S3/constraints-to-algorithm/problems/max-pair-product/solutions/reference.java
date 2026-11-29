@@ -4,8 +4,8 @@ public class Main {
     // Products reach 10^18 in size, so values and products are long.
     // hi1 >= hi2 are the two largest values so far, lo1 <= lo2 the two smallest.
     static long bestProduct(long[] a) {
-        long hi1 = Math.max(a[0], a[1]), hi2 = Math.min(a[0], a[1]);    // viz: init
-        long lo1 = hi2, lo2 = hi1;
+        long hi1 = Math.max(a[0], a[1]), hi2 = Math.min(a[0], a[1]);
+        long lo1 = hi2, lo2 = hi1;                                      // viz: init
         for (int k = 2; k < a.length; k++) {
             long x = a[k];
             if (x > hi1) {

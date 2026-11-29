@@ -3,8 +3,8 @@ import sys
 
 def best_product(a):
     # hi1 >= hi2 are the two largest values so far, lo1 <= lo2 the two smallest.
-    hi1, hi2 = max(a[0], a[1]), min(a[0], a[1])    # viz: init
-    lo1, lo2 = hi2, hi1
+    hi1, hi2 = max(a[0], a[1]), min(a[0], a[1])
+    lo1, lo2 = hi2, hi1                            # viz: init
     for x in a[2:]:
         if x > hi1:
             hi1, hi2 = x, hi1                      # viz: top
