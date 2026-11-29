@@ -79,7 +79,7 @@ print s
 
 The output is right. The time is not. In Java, a `String` can never change. So `s = s + x` does not add to `s`; it makes a brand-new string and copies every old character into it, then adds `x`.
 
-Let's count the copying. When the line is `L` characters long, one more `+` copies about `L` characters. The line grows from 0 to 688893 characters over 2 · 10^5 additions, so the average copy is about half the final length. In total that is about 7 · 10^10 characters copied. At about 10^9 simple steps per second, that is over a minute. The verdict is Time Limit Exceeded.
+Let's count the copying. When the line is `L` characters long, one more `+` copies about `L` characters. The line grows from 0 to 688893 characters over 2 · 10^5 additions, so the average copy is about half the final length. In total that is about 7 · 10^10 characters copied. Copying memory is fast, but not that fast: when we tried it, `n = 10^5` took about 12 seconds against a limit of 2. The verdict is Time Limit Exceeded.
 
 > **Note:** If a line of total length `L` is built by `k` additions to an unchangeable string, the cost is about `k · L / 2`. Here both grow with `n`, so the cost is O(n²), even though the code has only one loop.
 
