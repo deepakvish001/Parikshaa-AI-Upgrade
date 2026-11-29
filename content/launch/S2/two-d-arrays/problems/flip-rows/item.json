@@ -1,0 +1,206 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "flip-rows",
+  "version": 1,
+  "title": "Flip and mirror the block print",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "2d-arrays"], "patterns": ["reverse-loop", "index-mapping", "new-grid"], "extra": ["rows-vs-columns", "off-by-one"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own block-print shop story, statement, tests, solutions and editorial; reversing the rows or the columns of a grid is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 106 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has two integers `n m`: the number of rows and columns of the design.\n\nEach of the next `n` lines has `m` integers: the colour numbers of one row, from left to right.",
+  "output_format": "Print `2 · n` lines with `m` integers each, separated by single spaces.\n\nThe first `n` lines are the design upside down (the last row first). The next `n` lines are the original design mirrored left to right (every row reversed).",
+  "constraints": "- `1 ≤ n, m ≤ 500`\n- `n · m ≤ 5·10^4`\n- `1 ≤ g[r][c] ≤ 10^4`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 500 },
+    { "name": "m", "type": "int", "min": 1, "max": 500 },
+    { "name": "g[r][c]", "type": "int", "min": 1, "max": 10000 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The design always has at least 1 row and 1 column, so both parts always have at least one line. With 1 row the first part equals the input, and with 1 column the second part equals the input; print them anyway."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-flips-columns.py" }, "expect": "WA", "why": "Turns the design upside down by reversing each row, which flips the columns instead of the rows, so the first part prints the mirror." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-swap-ends-only.java" }, "expect": "WA", "why": "The mirror swaps only the first and the last column of each row and leaves the middle columns in place, so it is wrong whenever a row has 4 or more values." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "m", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "2 4\n7 1 8 2\n3 9 4 6\n", "expected": "3 9 4 6\n7 1 8 2\n2 8 1 7\n6 4 9 3\n", "explanation": "Upside down, the row 3 9 4 6 comes first and keeps its order. In the mirror, the rows stay in place but each is read from the right: 7 1 8 2 becomes 2 8 1 7, so the middle values 1 and 8 swap too." },
+        { "input": "1 5\n1 2 3 4 5\n", "expected": "1 2 3 4 5\n5 4 3 2 1\n", "explanation": "With only 1 row, upside down changes nothing, so the first line equals the input. The mirror reads the row from right to left." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n7\n", "note": "one cell: both parts equal the input" },
+        { "input": "1 2\n1 2\n", "note": "one row of two: only the mirror changes it" },
+        { "input": "2 1\n1\n2\n", "note": "one column of two: only the flip changes it" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 250, 200, 1, 10000], [102, 100, 500, 10000, 10000, "flat"], [103, 1, 500, 1, 10000], [104, 500, 1, 1, 10000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2 2\n1 2\n3 4\n", "note": "a 2 × 2 grid: flip and mirror give different grids" },
+        { "input": "3 3\n1 2 3\n4 5 6\n7 8 9\n", "note": "3 columns: swapping only the ends happens to be a full mirror" },
+        { "input": "2 5\n1 2 3 4 5\n6 7 8 9 10\n", "note": "5 columns: the middle columns must move too" },
+        { "input": "3 4\n1 2 2 1\n3 4 4 3\n5 6 6 5\n", "note": "every row reads the same both ways: the mirror equals the input" },
+        { "input": "4 2\n1 1\n2 2\n3 3\n4 4\n", "note": "rows of equal values: reversing a row changes nothing, only the flip does" },
+        { "input": "1 6\n4 4 4 4 4 4\n", "note": "all values equal: every part equals the input" },
+        { "input": "5 1\n1\n2\n3\n4\n5\n", "note": "a single column: the flip reverses it, the mirror does not" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 4, 1, 9], [2, 4, 3, 1, 100], [3, 2, 6, 1, 10000], [4, 6, 2, 1, 50], [5, 5, 5, 1, 20, "palin"], [6, 7, 3, 1, 5], [7, 1, 8, 1, 1000], [8, 5, 4, 1, 30, "samecols"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 220, 220, 1, 10000], [202, 500, 100, 1, 10000], [203, 100, 500, 1, 10]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100, 500, 1, 10000], [302, 500, 100, 1, 10000, "samecols"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2 3\n10000 10000 10000\n1 1 1\n", "note": "the biggest and the smallest colour numbers" },
+        { "input": "3 2\n10000 1\n1 10000\n10000 1\n", "note": "the flip of a pattern that is the same upside down" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Upside down moves whole rows; the mirror moves values inside a row. Which index changes in each one: the row index r or the column index c?",
+    "Upside down: row r of the new grid is row n - 1 - r of g, copied as it is. Mirror: cell (r, c) of the new grid is g[r][m - 1 - c].",
+    "Check the ends: for the flip, r = 0 reads row n - 1 and r = n - 1 reads row 0. For the mirror, every c from 0 to m - 1 must be filled, not only the first and the last column."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · m)", "space": "O(n · m)", "summary": "Use the language's reverse: reverse the list of rows for the flip, and reverse each row for the mirror. Correct and short, but it hides which index moves, and C has no such reverse." },
+    { "name": "optimal", "time": "O(n · m)", "space": "O(n · m)", "summary": "Flip: a reverse loop over rows, r from n - 1 down to 0, copying each row unchanged. Mirror: for every cell, mir[r][c] = g[r][m - 1 - c]. Both build new grids and never change g." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "flip-rows-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: first the flip takes row 1, then row 0, unchanged; then the mirror fills each new row from the right end of the original row to the left.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["g", "r", "c", "m", "f", "mir"],
+        "steps": {
+          "takerow": { "caption": "Flip: row {r} of g, {join(g[r])}, is copied as it is and becomes row {len(f) - 1} of the new grid.", "focus": { "layer": "src", "at": "0" } },
+          "mirror": { "caption": "Mirror: mir[{r}][{c}] = g[{r}][{m - 1 - c}] = {mir[r][c]}. Column {c} takes its value from the other end.", "focus": { "layer": "src", "at": "m - 1 - c" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "src", "layer": "array", "label": "g[r] (the original row)", "value": "g[r]", "pointers": [{ "name": "read", "at": "m - 1 - c", "tone": "pen", "steps": ["mirror"] }] },
+          { "id": "vars", "layer": "vars", "names": ["r", "c"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Turn a grid upside down, and mirror it left to right: which index moves in each, and which two traps?",
+    "back": "Flip: new row r = g[n - 1 - r], copied whole (reverse loop over rows). Mirror: mir[r][c] = g[r][m - 1 - c] for every c. O(n · m). Traps: reversing each row when asked to flip (that is the mirror) and swapping only the first and last column."
+  },
+  "related": ["transpose-the-grid", "rotate-grid-90", "mirror-check"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Block print ko ulto aur mirror karo",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me do integers `n m`: design ki rows aur columns ki ginti.\n\nAgli `n` lines me har line par `m` integers: ek row ke rang numbers, left se right.",
+      "output_format": "`2 · n` lines print karo, har line me `m` integers single spaces ke saath.\n\nPehli `n` lines ulta design hain (aakhri row pehle). Agli `n` lines asli design ka left se right mirror hain (har row ulti).",
+      "constraints": "- `1 ≤ n, m ≤ 500`\n- `n · m ≤ 5·10^4`\n- `1 ≤ g[r][c] ≤ 10^4`",
+      "statement_rules": {
+        "output_when_empty": "Design me hamesha kam se kam 1 row aur 1 column hota hai, isliye dono hisson me kam se kam ek line hamesha hoti hai. 1 row par pehla hissa input jaisa hai, aur 1 column par doosra hissa input jaisa; phir bhi unhe print karo."
+      },
+      "hints": [
+        "Ulta karna poori rows hilata hai; mirror ek row ke andar values hilata hai. Har ek me kaunsa index badalta hai: row index r ya column index c?",
+        "Ulta: naye grid ki row r, g ki row n - 1 - r hai, jaisi hai waisi copy. Mirror: naye grid ka cell (r, c) g[r][m - 1 - c] hai.",
+        "Sire jaancho: ulte me r = 0 row n - 1 padhta hai aur r = n - 1 row 0. Mirror me 0 se m - 1 tak har c bharna hai, sirf pehla aur aakhri column nahi."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Bhasha ka reverse use karo: ulte ke liye rows ki list reverse karo, aur mirror ke liye har row reverse karo. Sahi aur chhota, par ye chhupa deta hai ki kaunsa index hilta hai, aur C me aisa reverse hai hi nahi." },
+        { "name": "optimal", "summary": "Ulta: rows par reverse loop, r n - 1 se 0 tak, har row bina badle copy. Mirror: har cell ke liye mir[r][c] = g[r][m - 1 - c]. Dono naye grids banate hain aur g ko kabhi nahi badalte." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Ulta karne par row 3 9 4 6 pehle aati hai aur apna kram rakhti hai. Mirror me rows apni jagah rehti hain par har ek right se padhi jaati hai: 7 1 8 2 ban jaati hai 2 8 1 7, to beech ki values 1 aur 8 bhi jagah badalti hain." },
+            { "explanation": "Sirf 1 row hai, isliye ulta karne se kuch nahi badalta, to pehli line input jaisi hai. Mirror row ko right se left padhta hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "flip-rows-dry-run",
+          "alt": "Pehla sample: pehle ulta karna row 1 leta hai, phir row 0, bina badle; phir mirror har nayi row ko asli row ke right sire se left ki taraf bharta hai.",
+          "data": {
+            "steps": {
+              "takerow": { "caption": "Ulta: g ki row {r}, {join(g[r])}, jaisi hai waisi copy hoti hai aur naye grid ki row {len(f) - 1} banti hai." },
+              "mirror": { "caption": "Mirror: mir[{r}][{c}] = g[{r}][{m - 1 - c}] = {mir[r][c]}. Column {c} apni value doosre sire se leta hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Grid ko ulta karo, aur left se right mirror karo: har ek me kaunsa index hilta hai, aur kaunse do jaal?",
+        "back": "Ulta: nayi row r = g[n - 1 - r], poori copy (rows par reverse loop). Mirror: har c ke liye mir[r][c] = g[r][m - 1 - c]. O(n · m). Jaal: ulta karne ko kaha ho tab har row reverse karna (wo mirror hai) aur sirf pehla aur aakhri column badalna."
+      }
+    }
+  }
+}

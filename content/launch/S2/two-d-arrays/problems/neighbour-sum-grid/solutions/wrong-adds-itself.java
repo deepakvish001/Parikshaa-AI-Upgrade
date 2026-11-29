@@ -1,0 +1,50 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static final int[] dr = {-1, 1, 0, 0};
+    static final int[] dc = {0, 0, -1, 1};
+
+    // Wrong: starts total at g[r][c], so every answer also holds the cell itself.
+    // The task asks only for the neighbours.
+    static int[][] neighbourSums(int[][] g) {
+        int n = g.length;
+        int m = g[0].length;
+        int[][] s = new int[n][m];
+        for (int r = 0; r < n; r++) {
+            for (int c = 0; c < m; c++) {
+                int total = g[r][c];
+                for (int k = 0; k < 4; k++) {
+                    int nr = r + dr[k];
+                    int nc = c + dc[k];
+                    if (nr < 0 || nr >= n || nc < 0 || nc >= m) continue;
+                    total += g[nr][nc];
+                }
+                s[r][c] = total;
+            }
+        }
+        return s;
+    }
+
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int n = Integer.parseInt(st.nextToken());
+        int m = Integer.parseInt(st.nextToken());
+        int[][] g = new int[n][m];
+        for (int r = 0; r < n; r++) {
+            st = new StringTokenizer(br.readLine());
+            for (int c = 0; c < m; c++) g[r][c] = Integer.parseInt(st.nextToken());
+        }
+        int[][] s = neighbourSums(g);
+        StringBuilder out = new StringBuilder();
+        for (int r = 0; r < n; r++) {
+            for (int c = 0; c < m; c++) {
+                if (c > 0) out.append(' ');
+                out.append(s[r][c]);
+            }
+            out.append('\n');
+        }
+        System.out.print(out);
+    }
+}

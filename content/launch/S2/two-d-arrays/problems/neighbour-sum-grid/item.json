@@ -1,0 +1,205 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "neighbour-sum-grid",
+  "version": 1,
+  "title": "Neighbour sums of the farm map",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "2d-arrays"], "patterns": ["four-neighbours", "bounds-check", "second-grid"], "extra": ["negative-numbers", "in-place-trap"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own village farm story, statement, tests, solutions and editorial; adding the 4 neighbours of each grid cell into a second grid is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 104 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has two integers `n m`: the number of rows and columns of the map.\n\nEach of the next `n` lines has `m` integers: the profits in one row of the map, from left to right.",
+  "output_format": "Print `n` lines with `m` integers each, separated by single spaces: cell `(r, c)` of the new grid is the sum of the neighbours of `(r, c)` in the original map.",
+  "constraints": "- `1 ≤ n, m ≤ 500`\n- `n · m ≤ 5·10^4`\n- `-10^6 ≤ g[r][c] ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 500 },
+    { "name": "m", "type": "int", "min": 1, "max": 500 },
+    { "name": "g[r][c]", "type": "int", "min": -1000000, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The map always has at least 1 cell, so there is always at least one line to print. A cell with no neighbours (a 1 × 1 map) gets 0, and a sum of 0 or below is printed as it is."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-in-place.cpp" }, "expect": "FAIL", "why": "Writes each sum back into g instead of a second grid, so a later cell adds neighbours that were already replaced by their sums; on big grids these growing sums also overflow int, which is undefined behaviour." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-adds-itself.java" }, "expect": "WA", "why": "Starts each total at g[r][c], so every printed sum also holds the plot itself and not only its neighbours." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "m", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3 3\n2 -1 3\n0 4 -2\n5 1 -3\n", "expected": "-1 9 -3\n11 -2 4\n1 6 -1\n", "explanation": "The centre plot has the neighbours -1 above, 1 below, 0 on the left and -2 on the right: -1 + 1 + 0 - 2 = -2. Its own 4 is not added. The top-left corner has only 2 neighbours, 0 and -1, so it gets -1." },
+        { "input": "1 4\n3 -2 7 1\n", "expected": "-2 10 -1 7\n", "explanation": "One row, so each plot has only a left and a right neighbour. The second plot gets 3 + 7 = 10. The two end plots have a single neighbour each: -2 and 7." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n7\n", "note": "one plot with no neighbours: 0" },
+        { "input": "1 1\n-1000000\n", "note": "one plot with the smallest profit still gets 0" },
+        { "input": "1 2\n4 9\n", "note": "two plots swap their values" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 250, 200, -1000000, 1000000], [102, 100, 500, 1000000, 1000000, "flat"], [103, 1, 500, -1000000, 1000000], [104, 500, 1, -1000000, 1000000], [105, 223, 224, -1000000, -1000000, "flat"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2 2\n1 2\n3 4\n", "note": "every cell gets 5; writing in place changes the later cells" },
+        { "input": "3 3\n0 0 0\n0 9 0\n0 0 0\n", "note": "one non-zero plot shows up in its 4 neighbours, not in itself" },
+        { "input": "3 1\n1\n2\n3\n", "note": "a single column: neighbours are only above and below" },
+        { "input": "2 3\n0 0 0\n0 0 0\n", "note": "every profit is 0" },
+        { "input": "2 2\n5 -5\n-5 5\n", "note": "neighbours cancel to negative and positive sums" },
+        { "input": "3 3\n1 1 1\n1 1 1\n1 1 1\n", "note": "all 1: each answer is the number of neighbours" },
+        { "input": "2 4\n-3 0 0 -3\n6 -1 -1 6\n", "note": "sums that come out exactly 0" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 3, -9, 9], [2, 4, 5, -100, 100], [3, 5, 2, -1000000, 1000000], [4, 6, 6, 0, 20], [5, 4, 4, -10, -1], [6, 7, 3, -5, 5, "check"], [7, 2, 8, -1000, 1000], [8, 5, 5, 1, 3]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200, 250, -1000000, 1000000], [202, 500, 100, -1000000, 1000000], [203, 100, 500, -10, 10]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 250, 200, 1, 1000000], [302, 200, 250, -1000000, 1000000, "check"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3 3\n1000000 1000000 1000000\n1000000 1000000 1000000\n1000000 1000000 1000000\n", "note": "the biggest sum 4000000 in the centre" },
+        { "input": "3 3\n-1000000 -1000000 -1000000\n-1000000 -1000000 -1000000\n-1000000 -1000000 -1000000\n", "note": "the smallest sum -4000000 in the centre" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "For one cell (r, c), which 4 cells do you add? Is g[r][c] itself one of them?",
+    "Use dr = {-1, 1, 0, 0} and dc = {0, 0, -1, 1}, skip a neighbour outside the grid, and add g[nr][nc] to total, which starts at 0 for every cell.",
+    "Write total into a second grid s of the same size, never into g. If you change g, the cells you visit later read sums instead of the original profits."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O((n · m)^2)", "space": "O(n · m)", "summary": "For every cell, walk the whole grid and add every cell whose row and column differences add up to exactly 1. Correct, but each cell walks all n · m cells again." },
+    { "name": "optimal", "time": "O(n · m)", "space": "O(n · m)", "summary": "Make a second grid s. For every cell, start total at 0, add the up to 4 neighbours inside the grid with dr and dc, and store total in s[r][c]. g is only read, so every sum uses the original values." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "neighbour-sum-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, cell by cell: for each cell the neighbours inside the map are added into total, and total is written into the second grid s, while the original grid g never changes.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["g", "s", "r", "c", "total"],
+        "steps": {
+          "write": { "caption": "Cell ({r}, {c}) holds {g[r][c]}, but that is not added. Its neighbours add up to {total}, so s[{r}][{c}] = {total}.", "focus": { "layer": "srow", "at": "c" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "grow", "layer": "array", "label": "g[r] (the original row, never changed)", "value": "g[r]", "pointers": [{ "name": "c", "at": "c", "tone": "pen" }] },
+          { "id": "srow", "layer": "array", "label": "s[r] (the new row)", "value": "s[r]", "pointers": [{ "name": "c", "at": "c", "tone": "tick" }] },
+          { "id": "vars", "layer": "vars", "names": ["r", "c", "total"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Make a new grid where each cell is the sum of its 4 neighbours (not itself): where do you write, and which two traps?",
+    "back": "s = new n × m grid; for each cell: total = 0; for k in 0..3, add g[nr][nc] if inside; s[r][c] = total. O(n · m) time, O(n · m) extra. Traps: writing into g (later cells read new sums) and starting total at g[r][c] (adds the cell itself)."
+  },
+  "related": ["local-peaks", "safe-cells", "border-sum"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Khet ke map ke neighbour sums",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me do integers `n m`: map ki rows aur columns ki ginti.\n\nAgli `n` lines me har line par `m` integers: map ki ek row ke munafe, left se right.",
+      "output_format": "`n` lines print karo, har line me `m` integers single spaces ke saath: naye grid ka cell `(r, c)` asli map me `(r, c)` ke neighbours ka sum hai.",
+      "constraints": "- `1 ≤ n, m ≤ 500`\n- `n · m ≤ 5·10^4`\n- `-10^6 ≤ g[r][c] ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Map me hamesha kam se kam 1 cell hota hai, isliye print karne ko kam se kam ek line hamesha hoti hai. Jis cell ka koi neighbour nahi (1 × 1 map), use 0 milta hai, aur 0 ya usse kam ka sum waise hi print hota hai."
+      },
+      "hints": [
+        "Ek cell (r, c) ke liye kaunse 4 cells jodte ho? Kya g[r][c] khud unme se ek hai?",
+        "dr = {-1, 1, 0, 0} aur dc = {0, 0, -1, 1} lo, grid ke bahar wala neighbour skip karo, aur g[nr][nc] ko total me jodo, jo har cell ke liye 0 se shuru hota hai.",
+        "total ko usi size ke ek doosre grid s me likho, g me kabhi nahi. Agar g badla, to baad me aane wale cells asli munafe ki jagah sums padhenge."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har cell ke liye poora grid chalo aur har wo cell jodo jiski row aur column ka farak jodkar theek 1 ho. Sahi hai, par har cell phir se saare n · m cells chalta hai." },
+        { "name": "optimal", "summary": "Ek doosra grid s banao. Har cell ke liye total 0 se shuru karo, dr aur dc se grid ke andar wale zyada se zyada 4 neighbours jodo, aur total ko s[r][c] me rakho. g sirf padha jaata hai, isliye har sum asli values se banta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Centre plot ke neighbours hain upar -1, neeche 1, left me 0 aur right me -2: -1 + 1 + 0 - 2 = -2. Uska apna 4 nahi juda. Upar-left corner ke sirf 2 neighbours hain, 0 aur -1, isliye use -1 milta hai." },
+            { "explanation": "Ek hi row hai, isliye har plot ka sirf ek left aur ek right neighbour hai. Doosre plot ko 3 + 7 = 10 milta hai. Dono sire wale plots ka ek-ek neighbour hai: -2 aur 7." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "neighbour-sum-dry-run",
+          "alt": "Pehla sample, cell-cell karke: har cell ke map ke andar wale neighbours total me jodte hain, aur total doosre grid s me likha jaata hai, jabki asli grid g kabhi nahi badalta.",
+          "data": {
+            "steps": {
+              "write": { "caption": "Cell ({r}, {c}) me {g[r][c]} hai, par wo nahi judta. Uske neighbours ka jod {total} hai, isliye s[{r}][{c}] = {total}." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek naya grid banao jisme har cell uske 4 neighbours ka sum ho (khud nahi): kahan likhte ho, aur kaunse do jaal?",
+        "back": "s = naya n × m grid; har cell ke liye: total = 0; k 0..3 tak, andar ho to g[nr][nc] jodo; s[r][c] = total. O(n · m) time, O(n · m) extra. Jaal: g me likhna (baad ke cells naye sums padhte hain) aur total ko g[r][c] se shuru karna (cell khud jud jaata hai)."
+      }
+    }
+  }
+}
