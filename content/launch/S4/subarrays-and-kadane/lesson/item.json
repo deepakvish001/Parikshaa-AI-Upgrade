@@ -1,0 +1,1425 @@
+{
+  "schema": "parikshaa.content/lesson@1",
+  "slug": "subarrays-and-kadane",
+  "version": 1,
+  "title": "Subarray problems: Kadane and the maximum sum",
+  "tier": "public",
+  "text_language": "en",
+  "course": "dsa",
+  "difficulty": "medium",
+  "tags": {
+    "topics": [
+      "arrays",
+      "dynamic-programming",
+      "prefix-sum"
+    ],
+    "patterns": [
+      "kadane",
+      "maximum-subarray",
+      "start-fresh-or-extend",
+      "circular-array"
+    ],
+    "extra": [
+      "subsequence",
+      "subset",
+      "max-product-subarray",
+      "min-length-subarray",
+      "all-negative",
+      "overflow",
+      "long-long",
+      "c++",
+      "java"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own lesson text, tables, stories (a pani-puri stall in Pune, a train's coaches, a food delivery rider, a parikrama path, a mobile game, a gym plan, a tea shop, a juice stall, a hostel mess), programs, dry run, quiz and hands-on task on subarrays, subsequences and subsets, the path from O(n^3) to Kadane, indexes and ties, the all-negative case and the circular, product and at-least-k variants; every output was checked by compiling and running with g++ -std=c++17 and OpenJDK.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Array techniques",
+      "position": 200
+    }
+  ],
+  "est_minutes": 30,
+  "prerequisites": [
+    "prefix-sums"
+  ],
+  "outcomes": [
+    "can tell a subarray, a subsequence and a subset apart, and count each",
+    "can write Kadane in O(n) and explain why it is correct",
+    "can return the start and end of the best subarray with a clear tie rule",
+    "can handle the all-negative case and 64-bit sums in C++ and Java",
+    "can adapt the idea to the circular, maximum product and at-least-k variants"
+  ],
+  "sections": [
+    {
+      "kind": "why",
+      "heading": "Why it matters: where it is used",
+      "body": {
+        "$file": "s01-why.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "Subarray vs subsequence vs subset",
+      "body": {
+        "$file": "s02-kinds.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "From brute force O(n^3) to O(n^2) to O(n)",
+      "body": {
+        "$file": "s03-brute.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // Meena's pani-puri stall: profit (+) or loss (-) in rupees for 10 days\n    vector<long long> a = {300, -400, 500, -100, 600, -800, 200, 400, -300, 100};\n    int n = a.size();\n\n    // 1) O(n^3): every (l, r), and a fresh loop to add a[l..r]\n    long long best3 = LLONG_MIN, steps3 = 0;\n    for (int l = 0; l < n; l++)\n        for (int r = l; r < n; r++) {\n            long long s = 0;\n            for (int k = l; k <= r; k++) { s += a[k]; steps3++; }\n            best3 = max(best3, s);\n        }\n\n    // 2) O(n^2): fix l, grow r, and keep the running sum\n    long long best2 = LLONG_MIN, steps2 = 0;\n    for (int l = 0; l < n; l++) {\n        long long s = 0;\n        for (int r = l; r < n; r++) { s += a[r]; steps2++; best2 = max(best2, s); }\n    }\n\n    // 3) O(n): Kadane, 1 pass\n    long long best1 = LLONG_MIN, cur = 0, steps1 = 0;\n    for (int i = 0; i < n; i++) {\n        cur = (i == 0 || cur < 0) ? a[i] : cur + a[i];   // start fresh or extend\n        steps1++;\n        best1 = max(best1, cur);\n    }\n\n    cout << \"O(n^3): best = \" << best3 << \", steps = \" << steps3 << \"\\n\";\n    cout << \"O(n^2): best = \" << best2 << \", steps = \" << steps2 << \"\\n\";\n    cout << \"O(n):   best = \" << best1 << \", steps = \" << steps1 << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "O(n^3): best = 1000, steps = 220\nO(n^2): best = 1000, steps = 55\nO(n):   best = 1000, steps = 10\n",
+          "caption": "Worked example 1: Meena's 10 days with O(n^3), O(n^2) and Kadane, and the steps each one takes (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        // Meena's pani-puri stall: profit (+) or loss (-) in rupees for 10 days\n        long[] a = {300, -400, 500, -100, 600, -800, 200, 400, -300, 100};\n        int n = a.length;\n\n        // 1) O(n^3): every (l, r), and a fresh loop to add a[l..r]\n        long best3 = Long.MIN_VALUE, steps3 = 0;\n        for (int l = 0; l < n; l++)\n            for (int r = l; r < n; r++) {\n                long s = 0;\n                for (int k = l; k <= r; k++) { s += a[k]; steps3++; }\n                best3 = Math.max(best3, s);\n            }\n\n        // 2) O(n^2): fix l, grow r, and keep the running sum\n        long best2 = Long.MIN_VALUE, steps2 = 0;\n        for (int l = 0; l < n; l++) {\n            long s = 0;\n            for (int r = l; r < n; r++) { s += a[r]; steps2++; best2 = Math.max(best2, s); }\n        }\n\n        // 3) O(n): Kadane, 1 pass\n        long best1 = Long.MIN_VALUE, cur = 0, steps1 = 0;\n        for (int i = 0; i < n; i++) {\n            cur = (i == 0 || cur < 0) ? a[i] : cur + a[i];   // start fresh or extend\n            steps1++;\n            best1 = Math.max(best1, cur);\n        }\n\n        System.out.println(\"O(n^3): best = \" + best3 + \", steps = \" + steps3);\n        System.out.println(\"O(n^2): best = \" + best2 + \", steps = \" + steps2);\n        System.out.println(\"O(n):   best = \" + best1 + \", steps = \" + steps1);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "O(n^3): best = 1000, steps = 220\nO(n^2): best = 1000, steps = 55\nO(n):   best = 1000, steps = 10\n",
+          "caption": "Worked example 1: Meena's 10 days with O(n^3), O(n^2) and Kadane, and the steps each one takes (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Kadane: start fresh or extend",
+      "body": {
+        "$file": "s04-kadane.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "With indexes",
+      "body": {
+        "$file": "s05-indexes.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // Arjun delivers food on a scooter: earnings minus fuel, in rupees, for 12 days\n    vector<long long> a = {-200, 450, 300, -600, 250, 400, -100, 350, -900, 500, 200, -50};\n    int n = a.size();\n    long long best = LLONG_MIN, cur = 0;\n    int start = 0, bestL = 0, bestR = 0;\n    for (int i = 0; i < n; i++) {\n        if (i == 0 || cur < 0) {      // the old run only pulls us down: start fresh at i\n            cur = a[i];\n            start = i;\n        } else {                      // the old run helps (or is 0): extend it\n            cur += a[i];\n        }\n        if (cur > best) {             // strict >, so a tie keeps the stretch that ends first\n            best = cur;\n            bestL = start;\n            bestR = i;\n        }\n    }\n    cout << \"best = \" << best << \", days \" << bestL + 1 << \" to \" << bestR + 1 << \"\\n\";\n    cout << \"the stretch:\";\n    for (int i = bestL; i <= bestR; i++) cout << \" \" << a[i];\n    cout << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "best = 1050, days 2 to 8\nthe stretch: 450 300 -600 250 400 -100 350\n",
+          "caption": "Worked example 2: Kadane with indexes on Arjun's 12 days of deliveries (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        // Arjun delivers food on a scooter: earnings minus fuel, in rupees, for 12 days\n        long[] a = {-200, 450, 300, -600, 250, 400, -100, 350, -900, 500, 200, -50};\n        int n = a.length;\n        long best = Long.MIN_VALUE, cur = 0;\n        int start = 0, bestL = 0, bestR = 0;\n        for (int i = 0; i < n; i++) {\n            if (i == 0 || cur < 0) {      // the old run only pulls us down: start fresh at i\n                cur = a[i];\n                start = i;\n            } else {                      // the old run helps (or is 0): extend it\n                cur += a[i];\n            }\n            if (cur > best) {             // strict >, so a tie keeps the stretch that ends first\n                best = cur;\n                bestL = start;\n                bestR = i;\n            }\n        }\n        StringBuilder sb = new StringBuilder();\n        sb.append(\"best = \").append(best).append(\", days \").append(bestL + 1).append(\" to \").append(bestR + 1).append(\"\\n\");\n        sb.append(\"the stretch:\");\n        for (int i = bestL; i <= bestR; i++) sb.append(\" \").append(a[i]);\n        sb.append(\"\\n\");\n        System.out.print(sb);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "best = 1050, days 2 to 8\nthe stretch: 450 300 -600 250 400 -100 350\n",
+          "caption": "Worked example 2: Kadane with indexes on Arjun's 12 days of deliveries (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Variants: circular, product, at least k long",
+      "body": {
+        "$file": "s06-variants.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long kadaneMax(const vector<long long>& a) {\n    long long best = LLONG_MIN, cur = 0;\n    for (size_t i = 0; i < a.size(); i++) {\n        cur = (i == 0 || cur < 0) ? a[i] : cur + a[i];\n        best = max(best, cur);\n    }\n    return best;\n}\n\nlong long kadaneMin(const vector<long long>& a) {\n    long long best = LLONG_MAX, cur = 0;\n    for (size_t i = 0; i < a.size(); i++) {\n        cur = (i == 0 || cur > 0) ? a[i] : cur + a[i];\n        best = min(best, cur);\n    }\n    return best;\n}\n\n// circular: the best run either does not wrap (plain Kadane) or wraps (total - the worst run)\nlong long circularMax(const vector<long long>& a) {\n    long long straight = kadaneMax(a);\n    if (straight < 0) return straight;          // all negative: the wrap would be the empty run\n    long long total = 0;\n    for (long long x : a) total += x;\n    return max(straight, total - kadaneMin(a));\n}\n\n// product: keep the biggest and the smallest product that ends here; a negative swaps them\nlong long maxProduct(const vector<long long>& a) {\n    long long hi = a[0], lo = a[0], best = a[0];\n    for (size_t i = 1; i < a.size(); i++) {\n        long long x = a[i];\n        if (x < 0) swap(hi, lo);\n        hi = max(x, hi * x);\n        lo = min(x, lo * x);\n        best = max(best, hi);\n    }\n    return best;\n}\n\n// at least k long: prefix sums, and the smallest prefix that is at least k behind\nlong long atLeastK(const vector<long long>& a, int k) {\n    int n = a.size();\n    vector<long long> P(n + 1, 0);\n    for (int i = 0; i < n; i++) P[i + 1] = P[i] + a[i];\n    long long best = LLONG_MIN, minP = LLONG_MAX;\n    for (int r = k; r <= n; r++) {\n        minP = min(minP, P[r - k]);\n        best = max(best, P[r] - minP);\n    }\n    return best;\n}\n\nint main() {\n    vector<long long> ring = {6, -2, -9, 4, 3, -8, 5};      // stalls on a parikrama path, in a circle\n    vector<long long> cold = {-3, -7, -2};                  // a ring where every stall made a loss\n    vector<long long> mult = {3, -2, 4, -1, 0, 5, -6, -2};  // score multipliers in a mobile game\n    vector<long long> gym = {-2, 8, -5, -4, 3, 1, -1, 2};   // daily change in a gym score\n    cout << \"circular: plain = \" << kadaneMax(ring) << \", with wrap = \" << circularMax(ring) << \"\\n\";\n    cout << \"circular, all negative: \" << circularMax(cold) << \"\\n\";\n    cout << \"product: \" << maxProduct(mult) << \"\\n\";\n    cout << \"gym: any length = \" << kadaneMax(gym) << \", at least 3 days = \" << atLeastK(gym, 3) << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "circular: plain = 7, with wrap = 11\ncircular, all negative: -2\nproduct: 60\ngym: any length = 8, at least 3 days = 5\n",
+          "caption": "Worked example 3: the circular, product and at-least-k variants (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    static long kadaneMax(long[] a) {\n        long best = Long.MIN_VALUE, cur = 0;\n        for (int i = 0; i < a.length; i++) {\n            cur = (i == 0 || cur < 0) ? a[i] : cur + a[i];\n            best = Math.max(best, cur);\n        }\n        return best;\n    }\n\n    static long kadaneMin(long[] a) {\n        long best = Long.MAX_VALUE, cur = 0;\n        for (int i = 0; i < a.length; i++) {\n            cur = (i == 0 || cur > 0) ? a[i] : cur + a[i];\n            best = Math.min(best, cur);\n        }\n        return best;\n    }\n\n    // circular: the best run either does not wrap (plain Kadane) or wraps (total - the worst run)\n    static long circularMax(long[] a) {\n        long straight = kadaneMax(a);\n        if (straight < 0) return straight;          // all negative: the wrap would be the empty run\n        long total = 0;\n        for (long x : a) total += x;\n        return Math.max(straight, total - kadaneMin(a));\n    }\n\n    // product: keep the biggest and the smallest product that ends here; a negative swaps them\n    static long maxProduct(long[] a) {\n        long hi = a[0], lo = a[0], best = a[0];\n        for (int i = 1; i < a.length; i++) {\n            long x = a[i];\n            if (x < 0) { long t = hi; hi = lo; lo = t; }\n            hi = Math.max(x, hi * x);\n            lo = Math.min(x, lo * x);\n            best = Math.max(best, hi);\n        }\n        return best;\n    }\n\n    // at least k long: prefix sums, and the smallest prefix that is at least k behind\n    static long atLeastK(long[] a, int k) {\n        int n = a.length;\n        long[] P = new long[n + 1];\n        for (int i = 0; i < n; i++) P[i + 1] = P[i] + a[i];\n        long best = Long.MIN_VALUE, minP = Long.MAX_VALUE;\n        for (int r = k; r <= n; r++) {\n            minP = Math.min(minP, P[r - k]);\n            best = Math.max(best, P[r] - minP);\n        }\n        return best;\n    }\n\n    public static void main(String[] args) {\n        long[] ring = {6, -2, -9, 4, 3, -8, 5};      // stalls on a parikrama path, in a circle\n        long[] cold = {-3, -7, -2};                  // a ring where every stall made a loss\n        long[] mult = {3, -2, 4, -1, 0, 5, -6, -2};  // score multipliers in a mobile game\n        long[] gym = {-2, 8, -5, -4, 3, 1, -1, 2};   // daily change in a gym score\n        System.out.println(\"circular: plain = \" + kadaneMax(ring) + \", with wrap = \" + circularMax(ring));\n        System.out.println(\"circular, all negative: \" + circularMax(cold));\n        System.out.println(\"product: \" + maxProduct(mult));\n        System.out.println(\"gym: any length = \" + kadaneMax(gym) + \", at least 3 days = \" + atLeastK(gym, 3));\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "circular: plain = 7, with wrap = 11\ncircular, all negative: -2\nproduct: 60\ngym: any length = 8, at least 3 days = 5\n",
+          "caption": "Worked example 3: the circular, product and at-least-k variants (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "The all-negative edge case",
+      "body": {
+        "$file": "s07-negative.md"
+      }
+    },
+    {
+      "kind": "example",
+      "heading": "Worked examples (C++ and Java)",
+      "body": {
+        "$file": "s08-worked.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int t;\n    cin >> t;\n    while (t--) {\n        int n;\n        cin >> n;\n        vector<long long> a(n);\n        for (auto& x : a) cin >> x;\n\n        // right: best starts at LLONG_MIN, so the first element always counts\n        long long best = LLONG_MIN, cur = 0;\n        int start = 0, L = 0, R = 0;\n        for (int i = 0; i < n; i++) {\n            if (i == 0 || cur < 0) { cur = a[i]; start = i; }\n            else cur += a[i];\n            if (cur > best) { best = cur; L = start; R = i; }\n        }\n\n        // the bug: best = 0 and cur = max(0, cur + x), which quietly allows an empty run\n        long long bad = 0, run = 0;\n        for (long long x : a) {\n            run = max(0LL, run + x);\n            bad = max(bad, run);\n        }\n\n        cout << \"best = \" << best << \" (days \" << L + 1 << \" to \" << R + 1 << \")\";\n        cout << \", best = 0 bug says \" << bad << \"\\n\";\n    }\n    return 0;\n}\n",
+          "runnable": true,
+          "stdin": "4\n6\n-1 4 -2 5 -9 3\n4\n-4 -2 -7 -3\n1\n-5\n5\n2000000000 2000000000 -1 2000000000 2000000000\n",
+          "expected_output": "best = 7 (days 2 to 4), best = 0 bug says 7\nbest = -2 (days 2 to 2), best = 0 bug says 0\nbest = -5 (days 1 to 1), best = 0 bug says 0\nbest = 7999999999 (days 1 to 5), best = 0 bug says 7999999999\n",
+          "caption": "Worked example 4: arrays from input, the right answer beside the best = 0 bug (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        StringBuilder text = new StringBuilder();\n        String line;\n        while ((line = br.readLine()) != null) text.append(line).append(' ');\n        StringTokenizer st = new StringTokenizer(text.toString());\n        StringBuilder sb = new StringBuilder();\n        int t = Integer.parseInt(st.nextToken());\n        while (t-- > 0) {\n            int n = Integer.parseInt(st.nextToken());\n            long[] a = new long[n];\n            for (int i = 0; i < n; i++) a[i] = Long.parseLong(st.nextToken());\n\n            // right: best starts at Long.MIN_VALUE, so the first element always counts\n            long best = Long.MIN_VALUE, cur = 0;\n            int start = 0, L = 0, R = 0;\n            for (int i = 0; i < n; i++) {\n                if (i == 0 || cur < 0) { cur = a[i]; start = i; }\n                else cur += a[i];\n                if (cur > best) { best = cur; L = start; R = i; }\n            }\n\n            // the bug: best = 0 and cur = max(0, cur + x), which quietly allows an empty run\n            long bad = 0, run = 0;\n            for (long x : a) {\n                run = Math.max(0L, run + x);\n                bad = Math.max(bad, run);\n            }\n\n            sb.append(\"best = \").append(best).append(\" (days \").append(L + 1).append(\" to \").append(R + 1).append(\")\");\n            sb.append(\", best = 0 bug says \").append(bad).append(\"\\n\");\n        }\n        System.out.print(sb);\n    }\n}\n",
+          "runnable": true,
+          "stdin": "4\n6\n-1 4 -2 5 -9 3\n4\n-4 -2 -7 -3\n1\n-5\n5\n2000000000 2000000000 -1 2000000000 2000000000\n",
+          "expected_output": "best = 7 (days 2 to 4), best = 0 bug says 7\nbest = -2 (days 2 to 2), best = 0 bug says 0\nbest = -5 (days 1 to 1), best = 0 bug says 0\nbest = 7999999999 (days 1 to 5), best = 0 bug says 7999999999\n",
+          "caption": "Worked example 4: arrays from input, the right answer beside the best = 0 bug (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "heading": "Dry run: step by step (visual)",
+      "body": {
+        "$file": "s09-dryrun.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // a juice stall: profit (+) or loss (-) in hundreds of rupees for 8 days, indexes 0 to 7\n    vector<long long> a = {3, -5, 4, -1, 2, 1, -7, 5};\n    int n = a.size();\n    long long best = LLONG_MIN, cur = 0;\n    int start = 0, bestL = 0, bestR = 0;\n    for (int i = 0; i < n; i++) {\n        string move;\n        if (i == 0 || cur < 0) { cur = a[i]; start = i; move = \"fresh\"; }\n        else { cur += a[i]; move = \"extend\"; }\n        if (cur > best) { best = cur; bestL = start; bestR = i; }\n        cout << \"i=\" << i << \" x=\" << a[i] << \" \" << move << \" cur=\" << cur\n             << \" best=\" << best << \" [\" << bestL << \"..\" << bestR << \"]\\n\";\n    }\n    cout << \"answer: \" << best << \" from a[\" << bestL << \"..\" << bestR << \"]\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "i=0 x=3 fresh cur=3 best=3 [0..0]\ni=1 x=-5 extend cur=-2 best=3 [0..0]\ni=2 x=4 fresh cur=4 best=4 [2..2]\ni=3 x=-1 extend cur=3 best=4 [2..2]\ni=4 x=2 extend cur=5 best=5 [2..4]\ni=5 x=1 extend cur=6 best=6 [2..5]\ni=6 x=-7 extend cur=-1 best=6 [2..5]\ni=7 x=5 fresh cur=5 best=6 [2..5]\nanswer: 6 from a[2..5]\n",
+          "caption": "The dry-run program: Kadane on the juice stall's 8 days, 1 line per index (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        // a juice stall: profit (+) or loss (-) in hundreds of rupees for 8 days, indexes 0 to 7\n        long[] a = {3, -5, 4, -1, 2, 1, -7, 5};\n        int n = a.length;\n        long best = Long.MIN_VALUE, cur = 0;\n        int start = 0, bestL = 0, bestR = 0;\n        StringBuilder sb = new StringBuilder();\n        for (int i = 0; i < n; i++) {\n            String move;\n            if (i == 0 || cur < 0) { cur = a[i]; start = i; move = \"fresh\"; }\n            else { cur += a[i]; move = \"extend\"; }\n            if (cur > best) { best = cur; bestL = start; bestR = i; }\n            sb.append(\"i=\").append(i).append(\" x=\").append(a[i]).append(\" \").append(move).append(\" cur=\").append(cur)\n              .append(\" best=\").append(best).append(\" [\").append(bestL).append(\"..\").append(bestR).append(\"]\\n\");\n        }\n        sb.append(\"answer: \").append(best).append(\" from a[\").append(bestL).append(\"..\").append(bestR).append(\"]\\n\");\n        System.out.print(sb);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "i=0 x=3 fresh cur=3 best=3 [0..0]\ni=1 x=-5 extend cur=-2 best=3 [0..0]\ni=2 x=4 fresh cur=4 best=4 [2..2]\ni=3 x=-1 extend cur=3 best=4 [2..2]\ni=4 x=2 extend cur=5 best=5 [2..4]\ni=5 x=1 extend cur=6 best=6 [2..5]\ni=6 x=-7 extend cur=-1 best=6 [2..5]\ni=7 x=5 fresh cur=5 best=6 [2..5]\nanswer: 6 from a[2..5]\n",
+          "caption": "The dry-run program: Kadane on the juice stall's 8 days, 1 line per index (Java)"
+        }
+      ],
+      "visual": {
+        "id": "kadane-juice-stall",
+        "kind": "dry-run",
+        "alt": "Kadane walks over 3, -5, 4, -1, 2, 1, -7, 5 once. It extends at index 1 (cur goes from 3 to -2), starts fresh at index 2 because cur is negative, extends up to a best of 6 at index 5, falls to -1 at index 6, and starts fresh at index 7 with 5. The answer is 6 from a[2..5].",
+        "data": {
+          "schema": "parikshaa.visual/frames@1",
+          "layers": [
+            {
+              "id": "vars",
+              "layer": "vars",
+              "label": "variables"
+            },
+            {
+              "id": "a",
+              "layer": "array",
+              "label": "a (profit per day, in hundreds of rupees)"
+            },
+            {
+              "id": "cur",
+              "layer": "array",
+              "label": "cur after each index (- is not reached yet)"
+            },
+            {
+              "id": "out",
+              "layer": "output",
+              "label": "printed"
+            }
+          ],
+          "frames": [
+            {
+              "step": "start",
+              "caption": "8 days, indexes 0 to 7. best starts at the minimum, so the first block always counts.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "i",
+                      "v": "-"
+                    },
+                    {
+                      "name": "x",
+                      "v": "-"
+                    },
+                    {
+                      "name": "move",
+                      "v": "-"
+                    },
+                    {
+                      "name": "cur",
+                      "v": "-"
+                    },
+                    {
+                      "name": "best",
+                      "v": "-inf"
+                    },
+                    {
+                      "name": "block",
+                      "v": "-"
+                    }
+                  ]
+                },
+                "a": {
+                  "cells": [
+                    3,
+                    -5,
+                    4,
+                    -1,
+                    2,
+                    1,
+                    -7,
+                    5
+                  ]
+                },
+                "cur": {
+                  "cells": [
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-"
+                  ]
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "i = 0",
+              "caption": "i = 0: the first element always starts fresh. cur = 3, and best = 3 from a[0..0].",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "i",
+                      "v": 0
+                    },
+                    {
+                      "name": "x",
+                      "v": 3
+                    },
+                    {
+                      "name": "move",
+                      "v": "fresh"
+                    },
+                    {
+                      "name": "cur",
+                      "v": 3
+                    },
+                    {
+                      "name": "best",
+                      "v": 3
+                    },
+                    {
+                      "name": "block",
+                      "v": "a[0..0]"
+                    }
+                  ]
+                },
+                "a": {
+                  "cells": [
+                    3,
+                    -5,
+                    4,
+                    -1,
+                    2,
+                    1,
+                    -7,
+                    5
+                  ],
+                  "active": 0
+                },
+                "cur": {
+                  "cells": [
+                    3,
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-"
+                  ],
+                  "active": 0
+                },
+                "out": {
+                  "lines": [
+                    "i=0 x=3 fresh cur=3 best=3 [0..0]"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "i = 1",
+              "caption": "i = 1: cur = 3 is not negative, so extend: 3 + (-5) = -2. best stays 3.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "i",
+                      "v": 1
+                    },
+                    {
+                      "name": "x",
+                      "v": -5
+                    },
+                    {
+                      "name": "move",
+                      "v": "extend"
+                    },
+                    {
+                      "name": "cur",
+                      "v": -2
+                    },
+                    {
+                      "name": "best",
+                      "v": 3
+                    },
+                    {
+                      "name": "block",
+                      "v": "a[0..0]"
+                    }
+                  ]
+                },
+                "a": {
+                  "cells": [
+                    3,
+                    -5,
+                    4,
+                    -1,
+                    2,
+                    1,
+                    -7,
+                    5
+                  ],
+                  "active": 1
+                },
+                "cur": {
+                  "cells": [
+                    3,
+                    -2,
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-"
+                  ],
+                  "active": 1
+                },
+                "out": {
+                  "lines": [
+                    "i=0 x=3 fresh cur=3 best=3 [0..0]",
+                    "i=1 x=-5 extend cur=-2 best=3 [0..0]"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "i = 2",
+              "caption": "i = 2: cur = -2 is negative, so drop it and start fresh at 4. best = 4 from a[2..2].",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "i",
+                      "v": 2
+                    },
+                    {
+                      "name": "x",
+                      "v": 4
+                    },
+                    {
+                      "name": "move",
+                      "v": "fresh"
+                    },
+                    {
+                      "name": "cur",
+                      "v": 4
+                    },
+                    {
+                      "name": "best",
+                      "v": 4
+                    },
+                    {
+                      "name": "block",
+                      "v": "a[2..2]"
+                    }
+                  ]
+                },
+                "a": {
+                  "cells": [
+                    3,
+                    -5,
+                    4,
+                    -1,
+                    2,
+                    1,
+                    -7,
+                    5
+                  ],
+                  "active": 2
+                },
+                "cur": {
+                  "cells": [
+                    3,
+                    -2,
+                    4,
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-"
+                  ],
+                  "active": 2
+                },
+                "out": {
+                  "lines": [
+                    "i=0 x=3 fresh cur=3 best=3 [0..0]",
+                    "i=1 x=-5 extend cur=-2 best=3 [0..0]",
+                    "i=2 x=4 fresh cur=4 best=4 [2..2]"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "i = 3",
+              "caption": "i = 3: extend: 4 + (-1) = 3. 3 is less than 4, so best stays 4.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "i",
+                      "v": 3
+                    },
+                    {
+                      "name": "x",
+                      "v": -1
+                    },
+                    {
+                      "name": "move",
+                      "v": "extend"
+                    },
+                    {
+                      "name": "cur",
+                      "v": 3
+                    },
+                    {
+                      "name": "best",
+                      "v": 4
+                    },
+                    {
+                      "name": "block",
+                      "v": "a[2..2]"
+                    }
+                  ]
+                },
+                "a": {
+                  "cells": [
+                    3,
+                    -5,
+                    4,
+                    -1,
+                    2,
+                    1,
+                    -7,
+                    5
+                  ],
+                  "active": 3
+                },
+                "cur": {
+                  "cells": [
+                    3,
+                    -2,
+                    4,
+                    3,
+                    "-",
+                    "-",
+                    "-",
+                    "-"
+                  ],
+                  "active": 3
+                },
+                "out": {
+                  "lines": [
+                    "i=0 x=3 fresh cur=3 best=3 [0..0]",
+                    "i=1 x=-5 extend cur=-2 best=3 [0..0]",
+                    "i=2 x=4 fresh cur=4 best=4 [2..2]",
+                    "i=3 x=-1 extend cur=3 best=4 [2..2]"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "i = 4",
+              "caption": "i = 4: extend: 3 + 2 = 5. best = 5 from a[2..4]. The -1 inside was worth keeping.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "i",
+                      "v": 4
+                    },
+                    {
+                      "name": "x",
+                      "v": 2
+                    },
+                    {
+                      "name": "move",
+                      "v": "extend"
+                    },
+                    {
+                      "name": "cur",
+                      "v": 5
+                    },
+                    {
+                      "name": "best",
+                      "v": 5
+                    },
+                    {
+                      "name": "block",
+                      "v": "a[2..4]"
+                    }
+                  ]
+                },
+                "a": {
+                  "cells": [
+                    3,
+                    -5,
+                    4,
+                    -1,
+                    2,
+                    1,
+                    -7,
+                    5
+                  ],
+                  "active": 4
+                },
+                "cur": {
+                  "cells": [
+                    3,
+                    -2,
+                    4,
+                    3,
+                    5,
+                    "-",
+                    "-",
+                    "-"
+                  ],
+                  "active": 4
+                },
+                "out": {
+                  "lines": [
+                    "i=0 x=3 fresh cur=3 best=3 [0..0]",
+                    "i=1 x=-5 extend cur=-2 best=3 [0..0]",
+                    "i=2 x=4 fresh cur=4 best=4 [2..2]",
+                    "i=3 x=-1 extend cur=3 best=4 [2..2]",
+                    "i=4 x=2 extend cur=5 best=5 [2..4]"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "i = 5",
+              "caption": "i = 5: extend: 5 + 1 = 6. best = 6 from a[2..5].",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "i",
+                      "v": 5
+                    },
+                    {
+                      "name": "x",
+                      "v": 1
+                    },
+                    {
+                      "name": "move",
+                      "v": "extend"
+                    },
+                    {
+                      "name": "cur",
+                      "v": 6
+                    },
+                    {
+                      "name": "best",
+                      "v": 6
+                    },
+                    {
+                      "name": "block",
+                      "v": "a[2..5]"
+                    }
+                  ]
+                },
+                "a": {
+                  "cells": [
+                    3,
+                    -5,
+                    4,
+                    -1,
+                    2,
+                    1,
+                    -7,
+                    5
+                  ],
+                  "active": 5
+                },
+                "cur": {
+                  "cells": [
+                    3,
+                    -2,
+                    4,
+                    3,
+                    5,
+                    6,
+                    "-",
+                    "-"
+                  ],
+                  "active": 5
+                },
+                "out": {
+                  "lines": [
+                    "i=0 x=3 fresh cur=3 best=3 [0..0]",
+                    "i=1 x=-5 extend cur=-2 best=3 [0..0]",
+                    "i=2 x=4 fresh cur=4 best=4 [2..2]",
+                    "i=3 x=-1 extend cur=3 best=4 [2..2]",
+                    "i=4 x=2 extend cur=5 best=5 [2..4]",
+                    "i=5 x=1 extend cur=6 best=6 [2..5]"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "i = 6",
+              "caption": "i = 6: extend: 6 + (-7) = -1. The run is negative now, but best keeps 6.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "i",
+                      "v": 6
+                    },
+                    {
+                      "name": "x",
+                      "v": -7
+                    },
+                    {
+                      "name": "move",
+                      "v": "extend"
+                    },
+                    {
+                      "name": "cur",
+                      "v": -1
+                    },
+                    {
+                      "name": "best",
+                      "v": 6
+                    },
+                    {
+                      "name": "block",
+                      "v": "a[2..5]"
+                    }
+                  ]
+                },
+                "a": {
+                  "cells": [
+                    3,
+                    -5,
+                    4,
+                    -1,
+                    2,
+                    1,
+                    -7,
+                    5
+                  ],
+                  "active": 6
+                },
+                "cur": {
+                  "cells": [
+                    3,
+                    -2,
+                    4,
+                    3,
+                    5,
+                    6,
+                    -1,
+                    "-"
+                  ],
+                  "active": 6
+                },
+                "out": {
+                  "lines": [
+                    "i=0 x=3 fresh cur=3 best=3 [0..0]",
+                    "i=1 x=-5 extend cur=-2 best=3 [0..0]",
+                    "i=2 x=4 fresh cur=4 best=4 [2..2]",
+                    "i=3 x=-1 extend cur=3 best=4 [2..2]",
+                    "i=4 x=2 extend cur=5 best=5 [2..4]",
+                    "i=5 x=1 extend cur=6 best=6 [2..5]",
+                    "i=6 x=-7 extend cur=-1 best=6 [2..5]"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "i = 7",
+              "caption": "i = 7: cur = -1 is negative, so start fresh at 5. 5 is less than 6, so best stays 6.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "i",
+                      "v": 7
+                    },
+                    {
+                      "name": "x",
+                      "v": 5
+                    },
+                    {
+                      "name": "move",
+                      "v": "fresh"
+                    },
+                    {
+                      "name": "cur",
+                      "v": 5
+                    },
+                    {
+                      "name": "best",
+                      "v": 6
+                    },
+                    {
+                      "name": "block",
+                      "v": "a[2..5]"
+                    }
+                  ]
+                },
+                "a": {
+                  "cells": [
+                    3,
+                    -5,
+                    4,
+                    -1,
+                    2,
+                    1,
+                    -7,
+                    5
+                  ],
+                  "active": 7
+                },
+                "cur": {
+                  "cells": [
+                    3,
+                    -2,
+                    4,
+                    3,
+                    5,
+                    6,
+                    -1,
+                    5
+                  ],
+                  "active": 7
+                },
+                "out": {
+                  "lines": [
+                    "i=0 x=3 fresh cur=3 best=3 [0..0]",
+                    "i=1 x=-5 extend cur=-2 best=3 [0..0]",
+                    "i=2 x=4 fresh cur=4 best=4 [2..2]",
+                    "i=3 x=-1 extend cur=3 best=4 [2..2]",
+                    "i=4 x=2 extend cur=5 best=5 [2..4]",
+                    "i=5 x=1 extend cur=6 best=6 [2..5]",
+                    "i=6 x=-7 extend cur=-1 best=6 [2..5]",
+                    "i=7 x=5 fresh cur=5 best=6 [2..5]"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "done",
+              "caption": "Done: 6 from a[2..5], that is 4 - 1 + 2 + 1. 1 pass, 8 steps.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "i",
+                      "v": "-"
+                    },
+                    {
+                      "name": "x",
+                      "v": "-"
+                    },
+                    {
+                      "name": "move",
+                      "v": "-"
+                    },
+                    {
+                      "name": "cur",
+                      "v": 5
+                    },
+                    {
+                      "name": "best",
+                      "v": 6
+                    },
+                    {
+                      "name": "block",
+                      "v": "a[2..5]"
+                    }
+                  ]
+                },
+                "a": {
+                  "cells": [
+                    3,
+                    -5,
+                    4,
+                    -1,
+                    2,
+                    1,
+                    -7,
+                    5
+                  ]
+                },
+                "cur": {
+                  "cells": [
+                    3,
+                    -2,
+                    4,
+                    3,
+                    5,
+                    6,
+                    -1,
+                    5
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "i=0 x=3 fresh cur=3 best=3 [0..0]",
+                    "i=1 x=-5 extend cur=-2 best=3 [0..0]",
+                    "i=2 x=4 fresh cur=4 best=4 [2..2]",
+                    "i=3 x=-1 extend cur=3 best=4 [2..2]",
+                    "i=4 x=2 extend cur=5 best=5 [2..4]",
+                    "i=5 x=1 extend cur=6 best=6 [2..5]",
+                    "i=6 x=-7 extend cur=-1 best=6 [2..5]",
+                    "i=7 x=5 fresh cur=5 best=6 [2..5]",
+                    "answer: 6 from a[2..5]"
+                  ]
+                }
+              }
+            }
+          ],
+          "check": {
+            "code": "8/0"
+          }
+        }
+      }
+    },
+    {
+      "kind": "note",
+      "heading": "C++ and Java: what differs",
+      "body": {
+        "$file": "s10-cpp-java.md"
+      }
+    },
+    {
+      "kind": "misconception",
+      "heading": "Common mistakes and misconceptions",
+      "body": {
+        "$file": "s11-mistakes.md"
+      }
+    },
+    {
+      "kind": "interview",
+      "heading": "How it shows up in interviews and contests",
+      "body": {
+        "$file": "s12-interview.md"
+      },
+      "qa": [
+        {
+          "q": "Why is Kadane correct?",
+          "a": "Every block ends at some index, so the best block is the best block that ends at some i. A block that ends at i is a[i] alone, or a block that ends at i-1 with a[i] added. The best of those adds a[i] to the best block that ends at i-1. So cur(i) = max(a[i], cur(i-1) + a[i]) is exact, by induction from cur(0) = a[0]. Kadane computes every cur(i) and keeps the biggest. In plain words: a run with a negative total only lowers whatever comes after it, so dropping it never loses; a run with a total of 0 or more never hurts, so keeping it never loses."
+        },
+        {
+          "q": "What if every number is negative?",
+          "a": "Then the answer is the biggest single element, because a subarray has at least 1 element. Code that starts with best = 0, or that clamps cur to 0, prints 0, which is the empty block. Start best at LLONG_MIN or Long.MIN_VALUE, or at a[0]. If the problem allows an empty block, say so and return max(0, kadane)."
+        },
+        {
+          "q": "How do you also return the start and end, and which block do you print on a tie?",
+          "a": "Keep start, set to i on every fresh start. When cur > best, copy bestL = start and bestR = i. With a strict > you keep the block that ends first; with >= the one that ends last. Starting fresh only on cur < 0 keeps the earliest start; on cur <= 0 you get the latest. I would ask which rule the problem wants and test a case like 2 -2 5."
+        },
+        {
+          "q": "How do you solve the circular version?",
+          "a": "The best block either does not wrap, which plain Kadane finds, or it wraps. A wrapping block is the whole array minus 1 normal block, so it is best when it leaves out the worst block: total - minBlock, with minBlock from Kadane with min. The answer is the bigger of the 2. If every number is negative, total - minBlock is 0 for the empty block, so return the plain answer. It is O(n) time and O(1) memory."
+        },
+        {
+          "q": "How does the maximum product version differ?",
+          "a": "A negative number turns the smallest product into the biggest, so keep both hi and lo for blocks that end at i. On a negative x, swap them, then hi = max(x, hi * x) and lo = min(x, lo * x). A 0 resets both. Watch overflow: products grow fast, so use 64 bits and check the limits."
+        },
+        {
+          "q": "How do you find the best sub-rectangle of an n × m grid?",
+          "a": "Fix a top row and a bottom row. For each column, add up its cells between them; that is 1 array of m sums. Run Kadane on it. Moving the bottom row down adds 1 row to the column sums in O(m). So the total is O(n^2 · m), against O(n^3 · m^3) for every rectangle with a loop."
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "heading": "Summary and revision card",
+      "body": {
+        "$file": "s13-summary.md"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "A playlist has 6 songs in a fixed order. How many subarrays does it have, that is, non-empty blocks of songs in a row?",
+      "options": [
+        "15",
+        "21",
+        "36",
+        "63"
+      ],
+      "correct": 1,
+      "explanation": "6 · 7 / 2 = 21: 6 blocks of length 1, 5 of length 2, and so on, down to 1 block of length 6. 15 = 6 · 5 / 2 forgets the blocks of length 1. 36 = 6 · 6 also counts pairs with l > r. 63 = 2^6 − 1 is the count of non-empty subsequences."
+    },
+    {
+      "stem": "What does Kadane return on `5, -9, 6, -2, 3`?",
+      "options": [
+        "7",
+        "9",
+        "14",
+        "3"
+      ],
+      "correct": 0,
+      "explanation": "cur goes 5, then -4, then starts fresh at 6, then 4, then 7. So best = 7, from 6 - 2 + 3. 9 = 6 + 3 skips the -2: that is a subsequence, not a subarray. 14 adds every positive number. 3 is the sum of the whole array."
+    },
+    {
+      "stem": "The array is `-6, -1, -4`, and the right answer is -1. Which code gives it?",
+      "options": [
+        "`best = 0`, then `cur = max(0LL, cur + x)` and `best = max(best, cur)`",
+        "`best = LLONG_MIN`, then `cur = max(0LL, cur + x)` and `best = max(best, cur)`",
+        "`best = LLONG_MIN`; start fresh when `i == 0` or `cur < 0`, else extend; then `best = max(best, cur)`",
+        "`cur = LLONG_MIN`, then `cur = max(x, cur + x)` and `best = max(best, cur)`"
+      ],
+      "correct": 2,
+      "explanation": "The 3rd one gives cur = -6, then -1 (fresh), then -4 (fresh), so best = -1. The 1st one returns 0, the empty block. The 2nd one also clamps cur to 0, so best becomes 0. The 4th one computes `LLONG_MIN + (-6)` on the first step, which overflows: undefined behaviour in C++."
+    },
+    {
+      "stem": "Kadane on `4, -4, 1, 3` updates on `cur > best` and starts fresh only when `cur < 0`. Which block does it print, with days from 1?",
+      "options": [
+        "1 to 4",
+        "3 to 4",
+        "4 to 4",
+        "1 to 1"
+      ],
+      "correct": 3,
+      "explanation": "cur goes 4 (best 4, block 1 to 1), then 0, which is extended, then 1, then 4. 4 is not > 4, so best keeps 1 to 1. With `>=` it prints 1 to 4. 3 to 4 needs `cur <= 0` and `>=` together. 4 to 4 has sum 3, not 4."
+    },
+    {
+      "stem": "Stalls stand in a circle: `5, -8, 2, -6, 4`. A block may wrap from the last stall to the first. What is the best total?",
+      "options": [
+        "5",
+        "9",
+        "-3",
+        "12"
+      ],
+      "correct": 1,
+      "explanation": "Plain Kadane gives 5. The total is -3, and the worst block is -8 + 2 - 6 = -12. So the wrap gives -3 - (-12) = 9, which is 4 + 5 across the join. -3 is the whole circle. 12 forgets to add the total."
+    },
+    {
+      "stem": "What is the maximum product of a subarray of `-2, 3, -4`?",
+      "options": [
+        "3",
+        "12",
+        "24",
+        "-6"
+      ],
+      "correct": 2,
+      "explanation": "-2 · 3 · -4 = 24: the 2 negatives cancel. 3 is what you get if you track only the biggest product: after 3 it is 3, then max(-4, -12) = -4, and the -2 is lost. 12 drops the sign of 3 · -4 = -12. -6 is -2 · 3."
+    }
+  ],
+  "hands_on": [
+    {
+      "id": "mess-best-stretch-cpp",
+      "title": "The best stretch of days for a hostel mess, with Kadane and indexes (C++)",
+      "task": {
+        "$file": "handson-task.md"
+      },
+      "lang": "cpp",
+      "starter": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    cin >> n;\n    vector<long long> a(n + 1);\n    for (int i = 1; i <= n; i++) cin >> a[i];\n    long long best = 0;                            // TODO: which start value is safe when every day is a loss?\n    int bestL = 1, bestR = 1;\n    // TODO: 1 pass of Kadane: start fresh or extend, and remember where the best run starts and ends\n    cout << best << \" \" << bestL << \" \" << bestR << \"\\n\";\n    return 0;\n}\n",
+      "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    cin >> n;\n    vector<long long> a(n + 1);\n    for (int i = 1; i <= n; i++) cin >> a[i];\n    long long best = LLONG_MIN, cur = 0;           // not 0: every day can be a loss\n    int start = 1, bestL = 1, bestR = 1;\n    for (int i = 1; i <= n; i++) {\n        if (i == 1 || cur < 0) {                   // start fresh only when the old run is negative\n            cur = a[i];\n            start = i;\n        } else {\n            cur += a[i];                           // a run of 0 is extended: it starts earlier\n        }\n        if (cur > best) {                          // strict >: a tie keeps the stretch that ends first\n            best = cur;\n            bestL = start;\n            bestR = i;\n        }\n    }\n    cout << best << \" \" << bestL << \" \" << bestR << \"\\n\";\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "visible-1",
+          "input": "8\n-120 300 -50 200 -400 150 100 -30\n",
+          "expected": "450 2 4\n",
+          "hidden": false
+        },
+        {
+          "id": "visible-2",
+          "input": "4\n4 -4 1 3\n",
+          "expected": "4 1 1\n",
+          "hidden": false
+        },
+        {
+          "id": "hidden-all-negative",
+          "input": "5\n-8 -3 -5 -3 -9\n",
+          "expected": "-3 2 2\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-single-loss",
+          "input": "1\n-7\n",
+          "expected": "-7 1 1\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-zero-run-extends",
+          "input": "3\n2 -2 5\n",
+          "expected": "5 1 3\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-tie-ends-first",
+          "input": "3\n3 -3 3\n",
+          "expected": "3 1 1\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-all-zero",
+          "input": "4\n0 0 0 0\n",
+          "expected": "0 1 1\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-overflow",
+          "input": "5\n1000000000 1000000000 1000000000 1000000000 1000000000\n",
+          "expected": "5000000000 1 5\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-big-negative",
+          "input": "6\n-1000000000 -1000000000 -1000000000 -999999999 -1000000000 -1000000000\n",
+          "expected": "-999999999 4 4\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-random-small",
+          "input": "40\n-12 17 -17 1 2 -1 -15 20 -10 -1 -20 -7 -14 -5 1 20 4 -4 -16 17 12 16 19 -19 -16 -8 5 0 -8 -9 -16 -7 -8 2 -15 -4 17 -1 -3 16\n",
+          "expected": "69 15 23\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-random-2000",
+          "input": "2000\n-720465689 -854541281 341022478 893445027 432994395 -412787489 -36462383 155287645 -305099798 798842493 -730776683 -390127002 -909578662 904803303 575779873 -214005816 -884814375 180059600 -5529296 189399991 -564710517 -107720789 524849070 -609107145 883320377 91497362 -678669207 548330136 438535221 -778413948 798497488 -104472644 -502212419 -832232560 -991557570 508761743 696862286 -864300583 560721249 653523811 -138737010 24472614 336804149 358905032 -681658474 -434690808 -545467900 305243852 -8752712 -281763340 770801531 366569324 -579723792 -861271239 113348862 -383123657 899893264 624417425 -569042137 -606569855 -885862298 771637277 612638825 -492406141 -711737816 -213705282 -478780514 -222381702 -955862113 -72281193 888690060 -414073588 972993068 -944698281 494157682 -403707680 744927006 -482891490 55165666 -70774753 346242488 407558150 -29907730 634819854 -71767992 471506782 -22001709 71714893 370963496 -215236516 35887806 -131723788 -824857265 913054052 51327414 207606443 -340872320 443507152 -87672032 717813094 450987970 -99662686 191488375 -173546175 -307273141 924150223 -79990038 213661465 -991148853 -47061968 230650697 -285417370 -372636728 690202155 59664816 175812184 85047755 -320582071 -804400476 26539307 777342481 -230496338 968747631 140794370 -667779055 -259317433 661293183 -572565773 -6108065 304541774 -245428189 -571891495 -928864181 -333190995 -299960216 573884496 140762299 -330407449 -715833691 -419184091 313303080 270561081 566264495 763362339 651283774 758785835 -829974934 -589808740 -537187002 449691768 -551848686 934379709 48756791 -866805751 -588204476 -310356258 -860508863 85825213 -18431086 -573987273 -951518505 -603209455 -508857326 -912465388 352768637 221737911 41509967 -575574462 -74605298 8106103 213612814 -110318476 513367208 858055511 536065637 -458145998 63333250 739755437 -106192442 994441501 -499940903 164643942 -160641865 293364727 -931358942 775175194 -477665893 683998372 202482727 -139976093 -282760318 149718372 -329058647 199349733 798511022 71522745 367980666 972929325 -963696125 -83801033 -608273991 217917291 -315001373 -168280456 767540002 660798612 -227514975 994972606 -793010038 -383245348 -614458273 511660373 -640804052 -569043325 124911053 855210878 -904858017 -587052355 386587619 -356100955 -955503582 -212862116 749832710 -87923238 -749109470 -904642182 814235966 71563277 -181400727 263522558 385242618 -274777297 300466067 85068354 -274714849 -411540071 845260097 232151655 -983294498 802579789 687556524 -375454671 126737691 -128803403 40625219 651983710 422860289 -809690079 807051072 -480618266 -677460390 -258560970 -982614616 493978077 -187121242 -428404781 38102103 93606149 591152761 -645815569 364334520 389035600 -554908206 -362212650 -659267396 -418453004 718932077 -861774203 718812271 -374712216 453665282 -590246976 -522230076 -423516377 407604635 -580518052 -516886640 12758589 941504671 526187763 733893594 -886568352 -627456602 -713237456 -726157940 -926934862 -891792000 -31168367 374056733 -4545740 6046473 538084306 729518946 -619086277 193107982 -807439292 749376284 -14144217 -669315336 -306534400 917916100 -973286203 491747139 -447085305 -879973313 615103620 -394688901 -380369174 -667842130 -517723302 810939923 818660179 -823301315 -351963418 429432613 -193483957 -143040250 755643048 134304933 252245002 37922226 -272309116 332756563 542741861 -938529727 237799286 880923580 983519505 -765678567 441593394 -903024626 -485357901 -529410479 -962695660 -92850457 827986354 358573617 -612108319 -974567545 -330181757 -513029657 -994544254 -194221947 -945988026 -757637282 130226059 -721093686 -337193460 -943243734 -243965684 180791303 -327701056 416357049 920944832 -781124186 226188785 -850810980 -730399363 342859144 252444693 498814739 881081736 94346348 280146659 -332747931 -957587263 -351832638 234790144 907678932 71137299 23178718 -138362824 -631968488 419944746 -218006948 696832489 162752246 492674810 531738409 -46390149 -789104252 -316560674 668184967 393913773 -848317326 77157908 -447148974 769261341 -863584431 241432035 -507353952 326844313 -186418963 942950294 -906894100 436048137 762930185 -325881060 -175479886 593912319 -362786347 372600781 682080226 694693093 -22387767 578443849 200084054 645165121 444909167 -756249752 -509306404 -285114852 -273316401 -301172038 556012891 -268678256 -69434706 34706329 -229864405 183120164 499383456 -299368363 -93615776 601740182 226255869 -471627747 -952733398 681198429 -857756916 726195778 -670128259 -37026823 -484312156 419175971 -400514106 622414592 118411391 806055451 767950425 -882170307 -663242043 -926112862 -218456081 -987599696 409281205 913472029 767905020 -94660026 -459500866 -781244228 970485245 -760206144 -545432308 -957481406 937005338 -349816584 741785064 221128395 633060454 -729536945 299647336 397244262 -439309493 -986426180 -185749677 241885477 956660607 -537575365 214356167 157892164 487490742 22626702 -784511546 -87145416 -32499478 -589392630 820511895 332160078 -174381473 33653634 332676165 918550205 -440724080 -71057121 125648264 256813992 595719746 -976793450 -405400349 800274853 -308602459 47775163 175447257 -334175558 92714733 -850686545 -875673118 885789074 93388992 175845084 -5314497 -229077579 -328231217 5910071 -504484998 -381832159 571464821 -502396933 -288248751 698348611 -541614063 -887933027 583166852 929785891 -842804713 -703932834 923344276 739155236 -939618955 937327506 -533008696 964154860 -460962084 -104046831 862542208 805460379 -590804322 893238768 -615841446 -952114741 568944 635467885 -566928606 145739945 -451168375 802163432 -207177928 -782449987 274591092 589863304 -967502459 -480579327 -366533753 678034575 999659036 186829894 343388186 -908037745 -461415186 696805426 640122944 277251087 288718862 -794393114 274733586 -474307984 258303086 821404569 200726916 361561151 645539031 428527866 729064328 103057559 -463138809 505471072 -434568781 -473105968 -361421364 -106423012 783215017 564489144 990248723 294841900 -407889461 -820934164 -200262916 -569188063 -449649927 568703875 939565085 -556779046 281724331 433461074 -204655054 -972530878 24620316 846062023 -207657297 -458159299 -517814229 -934206225 798934721 522355102 -578537494 519725252 -390742823 -902245797 83154127 -685193895 -448537951 45901311 -907948639 -821948060 -340553118 647088655 -466029108 -416234103 60725185 932042548 -112028615 -186601593 447359597 -971715684 -728768035 -56111025 820062583 -103358139 -603757837 -618726140 234634958 360718816 587034224 -660793905 -174737837 -431687107 -252662207 94564143 553508212 620809528 201882593 455166907 319941743 -379232736 351051134 147689776 434375391 -382690777 636356819 -54111299 -987950929 747752042 -609410599 -229161662 -211887582 940756535 752966669 -44405963 -669116480 752978177 -133448176 549607949 -212857794 967009156 511157692 540191019 774169813 -401618990 534552022 -86163242 -528549421 449688047 -731189378 -324708450 -98740433 -145673510 896750480 531328004 758246501 386181492 478043940 -898256067 107073526 209661822 592005419 608463477 219228211 -182973730 165038122 -609462638 -78486714 -369597328 -142263755 474582069 -882601017 -880416854 -711203435 -708990526 82421041 -561579561 -507932655 486965736 -427857726 -763756307 139121650 -782402507 -237711135 -759863164 14113988 823947470 -402000058 -672211100 -501986268 -109562737 609688574 -199521372 14703152 -228785126 463971777 50089490 797041750 -996988064 -328757912 190171605 -844462404 -819764038 -216173601 -790811776 781175457 738856188 -379290927 -787763193 -975271361 -47193861 716381761 880535481 -120145067 -226200531 -825346660 -654018626 62467767 965868888 401732480 -331269360 935419692 -815360497 428190338 406509529 -483134083 38983597 638081513 -475299248 -172754357 -505668187 -953410096 53682633 -585901011 -702258482 -917680907 -420953228 -758895850 101419315 -890114071 -368922972 -919534792 -72767794 -741028682 -323103253 -690066273 -597597510 -202520740 -134288596 -258406496 -755346547 204874531 -124685132 443240172 -841194548 298250410 -263942487 -78170260 878971471 -575665123 -68341265 465675222 216015610 942056209 408838323 -913287147 653122398 -207290143 55573878 497394215 -383115606 843545664 914037005 -792415251 877812246 -670790069 46953346 -569188784 818819035 926038211 32405588 -31321747 -425098058 -323083451 -790807580 -902713208 709781138 -453442113 694383258 711245360 548829854 -345008220 845505863 -496531421 -537309049 290542972 639620189 -888480788 208978470 313966255 111801608 -480231868 711936609 -758192115 -810553439 -322654028 340606544 148946503 -450838265 -253139975 -482769474 205322068 -12561141 -346372021 -697179283 450161466 93859291 761273370 -993898722 421161590 861558206 -223434286 780970230 -476252972 914877625 -681650810 -86727113 -893530971 -836325310 302368715 76680524 500200056 -941530116 586442798 -821807973 -243192505 -935752649 742942858 -160282702 -499307699 694482882 -827530631 -857276806 -46020719 969415128 -894299108 439709616 -901760119 486862867 815839251 -734400973 -680485203 565871862 991102457 926994144 -561731923 -837533991 116651296 -785726695 267898349 828063522 -883178992 -209831036 24051954 -448235338 -95944340 941058695 -280276572 -609706549 -387710363 225323064 -530395813 520863355 917941314 -892478185 -878135682 234832832 799095639 581878042 714187589 478754379 189550862 -480918649 69108144 -860207863 -369080355 327169669 -838912454 352406502 214299585 -600630566 575234330 109310955 542507896 372244204 -808149869 615292342 890415152 -903832307 -170739101 667611898 616742460 -296327202 663202674 -174693655 -544446269 -187755641 239846345 219983187 -380597965 536716266 -377222581 -779688661 -969584013 -838336305 712958822 -467545664 227170039 -337870639 764022738 606521807 -56029384 -365569158 -729507438 690783066 785089893 890439057 -203268289 257210301 59903444 -841696554 992799578 846284893 827578438 163576119 -577497159 -422283141 -551290470 627580596 615982857 775540532 -127787478 6971245 -83788185 -62747473 -332444610 862880450 -481079642 -893790747 -143315047 -548464149 751118885 296014008 -419743525 688801267 172465341 -721668980 -605178697 -435104869 -739323581 -185641410 -682956253 -888204647 849386989 -239324162 385381068 -585427167 -215877699 -48435823 -657963503 -212932068 -48686026 -63078658 733068242 943653201 16481908 -329918072 284815959 -612575248 -932793802 919545754 -685556421 -966301359 875968998 616110381 -461523932 -968239365 767465716 -969649364 -716464341 390291202 359208883 724485459 -845555285 487732806 -881445999 654356492 -554372854 825517893 400450255 894335031 147251260 -904866092 -925484341 -112020064 488119945 -373315980 745058968 -621870253 567657630 593464418 -501375285 -662956581 -584640633 -191432438 -720959819 -163023859 41007733 574169003 -777156880 286685350 424531114 251040261 -829037049 -144808644 516756508 860267093 -156689330 -641323581 473327450 833966839 819808075 166152448 268529399 417930258 -15703376 -268329575 742863930 686577291 -627473977 436505137 890023338 -537867670 686430265 385624999 -757388146 672887790 -991006155 -490161468 -858687039 827308251 -694695052 929155592 -495338120 -621037638 893201866 20168925 -603999254 -515572690 273760994 446015829 -333900796 611966447 893685604 494729998 758454349 868386402 -759154758 895724212 -739443141 -962103894 726530040 -330301481 362060407 784597724 803494673 273942733 55767403 -682807063 -751972376 319558609 -760336174 -87574533 285001950 -691445651 51103966 -827187607 -776480104 507105257 387556577 396241054 -290292942 126168371 130878323 -384884178 -486431885 37968949 596484358 633291155 -310337019 -507861946 -165315024 580931571 675543380 -812393626 99273565 140493631 -310469932 484905912 -312968764 72531924 216521896 -839436318 627332019 96012755 -183626120 560799352 862400781 -826687087 839322861 298499200 723014295 992370584 438503668 176489596 -628662978 857382110 414301227 9330180 936376611 -57886221 99362494 348651112 -834588235 794426128 -426354920 32271885 -271027279 979185002 373403871 -139243020 -880499628 391785079 -85672423 -701223267 824354836 700379454 -166176972 414164576 -469932577 -75340171 -427566304 -889053370 175795728 517079960 -197713711 368964345 -282479241 456848295 -48399355 -301451856 183495945 -82696913 759776623 -333630620 615402398 -220316073 397455736 -305586076 -826916037 -704217160 -349579176 -725901534 -138826168 -99656 -86858435 -454083315 435665444 -251597306 -733857021 -300301975 867740572 788200194 -658276011 578670468 -502466885 998538821 -709887578 -681228949 -802908117 458075837 -219139265 808065317 -635179370 -801975978 142367168 368330630 821789111 984009102 36680515 964119844 431507099 -971198743 -460987621 -490575460 -735698674 -979660010 -918974459 -694067339 491098448 -626425445 423882996 860453587 444425393 -475085919 -23873017 -931691634 -614260731 444976281 47366056 -342641137 -752448201 37648121 534653373 -72460209 -567914837 -893681219 -280591204 -968353123 -499812674 -773162774 -544874919 -328445309 -158918780 -747028501 216911458 -281914408 922831492 363590367 310126010 154238251 -783548260 -744159821 12018399 653398790 684727514 919943611 -153061894 190301776 -620905145 -866517011 -190250179 621072585 -511137133 638057683 960248311 549202992 -107569258 -423010857 610163779 120015614 -661008520 451581504 -861902951 -607461882 -564406714 851702509 -475953027 -348847441 -414895285 779178155 -556733369 -399876623 -944880043 -351817263 -702752554 -85222005 75763727 -391292189 123007881 -225107823 905803362 280499573 308472827 -852915333 -301202822 -70088743 -307030541 148012425 945999747 -629376039 -976210852 -955834561 -810942598 -363895921 700195458 150821990 39258298 -578587862 547795291 537855902 641591204 31572631 143773766 494684838 -272213979 -171050876 575313642 -489799888 -847337584 4853272 212468142 134493566 297433260 -499569666 561791394 -247726491 -669989540 -172887504 -217690212 -594757295 876320269 -530120641 939012176 483477301 -263033 611334095 -445069852 -205596108 74391672 304642957 -431333347 659449335 149151041 -950566526 634817365 508792987 314682642 108592710 -422873101 -201626533 354127735 518906067 -185931316 204245456 -665518140 -970205178 -889055600 -138342596 361903423 226563909 -30868974 -810346597 582257015 -214398211 368403160 -446184447 255187198 -90669392 -79499969 993238596 340581873 -434814554 -210011503 -961140511 673943967 26246145 -333431834 771072209 -982375798 105976603 247752860 -180287879 688454102 782012441 -261132569 -40928432 -941992154 138321990 65448006 823398083 -444688272 956208368 -595456832 317597113 656950101 36175764 -32990074 -56652905 -994181440 -291972528 515392705 -452347568 -23157949 778180719 554431312 -726067886 -691275008 -201049971 540606512 838767262 -329487476 228036196 221560050 92951354 -566866100 60321968 585261237 302438073 -958877769 -381736081 -644717736 523219692 -699577519 559176195 -487085031 489969624 305815477 -173280642 -654639844 991860926 981330040 -864739153 562017519 382049725 -178543128 758532029 715095827 -92227891 -90387084 -70954249 -308008201 -247524946 631776774 98275556 -547340074 -775044887 76456070 -137394018 -26441464 -621854172 415581042 135004908 930216995 -725400965 -136311777 -42045483 963200051 -531744081 -660016429 -866639352 771096062 -341342554 -375275836 -72335915 -540510951 983152142 -921066225 578940840 -728554862 143885548 929187056 155267515 719479159 -680742491 331469398 356655116 -272524391 -353165610 324269907 -194399059 -1687125 342281145 -327860359 318698526 -371461143 -35730617 -682411819 578562090 707316023 -425292847 -754150297 -969322792 43809109 -349335759 192878435 353053999 -560791146 839364305 -516480708 -607052505 -587080120 625691135 469434540 -34290404 -98785110 -664144181 -983247156 41039026 -113413999 -236205628 727312179 -444085589 -831541340 -826137294 233143062 218355859 321691207 -860288963 -841183683 524458249 -597823640 -617852671 -345403157 187363016 592901678 73641084 -14625835 166262029 -140909818 -703525292 963604953 -142838391 480908391 -338140553 572104046 612276022 -265428029 722646680 370982965 858644473 783613101 -747250139 -297460713 73329992 202967008 -774164491 825110028 997745932 978991104 255217258 32139584 943199167 -196735462 554764238 998894061 168429715 -39674189 -822886913 -877152098 486714361 -892724364 906929015 924010232 -541021366 -655999899 960077309 -409199618 -474721449 -906293863 173360754 -965120197 550311900 -636619 59172448 12933493 293847913 -916546376 -690014037 -804267499 926390956 790656400 -672838204 755662199 -675486591 -322386824 -986096318 211845524 -419604544 -39011907 392697413 -389136797 -454036135 -529832428 -806229366 -501169731 -780326156 -987773450 771917274 813646918 -923542035 -90511684 608687607 782722785 -682456739 196076591 814878395 475037857 767969415 190715919 382247984 -390192750 -852860063 667190311 -40963162 810017785 -71245984 864091695 793683655 56052893 514232548 517323507 -642857418 332512317 418275132 -758770076 424631866 946618296 -44902250 -621480132 347508821 -724256336 151652041 68288300 -712741647 -184435339 -825762865 -340911465 -335478575 28295509 702925973 134038163 630509912 465855473 -901008369 -211009692 -682110094 562914443 -542240853 902219956 153971917 -824281988 -235654912 -613411336 -720873856 -624546564 -180043645 381644584 -881861687 965585080 -552638806 -228584800 -218145396 -639938404 -657211984 -697558292 995021527 -446555556 -272150313 -306732671 875491646 -661856660 400696158 -632593961 121565908 -380070440 749626596 -388242185 -791895758 666122560 574353931 791643172 -697054260 -444291437 782915236 382668634 269044494 -962516493 -864263135 -881159191 825292190 -75257079 292393856 -75923085 526277777 825663978 -101783699 -339130971 -429416014 -848707503 770377825 602464919 -264105901 -211530040 -467774673 -804699593 607573728 965404221 -471314369 -592995489 320613576 -956505606 757981731 405361538 568398907 -372397434 614058715 381395011 400520833 -532174167 768400181 441684885 297119047 -44848674 919436980 -388015356 -574741711 196384384 -808420464 267964262 -557815013 -31811977 -969547185 -994604720 -252649989 -825179124 98227172 339915721 146234766 -69766467 773799400 -114339830 -809896947 -754173180 309506585 705330041 -178941018 -901750619 760250601 427505361 -524279083 872404401 663015629 -756189188 -949345424 -288707928 728812685 -195385287 -307585135 -696700013 -192036457 288990735 683501775 -932148737 628104036 -651387746 -715655012 -387256739 832315442 201688956 -766509748 995392564 -896187944 265885689 -862070904 -720331164 810983065 -504529263 -223004537 463772603 950009079 11392795 345960195 295057452 -521575463 587452293 183291141 -309438821 418128131 -5532372 453796437 726178812 707680672 -126699667 268767270 -567551755 -126081912 -754129807 184943914 975407567 -465446945 -986714303 204963258 315664106 396827060 81949801 -414042909 248720312 975975583 639303837 351862862 -395984100 -607622930 252014304 534501254 -428715774 -327668746 -465251424 21717013 -185616960 611114223 -81837241 335754324 -626811727 -877963212 -594399926 -920107397 -241015765 -151509789 151621224 -375142138 -685490864 345615271 -482345667 -625656864 602737359 -767290760 -730772360 519452584 300992216 192187316 59187409 666311049 672897127 -103455964 305717918 307993044 -879918911 -534881147 508172698 744599214 764248414 450514235 -835869620 -803400784 -743694974 -115890180 385133416 -714988585 25177733 895858239 711830344 553397422 7332168 -437019140 16132998 -23369956 945840653 -778852027 381476759 -579863793 276441281 -168447292 381692628 -365952526 -354517530 303429397 378562090 102506591 659844397 27293904 168597613 -565295519 711652431 546786316 573178218 -925164290 903684365 171568785 399220470 -919410582 -524088504 468772137 -211828573 -146279584 -365304365 447678044 425824915 -722643083 -864304388 -270000876 594844937 -690583562 367759921 566012126 290070768 -383283282 -122055317 -572089818 -840754370 -452815719 -483195559 976981743 373212211 531133701 907494983 -158124609 -560454265 -927033733 350548923 445855457 736445838 -139880 -734877590 360688808 -393715058 -642299427 -637091092 410374414 992689708 895578987 159793690 418264530 -639248182 418765132 658918357 -608281493 226411913 629144542 48560470 -241872919 -422464860 20728720 -722546351 -65977181 49635082 -670330190 -957317448 881558851 -674086135 716315882 653678623 841057341 -407885534 456043450 -738682978 495532042 933160682 -63932014 -965474085 397845836 341301745 -576877447 -96411919 -368984353 -142947799 911406448 20331885 937052426 207686076 38179715 977952172 -430902240 403918919 563983302 -968852581 561475161 -737340287 -640579275 563354943 -797560712 159406460 487541374 694531376 713945553 485073850 -922922787 20100526 -881342154 657921100 480987119 116740457 -822497300 -627411863 404718 -920051387 627209897\n",
+          "expected": "12854500799 1039 1181\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-large-10000",
+          "input": "10000\n-200010690 393489255 -847599867 -180629516 -821305382 -497529395 677385173 646565207 -102120563 916186794 99450537 -709558813 -965834127 887926788 199794658 548555879 -406835642 66947474 968655649 -192051862 -497965024 -750979833 393922047 585342225 177911583 -206480698 910233409 -173300162 754030932 621874855 89607673 952986215 -61214286 899553760 -452925007 904316767 -60135241 -398108901 -594732851 -228588167 -857051808 -752614440 923156191 -727506970 -893851118 -38369272 -369112554 -111514735 101611882 25498943 -351571385 852761980 -963359143 783073619 -878810653 -669649251 -169058481 -142984356 187576317 -815122324 283205074 -635340765 -65525995 410867640 474498145 -790490998 862388084 112415630 859527718 -208988634 -777021662 -1416962 614192681 -226144976 -460140763 -746003940 736136723 359195066 599634249 -747536758 941344045 -84666053 -183202354 -49061385 62117760 -856395215 -503544292 724798445 -774040573 638052932 -802645063 38815728 -852411142 -881380062 -610303932 611118236 273954552 -291261654 78147717 -235005289 -28842673 -753329659 -561127988 -902740035 -263260165 -317904375 72363813 200023463 -565533548 -338324940 -15977536 -749378436 839564179 565336258 -283058607 -842845179 -63483222 -327802390 -525315058 472713055 -81783968 -253274225 -846394747 -91587395 -41190372 -536821595 -892073779 227840820 541628589 975964214 -798051471 41357291 732764276 -387502520 -128906867 983579949 -285441943 -632567758 -874011740 -463814870 -779423338 446648608 817678944 884274232 -390091842 -850646403 -232511018 -340038594 -581097543 266926476 -710868843 -825910882 527160673 672470709 -219792639 532075909 -770854428 -854374508 -873575105 -626337479 -672363071 954196684 326913379 606423424 38198911 -538225848 -935081434 951199299 265057328 -997961645 783053858 -947027875 -199344911 -458713777 -500125118 956202490 904512770 144568229 -661697919 -364000854 -340540283 -397706771 155529931 768623861 -901280439 715557248 915398418 865426103 396196421 -643785139 983321767 65049200 -218646112 -374978767 -844462407 -267536162 487711471 -845475230 -902688791 589093673 -183166494 643960074 -959155219 -444736785 -912419884 -734416879 -150555553 -797716970 613365888 -478604307 524254777 616374582 130114171 -652124883 313440285 252589884 874136147 246620637 -422544702 626007003 -196490821 801499902 -915750579 304235689 -835638983 773567176 -911415072 401590731 -571680310 900856761 36656206 788310861 508020498 -731654164 216460490 -339555780 -279448444 151772565 551384411 -468228704 738157947 -199531339 -948636415 226704287 230693773 602502621 486436103 -940575120 -744970257 657286837 -219498363 -272572268 -185952102 -947140172 211256193 -149204216 -272516920 608997226 670899532 236104902 55229489 -686323282 -318857316 -13343940 -361525733 -702156833 881794231 -170203791 512820285 -577622459 629908843 -328455213 -918005226 -403081115 947441179 190192343 -446926570 -490059334 -701823599 171648245 -888701861 36495729 -581850763 -72701389 -407816981 -816896909 849230216 -321057611 830520579 -538978359 -860357758 -949228323 -125112592 -688704235 -566111291 -238932197 -948044135 -381419881 181934336 -334394063 -258898725 -781759102 820952972 886744542 727370789 575116858 -18679620 629575207 -189773058 56322378 51188346 -360972167 -682409586 -671432164 -565710501 378876629 649156071 -429617636 736505987 -81475195 -457768977 -900995720 -368409080 754704264 -446917814 960212057 -177824196 -812911969 432082414 -826737461 227087817 380299916 510045089 216972884 191867057 830445673 649944004 -437231245 22294835 -545292134 58800929 706468400 872843697 -612183161 745409914 819038058 427976881 897258953 362157569 945080983 -542460101 2264403 -833816364 846071041 -997757158 110734930 575903606 -255160934 289846639 -174556632 -967492650 790492225 -947391361 -684408091 153732784 -978412913 483543135 -416770965 510247375 -368339420 -118561436 757820682 15345876 46491606 907760331 -841516734 909643027 494097251 -487448688 -897489165 -561018755 -516508959 213603523 -156947004 -457692661 -604301410 509306129 -157895098 -699488010 566161182 -620732209 636818734 816437921 -929750240 -57349870 566674577 -866926698 -43481357 -784979063 886134783 -369730429 -974148790 -110055936 -455392467 -972453128 963032202 336914052 -567247809 -521684013 -158997085 -64580090 -264508383 334703683 -939135624 -987730209 852847824 195430591 -295464418 112031580 -932048828 -365093065 -955559165 130673463 -966309310 263612723 -520549298 -614519135 977762977 35130334 -900964973 -140050636 990027276 371720804 965398374 -690454410 139503735 -337127850 130572466 690578533 480374695 150645291 -39744374 172123422 185695996 -740277910 -149859612 606226758 614218867 529957028 -633138253 619037096 699521320 -38619113 225082189 431763379 618868716 37512219 -575681562 -745950681 -364999597 339095991 -734795503 738241332 -937727995 99385568 915605980 33873967 -407541220 -903765836 -298114599 559311070 779882479 735561621 474534548 856613952 -899942851 -293683449 -1550604 245490022 926554647 -879928504 220386732 -675812446 105981763 745379895 893703088 27895710 520569528 -180574261 -604324949 960647573 289609366 -35573977 -844996454 -946616769 183407437 -834982198 -341653540 -229575967 -831523748 -968134686 -856171807 -838024012 591140965 310238485 -973732730 320494556 37844058 -56632374 928047381 173820825 -911500863 183630871 -627787979 665208811 -556441806 -842258694 -725891636 615246370 841199118 578800940 -465302097 877362623 -515019986 -573124622 -310074268 590799333 527871182 229089355 587395088 330218660 502352190 -652551146 -317636222 -967204713 -451196668 31654467 253345389 588629664 725346534 70946744 -721410979 -823447308 -966135087 972498451 610662660 717338983 -618872979 855098487 634638232 227405482 977878158 961894517 894142252 746642246 446762476 -850583964 229069712 684273005 574106276 -446487296 320789771 -531472392 -894224724 715936746 -780910571 -29861920 -182490585 -111035727 -487208772 -981241099 -899196339 -496586121 -983145500 -970142249 137514645 -980927022 638372883 997064446 177630924 899572689 464536596 335116926 260444864 676131269 185391927 224425969 -738588343 75678197 631201454 170035738 590608232 -416513793 948530474 527569424 -738999114 852029903 649725140 -658269979 -674266844 341334457 131666541 62429600 742843606 -222926775 -552460438 -229233412 -421845713 -561134933 -777455646 -204164150 -440115732 -49088075 -210223776 -122450456 -355257002 220954584 917214112 97539332 310032266 602850134 402420526 216114358 -664996622 -52335317 628127029 -609036580 483439187 -869416760 -802312643 676956164 -807003783 -113561499 -713157907 -323308034 583205259 316972805 611844432 -606032840 966544533 720117870 -240958941 -602149866 -280583704 404311871 971354282 -718083390 883952360 960532148 599462605 -675042011 -655423529 -792098108 366845958 -834493195 545368164 479782634 715662392 571411030 934008855 -798579036 223635596 848595027 -50806311 675771883 836365336 -744502670 -573482116 484209901 326695318 669034372 807179812 -617784844 327395934 -209738917 918312793 -397525291 920882704 708124369 -91190658 74658464 152936008 676544450 562111758 527350645 -707258624 -505115613 9726890 -958462308 545347965 500231960 -670655449 171116263 -988524326 -875868403 815987003 117210287 680971409 -403169064 -773629948 -809710233 456033108 -534952985 81620006 806835871 -585237945 -588780628 612162845 -674497262 573893867 -228060034 545425960 -651627332 -724017698 -259895705 680898821 -44594436 -645553480 826037036 -595202284 641099522 -197567383 -921135643 -931913260 291313964 -872972613 397395888 -489548877 -931812987 -202470754 -152677495 -973888448 290515632 442201223 677861735 76919967 933347505 -512918223 -194163728 148393796 -812103291 664897896 361235175 -544185989 -77398390 -626724408 633815528 1418144 255214373 30305523 637146204 118809503 897391149 -542835373 -656167912 875721776 151020896 -898466318 152421387 -430078747 -306114482 138098507 -60297451 -49173683 -650742574 841350904 -659551377 888030404 152630952 -911289211 -492623 683778075 728552045 -660816644 -624728979 -19801333 -479235658 832953065 911264888 842405742 273393866 178269026 816006980 789728336 663035445 484594386 -297578406 991039120 307109608 -974475186 -815259380 -444810876 -124467203 252688911 627730958 285395782 761658382 -135324516 -94106778 -846767019 293977448 -412142799 -933946142 138122258 216875999 939916934 -301968200 171187697 962341113 321884129 102013691 -406529325 -73554130 763811374 46125731 318342053 22862620 -9964176 -222366273 900690054 756308034 -129254978 383983755 -23409117 -396744906 -460689611 -600643840 828485143 716091185 -21901737 -143421972 -982719997 -842730145 723421457 -534098693 590503226 638033633 340324721 -902134276 132941925 -488566985 -924998568 428437766 348350073 -88800046 -807960255 -567715987 -403214202 -154647772 -55013437 -896704689 -195662397 -463797622 748256879 939132767 -673176137 -639142867 -487996510 -691795789 -873818264 -240586520 122896292 -110983432 191835047 -770566510 -924557985 -784162827 -80308045 -327312072 -836116413 -689221847 -687158768 406842795 570820495 149424478 750288866 194926931 182806058 138745300 -247491527 234006834 791310921 251391034 152587810 505997619 -912490002 -901419939 -102952695 -382661630 -913188631 -83501367 783053436 -313764805 -316086448 -128117235 -434071460 -429231171 -747618999 908453607 136474037 374904765 729597201 867927376 -89533865 -464018336 -367589813 805132625 -794079854 227721773 -929276722 -492267268 516345332 -935609535 -359251369 -602708262 -613556411 -12229728 745158097 -512942147 -386161114 -636280663 -637819719 785576302 -50213998 -196174216 888947603 -342771877 353204777 -854056730 -971177382 671846265 -44434737 -322197471 546312954 -358185680 -653195389 -865175480 -188603047 891196886 -116156645 -728865179 -35929035 936855759 677658799 919672043 -962120629 -823329038 227546404 -47015566 425893015 42829506 -570181656 -378183548 -454116809 304803054 -140267948 624377909 624846562 74184866 298296399 894029390 -400521480 -621775670 685563711 -9761176 780756485 -325558702 -300093513 749202344 -670001116 613651704 963656668 -668829220 -65192790 942210733 224306257 564303929 9412972 389215119 149256745 431200446 748582396 826707817 273798524 -605415270 281523370 -687868587 -302172609 -410511967 693561714 197346716 205660301 -493465245 309251795 885630961 -372531056 -270031807 794231420 829959068 763114545 -559575531 -436586445 -748804390 221195134 49151682 746433218 -35547442 -656927152 108760165 780630499 -710873061 456409894 661610803 -175722489 -324937794 -703461982 62386200 741682450 -533481392 455530931 -910031593 399989539 761050118 935580356 -139519498 128548049 224312079 944894368 304301168 734820641 927409391 -979658596 881405597 -889581920 529197690 108606230 -887182157 51117105 530839641 489640648 652401889 358499425 107744869 150799400 604467242 684314289 -887249586 -235669698 -836898414 -257035134 166083454 -118133029 162642550 503558600 778956111 -537833194 505574665 197970255 206083150 -926437734 -724944864 741729204 722926755 452046235 -868119350 -367146204 -813821913 -661797514 -764763226 210206576 -725968323 -660463668 959795293 -655897793 -790411803 -38180190 -147952657 210525159 658249262 -6373152 -390946685 744722604 -34688279 43276636 -109594813 -633171914 300748985 -348661387 145058568 554242603 -199296806 3355542 919121737 -244655521 665602977 -737589767 -49121417 -353100562 91592338 -674109461 466542015 188450736 47544658 -378423580 -882118266 -113230106 239229561 490747500 938968965 57893433 563293239 -526261635 545116696 174892521 389443645 -12353440 209616131 224857808 -49193173 452749631 767360752 -583748331 -867906861 614692540 563875986 139725731 -455783963 -495890594 -512276169 261677079 43138313 193443459 -346970624 -265972507 77676604 552082424 -587862188 192653105 -185325204 417816837 857637759 -937954107 232702495 321083600 80685904 460876685 241097299 692163153 -120238951 546408947 -892966810 79537014 -785230864 -631025977 803704098 394387498 -406358250 -262805226 28631356 851644402 -117234260 -213167293 263933579 133860057 -578093056 -571364549 723688406 -265886976 -470611964 -506512065 -328261942 510178374 -620197308 614083169 -844396076 602082531 -852569322 434460944 -734255979 251887667 682311586 960659123 -91636595 -282697297 -143325976 473963554 -889741689 630091482 917597234 239260792 -902921992 790952013 366719188 -64048642 953018278 310811620 219469277 -61202552 -345603458 -516290281 -189414808 88915255 -473225609 559967980 -621045928 721951487 -128121056 859099123 -499001301 660126259 683701439 -159070763 525674940 912730089 505443259 170933930 -337161282 380302495 -496708557 347934360 -773764049 -678091493 62583899 -437656260 924099043 868825750 77177292 884058666 -684365544 425869442 -110047632 945950632 -617315826 214919609 873460167 271200394 946095461 435386768 197927205 -741267389 -230113475 362246979 581889337 -627169454 428105595 -128723362 -780333359 588592533 -806574382 885239657 -343540311 140941305 -844356994 -570047795 -174509694 669933975 -284730902 183714253 597804968 -910928993 -854271917 -636761774 527621505 -498305575 -615200969 -299628208 -608789234 821072218 197888721 -526978129 -41672720 476648286 -827153702 -709041373 143764960 -963676589 -491933120 -811870383 -461489782 -965532186 416267726 -663715189 -982101941 176320021 953548740 379674938 612972085 970907936 -304775086 -739743340 449396966 -179326872 846417403 369895984 -681325909 371674697 550838940 296155622 -430628692 180522302 320130044 528498164 268100325 207827354 -246278828 -289008682 928742072 -868303833 824849680 -99045902 -245937945 809934935 993147151 501629624 -372223975 210332541 -388362118 881510047 385633441 765274219 -688793492 -801313993 -90608685 -736212684 -235990452 936859080 -726585855 557684081 -435902712 -541928028 -933087910 -143631365 -563820762 827758029 829392723 -100029375 -680380324 -184691934 -189809504 239766583 740386913 55150094 -623093860 555644031 147183669 -579956594 750781868 205570908 986835469 680121343 616805909 -758237331 27726108 173861428 -401698303 408381421 -692713984 -450507670 691942261 -310594959 433140001 937362525 -63277843 76689582 -507454791 353459075 381422674 878742387 -363440536 26735798 -966599107 -368941611 510058893 270847348 -268761949 473541733 520925247 915746335 -236633268 -932403211 -894651647 972537971 -567574090 744394707 675068394 115360920 485549479 820978604 -768685380 -427087691 262615650 547135343 260303043 830805575 -117332965 259761825 -694485040 983853819 -695801781 -888401476 -847867588 -367408521 -295021160 827356169 -809204529 727415426 -285569090 439124597 -265750226 -528456277 274610279 -515476810 -530189610 -361086261 822512147 -721107323 -321539904 -853753981 -140719421 243287538 -575975574 -587531830 -920498202 710894141 -442763182 316048398 378904515 -549623375 756980822 916318151 545048441 -484063077 822682229 -9751248 771903351 -876547400 -886434845 -908876976 535030842 -313944967 -55310743 345869329 607050619 486192860 579649388 -986477196 525024519 -716197510 -642733251 122644099 45183473 626629623 824244829 -146504973 511120263 808167142 209918531 -887235079 460821010 -963153256 -712386631 128418082 880516856 765487390 -404240489 -812117117 -250101507 349793503 977013609 751520003 681816316 -629074558 28357312 -352783195 -412804908 -64234878 589259198 50838633 843857916 -766986081 80373398 -481051590 50055430 -32175942 967613353 -291317580 -717395223 -503153746 77838795 969710620 -395747987 -160447368 34474646 531733259 -833461861 675387357 434411049 554327237 87860413 -351019903 583548987 -499201912 -358370887 -320300871 -11935686 -773985113 337767519 39489357 -510402015 -789766725 -45706703 -352998476 -508938657 -834992636 918512334 -710489332 -931923107 -285055095 929148458 -123991902 -939088338 -585322951 757401807 762641839 -891846866 841068402 542814591 505604056 838300110 567526217 53221430 -608677228 -743733596 -140908058 -619922883 662759633 458654762 941181770 -616211238 71808985 -277456467 171476259 -895936366 -689975426 -504662688 325707037 -180668202 -697503339 584852880 -460490575 -534401589 275241530 676604986 -338570692 -991185182 799087457 117197426 541645929 -438368719 353320876 488476201 -157705561 614268275 -346468168 556853726 -45643174 227811726 -85320268 -233957425 48493431 -503511799 61141382 182172250 820312174 772787094 -656886035 -51914462 -755892947 -139590553 866333599 116708838 594611846 248090691 738478159 -141291315 190527128 938343814 -168899843 -641450381 997019376 -448811263 -319868446 -529613708 485935163 161287304 -26965214 764478372 -435868214 -866472604 861739979 -566042129 156733674 -755181164 440309011 106837222 -868256471 550982168 -186887900 -33758320 -419487853 -363695863 888220147 803066555 -589265722 -138052632 -746602765 -237999485 -136840987 843161668 -39988947 311789561 890063339 -195276298 549842760 390360259 -338615112 380227165 -866097743 713864201 737693583 -891691716 -887769313 851736124 -547397494 -932172113 861799559 457739276 -181459864 -886254526 -494746680 -911927409 938284775 -162741907 816696158 344725831 464242775 -477639119 467387623 933767851 -789234901 -693296346 -163058830 41749500 729152945 350407641 886580434 552787116 -561423681 -228470563 66752973 -492732142 981446624 239866897 -97955073 717485971 650948885 475282629 420576632 -381862487 -295063662 813490996 454224255 -309670638 67984509 -157589128 354261549 869305108 -659182429 -801070640 999537844 16776695 -250493377 -411007991 450193046 205299078 -955907967 486669348 368672908 -340543597 208659315 -265156215 974321989 -273310698 -845375153 -474469884 620706655 404117516 -720691257 -577266106 692031620 26571700 -810972444 849095039 -16388331 -39861488 -970371157 -807787796 -553934976 16559114 557901684 -291114740 -208065620 -500078119 969579717 -617236763 878232828 525848411 110056399 -613157137 757806949 769136078 365428874 889634822 -304834015 -703142471 -377626606 461317505 333986612 919942569 227591441 138910696 -271592417 161304490 595436426 -962630609 556589459 717160880 705976055 959673258 -5333197 678246246 279238603 -135689021 -689326050 885016504 355250658 -95779858 -765389332 -493762561 -36326779 -55190351 72274458 -853915686 -343794734 208648918 77673152 -371629676 -470356388 636698140 -835142769 972795134 -85810860 -650812089 -234507743 327503361 69736211 728501227 -248089388 -249061857 -534326004 850761204 -661770069 254689148 340823884 310977107 978720992 726956564 -220541410 -382944523 -667832597 238567359 -875220082 -330024264 -737803421 -148486485 -180754566 -479909505 -368952557 -23067118 51768109 -242487323 360222120 -643771732 898500446 730420988 -858661901 -646276004 77032636 -947034708 742556327 18858921 -607831563 -261884870 -827005638 -61881512 -622298743 -325303977 -877528774 807128195 814152774 27216033 208987389 -315490104 -170753806 429037538 -909960521 828457567 34064880 383293456 -509669232 776884768 -362320589 15084454 -925087133 -239389090 77236166 72362125 691943610 766080623 323239289 -566242717 570607472 -624561474 830340644 859583627 497283617 524057352 304597644 -134360816 -30578521 520007605 -390967170 -134705716 389061627 -407054041 -759262213 197835985 -446369177 700806494 285550466 -220495638 747350732 -786034346 224061422 -1069200 785359272 -26303133 -689012525 -622425768 631240029 118089948 -273304495 748293770 398870135 809616393 481550465 -784314316 -622567462 870611373 53138784 -255407087 809683745 373313551 796344871 380133536 -203716720 -30917266 98395582 -165059995 -250867165 530527259 67881112 685933442 16617570 -744446695 -980891981 33832705 328664309 291506739 899396392 -945572338 -704942717 817553417 611052955 -360769267 -859966410 703292967 878972838 695788043 591538138 -866395498 -204329076 788297976 907655555 80829558 -780871851 195889979 -704702984 -390110031 -191114501 -590367009 746668796 -304763609 -851274663 -676121177 -865700829 316641781 -265649780 -273012793 -855759608 896429493 127103898 -534760249 -499904253 -338957385 719685731 136617565 892094730 -11752896 822052428 974830978 -670207852 -643291700 -971915492 -25894209 -694736466 284165634 449215764 -481797923 -87249752 -907269499 -633873523 513012620 710727056 -182320568 597088418 -227551754 725053140 -525024910 -11643149 905085081 128815053 920533216 -289011657 179192806 256811932 -7562593 -812786205 99739465 -646241962 -381275271 -364813159 -135587278 -785860145 -458780139 -111179545 231639258 -465463878 -881578609 330619688 -582062769 -152164529 -660479429 10116317 -887822991 424178801 625813211 -49028621 -811646256 -84471016 -191814055 572756199 -319127425 82267025 -573068758 -148136435 -245462712 212124662 663584060 -15127229 -454802688 553217908 282354132 -219795888 -922615295 895304212 420560111 301656519 -547297473 -115481578 -478753775 -845421644 -476354673 -15871951 196324242 629535960 -105811938 678353455 623267026 780518115 -55308881 -39519802 -591551705 -882438357 -209650879 -687968198 -12444581 902484192 133534466 -251511174 -250740115 664210100 636616690 -604966630 716716444 -975246257 -428172250 -882948981 -360682838 620185427 -320867481 262383785 438110749 478690965 759064381 55173478 346757798 -738085829 935807048 -379225373 -48127242 -171632034 -735542689 339805615 -845342342 339210171 -490793975 645955944 254830948 48337863 289178677 389748719 858346896 727364016 701872249 500589769 639064015 -889494415 868715990 -215575518 892205040 -232931456 74127887 -978909533 459383007 111996545 639994380 651161486 716761513 -894500964 -952839187 112579017 899852172 586641180 110232162 -565517467 161072572 -474275084 -263704941 -270846233 694414813 -563734515 -102624207 -724429032 370672005 924878193 597069005 -86266510 539445945 -799693098 344040593 656569745 999097187 -934519886 973746935 250384172 -967052218 527464790 138753373 -508331867 -385530883 908010894 -208453160 -469331173 -993088105 -804779529 389938992 723718635 336020315 862792662 530386478 -361390459 822049209 433813273 -74717882 591973952 -948789784 822263501 817827359 -951094504 -105251148 -853244760 370108986 -674575478 -532684987 -24342153 226046956 473116731 951066590 -819661010 -436887552 628286152 -187133534 77315241 629736759 -141583180 -777697398 -184219113 975161757 -648829532 -442115352 -856861708 -803481607 -125757408 -192205657 161037199 -695281756 -84052310 886046463 904476678 -42295726 -533534976 -682844638 -413277365 -193394203 596974985 -591201623 -209706589 -728622721 547972713 -437939751 349613408 836329677 553094448 864559762 274488980 652109483 -979286864 496711872 760187963 478632067 808742238 281813716 38549899 897640928 942174693 841107129 -987649326 -425581374 594415498 -49191314 839640568 238313259 -112976677 651142875 416205476 180244001 -890725335 804216710 -459523147 -119388371 256238012 849166044 303481287 -923845051 522049435 786058404 -478377754 -812253836 -572117070 -536425480 456271410 152084461 -9384868 481028388 420726614 229438776 308082393 170482676 254974136 -97962005 -877519 931231325 237362356 -395300347 496865718 -422452142 869105140 381167522 -396728130 607295684 -951913635 646543579 760445011 964106834 571738393 -772684853 353844298 370145508 596443839 -950083676 188315252 616140171 47933879 5653485 -21457481 -559135799 457011322 205019453 -694813151 417568382 877127844 339595541 -340002990 925306375 806930282 -456043261 196254835 957211541 -815328718 493174647 -682010209 685431993 547010160 1718044 -351898832 -242851750 735033925 422878506 371311301 -402788701 -965281641 996254724 959576503 -939721820 -945117300 -321275944 -800205942 -641950848 -63083483 -290148739 -920742902 695872762 -182023458 -790502822 -110652462 -292117425 -765640029 -655862146 882330820 -70260034 832420049 216722274 -42046615 -466330276 996082708 -525547926 840958594 465003126 -913840543 729256271 572548858 196696337 580948867 -318169955 -818085741 114494686 -99015232 482402422 237256791 -931587906 216785183 528523855 310126822 -994423866 522955561 828295055 -273845232 26822026 794244670 425846461 -399383105 -219122088 -229877301 301356749 129472733 608955092 335751388 -647715510 -22963925 -783327724 890783456 -861490109 969752175 -339220263 -18775040 -322446224 265258456 -219671375 26623430 643383584 -791293685 -234511965 -449964117 312007216 121137134 650039370 -487432964 740823702 7750763 -801659526 571795367 -331470206 -918443284 679453680 19821186 -903262788 -873230218 615043205 -214046335 -574309398 -885253591 479586649 -89844824 -753920023 -556592066 646225385 984442400 -716583022 -27151560 -504809472 -710215440 268910594 -241210187 109512083 489069346 -40878881 -160480800 -623795711 299887895 260322452 -85519201 433559056 -642814793 -732678625 416848481 -796659933 -673841996 768252115 153759527 861373896 -326585647 -907029628 -6764770 -930260081 361874261 662586873 541912827 227872654 -135149793 -711012968 -985816246 215629162 879800903 -776029770 630628777 89713741 -195466385 -740349735 -815563699 -549223570 -994462942 308040122 208917011 728322230 895019275 -543509425 449958972 479459922 776363707 364574637 847098833 626553835 434728251 -351274971 -128143002 -274127810 -180864612 245335308 -752974285 691855316 -824853048 22932791 -634123618 152067903 -269211497 442794289 295599349 396329524 812855999 -630423859 300404369 -526209552 455486042 -934357953 -759030412 865130370 -273017062 139758569 -530001915 -744160343 -148211216 -284866370 -578239448 145897401 -589992742 -814272583 -901191371 -916936729 657776782 -149233391 869270244 -560031323 -650010274 500429844 779834369 675371917 962424792 993169080 234595252 -459625150 -840483464 454590906 901800648 499865712 -494524507 787438863 -292441989 35015585 -530600594 481869986 14311068 17523887 -711038383 -306643631 -517562355 -665262582 610236824 52767219 -988204830 -410893199 92553255 -571460669 64658273 -794768555 182104570 738561623 -994444562 388061548 374472597 -198693143 672469197 -281251159 -300962979 -149062348 57909373 -694784126 -736798079 -541236369 912880574 -724730438 -295991310 -641672085 -755588565 -161979189 -422065149 -688216950 -289861574 307964050 893309699 -17043314 422380767 307385170 530724126 -647619279 -694081765 75256311 715056736 841163693 478406378 58575030 -451073589 253378189 519791643 -896041526 933960015 158611686 199497694 -722368965 -247889273 -913535896 809573473 322407282 875701883 -959159141 23318325 -896169214 294838974 -962325817 -568542062 456750961 -2539093 -562772124 -59228790 -972114895 -689608126 -387340270 -483137256 49790767 -372613594 -237147807 791160036 -236326967 -283739691 913130635 204131437 -322075981 231359957 68466216 -154398786 281120222 -850468414 30873807 29083591 304681688 -717681331 -994207151 38372829 -920231690 -290481809 -732488923 118309591 -945274605 568415438 280334794 440663714 -805197003 -7994773 -274122998 -275634101 989991712 468584688 -71038639 -503807160 272704670 949476570 616989215 996829447 -527298884 378692287 583768919 -11343283 318325621 -862960910 -715067740 -767641029 -88161902 -382252058 737075670 -906800731 37526250 -848054698 169693881 640615132 -216346521 -867463603 537889316 -275636708 -444936525 996299123 490341054 234101118 -764826758 40771377 -679887282 266628290 -889582411 -480439873 988646582 -338701690 653392170 779233444 -398312240 908528459 -427994274 538713609 -636339964 -399368004 951319794 814200555 -816730671 -859839732 384425949 281570061 -806724541 778009411 130900934 438249865 -731641389 559005823 -187501100 397742082 -727762952 -98172096 -968232267 525814718 227353991 827048915 408317289 -491641121 626768644 995957854 -508091379 -70169052 -223563407 -221761706 -146695399 -696176177 -67334141 548758443 87514046 805730964 422367550 927813854 87202117 -594726221 -402435546 217980723 32738439 767797765 942945224 49443737 726969948 440116073 317017674 -545287550 558120999 -420770802 -970406673 136972895 -616677695 -5350305 176891092 -906715277 523711350 883416192 339313054 -786303852 -378873196 384463774 862368803 984029748 -115675047 842508072 -342254206 -858565171 -916149048 401638305 -443222189 953625986 474503429 479709426 143089689 72581086 -161716796 917997649 509740557 -887095463 -271652255 416208760 -777873471 978755338 274261828 730062801 918748289 672879902 961459298 525298955 -225453665 -897839911 -474106951 -481396026 804513136 -697554760 -893974318 143700758 -472106491 678147438 -674997006 -995780285 596422091 -89724275 -231095272 -161527336 689034071 -949400227 -343342482 857827421 -75827474 101260768 585824973 -357272865 -214809207 688483644 905425634 -78146383 965581688 -24480383 871865267 214366366 -773924744 -484774855 839553459 648454816 -479585534 -643490041 96224774 -765228907 -83097144 -898836118 -167736986 -552252280 709566945 595666944 104677378 141481574 -232463040 438715845 -838664449 498643727 777825297 545049592 757817888 142655631 686026320 192444991 344076931 564965900 -472996546 428373283 491978524 666370918 -448477431 57735245 -275973863 -2145687 251641215 -896262977 703948708 -243128124 84594605 -119682678 316208689 469529094 -393829999 76367989 972928341 -977630056 -762409088 -205070565 483521948 986223125 802840980 286229975 -87408159 300874259 -787210121 66067594 -579571520 115431207 559570461 -118989505 -527761654 689134636 651078174 -657543615 530818940 -367078182 -934765306 -789332961 -695767364 959247829 -464564482 -681529572 -674450048 712519239 301769613 628402463 -87726793 -435206109 950063321 -558379307 454195662 -702357859 356980546 -175508873 360009280 -666439079 196328510 361808435 424038609 732040108 -723945388 -382722216 -951835235 986315624 522197717 -564508000 246746147 -984313122 -792744873 524727421 -385650851 256631738 -999734319 -195132534 426505108 -790088055 406619870 -454998243 -443642633 -564479011 -44802480 725322759 549974709 968671535 934875646 158881356 -601550553 -475983978 -321014938 -685301391 642676579 240641346 678747390 66454960 -704358999 190179931 339544875 5546218 596831358 -818684340 -912446022 272849265 -553751260 -904107690 718988694 89321022 294618620 208305651 123333851 92984311 -584096255 306495624 -218709852 -427312224 607357771 -932735546 -577080385 938609387 301224176 265739180 926888464 -781373421 49652381 79288913 -740553086 -511653926 165153537 -72526987 824010269 862043938 -578765330 -213748214 -422739956 64449659 405908803 788491768 -957877578 -187665860 -765892023 -830896052 587553598 -62229152 -831058990 -120262449 180386442 356784766 -52355981 -675803162 573609481 11472372 990250897 -63271124 -171456873 399648693 49945869 -293188750 731121277 -36311184 268827290 -983242797 -526067247 961892412 585207421 61524416 906968129 -399014263 -584948779 981875688 -10570013 354010590 671272433 -613100263 -421220975 -911911008 160739778 565366464 -21787525 -725557742 959433622 55543025 -475411723 -49112176 -982850208 -148763750 241457950 -804873510 -407517848 976737444 -179369472 -198055944 136173265 761030085 -369658315 125148645 -687094268 820808013 -565628760 855160852 -892658279 -104304529 -461344864 -200792819 828361168 -811946162 831642515 -91328072 -615345836 23128280 478399789 -215273675 842795466 119469927 -678516047 -890379262 -689272609 -665492693 116806136 -837971124 -799807232 797876515 797855696 -452997873 666180857 -798923519 -508216966 378261292 -569417519 -477573184 -105331831 346606159 -922162067 885825076 -203742317 -344872649 -953198420 -168197117 114027169 602671483 -470184119 -656717807 -130539131 143968759 -379190247 -493364456 716894201 -888241389 -582497374 -715232367 961594324 -892144910 -955113105 -765013241 143719656 -403952770 -324376801 569703621 -979384950 -522221819 387143848 -540343393 335840891 -839734030 -61040519 17882528 -550731027 264480069 -303939405 380328527 -62650082 665129041 -50051807 -208600625 902637806 961528203 893837573 -329687294 -922291532 -493395798 221714373 697834867 707656958 -127066100 -550431990 371021889 105527725 211445111 -97451503 -575587623 -583415783 301881757 -929482008 3694255 -379821243 -281530204 -33912623 268208354 549040029 517120216 267617918 771210786 -143697127 660151905 560508404 269339875 676883674 575387282 -448344394 410770085 -952831391 -317694886 896705744 -654087440 -495802612 -178606126 708073718 -83279734 -536668049 -688009047 -332788867 -940815663 432824494 -948285062 -933474988 -637887615 -68623480 58128127 -651752003 685627116 679534847 286402219 934600712 881192853 144956689 -599174592 252283806 -71362572 -740176363 -103022853 -298387627 316943611 -295204700 473723408 910538367 -286858617 932279300 294675219 202544292 849706284 -7174906 -372648841 -76316201 -233665865 -230847106 -120463088 218340815 137979284 666088844 701522240 -549007736 584642220 104957772 -250992353 -935074248 -93444466 -621269167 178093240 -288242114 -315090459 -892357051 -760342254 -401241973 -118638648 -845198074 -709942354 296378447 816322144 -924986880 100493313 -196559352 656858148 447415573 310791405 -868560689 577985180 -393025083 990112727 -146455777 -528398951 385964687 618626765 862592312 -202383334 495992905 334271093 -724764216 -767587396 -706821853 -272442925 729883315 225420539 946911369 -352620399 186499825 283265621 593204990 -748710095 462525983 976257351 838973865 551982382 -593495795 454743426 868441827 827020562 812384600 -685760622 103823379 485562944 -402019568 -542629465 -190454542 833441788 -484212424 -666619387 130608117 -267763319 -225062065 -52412169 -42249742 -920279066 652042185 861324780 543882997 866673824 -297366587 -467063197 -131160885 675289266 877563098 222327472 391460991 117586977 -827384474 972828265 -271351722 -405681670 -336155948 -363065799 783985059 -553734556 -944891957 156779640 712627823 -987150179 383129766 -337181273 -656283629 508422452 915209224 -147216901 -455249938 -105967532 107480159 355073867 469711008 802673801 -701827287 969395155 243650453 -610863922 -269266258 -848719406 -973388339 -737734451 350401072 313567867 366579251 564466783 52860753 616672076 580363714 554025340 -336114354 -322717048 -415586360 825285867 -982327936 -998632554 625853256 -872737526 -995146609 -237939875 823623654 802332968 -344128077 759443677 -380614458 -935283613 723952589 999649650 25346864 688377189 574636767 798156434 532176301 -93389879 916187855 575991322 -291185138 352315377 -561535468 -237977554 720169932 931938761 -264223339 -857047534 -672641030 -109863841 443130435 658187079 619373577 -188130996 768261159 -237894620 -962343249 -336440646 -698418472 -303216826 651164535 95543853 -787941648 304590694 -110142820 -595023444 451526528 270459710 -653452996 74358702 -50702200 630880358 993455867 747402814 -44757923 808731281 -304522396 746271604 917822797 -314754254 -169202643 -99831606 -718941398 467682686 839860234 650279546 -481657683 -319281293 932471688 536603451 341679747 652115427 -9675526 -680701923 813160279 -43718393 161432973 -850183047 -577713908 -246518208 387119828 682934688 -249011670 626096748 900677419 -510661578 -166762793 -724488989 -570244754 -995858838 -851606294 740392613 340536428 884643294 46876865 -228314823 -257126815 959234391 -755350277 156855372 558347460 -905544123 -133852498 85630508 -289036041 815466497 -333689861 -900952803 -788253516 -826250816 -380435523 -316589423 116666910 838170990 63882085 -315304326 910599069 -498736644 434348530 804325222 -500741500 621201562 -466397922 589346206 260773764 -441566933 25379585 951635460 781035159 -702172768 961112659 -411702161 38390369 -434640028 -475167194 -460205472 247261247 167416737 -493820369 117023051 -348704276 -863195805 -586882779 104533093 311942445 698939243 -182864358 -368068286 -344108142 542936544 -182275335 -373259287 -795660691 -712776367 -604437466 619616071 384378688 258578459 -331503433 834312404 283891580 745460960 -526249294 803676455 768636017 -192287851 945274626 -539498304 2015762 -856412772 813072734 184922602 -63453593 -375150289 21607883 -821278086 43489813 -893377007 -431561988 -909850747 -599320483 377646497 -915401043 -64851625 -777386208 -314755286 -236559863 -111219949 -299829001 -317171250 144742426 381419027 385557344 -681562549 -967622070 771210645 -503594986 -559660266 -400080826 -250789542 796209363 -229483766 -291751651 -875573415 22956055 802414070 -999638997 -425749860 857336648 -123910016 23748623 365702166 171770917 677999233 510794608 -157631935 706486580 494609615 304668712 -751294194 -304277725 -109027956 -817310953 866198824 331181648 57506958 126310146 304245818 -658598956 -52286447 152326790 -12252597 20036709 -941996514 964083276 581192317 343542230 -876718136 -741719239 -876238178 609319053 716216973 -782258577 69965011 527085872 55914133 -269061240 -615715370 181707810 -447988974 501190323 962107916 -719611120 -703139438 214227482 -315656504 735763958 -501948395 506761643 857473225 -317627536 -393105126 -327439485 449141374 -469723255 -202879911 298793324 -62892951 -23284438 943269323 -379617880 -918011699 539354275 -964157592 203659291 839674768 -585165895 88409199 694198352 956645162 525183387 -645857946 -742449545 668157480 702289142 575406908 -484498428 -315987394 -946040730 -516772177 -567699913 223871641 -787129413 846196578 -547244237 -656086733 173600153 774134085 753768972 393841113 -320136954 -831866174 858693848 -227148052 943521866 -641519612 944469522 643491988 -918616120 -9996875 -684317225 -106526703 -488588853 -857073028 -306612826 498732043 -970385752 -886467925 -491595496 -138022101 -730790895 438857388 -898233608 616118993 746602206 971477751 -902671459 -61921175 933983328 -327801367 -981975866 832869626 4005805 -516266898 -452024373 889672071 841937493 124534315 -717633291 667899360 -907397460 -718319603 -788120075 -694300331 753415773 956197920 -527805599 -703441728 458333764 555752330 702473846 775281322 -67479332 24724740 -874387971 485640565 -689809539 -737982793 -564599550 -131777036 92033100 -806778177 -750323329 -220097080 482013196 659085246 828110905 -248682647 548472815 507278398 -868392990 794393144 -178236905 -808524764 975692375 146068285 -696807845 572756202 -553013468 -584452214 527991113 662185281 203896646 989051610 -562123195 357021582 185455192 -219733309 -161406817 331752163 204278467 125863793 -366067297 -470481175 416879595 266752275 -520386569 185120900 -65353852 738831675 656782672 -262374302 -73745878 -31783815 -577439944 762945106 459253394 843327133 -630721508 -24412496 -309261391 129951852 192150568 395028266 -977519834 -497284177 885476732 876328385 -100862516 915984881 223081470 764565034 -241509352 190739155 -409521257 -960327514 -905039040 -502362830 42701011 -640328607 525558430 228572863 972064096 292637009 34213988 90781877 -654731606 114508144 -868485751 94138858 -760542222 837653935 -74044850 900797041 -830229646 -8698488 419287496 637337895 -924805520 -293808352 309807315 591704900 -391943466 72552526 713096498 -655225641 -504733909 969905233 -298128644 -66464819 918779959 795606055 -648431894 -819494905 786888195 951039213 -632689219 -110695308 -939322958 68693196 -479869670 -539415669 -317204439 -117004102 -27435630 352135950 194299634 131579264 55258582 635356514 -357324122 -534842883 -447460828 -39944205 -845811972 774639857 216647674 -61641885 47552924 735327286 -948026078 179398231 672261764 49276938 454133706 204934930 -721567065 -41401618 -173595337 -411803588 26340977 277898227 625692736 -623421597 -971772399 -395952961 -19755237 -929123172 387017362 -111597602 -681027259 634262017 616664959 335061262 -611993466 -52119245 -621583859 288853865 612255927 42278798 -179509669 849981655 -608876057 809252642 -326130551 999433072 714735809 880617626 870017383 -55790993 -189313650 -138340299 -482742301 -473780126 -111598830 922954923 -63980232 -524897584 71606036 -187345703 -559273502 -770916560 -831301496 -271574402 747920409 936329661 -490407088 684552700 378351755 777698179 -539468855 -334249297 -62631509 -24597408 -714962570 -744636291 -762234128 -51751577 281180336 -510090902 764668021 -551490554 193208461 -742932447 468198353 -580787475 595385080 -871288137 -572097170 603687069 -244981071 -277132640 117669840 657881046 -808844611 -951869827 89792403 311662375 -106523177 -746268551 -549099878 661837701 685393671 756050689 -517963779 694369822 -44024250 777215895 847451852 595761578 -94823891 -804791914 977319134 -436120014 48183948 882560987 -516565955 -525473126 -696157437 831428875 730770091 764316452 592749494 -883481769 -201947010 -392447671 918173845 413397309 244290304 -394734366 -602817779 -528722057 237456147 962688520 537074393 -112891861 106551796 -653722023 -9878422 895036455 -330366874 -964205713 313968168 84884802 629988280 -437889327 -1544052 533056897 -68494477 712039442 84093198 -190533051 -753918039 450069511 646691880 -340792983 -927631814 515498594 -318430611 832618866 -318771208 -83038779 415828596 -234709900 250939341 645899922 -352864036 288297698 -635378635 629039029 -207415626 40090814 -332317379 796400251 -350651403 -67099890 731468717 434585589 -714147332 626882030 -527459275 590022618 432718893 -636082707 -541171359 970964554 813146046 -68975972 290106143 -888513169 -701002920 752562568 -37589692 -429002103 518481178 -370361272 -380750469 -285226974 294149203 -610852485 757763491 569179327 -433529146 719294829 -546562147 -436791134 56758258 648973628 -40419250 -300816649 -514148896 640170378 61840881 596747546 -612142590 428499213 -630192605 581958901 -843430604 -827804174 207666507 -299453293 -510777818 -76301118 371390904 562590945 844790623 -900846617 -366368383 -548170607 -368026062 406392735 -238380301 578317555 387357767 598858441 -82136351 -829220032 -331802346 -565438422 -611953788 -639120885 -551916903 509706328 -924015666 65283920 616782034 145239933 -422551499 -471350445 441377127 881100419 -399574197 -630856904 252860854 -37458378 -795341320 -931375771 856975223 -413759486 481686952 -485984217 -964419546 385316826 -18238870 -157951931 -258159930 479547926 163213861 -779898532 530516449 468264057 873603676 -416527824 715224880 335774972 -706258168 -137065645 796673912 -796336067 -185078318 -583298886 -159534135 -481160686 19082888 773298762 19328879 549404773 414984295 867422890 -252797365 -142704688 49945455 124753246 395944772 -146794006 687547212 -256823570 618311530 719790992 40471748 274363774 333297340 769193746 -760441696 568781185 327835039 -86452737 77310407 187067379 -338799165 381126272 -615402835 289385457 701673524 -383803887 300146131 -327119123 991746589 514331040 655928773 -337876053 -487419741 427657678 260538826 -201913634 692295186 -242055382 55809443 -382819855 -605118624 -314906358 451672442 854352846 671718327 -310422183 -489336638 -72598364 -600797518 -581409261 -533776355 371135215 -4041754 686700073 975817729 -874639833 900654231 328845179 -255916363 -811158064 467013279 13494502 -146004679 -249350767 713705320 102097562 -631936218 808932998 500781823 -715946735 449285012 786828373 -228524346 -681554965 -441684782 -212966414 -139792139 578046707 -886517769 593473285 -669640011 804337906 -275160135 791719642 -605635059 -245366758 -910575017 446572816 43378463 351151241 -70414285 -650120549 -702073437 409780921 863222497 471535086 387350480 639661096 -119945581 654029177 -210513135 -314129174 129363413 264578941 613624947 135222181 932936218 -444431653 -201225175 709454512 393534749 -768296151 229675313 19897497 405538504 -609131837 -914395203 -778162959 245881323 -408124834 -252420583 601413866 -420306365 253853912 970845802 -96842477 323059183 595855828 -26153428 825201089 -593065685 -408553421 -868007469 -696557543 -678453052 663285623 -951358862 -704485108 -893868869 -785103050 903442733 492013216 834989187 -289377486 551781974 804431282 -804030919 -29611431 -39040575 -65704310 -868020093 445929424 -935209428 671346812 -239865797 371528562 705117313 -847537722 561088575 -621336828 -735915915 -679456687 -742755188 -704726746 360127653 -239693557 -474771906 20596814 -587525306 -177316474 -407168413 226633545 -217939987 945871927 994134910 498111117 16792988 -106889748 -151482160 245525466 825665796 916746468 736032808 434753397 762112198 333748662 -413123279 -106471180 953558847 -312444730 -307794369 581791615 758835956 453357572 442276039 -282173498 -961853615 7522757 716772357 601455291 -452895680 949844063 -283913790 36552046 832194119 764133286 440165015 698709805 401545311 76789450 -99189442 495313383 854995005 853849691 -478600168 740435919 -832480167 73443454 -954726985 -647600366 -981890416 785417311 534303592 -318371739 -840091264 997540617 -577393052 268504659 -630722856 980878682 -670119419 666140977 317033986 -839288628 383469317 190507319 -342035316 343857799 127296370 -650902023 802729037 -116143646 -931040201 -862923436 -96035379 -437456548 829889647 -507095948 827980826 -550026355 -75553410 143544199 65729826 -691286304 126662129 -426475530 -330452850 121270681 -248453928 860127966 -455141741 -781216045 543114339 -193664930 614221884 197292742 -309089943 -79833127 268256328 -174327788 582305255 578426449 359908680 -377470545 -481382107 -29046357 798191412 -771519397 -614473264 -129060037 550010235 766821421 -170428808 217574011 -96695551 -273266298 -298265430 786624290 -54995812 95895541 -343032085 371322042 258760252 -7898476 171931017 90984739 -40535111 -794643999 837135143 -251006127 396956605 -664224930 -236011550 -256078369 274524224 -317893836 843394327 418880924 -89993898 98298858 -865955556 595355871 -976446650 -725053983 125754991 -684728225 13336455 618381969 914702530 -362178132 172646734 689926771 -339235751 -212029503 -555494307 -469525741 -432281852 789373202 -319440597 -826270380 -828026552 950421721 -631175165 98116937 -755324797 295488204 511380172 -338727850 821891652 722676298 -790884328 -852219905 -649098320 818629872 115335901 100898134 -337174355 -441746552 398513697 970462994 -53256643 659121130 -471805267 -48842420 -753928844 858032388 -206948146 -909191300 -732662322 63924800 -777970640 24830161 839043748 242170454 -111098075 786932397 814844938 -496993727 -39707197 -648499655 -136715778 -756417447 -378058209 -157188365 92620552 -115695242 917372745 -928852733 440768852 -113298818 -573506693 -109373974 203807540 887065786 419866037 42315600 -106364429 -300041229 -235110506 -259826306 -590947715 503484466 738623868 -284974738 853207078 -744524951 -460520603 -446692924 -922101475 -582922955 839686936 473932915 -615369989 781563816 -790373725 -963621450 109901338 -272032522 648666756 -357660264 855917027 -541679336 -708154173 -703959132 711095705 -881809541 -652444572 131700628 121379197 666440007 276889415 -311821565 -538622279 197808219 -19746626 258709994 515253169 -77218244 302376789 946634234 987643055 -110366093 841704220 304046277 721991763 347312605 932584516 504781840 225762367 571545780 649339693 873282976 262367718 395765171 404582445 -525102254 -945449930 -356056516 -133679832 450665669 179807712 -324719697 -127396966 881658337 -842470991 501585214 -774716346 -696634864 484622906 -109123792 -668329455 -722074877 -800247932 -321725252 -109805576 775149247 283072217 -820664876 825885916 831862735 476140812 893066379 -364124962 -351566506 -910711297 -440809469 -895484471 284842163 579093236 -898277451 420366669 839908332 484379583 488636763 443448017 750695767 -68521900 -563256228 562499011 -533502724 703692402 -49770842 -369179195 134163732 216406085 -261355601 -733017330 107396201 -466877420 17129633 4244614 139306070 -360377976 -192861323 -119749056 466648721 -362388598 358865193 -243313842 -149892328 -289484669 442806418 661691076 -710027184 733663803 -241185422 587422141 -89704008 -340018553 817656730 828359426 -128055974 545979116 346269533 627087114 -358742507 277306802 845537834 -463741838 664437499 689056692 12696264 342287802 761621331 -127871619 641877920 794011543 -912362902 -268125090 -993212610 -657732168 -403304276 490188494 236773626 821367852 818721260 -875262459 802083346 434593519 -660826163 -930621914 783307292 -20608037 -637089835 -510722152 179443818 706608034 -802753961 966416383 419014735 180036742 227938604 -873925378 -882867653 210596482 944563617 898310619 66375745 -103632426 -791186865 728508346 -359275258 364814463 -12930153 343897591 594024213 -590168181 212143298 537900677 -721384155 -846032231 975246913 -658977610 -377718308 -876537844 54521871 729302735 -232396732 -406890553 665533792 222892537 966368049 635247049 622151713 163540192 -541000314 258669251 -912543793 -75799710 798680457 920554102 -435468008 -228189333 -326823233 -614417674 173883389 -849562650 -719778523 573701671 -794447294 254315485 -737107430 519161667 999326289 542133552 700108736 436484524 -417410890 174575941 428740052 -767664094 781773416 901576245 -396049531 -276875132 489101649 764401047 -945405951 -129276660 405740220 -22649096 980004437 -438919234 -414417227 105759353 388422230 30238112 -791542784 620382171 -128762454 467260624 79375197 -57545144 -962926397 445756246 -960958181 -993277357 -433530633 -526311040 -452019498 893952296 436576215 -260828570 662415347 -183359523 982799451 -651296479 174914036 976737302 -578136547 -374909739 -284532058 -420826892 982379115 600852842 813983319 -286017232 -280273523 -892667486 702245598 -500722495 -509367699 -204941459 904601935 -317063613 652366347 -734920803 631708559 -732082461 386733170 452344863 650677210 826723285 692347785 -5960665 -721040894 -24583163 -114353311 106942624 212849228 -338015024 690775195 -59702768 595914072 167768478 953149800 674350893 -539369831 40166038 735664133 -437325361 -112625877 -109689034 -278016958 28150478 410708168 -740764794 397651192 889295677 99082307 438701029 -218086309 -908909692 308675806 -609926497 -409103019 663570046 654534906 387032781 48367134 -589545205 266967834 -51208517 -503065337 -644390434 -162623850 169404182 82646382 -665217797 346640127 876062129 701926177 -693205387 -782992217 -88007770 -355128655 -2704708 -309407865 62291866 -337658202 -150587362 35827169 -392173540 727058727 457284963 -885874608 -714358233 -664627610 889536469 -457986645 -434266746 -981666279 -413964108 -694055232 468782956 756099799 -129251107 -570133183 -238797974 639315446 373044296 -686965430 500359331 -250472324 448432492 -472388115 -4127229 -303063651 35615802 -302951655 -526385644 -786372142 -121914245 729121147 649845799 -729787169 973581546 468036106 -135996217 772482071 -811063082 -773935087 -931670296 -868647884 -937964498 -718386334 58197696 -614149255 -169545230 224591087 542324667 -590172171 654615368 -814107832 -804583251 838095602 -284266067 -274835314 -667749118 -165720117 66479536 -113887943 -101822325 442441583 -706219794 -646242233 794369527 48170060 510726189 -241323692 931912771 -631714077 383398726 830927311 246590908 -447684250 -568118984 673732033 -179496896 107809401 134245014 -618916310 -799818559 -467510781 -349078704 242678674 -961339539 422095034 -265912486 44860704 -300334081 650347616 524225444 -401606332 945545120 444785594 -113855581 -360364351 -780902531 851045170 838086245 372903910 -638677617 29494595 -799677 -630060731 533042506 -355224745 69035789 -246562939 -810191690 -325215465 -249130342 518240627 -772176399 589112799 755048501 379896353 11849704 -962248735 -519082772 -935598533 -246433565 963989757 -708659811 280118253 781910348 -237290654 748680818 -863476934 453462481 -900708456 -177155815 812624337 -140987218 -493388104 977409220 -155455748 327325517 -573142798 611922075 -174037367 -641106812 820648704 503296517 287435513 -630720053 979750793 707594236 650064957 -454298632 516022700 -266568121 -298503019 -171929682 148603119 -225366761 735822467 -845805656 -436582643 -995293595 -662396087 -380474595 311999415 -945315133 -350321096 -331778626 365925824 -379723367 776423347 -443164443 825263328 835581546 -191913606 -770067739 544997930 -903665576 -210569736 -999426290 -486683011 -734784290 -204062667 306652427 -624823182 546721344 707421693 637905425 340041427 677049350 207238892 656352119 663398279 875476261 -384935555 -141433341 -889308509 -229962468 716006967 619316610 -851613774 32284794 -783046884 932237997 532475395 -653135289 734494441 -163186359 176782443 26824248 -705652612 -139136748 639284562 -78633309 -422189094 -888037304 934585157 984200763 141383161 -638958610 -498193940 109615148 -231684449 381152145 -25389741 296055588 -730150935 -74578239 225180299 972615464 -819768298 34580040 -330593705 182300904 919065171 461508457 -676156492 -509542474 928375224 420369307 -841458561 -808426484 371378993 85180547 -458394188 65615633 -333302915 853563711 -772375561 569958375 893470043 943259278 -476619636 411265208 -727541739 -217559136 -613103518 985466515 339538728 270405678 -98775538 -475303304 -651793400 68777049 -105515281 -361742401 -131192059 -985492225 341741841 357188483 711631801 775776171 574881274 593191557 -130985972 831885924 597916326 -337795916 161868121 374907987 771149904 -55738917 768556478 -916668297 564531830 -913855972 -427594856 -670643934 -192990482 649852696 752494970 857081647 40479587 656539308 -985280662 -979562371 -730190419 129506689 725800392 -53714608 645952562 -539679163 -977524087 807511341 874140736 142255605 -838896289 -211688649 -827412410 482156481 -776849319 915518229 191306168 -846458491 -526232111 -11952287 789147537 -337442411 913234976 219725642 -481987985 582254588 631462486 -544080299 -902123324 246719372 -266324150 676654960 525396102 -256016826 150999028 930093209 -809574911 -679817579 573488718 -892950184 441042754 -359393531 -886264664 -377359552 844440566 117661183 -480835262 510738778 -661394040 -889755126 -964496138 313301937 -926590544 558031401 -839924080 345519698 106039218 515447273 698836655 -709980549 532002779 -766783599 -66544468 -643878391 -785274945 542953774 -844184791 438199549 -465198589 -985267291 -465750879 429402185 -13131081 -453252966 621055022 -281232929 -128235449 107188030 -125818135 -881643100 -256931649 -639481092 589618732 517181487 931960172 -875428641 513164133 -293250661 -858730927 -54303933 77401584 514763125 941299524 50273617 -165505933 192958717 -912618507 -96754887 652623315 658891594 -498146667 -198624042 39375623 372973732 299043863 -446083572 562785670 274235586 735823362 761197232 185890388 436916467 -951424380 -612853437 -225748875 -474607306 -64645244 -245416793 -522791141 267324267 -33501875 894287470 -370228899 -264198010 -417791404 -907573360 19820417 520657156 640048312 -757660717 926638791 860663448 -255753072 -860907188 -682208352 -534317257 -507488259 844760021 -824202607 -773897440 127833364 327187475 -930918902 -705652742 405425849 -45454847 720905313 -496047339 -988037377 -247142171 -715458349 -210627488 -78660295 20312166 -780395540 -406488805 391176513 -346498530 -650391482 -487922324 598111480 953747149 -552639724 -88898000 -876327571 664432775 434340733 978131224 745074494 -396317552 205563387 -292194040 -147985239 -589371489 -775354315 623184901 -932340588 684770965 -34199139 -932088220 -378783570 -889451305 958743979 602937928 -780541682 632557608 989073080 -342552388 -956111571 167136861 -559244307 -216590137 -986564543 27111678 -104836254 266424733 -381341979 -325387342 -744393875 -194985149 -270595941 -16719623 456632406 146811193 -508348941 -390153637 -561428773 -210451172 -610778346 171532620 -950788215 1035383 -285529817 -547697675 -525379778 -275980830 -467003757 -389014165 -427343338 378694837 -484547196 765537001 599901289 -430974461 952660239 58779869 -559474310 778447438 -420467823 328490469 407467089 -832296462 762271790 -106204226 142391560 276707834 574256216 448997503 157216809 395923443 -960154544 87650444 -599919946 -347581999 454963576 162016042 228337523 -561692347 522147056 128308281 724175287 962641868 633644981 165170683 -349839693 -486381585 -732102244 -82275540 420823841 705347485 -132127863 291055408 -130059789 -982225291 -976080522 -90102824 -233711301 339112341 862253285 -877617505 -101548137 -420825036 -117223869 -737532876 -519086085 -944629132 -209589337 509283846 -853484641 -520661503 -618315669 968855183 209106919 -152179926 731673513 -87996620 -761625047 -279492037 853125150 304867264 -333244106 -292968859 92599937 525674390 -932383431 -162265269 423389036 80805538 -932392258 834800559 -326299734 912136089 47636328 -42272691 665167203 382966994 -89026225 636406034 -430267734 52554837 -640851432 -411267762 366486843 -370574026 437140940 413781342 -782292812 -397166406 -217332559 -169697782 -789733682 214461529 -961461724 243610463 -315683949 -192621915 593973314 -196078236 265567508 -884981213 -460602118 -911933832 -669720831 -649177253 -985469280 185848416 -896013781 124255244 588265481 -601863524 -552587658 99929989 -776656537 -955680843 802034541 352240729 59769265 -80608166 -772773962 -860681062 417813639 -124192110 -622324002 248852511 -379630353 791219965 -875425479 687932134 -950719114 -143949937 -152798839 -37819292 -928598724 193894685 222074936 808961057 -460025859 942288975 -129644725 105794233 232906079 90275407 -883119807 822525386 -317433196 727487770 -775550433 -58827021 -871550782 552094828 772526113 535497715 619594481 817145157 449722437 52826667 642739396 694481043 99244772 -152427710 -294002177 -409133821 361869838 38984305 158554702 249298216 380214320 1682529 568719412 965743931 -438319297 -84444670 817928342 32338590 244033354 -452071897 483512181 -411238683 -824271780 600779538 521151876 533210073 -353487141 782411769 -240530852 684805761 -297607358 421700508 -550569769 272852339 189250072 -653922198 -492068255 -75582756 678085973 967261278 -993622862 -936211644 -103990366 -849809136 -624991478 445678043 -715331373 -607039766 -171997908 -597230439 227958236 78878025 -993818271 12439911 -433484819 -168773995 -521162177 -834499924 332777406 728521359 -3206779 -651713685 952416482 -899708689 -850377121 -740434600 -42757762 -492619139 -177954517 124797295 294313555 -93801132 -54401732 -748513097 -872893857 134435630 -203516475 138591882 938950867 609099435 -700569624 169856600 315085613 -595339937 285885589 123836426 -792010754 336903060 164131096 -155363160 -646646960 912822708 875462585 -127113841 646200133 674857737 97674217 794944894 -184563087 -576149782 505327722 -734411183 820419103 -828178420 351038608 940163388 -411617923 -843071613 -87610796 858096924 986784658 -676187667 -509391405 -964776451 -365816252 730576027 390115567 875942634 -296697472 86500103 -428109813 -894934882 144182913 410454655 94269670 574205040 562618992 958022430 680191836 613297919 647776831 -557843243 139895413 -223395565 -25976821 -706172963 -868620761 15630825 98129078 78937474 -753849574 -564247108 146255664 38298509 893576096 905047147 976971020 282575573 -709370290 -583731340 291696782 462386826 -77047324 -235978742 422008738 -69590158 124422010 154809320 -291258589 194301336 534603057 -362266795 -959372814 -967386996 546715619 -972754188 -333936249 995707316 634426184 90825420 -853115706 -238640400 -685583923 754027743 246582966 86585158 -728768070 532746984 6226848 323466266 -667547644 878344699 -89513608 969066017 -523425169 806367966 557682670 -588167639 -11166627 -826889028 -462253562 -304651404 -414472321 -723925019 898678303 -766956146 -152287960 -585569043 822537951 -700143326 -798811182 300532710 321461030 928548775 -305272585 678533129 911256981 -244214287 -219258207 944742146 256102949 744225597 -45443558 -758226823 -109548382 -342801888 986330239 83193137 -501212360 157235963 -141018716 -420269115 -789251750 -965364839 -240565640 -466494090 869379101 -148933916 348102215 705542178 745479729 861686114 -89873303 -681415645 -475359920 756140531 -294131894 562694698 485307465 -680833663 -415231513 471552494 626297992 528340028 -219309494 -81925638 -650206529 716081441 674869490 891751580 -352364451 -880886744 589014392 -722115123 694125074 -925075033 465085962 -527161033 -942347466 -536135522 149397784 -28644650 -953216267 206905317 575998253 -63125430 930346420 743894372 -403113697 749298585 -70837962 -207821805 -679459742 -687650574 171483548 327717700 -786326095 138782648 -24243041 644232576 762896380 -154297224 299021510 -20355977 -57523857 13883578 -559769565 569170977 -233811832 320955778 243563286 -10814798 -82856438 -145017913 118398425 -577610394 560265633 168540626 -546972571 -668730580 -536159621 726323829 -294395591 649070055 -105652438 54750350 -682741416 -349608495 811942345 -718548142 840325600 43011598 970661894 -735100161 -123476379 470758010 -304111397 269571490 -152033316 478643931 -383307269 -584322159 497581453 513405570 169977059 -263921396 -626100460 -908859462 968981847 -592872014 552546381 393692879 -297249278 -698855227 -6660765 -688441894 41714220 -590343605 -190860934 -906959004 214062641 -670063901 490831184 101183608 84901656 -947995669 430400730 502999622 -842513889 324943523 4813335 533352368 289460434 825523407 885038699 -51582288 617797646 81949647 -276190345 227944304 745438686 94386718 243953734 -536721191 325577971 958794980 251623477 117735040 52629840 982907564 320249633 -592378764 -297010490 -445324531 -4258263 -703715464 890655777 754695679 63431731 898700981 13393310 -910428617 -453021449 -508358461 -993918046 702460085 -806059236 763807422 317098843 181838713 -435018732 190673725 776122172 782570344 856605467 -983826863 511682305 -163673482 -8491956 583219176 -195223052 -884647079 -611772330 -342233739 -359743000 -526267460 -154996082 387030231 -100303746 770830288 597605358 -118882470 -908469346 -714052875 267978343 -188545064 856652846 584491722 724546559 267015087 931976258 -304625852 -371432437 -335092517 392187927 832750771 -373368459 -517774455 783101312 741814789 -153020013 893542796 507788616 242757650 761721536 281656077 398470225 514488877 802148378 -518256660 857622574 940986093 478954149 -542333740 -408017790 676332578 -45584814 36362004 682240145 271085722 110998689 -147226930 -719534404 610809897 -58558400 -893701646 983367495 303881332 -901949571 349692207 -371432943 695160375 139582191 -933208253 -993972835 62080789 711323297 755114897 -270315273 565620488 918573456 -307653283 175582147 843977279 306582431 441780613 526576120 303749151 835233517 -600202396 -888524908 329404967 262279692 609342443 559788202 340460067 856976919 294871959 300814939 931869193 -892233561 73777497 -566243421 488185864 717829376 267505821 -737592137 979389872 680415860 556636259 -959414265 -751467234 425159810 -597272909 612021996 771527852 434294 -340012449 -491768980 -650009679 -587883832 591193910 -474697246 589266406 -641169181 614622392 427126141 -464056249 763788217 -461514164 202441760 -491853630 -922640730 -97883687 380555276 131853269 449155268 992539944 -379909293 55624272 -948641544 -849590506 -835687903 274830274 447153233 747097080 307553323 293037415 957906433 -61826662 -512682852 -438559513 -40977292 -417292447 -770653302 364391806 -200362331 -271858609 390780109 -455432147 834144986 -905097237 -740628633 549223648 -112322827 -346956064 907380392 335536643 348054757 250331313 -943712701 628112298 -142661114 -665341547 979089850 391915514 -102824070 -357547413 686049558 994764568 -592601544 20726658 -189791816 -742960820 -255776958 -841143182 743236217 563518709 352190955 676406034 -824560393 -479917004 -284563183 -449043205 649153550 -967662490 967705376 221996162 -433289265 109547713 -656578555 204998744 -952808318 625254162 489431541 226392795 876818531 569102906 -956935030 -286106879 -557807293 303723318 377771232 -301298809 877723430 136853313 842565357 691307863 -435797545 -764470619 -472800432 -880719917 -105436368 -59343151 -275575294 -829977743 863272717 926147997 976787437 591603220 -993963154 730136967 -673789403 -200194594 -455074401 891124032 939008737 -381508190 89293036 914086022 197526668 -742339667 376996210 89299838 129885451 266982007 392853111 12709529 595860176 -495117133 -530070338 359990850 4402916 310419554 -430121798 -195527829 -758379552 640429492 -727959841 -554805260 663139744 35428131 559639021 78481566 643999303 743133032 824003486 516435976 104887647 -228455404 695738133 726998026 863249840 285695335 284175541 66980502 -926492625 914146192 -719857143 503406785 919474821 72729530 -699452297 -497664011 -341282462 321114074 260007301 -812073397 -318915283 -120236139 391636576 -591138009 24491198 -456426182 866287208 621887675 -115953051 -923256355 366932275 -192792033 -457861583 -135937167 -276058141 967339840 196149906 -209109762 -720915486 428742162 357619593 -500618979 769951028 794657955 -323760403 -83456952 -899382069 127891760 -742878927 -833503401 544999375 809035350 204990803 210972052 660456564 552455760 631395157 -132235899 792693990 949875077 555850112 -792399860 -809243166 769246833 238872189 154689412 -47333689 -344363961 -11015838 754928462 -459289948 -873715145 -737545959 -119608677 392559849 217487222 680706637 994964973 -821387831 431886832 513734722 -416233939 165738318 907937834 -515668665 447854556 -271386390 -97772310 312199971 -334645924 968333401 873136069 439709465 116567287 59611328 -569290566 -706173547 385838992 240926149 219975912 661434832 -93579414 -717002624 -298616652 133789311 -914202441 830157032 655565765 469480633 -549593063 -517003976 162939319 670860616 -607915240 -517145194 620535275 -105923325 877018690 -383442724 701352430 224646545 -244650173 889017136 -490490919 -743700227 627184437 314319314 79866328 -393642879 383249674 125126803 98256779 -748920753 -543808579 235330684 912395649 571000025 3178480 -361803880 187662927 -248810456 -315204399 60683055 664053621 -457125944 -210906136 -76501753 -392609515 -818673781 -180395848 -497453497 -117287833 -628915691 625613889 573378074 -777547074 398888994 146361422 -838596478 -158238802 -361425751 -249706 -199519357 -175642276 601862442 414900140 80172115 -190693244 648886047 -156895821 239703934 -230451037 773325926 -996616596 375691329 -672933804 585124676 496715099 217639546 -828466975 -320230731 -112762591 -363739829 -396883467 802795763 760238116 -927569236 -549438791 -728707143 427092326 -565619465 921982403 -380464805 383762521 -529018896 229393696 325896741 21595094 649184032 -960641874 485098899 685929346 875273599 -555050506 164611996 49315878 -605915469 505380433 518806567 363069291 211823957 -418348022 -822160242 -899256727 -742992586 920434043 -835975133 -207223065 216638726 -828108199 -791093698 391258478 964324968 -435200989 354773469 479827056 -590157110 620381547 795658679 -12249922 -456757692 -339817726 -728820423 362784683 503416185 387725384 261980852 581230203 708558512 -282651683 -240165896 25110363 -41652677 673410828 17495766 -93743630 648692905 975153816 -238544698 -115329862 126088466 -586516336 569354463 238150269 817792103 549833856 -454859491 -258020831 66409718 -19411358 -90761665 939842062 714710284 847734519 -947695524 -489177783 40340314 -529643363 581469022 -577450802 -198960568 94631828 660105049 368655150 222598931 -441725001 81565409 564541178 -880834566 371091294 297519157 100828910 -626436996 -916083255 -595824396 782748647 589293962 -648880578 -936505938 -16099975 -568659095 532800648 -600972170 751675049 434421924 -705107939 -14735101 -488635578 216801035 -743568413 -295661973 -341599657 997998181 286333871 -314375587 -178544638 -958055602 284045736 -812226489 826710038 -105648567 -700971036 -957868786 570071857 764759960 -154699874 -456027171 -900477071 650693542 244583383 -390162440 451746635 -872403072 -499651441 217973981 547670115 726099146 718607190 214763778 348689921 -15601356 -72477708 -881628801 -363719634 -887225695 -500891213 -406433417 -602719172 775245025 -420260258 668475852 793990249 -100374958 254851296 -51662817 -8829151 -736480819 -566373253 348413096 -950131314 534382736 577673908 984348039 -214779216 203582666 779811101 -285070896 -320196971 192022784 -279709065 -412145036 -548147280 -840621515 647712275 466536129 -169472556 895989859 -462530545 -429733863 320744520 826891584 806789258 778637104 -518858438 366431026 776308810 882305709 -951863448 982804709 401082384 6620601 201078359 -106482414 -906824166 -371241695 -36720248 142653786 -237885169 139089580 664916628 499702476 977386125 -14023087 -233943784 -660165366 514360100 -406277011 458051236 693811541 505563290 -766308861 -639546847 621403744 766761651 326015388 -270407629 723409200 622220322 -579605274 702601663 -83441191 -536384236 -864761001 -722115632 175578814 -524109581 -788543120 775236356 -67505587 644022221 800678082 421370261 -792637136 373757682 -77197285 -2305632 783408654 -36100722 -626349512 -449401813 -33993308 -346325968 310796046 466223185 -37902992 251685556 -169682510 837528005 -671382583 -921122552 892499527 635489103 972922335 926299443 266777369 -569847113 773005018 -746024283 -686228159 852805189 -855183255 -840026097 649269412 -816601610 -906362934 18171203 248662626 758698559 845513668 411426877 -544408910 85546254 -817794497 371371810 251570772 321883679 862956447 -44553125 273736066 394490657 -524523995 391020642 -690358978 514423075 -517811887 -849697185 891691167 633381403 634422450 718087804 869261228 -859694619 -265423839 -265707485 -607847809 756225059 -248811425 85546522 -203051325 349563015 528476055 637221132 -602401878 240621383 720751952 910759784 219759599 558541886 615373138 739728655 102046793 121364690 686997193 -461628839 11818815 718438715 -74251390 816525838 232269575 -654327257 -260033060 801645014 629624766 -119506650 324182666 377998033 -274072167 740452315 54871266 190333791 137806739 -465148720 393470028 117095292 -15289791 423374211 226777781 182733149 328107538 453722213 -669932678 -386140557 -905675758 945908246 -360769724 516044357 -138214522 -515216031 44992536 -476614529 -587883081 -738175066 -917898264 -471895315 385557980 -252158672 616993335 -939502512 401929057 -291383628 -91244236 31016996 -190692525 -105291114 -786676126 -844000271 147697680 -155593737 992803185 -986301341 736497762 -998298705 -777617127 183879271 -177907327 -973091513 -834436962 -336711971 -948052647 -317867708 174417787 -266502582 461731894 428562000 -491682748 -506045654 -44894560 343918581 252179174 -252389994 484525833 -427881497 770570299 937559081 -532386671 -456201366 -519444133 -658783074 3747836 -653075345 -403467694 443045910 -910267890 969784814 -194416295 940768378 326428909 667081955 -739927279 952533810 745770473 -584247178 178723701 380092306 -585667494 317853611 728229929 -623956048 295286335 -857062380 -805130031 -330149075 -408674414 -176208788 -133337490 -765570809 -480900194 424478427 836976886 -676727349 764510272 -769528151 -173027300 634932322 -995085377 -324611599 101726960 -853266692 -526653873 -840776841 -40208283 -323804200 788538048 110344187 -469033946 -825184597 870917939 -607366045 431817091 -297605688 619391006 564673110 -768957791 -878175416 402684228 217895857 -349137713 320596838 -797936370 -481222711 -217538533 -993060493 -130676614 556230858 948301496 -409504019 -197482513 -99536315 785265099 -229610708 849638472 -362220572 -164076422 -903219270 700854961 278307602 733904034 -283943646 243749827 498113707 862527662 168804366 -777204628 -550314538 -371080633 780709976 -873451891 319189014 -950813277 -124082199 -455738579 -382611699 231291771 -652671129 -568933311 950899859 -914318238 -214940331 -624926164 -959374495 -450981691 -425948801 -314053847 -592520024 -593623199 -573770613 -796550651 -290292878 -749793323 -915764768 432979068 -673409915 -297798624 464922621 873886310 569344239 498796293 -404649258 381728382 -657492906 339446025 -811865679 -340839276 768659057 -453794399 -491653767 -565674140 712672007 695405421 871611342 -618076470 793821180 216889547 -424355208 261770545 436032679 -282201969 188058739 574233462 868730966 858512881 -961018578 -996032597 -183542828 791665038 -560701405 6210042 621573961 956677409 -573438152 -544388451 -998072332 68960977 -25302109 626989730 -822582928 881990243 244299291 722209695 -57288458 397707836 115591137 254357488 686442934 -408356678 165802168 655419776 825361237 716773788 465284416 -45659350 -975491518 516482502 126081309 814990811 -860331139 734545140 79265093 822971593 -357231338 418564592 -419100650 -483150974 4059264 -588874648 -555784185 -298799546 155093511 -808624222 -906697626 990839730 -3384805 -906020214 863021952 392811857 -805177163 562253796 382454375 998546413 -199079633 40384485 966724642 138742129 649186450 -167720478 -875906038 446179702 997200322 -249705503 -30908342 42126525 284198463 602906785 -245976628 323477710 -238218994 -976053140 -832364779 709512597 866273020 556916483 998098691 705235227 -670298313 647362414 159578900 195491151 -345568851 -32973436 144456835 551069493 163074188 550289949 45078570 108191259 602945829 427442368 952552070 -898837952 -455387642 612507103 -606509038 134795261 -130623401 463346419 -687429939 -886007085 -102060985 -658368164 -639486883 727079645 868905145 -457061271 -173094683 931083695 -625766347 -329843322 -413848423 713213799 -242853198 -681911404 995501289 -798734379 -594343450 -5140166 -399347379 -435288722 765029296 130457857 -174231706 20443131 -73077497 459246657 -923915798 898791967 -639614701 -554597985 677511067 -766449003 425232358 824352823 -971226511 -929456594 -597417081 -70175688 -482206807 764632334 -468945194 -83258666 -603208910 -376501387 394096524 -29771439 -819556983 -695244856 846974039 -711357406 -64508132 -711556286 -738670510 644102146 679413377 -827927356 596324458 353337212 -34418010 744942774 -490348425 -324545224 921348749 -494974671 777151552 818332911 -578839104 849577081 763905021 284625611 -530078111 378645017 509695886 -424781048 763537506 -38496268 -405519087 -105483531 -106793618 -375003418 164385580 -65037166 861791335 83515976 -68348767 326030007 -441779119 278290837 569623166 445071917 -239530264 -811451088 -817775227 -529622497 -659346167 -130595391 -924437603 -768968245 125032829 -453403811 830822170 -98140260 936862107 687348414 505187759 -191769929 865907008 -758616006 217753390 -43768497 -295249592 -156472510 313354018 -272826110 9910224 456562512 -807365478 -565088775 -698608968 799139358 -578204921 192903609 -623600529 277703745 -38920954 -554970865 -833590108 -866446727 166301403 -374985974 -13692851 -997262449 -104248686 -363678217 -560789844 293076203 120405494 -905480434 695423404 -90661247 641375785 -947937511 606665953 87499614 -772031951 429258223 434946144 -421349967 -942935670 803706935 -676750642 224735513 -416089960 -970879250 745930804 287903831 -978307601 300697249 -63024277 -721449281 -48257644 -112115946 433653047 -633966563 -457901912 -180693150 444172681 -912588507 657214369 -375221257 267409436 36176630 353025363 936639862 -957580779 -722115705 -71654716 613252204 727230456 882223689 727416262 -864735115 -361674114 786865524 418880440 -19682413 -187475192 -39624594 -953159762 -960607471 985213074 711362191 819492309 356309379 -66188762 -625898071 -962496050 -314930059 411523949 162315723 -750185356 257352997 -460011273 -364696772 -401704757 305614801 176971728 720472563 -356649325 349854895 608650661 -308793818 -777570774 -639252321 -601573227 -456900922 548530270 530976901 -145709945 -893149689 498684820 -739241699 -545992690 -202271202 993487895 -291358427 -142809157 851038666 93904137 582588352 -783722035 -150732782 -861247763 165431814 185525061 -149479890 809683269 870772540 -76909872 740557637 337197393 -847406413 -885894603 -753035374 -972680605 -405268114 292921066 394152977 -261667044 212056706 388515779 86810548 251360561 -296574099 -345595588 609010489 719049675 612242046 579806299 -955422487 -673098464 585420773 599550794 513866836 -393851894 -96128851 -15634048 404629256 800809133 -6503194 -124876118 -498830803 346504197 -164723734 388652636 843998756 -641056132 972264432 -549278815 -351268811 141451385 936810221 360781918 -338300409 112403802 -373039603 -647161309 863331191 854159195 -656604316 -372666301 -485960845 -828599349 -817775064 166068044 72981553 -580901397 -104473143 -612868949 -733532128 -871859571 982541367 -428777252 -624034352 101978114 828775758 -317573823 -959571572 594853710 -627491154 -264653569 -652414944 -375397910 488411621 -551665141 81207511 192787779 35878625 727127254 -604805377 -699510530 612648327 -754618200 79695107 206173885 -570599770 834828718 873893929 263979251 -153793541 434538765 980751576 -507195723 -590932583 274969255 -198739913 60023259 -911664814 222064653 -782935815 -627834524 -252973265 -736830835 143327472 808118364 566590404 442930095 -15346952 -760320671 -403565259 -826262171 -232226377 -564137490 -874517471 -442642977 -230411470 -735670802 -557852203 -899605972 -362055325 -832765825 -192765831 995220649 918062423 485255017 954978823 970193652 -310660336 863976171 -176793271 -762572611 -670975617 908912223 -669526622 -461436196 743124105 -755280811 -245430825 -154912316 564586261 -526484525 418309389 -280900746 -685185637 -312121710 -448999218 -347713884 -918972304 -44294050 -20374201 -579214205 -339586987 811667684 874079936 145788010 -264024471 -498863707 671249815 -19515760 -363371267 -633682872 -990051345 -105269022 317309641 -300857684 -715958977 527225216 -195491591 -611086538 322192314 -745291339 -681587363 790269571 -402095957 -694131133 601144789 598306059 930468245 961195793 -918482124 -12917912 -403230007 -147141127 531672313 -203813679 508063920 -299080173 756071226 -37840230 -754729301 -533742945 -814905141 655129103 -538346339 -329938536 -431879509 863459752 738523053 988956303 870845745 -405468359 670480700 -431278489 -142679350 96819782 133529641 -839179829 217875287 656008833 -221575766 -507964512 585101592 56506472 87483075 -483057145 974581378 -818268088 654917143 989307641 -296611316 134590273 -907478063 -20405136 -883342516 -350970393 -738474041 -688170896 613072016 -472490105 -733064896 908696172 -708065182 -397753536 -967940899 534961026 -614432729 -493750416 -403322426 296080058 -835234447 243093651 -681449971 730417605 96339056 971918070 60326567 -566292395 617172007 -376373046 489579792 -384453238 193325716 -586159377 -595783093 627713599 355414109 -288272822 -234525093 595351093 506393510 -360921297 -334415525 -860533379 -437273292 703063300 89277575 70308661 -354051043 -267742445 450757600 -839709977 840505613 136004749 903066133 -362529890 -148997190 832472796 -818929640 -611151196 665067968 -216231866 273074947 320774703 31199193 -148323769 840973100 90075534 53836353 -653907241 229676970 124991601 42249668 -239113823 -834042704 -218880322 -806614596 -184381215 -27651866 384101217 370944974 289627158 -98536723 -293346310 -385557180 653889627 561928298 688631398 -211764087 -97626377 230347974 402943989 264706542 -188588585 -577469989 76923103 230402703 -302689699 237958058 491740346 436222695 -792607213 845224766 438947409 -345635559 -234203506 352979023 -591734370 -806789740 868792582 268380237 380282458 564165762 -796555886 31529585 -796334985 947310329 98843900 179815277 -506561451 -809941205 198515770 447953071 178927025 785686684 -124963467 574151180 -458537066 946845722 -255086668 -457501232 -820496629 420380797 -980335674 700074152 -760651501 476853480 105585294 325328707 -427824224 162438507 -518598030 -736976792 -93209683 363553515 -957587327 840043787 -811855596 513657105 -466527553 155347622 976347187 937653529 421482750 973337173 -92006644 -443625015 -197577298 305934327 470560589 456340242 4869951 293284701 144842160 -793047825 -557038954 -138668954 180950458 640007338 687810819 -713003196 360032535 -175175419 -694684531 -306337329 846009201 167470123 -437809415 -419207838 -913206027 -372411107 -638863457 667359457 266158314 730473742 -552037604 -832877644 -888999584 501806159 598206789 -564206904 239842075 -730777963 -554152043 256380346 723687754 103250830 -321455881 -612809053 -5284466 -357665798 -25521109 -660522616 -292855071 -625576597 -400896085 592893782 -619120335 -318351942 -426149442 -733998210 865045965 526852776 -962007808 -975001312 562314786 -23181915 620823248 545767927 -105030568 995221918 -48527013 996580744 -349560593 547192664 -454872616 531396308 428665135 -965762710 682616885 938836515 -571554048 671409412 -752677002 -459629195 95656105 629513836 33096762 410972212 860092784 800473353 -322054909 820360575 304340407 763441829 -546436844 -807392463 70037887 -903787549 -822292478 -552390419 -775128265 -320391403 -767449562 -473601206 81142117 -150729696 -53202860 -910398288 -274969282 -562766087 -279946125 -628543942 423157631 -331301160 520467812 549715986 -147039806 76511657 395967292 831200276 -851002207 664691828 117455629 1339672 -469218108 974149973 -510934903 82836063 -738970359 433750036 -857049214 672504418 -51874609 477789404 -290263182 -153950109 -996636969 -955318721 527896838 -560324073 -154265234 895604121 -736738016 533776775 -534788642 -892159280 -9157587 -254489341 340899188 -300536384 -514502649 461184824 -51315206 854357431 -84766066 71293106 402183486 -828928264 -535610094 730532147 -890219394 426569278 248199588 11169399 -17964037 -94902340 570992017 388823968 -59472628 810068405 -927376280 -900648000 -995335651 -130785443 -348314206 481694125 625492507 573185252 986162698 889823040 -276844860 637449073 126375258 898116392 838591829 403807519 -483557184 -90278387 820361970 -362420134 893498104 664379178 -157278417 380550437 -352741007 -985107478 -766094828 981127249 330431388 -222075648 239804933 790400506 411208878 -241685507 685465640 322006347 -977190956 790411872 554118986 590889450 -978882674 667106281 -564665635 -669974173 -801154847 44509529 -333561040 -779353731 296112422 597118669 281244963 -895263614 873515156 889923948 -76719093 368821313 242551824 -255873981 246917400 -210451844 996862612 -965573425 -135333275 -396292540 -134680710 601009758 64735704 -381691768 -300386312 -54049107 -914248647 182781328 -903501760 238855296 278104973 -374981572 55770873 730911750 961388602 635472658 421109464 -805943334 -81176317 -553125085 886956383 210272841 942932376 683781189 779124925 -817798893 39785721 474706557 38797469 -274079044 204389458 -632275010 -494348739 -295502676 297102510 -349165325 470733108 -41986693 -614217572 -824279893 -362202230 200153120 692723207 64879239 357361510 -717744592 749114916 402472412 507357164 -130790637 200037760 128806676 179285204 -161464805 -805680826 184526560 -333517155 -154169043 22279939 93641943 -718912430 -575122858 -561161913 373296051 412599353 1683069 17048399 619745369 -479023469 -718775836 754182002 457828958 -98353568 864209751 226330311 -394367273 248687606 573895633 -469115644 -70387874 -243381291 -506320629 -464352742 -706000067 2387187 -960182572 147813200 288934478 488345088 492042232 808927292 717089905 -710454988 873397144 -69513838 933187588 -260703244 -724522746 865002196 71436367 163986968 -739347676 70522046 -151768063 -668233550 217159585 825329070 -757279180 -251864124 -509842687 -359671605 -662390242 441655253 135380516 895811011 787031172 501663568 891804179 493638888 180852980 -481946704 -892665372 -182695297 689618285 646778766 597600007 270561870 273767594 -238807622 16372791 -560904956 -185082278 -468477243 449192314 -353549376 -508359135 144642035 953425083 32799450 741141297 -886801626 -971671021 -731012062 730584018 -799208974 -60225429 -611417412 121336445 -410162365 815739495 -53240009 730848122 1099034 356224510 -405637286 935020006 -438524354 860334408 998698329 455975120 713537731 157814000 -279148450 399482453 -984924499 615717455 913599770 108077882 790078360 920915232 258829043 -560386027 -73663501 -291958324 -249514425 969224881 608739099 839757740 -370912529 -244423618 -545414163 422822793 -893321951 251709581 -713098632 -980328396 164087779 394923384 -423028731 -221231601 397189460 955239133 948822228 772722805 -334907508 730838264 -960002340 174302644 -741669403 990332406 191168443 824856192 880876424 148113990 -738864341 251914646 320553104 -735712025 969130315 806676766 -394689424 808960760 -472534304 -503490179 260455781 944020615 789788657 -875048146 518648765 -272968450 -248480425 657785057 83936436 998941195 -847582722 -240461065 -352310383 284568725 -893441215 675773084 -9051363 572759254 60841141 417923446 -532155924 -888304350 -577181930 -685366029 290732436 754666854 -267887102 -712170826 -912787272 -547938060 683424974 799193868 -243755573 353393952 487223784 -896718140 -610939905 -550365663 607028589 -630358806 -104051318 149437100 815235746 -607311384 531052537 94294772 218026969 801916669 -211972957 -762108349 835405639 914655615 -902396534 -425728627 391250858 270615879 -77499641 729441299 512337957 -948358751 -573889255 203224151 -92284410 807586315 352916577 836379740 764961005 -529210104 329936438 -218743260 -762608931 -129952704 -523997889 687366364 -798083500 -849076775 998701929 -172065540 -576776332 -605502247 -806126978 186062620 664473738 -333077960 210093814 -79539414 -790122165 18677330 259034294 -370103261 205058804 649526498 -208267501 -164190639 445012485 -637532053 458086401 -45625931 744941365 -628505957 -299617033 386092313 159672030 273066353 -781044943 -311180362 -280883775 234818583 -893526420 -26925717 -234587596 774163732 -638394645 31834470 -450377931 567743042 -860057550 -372373287 559209207 -536583578 -335056966 -618160530 814500335 -55592185 461116920 871582797 -172305864 925199815 542157576 -811989004 -849355660 785864673 262864810 -247034832 513087404 -611262574 53521388 22368829 -621927660 971591599 162711914 110672874 248924951 282788280 -336301902 -405218933 353994308 52124151 -139035588 -133804531 723559916 -621121801 -723010429 108971500 869111273 595516885 -701702630 322497565 483186130 132695035 -596024857 871642531 -907568018 132657240 -312404701 70022856 218223536 331928005 -612435404 -100069563 -826230050 617551207 -184018895 668722833 -604809223 321843515 570189204 -67746965 -937135859 276879004 432819672 959963562 573661692 -878316475 -261737151 -161614463 -525982675 980513836 845660667 -573695728 -331482466 -45873539 764396722 -809476742 -610436512 49919903 -851356426 -823825241 -624277144 807699985 674257781 955139196 380350377 -941300720 419064518 114042003 698210411 575761124 -206437687 -220570935 242745343 -943536227 -669563997 516682733 -415081593 -617590359 -721681387 170889293 636653820 254494398 657849633 -461701495 895109033 -872774510 901802779 -375096710 -719979016 -487369514 750346398 -759845869 299539893 -524199829 -313327220 -78516539 610535097 240438716 797056149 -248179514 -295843874 589479199 312103049 945529814 -648897801 998735520 -144500757 -201056262 -59099771 331786155 -70407721 -772837426 608094313 -911631184 -891977340 618469788 -951489812 101390000 907766560 -833379468 -799052152 -926315126 392589965 -428988669 -193180653 276610614 -53442081 -539847968 104476866 -773773274 -574512871 -816706841 -226053888 -251196674 -79733129 -543042996 -382434601 -229109227 759838651 -307439554 -912709798 582504996 858659531 363825506 444835584 -441755722 579991435 -149784150 360393121 -338563071 295665997 328334706 -900345085 -607910171 -790377146 693587951 -792131541 700739700 320970112 691645900 458651630 -199191672 397645798 828236884 951467200 942886199 -333144438 865755486 375979123 318041532 523090232 -566847531 -866790133 826709363 -800540404 -429497185 300704349 855725786 209658254 -905509880 721749068 -37882309 -597142631 61387547 -494976427 283247788 501348018 763637215 310915691 462160982 832166933 721587941 831198475 635774407 -316349626 -46083954 327690592 355348942 -250409845 532849546 -521100204 721620310 -757996206 -12040633 328166224 -224209571 319883309 31294160 -431465314 -295847873 -592361262 -511173692 769207248 753561251 879867047 -487455960 6201293 -611921645 -847185256 -664749245 -702161317 637462919 953004988 -28449351 -252678173 860731614 -784212338 -575818982 620175432 127604280 -207687674 564617425 -290930141 -564961137 -240045682 856764244 195577241 648006404 -889850245 -987002294 798460511 254185845 -427669589 -355200781 -720433896 912326987 -265872852 177003088 -460935180 -719351017 -360266565 -576966934 218430794 103066030 -62009214 -421957493 -60210835 -213382896 -535520094 35751264 -625115174 -399749773 250526815 854626242 877637083 718994178 871804630 -107351194 55015425 -362715544 707169836 682609010 -511569102 466405310 799316822 -414082605 115891127 627160936 750620510 -463590474 275130632 640121689 529882555 -844679202 812556827 -268447409 788233413 897525123 -844641584 988237694 896856246 270216159 -5840691 -766928841 854754772 -38703656 -658088246 -285690727 189252186 -378303713 -948350157 -95487926 131767807 -16117152 112269103 688902060 944224472 -40531215 -703069395 -726079535 -308685106 -253525909 147624561 -589797474 -675055855 831330794 844293982 -114561595 -607105175 -739060226 -608509278 -69644313 -838009114 -342231592 159440419 -648052944 -910161117 -288628075 833480494 451563142 -534519301 -867358791 -737017332 198551011 -964720692 -464574541 398500160 -718035736 -121028545 734421172 -672353312 -225793680 -62083177 -329519654 -59483063 -908648526 -208053009 -133719351 -57715492 945547739 -730715392 985996579 153292302 -918126452 930262693 -214831866 573792504 -915240179 18455368 220977250 -969048156 -25061572 -535045383 -192936764 -130777580 799599337 -301950661 289916497 -91843515 581699983 -16083591 -524737194 -865579240 -149438922 -840400693 931119494 -674623389 -899307319 -282412500 575244525 724129626 -27495514 915563568 362974223 -187563244 232487079 269757212 144913406 688548543 299291053 -726371481 365372066 -515692697 312434207 80152973 -819478332 -689093803 558123888 272735437 569123688 -958946148 -956252827 -342807075 -634824210 760315548 465058028 988487046 -445933290 -134865631 145334669 -390168095 -633861208 -164330720 260082192 135544799 -143281487 -931829472 -595022186 694668904 -942047430 -427647272 -882065233 342507695 -627576036 322413937 -750701224 165698674 -159421075 729326949 368928881 -37191479 -501233291 -541918249 -634667764 -817501548 880827380 996424990 472597776 -219932754 539198736 -341817225 -382746431 269561910 -4849928 927840239 206415977 628802266 -49505155 222242511 -924384361 -506282436 237905958 711377285 -560596927 -307798079 -271872316 -18040546 -291091060 -32812487 -210555262 -581443388 702843999 519121425 -677967970 -889734143 745734137 597908937 170462562 448356308 745188726 703406765 -403513137 506758938 432927320 611558571 -53489745 599437238 690636631 -377058025 327671660 978984263 292636285 -622253549 532963036 676579136 -581449515 572017369 -16242825 686635470 -167180270 382335833 41905982 -471531687 584447255 268970013 -958163901 352075232 -114250874 499579361 373263641 838090219 -162556579 -194368745 -247788427 -205106090 883332017 -698548078 -561585890 -783282889 -525505359 -659187109 367079140 271406603 624792663 413048839 465101091 -566378757 61734726 163338505 -693777864 108301226 -979716667 -707551509 -831882528 -219944391 289991980 -938439609 413608292 333445749 80051733 512646007 -496853336 -709111984 704792135 240135833 -565294151 691080286 -561288084 932319319 973710543 272460668 198511710 -97364936 488252642 -521439251 -40929015 563455566 466417581 -483446972 -568024467 -664218832 -299404225 -634211262 -454571067 -682760992 575081296 -419824723 -491175668 -601620316 -560116075 -189822656 -813716343 359909741 -249649163 727458415 491082310 588861077 -253410846 -684312595 704341236 -253058499 -7706142 857716985 -599703791 628509908 -900061163 562452220 582762604 -843386620 770936321 -40373019 -301773662 -589161176 -348517841 -835415688 -141325872 -832071011 836106542 -393594495 -821111941 975172343 -304684354 160965096 -851049799 747966333 41630474 6528881 -656127742 351387621 -380941514 -133875285 509199017 -462113800 789511342 -533471965 165013509 -957619283 150010135 739377716 365124575 273849597 -559574976 -810292605 -139085694 -783381539 -111386239 -412634337 -869310127 292041541 469548144 992878869 98264982 505419052 -999433365 587423773 686993119 -645472268 768371591 382719753 -252295429 -115963032 -342646546 150872272 -884856505 -984706500 -741894206 964506968 777775841 -394142053 -403008643 145756931 169835806 575161461 130915258 -294694111 632933159 352101937 247502051 238184131 407906718 107641798 538069183 -223980160 -552448814 -559075948 -238083816 113013569 276110583 -409203736 174991726 536169844 -92108628 488597526 -98286032 631848851 -460872725 659584488 786354629 -3202335 231511065 748114135 864677590 -490063345 124622104 -688614763 210862970 738863772 664403337 437628753 -602714650 164784797 78257121 561402089 824631089 -609826301 213950530 -815451860 -540776891 261855433 -109391031 794603529 -851653486 224843060 -675357780 662270987 -570870355 -993559951 -57193906 219762728 -198413434 57235465 135290974 698756478 -974189244 -394615170 -843878258 775044271 493994889 -513602454 -921717715 -581412856 -90815046 -893335140 231128582 331049304 836305783 -212079694 513418832 -367512127 -685873112 -350339433 854225607 -39119478 699909630 -960363 496447477 492096884 -125095517 150325031 486337533 -968332016 652780287 -717773739 191721751 -842190688 928763712 162953593 -955756471 -102394435 85518846 -498329939 164852215 -857570219 412643038 -944425272 -25598357 941362233 -588819884 473280674 -298832614 260112274 432741118 758290603 -539850881 -666801905 -603355211 755799022 708012029 168829043 262086170 313565262 314215265 322502251 833042247 414065728 -313368814 214940319 675613815 -275989868 990214495 694023532 172804868 -759297071 795210735 -887940747 -981770661 -471046961 305547444 -936778045 840666570 951798992 -555264266 852826671 109218024 149647206 -897643397 774738347 501065595 61917377 -573129022 91435717 474979319 801109489 578771319 809774252 314214860 377400476 296085136 -256543121 -20412417 -476078943 409120659 824866371 456577895 524834450 95463141 -690687375 -618568028 463778259 380334642 -378881305 -292882270 -250300587 440305020 570981465 -970995307 -445367762 474941251 -650056453 -690783832 -492090815 -562578959 246194628 -606917793 -97492048 -242990932 -452494959 918171975 -963729059 -154890162 -167288811 411724097 108548696 214107943 -551568884 395914907 518032912 -533414947 465844256 169572561 -67397753 -421164316 155589236 612626275 881243230 345772909 790295850 621714286 968568276 -40017740 -380676814 -920622100 -864961855 557191433 -185547859 -488382615 -778818305 698768673 276413017 551318537 -540056734 397311813 274368389 -437602808 514548000 91119490 895778955 -231047058 832921423 -55468190 -680169026 160386242 737820966 265912579 940471649 -415209041 841832181 798723900 -429683137 27778696 750411743 -609003803 -656103778 949888123 912083636 -65897245 -406955705 -2277623 581873516 -680279201 -905812528 566467201 -57280835 865647106 -402725934 898367275 -856733278 583866899 529859521 -44558656 483733006 968843333 63568436 -65215281 -212194620 -97161180 351850903 -285271219 414246090 167787792 -365421215 -922036425 -765288127 -660983929 -207675521 -533304620 -18113283 -835183124 -677862167 222365754 384595714 -445324477 -680267723 798245117 159610634 -530176418 30955557 -933610713 -410193801 -734682865 316926253 468259111 502166149 608529642 -570756996 -97486530 257328928 278686559 -864623559 962817372 551374164 213431088 297621539 -188424777 403331948 162946151 -792545200 530704061 424937093 833202304 689106443 763947215 531170579 -322410666 925415802 574233848 51993979 877282906 -886314147 -215466506 86011188 215999912 -85141872 -534699737 210791197 -556494812 570162271 677137388 730069058 -641307325 586206278 483291376 114010431 413664828 -479958528 -718731700 -503353352 -886438670 478084194 977433284 54341353 761471499 -829360769 906007887 -846759330 -489379448 919622627 -50912379 -831583797 -555356838 -729835488 489381789 -219446554 286577196 -664688440 686478333 819729687 311568830 407831731 330674048 19521324 528231100 -673895081 -568713668 -581670156 -742858773 -436909468 950217835 816104112 709476524 -421871251 -539582373 -113320612 824255088 487731892 -367442935 874043248 836459335 -866821426 -694320482 -728558669 67839126 367212685 189765496 -983590227 -347956378 494544713 271051511 -996261387 571006335 -809768873 -598260490 979378962 -637832736 -848074811 -962284045 696697651 -463763360 -450262000 938581423 -371207825 -760244409 35581420 261472732 -158712696 888454621 977900439 -284304897 935655878 -585120636 428078801 987542908 -749064827 523133128 820384979 -999904052 -303751443 -243003760 -894829861 -908032449 259645520 -388471237 -877219029 683442809 -775509793 -690318819 213792268 -363987951 397907905 -895364198 -276828442 763538064 148247041 -836941373 91215600 -115383611 698450976 -864928805 249056251 394217789 -504448498 876067470 270076214 922746861 954971126 -275703289 -132588120 985655885 2472806 610030287 -327976006 621157677 -986565535 -231438129 220173023 -632763763 948899744 923324631 552519163 -544332060 987194100 -771456880 302109218 -601371159 680173623 -311847883 487671829 436938245 -747274106 -145199640 261066425 674879862 177622480 350333592 830675212 -776312532 965324565 -479038616 723290682 603549810 -694491690 -945319219 90059730 -722569518 473549524 286825966 459074014 -927292989 -964741486 137823152 -499638488 -547879688 766443465 368812827 -950316056 -626043511 557911233 -344252710 -904744778 -571455598 844756659 842683562 -227733985 -881556286 503656170 948594429 624838604 245962631 918516787 -874520417 -65911987 -746670117 743006569 -939412513 -346636667 183317594 42355839 275949527 -490380195 442209349 -366887926 48776298 -648597615 -482803133 -348253796 -141024691 456167880 166041362 -608884147 -414593602 677842450 -98488872 188872637 255252606 -374016765 574313187 -170096123 594208440 -34096588 -945779035 -93949530 -378042522 256994545 -400119298 -500168809 232466090 975078041 181738075 270143201 416330113 -326113161 -639221461 195989688 415976317 588278241 988736574 618564410 -611675631 250426789 880801021 -462964304 -457894989 384280156 454250824 352576361 -914957492 -141528485 -741701005 -508565441 -403424083 -144605294 429217841 -57507410 470167643 -986593961 -191509869 -513548516 -776924923 594611294 -834223234 -378805650 623996631 -508849000 542446166 -423618558 263706710 -453207636 452855845 -505874610 658339840 -654015763 885580490 -167803397 -159257706 -870447162 82653877 -845349620 -910693943 -397733760 -516391509 -407361564 376849106 701458889 339690997 656536750 -759854868 -195177352 4486050 -942928977 -655711401 -857814576 -840360383 881822244 -651955034 40267100 -934460692 573004591 970445764 -797661266 -563011793 237086664 -433068051 -719721931 -130289597 -647315050 -64435398 363673863 661623948 750103260 172261527 -251508009 -634116469 976499845 -524675402 -990222228 557432404 -909339614 -357730964 450802063 923251854 -538723166 -572159815 288529472 512892515 457234794 310029737 -789708713 -983863746 17583093 219929303 671445167 293173949 -256637711 -812732841 263014864 689833632 736894379 430056322 691724128 -416885890 511870989 579375620 -493672280 -645788608 -130100837 -66028153 185753277 -515520441 -147554291 -490420218 -768945073 137708403 25081701 284485411 -218893730 -42981691 -337571914 189743226 -437047337 -393422213 -520256252 -49635811 783234503 533701856 606242534 -70219019 521428294 -269042910 201801104 -564091480 -936954344 -303539771 622601485 -99487568 691496893 582858088 -154417989 734269906 368447467 -35469519 151172072 752390547 -24636258 -620405979 -815315268 -530027087 630192415 470781318 -677497991 -216940139 630062285 -641347719 699778052 -164728449 727270136 886725641 -445544544 150510488 395262370 123148618 -559416938 368210431 -486428750 298471451 -914550128 -680256971 -737738499 -827881805 77853146 -618853376 -961625089 520340105 -877640657 825221440 -241026777 709290135 289657765 -385279854 -611954847 -303858652 516487827 -172873847 -859641072 -312144752 701429462 -650288035 -773412210 -141442027 995277664 160327066 576009517 -516440644 -550390513 -550764658 963790926 21208011 510550304 -940363730 653753449 113031421 -879549256 826789179 -367031666 -775251307 757487909 -311623587 -785724959 -720024290 -601868810 962414017 -667374411 -488796047 -909273503 594577462 -521098797 -483005886 906735309 -711875645 909289380 427767869 348419570 93456722 -257299733 -555991746 -69505682 608703363 -441293858 -194601697 572698377 -684366590 129731573 -988271276 398942068 688693801 386433598 -196424306 -776878533 593835624 -149662964 823471444 622066194 -456252656 -275725484 147241330 493504920 878384434 881467500 -588338311 -212053632 -697302106 -52874335 831766225 -154688057 -384861967 -352592219 -483296114 -355872699 577917805 -118932653 -439711075 -962386422 888257012 502286731 792651669 -799781479 487057565 257380956 -526332322 730132173 245179742 -642635103 983241241 -14910379 321248436 654326147 -152688526 874966453 209767458 -94809689 -509831341 642594788 613310731 -286478593 115477514 -868374617 -659130438 348489343 716075404 -436266609 -694392046 233566591 -19087637 -845956511 -619178776 718819259 689378827 781154383 917513239 158917011 623965576 -358030396 805220891 451116172 803481832 -113801818 -266383972 723485047 -300718516 -189178709 665392411 -556085192 -253738595 887508428 609417696 -636979893 -267700225 -530601203 -783211797 308358309 325666491 -459140307 -120004069 70455642 -756691447 303887337 392472013 -309300111 486464140 884371038 471710209 868248315 312569542 614673088 -113508071 -127451525 53657108 -225688832 -183507221 -469831526 -79637165 652327972 606440765 -808341934 406908583 -844739275 -839395361 891563923 -734050754 -623666901 518875274 743562729 514712321 217081206 -141449026 19209683 -584909632 -587946233 -188767161 -600520756 -556765154 -144763978 392331475 551592937 185390770 941075984 899169789 147750751 -716549043 -729180046 378758109 -888408784 812869816 864506299 754530794 -656864508 -775186832 461280597 780469262 452011224 -878430742 -855578193 892397716 -571154895 185156855 969105187 -998038854 773693188 -376814348 -625348051 374430479 686571141 506024125 757562457 -881986460 662803794 -96646091 -524007630 962987734 -582883834 -250303500 549604279 125315162 434589628 596774783 -829549543 76548969 123712342 311430133 -807437552 -934878644 -589891835 440549962 -422588580 -25217309 -642436919 788290441 723408278 -943283547 647028313 -418437749 -443284865 985420509 68298353 79877390 812157955 -715621769 756626961 -288284715 537802540 -243037643 715525000 -595754916 -659524276 -104195384 290041644 -474084261 693783599 -770032462 497845017 -618691657 -405207042 27781484 -643478180 705285080 620773933 713828574 287929498 234951135 692182786 -224200173 523951465 503375019 -206870955 -54287910 -172215543 -960462261 -829148582 279109849 -82121374 -513764038 146657654 982304801 -445364354 571959931 2436353 926722489 -11412283 512201043 -985825816 -400575691 245912170 773122250 278560945 -44206471 985343170 739937857 -148798396 188264960 46995290 566316649 318248516 -362820497 -201064267 -195150589 -776004750 854708475 225573409 152913739 419894177 -45534086 -724148340 422201253 -460411297 955821978 689266704 380935763 813447604 317492035 -193623111 637523188 982953410 -20583347 358492374 -309543319 -59219486 763539790 -68636575 258030455 -452997991 339431741 711650033 -316056664 -984304815 817018351 793512325 -406417706 -365708595 -1953709 912961392 -450712060 867072081 798611092 -302662311 168088388 -581820110 659477501 874601994 55472429 -495874280 202904705 -179409635 164419482 -470862140 54746 984210678 -563482742 -459683937 -394245932 986544813 361638503 -839503915 -506630143 -487125909 983050136 307872429 593196626 -426834046 -873997883 49578275 505065807 666620957 717332606 26681343 -284207005 464515601 771641763 243569915 741218908 645254457 336133027 -460622965 624404391 -247605473 -885254723 -648341335 -301499383 247968608 558136625 170554623 244573758 -188671294 705209825 44456401 -446052467 -180568277 -691310435 286501882 -71766058 215620541 -692911150 925469136 -426016651 533145002 -818395643 399536692 -327863236 282708589 921781963 551439188 921159379 765613770 781657496 706510113 -228746987 116476457 -449930134 195978043 -893280501 -625484467 803478748 487157314 207604884 221188487 295422829 30892085 831477418 -380277439 -230955487 -693982939 999814480 -287147406 619090694 -529350692 -810101557 67026636 858991317 771638837 890792112 -425680316 111417734 -482162552 -356933945 969201444 51045886 -301120056 -733618011 -295586691 -979948030 -519979844 -542530227 -647929976 -117507078 -610878042 662626462 -640769152 -222335046 282731955 -456120662 81823454 206404586 -123197152 246918393 -606862104 881138249 45328428 -430313017 -866670188 -532560559\n",
+          "expected": "81779480297 939 9970\n",
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "revision_card": {
+    "front": "Subarrays and Kadane: the 3 words and their counts, the costs, the rule, why it works, indexes and ties, all negative, and the variants?",
+    "back": "Subarray = block, n(n+1)/2; subsequence = order kept with gaps, 2^n − 1; subset = no order, 2^n − 1. Brute O(n^3), running sum O(n^2), Kadane O(n) time, O(1) memory. Rule: cur = x if i == 0 or cur < 0, else cur + x; then best = max(best, cur). Why: every block ends somewhere, and cur(i) = max(a[i], cur(i-1) + a[i]) is the best block ending at i. Indexes: start = i on a fresh start; copy bestL = start, bestR = i when cur > best (> keeps the block that ends first; extending on 0 keeps the earliest start). All negative: answer is the biggest element, never 0: best = LLONG_MIN / Long.MIN_VALUE or a[0]. Circular: max(plain, total - minBlock), plain if all negative. Product: hi and lo, swap on a negative. At least k: prefix sums and a running minimum. 64-bit sums."
+  },
+  "next": [
+    "two-pointers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Subarray ke sawaal: Kadane aur maximum sum",
+      "outcomes": [
+        "subarray, subsequence aur subset ka farq bata sakta hai, aur har ek gin sakta hai",
+        "Kadane O(n) me likh kar samjha sakta hai ki wo sahi kyun hai",
+        "best subarray ka start aur end saaf tie niyam ke saath nikaal sakta hai",
+        "C++ aur Java me sab-negative case aur 64-bit jod sambhal sakta hai",
+        "idea ko circular, maximum product aur kam-se-kam-k variants me badal sakta hai"
+      ],
+      "sections": [
+        {
+          "heading": "Kyun zaroori: kahan kaam aata hai",
+          "body": {
+            "$file": "s01-why.hg.md"
+          }
+        },
+        {
+          "heading": "Subarray vs subsequence vs subset",
+          "body": {
+            "$file": "s02-kinds.hg.md"
+          }
+        },
+        {
+          "heading": "Brute O(n^3) → O(n^2) → O(n)",
+          "body": {
+            "$file": "s03-brute.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 1: Meena ke 10 din O(n^3), O(n^2) aur Kadane se, aur har ek ke steps (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 1: Meena ke 10 din O(n^3), O(n^2) aur Kadane se, aur har ek ke steps (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Kadane: naya shuru karo ya jodo",
+          "body": {
+            "$file": "s04-kadane.hg.md"
+          }
+        },
+        {
+          "heading": "Index ke saath",
+          "body": {
+            "$file": "s05-indexes.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 2: Arjun ke 12 din ki deliveries par indexes ke saath Kadane (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 2: Arjun ke 12 din ki deliveries par indexes ke saath Kadane (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Variants: circular, product, kam se kam k lambai",
+          "body": {
+            "$file": "s06-variants.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 3: circular, product aur kam-se-kam-k variants (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 3: circular, product aur kam-se-kam-k variants (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Sab negative ka edge case",
+          "body": {
+            "$file": "s07-negative.hg.md"
+          }
+        },
+        {
+          "heading": "Hal kiye udaharan (C++ aur Java)",
+          "body": {
+            "$file": "s08-worked.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 4: input se arrays, sahi jawab best = 0 bug ke bagal me (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 4: input se arrays, sahi jawab best = 0 bug ke bagal me (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Dry run: kadam-kadam (visual)",
+          "body": {
+            "$file": "s09-dryrun.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Dry-run program: juice stall ke 8 dinon par Kadane, har index ki 1 line (C++)"
+            },
+            {
+              "caption": "Dry-run program: juice stall ke 8 dinon par Kadane, har index ki 1 line (Java)"
+            }
+          ],
+          "visual": {
+            "alt": "Kadane 3, -5, 4, -1, 2, 1, -7, 5 par ek baar chalta hai. Index 1 par jodta hai (cur 3 se -2 hota hai), index 2 par naya shuru karta hai kyunki cur negative hai, index 5 tak jod kar best 6 tak pahunchta hai, index 6 par -1 tak girta hai, aur index 7 par 5 se naya shuru karta hai. Jawab a[2..5] se 6 hai.",
+            "data": {
+              "layers": [
+                {
+                  "id": "vars",
+                  "label": "variables"
+                },
+                {
+                  "id": "a",
+                  "label": "a (har din ka profit, sau rupees me)"
+                },
+                {
+                  "id": "cur",
+                  "label": "har index ke baad cur (- abhi nahi pahuncha)"
+                },
+                {
+                  "id": "out",
+                  "label": "chhapa hua"
+                }
+              ],
+              "frames": [
+                {
+                  "caption": "8 din, indexes 0 se 7. best minimum se shuru hota hai, to pehla block hamesha ginta hai."
+                },
+                {
+                  "caption": "i = 0: pehla element hamesha naya shuru karta hai. cur = 3, aur a[0..0] se best = 3."
+                },
+                {
+                  "caption": "i = 1: cur = 3 negative nahi, to jodo: 3 + (-5) = -2. best 3 hi rehta hai."
+                },
+                {
+                  "caption": "i = 2: cur = -2 negative hai, to use chhodo aur 4 se naya shuru karo. a[2..2] se best = 4."
+                },
+                {
+                  "caption": "i = 3: jodo: 4 + (-1) = 3. 3 4 se kam hai, to best 4 hi rehta hai."
+                },
+                {
+                  "caption": "i = 4: jodo: 3 + 2 = 5. a[2..4] se best = 5. Andar wala -1 rakhna faydemand tha."
+                },
+                {
+                  "caption": "i = 5: jodo: 5 + 1 = 6. a[2..5] se best = 6."
+                },
+                {
+                  "caption": "i = 6: jodo: 6 + (-7) = -1. Run ab negative hai, par best 6 rakhta hai."
+                },
+                {
+                  "caption": "i = 7: cur = -1 negative hai, to 5 se naya shuru karo. 5 6 se kam hai, to best 6 hi rehta hai."
+                },
+                {
+                  "caption": "Ho gaya: a[2..5] se 6, yaani 4 - 1 + 2 + 1. 1 pass, 8 steps."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "heading": "C++ aur Java: kya alag hai",
+          "body": {
+            "$file": "s10-cpp-java.hg.md"
+          }
+        },
+        {
+          "heading": "Aam galtiyan aur galat-fehmiyan",
+          "body": {
+            "$file": "s11-mistakes.hg.md"
+          }
+        },
+        {
+          "heading": "Interview aur contest me kaise aata hai",
+          "body": {
+            "$file": "s12-interview.hg.md"
+          },
+          "qa": [
+            {
+              "q": "Kadane sahi kyun hai?",
+              "a": "Har block kisi index par khatam hota hai, to best block wahi hai jo kisi i par khatam hone wala best block ho. i par khatam hone wala block ya akela a[i] hai, ya i-1 par khatam hone wala block a[i] jod kar. Unme best wo hai jo i-1 par khatam hone wale best block me a[i] jodta hai. To cur(0) = a[0] se induction se cur(i) = max(a[i], cur(i-1) + a[i]) bilkul sahi hai. Kadane har cur(i) nikaalta hai aur sabse bada rakhta hai. Seedhe shabdon me: negative total wali run apne baad aane wali har cheez ko ghataati hai, to use chhodne se kuch nahi khota; 0 ya zyada total wali run kabhi nuksaan nahi karti, to use rakhne se kuch nahi khota."
+            },
+            {
+              "q": "Agar har number negative ho to?",
+              "a": "Tab jawab sabse bada akela element hai, kyunki subarray me kam se kam 1 element hota hai. Jo code best = 0 se shuru karta hai, ya cur ko 0 par rokta hai, wo 0 print karta hai, jo khaali block hai. best ko LLONG_MIN ya Long.MIN_VALUE se, ya a[0] se shuru karo. Agar problem khaali block allow karta hai, to ye bolo aur max(0, kadane) lautao."
+            },
+            {
+              "q": "Start aur end bhi kaise lautaoge, aur tie par kaunsa block print karoge?",
+              "a": "start rakho, har naye start par i set karo. Jab cur > best ho, bestL = start aur bestR = i copy karo. Strict > se pehle khatam hone wala block rehta hai; >= se aakhri khatam hone wala. Sirf cur < 0 par naya shuru karne se sabse jaldi wala start rehta hai; cur <= 0 par sabse der wala milta hai. Main poochhunga ki problem kaunsa niyam chahta hai aur 2 -2 5 jaisa case test karunga."
+            },
+            {
+              "q": "Circular version kaise hal karoge?",
+              "a": "Best block ya to ghoomta nahi, jise plain Kadane dhoondhta hai, ya ghoomta hai. Ghoomne wala block poora array minus 1 normal block hai, to wo tab best hai jab sabse bura block chhode: total - minBlock, jahan minBlock min wale Kadane se aata hai. Jawab in 2 me bada wala hai. Agar har number negative hai, to total - minBlock khaali block ke liye 0 hai, to plain jawab lautao. Ye O(n) time aur O(1) memory hai."
+            },
+            {
+              "q": "Maximum product version kaise alag hai?",
+              "a": "Negative number sabse chhote product ko sabse bada bana deta hai, to i par khatam hone wale blocks ke liye hi aur lo dono rakho. Negative x par unhe swap karo, phir hi = max(x, hi * x) aur lo = min(x, lo * x). 0 dono ko reset kar deta hai. Overflow ka dhyaan rakho: products tezi se badhte hain, to 64 bits use karo aur limits jaancho."
+            },
+            {
+              "q": "n × m grid ka best sub-rectangle kaise dhoondhoge?",
+              "a": "Ek upar ki row aur ek neeche ki row fix karo. Har column ke liye unke beech ke cells jodo; ye m jodon ka 1 array hai. Us par Kadane chalao. Neeche ki row ko neeche le jaane se column sums me O(m) me 1 row judti hai. To kul O(n^2 · m) hai, har rectangle par loop ke O(n^3 · m^3) ke muqable."
+            }
+          ]
+        },
+        {
+          "heading": "Saar aur revision card",
+          "body": {
+            "$file": "s13-summary.hg.md"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "stem": "Ek playlist me 6 gaane ek tay kram me hain. Isme kitne subarrays hain, yaani lagaataar gaanon ke non-empty blocks?",
+          "options": [
+            "15",
+            "21",
+            "36",
+            "63"
+          ],
+          "explanation": "6 · 7 / 2 = 21: length 1 ke 6 blocks, length 2 ke 5, aur aise hi neeche tak, length 6 ka 1 block. 15 = 6 · 5 / 2 length 1 ke blocks bhool jaata hai. 36 = 6 · 6 l > r wale pairs bhi ginta hai. 63 = 2^6 − 1 non-empty subsequences ki ginti hai."
+        },
+        {
+          "stem": "`5, -9, 6, -2, 3` par Kadane kya lautata hai?",
+          "options": [
+            "7",
+            "9",
+            "14",
+            "3"
+          ],
+          "explanation": "cur 5 hota hai, phir -4, phir 6 se naya shuru, phir 4, phir 7. To best = 7, 6 - 2 + 3 se. 9 = 6 + 3 -2 ko chhod deta hai: ye subsequence hai, subarray nahi. 14 har positive number jodta hai. 3 poore array ka jod hai."
+        },
+        {
+          "stem": "Array `-6, -1, -4` hai, aur sahi jawab -1 hai. Kaunsa code ye deta hai?",
+          "options": [
+            "`best = 0`, phir `cur = max(0LL, cur + x)` aur `best = max(best, cur)`",
+            "`best = LLONG_MIN`, phir `cur = max(0LL, cur + x)` aur `best = max(best, cur)`",
+            "`best = LLONG_MIN`; `i == 0` ya `cur < 0` par naya shuru, warna jodo; phir `best = max(best, cur)`",
+            "`cur = LLONG_MIN`, phir `cur = max(x, cur + x)` aur `best = max(best, cur)`"
+          ],
+          "explanation": "3rd wala cur = -6, phir -1 (fresh), phir -4 (fresh) deta hai, to best = -1. 1st wala 0 lautata hai, khaali block. 2nd wala bhi cur ko 0 par rokta hai, to best 0 ban jaata hai. 4th wala pehle hi kadam par `LLONG_MIN + (-6)` nikaalta hai, jo overflow hai: C++ me undefined behaviour."
+        },
+        {
+          "stem": "`4, -4, 1, 3` par Kadane `cur > best` par update karta hai aur sirf `cur < 0` par naya shuru karta hai. Din 1 se gin kar wo kaunsa block print karta hai?",
+          "options": [
+            "1 se 4",
+            "3 se 4",
+            "4 se 4",
+            "1 se 1"
+          ],
+          "explanation": "cur 4 hota hai (best 4, block 1 se 1), phir 0, jise joda jaata hai, phir 1, phir 4. 4 > 4 nahi hai, to best 1 se 1 rakhta hai. `>=` ke saath ye 1 se 4 print karta hai. 3 se 4 ke liye `cur <= 0` aur `>=` dono chahiye. 4 se 4 ka jod 3 hai, 4 nahi."
+        },
+        {
+          "stem": "Stalls ek gol ghere me hain: `5, -8, 2, -6, 4`. Ek block aakhri stall se pehle tak ghoom sakta hai. Best total kya hai?",
+          "options": [
+            "5",
+            "9",
+            "-3",
+            "12"
+          ],
+          "explanation": "Plain Kadane 5 deta hai. Total -3 hai, aur sabse bura block -8 + 2 - 6 = -12 hai. To ghoomne wala jawab -3 - (-12) = 9 hai, jo jod ke aar-paar 4 + 5 hai. -3 poora ghera hai. 12 total jodna bhool jaata hai."
+        },
+        {
+          "stem": "`-2, 3, -4` ke subarray ka maximum product kya hai?",
+          "options": [
+            "3",
+            "12",
+            "24",
+            "-6"
+          ],
+          "explanation": "-2 · 3 · -4 = 24: 2 negatives ek doosre ko kaat dete hain. 3 tab milta hai jab sirf sabse bada product rakho: 3 ke baad wo 3 hai, phir max(-4, -12) = -4, aur -2 kho jaata hai. 12 3 · -4 = -12 ka sign gira deta hai. -6 -2 · 3 hai."
+        }
+      ],
+      "hands_on": [
+        {
+          "id": "mess-best-stretch-cpp",
+          "title": "Hostel mess ke dinon ka best stretch, Kadane aur indexes ke saath (C++)",
+          "task": {
+            "$file": "handson-task.hg.md"
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Subarrays aur Kadane: 3 shabd aur unki ginti, costs, niyam, kyun chalta hai, indexes aur ties, sab negative, aur variants?",
+        "back": "Subarray = block, n(n+1)/2; subsequence = gap ke saath kram wahi, 2^n − 1; subset = kram nahi, 2^n − 1. Brute O(n^3), chalta jod O(n^2), Kadane O(n) time, O(1) memory. Niyam: i == 0 ya cur < 0 ho to cur = x, warna cur + x; phir best = max(best, cur). Kyun: har block kahin khatam hota hai, aur cur(i) = max(a[i], cur(i-1) + a[i]) i par khatam hone wala best block hai. Indexes: naye start par start = i; cur > best par bestL = start, bestR = i copy karo (> pehle khatam hone wala block rakhta hai; 0 par jodna sabse jaldi wala start). Sab negative: jawab sabse bada element, kabhi 0 nahi: best = LLONG_MIN / Long.MIN_VALUE ya a[0]. Circular: max(plain, total - minBlock), sab negative ho to plain. Product: hi aur lo, negative par swap. Kam se kam k: prefix sums aur chalta minimum. 64-bit jod."
+      }
+    }
+  }
+}

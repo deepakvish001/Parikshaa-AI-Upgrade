@@ -1,0 +1,10 @@
+- **Shuru me `best = 0`.** Tab sab-negative array 0 print karta hai. `LLONG_MIN` / `Long.MIN_VALUE` se, ya `a[0]` se shuru karo.
+- **`x` ki jagah 0 par reset.** `cur = max(0, cur + x)` wahi bug doosre roop me hai.
+- **`best` sirf naye start par jaanchna.** `best` har element ke baad jaanchna hai, extend par bhi aur fresh par bhi.
+- **`int` jod.** 10^9 ki 3 values hi 2^31 - 1 paar kar jaati hain. `long long` / `long` use karo.
+- **Galat start index.** `start = i` sirf naya shuru karte waqt set karo. `bestL = start` sirf tab copy karo jab `best` behtar ho. Har kadam par copy karoge to 2 runs mil jaayengi.
+- **Aisa tie niyam jo kisi ne nahi maanga.** `>=` aur `cur <= 0` badal dete hain ki kaunsa block print hoga. `2 -2 5` aur `4 -4 1 3` test karo.
+- **Subsequence problem par Kadane.** Agar gap allowed hai, to best jod saare positive numbers ka jod hai.
+- **"Kadane negative numbers chhod deta hai."** Nahi. Wo run ko sirf tab chhodta hai jab run ka total negative ho. Arjun ki best run me 600 ke loss wala din bhi hai.
+- **Bina guard ke circular.** Sab-negative ring par `total - worstBlock` 0 hai. Iski jagah plain jawab lautao.
+- **`lo` ke bina product.** Agar sirf sabse bada product rakhoge, to wo 2 negatives chhoot jaayenge jo guna ho kar bada positive banate hain.
