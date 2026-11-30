@@ -54,15 +54,19 @@ elif vmode in ("wrapneg", "wrappos"):
             i += 1
 elif vmode == "zerosum":
     v = [rng.randint(-V, V) for _ in range(n)]
-    for i in range(n):
-        need = -(sum(v) - v[n - 1 - i])
-        if -V <= need <= V:
-            v[n - 1 - i] = need
-            break
+    diff = sum(v)
+    i = n - 1
+    while diff != 0 and i >= 0:
+        step = max(-V - v[i], min(V - v[i], -diff))
+        v[i] += step
+        diff += step
+        i -= 1
 elif vmode == "mostlyneg":
     v = [rng.randint(-V, V // 2) for _ in range(n)]
-    if sum(v) >= 0:
-        v[0] = -V
+    i = 0
+    while sum(v) >= 0:
+        v[i % n] = -V
+        i += 1
 else:
     raise SystemExit("unknown vmode " + vmode)
 
