@@ -2,17 +2,33 @@
 
 ## Status (top; updated whenever the lane stops)
 
-Started 30 Nov 2026, 01:21 UTC.
+**Paused 30 Nov 2026, about 03:50 UTC, on the coordinating session's request** (weekly usage 0.84; the owner wants the
+budget until the seven-day reset for putting finished content live on staging). Resume is scheduled for
+2026-12-01T01:15Z.
 
-- Chapters done: 2 of 23 (`recursion-tree-and-leap-of-faith` lesson + 14; `subsets-and-subsequences` lesson + 12)
-- Problems done: 26 of 306 (validated and pushed)
-- Validator: every item of chapters 1-2 PASS; the lessons of chapters 3 and 4 PASS too (committed with chapter 2)
-- Timing warnings only, under machine load: boss-chain-depths C 351 ms; count-target-split-search C/C++ about 260 ms
-  (25% mark is 250 ms)
-- Whole-chapter checks on chapters 1 and 2: parity 0 errors, 0 warnings; viz markers 0 errors
-- Being written now: chapter 3 `permutations-and-combinations` (11 problems), chapter 4 `backtracking-with-pruning`
-  (16 problems)
-- For the owner and the coordinator: see "Decisions" and "Owner review" below
+- Chapters done: 3 of 23 (`recursion-tree-and-leap-of-faith` lesson + 14, `subsets-and-subsequences` lesson + 12,
+  `permutations-and-combinations` lesson + 11)
+- Problems done: 37 of 306 (validated and pushed)
+- Validator: every pushed item PASS. Timing warnings only, under machine load (boss-chain-depths C 351 ms;
+  count-target-split-search C/C++ about 260 ms; the 25% mark is 250 ms)
+- Whole-chapter checks on chapters 1-3: parity 0 errors, 0 warnings; viz markers 0 errors
+
+### Exact stop point (chapter 4, `backtracking-with-pruning`, 16 problems: 3 L1, 10 L2, 3 L3)
+
+- Lesson: written, PASS, pushed.
+- L1 done, PASS, pushed: `colour-the-stalls` (1), `queens-on-a-small-board` (2), `word-trail-in-grid` (3).
+- L2 drafts, NOT validated, NOT in this branch: `queens-with-blocked-cells` (4), `knight-tour-count` (5),
+  `rat-maze-all-paths` (6), `mini-sudoku-solver` (7), `crossword-word-fit` (8), `split-into-equal-groups` (9),
+  `expression-to-target` (10), `additive-number-split` (11), `ip-like-splits` (12), `longest-simple-path-grid` (13).
+  The two writers were stopped mid-way (one was on the Hinglish sudoku editorial, the other on the Hinglish editorial
+  of problem 4 of its list, `ip-like-splits`). The drafts are only in the autosave snapshot
+  `autosave/claude/learn-v2-content-s5--bedcd2b3`. On resume: restore them from there, run the lane's mini-judge,
+  parity and viz checks on each, finish what is missing, then the validator one at a time.
+- L3 not started: positions 14-16. Planned slugs: `partition-k-equal-boxes`, `exam-hall-seating`, `cryptarithm-solver`
+  (hard, 40+ tests, 5,000-word editorials).
+- Specs for every chapter 4 problem are in this lane's scratchpad briefs (`brief-ch4.md` plus the task text). If the
+  scratchpad is gone, rebuild them from `AUTHORING.md`, the chapter 4 lesson and the slug list above.
+- Then chapters 5-23 in curriculum order.
 
 ## How this lane checks its work
 
@@ -57,8 +73,8 @@ behaviour as `FAIL`, Java `In` class). New in S5:
 |---|---|---|---|---|---|
 | 1 | recursion-tree-and-leap-of-faith | written, PASS | 14 / 14 | lesson PASS (16 code blocks, 2 hands-on, 10 quiz); 14 problems PASS (2 L0, 8 L1, 4 L2; 24-41 tests each; 3-5 wrong solutions caught each); parity 0 errors; viz OK | done |
 | 2 | subsets-and-subsequences | written, PASS | 12 / 12 | lesson PASS (12 code blocks, 2 hands-on, 7 quiz); 12 problems PASS (5 L1, 7 L2; 31-44 tests each; 3-4 wrong solutions caught each); parity 0 errors; viz OK | done |
-| 3 | permutations-and-combinations | written, PASS | 0 / 11 | lesson PASS (14 code blocks, 2 hands-on, 7 quiz) | in progress |
-| 4 | backtracking-with-pruning | written, PASS | 0 / 16 | lesson PASS (20 code blocks, 2 hands-on, 7 quiz; 4,533 words against 2,400: s04, s06, s10 could be trimmed) | in progress |
+| 3 | permutations-and-combinations | written, PASS | 11 / 11 | lesson PASS (14 code blocks, 2 hands-on, 7 quiz); 11 problems PASS (4 L1, 7 L2; 30-41 tests each; 3-4 wrong solutions caught each); parity 0 errors; viz OK | done |
+| 4 | backtracking-with-pruning | written, PASS | 3 / 16 | lesson PASS (20 code blocks, 2 hands-on, 7 quiz; 4,533 words against 2,400: s04, s06, s10 could be trimmed) | paused: 3 L1 PASS; 10 L2 drafts in the autosave snapshot only; 3 L3 not started |
 
 ## Pictures needed
 
@@ -98,6 +114,25 @@ Chapter 2 (`subsets-and-subsequences`):
 - unique-gift-bundles: answer capped at 5000 lines (the real maximum for n ≤ 18 is 4,441).
 - truck-load-split-search story: a container truck with insurance cover in paise (10^12 kg made no sense).
 - no-adjacent-stalls: the Java wrong solution is RE (suffix table of n + 1 entries read at n + 1).
+
+Chapter 3 (`permutations-and-combinations`):
+
+- `unique-order-totals` is close to chapter 2's `unique-gift-bundles` (same skip-and-break search; n = 25 and a work
+  bound are new). Merge, change or keep both.
+- `unique-order-totals`, `friendly-seating-count` and `k-teams-with-skill-window` promise in the statement a bound on
+  the search's calls (checked by the validator), so the slow ideas TLE while the reference is safe. k-teams raised n to
+  40 for that. The owner may want other wording.
+- `distinct-arrangements-with-repeats` has no TLE wrong solution (output under 900 KB keeps n ≤ 9, too small for
+  anything to be slow).
+- Bounds changed to keep files under 900 KB: `team-picks-k-of-n` n ≤ 17; `next-roll-number` sum of n ≤ 7·10^4;
+  `coin-combos-reusable` at most 6000 combinations.
+- `kth-arrangement-of-letters` and `next-bigger-same-digits`: the Java int wrong solutions are RE (index out of the
+  pool; nextInt throws).
+
+Chapter 4 (L1 so far):
+
+- `word-trail-in-grid`: the letter-count prune is taught but not required (an unpruned Python run is about 2.6 s of 3 s).
+- `queens-on-a-small-board`: the Java wrong solution hard-codes 0 / none for n < 4.
 
 - The lesson's Java hands-on (`java-fast-power`) reads input with `Scanner` (one line, three numbers); problems use the
   `In` class.
