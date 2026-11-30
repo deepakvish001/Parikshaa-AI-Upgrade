@@ -1,0 +1,8 @@
+- **"`endl` is just a nicer `'\n'`."** It adds a flush: 10^5 lines mean 10^5 `write` calls.
+- **"After the 2 fast lines, 1 quick `printf` is fine."** The 2 streams have separate buffers, so the order of lines breaks.
+- **"My Java code prints nothing, so the logic is wrong."** Check the end of `main` first. A missing `out.flush()` prints 0 bytes.
+- **"`Scanner` is in the standard library, so it is fine."** It is correct but slow on big inputs.
+- **"After `cin >> n`, `getline` reads the next line."** It reads the rest of the current line, usually empty.
+- **"Debug prints on stdout are harmless."** The judge reads them as part of your answer: Wrong Answer.
+- **"Fast I/O makes any solution pass."** It cuts a constant. A wrong complexity stays wrong.
+- **"`cin.tie(nullptr)` is always safe."** Not in interactive problems: flush after each question.

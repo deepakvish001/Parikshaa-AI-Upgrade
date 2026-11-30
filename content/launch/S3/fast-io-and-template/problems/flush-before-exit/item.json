@@ -1,0 +1,599 @@
+{
+ "schema": "parikshaa.content/dsa-problem@1",
+ "slug": "flush-before-exit",
+ "version": 1,
+ "title": "Asha's tiffin ledger",
+ "text_language": "en",
+ "tier": "public",
+ "difficulty": "easy",
+ "level": "L1",
+ "tags": {
+  "topics": [
+   "implementation",
+   "simulation"
+  ],
+  "patterns": [
+   "running-total-and-max"
+  ],
+  "extra": [
+   "fast-io",
+   "printwriter-flush",
+   "endl-vs-newline",
+   "output-format",
+   "long-long-sum",
+   "tie-break-earliest"
+  ]
+ },
+ "authoring": {
+  "author": "Parikshaa content team",
+  "generated_with": "ai+human",
+  "originality": "Written for Parikshaa: our own Pune tiffin ledger story, statement, tests, solutions and editorial; a running total and a running best are common knowledge, the words, examples and measurements are ours.",
+  "review": {
+   "state": "self-checked"
+  }
+ },
+ "placement": [
+  {
+   "track": "dsa-cp",
+   "module": "Fast I/O and language traps",
+   "position": 101
+  }
+ ],
+ "statement": "Asha runs a tiffin service in Pune. Every evening she closes the day in a small app on her phone and types in what the day earned. The days are numbered 1, 2, 3, ... in the order she closes them. In between she asks the app 1 question: which day has been the best so far? If 2 days earned the same, the earlier day counts as the best.\n\n**Answer `q` queries: for `1 x` close a new day that earned `x` rupees and print the total of all days so far; for `2` print the best earnings so far and the number of that day.**",
+ "input_format": "The first line has 1 integer `q`: the number of queries.\n\nEach of the next `q` lines is 1 query: either `1 x` (a new day earned `x` rupees) or `2` (a question about the best day). The first query is always `1 x`.",
+ "output_format": "Print `q` lines, 1 per query, in the order of the queries. For `1 x` print the total of all days so far. For `2` print 2 integers separated by 1 space: the largest earnings of a single day so far and the number of that day (the smallest day number if several days tie).",
+ "constraints": "- `1 ≤ q ≤ 10^5`\n- `1 ≤ x ≤ 10^9`\n- the first query is `1 x`\n- the total can reach 10^14, which needs a 64-bit integer",
+ "constraints_structured": [
+  {
+   "name": "q",
+   "type": "int",
+   "min": 1,
+   "max": 100000
+  },
+  {
+   "name": "x",
+   "type": "int",
+   "min": 1,
+   "max": 1000000000
+  },
+  {
+   "name": "total",
+   "type": "int64",
+   "min": 1,
+   "max": 100000000000000
+  }
+ ],
+ "statement_rules": {
+  "no_answer": "Every query has an answer: the first query closes a day, so a 2 always has a best day to report.",
+  "multiple_answers": "A tie goes to the smallest day number, so every line has exactly 1 correct answer.",
+  "output_when_empty": "There is always at least 1 query, so the output has at least 1 line."
+ },
+ "languages": [
+  "c",
+  "cpp",
+  "java",
+  "python",
+  "javascript"
+ ],
+ "starters": {
+  "python": {
+   "$file": "starters/starter.py"
+  },
+  "cpp": {
+   "$file": "starters/starter.cpp"
+  },
+  "java": {
+   "$file": "starters/starter.java"
+  },
+  "c": {
+   "$file": "starters/starter.c"
+  },
+  "javascript": {
+   "$file": "starters/starter.js"
+  }
+ },
+ "solutions": [
+  {
+   "role": "reference",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/reference.py"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/reference.cpp"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/reference.java"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "c",
+   "src": {
+    "$file": "solutions/reference.c"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "javascript",
+   "src": {
+    "$file": "solutions/reference.js"
+   }
+  },
+  {
+   "role": "brute",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/brute.py"
+   }
+  },
+  {
+   "role": "wrong",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/wrong-no-flush.java"
+   },
+   "expect": "WA",
+   "why": "Prints through a PrintWriter over a BufferedWriter and never calls flush() or close(). The JVM does not flush it on exit, so a small output (every sample) comes out as 0 bytes, and a big one loses its last block: on a test with 60000 queries it printed 876544 of 886824 bytes."
+  },
+  {
+   "role": "wrong",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/wrong-space-separated.cpp"
+   },
+   "expect": "WA",
+   "why": "Every number is right, but each answer is followed by a space instead of '\\n', so all q answers land on 1 line. The judge compares lines, so any test with 2 or more queries fails."
+  },
+  {
+   "role": "wrong",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/wrong-int-total.cpp"
+   },
+   "expect": "WA",
+   "why": "Keeps the running total in int. On sample 2 the 3rd total, 3000000000, wraps to -1294967296."
+  }
+ ],
+ "generators": [
+  {
+   "name": "gen",
+   "lang": "python",
+   "src": {
+    "$file": "gen.py"
+   },
+   "params": [
+    "seed",
+    "q",
+    "mode"
+   ]
+  }
+ ],
+ "validator": {
+  "lang": "python",
+  "src": {
+   "$file": "validator.py"
+  }
+ },
+ "test_plan": [
+  {
+   "group": "samples",
+   "hidden": false,
+   "tests": [
+    {
+     "input": "8\n1 300\n1 450\n2\n1 450\n1 200\n2\n1 600\n2\n",
+     "expected": "300\n750\n450 2\n1200\n1400\n450 2\n2000\n600 5\n",
+     "explanation": "Days 1 and 2 earn 300 and 450, so the totals are 300 and 750, and the best is 450 on day 2. Day 3 also earns 450: a tie keeps day 2. Day 4 earns 200. Day 5 earns 600, the new best; it is day 5, although it is query 7."
+    },
+    {
+     "input": "4\n1 1000000000\n1 1000000000\n1 1000000000\n2\n",
+     "expected": "1000000000\n2000000000\n3000000000\n1000000000 1\n",
+     "explanation": "The 3rd total is 3000000000, which does not fit in a 32-bit int. All 3 days tie, so the best stays day 1."
+    },
+    {
+     "input": "3\n1 5\n2\n2\n",
+     "expected": "5\n5 1\n5 1\n",
+     "explanation": "1 day of 5, then 2 queries of type 2 in a row. Nothing changes between them, so both print 5 1."
+    }
+   ]
+  },
+  {
+   "group": "minimal",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1\n1 1\n",
+     "note": "1 query: 1 day of 1"
+    },
+    {
+     "input": "2\n1 1000000000\n2\n",
+     "note": "1 day of the largest value, then 1 question"
+    }
+   ]
+  },
+  {
+   "group": "boundary",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "2\n1 1\n1 1000000000\n",
+     "note": "the smallest and the largest x"
+    }
+   ],
+   "gen": "gen",
+   "args": [
+    [
+     101,
+     100000,
+     "many"
+    ],
+    [
+     102,
+     50000,
+     "big"
+    ],
+    [
+     103,
+     100000,
+     "small"
+    ]
+   ]
+  },
+  {
+   "group": "edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "6\n1 7\n1 7\n1 7\n2\n1 7\n2\n",
+     "note": "every day ties: the best stays day 1"
+    },
+    {
+     "input": "5\n1 9\n1 8\n1 7\n1 6\n2\n",
+     "note": "falling earnings: the best is day 1"
+    },
+    {
+     "input": "6\n1 1\n1 2\n1 3\n2\n1 4\n2\n",
+     "note": "rising earnings: the best is always the latest day"
+    },
+    {
+     "input": "6\n1 1000000000\n1 1000000000\n1 147483647\n1 1\n1 1\n2\n",
+     "note": "the total reaches 2147483647 and then passes it by 1"
+    },
+    {
+     "input": "5\n1 3\n2\n2\n2\n2\n",
+     "note": "4 questions in a row after 1 day"
+    },
+    {
+     "input": "7\n1 5\n1 9\n2\n1 9\n1 10\n2\n2\n",
+     "note": "a new best, a tie with it, then a bigger best on day 4"
+    },
+    {
+     "input": "4\n1 6\n2\n1 2\n2\n",
+     "note": "the day number differs from the query number"
+    }
+   ]
+  },
+  {
+   "group": "random_small",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     1,
+     5,
+     "small"
+    ],
+    [
+     2,
+     8,
+     "small"
+    ],
+    [
+     3,
+     10,
+     "ties"
+    ],
+    [
+     4,
+     12,
+     "random"
+    ],
+    [
+     5,
+     15,
+     "rising"
+    ],
+    [
+     6,
+     20,
+     "asks"
+    ],
+    [
+     7,
+     25,
+     "small"
+    ],
+    [
+     8,
+     30,
+     "ties"
+    ],
+    [
+     9,
+     40,
+     "big"
+    ],
+    [
+     10,
+     50,
+     "small"
+    ],
+    [
+     11,
+     60,
+     "asks"
+    ],
+    [
+     12,
+     80,
+     "ties"
+    ]
+   ]
+  },
+  {
+   "group": "random_large",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     201,
+     60000,
+     "random"
+    ],
+    [
+     202,
+     60000,
+     "ties"
+    ],
+    [
+     203,
+     40000,
+     "asks"
+    ],
+    [
+     204,
+     60000,
+     "rising"
+    ],
+    [
+     205,
+     100000,
+     "small"
+    ]
+   ]
+  },
+  {
+   "group": "anti",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     301,
+     50000,
+     "big"
+    ]
+   ]
+  },
+  {
+   "group": "output_edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "4\n1 1\n2\n2\n2\n",
+     "note": "3 of the 4 lines hold 2 numbers"
+    }
+   ],
+   "gen": "gen",
+   "args": [
+    [
+     401,
+     30000,
+     "asks"
+    ]
+   ]
+  }
+ ],
+ "checker": {
+  "kind": "exact"
+ },
+ "limits": {
+  "time_ms": {
+   "c": 1000,
+   "cpp": 1000,
+   "java": 2000,
+   "python": 3000,
+   "javascript": 3000
+  },
+  "memory_mb": 256
+ },
+ "hints": [
+  "You never need the old days again. Which few numbers describe everything a query can ask?",
+  "Keep the day counter, the total, the best earnings and the best day. A tie keeps the earlier day, so move the best only when x is strictly bigger. How big can the total get?",
+  "The total needs long long (C++) or long (Java). Print 1 line per answer with '\\n'. In Java, a PrintWriter must end with out.flush(), or nothing is printed."
+ ],
+ "approaches": [
+  {
+   "name": "brute",
+   "time": "O(q^2)",
+   "space": "O(q)",
+   "summary": "Keep every day in a list. For each query add the whole list again, or walk it to find the first largest day. Correct, but about 5 · 10^9 steps for 10^5 queries."
+  },
+  {
+   "name": "optimal",
+   "time": "O(q)",
+   "space": "O(1)",
+   "summary": "4 variables: day, total (64-bit), best and best_day, with the best moved only on a strictly bigger day. Print with the fast I/O template, and flush the Java PrintWriter at the end."
+  }
+ ],
+ "editorial": {
+  "$file": "editorial.md"
+ },
+ "editorial_length": {
+  "form": "standard",
+  "target_words": 2500
+ },
+ "visuals": [
+  {
+   "id": "tiffin-dry-run",
+   "kind": "dry-run",
+   "alt": "Sample 1. The total grows 300, 750, 1200, 1400, 2000. The best moves to 450 on day 2, ignores the tie on day 3, and moves to 600 on day 5. The 3 questions print 450 2, 450 2 and 600 5.",
+   "data": {
+    "schema": "parikshaa.visual/trace@1",
+    "input": {
+     "test": "samples-1"
+    },
+    "watch": [
+     "day",
+     "x",
+     "total",
+     "best",
+     "best_day",
+     "out"
+    ],
+    "steps": {
+     "sale": {
+      "caption": "Day {day} earns {x}. The total is {total}; the best is {best} on day {best_day}.",
+      "focus": {
+       "layer": "printed",
+       "at": "len(out) - 1"
+      }
+     },
+     "best": {
+      "caption": "Query 2: the best so far is {best} on day {best_day}.",
+      "focus": {
+       "layer": "printed",
+       "at": "len(out) - 1"
+      }
+     }
+    },
+    "end": {
+     "caption": "Printed {len(out)} lines, 1 for each query."
+    },
+    "view": [
+     {
+      "id": "vars",
+      "layer": "vars",
+      "names": [
+       "day",
+       "x",
+       "total",
+       "best",
+       "best_day"
+      ]
+     },
+     {
+      "id": "printed",
+      "layer": "output"
+     }
+    ],
+    "frames": {
+     "min": 5,
+     "max": 12,
+     "sample": "spread"
+    },
+    "code_sync": [
+     "cpp",
+     "java",
+     "python"
+    ]
+   }
+  }
+ ],
+ "revision_card": {
+  "front": "q queries, 1 output line each: a running total and the best day so far (ties to the earlier day). What state, which type, and what must the Java program do at the end?",
+  "back": "4 variables: day, total in long long / long, best and best_day, moved only when x > best. Print with '\\n' (C++ after sync_with_stdio(false) and cin.tie(nullptr)), and in Java end main with out.flush(): an unflushed PrintWriter prints nothing on a small output and loses the tail of a big one. O(q)."
+ },
+ "related": [
+  "names-after-count",
+  "big-table-output"
+ ],
+ "translations": {
+  "hi-Latn": {
+   "title": "Asha ka tiffin hisaab",
+   "statement": "Asha Pune me tiffin service chalaati hai. Har shaam wo apne phone ki ek chhoti app me din band karti hai aur din ki kamaai type karti hai. Din 1, 2, 3, ... us order me numbered hain jisme wo unhe band karti hai. Beech me wo app se 1 sawaal poochti hai: ab tak ka sabse achha din kaunsa raha? Agar 2 dinon ki kamaai barabar ho, to pehle wala din best gina jaata hai.\n\n**`q` queries ka jawab do: `1 x` par ek naya din band karo jisne `x` rupaye kamaaye aur ab tak ke saare dinon ka total print karo; `2` par ab tak ki sabse badi kamaai aur us din ka number print karo.**",
+   "input_format": "Pehli line me 1 integer `q`: queries ki ginti.\n\nAgli `q` lines me se har ek 1 query hai: ya to `1 x` (naye din ne `x` rupaye kamaaye) ya `2` (best din ka sawaal). Pehli query hamesha `1 x` hoti hai.",
+   "output_format": "`q` lines print karo, har query ki 1, queries ke order me. `1 x` ke liye ab tak ke saare dinon ka total print karo. `2` ke liye 1 space se alag 2 integers print karo: ab tak ke kisi ek din ki sabse badi kamaai aur us din ka number (kai din tie hon to sabse chhota din number).",
+   "constraints": "- `1 ≤ q ≤ 10^5`\n- `1 ≤ x ≤ 10^9`\n- pehli query `1 x` hai\n- total 10^14 tak ja sakta hai, jiske liye 64-bit integer chahiye",
+   "statement_rules": {
+    "no_answer": "Har query ka jawab hai: pehli query ek din band karti hai, isliye 2 ke paas batane ke liye hamesha ek best din hai.",
+    "multiple_answers": "Tie sabse chhote din number ko jaata hai, isliye har line ka theek 1 sahi jawab hai.",
+    "output_when_empty": "Hamesha kam se kam 1 query hai, isliye output me kam se kam 1 line hai."
+   },
+   "hints": [
+    "Tumhe purane din kabhi dobara nahi chahiye. Kaunse kuch numbers wo sab batate hain jo koi query pooch sakti hai?",
+    "Din counter, total, sabse badi kamaai aur best din rakho. Tie pehle wala din rakhta hai, isliye best tabhi badlo jab x strictly bada ho. Total kitna bada ho sakta hai?",
+    "Total ko long long (C++) ya long (Java) chahiye. Har jawab ki 1 line '\\n' ke saath print karo. Java me PrintWriter ko out.flush() se khatam hona chahiye, warna kuch print nahi hota."
+   ],
+   "approaches": [
+    {
+     "name": "brute",
+     "summary": "Har din ek list me rakho. Har query par poori list dobara jodo, ya pehla sabse bada din dhoondhne ke liye us par chalo. Sahi hai, par 10^5 queries ke liye lagbhag 5 · 10^9 steps."
+    },
+    {
+     "name": "optimal",
+     "summary": "4 variables: day, total (64-bit), best aur best_day, aur best sirf strictly bade din par badalta hai. Fast I/O template se print karo, aur end me Java PrintWriter flush karo."
+    }
+   ],
+   "editorial": {
+    "$file": "editorial.hg.md"
+   },
+   "test_plan": [
+    {
+     "group": "samples",
+     "tests": [
+      {
+       "explanation": "Din 1 aur 2 300 aur 450 kamaate hain, to totals 300 aur 750 hain, aur best din 2 par 450 hai. Din 3 bhi 450 kamaata hai: tie din 2 ko rakhta hai. Din 4 200 kamaata hai. Din 5 600 kamaata hai, naya best; ye din 5 hai, bhale hi query 7 hai."
+      },
+      {
+       "explanation": "3rd total 3000000000 hai, jo 32-bit int me nahi aata. Saare 3 din tie hain, isliye best din 1 hi rehta hai."
+      },
+      {
+       "explanation": "5 ka 1 din, phir type 2 ki 2 queries lagaatar. Unke beech kuch nahi badalta, isliye dono 5 1 print karti hain."
+      }
+     ]
+    }
+   ],
+   "visuals": [
+    {
+     "id": "tiffin-dry-run",
+     "alt": "Sample 1. Total 300, 750, 1200, 1400, 2000 ki tarah badhta hai. Best din 2 par 450 par jaata hai, din 3 ke tie ko ignore karta hai, aur din 5 par 600 par jaata hai. 3 sawaal 450 2, 450 2 aur 600 5 print karte hain.",
+     "data": {
+      "steps": {
+       "sale": {
+        "caption": "Din {day} {x} kamaata hai. Total {total} hai; best din {best_day} par {best} hai."
+       },
+       "best": {
+        "caption": "Query 2: ab tak ka best din {best_day} par {best} hai."
+       }
+      },
+      "end": {
+       "caption": "{len(out)} lines print huin, har query ki 1."
+      }
+     }
+    }
+   ],
+   "revision_card": {
+    "front": "q queries, har ek ki 1 output line: running total aur ab tak ka best din (tie pehle wale din ko). Kaunsa state, kaunsa type, aur Java program ko end me kya karna hai?",
+    "back": "4 variables: day, total long long / long me, best aur best_day, sirf x > best par badlo. '\\n' se print karo (C++ me sync_with_stdio(false) aur cin.tie(nullptr) ke baad), aur Java me main ko out.flush() se khatam karo: unflushed PrintWriter chhote output par kuch print nahi karta aur bade output ki poonchh kho deta hai. O(q)."
+   }
+  }
+ }
+}

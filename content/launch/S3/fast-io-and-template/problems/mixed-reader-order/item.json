@@ -1,0 +1,223 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "mixed-reader-order",
+  "version": 1,
+  "title": "The sports day score slip",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["implementation", "strings"],
+    "patterns": ["read-numbers-then-line"],
+    "extra": ["sync-with-stdio", "scanf-cin-mixing", "getline-after-extraction", "line-reading", "bufferedreader", "long-long-sum", "fast-io-template"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Pune school sports day story, statement, tests, solutions and editorial; the input traps are common knowledge, the words, examples and judge measurements are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Fast I/O and language traps", "position": 105 }],
+  "statement": "On sports day at a school in Pune, every house gets a score slip. The scorer types it as a small file of 3 lines: the number of events `n`, then the points the house won in each event, and last the house name exactly as it is painted on the banner. A name can have several words, numbers, and even 2 or more spaces in a row, and the banner team wants it back character for character. The sports teacher needs the name, the total points and the best score in a single event.\n\n**Print the house name exactly as given on line 3, and then the total of the `n` points and the largest of them.**",
+  "input_format": "The first line has 1 integer `n`: the number of events.\n\nThe second line has `n` integers separated by single spaces: the points in event 1, event 2, ..., event `n`.\n\nThe third line is the house name: 1 to 100 characters, only letters, digits and spaces, not starting or ending with a space.",
+  "output_format": "Print 2 lines.\n\nLine 1 is the house name, exactly as on line 3 of the input, with every space inside it.\n\nLine 2 has 2 integers: the total of the `n` points, and the largest single score.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ points ≤ 10^6`\n- the name has 1 to 100 characters: letters, digits and spaces, and its first and last characters are not spaces\n- the total can reach 10^11, which needs a 64-bit integer",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "points", "type": "int", "min": 0, "max": 1000000 },
+    { "name": "name_length", "type": "int", "min": 1, "max": 100 },
+    { "name": "total", "type": "int64", "min": 0, "max": 100000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "There is always at least 1 event and a name of at least 1 character, so the answer always exists.",
+    "multiple_answers": "The name must be printed character for character, so the output has exactly 1 correct form.",
+    "output_when_empty": "The output always has 2 lines. Points can all be 0; then line 2 is 0 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-scanf-after-unsync.cpp" }, "expect": "WA", "why": "Turns off sync_with_stdio, reads n with cin and the points with scanf. cin's own buffer has already taken the whole input from the pipe, so every scanf fails: on sample 1 it prints the points line 10 0 25 7 as the name and 0 0 as the numbers." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-getline-after-number.cpp" }, "expect": "WA", "why": "Calls getline right after cin >> p. The '\\n' at the end of line 2 is still unread, so getline returns an empty string and line 1 of the output is empty." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-name-one-token.java" }, "expect": "WA", "why": "Reads the name with the token reader used for the numbers. A token stops at a space, so Shivaji House is printed as Shivaji." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-printf-and-cout.cpp" }, "expect": "WA", "why": "Reads correctly, but after sync_with_stdio(false) prints the name with printf and the numbers with cout. The 2 buffers are flushed in the other order, so the numbers come out first: 42 25, then Shivaji House." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "points_mode", "name_mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "4\n10 0 25 7\nShivaji House\n", "expected": "Shivaji House\n42 25\n", "explanation": "The name is the whole of line 3, with its space. The total is 10 + 0 + 25 + 7 = 42, and the best single score is 25." },
+        { "input": "3\n1000000 1000000 1000000\nRani  Laxmibai   House\n", "expected": "Rani  Laxmibai   House\n3000000 1000000\n", "explanation": "The name has 2 spaces after Rani and 3 after Laxmibai, and they must all come back. The total is 3000000 and the best is 1000000." },
+        { "input": "1\n0\nTeam 7\n", "expected": "Team 7\n0 0\n", "explanation": "1 event with 0 points, so the total and the best are both 0. The name has a digit in it, and it is still just text." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5\nA\n", "note": "1 event, a 1-letter name" },
+        { "input": "1\n1000000\nZ 9\n", "note": "1 event with the largest score, a short name with a space" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\nq\n", "note": "the smallest values: 1 event, 0 points, 1 character" },
+        { "input": "2\n1000000 0\nKalpana Chawla House of Science and Space Research Team Number 42 Blue Wing for the Annual Meet 2026\n", "note": "a name of exactly 100 characters" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, "max", "words"], [102, 100000, "small", "spaces"], [103, 100000, "zero", "one"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n4 4 4\nA    B\n", "note": "4 spaces in a row inside the name" },
+        { "input": "2\n7 3\n10 20\n", "note": "a name made only of digits and a space: it is text, not 2 more numbers" },
+        { "input": "5\n0 0 0 0 0\nTagore House\n", "note": "every score is 0" },
+        { "input": "3\n1 2 3\nRaman\n", "note": "a name of 1 word" },
+        { "input": "4\n9 1 9 1\nred house  2\n", "note": "lower-case letters, a double space and a digit at the end" },
+        { "input": "6\n1000000 999999 1000000 0 1 2\nBose  Eagles\n", "note": "the best score appears twice" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, "small", "words"], [2, 5, "small", "spaces"], [3, 6, "random", "digits"], [4, 8, "small", "one"], [5, 10, "random", "words"], [6, 12, "small", "long"], [7, 15, "random", "spaces"], [8, 20, "small", "digits"], [9, 25, "random", "words"], [10, 30, "small", "spaces"], [11, 40, "random", "digits"], [12, 50, "small", "words"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, "random", "words"], [202, 100000, "random", "spaces"], [203, 60000, "random", "digits"], [204, 100000, "small", "long"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, "max", "spaces"], [302, 3000, "max", "digits"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\nX  Y  Z\n", "note": "the shortest numbers line and runs of 2 spaces in the name" }
+      ],
+      "gen": "gen",
+      "args": [[401, 100000, "max", "long"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "The input has 2 kinds of lines: lines of numbers and 1 line of text. Which way of reading keeps the spaces of a text line, and which way throws them away?",
+    "In C++, cin >> stops right after the last number and leaves the end of line 2 unread. What does getline return if you call it at that moment? And after sync_with_stdio(false), may you still use scanf?",
+    "Read the numbers with cin >>, skip the rest of line 2 with cin.ignore(numeric_limits<streamsize>::max(), '\\n'), then getline the name. In Java use 1 BufferedReader: readLine() for n, a StringTokenizer for line 2, readLine() for the name. The total needs 64 bits."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(n)", "summary": "Read the 3 lines one by one with readline, keep line 3 whole, and use sum() and max() on the numbers." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1) besides the input buffer", "summary": "1 reader only: cin (after sync_with_stdio(false)) or 1 BufferedReader. Add up the points and keep the best while reading, skip the end of line 2, read line 3 whole, print once." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "slip-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1. The points 10, 0, 25 and 7 are added up to 42 while the best goes 10, 10, 25, 25. Then line 3, Shivaji House, is read whole with its space, and the answer is printed: Shivaji House, then 42 25.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["i", "p", "total", "best", "name", "out"],
+        "steps": {
+          "point": { "caption": "Event {i + 1}: {p} points. The total is {total} and the best so far is {best}.", "focus": { "layer": "vars", "at": "total" } },
+          "name": { "caption": "Line 3 is read whole: \"{name}\", {len(name)} characters with the spaces.", "focus": { "layer": "vars", "at": "name" } },
+          "answer": { "caption": "The answer lines are \"{out[0]}\" and \"{out[1]}\".", "focus": { "layer": "printed", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {len(out)} lines: the name exactly as given, then the total and the best." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "p", "total", "best", "name"] },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Input: a count, a line of numbers, then a text line with spaces. How do you read it in C++ and in Java without losing or mixing anything?",
+    "back": "C++: after sync_with_stdio(false) only cin and cout, never scanf or printf. cin >> the numbers, cin.ignore(..., '\\n'), then getline for the text. Java: 1 BufferedReader, readLine() for whole lines, StringTokenizer only for the numbers line. Never read text with a token reader. 64-bit total."
+  },
+  "related": ["names-after-count", "command-lines-reader"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sports day ki score slip",
+      "statement": "Pune ke ek school me sports day par har house ko ek score slip milti hai. Scorer use 3 lines ki ek chhoti file ki tarah type karta hai: events ki ginti `n`, phir har event me house ke points, aur aakhir me house ka naam bilkul waisa jaisa banner par paint hai. Naam me kai words, numbers, aur ek line me 2 ya zyada spaces bhi ho sakte hain, aur banner team ko wo character-dar-character wapas chahiye. Sports teacher ko naam, kul points aur ek event ka sabse accha score chahiye.\n\n**Line 3 par diya house ka naam bilkul waisa hi print karo, aur phir `n` points ka total aur unme sabse bada.**",
+      "input_format": "Pehli line me 1 integer `n`: events ki ginti.\n\nDoosri line me `n` integers single spaces se alag: event 1, event 2, ..., event `n` ke points.\n\nTeesri line house ka naam hai: 1 se 100 characters, sirf letters, digits aur spaces, na space se shuru na space par khatam.",
+      "output_format": "2 lines print karo.\n\nLine 1 house ka naam hai, bilkul input ki line 3 jaisa, uske andar ke har space ke saath.\n\nLine 2 me 2 integers: `n` points ka total, aur sabse bada single score.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ points ≤ 10^6`\n- naam me 1 se 100 characters: letters, digits aur spaces, aur uska pehla aur aakhri character space nahi hai\n- total 10^11 tak ja sakta hai, jiske liye 64-bit integer chahiye",
+      "statement_rules": {
+        "no_answer": "Hamesha kam se kam 1 event aur kam se kam 1 character ka naam hai, isliye jawab hamesha hai.",
+        "multiple_answers": "Naam character-dar-character print karna hai, isliye output ka theek 1 sahi roop hai.",
+        "output_when_empty": "Output me hamesha 2 lines hoti hain. Saare points 0 ho sakte hain; tab line 2 0 0 hai."
+      },
+      "hints": [
+        "Input me 2 tarah ki lines hain: numbers ki lines aur text ki 1 line. Padhne ka kaunsa tareeka text line ke spaces rakhta hai, aur kaunsa unhe phenk deta hai?",
+        "C++ me cin >> aakhri number ke theek baad ruk jaata hai aur line 2 ka end bina padhe chhod deta hai. Us waqt getline call karo to wo kya lautaata hai? Aur sync_with_stdio(false) ke baad kya tum scanf use kar sakte ho?",
+        "Numbers cin >> se padho, line 2 ka baaki hissa cin.ignore(numeric_limits<streamsize>::max(), '\\n') se chhodo, phir naam getline karo. Java me 1 BufferedReader use karo: n ke liye readLine(), line 2 ke liye StringTokenizer, naam ke liye readLine(). Total ko 64 bits chahiye."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "3 lines readline se ek-ek karke padho, line 3 poori rakho, aur numbers par sum() aur max() lagao." },
+        { "name": "optimal", "summary": "Sirf 1 reader: cin (sync_with_stdio(false) ke baad) ya 1 BufferedReader. Padhte waqt points jodo aur best rakho, line 2 ka end chhodo, line 3 poori padho, ek baar print karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Naam poori line 3 hai, apne space ke saath. Total 10 + 0 + 25 + 7 = 42 hai, aur sabse accha single score 25 hai." },
+            { "explanation": "Naam me Rani ke baad 2 spaces aur Laxmibai ke baad 3 spaces hain, aur sab wapas aane chahiye. Total 3000000 hai aur best 1000000 hai." },
+            { "explanation": "1 event, 0 points, isliye total aur best dono 0 hain. Naam me ek digit hai, aur wo phir bhi sirf text hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "slip-dry-run",
+          "alt": "Sample 1. Points 10, 0, 25 aur 7 jud kar 42 bante hain jabki best 10, 10, 25, 25 chalta hai. Phir line 3, Shivaji House, poori apne space ke saath padhi jaati hai, aur jawab print hota hai: Shivaji House, phir 42 25.",
+          "data": {
+            "steps": {
+              "point": { "caption": "Event {i + 1}: {p} points. Total {total} hai aur ab tak ka best {best} hai." },
+              "name": { "caption": "Line 3 poori padhi gayi: \"{name}\", spaces ke saath {len(name)} characters." },
+              "answer": { "caption": "Jawab ki lines \"{out[0]}\" aur \"{out[1]}\" hain." }
+            },
+            "end": { "caption": "{len(out)} lines print huin: naam bilkul waisa hi, phir total aur best." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Input: ek ginti, numbers ki ek line, phir spaces wali ek text line. C++ aur Java me ise bina kuch khoye ya mix kiye kaise padhoge?",
+        "back": "C++: sync_with_stdio(false) ke baad sirf cin aur cout, scanf ya printf kabhi nahi. Numbers cin >> se, cin.ignore(..., '\\n'), phir text ke liye getline. Java: 1 BufferedReader, poori lines ke liye readLine(), StringTokenizer sirf numbers wali line ke liye. Text ko kabhi token reader se mat padho. 64-bit total."
+      }
+    }
+  }
+}

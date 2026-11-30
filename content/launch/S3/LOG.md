@@ -2,17 +2,24 @@
 
 ## Status (update at every stop)
 
-- Chapters done: 14 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
+- Chapters done: 15 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
   memory-stack-and-heap, classes-and-objects-for-dsa, generics-templates-and-boxing, containers-overview,
   sorting-with-comparators, hash-sets-and-maps, ordered-sets-and-maps, stack-queue-deque-pq-apis,
-  library-algorithms-and-utilities, dohraao-containers, local-setup-and-debugger). Next: fast-io-and-template
-  (in progress in the lane's staging folder).
-- Problems done: 166 of 290 (validated)
+  library-algorithms-and-utilities, dohraao-containers, local-setup-and-debugger, fast-io-and-template).
+  Next: language-pitfalls (lesson in progress in the lane's staging folder; its 12 problems start after the
+  five-hour usage reset at 04:00 UTC on 30 Nov).
+- Problems done: 174 of 290 (validated)
 - Validator (29–30 Nov 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9, chapter 6 7/7, chapter 7 17/17,
-  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14, chapter 13 13/13, chapter 14 7/7 PASS
+  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14, chapter 13 13/13, chapter 14 7/7, chapter 15 9/9 PASS
 - Owner/reviewer: see "For the reviewer" below
 
 ## For the coordinating session (things this lane may not edit)
+
+- The Java `In` helper box that S3 `fast-io-and-template` builds on ("Java FastReader line-by-line: `In` dabba
+  khulta hai") does not exist anywhere in content/ yet; the curriculum docs only describe it (S1–S2 starters calling
+  `nextInt()`, `next()`, `nextLine()` with `throws IOException`). The S3 lesson writes its own class with those
+  methods on BufferedReader + StringTokenizer; its `nextLine()` returns the rest of the current line when tokens are
+  left on it, else the next whole line. The S1–S2 starter should match this, or the S3 lesson needs a small edit.
 
 - `lesson@1` has no course value for the DSA track. Lessons here use `course: "lang-cpp"` (they carry C++ and Java
   side by side and runnable code). A `dsa` course value (or `dsa-cp`) in `lesson.schema.json` would be more honest.
@@ -439,3 +446,34 @@ None so far.
   - reset-per-case-tally is close in spirit to `vote-tally-winner` (many cases, count printed too).
   - The lane checked the sibling descriptions in the editorials and fixed one (reset-per-case-tally on
     first-broken-entry), in both languages.
+
+### 15. fast-io-and-template: done (30 Nov 2026)
+
+- Lesson: 13 sections, 2,402 English words (23% over the 1,950 target), 8 programs in C++ and Java with identical
+  output, frames@1 dry run (what sits in the output buffer and when it is flushed, 8 frames), 6 quiz MCQs, 4 interview
+  Q&A, hands-on "sum n numbers spread over messy lines and count the lines that hold one" (7 tests).
+- Problems 8/8 (L1 6, L2 2): flush-before-exit, names-after-count, scattered-number-tokens, quiet-debug-answer,
+  mixed-reader-order, big-table-output (L1); command-lines-reader, many-cases-template (L2, 41 and 40 tests).
+- Validator on the stripped copy: 9/9 PASS (11 busy-machine timing warnings, load average ~18). Own parity + viz
+  check: 0 errors, 0 warnings.
+- For the reviewer:
+  - No problem's wrong relies on slow I/O: under the 1 MiB test cap the slow paths were measured on the runner and
+    none comes near a reliable TLE (C++ `endl` per row on 60000 rows about 80 ms; Java `System.out.print` per value
+    340–450 ms against 90–150 ms). The wrongs are I/O traps that give a clean WA or RE: an unflushed Java
+    `PrintWriter` (0 bytes on small outputs; 876544 of 886824 bytes on a 60000-query test), `getline`/`nextLine()`
+    right after reading the count, `parseInt(readLine())` on scattered numbers, debug on stdout, `scanf` mixed with
+    `cin` after unsync (reliably loses data on the runner), `printf` mixed with `cout` (lines out of order).
+  - The lesson quotes no timings (load ~20 made them meaningless); it gives `write` system-call counts measured with
+    strace, labelled "on our machine (Linux, GCC 13, OpenJDK 21)": `endl` 100000, `'\n'` 144, after the 2 fast lines
+    72, Java `println` 100000, `PrintWriter` 72. Its "the judge compares only stdout" rests on the validator.
+  - quiet-debug-answer's references print about 600 KB of debug to stderr and pass; the runner counts stdout and
+    stderr together against the 1 MiB output cap (2.4 MB of debug gets an output-limit verdict), and the editorial
+    says so. They use buffered `clog` / a buffered `PrintWriter` on `System.err`.
+  - big-table-output relies on the exact checker ignoring trailing spaces and trailing blank lines (confirmed on the
+    runner) and says so.
+  - command-lines-reader allows m ≤ 10^5 (10^6 input characters cannot hold more lines). One editorial claim was
+    reasoned, not run: `cin >> m` then `getline` happens to work there, because the empty rest of line 1 is skipped
+    like a blank line. Its `# viz: add` marker sits on a line added to carry it (`total = ...`, `(void)total` in C++).
+  - names-after-count's dry run uses a `map` layer whose values are lists; check the player draws it.
+  - The lane checked the sibling descriptions in the editorials and fixed three (they called big-table-output a
+    "fast printing" problem and many-cases-template a large-output one), in both languages.

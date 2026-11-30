@@ -1,0 +1,6 @@
+- **Why slow:** every `read` and `write` is a system call. A buffer collects many items into 1 call; a flush sends it out. `endl`, a tied `cin`, `System.out.println` and `Scanner` waste that.
+- **C++:** `ios::sync_with_stdio(false); cin.tie(nullptr);`, `'\n'` not `endl`, and no `scanf`/`printf` next to `cin`/`cout`.
+- **Java:** `BufferedReader` + `StringTokenizer` or a byte reader, `PrintWriter(new BufferedOutputStream(System.out))`, and `out.flush()` at the end.
+- **Lines:** after `>>` the rest of the line is still there; skip it with `cin.ignore(...)` or `cin >> ws`.
+- **Debug:** `cerr` or `System.err`; the judge reads only stdout.
+- **Template:** headers, `ll`, fast I/O, `solve()` for 1 test, a test loop, a flush. Nothing you cannot explain.

@@ -1,0 +1,6 @@
+- **Dheema kyun:** har `read` aur `write` ek system call hai. Buffer kai items ko 1 call me jama karta hai; flush use bahar bhejta hai. `endl`, tied `cin`, `System.out.println` aur `Scanner` ye bachat barbaad karte hain.
+- **C++:** `ios::sync_with_stdio(false); cin.tie(nullptr);`, `endl` nahi `'\n'`, aur `cin`/`cout` ke saath `scanf`/`printf` nahi.
+- **Java:** `BufferedReader` + `StringTokenizer` ya byte reader, `PrintWriter(new BufferedOutputStream(System.out))`, aur aakhir me `out.flush()`.
+- **Lines:** `>>` ke baad line ka baaki hissa wahin rehta hai; use `cin.ignore(...)` ya `cin >> ws` se chhodo.
+- **Debug:** `cerr` ya `System.err`; judge sirf stdout padhta hai.
+- **Template:** headers, `ll`, fast I/O, 1 test ke liye `solve()`, test loop, flush. Kuch aisa nahi jo samjha na sako.

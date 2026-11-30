@@ -1,0 +1,8 @@
+- **"`endl` bas ek sundar `'\n'` hai."** Ye flush jodta hai: 10^5 lines matlab 10^5 `write` calls.
+- **"2 tez lines ke baad 1 jaldi wala `printf` chalega."** 2 streams ke buffers alag hain, to lines ka order toot jaata hai.
+- **"Mera Java code kuch nahi chhapta, to logic galat hai."** Pehle `main` ka end dekho. Chhoota `out.flush()` 0 bytes chhapta hai.
+- **"`Scanner` standard library me hai, to theek hai."** Sahi hai par bade inputs par dheema.
+- **"`cin >> n` ke baad `getline` agli line padhta hai."** Ye current line ka baaki hissa padhta hai, aksar khaali.
+- **"stdout par debug prints nuksaan nahi karte."** Judge unhe aapke jawab ka hissa padhta hai: Wrong Answer.
+- **"Fast I/O har solution pass kara deta hai."** Ye ek constant kaatta hai. Galat complexity galat hi rehti hai.
+- **"`cin.tie(nullptr)` hamesha safe hai."** Interactive problems me nahi: har sawaal ke baad flush karo.
