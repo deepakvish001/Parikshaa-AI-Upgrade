@@ -8,17 +8,19 @@ import {
   type ContentNamespace,
   type ContentStore,
   type ContentType,
+  type GateMode,
   type GateProblem,
   type PracticeStore,
   type PrepStore,
   type ProblemDraft,
   type UploadDetail,
   type UploadItemDraft,
+  type UploadSource,
   type UploadSummary,
 } from "@parikshaa/store";
-import { BundleRefused, contentHash, contentTypeOf, manifestLanguages, readBundle, schemaProblems } from "./content-bundle.js";
+import { BundleRefused, contentHash, type Bundle, contentTypeOf, manifestLanguages, readBundle, schemaProblems } from "./content-bundle.js";
 import { runGates, type Built, type Run } from "./content-gates.js";
-import { project, projectionProblems, type ProblemProjection, type Projection } from "./content-publish.js";
+import { childSlug, project, projectionProblems, type ProblemProjection, type Projection } from "./content-publish.js";
 import { CURRICULA } from "./content/curricula.js";
 import { DUPLICATE_AT, mainText, ruleProblems, shingles, TextIndex } from "./content-rules.js";
 import type { Placement } from "./content/types.js";
@@ -102,8 +104,13 @@ export class ContentUploads {
 
   // --- taking an upload in --------------------------------------------------------------------
 
-  /** Read a bundle, check what can be checked at once, record it, and start the runner's gates. */
-  async upload(actor: ContentActor, file: { readonly name: string; readonly bytes: Uint8Array }): Promise<UploadDetail> {
+  /**
+   * Read a bundle, check what can be checked at once, record it, and start the
+   * runner's gates. A console upload gets every gate: produce-only gates are
+   * refused here (they are for the repository's content import alone).
+   */
+  async upload(actor: ContentActor, file: { readonly name: string; readonly bytes: Uint8Array }, options: { readonly gates?: GateMode } = {}): Promise<UploadDetail> {
+    if ((options.gates ?? "full") !== "full") throw new PracticeError("invalid", "Produce-only gates are for the repository's content import only: an upload from the console goes through every gate");
     let bundle;
     try {
       bundle = readBundle(file.bytes);
@@ -111,6 +118,22 @@ export class ContentUploads {
       if (error instanceof BundleRefused) throw new PracticeError(error.code === "too_large" ? "too_large" : "invalid", error.message);
       throw error;
     }
+    return this.#intake(actor, bundle, { name: file.name, bytes: file.bytes.length }, { source: "console", gates: "full" });
+  }
+
+  /**
+   * Repository content (content-import-cli.ts): a stage folder read as a
+   * bundle (content-import.ts), through the same intake as an upload: gates 1
+   * and 2, the duplicate check, the version rule. `gates: produce` gives its
+   * items only the producing runner gates, recorded in each item's report and
+   * on the upload (source repo).
+   */
+  async importBundle(actor: ContentActor, bundle: Bundle, file: { readonly name: string; readonly bytes: number }, options: { readonly gates: GateMode }): Promise<UploadDetail> {
+    return this.#intake(actor, bundle, file, { source: "repo", gates: options.gates });
+  }
+
+  async #intake(actor: ContentActor, bundle: Bundle, file: { readonly name: string; readonly bytes: number }, origin: { readonly source: UploadSource; readonly gates: GateMode }): Promise<UploadDetail> {
+    if (origin.gates === "produce" && origin.source !== "repo") throw new PracticeError("invalid", "Produce-only gates are for the repository's content import only");
     const manifest = isObject(bundle.manifest) ? bundle.manifest : null;
     const problems: GateProblem[] = [...bundle.problems];
     if (manifest === null) problems.push({ gate: "manifest", message: "The bundle has no manifest: give bundle_id, version, title, author, created_on, licence and originality" });
@@ -208,11 +231,13 @@ export class ContentUploads {
         bundleVersion: typeof manifest?.version === "number" && Number.isInteger(manifest.version) && manifest.version >= 1 ? manifest.version : 1,
         title: typeof manifest?.title === "string" && manifest.title.trim() !== "" ? manifest.title.trim().slice(0, 200) : file.name.slice(0, 200) || "Upload",
         fileName: file.name.slice(0, 200) || "upload",
-        bytes: file.bytes.length,
+        bytes: file.bytes,
         manifest: manifest ?? {},
         problems,
         createdBy: { id: actor.id, name: actor.name },
         items: drafts.map(({ text: _, ...d }) => d),
+        source: origin.source,
+        gates: origin.gates,
       },
       this.#at(),
     );
@@ -264,7 +289,7 @@ export class ContentUploads {
       const type = claim.type as ContentType;
       let result: { problems: GateProblem[]; warnings: string[]; built: Built };
       try {
-        result = await runGates(type, claim.item, this.#run);
+        result = await runGates(type, claim.item, this.#run, { mode: claim.gates });
       } catch (error) {
         if (error instanceof RunnerUnavailable) {
           // The runner is down or full: the item waits for the next look at the upload.
@@ -535,7 +560,7 @@ class SiteWriter {
         if (p.lessonId !== null) {
           set(`l:${p.lessonId}`, where.track, where.module, where.position);
           p.handsOn.forEach((id, i) => {
-            const child = p.children[`${p.slug}-${id}`];
+            const child = p.children[childSlug(p.slug, id)];
             if (child !== undefined) set(`p:${child}`, where.track, where.module, where.position + (i + 1) / 1000);
           });
         }

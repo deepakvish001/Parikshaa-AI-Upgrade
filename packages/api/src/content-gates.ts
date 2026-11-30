@@ -1,5 +1,5 @@
 import { accepts, normalise, type Checker, type RunRequest, type RunResult, type TestResult } from "@parikshaa/runner";
-import type { ContentType, GateProblem } from "@parikshaa/store";
+import type { ContentType, GateMode, GateProblem } from "@parikshaa/store";
 import { bruteHeldTo } from "./content-rules.js";
 import type { ContentChecker, DesignItem, DsaItem, LessonItem, McqItem, SqlItem } from "./content/types.js";
 
@@ -13,6 +13,11 @@ import type { ContentChecker, DesignItem, DsaItem, LessonItem, McqItem, SqlItem 
  * against every test, as a learner's would be. Runs go one after another: a
  * bulk upload takes one place in the judge's queue at a time, and learners'
  * runs keep theirs.
+ *
+ * With `mode: "produce"` (repository content its lane has validated already,
+ * imported by content-import-cli.ts; never a console upload) only the
+ * producing steps run: the tests and expected outputs publishing needs, and an
+ * MCQ's solver. Every report says so (`NOT_CHECKED.produce`).
  *
  * Not checked yet, and said so in every report it applies to: mutation
  * (gate 10), the time-limit gate (PROBLEM-STANDARD §4c) and a starter's
@@ -59,6 +64,8 @@ export const NOT_CHECKED = {
   variants: (sets: number) => `not checked yet: variant sets 2 to ${sets}; only the first set (the default) went through the gates`,
   project: "not checked yet: the runner gates of a project (its starter fails and its solution passes): Learn has no project page yet",
   kata: "not checked yet: the runner gates of an LLD kata (starters, solutions, the change request): Learn has no kata page yet",
+  produce:
+    "gates: produce only (repository import): the runner made the tests and expected outputs (generators and the Python reference); the input validator, the other references, the brute, the wrong solutions, the starters and a lesson's code and hands-on tasks were not run again here: the content lane's validator ran them",
 } as const;
 
 class NoRunner extends Error {}
@@ -163,7 +170,7 @@ function wrongMatches(expect: string, r: RunResult): boolean {
 
 // --- DSA ---------------------------------------------------------------------------------------
 
-async function dsa(original: DsaItem, runner: Runner, out: GateOutcome) {
+async function dsa(original: DsaItem, runner: Runner, out: GateOutcome, mode: GateMode) {
   const item = defaultSet(original);
   const problem = (gate: string, message: string) => out.problems.push({ gate, message });
   const unordered = item.checker?.kind === "unordered";
@@ -200,7 +207,9 @@ async function dsa(original: DsaItem, runner: Runner, out: GateOutcome) {
   if (out.problems.length > 0) return;
 
   // Gate 3: every input within the constraints.
-  if (item.validator !== undefined) {
+  if (mode === "produce") {
+    /* the lane's validator ran it */
+  } else if (item.validator !== undefined) {
     const checked = await runner.produce("python", item.validator.src, tests);
     for (const t of tests) {
       const c = checked.get(t.id)!;
@@ -224,6 +233,10 @@ async function dsa(original: DsaItem, runner: Runner, out: GateOutcome) {
     built.push({ id: t.id, group: t.group, hidden: t.hidden, input: t.input, expected: m.stdout, ...(t.explanation === undefined ? {} : { explanation: t.explanation }) });
   }
   if (out.problems.length > 0) return;
+  if (mode === "produce") {
+    (out as { built: Built }).built = { tests: built };
+    return;
+  }
 
   // Gates 4b–6: every solution judged as a learner's would be.
   const judge = (subset: readonly typeof tests[number][]) => subset.map((t) => ({ id: t.id, input: t.input, expected: built.find((b) => b.id === t.id)!.expected }));
@@ -259,7 +272,7 @@ async function dsa(original: DsaItem, runner: Runner, out: GateOutcome) {
 
 // --- SQL ---------------------------------------------------------------------------------------
 
-async function sql(original: SqlItem, runner: Runner, out: GateOutcome) {
+async function sql(original: SqlItem, runner: Runner, out: GateOutcome, mode: GateMode) {
   const item = defaultSet(original);
   const problem = (gate: string, message: string) => out.problems.push({ gate, message });
   const rows = new Map<string, string>();
@@ -292,6 +305,10 @@ async function sql(original: SqlItem, runner: Runner, out: GateOutcome) {
   if (out.problems.length > 0) return;
   const distinct = new Set(built.map((t) => normalise(t.expected)));
   if (distinct.size < Math.min(3, built.length)) out.warnings.push(`only ${distinct.size} different expected outputs across the datasets`);
+  if (mode === "produce") {
+    (out as { built: Built }).built = { tests: built };
+    return;
+  }
   const tests = built.map((t) => ({ id: t.id, input: t.input, expected: t.expected }));
   const checker: Checker | undefined = unordered ? { kind: "unordered" } : undefined;
   const judge = (source: string, subset = tests) => runner.all({ language: "sql", source, tests: subset, limits: { timeMs: 5000, memoryMb: 256 }, ...(checker === undefined ? {} : { checker }) });
@@ -391,14 +408,17 @@ async function design(item: DesignItem, runner: Runner, out: GateOutcome) {
  * RunnerUnavailable when the runner cannot be reached, so the item waits for
  * another try; with no runner configured at all, an item that needs one fails.
  */
-export async function runGates(type: ContentType, item: unknown, run: Run | null): Promise<GateOutcome> {
-  const out: GateOutcome = { problems: [], warnings: [], built: {} };
+export async function runGates(type: ContentType, item: unknown, run: Run | null, options: { readonly mode?: GateMode } = {}): Promise<GateOutcome> {
+  const mode = options.mode ?? "full";
+  const out: GateOutcome = { problems: [], warnings: mode === "produce" ? [NOT_CHECKED.produce] : [], built: {} };
   const runner = new Runner(run);
   try {
-    if (type === "dsa-problem") await dsa(item as DsaItem, runner, out);
-    else if (type === "sql-problem") await sql(item as SqlItem, runner, out);
+    if (type === "dsa-problem") await dsa(item as DsaItem, runner, out, mode);
+    else if (type === "sql-problem") await sql(item as SqlItem, runner, out, mode);
     else if (type === "mcq") await mcq(item as McqItem, runner, out);
-    else if (type === "lesson") await lesson(item as LessonItem, runner, out);
+    else if (type === "lesson") {
+      if (mode === "full") await lesson(item as LessonItem, runner, out);
+    }
     else if (type === "system-design") await design(item as DesignItem, runner, out);
     else out.warnings.push(NOT_CHECKED.project);
   } catch (error) {

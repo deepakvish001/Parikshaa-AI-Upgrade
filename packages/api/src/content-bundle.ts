@@ -204,7 +204,17 @@ function unzip(bytes: Uint8Array): Map<string, Uint8Array> {
 const hidden = (path: string) => path.split("/").some((segment) => segment.startsWith(".") || segment === "__MACOSX");
 
 function zipBundle(bytes: Uint8Array): Bundle {
-  const files = unzip(bytes);
+  return filesBundle(unzip(bytes));
+}
+
+/**
+ * A bundle from its files, by path, as a ZIP holds them once inflated: the
+ * manifest.json nearest the top is the root, every `*.json` below it with a
+ * content schema an item, `$file` read relative to it, the rest assets. The
+ * repository's content import (content-import.ts) reads a folder into the
+ * same map, so a folder and its ZIP give the same bundle.
+ */
+export function filesBundle(files: ReadonlyMap<string, Uint8Array>): Bundle {
   const manifests = [...files.keys()].filter((p) => !hidden(p) && posix.basename(p) === "manifest.json").sort((a, b) => a.split("/").length - b.split("/").length || a.localeCompare(b));
   const top = manifests[0];
   if (top === undefined) throw new BundleRefused("invalid", "The ZIP has no manifest.json: put it at the root of the bundle's folder");
