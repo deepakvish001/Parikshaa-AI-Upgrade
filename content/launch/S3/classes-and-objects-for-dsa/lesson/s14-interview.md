@@ -1,0 +1,1 @@
+In interviews, classes appear as tools inside a bigger answer (a `Node`, an `Edge`, a comparator, where ties are watched) and as quick checks: struct or class, copy or reference, `equals` or `==`. A 1-line answer with a small example beats a long definition. In contests nobody asks; a missing tie rule just gives Wrong Answer.

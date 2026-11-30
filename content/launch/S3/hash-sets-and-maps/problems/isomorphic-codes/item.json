@@ -1,0 +1,217 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "isomorphic-codes",
+  "version": 1,
+  "title": "Secret letter codes",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["hashing", "strings"], "patterns": ["two-way-map", "bijection-check"], "extra": ["isomorphic", "substitution", "unordered-map", "hashmap", "one-to-one"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own puzzle club story, statement, tests, solutions and editorial; checking a 1-to-1 letter rule with 2 maps is common knowledge, the codes and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 208 }],
+  "statement": "The puzzle club of a school in Bhopal makes secret codes with letter rules. A rule replaces every letter with a letter: the same letter always becomes the same letter, and 2 different letters never become the same letter. A letter may also stay as it is. So with the rule m → p, a → a, the word `mama` becomes `papa`.\n\nKabir has written `q` pairs of words `s` and `t` of equal length. **For each pair, print YES if some letter rule turns `s` into `t`, and NO otherwise.**",
+  "input_format": "The first line has one integer `q`, the number of pairs.\n\nEach of the next `q` lines has 2 words `s` and `t` of the same length, separated by a space.",
+  "output_format": "Print `q` lines. Line `j` is YES if a letter rule turns the `s` of pair `j` into its `t`, and NO otherwise.",
+  "constraints": "- `1 ≤ q ≤ 10^4`\n- `1 ≤ |s| = |t| ≤ 10^5`\n- the total length of all words `s` is at most `4 · 10^5`\n- every word has only lowercase English letters",
+  "constraints_structured": [
+    { "name": "q", "type": "int", "min": 1, "max": 10000 },
+    { "name": "length", "type": "int", "min": 1, "max": 100000 },
+    { "name": "total_length", "type": "int", "min": 1, "max": 400000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every pair has a YES or NO answer.",
+    "multiple_answers": "Either a rule exists or it does not, so each line is unique.",
+    "output_when_empty": "There is at least 1 pair, so the output has at least 1 line."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-one-map.py" }, "expect": "WA", "why": "Checks only the map from s to t, so 2 different letters may go to the same letter: abc and xxy get YES." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-frequencies.cpp" }, "expect": "WA", "why": "Compares only the sorted letter counts: aab and bxx both have the counts 1 and 2, so it says YES although the repeats are in different places." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "q", "L", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "4\nmama papa\nnanak lilim\nabc xxy\naab bxx\n", "expected": "YES\nYES\nNO\nNO\n", "explanation": "m → p and a → a turn mama into papa. n → l, a → i, k → m turn nanak into lilim. In abc and xxy, both a and b would have to become x. In aab and bxx, the first 2 letters of aab are equal, but b and x are not." },
+        { "input": "3\nxyz xyz\nabab baba\nq z\n", "expected": "YES\nYES\nYES\n", "explanation": "Every letter may stay as it is. a → b together with b → a is a fine rule: 2 letters swap places. A single q can become any letter." },
+        { "input": "2\nccd eef\nccd efe\n", "expected": "YES\nNO\n", "explanation": "c → e and d → f turn ccd into eef. In efe the first 2 letters differ, but in ccd they are equal, so no rule works." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\na a\n", "note": "1 pair of 1 letter, the same letter" },
+        { "input": "1\nab aa\n", "note": "the shortest NO" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nabcdefghijklmnopqrstuvwxyz zyxwvutsrqponmlkjihgfedcba\n", "note": "all 26 letters, reversed" }
+      ],
+      "gen": "gen",
+      "args": [[101, 4, 100000, "long"], [102, 10000, 40, "mix"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\naaaa bbbb\n", "note": "1 letter repeated on both sides" },
+        { "input": "1\naaaa abab\n", "note": "1 letter would have to become 2" },
+        { "input": "2\nabab baba\nabab abba\n", "note": "a swap, then the same letters in another pattern" },
+        { "input": "1\nabcdefghijklmnopqrstuvwxyz bcdefghijklmnopqrstuvwxyza\n", "note": "every letter moves 1 step" },
+        { "input": "3\nxy yy\nyy xy\nxy xy\n", "note": "NO from each side, then YES" },
+        { "input": "2\naabb ccdd\naabb cdcd\n", "note": "the same letter counts, different patterns" },
+        { "input": "1\nabcabc xyzxyy\n", "note": "the clash is at the last letter" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 3, "mix"], [2, 8, 4, "inj"], [3, 10, 5, "freq"], [4, 12, 6, "flip"], [5, 20, 6, "mix"], [6, 30, 8, "inj"], [7, 40, 8, "freq"], [8, 60, 10, "mix"], [9, 80, 12, "flip"], [10, 100, 12, "mix"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 10000, 40, "mix"], [202, 4, 100000, "long"], [203, 2000, 200, "flip"], [204, 400, 1000, "mix"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 10000, 40, "inj"], [302, 10000, 40, "freq"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nzz zz\n", "note": "1 line, YES" },
+        { "input": "3\nab cc\nab cc\nab cc\n", "note": "the same NO pair 3 times" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Walk s and t together, letter by letter. If s has the letter a where t has x, the rule must send a to x everywhere. What must you remember as you go?",
+    "1 map from the letters of s to the letters of t catches a letter that would need 2 targets. What catches 2 letters of s that both go to x?",
+    "Keep a second map from the letters of t back to the letters of s. Each new pair (a, x) must agree with both maps; if both always agree, print YES."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(L^2) per pair", "space": "O(1)", "summary": "For every 2 positions i and j, check that s[i] == s[j] exactly when t[i] == t[j]. Correct, but about 5 · 10^9 checks for a pair of length 10^5." },
+    { "name": "optimal", "time": "O(L) per pair on average", "space": "O(26)", "summary": "Walk both words once with 2 maps, s to t and t to s. A pair (a, x) that clashes with either map means NO." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "two-maps-dry-run",
+      "kind": "dry-run",
+      "alt": "3 pairs. aba and cdc link a to c and b to d, and the second a meets c again: YES. ab and cc link a to c, then b meets c, which already belongs to a: NO. xy and yy link x to y, then y meets y, which already belongs to x: NO.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "3\naba cdc\nab cc\nxy yy\n" },
+        "watch": ["i", "a", "b", "fwd", "back", "out"],
+        "steps": {
+          "link": { "caption": "Position {i}: {a} goes to {b}; fwd has {len(fwd)} links, back has {len(back)}.", "focus": { "layer": "fwd", "at": "a" } },
+          "answer": { "caption": "Pair {len(out)}: {out[-1]}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "a", "b"] },
+          { "id": "fwd", "layer": "array", "label": "fwd: s letter to t letter", "value": "fwd" },
+          { "id": "back", "layer": "array", "label": "back: t letter to s letter", "value": "back" },
+          { "id": "out", "layer": "array", "label": "answers so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Can a 1-to-1 letter rule turn s into t? What 2 things can go wrong, and what catches each?",
+    "back": "A letter of s meeting 2 letters of t: caught by the map s → t. 2 letters of s meeting 1 letter of t: caught by the map t → s. Walk once, check both maps at every position. O(L). Traps: 1 map only, and comparing letter counts only."
+  },
+  "related": ["anagram-groups-count", "map-api-trace"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gupt letter codes",
+      "statement": "Bhopal ke ek school ka puzzle club letter rules se gupt codes banata hai. Rule har letter ko ek letter se badalta hai: same letter hamesha same letter banta hai, aur 2 alag letters kabhi same letter nahi bante. Koi letter jaisa hai waisa bhi reh sakta hai. To rule m → p, a → a ke saath word `mama` `papa` ban jaata hai.\n\nKabir ne barabar length ke words `s` aur `t` ki `q` jodiyan likhi hain. **Har jodi ke liye YES print karo agar koi letter rule `s` ko `t` me badal de, warna NO.**",
+      "input_format": "Pehli line me ek integer `q`, jodiyon ki ginti.\n\nAgli `q` lines me har ek me same length ke 2 words `s` aur `t` hain, space se alag.",
+      "output_format": "`q` lines print karo. Line `j` YES hai agar koi letter rule jodi `j` ke `s` ko uske `t` me badal de, warna NO.",
+      "constraints": "- `1 ≤ q ≤ 10^4`\n- `1 ≤ |s| = |t| ≤ 10^5`\n- saare words `s` ki kul length zyada se zyada `4 · 10^5` hai\n- har word me sirf lowercase English letters hain",
+      "statement_rules": {
+        "no_answer": "Har jodi ka jawab YES ya NO hai.",
+        "multiple_answers": "Rule ya to hai ya nahi, isliye har line unique hai.",
+        "output_when_empty": "Kam se kam 1 jodi hai, isliye output me kam se kam 1 line hai."
+      },
+      "hints": [
+        "s aur t par saath saath, letter by letter chalo. Agar s me letter a hai jahan t me x hai, to rule ko a ko har jagah x bhejna hoga. Chalte hue kya yaad rakhna hai?",
+        "s ke letters se t ke letters tak 1 map us letter ko pakadta hai jise 2 targets chahiye. s ke un 2 letters ko kaun pakadta hai jo dono x par jaate hain?",
+        "t ke letters se wapas s ke letters tak doosra map rakho. Har nayi jodi (a, x) dono maps se sehmat honi chahiye; agar dono hamesha sehmat hon, YES print karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har 2 positions i aur j ke liye check karo ki s[i] == s[j] theek tab ho jab t[i] == t[j]. Sahi hai, par length 10^5 ki jodi ke liye lagbhag 5 · 10^9 checks." },
+        { "name": "optimal", "summary": "Dono words par 2 maps, s se t aur t se s, ke saath ek baar chalo. Jo jodi (a, x) kisi bhi map se takraye uska matlab NO." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "m → p aur a → a mama ko papa banate hain. n → l, a → i, k → m nanak ko lilim banate hain. abc aur xxy me a aur b dono ko x banna padega. aab aur bxx me aab ke pehle 2 letters barabar hain, par b aur x nahi." },
+            { "explanation": "Har letter jaisa hai waisa reh sakta hai. a → b ke saath b → a theek rule hai: 2 letters jagah badalte hain. Akela q koi bhi letter ban sakta hai." },
+            { "explanation": "c → e aur d → f ccd ko eef banate hain. efe me pehle 2 letters alag hain, par ccd me barabar, to koi rule kaam nahi karta." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "two-maps-dry-run",
+          "alt": "3 jodiyan. aba aur cdc a ko c se aur b ko d se jodte hain, aur doosra a phir c se milta hai: YES. ab aur cc a ko c se jodte hain, phir b c se milta hai, jo pehle se a ka hai: NO. xy aur yy x ko y se jodte hain, phir y y se milta hai, jo pehle se x ka hai: NO.",
+          "data": {
+            "steps": {
+              "link": { "caption": "Position {i}: {a} {b} par jaata hai; fwd me {len(fwd)} links, back me {len(back)}." },
+              "answer": { "caption": "Jodi {len(out)}: {out[-1]}." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "fwd", "label": "fwd: s letter se t letter" }, { "id": "back", "label": "back: t letter se s letter" }, { "id": "out", "label": "ab tak jawab" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kya 1-to-1 letter rule s ko t me badal sakta hai? Kaunsi 2 cheezein galat ho sakti hain, aur har ek ko kaun pakadta hai?",
+        "back": "s ka ek letter t ke 2 letters se mile: map s → t pakadta hai. s ke 2 letters t ke 1 letter se milein: map t → s pakadta hai. Ek baar chalo, har position par dono maps check karo. O(L). Jaal: sirf 1 map, aur sirf letter counts milana."
+      }
+    }
+  }
+}

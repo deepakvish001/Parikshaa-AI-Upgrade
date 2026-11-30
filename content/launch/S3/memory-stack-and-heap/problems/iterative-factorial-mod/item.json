@@ -1,0 +1,274 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "iterative-factorial-mod",
+  "version": 1,
+  "title": "Seating the wedding guests",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["math", "combinatorics", "recursion"],
+    "patterns": ["precomputation", "queries", "iteration"],
+    "extra": ["modular-arithmetic", "64-bit", "stack-depth", "complexity-math"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own wedding-seating story, statement, tests, solutions and editorial; factorials modulo a prime are common knowledge, the words and examples are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 308}],
+  "statement": "Imran plans weddings in Lucknow. For the photos, the families like to know how many different ways the guests could sit on a long row of chairs. With `n` guests and `n` chairs, the first chair has `n` choices, the next one n − 1, and so on, so there are n! = 1 · 2 · … · n ways. An empty row has exactly 1 way, so 0! = 1.\n\nThese numbers get enormous, so Imran writes them modulo 1000000007. He has `t` questions from different families. **For each question `n`, print n! modulo 1000000007.**\n\nThere can be many questions with large `n`, so think about how much work you repeat.",
+  "input_format": "The first line has one integer `t`, the number of questions.\n\nEach of the next `t` lines has one integer `n`.",
+  "output_format": "Print `t` lines. Line `i` is n! mod 1000000007 for the `n` of question `i`.",
+  "constraints": "- `1 ≤ t ≤ 5 · 10^4`\n- `0 ≤ n ≤ 10^6`",
+  "constraints_structured": [
+    {"name": "t", "type": "int", "min": 1, "max": 50000},
+    {"name": "n", "type": "int", "min": 0, "max": 1000000},
+    {"name": "answer", "type": "int", "min": 1, "max": 1000000006},
+    {"name": "product_before_mod", "type": "int64", "min": 1, "max": 1000000006000000}
+  ],
+  "statement_rules": {
+    "no_answer": "Every question has an answer.",
+    "multiple_answers": "Each question has exactly one answer.",
+    "output_when_empty": "There is always at least 1 question, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-per-query.cpp"},
+      "expect": "TLE",
+      "why": "Recomputes n! from 1 for every question: 5 · 10^4 questions near n = 10^6 make about 5 · 10^10 multiplications."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-recursive.py"},
+      "expect": "RE",
+      "why": "fact(n) = n · fact(n − 1) nests n calls deep; Python stops at about 1000 nested calls with RecursionError."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-int-multiply.java"},
+      "expect": "WA",
+      "why": "Keeps the table in int, so fact[i − 1] * i is a 32-bit product that wraps before the % (first at i = 13: 479001600 · 13 > 2^31 − 1)."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-mod-at-end.cpp"},
+      "expect": "WA",
+      "why": "Multiplies in unsigned long long and takes the mod only when printing; 21! is already above 2^64, so the product has wrapped."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "t", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n0\n1\n5\n10\n",
+          "expected": "1\n1\n120\n3628800\n",
+          "explanation": "0! = 1 by definition and 1! = 1. 5! = 120 and 10! = 3628800. All four are below 1000000007, so the modulo changes nothing."
+        },
+        {
+          "input": "3\n13\n20\n1000000\n",
+          "expected": "227020758\n146326063\n641102369\n",
+          "explanation": "13! = 6227020800 is the first factorial above 1000000007, and the first one a 32-bit product breaks on; its remainder is 227020758. 20! is about 2.4 · 10^18. 10^6! has 5565709 digits, but its remainder fits in an int."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [{"input": "1\n0\n", "note": "smallest n"}, {"input": "1\n1\n", "note": "n = 1"}]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n1000000\n", "note": "largest n"},
+        {"input": "2\n0\n1000000\n", "note": "smallest and largest n"}
+      ],
+      "gen": "gen",
+      "args": [[101, 50000, "random"], [102, 50000, "big"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "3\n12\n13\n14\n", "note": "the 32-bit product breaks at 13"},
+        {"input": "2\n20\n21\n", "note": "21! passes 2^64"},
+        {"input": "2\n998\n1500\n", "note": "around the Python recursion limit"},
+        {"input": "3\n999999\n1000000\n999998\n", "note": "the top values, not sorted"},
+        {"input": "5\n7\n7\n7\n7\n7\n", "note": "the same question 5 times"},
+        {"input": "4\n2\n3\n4\n0\n", "note": "small values and 0 last"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 5, "small"],
+        [2, 8, "small"],
+        [3, 10, "small"],
+        [4, 6, "repeat"],
+        [5, 10, "small"],
+        [6, 4, "random"],
+        [7, 3, "big"],
+        [8, 10, "small"],
+        [9, 5, "repeat"],
+        [10, 6, "random"]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 50000, "random"], [202, 50000, "repeat"], [203, 50000, "small"]]
+    },
+    {"group": "anti", "hidden": true, "gen": "gen", "args": [[301, 50000, "big"], [302, 50000, "random"]]},
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [{"input": "1\n0\n", "note": "the smallest output"}],
+      "gen": "gen",
+      "args": [[501, 50000, "big"]]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "How do you get 6! from 5!? What does a question about 10^6 recompute that an earlier question already found?",
+    "Build a table fact[0..maxN] once, with fact[0] = 1 and fact[i] = fact[i − 1] · i mod 10^9 + 7. Then every question is a lookup. Use a loop, not recursion: n can be 10^6.",
+    "fact[i − 1] is below 10^9 + 7 and i up to 10^6, so their product reaches about 10^15: compute it in long long / long, and take the mod at every step."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(t · n)",
+      "space": "O(1)",
+      "summary": "Recompute n! mod 10^9 + 7 from scratch for every question. Up to 5 · 10^10 multiplications."
+    },
+    {
+      "name": "optimal",
+      "time": "O(maxN + t)",
+      "space": "O(maxN) heap, O(1) stack",
+      "summary": "Build fact[0..maxN] once in a loop, multiplying in 64-bit and taking the mod each step; answer each question with one lookup."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "factorial-table-dry-run",
+      "kind": "dry-run",
+      "alt": "Three questions: 0, 3 and 5. The table grows 1, 1, 2, 6, 24, 120 up to the largest question, then the answers 1, 6 and 120 are read from it.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"stdin": "3\n0\n3\n5\n"},
+        "watch": ["top", "i", "fact", "n", "out"],
+        "steps": {
+          "grow": {"caption": "fact[{i}] = fact[{i - 1}] · {i} = {fact[i]}.", "focus": {"layer": "fact", "at": "i"}},
+          "answer": {
+            "caption": "Question n = {n}: look up fact[{n}] = {out[-1]}.",
+            "focus": {"layer": "out", "at": "len(out) - 1"}
+          }
+        },
+        "end": {"caption": "Printed {join($out)}: the table was built once, each answer is one lookup."},
+        "view": [
+          {"id": "vars", "layer": "vars", "names": ["top", "i", "n"]},
+          {"id": "fact", "layer": "array", "label": "the factorial table", "value": "fact"},
+          {"id": "out", "layer": "array", "label": "answers so far", "value": "out"},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "t ≤ 5 · 10^4 questions, each n! mod 10^9 + 7 with n ≤ 10^6. The plan, and the three traps?",
+    "back": "fact[0] = 1; fact[i] = fact[i − 1] · i mod p in one loop, then a lookup per question: O(maxN + t). Traps: recomputing per question (5 · 10^10 steps), recursion (10^6 frames deep), and a 32-bit product (fact[i − 1] · i reaches about 10^15). Take the mod every step."
+  },
+  "related": ["iterative-total", "halving-call-tree"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shaadi ke mehmaanon ki baithak",
+      "statement": "Imran Lucknow me shaadiyon ki planning karta hai. Photos ke liye families jaanna chahti hain ki mehmaan kursiyon ki ek lambi line par kitne alag tareekon se baith sakte hain. `n` mehmaan aur `n` kursiyon ke saath pehli kursi ke `n` vikalp hain, agli ke n − 1, aur aise hi, to n! = 1 · 2 · … · n tareeke hain. Khaali line ka theek 1 tareeka hai, to 0! = 1.\n\nYe numbers bahut bade ho jaate hain, isliye Imran unhe modulo 1000000007 me likhta hai. Uske paas alag families ke `t` sawaal hain. **Har sawaal `n` ke liye n! modulo 1000000007 print karo.**\n\nBade `n` wale bahut saare sawaal ho sakte hain, to socho tum kitna kaam dohraate ho.",
+      "input_format": "Pehli line me ek integer `t`, sawaalon ki ginti.\n\nAgli `t` lines me har line me ek integer `n`.",
+      "output_format": "`t` lines print karo. Line `i` me sawaal `i` ke `n` ke liye n! mod 1000000007.",
+      "constraints": "- `1 ≤ t ≤ 5 · 10^4`\n- `0 ≤ n ≤ 10^6`",
+      "statement_rules": {
+        "no_answer": "Har sawaal ka jawab hai.",
+        "multiple_answers": "Har sawaal ka theek ek jawab hai.",
+        "output_when_empty": "Kam se kam 1 sawaal hamesha hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "5! se 6! kaise milta hai? 10^6 wala sawaal kya dobara nikaalta hai jo pichhle sawaal ne pehle hi dhoondh liya tha?",
+        "Ek table fact[0..maxN] ek baar banao, fact[0] = 1 aur fact[i] = fact[i − 1] · i mod 10^9 + 7 ke saath. Phir har sawaal ek lookup hai. Loop use karo, recursion nahi: n 10^6 ho sakta hai.",
+        "fact[i − 1] 10^9 + 7 se neeche hai aur i 10^6 tak, to unka product lagbhag 10^15 tak jaata hai: ise long long / long me nikaalo, aur har kadam par mod lo."
+      ],
+      "approaches": [
+        {"name": "brute", "summary": "Har sawaal ke liye n! mod 10^9 + 7 shuru se nikaalo. 5 · 10^10 guna tak."},
+        {
+          "name": "optimal",
+          "summary": "fact[0..maxN] ek baar loop me banao, 64-bit me guna karke aur har kadam mod lekar; har sawaal ka jawab ek lookup se do."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "0! = 1 definition se aur 1! = 1. 5! = 120 aur 10! = 3628800. Chaaron 1000000007 se neeche hain, to modulo kuch nahi badalta."
+            },
+            {
+              "explanation": "13! = 6227020800 1000000007 se upar ka pehla factorial hai, aur pehla jispar 32-bit product toot-ta hai; uska remainder 227020758 hai. 20! lagbhag 2.4 · 10^18 hai. 10^6! me 5565709 digits hain, par uska remainder int me aata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "factorial-table-dry-run",
+          "alt": "Teen sawaal: 0, 3 aur 5. Table sabse bade sawaal tak 1, 1, 2, 6, 24, 120 badhta hai, phir jawab 1, 6 aur 120 usme se padhe jaate hain.",
+          "data": {
+            "steps": {
+              "grow": {"caption": "fact[{i}] = fact[{i - 1}] · {i} = {fact[i]}."},
+              "answer": {"caption": "Sawaal n = {n}: fact[{n}] = {out[-1]} dekho."}
+            },
+            "end": {"caption": "Print hua {join($out)}: table ek baar bana, har jawab ek lookup hai."},
+            "view": [{"id": "fact", "label": "factorial table"}, {"id": "out", "label": "ab tak ke jawab"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "t ≤ 5 · 10^4 sawaal, har ek n! mod 10^9 + 7, n ≤ 10^6. Plan, aur teen jaal?",
+        "back": "fact[0] = 1; ek loop me fact[i] = fact[i − 1] · i mod p, phir har sawaal ek lookup: O(maxN + t). Jaal: har sawaal par dobara nikaalna (5 · 10^10 kadam), recursion (10^6 frames gehra), aur 32-bit product (fact[i − 1] · i lagbhag 10^15 tak). Har kadam mod lo."
+      }
+    }
+  }
+}

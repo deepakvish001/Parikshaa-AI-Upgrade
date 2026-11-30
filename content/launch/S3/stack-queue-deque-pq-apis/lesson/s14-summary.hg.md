@@ -1,0 +1,8 @@
+- **Niyam:** stack = LIFO (sabse naya bahar), queue = FIFO (sabse purana bahar), priority queue = sabse accha bahar, deque = dono sire.
+- **C++:** `deque` ke upar `stack`, `queue`; `push`, `top` / `front`, `pop` (`void` lautata hai). Khaali par `top()` undefined behaviour hai.
+- **Java:** dono ke liye `ArrayDeque`. Stack: `push`, `peek`, `pop`. Queue: `offer`, `peek`, `poll`. Khaali par `poll` / `peek` `null` dete hain, `pop` / `remove` exception phenkte hain. `null` elements nahi. `Stack` nahi, `LinkedList` nahi.
+- **Heap defaults:** C++ `priority_queue<int>` max hai, `greater<int>` ke saath min. Java `PriorityQueue` min hai, `Collections.reverseOrder()` ya `Integer.compare(b, a)` ke saath max, `b - a` kabhi nahi.
+- **Comparators:** C++ me true ka matlab "a, b ke baad niklega"; Java me negative ka matlab "a pehle niklega". Tie-break jodo: heaps stable nahi hote.
+- **Costs:** siron ke operations O(1); heap push aur pop O(log n), top O(1), n values se banana O(n), Java `remove(x)` O(n).
+- **Pattern:** stream ke k sabse bade → size k ka min-heap, O(n log k).
+- **Jaal:** heap array sorted nahi hai; `int x = pq.poll()` `null` par exception phenk sakta hai.

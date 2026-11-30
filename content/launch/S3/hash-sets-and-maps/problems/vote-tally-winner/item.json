@@ -1,0 +1,410 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "vote-tally-winner",
+  "version": 1,
+  "title": "Class monitor election",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {"topics": ["hashing", "strings"], "patterns": ["frequency-count-map"], "extra": ["hash-map", "tie-break", "iteration-order", "merge-getordefault"]},
+  "authoring": {"author": "Parikshaa content team", "generated_with": "ai+human", "originality": "Written for Parikshaa: our own school-election story, statement, tests, solutions and editorial; counting votes with a map is common knowledge, the words and examples are ours.", "review": {"state": "self-checked"}},
+  "placement": [{"track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 204}],
+  "statement": "Class 8-B of a school in Lucknow is choosing its class monitor. Every student writes 1 name on a slip and drops it in a box. Ms. Srivastava opens the box and reads the slips out one by one. The principal's rule is simple: the candidate with the most votes wins, and if 2 or more candidates share the top count, the name that comes first in dictionary order wins.\n\n**Print the winner's name and the winner's number of votes.**",
+  "input_format": "The first line has one integer `n`, the number of slips.\n\nEach of the next `n` lines has 1 name: the name on a slip, in the order the slips were read.",
+  "output_format": "Print the winning name, a space, and how many slips have that name. The winner has the largest count; among names with the largest count, it is the smallest name in dictionary order.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- every name has 1 to 10 lowercase letters `a`–`z`",
+  "constraints_structured": [{"name": "n", "type": "int", "min": 1, "max": 100000}, {"name": "name", "type": "string", "min": 1, "max": 10}],
+  "statement_rules": {"multiple_answers": "Exactly one answer: the tie rule (smallest name) picks one winner even when several names share the top count.", "output_when_empty": "There is at least 1 slip, so there is always a winner with at least 1 vote."},
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {"python": {"$file": "starters/starter.py"}, "cpp": {"$file": "starters/starter.cpp"}, "java": {"$file": "starters/starter.java"}, "c": {"$file": "starters/starter.c"}, "javascript": {"$file": "starters/starter.js"}},
+  "solutions": [{"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}}, {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}}, {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}}, {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}}, {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}}, {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}}, {"role": "wrong", "lang": "java", "src": {"$file": "solutions/wrong-first-seen.java"}, "expect": "WA", "why": "On a tie it keeps the name that appeared first in the slips, not the smallest name: the second sample gives mohan 3 instead of asha 3."}, {"role": "wrong", "lang": "cpp", "src": {"$file": "solutions/wrong-hash-order.cpp"}, "expect": "WA", "why": "Walks the unordered_map and keeps the first name with the top count. The walk order comes from the hash table, so on ties it often picks a name that is not the smallest (zeta 2 for alpha zeta alpha zeta)."}],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "n", "k", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+ {
+  "group": "samples",
+  "hidden": false,
+  "tests": [
+   {
+    "input": "6\nkavya\nrohit\nkavya\nzoya\nkavya\nrohit\n",
+    "expected": "kavya 3\n",
+    "explanation": "Kavya has 3 votes, Rohit 2 and Zoya 1. A clear winner, so the tie rule is not needed."
+   },
+   {
+    "input": "7\nmohan\nasha\nmohan\nbirju\nasha\nasha\nmohan\n",
+    "expected": "asha 3\n",
+    "explanation": "Mohan and Asha both have 3 votes. asha comes before mohan in dictionary order, so Asha wins, although Mohan was read out first."
+   },
+   {
+    "input": "1\nz\n",
+    "expected": "z 1\n",
+    "explanation": "1 slip: its name wins with 1 vote."
+   }
+  ]
+ },
+ {
+  "group": "minimal",
+  "hidden": true,
+  "tests": [
+   {
+    "input": "1\na\n",
+    "note": "1 slip with a 1-letter name"
+   },
+   {
+    "input": "2\nb\na\n",
+    "note": "2 names with 1 vote each: the smaller one wins"
+   }
+  ]
+ },
+ {
+  "group": "boundary",
+  "hidden": true,
+  "tests": [
+   {
+    "input": "1\nzzzzzzzzzz\n",
+    "note": "a 10-letter name"
+   },
+   {
+    "input": "3\nzzzzzzzzzz\na\nzzzzzzzzzz\n",
+    "note": "the largest name beats the smallest on votes"
+   }
+  ],
+  "gen": "gen",
+  "args": [
+   [
+    101,
+    100000,
+    1,
+    "single"
+   ],
+   [
+    102,
+    100000,
+    100000,
+    "many"
+   ]
+  ]
+ },
+ {
+  "group": "edge",
+  "hidden": true,
+  "tests": [
+   {
+    "input": "4\nalpha\nzeta\nalpha\nzeta\n",
+    "note": "a tie where the smaller name is also seen first"
+   },
+   {
+    "input": "4\nzeta\nalpha\nzeta\nalpha\n",
+    "note": "a tie where the larger name is seen first"
+   },
+   {
+    "input": "3\nab\na\nabc\n",
+    "note": "a prefix is smaller than the longer name"
+   },
+   {
+    "input": "5\nb\nb\na\nc\nc\n",
+    "note": "the tie is between b and c, not a"
+   },
+   {
+    "input": "6\nx\ny\nz\nz\ny\nx\n",
+    "note": "3 names tied at 2 votes"
+   },
+   {
+    "input": "5\nram\nram\nram\nshyam\nshyam\n",
+    "note": "the winner leads from the start"
+   },
+   {
+    "input": "4\nba\nab\nba\nab\n",
+    "note": "the same letters in a different order"
+   }
+  ]
+ },
+ {
+  "group": "random_small",
+  "hidden": true,
+  "gen": "gen",
+  "args": [
+   [
+    1,
+    8,
+    3,
+    "random"
+   ],
+   [
+    2,
+    9,
+    3,
+    "tie"
+   ],
+   [
+    3,
+    9,
+    3,
+    "tie2"
+   ],
+   [
+    4,
+    4,
+    4,
+    "many"
+   ],
+   [
+    5,
+    3,
+    1,
+    "single"
+   ],
+   [
+    6,
+    30,
+    5,
+    "tie"
+   ],
+   [
+    7,
+    20,
+    20,
+    "many"
+   ],
+   [
+    8,
+    25,
+    4,
+    "random"
+   ]
+  ]
+ },
+ {
+  "group": "random_large",
+  "hidden": true,
+  "gen": "gen",
+  "args": [
+   [
+    201,
+    100000,
+    50,
+    "random"
+   ],
+   [
+    202,
+    100000,
+    26,
+    "tie"
+   ],
+   [
+    203,
+    99999,
+    300,
+    "tie2"
+   ],
+   [
+    204,
+    90000,
+    500,
+    "long"
+   ]
+  ]
+ },
+ {
+  "group": "anti",
+  "hidden": true,
+  "gen": "gen",
+  "args": [
+   [
+    301,
+    100000,
+    2000,
+    "tie"
+   ],
+   [
+    302,
+    60000,
+    60000,
+    "many"
+   ]
+  ]
+ },
+ {
+  "group": "output_edge",
+  "hidden": true,
+  "tests": [
+   {
+    "input": "2\nzzzzzzzzzz\nzzzzzzzzzz\n",
+    "note": "a 10-letter winner"
+   },
+   {
+    "input": "3\nq\nq\nq\n",
+    "note": "1 candidate, every vote"
+   }
+  ],
+  "gen": "gen",
+  "args": [
+   [
+    401,
+    300,
+    1,
+    "single"
+   ]
+  ]
+ }
+],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": ["First you need each name's number of votes. Which container maps a name to a count and updates it in O(1) on average?", "After counting, the winner depends only on (count, name): more votes first, then the smaller name. Does the order of the slips matter at all?", "Count with C++ count[name]++ or Java merge(name, 1, Integer::sum), then walk the map once with c > best || (c == best && name < bestName). Never rely on the order the hash map lists its keys in."],
+  "approaches": [{"name": "brute", "time": "O(n · d)", "space": "O(n)", "summary": "Try each different name in sorted order, count its slips by scanning them all, and keep a name only if its count is strictly larger."}, {"name": "optimal", "time": "O(n) average", "space": "O(d)", "summary": "Count with a hash map (C++ count[name]++, Java merge), then 1 walk that compares the count first and the name second."}],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 1000},
+  "visuals": [
+ {
+  "id": "vote-tally-dry-run",
+  "kind": "dry-run",
+  "alt": "The second sample: 7 slips are counted into the map, then the walk over the map makes mohan the leader and then asha, who wins the tie at 3 votes.",
+  "data": {
+   "schema": "parikshaa.visual/trace@1",
+   "input": {
+    "test": "samples-2"
+   },
+   "watch": [
+    "i",
+    "name",
+    "count",
+    "c",
+    "best",
+    "best_c",
+    "out"
+   ],
+   "steps": {
+    "vote": {
+     "caption": "Slip {i}: {name}. Now count[{name}] = {count[name]}.",
+     "focus": {
+      "layer": "vars",
+      "at": "name"
+     }
+    },
+    "lead": {
+     "caption": "{name} has {c} votes and wins the comparison, so {best} leads with {best_c}.",
+     "focus": {
+      "layer": "vars",
+      "at": "best"
+     }
+    }
+   },
+   "end": {
+    "caption": "Printed {join($out)}."
+   },
+   "view": [
+    {
+     "id": "vars",
+     "layer": "vars",
+     "names": [
+      "i",
+      "name",
+      "best",
+      "best_c"
+     ]
+    },
+    {
+     "id": "names",
+     "layer": "map",
+     "label": "names counted",
+     "value": "count",
+     "sort": "key"
+    },
+    {
+     "id": "printed",
+     "layer": "output"
+    }
+   ],
+   "frames": {
+    "min": 5,
+    "max": 12,
+    "sample": "spread"
+   },
+   "code_sync": [
+    "cpp",
+    "java",
+    "python"
+   ]
+  }
+ }
+],
+  "revision_card": {"front": "n votes for names; the most votes wins, a tie goes to the smallest name. How do you count and choose in C++ and Java, and which 2 programs fail?", "back": "Count with count[name]++ (Java merge(name, 1, Integer::sum)), then 1 walk with c > bestC || (c == bestC && name < best). O(n) average. Keeping the first top name in hash-map order (WA) or the first seen on a tie (WA) both fail."},
+  "related": ["phonebook-lookup", "frequency-of-frequencies"],
+  "translations": {
+ "hi-Latn": {
+  "title": "Class monitor ka chunaav",
+  "statement": "Lucknow ke ek school ki class 8-B apna class monitor chun rahi hai. Har student ek slip par 1 naam likhta hai aur dabbe me daal deta hai. Ms. Srivastava dabba kholti hain aur slips ek ek karke padhti hain. Principal ka rule simple hai: sabse zyada votes wala candidate jeetta hai, aur agar 2 ya zyada candidates top count share karein, to dictionary order me pehle aane wala naam jeetta hai.\n\n**Winner ka naam aur winner ke votes ki ginti print karo.**",
+  "input_format": "Pehli line me ek integer `n`, slips ki ginti.\n\nAgli `n` lines me har line me 1 naam hai: ek slip ka naam, usi order me jisme slips padhi gayin.",
+  "output_format": "Jeetne wala naam, ek space, aur kitni slips par wo naam hai, print karo. Winner ka count sabse bada hai; sabse bade count wale naamon me wo dictionary order me sabse chhota naam hai.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- har naam me 1 se 10 lowercase letters `a`–`z` hain",
+  "statement_rules": {
+   "multiple_answers": "Theek ek jawab: tie rule (sabse chhota naam) ek winner chunta hai, chahe kai naam top count share karein.",
+   "output_when_empty": "Kam se kam 1 slip hai, to hamesha kam se kam 1 vote wala winner hota hai."
+  },
+  "hints": [
+   "Pehle har naam ke votes chahiye. Kaunsa container naam ko count se map karta hai aur use average O(1) me update karta hai?",
+   "Ginti ke baad winner sirf (count, naam) par depend karta hai: pehle zyada votes, phir chhota naam. Kya slips ka order bilkul maayne rakhta hai?",
+   "C++ count[name]++ ya Java merge(name, 1, Integer::sum) se gino, phir c > best || (c == best && name < bestName) ke saath map ko ek baar chalo. Hash map jis order me keys deta hai us par kabhi bharosa mat karo."
+  ],
+  "approaches": [
+   {
+    "name": "brute",
+    "summary": "Har alag naam ko sorted order me try karo, saari slips scan karke uski ginti karo, aur naam tabhi rakho jab uska count strictly bada ho."
+   },
+   {
+    "name": "optimal",
+    "summary": "Hash map se gino (C++ count[name]++, Java merge), phir 1 walk jo pehle count aur phir naam compare kare."
+   }
+  ],
+  "editorial": {
+   "$file": "editorial.hg.md"
+  },
+  "test_plan": [
+   {
+    "group": "samples",
+    "tests": [
+     {
+      "explanation": "Kavya ke 3 votes hain, Rohit ke 2 aur Zoya ka 1. Saaf winner, to tie rule ki zaroorat nahi."
+     },
+     {
+      "explanation": "Mohan aur Asha dono ke 3 votes hain. Dictionary order me asha mohan se pehle aata hai, to Asha jeetti hai, bhale hi Mohan pehle padha gaya."
+     },
+     {
+      "explanation": "1 slip: uska naam 1 vote se jeetta hai."
+     }
+    ]
+   }
+  ],
+  "visuals": [
+   {
+    "id": "vote-tally-dry-run",
+    "alt": "Doosra sample: 7 slips map me gini jaati hain, phir map par walk pehle mohan ko leader banata hai aur phir asha ko, jo 3 votes par tie jeetti hai.",
+    "data": {
+     "steps": {
+      "vote": {
+       "caption": "Slip {i}: {name}. Ab count[{name}] = {count[name]}."
+      },
+      "lead": {
+       "caption": "{name} ke {c} votes hain aur wo comparison jeetta hai, to {best} {best_c} ke saath aage hai."
+      }
+     },
+     "end": {
+      "caption": "Print hua {join($out)}."
+     },
+     "view": [
+      {
+       "id": "names",
+       "label": "gine gaye naam"
+      }
+     ]
+    }
+   }
+  ],
+  "revision_card": {
+   "front": "Naamon ke n votes; sabse zyada votes jeetta hai, tie sabse chhote naam ko jaata hai. C++ aur Java me kaise ginoge aur chunoge, aur kaunse 2 programs fail hote hain?",
+   "back": "count[name]++ (Java merge(name, 1, Integer::sum)) se gino, phir c > bestC || (c == bestC && name < best) ke saath 1 walk. Average O(n). Hash-map order me pehla top naam rakhna (WA) ya tie par pehle dekha (WA) dono fail hote hain."
+  }
+ }
+}
+}

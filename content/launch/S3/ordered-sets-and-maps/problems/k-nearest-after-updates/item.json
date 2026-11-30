@@ -1,0 +1,665 @@
+{
+ "schema": "parikshaa.content/dsa-problem@1",
+ "slug": "k-nearest-after-updates",
+ "version": 1,
+ "title": "The lucky draw box",
+ "text_language": "en",
+ "tier": "public",
+ "difficulty": "medium",
+ "level": "L2",
+ "tags": {
+  "topics": [
+   "ordered-set",
+   "two-pointers"
+  ],
+  "patterns": [
+   "walk-outward-from-lower-bound",
+   "two-neighbour-check"
+  ],
+  "extra": [
+   "std-set-lower-bound",
+   "prev-iterator",
+   "treeset-lower-higher",
+   "null-unboxing",
+   "long-long-difference",
+   "tie-break"
+  ]
+ },
+ "authoring": {
+  "author": "Parikshaa content team",
+  "generated_with": "ai+human",
+  "originality": "Written for Parikshaa: our own Jaipur mela lucky draw, statement, tests, solutions and editorial; walking outward from lower_bound in a sorted set is common knowledge, the words and examples are ours.",
+  "review": {
+   "state": "self-checked"
+  }
+ },
+ "placement": [
+  {
+   "track": "dsa-cp",
+   "module": "STL and Collections: ready-made tools",
+   "position": 317
+  }
+ ],
+ "statement": "At a Diwali mela in Jaipur, Rehana runs a lucky draw. Visitors drop numbered tokens into a glass box, and some take theirs back out; no 2 tokens in the box ever carry the same number, and numbers can be negative and very large. Now and then Rehana calls out a number `x` and a count `k`: the `k` tokens whose numbers are nearest to `x` win small prizes, the nearest first, and when 2 tokens are equally near, the one with the smaller number goes first.\n\n**Process the `q` lines in order: `insert v` drops the token `v` into the box (if it is not there yet), `erase v` takes it out (if it is there), and `near x k` prints the `k` numbers in the box nearest to `x`, sorted by `|v − x|` and then by `v`, or all of them if the box holds fewer than `k`, or `NONE` if it is empty.**",
+ "input_format": "The first line has 1 integer `q`, the number of lines.\n\nEach of the next `q` lines is 1 of `insert v`, `erase v` or `near x k`.",
+ "output_format": "For every `near` line, in order, print 1 line: the chosen numbers separated by single spaces, nearest first, or the word `NONE` if the box is empty.",
+ "constraints": "- `1 ≤ q ≤ 4 · 10^4`\n- `−2 · 10^9 ≤ v, x ≤ 2 · 10^9`\n- `1 ≤ k ≤ 4 · 10^4`, and the sum of `k` over all `near` lines is at most `7 · 10^4`\n- at least 1 line is a `near`",
+ "constraints_structured": [
+  {
+   "name": "q",
+   "type": "int",
+   "min": 1,
+   "max": 40000
+  },
+  {
+   "name": "v",
+   "type": "int",
+   "min": -2000000000,
+   "max": 2000000000
+  },
+  {
+   "name": "x",
+   "type": "int",
+   "min": -2000000000,
+   "max": 2000000000
+  },
+  {
+   "name": "k",
+   "type": "int",
+   "min": 1,
+   "max": 40000
+  }
+ ],
+ "statement_rules": {
+  "no_answer": "An empty box prints the word NONE (in capitals).",
+  "multiple_answers": "Ties go to the smaller number, so the order of every line is fixed and the output is unique.",
+  "output_when_empty": "There is at least 1 near line, so the output is never empty."
+ },
+ "languages": [
+  "c",
+  "cpp",
+  "java",
+  "python",
+  "javascript"
+ ],
+ "starters": {
+  "python": {
+   "$file": "starters/starter.py"
+  },
+  "cpp": {
+   "$file": "starters/starter.cpp"
+  },
+  "java": {
+   "$file": "starters/starter.java"
+  },
+  "c": {
+   "$file": "starters/starter.c"
+  },
+  "javascript": {
+   "$file": "starters/starter.js"
+  }
+ },
+ "solutions": [
+  {
+   "role": "reference",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/reference.py"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/reference.cpp"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/reference.java"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "c",
+   "src": {
+    "$file": "solutions/reference.c"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "javascript",
+   "src": {
+    "$file": "solutions/reference.js"
+   }
+  },
+  {
+   "role": "brute",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/brute.py"
+   }
+  },
+  {
+   "role": "wrong",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/wrong-int-gap.cpp"
+   },
+   "expect": "WA",
+   "why": "Computes both distances in int. With −2 · 10^9 in the box and x = 10^9, x − (−2 · 10^9) = 3 · 10^9 wraps to a negative number, so −2 · 10^9 is printed first."
+  },
+  {
+   "role": "wrong",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/wrong-tie-larger.py"
+   },
+   "expect": "WA",
+   "why": "Compares with < instead of <=, so a tie goes to the larger number: with 10 and 20 in the box, near 15 2 prints 20 10 instead of 10 20."
+  },
+  {
+   "role": "wrong",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/wrong-null-lower.java"
+   },
+   "expect": "RE",
+   "why": "Checks hi for null but not lo. When the left side runs out, lower() returns null and x − lo unboxes it: NullPointerException."
+  },
+  {
+   "role": "wrong",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/wrong-sort-all.cpp"
+   },
+   "expect": "TLE",
+   "why": "Copies and sorts the whole box for every near line: 2 · 10^4 sorts of 2 · 10^4 numbers (over 12 s measured)."
+  }
+ ],
+ "generators": [
+  {
+   "name": "gen",
+   "lang": "python",
+   "src": {
+    "$file": "gen.py"
+   },
+   "params": [
+    "seed",
+    "q",
+    "mode"
+   ]
+  }
+ ],
+ "validator": {
+  "lang": "python",
+  "src": {
+   "$file": "validator.py"
+  }
+ },
+ "test_plan": [
+  {
+   "group": "samples",
+   "hidden": false,
+   "tests": [
+    {
+     "input": "8\ninsert 10\ninsert 4\ninsert 20\ninsert 7\nnear 8 3\nnear 15 2\nerase 7\nnear 7 5\n",
+     "expected": "7 10 4\n10 20\n4 10 20\n",
+     "explanation": "For 8, the box 4, 7, 10, 20 gives 7 (1 away), 10 (2 away) and 4 (4 away). For 15, 10 and 20 are both 5 away, so the smaller 10 comes first. After 7 is taken out, near 7 5 asks for 5 numbers but only 3 are left: 4 and 10 are both 3 away, then 20."
+    },
+    {
+     "input": "5\ninsert -2000000000\ninsert 1500000000\ninsert 2000000000\nnear 1000000000 3\nnear -1999999999 2\n",
+     "expected": "1500000000 2000000000 -2000000000\n-2000000000 1500000000\n",
+     "explanation": "The gaps are huge: from 10^9 down to −2 · 10^9 is 3 · 10^9, more than a 32-bit int holds. Measured correctly, 1.5 · 10^9 is nearest to 10^9, then 2 · 10^9, then −2 · 10^9. For −1999999999, −2 · 10^9 is only 1 away."
+    },
+    {
+     "input": "7\nnear 0 2\ninsert 5\ninsert -5\nnear 0 4\nerase 100\nerase 5\nnear 0 1\n",
+     "expected": "NONE\n-5 5\n-5\n",
+     "explanation": "The empty box prints NONE. 5 and −5 are both 5 away from 0, so −5, the smaller, comes first, and asking for 4 prints only the 2 there are. Taking out 100 changes nothing; after 5 is taken out only −5 is left."
+    }
+   ]
+  },
+  {
+   "group": "minimal",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1\nnear 0 1\n",
+     "note": "1 line, empty box"
+    },
+    {
+     "input": "2\ninsert 0\nnear 0 1\n",
+     "note": "the asked number is in the box"
+    }
+   ]
+  },
+  {
+   "group": "boundary",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "4\ninsert -2000000000\ninsert 2000000000\nnear 0 2\nnear 1 2\n",
+     "note": "the 2 extremes; 0 is a tie, 1 is not"
+    },
+    {
+     "input": "3\ninsert 2000000000\nnear -2000000000 40000\nnear 2000000000 1\n",
+     "note": "the largest gap and the largest k"
+    }
+   ],
+   "gen": "gen",
+   "args": [
+    [
+     101,
+     40000,
+     "random"
+    ],
+    [
+     102,
+     40000,
+     "wide"
+    ],
+    [
+     103,
+     40000,
+     "bigk"
+    ]
+   ]
+  },
+  {
+   "group": "edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "5\ninsert 1\ninsert 2\ninsert 3\nnear -100 3\nnear 100 3\n",
+     "note": "x below everything, then above everything: only 1 side"
+    },
+    {
+     "input": "6\ninsert 4\ninsert 8\ninsert 12\nnear 6 3\nnear 10 3\nnear 8 3\n",
+     "note": "ties at every step"
+    },
+    {
+     "input": "6\ninsert 3\nerase 3\nerase 3\nnear 3 1\ninsert 3\nnear 3 2\n",
+     "note": "erase of a missing number, then the number comes back"
+    },
+    {
+     "input": "6\ninsert 7\ninsert 7\ninsert 7\nnear 7 3\nerase 7\nnear -7 1\n",
+     "note": "repeated inserts keep 1 copy"
+    },
+    {
+     "input": "7\ninsert 0\ninsert 100\ninsert 50\nerase 50\nnear 50 2\nnear 49 1\nnear 51 1\n",
+     "note": "the middle number is taken out: neighbours change"
+    },
+    {
+     "input": "8\ninsert 1\ninsert 2\ninsert 3\ninsert 10\ninsert 11\ninsert 12\nnear 6 6\nnear 7 4\n",
+     "note": "the walk alternates sides"
+    },
+    {
+     "input": "5\ninsert -2000000000\ninsert 1500000000\nnear 147483649 2\nnear 147483648 2\nnear -500000000 2\n",
+     "note": "distances just above and around 2^31"
+    },
+    {
+     "input": "6\ninsert -1\ninsert 1\ninsert -3\ninsert 3\nnear 0 4\nnear 0 40000\n",
+     "note": "symmetric ties, and k far above the size"
+    }
+   ]
+  },
+  {
+   "group": "random_small",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     1,
+     10,
+     "small"
+    ],
+    [
+     2,
+     30,
+     "small"
+    ],
+    [
+     3,
+     40,
+     "ties"
+    ],
+    [
+     4,
+     40,
+     "wide"
+    ],
+    [
+     5,
+     30,
+     "edges"
+    ],
+    [
+     6,
+     50,
+     "churn"
+    ],
+    [
+     7,
+     60,
+     "bigk"
+    ],
+    [
+     8,
+     50,
+     "random"
+    ],
+    [
+     9,
+     80,
+     "small"
+    ],
+    [
+     10,
+     100,
+     "ties"
+    ],
+    [
+     11,
+     120,
+     "edges"
+    ],
+    [
+     12,
+     150,
+     "bigk"
+    ]
+   ]
+  },
+  {
+   "group": "random_large",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     201,
+     40000,
+     "random"
+    ],
+    [
+     202,
+     40000,
+     "ties"
+    ],
+    [
+     203,
+     40000,
+     "bigk"
+    ],
+    [
+     204,
+     40000,
+     "churn"
+    ]
+   ]
+  },
+  {
+   "group": "anti",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     301,
+     40000,
+     "sortall"
+    ],
+    [
+     302,
+     40000,
+     "wide"
+    ],
+    [
+     303,
+     40000,
+     "edges"
+    ],
+    [
+     304,
+     30000,
+     "sortall"
+    ]
+   ]
+  },
+  {
+   "group": "output_edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "3\nnear 1 1\nnear -1 5\nnear 0 2\n",
+     "note": "every answer is NONE"
+    },
+    {
+     "input": "2\ninsert -2000000000\nnear 2000000000 3\n",
+     "note": "only the most negative number, asked from the far end"
+    }
+   ]
+  }
+ ],
+ "checker": {
+  "kind": "exact"
+ },
+ "limits": {
+  "time_ms": {
+   "c": 1000,
+   "cpp": 1000,
+   "java": 2000,
+   "python": 3000,
+   "javascript": 3000
+  },
+  "memory_mb": 256
+ },
+ "hints": [
+  "Put the box in sorted order and mark where x would go. The nearest number is just left or just right of that spot. After you take it, where can the 2nd nearest be?",
+  "Keep 2 pointers: the next unused number on the left and the next unused number on the right. Each step takes the nearer of the 2 and moves only that pointer. That is O(log n + k) per near line, from 1 lower_bound(x).",
+  "In C++ check l != begin() before *prev(l) and r != end() before *r; in Java lower() and higher() return null when a side runs out, so keep lo and hi as Integer and test them. Compare distances in 64 bits (a gap can be 4 · 10^9), and send a tie to the left, smaller number with <=."
+ ],
+ "approaches": [
+  {
+   "name": "brute",
+   "time": "O(q · n log n)",
+   "space": "O(n)",
+   "summary": "Keep the box in a hash set and, for every near line, sort all numbers by (distance, number) and print the first k. Correct, but 2 · 10^4 sorts of 2 · 10^4 numbers at the largest size."
+  },
+  {
+   "name": "optimal",
+   "time": "O(q log n + sum of k)",
+   "space": "O(n)",
+   "summary": "A sorted set (C++ set, Java TreeSet). From r = lower_bound(x) and l = r, repeat k times: take the nearer of *prev(l) and *r (the left one on a tie) and move that iterator, stopping when both sides run out. Distances in 64 bits."
+  }
+ ],
+ "editorial": {
+  "$file": "editorial.md"
+ },
+ "editorial_length": {
+  "form": "standard",
+  "target_words": 3500
+ },
+ "visuals": [
+  {
+   "id": "k-nearest-dry-run",
+   "kind": "dry-run",
+   "alt": "The first sample on a sorted list. With 4, 7, 10, 20 in the box, near 8 3 starts between 7 and 10 and takes 7, then 10, then 4. near 15 2 starts between 10 and 20 and takes the tie 10 first, then 20. After 7 is taken out, near 7 5 takes the tie 4, then 10, then 20, and stops because both sides have run out.",
+   "data": {
+    "schema": "parikshaa.visual/trace@1",
+    "input": {
+     "test": "samples-1"
+    },
+    "watch": [
+     "x",
+     "k",
+     "a",
+     "b",
+     "p",
+     "w",
+     "got",
+     "vals",
+     "out"
+    ],
+    "steps": {
+     "none": {
+      "caption": "The box is empty, so near {x} prints NONE.",
+      "focus": {
+       "layer": "printed",
+       "at": "len(out) - 1"
+      }
+     },
+     "pick": {
+      "caption": "near {x} {k}: take {w}, {abs(w - x)} away. The left pointer is now at {a} and the right one at {b}; {len(got)} taken so far.",
+      "focus": {
+       "layer": "vals",
+       "at": "p"
+      }
+     },
+     "line": {
+      "caption": "near {x} {k} is done: {len(got)} numbers printed, {out[-1]}.",
+      "focus": {
+       "layer": "printed",
+       "at": "len(out) - 1"
+      }
+     }
+    },
+    "end": {
+     "caption": "Printed {len(out)} lines, 1 per near line."
+    },
+    "view": [
+     {
+      "id": "vals",
+      "layer": "array",
+      "label": "the box, sorted",
+      "value": "vals",
+      "pointers": [
+       {
+        "name": "a",
+        "at": "a",
+        "tone": "pen"
+       },
+       {
+        "name": "b",
+        "at": "b",
+        "tone": "pen"
+       }
+      ]
+     },
+     {
+      "id": "vars",
+      "layer": "vars",
+      "names": [
+       "x",
+       "k",
+       "w",
+       "got"
+      ]
+     },
+     {
+      "id": "printed",
+      "layer": "output"
+     }
+    ],
+    "frames": {
+     "min": 5,
+     "max": 12,
+     "sample": "spread"
+    },
+    "code_sync": [
+     "cpp",
+     "java",
+     "python"
+    ]
+   }
+  }
+ ],
+ "revision_card": {
+  "front": "k numbers nearest to x in a set that changes, smaller first on a tie: where do you start, how do you walk, and the 3 traps?",
+  "back": "Start at r = lower_bound(x), l = r. Repeat k times: if l != begin() and (r == end() or x - *prev(l) <= *r - x) take *--l, else take *r++; stop when both sides run out. O(log n + k). Traps: distances in int when a gap can be 4 · 10^9, < instead of <= (a tie must go to the smaller, left number), and a side running out: prev(begin()) in C++, null from lower()/higher() unboxed in Java."
+ },
+ "related": [
+  "closest-value-queries",
+  "floor-price-lookup"
+ ],
+ "translations": {
+  "hi-Latn": {
+   "title": "Lucky draw ka dabba",
+   "statement": "Jaipur ke ek Diwali mele me Rehana ek lucky draw chalati hai. Log numbered tokens ek kaanch ke dabbe me daalte hain, aur kuch apne waapas nikaal lete hain; dabbe me kabhi 2 tokens par same number nahi hota, aur numbers negative aur bahut bade ho sakte hain. Beech beech me Rehana ek number `x` aur ek ginti `k` bolti hai: jin `k` tokens ke numbers `x` ke sabse paas hain wo chhote inaam jeette hain, sabse paas wala pehle, aur jab 2 tokens barabar paas hon to chhote number wala pehle aata hai.\n\n**`q` lines ko order me process karo: `insert v` token `v` dabbe me daalta hai (agar wo pehle se nahi hai), `erase v` use nikaalta hai (agar wo hai), aur `near x k` dabbe ke wo `k` numbers print karta hai jo `x` ke sabse paas hain, `|v − x|` se aur phir `v` se sorted, ya sab agar dabbe me `k` se kam hon, ya `NONE` agar wo khaali ho.**",
+   "input_format": "Pehli line me 1 integer `q`, lines ki ginti.\n\nAgli `q` lines me se har ek `insert v`, `erase v` ya `near x k` me se 1 hai.",
+   "output_format": "Har `near` line ke liye, order me, 1 line print karo: chune gaye numbers ek ek space se alag, sabse paas wala pehle, ya shabd `NONE` agar dabba khaali ho.",
+   "constraints": "- `1 ≤ q ≤ 4 · 10^4`\n- `−2 · 10^9 ≤ v, x ≤ 2 · 10^9`\n- `1 ≤ k ≤ 4 · 10^4`, aur saari `near` lines ke `k` ka jod zyada se zyada `7 · 10^4` hai\n- kam se kam 1 line `near` hai",
+   "statement_rules": {
+    "no_answer": "Khaali dabba shabd NONE print karta hai (capitals me).",
+    "multiple_answers": "Tie chhote number ko jaata hai, isliye har line ka order tay hai aur output unique hai.",
+    "output_when_empty": "Kam se kam 1 near line hai, isliye output kabhi khaali nahi."
+   },
+   "hints": [
+    "Dabbe ko sorted order me rakho aur mark karo ki x kahan jaata. Sabse paas wala number us jagah ke theek left ya theek right hai. Use lene ke baad 2nd sabse paas wala kahan ho sakta hai?",
+    "2 pointers rakho: left ka agla bina use hua number aur right ka agla bina use hua number. Har step un 2 me se paas wala leta hai aur sirf wahi pointer hilaata hai. Ye har near line ke liye 1 lower_bound(x) se O(log n + k) hai.",
+    "C++ me *prev(l) se pehle l != begin() aur *r se pehle r != end() check karo; Java me jab ek side khatam ho to lower() aur higher() null lautate hain, isliye lo aur hi ko Integer rakho aur unhe test karo. Distances 64 bits me compare karo (ek gap 4 · 10^9 ho sakta hai), aur <= se tie left wale, chhote number ko bhejo."
+   ],
+   "approaches": [
+    {
+     "name": "brute",
+     "summary": "Dabbe ko hash set me rakho aur har near line ke liye saare numbers (distance, number) se sort karke pehle k print karo. Sahi hai, par sabse bade size par 2 · 10^4 numbers ke 2 · 10^4 sorts."
+    },
+    {
+     "name": "optimal",
+     "summary": "Ek sorted set (C++ set, Java TreeSet). r = lower_bound(x) aur l = r se, k baar dohraao: *prev(l) aur *r me se paas wala lo (tie par left wala) aur wahi iterator hilaao, jab dono sides khatam ho jaayein to ruko. Distances 64 bits me."
+    }
+   ],
+   "editorial": {
+    "$file": "editorial.hg.md"
+   },
+   "test_plan": [
+    {
+     "group": "samples",
+     "tests": [
+      {
+       "explanation": "8 ke liye dabba 4, 7, 10, 20 deta hai 7 (1 door), 10 (2 door) aur 4 (4 door). 15 ke liye 10 aur 20 dono 5 door hain, to chhota 10 pehle aata hai. 7 nikalne ke baad near 7 5 5 numbers maangta hai par sirf 3 bache hain: 4 aur 10 dono 3 door, phir 20."
+      },
+      {
+       "explanation": "Gaps bahut bade hain: 10^9 se neeche −2 · 10^9 tak 3 · 10^9 hai, jo 32-bit int me nahi samata. Sahi naapne par 1.5 · 10^9 10^9 ke sabse paas hai, phir 2 · 10^9, phir −2 · 10^9. −1999999999 ke liye −2 · 10^9 sirf 1 door hai."
+      },
+      {
+       "explanation": "Khaali dabba NONE print karta hai. 5 aur −5 dono 0 se 5 door hain, to chhota −5 pehle aata hai, aur 4 maangne par sirf wahi 2 print hote hain jo hain. 100 nikaalne se kuch nahi badalta; 5 nikalne ke baad sirf −5 bachta hai."
+      }
+     ]
+    }
+   ],
+   "visuals": [
+    {
+     "id": "k-nearest-dry-run",
+     "alt": "Pehla sample ek sorted list par. Dabbe me 4, 7, 10, 20 ke saath near 8 3 7 aur 10 ke beech se shuru hota hai aur 7, phir 10, phir 4 leta hai. near 15 2 10 aur 20 ke beech se shuru hota hai aur tie me pehle 10, phir 20 leta hai. 7 nikalne ke baad near 7 5 tie me 4, phir 10, phir 20 leta hai, aur rukta hai kyunki dono sides khatam ho gayi.",
+     "data": {
+      "steps": {
+       "none": {
+        "caption": "Dabba khaali hai, isliye near {x} NONE print karta hai."
+       },
+       "pick": {
+        "caption": "near {x} {k}: {w} lo, {abs(w - x)} door. Left pointer ab {a} par hai aur right wala {b} par; ab tak {len(got)} liye."
+       },
+       "line": {
+        "caption": "near {x} {k} poora: {len(got)} numbers print hue, {out[-1]}."
+       }
+      },
+      "end": {
+       "caption": "{len(out)} lines print hui, har near line ki 1."
+      },
+      "view": [
+       {
+        "id": "vals",
+        "label": "dabba, sorted"
+       }
+      ]
+     }
+    }
+   ],
+   "revision_card": {
+    "front": "Badalte set me x ke sabse paas ke k numbers, tie par chhota pehle: kahan se shuru karte ho, kaise chalte ho, aur 3 jaal?",
+    "back": "r = lower_bound(x), l = r se shuru karo. k baar dohraao: agar l != begin() aur (r == end() ya x - *prev(l) <= *r - x) to *--l lo, warna *r++ lo; jab dono sides khatam hon to ruko. O(log n + k). Jaal: int me distances jab gap 4 · 10^9 ho sakta hai, <= ki jagah < (tie chhote, left number ko jaana chahiye), aur ek side ka khatam hona: C++ me prev(begin()), Java me lower()/higher() ka null unbox karna."
+   }
+  }
+ }
+}

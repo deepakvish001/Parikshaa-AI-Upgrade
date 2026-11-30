@@ -1,0 +1,1021 @@
+{
+  "schema": "parikshaa.content/lesson@1",
+  "slug": "constraints-to-algorithm",
+  "version": 1,
+  "title": "From constraints to an algorithm: the 10^8 rule",
+  "tier": "public",
+  "text_language": "en",
+  "course": "lang-cpp",
+  "difficulty": "easy",
+  "tags": {
+    "topics": [
+      "complexity",
+      "constraints"
+    ],
+    "patterns": [
+      "constraint-reading",
+      "estimate-operations",
+      "tle-debugging"
+    ],
+    "extra": [
+      "time-limit",
+      "memory-limit",
+      "fast-io",
+      "boxing",
+      "c++",
+      "java"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own lesson text, tables, counting programs, quiz and task on reading constraints and limits; the rule of thumb is common knowledge, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "How fast, how much memory: complexity",
+      "position": 200
+    }
+  ],
+  "est_minutes": 16,
+  "prerequisites": [
+    "time-complexity-big-o"
+  ],
+  "outcomes": [
+    "can estimate running time from an operation count at about 10^8 simple operations per second, and say why it is only a guide",
+    "can pick the right complexity for n up to 20, 10^3, 10^5 and 10^9 from the constraint table, using the sum of n over test cases",
+    "can read the time and memory limits together and estimate memory in MB",
+    "can fix a TLE in order: find the hot loop, reduce the complexity class, then cut constants",
+    "can explain the time limit differences between C++ and Java and how to write Java that does not need them"
+  ],
+  "sections": [
+    {
+      "kind": "why",
+      "heading": "Why this matters",
+      "body": {
+        "$file": "s01-why.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "How much work fits in 1 second",
+      "body": {
+        "$file": "s02-second.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst long long BUDGET = 100000000;     // about 10^8 simple operations per second\n\n// smallest k with 2^k >= n: the \"log n\" we use when counting\nlong long lg(long long n) {\n    long long k = 0;\n    while ((1LL << k) < n) k++;\n    return k;\n}\n\nvoid report(string what, long long ops) {\n    string verdict = ops <= BUDGET ? \"fits\" : ops <= 3 * BUDGET ? \"tight\" : \"too slow\";\n    cout << what << \": \" << ops << \" ops, about \" << ops / 100000 << \" ms -> \" << verdict << \"\\n\";\n}\n\nint main() {\n    long long n;\n    n = 100000;  report(\"n^2     at n = 100000\", n * n);\n    n = 100000;  report(\"n log n at n = 100000\", n * lg(n));\n    n = 1000000; report(\"n       at n = 1000000\", n);\n    n = 5000;    report(\"n^2     at n = 5000\", n * n);\n    n = 500;     report(\"n^3     at n = 500\", n * n * n);\n    n = 20;      report(\"2^n * n at n = 20\", (1LL << n) * n);\n    long long f = 1;\n    for (int i = 2; i <= 12; i++) f *= i;\n    report(\"n!      at n = 12\", f);\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "n^2     at n = 100000: 10000000000 ops, about 100000 ms -> too slow\nn log n at n = 100000: 1700000 ops, about 17 ms -> fits\nn       at n = 1000000: 1000000 ops, about 10 ms -> fits\nn^2     at n = 5000: 25000000 ops, about 250 ms -> fits\nn^3     at n = 500: 125000000 ops, about 1250 ms -> tight\n2^n * n at n = 20: 20971520 ops, about 209 ms -> fits\nn!      at n = 12: 479001600 ops, about 4790 ms -> too slow\n",
+          "caption": "Worked example 1: from an operation count to a verdict (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    static final long BUDGET = 100000000;   // about 10^8 simple operations per second\n\n    // smallest k with 2^k >= n: the \"log n\" we use when counting\n    static long lg(long n) {\n        long k = 0;\n        while ((1L << k) < n) k++;\n        return k;\n    }\n\n    static void report(String what, long ops) {\n        String verdict = ops <= BUDGET ? \"fits\" : ops <= 3 * BUDGET ? \"tight\" : \"too slow\";\n        System.out.println(what + \": \" + ops + \" ops, about \" + ops / 100000 + \" ms -> \" + verdict);\n    }\n\n    public static void main(String[] args) {\n        long n;\n        n = 100000;  report(\"n^2     at n = 100000\", n * n);\n        n = 100000;  report(\"n log n at n = 100000\", n * lg(n));\n        n = 1000000; report(\"n       at n = 1000000\", n);\n        n = 5000;    report(\"n^2     at n = 5000\", n * n);\n        n = 500;     report(\"n^3     at n = 500\", n * n * n);\n        n = 20;      report(\"2^n * n at n = 20\", (1L << n) * n);\n        long f = 1;\n        for (int i = 2; i <= 12; i++) f *= i;\n        report(\"n!      at n = 12\", f);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "n^2     at n = 100000: 10000000000 ops, about 100000 ms -> too slow\nn log n at n = 100000: 1700000 ops, about 17 ms -> fits\nn       at n = 1000000: 1000000 ops, about 10 ms -> fits\nn^2     at n = 5000: 25000000 ops, about 250 ms -> fits\nn^3     at n = 500: 125000000 ops, about 1250 ms -> tight\n2^n * n at n = 20: 20971520 ops, about 209 ms -> fits\nn!      at n = 12: 479001600 ops, about 4790 ms -> too slow\n",
+          "caption": "Worked example 1: from an operation count to a verdict (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "The constraint table",
+      "body": {
+        "$file": "s03-table.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst long long LIMIT = 100000000;              // the 10^8 budget\nconst long long CAP = 2000000000000000000LL;    // 2 * 10^18: \"huge\", and no overflow\n\nlong long mul(long long a, long long b) {       // a * b, but never above CAP\n    if (b != 0 && a > CAP / b) return CAP;\n    return a * b;\n}\n\nlong long lg(long long n) {                     // smallest k with 2^k >= n\n    long long k = 0;\n    while ((1LL << k) < n) k++;\n    return k;\n}\n\nlong long ops(int cls, long long n) {\n    long long p = 1;\n    switch (cls) {\n        case 0:                                         // n!\n            for (long long i = 2; i <= n && p <= LIMIT; i++) p = mul(p, i);\n            return p;\n        case 1: case 2:                                 // 2^n and 2^n * n\n            for (long long i = 0; i < n && p <= LIMIT; i++) p = mul(p, 2);\n            return cls == 1 ? p : mul(p, n);\n        case 3: return mul(mul(n, n), n);               // n^3\n        case 4: return mul(n, n);                       // n^2\n        case 5: return mul(n, lg(n));                   // n log n\n        default: return n;                              // n\n    }\n}\n\nint main() {\n    string names[] = {\"n!     \", \"2^n    \", \"2^n * n\", \"n^3    \", \"n^2    \", \"n log n\", \"n      \"};\n    for (int cls = 0; cls < 7; cls++) {\n        long long lo = 1, hi = 1000000000;      // ops(cls, lo) fits, ops(cls, hi) does not\n        while (hi - lo > 1) {\n            long long mid = (lo + hi) / 2;\n            if (ops(cls, mid) <= LIMIT) lo = mid; else hi = mid;\n        }\n        cout << names[cls] << \": largest n = \" << lo << \" (\" << ops(cls, lo)\n             << \" ops); n = \" << lo + 1 << \" needs \" << ops(cls, lo + 1) << \"\\n\";\n    }\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "n!     : largest n = 11 (39916800 ops); n = 12 needs 479001600\n2^n    : largest n = 26 (67108864 ops); n = 27 needs 134217728\n2^n * n: largest n = 22 (92274688 ops); n = 23 needs 192937984\nn^3    : largest n = 464 (99897344 ops); n = 465 needs 100544625\nn^2    : largest n = 10000 (100000000 ops); n = 10001 needs 100020001\nn log n: largest n = 4347826 (99999998 ops); n = 4347827 needs 100000021\nn      : largest n = 100000000 (100000000 ops); n = 100000001 needs 100000001\n",
+          "caption": "Worked example 2: the largest n each class allows (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    static final long LIMIT = 100000000;              // the 10^8 budget\n    static final long CAP = 2000000000000000000L;     // 2 * 10^18: \"huge\", and no overflow\n\n    static long mul(long a, long b) {                 // a * b, but never above CAP\n        if (b != 0 && a > CAP / b) return CAP;\n        return a * b;\n    }\n\n    static long lg(long n) {                          // smallest k with 2^k >= n\n        long k = 0;\n        while ((1L << k) < n) k++;\n        return k;\n    }\n\n    static long ops(int cls, long n) {\n        long p = 1;\n        switch (cls) {\n            case 0:                                         // n!\n                for (long i = 2; i <= n && p <= LIMIT; i++) p = mul(p, i);\n                return p;\n            case 1: case 2:                                 // 2^n and 2^n * n\n                for (long i = 0; i < n && p <= LIMIT; i++) p = mul(p, 2);\n                return cls == 1 ? p : mul(p, n);\n            case 3: return mul(mul(n, n), n);               // n^3\n            case 4: return mul(n, n);                       // n^2\n            case 5: return mul(n, lg(n));                   // n log n\n            default: return n;                              // n\n        }\n    }\n\n    public static void main(String[] args) {\n        String[] names = {\"n!     \", \"2^n    \", \"2^n * n\", \"n^3    \", \"n^2    \", \"n log n\", \"n      \"};\n        for (int cls = 0; cls < 7; cls++) {\n            long lo = 1, hi = 1000000000;           // ops(cls, lo) fits, ops(cls, hi) does not\n            while (hi - lo > 1) {\n                long mid = (lo + hi) / 2;\n                if (ops(cls, mid) <= LIMIT) lo = mid; else hi = mid;\n            }\n            System.out.println(names[cls] + \": largest n = \" + lo + \" (\" + ops(cls, lo)\n                + \" ops); n = \" + (lo + 1) + \" needs \" + ops(cls, lo + 1));\n        }\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "n!     : largest n = 11 (39916800 ops); n = 12 needs 479001600\n2^n    : largest n = 26 (67108864 ops); n = 27 needs 134217728\n2^n * n: largest n = 22 (92274688 ops); n = 23 needs 192937984\nn^3    : largest n = 464 (99897344 ops); n = 465 needs 100544625\nn^2    : largest n = 10000 (100000000 ops); n = 10001 needs 100020001\nn log n: largest n = 4347826 (99999998 ops); n = 4347827 needs 100000021\nn      : largest n = 100000000 (100000000 ops); n = 100000001 needs 100000001\n",
+          "caption": "Worked example 2: the largest n each class allows (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Fixing a TLE",
+      "body": {
+        "$file": "s04-tle.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "The language makes a difference",
+      "body": {
+        "$file": "s05-language.md"
+      }
+    },
+    {
+      "kind": "example",
+      "heading": "Worked examples (C++ and Java)",
+      "body": {
+        "$file": "s06-worked.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    const int n = 2000, q = 2000;\n    vector<long long> a(n);\n    for (int i = 0; i < n; i++) a[i] = (i * 37 + 11) % 100;\n    vector<int> L(q), R(q);\n    for (int k = 0; k < q; k++) {\n        L[k] = (k * 7919) % n;\n        R[k] = L[k] + (k * 31) % (n - L[k]);   // L[k] <= R[k] < n\n    }\n\n    long long slowSum = 0, slowOps = 0;      // slow: walk every range\n    for (int k = 0; k < q; k++)\n        for (int i = L[k]; i <= R[k]; i++) { slowSum += a[i]; slowOps++; }\n\n    long long fastSum = 0, fastOps = 0;      // fast: prefix sums, then O(1) per query\n    vector<long long> pre(n + 1, 0);\n    for (int i = 0; i < n; i++) { pre[i + 1] = pre[i] + a[i]; fastOps++; }\n    for (int k = 0; k < q; k++) { fastSum += pre[R[k] + 1] - pre[L[k]]; fastOps++; }\n\n    cout << \"slow: answer \" << slowSum << \", \" << slowOps << \" ops\\n\";\n    cout << \"fast: answer \" << fastSum << \", \" << fastOps << \" ops\\n\";\n    long long N = 200000;\n    cout << \"n = q = 200000, worst case: slow \" << N * N << \" ops, fast \" << N + N << \" ops\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "slow: answer 47050860, 950540 ops\nfast: answer 47050860, 4000 ops\nn = q = 200000, worst case: slow 40000000000 ops, fast 400000 ops\n",
+          "caption": "Worked example 3: range sums, slow and fast (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        final int n = 2000, q = 2000;\n        long[] a = new long[n];\n        for (int i = 0; i < n; i++) a[i] = (i * 37 + 11) % 100;\n        int[] L = new int[q], R = new int[q];\n        for (int k = 0; k < q; k++) {\n            L[k] = (k * 7919) % n;\n            R[k] = L[k] + (k * 31) % (n - L[k]);   // L[k] <= R[k] < n\n        }\n\n        long slowSum = 0, slowOps = 0;           // slow: walk every range\n        for (int k = 0; k < q; k++)\n            for (int i = L[k]; i <= R[k]; i++) { slowSum += a[i]; slowOps++; }\n\n        long fastSum = 0, fastOps = 0;           // fast: prefix sums, then O(1) per query\n        long[] pre = new long[n + 1];\n        for (int i = 0; i < n; i++) { pre[i + 1] = pre[i] + a[i]; fastOps++; }\n        for (int k = 0; k < q; k++) { fastSum += pre[R[k] + 1] - pre[L[k]]; fastOps++; }\n\n        System.out.println(\"slow: answer \" + slowSum + \", \" + slowOps + \" ops\");\n        System.out.println(\"fast: answer \" + fastSum + \", \" + fastOps + \" ops\");\n        long N = 200000;\n        System.out.println(\"n = q = 200000, worst case: slow \" + N * N + \" ops, fast \" + (N + N) + \" ops\");\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "slow: answer 47050860, 950540 ops\nfast: answer 47050860, 4000 ops\nn = q = 200000, worst case: slow 40000000000 ops, fast 400000 ops\n",
+          "caption": "Worked example 3: range sums, slow and fast (Java)"
+        },
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst long long BUDGET = 100000000;\nconst long long MAXN = 200000;           // the array is declared for the largest n\n\nlong long lg(long long n) {              // smallest k with 2^k >= n\n    long long k = 0;\n    while ((1LL << k) < n) k++;\n    return k;\n}\n\nvoid line(string what, long long ops) {\n    cout << \"  \" << what << \": \" << ops << (ops <= BUDGET ? \" fits\" : \" too slow\") << \"\\n\";\n}\n\nvoid scenario(long long t, long long n) {    // t test cases, each of size n\n    cout << \"t = \" << t << \", n = \" << n << \" (sum of n = \" << t * n << \")\\n\";\n    line(\"O(n^2) per test        \", t * n * n);\n    line(\"O(n log n) per test    \", t * n * lg(n));\n    line(\"clear all MAXN per test\", t * MAXN);\n    line(\"clear only n per test  \", t * n);\n}\n\nint main() {\n    scenario(1, 200000);\n    scenario(10000, 20);\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "t = 1, n = 200000 (sum of n = 200000)\n  O(n^2) per test        : 40000000000 too slow\n  O(n log n) per test    : 3600000 fits\n  clear all MAXN per test: 200000 fits\n  clear only n per test  : 200000 fits\nt = 10000, n = 20 (sum of n = 200000)\n  O(n^2) per test        : 4000000 fits\n  O(n log n) per test    : 1000000 fits\n  clear all MAXN per test: 2000000000 too slow\n  clear only n per test  : 200000 fits\n",
+          "caption": "Worked example 4: the sum of n over test cases (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    static final long BUDGET = 100000000;\n    static final long MAXN = 200000;         // the array is declared for the largest n\n\n    static long lg(long n) {                 // smallest k with 2^k >= n\n        long k = 0;\n        while ((1L << k) < n) k++;\n        return k;\n    }\n\n    static void line(String what, long ops) {\n        System.out.println(\"  \" + what + \": \" + ops + (ops <= BUDGET ? \" fits\" : \" too slow\"));\n    }\n\n    static void scenario(long t, long n) {   // t test cases, each of size n\n        System.out.println(\"t = \" + t + \", n = \" + n + \" (sum of n = \" + t * n + \")\");\n        line(\"O(n^2) per test        \", t * n * n);\n        line(\"O(n log n) per test    \", t * n * lg(n));\n        line(\"clear all MAXN per test\", t * MAXN);\n        line(\"clear only n per test  \", t * n);\n    }\n\n    public static void main(String[] args) {\n        scenario(1, 200000);\n        scenario(10000, 20);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "t = 1, n = 200000 (sum of n = 200000)\n  O(n^2) per test        : 40000000000 too slow\n  O(n log n) per test    : 3600000 fits\n  clear all MAXN per test: 200000 fits\n  clear only n per test  : 200000 fits\nt = 10000, n = 20 (sum of n = 200000)\n  O(n^2) per test        : 4000000 fits\n  O(n log n) per test    : 1000000 fits\n  clear all MAXN per test: 2000000000 too slow\n  clear only n per test  : 200000 fits\n",
+          "caption": "Worked example 4: the sum of n over test cases (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "heading": "Dry run: step by step",
+      "body": {
+        "$file": "s07-dryrun.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long n = 200000;\n    long long limit[] = {11, 25, 500, 5000, 1000000, 100000000, 1000000000000000000LL};\n    string aim[] = {\"O(n!)\", \"O(2^n)\", \"O(n^3)\", \"O(n^2)\", \"O(n log n)\", \"O(n)\", \"O(log n) or O(1)\"};\n    cout << \"n = \" << n << \"\\n\";\n    for (int row = 0; row < 7; row++) {\n        if (n <= limit[row]) {\n            cout << \"n <= \" << limit[row] << \"? yes -> aim for \" << aim[row] << \"\\n\";\n            break;\n        }\n        cout << \"n <= \" << limit[row] << \"? no\\n\";\n    }\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "n = 200000\nn <= 11? no\nn <= 25? no\nn <= 500? no\nn <= 5000? no\nn <= 1000000? yes -> aim for O(n log n)\n",
+          "caption": "Walking the constraint table for n = 200000 (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        long n = 200000;\n        long[] limit = {11, 25, 500, 5000, 1000000, 100000000, 1000000000000000000L};\n        String[] aim = {\"O(n!)\", \"O(2^n)\", \"O(n^3)\", \"O(n^2)\", \"O(n log n)\", \"O(n)\", \"O(log n) or O(1)\"};\n        System.out.println(\"n = \" + n);\n        for (int row = 0; row < 7; row++) {\n            if (n <= limit[row]) {\n                System.out.println(\"n <= \" + limit[row] + \"? yes -> aim for \" + aim[row]);\n                break;\n            }\n            System.out.println(\"n <= \" + limit[row] + \"? no\");\n        }\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "n = 200000\nn <= 11? no\nn <= 25? no\nn <= 500? no\nn <= 5000? no\nn <= 1000000? yes -> aim for O(n log n)\n",
+          "caption": "Walking the constraint table for n = 200000 (Java)"
+        }
+      ],
+      "visual": {
+        "id": "constraint-table-dry-run",
+        "kind": "dry-run",
+        "alt": "The constraint table walked for n = 200000. The checks against 11, 25, 500 and 5000 say no; the check against 1000000 says yes, so the program prints aim for O(n log n) and stops.",
+        "data": {
+          "schema": "parikshaa.visual/frames@1",
+          "layers": [
+            {
+              "id": "vars",
+              "layer": "vars",
+              "label": "variables"
+            },
+            {
+              "id": "out",
+              "layer": "output",
+              "label": "printed"
+            }
+          ],
+          "frames": [
+            {
+              "step": "start",
+              "caption": "Before the loop the program prints n. The first check will be row = 0, whose limit is 11.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 200000
+                    },
+                    {
+                      "name": "row",
+                      "v": 0
+                    },
+                    {
+                      "name": "limit",
+                      "v": 11
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "n = 200000"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "row = 0",
+              "caption": "row = 0: is 200000 ≤ 11? No, n is bigger, so this complexity is too slow. Go to the next row.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 200000
+                    },
+                    {
+                      "name": "row",
+                      "v": 0
+                    },
+                    {
+                      "name": "limit",
+                      "v": 11
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "n = 200000",
+                    "n <= 11? no"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "row = 1",
+              "caption": "row = 1: is 200000 ≤ 25? No, n is bigger, so this complexity is too slow. Go to the next row.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 200000
+                    },
+                    {
+                      "name": "row",
+                      "v": 1
+                    },
+                    {
+                      "name": "limit",
+                      "v": 25
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "n = 200000",
+                    "n <= 11? no",
+                    "n <= 25? no"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "row = 2",
+              "caption": "row = 2: is 200000 ≤ 500? No, n is bigger, so this complexity is too slow. Go to the next row.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 200000
+                    },
+                    {
+                      "name": "row",
+                      "v": 2
+                    },
+                    {
+                      "name": "limit",
+                      "v": 500
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "n = 200000",
+                    "n <= 11? no",
+                    "n <= 25? no",
+                    "n <= 500? no"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "row = 3",
+              "caption": "row = 3: is 200000 ≤ 5000? No, n is bigger, so this complexity is too slow. Go to the next row.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 200000
+                    },
+                    {
+                      "name": "row",
+                      "v": 3
+                    },
+                    {
+                      "name": "limit",
+                      "v": 5000
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "n = 200000",
+                    "n <= 11? no",
+                    "n <= 25? no",
+                    "n <= 500? no",
+                    "n <= 5000? no"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "row = 4",
+              "caption": "row = 4: 200000 ≤ 1000000, yes. So aim for O(n log n), and break: the later rows only allow faster algorithms.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 200000
+                    },
+                    {
+                      "name": "row",
+                      "v": 4
+                    },
+                    {
+                      "name": "limit",
+                      "v": 1000000
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "n = 200000",
+                    "n <= 11? no",
+                    "n <= 25? no",
+                    "n <= 500? no",
+                    "n <= 5000? no",
+                    "n <= 1000000? yes -> aim for O(n log n)"
+                  ]
+                }
+              }
+            }
+          ],
+          "check": {
+            "code": "6/0"
+          }
+        }
+      }
+    },
+    {
+      "kind": "note",
+      "heading": "Try it yourself (hands-on)",
+      "body": {
+        "$file": "s08-handson.md"
+      }
+    },
+    {
+      "kind": "note",
+      "heading": "C++ and Java: what is different",
+      "body": {
+        "$file": "s09-cpp-java.md"
+      }
+    },
+    {
+      "kind": "misconception",
+      "heading": "Common mistakes and misconceptions",
+      "body": {
+        "$file": "s10-mistakes.md"
+      }
+    },
+    {
+      "kind": "interview",
+      "heading": "How it shows up in interviews and contests",
+      "body": {
+        "$file": "s11-interview.md"
+      },
+      "qa": [
+        {
+          "q": "The interviewer says n can be up to 10^5. Your first idea checks every pair. What do you say?",
+          "a": "Every pair is about n²/2 = 5 · 10^9 checks, far over the budget of about 10^8 per second. So I say it is too slow and look for O(n log n) or O(n): sorting with 2 pointers, binary search, or a hash set."
+        },
+        {
+          "q": "Why is 10^8 operations per second only a rough guide?",
+          "a": "Because Big-O hides constant factors. The real speed depends on what each step does, on memory access, on I/O, on the language and on the machine. It can be off by 5 or 10 times either way."
+        },
+        {
+          "q": "Your O(n log n) solution for n = 2 · 10^5 gets TLE. What do you check?",
+          "a": "At this n, O(n log n) is only about 3.6 · 10^6 steps, so something else is wrong. A hidden copy, or clearing a full array in every test, can make it O(n²) or t · MAXN. Then slow I/O (`endl`, `Scanner`), or a `map` or boxed `Integer` in the hot loop."
+        },
+        {
+          "q": "A problem says n ≤ 20. What does that tell you?",
+          "a": "It points to an exponential solution. 2^20 is about 10^6, and even 2^n · n is about 2 · 10^7, well inside the budget. So I try every subset, or a bitmask DP."
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "heading": "Summary and revision card",
+      "body": {
+        "$file": "s12-summary.md"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "At about 10^8 simple operations per second, how long does an O(n²) solution take for n = 10^5?",
+      "options": [
+        "about 0.001 seconds",
+        "about 1 second",
+        "about 100 seconds",
+        "about 10^5 seconds"
+      ],
+      "correct": 2,
+      "explanation": "n² = 10^10, and 10^10 / 10^8 = 100 seconds. 1 second would need only 10^8 operations, for example O(n log n). 0.001 seconds is the time for 10^5 steps, which is O(n), and 10^5 seconds mixes up n with the time."
+    },
+    {
+      "stem": "The constraints say n ≤ 20. Which complexity is this most likely hinting at?",
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(2^n · n)",
+        "O(n!)"
+      ],
+      "correct": 2,
+      "explanation": "2^20 · 20 is about 2 · 10^7, well within 10^8, and n ≤ 20 is the classic sign of subsets or a bitmask DP. O(n!) is far too slow: 20! is about 2.4 · 10^18. O(log n) and O(n) would also run, but nobody sets n this small for a linear problem."
+    },
+    {
+      "stem": "n ≤ 2 · 10^5 and the time limit is 1 second. Which is the slowest complexity that safely passes?",
+      "options": [
+        "O(n³)",
+        "O(n²)",
+        "O(n log n)",
+        "O(2^n)"
+      ],
+      "correct": 2,
+      "explanation": "n log n is about 2 · 10^5 · 18 = 3.6 · 10^6, far below 10^8. n² is 4 · 10^10, 400 times over the budget, and n³ and 2^n are much worse."
+    },
+    {
+      "stem": "n ≤ 10^18. What kind of solution is expected?",
+      "options": [
+        "O(n) with fast I/O",
+        "O(√n)",
+        "O(log n) or O(1)",
+        "O(n log n)"
+      ],
+      "correct": 2,
+      "explanation": "Even 1 step per value of n would be 10^18 steps. √n is 10^9, still 10 times over the budget, and O(n log n) is worse than O(n). Only a formula, or a loop that halves n (about 60 steps), fits."
+    },
+    {
+      "stem": "There are t ≤ 10^4 test cases and the sum of n is at most 2 · 10^5. You clear a global array of size 2 · 10^5 at the start of every test. What happens?",
+      "options": [
+        "Nothing: the sum of n is small",
+        "Up to 2 · 10^9 steps of clearing, likely TLE",
+        "A compile error",
+        "Memory Limit Exceeded"
+      ],
+      "correct": 1,
+      "explanation": "The clear costs 2 · 10^5 per test whatever n is, so 10^4 tests cost 2 · 10^9. The sum of n rule only bounds work that depends on n. Memory is fine, because the array exists once, and the code compiles. Clear only the first n cells."
+    },
+    {
+      "stem": "Your solution gets TLE. What should you look at first?",
+      "options": [
+        "Change every `int` to `short`",
+        "The hot loop: how many times it runs at the largest n, and whether a better complexity class exists",
+        "Add compiler pragmas and resubmit",
+        "Delete the comments"
+      ],
+      "correct": 1,
+      "explanation": "If the count is far over 10^8, only a better algorithm helps. Smaller types and pragmas change only constants, if anything. Comments are not even part of the compiled program."
+    },
+    {
+      "stem": "The memory limit is 256 MB and n ≤ 10^4. Is a full n × n table of `int` OK?",
+      "options": [
+        "Yes, it is 40 MB",
+        "Yes, it is 4 MB",
+        "No, it is 400 MB",
+        "No, it is 4 GB"
+      ],
+      "correct": 2,
+      "explanation": "10^4 · 10^4 = 10^8 cells of 4 bytes each is 4 · 10^8 bytes = 400 MB. 40 MB is a table of 10^7 cells, 4 MB is 10^6 cells, and 4 GB would be 10 times too much."
+    },
+    {
+      "stem": "Your Java solution passes on our judge, which gives Java 2× the time limit, but it takes 1.6 times the C++ limit. What is the risk on Codeforces?",
+      "options": [
+        "None: Java always gets 2×",
+        "TLE, because there Java often gets the same limit as C++",
+        "Memory Limit Exceeded",
+        "Wrong Answer"
+      ],
+      "correct": 1,
+      "explanation": "On Codeforces and at ICPC Java usually gets the same limit, so 1.6 times is over it. The fix is faster Java: `int[]` instead of `Integer` lists, and fast I/O. Running time does not change the memory used or the answer."
+    }
+  ],
+  "hands_on": [
+    {
+      "id": "fastest-class-that-fits-cpp",
+      "title": "The fastest-growing class that fits (C++)",
+      "task": {
+        "$file": "s08-handson-task.md"
+      },
+      "lang": "cpp",
+      "starter": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long n;\n    cin >> n;\n    // TODO: check n!, 2^n, n^3, n^2, n log n, n in this order and print the first that is <= 10^8\n    // (careful: n can be 10^18, so n * n overflows; check n is small enough first)\n    cout << \"log n\\n\";\n    return 0;\n}\n",
+      "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst long long LIMIT = 100000000;\n\nlong long lg(long long n) {              // L(n): smallest k >= 0 with 2^k >= n\n    long long k = 0;\n    while ((1LL << k) < n) k++;\n    return k;\n}\n\nint main() {\n    long long n;\n    cin >> n;\n    long long f = 1;                     // n!, stopping as soon as it passes LIMIT\n    for (long long i = 2; i <= n && f <= LIMIT; i++) f *= i;\n    // check from the fastest-growing class down; guard each product before computing it\n    if (f <= LIMIT) cout << \"n!\\n\";\n    else if (n <= 62 && (1LL << n) <= LIMIT) cout << \"2^n\\n\";\n    else if (n <= 1000 && n * n * n <= LIMIT) cout << \"n^3\\n\";\n    else if (n <= 100000 && n * n <= LIMIT) cout << \"n^2\\n\";\n    else if (n <= LIMIT && n * lg(n) <= LIMIT) cout << \"n log n\\n\";\n    else if (n <= LIMIT) cout << \"n\\n\";\n    else cout << \"log n\\n\";\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "visible-1",
+          "input": "10\n",
+          "expected": "n!\n",
+          "hidden": false
+        },
+        {
+          "id": "visible-2",
+          "input": "200000\n",
+          "expected": "n log n\n",
+          "hidden": false
+        },
+        {
+          "id": "hidden-1",
+          "input": "1\n",
+          "expected": "n!\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-2",
+          "input": "12\n",
+          "expected": "2^n\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-3",
+          "input": "26\n",
+          "expected": "2^n\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-4",
+          "input": "27\n",
+          "expected": "n^3\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-5",
+          "input": "464\n",
+          "expected": "n^3\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-6",
+          "input": "465\n",
+          "expected": "n^2\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-7",
+          "input": "10000\n",
+          "expected": "n^2\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-8",
+          "input": "10001\n",
+          "expected": "n log n\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-9",
+          "input": "4347826\n",
+          "expected": "n log n\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-10",
+          "input": "4347827\n",
+          "expected": "n\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-11",
+          "input": "100000000\n",
+          "expected": "n\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-12",
+          "input": "100000001\n",
+          "expected": "log n\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-13",
+          "input": "1000000000000000000\n",
+          "expected": "log n\n",
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "fastest-class-that-fits-java",
+      "title": "The fastest-growing class that fits (Java)",
+      "task": {
+        "$file": "s08-handson-task.md"
+      },
+      "lang": "java",
+      "starter": "import java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        long n = Long.parseLong(br.readLine().trim());\n        // TODO: check n!, 2^n, n^3, n^2, n log n, n in this order and print the first that is <= 10^8\n        // (careful: n can be 10^18, so n * n overflows; check n is small enough first)\n        System.out.println(\"log n\");\n    }\n}\n",
+      "solution": "import java.io.*;\n\npublic class Main {\n    static final long LIMIT = 100000000;\n\n    static long lg(long n) {                 // L(n): smallest k >= 0 with 2^k >= n\n        long k = 0;\n        while ((1L << k) < n) k++;\n        return k;\n    }\n\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        long n = Long.parseLong(br.readLine().trim());\n        long f = 1;                          // n!, stopping as soon as it passes LIMIT\n        for (long i = 2; i <= n && f <= LIMIT; i++) f *= i;\n        // check from the fastest-growing class down; guard each product before computing it\n        if (f <= LIMIT) System.out.println(\"n!\");\n        else if (n <= 62 && (1L << n) <= LIMIT) System.out.println(\"2^n\");\n        else if (n <= 1000 && n * n * n <= LIMIT) System.out.println(\"n^3\");\n        else if (n <= 100000 && n * n <= LIMIT) System.out.println(\"n^2\");\n        else if (n <= LIMIT && n * lg(n) <= LIMIT) System.out.println(\"n log n\");\n        else if (n <= LIMIT) System.out.println(\"n\");\n        else System.out.println(\"log n\");\n    }\n}\n",
+      "tests": [
+        {
+          "id": "visible-1",
+          "input": "10\n",
+          "expected": "n!\n",
+          "hidden": false
+        },
+        {
+          "id": "visible-2",
+          "input": "200000\n",
+          "expected": "n log n\n",
+          "hidden": false
+        },
+        {
+          "id": "hidden-1",
+          "input": "1\n",
+          "expected": "n!\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-2",
+          "input": "12\n",
+          "expected": "2^n\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-3",
+          "input": "26\n",
+          "expected": "2^n\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-4",
+          "input": "27\n",
+          "expected": "n^3\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-5",
+          "input": "464\n",
+          "expected": "n^3\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-6",
+          "input": "465\n",
+          "expected": "n^2\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-7",
+          "input": "10000\n",
+          "expected": "n^2\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-8",
+          "input": "10001\n",
+          "expected": "n log n\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-9",
+          "input": "4347826\n",
+          "expected": "n log n\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-10",
+          "input": "4347827\n",
+          "expected": "n\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-11",
+          "input": "100000000\n",
+          "expected": "n\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-12",
+          "input": "100000001\n",
+          "expected": "log n\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-13",
+          "input": "1000000000000000000\n",
+          "expected": "log n\n",
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "revision_card": {
+    "front": "Constraints to algorithm: the speed rule, the n table, the sum of n, memory, and what to do on TLE?",
+    "back": "About 10^8 simple operations per second, a guide only. n ≤ 11: n!; n ≤ 25: 2^n; n ≤ 500: n³; n ≤ 5000: n²; n ≤ 10^6: n log n; n ≤ 10^8: n; n ≤ 10^18: log n or O(1). Sum of n bounds the total, but a full clear per test does not shrink. 10^6 int = 4 MB. TLE: hot loop, then class, then constants. Java: 2× here, often 1× elsewhere."
+  },
+  "next": [
+    "memory-stack-and-heap"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Constraints se algorithm tak: 10^8 ka niyam",
+      "outcomes": [
+        "lagbhag 10^8 simple operations per second ke hisaab se operations ki ginti se time ka andaaza laga sakta hai, aur bata sakta hai ki ye sirf guide kyun hai",
+        "constraint table se 20, 10^3, 10^5 aur 10^9 tak ke n ke liye sahi complexity chun sakta hai, test cases par n ke jod ke saath",
+        "time aur memory limit ko saath me padh sakta hai aur memory ka MB me andaaza laga sakta hai",
+        "TLE ko kram se theek kar sakta hai: hot loop dhoondho, complexity class ghatao, phir constants kaato",
+        "C++ aur Java ki time limit ka farq samjha sakta hai aur aisa Java likh sakta hai jise uski zaroorat na pade"
+      ],
+      "sections": [
+        {
+          "heading": "Kyun zaroori hai",
+          "body": {
+            "$file": "s01-why.hg.md"
+          }
+        },
+        {
+          "heading": "Ek second me kitna kaam",
+          "body": {
+            "$file": "s02-second.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 1: operations ki ginti se faisle tak (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 1: operations ki ginti se faisle tak (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Constraint table",
+          "body": {
+            "$file": "s03-table.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 2: har class kitna bada n chalne deti hai (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 2: har class kitna bada n chalne deti hai (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "TLE ka ilaaj",
+          "body": {
+            "$file": "s04-tle.hg.md"
+          }
+        },
+        {
+          "heading": "Bhasha ka farq",
+          "body": {
+            "$file": "s05-language.hg.md"
+          }
+        },
+        {
+          "heading": "Hal kiye udaharan (C++ aur Java)",
+          "body": {
+            "$file": "s06-worked.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 3: range sums, dheema aur tez (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 3: range sums, dheema aur tez (Java)"
+            },
+            {
+              "caption": "Hal kiya udaharan 4: test cases par n ka jod (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 4: test cases par n ka jod (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Dry run: kadam-kadam (visual)",
+          "body": {
+            "$file": "s07-dryrun.hg.md"
+          },
+          "code": [
+            {
+              "caption": "n = 200000 ke liye constraint table par chalna (C++)"
+            },
+            {
+              "caption": "n = 200000 ke liye constraint table par chalna (Java)"
+            }
+          ],
+          "visual": {
+            "alt": "n = 200000 ke liye constraint table par chalna. 11, 25, 500 aur 5000 wale checks nahi kehte hain; 1000000 wala check haan kehta hai, to program O(n log n) ka nishana print karke ruk jaata hai.",
+            "data": {
+              "layers": [
+                {
+                  "id": "vars",
+                  "label": "variables"
+                },
+                {
+                  "id": "out",
+                  "label": "chhapa hua"
+                }
+              ],
+              "frames": [
+                {
+                  "caption": "Loop se pehle program n print karta hai. Pehla check row = 0 hoga, jiski limit 11 hai."
+                },
+                {
+                  "caption": "row = 0: kya 200000 ≤ 11? Nahi, n bada hai, to ye complexity bahut dheemi hai. Agli row par jao."
+                },
+                {
+                  "caption": "row = 1: kya 200000 ≤ 25? Nahi, n bada hai, to ye complexity bahut dheemi hai. Agli row par jao."
+                },
+                {
+                  "caption": "row = 2: kya 200000 ≤ 500? Nahi, n bada hai, to ye complexity bahut dheemi hai. Agli row par jao."
+                },
+                {
+                  "caption": "row = 3: kya 200000 ≤ 5000? Nahi, n bada hai, to ye complexity bahut dheemi hai. Agli row par jao."
+                },
+                {
+                  "caption": "row = 4: 200000 ≤ 1000000, haan. To O(n log n) ka nishana rakho, aur break: baad ki rows sirf tez algorithms ki ijaazat deti hain."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "heading": "Khud karo (hands-on)",
+          "body": {
+            "$file": "s08-handson.hg.md"
+          }
+        },
+        {
+          "heading": "C++ aur Java: kya alag hai",
+          "body": {
+            "$file": "s09-cpp-java.hg.md"
+          }
+        },
+        {
+          "heading": "Aam galtiyan aur galat-fehmiyan",
+          "body": {
+            "$file": "s10-mistakes.hg.md"
+          }
+        },
+        {
+          "heading": "Interview aur contest me kaise aata hai",
+          "body": {
+            "$file": "s11-interview.hg.md"
+          },
+          "qa": [
+            {
+              "q": "Interviewer kehta hai n 10^5 tak ho sakta hai. Tumhara pehla idea har pair check karta hai. Tum kya kahoge?",
+              "a": "Har pair matlab lagbhag n²/2 = 5 · 10^9 checks, lagbhag 10^8 per second ke budget se bahut upar. To main kahunga ki ye bahut dheema hai aur O(n log n) ya O(n) dhoondhunga: sorting ke saath 2 pointers, binary search, ya hash set."
+            },
+            {
+              "q": "10^8 operations per second sirf moti guide kyun hai?",
+              "a": "Kyunki Big-O constant factors chhupa leta hai. Asli speed is par nirbhar hai ki har step kya karta hai, memory access, I/O, bhasha aur machine. Ye kisi bhi taraf 5 ya 10 guna tak alag ho sakti hai."
+            },
+            {
+              "q": "n = 2 · 10^5 ke liye tumhare O(n log n) solution ko TLE milta hai. Kya check karoge?",
+              "a": "Is n par O(n log n) sirf lagbhag 3.6 · 10^6 steps hai, to kuch aur galat hai. Chhupi copy, ya har test me poora array saaf karna, use O(n²) ya t · MAXN bana sakta hai. Phir dheema I/O (`endl`, `Scanner`), ya hot loop me `map` ya boxed `Integer`."
+            },
+            {
+              "q": "Problem kehti hai n ≤ 20. Isse kya pata chalta hai?",
+              "a": "Ye exponential solution ki taraf ishaara hai. 2^20 lagbhag 10^6 hai, aur 2^n · n bhi lagbhag 2 · 10^7 hai, budget ke kaafi andar. To main har subset aazmaunga, ya bitmask DP."
+            }
+          ]
+        },
+        {
+          "heading": "Saar aur revision card",
+          "body": {
+            "$file": "s12-summary.hg.md"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "stem": "Lagbhag 10^8 simple operations per second par n = 10^5 ke liye O(n²) solution kitna time leta hai?",
+          "options": [
+            "lagbhag 0.001 second",
+            "lagbhag 1 second",
+            "lagbhag 100 second",
+            "lagbhag 10^5 second"
+          ],
+          "explanation": "n² = 10^10, aur 10^10 / 10^8 = 100 second. 1 second ko sirf 10^8 operations chahiye, jaise O(n log n). 0.001 second 10^5 steps ka time hai, jo O(n) hai, aur 10^5 second n ko time se mila deta hai."
+        },
+        {
+          "stem": "Constraints kehti hain n ≤ 20. Ye sabse zyada kis complexity ki taraf ishaara hai?",
+          "options": [
+            "O(log n)",
+            "O(n)",
+            "O(2^n · n)",
+            "O(n!)"
+          ],
+          "explanation": "2^20 · 20 lagbhag 2 · 10^7 hai, 10^8 ke kaafi andar, aur n ≤ 20 subsets ya bitmask DP ka pakka nishaan hai. O(n!) bahut dheema hai: 20! lagbhag 2.4 · 10^18 hai. O(log n) aur O(n) bhi chalenge, par linear problem ke liye koi itna chhota n nahi deta."
+        },
+        {
+          "stem": "n ≤ 2 · 10^5 aur time limit 1 second hai. Sabse dheemi kaunsi complexity safe pass hogi?",
+          "options": [
+            "O(n³)",
+            "O(n²)",
+            "O(n log n)",
+            "O(2^n)"
+          ],
+          "explanation": "n log n lagbhag 2 · 10^5 · 18 = 3.6 · 10^6 hai, 10^8 se bahut neeche. n² 4 · 10^10 hai, budget se 400 guna upar, aur n³ aur 2^n usse bhi bahut bure hain."
+        },
+        {
+          "stem": "n ≤ 10^18. Kis tarah ka solution chahiye?",
+          "options": [
+            "fast I/O ke saath O(n)",
+            "O(√n)",
+            "O(log n) ya O(1)",
+            "O(n log n)"
+          ],
+          "explanation": "n ki har value par 1 step bhi 10^18 steps hoga. √n 10^9 hai, phir bhi budget se 10 guna upar, aur O(n log n) O(n) se bhi bura hai. Sirf formula, ya n ko aadha karne wala loop (lagbhag 60 steps), fit hota hai."
+        },
+        {
+          "stem": "t ≤ 10^4 test cases hain aur n ka jod zyada se zyada 2 · 10^5 hai. Tum har test ke shuru me 2 · 10^5 size ka global array saaf karte ho. Kya hoga?",
+          "options": [
+            "Kuch nahi: n ka jod chhota hai",
+            "Saaf karne ke 2 · 10^9 tak steps, shayad TLE",
+            "Compile error",
+            "Memory Limit Exceeded"
+          ],
+          "explanation": "Saaf karna har test me 2 · 10^5 ka hai, n kuch bhi ho, to 10^4 tests ka kharch 2 · 10^9. n ke jod wala niyam sirf us kaam ko baandhta hai jo n par nirbhar hai. Memory theek hai, kyunki array ek hi baar bana hai, aur code compile hota hai. Sirf pehle n cells saaf karo."
+        },
+        {
+          "stem": "Tumhare solution ko TLE milta hai. Sabse pehle kya dekhna chahiye?",
+          "options": [
+            "Har `int` ko `short` me badlo",
+            "Hot loop: sabse bade n par wo kitni baar chalta hai, aur kya behtar complexity class hai",
+            "Compiler pragmas jodo aur dobara submit karo",
+            "Comments mita do"
+          ],
+          "explanation": "Agar ginti 10^8 se bahut upar hai, to sirf behtar algorithm madad karta hai. Chhote types aur pragmas zyada se zyada constants badalte hain. Comments to compiled program ka hissa hi nahi hote."
+        },
+        {
+          "stem": "Memory limit 256 MB hai aur n ≤ 10^4. Kya `int` ki poori n × n table theek hai?",
+          "options": [
+            "Haan, ye 40 MB hai",
+            "Haan, ye 4 MB hai",
+            "Nahi, ye 400 MB hai",
+            "Nahi, ye 4 GB hai"
+          ],
+          "explanation": "10^4 · 10^4 = 10^8 cells, har ek 4 bytes, matlab 4 · 10^8 bytes = 400 MB. 40 MB 10^7 cells ki table hai, 4 MB 10^6 cells ki, aur 4 GB 10 guna zyada hota."
+        },
+        {
+          "stem": "Tumhara Java solution hamare judge par pass hota hai, jo Java ko 2× time limit deta hai, par wo C++ limit ka 1.6 guna time leta hai. Codeforces par kya khatra hai?",
+          "options": [
+            "Koi nahi: Java ko hamesha 2× milta hai",
+            "TLE, kyunki wahan Java ko aksar C++ jitni hi limit milti hai",
+            "Memory Limit Exceeded",
+            "Wrong Answer"
+          ],
+          "explanation": "Codeforces aur ICPC par Java ko aksar same limit milti hai, to 1.6 guna usse upar hai. Ilaaj tez Java hai: `Integer` lists ki jagah `int[]`, aur fast I/O. Chalne ka time na memory badalta hai na jawab."
+        }
+      ],
+      "hands_on": [
+        {
+          "id": "fastest-class-that-fits-cpp",
+          "title": "Sabse tez badhne wali class jo fit ho (C++)",
+          "task": {
+            "$file": "s08-handson-task.hg.md"
+          }
+        },
+        {
+          "id": "fastest-class-that-fits-java",
+          "title": "Sabse tez badhne wali class jo fit ho (Java)",
+          "task": {
+            "$file": "s08-handson-task.hg.md"
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Constraints se algorithm: speed ka niyam, n ki table, n ka jod, memory, aur TLE par kya karein?",
+        "back": "Lagbhag 10^8 simple operations per second, sirf guide. n ≤ 11: n!; n ≤ 25: 2^n; n ≤ 500: n³; n ≤ 5000: n²; n ≤ 10^6: n log n; n ≤ 10^8: n; n ≤ 10^18: log n ya O(1). n ka jod kul kaam baandhta hai, par har test me poora clear chhota nahi hota. 10^6 int = 4 MB. TLE: hot loop, phir class, phir constants. Java: yahan 2×, baaki jagah aksar 1×."
+      }
+    }
+  }
+}

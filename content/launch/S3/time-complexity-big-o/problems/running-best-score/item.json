@@ -1,0 +1,218 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "running-best-score",
+  "version": 1,
+  "title": "Running best score",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "complexity"], "patterns": ["prefix-maximum", "one-pass"], "extra": ["big-o", "negative-numbers", "fast-io"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own quiz-show story, statement, tests, solutions and editorial; a running maximum is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 104 }],
+  "statement": "A local TV channel in Jaipur runs a quiz show with `n` rounds. In each round the team gets a score, and the score can be negative: a wrong answer on a risky question takes points away. After every round, the scoreboard shows the best single-round score so far.\n\n**For each round, print the largest score among all rounds up to and including that one.**",
+  "input_format": "The first line has one integer `n`, the number of rounds.\n\nThe second line has `n` integers `a_1, a_2, …, a_n`: the score of each round, in order.",
+  "output_format": "Print one line with `n` integers separated by single spaces. The `i`-th number is the largest of `a_1, …, a_i`.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `−10^9 ≤ a_i ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "a_i", "type": "int", "min": -1000000000, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every input has an answer.",
+    "multiple_answers": "Each round has exactly one best score so far, so there is exactly one correct line.",
+    "output_when_empty": "n is at least 1, so the line always has at least 1 number."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-rescan.py" }, "expect": "TLE", "why": "Takes max of the whole prefix again after every round: 1 + 2 + … + n steps, about 2 · 10^10 for n = 2 · 10^5." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-zero-start.cpp" }, "expect": "WA", "why": "Starts the running best at 0, so while every score so far is negative it prints 0, a score nobody got." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n-5 3 2 8 -1 8\n", "expected": "-5 3 3 8 8 8\n", "explanation": "After round 1 the only score is -5. Round 2 brings 3, a new best. Round 3 (2) does not beat 3. Round 4 brings 8, and nothing after it is larger; the second 8 only ties." },
+        { "input": "4\n-7 -3 -9 -3\n", "expected": "-7 -3 -3 -3\n", "explanation": "Every score is negative, so the best is negative too. Printing 0 would be wrong: no round scored 0." },
+        { "input": "3\n1000000000 -1000000000 5\n", "expected": "1000000000 1000000000 1000000000\n", "explanation": "The first round already has the largest possible score, so the best never changes." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "one round, score 0" },
+        { "input": "1\n-1000000000\n", "note": "one round, the smallest score" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n-1000000000 1000000000\n", "note": "smallest then largest score" },
+        { "input": "1\n1000000000\n", "note": "one round, the largest score" }
+      ],
+      "gen": "gen",
+      "args": [[101, 200000, -999, 999, "random"], [102, 200000, -999, 999, "inc"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n-4 -4 -4 -4 -4\n", "note": "all scores equal and negative" },
+        { "input": "5\n5 4 3 2 1\n", "note": "decreasing: the first score stays the best" },
+        { "input": "5\n-5 -4 -3 -2 -1\n", "note": "increasing and negative: a new best every round" },
+        { "input": "3\n0 0 0\n", "note": "all zeros" },
+        { "input": "4\n-9 -8 -7 6\n", "note": "the first positive score comes last" },
+        { "input": "4\n2 7 7 3\n", "note": "a tie with the best does not change it" },
+        { "input": "3\n-1000000000 -1000000000 -1000000000\n", "note": "every score at the minimum" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, -10, 10, "random"], [2, 10, -100, -1, "random"], [3, 50, -1000000000, 1000000000, "random"], [4, 8, -20, 20, "inc"], [5, 2000, -1000, 1000, "random"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 80000, -1000000000, 1000000000, "random"], [202, 200000, -999, 999, "dec"], [203, 200000, -999, 999, "flat"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, -999, -1, "random"], [302, 200000, -999, 999, "inc"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n1000000000 1000000000\n", "note": "the largest value printed twice" },
+        { "input": "3\n-1000000000 -999999999 -1000000000\n", "note": "long negative values" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Write the answers for 3 1 4 1 5 by hand. When you move from round i to round i + 1, what is the only new score you have to look at?",
+    "The best after round i + 1 is the larger of two numbers: the best after round i, and the new score. You never need to look back further.",
+    "Keep one variable best. Start it at the first score (not at 0: every score may be negative), update it with each new score, and append it to the output. Build the line once and print it once."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n²)", "space": "O(n)", "summary": "For each round, scan every score so far and take the largest. About n · n / 2 steps: 2 · 10^10 for n = 2 · 10^5." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "Keep the running best: best = max(best, a_i) after each round, starting from a_1. Each round costs 1 comparison." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "running-best-dry-run",
+      "kind": "dry-run",
+      "alt": "Scores -5 3 2 8 -1 8. best starts at -5, becomes 3 at round 2 and 8 at round 4, and the line -5 3 3 8 8 8 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["i", "x", "best", "a", "out"],
+        "steps": {
+          "first": { "caption": "Start with the first score: best = {best}, not 0.", "focus": { "layer": "vars", "at": "best" } },
+          "better": { "caption": "Score {x} beats the old best, so best becomes {best}.", "focus": { "layer": "a", "at": "i" } },
+          "record": { "caption": "After round {i + 1} (score {x}), the best so far is {best}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: one best per round, each found with 1 comparison." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "x", "best"] },
+          { "id": "a", "layer": "array", "label": "scores", "value": "a" },
+          { "id": "out", "layer": "array", "label": "best so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Print the maximum of a_1..a_i for every i (n up to 2 · 10^5, scores can be negative). Why is max of each prefix too slow, and what must the running best start at?",
+    "back": "Rescanning each prefix is 1 + 2 + … + n ≈ n² / 2 steps. Instead keep best = max(best, a_i): O(n). Start best at a_1 (or the smallest possible value), never at 0, or all-negative scores print a fake 0."
+  },
+  "related": ["comma-separated-roll-call", "canteen-queue-rotation"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ab tak ka best score",
+      "statement": "Jaipur ka ek local TV channel `n` rounds ka quiz show chalata hai. Har round me team ko ek score milta hai, aur score negative bhi ho sakta hai: risky sawaal ka galat jawab points kaat leta hai. Har round ke baad scoreboard ab tak ka sabse achha ek-round score dikhata hai.\n\n**Har round ke liye print karo ki us round tak (usko milakar) ke saare rounds me sabse bada score kaunsa hai.**",
+      "input_format": "Pehli line me ek integer `n`, rounds ki ginti.\n\nDoosri line me `n` integers `a_1, a_2, …, a_n`: kram se har round ka score.",
+      "output_format": "Ek line me `n` integers print karo, beech me ek ek space. `i`-th number `a_1, …, a_i` me sabse bada hai.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- har score: `−10^9 ≤ a_i ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Har input ka jawab hai.",
+        "multiple_answers": "Har round ka ab tak ka best theek ek hai, isliye theek ek sahi line hai.",
+        "output_when_empty": "n kam se kam 1 hai, isliye line me hamesha kam se kam 1 number hai."
+      },
+      "hints": [
+        "3 1 4 1 5 ke jawab haath se likho. Round i se round i + 1 par jaate waqt sirf kaunsa naya score dekhna padta hai?",
+        "Round i + 1 ke baad ka best do numbers me bada hai: round i ke baad ka best, aur naya score. Isse peeche dekhne ki kabhi zaroorat nahi.",
+        "Ek variable best rakho. Use pehle score se shuru karo (0 se nahi: har score negative ho sakta hai), har naye score se update karo, aur output me jodo. Line ek baar banao aur ek baar print karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har round ke liye ab tak ke saare scores dekho aur sabse bada lo. Lagbhag n · n / 2 kadam: n = 2 · 10^5 par 2 · 10^10." },
+        { "name": "optimal", "summary": "Chalta hua best rakho: har round ke baad best = max(best, a_i), a_1 se shuru. Har round ki keemat 1 comparison." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Round 1 ke baad sirf score -5 hai. Round 2 me 3 aata hai, naya best. Round 3 (2) 3 ko nahi harata. Round 4 me 8 aata hai, aur uske baad koi bada nahi; doosra 8 bas barabar hai." },
+            { "explanation": "Har score negative hai, isliye best bhi negative hai. 0 print karna galat hoga: kisi round me 0 nahi aaya." },
+            { "explanation": "Pehle round me hi sabse bada mumkin score hai, isliye best kabhi nahi badalta." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "running-best-dry-run",
+          "alt": "Scores -5 3 2 8 -1 8. best -5 se shuru hota hai, round 2 par 3 aur round 4 par 8 banta hai, aur line -5 3 3 8 8 8 print hoti hai.",
+          "data": {
+            "steps": {
+              "first": { "caption": "Pehle score se shuru karo: best = {best}, 0 nahi." },
+              "better": { "caption": "Score {x} purane best ko harata hai, to best ab {best}." },
+              "record": { "caption": "Round {i + 1} (score {x}) ke baad ab tak ka best {best} hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: har round ka ek best, har ek 1 comparison se." },
+            "view": [{ "id": "a", "label": "scores" }, { "id": "out", "label": "ab tak ka best" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har i ke liye a_1..a_i ka maximum print karo (n 2 · 10^5 tak, scores negative ho sakte hain). Har prefix ka max dobara lena dheema kyun hai, aur chalta hua best kahan se shuru ho?",
+        "back": "Har prefix dobara dekhna 1 + 2 + … + n ≈ n² / 2 kadam hai. Uski jagah best = max(best, a_i) rakho: O(n). best ko a_1 (ya sabse chhoti mumkin value) se shuru karo, 0 se kabhi nahi, warna saare negative scores par nakli 0 print hota hai."
+      }
+    }
+  }
+}

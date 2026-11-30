@@ -1,0 +1,7 @@
+- **2^10 ≈ 10^3.** So 2^20 ≈ 10^6, 2^30 ≈ 10^9, 2^60 ≈ 10^18. `int` stops at about 2 · 10^9, `long long`/`long` at about 9.2 · 10^18.
+- **log₂ n = how many times you can halve n.** It is at most about 60 for 64-bit numbers, so a log factor is cheap.
+- **1 + 2 + … + n = n(n + 1)/2** (about n²/2): the pairs loop.
+- **1 + 2 + 4 + … + 2^k = 2^(k + 1) − 1**: a doubling series is less than twice its last term.
+- **n/1 + n/2 + … + n/n ≈ n ln n**: a loop over multiples is O(n log n).
+- **Growth table:** about 10^8 steps per second; n ≤ 10^5 wants n log n, n ≤ 10^4 allows n², n ≤ 500 allows n³, n ≤ 25 allows 2^n, n ≤ 11 allows n!.
+- In code: `1LL << k` / `1L << k`; integer logs with `__lg` or `numberOfLeadingZeros`; never trust `double` logs near big powers.

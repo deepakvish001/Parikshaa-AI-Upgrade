@@ -1,0 +1,1166 @@
+{
+  "schema": "parikshaa.content/lesson@1",
+  "slug": "math-for-complexity",
+  "version": 1,
+  "title": "The maths of complexity: 2^k, log, sum formulas and the growth table",
+  "tier": "public",
+  "text_language": "en",
+  "course": "lang-cpp",
+  "difficulty": "easy",
+  "tags": {
+    "topics": [
+      "complexity",
+      "math"
+    ],
+    "patterns": [
+      "growth-table",
+      "harmonic-sum"
+    ],
+    "extra": [
+      "powers-of-two",
+      "logarithm",
+      "64-bit",
+      "c++",
+      "java"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own lesson text, tables, programs, quiz and task on the maths of complexity; the facts are common knowledge, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "How fast, how much memory: complexity",
+      "position": 0
+    }
+  ],
+  "est_minutes": 15,
+  "prerequisites": [
+    "dohraao-foundations"
+  ],
+  "outcomes": [
+    "can estimate large numbers such as 10^9, 2^30 and 2^60 from the 2^10 ≈ 10^3 rule",
+    "can explain log₂ n as the number of times n can be halved before it reaches 1",
+    "can use 1 + 2 + … + n = n(n + 1)/2 and 1 + 2 + 4 + … + 2^k = 2^(k + 1) − 1",
+    "can explain why n/1 + n/2 + … + n/n is about n ln n",
+    "can read the growth table to say what runs for n = 10^5"
+  ],
+  "sections": [
+    {
+      "kind": "why",
+      "heading": "Why this matters",
+      "body": {
+        "$file": "s01-why.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "Powers: 2^k and 10^k",
+      "body": {
+        "$file": "s02-powers.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "log₂: how many times you can halve",
+      "body": {
+        "$file": "s03-log.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "Sum formulas: 1 + 2 + … + n and 1 + 2 + 4 + …",
+      "body": {
+        "$file": "s04-sums.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "The harmonic sum: n/1 + n/2 + … ≈ n ln n",
+      "body": {
+        "$file": "s05-harmonic.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "The growth table: n, n log n, n², 2^n, n!",
+      "body": {
+        "$file": "s06-growth.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    const long long LIMIT = 100000000;      // about 10^8 simple steps per second\n    long long n = 100000;\n    long long L = 64 - __builtin_clzll(n);  // binary digits of n, about log2 n\n    long long cost[4] = {n, n * L, n * n, n * n * n};\n    const char* name[4] = {\"n\", \"n log n\", \"n^2\", \"n^3\"};\n    for (int i = 0; i < 4; i++)\n        cout << name[i] << \" = \" << cost[i] << (cost[i] <= LIMIT ? \"  fast\" : \"  too slow\") << \"\\n\";\n    cout << \"2^n and n! are far too big to even write down\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "n = 100000  fast\nn log n = 1700000  fast\nn^2 = 10000000000  too slow\nn^3 = 1000000000000000  too slow\n2^n and n! are far too big to even write down\n",
+          "caption": "Worked example 4: the growth table at n = 10^5 (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        final long LIMIT = 100000000;           // about 10^8 simple steps per second\n        long n = 100000;\n        long L = 64 - Long.numberOfLeadingZeros(n);   // binary digits of n, about log2 n\n        long[] cost = {n, n * L, n * n, n * n * n};\n        String[] name = {\"n\", \"n log n\", \"n^2\", \"n^3\"};\n        for (int i = 0; i < 4; i++)\n            System.out.println(name[i] + \" = \" + cost[i] + (cost[i] <= LIMIT ? \"  fast\" : \"  too slow\"));\n        System.out.println(\"2^n and n! are far too big to even write down\");\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "n = 100000  fast\nn log n = 1700000  fast\nn^2 = 10000000000  too slow\nn^3 = 1000000000000000  too slow\n2^n and n! are far too big to even write down\n",
+          "caption": "Worked example 4: the growth table at n = 10^5 (Java)"
+        }
+      ],
+      "visual": {
+        "id": "growth-table",
+        "kind": "table",
+        "alt": "Growth table: steps for log n, n, n log n, n², n³, 2^n and n! at n = 10, 10^3, 10^5 and 10^6, and the largest n for about 10^8 steps.",
+        "data": {
+          "headers": [
+            "f(n)",
+            "n = 10",
+            "n = 10^3",
+            "n = 10^5",
+            "n = 10^6",
+            "largest n for about 10^8 steps"
+          ],
+          "rows": [
+            [
+              "log n",
+              "3",
+              "10",
+              "17",
+              "20",
+              "any n"
+            ],
+            [
+              "n",
+              "10",
+              "10^3",
+              "10^5",
+              "10^6",
+              "about 10^8"
+            ],
+            [
+              "n log n",
+              "33",
+              "10^4",
+              "1.7 · 10^6",
+              "2 · 10^7",
+              "about 5 · 10^6"
+            ],
+            [
+              "n²",
+              "100",
+              "10^6",
+              "10^10",
+              "10^12",
+              "about 10^4"
+            ],
+            [
+              "n³",
+              "1000",
+              "10^9",
+              "10^15",
+              "10^18",
+              "about 500"
+            ],
+            [
+              "2^n",
+              "1024",
+              "huge",
+              "huge",
+              "huge",
+              "about 26"
+            ],
+            [
+              "n!",
+              "3628800",
+              "huge",
+              "huge",
+              "huge",
+              "about 11"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "kind": "example",
+      "heading": "Worked examples (C++ and Java)",
+      "body": {
+        "$file": "s07-worked.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long n = 1000000;\n    int steps = 0;\n    for (long long i = 1; i <= n; i *= 2) steps++;   // i = 1, 2, 4, ..., 524288\n    cout << \"loop ran \" << steps << \" times\\n\";\n    cout << \"floor(log2 n) = \" << 63 - __builtin_clzll(n) << \"\\n\";\n    cout << \"2^40 = \" << (1LL << 40) << \"\\n\";\n    cout << \"2^62 = \" << (1LL << 62) << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "loop ran 20 times\nfloor(log2 n) = 19\n2^40 = 1099511627776\n2^62 = 4611686018427387904\n",
+          "caption": "Worked example 1: a doubling loop and powers of two (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        long n = 1000000;\n        int steps = 0;\n        for (long i = 1; i <= n; i *= 2) steps++;   // i = 1, 2, 4, ..., 524288\n        System.out.println(\"loop ran \" + steps + \" times\");\n        System.out.println(\"floor(log2 n) = \" + (63 - Long.numberOfLeadingZeros(n)));\n        System.out.println(\"2^40 = \" + (1L << 40));\n        System.out.println(\"2^62 = \" + (1L << 62));\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "loop ran 20 times\nfloor(log2 n) = 19\n2^40 = 1099511627776\n2^62 = 4611686018427387904\n",
+          "caption": "Worked example 1: a doubling loop and powers of two (Java)"
+        },
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long n = 100000;\n    long long byLoop = 0;\n    for (long long i = 1; i <= n; i++) byLoop += i;          // n steps\n    long long byFormula = n * (n + 1) / 2;                   // 1 step, 64-bit\n    cout << \"1 + 2 + ... + n: loop \" << byLoop << \", formula \" << byFormula << \"\\n\";\n\n    int k = 10;\n    long long powers = 0;\n    for (int i = 0; i <= k; i++) powers += 1LL << i;          // 1 + 2 + 4 + ... + 2^k\n    cout << \"1 + 2 + ... + 2^10: loop \" << powers << \", formula \" << (1LL << (k + 1)) - 1 << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "1 + 2 + ... + n: loop 5000050000, formula 5000050000\n1 + 2 + ... + 2^10: loop 2047, formula 2047\n",
+          "caption": "Worked example 2: sums by loop and by formula (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        long n = 100000;\n        long byLoop = 0;\n        for (long i = 1; i <= n; i++) byLoop += i;            // n steps\n        long byFormula = n * (n + 1) / 2;                     // 1 step, 64-bit\n        System.out.println(\"1 + 2 + ... + n: loop \" + byLoop + \", formula \" + byFormula);\n\n        int k = 10;\n        long powers = 0;\n        for (int i = 0; i <= k; i++) powers += 1L << i;       // 1 + 2 + 4 + ... + 2^k\n        System.out.println(\"1 + 2 + ... + 2^10: loop \" + powers + \", formula \" + ((1L << (k + 1)) - 1));\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "1 + 2 + ... + n: loop 5000050000, formula 5000050000\n1 + 2 + ... + 2^10: loop 2047, formula 2047\n",
+          "caption": "Worked example 2: sums by loop and by formula (Java)"
+        },
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long n = 1000000;\n    long long steps = 0;\n    for (long long i = 1; i <= n; i++)\n        for (long long j = i; j <= n; j += i)   // multiples of i: about n / i of them\n            steps++;\n    cout << \"harmonic loop: \" << steps << \" steps\\n\";\n    cout << \"n * ln(n) is about \" << (long long)(n * log((double)n)) << \"\\n\";\n    cout << \"n * n would be \" << n * n << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "harmonic loop: 13970034 steps\nn * ln(n) is about 13815510\nn * n would be 1000000000000\n",
+          "caption": "Worked example 3: the harmonic loop (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        long n = 1000000;\n        long steps = 0;\n        for (long i = 1; i <= n; i++)\n            for (long j = i; j <= n; j += i)    // multiples of i: about n / i of them\n                steps++;\n        System.out.println(\"harmonic loop: \" + steps + \" steps\");\n        System.out.println(\"n * ln(n) is about \" + (long) (n * Math.log((double) n)));\n        System.out.println(\"n * n would be \" + n * n);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "harmonic loop: 13970034 steps\nn * ln(n) is about 13815510\nn * n would be 1000000000000\n",
+          "caption": "Worked example 3: the harmonic loop (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "heading": "Dry run: step by step",
+      "body": {
+        "$file": "s08-dryrun.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n = 40, steps = 0;\n    for (int i = 1; i <= n; i *= 2) {\n        steps++;\n        cout << \"i = \" << i << \", steps = \" << steps << \"\\n\";\n    }\n    cout << \"stopped: next i would be past \" << n << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "i = 1, steps = 1\ni = 2, steps = 2\ni = 4, steps = 3\ni = 8, steps = 4\ni = 16, steps = 5\ni = 32, steps = 6\nstopped: next i would be past 40\n",
+          "caption": "The doubling loop of the dry run (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        int n = 40, steps = 0;\n        for (int i = 1; i <= n; i *= 2) {\n            steps++;\n            System.out.println(\"i = \" + i + \", steps = \" + steps);\n        }\n        System.out.println(\"stopped: next i would be past \" + n);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "i = 1, steps = 1\ni = 2, steps = 2\ni = 4, steps = 3\ni = 8, steps = 4\ni = 16, steps = 5\ni = 32, steps = 6\nstopped: next i would be past 40\n",
+          "caption": "The doubling loop of the dry run (Java)"
+        }
+      ],
+      "visual": {
+        "id": "doubling-loop-dry-run",
+        "kind": "dry-run",
+        "alt": "A loop with n = 40 where i doubles: 1, 2, 4, 8, 16, 32. Each frame shows i, steps and the printed lines; at i = 64 the loop stops after 6 steps.",
+        "data": {
+          "schema": "parikshaa.visual/frames@1",
+          "layers": [
+            {
+              "id": "vars",
+              "layer": "vars",
+              "label": "variables"
+            },
+            {
+              "id": "out",
+              "layer": "output",
+              "label": "printed"
+            }
+          ],
+          "frames": [
+            {
+              "step": "i = 1",
+              "caption": "i starts at 1. 1 is at most 40, so the body runs: steps becomes 1.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 40
+                    },
+                    {
+                      "name": "i",
+                      "v": 1
+                    },
+                    {
+                      "name": "steps",
+                      "v": 1
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "i = 1, steps = 1"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "i = 2",
+              "caption": "i = 2 is at most 40, so the body runs: steps becomes 2.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 40
+                    },
+                    {
+                      "name": "i",
+                      "v": 2
+                    },
+                    {
+                      "name": "steps",
+                      "v": 2
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "i = 1, steps = 1",
+                    "i = 2, steps = 2"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "i = 4",
+              "caption": "i = 4 is at most 40, so the body runs: steps becomes 3.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 40
+                    },
+                    {
+                      "name": "i",
+                      "v": 4
+                    },
+                    {
+                      "name": "steps",
+                      "v": 3
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "i = 1, steps = 1",
+                    "i = 2, steps = 2",
+                    "i = 4, steps = 3"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "i = 8",
+              "caption": "i = 8 is at most 40, so the body runs: steps becomes 4.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 40
+                    },
+                    {
+                      "name": "i",
+                      "v": 8
+                    },
+                    {
+                      "name": "steps",
+                      "v": 4
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "i = 1, steps = 1",
+                    "i = 2, steps = 2",
+                    "i = 4, steps = 3",
+                    "i = 8, steps = 4"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "i = 16",
+              "caption": "i = 16 is at most 40, so the body runs: steps becomes 5.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 40
+                    },
+                    {
+                      "name": "i",
+                      "v": 16
+                    },
+                    {
+                      "name": "steps",
+                      "v": 5
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "i = 1, steps = 1",
+                    "i = 2, steps = 2",
+                    "i = 4, steps = 3",
+                    "i = 8, steps = 4",
+                    "i = 16, steps = 5"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "i = 32",
+              "caption": "i = 32 is at most 40, so the body runs: steps becomes 6.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 40
+                    },
+                    {
+                      "name": "i",
+                      "v": 32
+                    },
+                    {
+                      "name": "steps",
+                      "v": 6
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "i = 1, steps = 1",
+                    "i = 2, steps = 2",
+                    "i = 4, steps = 3",
+                    "i = 8, steps = 4",
+                    "i = 16, steps = 5",
+                    "i = 32, steps = 6"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "stop",
+              "caption": "i doubles to 64, which is more than 40, so the loop stops after 6 steps: ⌊log₂ 40⌋ + 1 = 5 + 1 = 6.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "n",
+                      "v": 40
+                    },
+                    {
+                      "name": "i",
+                      "v": 64
+                    },
+                    {
+                      "name": "steps",
+                      "v": 6
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "i = 1, steps = 1",
+                    "i = 2, steps = 2",
+                    "i = 4, steps = 3",
+                    "i = 8, steps = 4",
+                    "i = 16, steps = 5",
+                    "i = 32, steps = 6",
+                    "stopped: next i would be past 40"
+                  ]
+                }
+              }
+            }
+          ],
+          "check": {
+            "code": "7/0"
+          }
+        }
+      }
+    },
+    {
+      "kind": "note",
+      "heading": "Try it yourself (hands-on)",
+      "body": {
+        "$file": "s09-handson.md"
+      }
+    },
+    {
+      "kind": "note",
+      "heading": "C++ and Java: what is different",
+      "body": {
+        "$file": "s10-cpp-java.md"
+      }
+    },
+    {
+      "kind": "misconception",
+      "heading": "Common mistakes and misconceptions",
+      "body": {
+        "$file": "s11-mistakes.md"
+      }
+    },
+    {
+      "kind": "interview",
+      "heading": "How it shows up in interviews and contests",
+      "body": {
+        "$file": "s12-interview.md"
+      },
+      "qa": [
+        {
+          "q": "What is the time complexity of a loop where i starts at 1 and doubles until it passes n?",
+          "a": "O(log n). The values of i are 1, 2, 4, …, so after k steps i is 2^k, and the loop stops when 2^k passes n. That happens after ⌊log₂ n⌋ + 1 steps."
+        },
+        {
+          "q": "2 nested loops: the outer i goes 1 to n, the inner j goes over multiples of i up to n. Is it O(n²)?",
+          "a": "No, O(n log n). The inner loop runs about n/i times, so the total is n(1 + 1/2 + … + 1/n), and the harmonic sum is about ln n. For n = 10^6 that is about 1.4 · 10^7 steps."
+        },
+        {
+          "q": "Why is it fine to write O(log n) without saying the base?",
+          "a": "Because logs in different bases differ only by a constant factor: log₂ n = log₁₀ n / log₁₀ 2 ≈ 3.32 · log₁₀ n. Big-O ignores constant factors."
+        },
+        {
+          "q": "n can be up to 10^9. Will 1 + 2 + … + n fit in an int?",
+          "a": "No. The sum is n(n + 1)/2, about 5 · 10^17, far above 2^31 − 1 ≈ 2.1 · 10^9. It fits in a 64-bit long long or long, which goes up to about 9.2 · 10^18. Multiply in 64 bits and divide after."
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "heading": "Summary and revision card",
+      "body": {
+        "$file": "s13-summary.md"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "About how big is 2^30?",
+      "options": [
+        "About 10^6",
+        "About 10^9",
+        "About 10^12",
+        "About 3 · 10^10"
+      ],
+      "correct": 1,
+      "explanation": "2^10 ≈ 10^3, so 2^30 = (2^10)^3 ≈ (10^3)^3 = 10^9. The exact value is 1073741824."
+    },
+    {
+      "stem": "What is ⌊log₂ 100⌋?",
+      "options": [
+        "5",
+        "6",
+        "7",
+        "10"
+      ],
+      "correct": 1,
+      "explanation": "2^6 = 64 ≤ 100 < 128 = 2^7, so ⌊log₂ 100⌋ = 6. Halving 100: 50, 25, 12, 6, 3, 1 is 6 halvings."
+    },
+    {
+      "stem": "How many times does `for (i = 1; i <= n; i *= 2)` run when n = 1000?",
+      "options": [
+        "9",
+        "10",
+        "11",
+        "500"
+      ],
+      "correct": 1,
+      "explanation": "i takes 1, 2, 4, …, 512: that is 2^0 to 2^9, 10 values. 1024 is past 1000. In general ⌊log₂ n⌋ + 1 = 9 + 1 = 10."
+    },
+    {
+      "stem": "What is 1 + 2 + 3 + … + 200?",
+      "options": [
+        "20000",
+        "20100",
+        "20200",
+        "40200"
+      ],
+      "correct": 1,
+      "explanation": "n(n + 1)/2 = 200 · 201 / 2 = 20100. 20000 forgets the + 1, and 40200 forgets to divide by 2."
+    },
+    {
+      "stem": "What is 1 + 2 + 4 + … + 2^20?",
+      "options": [
+        "2^20",
+        "2^20 − 1",
+        "2^21 − 1",
+        "2^21"
+      ],
+      "correct": 2,
+      "explanation": "A sum of powers of two from 2^0 to 2^k is 2^(k + 1) − 1. With k = 20 that is 2^21 − 1 = 2097151."
+    },
+    {
+      "stem": "A loop runs n/1 + n/2 + n/3 + … + n/n steps. Which Big-O is right?",
+      "options": [
+        "O(n)",
+        "O(n log n)",
+        "O(n√n)",
+        "O(n²)"
+      ],
+      "correct": 1,
+      "explanation": "The sum is n times the harmonic sum 1 + 1/2 + … + 1/n, which is about ln n. So the loop is O(n log n)."
+    },
+    {
+      "stem": "With about 10^8 steps per second and n = 10^5, which running time is too slow?",
+      "options": [
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(log n)"
+      ],
+      "correct": 2,
+      "explanation": "n² = 10^10, which is about 100 seconds. n log n is about 1.7 · 10^6 and n is 10^5: both are well inside 1 second."
+    },
+    {
+      "stem": "In C++, what is wrong with `long long x = 1 << 40;`?",
+      "options": [
+        "Nothing, x is 64-bit",
+        "1 << 40 is computed as an int and overflows",
+        "<< does not work on long long",
+        "It is a compile error"
+      ],
+      "correct": 1,
+      "explanation": "The right side is computed first, in the type of 1, which is int (32 bits). Shifting it by 40 is wrong before it is ever stored in x. Write 1LL << 40."
+    },
+    {
+      "stem": "Which Java expression gives ⌊log₂ n⌋ exactly for a long n ≥ 1?",
+      "options": [
+        "(long) (Math.log(n) / Math.log(2))",
+        "63 - Long.numberOfLeadingZeros(n)",
+        "Long.bitCount(n)",
+        "n >> 1"
+      ],
+      "correct": 1,
+      "explanation": "numberOfLeadingZeros counts the zero bits above the highest 1 bit, so 63 minus it is the position of that bit, which is ⌊log₂ n⌋. The Math.log version uses double and can be off by 1 near large powers of two; bitCount counts 1 bits; n >> 1 is n / 2."
+    },
+    {
+      "stem": "The constraint says n ≤ 20. Which approach does it suggest?",
+      "options": [
+        "Only O(log n) will pass",
+        "O(2^n): trying every subset is fine",
+        "O(n!) for n = 20 is fine",
+        "The input is tiny, so complexity does not matter at all"
+      ],
+      "correct": 1,
+      "explanation": "2^20 ≈ 10^6, which is fast. 20! ≈ 2.4 · 10^18 is far too slow, so even small n does not make every approach fine."
+    }
+  ],
+  "hands_on": [
+    {
+      "id": "harmonic-count-cpp",
+      "title": "Count the harmonic loop (C++)",
+      "task": {
+        "$file": "s09-handson-task.md"
+      },
+      "lang": "cpp",
+      "starter": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    long long n;\n    cin >> n;\n    long long steps = 0;\n    // TODO: count the steps of the harmonic loop\n    cout << steps << \"\\n\";\n    return 0;\n}\n",
+      "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    long long n;\n    cin >> n;\n    long long steps = 0;\n    for (long long i = 1; i <= n; i++) steps += n / i;   // the inner loop runs n / i times\n    cout << steps << \"\\n\";\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "visible-1",
+          "input": "6\n",
+          "expected": "14\n",
+          "hidden": false
+        },
+        {
+          "id": "visible-2",
+          "input": "1\n",
+          "expected": "1\n",
+          "hidden": false
+        },
+        {
+          "id": "hidden-1",
+          "input": "10\n",
+          "expected": "27\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-2",
+          "input": "7\n",
+          "expected": "16\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-3",
+          "input": "100\n",
+          "expected": "482\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-4",
+          "input": "65536\n",
+          "expected": "736974\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-5",
+          "input": "999999\n",
+          "expected": "13969985\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-6",
+          "input": "1000000\n",
+          "expected": "13970034\n",
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "harmonic-count-java",
+      "title": "Count the harmonic loop (Java)",
+      "task": {
+        "$file": "s09-handson-task.md"
+      },
+      "lang": "java",
+      "starter": "import java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        long n = Long.parseLong(br.readLine().trim());\n        long steps = 0;\n        // TODO: count the steps of the harmonic loop\n        System.out.println(steps);\n    }\n}\n",
+      "solution": "import java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        long n = Long.parseLong(br.readLine().trim());\n        long steps = 0;\n        for (long i = 1; i <= n; i++) steps += n / i;   // the inner loop runs n / i times\n        System.out.println(steps);\n    }\n}\n",
+      "tests": [
+        {
+          "id": "visible-1",
+          "input": "6\n",
+          "expected": "14\n",
+          "hidden": false
+        },
+        {
+          "id": "visible-2",
+          "input": "1\n",
+          "expected": "1\n",
+          "hidden": false
+        },
+        {
+          "id": "hidden-1",
+          "input": "10\n",
+          "expected": "27\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-2",
+          "input": "7\n",
+          "expected": "16\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-3",
+          "input": "100\n",
+          "expected": "482\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-4",
+          "input": "65536\n",
+          "expected": "736974\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-5",
+          "input": "999999\n",
+          "expected": "13969985\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-6",
+          "input": "1000000\n",
+          "expected": "13970034\n",
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "revision_card": {
+    "front": "Complexity maths: 2^10, log₂ n, the 2 sum formulas, the harmonic sum, and the steps-per-second budget?",
+    "back": "2^10 ≈ 10^3 (2^30 ≈ 10^9, 2^60 ≈ 10^18). log₂ n = halvings to reach 1 (at most about 60). 1 + … + n = n(n + 1)/2; 1 + 2 + … + 2^k = 2^(k + 1) − 1. n/1 + … + n/n ≈ n ln n. About 10^8 steps per second: n ≤ 10^5 wants n log n."
+  },
+  "next": [
+    "time-complexity-big-o"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Complexity ka maths: 2^k, log, jod ke formule aur growth table",
+      "outcomes": [
+        "2^10 ≈ 10^3 ke niyam se 10^9, 2^30 aur 2^60 jaise bade numbers ka andaaza laga sakta hai",
+        "log₂ n ko samjha sakta hai: n ko kitni baar aadha karein ki 1 bache",
+        "1 + 2 + … + n = n(n + 1)/2 aur 1 + 2 + 4 + … + 2^k = 2^(k + 1) − 1 use kar sakta hai",
+        "samjha sakta hai ki n/1 + n/2 + … + n/n lagbhag n ln n kyun hai",
+        "growth table padh kar bata sakta hai ki n = 10^5 par kya chalega"
+      ],
+      "sections": [
+        {
+          "heading": "Kyun zaroori hai",
+          "body": {
+            "$file": "s01-why.hg.md"
+          }
+        },
+        {
+          "heading": "Powers: 2^k aur 10^k",
+          "body": {
+            "$file": "s02-powers.hg.md"
+          }
+        },
+        {
+          "heading": "log₂: kitni baar aadha",
+          "body": {
+            "$file": "s03-log.hg.md"
+          }
+        },
+        {
+          "heading": "Jod ke formule: 1 + 2 + … + n aur 1 + 2 + 4 + …",
+          "body": {
+            "$file": "s04-sums.hg.md"
+          }
+        },
+        {
+          "heading": "Harmonic jod: n/1 + n/2 + … ≈ n ln n",
+          "body": {
+            "$file": "s05-harmonic.hg.md"
+          }
+        },
+        {
+          "heading": "Growth table: n, n log n, n², 2^n, n!",
+          "body": {
+            "$file": "s06-growth.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 4: n = 10^5 par growth table (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 4: n = 10^5 par growth table (Java)"
+            }
+          ],
+          "visual": {
+            "alt": "Growth table: n = 10, 10^3, 10^5 aur 10^6 par log n, n, n log n, n², n³, 2^n aur n! ke steps, aur lagbhag 10^8 steps ke liye sabse bada n.",
+            "data": {
+              "headers": [
+                "f(n)",
+                "n = 10",
+                "n = 10^3",
+                "n = 10^5",
+                "n = 10^6",
+                "lagbhag 10^8 steps ke liye sabse bada n"
+              ],
+              "rows": [
+                [
+                  "log n",
+                  "3",
+                  "10",
+                  "17",
+                  "20",
+                  "koi bhi n"
+                ],
+                [
+                  "n",
+                  "10",
+                  "10^3",
+                  "10^5",
+                  "10^6",
+                  "lagbhag 10^8"
+                ],
+                [
+                  "n log n",
+                  "33",
+                  "10^4",
+                  "1.7 · 10^6",
+                  "2 · 10^7",
+                  "lagbhag 5 · 10^6"
+                ],
+                [
+                  "n²",
+                  "100",
+                  "10^6",
+                  "10^10",
+                  "10^12",
+                  "lagbhag 10^4"
+                ],
+                [
+                  "n³",
+                  "1000",
+                  "10^9",
+                  "10^15",
+                  "10^18",
+                  "lagbhag 500"
+                ],
+                [
+                  "2^n",
+                  "1024",
+                  "bahut bada",
+                  "bahut bada",
+                  "bahut bada",
+                  "lagbhag 26"
+                ],
+                [
+                  "n!",
+                  "3628800",
+                  "bahut bada",
+                  "bahut bada",
+                  "bahut bada",
+                  "lagbhag 11"
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "heading": "Hal kiye udaharan (C++ aur Java)",
+          "body": {
+            "$file": "s07-worked.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 1: doubling loop aur powers of two (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 1: doubling loop aur powers of two (Java)"
+            },
+            {
+              "caption": "Hal kiya udaharan 2: loop aur formula se jod (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 2: loop aur formula se jod (Java)"
+            },
+            {
+              "caption": "Hal kiya udaharan 3: harmonic loop (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 3: harmonic loop (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Dry run: kadam-kadam (visual)",
+          "body": {
+            "$file": "s08-dryrun.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Dry run wala doubling loop (C++)"
+            },
+            {
+              "caption": "Dry run wala doubling loop (Java)"
+            }
+          ],
+          "visual": {
+            "alt": "n = 40 wala loop jisme i double hota hai: 1, 2, 4, 8, 16, 32. Har frame me i, steps aur chhapi lines; i = 64 par loop 6 kadam ke baad rukta hai.",
+            "data": {
+              "layers": [
+                {
+                  "id": "vars",
+                  "label": "variables"
+                },
+                {
+                  "id": "out",
+                  "label": "chhapa hua"
+                }
+              ],
+              "frames": [
+                {
+                  "caption": "i 1 se shuru. 1, 40 se zyada nahi, to body chalti hai: steps 1 ho gaya."
+                },
+                {
+                  "caption": "i = 2, 40 se zyada nahi, to body chalti hai: steps 2 ho gaya."
+                },
+                {
+                  "caption": "i = 4, 40 se zyada nahi, to body chalti hai: steps 3 ho gaya."
+                },
+                {
+                  "caption": "i = 8, 40 se zyada nahi, to body chalti hai: steps 4 ho gaya."
+                },
+                {
+                  "caption": "i = 16, 40 se zyada nahi, to body chalti hai: steps 5 ho gaya."
+                },
+                {
+                  "caption": "i = 32, 40 se zyada nahi, to body chalti hai: steps 6 ho gaya."
+                },
+                {
+                  "caption": "i double hokar 64, jo 40 se zyada hai, to loop 6 kadam ke baad rukta hai: ⌊log₂ 40⌋ + 1 = 5 + 1 = 6."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "heading": "Khud karo (hands-on)",
+          "body": {
+            "$file": "s09-handson.hg.md"
+          }
+        },
+        {
+          "heading": "C++ aur Java: kya alag hai",
+          "body": {
+            "$file": "s10-cpp-java.hg.md"
+          }
+        },
+        {
+          "heading": "Aam galtiyan aur galat-fehmiyan",
+          "body": {
+            "$file": "s11-mistakes.hg.md"
+          }
+        },
+        {
+          "heading": "Interview aur contest me kaise aata hai",
+          "body": {
+            "$file": "s12-interview.hg.md"
+          },
+          "qa": [
+            {
+              "q": "Ek loop jisme i 1 se shuru hokar double hota hai jab tak n paar na ho: time complexity?",
+              "a": "O(log n). i ki values 1, 2, 4, … hain, to k kadam ke baad i = 2^k, aur loop tab rukta hai jab 2^k, n ko paar kare. Ye ⌊log₂ n⌋ + 1 kadam ke baad hota hai."
+            },
+            {
+              "q": "2 nested loops: bahar i 1 se n, andar j, i ke multiples par n tak. Kya ye O(n²) hai?",
+              "a": "Nahi, O(n log n). Andar ka loop lagbhag n/i baar chalta hai, to kul n(1 + 1/2 + … + 1/n), aur harmonic jod lagbhag ln n hai. n = 10^6 ke liye lagbhag 1.4 · 10^7 steps."
+            },
+            {
+              "q": "O(log n) bina base bataye likhna theek kyun hai?",
+              "a": "Kyunki alag base ke logs me sirf ek constant factor ka farak hai: log₂ n = log₁₀ n / log₁₀ 2 ≈ 3.32 · log₁₀ n. Big-O constant factors ko chhod deta hai."
+            },
+            {
+              "q": "n 10^9 tak ho sakta hai. Kya 1 + 2 + … + n int me aayega?",
+              "a": "Nahi. Jod n(n + 1)/2 hai, lagbhag 5 · 10^17, jo 2^31 − 1 ≈ 2.1 · 10^9 se bahut upar hai. Ye 64-bit long long ya long me aata hai, jo lagbhag 9.2 · 10^18 tak jaata hai. 64 bit me multiply karo aur baad me divide."
+            }
+          ]
+        },
+        {
+          "heading": "Saar aur revision card",
+          "body": {
+            "$file": "s13-summary.hg.md"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "stem": "2^30 lagbhag kitna hai?",
+          "options": [
+            "Lagbhag 10^6",
+            "Lagbhag 10^9",
+            "Lagbhag 10^12",
+            "Lagbhag 3 · 10^10"
+          ],
+          "explanation": "2^10 ≈ 10^3, to 2^30 = (2^10)^3 ≈ (10^3)^3 = 10^9. Exact value 1073741824 hai."
+        },
+        {
+          "stem": "⌊log₂ 100⌋ kya hai?",
+          "options": [
+            "5",
+            "6",
+            "7",
+            "10"
+          ],
+          "explanation": "2^6 = 64 ≤ 100 < 128 = 2^7, to ⌊log₂ 100⌋ = 6. 100 ko aadha karo: 50, 25, 12, 6, 3, 1, yaani 6 baar."
+        },
+        {
+          "stem": "n = 1000 par `for (i = 1; i <= n; i *= 2)` kitni baar chalta hai?",
+          "options": [
+            "9",
+            "10",
+            "11",
+            "500"
+          ],
+          "explanation": "i ki values 1, 2, 4, …, 512: 2^0 se 2^9, yaani 10 values. 1024, 1000 se aage hai. Aam taur par ⌊log₂ n⌋ + 1 = 9 + 1 = 10."
+        },
+        {
+          "stem": "1 + 2 + 3 + … + 200 kitna hai?",
+          "options": [
+            "20000",
+            "20100",
+            "20200",
+            "40200"
+          ],
+          "explanation": "n(n + 1)/2 = 200 · 201 / 2 = 20100. 20000 me + 1 chhoot gaya, aur 40200 me 2 se divide karna."
+        },
+        {
+          "stem": "1 + 2 + 4 + … + 2^20 kitna hai?",
+          "options": [
+            "2^20",
+            "2^20 − 1",
+            "2^21 − 1",
+            "2^21"
+          ],
+          "explanation": "2^0 se 2^k tak powers of two ka jod 2^(k + 1) − 1 hai. k = 20 par 2^21 − 1 = 2097151."
+        },
+        {
+          "stem": "Ek loop n/1 + n/2 + n/3 + … + n/n steps chalta hai. Kaunsa Big-O sahi hai?",
+          "options": [
+            "O(n)",
+            "O(n log n)",
+            "O(n√n)",
+            "O(n²)"
+          ],
+          "explanation": "Jod n guna harmonic jod 1 + 1/2 + … + 1/n hai, jo lagbhag ln n hai. To loop O(n log n) hai."
+        },
+        {
+          "stem": "Lagbhag 10^8 steps per second aur n = 10^5 par kaunsa running time bahut dheema hai?",
+          "options": [
+            "O(n)",
+            "O(n log n)",
+            "O(n²)",
+            "O(log n)"
+          ],
+          "explanation": "n² = 10^10, yaani lagbhag 100 second. n log n lagbhag 1.7 · 10^6 aur n 10^5 hai: dono 1 second ke andar aaram se."
+        },
+        {
+          "stem": "C++ me `long long x = 1 << 40;` me kya galat hai?",
+          "options": [
+            "Kuch nahi, x 64-bit hai",
+            "1 << 40 int me banta hai aur overflow hota hai",
+            "<< long long par kaam nahi karta",
+            "Ye compile error hai"
+          ],
+          "explanation": "Right side pehle banta hai, 1 ke type me, jo int (32 bit) hai. 40 se shift x me store hone se pehle hi galat hai. 1LL << 40 likho."
+        },
+        {
+          "stem": "long n ≥ 1 ke liye kaunsa Java expression exact ⌊log₂ n⌋ deta hai?",
+          "options": [
+            "(long) (Math.log(n) / Math.log(2))",
+            "63 - Long.numberOfLeadingZeros(n)",
+            "Long.bitCount(n)",
+            "n >> 1"
+          ],
+          "explanation": "numberOfLeadingZeros sabse upar wale 1 bit ke upar ke zero bits ginta hai, to 63 minus wo us bit ki position hai, jo ⌊log₂ n⌋ hai. Math.log wala double use karta hai aur badi powers of two ke paas 1 se galat ho sakta hai; bitCount 1 bits ginta hai; n >> 1, n / 2 hai."
+        },
+        {
+          "stem": "Constraint kehti hai n ≤ 20. Ye kaunsa tareeka sujhati hai?",
+          "options": [
+            "Sirf O(log n) pass hoga",
+            "O(2^n): har subset aazmana theek hai",
+            "n = 20 par O(n!) theek hai",
+            "Input chhota hai, to complexity bilkul matter nahi karti"
+          ],
+          "explanation": "2^20 ≈ 10^6, jo tez hai. 20! ≈ 2.4 · 10^18 bahut dheema hai, to chhota n hone se har tareeka theek nahi ho jaata."
+        }
+      ],
+      "hands_on": [
+        {
+          "id": "harmonic-count-cpp",
+          "title": "Harmonic loop gino (C++)",
+          "task": {
+            "$file": "s09-handson-task.hg.md"
+          }
+        },
+        {
+          "id": "harmonic-count-java",
+          "title": "Harmonic loop gino (Java)",
+          "task": {
+            "$file": "s09-handson-task.hg.md"
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Complexity ka maths: 2^10, log₂ n, jod ke 2 formule, harmonic jod, aur steps-per-second ka budget?",
+        "back": "2^10 ≈ 10^3 (2^30 ≈ 10^9, 2^60 ≈ 10^18). log₂ n = 1 tak pahunchne ke liye kitni baar aadha (lagbhag 60 tak). 1 + … + n = n(n + 1)/2; 1 + 2 + … + 2^k = 2^(k + 1) − 1. n/1 + … + n/n ≈ n ln n. Lagbhag 10^8 steps per second: n ≤ 10^5 ko n log n chahiye."
+      }
+    }
+  }
+}

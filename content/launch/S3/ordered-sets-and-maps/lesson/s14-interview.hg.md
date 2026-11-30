@@ -1,0 +1,1 @@
+Interviews me ordered map "agla bada", "sabse paas" aur "badalte hue bhi sorted rakho" ka auzaar hai: overlap wali bookings mana karne wala calendar, stream me sabse paas ki value, updates wala leaderboard, ya sliding window ki sabse chhoti aur sabse badi value. Contests me aam nuksaan multiset par `erase(x)`, `end()` padhna, aur set par `std::lower_bound` hain.

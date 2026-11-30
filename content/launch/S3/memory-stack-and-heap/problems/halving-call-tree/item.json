@@ -1,0 +1,263 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "halving-call-tree",
+  "version": 1,
+  "title": "Two calls, half the size",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": ["recursion", "math", "powers-of-two"],
+    "patterns": ["formula", "recurrence"],
+    "extra": ["stack-depth", "64-bit", "bit-shift", "complexity-math"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own recursion story, statement, tests, solutions and editorial; counting the calls of a recursion is common knowledge, the words and examples are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 304}],
+  "statement": "Farhan, a first-year student in Kochi, wrote this function to test his laptop:\n\n```\nf(n):\n    if n == 0: return\n    f(n / 2)\n    f(n / 2)\n```\n\nHere `/` is whole-number division, so 7 / 2 = 3. Before he runs it on huge numbers, he wants to know what it will cost. A call stays on the stack until it returns, so while f(0) runs, every call above it is still waiting.\n\nThere are `t` questions, each with a number `n`. **For each question, print how many calls `f(n)` makes in total (counting `f(n)` itself and every `f(0)`), and the largest number of calls that are on the stack at the same moment.**",
+  "input_format": "The first line has one integer `t`, the number of questions.\n\nEach of the next `t` lines has one integer `n`.",
+  "output_format": "Print `t` lines. Line `i` has two integers: the total number of calls made by `f(n)` for question `i`, and the deepest stack, in frames.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `0 ≤ n ≤ 10^18`",
+  "constraints_structured": [
+    {"name": "t", "type": "int", "min": 1, "max": 10000},
+    {"name": "n", "type": "int64", "min": 0, "max": 1000000000000000000},
+    {"name": "calls", "type": "int64", "min": 1, "max": 2305843009213693951},
+    {"name": "depth", "type": "int", "min": 1, "max": 61}
+  ],
+  "statement_rules": {
+    "no_answer": "Every question has an answer.",
+    "multiple_answers": "Each question has exactly one answer.",
+    "output_when_empty": "There is always at least 1 question, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-simulate.py"},
+      "expect": "TLE",
+      "why": "Really makes every call: f(n) makes 2^(b+1) − 1 calls, about 2.3 · 10^18 for n = 10^18."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-int-shift.java"},
+      "expect": "WA",
+      "why": "1 << (bits + 1) is an int shift, so from n = 2^30 the call count is wrong (1 << 32 is 1 in Java)."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-no-base-call.cpp"},
+      "expect": "WA",
+      "why": "Does not count the calls f(0): prints 2^b − 1 calls and depth b, so every answer is too small."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "t", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "brute": false,
+      "tests": [
+        {
+          "input": "3\n0\n1\n6\n",
+          "expected": "1 1\n3 2\n15 4\n",
+          "explanation": "f(0) is 1 call and 1 frame. f(1) calls f(0) twice: 3 calls, at most 2 frames. f(6) → f(3) → f(1) → f(0) gives levels of 1, 2, 4 and 8 calls: 15 calls, 4 frames deep."
+        },
+        {
+          "input": "2\n1000000000000000000\n7\n",
+          "expected": "2305843009213693951 61\n15 4\n",
+          "explanation": "10^18 has 60 bits, so it makes 2^61 − 1 calls but is only 61 frames deep. 7 / 2 = 3, the same as 6 / 2, so 7 gives the same answer as 6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [{"input": "1\n0\n", "note": "smallest n"}, {"input": "1\n1\n", "note": "the first n with recursion"}]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n1000000000000000000\n", "note": "largest n"},
+        {"input": "2\n0\n1000000000000000000\n", "note": "smallest and largest n"}
+      ],
+      "gen": "gen",
+      "args": [[101, 10000, "random"], [102, 10000, "high"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        {"input": "2\n1073741823\n1073741824\n", "note": "30 and 31 bits: the int shift breaks at 31"},
+        {"input": "2\n576460752303423487\n576460752303423488\n", "note": "2^59 − 1 and 2^59: 59 and 60 bits"},
+        {"input": "3\n2\n3\n4\n", "note": "small powers of two and their neighbours"},
+        {"input": "1\n536870912\n", "note": "30 bits: 2^31 − 1 calls, the largest int"},
+        {"input": "2\n999999999999999999\n4294967296\n", "note": "just under 10^18, and 2^32"},
+        {"input": "3\n7\n6\n5\n", "note": "different n with the same bit length"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "small"], [3, 10, "small"], [4, 6, "small"], [5, 10, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 10000, "random"], [202, 10000, "pow"], [203, 10000, "high"]]
+    },
+    {"group": "anti", "hidden": true, "gen": "gen", "args": [[301, 10000, "high"]]},
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [{"input": "2\n1000000000000000000\n0\n", "note": "largest and smallest answers"}]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "Draw the calls of f(6) as a tree. How many calls are on each level? How many levels are there?",
+    "6 and 7 give the same tree. What do they have in common? Count how many times you halve each one to reach 0.",
+    "With b = the number of bits of n, the depth is b + 1 and the calls are 1 + 2 + 4 + … + 2^b. Compute 2^(b+1) with a 64-bit shift."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^b) per question",
+      "space": "O(b) stack",
+      "summary": "Run f with a counter and a depth parameter. Correct, but f(10^18) makes about 2.3 · 10^18 calls."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log n) per question",
+      "space": "O(1)",
+      "summary": "Count the bits b of n by halving. Depth = b + 1 and calls = 2^(b+1) − 1, computed with 1LL << (b + 1) or 1L << (b + 1)."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 1000},
+  "visuals": [
+    {
+      "id": "call-tree-dry-run",
+      "kind": "dry-run",
+      "alt": "Three questions: 0 has 0 bits and gives 1 call and depth 1, 1 has 1 bit and gives 3 calls and depth 2, 6 is halved 3 times and gives 15 calls and depth 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["n", "m", "bits", "calls", "depth", "out"],
+        "steps": {
+          "start": {"caption": "New question: n = {n}. No bits counted yet.", "focus": {"layer": "vars", "at": "n"}},
+          "halve": {
+            "caption": "Halve: m = {m}, so n has at least {bits} bits.",
+            "focus": {"layer": "vars", "at": "bits"}
+          },
+          "answer": {
+            "caption": "{calls} calls, {depth} frames deep: {out[-1]}.",
+            "focus": {"layer": "out", "at": "len(out) - 1"}
+          }
+        },
+        "end": {"caption": "Printed {join($out)}: one line per question."},
+        "view": [
+          {"id": "vars", "layer": "vars", "names": ["n", "m", "bits", "calls", "depth"]},
+          {"id": "out", "layer": "array", "label": "answers so far", "value": "out"},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "f(n) returns at n = 0, else calls f(n / 2) twice. Total calls, deepest stack, and the shift trap?",
+    "back": "Let b = the number of bits of n (b = 0 for n = 0). Depth = b + 1; calls = 1 + 2 + … + 2^b = 2^(b+1) − 1, up to 2^61 − 1 for n = 10^18. Many calls, shallow stack. Use 1LL << (b + 1) / 1L << (b + 1)."
+  },
+  "related": ["iterative-total", "deep-chain-walk"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do calls, aadha size",
+      "statement": "Kochi ke first-year student Farhan ne apna laptop test karne ke liye ye function likha:\n\n```\nf(n):\n    if n == 0: return\n    f(n / 2)\n    f(n / 2)\n```\n\nYahan `/` whole-number division hai, to 7 / 2 = 3. Bade numbers par chalane se pehle wo jaanna chahta hai ki iski keemat kya hogi. Ek call tab tak stack par rehti hai jab tak return na kare, to jab f(0) chal raha hai, uske upar ki har call abhi intezaar me hai.\n\n`t` sawaal hain, har ek me ek number `n`. **Har sawaal ke liye print karo ki `f(n)` kul kitni calls karta hai (`f(n)` khud aur har `f(0)` ko gin kar), aur ek hi pal me stack par sabse zyada kitni calls hoti hain.**",
+      "input_format": "Pehli line me ek integer `t`, sawaalon ki ginti.\n\nAgli `t` lines me har line me ek integer `n`.",
+      "output_format": "`t` lines print karo. Line `i` me do integers: sawaal `i` ke `f(n)` ki kul calls, aur sabse gehra stack, frames me.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `0 ≤ n ≤ 10^18`",
+      "statement_rules": {
+        "no_answer": "Har sawaal ka jawab hai.",
+        "multiple_answers": "Har sawaal ka theek ek jawab hai.",
+        "output_when_empty": "Kam se kam 1 sawaal hamesha hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "f(6) ki calls ko tree ki tarah banao. Har level par kitni calls hain? Kitne levels hain?",
+        "6 aur 7 ek hi tree dete hain. Dono me kya common hai? Gino ki har ek ko 0 tak pahunchane ke liye kitni baar aadha karna padta hai.",
+        "b = n ke bits ki ginti lo, to depth b + 1 hai aur calls 1 + 2 + 4 + … + 2^b. 2^(b+1) ko 64-bit shift se nikaalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "f ko counter aur depth parameter ke saath chalao. Sahi hai, par f(10^18) lagbhag 2.3 · 10^18 calls karta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aadha karke n ke bits b gino. Depth = b + 1 aur calls = 2^(b+1) − 1, 1LL << (b + 1) ya 1L << (b + 1) se."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "f(0) 1 call aur 1 frame hai. f(1) f(0) ko do baar call karta hai: 3 calls, zyada se zyada 2 frames. f(6) → f(3) → f(1) → f(0) se 1, 2, 4 aur 8 calls ke levels bante hain: 15 calls, 4 frames gehra."
+            },
+            {
+              "explanation": "10^18 me 60 bits hain, to ye 2^61 − 1 calls karta hai par sirf 61 frames gehra hai. 7 / 2 = 3, 6 / 2 jaisa hi, to 7 ka jawab 6 jaisa hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "call-tree-dry-run",
+          "alt": "Teen sawaal: 0 me 0 bits, 1 call aur depth 1; 1 me 1 bit, 3 calls aur depth 2; 6 ko 3 baar aadha kiya, 15 calls aur depth 4.",
+          "data": {
+            "steps": {
+              "start": {"caption": "Naya sawaal: n = {n}. Abhi koi bit nahi gina."},
+              "halve": {"caption": "Aadha karo: m = {m}, to n me kam se kam {bits} bits hain."},
+              "answer": {"caption": "{calls} calls, {depth} frames gehra: {out[-1]}."}
+            },
+            "end": {"caption": "Print hua {join($out)}: har sawaal ki ek line."},
+            "view": [{"id": "out", "label": "ab tak ke jawab"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "f(n) n = 0 par return karta hai, warna f(n / 2) ko do baar call karta hai. Kul calls, sabse gehra stack, aur shift ka jaal?",
+        "back": "b = n ke bits ki ginti (n = 0 par b = 0). Depth = b + 1; calls = 1 + 2 + … + 2^b = 2^(b+1) − 1, n = 10^18 ke liye 2^61 − 1 tak. Bahut calls, uthla stack. 1LL << (b + 1) / 1L << (b + 1) use karo."
+      }
+    }
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "quiet-debug-answer",
+  "version": 1,
+  "title": "Gupta ji's credit notebook",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["simulation", "prefix-sums"],
+    "patterns": ["running-balance-and-best"],
+    "extra": ["stderr-debug", "exact-output", "first-occurrence", "off-by-one", "long-long-sum", "fast-io-template"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Lucknow kirana credit notebook story, statement, tests, solutions and editorial; a running balance is common knowledge, the words, examples and judge measurements are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Fast I/O and language traps", "position": 104 }],
+  "statement": "Gupta ji runs a kirana shop in Lucknow and keeps a credit notebook for his regular customer Pinky. For each of `n` days he writes 1 number. A positive number means Pinky took goods worth that many rupees on credit, a negative number means she paid that much back, and 0 means she only stopped by to chat. Her balance starts at 0, and it can go below 0 when she pays in advance. At the end of the month Gupta ji wants the balance after every day, and the highest balance with the first day it happened.\n\n**Print the balance after each of the `n` days, and then the highest of these `n` balances with the first day on which it was reached.**",
+  "input_format": "The first line has 1 integer `n`: the number of days.\n\nThe second line has `n` integers: the entries for day 1, day 2, ..., day `n`.",
+  "output_format": "Print exactly `n + 1` lines and nothing else.\n\nLine `i` (for `i` from 1 to `n`) is the balance after day `i`.\n\nThe last line has 2 integers: the highest of the `n` balances, and the first day whose balance equals it.",
+  "constraints": "- `1 ≤ n ≤ 10^4`\n- `-10^9 ≤ entry ≤ 10^9`\n- a balance can reach 10^13 or -10^13, which needs a 64-bit integer",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 10000 },
+    { "name": "entry", "type": "int", "min": -1000000000, "max": 1000000000 },
+    { "name": "balance", "type": "int64", "min": -10000000000000, "max": 10000000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "There is always at least 1 day, so there is always a highest balance and a first day for it.",
+    "multiple_answers": "The highest balance can appear on several days; print the first of them. So the output has exactly 1 correct form.",
+    "output_when_empty": "The output always has n + 1 lines. Anything else on standard output, such as a debug line, makes the answer wrong; standard error is not judged."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-debug-on-cout.cpp" }, "expect": "WA", "why": "The same debug line as the reference, but on cout instead of cerr. The judge reads it as part of the answer: on sample 1 the 1st line printed is day 1: x=300 bal=300 best=300, not 300. Every test fails." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-debug-on-system-out.java" }, "expect": "WA", "why": "The debug println goes to System.out. Those lines come out before the StringBuilder with the answers, so every test fails with a wrong answer." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-best-starts-at-zero.cpp" }, "expect": "WA", "why": "Starts best at the opening balance 0 and replaces it only by a bigger balance. When no balance is above 0 the last line stays 0 0: on sample 2 it prints 0 0 instead of -40 3." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-last-best-day.cpp" }, "expect": "WA", "why": "Uses >= instead of >, so a later day with the same best balance moves the day: on sample 1 it prints 630 5 instead of 630 3." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-missing-last-day.cpp" }, "expect": "WA", "why": "A 1-based loop written as i < n runs n - 1 times: the last day is never read, 1 balance line is missing, and the best ignores the last day." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n300 -120 450 -630 630 -200\n", "expected": "300\n180\n630\n0\n630\n430\n630 3\n", "explanation": "The balances are 300, 180, 630, 0, 630 and 430. The highest is 630. It happens on day 3 and again on day 5; the first of them is day 3." },
+        { "input": "3\n-50 -20 30\n", "expected": "-50\n-70\n-40\n-40 3\n", "explanation": "Pinky paid in advance, so every balance is below 0: -50, -70 and -40. The highest of the 3 is -40, on day 3. The starting 0 is not a day, so it is never the answer." },
+        { "input": "4\n1000000000 1000000000 1000000000 -1000000000\n", "expected": "1000000000\n2000000000\n3000000000\n2000000000\n3000000000 3\n", "explanation": "Each entry fits in a 32-bit int, but the balance 3000000000 after day 3 does not. The highest balance is 3000000000, on day 3." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5\n", "note": "1 day, a purchase" },
+        { "input": "1\n-7\n", "note": "1 day, a payment: the best is negative" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1000000000\n", "note": "1 day, the largest entry" },
+        { "input": "1\n-1000000000\n", "note": "1 day, the smallest entry" },
+        { "input": "1\n0\n", "note": "1 day, entry 0: the best is 0 on day 1" }
+      ],
+      "gen": "gen",
+      "args": [[101, 10000, "big"], [102, 10000, "max"], [103, 10000, "rise"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n0 0 0 0 0\n", "note": "every balance is 0: the best is 0 on day 1, not day 0 and not day 5" },
+        { "input": "4\n5 -5 5 -5\n", "note": "the best 5 comes back on day 3; the first day is 1" },
+        { "input": "3\n-1 1 1\n", "note": "the best is on the last day" },
+        { "input": "4\n7 -1 -1 -1\n", "note": "the best is on day 1 and never reached again" },
+        { "input": "2\n-1000000000 1000000000\n", "note": "the best is 0, reached only on the last day" },
+        { "input": "6\n-3 3 -3 3 -3 3\n", "note": "the best 0 appears 3 times; the first is day 2" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "small"], [3, 10, "ties"], [4, 12, "random"], [5, 15, "neg"], [6, 20, "small"], [7, 25, "ties"], [8, 30, "random"], [9, 35, "small"], [10, 40, "neg"], [11, 50, "ties"], [12, 60, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 10000, "random"], [202, 10000, "ties"], [203, 10000, "small"], [204, 9999, "neg"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 10000, "ties"], [302, 10000, "neg"], [303, 9000, "big"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n-1000000000 -1000000000\n", "note": "2 negative balances, the best is the first one" }
+      ],
+      "gen": "gen",
+      "args": [[401, 10000, "max"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Keep 1 running balance and add each entry to it. Where do the n balance lines go, and where do your own checking lines go?",
+    "The best is the highest of the n balances after the days, not the starting 0. How do you start it so that a month of only payments still works, and which comparison keeps the first day of a tie?",
+    "Start the best from day 1 (or mark that no day was seen yet) and replace it only when a balance is strictly greater. Print checking lines with cerr or System.err: the judge compares standard output only."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(n)", "summary": "Store all n balances in a list, take the max, and find its first position with a search. 2 passes, easy to trust." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n) for the output", "summary": "1 pass: update the balance, append it to the output string, and replace the best only when the balance is strictly greater (or on day 1). Debug lines go to standard error, the answer to standard output once." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "notebook-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1. The balance goes 300, 180, 630, 0, 630, 430. The best becomes 300 on day 1 and 630 on day 3. Day 5 reaches 630 again but does not replace it, so the last line is 630 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["i", "x", "bal", "best", "best_day", "out"],
+        "steps": {
+          "day": { "caption": "Day {i}: entry {x}, so the balance is {bal}. Line {len(out)} of the answer is {bal}.", "focus": { "layer": "printed", "at": "len(out) - 1" } },
+          "best": { "caption": "{bal} is the highest so far, so best = {best} on day {best_day}.", "focus": { "layer": "vars", "at": "best" } },
+          "answer": { "caption": "The last line is {best} {best_day}: the best, and the first day it happened.", "focus": { "layer": "printed", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {len(out)} lines on standard output: {len(out) - 1} balances and 1 answer line." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "x", "bal", "best", "best_day"] },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Print a running balance after each day, then the best balance and its first day, while you print debug lines as you work. Where does each line go?",
+    "back": "Answer lines on standard output, built in 1 string and printed once; debug lines on cerr (C++) or System.err (Java), which the judge does not compare. Start the best from day 1, not from 0, and replace it only with > to keep the first day. 64-bit balance. O(n)."
+  },
+  "related": ["flush-before-exit", "many-cases-template"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gupta ji ki udhaar wali copy",
+      "statement": "Gupta ji Lucknow me kirana ki dukaan chalate hain aur apni regular customer Pinky ke liye ek udhaar wali copy rakhte hain. `n` dinon me se har din wo 1 number likhte hain. Positive number ka matlab hai Pinky ne utne rupaye ka saamaan udhaar liya, negative number ka matlab hai usne utna wapas chukaaya, aur 0 ka matlab hai wo sirf baat karne ruki. Uska balance 0 se shuru hota hai, aur jab wo advance me paise de de to 0 se neeche bhi ja sakta hai. Mahine ke aakhir me Gupta ji ko har din ke baad ka balance chahiye, aur sabse ooncha balance us pehle din ke saath jab wo hua.\n\n**`n` dinon me se har din ke baad ka balance print karo, aur phir in `n` balances me sabse ooncha balance us pehle din ke saath jis din wo pahuncha.**",
+      "input_format": "Pehli line me 1 integer `n`: dinon ki ginti.\n\nDoosri line me `n` integers: day 1, day 2, ..., day `n` ki entries.",
+      "output_format": "Theek `n + 1` lines print karo aur kuch nahi.\n\nLine `i` (`i` 1 se `n` tak) day `i` ke baad ka balance hai.\n\nAakhri line me 2 integers: `n` balances me sabse ooncha, aur wo pehla din jiska balance uske barabar hai.",
+      "constraints": "- `1 ≤ n ≤ 10^4`\n- `-10^9 ≤ entry ≤ 10^9`\n- ek balance 10^13 ya -10^13 tak ja sakta hai, jiske liye 64-bit integer chahiye",
+      "statement_rules": {
+        "no_answer": "Hamesha kam se kam 1 din hai, isliye hamesha ek sabse ooncha balance aur uska pehla din hai.",
+        "multiple_answers": "Sabse ooncha balance kai dinon par aa sakta hai; unme se pehla din print karo. Isliye output ka theek 1 sahi roop hai.",
+        "output_when_empty": "Output me hamesha n + 1 lines hoti hain. Standard output par kuch aur, jaise ek debug line, jawab ko galat bana deta hai; standard error judge nahi hota."
+      },
+      "hints": [
+        "1 running balance rakho aur har entry usme jodo. n balance lines kahan jaati hain, aur tumhari apni checking lines kahan?",
+        "Best un n balances me sabse ooncha hai jo dinon ke baad aate hain, shuru wala 0 nahi. Use kaise shuru karo ki sirf payments wala mahina bhi chale, aur kaunsa comparison tie me pehla din rakhta hai?",
+        "Best ko day 1 se shuru karo (ya mark karo ki abhi koi din nahi dekha) aur use sirf tab badlo jab balance strictly bada ho. Checking lines cerr ya System.err se print karo: judge sirf standard output compare karta hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Saare n balances ek list me rakho, max lo, aur search se uski pehli position dhoondho. 2 passes, bharosa karna aasaan." },
+        { "name": "optimal", "summary": "1 pass: balance update karo, use output string me jodo, aur best ko sirf tab badlo jab balance strictly bada ho (ya day 1 par). Debug lines standard error par, jawab standard output par ek baar." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Balances 300, 180, 630, 0, 630 aur 430 hain. Sabse ooncha 630 hai. Ye day 3 par aata hai aur phir day 5 par; unme pehla day 3 hai." },
+            { "explanation": "Pinky ne advance me paise diye, isliye har balance 0 se neeche hai: -50, -70 aur -40. 3 me sabse ooncha -40 hai, day 3 par. Shuru wala 0 koi din nahi hai, isliye wo kabhi jawab nahi hota." },
+            { "explanation": "Har entry 32-bit int me aati hai, par day 3 ke baad ka balance 3000000000 nahi aata. Sabse ooncha balance 3000000000 hai, day 3 par." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "notebook-dry-run",
+          "alt": "Sample 1. Balance 300, 180, 630, 0, 630, 430 chalta hai. Best day 1 par 300 aur day 3 par 630 banta hai. Day 5 phir 630 tak pahunchta hai par use nahi badalta, isliye aakhri line 630 3 hai.",
+          "data": {
+            "steps": {
+              "day": { "caption": "Day {i}: entry {x}, isliye balance {bal} hai. Jawab ki line {len(out)} {bal} hai." },
+              "best": { "caption": "{bal} ab tak ka sabse ooncha hai, isliye best = {best} day {best_day} par." },
+              "answer": { "caption": "Aakhri line {best} {best_day} hai: best, aur wo pehla din jab wo hua." }
+            },
+            "end": { "caption": "Standard output par {len(out)} lines print huin: {len(out) - 1} balances aur 1 jawab wali line." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har din ke baad running balance print karo, phir best balance aur uska pehla din, aur kaam karte waqt debug lines bhi print karo. Har line kahan jaati hai?",
+        "back": "Jawab ki lines standard output par, 1 string me bana kar ek baar print; debug lines cerr (C++) ya System.err (Java) par, jise judge compare nahi karta. Best ko day 1 se shuru karo, 0 se nahi, aur pehla din rakhne ke liye sirf > se badlo. 64-bit balance. O(n)."
+      }
+    }
+  }
+}

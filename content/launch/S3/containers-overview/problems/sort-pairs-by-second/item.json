@@ -1,0 +1,218 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sort-pairs-by-second",
+  "version": 1,
+  "title": "The tailor's delivery board",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["sorting", "pairs"], "patterns": ["sort-by-key", "tie-break"], "extra": ["pair", "record", "comparator", "swapped-fields", "stable-sort"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own tailor shop story, statement, tests, solutions and editorial; sorting pairs by a chosen field is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 10 }],
+  "statement": "Imran runs a tailoring shop in Lucknow. Every order has an order number `a`, written on the slip when the cloth comes in, and a delivery day `b`, the day the customer will collect the clothes. Each evening Imran copies the open orders onto a board for his 3 helpers. They want to work in the order of delivery: the earliest day first, and on the same day the smaller order number first.\n\n**Print the orders sorted by delivery day `b`, and for equal days by order number `a`.**",
+  "input_format": "The first line has one integer `n`, the number of orders.\n\nEach of the next `n` lines has two integers `a` and `b`: the order number and the delivery day of one order.",
+  "output_format": "Print `n` lines. Each line is one order as `a b`, in the order described above.",
+  "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `1 ≤ a ≤ 10^9`, and all order numbers are different\n- `1 ≤ b ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 50000 },
+    { "name": "a", "type": "int", "min": 1, "max": 1000000000 },
+    { "name": "b", "type": "int", "min": 1, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Any list of orders can be put in this order.",
+    "multiple_answers": "Order numbers are all different, so the day and then the order number fix 1 place for every order. The output is unique.",
+    "output_when_empty": "There is at least 1 order, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-default-pair.cpp" }, "expect": "WA", "why": "Stores each order as pair (a, b) and calls the default sort, which compares .first: it sorts by order number, not by day. In the third sample it prints 1 900000 first instead of 3 1." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-no-tiebreak.java" }, "expect": "WA", "why": "Sorts by the day b only. Java's object sort is stable, so orders with the same day stay in input order: in the first sample 107 2 comes before 101 2." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5\n104 3\n107 2\n109 3\n102 5\n101 2\n", "expected": "101 2\n107 2\n104 3\n109 3\n102 5\n", "explanation": "Day 2 comes first. 2 orders are due on day 2, 107 and 101, and the smaller number 101 goes first even though it came last in the input. Then the 2 orders of day 3, then day 5." },
+        { "input": "4\n30 7\n10 7\n40 7\n20 7\n", "expected": "10 7\n20 7\n30 7\n40 7\n", "explanation": "Every order is due on day 7, so only the order numbers decide: 10, 20, 30, 40." },
+        { "input": "3\n1 900000\n2 500000\n3 1\n", "expected": "3 1\n2 500000\n1 900000\n", "explanation": "The order numbers go up while the days go down. Sorting by the day turns the list round. Sorting by the order number would leave it as it is, which is wrong." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1 1\n", "note": "1 order, the smallest values" },
+        { "input": "1\n1000000000 1000000\n", "note": "1 order, the largest values" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n1000000000 1\n1 1000000\n", "note": "largest order number on the earliest day, smallest on the latest" }
+      ],
+      "gen": "gen",
+      "args": [[101, 50000, "random"], [102, 50000, "ties"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n1 1\n2 1\n3 2\n4 2\n", "note": "already in order" },
+        { "input": "4\n4 2\n3 2\n2 1\n1 1\n", "note": "in reverse order" },
+        { "input": "4\n1 4\n2 3\n3 2\n4 1\n", "note": "sorted by a, reversed by b" },
+        { "input": "3\n50 3\n60 1\n70 2\n", "note": "all days different" },
+        { "input": "5\n9 5\n3 5\n7 5\n1 5\n5 5\n", "note": "1 day, order numbers out of order" },
+        { "input": "3\n999999999 2\n1000000000 2\n999999998 2\n", "note": "large order numbers on 1 day" },
+        { "input": "6\n6 2\n5 1\n4 2\n3 1\n2 2\n1 1\n", "note": "2 days, each group in falling input order" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "small"], [3, 10, "small"], [4, 12, "small"], [5, 15, "small"], [6, 20, "small"], [7, 25, "small"], [8, 30, "small"], [9, 9, "small"], [10, 40, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 50000, "random"], [202, 50000, "ties"], [203, 50000, "reverse"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 50000, "tiesdesc"], [302, 50000, "reverse"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n1000000000 1000000\n999999999 1000000\n", "note": "the longest lines" },
+        { "input": "3\n5 1\n4 1\n3 1\n", "note": "the output is the input reversed" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Each order is 2 numbers that move together. Keep them as 1 pair, not in 2 separate arrays.",
+    "A C++ pair sorts by .first, and only on a tie by .second. Store the day first: pair (b, a). Then the plain sort() is already the rule you want, and you swap back when you print.",
+    "Java has no pair: use a small record Order(a, b) and sort with Comparator.comparingInt(Order::b).thenComparingInt(Order::a). Leaving out the second part keeps equal days in input order, which is wrong."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "Pick the order that comes first (smaller day, then smaller number) again and again, like sorting slips by hand. Correct, but about 1.25 · 10^9 comparisons for 5 · 10^4 orders." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "C++: store pair (b, a) and call sort(), because a pair compares its first field first. Java: a record Order(a, b) sorted with comparingInt(Order::b).thenComparingInt(Order::a). Print a b for each order." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "tailor-board-dry-run",
+      "kind": "dry-run",
+      "alt": "4 orders 42 3, 17 1, 35 3 and 28 1 are stored as pairs with the day first: (3, 42), (1, 17), (3, 35), (1, 28). After the sort, day 1 comes first with 17 before 28, then day 3 with 35 before 42.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "4\n42 3\n17 1\n35 3\n28 1\n" },
+        "watch": ["a", "b", "n", "orders", "out"],
+        "steps": {
+          "read": { "caption": "Order {a} for day {b} is stored as the pair ({b}, {a}): day first.", "focus": { "layer": "vars", "at": "b" } },
+          "sort": { "caption": "Sort all {n} pairs: by day, and on the same day by order number.", "focus": { "layer": "orders", "at": "0" } },
+          "emit": { "caption": "Next on the board: order {a}, day {b}. Swap back to print a b.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "The board has {len(out)} orders: by day, then by order number." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["a", "b", "n"] },
+          { "id": "orders", "layer": "array", "label": "pairs (b, a)", "value": "orders" },
+          { "id": "out", "layer": "array", "label": "board so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sort n ≤ 5 · 10^4 pairs (a, b) by b, ties by a. The C++ trick, the Java way, and the 2 traps?",
+    "back": "C++: store pair (b, a), plain sort(), print second then first. Java: record Order(a, b), Arrays.sort with comparingInt(Order::b).thenComparingInt(Order::a). O(n log n). Traps: default sort of (a, b) sorts by a; a rule without the tie-break leaves equal days in input order."
+  },
+  "related": ["best-pair-score", "three-key-ranking"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Darzi ka delivery board",
+      "statement": "Imran Lucknow me ek silai ki dukaan chalata hai. Har order ka ek order number `a` hai, jo kapda aane par parchi par likha jaata hai, aur ek delivery day `b`, wo din jab customer kapde le jaayega. Har shaam Imran khule orders apne 3 helpers ke liye ek board par likhta hai. Wo delivery ke order me kaam karna chahte hain: sabse pehla din pehle, aur ek hi din par chhota order number pehle.\n\n**Orders ko delivery day `b` se sort karke print karo, aur barabar dino ke liye order number `a` se.**",
+      "input_format": "Pehli line me ek integer `n`, orders ki ginti.\n\nAgli `n` lines me har line me do integers `a` aur `b`: ek order ka order number aur delivery day.",
+      "output_format": "`n` lines print karo. Har line ek order hai `a b` ke roop me, upar bataye order me.",
+      "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `1 ≤ a ≤ 10^9`, aur saare order numbers alag hain\n- `1 ≤ b ≤ 10^6`",
+      "statement_rules": {
+        "no_answer": "Orders ki koi bhi list is order me rakhi ja sakti hai.",
+        "multiple_answers": "Order numbers saare alag hain, isliye din aur phir order number har order ki 1 jagah tay karte hain. Output unique hai.",
+        "output_when_empty": "Kam se kam 1 order hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "Har order 2 numbers hai jo saath chalte hain. Unhe 1 pair me rakho, 2 alag arrays me nahi.",
+        "C++ ka pair .first se sort hota hai, aur sirf tie par .second se. Din pehle rakho: pair (b, a). Tab seedha sort() hi tumhara chahiya hua rule hai, aur print karte waqt wapas palat do.",
+        "Java me pair nahi hai: ek chhota record Order(a, b) lo aur Comparator.comparingInt(Order::b).thenComparingInt(Order::a) se sort karo. Doosra hissa chhodne par barabar din input order me reh jaate hain, jo galat hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Baar baar wo order uthao jo pehle aata hai (chhota din, phir chhota number), jaise haath se parchiyan sort karte hain. Sahi hai, par 5 · 10^4 orders ke liye lagbhag 1.25 · 10^9 comparisons." },
+        { "name": "optimal", "summary": "C++: pair (b, a) rakho aur sort() call karo, kyunki pair apna pehla field pehle compare karta hai. Java: record Order(a, b), comparingInt(Order::b).thenComparingInt(Order::a) se sort. Har order ke liye a b print karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Din 2 pehle aata hai. Din 2 par 2 orders hain, 107 aur 101, aur chhota number 101 pehle jaata hai, bhale hi wo input me aakhir me aaya. Phir din 3 ke 2 orders, phir din 5." },
+            { "explanation": "Har order din 7 par hai, to sirf order numbers faisla karte hain: 10, 20, 30, 40." },
+            { "explanation": "Order numbers badhte hain jabki din ghatte hain. Din se sort karne par list palat jaati hai. Order number se sort karne par wo waisi hi rahegi, jo galat hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "tailor-board-dry-run",
+          "alt": "4 orders 42 3, 17 1, 35 3 aur 28 1 din pehle wale pairs ke roop me rakhe jaate hain: (3, 42), (1, 17), (3, 35), (1, 28). Sort ke baad din 1 pehle aata hai, 17 28 se pehle, phir din 3, 35 42 se pehle.",
+          "data": {
+            "steps": {
+              "read": { "caption": "Din {b} ka order {a} pair ({b}, {a}) ke roop me rakha gaya: din pehle." },
+              "sort": { "caption": "Saare {n} pairs sort karo: din se, aur ek hi din par order number se." },
+              "emit": { "caption": "Board par agla: order {a}, din {b}. a b print karne ke liye wapas palto." }
+            },
+            "end": { "caption": "Board par {len(out)} orders hain: din se, phir order number se." },
+            "view": [{ "id": "orders", "label": "pairs (b, a)" }, { "id": "out", "label": "ab tak ka board" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n ≤ 5 · 10^4 pairs (a, b) ko b se sort karo, tie par a se. C++ ki trick, Java ka tareeka, aur 2 jaal?",
+        "back": "C++: pair (b, a) rakho, seedha sort(), print me pehle second phir first. Java: record Order(a, b), comparingInt(Order::b).thenComparingInt(Order::a) ke saath Arrays.sort. O(n log n). Jaal: (a, b) ka default sort a se sort karta hai; tie-break ke bina rule barabar din input order me chhod deta hai."
+      }
+    }
+  }
+}

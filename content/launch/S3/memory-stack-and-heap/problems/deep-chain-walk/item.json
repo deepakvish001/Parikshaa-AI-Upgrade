@@ -1,0 +1,293 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "deep-chain-walk",
+  "version": 1,
+  "title": "The family register",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["trees", "recursion"],
+    "patterns": ["iteration", "topological-order"],
+    "extra": ["stack-depth", "tree-depth", "complexity-math"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own family-register story, statement, tests, solutions and editorial; tree depth and stack frames are common knowledge, the words and examples are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 305}],
+  "statement": "At a ghat in Haridwar, a family of record keepers has kept one family's register for many generations. Person 1 is the founder of the family. Every other person `i` was written down after their parent `p_i`, so p_i < i. Some families are wide, with many children in each generation; others are a single long line of one child after another.\n\nThe generation number of the founder is 0, and every person is one generation after their parent. **Print the generation number of every person in the register.**\n\nA register can be a single line of 10^5 people, so think about how deep your program goes.",
+  "input_format": "The first line has one integer `n`, the number of people.\n\nThe second line has `n − 1` integers p_2, p_3, …, p_n: the parent of person 2, of person 3, and so on. When n = 1 this line is empty.",
+  "output_format": "Print one line with `n` integers separated by spaces: the generation number (depth) of person 1, person 2, …, person n.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ p_i < i` for every `2 ≤ i ≤ n`",
+  "constraints_structured": [
+    {"name": "n", "type": "int", "min": 1, "max": 100000},
+    {"name": "p_i", "type": "int", "min": 1, "max": 99999},
+    {"name": "depth", "type": "int", "min": 0, "max": 99999}
+  ],
+  "statement_rules": {
+    "no_answer": "Every register describes one tree, so every person has a depth.",
+    "multiple_answers": "There is exactly one answer.",
+    "output_when_empty": "There is always at least 1 person, so the output always has at least the number 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-recursive-dfs.py"},
+      "expect": "RE",
+      "why": "A recursive DFS from the root nests as deep as the tree; Python stops at about 1000 nested calls with RecursionError, so a chain of more than 1000 people crashes."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-walk-up.cpp"},
+      "expect": "TLE",
+      "why": "Climbs from every person to the root: on a chain of 10^5 people that is about 5 · 10^9 steps."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-reverse-order.java"},
+      "expect": "WA",
+      "why": "Fills the depths from n down to 2, so a child often reads its parent's depth before it is set and gets a number that is too small."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "n", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\n1 2 2 4 1 6\n",
+          "expected": "0 1 2 2 3 1 2\n",
+          "explanation": "Person 1 is the founder (0). Persons 2 and 6 are children of 1 (depth 1). Persons 3 and 4 are children of 2, and 7 is a child of 6 (depth 2). Person 5 is a child of 4 (depth 3)."
+        },
+        {
+          "input": "1\n\n",
+          "expected": "0\n",
+          "explanation": "Only the founder. The second line is empty, and the answer is a single 0."
+        },
+        {
+          "input": "6\n1 2 3 4 5\n",
+          "expected": "0 1 2 3 4 5\n",
+          "explanation": "A single line: each person is the child of the one before, so person i has depth i − 1. With 10^5 people this line is 10^5 levels deep."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {"input": "2\n1\n", "note": "the founder and one child"},
+        {"input": "3\n1 1\n", "note": "two children of the founder"}
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [{"input": "3\n1 2\n", "note": "the shortest chain longer than 2"}],
+      "gen": "gen",
+      "args": [[101, 100000, "chain"], [102, 100000, "random"], [103, 100000, "star"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "6\n1 1 1 1 1\n", "note": "a star"},
+        {"input": "8\n1 1 2 2 3 3 4\n", "note": "a balanced binary tree"},
+        {"input": "7\n1 1 3 3 5 5\n", "note": "a caterpillar: a spine with one leaf on each spine node"},
+        {"input": "5\n1 2 2 2\n", "note": "a path, then a fan"}
+      ],
+      "gen": "gen",
+      "args": [[401, 1001, "chain"], [402, 1500, "broom"], [403, 2000, "deep"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 5, "random"],
+        [2, 10, "random"],
+        [3, 20, "chain"],
+        [4, 30, "star"],
+        [5, 40, "broom"],
+        [6, 50, "deep"],
+        [7, 50, "binary"],
+        [8, 45, "random"],
+        [9, 33, "random"],
+        [10, 50, "random"]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, "random"], [202, 100000, "binary"], [203, 99999, "deep"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[301, 100000, "chain"], [302, 100000, "broom"], [303, 100000, "deep"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [{"input": "1\n\n", "note": "the smallest output"}],
+      "gen": "gen",
+      "args": [[501, 100000, "chain"]]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "The depth of a person is the depth of their parent plus 1. Whose depth do you need before you can write down the depth of person i?",
+    "p_i < i: the parent always has a smaller number. In which order can you visit the people so that the parent is always done first?",
+    "Set depth[1] = 0, then for i from 2 to n set depth[i] = depth[p_i] + 1. No recursion: on a chain of 10^5 people a recursive DFS keeps 10^5 frames on the stack."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · height)",
+      "space": "O(n)",
+      "summary": "For every person, climb parent by parent to the founder and count the steps. Up to about 5 · 10^9 steps on a chain."
+    },
+    {
+      "name": "better",
+      "time": "O(n)",
+      "space": "O(n) heap + O(height) stack",
+      "summary": "A recursive DFS from the founder with children lists. Fast, but the recursion is as deep as the tree, so a chain of 10^5 people overflows the stack."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n) heap, O(1) stack",
+      "summary": "Because p_i < i, one loop in index order works: depth[i] = depth[p_i] + 1, and the parent's depth is always ready."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "family-register-dry-run",
+      "kind": "dry-run",
+      "alt": "Seven people with parents 1, 2, 2, 4, 1, 6. The founder gets depth 0, then each person in order reads the depth of their parent and adds 1, giving 0 1 2 2 3 1 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["i", "par", "depth"],
+        "steps": {
+          "root": {"caption": "The founder, person 1, has depth {depth[1]}.", "focus": {"layer": "depth", "at": "1"}},
+          "step": {
+            "caption": "Person {i}: parent {par[i]} has depth {depth[par[i]]}, so person {i} gets {depth[i]}.",
+            "focus": {"layer": "depth", "at": "i"}
+          }
+        },
+        "end": {"caption": "Printed every depth in order, on one line."},
+        "view": [
+          {"id": "vars", "layer": "vars", "names": ["i"]},
+          {"id": "par", "layer": "array", "label": "parent of each person", "value": "par"},
+          {"id": "depth", "layer": "array", "label": "depth of each person", "value": "depth"},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Parents p_i < i, root 1. Depth of every node in O(n), and why not a recursive DFS?",
+    "back": "depth[1] = 0; for i = 2..n: depth[i] = depth[p_i] + 1 (the parent is always done first). A recursive DFS keeps one frame per level: on a chain of 10^5 nodes Python stops near 1000 calls and C++ is at the edge of its stack. Climbing to the root per node is O(n²) on a chain."
+  },
+  "related": ["iterative-total", "halving-call-tree"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Family ka register",
+      "statement": "Haridwar ke ek ghat par record rakhne wala ek parivaar kai peedhiyon se ek family ka register sambhal raha hai. Insaan 1 family ka founder hai. Har doosra insaan `i` apne parent `p_i` ke baad likha gaya, to p_i < i. Kuch families chaudi hain, har peedhi me bahut bachche; kuch ek lambi line hain, ek ke baad ek bachcha.\n\nFounder ka generation number 0 hai, aur har insaan apne parent se ek generation baad hai. **Register ke har insaan ka generation number print karo.**\n\nRegister 10^5 logon ki ek line ho sakta hai, to socho tumhara program kitna gehra jaata hai.",
+      "input_format": "Pehli line me ek integer `n`, logon ki ginti.\n\nDoosri line me `n − 1` integers p_2, p_3, …, p_n: insaan 2 ka parent, insaan 3 ka, aur aise hi. Jab n = 1, ye line khaali hai.",
+      "output_format": "Ek line print karo jisme space se alag `n` integers hon: insaan 1, insaan 2, …, insaan n ka generation number (depth).",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- har `2 ≤ i ≤ n` ke liye `1 ≤ p_i < i`",
+      "statement_rules": {
+        "no_answer": "Har register ek tree batata hai, to har insaan ki ek depth hai.",
+        "multiple_answers": "Jawab theek ek hai.",
+        "output_when_empty": "Kam se kam 1 insaan hamesha hai, to output me kam se kam number 0 hota hai."
+      },
+      "hints": [
+        "Insaan ki depth uske parent ki depth plus 1 hai. Insaan i ki depth likhne se pehle kiski depth chahiye?",
+        "p_i < i: parent ka number hamesha chhota hai. Logon ko kis order me visit karein ki parent hamesha pehle ho chuka ho?",
+        "depth[1] = 0 rakho, phir i = 2 se n tak depth[i] = depth[p_i] + 1. Recursion nahi: 10^5 logon ki chain par recursive DFS stack par 10^5 frames rakhta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har insaan ke liye parent dar parent founder tak chadho aur kadam gino. Chain par lagbhag 5 · 10^9 kadam tak."
+        },
+        {
+          "name": "better",
+          "summary": "Bachchon ki lists ke saath founder se recursive DFS. Tez hai, par recursion tree jitna gehra hai, to 10^5 logon ki chain stack overflow karti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Kyunki p_i < i, index order me ek loop chalta hai: depth[i] = depth[p_i] + 1, aur parent ki depth hamesha taiyar hai."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Insaan 1 founder hai (0). Insaan 2 aur 6 insaan 1 ke bachche hain (depth 1). Insaan 3 aur 4 insaan 2 ke bachche hain, aur 7 insaan 6 ka (depth 2). Insaan 5 insaan 4 ka bachcha hai (depth 3)."
+            },
+            {"explanation": "Sirf founder. Doosri line khaali hai, aur jawab ek akela 0 hai."},
+            {
+              "explanation": "Ek hi line: har insaan apne pichhle ka bachcha hai, to insaan i ki depth i − 1 hai. 10^5 logon ke saath ye line 10^5 levels gehri hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "family-register-dry-run",
+          "alt": "Saat log, parents 1, 2, 2, 4, 1, 6. Founder ko depth 0 milti hai, phir har insaan order me apne parent ki depth padh kar 1 jodta hai, aur 0 1 2 2 3 1 2 banta hai.",
+          "data": {
+            "steps": {
+              "root": {"caption": "Founder, insaan 1, ki depth {depth[1]} hai."},
+              "step": {
+                "caption": "Insaan {i}: parent {par[i]} ki depth {depth[par[i]]} hai, to insaan {i} ko {depth[i]} milti hai."
+              }
+            },
+            "end": {"caption": "Har depth order me, ek line me print hui."},
+            "view": [{"id": "par", "label": "har insaan ka parent"}, {"id": "depth", "label": "har insaan ki depth"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Parents p_i < i, root 1. Har node ki depth O(n) me, aur recursive DFS kyun nahi?",
+        "back": "depth[1] = 0; i = 2..n: depth[i] = depth[p_i] + 1 (parent hamesha pehle ho chuka hai). Recursive DFS har level ka ek frame rakhta hai: 10^5 nodes ki chain par Python lagbhag 1000 calls par rukta hai aur C++ apne stack ke kinare par hai. Har node se root tak chadhna chain par O(n²) hai."
+      }
+    }
+  }
+}

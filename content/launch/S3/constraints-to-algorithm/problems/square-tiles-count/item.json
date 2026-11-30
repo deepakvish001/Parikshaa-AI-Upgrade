@@ -1,0 +1,308 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "square-tiles-count",
+  "version": 1,
+  "title": "Square tile sets",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["math", "square-root"],
+    "patterns": ["formula", "queries", "fix-up"],
+    "extra": ["64-bit", "floating-point", "complexity", "constraints"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Jaipur tile shop story, statement, tests, solutions and editorial; counting perfect squares up to n is common knowledge, the words and examples are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 207}],
+  "statement": "Ramesh sells marble tiles in Jaipur. He packs them in square sets: a set of size k is a floor of k rows with k tiles in each row, so it uses k · k tiles. Every customer tells him how many tiles `n` they can afford. A size k is possible when k · k ≤ n.\n\n**For each customer, print how many sizes k = 1, 2, 3, … are possible.**\n\nSome customers are builders with up to 10^18 tiles in their budget: count the steps, and check what your types can hold exactly, before you code.",
+  "input_format": "The first line has one integer `t`, the number of customers.\n\nEach of the next `t` lines has one integer `n`: the number of tiles that customer can afford.",
+  "output_format": "Print `t` lines. Line `i` is the number of sizes k ≥ 1 with k · k ≤ n for customer `i`.",
+  "constraints": "- `1 ≤ t ≤ 10^5`\n- `1 ≤ n ≤ 10^18`",
+  "constraints_structured": [
+    {"name": "t", "type": "int", "min": 1, "max": 100000},
+    {"name": "n", "type": "int64", "min": 1, "max": 1000000000000000000},
+    {"name": "answer", "type": "int", "min": 1, "max": 1000000000}
+  ],
+  "statement_rules": {
+    "no_answer": "Every customer has an answer: n ≥ 1, so size 1 is always possible.",
+    "multiple_answers": "Each customer has exactly one count.",
+    "output_when_empty": "There is always at least 1 customer, and every answer is at least 1, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-loop.py"},
+      "expect": "TLE",
+      "why": "Tries the sizes 1, 2, 3, … one by one: for n = 10^18 that is 10^9 steps for a single customer."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-no-fix.cpp"},
+      "expect": "WA",
+      "why": "Prints (long long)sqrt((double)n) with no fix: the double rounds n = 10^18 − 1 up to 10^18, so it prints 10^9 instead of 999999999."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-tokenizer.java"},
+      "expect": "WA",
+      "why": "Reads n with StreamTokenizer, which turns every number into a double: n = 10^18 − 1 arrives as 10^18, so even an exact square root gives 10^9."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "t", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n1\n10\n16\n24\n",
+          "expected": "1\n3\n4\n4\n",
+          "explanation": "With 1 tile only size 1 fits. With 10 tiles the sizes 1, 2 and 3 fit (1, 4 and 9 tiles), but size 4 needs 16. With exactly 16 tiles size 4 fits, so the answer is 4. With 24 tiles size 5 needs 25, 1 too many, so the answer is still 4."
+        },
+        {
+          "input": "3\n1000000000000000000\n999999999999999999\n99\n",
+          "expected": "1000000000\n999999999\n9\n",
+          "explanation": "10^18 is exactly 10^9 · 10^9, so 10^9 sizes fit. With 1 tile less, size 10^9 no longer fits, so the answer drops to 999999999. A double square root gets this one wrong. With 99 tiles, 9 · 9 = 81 fits and 10 · 10 = 100 does not."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n1\n", "note": "smallest n, smallest t"},
+        {"input": "1\n3\n", "note": "just below the square 4"}
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n1000000000000000000\n", "note": "largest n, a perfect square"},
+        {"input": "2\n1\n1000000000000000000\n", "note": "smallest and largest n together"}
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, "tiny"], [102, 45000, "top"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "6\n3\n4\n5\n8\n9\n10\n", "note": "small squares and their neighbours"},
+        {
+          "input": "3\n999999999999999999\n999999998000000001\n999999998000000000\n",
+          "note": "k * k - 1 and k * k near the top: the double rounds up"
+        },
+        {
+          "input": "3\n9007199254740992\n9007199254740993\n9007199326062755\n",
+          "note": "around 2^53, where a double stops being exact"
+        },
+        {"input": "2\n4294967296\n4294967295\n", "note": "2^32 and 2^32 - 1: past a 32-bit int"},
+        {"input": "3\n2147483647\n2147483648\n46341\n", "note": "around the int limit"},
+        {"input": "5\n100\n10000\n1000000\n100000000\n10000000000\n", "note": "powers of 10, all perfect squares"},
+        {
+          "input": "4\n999950884\n999950883\n998001\n998000\n",
+          "note": "31622 squared and 999 squared, with the number just below"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 5, "small"],
+        [2, 10, "small"],
+        [3, 20, "small"],
+        [4, 30, "small"],
+        [5, 8, "small"],
+        [6, 15, "small"],
+        [7, 25, "small"],
+        [8, 12, "spread"],
+        [9, 20, "spread"],
+        [10, 10, "near"],
+        [11, 30, "spread"],
+        [12, 6, "small"]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 45000, "random"], [202, 45000, "spread"], [203, 45000, "top"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 45000, "near"], [302, 45000, "near"], [303, 45000, "random"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n1000000000000000000\n", "note": "the largest answer, 10^9"},
+        {"input": "3\n1\n2\n3\n", "note": "the smallest answer, 1, three times"}
+      ],
+      "gen": "gen",
+      "args": [[401, 100000, "tiny"]]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "The sizes that fit are 1, 2, …, r, where r is the largest whole number with r · r ≤ n. How many sizes is that, and how many steps does trying them one by one take for n = 10^18?",
+    "r is the square root of n, rounded down. sqrt gives it in 1 step, but a double keeps only 53 bits. Is 10^18 − 1 a value a double can hold exactly?",
+    "Take r = (long long)sqrt((double)n) as a guess. Then fix it with exact integer checks: while r · r > n, make r smaller; while (r + 1) · (r + 1) ≤ n, make r bigger. Read n as a 64-bit integer, never through a double."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(√n) per customer",
+      "space": "O(1)",
+      "summary": "Try k = 1, 2, 3, … while k · k ≤ n and count. Correct, but n = 10^18 needs 10^9 steps for one customer."
+    },
+    {
+      "name": "better",
+      "time": "O(log n) per customer",
+      "space": "O(1)",
+      "summary": "Binary search the largest k in 0..10^9 + 1 with k · k ≤ n, using exact 64-bit products. About 30 steps per customer, no floats at all."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per customer",
+      "space": "O(1)",
+      "summary": "Guess r with the floating point square root, then fix it with exact integer checks: lower r while r · r > n, raise it while (r + 1) · (r + 1) ≤ n. The guess is off by at most 1, so the fix takes 1 or 2 steps."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "tiles-dry-run",
+      "kind": "dry-run",
+      "alt": "4 customers with 10, 16, 999999999999999999 and 999999998000000000 tiles. The float guess is right for 10 and 16. For the 2 big values the guess is 1 too high, and the fix lowers it to 999999999 and 999999998.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"stdin": "4\n10\n16\n999999999999999999\n999999998000000000\n"},
+        "watch": ["n", "r", "out"],
+        "steps": {
+          "guess": {
+            "caption": "n = {n}: the double square root guesses r = {r}.",
+            "focus": {"layer": "vars", "at": "r"}
+          },
+          "down": {
+            "caption": "r · r is more than n, so the guess was too high: r = {r} now.",
+            "focus": {"layer": "vars", "at": "r"}
+          },
+          "answer": {
+            "caption": "Sizes 1 to {out[-1]} fit in {n} tiles.",
+            "focus": {"layer": "out", "at": "len(out) - 1"}
+          }
+        },
+        "end": {"caption": "Printed {join($out)}: one count per customer."},
+        "view": [
+          {"id": "vars", "layer": "vars", "names": ["n", "r"]},
+          {"id": "out", "layer": "array", "label": "answers so far", "value": "out"},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Largest r with r · r ≤ n for n up to 10^18: the complexity the limits allow, the type, and the floating point trap?",
+    "back": "A loop over k is 10^9 steps: too slow. Use r = (long long)sqrt((double)n) as a guess, then while r · r > n: r−−; while (r + 1) · (r + 1) ≤ n: r++. A double has 53 bits, so 10^18 − 1 becomes 10^18. Read n as long long / long, never via a double."
+  },
+  "related": ["operations-to-seconds", "subset-target-small"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Square tile ke sets",
+      "statement": "Ramesh Jaipur me marble tiles bechta hai. Wo unhe square sets me pack karta hai: size k ka set k rows ka farsh hai jisme har row me k tiles hain, to wo k · k tiles leta hai. Har customer batata hai ki wo kitni tiles `n` le sakta hai. Size k tab possible hai jab k · k ≤ n.\n\n**Har customer ke liye print karo ki kitne sizes k = 1, 2, 3, … possible hain.**\n\nKuch customers builders hain jinke budget me 10^18 tak tiles hain: code se pehle steps gino, aur jaancho ki tumhare types kya exact rakh sakte hain.",
+      "input_format": "Pehli line me ek integer `t`, customers ki ginti.\n\nAgli `t` lines me har line me ek integer `n`: us customer ki tiles ki ginti.",
+      "output_format": "`t` lines print karo. Line `i` me customer `i` ke liye un sizes k ≥ 1 ki ginti jinke liye k · k ≤ n.",
+      "constraints": "- `1 ≤ t ≤ 10^5`\n- `1 ≤ n ≤ 10^18` (sab limits)",
+      "statement_rules": {
+        "no_answer": "Har customer ka jawab hai: n ≥ 1, to size 1 hamesha possible hai.",
+        "multiple_answers": "Har customer ki theek ek ginti hai.",
+        "output_when_empty": "Kam se kam 1 customer hamesha hai, aur har jawab kam se kam 1 hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "Jo sizes fit hote hain wo 1, 2, …, r hain, jahan r sabse bada whole number hai jiske liye r · r ≤ n. Ye kitne sizes hain, aur n = 10^18 par ek ek karke try karne me kitne steps lagte hain?",
+        "r n ka square root hai, neeche round kiya hua. sqrt ise 1 step me deta hai, par double sirf 53 bits rakhta hai. Kya 10^18 − 1 ek aisi value hai jo double exact rakh sake?",
+        "r = (long long)sqrt((double)n) ko andaaza maano. Phir exact integer checks se use theek karo: jab tak r · r > n, r chhota karo; jab tak (r + 1) · (r + 1) ≤ n, r bada karo. n ko 64-bit integer ki tarah padho, kabhi double ke through nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "k = 1, 2, 3, … try karo jab tak k · k ≤ n aur gino. Sahi hai, par n = 10^18 par ek customer ke liye 10^9 steps."
+        },
+        {
+          "name": "better",
+          "summary": "0..10^9 + 1 me sabse bada k binary search se dhoondho jiske liye k · k ≤ n, exact 64-bit products ke saath. Har customer ke lagbhag 30 steps, floats bilkul nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Floating point square root se r ka andaaza lo, phir exact integer checks se theek karo: jab tak r · r > n, r ghatao; jab tak (r + 1) · (r + 1) ≤ n, r badhao. Andaaza zyada se zyada 1 se galat hota hai, to fix 1 ya 2 steps leta hai."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "1 tile me sirf size 1 fit hota hai. 10 tiles me sizes 1, 2 aur 3 fit hote hain (1, 4 aur 9 tiles), par size 4 ko 16 chahiye. Theek 16 tiles me size 4 fit hota hai, to jawab 4. 24 tiles me size 5 ko 25 chahiye, 1 zyada, to jawab ab bhi 4."
+            },
+            {
+              "explanation": "10^18 theek 10^9 · 10^9 hai, to 10^9 sizes fit hote hain. 1 tile kam hone par size 10^9 fit nahi hota, to jawab 999999999 ho jaata hai. Double square root ye wala galat karta hai. 99 tiles me 9 · 9 = 81 fit hota hai aur 10 · 10 = 100 nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "tiles-dry-run",
+          "alt": "4 customers jinke paas 10, 16, 999999999999999999 aur 999999998000000000 tiles hain. 10 aur 16 ke liye float andaaza sahi hai. Dono, yani 2 badi values ke liye andaaza 1 zyada hai, aur fix use 999999999 aur 999999998 tak ghatata hai.",
+          "data": {
+            "steps": {
+              "guess": {"caption": "n = {n}: double square root r = {r} ka andaaza deta hai."},
+              "down": {"caption": "r · r n se zyada hai, to andaaza bada tha: ab r = {r}."},
+              "answer": {"caption": "{n} tiles me sizes 1 se {out[-1]} tak fit hote hain."}
+            },
+            "end": {"caption": "Print hua {join($out)}: har customer ki ek ginti."},
+            "view": [{"id": "out", "label": "ab tak ke jawab"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "10^18 tak ke n ke liye sabse bada r jiske liye r · r ≤ n: limits kaunsi complexity allow karti hain, type kya, aur floating point ka jaal?",
+        "back": "k par loop 10^9 steps hai: bahut dheema. r = (long long)sqrt((double)n) ko andaaza maano, phir jab tak r · r > n: r−−; jab tak (r + 1) · (r + 1) ≤ n: r++. Double me 53 bits hain, to 10^18 − 1 10^18 ban jaata hai. n ko long long / long me padho, kabhi double se nahi."
+      }
+    }
+  }
+}

@@ -1,0 +1,264 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "grid-memory-check",
+  "version": 1,
+  "title": "Will the grid fit?",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": ["math", "memory"],
+    "patterns": ["formula", "queries"],
+    "extra": ["64-bit", "overflow", "memory-limit", "complexity-math"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own weather-map story, statement, tests, solutions and editorial; bytes per type and 1 MB = 2^20 bytes are common knowledge, the words and examples are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 301}],
+  "statement": "Kavya is building a rainfall map of Rajasthan for her school's science fair. The map is a grid of `r` rows and `c` columns, and every cell stores one value. She can store a cell as a `char` (1 byte), an `int` (4 bytes), a `long` (8 bytes) or a `double` (8 bytes). The online judge she practises on allows 256 MB, and there 1 MB is 2^20 = 1048576 bytes.\n\nKavya has `t` plans. **For each plan, print how many bytes the grid needs and whether it fits in 256 MB.**\n\nA grid that needs exactly 256 MB still fits.",
+  "input_format": "The first line has one integer `t`, the number of plans.\n\nEach of the next `t` lines has two integers `r` and `c` and a word `type`, which is one of `char`, `int`, `long` and `double`.",
+  "output_format": "Print `t` lines. Line `i` has the number of bytes that plan `i` needs, a space, and then `FITS` if that number is at most 268435456 (256 · 2^20), or `TOO-BIG` otherwise.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ r, c ≤ 10^6`\n- `type` is `char` (1 byte), `int` (4 bytes), `long` (8 bytes) or `double` (8 bytes)",
+  "constraints_structured": [
+    {"name": "t", "type": "int", "min": 1, "max": 10000},
+    {"name": "r", "type": "int", "min": 1, "max": 1000000},
+    {"name": "c", "type": "int", "min": 1, "max": 1000000},
+    {"name": "bytes", "type": "int64", "min": 1, "max": 8000000000000}
+  ],
+  "statement_rules": {
+    "no_answer": "Every plan has an answer.",
+    "multiple_answers": "Each plan has exactly one answer.",
+    "output_when_empty": "There is always at least 1 plan, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-int-product.cpp"},
+      "expect": "WA",
+      "why": "Reads r and c as int, so r * c * size is computed in 32 bits and wraps above 2147483647 before it reaches the long long."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-decimal-mb.py"},
+      "expect": "WA",
+      "why": "Takes 1 MB as 10^6 bytes, so grids that need between 256000001 and 268435456 bytes are called TOO-BIG."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-strict-less.java"},
+      "expect": "WA",
+      "why": "Compares with < instead of <=, so a grid of exactly 256 MB is called TOO-BIG."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "t", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n1000 1000 int\n5000 5000 double\n20000 20000 char\n",
+          "expected": "4000000 FITS\n200000000 FITS\n400000000 TOO-BIG\n",
+          "explanation": "10^6 cells of 4 bytes need 4000000 bytes. 25 · 10^6 cells of 8 bytes need 200000000 bytes, still at most 268435456. 4 · 10^8 cells of 1 byte need 400000000 bytes, which is too many."
+        },
+        {
+          "input": "3\n8192 8192 int\n16000 16384 char\n1000000 1000000 long\n",
+          "expected": "268435456 FITS\n262144000 FITS\n8000000000000 TOO-BIG\n",
+          "explanation": "8192 · 8192 · 4 = 2^28 = 268435456 bytes is exactly 256 MB, so it fits. 262144000 bytes is more than 256 · 10^6 but less than 256 · 2^20, so it fits too. The largest grid needs 8000000000000 bytes, far above the limit and far above a 32-bit int."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n1 1 char\n", "note": "smallest grid, smallest type"},
+        {"input": "1\n1 1 double\n", "note": "one cell of 8 bytes"}
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n1000000 1000000 double\n", "note": "largest r, c and size"},
+        {"input": "2\n1 1000000 char\n1000000 1 int\n", "note": "one side at its maximum, the other at 1"}
+      ],
+      "gen": "gen",
+      "args": [[101, 10000, "random"], [102, 10000, "near"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n16384 16384 char\n", "note": "exactly 2^28 bytes of char"},
+        {"input": "2\n4096 8192 double\n8192 4096 long\n", "note": "exactly 2^28 bytes of 8-byte values"},
+        {"input": "2\n16384 16385 char\n8192 8193 int\n", "note": "one column past the limit"},
+        {"input": "1\n46341 46341 char\n", "note": "just past 2^31: an int product turns negative"},
+        {"input": "2\n65536 65536 char\n32768 32768 int\n", "note": "exactly 2^32 bytes: an int product becomes 0"},
+        {"input": "2\n12500 5243 int\n4000 8300 double\n", "note": "between 256 · 10^6 and 2^28 bytes"},
+        {"input": "1\n16000 16000 char\n", "note": "exactly 256 · 10^6 bytes"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "random"], [3, 10, "near"], [4, 6, "decimal"], [5, 10, "random"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 10000, "random"], [202, 10000, "near"], [203, 10000, "small"]]
+    },
+    {"group": "anti", "hidden": true, "gen": "gen", "args": [[301, 10000, "over32"], [302, 10000, "decimal"]]},
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [{"input": "2\n1000000 1000000 long\n1 1 char\n", "note": "largest and smallest byte counts"}]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "How many cells does the grid have? How many bytes does each cell take?",
+    "The largest grid needs 10^6 · 10^6 · 8 bytes. Which type holds that number? Are r and c already that type when you multiply?",
+    "Compare the byte count with 256 · 1024 · 1024 = 268435456, not with 256 · 10^6, and remember that equal still fits."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) per plan",
+      "space": "O(1)",
+      "summary": "Turn the byte count into megabytes as an exact fraction (bytes / 2^20) and compare it with 256. Correct, but needs fractions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per plan",
+      "space": "O(1)",
+      "summary": "Compute r · c · size in a 64-bit type and compare it with 268435456 using ≤."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 1000},
+  "visuals": [
+    {
+      "id": "grid-memory-dry-run",
+      "kind": "dry-run",
+      "alt": "Three plans: 1000 by 1000 int needs 4000000 bytes and fits, 5000 by 5000 double needs 200000000 bytes and fits, 20000 by 20000 char needs 400000000 bytes and is too big.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["r", "c", "size", "need", "verdict", "LIMIT", "out"],
+        "steps": {
+          "read": {
+            "caption": "Plan: {r} rows, {c} columns, {size} bytes per cell.",
+            "focus": {"layer": "vars", "at": "size"}
+          },
+          "need": {"caption": "{r} · {c} · {size} = {need} bytes.", "focus": {"layer": "vars", "at": "need"}},
+          "verdict": {
+            "caption": "Compare {need} with {LIMIT}: {verdict}.",
+            "focus": {"layer": "vars", "at": "verdict"}
+          }
+        },
+        "end": {"caption": "Printed {join($out)}: one line per plan."},
+        "view": [
+          {"id": "vars", "layer": "vars", "names": ["r", "c", "size", "need", "LIMIT", "verdict"]},
+          {"id": "out", "layer": "array", "label": "answers so far", "value": "out"},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A grid of r × c cells of a type with size bytes. How many bytes, what is 256 MB exactly, and what is the type trap?",
+    "back": "bytes = r · c · size, up to 8 · 10^12, so 64-bit. 256 MB = 256 · 2^20 = 2^28 = 268435456 bytes, and equal fits. Read r and c as long long / long before multiplying: an int product wraps before it is stored."
+  },
+  "related": ["max-elements-in-limit", "memory-plan-pick"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya grid fit hoga?",
+      "statement": "Kavya apne school ke science fair ke liye Rajasthan ka baarish ka map bana rahi hai. Map `r` rows aur `c` columns ka grid hai, aur har cell me ek value store hoti hai. Wo cell ko `char` (1 byte), `int` (4 bytes), `long` (8 bytes) ya `double` (8 bytes) me rakh sakti hai. Jis online judge par wo practice karti hai wo 256 MB deta hai, aur wahan 1 MB = 2^20 = 1048576 bytes.\n\nKavya ke paas `t` plan hain. **Har plan ke liye print karo ki grid ko kitne bytes chahiye aur kya wo 256 MB me fit hota hai.**\n\nJis grid ko theek 256 MB chahiye, wo bhi fit hota hai.",
+      "input_format": "Pehli line me ek integer `t`, plans ki ginti.\n\nAgli `t` lines me har line me do integers `r` aur `c` aur ek word `type`, jo `char`, `int`, `long` aur `double` me se ek hai.",
+      "output_format": "`t` lines print karo. Line `i` me plan `i` ke liye zaroori bytes, ek space, aur phir `FITS` agar wo number zyada se zyada 268435456 (256 · 2^20) hai, warna `TOO-BIG`.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ r, c ≤ 10^6`\n- `type` hai `char` (1 byte), `int` (4 bytes), `long` (8 bytes) ya `double` (8 bytes)",
+      "statement_rules": {
+        "no_answer": "Har plan ka jawab hai.",
+        "multiple_answers": "Har plan ka theek ek jawab hai.",
+        "output_when_empty": "Kam se kam 1 plan hamesha hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "Grid me kitne cells hain? Har cell kitne bytes leta hai?",
+        "Sabse bade grid ko 10^6 · 10^6 · 8 bytes chahiye. Kaunsa type ye number rakh sakta hai? Kya guna karte waqt r aur c pehle se us type ke hain?",
+        "Byte count ki tulna 256 · 1024 · 1024 = 268435456 se karo, 256 · 10^6 se nahi, aur yaad rakho ki barabar bhi fit hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Byte count ko exact fraction (bytes / 2^20) me megabytes banao aur 256 se tulna karo. Sahi hai, par fractions chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "r · c · size ko 64-bit type me nikaalo aur ≤ se 268435456 ke saath tulna karo."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "4 bytes wale 10^6 cells ko 4000000 bytes chahiye. 8 bytes wale 25 · 10^6 cells ko 200000000 bytes chahiye, jo abhi bhi zyada se zyada 268435456 hai. 1 byte wale 4 · 10^8 cells ko 400000000 bytes chahiye, jo bahut zyada hai."
+            },
+            {
+              "explanation": "8192 · 8192 · 4 = 2^28 = 268435456 bytes theek 256 MB hai, to fit hai. 262144000 bytes 256 · 10^6 se zyada par 256 · 2^20 se kam hai, to ye bhi fit hai. Sabse bade grid ko 8000000000000 bytes chahiye, limit se bahut upar aur 32-bit int se bhi bahut upar."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "grid-memory-dry-run",
+          "alt": "Teen plan: 1000 by 1000 int ko 4000000 bytes chahiye aur fit hai, 5000 by 5000 double ko 200000000 bytes chahiye aur fit hai, 20000 by 20000 char ko 400000000 bytes chahiye aur bahut bada hai.",
+          "data": {
+            "steps": {
+              "read": {"caption": "Plan: {r} rows, {c} columns, har cell {size} bytes."},
+              "need": {"caption": "{r} · {c} · {size} = {need} bytes."},
+              "verdict": {"caption": "{need} ki tulna {LIMIT} se: {verdict}."}
+            },
+            "end": {"caption": "Print hua {join($out)}: har plan ki ek line."},
+            "view": [{"id": "out", "label": "ab tak ke jawab"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "size bytes wale type ke r × c cells ka grid. Kitne bytes, 256 MB theek kitna, aur type ka jaal kya?",
+        "back": "bytes = r · c · size, 8 · 10^12 tak, to 64-bit. 256 MB = 256 · 2^20 = 2^28 = 268435456 bytes, aur barabar fit hai. Guna se pehle r aur c ko long long / long me padho: int product store hone se pehle hi ghoom jaata hai."
+      }
+    }
+  }
+}

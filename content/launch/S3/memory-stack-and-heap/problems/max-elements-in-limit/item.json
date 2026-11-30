@@ -1,0 +1,253 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "max-elements-in-limit",
+  "version": 1,
+  "title": "How many values fit?",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": ["math", "memory"],
+    "patterns": ["formula", "queries"],
+    "extra": ["64-bit", "overflow", "memory-limit", "complexity-math"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own coding-club story, statement, tests, solutions and editorial; bytes per type and 1 MB = 2^20 bytes are common knowledge, the words and examples are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 302}],
+  "statement": "Rohit runs the coding club at his college in Pune. Before every contest his juniors ask the same thing: \"How big an array can I declare?\" He decides to make a table. A memory limit of `M` MB gives M · 2^20 bytes, since 1 MB = 1048576 bytes. A `char` takes 1 byte, an `int` 4 bytes, and a `long` or a `double` 8 bytes.\n\nThere are `t` questions, each with a limit `M` and a type. **For each question, print the largest number of values of that type that fit in `M` MB.**",
+  "input_format": "The first line has one integer `t`, the number of questions.\n\nEach of the next `t` lines has an integer `M` and a word `type`, which is one of `char`, `int`, `long` and `double`.",
+  "output_format": "Print `t` lines. Line `i` is the largest whole number `k` such that `k` values of the type of question `i` take at most M · 2^20 bytes.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ M ≤ 4096`\n- `type` is `char` (1 byte), `int` (4 bytes), `long` (8 bytes) or `double` (8 bytes)",
+  "constraints_structured": [
+    {"name": "t", "type": "int", "min": 1, "max": 10000},
+    {"name": "M", "type": "int", "min": 1, "max": 4096},
+    {"name": "answer", "type": "int64", "min": 131072, "max": 4294967296}
+  ],
+  "statement_rules": {
+    "no_answer": "Every question has an answer.",
+    "multiple_answers": "Each question has exactly one answer.",
+    "output_when_empty": "There is always at least 1 question, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-decimal-mb.py"},
+      "expect": "WA",
+      "why": "Takes 1 MB as 10^6 bytes, so every answer is about 4.6% too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-int-bytes.cpp"},
+      "expect": "WA",
+      "why": "Keeps the byte budget M * 1024 * 1024 in an int: from M = 2048 it is at least 2^31 and wraps to a negative number."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-int-shift.java"},
+      "expect": "WA",
+      "why": "m << 20 with an int m is a 32-bit shift, so from M = 2048 the budget is wrong even though it is stored in a long."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "t", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n256 int\n1 char\n64 double\n",
+          "expected": "67108864\n1048576\n8388608\n",
+          "explanation": "256 MB is 268435456 bytes, which holds 67108864 values of 4 bytes. 1 MB holds 1048576 values of 1 byte. 64 MB is 67108864 bytes, which holds 8388608 values of 8 bytes."
+        },
+        {
+          "input": "2\n2048 int\n4096 char\n",
+          "expected": "536870912\n4294967296\n",
+          "explanation": "2048 MB is 2^31 bytes, one more than the largest int, although the answer 536870912 is small. 4096 MB is 2^32 bytes, so the largest answer is 4294967296 values of 1 byte."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n1 char\n", "note": "smallest M, smallest type"},
+        {"input": "1\n1 double\n", "note": "smallest answer"}
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {"input": "4\n4096 char\n4096 int\n4096 long\n4096 double\n", "note": "largest M for every type"},
+        {"input": "4\n1 char\n1 int\n1 long\n1 double\n", "note": "smallest M for every type"}
+      ],
+      "gen": "gen",
+      "args": [[101, 10000, "random"], [102, 10000, "high"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "2\n2047 char\n2048 char\n", "note": "the budget crosses 2^31 between these two"},
+        {"input": "2\n2047 int\n2048 int\n", "note": "small answers, but the second budget is 2^31"},
+        {"input": "1\n1000 int\n", "note": "a round M: 1 MB = 10^6 would say 250000000"},
+        {"input": "3\n3 long\n5 double\n7 char\n", "note": "odd M values"},
+        {"input": "2\n3072 double\n4095 char\n", "note": "large M, budget far above int"},
+        {"input": "1\n256 long\n", "note": "the common limit with 8-byte values"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "random"], [3, 10, "powers"], [4, 6, "high"], [5, 10, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 10000, "random"], [202, 10000, "powers"], [203, 10000, "small"]]
+    },
+    {"group": "anti", "hidden": true, "gen": "gen", "args": [[301, 10000, "high"], [302, 5000, "high"]]},
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [{"input": "2\n4096 char\n1 double\n", "note": "largest and smallest answers"}]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "How many bytes is M MB? How many bytes does one value take?",
+    "The answer is the budget in bytes divided by the size of one value. How big is the budget when M = 4096?",
+    "Compute M · 1048576 in a 64-bit type before you divide. In Java and C++ the shift m << 20 with an int m is done in 32 bits."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(log(M · 2^20)) per question",
+      "space": "O(1)",
+      "summary": "Binary search the largest k with k · size ≤ M · 2^20. Follows the definition exactly."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per question",
+      "space": "O(1)",
+      "summary": "One 64-bit division: M · 1048576 / size."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 1000},
+  "visuals": [
+    {
+      "id": "capacity-dry-run",
+      "kind": "dry-run",
+      "alt": "Three questions: 256 MB of int gives a budget of 268435456 bytes and 67108864 values, 1 MB of char gives 1048576 values, 64 MB of double gives 8388608 values.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["m", "size", "total", "count", "out"],
+        "steps": {
+          "read": {"caption": "Question: {m} MB, {size} bytes per value.", "focus": {"layer": "vars", "at": "size"}},
+          "bytes": {"caption": "Budget: {m} · 1048576 = {total} bytes.", "focus": {"layer": "vars", "at": "total"}},
+          "count": {"caption": "{total} / {size} = {count} values fit.", "focus": {"layer": "vars", "at": "count"}}
+        },
+        "end": {"caption": "Printed {join($out)}: one line per question."},
+        "view": [
+          {"id": "vars", "layer": "vars", "names": ["m", "size", "total", "count"]},
+          {"id": "out", "layer": "array", "label": "answers so far", "value": "out"},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How many values of a type fit in M MB, how many int fit in 256 MB, and which middle step overflows?",
+    "back": "floor(M · 2^20 / size). 256 MB holds 67108864 int (about 6.7 · 10^7) or 33554432 long long. The budget M · 1048576 reaches 2^32 at M = 4096: compute it in long long / long, never as int or as an int shift m << 20."
+  },
+  "related": ["grid-memory-check", "memory-plan-pick"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kitni values aayengi?",
+      "statement": "Rohit Pune me apne college ka coding club chalata hai. Har contest se pehle uske juniors ek hi baat poochhte hain: \"Main kitna bada array declare kar sakta hoon?\" Wo ek table banane ka faisla karta hai. `M` MB ki memory limit M · 2^20 bytes deti hai, kyunki 1 MB = 1048576 bytes. `char` 1 byte leta hai, `int` 4 bytes, aur `long` ya `double` 8 bytes.\n\n`t` sawaal hain, har ek me ek limit `M` aur ek type. **Har sawaal ke liye print karo ki us type ki zyada se zyada kitni values `M` MB me aati hain.**",
+      "input_format": "Pehli line me ek integer `t`, sawaalon ki ginti.\n\nAgli `t` lines me har line me ek integer `M` aur ek word `type`, jo `char`, `int`, `long` aur `double` me se ek hai.",
+      "output_format": "`t` lines print karo. Line `i` me sabse bada whole number `k` jisme sawaal `i` ke type ki `k` values zyada se zyada M · 2^20 bytes leti hain.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ M ≤ 4096`\n- `type` hai `char` (1 byte), `int` (4 bytes), `long` (8 bytes) ya `double` (8 bytes)",
+      "statement_rules": {
+        "no_answer": "Har sawaal ka jawab hai.",
+        "multiple_answers": "Har sawaal ka theek ek jawab hai.",
+        "output_when_empty": "Kam se kam 1 sawaal hamesha hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "M MB kitne bytes hain? Ek value kitne bytes leti hai?",
+        "Jawab hai bytes me budget bhaag ek value ka size. M = 4096 par budget kitna bada hai?",
+        "Bhaag dene se pehle M · 1048576 ko 64-bit type me nikaalo. Java aur C++ me int m ke saath shift m << 20 32 bit me hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sabse bada k binary search se dhoondho jisme k · size ≤ M · 2^20. Definition ko bilkul follow karta hai."
+        },
+        {"name": "optimal", "summary": "Ek 64-bit division: M · 1048576 / size."}
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "256 MB matlab 268435456 bytes, jisme 4 bytes wali 67108864 values aati hain. 1 MB me 1 byte wali 1048576 values. 64 MB matlab 67108864 bytes, jisme 8 bytes wali 8388608 values."
+            },
+            {
+              "explanation": "2048 MB matlab 2^31 bytes, sabse bade int se ek zyada, jabki jawab 536870912 chhota hai. 4096 MB matlab 2^32 bytes, to sabse bada jawab 1 byte wali 4294967296 values hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "capacity-dry-run",
+          "alt": "Teen sawaal: int ke 256 MB se budget 268435456 bytes aur 67108864 values, char ke 1 MB se 1048576 values, double ke 64 MB se 8388608 values.",
+          "data": {
+            "steps": {
+              "read": {"caption": "Sawaal: {m} MB, har value {size} bytes."},
+              "bytes": {"caption": "Budget: {m} · 1048576 = {total} bytes."},
+              "count": {"caption": "{total} / {size} = {count} values fit hoti hain."}
+            },
+            "end": {"caption": "Print hua {join($out)}: har sawaal ki ek line."},
+            "view": [{"id": "out", "label": "ab tak ke jawab"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "M MB me kisi type ki kitni values aati hain, 256 MB me kitne int, aur kaunsa beech ka step overflow hota hai?",
+        "back": "floor(M · 2^20 / size). 256 MB me 67108864 int (lagbhag 6.7 · 10^7) ya 33554432 long long. Budget M · 1048576 M = 4096 par 2^32 tak pahunchta hai: ise long long / long me nikaalo, kabhi int ya int shift m << 20 me nahi."
+      }
+    }
+  }
+}

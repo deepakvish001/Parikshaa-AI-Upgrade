@@ -1,0 +1,6 @@
+- **About 10^8 simple operations per second.** Largest n into the Big-O, divide by 10^8, get seconds. Only a guide: constants, memory access and I/O move it.
+- **The table:** n ≤ 10 to 11 → n!; n ≤ 20 to 25 → 2^n; n ≤ 500 → n³; n ≤ 5000 → n²; n ≤ 10^5 to 10^6 → n log n; n ≤ 10^7 to 10^8 → n; n ≤ 10^18 → log n or O(1).
+- **Sum of n over test cases:** count work over the sum, but costs that ignore n, like clearing a full array, are paid in every test.
+- **Memory:** 10^6 `int` is 4 MB; a 10^4 × 10^4 `int` table is 400 MB, too much for 256 MB.
+- **On TLE:** find the hot loop, reduce the complexity class first, then cut constants: fast I/O, no recomputation, no `map` or boxing in the hot loop.
+- **Languages:** C++ with -O2 is the baseline. Java pays for boxing and warm-up; it gets 2× on our judge but often 1× elsewhere.

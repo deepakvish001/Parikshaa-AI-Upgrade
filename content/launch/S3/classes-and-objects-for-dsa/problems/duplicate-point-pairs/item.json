@@ -1,0 +1,216 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "duplicate-point-pairs",
+  "version": 1,
+  "title": "Same spot, 2 reports",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["sorting", "counting", "custom-types"], "patterns": ["sort-then-group", "count-runs"], "extra": ["equals-vs-identity", "record", "operator-equals", "64-bit", "pairs-formula"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own city pothole survey story, statement, tests, solutions and editorial; grouping equal items after a sort is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Your own data types: classes, objects and generics", "position": 10 }],
+  "statement": "Indore's city office asked volunteers to report potholes. Each report gives the spot as a point `(x, y)`: metres east and metres north of the town hall, so both can be negative. Many volunteers pass the same pothole, so many reports are about the same spot.\n\n2 reports are about the same pothole exactly when both `x` and `y` are equal. The office wants to know how much double work there was. **Count the pairs of reports i < j that give the same spot.**",
+  "input_format": "The first line has one integer `n`, the number of reports.\n\nEach of the next `n` lines has two integers `x` and `y`: the spot of one report.",
+  "output_format": "Print one integer: the number of pairs i < j with x_i = x_j and y_i = y_j.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `−10^9 ≤ x, y ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "x", "type": "int", "min": -1000000000, "max": 1000000000 },
+    { "name": "y", "type": "int", "min": -1000000000, "max": 1000000000 },
+    { "name": "answer", "type": "int64", "min": 0, "max": 19999900000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every input has an answer, possibly 0.",
+    "multiple_answers": "The count is a single number.",
+    "output_when_empty": "If no 2 reports share a spot, print 0. With n = 1 the answer is 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-only-x.cpp" }, "expect": "WA", "why": "Groups the sorted reports by x only, so (1, 2) and (1, 5) count as the same spot." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-all-pairs.py" }, "expect": "TLE", "why": "Checks every pair i < j: about 2 · 10^10 pairs for n = 2 · 10^5." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int.java" }, "expect": "WA", "why": "Counts in an int: when all 2 · 10^5 reports are the same spot the answer is 19999900000, which wraps around past 2147483647." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-identity.java" }, "expect": "WA", "why": "Compares 2 Point objects with ==, which asks whether they are the same object, not whether x and y are equal. Every report is a new object, so it always prints 0." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n1 2\n3 4\n1 2\n1 5\n1 2\n3 4\n", "expected": "4\n", "explanation": "The spot (1, 2) appears 3 times, which makes 3 pairs. (3, 4) appears 2 times, 1 pair. (1, 5) appears once. In all 3 + 1 = 4. (1, 5) shares its x with (1, 2), but not its y, so it pairs with nobody." },
+        { "input": "4\n-1000000000 1000000000\n1000000000 -1000000000\n-1000000000 1000000000\n1000000000 1000000000\n", "expected": "1\n", "explanation": "Only reports 1 and 3 give the same spot. Reports 2 and 4 share x = 10^9 but differ in y. Report 1 and report 2 use the same 2 numbers in the other order, which is a different spot." },
+        { "input": "3\n7 7\n7 7\n7 7\n", "expected": "3\n", "explanation": "3 reports of 1 spot make 3 pairs: (1, 2), (1, 3) and (2, 3). In general f equal reports make f · (f − 1) / 2 pairs." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0 0\n", "note": "one report: no pairs" },
+        { "input": "2\n5 -5\n5 -5\n", "note": "two equal reports: 1 pair" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n-1000000000 -1000000000\n1000000000 1000000000\n-1000000000 -1000000000\n1000000000 1000000000\n", "note": "the corners of the range" }
+      ],
+      "gen": "gen",
+      "args": [[101, 200000, "same"], [102, 43000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n1 1\n2 2\n3 3\n4 4\n5 5\n", "note": "all different: 0" },
+        { "input": "4\n3 1\n3 2\n3 3\n3 4\n", "note": "same x, different y: 0" },
+        { "input": "4\n1 9\n2 9\n3 9\n4 9\n", "note": "same y, different x: 0" },
+        { "input": "4\n2 5\n5 2\n2 5\n5 2\n", "note": "swapped coordinates are different spots: 2" },
+        { "input": "6\n0 0\n0 0\n1 1\n0 0\n1 1\n0 0\n", "note": "groups of 4 and 2, mixed in the input: 7" },
+        { "input": "5\n-3 -3\n-3 3\n3 -3\n3 3\n-3 -3\n", "note": "negative coordinates: 1" },
+        { "input": "3\n0 1\n1 0\n0 1\n", "note": "small swapped pair: 1" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "small"], [3, 10, "small"], [4, 12, "small"], [5, 7, "small"], [6, 15, "small"], [7, 20, "small"], [8, 9, "swap"], [9, 30, "small"], [10, 25, "xline"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, "tiny"], [202, 43000, "pool"], [203, 43000, "xline"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, "same"], [302, 43000, "swap"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n1 2\n2 1\n", "note": "answer 0 with swapped coordinates" },
+        { "input": "5\n4 4\n4 4\n4 4\n4 4\n4 4\n", "note": "5 equal reports: 10" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "If 1 spot appears f times, how many pairs does it make? Try f = 2, 3 and 4 by hand, and find the formula.",
+    "Make a small Point type and sort the reports by x, then y. Equal spots then sit next to each other in runs. Measure each run and add f · (f − 1) / 2.",
+    "2 points are the same spot only if x and y are both equal. In Java, test that with equals on a record, not with ==, which only asks whether it is the same object. The answer can reach about 2 · 10^10: count in long long / long."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "Check every pair i < j and count those with equal x and equal y. Correct, but about 2 · 10^10 pairs for n = 2 · 10^5." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "Store each report as a Point, sort by x then y so equal points form runs, and add f · (f − 1) / 2 for each run of length f, in 64-bit. Compare points by both fields: operator== in C++, equals on a record in Java." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "pairs-dry-run",
+      "kind": "dry-run",
+      "alt": "7 reports are sorted into runs: (-1, 4) 2 times, (2, -3) 1 time, (2, 3) 3 times and (5, 5) 1 time. The runs add 1, 0, 3 and 0 pairs, so the answer is 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "7\n2 3\n-1 4\n2 3\n2 -3\n-1 4\n2 3\n5 5\n" },
+        "watch": ["n", "x", "y", "f", "start", "pairs"],
+        "steps": {
+          "sort": { "caption": "Sort the {n} reports by x, then y: equal spots now stand next to each other.", "focus": { "layer": "vars", "at": "n" } },
+          "run": { "caption": "The spot ({x}, {y}) appears {f} times: {f} · ({f} − 1) / 2 more pairs, so pairs = {pairs}.", "focus": { "layer": "vars", "at": "pairs" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the number of pairs of reports at the same spot." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["x", "y", "f", "start", "pairs"] },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count pairs i < j of equal points among n ≤ 2 · 10^5 points: the method, the formula, the type, and the Java trap?",
+    "back": "Sort a Point type by (x, y); equal points form runs; add f · (f − 1) / 2 per run. O(n log n). The answer reaches 19999900000: long long / long. Equal means both fields: operator== in C++, equals (a record writes it) in Java. == on Java objects asks \"same object?\" and is always false here."
+  },
+  "related": ["edge-list-sort", "node-chain-follow"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Same jagah, 2 reports",
+      "statement": "Indore ke city office ne volunteers se potholes report karne ko kaha. Har report jagah ko ek point `(x, y)` ki tarah deti hai: town hall se kitne metre purab aur kitne metre uttar, to dono negative ho sakte hain. Kai volunteers ek hi pothole ke paas se guzarte hain, isliye kai reports ek hi jagah ki hoti hain.\n\n2 reports theek tab ek hi pothole ki hain jab `x` aur `y` dono barabar hon. Office jaanna chahta hai ki kitna dohra kaam hua. **Un report pairs i < j ko gino jo same jagah batate hain.**",
+      "input_format": "Pehli line me ek integer `n`, reports ki ginti.\n\nAgli `n` lines me har line me do integers `x` aur `y`: ek report ki jagah.",
+      "output_format": "Ek integer print karo: un pairs i < j ki ginti jinme x_i = x_j aur y_i = y_j.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `−10^9 ≤ x, y ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Har input ka jawab hai, shayad 0.",
+        "multiple_answers": "Ginti ek hi number hai.",
+        "output_when_empty": "Agar koi 2 reports jagah share nahi karti, to 0 print karo. n = 1 par jawab 0 hai."
+      },
+      "hints": [
+        "Agar 1 jagah f baar aaye, to wo kitne pairs banati hai? f = 2, 3 aur 4 haath se karke dekho, aur formula dhoondho.",
+        "Ek chhota Point type banao aur reports ko x, phir y se sort karo. Tab barabar jagahein bagal bagal runs me baithti hain. Har run naapo aur f · (f − 1) / 2 jodo.",
+        "2 points same jagah tabhi hain jab x aur y dono barabar hon. Java me ise record par equals se jaancho, == se nahi, jo sirf poochhta hai ki kya ye same object hai. Jawab lagbhag 2 · 10^10 tak ja sakta hai: long long / long me gino."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har pair i < j jaancho aur barabar x aur barabar y wale gino. Sahi hai, par n = 2 · 10^5 par lagbhag 2 · 10^10 pairs." },
+        { "name": "optimal", "summary": "Har report ko Point ki tarah rakho, x phir y se sort karo taaki barabar points runs banayein, aur lambai f wale har run ke liye 64-bit me f · (f − 1) / 2 jodo. Points ko dono fields se compare karo: C++ me operator==, Java me record par equals." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Jagah (1, 2) 3 baar aati hai, jo 3 pairs banata hai. (3, 4) 2 baar aati hai, 1 pair. (1, 5) ek baar aati hai. Kul 3 + 1 = 4. (1, 5) apna x (1, 2) ke saath share karti hai, par y nahi, isliye kisi ke saath pair nahi banati." },
+            { "explanation": "Sirf reports 1 aur 3 same jagah batati hain. Reports 2 aur 4 x = 10^9 share karti hain par y me alag hain. Report 1 aur report 2 same 2 numbers ulte order me use karti hain, jo alag jagah hai." },
+            { "explanation": "1 jagah ki 3 reports 3 pairs banati hain: (1, 2), (1, 3) aur (2, 3). Aam taur par f barabar reports f · (f − 1) / 2 pairs banati hain." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "pairs-dry-run",
+          "alt": "7 reports sort hokar runs me aati hain: (-1, 4) 2 baar, (2, -3) 1 baar, (2, 3) 3 baar aur (5, 5) 1 baar. Runs 1, 0, 3 aur 0 pairs jodte hain, to jawab 4 hai.",
+          "data": {
+            "steps": {
+              "sort": { "caption": "{n} reports ko x, phir y se sort karo: ab barabar jagahein bagal bagal khadi hain." },
+              "run": { "caption": "Jagah ({x}, {y}) {f} baar aati hai: {f} · ({f} − 1) / 2 aur pairs, to pairs = {pairs}." }
+            },
+            "end": { "caption": "Print hua {join($out)}: same jagah wali reports ke pairs ki ginti." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n ≤ 2 · 10^5 points me barabar points ke pairs i < j gino: tareeka, formula, type, aur Java ka jaal?",
+        "back": "Point type ko (x, y) se sort karo; barabar points runs banate hain; har run ke liye f · (f − 1) / 2 jodo. O(n log n). Jawab 19999900000 tak jaata hai: long long / long. Barabar matlab dono fields: C++ me operator==, Java me equals (record khud likhta hai). Java objects par == poochhta hai \"same object?\" aur yahan hamesha false hai."
+      }
+    }
+  }
+}

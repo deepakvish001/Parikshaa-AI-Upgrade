@@ -1,0 +1,416 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "phonebook-lookup",
+  "version": 1,
+  "title": "The watchman's register",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {"topics": ["hashing", "strings"], "patterns": ["key-value-lookup"], "extra": ["hash-map", "overwrite-on-update", "bracket-inserts", "find-vs-brackets"]},
+  "authoring": {"author": "Parikshaa content team", "generated_with": "ai+human", "originality": "Written for Parikshaa: our own housing-society story, statement, tests, solutions and editorial; looking up a name in a map is common knowledge, the words and examples are ours.", "review": {"state": "self-checked"}},
+  "placement": [{"track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 203}],
+  "statement": "Murugan is the watchman of a housing society in Chennai. He keeps a register: whenever a resident gives him a phone number, he writes the name and the number on a new line. When someone changes their number, he does not cross anything out; he just writes a new line, so the newest line for a name is the one that counts. All day, delivery people ask him for a resident's number by name.\n\n**For each name asked, print that resident's latest number, or `NOT FOUND` if the name is not in the register.**",
+  "input_format": "The first line has 2 integers `n` and `q`: the number of register lines and the number of questions.\n\nEach of the next `n` lines has a name and a phone number, separated by a space, in the order Murugan wrote them.\n\nEach of the next `q` lines has 1 name: a question.",
+  "output_format": "Print `q` lines. Line `j` is the number on the last register line whose name equals the `j`-th question, or `NOT FOUND` if no register line has that name.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^4`\n- `1 ≤ q ≤ 2 · 10^4`\n- every name has 1 to 10 lowercase letters `a`–`z`\n- every phone number has exactly 10 digits and starts with 6, 7, 8 or 9",
+  "constraints_structured": [{"name": "n", "type": "int", "min": 1, "max": 20000}, {"name": "q", "type": "int", "min": 1, "max": 20000}, {"name": "name", "type": "string", "min": 1, "max": 10}, {"name": "number", "type": "string", "min": 10, "max": 10}],
+  "statement_rules": {"multiple_answers": "Exactly one answer per question: the last register line for a name decides its number.", "no_answer": "A name that is not in the register prints NOT FOUND (2 words, in capitals).", "output_when_empty": "There is at least 1 question, so there is always at least 1 line to print."},
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {"python": {"$file": "starters/starter.py"}, "cpp": {"$file": "starters/starter.cpp"}, "java": {"$file": "starters/starter.java"}, "c": {"$file": "starters/starter.c"}, "javascript": {"$file": "starters/starter.js"}},
+  "solutions": [{"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}}, {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}}, {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}}, {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}}, {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}}, {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}}, {"role": "wrong", "lang": "java", "src": {"$file": "solutions/wrong-keep-first.java"}, "expect": "WA", "why": "Saves with putIfAbsent, so each name keeps its FIRST number and updates are lost: ravi prints 9876543210 instead of 8800112233 in the first sample."}, {"role": "wrong", "lang": "cpp", "src": {"$file": "solutions/wrong-bracket-lookup.cpp"}, "expect": "WA", "why": "Looks up with book[name] before checking count(name). On a missing name [] inserts it with an empty number, so it prints an empty line instead of NOT FOUND."}],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "n", "q", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+ {
+  "group": "samples",
+  "hidden": false,
+  "tests": [
+   {
+    "input": "5 4\nravi 9876543210\nmeena 9123456780\nravi 8800112233\narjun 7012345678\nmeena 6000000001\nravi\nkiran\nmeena\narjun\n",
+    "expected": "8800112233\nNOT FOUND\n6000000001\n7012345678\n",
+    "explanation": "Ravi's 2nd line replaces 9876543210 with 8800112233, and Meena's 2nd line replaces 9123456780 with 6000000001. Kiran never gave a number, so the answer is NOT FOUND."
+   },
+   {
+    "input": "1 2\nx 9999999999\nx\ny\n",
+    "expected": "9999999999\nNOT FOUND\n",
+    "explanation": "1 register line. The name x is there; the name y is not."
+   },
+   {
+    "input": "2 3\nanu 6123456789\nbala 7123456789\nchinnu\nchinnu\nanu\n",
+    "expected": "NOT FOUND\nNOT FOUND\n6123456789\n",
+    "explanation": "chinnu is asked 2 times and is missing both times: asking about a name must not add it to the register."
+   }
+  ]
+ },
+ {
+  "group": "minimal",
+  "hidden": true,
+  "tests": [
+   {
+    "input": "1 1\na 6000000000\na\n",
+    "note": "1 line, 1 question that hits"
+   },
+   {
+    "input": "1 1\na 6000000000\nb\n",
+    "note": "1 line, 1 question that misses"
+   }
+  ]
+ },
+ {
+  "group": "boundary",
+  "hidden": true,
+  "tests": [
+   {
+    "input": "1 1\nzzzzzzzzzz 9999999999\nzzzzzzzzzz\n",
+    "note": "a 10-letter name and the largest number"
+   }
+  ],
+  "gen": "gen",
+  "args": [
+   [
+    101,
+    20000,
+    20000,
+    "long"
+   ],
+   [
+    102,
+    20000,
+    20000,
+    "update"
+   ]
+  ]
+ },
+ {
+  "group": "edge",
+  "hidden": true,
+  "tests": [
+   {
+    "input": "3 1\nraj 6111111111\nraj 7222222222\nraj 8333333333\nraj\n",
+    "note": "3 lines for 1 name: the last one counts"
+   },
+   {
+    "input": "3 1\nraj 6111111111\nraj 7222222222\nraj 6111111111\nraj\n",
+    "note": "the number goes back to an old value"
+   },
+   {
+    "input": "2 3\nab 6000000001\nabc 6000000002\na\nab\nabc\n",
+    "note": "names that are prefixes of each other"
+   },
+   {
+    "input": "2 2\nlata 9000000000\nasha 9000000000\nlata\nasha\n",
+    "note": "2 names share a number"
+   },
+   {
+    "input": "2 2\np 7000000000\nq 7000000001\nr\ns\n",
+    "note": "every question misses"
+   },
+   {
+    "input": "1 4\nom 8123456789\nom\nom\nom\nom\n",
+    "note": "the same question 4 times"
+   },
+   {
+    "input": "3 2\nsita 6100000000\nsiat 6200000000\nsita 6300000000\nsiat\nsita\n",
+    "note": "names with the same letters in a different order"
+   }
+  ]
+ },
+ {
+  "group": "random_small",
+  "hidden": true,
+  "gen": "gen",
+  "args": [
+   [
+    1,
+    6,
+    4,
+    "random"
+   ],
+   [
+    2,
+    6,
+    3,
+    "missing"
+   ],
+   [
+    3,
+    5,
+    4,
+    "tiny"
+   ],
+   [
+    4,
+    4,
+    3,
+    "allfound"
+   ],
+   [
+    5,
+    6,
+    3,
+    "update"
+   ],
+   [
+    6,
+    12,
+    10,
+    "tiny"
+   ],
+   [
+    7,
+    20,
+    15,
+    "random"
+   ],
+   [
+    8,
+    1,
+    3,
+    "random"
+   ]
+  ]
+ },
+ {
+  "group": "random_large",
+  "hidden": true,
+  "gen": "gen",
+  "args": [
+   [
+    201,
+    20000,
+    20000,
+    "random"
+   ],
+   [
+    202,
+    20000,
+    20000,
+    "allfound"
+   ],
+   [
+    203,
+    20000,
+    20000,
+    "tiny"
+   ],
+   [
+    204,
+    15000,
+    20000,
+    "random"
+   ]
+  ]
+ },
+ {
+  "group": "anti",
+  "hidden": true,
+  "gen": "gen",
+  "args": [
+   [
+    301,
+    20000,
+    20000,
+    "update"
+   ],
+   [
+    302,
+    20000,
+    20000,
+    "missing"
+   ]
+  ]
+ },
+ {
+  "group": "output_edge",
+  "hidden": true,
+  "tests": [
+   {
+    "input": "2 2\nab 6000000000\nba 6000000001\nba\nab\n",
+    "note": "answers in the order of the questions, not of the register"
+   },
+   {
+    "input": "1 3\nk 7777777777\nm\nn\nk\n",
+    "note": "NOT FOUND lines before a hit"
+   }
+  ],
+  "gen": "gen",
+  "args": [
+   [
+    401,
+    300,
+    300,
+    "missing"
+   ]
+  ]
+ }
+],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": ["Every question asks: what is stored under this name? Which container answers that in O(1) time on average?", "Save the register lines in order into a hash map from name to number. Writing a name again must overwrite its old number.", "Look up without changing the map: C++ find() or count(), never m[name], which inserts a missing name; Java get() and a null check. Save with C++ m[name] = num or Java put(), not insert() or putIfAbsent()."],
+  "approaches": [{"name": "brute", "time": "O(n · q)", "space": "O(n)", "summary": "For each question, walk every register line and keep the number of the last line with that name."}, {"name": "optimal", "time": "O(n + q) average", "space": "O(n)", "summary": "Build a hash map name → number in register order (C++ book[name] = num, Java put), then answer each question with find / get."}],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 1000},
+  "visuals": [
+ {
+  "id": "phonebook-dry-run",
+  "kind": "dry-run",
+  "alt": "The first sample: 5 register lines go into the map, ravi and meena get their numbers replaced, then 4 questions give 3 numbers and 1 NOT FOUND.",
+  "data": {
+   "schema": "parikshaa.visual/trace@1",
+   "input": {
+    "test": "samples-1"
+   },
+   "watch": [
+    "i",
+    "j",
+    "name",
+    "num",
+    "book",
+    "out"
+   ],
+   "steps": {
+    "save": {
+     "caption": "Line {i + 1}: book[{name}] = {num}. Names in the map: {len(book)}.",
+     "focus": {
+      "layer": "vars",
+      "at": "name"
+     }
+    },
+    "found": {
+     "caption": "Question {j + 1}: {name} is in the map, so its latest number {num} is printed.",
+     "focus": {
+      "layer": "vars",
+      "at": "num"
+     }
+    },
+    "missing": {
+     "caption": "Question {j + 1}: {name} is not in the map. get() adds nothing; print NOT FOUND.",
+     "focus": {
+      "layer": "vars",
+      "at": "name"
+     }
+    }
+   },
+   "end": {
+    "caption": "Printed {join($out)}."
+   },
+   "view": [
+    {
+     "id": "vars",
+     "layer": "vars",
+     "names": [
+      "i",
+      "j",
+      "name",
+      "num"
+     ]
+    },
+    {
+     "id": "book",
+     "layer": "map",
+     "label": "names in the map",
+     "value": "book",
+     "sort": "key"
+    },
+    {
+     "id": "printed",
+     "layer": "output"
+    }
+   ],
+   "frames": {
+    "min": 5,
+    "max": 12,
+    "sample": "spread"
+   },
+   "code_sync": [
+    "cpp",
+    "java",
+    "python"
+   ]
+  }
+ }
+],
+  "revision_card": {"front": "Name → phone number, later lines replace earlier ones, then q lookups. Which calls save, which calls look up, and which 2 programs fail?", "back": "Save with C++ m[name] = num / Java put (they overwrite). Look up with C++ find or count / Java get and a null check. O(n + q) average. m[name] on lookup inserts an empty number (WA); insert / putIfAbsent keep the first number (WA)."},
+  "related": ["vote-tally-winner", "map-api-trace"],
+  "translations": {
+ "hi-Latn": {
+  "title": "Watchman ka register",
+  "statement": "Murugan Chennai ki ek housing society ka watchman hai. Wo ek register rakhta hai: jab bhi koi resident use phone number deta hai, wo naam aur number ek nayi line par likh deta hai. Jab koi apna number badalta hai, wo kuch kaatta nahi; bas ek nayi line likh deta hai, to naam ki sabse nayi line hi ginti hai. Din bhar delivery wale usse naam se kisi resident ka number poochhte hain.\n\n**Har poochhe gaye naam ke liye us resident ka latest number print karo, ya `NOT FOUND` agar naam register me nahi hai.**",
+  "input_format": "Pehli line me 2 integers `n` aur `q`: register lines ki ginti aur sawaalon ki ginti.\n\nAgli `n` lines me har line me ek naam aur ek phone number hai, space se alag, usi order me jisme Murugan ne likhe.\n\nAgli `q` lines me har line me 1 naam hai: ek sawaal.",
+  "output_format": "`q` lines print karo. Line `j` us aakhri register line ka number hai jiska naam `j`-th sawaal ke barabar ho, ya `NOT FOUND` agar kisi register line me wo naam nahi hai.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^4`\n- `1 ≤ q ≤ 2 · 10^4`\n- har naam me 1 se 10 lowercase letters `a`–`z` hain\n- har phone number me theek 10 digits hain aur wo 6, 7, 8 ya 9 se shuru hota hai",
+  "statement_rules": {
+   "multiple_answers": "Har sawaal ka theek ek jawab: naam ki aakhri register line uska number tay karti hai.",
+   "no_answer": "Jo naam register me nahi hai wo NOT FOUND print karta hai (2 shabd, capitals me).",
+   "output_when_empty": "Kam se kam 1 sawaal hai, to print karne ke liye hamesha kam se kam 1 line hai."
+  },
+  "hints": [
+   "Har sawaal poochhta hai: is naam ke neeche kya stored hai? Kaunsa container iska jawab average O(1) time me deta hai?",
+   "Register lines ko order me naam se number wale hash map me save karo. Naam dobara likhne par uska purana number overwrite hona chahiye.",
+   "Map badle bina lookup karo: C++ find() ya count(), kabhi m[name] nahi, jo missing naam insert kar deta hai; Java get() aur null check. Save C++ m[name] = num ya Java put() se karo, insert() ya putIfAbsent() se nahi."
+  ],
+  "approaches": [
+   {
+    "name": "brute",
+    "summary": "Har sawaal ke liye har register line chalo aur us naam wali aakhri line ka number rakho."
+   },
+   {
+    "name": "optimal",
+    "summary": "Register ke order me hash map naam → number banao (C++ book[name] = num, Java put), phir har sawaal ka jawab find / get se do."
+   }
+  ],
+  "editorial": {
+   "$file": "editorial.hg.md"
+  },
+  "test_plan": [
+   {
+    "group": "samples",
+    "tests": [
+     {
+      "explanation": "Ravi ki 2nd line 9876543210 ko 8800112233 se badalti hai, aur Meena ki 2nd line 9123456780 ko 6000000001 se. Kiran ne kabhi number nahi diya, to jawab NOT FOUND hai."
+     },
+     {
+      "explanation": "1 register line. Naam x wahan hai; naam y nahi."
+     },
+     {
+      "explanation": "chinnu 2 baar poocha jata hai aur dono baar missing hai: kisi naam ke baare me poochhne se wo register me add nahi hona chahiye."
+     }
+    ]
+   }
+  ],
+  "visuals": [
+   {
+    "id": "phonebook-dry-run",
+    "alt": "Pehla sample: 5 register lines map me jaati hain, ravi aur meena ke numbers badle jaate hain, phir 4 sawaal 3 numbers aur 1 NOT FOUND dete hain.",
+    "data": {
+     "steps": {
+      "save": {
+       "caption": "Line {i + 1}: book[{name}] = {num}. Map me naam: {len(book)}."
+      },
+      "found": {
+       "caption": "Sawaal {j + 1}: {name} map me hai, to uska latest number {num} print hota hai."
+      },
+      "missing": {
+       "caption": "Sawaal {j + 1}: {name} map me nahi hai. get() kuch add nahi karta; NOT FOUND print karo."
+      }
+     },
+     "end": {
+      "caption": "Print hua {join($out)}."
+     },
+     "view": [
+      {
+       "id": "book",
+       "label": "map ke naam"
+      }
+     ]
+    }
+   }
+  ],
+  "revision_card": {
+   "front": "Naam → phone number, baad ki lines pehle wali ko badalti hain, phir q lookups. Kaunse calls save karte hain, kaunse lookup, aur kaunse 2 programs fail hote hain?",
+   "back": "C++ m[name] = num / Java put se save karo (ye overwrite karte hain). C++ find ya count / Java get aur null check se lookup karo. Average O(n + q). Lookup par m[name] khaali number insert karta hai (WA); insert / putIfAbsent pehla number rakhte hain (WA)."
+  }
+ }
+}
+}

@@ -1,0 +1,487 @@
+# Lane C3: stage S3 log
+
+## Status (update at every stop)
+
+- Chapters done: 15 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
+  memory-stack-and-heap, classes-and-objects-for-dsa, generics-templates-and-boxing, containers-overview,
+  sorting-with-comparators, hash-sets-and-maps, ordered-sets-and-maps, stack-queue-deque-pq-apis,
+  library-algorithms-and-utilities, dohraao-containers, local-setup-and-debugger, fast-io-and-template).
+  Next: language-pitfalls.
+- STOPPED 30 Nov 2026 03:40 UTC at the coordinating session's request (the owner wants the remaining weekly budget
+  for putting finished content live on staging); usage then: seven-day 0.84, five-hour 0.88. Resume scheduled for
+  2026-12-01T01:15Z (after the seven-day reset). Exact stop point: chapter 16 language-pitfalls has only its lesson
+  written, in the lane's staging folder (not in the repo; passes s3check and the validator alone). Its 12 problems
+  (L1 8 at positions 201–208, L2 4 at 209–212) are not started. Chapters 17–23 are not started.
+- Problems done: 174 of 290 (validated)
+- Validator (29–30 Nov 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9, chapter 6 7/7, chapter 7 17/17,
+  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14, chapter 13 13/13, chapter 14 7/7, chapter 15 9/9 PASS
+- Owner/reviewer: see "For the reviewer" below
+
+## For the coordinating session (things this lane may not edit)
+
+- `docs/content/curriculum/dsa-cp.json`, chapter `language-pitfalls`, `cpp_notes` says `int(1e9) * 2` overflows. It
+  does not: 2000000000 fits in an `int` (2147483647 is the top). The S3 lesson says it "just fits" and uses
+  `int(1e9) * 3` as the real overflow (GCC gives `-Woverflow`). The curriculum note should be corrected.
+
+- The Java `In` helper box that S3 `fast-io-and-template` builds on ("Java FastReader line-by-line: `In` dabba
+  khulta hai") does not exist anywhere in content/ yet; the curriculum docs only describe it (S1–S2 starters calling
+  `nextInt()`, `next()`, `nextLine()` with `throws IOException`). The S3 lesson writes its own class with those
+  methods on BufferedReader + StringTokenizer; its `nextLine()` returns the rest of the current line when tokens are
+  left on it, else the next whole line. The S1–S2 starter should match this, or the S3 lesson needs a small edit.
+
+- `lesson@1` has no course value for the DSA track. Lessons here use `course: "lang-cpp"` (they carry C++ and Java
+  side by side and runnable code). A `dsa` course value (or `dsa-cp`) in `lesson.schema.json` would be more honest.
+- `manifest.json` uses `languages` and `tracks[].translations` (F1 §3.2). The current bundle schema rejects both until
+  P02b; the lane's check copy removes them.
+- The validator still requires `### Brute force` and `### Optimal` in every DSA editorial, including L0 (DSA-CP.md
+  §5d wants a single `### Seedha tareeka` for L0). L0 editorials here keep both headings so they pass today.
+- FACTORY §3 gives L0 editorials 1,000–1,500 words; DSA-CP.md §5d says 800. This lane follows FACTORY
+  (`target_words: 1000`).
+- Dry runs use `parikshaa.visual/trace@1` (problems) and `parikshaa.visual/frames@1` (lessons) as F2 §3.2 designs
+  them. Today's validator does not run the trace harness, so the lane checks marker ids itself (Python = steps =
+  C++ = Java). When P-slices land the harness, re-run the gates.
+- Placement positions: `chapter_index_in_module * 100 + n` (lesson n = 0, problems 1, 2, …).
+
+- Runner (packages/runner, not lane-editable): a C++ program that dies on a signal (`std::bad_alloc` abort, deep
+  recursion segfault) is reported as WA, not MLE/RE. Probable cause noted by a problem agent: the meter in
+  `packages/runner/src/execute.ts` ends with WEXITSTATUS of a signalled status (0). Lanes therefore avoid C++
+  wrong solutions that crash. Worth a fix and a re-run of the gates.
+- Trace spec: some dry runs watch `array.array` values or attributes (`nums.items`); F2 lists list/tuple/str/bytes.
+  Check these when the trace harness lands (generics-templates-and-boxing: primitive-memory-sum, two-type-stacks).
+
+- Deploy quota (29 Nov 2026): `deploy-web.yml` runs on every `pull_request` push, and this lane's many WIP pushes used
+  up Vercel's free 100 deployments/day (`api-deployments-free-per-day`), so PR #102's `deploy` check failed and other
+  branches' previews may fail until the quota resets. From chapter 8 on, agents draft in a scratch staging copy and the
+  lane pushes once per finished chapter. A `paths-ignore: ["content/**"]` on the pull_request trigger would avoid
+  this for content-only PRs (owner/infra decision).
+
+## Pictures needed
+
+None so far.
+
+## Chapters
+
+### 1. math-for-complexity: done (29 Nov 2026)
+
+- Lesson: 13 sections, 2,338 English words (target 1,800), 10 C++/Java code blocks with identical output, frames@1 dry run,
+  10 quiz MCQs, hands-on (C++ and Java).
+- Problems 10/10 (L0 6, L1 4): rumour-doubling, halving-steps, stair-sum-queries, jar-of-doubling-coins,
+  ticket-number-digits, knockout-rounds (L0); growth-table-check, ticket-range-sums, doubling-to-reach,
+  divisor-multiples-sum (L1). Tests 24–35 each; every problem has 2–3 wrong solutions caught with their verdict.
+- Validator on the stripped copy: 11/11 PASS, no warnings. Own parity + viz check: 0 errors (1 warning:
+  `ticket-range-sums` constraints text is the same in both languages, which is fine for a formula list).
+- For the reviewer:
+  - Several wrong solutions rely on `double` rounding (`log2`, `log10`, `ceil(log2)`): checked on this machine's g++;
+    they fail from 2^49 + 1 / 2^49 − 1 / 10^15 − 1 upwards. Editorials explain the cause as rounding of the log result.
+  - Output-size caps: tests with the maximum query count use smaller values so expected output stays under 1 MiB
+    (stair-sum-queries, ticket-range-sums, doubling-to-reach). Brute is switched off (`"brute": false`) on groups
+    where the brute loop would be too slow (samples with n = 10^9).
+  - `divisor-multiples-sum --mutate`: 4/6 killed; the 2 survivors look equivalent (array length, empty loop pass).
+  - `knockout-rounds` and `growth-table-check` item.json are pretty-printed (indent 2), the others compact. Same content.
+
+### 2. time-complexity-big-o: done (29 Nov 2026)
+
+- Lesson: 12 sections, 2,854 English words (target 2,300), 12 C++/Java code blocks (6 programs, identical output),
+  frames@1 dry run (triangle loop), 9 quiz MCQs, hands-on (C++ and Java).
+- Problems 10/10 (L0 4, L1 6): loop-shape-counter, comma-separated-roll-call, canteen-queue-rotation,
+  running-best-score (L0); even-sum-pairs, same-badge-pairs, fizz-count, halve-or-step, divisor-count-sqrt,
+  stacked-cups-total (L1). Tests 26–31 each; 2–4 wrong solutions each, all caught with their verdict.
+- Validator on the stripped copy: 11/11 PASS. One warning seen while 5 other agents loaded the machine:
+  running-best-score's C reference at 264 ms of its 1000 ms limit (the 25% rule); earlier runs had no warning.
+  Own parity + viz check: 0 errors, 0 warnings.
+- For the reviewer:
+  - comma-separated-roll-call uses n ≤ 10^5 (not 2·10^5): the output line at 2·10^5 would pass 1 MiB.
+  - canteen-queue-rotation has no `ArrayList.remove(0)` wrong: after k mod n it runs in ~0.95 s, inside Java's 2 s, so
+    it would not fail. The O(n²)-after-mod version is described honestly in the editorial as a `better` approach.
+  - Big-n tests use small values (and big values appear in smaller tests) to keep inputs under 1 MiB; each gen.py
+    documents its caps.
+  - divisor-count-sqrt's brute uses prime factorisation (O(√n)) because the validator runs brute on samples/edge
+    with n near 10^12; the `brute` approach text is still the O(n) loop.
+  - same-badge-pairs dry run: captions now read a watched scalar `c` (= f[x] / f[v]) instead of indexing the 10^6
+    array `f`, which is not in `watch` (fixed by the lane).
+
+### 3. constraints-to-algorithm: done (29 Nov 2026)
+
+- Lesson: 12 sections, 2,503 English words, C++/Java code blocks with identical output, frames@1 dry run, quiz, hands-on.
+- Problems 10/10 (L0 2, L1 8): operations-to-seconds, test-case-budget (L0); pair-sum-target-exists,
+  closest-two-scores, max-pair-product, triple-sum-small, square-tiles-count, subset-target-small,
+  count-inversions-small, many-small-tests (L1). Tests 31–45 each; every wrong solution caught with its verdict.
+- Validator on the stripped copy: 11/11 PASS, no warnings. Own parity + viz check: 0 errors (4 warnings: constraints
+  text identical in both languages, which is fine for formula lists).
+- For the reviewer:
+  - closest-two-scores: with |a_i| ≤ 10^9 the largest difference (2·10^9) fits in a 32-bit int, so an int-overflow
+    wrong solution cannot fail. A too-small start value (`best = 1e9`) is used instead, and the editorial says why
+    64-bit is still the safe habit. Raise the bound to about 1.5·10^9 if a real overflow trap is wanted.
+  - subset-target-small: the "reachable-total table" wrong is marked `expect: FAIL`, not `MLE`, because the runner
+    reports `std::bad_alloc` as WA.
+  - square-tiles-count: the bare-`sqrt` claim was checked numerically (wrong on k²−1 for k from 2^26+1 to about
+    9.5·10^7, and above 2^53 because n itself is rounded). Binary search is both the `better` approach and the brute.
+  - count-inversions-small: only 2 wrong solutions (counting `>=`; j from 0). Starting j at i is not wrong with a
+    strict `>`, and the editorial explains that. Merge-sort counting is pointed to S5.
+  - Large tests are shaped to stay under the 1 MiB input limit (n 8·10^4–1.2·10^5 with full-range values; short
+    values or 1-item tests for t = 10^5). TLE wrong solutions still time out clearly.
+  - Four problems list a third approach (`better`) where a real second method exists (sort, binary search, hash set).
+- Chapter 4 note (memory-stack-and-heap): the lesson uses 1 MB = 2^20 bytes everywhere, matching its problems; it
+  also corrects the curriculum's `int a[10^6]` figure (it is 4 MB, about 3.8 MiB, not 8 MB).
+
+### 4. memory-stack-and-heap: done (29 Nov 2026)
+
+- Lesson: 1 MB = 2^20 bytes everywhere (rule, examples, hands-on, quiz), 2,242 English words (24.6% over the 1,800
+  target), C++/Java code blocks with identical output, frames@1 dry run, hands-on with a hidden test that catches the
+  "1 MB = 10^6" mistake. It corrects the curriculum's `int a[10^6]` figure: that is 4 MB (about 3.8 MiB), not 8 MB.
+- Problems 8/8 (L0 4, L1 4): grid-memory-check, max-elements-in-limit, iterative-total, halving-call-tree (L0);
+  deep-chain-walk, memory-plan-pick, flatten-grid-index, iterative-factorial-mod (L1). Tests 24–35 each.
+- Validator on the stripped copy: 9/9 PASS, no warnings. Own parity + viz check: 0 errors (1 warning: memory-plan-pick
+  constraints are formulas only, same in both languages).
+- For the reviewer:
+  - Constraints were lowered to keep input and output under 1 MiB: deep-chain-walk n ≤ 10^5, flatten-grid-index
+    q ≤ 5·10^4, iterative-factorial-mod t ≤ 5·10^4, the four query problems t ≤ 10^4.
+  - A deep C++ recursion (depth 10^6) segfaults locally but the validator's runner reports it as WA, not RE, so no
+    C++ stack-overflow wrong solution is used. RE wrongs are Python recursion and one Java index error. The editorial
+    says a deep C++ recursion "usually crashes, or the judge just sees no output". Worth checking when the real runner
+    lands: a stack overflow should report RE.
+  - `brute: false` on groups where the brute is too slow (halving-call-tree samples/edge/output_edge, deep-chain-walk
+    anti/output_edge, iterative-factorial-mod output_edge).
+  - flatten-grid-index's per-row overhead and deep-chain-walk's frame sizes are given as "about" (not measured).
+
+### 5. classes-and-objects-for-dsa: done (29 Nov 2026)
+
+- Lesson: 15 sections, 2,427 English words (21% over the 2,000 target), 5 programs in C++ and Java with identical
+  output, frames@1 dry run (copy vs alias), 8 quiz MCQs, hands-on points-by-distance with a point that overflows int.
+- Problems 10/10 (L0 4, L1 6): rectangle-area-perimeter, topper-of-the-class, shared-ticket-counter, overdraft-guard
+  (L0); closest-point-to-hub, edge-list-sort, fraction-ladder, clock-time-sort, node-chain-follow,
+  duplicate-point-pairs (L1). Tests 25–35 each. Every C++/Java editorial defines its own small type.
+- Validator on the stripped copy: 11/11 PASS. Own parity + viz check: 0 errors (8 warnings: formula-only constraints,
+  and the lesson's section 5 heading, which is the curriculum's own Hinglish heading).
+- For the reviewer:
+  - Limits lowered for the 1 MiB rule: shared-ticket-counter q ≤ 10^5, overdraft-guard q ≤ 4·10^4,
+    closest-point-to-hub n ≤ 4·10^4, node-chain-follow n ≤ 10^5. Max-n tests use small values.
+  - edge-list-sort allows −2·10^9 ≤ w ≤ 2·10^9 (negative cost = a route that earns), so the Java subtracting
+    `compareTo` really overflows and fails.
+  - fraction-ladder: the double-division wrong is caught only by the "close" fractions (e.g. 999999999/1000000000 vs
+    999999998/999999999 give the same double).
+  - node-chain-follow: the recursive Python wrong fails on the default recursion limit; with `setrecursionlimit` it
+    would pass on this machine, which the editorial says honestly. The off-by-one wrong has guards so it ends in WA.
+  - closest-point-to-hub and duplicate-point-pairs rely on C++ int overflow wrapping (undefined behaviour) for the
+    int wrong solutions; with this gcc they are caught as WA.
+  - Dry-run captions are not machine-checked (no trace engine in the repo yet).
+- Git note: the chapter 4 commit (`a693e05`) also swept in in-progress chapter 6 files; content is unaffected.
+
+### 6. generics-templates-and-boxing: done (29 Nov 2026)
+
+- Lesson: 14 sections, 2,496 English words (24.8% over the 2,000 target), 4 programs in C++ and Java with identical
+  output, frames@1 dry run (`maxOf` on ints then strings), 7 quiz MCQs, hands-on score board with the learner's own
+  generic Pair (a wrong `Integer !=` tie check fails its tests). The Java-only `Integer ==` demo is a non-runnable
+  snippet, byte-equal in both languages.
+- Problems 6/6 (L0 2, L1 4): bigger-of-two-any, same-number-check (L0); generic-pair-ranking, two-type-stacks,
+  top-frequency-value, primitive-memory-sum (L1). Tests 29–43 each.
+- Validator on the stripped copy: 7/7 PASS, no warnings. Own parity + viz check: 0 errors, 0 warnings.
+- For the reviewer:
+  - Boxing memory: the curriculum says "~4x"; the lesson says "roughly 4 to 5 times" with the bytes (4-byte
+    reference + 16-byte Integer ≈ 20 bytes vs 4), matching the memory-stack-and-heap lesson.
+  - generic-pair-ranking scores use the full 32-bit range (not ±10^9) so the subtracting comparator really overflows;
+    on big tests Java's sort may throw instead of WA (stated in its `why`).
+  - primitive-memory-sum: memory limit 64 MB, n ≤ 5·10^6 (not 10^7) so the Python reference fits; the Java
+    `ArrayList<Integer>` wrong is a verified MLE (OutOfMemoryError). A C++ `vector<long long>` wrong was dropped
+    because the runner reports bad_alloc as WA (see the coordinating-session note).
+  - Limits lowered for 1 MiB: same-number-check and generic-pair-ranking n ≤ 4·10^4, two-type-stacks q ≤ 10^5,
+    top-frequency-value n ≤ 10^5.
+  - Prerequisite `dynamic-arrays` comes from the curriculum (another lane's chapter); not checked here.
+
+### 7. containers-overview: done (29 Nov 2026)
+
+- Lesson: 12 sections, 2,750 English words (exactly 25% over the 2,200 target), 5 programs in C++ and Java with
+  identical output, frames@1 dry run (a self-written array that doubles, with an `array` layer), 8 quiz MCQs,
+  hands-on "a line with 2 doors" (deque / ArrayDeque).
+- Problems 16/16 (L0 6, L1 10): last-item-tracker, rotate-the-queue, best-pair-score, two-ended-line,
+  drop-the-negatives, row-and-column-sums (L0); insert-at-positions, josephus-with-deque, merge-two-sorted-lists,
+  sort-pairs-by-second, collapse-adjacent-repeats, last-k-readings, transpose-jagged-grid, erase-while-walking,
+  three-key-ranking, choose-the-container (L1). Tests 29–38 each.
+- Validator on the stripped copy: 17/17 PASS. Own parity + viz check: 0 errors (1 warning: formula-only constraints).
+- Drafted in the scratch staging copy (see the deploy-quota note) and copied in once. Early partial copies of
+  last-item-tracker, rotate-the-queue, insert-at-positions and last-k-readings went into WIP commits and were later
+  deleted; this commit holds the final versions.
+- For the reviewer:
+  - rotate-the-queue is many rotations (m ≤ 10^4 runs, k_i ≤ 10^18) on a board of names, so it does not repeat
+    time-complexity-big-o's canteen-queue-rotation.
+  - Vector-front TLE wrongs (two-ended-line, choose-the-container) use `vector<long long>`: a `vector<int>` at the
+    largest 1 MiB input took about 1.6 s against 1 s, too close to call. The erase-while-walking O(n²) wrong uses
+    `list.remove` (search from the front) because `del a[i]` is too fast to time out.
+  - josephus-with-deque: the Java `ArrayList.remove(0)` wrong is only about 2x over its limit (4.0 s vs 2 s).
+  - Limits lowered for 1 MiB in most problems (e.g. last-k-readings n ≤ 10^5, transpose-jagged-grid ≤ 10^5 cells,
+    insert-at-positions q ≤ 5·10^4, merge-two-sorted-lists n, m ≤ 4·10^4, three-key-ranking n ≤ 5·10^4).
+  - choose-the-container: C++ uses deque indexing; Java and Python use a centred array of size 2q + 1 (Java's
+    ArrayDeque has no index access; Python's deque indexing is O(n) in the middle).
+  - Lesson: the Java `Arrays.sort` note says "on older Java versions" quicksort on int[] can be forced to O(n²);
+    re-check that wording before the sorting chapter. Growth factors (ArrayList ≈ 1.5x, GCC vector 2x) are stated as
+    library-dependent.
+  - Dry-run captions with indexing (`{a[i]}`, `{runs[-1][1]}`) and stack/queue/array layers are not machine-checked
+    yet.
+
+### 8. sorting-with-comparators: done (29 Nov 2026)
+
+- Lesson: 13 sections, 3,048 English words (24% over the 2,450 target), 6 programs in C++ and Java with identical
+  output, frames@1 dry run (insertion sort with a comparator, ties keep input order), 8 quiz MCQs, hands-on
+  "Longest words first".
+- Problems 20/20 (L0 4, L1 14, L2 2): sort-heights-desc, sort-words-by-length, stable-roll-call, median-of-scores
+  (L0); event-schedule-sort, sort-by-digit-sum, custom-alphabet-order, largest-concatenation, sort-by-absolute,
+  kth-after-sort, sort-indices-by-value, closest-gap-pairs, sort-dates-text, min-max-pair-sum, interval-end-order,
+  team-stable-groups, parity-then-value, word-frequency-rank (L1); weighted-job-order, exact-ratio-standings (L2,
+  37 tests each, editorials 3,657–3,797 words). Tests 30–37 each.
+- Validator on the stripped copy: 21/21 PASS. Own parity + viz check: 0 errors (6 warnings: formula-only
+  constraints).
+- For the reviewer:
+  - Java `Arrays.sort(int[])`: the lesson says Java 8 and 11 can be pushed to O(n²) by anti-quicksort input and that
+    the primitive sort has a heap-sort fallback "since JDK 14" (confirmed present in the local JDK 21; the JDK 14
+    origin, change JDK-8226297, is from memory). Safe habits taught: shuffle, sort Integer[]/List, or encode to long[].
+  - Overflow traps needed wider ranges than the briefs said: with values ≤ 10^9 a difference or sum (≤ 2·10^9)
+    still fits in int. So sort-heights-desc |h| ≤ 2·10^9, event-schedule-sort times in ±2·10^9, sort-by-absolute the
+    full int range (`Math.abs(Integer.MIN_VALUE)`), sort-indices-by-value / closest-gap-pairs / min-max-pair-sum
+    values to 2·10^9, interval-end-order ±2·10^9.
+  - stable-roll-call and team-stable-groups: the C++ `std::sort` wrong passes small inputs (libstdc++ uses insertion
+    sort for ≤ 16 items) and fails from 17–25 items on; the editorials say so and the anti tests are large.
+  - event-schedule-sort: "tie by end only" is not a wrong (equal starts → shorter ends earlier); the wrong is
+    "length before start".
+  - interval-end-order: for equal ends, "l descending" means the later start (shorter window) first; the statement
+    says so plainly.
+  - weighted-job-order: t, w ≤ 10^9 so that doubles really misorder a near-tie (sample 3: 242 vs 243); the true
+    minimum reaches about 1.6·10^27, so the answer is printed mod 10^9+7. Brute is an exact subset DP (n ≤ 14).
+  - exact-ratio-standings: near-ties are Farey neighbours; the `<=` comparator trap is explained in the editorial only
+    (C++ UB is not a deterministic wrong).
+  - Several Java subtracting-comparator wrongs give WA on small tests and may throw "Comparison method violates its
+    general contract" on large ones; WA is caught either way.
+
+### 9. hash-sets-and-maps: done (29 Nov 2026)
+
+- Lesson: 13 sections, 2,606 English words (24% over the 2,100 target), 6 programs in C++ and Java with identical
+  output (keys always sorted before printing), frames@1 dry run (a chaining set of 4 buckets, then a rehash to 8),
+  8 quiz MCQs, hands-on add/del/has/count. Difficulty set to medium (the chapter has L2 problems and covers internals).
+  Library defaults were read from the local toolchains: Java HashMap load factor 0.75, 16 buckets, treeify at 8/64;
+  C++ max_load_factor 1.0 with GCC prime bucket counts.
+- Problems 17/17 (L0 4, L1 9, L2 4): first-repeat-ticket, distinct-visitor-count, phonebook-lookup,
+  vote-tally-winner (L0); pair-sum-count, anagram-groups-count, map-api-trace, isomorphic-codes, common-and-unique,
+  distinct-in-windows, first-unique-letter, duplicate-within-k, frequency-of-frequencies (L1);
+  longest-distinct-streak, subarray-sum-count, two-pair-sum-exists, anagram-window-count (L2, 41–42 tests,
+  editorials 3,668–3,829 words). No anti-hash tests (S4 `hashing-pitfalls`).
+- Validator on the stripped copy: 18/18 PASS. Own parity + viz check: 0 errors (5 warnings: formula-only
+  constraints).
+- For the reviewer:
+  - two-pair-sum-exists uses a custom checker (`checker.py`, any valid answer), the first in S3; check that the
+    importer handles `checker.kind: "custom"`. n ≤ 1000 (not 2000: the Python pair map used ~224 MB of 256 MB);
+    time limits doubled (C/C++ 2 s, Java 4 s, Python/JS 6 s). Its dry run ends in YES, so the `none` step never fires.
+  - Hash-iteration-order wrongs (vote-tally-winner, common-and-unique, frequency-of-frequencies) really fail on the
+    runner; frequency-of-frequencies only differs when counts exceed the bucket count, so its anti tests do that.
+  - map-api-trace values are 1–10^9 so the C++ `m[k]` read bug shows only in a later `size`/`del`, as the editorial
+    teaches. The `m[key]` read trap is explained in the lesson prose and quiz, not a code block (the two languages
+    behave differently).
+  - Dry runs use the F2 `map` layer (with `sort: "key"`) and array layers for sets, new in this bundle; check the
+    player draws them. The trace harness has not been run.
+  - Limits lowered for 1 MiB in most problems (e.g. phonebook-lookup n, q ≤ 2·10^4; anagram-groups-count n ≤ 6·10^4).
+  - Several C/C++ references drew "over 25% of the time limit" warnings during busy runs (250–440 ms vs 20–50 ms
+    locally); the final runs were clean apart from those noted.
+
+### 10. ordered-sets-and-maps: done (29–30 Nov 2026)
+
+- Lesson: 15 sections, 2,856 English words (24% over the 2,300 target), 6 programs in C++ and Java with identical
+  output, frames@1 dry run (a price set through insert, erase, ceil and floor, 11 frames), 8 quiz MCQs, hands-on
+  multiset add/del/ceil/floor (7 tests). Some figures come from the local toolchains, not a standard: about 40 bytes
+  per `set<int>` node (GCC 13), Java submap view `size()` is O(k) (OpenJDK 21). Some English headings are the
+  writer's own rendering of the curriculum's Hinglish headings.
+- Problems 17/17 (L0 4, L1 9, L2 4): sorted-unique-roster, floor-price-lookup, next-free-seat, top-and-bottom-board
+  (L0); ticket-multiset-ops, closest-value-queries, booking-conflict-check, window-max-multiset, timeline-map-events,
+  greedy-price-match, price-update-board, count-in-range-map, rank-on-insert (L1); running-median-sets,
+  best-ticket-for-each, merge-bookings-online, k-nearest-after-updates (L2, 40–43 tests, editorials 3,939–4,265
+  words).
+- Validator on the stripped copy: 18/18 PASS. Own parity + viz check: 0 errors (6 warnings: formula-only
+  constraints).
+- For the reviewer:
+  - Python, JS and C have no ordered set/map, so their references use other tools (sorted arrays + binary search,
+    `bisect`, lazy-deletion heaps, offline compression + Fenwick, a jump array, a monotonic deque). Editorials say
+    so; C++ and Java always use the ordered container. Where the dry run follows Python (next-free-seat,
+    price-update-board) it shows that structure, not a set.
+  - rank-on-insert's C++ reference uses GCC's `__gnu_pbds` tree (`order_of_key`); it compiles in the runner, and
+    the editorial says it is a GCC extension. Java has no order statistics, so Java uses compression + Fenwick and
+    `headSet(x).size()` is the TLE wrong.
+  - ticket-multiset-ops: `sell` prints YES as well as NO. Its C++ reference uses `map<int,int>`, because
+    `multiset::count` is O(log n + copies); that is the TLE wrong and is taught as a trap.
+  - Brief changes made by the writers: timeline-map-events is a water-tank log (a 64-bit level is believable in
+    litres, not people); count-in-range-map allows at most 1000 distinct values (2000 put the Java reference near
+    its limit) and has the 2-argument `subMap` trap in place of an overflow wrong (totals cannot overflow);
+    best-ticket-for-each fixes the serving order in the statement (larger family first) so a sweep works;
+    k-nearest-after-updates caps the sum of k at 7·10^4 (output would pass 1 MiB otherwise).
+  - Some TLE wrongs are in Python because a C++ scan was too fast to fail clearly under the 1 MiB input cap
+    (booking-conflict-check, merge-bookings-online, top-and-bottom-board, floor-price-lookup).
+  - Two editorials quote timings measured on this machine: next-free-seat ("about 3.5 seconds" for the C++ walk) and
+    sorted-unique-roster (the order GCC's `unordered_set` printed in example 1).
+  - Some Java readers use `StreamTokenizer(new BufferedReader(...))` instead of the deprecated
+    `StreamTokenizer(InputStream)` form used earlier.
+  - Some crash-prone wrongs (running-median-sets) also segfault on a few tests; each also gives a plain WA on
+    others, so the verdicts do not rely on the runner's signal quirk.
+  - "Over 25% of the time limit" warnings appeared on busy runs for some C/C++ references (250–470 ms vs 10–60 ms
+    locally).
+
+### 11. stack-queue-deque-pq-apis: done (30 Nov 2026)
+
+- Lesson: 14 sections, 2,484 English words (24% over the 2,000 target), 5 programs in C++ and Java with identical
+  output, frames@1 dry run (a hand-written min-heap through 9 operations, 10 frames; it shows the heap array is not
+  sorted), 8 quiz MCQs, hands-on min priority queue push/pop/peek (7 tests). The `b - a` comparator overflow is
+  shown with 2000000000 and -2000000000. Section 4 (Java ArrayDeque) has no code block of its own; its Java side is
+  in worked example 1. C++ reset advice is `pq = priority_queue<int>();`, not `pq = {}`.
+- Problems 11/11 (L0 4, L1 7): undo-typing-stack, ticket-counter-queue, two-end-deck, smallest-token-heap (L0);
+  bracket-depth-check, recent-calls-deque, kth-largest-stream, task-priority-board, rotate-queue-k,
+  merge-sorted-streams, last-stone-heap (L1, 36–38 tests).
+- Validator on the stripped copy: 12/12 PASS. Own parity + viz check: 0 errors, 0 warnings.
+- For the reviewer:
+  - Overlap with containers-overview: two-end-deck is close to `two-ended-line` (it starts from a given deck and
+    prints the final deck), undo-typing-stack to `last-item-tracker` (it prints the whole text), rotate-queue-k to
+    `rotate-the-queue` (the roster grows and shrinks between rotations and can be empty).
+  - Brief changes made by the writers: last-stone-heap weights go up to 10^12 and its Java trap is `(int)(b - a)`
+    (with positive weights ≤ 2·10^9, `b - a` cannot overflow); rotate-queue-k caps the roster at 1000 (each rotate is
+    O(size)); recent-calls-deque uses `front + w <= t` in int as its overflow wrong (`t - W + 1` cannot overflow);
+    task-priority-board has no TLE wrong (q ≤ 2·10^4; the editorial says the brute force would likely pass in C++).
+  - merge-sorted-streams says plainly that sorting everything is also fast enough here, and teaches the heap for
+    streams. Its editorial says `new PriorityQueue<int[]>()` throws ClassCastException on the first add (checked on
+    Java 21, and the text names the version).
+  - Dry runs use the F2 `stack`, `queue` and `tree` (`from: "heap"`) layers, new in this bundle; check the player
+    draws them. last-stone-heap's Python dry run shows negated weights (labelled).
+  - two-end-deck's slow wrong (`vector::insert(begin())`) is only about 2× its 1 s limit locally, the thinnest TLE
+    margin in the chapter; two-end-deck's largest test is 1,000,014 bytes.
+  - Under a loaded machine (load average ~20–29) some C/C++ references ran at 25–50% of their limit, and once the
+    kth-largest-stream C reference timed out in a combined agent run; the final whole-chapter run passed.
+
+### 12. library-algorithms-and-utilities: done (30 Nov 2026)
+
+- Lesson: 15 sections, 2,632 English words (about 25% over the 2,100 target, at the top of the aim), 7 programs in
+  C++ and Java with identical output, frames@1 dry run (next_permutation on 1 2 3: pivot, swap, reversed suffix,
+  7 frames), 7 quiz MCQs, 4 interview Q&A, hands-on "count of x and first position ≥ x" (7 tests; the largest is
+  n = q = 20,000 to keep item.json near 630 KB). Java gets a 10-line hand-written next permutation.
+- Problems 13/13 (L0 3, L1 8, L2 2): sorted-count-lookup, festival-total-sum, all-seating-orders (L0);
+  range-count-sorted, next-arrangement, first-extreme-positions, insertion-point-queries, dedupe-sorted-list,
+  target-day-prefix, rotate-the-shelf, frequency-by-search (L1); permutation-filter-count, two-list-budget-pairs
+  (L2, 48 and 43 tests, editorials 3,944 and 3,757 words).
+- Validator on the stripped copy: 14/14 PASS. Own parity + viz check: 0 errors (6 warnings: formula-only
+  constraints).
+- For the reviewer:
+  - `accumulate(..., 0)` overflow is undefined behaviour in C++, so no lesson program runs it; the prose says GCC
+    "usually" shows -1294967296. festival-total-sum's C++ wrong does rely on GCC's wrap (it prints 1205032704).
+  - The lesson's streams section quotes rough Java timings measured on this machine (OpenJDK 21, labelled as such).
+    Its "C++ and Java" note says crafted tests can push `Arrays.sort(int[])` to O(n²) on Java 8 and 11; that is from
+    the writer's knowledge, not tested here.
+  - Brief changes made by the writers: permutation-filter-count asks for neighbours that differ by AT LEAST d (with
+    "at most d" the sorted row is always the smallest good one; the editorial covers that as a follow-up);
+    two-list-budget-pairs raises the time limits (C/C++ 2 s, Java 4 s, Python/JS 6 s) and its references also sort
+    list A for speed (the dry run shows A sorted); first-extreme-positions has no TLE wrong (O(n·q) = 4·10^6 is
+    intended; sparse tables come later); dedupe-sorted-list's slow wrong is Java `list.indexOf` (C++ `find` was
+    too close to its limit); several problems gained an extra wrong (Java `Arrays.binarySearch` on repeated values).
+  - Java references write their own lower/upper bound where needed and the editorials say why `Arrays.binarySearch`
+    is not enough. all-seating-orders' Python reference uses `itertools.permutations`; names are 1–2 capital
+    letters so 8! orders stay under 1 MiB (967,686 bytes).
+  - next-arrangement's dry run is thin: C++ must call `next_permutation`, so the pivot steps are in the text only.
+  - The editorials describe sibling problems in one line each; the lane checked them and fixed one
+    (two-list-budget-pairs on sorted-count-lookup).
+  - Busy-machine timing warnings (C/C++ references at 25–60% of their limits, 10–60 ms locally) appeared in agent
+    runs and again in the final whole-chapter run (15 warnings, load average ~19); every item still passed.
+
+### 13. dohraao-containers: done (30 Nov 2026)
+
+- Lesson (revision chapter): 10 sections, 1,611 English words (24% over the 1,300 target), 5 programs in C++ and
+  Java with identical output (one shows the safe form of 8 traps), frames@1 dry run (8 commands tried against an
+  unsorted vector, a hash set and an ordered set, counting the values each looks at; 10 frames), 6 quiz MCQs,
+  3 interview Q&A, hands-on "bag of numbers" (multiset add/remove one/has/smallest, 6 tests).
+- Problems 12/12 (all L1, 34–41 tests): parcel-counter-mix, token-lookup-trap, boxed-id-match, unsigned-rise-count,
+  remove-index-or-value, nearest-free-desk, min-first-dispatch, ledger-window-sum, merged-distinct-list,
+  plate-stack-max, top-k-frequent, rooms-needed-heap. No statement names the container; each editorial opens its
+  solution with a "Which tool and why" comparison.
+- Validator on the stripped copy: 13/13 PASS (18 busy-machine timing warnings, load average ~20; references run in
+  10–200 ms locally). Own parity + viz check: 0 errors, 0 warnings.
+- For the reviewer:
+  - The lesson's ordered-set counts in the dry run are a model (tree levels, about log2 n + 1), not measured
+    comparisons; the prose says "about". The checkpoint's sub-rules (3 minutes to read, about 4 minutes a problem,
+    a 7-minute cap, the last 3 minutes kept) are the writer's own; the curriculum fixes only 30 minutes and 4 of 6.
+    The curriculum has no dry-run or hands-on heading here, so they sit in "Mixed worked examples" and "Practice set
+    ka tareeka".
+  - Three briefs repeated earlier problems, so the writers added a twist: parcel-counter-mix has a `turn` command
+    (deque + direction flag; plain version = `two-end-deck`), ledger-window-sum is pay/undo/total on a screen of the
+    last k entries (plain version = `last-k-readings`), top-k-frequent is a stream with `?` questions (static
+    version = `word-frequency-rank`; this puts it nearer CF 1200–1300 than the chapter's 800–1100).
+  - Two problems reuse earlier traps with a new task, as a revision chapter should: token-lookup-trap (`m[k]`
+    inserting, `get` unboxing null; as in `map-api-trace`), boxed-id-match (`Integer ==`; as in `same-number-check`).
+  - Thin TLE margins: parcel-counter-mix's `vector::erase(begin())` and boxed-id-match's nested loops run about
+    1.6–1.7× the 1 s C++ limit locally (the 1 MiB cap stops bigger tests). They were caught on every run, but a
+    faster judge could let them pass.
+  - nearest-free-desk's input starts with a desk sheet (`.`/`#`) so the linear-scan wrong is a clear TLE under
+    1 MiB. unsigned-rise-count's `size() - 1` wrong dies on SIGSEGV (reported as WA by the runner quirk); almost
+    every test has an empty sheet, so it is reliable. remove-index-or-value's Java `remove(v)` wrong gives RE on
+    most tests and WA on some.
+  - Python, C and JS references use other structures where those languages lack one (Fenwick tree, hand-written
+    heap, lazy-deletion heaps, a list with a head index); each editorial says so.
+  - The lane checked the one-line sibling descriptions in every editorial and fixed two (min-first-dispatch on
+    top-k-frequent, unsigned-rise-count on ledger-window-sum), in both languages.
+
+### 14. local-setup-and-debugger: done (30 Nov 2026)
+
+- First chapter of the module "Fast I/O and language traps" (positions 0–6).
+- Lesson: 13 sections, 2,497 English words (about 25% over the 2,000 target; inline code is counted), 5 programs in
+  C++ and Java with identical output, 3 worked examples with real, trimmed GCC 13.3 / OpenJDK 21 diagnostics (an
+  unset `sum` and `-Wuninitialized`; `h[i + 1]` past the end caught by `-D_GLIBCXX_DEBUG` and AddressSanitizer while
+  plain -O2 printed the right answer by luck; `n*(n-1)/2` int overflow caught by UBSan, and by `java -ea` in Java),
+  a real gdb transcript, frames@1 dry run (a debugger session on `maxOf` with `best = 0`; watch, array, call stack and
+  output layers, 8 frames), 6 quiz MCQs, 4 interview Q&A, hands-on "fix the `pre[r] - pre[l]` off-by-one" (5 tests).
+- Problems 6/6 (L1 4, L2 2): shelf-position-lookup, reset-per-case-tally, robot-wall-bumps, checked-schedule-gaps
+  (L1); overflowing-area-total, first-broken-entry (L2, 43 and 45 tests). Every editorial has a "How the tools catch
+  it" section with real, trimmed output (ASan, UBSan, `-D_GLIBCXX_DEBUG`, `-Wall`, `-Wconversion`, gdb break/watch,
+  `java -ea`).
+- Validator on the stripped copy: 7/7 PASS (12 busy-machine timing warnings, load average ~18). Own parity + viz
+  check: 0 errors, 0 warnings.
+- For the reviewer:
+  - The lesson states as fact that Java code must be `class Main` with no `package` line (checked in
+    `packages/runner/src/languages.ts`: g++ -O2 -std=c++17, Java saved as Main.java and run without `-ea`). It tells
+    learners to paste code into "the problem page's editor"; it does not name Studio, as nothing in docs/ ties Code
+    Studio to submission.
+  - Written from knowledge, not tested here: MSYS2's g++ usually has no AddressSanitizer; PowerShell rejects `<`;
+    IntelliJ keys and its "Redirect input from" option; VS Code's Java debugger has no stdin box; the `g++-15` and
+    `winget` Temurin names. Official sites are named as plain text (brew.sh, msys2.org, adoptium.net), not links.
+  - shelf-position-lookup's off-by-one wrong reads `pre[n]` past a vector of size n; the garbage differs between
+    machines, but every generated test has a range ending at n and prices are ≥ 1, so it fails reliably. Large tests
+    reach totals of 9·10^13, not the full 2·10^14 the statement allows (1 MiB cap).
+  - robot-wall-bumps' missing-edge-check wrong and reset-per-case-tally's "sized by the first case" wrong crash,
+    which the runner reports as WA. checked-schedule-gaps' C++ reference keeps an `assert` (the judge passes no
+    `-DNDEBUG`); its Java `assert` is off on the judge, and the editorial says so.
+  - overflowing-area-total adds "the sum of all areas ≤ 4·10^18" so totals fit in 64 bits. Its C reference ran up to
+    about 710 ms of 1000 ms on the loaded runner (≤ 0.05 s locally); limits were kept at 1000 ms.
+  - first-broken-entry's C++ wrongs are all silent under the sanitizers; the editorial makes that the point (logic
+    bugs need gdb conditional breakpoints).
+  - reset-per-case-tally is close in spirit to `vote-tally-winner` (many cases, count printed too).
+  - The lane checked the sibling descriptions in the editorials and fixed one (reset-per-case-tally on
+    first-broken-entry), in both languages.
+
+### 15. fast-io-and-template: done (30 Nov 2026)
+
+- Lesson: 13 sections, 2,402 English words (23% over the 1,950 target), 8 programs in C++ and Java with identical
+  output, frames@1 dry run (what sits in the output buffer and when it is flushed, 8 frames), 6 quiz MCQs, 4 interview
+  Q&A, hands-on "sum n numbers spread over messy lines and count the lines that hold one" (7 tests).
+- Problems 8/8 (L1 6, L2 2): flush-before-exit, names-after-count, scattered-number-tokens, quiet-debug-answer,
+  mixed-reader-order, big-table-output (L1); command-lines-reader, many-cases-template (L2, 41 and 40 tests).
+- Validator on the stripped copy: 9/9 PASS (11 busy-machine timing warnings, load average ~18). Own parity + viz
+  check: 0 errors, 0 warnings.
+- For the reviewer:
+  - No problem's wrong relies on slow I/O: under the 1 MiB test cap the slow paths were measured on the runner and
+    none comes near a reliable TLE (C++ `endl` per row on 60000 rows about 80 ms; Java `System.out.print` per value
+    340–450 ms against 90–150 ms). The wrongs are I/O traps that give a clean WA or RE: an unflushed Java
+    `PrintWriter` (0 bytes on small outputs; 876544 of 886824 bytes on a 60000-query test), `getline`/`nextLine()`
+    right after reading the count, `parseInt(readLine())` on scattered numbers, debug on stdout, `scanf` mixed with
+    `cin` after unsync (reliably loses data on the runner), `printf` mixed with `cout` (lines out of order).
+  - The lesson quotes no timings (load ~20 made them meaningless); it gives `write` system-call counts measured with
+    strace, labelled "on our machine (Linux, GCC 13, OpenJDK 21)": `endl` 100000, `'\n'` 144, after the 2 fast lines
+    72, Java `println` 100000, `PrintWriter` 72. Its "the judge compares only stdout" rests on the validator.
+  - quiet-debug-answer's references print about 600 KB of debug to stderr and pass; the runner counts stdout and
+    stderr together against the 1 MiB output cap (2.4 MB of debug gets an output-limit verdict), and the editorial
+    says so. They use buffered `clog` / a buffered `PrintWriter` on `System.err`.
+  - big-table-output relies on the exact checker ignoring trailing spaces and trailing blank lines (confirmed on the
+    runner) and says so.
+  - command-lines-reader allows m ≤ 10^5 (10^6 input characters cannot hold more lines). One editorial claim was
+    reasoned, not run: `cin >> m` then `getline` happens to work there, because the empty rest of line 1 is skipped
+    like a blank line. Its `# viz: add` marker sits on a line added to carry it (`total = ...`, `(void)total` in C++).
+  - names-after-count's dry run uses a `map` layer whose values are lists; check the player draws it.
+  - The lane checked the sibling descriptions in the editorials and fixed three (they called big-table-output a
+    "fast printing" problem and many-cases-template a large-output one), in both languages.

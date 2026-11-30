@@ -1,0 +1,222 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "test-case-budget",
+  "version": 1,
+  "title": "Budget for a test file",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["math", "complexity"], "patterns": ["simulation"], "extra": ["64-bit", "sum-over-tests", "complexity-math"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own problem-setter story, statement, tests, solutions and editorial; adding up the cost of test cases is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 202 }],
+  "statement": "Arjun is setting a problem for his college contest in Pune. His test file has `t` tests, and test `i` has size `n_i`. He wants to know if a simple O(n²) solution would pass: on a test of size `n` it does exactly `n · n` steps, the judge runs every test of the file one after another, and the whole file may take at most 10^8 steps.\n\n**Print the total number of steps over all tests, and then YES if that total is at most 10^8, else NO.**\n\nOne test alone can cost 10^10 steps: check your types.",
+  "input_format": "The first line has one integer `t`, the number of tests.\n\nThe second line has `t` integers `n_1, n_2, …, n_t`, the sizes of the tests.",
+  "output_format": "Print 2 lines. The first line is the total number of steps. The second line is `YES` if the total is at most 10^8, else `NO`.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n_i ≤ 10^5`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "n_i", "type": "int", "min": 1, "max": 100000 },
+    { "name": "total", "type": "int64", "min": 1, "max": 100000000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every input has an answer.",
+    "multiple_answers": "The total and the verdict are unique.",
+    "output_when_empty": "There is always at least 1 test, so both lines are always printed."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-max-only.py" }, "expect": "WA", "why": "Uses only the largest test, max n_i², but the judge runs every test, so 2 tests of 8000 cost 1.28 · 10^8 and the answer is NO, not YES." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-total.cpp" }, "expect": "WA", "why": "Keeps n and the total in int: n * n passes 2^31 − 1 for n above 46340 and the sum wraps; 65536 · 65536 even wraps to 0 and prints YES." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-square.java" }, "expect": "WA", "why": "The total is long, but n is int, so n * n is done in 32 bits and wraps before it is added." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n100 2000 5000\n", "expected": "29010000\nYES\n", "explanation": "The 3 tests cost 10000, 4000000 and 25000000 steps. Together that is 29010000, well inside 10^8." },
+        { "input": "2\n100000 1\n", "expected": "10000000001\nNO\n", "explanation": "A test of size 10^5 alone costs 10^10 steps, 100 times the budget. The total 10000000001 does not fit in a 32-bit int." },
+        { "input": "2\n8000 8000\n", "expected": "128000000\nNO\n", "explanation": "Each test costs 64000000 steps and fits on its own, but the judge runs both: 128000000 is more than 10^8." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n", "note": "one test of size 1" },
+        { "input": "2\n1 2\n", "note": "two tiny tests" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n100000\n", "note": "largest n, one test" },
+        { "input": "3\n1 100000 1\n", "note": "smallest and largest n together" }
+      ],
+      "gen": "gen",
+      "args": [[101, 10000, "small"], [102, 10000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n10000\n", "note": "exactly 10^8: YES (at most)" },
+        { "input": "2\n10000 1\n", "note": "10^8 + 1: NO" },
+        { "input": "1\n46340\n", "note": "the largest square that fits in int" },
+        { "input": "1\n46341\n", "note": "the smallest square that passes int" },
+        { "input": "1\n65536\n", "note": "2^32: an int square wraps to exactly 0" },
+        { "input": "5\n1 1 1 1 1\n", "note": "all tests of size 1" },
+        { "input": "4\n7000 7000 1 1\n", "note": "two equal tests that pass alone and fail together" },
+        { "input": "4\n6000 5000 4000 7000\n", "note": "not sorted; the last test pushes the total past 10^8" }
+      ],
+      "gen": "gen",
+      "args": [[111, 10000, "hundred"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "mid"], [3, 10, "mid"], [4, 3, "mid"], [5, 10, "small"], [6, 6, "mid"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 10000, "random"], [202, 10000, "low"], [203, 10000, "mid"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 10000, "big"], [302, 100, "near"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        { "input": "1\n1\n", "note": "the smallest total" }
+      ],
+      "gen": "gen",
+      "args": [[401, 10000, "max"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Work out the cost of 2 tests of size 8000 by hand. Does it matter that each one fits on its own?",
+    "The cost of the file is n_1² + n_2² + … + n_t². How large can it get when t = 10^4 and every n = 10^5?",
+    "Add n · n for each test in a 64-bit variable, and make the square itself 64-bit too (long long n in C++, long n or (long) n * n in Java). Then compare with 10^8 using at most, not less than."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n_1² + … + n_t²)", "space": "O(1)", "summary": "Run the double loop of the O(n²) solution and count every step. Correct, but the count itself can be 10^14 steps." },
+    { "name": "optimal", "time": "O(t)", "space": "O(1)", "summary": "Add n · n for every test in a 64-bit total, then print YES if the total is at most 10^8." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "budget-dry-run",
+      "kind": "dry-run",
+      "alt": "4 tests of sizes 6000, 5000, 4000 and 7000. The total grows 36000000, 61000000, 77000000, 126000000, which is more than 10^8, so the verdict is NO.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "4\n6000 5000 4000 7000\n" },
+        "watch": ["n", "total", "verdict"],
+        "steps": {
+          "start": { "caption": "Start with total = {total} steps.", "focus": { "layer": "vars", "at": "total" } },
+          "add": { "caption": "A test of size {n} costs {n * n} steps, so total = {total}.", "focus": { "layer": "vars", "at": "total" } },
+          "verdict": { "caption": "total = {total} against the budget 100000000: {verdict}.", "focus": { "layer": "vars", "at": "verdict" } }
+        },
+        "end": { "caption": "Printed the total and the verdict on 2 lines." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["n", "total", "verdict"] },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "t tests, an O(n²) solution, a budget of 10^8 steps for the file. What do you add up, which type holds it, and the two traps?",
+    "back": "Add n_i² over all tests (up to 10^14, so long long / long). Trap 1: checking only the largest test. Trap 2: an int square, since n · n passes 2^31 − 1 above 46340."
+  },
+  "related": ["operations-to-seconds", "many-small-tests"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Test file ka budget",
+      "statement": "Arjun Pune me apne college contest ke liye ek problem bana raha hai. Uski test file me `t` tests hain, aur test `i` ka size `n_i` hai. Wo jaanna chahta hai ki ek simple O(n²) hal paas hoga ya nahi: size `n` ke test par wo theek `n · n` kadam chalta hai, judge file ke saare tests ek ke baad ek chalata hai, aur poori file zyada se zyada 10^8 kadam le sakti hai.\n\n**Saare tests ke kul kadam print karo, aur phir YES agar wo total zyada se zyada 10^8 hai, warna NO.**\n\nAkela ek test 10^10 kadam le sakta hai: apne types jaancho.",
+      "input_format": "Pehli line me ek integer `t`, tests ki ginti.\n\nDoosri line me `t` integers `n_1, n_2, …, n_t`, tests ke size.",
+      "output_format": "2 lines print karo. Pehli line me kul kadam. Doosri line me `YES` agar total zyada se zyada 10^8 hai, warna `NO`.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n_i ≤ 10^5`",
+      "statement_rules": {
+        "no_answer": "Har input ka jawab hai.",
+        "multiple_answers": "Total aur faisla dono ek hi hain.",
+        "output_when_empty": "Kam se kam 1 test hamesha hai, isliye dono lines hamesha print hoti hain."
+      },
+      "hints": [
+        "Size 8000 ke 2 tests ki keemat haath se nikalo. Kya isse farak padta hai ki har ek akela fit hota hai?",
+        "File ki keemat n_1² + n_2² + … + n_t² hai. t = 10^4 aur har n = 10^5 par ye kitni badi ho sakti hai?",
+        "Har test ka n · n ek 64-bit variable me jodo, aur square bhi 64-bit me banao (C++ me long long n, Java me long n ya (long) n * n). Phir 10^8 se zyada se zyada ke hisaab se milao, se kam ke hisaab se nahi."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "O(n²) hal ka double loop chalao aur har kadam gino. Sahi hai, par ginti khud 10^14 kadam tak ho sakti hai." },
+        { "name": "optimal", "summary": "Har test ka n · n ek 64-bit total me jodo, phir YES print karo agar total zyada se zyada 10^8 hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "3 tests 10000, 4000000 aur 25000000 kadam lete hain. Milakar 29010000, jo 10^8 ke kaafi andar hai." },
+            { "explanation": "Size 10^5 ka ek test akela 10^10 kadam leta hai, budget ka 100 guna. Total 10000000001 32-bit int me nahi aata." },
+            { "explanation": "Har test 64000000 kadam leta hai aur akela fit hota hai, par judge dono chalata hai: 128000000, 10^8 se zyada hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "budget-dry-run",
+          "alt": "Size 6000, 5000, 4000 aur 7000 ke 4 tests. Total badhta hai 36000000, 61000000, 77000000, 126000000, jo 10^8 se zyada hai, isliye faisla NO.",
+          "data": {
+            "steps": {
+              "start": { "caption": "Shuru me total = {total} kadam." },
+              "add": { "caption": "Size {n} ka test {n * n} kadam leta hai, to total = {total}." },
+              "verdict": { "caption": "total = {total}, budget 100000000 ke saamne: {verdict}." }
+            },
+            "end": { "caption": "Total aur faisla 2 lines me print hue." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "t tests, ek O(n²) hal, file ke liye 10^8 kadam ka budget. Kya jodte ho, kaunsa type use rakhta hai, aur do jaal?",
+        "back": "Saare tests ka n_i² jodo (10^14 tak, isliye long long / long). Jaal 1: sirf sabse bada test jaanchna. Jaal 2: int square, kyunki 46340 ke upar n · n 2^31 − 1 ke paar jaata hai."
+      }
+    }
+  }
+}

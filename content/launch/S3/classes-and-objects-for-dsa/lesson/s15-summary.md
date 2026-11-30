@@ -1,0 +1,6 @@
+- **Class = data + work**; an object is 1 thing made from it, and `this` is the object a method runs on.
+- **Constructor** fills every field: C++ `: x(x), y(y)`, Java `this.x = x;`. **Static**: 1 copy for the class.
+- **Encapsulation:** private data, public methods that guard the rules.
+- **C++ `struct` vs `class`:** only default access differs; `{a, b}` fills plain data. Java: `record` (Java 16+), or `static class` inside `Main`.
+- **Compare:** strict `operator<` or a lambda; `compareTo` or a `Comparator` with `Integer.compare`. Break every tie.
+- **Copy vs reference:** C++ `b = a` copies, Java `b = a` aliases. Pass big C++ objects as `const T&`.

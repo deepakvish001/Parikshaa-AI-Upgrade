@@ -1,0 +1,1 @@
+In interviews this topic comes as quick checks: "what does this print?" with 2 `Integer` values, "why can't you write `List<int>`?", or "how do templates and generics differ?". Give the rule in 1 line and back it with a tiny example. In contests nobody asks; the `==` bug or a boxed hot loop simply gives Wrong Answer or Time Limit Exceeded on a hidden test.

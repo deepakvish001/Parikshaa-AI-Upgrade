@@ -1,0 +1,300 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "flatten-grid-index",
+  "version": 1,
+  "title": "The kolam grid in one line",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["arrays", "matrix", "memory"],
+    "patterns": ["index-mapping", "queries"],
+    "extra": ["row-major", "memory-layout", "off-by-one", "complexity-math"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kolam story, statement, tests, solutions and editorial; row-major order is common knowledge, the words and examples are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 307}],
+  "statement": "Every Pongal, the residents of a street in Madurai draw kolam designs on a grid of dots. This year the design is saved on a computer as a grid of `r` rows and `c` columns, and every cell holds a colour code from 0 to 9. Some designs are long and thin, like a border along the whole street; others are almost square. The grid has at most 2 · 10^5 cells, but one side alone can be as long as 2 · 10^5.\n\nThe judges ask `q` questions, each about one cell. **For each question `i j`, print the colour code in row `i` and column `j`.**\n\nRows and columns are numbered from 1. Store the grid in one flat array; a fixed 2D array sized for the longest possible side does not fit in memory.",
+  "input_format": "The first line has two integers `r` and `c`.\n\nEach of the next `r` lines has `c` integers: the colour codes of one row, from left to right. The rows are given from top to bottom.\n\nThe next line has one integer `q`.\n\nEach of the next `q` lines has two integers `i` and `j`.",
+  "output_format": "Print `q` lines. Line `k` is the colour code of the cell asked in question `k`.",
+  "constraints": "- `1 ≤ r, c` and `r · c ≤ 2 · 10^5`\n- every colour code is from `0` to `9`\n- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ i ≤ r`, `1 ≤ j ≤ c`",
+  "constraints_structured": [
+    {"name": "r", "type": "int", "min": 1, "max": 200000},
+    {"name": "c", "type": "int", "min": 1, "max": 200000},
+    {"name": "colour", "type": "int", "min": 0, "max": 9},
+    {"name": "q", "type": "int", "min": 1, "max": 50000}
+  ],
+  "statement_rules": {
+    "no_answer": "Every question asks about a cell inside the grid, so every question has an answer.",
+    "multiple_answers": "Each question has exactly one answer.",
+    "output_when_empty": "There is always at least 1 question, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-rows-for-width.py"},
+      "expect": "WA",
+      "why": "Uses (i − 1) · r + (j − 1): it skips rows of length r instead of c, so it is right only on square grids and reads the wrong cell (or past the end) on the others."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-fixed-grid.java"},
+      "expect": "RE",
+      "why": "Declares a fixed 1001 × 1001 grid, guessing that no side passes 1000; a grid with 2 rows and 10^5 columns writes outside the array."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-off-by-one.cpp"},
+      "expect": "WA",
+      "why": "Uses (i − 1) · c + j: it forgets to make j 0-based, so every answer is the cell to the right (or the first cell of the next row)."
+    }
+  ],
+  "generators": [
+    {"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "r", "c", "q", "mode"]}
+  ],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3\n3 1 4\n1 5 9\n4\n1 1\n1 3\n2 1\n2 3\n",
+          "expected": "3\n4\n1\n9\n",
+          "explanation": "Row by row the flat array is 3 1 4 1 5 9. Cell (i, j) is at (i − 1) · 3 + (j − 1): positions 0, 2, 3 and 5, so the answers are 3, 4, 1 and 9."
+        },
+        {
+          "input": "4 2\n6 0\n2 2\n5 9\n1 3\n3\n3 2\n4 1\n1 2\n",
+          "expected": "9\n1\n0\n",
+          "explanation": "A tall grid with rows of length 2. Cell (3, 2) is at (3 − 1) · 2 + 1 = 5, which holds 9. Cell (4, 1) is at 6, which holds 1. Cell (1, 2) is at 1, which holds 0."
+        },
+        {
+          "input": "1 5\n2 7 1 8 2\n2\n1 4\n1 5\n",
+          "expected": "8\n2\n",
+          "explanation": "A single row: cell (1, j) is simply at position j − 1, so (1, 4) is 8 and (1, 5) is 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {"input": "1 1\n7\n1\n1 1\n", "note": "one cell"},
+        {"input": "1 2\n0 9\n2\n1 2\n1 1\n", "note": "two cells, asked in reverse"}
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [{"input": "2 1\n4\n5\n2\n2 1\n1 1\n", "note": "a column of 2 cells"}],
+      "gen": "gen",
+      "args": [
+        [101, 1, 200000, 50000, "random"],
+        [102, 200000, 1, 50000, "random"],
+        [103, 447, 447, 50000, "corners"],
+        [104, 400, 500, 50000, "random"]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 2 3\n4 5 6\n7 8 9\n3\n3 3\n2 1\n1 3\n",
+          "note": "a square grid: swapping r and c still works here"
+        },
+        {"input": "5 1\n3\n0\n8\n6\n2\n3\n5 1\n1 1\n3 1\n", "note": "a single column"},
+        {"input": "2 5\n1 2 3 4 5\n6 7 8 9 0\n3\n1 5\n2 5\n2 1\n", "note": "a wide grid, last column"},
+        {"input": "3 2\n9 8\n7 6\n5 4\n3\n3 2\n2 2\n3 1\n", "note": "a tall grid, last row and last column"}
+      ],
+      "gen": "gen",
+      "args": [[401, 2, 1500, 50, "lastcol"], [402, 1500, 2, 50, "lastrow"], [403, 10, 20, 100, "lastcol"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 2, 3, 5, "random"],
+        [2, 3, 2, 6, "random"],
+        [3, 1, 7, 7, "random"],
+        [4, 7, 1, 7, "random"],
+        [5, 4, 5, 10, "lastcol"],
+        [6, 5, 4, 10, "lastrow"],
+        [7, 6, 6, 12, "corners"],
+        [8, 3, 8, 15, "random"],
+        [9, 8, 3, 15, "random"],
+        [10, 9, 10, 20, "random"]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [201, 2, 100000, 50000, "random"],
+        [202, 100000, 2, 50000, "random"],
+        [203, 300, 600, 50000, "lastcol"]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [301, 2, 100000, 50000, "lastcol"],
+        [302, 1000, 200, 50000, "lastrow"],
+        [303, 1001, 199, 50000, "random"]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [{"input": "1 1\n9\n1\n1 1\n", "note": "the smallest output"}],
+      "gen": "gen",
+      "args": [[501, 50, 4000, 50000, "corners"]]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "How large can one side be when r · c ≤ 2 · 10^5? How big would a fixed array of 200001 × 200001 int be?",
+    "Put the cells in one line, row 1 first, then row 2. How many cells come before cell (i, j)?",
+    "Before cell (i, j) there are i − 1 full rows of c cells, then j − 1 more cells: idx = (i − 1) · c + (j − 1). Multiply by c, the length of a row, not by r."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r · c + q)",
+      "space": "O(r · c) plus a cost for every row",
+      "summary": "Keep a list of rows (vector<vector<int>>, int[][], list of lists) and read grid[i − 1][j − 1]. Correct, but every row is its own heap block, which is wasteful on tall grids."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r · c + q)",
+      "space": "O(r · c)",
+      "summary": "One flat array of r · c values in input order; cell (i, j) is at (i − 1) · c + (j − 1)."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "flat-grid-dry-run",
+      "kind": "dry-run",
+      "alt": "A 2 by 3 grid stored as 3 1 4 1 5 9. The queries (1, 1), (1, 3), (2, 1) and (2, 3) become positions 0, 2, 3 and 5, and the answers are 3, 4, 1 and 9.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["r", "c", "i", "j", "idx", "flat", "out"],
+        "steps": {
+          "idx": {
+            "caption": "Cell ({i}, {j}): skip {i - 1} rows of {c} cells and {j - 1} more, so idx = {idx}.",
+            "focus": {"layer": "flat", "at": "idx"}
+          },
+          "answer": {"caption": "flat[{idx}] holds {out[-1]}.", "focus": {"layer": "out", "at": "len(out) - 1"}}
+        },
+        "end": {"caption": "Printed {join($out)}: one colour per question."},
+        "view": [
+          {"id": "vars", "layer": "vars", "names": ["r", "c", "i", "j", "idx"]},
+          {"id": "flat", "layer": "array", "label": "the grid, row after row", "value": "flat"},
+          {"id": "out", "layer": "array", "label": "answers so far", "value": "out"},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "An r × c grid stored row by row in one array (r · c ≤ 2 · 10^5). Where is cell (i, j), 1-based, and why not a fixed 2D array?",
+    "back": "idx = (i − 1) · c + (j − 1), with c the row length; back again: i = idx / c + 1, j = idx % c + 1. A fixed array for the longest side, 200001 × 200001 int, is about 150 GB. Swapping r and c only works on square grids."
+  },
+  "related": ["grid-memory-check", "memory-plan-pick"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek line me kolam grid",
+      "statement": "Har Pongal par Madurai ki ek gali ke log dots ke grid par kolam banate hain. Is saal design computer me `r` rows aur `c` columns ke grid ki tarah save hai, aur har cell me 0 se 9 tak ka colour code hai. Kuch designs lambe aur patle hain, jaise poori gali ke saath ek border; kuch lagbhag square hain. Grid me zyada se zyada 2 · 10^5 cells hain, par ek side akele 2 · 10^5 tak lambi ho sakti hai.\n\nJudges `q` sawaal poochhte hain, har ek ek cell ke baare me. **Har sawaal `i j` ke liye row `i` aur column `j` ka colour code print karo.**\n\nRows aur columns 1 se numbered hain. Grid ko ek flat array me rakho; sabse lambi mumkin side ke liye bana fixed 2D array memory me fit nahi hota.",
+      "input_format": "Pehli line me do integers `r` aur `c`.\n\nAgli `r` lines me har line me `c` integers: ek row ke colour codes, left se right. Rows upar se neeche di gayi hain.\n\nAgli line me ek integer `q`.\n\nAgli `q` lines me har line me do integers `i` aur `j`.",
+      "output_format": "`q` lines print karo. Line `k` me sawaal `k` me poochhe gaye cell ka colour code.",
+      "constraints": "- `1 ≤ r, c` aur `r · c ≤ 2 · 10^5`\n- har colour code `0` se `9` tak hai\n- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ i ≤ r`, `1 ≤ j ≤ c`",
+      "statement_rules": {
+        "no_answer": "Har sawaal grid ke andar ke cell ke baare me hai, to har sawaal ka jawab hai.",
+        "multiple_answers": "Har sawaal ka theek ek jawab hai.",
+        "output_when_empty": "Kam se kam 1 sawaal hamesha hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "Jab r · c ≤ 2 · 10^5, to ek side kitni badi ho sakti hai? 200001 × 200001 int ka fixed array kitna bada hoga?",
+        "Cells ko ek line me rakho, pehle row 1, phir row 2. Cell (i, j) se pehle kitne cells aate hain?",
+        "Cell (i, j) se pehle c cells wali i − 1 poori rows hain, phir j − 1 aur cells: idx = (i − 1) · c + (j − 1). c se guna karo, row ki lambai, r se nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rows ki list rakho (vector<vector<int>>, int[][], lists ki list) aur grid[i − 1][j − 1] padho. Sahi hai, par har row apna heap block hai, jo lambe grids par barbaadi hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Input ke order me r · c values ka ek flat array; cell (i, j) (i − 1) · c + (j − 1) par hai."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row by row flat array 3 1 4 1 5 9 hai. Cell (i, j) (i − 1) · 3 + (j − 1) par hai: positions 0, 2, 3 aur 5, to jawab 3, 4, 1 aur 9 hain."
+            },
+            {
+              "explanation": "Lamba grid jiski rows ki lambai 2 hai. Cell (3, 2) (3 − 1) · 2 + 1 = 5 par hai, jisme 9 hai. Cell (4, 1) 6 par hai, jisme 1 hai. Cell (1, 2) 1 par hai, jisme 0 hai."
+            },
+            {"explanation": "Ek hi row: cell (1, j) bas position j − 1 par hai, to (1, 4) 8 hai aur (1, 5) 2."}
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "flat-grid-dry-run",
+          "alt": "2 by 3 grid 3 1 4 1 5 9 ki tarah rakha gaya. Queries (1, 1), (1, 3), (2, 1) aur (2, 3) positions 0, 2, 3 aur 5 banti hain, aur jawab 3, 4, 1 aur 9 hain.",
+          "data": {
+            "steps": {
+              "idx": {
+                "caption": "Cell ({i}, {j}): {c} cells wali {i - 1} rows aur {j - 1} aur chhodo, to idx = {idx}."
+              },
+              "answer": {"caption": "flat[{idx}] me {out[-1]} hai."}
+            },
+            "end": {"caption": "Print hua {join($out)}: har sawaal ka ek colour."},
+            "view": [{"id": "flat", "label": "grid, row ke baad row"}, {"id": "out", "label": "ab tak ke jawab"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "r × c grid row by row ek array me (r · c ≤ 2 · 10^5). Cell (i, j), 1-based, kahan hai, aur fixed 2D array kyun nahi?",
+        "back": "idx = (i − 1) · c + (j − 1), jahan c row length hai; wapas: i = idx / c + 1, j = idx % c + 1. Sabse lambi side ke liye fixed array, 200001 × 200001 int, lagbhag 150 GB hai. r aur c ko badalna sirf square grids par chalta hai."
+      }
+    }
+  }
+}

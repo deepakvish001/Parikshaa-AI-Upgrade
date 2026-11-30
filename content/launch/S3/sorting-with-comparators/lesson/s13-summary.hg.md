@@ -1,0 +1,7 @@
+- **Library sort:** C++ `sort(first, last)` `[first, last)` par, `<` se ascending, introsort, worst case O(n log n), stable nahi.
+- **Descending:** C++ `greater<int>()` ya `rbegin` / `rend`. Java: objects par `Collections.reverseOrder()`, ya `int[]` sort karke ulta.
+- **Lambdas:** C++ `[](int a, int b) { return a < b; }`, `[&]` reference se capture, `[t]` copy; `bool` deta hai, "a, b se pehle". Java `(a, b) -> Integer.compare(a, b)`; negative, 0 ya positive deta hai; sirf effectively final locals.
+- **Kai keys:** key 1 ki tulna; sirf barabari par key 2; aur aise hi. C++ pairs aur tuples ye pehle se karte hain; Java `comparingInt(...).reversed().thenComparing(...)`, jahan `.reversed()` ab tak ki chain ulti karta hai.
+- **Stable:** `stable_sort`; Java ka har object sort. Tab chahiye jab input ka kram maayne rakhe ya kai pass me sort ho.
+- **Jaal:** `<=` strict weak ordering todta hai (C++ undefined behaviour); `a - b` overflow karta hai (`Integer.compare` lo); bematlab comparator se Java "Comparison method violates its general contract!" phenkta hai.
+- **Java primitives:** `Arrays.sort(int[])` dual-pivot quicksort hai; Java 8 aur 11 par O(n²) tak dhakela ja sakta hai. Pehle shuffle karo, `Integer[]` / `List` sort karo, ya `long[]` me encode karo.

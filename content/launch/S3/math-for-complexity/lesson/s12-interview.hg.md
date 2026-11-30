@@ -1,0 +1,1 @@
+Ye maths akela kam poochha jaata hai. Ye lagbhag har doosre sawaal ke andar baitha hai, us pal jab tum apni complexity zor se bolte ho. Interviewer chahte hain ki tum use bolo aur inhi jod se samjhao. Contest problems ise constraints me chhupa dete hain.

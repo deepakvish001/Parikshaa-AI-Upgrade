@@ -1,0 +1,291 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "count-inversions-small",
+  "version": 1,
+  "title": "Out-of-order tokens",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["arrays", "counting"],
+    "patterns": ["brute-force", "nested-loops", "pairs"],
+    "extra": ["complexity", "constraints", "n-squared", "inversions"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Bhopal reservation counter story, statement, tests, solutions and editorial; counting out-of-order pairs is a classic idea, the words and examples are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 209}],
+  "statement": "At the reservation counter of Bhopal station, `n` passengers stand in one line. Each one holds a token with a number `a_i`, and the counter should serve smaller numbers first. Families share a token number, so equal numbers are allowed.\n\nThe station master wants to know how mixed up the line is. A pair of passengers is out of order when the one standing ahead holds a strictly bigger number. **Count the pairs of positions i < j with a_i > a_j.**\n\nThe line has at most 3000 people: check what the table of limits allows before you look for a faster idea.",
+  "input_format": "The first line has one integer `n`, the number of passengers.\n\nThe second line has `n` integers `a_1, a_2, …, a_n`: the token numbers, from the front of the line to the back.",
+  "output_format": "Print one integer: the number of pairs i < j with a_i > a_j.",
+  "constraints": "- `1 ≤ n ≤ 3000`\n- `1 ≤ a_i ≤ 10^9`",
+  "constraints_structured": [
+    {"name": "n", "type": "int", "min": 1, "max": 3000},
+    {"name": "a_i", "type": "int", "min": 1, "max": 1000000000},
+    {"name": "answer", "type": "int", "min": 0, "max": 4498500}
+  ],
+  "statement_rules": {
+    "no_answer": "If no pair is out of order, print 0.",
+    "multiple_answers": "The count is a single number. Each pair of positions is counted at most once.",
+    "output_when_empty": "The output is always exactly 1 line with 1 number. With n = 1 there are no pairs, so it is 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-equal-too.cpp"},
+      "expect": "WA",
+      "why": "Counts a_i ≥ a_j: every pair of equal tokens is counted although it is not out of order. For 7, 7, 3, 7 it prints 5 instead of 2."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-both-ways.java"},
+      "expect": "WA",
+      "why": "Lets j run over the whole line instead of only after i, so a bigger and a smaller token are counted whichever of them stands ahead: it counts every pair of different tokens."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "n", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n4 2 5 1 3\n",
+          "expected": "6\n",
+          "explanation": "4 is ahead of 2, 1 and 3; 2 is ahead of 1; 5 is ahead of 1 and 3. That is 3 + 1 + 2 = 6 out-of-order pairs."
+        },
+        {
+          "input": "4\n7 7 3 7\n",
+          "expected": "2\n",
+          "explanation": "Both 7s at the front are ahead of the 3, so 2 pairs. Pairs of equal 7s are not out of order, and the 3 ahead of the last 7 is in the right order."
+        },
+        {
+          "input": "4\n10 8 6 2\n",
+          "expected": "6\n",
+          "explanation": "The line is in the exact reverse order, so all 4 · 3 / 2 = 6 pairs are out of order. This is the largest possible answer for 4 people."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n5\n", "note": "one passenger, no pairs"},
+        {"input": "2\n2 1\n", "note": "two passengers, out of order"}
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n1000000000\n", "note": "smallest n, largest token"},
+        {"input": "2\n1000000000 1\n", "note": "largest token ahead of the smallest"}
+      ],
+      "gen": "gen",
+      "args": [[101, 3000, "random"], [102, 3000, "desc"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "6\n5 5 5 5 5 5\n", "note": "all equal: 0, though every pair looks like a tie"},
+        {"input": "6\n1 2 3 4 5 6\n", "note": "already sorted: 0"},
+        {"input": "6\n2 1 2 1 2 1\n", "note": "two values alternating"},
+        {"input": "5\n1 1000000000 1 1000000000 1\n", "note": "extreme values with ties"},
+        {"input": "7\n3 3 2 2 1 1 1\n", "note": "blocks of equal values in reverse order"},
+        {"input": "5\n1 5 4 3 2\n", "note": "the first one is in place, the rest reversed"},
+        {"input": "4\n2 1 4 3\n", "note": "two separate swaps"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 2, "small"],
+        [2, 3, "small"],
+        [3, 4, "small"],
+        [4, 5, "small"],
+        [5, 6, "small"],
+        [6, 8, "small"],
+        [7, 9, "small"],
+        [8, 10, "small"],
+        [9, 12, "small"],
+        [10, 12, "small"],
+        [11, 30, "dup"],
+        [12, 40, "nearly"]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 3000, "random"], [202, 3000, "nearly"], [203, 2999, "dup"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 3000, "dup"], [302, 3000, "same"], [303, 3000, "asc"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [{"input": "2\n1 2\n", "note": "answer 0 with 2 passengers"}],
+      "gen": "gen",
+      "args": [[401, 3000, "desc"]]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "Find n in the table of limits. How many pairs i < j are there when n = 3000, and is checking each one too slow?",
+    "There are n · (n − 1) / 2 ≈ 4.5 · 10^6 pairs, far below 10^8. So 2 loops with j starting at i + 1 are enough. Be careful with equal tokens: is a pair 7, 7 out of order?",
+    "Use 2 loops, i from the front and j from i + 1 to the back, and count only a_i > a_j with a strict >. Starting j at 0 counts pairs in the wrong direction too, and ≥ counts ties."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "summary": "Check every pair i < j and count the ones with a_i > a_j. About 4.5 · 10^6 checks for n = 3000, far below 10^8: this is the accepted solution here."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "summary": "For these limits the pair loop is already optimal in practice. When n grows to 2 · 10^5, count the pairs during a merge sort instead, in O(n log n); that comes in S5."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "tokens-dry-run",
+      "kind": "dry-run",
+      "alt": "Tokens 3, 1, 3, 2. The first 3 is ahead of 1 and 2, the 1 is ahead of nothing smaller, the second 3 is ahead of 2. The equal pair 3, 3 is skipped, so the answer is 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"stdin": "4\n3 1 3 2\n"},
+        "watch": ["i", "j", "ai", "a", "total", "out"],
+        "steps": {
+          "pick": {
+            "caption": "Position i = {i} holds {ai}. Now look at everyone behind it.",
+            "focus": {"layer": "tokens", "at": "i"}
+          },
+          "hit": {
+            "caption": "{ai} at position {i} is ahead of {a[j]} at position {j}: out of order, total = {total}.",
+            "focus": {"layer": "tokens", "at": "j"},
+            "compare": [{"layer": "tokens", "at": "i"}]
+          },
+          "answer": {
+            "caption": "Every pair i < j is checked: {out[-1]} pairs are out of order.",
+            "focus": {"layer": "out", "at": "len(out) - 1"}
+          }
+        },
+        "end": {"caption": "Printed {join($out)}: the tie 3, 3 was not counted."},
+        "view": [
+          {"id": "vars", "layer": "vars", "names": ["i", "j", "ai", "total"]},
+          {"id": "tokens", "layer": "array", "label": "tokens", "value": "a"},
+          {"id": "out", "layer": "array", "label": "answer", "value": "out"},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count pairs i < j with a_i > a_j for n ≤ 3000: which complexity do the limits allow, and the 2 traps?",
+    "back": "n · (n − 1) / 2 ≈ 4.5 · 10^6 pairs, far below 10^8: 2 loops pass. j starts at i + 1 (not 0), and the test is strict > (ties are not out of order). For n = 2 · 10^5 use merge sort counting, O(n log n)."
+  },
+  "related": ["triple-sum-small", "many-small-tests"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ulte kram ke tokens",
+      "statement": "Bhopal station ke reservation counter par `n` passengers ek line me khade hain. Har ek ke paas number `a_i` wala token hai, aur counter ko chhote numbers pehle serve karne chahiye. Families ek token number share karti hain, to barabar numbers allowed hain.\n\nStation master jaanna chahta hai ki line kitni gadbad hai. Do passengers ka pair ulte kram me hai jab aage khade wale ka number strictly bada ho. **Positions ke aise pairs i < j gino jinme a_i > a_j.**\n\nLine me zyada se zyada 3000 log hain: tez idea dhoondhne se pehle dekho ki limits ki table kya allow karti hai.",
+      "input_format": "Pehli line me ek integer `n`, passengers ki ginti.\n\nDoosri line me `n` integers `a_1, a_2, …, a_n`: token numbers, line ke aage se peeche tak.",
+      "output_format": "Ek integer print karo: aise pairs i < j ki ginti jinme a_i > a_j.",
+      "constraints": "- `1 ≤ n ≤ 3000`\n- `1 ≤ a_i ≤ 10^9` (sab limits)",
+      "statement_rules": {
+        "no_answer": "Agar koi pair ulte kram me nahi, to 0 print karo.",
+        "multiple_answers": "Ginti ek hi number hai. Positions ka har pair zyada se zyada ek baar gina jaata hai.",
+        "output_when_empty": "Output hamesha theek 1 line me 1 number hai. n = 1 par koi pair nahi, to ye 0 hai."
+      },
+      "hints": [
+        "Limits ki table me n dhoondho. n = 3000 par kitne pairs i < j hain, aur kya har ek ko check karna bahut dheema hai?",
+        "n · (n − 1) / 2 ≈ 4.5 · 10^6 pairs hain, 10^8 se bahut kam. To i + 1 se shuru hone wale j ke saath 2 loops kaafi hain. Barabar tokens se saavdhaan: kya pair 7, 7 ulte kram me hai?",
+        "2 loops lo, i aage se aur j i + 1 se peeche tak, aur sirf strict > ke saath a_i > a_j gino. j ko 0 se shuru karna galat disha ke pairs bhi ginta hai, aur ≥ barabar wale ginta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har pair i < j check karo aur jinme a_i > a_j unhe gino. n = 3000 par lagbhag 4.5 · 10^6 checks, 10^8 se bahut kam: yahan yahi accepted solution hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "In limits ke liye pair loop practically pehle se optimal hai. Jab n 2 · 10^5 tak badhe, to pairs merge sort ke dauraan gino, O(n log n) me; wo S5 me aata hai."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "4 2, 1 aur 3 se aage hai; 2 1 se aage hai; 5 1 aur 3 se aage hai. Ye 3 + 1 + 2 = 6 ulte pairs hain."
+            },
+            {
+              "explanation": "Aage ke dono 7, 3 se aage hain, to 2 pairs. Barabar 7s ke pairs ulte nahi, aur aakhri 7 se aage wala 3 sahi kram me hai."
+            },
+            {
+              "explanation": "Line bilkul ulte kram me hai, to saare 4 · 3 / 2 = 6 pairs ulte hain. 4 logon ke liye ye sabse bada possible jawab hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "tokens-dry-run",
+          "alt": "Tokens 3, 1, 3, 2. Pehla 3 1 aur 2 se aage hai, 1 kisi chhote se aage nahi, doosra 3 2 se aage hai. Barabar pair 3, 3 chhoot jaata hai, to jawab 3.",
+          "data": {
+            "steps": {
+              "pick": {"caption": "Position i = {i} par {ai} hai. Ab iske peeche sabko dekho."},
+              "hit": {
+                "caption": "Position {i} ka {ai} position {j} ke {a[j]} se aage hai: ulta kram, total = {total}."
+              },
+              "answer": {"caption": "Har pair i < j check ho gaya: {out[-1]} pairs ulte kram me hain."}
+            },
+            "end": {"caption": "Print hua {join($out)}: barabar pair 3, 3 nahi gina gaya."},
+            "view": [{"id": "tokens", "label": "tokens"}, {"id": "out", "label": "jawab"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n ≤ 3000 ke liye pairs i < j gino jinme a_i > a_j: limits kaunsi complexity allow karti hain, aur 2 jaal?",
+        "back": "n · (n − 1) / 2 ≈ 4.5 · 10^6 pairs, 10^8 se bahut kam: 2 loops pass. j i + 1 se shuru (0 se nahi), aur test strict > hai (barabar wale ulte nahi). n = 2 · 10^5 ke liye merge sort counting, O(n log n)."
+      }
+    }
+  }
+}

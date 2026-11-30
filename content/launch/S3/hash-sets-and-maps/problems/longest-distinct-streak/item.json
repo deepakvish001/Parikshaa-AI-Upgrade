@@ -1,0 +1,223 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "longest-distinct-streak",
+  "version": 1,
+  "title": "No repeat on the radio",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": { "topics": ["hashing", "arrays", "two-pointers"], "patterns": ["sliding-window", "last-seen-map"], "extra": ["unordered-map", "hashmap", "get-or-default", "amortised"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own radio station story, statement, tests, solutions and editorial; the longest window without a repeat is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 214 }],
+  "statement": "An FM station in Lucknow keeps a log of the `n` songs it played today, in order. Every song has an id number, and the same id means the same song. The programme head wants to show a \"no repeat\" block in the station's advert: songs played one after another in which no song comes twice. A longer block makes a better advert.\n\n**Find the longest stretch of consecutive songs in the log in which no id appears twice, and print its length and the position where it starts. If several stretches have that length, print the earliest start.**",
+  "input_format": "The first line has one integer `n`, the number of songs in the log.\n\nThe second line has `n` integers `a_1, a_2, ..., a_n`: the song ids in the order they were played.",
+  "output_format": "Print 2 integers separated by a space: the length of the longest stretch with no repeated id, and its start position (positions are numbered from 1). On a tie, print the smallest start.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ a_i ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": 1, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "ties": "If several stretches have the longest length, the one that starts earliest is printed.",
+    "no_answer": "1 song alone never repeats, so there is always a stretch of length at least 1.",
+    "multiple_answers": "The tie rule fixes the start, so the output is unique.",
+    "output_when_empty": "The output is always 2 numbers: a length of at least 1 and a start from 1 to n."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-jump-back.cpp" }, "expect": "WA", "why": "Sets left = last[x] + 1 on every repeat, even when that old copy is already left of the stretch. Then left moves backwards and a song is counted twice." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-every-start.cpp" }, "expect": "TLE", "why": "Tries every start and grows a fresh set from it: O(n^2), about 5 * 10^9 set operations when all 10^5 songs differ." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-restart.java" }, "expect": "TLE", "why": "On a repeat it clears the set and scans again from just after the old copy. A playlist cycling through k songs makes every repeat rescan about k songs: O(n * k)." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode", "k"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8\n4 7 2 7 9 4 1 2\n", "expected": "5 3\n", "explanation": "The second 7 (position 4) repeats the 7 at position 2, so the stretch must start after it, at position 3. From there `2 7 9 4 1` (positions 3 to 7) has no repeat: 5 songs. The 4 at position 6 repeats the 4 at position 1, but that old copy is already outside the stretch. The stretch `7 9 4 1 2` (positions 4 to 8) also has 5 songs, but it starts later." },
+        { "input": "6\n5 3 3 8 5 1\n", "expected": "4 3\n", "explanation": "The two 3s are neighbours, so no stretch can hold both. The longest stretch is `3 8 5 1`, positions 3 to 6. The 5 at position 5 repeats the 5 at position 1, which is already behind the stretch, so it changes nothing." },
+        { "input": "4\n6 6 6 6\n", "expected": "1 1\n", "explanation": "Every song is the same, so every stretch of 2 songs has a repeat. The longest stretch has 1 song, and the earliest one starts at position 1." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n7\n", "note": "1 song" },
+        { "input": "2\n3 3\n", "note": "2 equal songs" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1000000000\n", "note": "1 song with the largest id" },
+        { "input": "2\n1 1000000000\n", "note": "the smallest and the largest id" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, "distinct"], [102, 100000, "tiny", 1], [103, 90000, "big", 1000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n1 2 3 4 1\n", "note": "the first song comes back at the end; 2 stretches of 4, the first wins" },
+        { "input": "6\n1 2 3 4 5 5\n", "note": "the only repeat is the last 2 songs" },
+        { "input": "6\n5 5 1 2 3 4\n", "note": "the only repeat is the first 2 songs" },
+        { "input": "7\n1 2 2 3 1 4 5\n", "note": "an old copy of 1 is behind the stretch: left must not move back" },
+        { "input": "7\n1 2 1 3 1 4 1\n", "note": "1 comes back every second song" },
+        { "input": "6\n1000000000 1 1000000000 1 999999999 2\n", "note": "ids near 10^9" },
+        { "input": "8\n3 5 3 5 8 1 3 5\n", "note": "the stretch is cut twice by old copies inside it, then grows" },
+        { "input": "6\n1 2 1 2 1 2\n", "note": "many stretches of length 2: the earliest start" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 12, "tiny"], [2, 10, "backjump"], [3, 15, "random", 6], [4, 14, "late", 5], [5, 9, "cycle", 3], [6, 20, "tiny", 3], [7, 18, "backjump"], [8, 20, "random", 10], [9, 16, "cycle", 5], [10, 20, "late", 7], [11, 3, "tiny", 2], [12, 20, "big", 8]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, "random", 50000], [202, 100000, "random", 1000], [203, 100000, "late", 30000], [204, 100000, "backjump"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, "distinct"], [302, 100000, "cycle", 25000], [303, 100000, "cycle", 40000], [304, 100000, "late", 50000]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n8 8 8\n", "note": "the answer is 1 1" },
+        { "input": "4\n2 4 6 8\n", "note": "the whole log, 4 1" },
+        { "input": "5\n7 7 7 7 3\n", "note": "the best stretch is the last 2 songs" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Grow the stretch to the right, 1 song at a time. When the new song is already inside the stretch, which songs have to leave from the left?",
+    "Keep a map from each song to the last position where it was played. On a repeat, the left end jumps to just after that position, but only if that position is inside the stretch.",
+    "The left end never moves back. Each end moves at most n times, so the scan does O(n) map operations, each O(1) on average. Replace the answer only on a strictly longer stretch, and the earliest start stays."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "For every start, grow a set to the right until a song repeats, and keep the longest stretch found. Plainly correct, but about 5 * 10^9 steps when all 10^5 songs differ." },
+    { "name": "optimal", "time": "O(n) on average", "space": "O(n)", "summary": "Two pointers and a last-seen map. Move right 1 song at a time; if the song was last seen at p and p >= left, set left = p + 1. left never moves back, and a strictly longer stretch replaces the answer." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "streak-dry-run",
+      "kind": "dry-run",
+      "alt": "The log 5 3 3 8 5 1 is scanned from left to right. The second 3 moves the left end to index 2. The second 5 was last seen at index 0, behind the left end, so left stays. The stretch grows to 3 8 5 1, 4 songs from position 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-2" },
+        "watch": ["a", "right", "x", "p", "left", "best", "start", "last", "out"],
+        "steps": {
+          "jump": { "caption": "Song {x} was last seen at index {p}, inside the stretch. left jumps to {left}.", "focus": { "layer": "a", "at": "left" } },
+          "save": { "caption": "last[{x}] = {right}. The stretch is now index {left} to {right}, {right - left + 1} songs.", "focus": { "layer": "a", "at": "right" } },
+          "best": { "caption": "New longest stretch: {best} songs, starting at index {start}.", "focus": { "layer": "a", "at": "start" } }
+        },
+        "end": { "caption": "Printed {out[0]}: {best} songs, starting at position {start + 1}." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "songs (index from 0)", "value": "a", "pointers": [{ "name": "left", "at": "left", "tone": "pen" }, { "name": "right", "at": "right", "tone": "tick" }] },
+          { "id": "last", "layer": "map", "label": "last seen", "value": "last" },
+          { "id": "vars", "layer": "vars", "names": ["x", "p", "left", "right", "best", "start"] },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Longest stretch of consecutive values with no repeat: the method, the one check that matters, and the cost?",
+    "back": "Two pointers and a map last[value] = last index. For each right: p = last.get(x, -1); if p >= left then left = p + 1; last[x] = right; update on a strictly longer length. The check p >= left stops left from moving back. O(n) on average: left and right each move at most n times. Read the map with find/count (C++) or getOrDefault (Java)."
+  },
+  "related": ["duplicate-within-k", "distinct-in-windows"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Radio par koi repeat nahi",
+      "statement": "Lucknow ka ek FM station aaj chalaye gaye `n` gaano ka log order me rakhta hai. Har gaane ka ek id number hai, aur same id matlab same gaana. Programme head station ke advert me ek \"no repeat\" block dikhana chahta hai: ek ke baad ek baje gaane jinme koi gaana do baar nahi aata. Jitna lamba block, utna achha advert.\n\n**Log me lagataar gaano ka sabse lamba hissa dhoondho jisme koi id do baar nahi aati, aur uski length aur wo position print karo jahan wo shuru hota hai. Agar kai hisson ki yahi length ho, to sabse pehla start print karo.**",
+      "input_format": "Pehli line me ek integer `n`, log me gaano ki ginti.\n\nDoosri line me `n` integers `a_1, a_2, ..., a_n`: gaano ki ids us order me jisme wo baje.",
+      "output_format": "Space se alag 2 integers print karo: bina repeat id wale sabse lambe hisse ki length, aur uski start position (positions 1 se gini jaati hain). Tie par sabse chhota start print karo.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ a_i ≤ 10^9`",
+      "statement_rules": {
+        "ties": "Agar kai hisson ki length sabse lambi ho, to jo sabse pehle shuru hota hai wahi print hota hai.",
+        "no_answer": "Akela 1 gaana kabhi repeat nahi hota, isliye kam se kam 1 length ka hissa hamesha hai.",
+        "multiple_answers": "Tie ka rule start tay kar deta hai, isliye output unique hai.",
+        "output_when_empty": "Output hamesha 2 numbers hai: kam se kam 1 ki length aur 1 se n tak ka start."
+      },
+      "hints": [
+        "Hisse ko right ki taraf badhao, ek baar me 1 gaana. Jab naya gaana pehle se hisse ke andar ho, to left se kaunse gaane bahar jaane chahiye?",
+        "Ek map rakho jo har gaane ko us aakhri position se jode jahan wo baja tha. Repeat par left end us position ke theek baad kood jaata hai, par sirf tab jab wo position hisse ke andar ho.",
+        "Left end kabhi peeche nahi jaata. Har end zyada se zyada n baar chalta hai, isliye scan O(n) map operations karta hai, har ek average O(1). Jawab sirf strictly lambe hisse par badlo, to sabse pehla start bana rehta hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har start ke liye ek set ko right ki taraf badhao jab tak koi gaana repeat na ho, aur sabse lamba hissa rakho. Saaf taur par sahi, par jab saare 10^5 gaane alag hon to lagbhag 5 * 10^9 steps." },
+        { "name": "optimal", "summary": "Do pointers aur ek last-seen map. right ko ek baar me 1 gaana badhao; agar gaana aakhri baar p par dikha tha aur p >= left, to left = p + 1 karo. left kabhi peeche nahi jaata, aur strictly lamba hissa jawab badalta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Doosra 7 (position 4) position 2 wale 7 ko repeat karta hai, isliye hissa uske baad, position 3 se shuru hona chahiye. Wahan se `2 7 9 4 1` (positions 3 se 7) me koi repeat nahi: 5 gaane. Position 6 ka 4 position 1 wale 4 ko repeat karta hai, par wo purani copy pehle hi hisse ke bahar hai. Hissa `7 9 4 1 2` (positions 4 se 8) me bhi 5 gaane hain, par wo baad me shuru hota hai." },
+            { "explanation": "Dono 3 padosi hain, isliye koi hissa dono ko nahi rakh sakta. Sabse lamba hissa `3 8 5 1` hai, positions 3 se 6. Position 5 ka 5 position 1 wale 5 ko repeat karta hai, jo pehle hi hisse ke peeche hai, to isse kuch nahi badalta." },
+            { "explanation": "Har gaana same hai, isliye 2 gaano ke har hisse me repeat hai. Sabse lambe hisse me 1 gaana hai, aur sabse pehla position 1 se shuru hota hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "streak-dry-run",
+          "alt": "Log 5 3 3 8 5 1 ko left se right scan kiya jaata hai. Doosra 3 left end ko index 2 par le jaata hai. Doosra 5 aakhri baar index 0 par dikha tha, left end ke peeche, to left wahin rehta hai. Hissa badh kar 3 8 5 1 ho jaata hai, position 3 se 4 gaane.",
+          "data": {
+            "steps": {
+              "jump": { "caption": "Gaana {x} aakhri baar index {p} par dikha tha, hisse ke andar. left {left} par kood jaata hai." },
+              "save": { "caption": "last[{x}] = {right}. Ab hissa index {left} se {right} tak hai, {right - left + 1} gaane." },
+              "best": { "caption": "Naya sabse lamba hissa: {best} gaane, index {start} se shuru." }
+            },
+            "end": { "caption": "{out[0]} print hua: {best} gaane, position {start + 1} se shuru." },
+            "view": [{ "id": "a", "label": "gaane (index 0 se)" }, { "id": "last", "label": "aakhri baar dikha" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Lagataar values ka bina repeat sabse lamba hissa: tareeka, wo ek check jo zaroori hai, aur cost?",
+        "back": "Do pointers aur ek map last[value] = aakhri index. Har right ke liye: p = last.get(x, -1); agar p >= left to left = p + 1; last[x] = right; strictly lambi length par update. Check p >= left left ko peeche jaane se rokta hai. Average O(n): left aur right dono zyada se zyada n baar chalte hain. Map ko find/count (C++) ya getOrDefault (Java) se padho."
+      }
+    }
+  }
+}

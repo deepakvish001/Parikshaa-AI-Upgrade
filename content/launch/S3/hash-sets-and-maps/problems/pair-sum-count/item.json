@@ -1,0 +1,419 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pair-sum-count",
+  "version": 1,
+  "title": "Entries that cancel out",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {"topics": ["hashing", "arrays"], "patterns": ["count-map-look-then-store"], "extra": ["pair-counting", "long-long-answer", "self-pair", "set-vs-map", "two-pointers"]},
+  "authoring": {"author": "Parikshaa content team", "generated_with": "ai+human", "originality": "Written for Parikshaa: our own shop-ledger story, statement, tests, solutions and editorial; counting pairs with a given sum by a count map is common knowledge, the words and examples are ours.", "review": {"state": "self-checked"}},
+  "placement": [{"track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 205}],
+  "statement": "Hetal audits the ledger of a sari shop in Surat. Every entry is an amount in rupees: positive when money came in, negative when it went out. A wrong entry and the entry that corrects it add up to 0, and some other mistakes show up as 2 entries that add up to a fixed amount `K`. Before she checks them one by one, Hetal wants to know how much work is waiting: how many pairs of entries add up to exactly `K`. 2 different entries with the same amount are different entries, so each of them makes its own pairs.\n\n**Count the pairs of positions `i < j` with `a_i + a_j = K`.**",
+  "input_format": "The first line has 2 integers `n` and `K`: the number of entries and the target sum.\n\nThe second line has `n` integers `a_1, a_2, …, a_n`: the entries in ledger order.",
+  "output_format": "Print one integer: the number of pairs `(i, j)` with `1 ≤ i < j ≤ n` and `a_i + a_j = K`. It can be larger than 2^31 − 1.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `−10^9 ≤ a_i ≤ 10^9`\n- `−2 · 10^9 ≤ K ≤ 2 · 10^9`",
+  "constraints_structured": [{"name": "n", "type": "int", "min": 1, "max": 100000}, {"name": "a_i", "type": "int", "min": -1000000000, "max": 1000000000}, {"name": "K", "type": "int64", "min": -2000000000, "max": 2000000000}],
+  "statement_rules": {"multiple_answers": "Exactly one answer: the number of position pairs is fixed by the input.", "output_when_empty": "If no pair adds up to K (or n = 1), print 0."},
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {"python": {"$file": "starters/starter.py"}, "cpp": {"$file": "starters/starter.cpp"}, "java": {"$file": "starters/starter.java"}, "c": {"$file": "starters/starter.c"}, "javascript": {"$file": "starters/starter.js"}},
+  "solutions": [{"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}}, {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}}, {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}}, {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}}, {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}}, {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}}, {"role": "wrong", "lang": "java", "src": {"$file": "solutions/wrong-double-loop.java"}, "expect": "TLE", "why": "Tries every pair i < j: right answers, but about 5 · 10^9 checks for n = 10^5, around 6 seconds in Java against a 2 second limit."}, {"role": "wrong", "lang": "cpp", "src": {"$file": "solutions/wrong-int-counter.cpp"}, "expect": "WA", "why": "The one-pass method with an int counter: when 10^5 equal entries give 4999950000 pairs, the int wraps and prints 704982704."}, {"role": "wrong", "lang": "cpp", "src": {"$file": "solutions/wrong-count-all-then-halve.cpp"}, "expect": "WA", "why": "Counts all entries first, adds count[K - a_i] for every i and halves. Entries with 2 · a_i = K pair with themselves: 5 5 5 5 5 with K = 10 gives 12 instead of 10."}, {"role": "wrong", "lang": "python", "src": {"$file": "solutions/wrong-set-not-count.py"}, "expect": "WA", "why": "Uses a set of seen values, so each entry adds at most 1 even when its partner value was seen many times: 5 5 5 5 5 with K = 10 gives 4 instead of 10."}],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "n", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+ {
+  "group": "samples",
+  "hidden": false,
+  "tests": [
+   {
+    "input": "6 0\n500 -500 200 -500 0 0\n",
+    "expected": "3\n",
+    "explanation": "500 pairs with each of the 2 entries of -500 (2 pairs), and the 2 zeros pair with each other (1 pair). 200 would need -200, which is not there. Total 3."
+   },
+   {
+    "input": "5 10\n5 5 5 5 5\n",
+    "expected": "10\n",
+    "explanation": "Every entry is K / 2, so any 2 of the 5 entries make a pair: 5 · 4 / 2 = 10. An entry may not pair with itself, and each pair counts 1 time."
+   },
+   {
+    "input": "4 -2000000000\n-1000000000 -1000000000 1000000000 -1000000000\n",
+    "expected": "3\n",
+    "explanation": "The 3 entries of -10^9 make 3 · 2 / 2 = 3 pairs. The entry 10^9 would need -3 · 10^9, a partner that does not fit in 32 bits and is not in the ledger."
+   }
+  ]
+ },
+ {
+  "group": "minimal",
+  "hidden": true,
+  "tests": [
+   {
+    "input": "1 5\n5\n",
+    "note": "1 entry: no pair at all"
+   },
+   {
+    "input": "2 4\n2 2\n",
+    "note": "2 equal entries that make K"
+   }
+  ]
+ },
+ {
+  "group": "boundary",
+  "hidden": true,
+  "tests": [
+   {
+    "input": "1 -2000000000\n-1000000000\n",
+    "note": "the smallest K and the smallest entry"
+   },
+   {
+    "input": "2 2000000000\n1000000000 1000000000\n",
+    "note": "the largest K from 2 largest entries"
+   }
+  ],
+  "gen": "gen",
+  "args": [
+   [
+    101,
+    100000,
+    "same"
+   ],
+   [
+    102,
+    75000,
+    "big"
+   ]
+  ]
+ },
+ {
+  "group": "edge",
+  "hidden": true,
+  "tests": [
+   {
+    "input": "3 10\n5 5 5\n",
+    "note": "3 entries equal to K / 2: 3 pairs"
+   },
+   {
+    "input": "4 0\n0 0 0 0\n",
+    "note": "K = 0 and all zeros: 6 pairs"
+   },
+   {
+    "input": "4 7\n1 2 3 9\n",
+    "note": "no pair: the answer is 0"
+   },
+   {
+    "input": "6 10\n1 9 1 9 1 9\n",
+    "note": "3 times 3 pairs across 2 values"
+   },
+   {
+    "input": "5 3\n-1 4 4 -1 2\n",
+    "note": "negatives, repeats on both sides"
+   },
+   {
+    "input": "3 1\n1000000000 -999999999 0\n",
+    "note": "a pair at the edges of the range"
+   },
+   {
+    "input": "4 5\n5 0 0 5\n",
+    "note": "partners in both orders"
+   }
+  ]
+ },
+ {
+  "group": "random_small",
+  "hidden": true,
+  "gen": "gen",
+  "args": [
+   [
+    1,
+    6,
+    "small"
+   ],
+   [
+    2,
+    10,
+    "small"
+   ],
+   [
+    3,
+    12,
+    "half"
+   ],
+   [
+    4,
+    8,
+    "same"
+   ],
+   [
+    5,
+    9,
+    "random"
+   ],
+   [
+    6,
+    7,
+    "neg"
+   ],
+   [
+    7,
+    10,
+    "big"
+   ],
+   [
+    8,
+    9,
+    "none"
+   ],
+   [
+    9,
+    30,
+    "small"
+   ],
+   [
+    10,
+    1,
+    "random"
+   ],
+   [
+    11,
+    25,
+    "half"
+   ]
+  ]
+ },
+ {
+  "group": "random_large",
+  "hidden": true,
+  "gen": "gen",
+  "args": [
+   [
+    201,
+    75000,
+    "random"
+   ],
+   [
+    202,
+    100000,
+    "small"
+   ],
+   [
+    203,
+    75000,
+    "neg"
+   ],
+   [
+    204,
+    75000,
+    "none"
+   ]
+  ]
+ },
+ {
+  "group": "anti",
+  "hidden": true,
+  "gen": "gen",
+  "args": [
+   [
+    301,
+    100000,
+    "same"
+   ],
+   [
+    302,
+    100000,
+    "small"
+   ],
+   [
+    303,
+    100000,
+    "half"
+   ]
+  ]
+ },
+ {
+  "group": "output_edge",
+  "hidden": true,
+  "tests": [
+   {
+    "input": "2 0\n1 2\n",
+    "note": "the answer is 0"
+   },
+   {
+    "input": "2 -2\n-1 -1\n",
+    "note": "a negative K with the answer 1"
+   }
+  ],
+  "gen": "gen",
+  "args": [
+   [
+    401,
+    300,
+    "same"
+   ]
+  ]
+ }
+],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": ["Fix the later position j of a pair. Which earlier values can be its partner? You do not need to know where they are, only how many there are.", "Keep a count map value -> how many times it was seen so far. At position j, the number of new pairs is the count of K - a_j. Look up before you store a_j, so an entry never pairs with itself.", "The answer can be n(n - 1) / 2, about 5 · 10^9, and K - a_j can be 3 · 10^9: use long long / long for both. A set is not enough: it says whether a partner exists, not how many."],
+  "approaches": [{"name": "brute", "time": "O(n²)", "space": "O(1)", "summary": "Check every pair i < j and count those with a_i + a_j = K."}, {"name": "better", "time": "O(n log n)", "space": "O(n)", "summary": "Sort, then move 2 pointers inwards; on a match count the blocks of equal values at both ends (p · q pairs, or m(m - 1) / 2 when both ends are the same value)."}, {"name": "optimal", "time": "O(n) average", "space": "O(n)", "summary": "1 walk with a count map: add count[K - x] to the answer, then count[x]++. Lookup before store gives each pair i < j exactly 1 time; the answer is 64-bit."}],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+ {
+  "id": "pair-sum-count-dry-run",
+  "kind": "dry-run",
+  "alt": "The first sample with K = 0: each entry first looks up how many earlier entries are its partner, then is stored; pairs grows to 1, 2 and 3 at steps 1, 3 and 5.",
+  "data": {
+   "schema": "parikshaa.visual/trace@1",
+   "input": {
+    "test": "samples-1"
+   },
+   "watch": [
+    "j",
+    "x",
+    "need",
+    "found",
+    "c",
+    "pairs",
+    "count",
+    "out"
+   ],
+   "steps": {
+    "look": {
+     "caption": "Entry {j}: x = {x}, its partner is K - x = {need}. Earlier entries equal to the partner: {found}, so pairs = {pairs}.",
+     "focus": {
+      "layer": "vars",
+      "at": "pairs"
+     }
+    },
+    "store": {
+     "caption": "Now store x: count[{x}] = {c}. Later entries can pair with it.",
+     "focus": {
+      "layer": "vars",
+      "at": "x"
+     }
+    }
+   },
+   "end": {
+    "caption": "Printed {join($out)}."
+   },
+   "view": [
+    {
+     "id": "vars",
+     "layer": "vars",
+     "names": [
+      "j",
+      "x",
+      "need",
+      "found",
+      "pairs"
+     ]
+    },
+    {
+     "id": "keys",
+     "layer": "map",
+     "label": "values in the map",
+     "value": "count",
+     "sort": "key"
+    },
+    {
+     "id": "printed",
+     "layer": "output"
+    }
+   ],
+   "frames": {
+    "min": 5,
+    "max": 12,
+    "sample": "spread"
+   },
+   "code_sync": [
+    "cpp",
+    "java",
+    "python"
+   ]
+  }
+ }
+],
+  "revision_card": {"front": "Count pairs i < j with a_i + a_j = K for n = 10^5. Which walk, which types, and which 4 programs fail?", "back": "1 walk: pairs += count[K - x], then count[x]++ (C++ find then count[x]++, Java getOrDefault then merge). need and pairs in long long / long. O(n) average. Every pair (TLE), an int counter (WA at 4999950000), count all then halve (WA when 2 · a_i = K), a set instead of a count (WA)."},
+  "related": ["two-pair-sum-exists", "subarray-sum-count"],
+  "translations": {
+ "hi-Latn": {
+  "title": "Cancel hone wali entries",
+  "statement": "Hetal Surat ki ek sari dukaan ka ledger audit karti hai. Har entry rupees me ek amount hai: positive jab paisa aaya, negative jab gaya. Ek galat entry aur use theek karne wali entry milkar 0 banti hain, aur kuch aur galtiyan aisi 2 entries ki tarah dikhti hain jo milkar ek fixed amount `K` banti hain. Ek ek karke check karne se pehle Hetal jaanna chahti hai ki kitna kaam baaki hai: entries ke kitne pairs milkar theek `K` banate hain. Same amount wali 2 alag entries alag entries hain, to har ek apne pairs banati hai.\n\n**Positions ke wo pairs `i < j` gino jinke liye `a_i + a_j = K`.**",
+  "input_format": "Pehli line me 2 integers `n` aur `K`: entries ki ginti aur target sum.\n\nDoosri line me `n` integers `a_1, a_2, …, a_n`: entries ledger ke order me.",
+  "output_format": "Ek integer print karo: un pairs `(i, j)` ki ginti jahan `1 ≤ i < j ≤ n` aur `a_i + a_j = K`. Ye 2^31 − 1 se bada ho sakta hai.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `−10^9 ≤ a_i ≤ 10^9`\n- `−2 · 10^9 ≤ K ≤ 2 · 10^9`",
+  "statement_rules": {
+   "multiple_answers": "Theek ek jawab: position pairs ki ginti input se tay hoti hai.",
+   "output_when_empty": "Agar koi pair K nahi banata (ya n = 1), to 0 print karo."
+  },
+  "hints": [
+   "Pair ki baad wali position j fix karo. Kaunsi pehli values uska partner ho sakti hain? Tumhe ye jaanna zaroori nahi ki wo kahan hain, sirf kitni hain.",
+   "Ek count map rakho value -> ab tak kitni baar dikhi. Position j par naye pairs ki ginti K - a_j ka count hai. a_j store karne se pehle lookup karo, taaki entry kabhi khud ke saath pair na bane.",
+   "Jawab n(n - 1) / 2, lagbhag 5 · 10^9 ho sakta hai, aur K - a_j 3 · 10^9: dono ke liye long long / long lo. Set kaafi nahi: wo batata hai ki partner hai ya nahi, ye nahi ki kitne."
+  ],
+  "approaches": [
+   {
+    "name": "brute",
+    "summary": "Har pair i < j check karo aur wo gino jinke liye a_i + a_j = K."
+   },
+   {
+    "name": "better",
+    "summary": "Sort karo, phir 2 pointers andar ki taraf le jao; match par dono siron par barabar values ke blocks gino (p · q pairs, ya m(m - 1) / 2 jab dono sire same value hon)."
+   },
+   {
+    "name": "optimal",
+    "summary": "Count map ke saath 1 walk: jawab me count[K - x] jodo, phir count[x]++. Store se pehle lookup har pair i < j theek 1 baar deta hai; jawab 64-bit hai."
+   }
+  ],
+  "editorial": {
+   "$file": "editorial.hg.md"
+  },
+  "test_plan": [
+   {
+    "group": "samples",
+    "tests": [
+     {
+      "explanation": "500 -500 ki 2 entries me se har ek ke saath pair banata hai (2 pairs), aur 2 zeros aapas me pair banate hain (1 pair). 200 ko -200 chahiye, jo nahi hai. Total 3."
+     },
+     {
+      "explanation": "Har entry K / 2 hai, to 5 me se koi bhi 2 entries pair banati hain: 5 · 4 / 2 = 10. Entry khud ke saath pair nahi ban sakti, aur har pair 1 baar ginta hai."
+     },
+     {
+      "explanation": "-10^9 ki 3 entries 3 · 2 / 2 = 3 pairs banati hain. Entry 10^9 ko -3 · 10^9 chahiye, ek partner jo 32 bits me nahi aata aur ledger me nahi hai."
+     }
+    ]
+   }
+  ],
+  "visuals": [
+   {
+    "id": "pair-sum-count-dry-run",
+    "alt": "Pehla sample K = 0 ke saath: har entry pehle lookup karti hai ki kitni pehli entries uska partner hain, phir store hoti hai; pairs steps 1, 3 aur 5 par 1, 2 aur 3 tak badhta hai.",
+    "data": {
+     "steps": {
+      "look": {
+       "caption": "Entry {j}: x = {x}, iska partner K - x = {need} hai. Partner ke barabar pehli entries: {found}, to pairs = {pairs}."
+      },
+      "store": {
+       "caption": "Ab x store karo: count[{x}] = {c}. Baad ki entries iske saath pair bana sakti hain."
+      }
+     },
+     "end": {
+      "caption": "Print hua {join($out)}."
+     },
+     "view": [
+      {
+       "id": "keys",
+       "label": "map ki values"
+      }
+     ]
+    }
+   }
+  ],
+  "revision_card": {
+   "front": "n = 10^5 ke liye pairs i < j gino jahan a_i + a_j = K. Kaunsa walk, kaunse types, aur kaunse 4 programs fail hote hain?",
+   "back": "1 walk: pairs += count[K - x], phir count[x]++ (C++ find phir count[x]++, Java getOrDefault phir merge). need aur pairs long long / long me. Average O(n). Har pair (TLE), int counter (4999950000 par WA), sab gino phir aadha karo (2 · a_i = K par WA), count ki jagah set (WA)."
+  }
+ }
+}
+}

@@ -1,0 +1,226 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "big-table-output",
+  "version": 1,
+  "title": "Farhan's wholesale price chart",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["implementation", "math"],
+    "patterns": ["table-output"],
+    "extra": ["large-output", "output-buffering", "endl-vs-newline", "int-product-overflow", "char-arithmetic", "exact-output", "fast-io-template"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Indore wholesale chart story, statement, tests, solutions and editorial; a product table is common knowledge, the words, examples and judge measurements are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Fast I/O and language traps", "position": 106 }],
+  "statement": "Farhan sells biscuits wholesale in Indore. Shopkeepers buy them in cartons of different sizes, and the price per packet changes with the season. To stop doing sums at the counter, Farhan wants a printed chart for the wall: 1 row for each of his `n` carton sizes, 1 column for each of `m` prices per packet, and in every cell the cost of that carton at that price, in paise. The chart can be huge, so the printer needs it as plain text with the exact layout.\n\n**Print a table of `n` lines with `m` numbers each, where the number in line `i` and column `j` is `size_i × price_j`, separated by single spaces.**",
+  "input_format": "The first line has 2 integers `n` and `m`: the number of carton sizes and the number of prices.\n\nThe second line has `n` integers: the sizes, in packets per carton.\n\nThe third line has `m` integers: the prices, in paise per packet.",
+  "output_format": "Print `n` lines. Line `i` has `m` integers separated by single spaces: `size_i × price_1`, `size_i × price_2`, ..., `size_i × price_m`.",
+  "constraints": "- `1 ≤ n, m` and `n × m ≤ 60000`\n- `1 ≤ size ≤ 10^6`\n- `1 ≤ price ≤ 10^6`\n- a cell can reach 10^12, which needs a 64-bit integer\n- the whole output can be about 840 KB",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 60000 },
+    { "name": "m", "type": "int", "min": 1, "max": 60000 },
+    { "name": "cells", "type": "int", "min": 1, "max": 60000 },
+    { "name": "size", "type": "int", "min": 1, "max": 1000000 },
+    { "name": "price", "type": "int", "min": 1, "max": 1000000 },
+    { "name": "cell", "type": "int64", "min": 1, "max": 1000000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every cell is a product of 2 given numbers, so the table always exists.",
+    "multiple_answers": "Each cell is 1 exact number in a fixed place, so the table has exactly 1 correct form. Spaces at the end of a line are ignored by the checker; spaces inside a line are not.",
+    "output_when_empty": "There is at least 1 size and 1 price, so the output has at least 1 line with 1 number."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-product.cpp" }, "expect": "WA", "why": "Keeps sizes and prices in int and writes long long v = a[i] * b[j]. The product is computed in int before it is stored: on sample 2, 1000000 * 1000000 prints -727379968 instead of 1000000000000." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-char-separator.java" }, "expect": "WA", "why": "Writes out.append(v + ' '). v is a long and ' ' is the char 32, so + adds numbers: on sample 1 the first row is 183224323032 (1832, 2432, 3032 glued together) instead of 1800 2400 3000." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-rows-and-columns-swapped.cpp" }, "expect": "WA", "why": "Loops over the prices outside and the sizes inside, so it prints the table on its side: m lines of n values. On sample 3 it prints 1 line, 4999995 999999 999999000000, instead of 3 lines." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-one-line.cpp" }, "expect": "WA", "why": "Puts a space after every value and a single newline at the very end, so all n * m cells are on 1 line. The trailing space is forgiven by the checker, the missing row breaks are not." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "m", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "2 3\n12 30\n150 200 250\n", "expected": "1800 2400 3000\n4500 6000 7500\n", "explanation": "Row 1 is the carton of 12: 12 × 150 = 1800, 12 × 200 = 2400, 12 × 250 = 3000. Row 2 is the carton of 30: 4500, 6000 and 7500." },
+        { "input": "1 1\n1000000\n1000000\n", "expected": "1000000000000\n", "explanation": "1 cell: 1000000 × 1000000 = 1000000000000. Each factor fits in a 32-bit int, the product does not." },
+        { "input": "3 1\n5 1 1000000\n999999\n", "expected": "4999995\n999999\n999999000000\n", "explanation": "3 sizes and 1 price give 3 lines of 1 number each: 5 × 999999, 1 × 999999 and 1000000 × 999999." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n1\n1\n", "note": "the smallest table: 1 cell with 1" },
+        { "input": "1 1\n2\n3\n", "note": "1 cell, a small product" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n1000000\n1\n", "note": "the largest size with the smallest price" }
+      ],
+      "gen": "gen",
+      "args": [[101, 200, 300, "max"], [102, 60000, 1, "max"], [103, 1, 60000, "max"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1 4\n7\n1 10 100 1000\n", "note": "1 row only" },
+        { "input": "4 1\n1 10 100 1000\n7\n", "note": "1 column only: 4 lines of 1 number" },
+        { "input": "2 2\n1 1000000\n1000000 1\n", "note": "small and huge cells next to each other" },
+        { "input": "2 2\n46341 46340\n46341 46340\n", "note": "46340 × 46340 still fits in an int, 46341 × 46340 does not" },
+        { "input": "3 3\n1 1 1\n1 1 1\n", "note": "every cell is 1" },
+        { "input": "2 3\n65536 2\n32768 65536 3\n", "note": "65536 × 32768 is exactly 2^31, 1 past the int limit" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 1, 3, "small"], [2, 3, 1, "small"], [3, 2, 2, "random"], [4, 3, 4, "small"], [5, 4, 3, "mixed"], [6, 5, 5, "small"], [7, 6, 2, "random"], [8, 2, 7, "big"], [9, 8, 8, "small"], [10, 10, 6, "mixed"], [11, 12, 12, "random"], [12, 15, 9, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 245, 244, "random"], [202, 300, 200, "mixed"], [203, 1000, 60, "big"], [204, 60, 1000, "random"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 250, 240, "big"], [302, 30000, 2, "max"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1 2\n1\n1 1\n", "note": "1 short line with 2 numbers" }
+      ],
+      "gen": "gen",
+      "args": [[401, 240, 250, "max"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Each cell is 1 multiplication, so the work is easy. Count the characters instead: how long is the output in the worst case, and how do you print that much at once?",
+    "A cell can be 10^12. In which type is a[i] * b[j] computed if both arrays are int, even when you store the result in a long long or a long? And what does v + ' ' mean in Java?",
+    "Keep the sizes and prices in long long (C++) or long (Java), build all n lines in 1 string or StringBuilder with ' ' between values and '\\n' after each row, and print it once."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · m)", "space": "O(m)", "summary": "Print each row with 1 print call that joins the products with spaces. Correct, and in Python fast enough for 60000 cells." },
+    { "name": "optimal", "time": "O(n · m)", "space": "O(n · m) for the output", "summary": "64-bit products, the whole table built in 1 string with ' ' and '\\n', written once with cout or a PrintWriter. No endl and no print call per value." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "chart-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1. Row 1 multiplies 12 by 150, 200 and 250 and becomes 1800 2400 3000. Row 2 multiplies 30 by the same prices and becomes 4500 6000 7500. Each finished row is 1 line of the output.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["i", "j", "v", "row", "out"],
+        "steps": {
+          "cell": { "caption": "Row {i + 1}, column {j + 1}: {a[i]} × {b[j]} = {v}.", "focus": { "layer": "vars", "at": "v" } },
+          "row": { "caption": "Row {i + 1} is done: \"{out[-1]}\", {len(row)} numbers with 1 space between them.", "focus": { "layer": "printed", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "The table has {len(out)} lines and is written in 1 go." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "j", "v"] },
+          { "id": "row", "layer": "array", "label": "row: the cells of the current line", "value": "row" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Print an n × m table of products of 2 values up to 10^6, about 840 KB of text. Which type, which separator, how do you print it?",
+    "back": "Values in long long / long so the product is 64-bit (int * int overflows before it is stored). Build everything in 1 string or StringBuilder: ' ' between values, '\\n' after each row, never endl; in Java never v + ' '. Print once. Trailing spaces are forgiven, missing row breaks are not. O(n · m)."
+  },
+  "related": ["many-cases-template", "scattered-number-tokens"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Farhan ka wholesale price chart",
+      "statement": "Farhan Indore me biscuits wholesale bechta hai. Dukaandaar unhe alag-alag size ke cartons me khareedte hain, aur ek packet ki price mausam ke saath badalti hai. Counter par hisaab lagana band karne ke liye Farhan ko deewar ke liye ek chhapa hua chart chahiye: apne `n` carton sizes me se har ek ki 1 row, packet ki `m` prices me se har ek ka 1 column, aur har cell me us price par us carton ki keemat, paise me. Chart bahut bada ho sakta hai, isliye printer ko wo exact layout ke saath plain text me chahiye.\n\n**`n` lines ki ek table print karo jisme har line me `m` numbers hon, jahan line `i` aur column `j` ka number `size_i × price_j` ho, single spaces se alag.**",
+      "input_format": "Pehli line me 2 integers `n` aur `m`: carton sizes ki ginti aur prices ki ginti.\n\nDoosri line me `n` integers: sizes, har carton me packets.\n\nTeesri line me `m` integers: prices, har packet ke paise.",
+      "output_format": "`n` lines print karo. Line `i` me single spaces se alag `m` integers: `size_i × price_1`, `size_i × price_2`, ..., `size_i × price_m`.",
+      "constraints": "- `1 ≤ n, m` aur `n × m ≤ 60000`\n- `1 ≤ size ≤ 10^6`\n- `1 ≤ price ≤ 10^6`\n- ek cell 10^12 tak ja sakta hai, jiske liye 64-bit integer chahiye\n- poora output lagbhag 840 KB ka ho sakta hai",
+      "statement_rules": {
+        "no_answer": "Har cell 2 diye gaye numbers ka product hai, isliye table hamesha hai.",
+        "multiple_answers": "Har cell ek fixed jagah par 1 exact number hai, isliye table ka theek 1 sahi roop hai. Line ke end ke spaces checker ignore karta hai; line ke andar ke spaces nahi.",
+        "output_when_empty": "Kam se kam 1 size aur 1 price hai, isliye output me kam se kam 1 number wali 1 line hai."
+      },
+      "hints": [
+        "Har cell 1 multiplication hai, to kaam aasaan hai. Iski jagah characters gino: worst case me output kitna lamba hai, aur itna saara ek saath kaise print karoge?",
+        "Ek cell 10^12 ho sakta hai. Agar dono arrays int hain to a[i] * b[j] kis type me compute hota hai, chahe result long long ya long me rakho? Aur Java me v + ' ' ka matlab kya hai?",
+        "Sizes aur prices ko long long (C++) ya long (Java) me rakho, saari n lines 1 string ya StringBuilder me banao, values ke beech ' ' aur har row ke baad '\\n', aur use ek baar print karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har row ko 1 print call se print karo jo products ko spaces se jodta hai. Sahi hai, aur Python me 60000 cells ke liye kaafi fast." },
+        { "name": "optimal", "summary": "64-bit products, poori table ' ' aur '\\n' ke saath 1 string me bani, cout ya PrintWriter se ek baar likhi. Na endl, na har value par print call." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Row 1 12 wala carton hai: 12 × 150 = 1800, 12 × 200 = 2400, 12 × 250 = 3000. Row 2 30 wala carton hai: 4500, 6000 aur 7500." },
+            { "explanation": "1 cell: 1000000 × 1000000 = 1000000000000. Har factor 32-bit int me aata hai, product nahi." },
+            { "explanation": "3 sizes aur 1 price se 3 lines banti hain, har ek me 1 number: 5 × 999999, 1 × 999999 aur 1000000 × 999999." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "chart-dry-run",
+          "alt": "Sample 1. Row 1 12 ko 150, 200 aur 250 se guna karti hai aur 1800 2400 3000 banti hai. Row 2 30 ko unhi prices se guna karti hai aur 4500 6000 7500 banti hai. Har poori row output ki 1 line hai.",
+          "data": {
+            "steps": {
+              "cell": { "caption": "Row {i + 1}, column {j + 1}: {a[i]} × {b[j]} = {v}." },
+              "row": { "caption": "Row {i + 1} poori hui: \"{out[-1]}\", beech me 1 space ke saath {len(row)} numbers." }
+            },
+            "end": { "caption": "Table me {len(out)} lines hain aur wo ek baar me likhi jaati hai." },
+            "view": [
+              { "id": "row", "label": "row: current line ke cells" }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "10^6 tak ki 2 values ke products ki n × m table print karo, lagbhag 840 KB text. Kaunsa type, kaunsa separator, print kaise karoge?",
+        "back": "Values long long / long me taaki product 64-bit ho (int * int store hone se pehle overflow hota hai). Sab kuch 1 string ya StringBuilder me banao: values ke beech ' ', har row ke baad '\\n', endl kabhi nahi; Java me v + ' ' kabhi nahi. Ek baar print karo. Trailing spaces maaf hain, gaayab row breaks nahi. O(n · m)."
+      }
+    }
+  }
+}

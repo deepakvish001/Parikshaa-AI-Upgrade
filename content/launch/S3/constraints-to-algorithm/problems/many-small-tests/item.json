@@ -1,0 +1,297 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "many-small-tests",
+  "version": 1,
+  "title": "Stops for every van",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["arrays", "hashing"],
+    "patterns": ["frequency-array", "multiple-test-cases", "reset-touched"],
+    "extra": ["complexity", "constraints", "sum-of-n"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Hyderabad courier hub story, statement, tests, solutions and editorial; counting distinct values with a marker table is common knowledge, the words and examples are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 210}],
+  "statement": "Sana runs the dispatch desk at a courier hub in Hyderabad. Every morning `t` vans leave the hub. Each van carries a list of parcels, and each parcel has a PIN code between 1 and 10^6. A van stops once for every different PIN code on its list, however many parcels go there.\n\n**For each van, print the number of different PIN codes on its list.**\n\nThere can be 10^5 vans, but all the vans together carry at most 2 · 10^5 parcels: count the work over all the vans, not van by van.",
+  "input_format": "The first line has one integer `t`, the number of vans.\n\nThen come `t` vans. Each van takes 2 lines: the first has one integer `n`, the number of parcels in that van, and the second has `n` integers, the PIN codes of the parcels.",
+  "output_format": "Print `t` lines. Line `i` is the number of different PIN codes in van `i`.",
+  "constraints": "- `1 ≤ t ≤ 10^5`\n- `1 ≤ n` for every van, and the sum of `n` over all vans is at most `2 · 10^5`\n- `1 ≤ PIN code ≤ 10^6`",
+  "constraints_structured": [
+    {"name": "t", "type": "int", "min": 1, "max": 100000},
+    {"name": "n", "type": "int", "min": 1, "max": 200000},
+    {"name": "sum_n", "type": "int", "min": 1, "max": 200000},
+    {"name": "pin", "type": "int", "min": 1, "max": 1000000}
+  ],
+  "statement_rules": {
+    "no_answer": "Every van has at least 1 parcel, so every answer is at least 1.",
+    "multiple_answers": "Each van has exactly one count.",
+    "output_when_empty": "The output has exactly t lines, one count per van, in the order of the input."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-clear-all.cpp"},
+      "expect": "TLE",
+      "why": "Clears the whole table of 10^6 + 1 ints before every van: 4 MB per van, so 10^5 vans with 1 parcel each make it wipe about 4 · 10^11 bytes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-new-table.py"},
+      "expect": "TLE",
+      "why": "Builds a fresh list of 10^6 + 1 zeros for every van: about 10^6 steps per van, so 10^5 vans cost about 10^11 steps."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-no-reset.java"},
+      "expect": "WA",
+      "why": "Never clears the table between vans, so a PIN code from an earlier van still counts as seen: for vans 5 2 5 and 5 7 it prints 2 and 1 instead of 2 and 2."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "t", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n3\n5 2 5\n2\n5 7\n4\n1 1 1 1\n",
+          "expected": "2\n2\n1\n",
+          "explanation": "Van 1 goes to PIN codes 5 and 2: 2 stops. Van 2 goes to 5 and 7: 2 stops, even though van 1 also went to 5. Van 3 has 4 parcels for the same PIN code 1: 1 stop."
+        },
+        {
+          "input": "2\n1\n1000000\n5\n3 1 4 1 5\n",
+          "expected": "1\n4\n",
+          "explanation": "Van 1 has a single parcel for the largest PIN code. Van 2 has 5 parcels but only 4 different PIN codes: 3, 1, 4 and 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n1\n1\n", "note": "one van, one parcel, smallest PIN code"},
+        {"input": "1\n2\n7 7\n", "note": "one van, two parcels to the same PIN code"}
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n1\n1000000\n", "note": "largest PIN code"},
+        {"input": "2\n1\n1\n1\n1000000\n", "note": "smallest and largest PIN code in 2 vans"}
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, "many"], [102, 1, "big"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "3\n2\n4 4\n2\n4 4\n2\n4 4\n", "note": "the same PIN code in every van"},
+        {"input": "2\n6\n1 2 3 4 5 6\n6\n6 5 4 3 2 1\n", "note": "the second van repeats every PIN code of the first"},
+        {"input": "4\n1\n9\n1\n9\n1\n9\n1\n9\n", "note": "4 vans with 1 parcel each, same PIN code"},
+        {"input": "2\n3\n1 1000000 1\n3\n1000000 1 1000000\n", "note": "the 2 extreme PIN codes, repeated"},
+        {"input": "3\n5\n2 2 2 2 2\n1\n3\n4\n2 3 2 3\n", "note": "a later van mixes the PIN codes of 2 earlier vans"},
+        {"input": "1\n10\n10 9 8 7 6 5 4 3 2 1\n", "note": "all different"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 1, "small"],
+        [2, 2, "small"],
+        [3, 3, "small"],
+        [4, 5, "small"],
+        [5, 8, "small"],
+        [6, 10, "small"],
+        [7, 12, "small"],
+        [8, 15, "small"],
+        [9, 20, "small"],
+        [10, 20, "small"],
+        [11, 50, "repeat"],
+        [12, 200, "repeat"]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 1000, "wide"], [202, 50, "big"], [203, 20000, "repeat"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, "many"], [302, 99999, "many"], [303, 20000, "repeat"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [{"input": "2\n4\n8 8 8 8\n3\n1 2 3\n", "note": "answers 1 and 3"}],
+      "gen": "gen",
+      "args": [[401, 1, "big"]]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "One van alone is easy: mark each PIN code in a table of size 10^6 + 1 the first time you see it, and count the marks. The hard part is the next van. What must happen to the table between 2 vans?",
+    "Clearing the whole table costs 10^6 steps. With 10^5 vans that is 10^11 steps, even if each van has 1 parcel. But all the vans together have at most 2 · 10^5 parcels. Which slots of the table did one van really change?",
+    "Make the table once. After each van, walk its list of PIN codes again and set only those slots back to 0. Then the total work is about 2 times the sum of n, whatever t is."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(t · 10^6 + Σn)",
+      "space": "O(10^6)",
+      "summary": "Clear the whole table of 10^6 + 1 slots before each van, then mark and count. Correct, but 10^5 vans make about 10^11 steps of clearing."
+    },
+    {
+      "name": "better",
+      "time": "O(Σn log n)",
+      "space": "O(n)",
+      "summary": "Sort each van's list and count where the value changes, or use a hash set per van. Only the van's own parcels are touched, so it passes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(Σn)",
+      "space": "O(10^6)",
+      "summary": "One table for all vans, made once. Mark and count each van's PIN codes, then walk the same list again and unmark only those slots. Every parcel is touched twice in all: about 4 · 10^5 steps."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "vans-dry-run",
+      "kind": "dry-run",
+      "alt": "2 vans: 5, 2, 5 and then 5, 7. The first van marks 5 and 2 and counts 2, then unmarks them. The second van finds 5 unmarked again, marks 5 and 7, and counts 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"stdin": "2\n3\n5 2 5\n2\n5 7\n"},
+        "watch": ["v", "count", "vals", "out"],
+        "steps": {
+          "new": {
+            "caption": "PIN code {v} is new in this van: mark it, count = {count}.",
+            "focus": {"layer": "vars", "at": "count"}
+          },
+          "reset": {
+            "caption": "Clean up: the slot of {v} goes back to 0, so the next van starts with an empty table.",
+            "focus": {"layer": "vars", "at": "v"}
+          },
+          "answer": {
+            "caption": "This van has {out[-1]} different PIN codes.",
+            "focus": {"layer": "out", "at": "len(out) - 1"}
+          }
+        },
+        "end": {"caption": "Printed {join($out)}: the 5 of van 1 did not spoil van 2."},
+        "view": [
+          {"id": "vars", "layer": "vars", "names": ["v", "count"]},
+          {"id": "vals", "layer": "array", "label": "this van", "value": "vals"},
+          {"id": "out", "layer": "array", "label": "answers so far", "value": "out"},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "t ≤ 10^5 test cases, sum of n ≤ 2 · 10^5, values up to 10^6: how do you reuse a marker table without paying 10^6 per test, and what goes wrong if you skip the reset?",
+    "back": "Count the work over the sum of n. Make the table once; after each test, unmark only the values that test used, by walking its list again: O(Σn) in all. Clearing all 10^6 slots per test is 10^11 steps for 10^5 tests. No reset at all leaves old marks, and later tests count too few."
+  },
+  "related": ["test-case-budget", "count-inversions-small"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har van ke stops",
+      "statement": "Sana Hyderabad ke ek courier hub par dispatch desk sambhalti hai. Har subah hub se `t` vans nikalti hain. Har van ke paas parcels ki ek list hai, aur har parcel ka PIN code 1 se 10^6 ke beech hai. Van apni list ke har alag PIN code ke liye ek baar rukti hai, chahe wahan kitne bhi parcels jaayein.\n\n**Har van ke liye uski list ke alag PIN codes ki ginti print karo.**\n\n10^5 tak vans ho sakti hain, par saari vans milkar zyada se zyada 2 · 10^5 parcels le jaati hain: kaam saari vans par milakar gino, van by van nahi.",
+      "input_format": "Pehli line me ek integer `t`, vans ki ginti.\n\nPhir `t` vans aati hain. Har van 2 lines leti hai: pehli me ek integer `n`, us van ke parcels ki ginti, aur doosri me `n` integers, parcels ke PIN codes.",
+      "output_format": "`t` lines print karo. Line `i` me van `i` ke alag PIN codes ki ginti.",
+      "constraints": "- `1 ≤ t ≤ 10^5`\n- har van ke liye `1 ≤ n`, aur saari vans ke `n` ka jod zyada se zyada `2 · 10^5`\n- `1 ≤ PIN code ≤ 10^6`",
+      "statement_rules": {
+        "no_answer": "Har van me kam se kam 1 parcel hai, to har jawab kam se kam 1 hai.",
+        "multiple_answers": "Har van ki theek ek ginti hai.",
+        "output_when_empty": "Output me theek t lines hain, har van ki ek ginti, input ke kram me."
+      },
+      "hints": [
+        "Akeli ek van aasaan hai: har PIN code ko pehli baar dekhte hi 10^6 + 1 size ki table me mark karo, aur marks gino. Mushkil agli van hai. 2 vans ke beech table ke saath kya hona chahiye?",
+        "Poori table saaf karna 10^6 steps leta hai. 10^5 vans ke saath ye 10^11 steps hain, chahe har van me 1 parcel ho. Par saari vans milkar zyada se zyada 2 · 10^5 parcels rakhti hain. Ek van ne sach me table ke kaunse slots badle?",
+        "Table ek baar banao. Har van ke baad uski PIN codes ki list par phir se chalo aur sirf un slots ko wapas 0 karo. Tab kul kaam n ke jod ka lagbhag 2 guna hai, t chahe jo ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har van se pehle 10^6 + 1 slots ki poori table saaf karo, phir mark karo aur gino. Sahi hai, par 10^5 vans saaf karne ke lagbhag 10^11 steps banati hain."
+        },
+        {
+          "name": "better",
+          "summary": "Har van ki list sort karo aur jahan value badle wahan gino, ya har van ke liye hash set lo. Sirf van ke apne parcels chhue jaate hain, to ye pass hota hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari vans ke liye ek table, ek baar bani. Har van ke PIN codes mark karke gino, phir usi list par dobara chalo aur sirf un slots ko unmark karo. Har parcel kul do baar chhua jaata hai: lagbhag 4 · 10^5 steps."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Van 1 PIN codes 5 aur 2 par jaati hai: 2 stops. Van 2 5 aur 7 par jaati hai: 2 stops, chahe van 1 bhi 5 par gayi thi. Van 3 me ek hi PIN code 1 ke 4 parcels hain: 1 stop."
+            },
+            {
+              "explanation": "Van 1 me sabse bade PIN code ka ek hi parcel hai. Van 2 me 5 parcels hain par sirf 4 alag PIN codes: 3, 1, 4 aur 5."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "vans-dry-run",
+          "alt": "2 vans: 5, 2, 5 aur phir 5, 7. Pehli van 5 aur 2 mark karke 2 ginti hai, phir unhe unmark karti hai. Doosri van ko 5 phir se unmarked milta hai, wo 5 aur 7 mark karke 2 ginti hai.",
+          "data": {
+            "steps": {
+              "new": {"caption": "PIN code {v} is van me naya hai: mark karo, count = {count}."},
+              "reset": {"caption": "Safai: {v} ka slot wapas 0, taaki agli van khaali table se shuru ho."},
+              "answer": {"caption": "Is van me {out[-1]} alag PIN codes hain."}
+            },
+            "end": {"caption": "Print hua {join($out)}: van 1 ke 5 ne van 2 ko kharab nahi kiya."},
+            "view": [{"id": "vals", "label": "ye van"}, {"id": "out", "label": "ab tak ke jawab"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "t ≤ 10^5 test cases, n ka jod ≤ 2 · 10^5, values 10^6 tak: marker table ko har test par 10^6 diye bina dobara kaise use karein, aur reset chhodne par kya bigadta hai?",
+        "back": "Kaam n ke jod par gino. Table ek baar banao; har test ke baad uski list par dobara chalkar sirf usi test ki values unmark karo: kul O(Σn). Har test par saare 10^6 slots saaf karna 10^5 tests ke liye 10^11 steps hai. Reset bilkul na karne se purane marks reh jaate hain, aur baad ke tests kam ginte hain."
+      }
+    }
+  }
+}

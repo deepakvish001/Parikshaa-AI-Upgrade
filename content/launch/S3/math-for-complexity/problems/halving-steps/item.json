@@ -1,0 +1,216 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "halving-steps",
+  "version": 1,
+  "title": "Halve it down to 1",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["math", "logarithms"], "patterns": ["simulation"], "extra": ["64-bit", "integer-log", "floating-point-trap", "complexity-math"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own train-game story, statement, tests, solutions and editorial; the base-2 logarithm is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 2 }],
+  "statement": "On a long train ride to Patna, Kavya plays a number game with her little brother Chintu. Kavya says a number `n`. Chintu replaces it with half of it, rounded down, so 13 becomes 6 and 6 becomes 3. He keeps doing this until the number is 1. If Kavya says 1, Chintu has nothing to do.\n\nKavya has `t` numbers. **For each number `n`, print how many times Chintu replaces the number before it becomes 1.**\n\nThe numbers can be very large: check the limits before you choose a type.",
+  "input_format": "The first line has one integer `t`, the number of questions.\n\nEach of the next `t` lines has one integer `n`.",
+  "output_format": "Print `t` lines. Line `i` is the number of replacements for the number `n` of question `i`.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ n ≤ 10^18`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 100 },
+    { "name": "n", "type": "int64", "min": 1, "max": 1000000000000000000 },
+    { "name": "answer", "type": "int", "min": 0, "max": 59 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every question has an answer: halving always reaches 1.",
+    "multiple_answers": "Each question has exactly one answer.",
+    "output_when_empty": "There is always at least 1 question, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-double-log2.cpp" }, "expect": "WA", "why": "log2 works on a double. For n = 2^k − 1 with k ≥ 49 the result is so close to k that it rounds to exactly k, and the cast prints k instead of k − 1." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-count-to-zero.py" }, "expect": "WA", "why": "Halves until n is 0 instead of 1, so every answer is 1 too big (it counts the bits of n, and prints 1 for n = 1)." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-parse.java" }, "expect": "RE", "why": "Reads n with Integer.parseInt, which throws NumberFormatException for any n above 2147483647." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "4\n1\n13\n64\n1000\n", "expected": "0\n3\n6\n9\n", "explanation": "1 is already 1, so 0 replacements. 13 → 6 → 3 → 1 is 3 replacements. 64 is 2^6, so it halves exactly 6 times. 1000 → 500 → 250 → 125 → 62 → 31 → 15 → 7 → 3 → 1 is 9 replacements." },
+        { "input": "3\n562949953421311\n562949953421312\n1000000000000000000\n", "expected": "48\n49\n59\n", "explanation": "562949953421312 is 2^49, so it halves 49 times. 1 less, 2^49 − 1, is below 2^49, so it needs only 48. 10^18 lies between 2^59 and 2^60, so the answer is 59." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n", "note": "one question, smallest n, answer 0" },
+        { "input": "1\n2\n", "note": "one question, one halving" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1000000000000000000\n", "note": "largest n" },
+        { "input": "2\n1\n1000000000000000000\n", "note": "smallest and largest n together" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100, "random"], [102, 100, "big"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n2\n3\n4\n", "note": "the first powers of two and the number between them" },
+        { "input": "3\n7\n8\n9\n", "note": "just below, at and just above a power of two" },
+        { "input": "11\n562949953421311\n1125899906842623\n2251799813685247\n4503599627370495\n9007199254740991\n18014398509481983\n36028797018963967\n72057594037927935\n144115188075855871\n288230376151711743\n576460752303423487\n", "note": "2^k − 1 for k = 49..59: double log2 rounds up on every one" },
+        { "input": "3\n2147483647\n2147483648\n4294967296\n", "note": "the 32-bit border: int parsing fails from 2^31" },
+        { "input": "2\n576460752303423487\n576460752303423488\n", "note": "2^59 − 1 and 2^59, the top power of two in range" },
+        { "input": "4\n999999999999999999\n9007199254740993\n9007199254740992\n1000000000000000000\n", "note": "near 10^18 and around 2^53, where a JavaScript Number loses digits" },
+        { "input": "3\n5\n5\n5\n", "note": "the same number three times" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 10, "small"], [3, 8, "random"], [4, 10, "small"], [5, 6, "random"], [6, 10, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100, "random"], [202, 100, "big"], [203, 100, "random"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100, "pow"], [302, 100, "pow"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n1000000000000000000\n1\n", "note": "largest and smallest answers, 59 and 0" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Try n = 8 and n = 13 by hand. How many halvings does each need? Which powers of two are near them?",
+    "The answer is the largest k with 2^k ≤ n. That is the base-2 logarithm of n, rounded down. How large can it be for n = 10^18?",
+    "Halve n in a 64-bit integer while it is above 1 and count the steps: at most 59 per question. Do not use log2 on a double; it can round up for numbers like 2^50 − 1."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(log n) per question", "space": "O(1)", "summary": "Halve n with integer division while it is above 1 and count the steps. At most 59 steps per question." },
+    { "name": "optimal", "time": "O(1) per question", "space": "O(1)", "summary": "The answer is the position of the highest set bit: 63 − __builtin_clzll(n) in C++ or 63 − Long.numberOfLeadingZeros(n) in Java. Pure integer work, no rounding." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "halving-dry-run",
+      "kind": "dry-run",
+      "alt": "Two questions, n = 1 and n = 13. For n = 1 nothing happens and 0 is printed. For n = 13 the number goes 13, 6, 3, 1, so 3 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "2\n1\n13\n" },
+        "watch": ["n", "steps", "out"],
+        "steps": {
+          "start": { "caption": "New number n = {n}. No halving yet: steps = {steps}.", "focus": { "layer": "vars", "at": "n" } },
+          "halve": { "caption": "Halving {steps + 1}: n becomes {n}.", "focus": { "layer": "vars", "at": "n" } },
+          "answer": { "caption": "n = {n} needs {out[-1]} halvings to reach 1.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: one line per question." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["n", "steps"] },
+          { "id": "out", "layer": "array", "label": "answers so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Halve n (rounding down) until it is 1. How many halvings, how do you get it with integers only, and why not log2 on a double?",
+    "back": "The answer is floor(log2 n), the largest k with 2^k ≤ n, at most 59 for n ≤ 10^18. Loop while n > 1, or use 63 − __builtin_clzll(n) (C++) / 63 − Long.numberOfLeadingZeros(n) (Java). log2 on a double rounds 2^50 − 1 up to 50."
+  },
+  "related": ["rumour-doubling", "knockout-rounds"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aadha karte jao, 1 tak",
+      "statement": "Patna ki lambi train yatra me Kavya apne chhote bhai Chintu ke saath ek number game khelti hai. Kavya ek number `n` bolti hai. Chintu use uske aadhe se badal deta hai, neeche round karke, to 13 ban jaata hai 6 aur 6 ban jaata hai 3. Wo ye tab tak karta rehta hai jab tak number 1 na ho jaaye. Agar Kavya 1 bole, to Chintu ko kuch nahi karna.\n\nKavya ke paas `t` numbers hain. **Har number `n` ke liye print karo ki number 1 banne se pehle Chintu kitni baar use badalta hai.**\n\nNumbers bahut bade ho sakte hain: type chunne se pehle limits dekho.",
+      "input_format": "Pehli line me ek integer `t`, sawaalon ki ginti.\n\nAgli `t` lines me har line me ek integer `n`.",
+      "output_format": "`t` lines print karo. Line `i` me sawaal `i` ke number `n` ke liye badlaav ki ginti.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ n ≤ 10^18`",
+      "statement_rules": {
+        "no_answer": "Har sawaal ka jawab hai: aadha karte karte 1 hamesha aata hai.",
+        "multiple_answers": "Har sawaal ka theek ek jawab hai.",
+        "output_when_empty": "Kam se kam 1 sawaal hamesha hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "n = 8 aur n = 13 haath se karo. Har ek me kitni baar aadha karna padta hai? Unke paas kaunsi powers of two hain?",
+        "Jawab sabse bada k hai jiske liye 2^k ≤ n. Ye n ka base-2 logarithm hai, neeche round karke. n = 10^18 par ye kitna bada ho sakta hai?",
+        "Jab tak n 1 se bada hai, 64-bit integer me n ko aadha karo aur kadam gino: har sawaal me zyada se zyada 59. Double par log2 mat lo; 2^50 − 1 jaise numbers par wo upar round kar sakta hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Jab tak n 1 se bada hai, integer division se n ko aadha karo aur kadam gino. Har sawaal me zyada se zyada 59 kadam." },
+        { "name": "optimal", "summary": "Jawab sabse oonche set bit ki position hai: C++ me 63 − __builtin_clzll(n), Java me 63 − Long.numberOfLeadingZeros(n). Sirf integer kaam, koi rounding nahi." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "1 pehle se 1 hai, to 0 badlaav. 13 → 6 → 3 → 1 matlab 3 badlaav. 64 = 2^6 hai, to ye theek 6 baar aadha hota hai. 1000 → 500 → 250 → 125 → 62 → 31 → 15 → 7 → 3 → 1 matlab 9 badlaav." },
+            { "explanation": "562949953421312 = 2^49 hai, to ye 49 baar aadha hota hai. Usse 1 kam, 2^49 − 1, 2^49 se neeche hai, to sirf 48 chahiye. 10^18 2^59 aur 2^60 ke beech hai, to jawab 59." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "halving-dry-run",
+          "alt": "Do sawaal, n = 1 aur n = 13. n = 1 par kuch nahi hota aur 0 print hota hai. n = 13 par number 13, 6, 3, 1 banta hai, to 3 print hota hai.",
+          "data": {
+            "steps": {
+              "start": { "caption": "Naya number n = {n}. Abhi koi halving nahi: steps = {steps}." },
+              "halve": { "caption": "Halving {steps + 1}: n ab {n} hai." },
+              "answer": { "caption": "n = {n} ko 1 tak pahunchne me {out[-1]} halvings lagti hain." }
+            },
+            "end": { "caption": "Print hua {join($out)}: har sawaal ki ek line." },
+            "view": [{ "id": "out", "label": "ab tak ke jawab" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n ko (neeche round karke) aadha karo jab tak wo 1 na ho. Kitni halvings, sirf integers se kaise nikalo, aur double par log2 kyun nahi?",
+        "back": "Jawab floor(log2 n) hai, sabse bada k jiske liye 2^k ≤ n, n ≤ 10^18 ke liye zyada se zyada 59. n > 1 tak loop chalao, ya 63 − __builtin_clzll(n) (C++) / 63 − Long.numberOfLeadingZeros(n) (Java) lo. Double par log2 2^50 − 1 ko upar 50 kar deta hai."
+      }
+    }
+  }
+}

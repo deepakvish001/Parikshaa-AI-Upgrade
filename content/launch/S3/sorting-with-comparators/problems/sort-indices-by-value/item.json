@@ -1,0 +1,219 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sort-indices-by-value",
+  "version": 1,
+  "title": "Account numbers by balance",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["sorting", "arrays"], "patterns": ["argsort"], "extra": ["index-array", "lambda-capture", "comparator", "tie-break", "overflow"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Nashik cooperative bank story, statement, tests, solutions and editorial; sorting positions by the values they point to is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 111 }],
+  "statement": "A small cooperative bank in Nashik has `n` accounts, numbered 1 to `n`. For each account the manager knows its balance in paise. A balance can be negative, when the account has borrowed more than it holds.\n\nBefore a meeting, the manager wants a list of the account numbers from the lowest balance to the highest, so the accounts in trouble come first. 2 accounts can have the same balance; then the smaller account number comes first. **Print the account numbers in that order.**",
+  "input_format": "The first line has one integer `n`, the number of accounts.\n\nThe second line has `n` integers: the balance of account 1, of account 2, and so on up to account `n`.",
+  "output_format": "Print 1 line with `n` account numbers separated by spaces: from the lowest balance to the highest, equal balances by the smaller account number.",
+  "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `−2 · 10^9 ≤ balance ≤ 2 · 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 50000 },
+    { "name": "balance", "type": "int", "min": -2000000000, "max": 2000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every list of accounts can be ordered.",
+    "multiple_answers": "Account numbers are all different, so the 2 rules decide every pair and the order is unique.",
+    "output_when_empty": "There is always at least 1 account, so the line is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-one-index-per-value.cpp" }, "expect": "WA", "why": "Sorts the balances and then looks up 1 account number per balance in a map, so 2 accounts with the same balance print the same number." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-unstable-ties.cpp" }, "expect": "WA", "why": "The comparator checks only the balance; std::sort is not stable, so equal balances come out in a scrambled order instead of by account number." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-subtract-compare.java" }, "expect": "WA", "why": "The comparator returns bal[i] − bal[j], which overflows an int for 2 · 10^9 and −2 · 10^9 and puts the higher balance first." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5\n300 -50 300 0 -50\n", "expected": "2 5 4 1 3\n", "explanation": "The lowest balance is −50, held by accounts 2 and 5; the smaller number goes first, so 2 then 5. Next is account 4 with 0. Last are accounts 1 and 3 with 300, again in number order." },
+        { "input": "4\n7 6 5 4\n", "expected": "4 3 2 1\n", "explanation": "Every balance is different and they go down, so the account with the lowest balance is the last one: the list is 4, 3, 2, 1." },
+        { "input": "3\n2000000000 -2000000000 0\n", "expected": "2 3 1\n", "explanation": "Account 2 has the lowest possible balance and account 1 the highest. The gap between them is 4 · 10^9, which does not fit in an int, so a comparator that subtracts gets this wrong." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5\n", "note": "1 account" },
+        { "input": "2\n3 3\n", "note": "2 accounts with the same balance" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n-2000000000\n", "note": "the smallest balance" },
+        { "input": "2\n2000000000 -2000000000\n", "note": "the largest balance before the smallest" }
+      ],
+      "gen": "gen",
+      "args": [[101, 50000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "6\n9 9 9 9 9 9\n", "note": "every balance the same: the list is 1 to n" },
+        { "input": "5\n-2 -1 0 1 2\n", "note": "already in order" },
+        { "input": "6\n2000000000 -2000000000 2000000000 -2000000000 0 0\n", "note": "the 2 extremes, each 2 times, and 2 zeros" },
+        { "input": "4\n-5 -10 -5 -1\n", "note": "only negative balances, with a tie" },
+        { "input": "8\n1 0 1 0 1 0 1 0\n", "note": "2 balances, taking turns" },
+        { "input": "5\n3 1 2 1 3\n", "note": "2 ties at different balances" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "small"], [3, 10, "extreme"], [4, 12, "dup"], [5, 15, "small"], [6, 20, "random"], [7, 9, "desc"], [8, 30, "small"], [9, 25, "extreme"], [10, 40, "dup"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 50000, "random"], [202, 50000, "small"], [203, 50000, "desc"], [204, 40000, "random"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 50000, "dup"], [302, 50000, "extreme"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "a single number on the line" },
+        { "input": "3\n-1 -1 -1\n", "note": "the output is exactly 1 2 3" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "If you sort the balances, you know the order of the money but no longer which account each amount belongs to. What could you sort instead, so the account number is never lost?",
+    "Make an array of positions 0, 1, …, n − 1 and sort that. The comparator gets 2 positions i and j: which values should it look at to decide? What decides when bal[i] equals bal[j]?",
+    "C++: sort the positions with a lambda that captures by reference, [&], and returns bal[i] < bal[j], or i < j when they are equal. Java: an Integer[] of positions with Integer.compare(bal[i], bal[j]), never bal[i] − bal[j]. Print each position + 1."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "Pick the account that comes next among those left by checking balance, then number; print it, remove it, repeat. Correct, but about 1.25 · 10^9 checks for 5 · 10^4 accounts." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "Sort an array of positions with a comparator that reads the balances: lower balance first, then the smaller position. Print each position + 1." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "argsort-dry-run",
+      "kind": "dry-run",
+      "alt": "The balances 40, -10, 40, -70 and -10 stay where they are. The positions 0 to 4 are sorted by the balance they point to, ties by position, giving 3, 1, 4, 0, 2. Adding 1 prints the account numbers 4, 2, 5, 1, 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "5\n40 -10 40 -70 -10\n" },
+        "watch": ["n", "bal", "order", "i", "out"],
+        "steps": {
+          "start": { "caption": "The {n} positions 0 to {n - 1}, in input order. The balances never move.", "focus": { "layer": "order", "at": "0" } },
+          "sort": { "caption": "Sort the positions by bal[i], ties by i. The first position now points to the lowest balance, {bal[order[0]]}.", "focus": { "layer": "order", "at": "0" } },
+          "emit": { "caption": "Position {i} has balance {bal[i]}: print account {i + 1}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {len(out)} account numbers, from the lowest balance to the highest." },
+        "view": [
+          { "id": "bal", "layer": "array", "label": "bal (never moved)", "value": "bal" },
+          { "id": "order", "layer": "array", "label": "positions", "value": "order" },
+          { "id": "vars", "layer": "vars", "names": ["i"] },
+          { "id": "out", "layer": "array", "label": "account numbers so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Print the positions of n values in the order of the values, ties by position: what do you sort, the C++ lambda, the Java comparator, and the 3 traps?",
+    "back": "Sort an index array. C++: sort(order, [&](int i, int j){ return bal[i] != bal[j] ? bal[i] < bal[j] : i < j; }). Java: Integer[] with Integer.compare(bal[i], bal[j]), then Integer.compare(i, j). O(n log n). Traps: sorting the values and losing the positions, leaving out the tie-break (std::sort is not stable), and returning bal[i] − bal[j] (overflow)."
+  },
+  "related": ["stable-roll-call", "kth-after-sort"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Balance ke hisaab se account numbers",
+      "statement": "Nashik ke ek chhote cooperative bank me `n` accounts hain, 1 se `n` tak numbered. Har account ke liye manager uska balance paise me jaanta hai. Balance negative ho sakta hai, jab account ne jitna rakha hai usse zyada udhaar liya ho.\n\nMeeting se pehle manager ko account numbers ki list chahiye, sabse kam balance se sabse zyada tak, taaki mushkil wale accounts pehle aayen. 2 accounts ka balance same ho sakta hai; tab chhota account number pehle aata hai. **Usi order me account numbers print karo.**",
+      "input_format": "Pehli line me ek integer `n`, accounts ki ginti.\n\nDoosri line me `n` integers: account 1 ka balance, account 2 ka, aur aise hi account `n` tak.",
+      "output_format": "1 line print karo jisme `n` account numbers spaces se alag hon: sabse kam balance se sabse zyada tak, barabar balance par chhota account number pehle.",
+      "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `−2 · 10^9 ≤ balance ≤ 2 · 10^9`",
+      "statement_rules": {
+        "no_answer": "Accounts ki har list ko order me lagaya ja sakta hai.",
+        "multiple_answers": "Account numbers sab alag hain, isliye 2 rules har jodi ka faisla karte hain aur order unique hai.",
+        "output_when_empty": "Kam se kam 1 account hamesha hai, isliye line kabhi khaali nahi."
+      },
+      "hints": [
+        "Agar balances sort karo, to paison ka order pata chal jaata hai par ye nahi ki kaunsi rakam kis account ki hai. Iski jagah kya sort kar sakte ho, taaki account number kabhi na khoye?",
+        "Positions 0, 1, …, n − 1 ka array banao aur use sort karo. Comparator ko 2 positions i aur j milti hain: faisla karne ke liye use kaunsi values dekhni chahiye? Jab bal[i] bal[j] ke barabar ho tab kya faisla karta hai?",
+        "C++: positions ko ek lambda se sort karo jo reference se capture kare, [&], aur bal[i] < bal[j] lautaye, ya barabar hon to i < j. Java: positions ka Integer[] Integer.compare(bal[i], bal[j]) ke saath, kabhi bal[i] − bal[j] nahi. Har position + 1 print karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Bache hue accounts me se agla account chuno, pehle balance phir number check karke; print karo, hatao, dohraao. Sahi hai, par 5 · 10^4 accounts ke liye lagbhag 1.25 · 10^9 checks." },
+        { "name": "optimal", "summary": "Positions ka array ek aise comparator se sort karo jo balances padhta hai: kam balance pehle, phir chhoti position. Har position + 1 print karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Sabse kam balance −50 hai, accounts 2 aur 5 ka; chhota number pehle, to 2 phir 5. Phir account 4, 0 ke saath. Aakhir me accounts 1 aur 3, 300 ke saath, phir se number ke order me." },
+            { "explanation": "Har balance alag hai aur ghatta jaata hai, to sabse kam balance wala account aakhri hai: list hai 4, 3, 2, 1." },
+            { "explanation": "Account 2 ka balance sabse kam mumkin hai aur account 1 ka sabse zyada. Unke beech ka farak 4 · 10^9 hai, jo int me nahi aata, to minus karne wala comparator yahan galat hota hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "argsort-dry-run",
+          "alt": "Balances 40, -10, 40, -70 aur -10 apni jagah rehte hain. Positions 0 se 4 apne balance ke hisaab se sort hoti hain, tie par position se, aur ban jaati hain 3, 1, 4, 0, 2. 1 jodne par account numbers 4, 2, 5, 1, 3 print hote hain.",
+          "data": {
+            "steps": {
+              "start": { "caption": "{n} positions 0 se {n - 1} tak, input order me. Balances kabhi nahi hilte." },
+              "sort": { "caption": "Positions ko bal[i] se sort karo, tie par i se. Pehli position ab sabse kam balance ki taraf hai, {bal[order[0]]}." },
+              "emit": { "caption": "Position {i} ka balance {bal[i]} hai: account {i + 1} print karo." }
+            },
+            "end": { "caption": "{len(out)} account numbers print hue, sabse kam balance se sabse zyada tak." },
+            "view": [{ "id": "bal", "label": "bal (kabhi nahi hila)" }, { "id": "order", "label": "positions" }, { "id": "out", "label": "ab tak ke account numbers" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n values ki positions values ke order me print karo, tie par position se: kya sort karte ho, C++ lambda, Java comparator, aur 3 jaal?",
+        "back": "Index array sort karo. C++: sort(order, [&](int i, int j){ return bal[i] != bal[j] ? bal[i] < bal[j] : i < j; }). Java: Integer[] Integer.compare(bal[i], bal[j]) ke saath, phir Integer.compare(i, j). O(n log n). Jaal: values sort karke positions kho dena, tie-break chhod dena (std::sort stable nahi), aur bal[i] − bal[j] lautana (overflow)."
+      }
+    }
+  }
+}

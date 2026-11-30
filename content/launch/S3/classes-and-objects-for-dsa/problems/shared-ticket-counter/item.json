@@ -1,0 +1,217 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "shared-ticket-counter",
+  "version": 1,
+  "title": "Ticket counters at the mela",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["design", "arrays"], "patterns": ["running-total", "queries"], "extra": ["class", "static-field", "instance-field", "encapsulation", "reference-semantics"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own mela ticket-counter story, statement, tests, solutions and editorial; static and instance fields are common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Your own data types: classes, objects and generics", "position": 3 }],
+  "statement": "The Diwali mela in Indore has `k` ticket counters, numbered from 1 to `k`. Every counter keeps a count of the tickets it has sold, and all counts start at 0. The organisers also want to know, at any moment, how many tickets the whole mela has sold.\n\nYou get `q` operations in order. `inc i` means counter `i` sells one ticket. `get i` asks for the count of counter `i`. `total` asks for the number of tickets sold by all counters together. **Process the operations in order and print the answer to every `get` and `total`.**",
+  "input_format": "The first line has two integers `k` and `q`: the number of counters and the number of operations.\n\nEach of the next `q` lines has one operation: `inc i`, `get i` or `total`.",
+  "output_format": "For every `get i` and every `total`, in order, print one line with the answer.",
+  "constraints": "- `1 ≤ k ≤ 10^5`\n- `1 ≤ q ≤ 10^5`\n- `1 ≤ i ≤ k`\n- there is at least one `get` or `total`",
+  "constraints_structured": [
+    { "name": "k", "type": "int", "min": 1, "max": 100000 },
+    { "name": "q", "type": "int", "min": 1, "max": 100000 },
+    { "name": "i", "type": "int", "min": 1, "max": 100000, "note": "at most k" },
+    { "name": "answer", "type": "int", "min": 0, "max": 100000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every get and total has an answer; a counter that has sold nothing has count 0.",
+    "multiple_answers": "Each get and total has exactly one answer.",
+    "output_when_empty": "There is at least one get or total, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-sum-every-total.py" }, "expect": "TLE", "why": "Has no shared total and adds up all k counters on every total: O(k) per query, billions of steps when there are 10^5 counters and tens of thousands of totals." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-static-sold.cpp" }, "expect": "WA", "why": "Makes the per-counter count static as well, so all counters share one count and get i prints the number of tickets sold everywhere." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-fill-one-object.java" }, "expect": "WA", "why": "Arrays.fill(counters, new Counter()) puts one and the same object in every slot, so every counter is secretly the same counter and get i prints the total." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "k", "q", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3 9\ninc 2\ninc 2\ninc 1\nget 2\ntotal\nget 3\ninc 3\nget 1\ntotal\n", "expected": "2\n3\n0\n1\n4\n", "explanation": "Counter 2 sells 2 tickets and counter 1 sells 1, so get 2 prints 2 and total prints 3. Counter 3 has sold nothing yet, so get 3 prints 0. After counter 3 sells one, counter 1 still has 1 and the total is 4." },
+        { "input": "1 4\ntotal\ninc 1\nget 1\ntotal\n", "expected": "0\n1\n1\n", "explanation": "The first total comes before any sale, so it is 0. With only 1 counter, its own count and the total are always the same number." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\ntotal\n", "note": "one counter, one total, nothing sold" },
+        { "input": "1 1\nget 1\n", "note": "one counter, one get, nothing sold" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "100000 1\ntotal\n", "note": "most counters, fewest operations" },
+        { "input": "1 3\ninc 1\ninc 1\nget 1\n", "note": "fewest counters" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 100000, "random"], [102, 1, 100000, "one"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5 6\ninc 5\nget 5\nget 1\ninc 1\nget 1\ntotal\n", "note": "the first and the last counter" },
+        { "input": "2 5\nget 1\nget 2\ntotal\ninc 2\ntotal\n", "note": "questions before any sale" },
+        { "input": "3 7\ninc 1\ninc 1\ninc 1\nget 1\nget 2\nget 3\ntotal\n", "note": "one busy counter, two idle ones" },
+        { "input": "4 9\ninc 1\ninc 2\ninc 3\ninc 4\nget 1\nget 2\nget 3\nget 4\ntotal\n", "note": "every counter sells once" },
+        { "input": "2 6\ninc 1\ntotal\ninc 1\ntotal\ninc 2\ntotal\n", "note": "the total after every sale" },
+        { "input": "3 4\ninc 2\nget 2\nget 2\nget 2\n", "note": "asking the same counter again changes nothing" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 10, "random"], [2, 5, 12, "random"], [3, 1, 8, "random"], [4, 4, 15, "getheavy"], [5, 6, 14, "totalheavy"], [6, 10, 20, "spread"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 100000, "random"], [202, 1000, 100000, "getheavy"], [203, 100000, 100000, "spread"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, 100000, "totalheavy"], [302, 50000, 100000, "getheavy"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1 2\ninc 1\ntotal\n", "note": "a single line of output" },
+        { "input": "3 4\ntotal\ntotal\ntotal\ntotal\n", "note": "only totals, every answer 0" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Each counter needs its own number, but the total is one number for the whole mela. Which of them belongs to one object, and which belongs to the class?",
+    "Adding up all k counters on every total costs k steps each time. Instead keep the total ready: every sale goes through one method inc(), which adds 1 to its own count and 1 to a static total.",
+    "Only the total is static; the count of each counter is an instance field. Make k separate objects: in Java new Counter() for every slot (not Arrays.fill with one object), in C++ take Counter& c = counters[i], not a copy."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(1) per inc and get, O(k) per total", "space": "O(k)", "summary": "Keep only the counts and add all of them up for every total. Up to 10^10 steps when there are many counters and many totals." },
+    { "name": "optimal", "time": "O(1) per operation", "space": "O(k)", "summary": "A Counter class with a private instance field sold and a static field total; inc() updates both, so get and total only read one number." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "ticket-dry-run",
+      "kind": "dry-run",
+      "alt": "Three counters and eight operations. Counter 1 sells twice and counter 3 once; get 1 prints 2 and get 2 prints 0. Counter 2 sells once, total prints 4, and get 3 prints 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "3 8\ninc 1\ninc 3\ninc 1\nget 1\nget 2\ninc 2\ntotal\nget 3\n" },
+        "watch": ["i", "mine", "total", "out"],
+        "steps": {
+          "inc": { "caption": "inc {i}: counter {i} now has {mine} of its own, and the shared static total is {total}.", "focus": { "layer": "vars", "at": "total" } },
+          "get": { "caption": "get {i}: counter {i} has sold {out[-1]}. Only its own field is read.", "focus": { "layer": "out", "at": "len(out) - 1" } },
+          "total": { "caption": "total: one read of the static field gives {out[-1]}, with no loop over the counters.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: one line per get and total." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "mine", "total"] },
+          { "id": "out", "layer": "array", "label": "answers so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "k counters, operations inc i / get i / total. Which field is static, why is total O(1), and the 2 object traps?",
+    "back": "Each counter's own count is an instance field; the total is one static field. inc() adds 1 to both, so total just reads it. Make k separate objects: no Arrays.fill with one object in Java, no Counter c = counters[i] copy in C++."
+  },
+  "related": ["overdraft-guard", "node-chain-follow"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mele ke ticket counters",
+      "statement": "Indore ke Diwali mele me `k` ticket counters hain, 1 se `k` tak numbered. Har counter apne beche hue tickets ki ginti rakhta hai, aur saari gintiyan 0 se shuru hoti hain. Aayojak kisi bhi pal ye bhi jaanna chahte hain ki poore mele ne kitne tickets beche.\n\nTumhe order me `q` operations milte hain. `inc i` matlab counter `i` ek ticket bechta hai. `get i` counter `i` ki ginti poochhta hai. `total` saare counters ke milkar beche tickets poochhta hai. **Operations ko order me chalao aur har `get` aur `total` ka jawab print karo.**",
+      "input_format": "Pehli line me do integers `k` aur `q`: counters ki ginti aur operations ki ginti.\n\nAgli `q` lines me har line me ek operation: `inc i`, `get i` ya `total`.",
+      "output_format": "Har `get i` aur har `total` ke liye, order me, jawab ki ek line print karo.",
+      "constraints": "- `1 ≤ k ≤ 10^5`\n- `1 ≤ q ≤ 10^5`\n- `1 ≤ i ≤ k`\n- kam se kam ek `get` ya `total` hai",
+      "statement_rules": {
+        "no_answer": "Har get aur total ka jawab hai; jis counter ne kuch nahi becha uski ginti 0 hai.",
+        "multiple_answers": "Har get aur total ka theek ek jawab hai.",
+        "output_when_empty": "Kam se kam ek get ya total hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "Har counter ko apna number chahiye, par total poore mele ka ek number hai. Inme se kaun ek object ka hai, aur kaun class ka?",
+        "Har total par saare k counters jodna har baar k kadam leta hai. Uski jagah total taiyaar rakho: har bikri ek method inc() se guzre, jo apni ginti me 1 aur ek static total me 1 jode.",
+        "Sirf total static hai; har counter ki ginti instance field hai. k alag objects banao: Java me har slot ke liye new Counter() (ek object ke saath Arrays.fill nahi), C++ me Counter& c = counters[i] lo, copy nahi."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Sirf gintiyan rakho aur har total par sabko jodo. Bahut counters aur bahut totals par 10^10 kadam tak." },
+        { "name": "optimal", "summary": "Ek Counter class jisme private instance field sold aur static field total; inc() dono update karta hai, to get aur total sirf ek number padhte hain." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Counter 2 2 tickets bechta hai aur counter 1 sirf 1, to get 2 2 print karta hai aur total 3. Counter 3 ne abhi kuch nahi becha, to get 3 0 print karta hai. Counter 3 ke ek ticket bechne ke baad counter 1 ke paas abhi bhi 1 hai aur total 4 hai." },
+            { "explanation": "Pehla total kisi bhi bikri se pehle aata hai, to wo 0 hai. Sirf 1 counter ke saath uski apni ginti aur total hamesha ek hi number hain." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "ticket-dry-run",
+          "alt": "Teen counters aur aath operations. Counter 1 do baar bechta hai aur counter 3 ek baar; get 1 2 print karta hai aur get 2 0. Counter 2 ek baar bechta hai, total 4 print karta hai, aur get 3 1.",
+          "data": {
+            "steps": {
+              "inc": { "caption": "inc {i}: counter {i} ke paas ab apne {mine} hain, aur shared static total {total} hai." },
+              "get": { "caption": "get {i}: counter {i} ne {out[-1]} beche. Sirf uska apna field padha gaya." },
+              "total": { "caption": "total: static field ko ek baar padhne se {out[-1]} milta hai, counters par koi loop nahi." }
+            },
+            "end": { "caption": "Print hua {join($out)}: har get aur total ki ek line." },
+            "view": [{ "id": "out", "label": "ab tak ke jawab" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "k counters, operations inc i / get i / total. Kaunsa field static hai, total O(1) kyun hai, aur objects ke 2 jaal?",
+        "back": "Har counter ki apni ginti instance field hai; total ek static field hai. inc() dono me 1 jodta hai, to total bas use padhta hai. k alag objects banao: Java me ek object ke saath Arrays.fill nahi, C++ me Counter c = counters[i] wali copy nahi."
+      }
+    }
+  }
+}

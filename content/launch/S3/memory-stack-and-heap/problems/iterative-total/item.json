@@ -1,0 +1,244 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "iterative-total",
+  "version": 1,
+  "title": "The savings passbook",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": ["prefix-sums", "recursion"],
+    "patterns": ["running-total", "iteration"],
+    "extra": ["stack-depth", "modular-arithmetic", "complexity-math"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own self-help-group passbook story, statement, tests, solutions and editorial; running totals and stack depth are common knowledge, the words and examples are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 303}],
+  "statement": "The women of a self-help group in a village near Gaya keep one shared passbook. On day `i` the group saves `d_i` coins, where `d_i` is a single digit from 0 to 9. The balance after day `k` is d_1 + d_2 + … + d_k. The bank pays a small bonus based on the sum of the balances after every day, so the treasurer needs that sum too.\n\nThe passbook covers `n` days. **Print the balance after the last day, and the sum of the balances after days 1, 2, …, n modulo 1000000007.**\n\nThe passbook can be very long, so think about how deep your program goes.",
+  "input_format": "The first line has one integer `n`, the number of days.\n\nThe second line has a string of exactly `n` digits with no spaces. Digit `i` is `d_i`, the coins saved on day `i`.",
+  "output_format": "Print 2 lines. The first line is the balance after day `n`. The second line is (B_1 + B_2 + … + B_n) mod 1000000007, where B_k = d_1 + … + d_k is the balance after day `k`.",
+  "constraints": "- `1 ≤ n ≤ 10^6`\n- every `d_i` is a digit from `0` to `9`",
+  "constraints_structured": [
+    {"name": "n", "type": "int", "min": 1, "max": 1000000},
+    {"name": "d_i", "type": "int", "min": 0, "max": 9},
+    {"name": "balance", "type": "int", "min": 0, "max": 9000000},
+    {"name": "sum_of_balances_before_mod", "type": "int64", "min": 0, "max": 4500004500000}
+  ],
+  "statement_rules": {
+    "no_answer": "Every passbook has an answer.",
+    "multiple_answers": "There is exactly one answer.",
+    "output_when_empty": "The output always has exactly 2 lines."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-recursive.py"},
+      "expect": "RE",
+      "why": "Makes one nested call per day. Python stops at about 1000 nested calls with RecursionError, so every passbook longer than that crashes."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-int-total.java"},
+      "expect": "WA",
+      "why": "Adds every balance into an int and takes the mod only at the end; the true sum reaches about 4.5 · 10^12, so the int wraps."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "n", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n30412\n",
+          "expected": "10\n31\n",
+          "explanation": "The balances after the 5 days are 3, 3, 7, 8 and 10. The last one is 10, and 3 + 3 + 7 + 8 + 10 = 31."
+        },
+        {
+          "input": "8\n99999999\n",
+          "expected": "72\n324\n",
+          "explanation": "The balances are 9, 18, 27, …, 72, so their sum is 9 · (1 + 2 + … + 8) = 9 · 36 = 324."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [{"input": "1\n0\n", "note": "one day, nothing saved"}, {"input": "1\n7\n", "note": "one day"}]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [{"input": "1\n9\n", "note": "smallest n, largest digit"}],
+      "gen": "gen",
+      "args": [[101, 1000000, "nines"], [102, 1000000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "6\n000009\n", "note": "leading zeros"},
+        {"input": "4\n9000\n", "note": "only the first day saves"},
+        {"input": "10\n0123456789\n", "note": "every digit once"}
+      ],
+      "gen": "gen",
+      "args": [[401, 1001, "random"], [402, 15000, "nines"], [403, 2000, "zeros"], [404, 5000, "lead"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "random"], [2, 20, "low"], [3, 50, "random"], [4, 30, "lead"], [5, 40, "random"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 1000000, "random"], [202, 999999, "low"], [203, 800000, "lead"]]
+    },
+    {"group": "anti", "hidden": true, "gen": "gen", "args": [[301, 1000000, "nines"], [302, 100000, "nines"]]},
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [{"input": "3\n000\n", "note": "both answers 0"}],
+      "gen": "gen",
+      "args": [[501, 999999, "nines"]]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "Write the balances of the first sample one under another. How do you get each one from the one above it?",
+    "Each balance needs only the previous balance and today's digit. How many variables do you need for all n days?",
+    "Use a loop with two variables, and take the mod of the running sum inside the loop. Avoid recursion: n can be 10^6, and every nested call keeps a stack frame."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Digit i is part of n − i + 1 balances, so add d_i · (n − i + 1) for every i with exact big integers and take the mod once at the end."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1) besides the input",
+      "summary": "One loop: balance += d, total = (total + balance) mod 10^9 + 7. No recursion, so the stack stays O(1)."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 1000},
+  "visuals": [
+    {
+      "id": "passbook-dry-run",
+      "kind": "dry-run",
+      "alt": "The digits 3, 0, 4, 1, 2. The balance goes 3, 3, 7, 8, 10 and the running sum goes 3, 6, 13, 21, 31; 10 and 31 are printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["i", "balance", "total", "out"],
+        "steps": {
+          "add": {
+            "caption": "Day {i + 1}: the balance becomes {balance}.",
+            "focus": {"layer": "vars", "at": "balance"}
+          },
+          "total": {"caption": "Add it to the running sum: {total}.", "focus": {"layer": "vars", "at": "total"}}
+        },
+        "end": {"caption": "Printed {join($out)}: the last balance and the sum of all balances."},
+        "view": [
+          {"id": "vars", "layer": "vars", "names": ["i", "balance", "total"]},
+          {"id": "out", "layer": "array", "label": "answers", "value": "out"},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Running balance and the sum of all balances for 10^6 days. Loop or recursion, and where does the mod go?",
+    "back": "Loop: balance += d, total = (total + balance) mod 10^9 + 7. Recursion keeps one stack frame per day: Python stops near 1000 calls and C++ runs out of its 8 MB stack. Take the mod inside the loop; the true sum reaches about 4.5 · 10^12."
+  },
+  "related": ["deep-chain-walk", "iterative-factorial-mod"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bachat ki passbook",
+      "statement": "Gaya ke paas ek gaon ke self-help group ki mahilayen ek saajhi passbook rakhti hain. Din `i` par group `d_i` sikke bachata hai, jahan `d_i` 0 se 9 tak ka ek digit hai. Din `k` ke baad balance d_1 + d_2 + … + d_k hai. Bank har din ke baad ke balances ke jod par ek chhota bonus deta hai, isliye treasurer ko wo jod bhi chahiye.\n\nPassbook `n` dinon ki hai. **Aakhri din ke baad ka balance print karo, aur din 1, 2, …, n ke baad ke balances ka jod modulo 1000000007.**\n\nPassbook bahut lambi ho sakti hai, to socho tumhara program kitna gehra jaata hai.",
+      "input_format": "Pehli line me ek integer `n`, dinon ki ginti.\n\nDoosri line me theek `n` digits ki string, bina space. Digit `i` hai `d_i`, din `i` par bachaye sikke.",
+      "output_format": "2 lines print karo. Pehli line me din `n` ke baad ka balance. Doosri line me (B_1 + B_2 + … + B_n) mod 1000000007, jahan B_k = d_1 + … + d_k din `k` ke baad ka balance hai.",
+      "constraints": "- `1 ≤ n ≤ 10^6`\n- har `d_i` `0` se `9` tak ka ek digit hai",
+      "statement_rules": {
+        "no_answer": "Har passbook ka jawab hai.",
+        "multiple_answers": "Jawab theek ek hai.",
+        "output_when_empty": "Output me hamesha theek 2 lines hain."
+      },
+      "hints": [
+        "Pehle sample ke balances ek ke neeche ek likho. Har ek ko upar wale se kaise paate ho?",
+        "Har balance ko sirf pichhla balance aur aaj ka digit chahiye. Saare n dinon ke liye kitne variables chahiye?",
+        "Do variables wala loop lo, aur chalte jod ka mod loop ke andar lo. Recursion se bacho: n 10^6 ho sakta hai, aur har nested call ek stack frame rakhti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Digit i n − i + 1 balances ka hissa hai, to har i ke liye d_i · (n − i + 1) exact big integers me jodo aur mod aakhir me ek baar lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek loop: balance += d, total = (total + balance) mod 10^9 + 7. Recursion nahi, to stack O(1) rehta hai."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "5 dinon ke baad ke balances 3, 3, 7, 8 aur 10 hain. Aakhri 10 hai, aur 3 + 3 + 7 + 8 + 10 = 31."
+            },
+            {"explanation": "Balances 9, 18, 27, …, 72 hain, to unka jod 9 · (1 + 2 + … + 8) = 9 · 36 = 324."}
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "passbook-dry-run",
+          "alt": "Digits 3, 0, 4, 1, 2. Balance 3, 3, 7, 8, 10 hota hai aur chalta jod 3, 6, 13, 21, 31; 10 aur 31 print hote hain.",
+          "data": {
+            "steps": {
+              "add": {"caption": "Din {i + 1}: balance ab {balance} hai."},
+              "total": {"caption": "Ise chalte jod me jodo: {total}."}
+            },
+            "end": {"caption": "Print hua {join($out)}: aakhri balance aur saare balances ka jod."},
+            "view": [{"id": "out", "label": "jawab"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "10^6 dinon ka chalta balance aur saare balances ka jod. Loop ya recursion, aur mod kahan jaata hai?",
+        "back": "Loop: balance += d, total = (total + balance) mod 10^9 + 7. Recursion har din ek stack frame rakhta hai: Python lagbhag 1000 calls par rukta hai aur C++ ka 8 MB stack khatam ho jaata hai. Mod loop ke andar lo; asli jod lagbhag 4.5 · 10^12 tak jaata hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+- **Rules:** stack = LIFO (newest out), queue = FIFO (oldest out), priority queue = best out, deque = both ends.
+- **C++:** `stack`, `queue` over `deque`; `push`, `top` / `front`, `pop` (returns `void`). Empty `top()` is undefined behaviour.
+- **Java:** `ArrayDeque` for both. Stack: `push`, `peek`, `pop`. Queue: `offer`, `peek`, `poll`. `poll` / `peek` give `null` when empty, `pop` / `remove` throw. No `null` elements. Not `Stack`, not `LinkedList`.
+- **Heap defaults:** C++ `priority_queue<int>` is max, min with `greater<int>`. Java `PriorityQueue` is min, max with `Collections.reverseOrder()` or `Integer.compare(b, a)`, never `b - a`.
+- **Comparators:** C++ true means "a comes out after b"; Java negative means "a comes out first". Add a tie-break: heaps are not stable.
+- **Costs:** end operations O(1); heap push and pop O(log n), top O(1), build from n values O(n), Java `remove(x)` O(n).
+- **Pattern:** the k largest of a stream → a min-heap of size k, O(n log k).
+- **Traps:** the heap array is not sorted; `int x = pq.poll()` can throw on `null`.

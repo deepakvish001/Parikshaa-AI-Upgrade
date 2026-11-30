@@ -1,0 +1,217 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "median-of-scores",
+  "version": 1,
+  "title": "The middle score",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["sorting"], "patterns": ["sort-then-index"], "extra": ["median", "off-by-one", "zero-based-index", "js-default-sort"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own quiz-club story, statement, tests, solutions and editorial; the median of a sorted list is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 104 }],
+  "statement": "The quiz club of a college in Pune runs an online quiz every Sunday. The scores arrive in the order people submit, not in order of marks. The club secretary Ishaan does not trust the average, because 1 or 2 huge scores pull it up. He wants the median instead: the score in the middle when all scores are put in order. The club keeps the number of players odd, so there is always one middle.\n\n**Print the median of the `n` scores.**",
+  "input_format": "The first line has one integer `n`, the number of scores; `n` is odd.\n\nThe second line has `n` integers `s_1, s_2, …, s_n`: the scores in the order they arrived.",
+  "output_format": "Print one integer: the median, the score that has `(n − 1) / 2` scores at or below it and `(n − 1) / 2` at or above it when the scores are in order.",
+  "constraints": "- `1 ≤ n ≤ 99999`, and `n` is odd\n- `0 ≤ s_i ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 99999 },
+    { "name": "s_i", "type": "int", "min": 0, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "multiple_answers": "Exactly one answer: n is odd, so the sorted list has one middle place, and repeated scores only make that value appear more than once.",
+    "output_when_empty": "n is at least 1, so there is always a median to print."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-no-sort.cpp" }, "expect": "WA", "why": "Reads a[n / 2] from the list as it arrived. The middle place holds the median only after a sort: in the first sample it prints 40 instead of 62." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-one-based.java" }, "expect": "WA", "why": "Sorts correctly but reads a[(n + 1) / 2], the 1-based place used as a 0-based index: one place too far, 73 instead of 62 in the first sample (and out of range for n = 1)." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "7\n62 15 88 40 73 40 91\n", "expected": "62\n", "explanation": "In order the scores are 15 40 40 62 73 88 91. 62 is at index 3, with 3 scores before it and 3 after it. The middle of the unsorted input is 40, which is not the median." },
+        { "input": "1\n500\n", "expected": "500\n", "explanation": "With 1 score, that score is the median. Its index is 0; index 1 would be outside the list." },
+        { "input": "5\n1000000 0 1000000 0 7\n", "expected": "7\n", "explanation": "In order: 0 0 7 1000000 1000000. 7 appears only once, but it sits between 2 zeros and 2 scores of 1000000, so it is the median." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "one score of 0" },
+        { "input": "3\n5 0 9\n", "note": "3 scores, the smallest typed in the middle" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1000000\n", "note": "one score at the maximum" },
+        { "input": "3\n1000000 0 1000000\n", "note": "the extremes; the median is the maximum" }
+      ],
+      "gen": "gen",
+      "args": [[101, 99999, "random"], [102, 99999, "extremes"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n4 4 4 4 4\n", "note": "every score the same" },
+        { "input": "5\n1 2 3 4 5\n", "note": "already sorted" },
+        { "input": "5\n5 4 3 2 1\n", "note": "sorted from the top" },
+        { "input": "7\n0 0 0 1 1 1 1\n", "note": "2 values, the larger one is the median" },
+        { "input": "3\n9 1 1\n", "note": "a repeated score is the median" },
+        { "input": "5\n10 20 30 40 0\n", "note": "the input's middle is one place off the median" },
+        { "input": "9\n8 2 6 2 7 9 1 3 7\n", "note": "9 mixed scores with repeats" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "random"], [2, 7, "small"], [3, 9, "trap"], [4, 11, "extremes"], [5, 1, "random"], [6, 13, "desc"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 99999, "random"], [202, 99999, "small"], [203, 99997, "asc"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 99999, "trap"], [302, 4999, "trap"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n999999 1000000 999998\n", "note": "a median with 6 digits next to the maximum" },
+        { "input": "1\n7\n", "note": "a median with 1 digit" }
+      ],
+      "gen": "gen",
+      "args": [[401, 99999, "same"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "The median is defined on the scores in order. So the first step is a sort; the input order means nothing.",
+    "After an ascending sort, the score at 0-based index n / 2 has n / 2 scores before it and n / 2 after it.",
+    "The 1-based place (n + 1) / 2 is the 0-based index n / 2. Mixing them reads one place too far. In JavaScript, pass a number comparator to sort."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n²)", "space": "O(n)", "summary": "For each score, count the scores strictly below and strictly above it; the median has at most n / 2 on each side." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "Sort ascending (C++ sort with [](int x, int y) { return x < y; }, Java Arrays.sort with Integer.compare(x, y), JS (x, y) => x - y) and print a[n / 2]." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "median-scores-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: 7 scores are read in arrival order, the sort gives 15 40 40 62 73 88 91, and index 3 gives the median 62.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "mid", "out"],
+        "steps": {
+          "read": { "caption": "Score {len(a)} arrives: {a[-1]}. The list is not in order yet.", "focus": { "layer": "a", "at": "len(a) - 1" } },
+          "sorted": { "caption": "After the sort: {join(a)}. The middle index is {len(a) // 2}.", "focus": { "layer": "a", "at": "len(a) // 2" } },
+          "answer": { "caption": "a[{mid}] = {a[mid]} has {mid} scores before it and {len(a) - mid - 1} after it: it is the median.", "focus": { "layer": "a", "at": "mid" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["mid"] },
+          { "id": "a", "layer": "array", "label": "scores", "value": "a" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n is odd. How do you find the median in C++ and Java, which index do you read, and which 2 programs fail?",
+    "back": "Sort ascending (C++ sort with [](int x, int y) { return x < y; }, Java Arrays.sort(Integer[], (x, y) -> Integer.compare(x, y)); in JS always (x, y) => x - y), then a[n / 2]. No sort reads the input's middle (WA); a[(n + 1) / 2] mixes 1-based and 0-based and is 1 place too far (WA, out of range for n = 1)."
+  },
+  "related": ["kth-after-sort", "sort-heights-desc"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Beech wala score",
+      "statement": "Pune ke ek college ka quiz club har Sunday ek online quiz chalata hai. Scores us order me aate hain jisme log submit karte hain, marks ke order me nahi. Club secretary Ishaan average par bharosa nahi karta, kyunki 1 ya 2 bahut bade scores use upar kheench lete hain. Use iski jagah median chahiye: saare scores ko order me rakhne par beech wala score. Club players ki ginti odd rakhta hai, to hamesha ek beech hota hai.\n\n**`n` scores ka median print karo.**",
+      "input_format": "Pehli line me ek integer `n`, scores ki ginti; `n` odd hai.\n\nDoosri line me `n` integers `s_1, s_2, …, s_n`: scores usi order me jisme wo aaye.",
+      "output_format": "Ek integer print karo: median, wo score jiske order me `(n − 1) / 2` scores barabar ya neeche hon aur `(n − 1) / 2` barabar ya upar.",
+      "constraints": "- `1 ≤ n ≤ 99999`, aur `n` odd hai\n- `0 ≤ s_i ≤ 10^6`",
+      "statement_rules": {
+        "multiple_answers": "Theek ek jawab: n odd hai, to sorted list me ek hi beech ki jagah hai, aur repeat scores bas us value ko ek se zyada baar dikhate hain.",
+        "output_when_empty": "n kam se kam 1 hai, to print karne ke liye hamesha ek median hota hai."
+      },
+      "hints": [
+        "Median order wale scores par define hota hai. To pehla kadam sort hai; input order ka koi matlab nahi.",
+        "Ascending sort ke baad, 0-based index n / 2 wale score se pehle n / 2 scores hain aur uske baad n / 2.",
+        "1-based jagah (n + 1) / 2 hi 0-based index n / 2 hai. Dono ko milane se ek jagah aage padh lete ho. JavaScript me sort ko number comparator do."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har score ke liye, usse strictly neeche aur strictly upar wale scores gino; median ke har taraf zyada se zyada n / 2 hote hain." },
+        { "name": "optimal", "summary": "Ascending sort karo (C++ sort with [](int x, int y) { return x < y; }, Java Arrays.sort with Integer.compare(x, y), JS (x, y) => x - y) aur a[n / 2] print karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Order me scores hain 15 40 40 62 73 88 91. 62 index 3 par hai, usse pehle 3 scores aur baad me 3. Unsorted input ka beech 40 hai, jo median nahi." },
+            { "explanation": "1 score ho to wahi median hai. Uska index 0 hai; index 1 list ke bahar hota." },
+            { "explanation": "Order me: 0 0 7 1000000 1000000. 7 sirf ek baar aata hai, par wo 2 zeros aur 1000000 ke 2 scores ke beech baitha hai, to wahi median hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "median-scores-dry-run",
+          "alt": "Pehla sample: 7 scores aane ke order me padhe jaate hain, sort 15 40 40 62 73 88 91 deta hai, aur index 3 median 62 deta hai.",
+          "data": {
+            "steps": {
+              "read": { "caption": "Score {len(a)} aata hai: {a[-1]}. List abhi order me nahi hai." },
+              "sorted": { "caption": "Sort ke baad: {join(a)}. Beech ka index {len(a) // 2} hai." },
+              "answer": { "caption": "a[{mid}] = {a[mid]} se pehle {mid} scores hain aur baad me {len(a) - mid - 1}: yahi median hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}." },
+            "view": [{ "id": "a", "label": "scores" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n odd hai. C++ aur Java me median kaise nikaaloge, kaunsa index padhoge, aur kaunse 2 programs fail hote hain?",
+        "back": "Ascending sort karo (C++ sort with [](int x, int y) { return x < y; }, Java Arrays.sort(Integer[], (x, y) -> Integer.compare(x, y)); JS me hamesha (x, y) => x - y), phir a[n / 2]. Bina sort input ka beech padhta hai (WA); a[(n + 1) / 2] 1-based aur 0-based milata hai aur 1 jagah aage hai (WA, n = 1 ke liye range ke bahar)."
+      }
+    }
+  }
+}

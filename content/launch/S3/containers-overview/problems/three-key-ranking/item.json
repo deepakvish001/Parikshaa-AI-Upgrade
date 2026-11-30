@@ -1,0 +1,222 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "three-key-ranking",
+  "version": 1,
+  "title": "Puzzle hunt ranking",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["sorting", "tuples"], "patterns": ["multi-key-sort"], "extra": ["tuple", "record", "comparable", "negated-key", "string-compare"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own library puzzle hunt story, statement, tests, solutions and editorial; ranking by several keys is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 15 }],
+  "statement": "The public library in Kolkata runs a puzzle hunt every winter. For each of the `n` teams, the organisers know how many puzzles it solved and its penalty: the minutes it took, plus extra minutes for wrong guesses. Every team has a different name.\n\nThe board ranks the teams like this: more puzzles solved first; for an equal number solved, less penalty first; for equal solved and equal penalty, the name that comes first in dictionary order first. **Print the team names in the order of the board.**",
+  "input_format": "The first line has one integer `n`, the number of teams.\n\nEach of the next `n` lines has 2 integers `s` and `p` and a word `name`: the puzzles solved, the penalty and the team's name.",
+  "output_format": "Print `n` lines: the team names from the top of the board to the bottom.",
+  "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `0 ≤ s ≤ 12`\n- `0 ≤ p ≤ 10^5`\n- every `name` has 1 to 8 lowercase English letters, and no 2 teams have the same name",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 50000 },
+    { "name": "s", "type": "int", "min": 0, "max": 12 },
+    { "name": "p", "type": "int", "min": 0, "max": 100000 },
+    { "name": "name_length", "type": "int", "min": 1, "max": 8 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every set of teams can be ranked.",
+    "multiple_answers": "The names are all different, so the 3 rules decide every pair of teams and the order is unique.",
+    "output_when_empty": "There is always at least 1 team, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-no-reverse.py" }, "expect": "WA", "why": "Sorts by (solved, penalty, name) without turning solved around, so the team with the fewest puzzles comes first." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-penalty-desc.cpp" }, "expect": "WA", "why": "Negates the penalty as well as solved, so among teams with equal solved the one with more penalty is ranked higher." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-no-name.java" }, "expect": "WA", "why": "compareTo stops after solved and penalty, so teams that tie on both stay in input order instead of name order." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5\n4 210 meera\n6 300 diya\n4 180 kabir\n6 300 arjun\n2 50 rohan\n", "expected": "arjun\ndiya\nkabir\nmeera\nrohan\n", "explanation": "arjun and diya solved 6 and both have penalty 300, so the name decides: arjun first. kabir and meera solved 4, and kabir has less penalty, 180 against 210. rohan solved only 2." },
+        { "input": "3\n3 20 tara\n5 900 om\n3 15 zain\n", "expected": "om\nzain\ntara\n", "explanation": "om has by far the most penalty, but solved 5 puzzles, so om is on top: solved is checked first. tara and zain both solved 3, and zain has less penalty, so zain comes before tara even though tara comes first by name." },
+        { "input": "4\n2 100 ab\n2 100 b\n2 100 abc\n2 100 a\n", "expected": "a\nab\nabc\nb\n", "explanation": "All 4 teams tie on solved and penalty, so only the names decide. A name that is the start of a longer name comes first: a, then ab, then abc. b comes last because its first letter is later than a." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0 0 a\n", "note": "1 team, every value at its smallest" },
+        { "input": "2\n1 5 b\n1 5 a\n", "note": "2 teams that tie on solved and penalty" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n12 100000 zzzzzzzz\n0 0 a\n", "note": "the largest solved, penalty and name length against the smallest" },
+        { "input": "2\n0 100000 b\n0 0 c\n", "note": "the largest and the smallest penalty with 0 solved" }
+      ],
+      "gen": "gen",
+      "args": [[101, 50000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n3 40 a\n3 30 b\n3 20 c\n3 10 d\n", "note": "equal solved: penalty order is the reverse of name order" },
+        { "input": "3\n0 0 x\n0 0 y\n0 0 w\n", "note": "every team at 0 solved and 0 penalty" },
+        { "input": "4\n1 0 a\n2 10 b\n3 20 c\n4 30 d\n", "note": "more solved always comes with more penalty" },
+        { "input": "5\n5 1 e\n4 2 d\n3 3 c\n2 4 b\n1 5 a\n", "note": "already in board order" },
+        { "input": "5\n1 5 a\n2 4 b\n3 3 c\n4 2 d\n5 1 e\n", "note": "in reverse board order" },
+        { "input": "3\n7 100 abcdefgh\n7 100 abcdefg\n7 100 b\n", "note": "a name of 7 letters that starts a name of 8" },
+        { "input": "3\n12 0 q\n0 100000 p\n12 100000 r\n", "note": "extreme values of solved and penalty" },
+        { "input": "4\n2 50 zed\n2 50 amy\n2 49 yan\n3 99 bo\n", "note": "each of the 3 rules decides 1 pair" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "small"], [3, 10, "prefix"], [4, 12, "small"], [5, 15, "hard"], [6, 20, "small"], [7, 9, "ties"], [8, 30, "small"], [9, 25, "prefix"], [10, 40, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 50000, "random"], [202, 50000, "hard"], [203, 50000, "ties"], [204, 50000, "prefix"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 30000, "hard"], [302, 30000, "ties"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n6 600 zzzzzzzz\n", "note": "1 team with the longest name" },
+        { "input": "3\n4 4 c\n4 4 b\n4 4 a\n", "note": "the output is the input turned around" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Rank 2 teams by hand: which of the 3 values do you look at first, and when do you look at the next one? For which value does the bigger number win?",
+    "In C++ a tuple compares its first field, then its second, then its third, all from small to big. Which single change to the solved value turns \"more first\" into \"smaller first\"?",
+    "Store (−solved, penalty, name) in a tuple (C++) or a Python tuple and sort. In Java write a record whose compareTo checks solved with the 2 sides swapped, then penalty, then name.compareTo."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "Pick the best team left by comparing the 3 values one by one, print it, remove it, and repeat. Correct, but about 1.25 · 10^9 comparisons for 5 · 10^4 teams." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "Make 1 key per team, (−solved, penalty, name), as a C++ tuple, or a Java record with a 3-step compareTo, and call the library sort." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "ranking-dry-run",
+      "kind": "dry-run",
+      "alt": "4 teams are read as the keys (-3, 50, ravi), (-5, 90, anu), (-3, 50, dev) and (-5, 70, zoya). After sorting, zoya and anu (5 solved) come first, zoya with less penalty, then dev and ravi (3 solved, penalty 50), by name.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "4\n3 50 ravi\n5 90 anu\n3 50 dev\n5 70 zoya\n" },
+        "watch": ["solved", "penalty", "name", "rows", "out"],
+        "steps": {
+          "read": { "caption": "Team {name}: {solved} solved, penalty {penalty}, stored as the key ({-solved}, {penalty}, {name}).", "focus": { "layer": "rows", "at": "len(rows) - 1" } },
+          "sort": { "caption": "Sort the {len(rows)} keys from small to big: the most solved first, then the least penalty, then the name.", "focus": { "layer": "rows", "at": "0" } },
+          "emit": { "caption": "Place {len(out)} on the board: {name}, penalty {penalty}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {len(out)} names from the top of the board to the bottom." },
+        "view": [
+          { "id": "rows", "layer": "array", "label": "keys (−solved, penalty, name)", "value": "rows" },
+          { "id": "vars", "layer": "vars", "names": ["solved", "penalty", "name"] },
+          { "id": "out", "layer": "array", "label": "board so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Rank n teams by solved (high first), then penalty (low first), then name: the key in C++, the compareTo in Java, and the 3 traps?",
+    "back": "C++: tuple(−solved, penalty, name) and sort; Java: record with compareTo = Integer.compare(o.solved, solved), then Integer.compare(penalty, o.penalty), then name.compareTo(o.name). O(n log n). Traps: forgetting to flip solved, flipping penalty too, and leaving out the name."
+  },
+  "related": ["sort-pairs-by-second", "best-pair-score"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Puzzle hunt ki ranking",
+      "statement": "Kolkata ki public library har sardi me ek puzzle hunt karti hai. `n` teams me se har ek ke liye organisers jaante hain ki usne kitne puzzles solve kiye aur uski penalty: lage hue minute, plus galat andaazon ke extra minute. Har team ka naam alag hai.\n\nBoard teams ko aise rank karta hai: zyada puzzles solve wali pehle; solve barabar ho to kam penalty wali pehle; solve aur penalty dono barabar hon to jiska naam dictionary order me pehle aaye wo pehle. **Board ke order me team names print karo.**",
+      "input_format": "Pehli line me ek integer `n`, teams ki ginti.\n\nAgli `n` lines me har line me 2 integers `s` aur `p` aur ek word `name`: solve kiye puzzles, penalty aur team ka naam.",
+      "output_format": "`n` lines print karo: board ke upar se neeche tak team names.",
+      "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `0 ≤ s ≤ 12`\n- `0 ≤ p ≤ 10^5`\n- har `name` me 1 se 8 lowercase English letters hain, aur kisi 2 teams ka naam same nahi",
+      "statement_rules": {
+        "no_answer": "Teams ka har set rank kiya ja sakta hai.",
+        "multiple_answers": "Saare naam alag hain, isliye 3 rules har jodi ka faisla karte hain aur order unique hai.",
+        "output_when_empty": "Kam se kam 1 team hamesha hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "2 teams ko haath se rank karo: 3 values me se pehle kaunsi dekhte ho, aur agli kab dekhte ho? Kis value me bada number jeetta hai?",
+        "C++ me tuple pehla field, phir doosra, phir teesra compare karta hai, sab chhote se bade. Solved value me kaunsa ek badlaav \"zyada pehle\" ko \"chhota pehle\" bana deta hai?",
+        "(−solved, penalty, name) ko tuple (C++) ya Python tuple me rakho aur sort karo. Java me record likho jiska compareTo solved ko 2 sides badal kar check kare, phir penalty, phir name.compareTo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "3 values ek ek karke compare karke bachi hui sabse achhi team chuno, print karo, hatao, aur dohraao. Sahi hai, par 5 · 10^4 teams ke liye lagbhag 1.25 · 10^9 comparisons." },
+        { "name": "optimal", "summary": "Har team ki 1 key banao, (−solved, penalty, name), C++ tuple ke roop me, ya 3 kadam wale compareTo ke saath Java record, aur library sort chalao." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "arjun aur diya ne 6 solve kiye aur dono ki penalty 300 hai, to naam faisla karta hai: arjun pehle. kabir aur meera ne 4 solve kiye, aur kabir ki penalty kam hai, 180 banaam 210. rohan ne sirf 2 solve kiye." },
+            { "explanation": "om ki penalty sabse zyada hai, par usne 5 puzzles solve kiye, to om sabse upar hai: solved pehle check hota hai. tara aur zain dono ne 3 solve kiye, aur zain ki penalty kam hai, to zain tara se pehle aata hai, bhale hi naam se tara pehle aati hai." },
+            { "explanation": "Saari 4 teams solved aur penalty par barabar hain, to sirf naam faisla karte hain. Jo naam kisi lambe naam ki shuruaat hai wo pehle aata hai: a, phir ab, phir abc. b aakhir me aata hai kyunki uska pehla letter a se baad ka hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "ranking-dry-run",
+          "alt": "4 teams keys (-3, 50, ravi), (-5, 90, anu), (-3, 50, dev) aur (-5, 70, zoya) ke roop me padhi jaati hain. Sort ke baad zoya aur anu (5 solved) pehle aate hain, zoya kam penalty ke saath, phir dev aur ravi (3 solved, penalty 50), naam ke hisaab se.",
+          "data": {
+            "steps": {
+              "read": { "caption": "Team {name}: {solved} solved, penalty {penalty}, key ({-solved}, {penalty}, {name}) ke roop me rakhi." },
+              "sort": { "caption": "{len(rows)} keys chhote se bade sort karo: sabse zyada solved pehle, phir sabse kam penalty, phir naam." },
+              "emit": { "caption": "Board par jagah {len(out)}: {name}, penalty {penalty}." }
+            },
+            "end": { "caption": "{len(out)} naam print hue, board ke upar se neeche tak." },
+            "view": [{ "id": "rows", "label": "keys (−solved, penalty, name)" }, { "id": "out", "label": "ab tak board" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n teams ko solved (zyada pehle), phir penalty (kam pehle), phir naam se rank karo: C++ me key, Java me compareTo, aur 3 jaal?",
+        "back": "C++: tuple(−solved, penalty, name) aur sort; Java: record jisme compareTo = Integer.compare(o.solved, solved), phir Integer.compare(penalty, o.penalty), phir name.compareTo(o.name). O(n log n). Jaal: solved ulatna bhoolna, penalty bhi ulat dena, aur naam chhod dena."
+      }
+    }
+  }
+}

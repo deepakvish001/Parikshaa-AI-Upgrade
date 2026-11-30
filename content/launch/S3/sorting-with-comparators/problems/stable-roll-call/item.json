@@ -1,0 +1,217 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "stable-roll-call",
+  "version": 1,
+  "title": "Roll call by class",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["sorting"], "patterns": ["custom-comparator", "stable-sort"], "extra": ["stable-sort", "std-sort-unstable", "timsort", "tie-break"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school-assembly story, statement, tests, solutions and editorial; stable sorting is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 103 }],
+  "statement": "At a school in Lucknow, children who come early to the morning assembly sign a register at the gate, one below the other, with their name and class. Before the prayer, Sharma sir calls the roll class by class, from class 1 up to class 12. Inside a class he is fair: whoever signed first is called first. 2 children can have the same name; each one keeps their own line.\n\n**Print the children grouped by class, smallest class first, keeping the register order inside each class.**",
+  "input_format": "The first line has one integer `n`, the number of children.\n\nEach of the next `n` lines has a name `s_i` and a class `c_i`, separated by a space, in register order.",
+  "output_format": "Print `n` lines. Each line has a name and its class, separated by a space, in the order Sharma sir calls them.",
+  "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- every name has 1 to 10 letters, each from `a` to `z`\n- `1 ≤ c_i ≤ 12`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 50000 },
+    { "name": "|s_i|", "type": "int", "min": 1, "max": 10 },
+    { "name": "c_i", "type": "int", "min": 1, "max": 12 }
+  ],
+  "statement_rules": {
+    "multiple_answers": "Exactly one answer: the class decides first, and the register order decides inside a class. Names are never compared.",
+    "output_when_empty": "n is at least 1, so at least 1 line is printed."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-unstable.cpp" }, "expect": "WA", "why": "Uses std::sort with the class-only comparator. It is not stable: up to 16 items it falls back to insertion sort and the samples pass, but on larger registers its partitions swap children of the same class." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-name-tiebreak.java" }, "expect": "WA", "why": "Adds the name as a tie-break, so inside a class the children come out in dictionary order: dev before ravi in the first sample." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\nravi 5\nanu 3\nzoya 5\nkabir 3\nanu 4\ndev 5\n", "expected": "anu 3\nkabir 3\nanu 4\nravi 5\nzoya 5\ndev 5\n", "explanation": "Class 3 first, anu then kabir as they signed. Then anu of class 4. Then class 5 in register order: ravi, zoya, dev. dev stays last even though d comes before r." },
+        { "input": "4\nmeera 7\naditi 7\nzain 7\nbela 7\n", "expected": "meera 7\naditi 7\nzain 7\nbela 7\n", "explanation": "Everyone is in class 7, so nobody moves: the output is the register as it is." },
+        { "input": "5\nom 12\nsid 1\nom 12\npari 1\nraj 6\n", "expected": "sid 1\npari 1\nraj 6\nom 12\nom 12\n", "explanation": "Class 1 comes first, with sid before pari because sid signed first. Class 6 comes before class 12: the classes are numbers, not text. Both children named om stay." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\na 1\n", "note": "one child" },
+        { "input": "2\nb 2\na 1\n", "note": "2 children in the wrong class order" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\nzzzzzzzzzz 12\naaaaaaaaaa 1\n", "note": "the longest names, class 12 and class 1" },
+        { "input": "3\nx 12\ny 1\nz 12\n", "note": "class 12 twice around class 1" }
+      ],
+      "gen": "gen",
+      "args": [[101, 50000, "random"], [102, 50000, "few"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\ne 4\nd 4\nc 4\nb 4\na 4\n", "note": "one class, names in reverse dictionary order: nothing may move" },
+        { "input": "4\na 1\nb 2\nc 3\nd 12\n", "note": "already grouped" },
+        { "input": "4\nw 12\nx 9\ny 6\nz 3\n", "note": "classes falling: the output is the input reversed" },
+        { "input": "4\nanu 2\nanu 1\nanu 2\nanu 1\n", "note": "the same name 4 times" },
+        { "input": "3\nkiran 12\nkiran 2\nasha 2\n", "note": "class 12 against class 2, which text order would swap" },
+        { "input": "6\nf 1\ne 2\nd 1\nc 2\nb 1\na 2\n", "note": "2 classes taking turns" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "random"], [2, 8, "few"], [3, 10, "oneclass"], [4, 12, "revnames"], [5, 16, "dupnames"], [6, 9, "grouped"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 50000, "random"], [202, 50000, "dupnames"], [203, 50000, "grouped"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 50000, "few"], [302, 50000, "oneclass"], [303, 40, "revnames"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        { "input": "1\nabcdefghij 12\n", "note": "one line of the greatest width" },
+        { "input": "2\nzz 10\nzz 10\n", "note": "2 identical lines" }
+      ],
+      "gen": "gen",
+      "args": [[401, 50000, "revnames"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "There is only one key, the class. Keeping the register order inside a class is a property of the sort, not a second key.",
+    "A stable sort keeps equal elements in their old order. Use C++ stable_sort, Java Arrays.sort on objects, or Python sort, with a comparator on the class only.",
+    "std::sort is not stable, even if the small samples pass. And do not add the name as a tie-break: the register order is not the dictionary order."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n²)", "space": "O(n)", "summary": "Insertion sort that moves a child left only past a strictly higher class, so children of one class never pass each other." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "A guaranteed stable library sort on the class only: C++ stable_sort with x.second < y.second, Java Arrays.sort on Child[] with Integer.compare(x.cls, y.cls), Python sort with key q[1]." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "stable-roll-call-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: after a stable sort by class the order is anu 3, kabir 3, anu 4, ravi 5, zoya 5, dev 5, and the loop prints one line per child.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["p", "name", "c", "out"],
+        "steps": {
+          "sorted": { "caption": "After the stable sort by class, the first child is {p[0][0]} of class {p[0][1]} and the last is {p[-1][0]} of class {p[-1][1]}.", "focus": { "layer": "p", "at": "0" } },
+          "put": { "caption": "{name} of class {c} is next, so out gets line {len(out)}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {len($out)} lines, class by class, in register order inside each class." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["name", "c"] },
+          { "id": "p", "layer": "array", "label": "p after the sort", "value": "p" },
+          { "id": "out", "layer": "array", "label": "printed so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Group records by one key and keep the input order inside each group. Which sort in C++, Java, Python and C, and which 2 programs fail?",
+    "back": "A stable sort on the key only: C++ stable_sort with [](auto& x, auto& y) { return x.second < y.second; }; Java Arrays.sort on objects (TimSort, stable); Python sort; C qsort with the input position as a second key. std::sort is not stable (WA on big tests); adding the name as a tie-break changes the answer (WA)."
+  },
+  "related": ["team-stable-groups", "sort-words-by-length"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Class ke hisaab se roll call",
+      "statement": "Lucknow ke ek school me, jo bachche morning assembly me jaldi aate hain wo gate par ek register me, ek ke neeche ek, apna naam aur class likhte hain. Prayer se pehle Sharma sir class by class roll call karte hain, class 1 se class 12 tak. Class ke andar wo imaandaar hain: jisne pehle sign kiya, use pehle bulaya jaata hai. 2 bachchon ka naam same ho sakta hai; har ek ki apni line rehti hai.\n\n**Bachchon ko class ke hisaab se group karke print karo, sabse chhoti class pehle, har class ke andar register ka order rakhte hue.**",
+      "input_format": "Pehli line me ek integer `n`, bachchon ki ginti.\n\nAgli `n` lines me se har ek me ek naam `s_i` aur ek class `c_i` hai, ek space se alag, register ke order me.",
+      "output_format": "`n` lines print karo. Har line me ek naam aur uski class, ek space se alag, usi order me jisme Sharma sir unhe bulate hain.",
+      "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- har naam me 1 se 10 letters hain, har ek `a` se `z` tak\n- `1 ≤ c_i ≤ 12`",
+      "statement_rules": {
+        "multiple_answers": "Theek ek jawab: class pehle tay karti hai, aur class ke andar register order tay karta hai. Naam kabhi compare nahi hote.",
+        "output_when_empty": "n kam se kam 1 hai, to kam se kam 1 line print hoti hai."
+      },
+      "hints": [
+        "Sirf ek key hai, class. Class ke andar register order rakhna sort ki property hai, doosri key nahi.",
+        "Stable sort barabar elements ko unke purane order me rakhta hai. C++ stable_sort, Java me objects par Arrays.sort, ya Python sort use karo, comparator sirf class par.",
+        "std::sort stable nahi hai, bhale hi chhote samples pass ho jaayein. Aur naam ko tie-break mat banao: register order dictionary order nahi hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Insertion sort jo bachche ko left sirf strictly badi class ke paar khiskata hai, to ek class ke bachche kabhi ek doosre ke paar nahi jaate." },
+        { "name": "optimal", "summary": "Sirf class par guarantee se stable library sort: C++ stable_sort with x.second < y.second, Java Child[] par Arrays.sort with Integer.compare(x.cls, y.cls), Python sort with key q[1]." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Pehle class 3, anu phir kabir jaise unhone sign kiya. Phir class 4 ki anu. Phir class 5 register order me: ravi, zoya, dev. dev aakhir me hi rehta hai bhale hi d r se pehle aata hai." },
+            { "explanation": "Sab class 7 me hain, to koi nahi hilta: output register jaisa hi hai." },
+            { "explanation": "Class 1 pehle aati hai, sid pari se pehle kyunki sid ne pehle sign kiya. Class 6 class 12 se pehle aati hai: classes numbers hain, text nahi. om naam ke dono bachche rehte hain." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "stable-roll-call-dry-run",
+          "alt": "Pehla sample: class se stable sort ke baad order hai anu 3, kabir 3, anu 4, ravi 5, zoya 5, dev 5, aur loop har bachche ki ek line print karta hai.",
+          "data": {
+            "steps": {
+              "sorted": { "caption": "Class se stable sort ke baad pehla bachcha {p[0][0]} hai class {p[0][1]} ka aur aakhri {p[-1][0]} hai class {p[-1][1]} ka." },
+              "put": { "caption": "Class {c} ka {name} agla hai, to out ko line {len(out)} milti hai." }
+            },
+            "end": { "caption": "{len($out)} lines print hui, class by class, har class ke andar register order me." },
+            "view": [{ "id": "p", "label": "sort ke baad p" }, { "id": "out", "label": "ab tak print hua" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Records ko ek key se group karo aur har group ke andar input order rakho. C++, Java, Python aur C me kaunsa sort, aur kaunse 2 programs fail hote hain?",
+        "back": "Sirf key par stable sort: C++ stable_sort with [](auto& x, auto& y) { return x.second < y.second; }; Java objects par Arrays.sort (TimSort, stable); Python sort; C qsort with input position doosri key. std::sort stable nahi hai (bade tests par WA); naam ko tie-break banana jawab badal deta hai (WA)."
+      }
+    }
+  }
+}

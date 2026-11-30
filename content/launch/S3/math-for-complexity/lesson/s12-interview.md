@@ -1,0 +1,1 @@
+This maths is rarely asked on its own. It sits inside almost every other question, at the moment you say your complexity out loud. Interviewers expect you to state it and to justify it with exactly these sums. Contest problems hide it in the constraints.

@@ -1,0 +1,225 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fraction-ladder",
+  "version": 1,
+  "title": "The salt ladder",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["sorting", "math", "custom-types"], "patterns": ["custom-comparator", "cross-multiplication"], "extra": ["fractions", "64-bit", "overflow", "floating-point", "struct", "comparable"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own water board tanker story, statement, tests, solutions and editorial; comparing fractions by cross multiplication is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Your own data types: classes, objects and generics", "position": 7 }],
+  "statement": "The water board in Jodhpur tests the tankers that bring water to the old city. Tanker `i` carried `b` litres of water with `a` milligrams of salt in it, so its salt level is the fraction a / b milligrams per litre. A tanker with `a = 0` carried no salt at all.\n\nInspector Mehra wants a ladder of the tankers from the cleanest to the saltiest: a lower salt level comes first, and tankers with exactly the same salt level go in the order of their numbers. **Print the tanker numbers in this order.**\n\nThe numbers are large, and 2 salt levels can be very close without being equal.",
+  "input_format": "The first line has one integer `n`, the number of tankers.\n\nLine `i + 1` (for `i` from 1 to `n`) has two integers `a` and `b`: the salt in milligrams and the water in litres of tanker `i`.",
+  "output_format": "Print one line with `n` numbers separated by spaces: the tanker numbers from the lowest salt level a / b to the highest, equal levels by smaller number first.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ a ≤ 10^9`\n- `1 ≤ b ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a", "type": "int", "min": 0, "max": 1000000000 },
+    { "name": "b", "type": "int", "min": 1, "max": 1000000000 },
+    { "name": "cross_product", "type": "int64", "min": 0, "max": 1000000000000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every b is at least 1, so every salt level exists and every list can be ordered.",
+    "multiple_answers": "Equal salt levels are ordered by tanker number, so exactly 1 order is right.",
+    "output_when_empty": "There is always at least 1 tanker, so the line is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-double.py" }, "expect": "WA", "why": "Compares a / b as a double: 999999999 / 1000000000 and 999999998 / 999999999 differ by about 10^-18 and round to the same double, so the tie rule decides and gets it backwards." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int.java" }, "expect": "WA", "why": "Computes the cross products a · d in int: 10^9 · 10^9 = 10^18 wraps around in 32 bits and the comparison gets a random sign." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-intdiv.cpp" }, "expect": "WA", "why": "Compares a / b with integer division: every level below 1 becomes 0, so 1 / 2 and 3 / 4 look equal." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5\n1 2\n3 4\n0 7\n2 4\n5 3\n", "expected": "3 1 4 2 5\n", "explanation": "The levels are 1/2, 3/4, 0, 2/4 and 5/3. Tanker 3 has no salt, so it is first. 1/2 and 2/4 are the same level, so tanker 1 goes before tanker 4. Then 3/4, then 5/3." },
+        { "input": "3\n999999999 1000000000\n999999998 999999999\n1 1\n", "expected": "2 1 3\n", "explanation": "999999999 · 999999999 = 999999998000000001 and 999999998 · 1000000000 = 999999998000000000, so tanker 2 is a tiny bit cleaner than tanker 1. As doubles the 2 levels are the same number, 0.999999999, so a double compare would print 1 2 3." },
+        { "input": "3\n1000000000 999999999\n1000000000 1000000000\n0 1000000000\n", "expected": "3 2 1\n", "explanation": "Tanker 3 has level 0 and tanker 2 has level exactly 1. Tanker 1 has a level just above 1. The cross products reach 10^18, far past a 32-bit int." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0 1\n", "note": "one tanker, no salt" },
+        { "input": "2\n1 1\n1 1\n", "note": "two equal tankers: order by number" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n1000000000 1\n0 1000000000\n1 1000000000\n1000000000 1000000000\n", "note": "largest and smallest a and b: levels 10^9, 0, 10^-9 and 1" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, "tiny"], [102, 45000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n0 5\n0 1\n0 1000000000\n0 7\n", "note": "every level is 0: the order is by number" },
+        { "input": "4\n6 9\n2 3\n4 6\n200000000 300000000\n", "note": "4 ways to write 2/3" },
+        { "input": "3\n3 4\n1 2\n1 3\n", "note": "all below 1: integer division makes them equal" },
+        { "input": "3\n999999998 999999999\n999999999 1000000000\n999999997 999999998\n", "note": "neighbours k / (k + 1) near 1: equal as doubles" },
+        { "input": "3\n1000000000 999999999\n999999999 999999998\n1 1\n", "note": "levels just above 1, close together" },
+        { "input": "4\n7 1\n7 2\n7 3\n7 4\n", "note": "same a, bigger b means a lower level" },
+        { "input": "3\n1000000000 3\n999999999 3\n1000000000 2\n", "note": "big levels, a · d near 3 · 10^9 passes int" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "small"], [3, 10, "small"], [4, 12, "small"], [5, 7, "small"], [6, 15, "small"], [7, 20, "small"], [8, 9, "small"], [9, 30, "small"], [10, 6, "equal"], [11, 25, "close"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 45000, "random"], [202, 45000, "equal"], [203, 45000, "big"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 45000, "close"], [302, 45000, "big"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n9 9\n8 8\n7 7\n6 6\n5 5\n", "note": "every level is 1: the output is 1 2 3 4 5" },
+        { "input": "5\n5 1\n4 1\n3 1\n2 1\n1 1\n", "note": "levels in falling order: the output is reversed" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Keep a, b and the tanker number together in 1 small type. The output needs the number, and the sort needs a and b.",
+    "To compare a / b with c / d you don't need to divide. Both b and d are positive, so multiply both sides by b · d: a / b < c / d exactly when a · d < c · b.",
+    "a · d can reach 10^18. Do the multiplication in long long / long, not int, and don't use double: 2 different levels can differ by only 10^-18. When a · d = c · b, the smaller tanker number goes first."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "For each tanker, count how many tankers must come before it by comparing every pair with cross products. That count is its place on the ladder. Correct, but about 10^10 comparisons for 10^5 tankers." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "Store each tanker as one Frac object (a, b, number) with an operator< or compareTo that compares a · d with c · b in 64-bit and breaks ties by the number, then call the library sort." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "ladder-dry-run",
+      "kind": "dry-run",
+      "alt": "4 tankers with levels 3/5, 1/2, 2/3 and 2/4. The sort compares pairs by cross products, for example 1 · 5 = 5 against 3 · 2 = 6. Tankers 2 and 4 tie at 4 and 4, so tanker 2 goes first. The ladder is 2 4 1 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "4\n3 5\n1 2\n2 3\n2 4\n" },
+        "watch": ["i", "j", "left", "right", "A", "B", "out"],
+        "steps": {
+          "cross": { "caption": "Tanker {i + 1} ({A[i]}/{B[i]}) against tanker {j + 1} ({A[j]}/{B[j]}): {A[i]} · {B[j]} = {left} and {A[j]} · {B[i]} = {right}.", "focus": { "layer": "vars", "at": "left" } },
+          "tie": { "caption": "{left} = {right}: the 2 levels are equal, so the smaller tanker number goes first.", "focus": { "layer": "vars", "at": "right" } },
+          "emit": { "caption": "Next on the ladder: tanker {out[-1]}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "The ladder is {join($out)}." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (salt)", "value": "A", "index_base": 1 },
+          { "id": "b", "layer": "array", "label": "b (litres)", "value": "B", "index_base": 1 },
+          { "id": "vars", "layer": "vars", "names": ["i", "j", "left", "right"] },
+          { "id": "out", "layer": "array", "label": "ladder so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sort n fractions a / b (0 ≤ a ≤ 10^9, 1 ≤ b ≤ 10^9) by value, ties by index: the compare rule, the type, and the 2 traps?",
+    "back": "a / b < c / d ⇔ a · d < c · b (b, d > 0). Products reach 10^18: long long / long. A Frac type with operator< / compareTo, then the library sort, O(n log n). Traps: double rounds levels 10^-18 apart to the same number; int products wrap."
+  },
+  "related": ["edge-list-sort", "clock-time-sort"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Namak ki seedhi",
+      "statement": "Jodhpur ka water board un tankers ko test karta hai jo purane shehar me paani laate hain. Tanker `i` ne `b` litre paani laaya jisme `a` milligram namak tha, to uska salt level fraction a / b milligram per litre hai. `a = 0` wale tanker me bilkul namak nahi tha.\n\nInspector Mehra tankers ki ek seedhi chahte hain, sabse saaf se sabse namkeen tak: kam salt level pehle aata hai, aur bilkul same salt level wale tankers apne number ke order me jaate hain. **Tanker numbers isi order me print karo.**\n\nNumbers bade hain, aur 2 salt levels barabar hue bina bahut paas ho sakte hain.",
+      "input_format": "Pehli line me ek integer `n`, tankers ki ginti.\n\nLine `i + 1` (`i` 1 se `n` tak) me do integers `a` aur `b`: tanker `i` ka namak milligram me aur paani litre me.",
+      "output_format": "Ek line print karo jisme `n` numbers spaces se alag hon: tanker numbers sabse kam salt level a / b se sabse zyada tak, barabar levels me chhota number pehle.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ a ≤ 10^9`\n- `1 ≤ b ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Har b kam se kam 1 hai, isliye har salt level maujood hai aur har list ko order kiya ja sakta hai.",
+        "multiple_answers": "Barabar salt levels tanker number se order hote hain, isliye theek 1 order sahi hai.",
+        "output_when_empty": "Kam se kam 1 tanker hamesha hai, isliye line kabhi khaali nahi."
+      },
+      "hints": [
+        "a, b aur tanker number ko 1 chhote type me saath rakho. Output ko number chahiye, aur sort ko a aur b.",
+        "a / b ko c / d se compare karne ke liye bhaag dene ki zaroorat nahi. b aur d dono positive hain, to dono taraf b · d se guna karo: a / b < c / d theek tab jab a · d < c · b.",
+        "a · d 10^18 tak jaa sakta hai. Guna long long / long me karo, int me nahi, aur double mat lo: 2 alag levels me sirf 10^-18 ka farak ho sakta hai. Jab a · d = c · b ho, to chhota tanker number pehle jaata hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har tanker ke liye gino ki kitne tankers usse pehle aane chahiye, har pair ko cross products se compare karke. Wahi ginti seedhi par uski jagah hai. Sahi hai, par 10^5 tankers ke liye lagbhag 10^10 comparisons." },
+        { "name": "optimal", "summary": "Har tanker ko ek Frac object (a, b, number) me rakho jiska operator< ya compareTo 64-bit me a · d ko c · b se compare kare aur ties number se tode, phir library sort chalao." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Levels 1/2, 3/4, 0, 2/4 aur 5/3 hain. Tanker 3 me namak nahi, isliye wo pehla hai. 1/2 aur 2/4 same level hain, to tanker 1 tanker 4 se pehle jaata hai. Phir 3/4, phir 5/3." },
+            { "explanation": "999999999 · 999999999 = 999999998000000001 aur 999999998 · 1000000000 = 999999998000000000, to tanker 2 tanker 1 se zara sa saaf hai. Doubles me dono, yani 2 levels same number hain, 0.999999999, isliye double compare 1 2 3 print karta." },
+            { "explanation": "Tanker 3 ka level 0 hai aur tanker 2 ka level theek 1. Tanker 1 ka level 1 se zara upar hai. Cross products 10^18 tak jaate hain, 32-bit int se bahut aage." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "ladder-dry-run",
+          "alt": "4 tankers jinke levels 3/5, 1/2, 2/3 aur 2/4 hain. Sort pairs ko cross products se compare karta hai, jaise 1 · 5 = 5 ke against 3 · 2 = 6. Tankers 2 aur 4 4 aur 4 par barabar hain, to tanker 2 pehle jaata hai. Seedhi 2 4 1 3 hai.",
+          "data": {
+            "steps": {
+              "cross": { "caption": "Tanker {i + 1} ({A[i]}/{B[i]}) ke against tanker {j + 1} ({A[j]}/{B[j]}): {A[i]} · {B[j]} = {left} aur {A[j]} · {B[i]} = {right}." },
+              "tie": { "caption": "{left} = {right}: dono, yani 2 levels barabar hain, to chhota tanker number pehle jaata hai." },
+              "emit": { "caption": "Seedhi par agla: tanker {out[-1]}." }
+            },
+            "end": { "caption": "Seedhi {join($out)} hai." },
+            "view": [
+              { "id": "a", "label": "a (namak)" },
+              { "id": "b", "label": "b (litre)" },
+              { "id": "out", "label": "ab tak ki seedhi" }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n fractions a / b (0 ≤ a ≤ 10^9, 1 ≤ b ≤ 10^9) ko value se sort karo, ties index se: compare rule, type, aur 2 jaal?",
+        "back": "a / b < c / d ⇔ a · d < c · b (b, d > 0). Products 10^18 tak: long long / long. operator< / compareTo wala Frac type, phir library sort, O(n log n). Jaal: double 10^-18 door ke levels ko same number bana deta hai; int products ghoom jaate hain."
+      }
+    }
+  }
+}

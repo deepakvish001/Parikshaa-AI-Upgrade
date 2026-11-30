@@ -1,0 +1,6 @@
+- **Install:** Linux `sudo apt install build-essential gdb default-jdk`; macOS `xcode-select --install`, plus `brew install gcc openjdk` for real GCC; Windows: WSL (then the Linux steps) or MSYS2 with `pacman`. Check with `g++ --version` and `javac -version`.
+- **Run:** `g++ -std=c++17 -O2 -Wall -Wextra a.cpp -o a`, then `./a < in.txt > out.txt` and `diff out.txt expected.txt`. Java: `javac Main.java`, `java Main < in.txt`.
+- **Debugger:** compile with `-g -O0`. Breakpoint, step over, step into, step out, continue; watch expressions; the call stack shows who called whom.
+- **Flags:** `-Wall -Wextra` always; `-fsanitize=address,undefined -D_GLIBCXX_DEBUG` for local checks only, since they are slow; Java `assert` runs only with `java -ea`.
+- **Submit:** copy the whole file, read stdin, write stdout, no prompts or debug prints, Java class `Main`.
+- **Traps:** a right answer under undefined behaviour proves nothing; time the `-O2` build; `>` overwrites a file.

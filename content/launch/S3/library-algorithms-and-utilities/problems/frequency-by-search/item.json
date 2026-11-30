@@ -1,0 +1,224 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "frequency-by-search",
+  "version": 1,
+  "title": "The audit of the co-op bank ledger",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["sorting", "binary-search"],
+    "patterns": ["sort-then-equal-range"],
+    "extra": ["std-equal-range", "collections-frequency-is-linear", "lower-and-upper-bound", "negative-values", "count-by-block"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Kolhapur co-op bank audit story, statement, tests, solutions and editorial; counting with a sort and 2 binary searches is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 511 }],
+  "statement": "Anil is auditing the ledger of a small co-operative bank in Kolhapur. The ledger has `n` entries in the order the clerk wrote them, each an amount in paise: a deposit is positive, a withdrawal is negative, and a correction entry can be 0. The auditor sends `q` questions, each about 2 amounts `x` and `y`: how many entries are exactly `x` or exactly `y` in total, and were there more entries of `x` than of `y`?\n\n**For every query `x y`, print the number of entries equal to `x` plus the number equal to `y`, then `YES` if `x` appears strictly more often than `y`, otherwise `NO`.**",
+  "input_format": "The first line has 2 integers `n` and `q`: the number of entries and the number of queries.\n\nThe second line has `n` integers: the amounts, in the order they were written.\n\nEach of the next `q` lines has 2 integers `x` and `y`.",
+  "output_format": "Print `q` lines. Line `j` has the total count of `x` and `y` in the ledger, a space, and `YES` if the count of `x` is greater than the count of `y`, or `NO` if it is not.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ q ≤ 10^5`\n- `-2 · 10^9 ≤ amount ≤ 2 · 10^9`\n- `-2 · 10^9 ≤ x, y ≤ 2 · 10^9`; `x` may equal `y`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "q", "type": "int", "min": 1, "max": 100000 },
+    { "name": "amount", "type": "int", "min": -2000000000, "max": 2000000000 },
+    { "name": "x", "type": "int", "min": -2000000000, "max": 2000000000 },
+    { "name": "y", "type": "int", "min": -2000000000, "max": 2000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "An amount that is not in the ledger has a count of 0; every query still has an answer.",
+    "multiple_answers": "Every line has exactly 1 correct answer. Equal counts, and x = y, print NO.",
+    "output_when_empty": "There is always at least 1 query, so the output has at least 1 line."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-frequency.java" }, "expect": "TLE", "why": "Collections.frequency is correct but walks the whole list on every call: 2 calls per query on 2 · 10^5 entries and 8 · 10^4 queries are 3.2 · 10^10 comparisons of boxed Integers (over 10 s measured)." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-count.cpp" }, "expect": "TLE", "why": "std::count is a loop over all n entries, so 2 calls per query are 3.2 · 10^10 comparisons on the anti tests (over 10 s measured)." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-unsorted-range.cpp" }, "expect": "WA", "why": "Calls equal_range on the ledger in input order: binary search needs sorted data, so on sample 1 it finds 0 copies of 500 and a block of 2 for 1000, and prints 2 NO instead of 5 YES." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "q", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "9 6\n500 -200 500 1000 -200 500 0 1000 7\n500 1000\n-200 7\n1000 500\n0 42\n42 42\n7 -200\n", "expected": "5 YES\n3 YES\n5 NO\n1 YES\n0 NO\n3 NO\n", "explanation": "500 appears 3 times, 1000 and -200 twice, 0 and 7 once, 42 never. So 500 1000 is 3 + 2 = 5 with 3 > 2, and 1000 500 is the same total with 2 > 3 false. 42 42 is 0 + 0, and a tie is NO." },
+        { "input": "4 2\n2000000000 -2000000000 2000000000 -2000000000\n2000000000 -2000000000\n-2000000000 1\n", "expected": "4 NO\n2 YES\n", "explanation": "Both extreme amounts appear twice, so the first query is a tie: 4 NO. The amount 1 is missing, so the second query is 2 + 0 with YES." },
+        { "input": "1 3\n5\n5 5\n6 5\n5 6\n", "expected": "2 NO\n1 NO\n1 YES\n", "explanation": "5 appears once. 5 5 counts it twice, and x = y is never strictly more. 6 is missing, so 6 5 is NO and 5 6 is YES." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n0\n0 0\n", "note": "1 entry, x = y" },
+        { "input": "1 1\n3\n4 3\n", "note": "1 entry, x is missing" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2 1\n-2000000000 2000000000\n2000000000 -2000000000\n", "note": "the smallest and the largest amount" },
+        { "input": "3 2\n2000000000 2000000000 2000000000\n2000000000 0\n-2000000000 2000000000\n", "note": "the largest amount 3 times" }
+      ],
+      "gen": "gen",
+      "args": [[101, 200000, 10000, "small"], [102, 10000, 100000, "small"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5 3\n4 4 4 4 4\n4 5\n5 4\n4 4\n", "note": "every entry is the same amount" },
+        { "input": "6 2\n3 1 2 3 1 2\n1 2\n3 1\n", "note": "every count is equal: ties print NO" },
+        { "input": "5 2\n-1 0 1 0 -1\n-1 1\n0 -1\n", "note": "negative, zero and positive amounts" },
+        { "input": "4 2\n9 8 7 6\n6 9\n10 5\n", "note": "the ledger is in decreasing order; both amounts of the second query are missing" },
+        { "input": "7 2\n5 1 5 2 5 3 5\n5 1\n1 5\n", "note": "the copies of 5 are spread out" },
+        { "input": "3 1\n-2000000000 -2000000000 -1999999999\n-2000000000 -1999999999\n", "note": "2 amounts next to the smallest value" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 4, "small"], [2, 8, 6, "small"], [3, 10, 10, "few"], [4, 12, 8, "small"], [5, 15, 15, "random"], [6, 20, 12, "sorted"], [7, 25, 20, "small"], [8, 30, 25, "few"], [9, 35, 30, "extreme"], [10, 40, 40, "small"], [11, 50, 40, "random"], [12, 60, 50, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 50000, 15000, "random"], [202, 50000, 15000, "sorted"], [203, 50000, 15000, "extreme"], [204, 60000, 12000, "few"], [205, 200000, 50000, "small"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, 80000, "anti"], [302, 200000, 80000, "anti"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2 2\n1 2\n3 4\n5 6\n", "note": "every amount asked about is missing: every line is 0 NO" },
+        { "input": "3 2\n7 7 7\n7 8\n7 0\n", "note": "every line is YES" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Counting x by looking at every entry is O(n). How many queries are there, and how often would you look at the same entries again?",
+    "Sort the ledger once. Where do all the copies of x stand now, and how can you find where that block starts and ends?",
+    "C++: equal_range(b, e, x) returns the block as 2 iterators, and the count is their difference. Java has no equal_range: after Arrays.sort, write lowerBound (first a[i] >= x) and upperBound (first a[i] > x). A tie prints NO."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · q)", "space": "O(n)", "summary": "Count x and y by comparing them with every entry (std::count, Collections.frequency). Correct, but about 3.2 · 10^10 comparisons on the anti tests." },
+    { "name": "optimal", "time": "O((n + q) log n)", "space": "O(n)", "summary": "Sort once; the count of x is the length of its block, upper_bound - lower_bound, which equal_range gives in 1 call in C++ and 2 short loops give in Java. A hash map of counts also works." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "ledger-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1. The ledger is sorted into -200 -200 0 7 500 500 500 1000 1000, and each query reads 2 block lengths: 500 and 1000 give 3 and 2, -200 and 7 give 2 and 1, 0 and 42 give 1 and 0.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "x", "y", "cx", "cy", "out"],
+        "steps": {
+          "sort": { "caption": "After 1 sort the copies of every amount stand together: {a}.", "focus": { "layer": "a", "at": "0" } },
+          "ask": { "caption": "Query {x} {y}: the block of {x} has {cx} entries and the block of {y} has {cy}, so the line is {out[-1]}.", "focus": { "layer": "printed", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {len(out)} lines, 1 for each query." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["x", "y", "cx", "cy"] },
+          { "id": "a", "layer": "array", "label": "the ledger after sorting", "value": "a" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Unsorted values and many queries \"how many times does x appear?\". Which library calls, and which ones are traps?",
+    "back": "Sort once; count(x) = upper_bound(x) - lower_bound(x), which is equal_range(b, e, x) in C++ (hi - lo) and 2 hand-written bounds after Arrays.sort in Java. std::count and Collections.frequency are O(n) per call, and binary search on unsorted data gives wrong answers. O((n + q) log n)."
+  },
+  "related": ["dedupe-sorted-list", "target-day-prefix"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Co-op bank ke ledger ka audit",
+      "statement": "Anil Kolhapur ke ek chhote co-operative bank ke ledger ka audit kar raha hai. Ledger me `n` entries hain us order me jisme clerk ne likhi, har ek paise me ek amount: deposit positive hai, withdrawal negative, aur correction entry 0 ho sakti hai. Auditor `q` sawaal bhejta hai, har ek 2 amounts `x` aur `y` ke baare me: kul kitni entries theek `x` ya theek `y` hain, aur kya `x` ki entries `y` se zyada thi?\n\n**Har query `x y` ke liye `x` ke barabar entries ki ginti plus `y` ke barabar entries ki ginti print karo, phir `YES` agar `x` `y` se sakht roop se zyada baar aata hai, warna `NO`.**",
+      "input_format": "Pehli line me 2 integers `n` aur `q`: entries ki ginti aur queries ki ginti.\n\nDoosri line me `n` integers: amounts, jis order me likhe gaye.\n\nAgli `q` lines me se har ek me 2 integers `x` aur `y`.",
+      "output_format": "`q` lines print karo. Line `j` me ledger me `x` aur `y` ki kul ginti, ek space, aur `YES` agar `x` ki ginti `y` ki ginti se badi hai, ya `NO` agar nahi.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ q ≤ 10^5`\n- `-2 · 10^9 ≤ amount ≤ 2 · 10^9`\n- `-2 · 10^9 ≤ x, y ≤ 2 · 10^9`; `x` `y` ke barabar ho sakta hai",
+      "statement_rules": {
+        "no_answer": "Jo amount ledger me nahi, uski ginti 0 hai; har query ka phir bhi jawab hai.",
+        "multiple_answers": "Har line ka theek 1 sahi jawab hai. Barabar ginatiyaan, aur x = y, NO print karte hain.",
+        "output_when_empty": "Hamesha kam se kam 1 query hai, isliye output me kam se kam 1 line hai."
+      },
+      "hints": [
+        "Har entry dekh kar x ginna O(n) hai. Kitni queries hain, aur tum same entries kitni baar dobara dekhoge?",
+        "Ledger ek baar sort karo. Ab x ki saari copies kahan khadi hain, aur wo block kahan shuru aur khatam hota hai ye kaise dhoondhoge?",
+        "C++: equal_range(b, e, x) block ko 2 iterators ki tarah deta hai, aur ginti unka antar hai. Java me equal_range nahi: Arrays.sort ke baad lowerBound (pehla a[i] >= x) aur upperBound (pehla a[i] > x) likho. Tie NO print karta hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "x aur y ko har entry se compare karke gino (std::count, Collections.frequency). Sahi hai, par anti tests par lagbhag 3.2 · 10^10 comparisons." },
+        { "name": "optimal", "summary": "Ek baar sort; x ki ginti uske block ki lambaai hai, upper_bound - lower_bound, jo C++ me equal_range 1 call me deta hai aur Java me 2 chhote loops dete hain. Counts ka hash map bhi kaam karta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "500 3 baar aata hai, 1000 aur -200 do baar, 0 aur 7 ek baar, 42 kabhi nahi. To 500 1000 3 + 2 = 5 hai 3 > 2 ke saath, aur 1000 500 same total hai jahan 2 > 3 galat hai. 42 42 0 + 0 hai, aur tie NO hai." },
+            { "explanation": "Dono extreme amounts do baar aate hain, isliye pehli query tie hai: 4 NO. Amount 1 gayab hai, isliye doosri query 2 + 0 hai YES ke saath." },
+            { "explanation": "5 ek baar aata hai. 5 5 use do baar ginta hai, aur x = y kabhi sakht roop se zyada nahi. 6 gayab hai, isliye 6 5 NO hai aur 5 6 YES." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "ledger-dry-run",
+          "alt": "Sample 1. Ledger sort hokar -200 -200 0 7 500 500 500 1000 1000 banta hai, aur har query 2 block lambaaiyaan padhti hai: 500 aur 1000 3 aur 2 dete hain, -200 aur 7 2 aur 1, 0 aur 42 1 aur 0.",
+          "data": {
+            "steps": {
+              "sort": { "caption": "1 sort ke baad har amount ki copies saath khadi hain: {a}." },
+              "ask": { "caption": "Query {x} {y}: {x} ke block me {cx} entries hain aur {y} ke block me {cy}, isliye line {out[-1]} hai." }
+            },
+            "end": { "caption": "{len(out)} lines print huin, har query ki 1." },
+            "view": [
+              { "id": "a", "label": "sort ke baad ledger" }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Bina sort ki values aur bahut si queries \"x kitni baar aata hai?\". Kaunsi library calls, aur kaunsi jaal hain?",
+        "back": "Ek baar sort; count(x) = upper_bound(x) - lower_bound(x), jo C++ me equal_range(b, e, x) (hi - lo) hai aur Java me Arrays.sort ke baad haath se likhe 2 bounds. std::count aur Collections.frequency har call par O(n) hain, aur unsorted data par binary search galat jawab deti hai. O((n + q) log n)."
+      }
+    }
+  }
+}
