@@ -1,0 +1,8 @@
+- **Shabd:** subarray bina gap ka block hai, n(n+1)/2. Subsequence kram rakhta hai aur gap allow karta hai, 2^n − 1. Subset kram nahi dekhta, 2^n − 1.
+- **Cost:** brute O(n^3), chalta jod O(n^2), Kadane O(n) time aur O(1) memory.
+- **Kadane:** `cur = (cur < 0) ? x : cur + x`, phir `best = max(best, cur)`. Naya shuru sirf tab karo jab purani run negative ho.
+- **Kyun chalta hai:** har block kahin khatam hota hai, aur cur(i) = max(a[i], cur(i-1) + a[i]) `i` par khatam hone wala best block hai.
+- **Indexes:** naye start par `start = i`; jab `best` behtar ho to `bestL = start`, `bestR = i`. `>` pehle khatam hone wala block rakhta hai; 0 par jodna sabse jaldi wala start rakhta hai.
+- **Sab negative:** jawab sabse bada element hai, 0 nahi. `best` ko `LLONG_MIN` / `Long.MIN_VALUE` se, ya `a[0]` se shuru karo.
+- **Variants:** circular `max(plainBest, total - worstBlock)` sab-negative guard ke saath; product `hi` aur `lo` ke saath, negative par swap; kam se kam `k` prefix sums aur chalte minimum ke saath.
+- **C++ / Java:** `long long` / `long` jod, `max(0LL, cur)`, `Math.max` chains.

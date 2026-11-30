@@ -1,0 +1,673 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "stair-climb-effort",
+  "version": 1,
+  "title": "Aaji's temple steps",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "arrays",
+      "prefix-sums"
+    ],
+    "patterns": [
+      "prefix-of-differences",
+      "range-sum-query"
+    ],
+    "extra": [
+      "off-by-one",
+      "absolute-value",
+      "64-bit",
+      "gaps-vs-items"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own temple path story, statement, numbers, tests, solutions and editorial; prefix sums over neighbour differences are a common idea, the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Array techniques",
+      "position": 9
+    }
+  ],
+  "statement": "The path from the bus stand to the Devi temple on the hill has `n` stone steps, numbered `1` to `n` along the path. Step `i` is at height `h[i]` centimetres. The path is old: it goes up, down and sometimes stays level.\n\nAaji walks the path for darshan. Moving between 2 neighbouring steps `i` and `i + 1` costs her `|h[i + 1] - h[i]|` units of effort. Going down a step is as hard on her knees as going up, so a walk costs the same in both directions.\n\nThe family asks `q` questions. Each question gives 2 steps `l` and `r`. **For each question, print the effort of walking from step `l` to step `r`** along the path, passing every step in between. If `l = r`, the effort is 0. `l` can be larger than `r`: then she walks back along the path, and the effort is the same as from `r` to `l`.",
+  "input_format": "The first line has 2 integers `n` and `q`.\n\nThe second line has `n` integers `h[1] h[2] ... h[n]`, the heights of the steps.\n\nEach of the next `q` lines has 2 integers `l` and `r`.",
+  "output_format": "Print `q` lines. Line `j` has 1 integer: the effort for question `j`.",
+  "constraints": "- `1 ≤ n ≤ 3 · 10^4`\n- `1 ≤ q ≤ 3 · 10^4`\n- `0 ≤ h[i] ≤ 10^9`\n- `1 ≤ l, r ≤ n`\n- An effort can reach about `3 · 10^13`; use a 64-bit type.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "h[i]",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When l = r no gap is crossed, so the effort is 0. With n = 1 every question is 1 1 and every answer is 0.",
+    "no_answer": "Every question has an answer, because the path connects every pair of steps.",
+    "multiple_answers": "Each effort is a fixed number, so the output is unique."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-extra.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses pre[r] - pre[l - 1] as if steps were gaps, so it adds the gap after step r, gives a non-zero answer for l = r, and reads the empty pre[n] when r = n."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-abs.py"
+      },
+      "expect": "WA",
+      "why": "Adds h[i + 1] - h[i] without abs, so going down counts as negative effort and the answer collapses to h[r] - h[l]."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-prefix.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the prefix sums in an int, which wraps around once 3 gaps of 10^9 are added."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-swap.py"
+      },
+      "expect": "WA",
+      "why": "Assumes l ≤ r, so a walk back down the path (l > r) prints a negative effort."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "q",
+        "maxv",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 3\n10 40 25 25 60 30\n1 6\n2 5\n5 3\n",
+          "expected": "110\n50\n35\n",
+          "explanation": "The gaps cost 30, 15, 0, 35 and 30. Steps 1 to 6 cross all 5 gaps: 110. Steps 2 to 5 cross gaps 2, 3 and 4: 15 + 0 + 35 = 50. Steps 5 to 3 go back down the path over gaps 3 and 4: 0 + 35 = 35."
+        },
+        {
+          "input": "3 2\n5 9 2\n2 2\n1 3\n",
+          "expected": "0\n11\n",
+          "explanation": "From step 2 to step 2 she does not move, so the effort is 0. From step 1 to step 3 she climbs 4 and then goes down 7: 4 + 7 = 11, not 9 - 5 or 2 - 5."
+        },
+        {
+          "input": "4 2\n0 1000000000 0 1000000000\n1 4\n4 2\n",
+          "expected": "3000000000\n2000000000\n",
+          "explanation": "Every gap costs 10^9. Steps 1 to 4 cross 3 gaps: 3000000000, which does not fit in a 32-bit int. Steps 4 to 2 cross 2 gaps: 2000000000."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n7\n1 1\n",
+          "note": "1 step, she does not move"
+        },
+        {
+          "input": "2 2\n3 8\n1 2\n2 1\n",
+          "note": "2 steps, both directions"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1000000000\n1 1\n",
+          "note": "the highest step alone"
+        },
+        {
+          "input": "2 1\n0 1000000000\n2 1\n",
+          "note": "the largest single gap, walked down"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          30000,
+          30000,
+          1000000000,
+          "zigzag"
+        ],
+        [
+          102,
+          30000,
+          30000,
+          1000000000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n7 7 7 7\n1 4\n4 1\n2 3\n",
+          "note": "a level path: every answer is 0"
+        },
+        {
+          "input": "5 2\n1 3 6 10 15\n1 5\n2 4\n",
+          "note": "only up"
+        },
+        {
+          "input": "5 2\n50 40 30 20 10\n5 1\n1 5\n",
+          "note": "only down, both directions"
+        },
+        {
+          "input": "5 4\n3 9 4 8 1\n1 1\n5 5\n3 3\n2 2\n",
+          "note": "every question has l = r, including the last step"
+        },
+        {
+          "input": "6 3\n2 8 3 9 1 7\n6 1\n1 6\n4 6\n",
+          "note": "questions that reach the last step"
+        },
+        {
+          "input": "5 4\n4 1 5 2 6\n1 2\n2 3\n4 3\n5 4\n",
+          "note": "neighbouring steps only"
+        },
+        {
+          "input": "2 2\n1000000000 0\n1 2\n2 1\n",
+          "note": "1 big step down"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          5,
+          10,
+          "small"
+        ],
+        [
+          2,
+          5,
+          8,
+          10,
+          "small"
+        ],
+        [
+          3,
+          8,
+          10,
+          100,
+          "random"
+        ],
+        [
+          4,
+          10,
+          12,
+          1000,
+          "up"
+        ],
+        [
+          5,
+          12,
+          15,
+          1000,
+          "down"
+        ],
+        [
+          6,
+          15,
+          20,
+          5,
+          "flat"
+        ],
+        [
+          7,
+          20,
+          30,
+          1000000000,
+          "zigzag"
+        ],
+        [
+          8,
+          40,
+          40,
+          1000000000,
+          "random"
+        ],
+        [
+          9,
+          80,
+          60,
+          50,
+          "small"
+        ],
+        [
+          10,
+          150,
+          100,
+          1000000,
+          "random"
+        ],
+        [
+          11,
+          300,
+          200,
+          1000000000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          30000,
+          30000,
+          1000000000,
+          "random"
+        ],
+        [
+          202,
+          30000,
+          30000,
+          1000000,
+          "up"
+        ],
+        [
+          203,
+          30000,
+          30000,
+          10,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          30000,
+          30000,
+          1000000000,
+          "zigzag"
+        ],
+        [
+          302,
+          30000,
+          30000,
+          1000000000,
+          "down"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n5 5 5\n1 3\n3 1\n2 2\n",
+          "note": "every answer is 0"
+        },
+        {
+          "input": "5 1\n0 1000000000 0 1000000000 0\n5 1\n",
+          "note": "4 gaps of 10^9 walked down: 4000000000"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The effort is a sum, but not of the heights. What exactly is added when Aaji moves from 1 step to the next?",
+    "Make a new list of gaps: gap i = |h[i + 1] - h[i]| sits between step i and step i + 1, for i = 1..n - 1. A walk from step l to step r (l ≤ r) adds the gaps l to r - 1. That is a range sum over the gap list.",
+    "With pre[0] = 0 and pre[i] = pre[i - 1] + gap i, the answer is pre[r - 1] - pre[l - 1] after swapping so that l ≤ r. Check it with l = r (must be 0) and with r = n. Use 64-bit sums."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "For each question, walk from step l to step r and add every gap. Correct, but up to about 9 · 10^8 additions when n = q = 3 · 10^4."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "Turn the heights into gaps |h[i + 1] - h[i]|, build prefix sums over the gaps once, and answer each question with pre[r - 1] - pre[l - 1] after putting l ≤ r."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "steps-dry-run",
+      "kind": "dry-run",
+      "alt": "The heights are 10 40 25 25 60 30. The gaps cost 30, 15, 0, 35 and 30, and the prefix sums over the gaps are 0, 30, 45, 45, 80, 110. Steps 1 to 6 give 110 - 0 = 110, steps 2 to 5 give 80 - 30 = 50, and steps 5 to 3 are swapped to 3 to 5 and give 80 - 45 = 35.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "h",
+          "pre",
+          "i",
+          "gap",
+          "l",
+          "r",
+          "effort"
+        ],
+        "steps": {
+          "gap": {
+            "caption": "Gap {i} between steps {i} and {i + 1}: |{h[i + 1]} - {h[i]}| = {gap}, so pre[{i}] = {pre[i]}.",
+            "focus": {
+              "layer": "pre",
+              "at": "i"
+            }
+          },
+          "swap": {
+            "caption": "This walk goes back down the path. It costs the same, so we swap to l = {l}, r = {r}."
+          },
+          "query": {
+            "caption": "Steps {l} to {r} cross gaps {l} to {r - 1}: pre[{r - 1}] - pre[{l - 1}] = {pre[r - 1]} - {pre[l - 1]} = {effort}.",
+            "focus": {
+              "layer": "pre",
+              "at": "r - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}, 1 effort per question."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "gap",
+              "l",
+              "r",
+              "effort"
+            ]
+          },
+          {
+            "id": "h",
+            "layer": "array",
+            "label": "heights h[1..n] (box 0 unused)",
+            "value": "h"
+          },
+          {
+            "id": "pre",
+            "layer": "array",
+            "label": "pre[i] = gaps 1..i",
+            "value": "pre"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Effort from step l to step r = sum of |h[i + 1] - h[i]| over the steps passed, in both directions: what do you put prefix sums over, and what is the exact formula?",
+    "back": "Prefix over the n - 1 gaps, not the heights: gap i = |h[i + 1] - h[i]|, pre[0] = 0, pre[i] = pre[i - 1] + gap i. Swap so l ≤ r; answer pre[r - 1] - pre[l - 1] (gaps l..r - 1; 0 when l = r). O(n + q), 64-bit. Traps: pre[r] (1 gap too many), no abs, int, no swap."
+  },
+  "related": [
+    "rainfall-range-totals",
+    "over-runs-zero-based",
+    "xor-range-locks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aaji ki mandir wali seedhiyan",
+      "statement": "Bus stand se pahaadi par Devi mandir tak ke raaste me `n` patthar ki seedhiyan hain, raaste ke saath `1` se `n` tak numbered. Seedhi `i` `h[i]` centimetre ki oonchai par hai. Raasta purana hai: wo upar jaata hai, neeche aata hai aur kabhi-kabhi seedha rehta hai.\n\nAaji darshan ke liye raasta chalti hain. 2 padosi seedhiyon `i` aur `i + 1` ke beech jaane me unhe `|h[i + 1] - h[i]|` units mehnat lagti hai. Ek seedhi neeche utarna unke ghutno par utna hi bhaari hai jitna chadhna, to ek walk dono dishaon me same lagti hai.\n\nParivaar `q` sawaal poochta hai. Har sawaal 2 seedhiyan `l` aur `r` deta hai. **Har sawaal ke liye seedhi `l` se seedhi `r` tak chalne ki mehnat print karo**, raaste ke saath, beech ki har seedhi se guzarte hue. Agar `l = r`, to mehnat 0 hai. `l` `r` se bada ho sakta hai: tab wo raaste par wapas chalti hain, aur mehnat utni hi hai jitni `r` se `l` tak.",
+      "input_format": "Pehli line me 2 integers `n` aur `q`.\n\nDoosri line me `n` integers `h[1] h[2] ... h[n]`, seedhiyon ki oonchaiyan.\n\nAgli `q` lines me se har ek me 2 integers `l` aur `r` hain.",
+      "output_format": "`q` lines print karo. Line `j` me 1 integer: sawaal `j` ki mehnat.",
+      "constraints": "- `1 ≤ n ≤ 3 · 10^4`\n- `1 ≤ q ≤ 3 · 10^4`\n- `0 ≤ h[i] ≤ 10^9`\n- `1 ≤ l, r ≤ n`\n- Ek mehnat lagbhag `3 · 10^13` tak pahunch sakti hai; 64-bit type use karo.",
+      "statement_rules": {
+        "output_when_empty": "Jab l = r, koi gap paar nahi hota, to mehnat 0 hai. n = 1 ke saath har sawaal 1 1 hai aur har jawab 0.",
+        "no_answer": "Har sawaal ka jawab hai, kyunki raasta har jodi seedhiyon ko jodta hai.",
+        "multiple_answers": "Har mehnat ek tay number hai, isliye output unique hai."
+      },
+      "hints": [
+        "Mehnat ek jod hai, par oonchaiyon ka nahi. Jab Aaji 1 seedhi se agli par jaati hain, to theek kya judta hai?",
+        "Gaps ki nayi list banao: gap i = |h[i + 1] - h[i]| seedhi i aur seedhi i + 1 ke beech hai, i = 1..n - 1 ke liye. Seedhi l se seedhi r (l ≤ r) ki walk gaps l se r - 1 jodti hai. Ye gap list par ek range sum hai.",
+        "pre[0] = 0 aur pre[i] = pre[i - 1] + gap i ke saath, l ≤ r karne ke liye swap ke baad jawab pre[r - 1] - pre[l - 1] hai. Ise l = r (0 hona chahiye) aur r = n se check karo. 64-bit sums use karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye seedhi l se seedhi r tak chalo aur har gap jodo. Sahi hai, par n = q = 3 · 10^4 par lagbhag 9 · 10^8 jod tak."
+        },
+        {
+          "name": "optimal",
+          "summary": "Oonchaiyon ko gaps |h[i + 1] - h[i]| me badlo, gaps par prefix sums ek baar banao, aur l ≤ r karke har sawaal ka jawab pre[r - 1] - pre[l - 1] se do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Gaps ki keemat 30, 15, 0, 35 aur 30 hai. Seedhi 1 se 6 saare 5 gaps paar karti hai: 110. Seedhi 2 se 5 gaps 2, 3 aur 4 paar karti hai: 15 + 0 + 35 = 50. Seedhi 5 se 3 raaste par wapas gaps 3 aur 4 ke upar se jaati hai: 0 + 35 = 35."
+            },
+            {
+              "explanation": "Seedhi 2 se seedhi 2 tak wo hilti nahi, to mehnat 0 hai. Seedhi 1 se seedhi 3 tak wo 4 chadhti hain aur phir 7 utarti hain: 4 + 7 = 11, na ki 9 - 5 ya 2 - 5."
+            },
+            {
+              "explanation": "Har gap ki keemat 10^9 hai. Seedhi 1 se 4 3 gaps paar karti hai: 3000000000, jo 32-bit int me nahi aata. Seedhi 4 se 2 2 gaps paar karti hai: 2000000000."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "steps-dry-run",
+          "alt": "Oonchaiyan 10 40 25 25 60 30 hain. Gaps ki keemat 30, 15, 0, 35 aur 30 hai, aur gaps par prefix sums 0, 30, 45, 45, 80, 110 hain. Seedhi 1 se 6 110 - 0 = 110 deti hai, seedhi 2 se 5 80 - 30 = 50, aur seedhi 5 se 3 swap hokar 3 se 5 banti hai aur 80 - 45 = 35 deti hai.",
+          "data": {
+            "steps": {
+              "gap": {
+                "caption": "Seedhi {i} aur {i + 1} ke beech gap {i}: |{h[i + 1]} - {h[i]}| = {gap}, to pre[{i}] = {pre[i]}."
+              },
+              "swap": {
+                "caption": "Ye walk raaste par wapas neeche jaati hai. Keemat same hai, to swap karke l = {l}, r = {r}."
+              },
+              "query": {
+                "caption": "Seedhi {l} se {r} gaps {l} se {r - 1} paar karti hai: pre[{r - 1}] - pre[{l - 1}] = {pre[r - 1]} - {pre[l - 1]} = {effort}."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua, har sawaal ki 1 mehnat."
+            },
+            "view": [
+              {
+                "id": "h",
+                "label": "oonchaiyan h[1..n] (dabba 0 khaali)"
+              },
+              {
+                "id": "pre",
+                "label": "pre[i] = gaps 1..i"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Seedhi l se seedhi r tak mehnat = guzri seedhiyon par |h[i + 1] - h[i]| ka jod, dono dishaon me: prefix sums kis par banaoge, aur theek formula kya hai?",
+        "back": "Prefix n - 1 gaps par, oonchaiyon par nahi: gap i = |h[i + 1] - h[i]|, pre[0] = 0, pre[i] = pre[i - 1] + gap i. l ≤ r karne ke liye swap; jawab pre[r - 1] - pre[l - 1] (gaps l..r - 1; l = r par 0). O(n + q), 64-bit. Jaal: pre[r] (1 gap zyada), abs nahi, int, swap nahi."
+      }
+    }
+  }
+}

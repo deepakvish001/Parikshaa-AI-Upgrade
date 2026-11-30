@@ -1,0 +1,8 @@
+- **Words:** a subarray is a block with no gaps, n(n+1)/2 of them. A subsequence keeps order and allows gaps, 2^n − 1. A subset ignores order, 2^n − 1.
+- **Cost:** brute O(n^3), running sum O(n^2), Kadane O(n) time and O(1) memory.
+- **Kadane:** `cur = (cur < 0) ? x : cur + x`, then `best = max(best, cur)`. Start fresh only when the old run is negative.
+- **Why it works:** every block ends somewhere, and cur(i) = max(a[i], cur(i-1) + a[i]) is the best block that ends at `i`.
+- **Indexes:** `start = i` on a fresh start; `bestL = start`, `bestR = i` when `best` improves. `>` keeps the block that ends first; extending on 0 keeps the earliest start.
+- **All negative:** the answer is the biggest element, not 0. Start `best` at `LLONG_MIN` / `Long.MIN_VALUE`, or at `a[0]`.
+- **Variants:** circular `max(plainBest, total - worstBlock)` with the all-negative guard; product with `hi` and `lo`, swapped on a negative; at least `k` with prefix sums and a running minimum.
+- **C++ / Java:** `long long` / `long` sums, `max(0LL, cur)`, `Math.max` chains.

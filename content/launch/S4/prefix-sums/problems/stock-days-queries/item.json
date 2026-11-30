@@ -1,0 +1,219 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "stock-days-queries",
+  "version": 1,
+  "title": "Rent bill of the grain godown",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["prefix-sums", "arrays"], "patterns": ["range-sum-queries", "prefix-of-prefix"], "extra": ["second-order-prefix", "running-total", "64-bit", "overflow", "negative-values"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own grain godown and rent bill story, statement, tests, solutions and editorial; a prefix sum of a prefix sum is common knowledge, the days, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 16 }],
+  "statement": "Hari runs a grain godown in Nagpur that supplies kirana shops. On day `i` the stock changes by `c[i]` bags: a positive number is a delivery that came in, a negative number is bags sent out. The godown is empty before day 1, so the stock at the end of day `i` is `S[i] = c[1] + c[2] + ... + c[i]`. The stock can go below 0. That is a backlog: bags already promised to shops but not yet in the godown.\n\nThe owner of the building bills Hari in **stock-days**. For the days from `l` to `r`, the stock-days are `S[l] + S[l + 1] + ... + S[r]`: the stock at the end of each of those days, added up. A backlog day adds its negative stock. Hari has `q` questions. **For each question, print the stock-days of the days `l` to `r`.**",
+  "input_format": "The first line has 2 integers `n` and `q`, the number of days and the number of questions.\n\nThe second line has `n` integers `c[1] c[2] ... c[n]`, the stock change of each day.\n\nEach of the next `q` lines has 2 integers `l` and `r`.",
+  "output_format": "Print `q` lines. Line `k` has 1 integer: `S[l] + ... + S[r]` for question `k`. It can be 0 or negative.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ q ≤ 5 · 10^4`\n- `-10^4 ≤ c[i] ≤ 10^4`\n- `1 ≤ l ≤ r ≤ n`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "q", "type": "int", "min": 1, "max": 50000 },
+    { "name": "c[i]", "type": "int", "min": -10000, "max": 10000 },
+    { "name": "l", "type": "int", "min": 1, "max": 200000 },
+    { "name": "r", "type": "int", "min": 1, "max": 200000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every question covers at least 1 day, because l ≤ r, so every question has an answer.",
+    "multiple_answers": "Each question has exactly 1 total, so the output is unique.",
+    "output_when_empty": "If the stock is 0 at the end of every day from l to r, the stock-days are 0: print 0. A negative total is printed with its minus sign."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-one-level.py" }, "expect": "WA", "why": "Uses 1 level of prefix sums and prints c[l] + ... + c[r], the change in stock over the days, not the sum of the stock levels S[l] + ... + S[r]." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-restart-at-l.cpp" }, "expect": "WA", "why": "Counts the stock as if the godown were empty on the morning of day l, so it drops the stock carried in from days 1 to l - 1, which adds (r - l + 1) · S[l - 1]." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-overflow.java" }, "expect": "WA", "why": "Keeps the stock-days in int; totals pass 2^31 - 1 (they reach about 7 · 10^13 in the tests) and wrap around." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-walk-each-query.cpp" }, "expect": "TLE", "why": "Walks the days 1 to r again for every question: about 8 · 10^9 steps for 2 · 10^5 days and 4 · 10^4 questions." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "q", "vmode", "qmode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5 3\n3 -1 2 -5 4\n1 5\n2 4\n4 5\n", "expected": "11\n5\n2\n", "explanation": "The stock at the end of the days is S = 3, 2, 4, -1, 3. Days 1 to 5: 3 + 2 + 4 - 1 + 3 = 11. Days 2 to 4: 2 + 4 - 1 = 5. Days 4 to 5: -1 + 3 = 2; day 4 is a backlog day and adds -1." },
+        { "input": "4 3\n-2 -3 1 0\n1 1\n2 3\n1 4\n", "expected": "-2\n-9\n-15\n", "explanation": "The godown is in backlog on every day: S = -2, -5, -4, -4. Day 1 alone gives -2, days 2 to 3 give -5 - 4 = -9, and all 4 days give -15." },
+        { "input": "3 2\n5 0 0\n2 3\n1 3\n", "expected": "10\n15\n", "explanation": "5 bags arrive on day 1 and nothing changes after, so S = 5, 5, 5. Days 2 to 3 still hold 5 bags each: 10, even though the changes on those days are 0. All 3 days give 15." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n7\n1 1\n", "note": "1 day, 1 question" },
+        { "input": "1 1\n0\n1 1\n", "note": "1 day with no change: the answer is 0" },
+        { "input": "1 1\n-10000\n1 1\n", "note": "1 day at the smallest change" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, 1000, "digit", "rand"], [102, 1000, 50000, "big", "rand"], [103, 200000, 1, "pos", "full"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4 3\n0 0 0 0\n1 4\n2 3\n4 4\n", "note": "no change at all: every answer is 0" },
+        { "input": "6 3\n5 -5 5 -5 5 -5\n1 6\n2 2\n1 5\n", "note": "the stock jumps between 5 and 0" },
+        { "input": "5 2\n10 0 0 0 0\n5 5\n3 5\n", "note": "all stock comes before l: restarting at day l gives 0" },
+        { "input": "5 3\n-3 1 1 1 1\n1 5\n3 5\n2 2\n", "note": "the backlog shrinks and the stock turns positive" },
+        { "input": "3 3\n4 -2 7\n1 1\n1 1\n1 3\n", "note": "the same question twice, and l = 1 uses p2[0]" },
+        { "input": "4 1\n-1 -1 -1 -1\n1 4\n", "note": "the backlog grows every day" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, 300, "front", "tail"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 5, "digit", "rand"], [2, 8, 10, "big", "rand"], [3, 10, 10, "backlog", "first"], [4, 12, 12, "wave", "single"], [5, 20, 15, "front", "tail"], [6, 30, 30, "pos", "short"], [7, 50, 40, "big", "late"], [8, 100, 100, "digit", "rand"], [9, 200, 150, "backlog", "rand"], [10, 500, 300, "big", "full"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, 27000, "digit", "late"], [202, 200000, 34000, "pos", "late"], [203, 200000, 25000, "backlog", "late"], [204, 200000, 50000, "pos", "first"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, 40000, "pos", "full"], [302, 200000, 28000, "front", "tail"], [303, 200000, 30000, "front", "late"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 120000, 3, "max", "full"], [402, 110000, 3, "min", "full"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "First write down S[i] for every day. Each question is now a range sum, but over S, not over c.",
+    "A range sum over S is a prefix-sum job: build P2[i] = S[1] + ... + S[i]. Then the days l to r give P2[r] - P2[l - 1]. It is a prefix sum of a prefix sum.",
+    "S[i] = S[i - 1] + c[i] and P2[i] = P2[i - 1] + S[i], with S[0] = P2[0] = 0. The totals reach about 10^14 in size, so keep both arrays in long long (C++) or long (Java)."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · q)", "space": "O(n)", "summary": "For each question walk the days 1 to r with a running stock and add it up on the days l to r. Correct, but about 8 · 10^9 steps for 2 · 10^5 days and 4 · 10^4 questions." },
+    { "name": "optimal", "time": "O(n + q)", "space": "O(n)", "summary": "Build S as the prefix sum of c, then P2 as the prefix sum of S, both 64-bit. Each question is P2[r] - P2[l - 1] in O(1)." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "stock-days-dry-run",
+      "kind": "dry-run",
+      "alt": "The changes are 3, -1, 2, -5, 4. The stock becomes 3, 2, 4, -1, 3 and the stock-days so far become 3, 5, 9, 8, 11. Then the questions: days 1 to 5 give 11 - 0 = 11, days 2 to 4 give 8 - 3 = 5, and days 4 to 5 give 11 - 9 = 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["c", "i", "stock", "p2", "l", "r", "ans"],
+        "steps": {
+          "day": { "caption": "Day {i}: the change is {c[i]}, so the stock is {stock[i]}. Stock-days of days 1 to {i}: p2[{i}] = {p2[i]}.", "focus": { "layer": "p2", "at": "i" } },
+          "query": { "caption": "Days {l} to {r}: p2[{r}] - p2[{l - 1}] = {p2[r]} - {p2[l - 1]} = {ans}.", "focus": { "layer": "p2", "at": "r" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "l", "r", "ans"] },
+          { "id": "c", "layer": "array", "label": "c[i]: change on day i", "value": "c" },
+          { "id": "stock", "layer": "array", "label": "stock[i]: S[i] at the end of day i", "value": "stock" },
+          { "id": "p2", "layer": "array", "label": "p2[i]: S[1] + ... + S[i]", "value": "p2" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Daily changes c[i], stock S[i] = c[1] + ... + c[i]; many questions ask for S[l] + ... + S[r]. What do you build, what is each answer, and which type do you use?",
+    "back": "S = prefix sum of c; P2 = prefix sum of S (P2[0] = 0); answer = P2[r] - P2[l - 1] in O(1). O(n + q). 64-bit for S and P2 (about 10^14). Traps: summing c[l..r] (1 level only), restarting the stock at day l, int overflow, walking the days for every question."
+  },
+  "related": ["rainfall-range-totals", "over-runs-zero-based", "peak-score-until-day"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Anaaj godown ka kiraya bill",
+      "statement": "Hari Nagpur me ek anaaj godown chalata hai jo kirana dukaanon ko maal deta hai. Din `i` par stock `c[i]` bori badalta hai: positive number ek delivery hai jo aayi, negative number un boriyon ka hai jo bheji gayin. Din 1 se pehle godown khaali hai, to din `i` ke ant me stock `S[i] = c[1] + c[2] + ... + c[i]` hai. Stock 0 se neeche ja sakta hai. Wo backlog hai: boriyan jo dukaanon ko de dene ka vaada hai par abhi godown me nahi hain.\n\nBuilding ka maalik Hari ko **stock-days** me bill deta hai. Din `l` se `r` tak ke stock-days hain `S[l] + S[l + 1] + ... + S[r]`: un dinon me se har din ke ant ka stock, jod kar. Backlog wala din apna negative stock jodta hai. Hari ke `q` sawaal hain. **Har sawaal ke liye din `l` se `r` tak ke stock-days print karo.**",
+      "input_format": "Pehli line me 2 integers `n` aur `q`, dinon ki ginti aur sawaalon ki ginti.\n\nDoosri line me `n` integers `c[1] c[2] ... c[n]`, har din ka stock badlaav.\n\nAgli `q` lines me se har ek me 2 integers `l` aur `r`.",
+      "output_format": "`q` lines print karo. Line `k` me 1 integer: sawaal `k` ke liye `S[l] + ... + S[r]`. Ye 0 ya negative ho sakta hai.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ q ≤ 5 · 10^4`\n- `-10^4 ≤ c[i] ≤ 10^4`\n- `1 ≤ l ≤ r ≤ n`",
+      "statement_rules": {
+        "no_answer": "Har sawaal kam se kam 1 din ka hai, kyunki l ≤ r, isliye har sawaal ka jawab hai.",
+        "multiple_answers": "Har sawaal ka theek 1 total hai, isliye output unique hai.",
+        "output_when_empty": "Agar l se r tak har din ke ant me stock 0 hai, to stock-days 0 hain: 0 print karo. Negative total apne minus sign ke saath print hota hai."
+      },
+      "hints": [
+        "Pehle har din ka S[i] likho. Ab har sawaal ek range sum hai, par S par, c par nahi.",
+        "S par range sum prefix sum ka kaam hai: P2[i] = S[1] + ... + S[i] banao. Tab din l se r tak P2[r] - P2[l - 1] dete hain. Ye prefix sum ka prefix sum hai.",
+        "S[i] = S[i - 1] + c[i] aur P2[i] = P2[i - 1] + S[i], S[0] = P2[0] = 0 ke saath. Totals size me lagbhag 10^14 tak jaate hain, isliye dono arrays long long (C++) ya long (Java) me rakho."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har sawaal ke liye din 1 se r tak running stock ke saath chalo aur din l se r par use jodo. Sahi hai, par 2 · 10^5 din aur 4 · 10^4 sawaalon ke liye lagbhag 8 · 10^9 steps." },
+        { "name": "optimal", "summary": "S ko c ka prefix sum banao, phir P2 ko S ka prefix sum, dono 64-bit. Har sawaal O(1) me P2[r] - P2[l - 1] hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Dinon ke ant me stock S = 3, 2, 4, -1, 3 hai. Din 1 se 5: 3 + 2 + 4 - 1 + 3 = 11. Din 2 se 4: 2 + 4 - 1 = 5. Din 4 se 5: -1 + 3 = 2; din 4 backlog ka din hai aur -1 jodta hai." },
+            { "explanation": "Godown har din backlog me hai: S = -2, -5, -4, -4. Akela din 1 -2 deta hai, din 2 se 3 -5 - 4 = -9 dete hain, aur saare 4 din -15." },
+            { "explanation": "Din 1 par 5 boriyan aati hain aur uske baad kuch nahi badalta, to S = 5, 5, 5. Din 2 se 3 me bhi har din 5 boriyan hain: 10, jabki un dinon ke badlaav 0 hain. Saare 3 din 15 dete hain." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "stock-days-dry-run",
+          "alt": "Badlaav 3, -1, 2, -5, 4 hain. Stock 3, 2, 4, -1, 3 banta hai aur ab tak ke stock-days 3, 5, 9, 8, 11. Phir sawaal: din 1 se 5 11 - 0 = 11 dete hain, din 2 se 4 8 - 3 = 5, aur din 4 se 5 11 - 9 = 2.",
+          "data": {
+            "steps": {
+              "day": { "caption": "Din {i}: badlaav {c[i]} hai, to stock {stock[i]} hai. Din 1 se {i} ke stock-days: p2[{i}] = {p2[i]}." },
+              "query": { "caption": "Din {l} se {r}: p2[{r}] - p2[{l - 1}] = {p2[r]} - {p2[l - 1]} = {ans}." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "c", "label": "c[i]: din i ka badlaav" }, { "id": "stock", "label": "stock[i]: din i ke ant me S[i]" }, { "id": "p2", "label": "p2[i]: S[1] + ... + S[i]" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Rozana badlaav c[i], stock S[i] = c[1] + ... + c[i]; bahut se sawaal S[l] + ... + S[r] poochhte hain. Kya banaoge, har jawab kya hai, aur kaunsa type use karoge?",
+        "back": "S = c ka prefix sum; P2 = S ka prefix sum (P2[0] = 0); jawab = O(1) me P2[r] - P2[l - 1]. O(n + q). S aur P2 ke liye 64-bit (lagbhag 10^14). Jaal: c[l..r] jodna (sirf 1 level), din l par stock dobara shuru karna, int overflow, har sawaal par din chalna."
+      }
+    }
+  }
+}

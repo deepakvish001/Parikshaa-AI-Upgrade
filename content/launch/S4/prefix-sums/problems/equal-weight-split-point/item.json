@@ -1,0 +1,221 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "equal-weight-split-point",
+  "version": 1,
+  "title": "A fair split of the farm",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": { "topics": ["prefix-sums", "arrays"], "patterns": ["equilibrium-index", "prefix-and-total"], "extra": ["balance-point", "64-bit", "overflow", "first-match", "negative-values"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own farm-sharing story, statement, tests, solutions and editorial; the balance point with prefix sums is common knowledge, the plots and numbers are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 6 }],
+  "statement": "A family near Nashik owns a long strip of farm land. It is split into `n` plots in a row, numbered from 1 (the west end) to `n` (the east end). Last year plot `i` earned `a[i]` rupees. A negative `a[i]` means that plot made a loss.\n\nThe father will give one plot `i` to the village school. The elder son then gets every plot west of it, plots 1 to `i − 1`, and the younger son every plot east of it, plots `i + 1` to `n`. Plot `i` itself goes to the school, so it belongs to neither son. A son with no plots has a total of 0.\n\nThe split is **fair** when both sons' plots earned the same total. **Print the smallest `i` that gives a fair split, or `-1` if no plot does.**",
+  "input_format": "The first line has 1 integer `n`, the number of plots.\n\nThe second line has `n` integers `a[1], a[2], ..., a[n]`, the earnings of the plots.",
+  "output_format": "Print 1 integer: the smallest fair plot `i` (from 1 to `n`), or `-1` if there is none.",
+  "constraints": "- `1 ≤ n ≤ 7 · 10^4`\n- `-10^9 ≤ a[i] ≤ 10^9`\n- a total of many plots can reach `7 · 10^13` in size, beyond a 32-bit integer",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 70000 },
+    { "name": "a[i]", "type": "int", "min": -1000000000, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty side (no plots west of plot 1, no plots east of plot n) has the total 0. With n = 1, both sides are empty, so plot 1 is fair.",
+    "ties": "Several plots can be fair; print the smallest one, the one furthest west.",
+    "no_answer": "If no plot gives a fair split, print -1."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-includes-plot.py" }, "expect": "WA", "why": "Compares plots 1..i with plots i+1..n, so the school's plot i is counted on the elder son's side." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-sums.java" }, "expect": "WA", "why": "Keeps the totals in int; they pass 2^31 - 1 and wrap around, and 2 different totals can wrap to the same int and look equal." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-last-plot.cpp" }, "expect": "WA", "why": "Does not stop at the first fair plot and keeps overwriting the answer, so it prints the last fair plot instead of the first." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-recompute.cpp" }, "expect": "TLE", "why": "Adds up both sides again for every plot: n · n = 4.9 · 10^9 additions when no plot of 7 · 10^4 is fair." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode", "p"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n4 -1 2 -3 7 2\n", "expected": "5\n", "explanation": "For plot 5 the elder son gets plots 1 to 4: 4 - 1 + 2 - 3 = 2. The younger son gets plot 6: 2. Both are 2, so the split is fair. Plots 1 to 4 give 0 vs 7, 4 vs 8, 3 vs 6 and 5 vs 9, none of them fair." },
+        { "input": "4\n3 0 0 3\n", "expected": "2\n", "explanation": "Plot 2 gives 3 vs 0 + 3 = 3, a fair split. Plot 3 is fair too (3 + 0 = 3 vs 3), but we print the smallest, 2. Plot 2 itself goes to the school and is on neither side." },
+        { "input": "3\n1 2 3\n", "expected": "-1\n", "explanation": "Plot 1 gives 0 vs 5 (the elder son has no plots, so 0), plot 2 gives 1 vs 3, and plot 3 gives 3 vs 0. No plot is fair, so the answer is -1." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5\n", "note": "1 plot: both sides are empty, 0 = 0, so plot 1 is fair" },
+        { "input": "2\n4 4\n", "note": "2 plots: 0 vs 4 and 4 vs 0, no fair plot" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "6\n1000000000 1000000000 1000000000 5 -1000000000 -294967296\n", "note": "plot 4 gives 3 · 10^9 vs 3 · 10^9 - 2^32; in int both wrap to the same value; the answer is -1" }
+      ],
+      "gen": "gen",
+      "args": [[101, 70000, "late"], [102, 70000, "big"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n0 0 0 0 0\n", "note": "every plot earned 0, so plot 1 is already fair" },
+        { "input": "4\n3 -1 -2 8\n", "note": "fair only at the last plot, with an empty east side" },
+        { "input": "4\n9 2 -5 3\n", "note": "fair at plot 1: the east side adds up to 0" },
+        { "input": "5\n-2 -3 -7 -1 -4\n", "note": "every plot made a loss; fair at plot 3 with -5 on both sides" },
+        { "input": "3\n2 0 2\n", "note": "counting plot i on the west side makes plot 1 look fair; the answer is 2" },
+        { "input": "6\n1 -1 0 0 1 -1\n", "note": "plots 3 and 4 are both fair; the first is 3" },
+        { "input": "7\n1000000000 1000000000 1000000000 1000000000 1000000000 7 705032704\n", "note": "5 · 10^9 and 705032704 differ by 2^32, so int sums look equal; the answer is -1" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, "small"], [2, 5, "plant"], [3, 6, "zeros"], [4, 8, "small"], [5, 10, "plant"], [6, 12, "late"], [7, 20, "random"], [8, 30, "small"], [9, 60, "plant"], [10, 200, "big"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 70000, "random"], [202, 70000, "plant"], [203, 70000, "small"], [204, 70000, "zeros"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 70000, "none"], [302, 70000, "late"], [303, 70000, "plant", 69990]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n0 7\n", "note": "the answer is n, the largest possible" },
+        { "input": "2\n1 2\n", "note": "the answer is -1 with only 2 plots" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "For one plot i, the elder son's total is the sum of plots 1..i-1 and the younger son's is the sum of plots i+1..n. Adding them up again for every i costs O(n) each. What can you compute once?",
+    "With pre[i] = a[1] + ... + a[i] and pre[0] = 0, the west side is pre[i - 1] and the east side is pre[n] - pre[i]. Plot i itself is in neither.",
+    "Walk i from 1 to n and stop at the first i with pre[i - 1] == pre[n] - pre[i]. Keep the totals in long long / long: 7 · 10^4 plots of 10^9 pass 2^31 by far."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "For every plot add up both sides from scratch and compare. Correct, but about 4.9 · 10^9 additions when n = 7 · 10^4 and no plot is fair." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "Build the prefix sums once. For plot i compare pre[i - 1] with pre[n] - pre[i] in 64 bits and stop at the first match." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "split-dry-run",
+      "kind": "dry-run",
+      "alt": "The earnings are 4 -1 2 -3 7 2. The prefix sums are 0 4 3 5 2 9 11. Plot 1 gives 0 vs 7, plot 2 gives 4 vs 8, plot 3 gives 3 vs 6, plot 4 gives 5 vs 9, and plot 5 gives 2 vs 2, the first fair plot. The output is 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "n", "i", "pre", "left", "right", "answer"],
+        "steps": {
+          "build": { "caption": "Plot {i} earned {a[i - 1]}, so pre[{i}] = {pre[i - 1]} + {a[i - 1]} = {pre[i]}.", "focus": { "layer": "pre", "at": "i" } },
+          "check": { "caption": "Plot {i}: west = pre[{i - 1}] = {left}, east = pre[{n}] - pre[{i}] = {right}.", "focus": { "layer": "pre", "at": "i - 1" }, "compare": [{ "layer": "pre", "at": "i" }] }
+        },
+        "end": { "caption": "The first fair plot is printed: {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["n", "i", "left", "right", "answer"] },
+          { "id": "a", "layer": "array", "label": "earnings a (0-based in code)", "value": "a" },
+          { "id": "pre", "layer": "array", "label": "pre (total of plots 1..i)", "value": "pre" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "First index i where the sum of a[1..i-1] equals the sum of a[i+1..n], a[i] on neither side, values up to 10^9 in size: what do you compare, and which 3 traps wait?",
+    "back": "pre[0] = 0, pre[i] = pre[i - 1] + a[i]. Plot i is fair when pre[i - 1] == pre[n] - pre[i]; scan i = 1..n and stop at the first. O(n). Traps: counting a[i] on one side; int totals that wrap; printing the last match instead of the first."
+  },
+  "related": ["rainfall-range-totals", "lowest-wallet-start", "fair-removal-count"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Khet ka barabar batwara",
+      "statement": "Nashik ke paas ek parivaar ke paas khet ki ek lambi patti hai. Ye ek line me `n` plots me bati hai, 1 (paschim ka sira) se `n` (poorab ka sira) tak numbered. Pichhle saal plot `i` ne `a[i]` rupaye kamaaye. Negative `a[i]` ka matlab hai us plot me nuksaan hua.\n\nPita ek plot `i` gaon ke school ko denge. Phir bade bete ko uske paschim ke saare plots milte hain, plots 1 se `i − 1`, aur chhote bete ko uske poorab ke saare plots, plots `i + 1` se `n`. Plot `i` khud school ko jaata hai, to wo kisi bete ka nahi. Jis bete ke paas koi plot nahi, uska total 0 hai.\n\nBatwara **barabar** hai jab dono beton ke plots ne same total kamaaya. **Sabse chhota `i` print karo jo barabar batwara de, ya `-1` agar koi plot nahi deta.**",
+      "input_format": "Pehli line me 1 integer `n`, plots ki ginti.\n\nDoosri line me `n` integers `a[1], a[2], ..., a[n]`, plots ki kamaai.",
+      "output_format": "1 integer print karo: sabse chhota barabar plot `i` (1 se `n` tak), ya `-1` agar koi nahi.",
+      "constraints": "- `1 ≤ n ≤ 7 · 10^4`\n- `-10^9 ≤ a[i] ≤ 10^9`\n- bahut saare plots ka total `7 · 10^13` tak pahunch sakta hai, 32-bit integer se bahar",
+      "statement_rules": {
+        "output_when_empty": "Khaali side (plot 1 ke paschim me koi plot nahi, plot n ke poorab me koi plot nahi) ka total 0 hai. n = 1 par dono sides khaali hain, to plot 1 barabar hai.",
+        "ties": "Kai plots barabar ho sakte hain; sabse chhota print karo, jo sabse zyaada paschim me hai.",
+        "no_answer": "Agar koi plot barabar batwara nahi deta, to -1 print karo."
+      },
+      "hints": [
+        "Ek plot i ke liye bade bete ka total plots 1..i-1 ka jod hai aur chhote bete ka plots i+1..n ka. Har i ke liye inhe dobara jodna har baar O(n) leta hai. Ek baar kya nikaal sakte ho?",
+        "pre[i] = a[1] + ... + a[i] aur pre[0] = 0 ke saath paschim side pre[i - 1] hai aur poorab side pre[n] - pre[i]. Plot i khud kisi me nahi.",
+        "i ko 1 se n tak chalao aur pehle i par ruko jahan pre[i - 1] == pre[n] - pre[i]. Totals long long / long me rakho: 10^9 ke 7 · 10^4 plots 2^31 ko bahut peechhe chhod dete hain."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har plot ke liye dono sides shuru se jodo aur compare karo. Sahi hai, par jab n = 7 · 10^4 ho aur koi plot barabar na ho to lagbhag 4.9 · 10^9 jod." },
+        { "name": "optimal", "summary": "Ek baar prefix sums banao. Plot i ke liye pre[i - 1] ko pre[n] - pre[i] se 64 bits me compare karo aur pehle match par ruko." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Plot 5 ke liye bade bete ko plots 1 se 4 milte hain: 4 - 1 + 2 - 3 = 2. Chhote bete ko plot 6 milta hai: 2. Dono 2 hain, to batwara barabar hai. Plots 1 se 4 0 vs 7, 4 vs 8, 3 vs 6 aur 5 vs 9 dete hain, koi barabar nahi." },
+            { "explanation": "Plot 2 3 vs 0 + 3 = 3 deta hai, barabar batwara. Plot 3 bhi barabar hai (3 + 0 = 3 vs 3), par hum sabse chhota print karte hain, 2. Plot 2 khud school ko jaata hai aur kisi side me nahi." },
+            { "explanation": "Plot 1 0 vs 5 deta hai (bade bete ke paas koi plot nahi, to 0), plot 2 1 vs 3, aur plot 3 3 vs 0. Koi plot barabar nahi, to jawab -1 hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "split-dry-run",
+          "alt": "Kamaai 4 -1 2 -3 7 2 hai. Prefix sums 0 4 3 5 2 9 11 hain. Plot 1 0 vs 7 deta hai, plot 2 4 vs 8, plot 3 3 vs 6, plot 4 5 vs 9, aur plot 5 2 vs 2, pehla barabar plot. Output 5 hai.",
+          "data": {
+            "steps": {
+              "build": { "caption": "Plot {i} ne {a[i - 1]} kamaaye, to pre[{i}] = {pre[i - 1]} + {a[i - 1]} = {pre[i]}." },
+              "check": { "caption": "Plot {i}: paschim = pre[{i - 1}] = {left}, poorab = pre[{n}] - pre[{i}] = {right}." }
+            },
+            "end": { "caption": "Pehla barabar plot print hua: {join($out)}." },
+            "view": [
+              { "id": "a", "label": "kamaai a (code me 0-based)" },
+              { "id": "pre", "label": "pre (plots 1..i ka total)" }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Pehla index i jahan a[1..i-1] ka jod a[i+1..n] ke jod ke barabar ho, a[i] kisi side me nahi, values 10^9 tak badi: kya compare karte ho, aur kaunse 3 jaal hain?",
+        "back": "pre[0] = 0, pre[i] = pre[i - 1] + a[i]. Plot i barabar hai jab pre[i - 1] == pre[n] - pre[i]; i = 1..n scan karo aur pehle par ruko. O(n). Jaal: a[i] ko ek side me ginna; int totals jo wrap ho jaate hain; pehle ki jagah aakhri match print karna."
+      }
+    }
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "repeated-tape-best-sum",
+  "version": 1,
+  "title": "The best cut from the printed roll",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": { "topics": ["kadane", "arrays"], "patterns": ["maximum-subarray-sum", "repeated-array"], "extra": ["two-copies", "wrap-around", "all-negative", "64-bit", "overflow", "stretch"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own block-printing story, statement, tests, solutions and editorial; Kadane on 2 copies plus full copies is common knowledge, the roll, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 212 }],
+  "statement": "Meena runs a block-printing workshop in Sanganer, near Jaipur. Her carved wooden block prints a pattern of `n` strips side by side. Strip `i` of the pattern has a value `v[i]` in rupees: what a buyer pays for that strip, minus the cost of ink and cloth. Where the ink smudges, the value is negative. A value can also be 0.\n\nShe stamps the block `k` times in a row along a long roll of cloth. So the roll holds the pattern `k` times, one copy right after another: `v[1], ..., v[n], v[1], ..., v[n], ...`, in all `k · n` strips.\n\nA buyer will cut one **piece**: strips that stand next to each other on the roll, at least 1 strip. A piece may start in one copy and end in a later copy. The value of a piece is the sum of its strips. **Print the largest value of a piece.**",
+  "input_format": "The first line has 2 integers `n` and `k`, the number of strips in the pattern and the number of copies on the roll.\n\nThe second line has `n` integers `v[1] v[2] ... v[n]`, the values of the strips of the pattern.",
+  "output_format": "Print 1 integer: the largest value of a piece of the roll. It can be 0 or negative.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ k ≤ 10^9`\n- `-10^4 ≤ v[i] ≤ 10^4`\n- The answer can be as large as `10^18` in size; use a 64-bit type.",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "k", "type": "int", "min": 1, "max": 1000000000 },
+    { "name": "v[i]", "type": "int", "min": -10000, "max": 10000, "note": "the answer can reach 10^18 in size, so use 64 bits" }
+  ],
+  "statement_rules": {
+    "no_answer": "The roll has at least 1 strip, and every single strip is a piece, so a best piece always exists.",
+    "ties": "Several pieces can share the largest value. Print only the value, so the output is the same whichever piece you find.",
+    "output_when_empty": "A piece can never be empty: it has at least 1 strip. If every strip has a negative value, the best piece is the 1 strip with the largest value, and you print that negative number. If the best value is 0, print 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-always-add.py" }, "expect": "WA", "why": "Adds (k - 2) full copies even when 1 copy is worth 0 or less, so a negative copy total makes the printed value too small." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-k1-two-copies.py" }, "expect": "WA", "why": "Runs Kadane on 2 copies also when k = 1, so a piece may wrap from the last strip back to the first although the roll has only 1 copy." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-one-copy.cpp" }, "expect": "WA", "why": "Runs Kadane on 1 copy only and adds (k - 1) copies when a copy is worth more than 0, so it never joins the good end of one copy to the good start of the next." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-overflow.java" }, "expect": "WA", "why": "Keeps k and the copy total in int, so (k - 2) · total is an int product that wraps around once it passes 2^31 - 1." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-walk-tape.cpp" }, "expect": "TLE", "why": "Runs Kadane over the whole roll, all k · n strips: up to 10^14 steps for k = 10^9 and n = 10^5." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "k", "vmode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3 4\n2 -5 4\n", "expected": "8\n", "explanation": "The roll is 2 -5 4 2 -5 4 2 -5 4 2 -5 4. 1 copy is worth 2 - 5 + 4 = 1. The best piece starts at the first 4 and ends at the last 2: 4 + 2 - 5 + 4 + 2 - 5 + 4 + 2 = 8. It is the best piece of 2 copies, 4 + 2 = 6, plus 2 more full copies of value 1." },
+        { "input": "4 3\n3 -7 -2 4\n", "expected": "7\n", "explanation": "The roll is 3 -7 -2 4 3 -7 -2 4 3 -7 -2 4. 1 copy is worth -2, so a longer piece that takes a full copy only loses. The best piece is 4 3, the end of one copy joined to the start of the next: 7." },
+        { "input": "5 1\n4 -6 1 -2 5\n", "expected": "5\n", "explanation": "With k = 1 the roll is just 4 -6 1 -2 5. The best piece is the last strip, 5. Joining the last 5 to the first 4 would give 9, but that needs a second copy, and there is none." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n5\n", "note": "1 strip, 1 copy" },
+        { "input": "1 1\n-7\n", "note": "1 strip with a loss: the answer is -7, not 0" },
+        { "input": "1 3\n0\n", "note": "3 strips worth 0: the answer is 0" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1000000000\n10000\n", "note": "1 strip, the most copies: 10^9 · 10^4 = 10^13" },
+        { "input": "1 1000000000\n-10000\n", "note": "1 losing strip, the most copies: still just -10000" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 1000000000, "rand"], [102, 100000, 1, "rand"], [103, 100000, 2, "wrappos"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2 3\n5 -5\n", "note": "1 copy is worth exactly 0: the answer is 5" },
+        { "input": "3 2\n-1 -2 -3\n", "note": "every strip loses: the best single strip, -1" },
+        { "input": "4 5\n1 2 3 4\n", "note": "every strip positive: the whole roll, 50" },
+        { "input": "3 1\n5 -20 5\n", "note": "k = 1: the ends cannot join, the answer is 5" },
+        { "input": "3 2\n5 -20 5\n", "note": "k = 2: the end of copy 1 joins the start of copy 2, 10" },
+        { "input": "3 3\n5 -20 5\n", "note": "a copy is worth -10: adding a copy is a mistake, still 10" },
+        { "input": "1 5\n-3\n", "note": "1 losing strip repeated: -3" },
+        { "input": "3 2\n3 -1 2\n", "note": "k = 2 and a positive copy: the whole roll, 8" }
+      ],
+      "gen": "gen",
+      "args": [[11, 50, 20, "wrapneg"], [12, 40, 25, "wrappos"], [14, 30, 30, "zerosum"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 2, "digit"], [2, 5, 3, "rand"], [3, 6, 4, "wrapneg"], [4, 8, 5, "wrappos"], [5, 10, 10, "mostlyneg"], [6, 12, 6, "pos"], [7, 20, 8, "neg"], [8, 30, 20, "rand"], [9, 40, 15, "zerosum"], [10, 50, 30, "wrappos"], [13, 60, 20, "digit"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 1000000000, "rand"], [202, 100000, 999999999, "wrappos"], [203, 100000, 123456789, "mostlyneg"], [204, 100000, 2, "rand"], [205, 99999, 1000000000, "digit"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, 1000000000, "wrapneg"], [302, 100000, 1000000000, "wrappos"], [303, 100000, 1, "wrappos"], [304, 100000, 50000, "pos"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 100000, 1000000000, "max"], [402, 100000, 1000000000, "min"], [403, 100000, 1000000000, "neg"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "If k = 1 this is the plain best stretch of 1 row: Kadane. What shapes can a piece take when there are many copies?",
+    "A piece either fits inside 2 copies in a row, or it is the end of one copy, some full copies, and the start of a later copy. Full copies in the middle help only when 1 copy is worth more than 0.",
+    "Run Kadane on 2 copies (v, then v again). If k ≥ 2 and total > 0, add (k - 2) · total; if total ≤ 0, add nothing. If k = 1, run Kadane on 1 copy only. Use 64 bits: (k - 2) · total can reach 10^18."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · k)", "space": "O(n)", "summary": "Run Kadane over the whole roll, reading strip i as v[i mod n]. Correct, but up to 10^14 steps for k = 10^9 copies of 10^5 strips." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "Kadane on 1 copy when k = 1, else on 2 copies in a row. If k ≥ 2 and 1 copy is worth more than 0, add (k - 2) full copies. 64-bit for the answer." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "roll-dry-run",
+      "kind": "dry-run",
+      "alt": "The pattern is 2 -5 4 and k = 4. Kadane walks 2 copies, 2 -5 4 2 -5 4: the best piece ending at each strip is 2, -3, 4, 6, 1, 5, and the best so far grows to 6. 1 copy is worth 1, which is more than 0, so 2 more full copies are added: 6 + 2 · 1 = 8, and 8 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["v", "n", "k", "i", "cur", "best2", "total", "ans"],
+        "steps": {
+          "cell": { "caption": "Strip {i + 1} of 2 copies is v[{i % n}] = {v[i % n]}. Best piece ending here: {cur}. Best so far: {best2}.", "focus": { "layer": "v", "at": "i % n" } },
+          "repeat": { "caption": "1 copy is worth {total}, more than 0, so add {k - 2} more full copies: {best2} + {k - 2} · {total} = {ans}." }
+        },
+        "end": { "caption": "Printed {join($out)}: the largest value of a piece." },
+        "view": [
+          { "id": "v", "layer": "array", "label": "v[i]: the pattern, 1 copy", "value": "v" },
+          { "id": "vars", "layer": "vars", "names": ["i", "cur", "best2", "total", "ans"] },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A pattern v of n values repeated k times (k up to 10^9); print the best sum of consecutive cells (at least 1). What is the rule, the cost, and the traps?",
+    "back": "k = 1: Kadane on v. k ≥ 2: Kadane on v + v (2 copies), then add (k - 2) · total only if total > 0. O(n). 64-bit (up to 10^18). Traps: adding copies when total ≤ 0, Kadane on 1 copy only, 2 copies when k = 1, int overflow in (k - 2) · total, walking all k · n cells."
+  },
+  "related": ["circular-ring-best-sum", "strip-best-rectangle", "best-stretch-min-length-k"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhape hue thaan ka sabse achha tukda",
+      "statement": "Meena Jaipur ke paas Sanganer me block printing ki workshop chalati hai. Uska nakkaashi wala lakdi ka block `n` pattiyon ka ek pattern ek ke baad ek chhaapta hai. Pattern ki patti `i` ki value `v[i]` rupaye hai: khareedaar us patti ke liye jo deta hai, uss me se syaahi aur kapde ka kharcha ghata kar. Jahan syaahi phail jaati hai, value negative hai. Value 0 bhi ho sakti hai.\n\nWo kapde ke ek lambe thaan par block ko lagaatar `k` baar thapti hai. To thaan par pattern `k` baar hai, ek copy theek doosri ke baad: `v[1], ..., v[n], v[1], ..., v[n], ...`, kul `k · n` pattiyan.\n\nEk khareedaar ek **tukda** kaategi: thaan par ek doosre ke bagal wali pattiyan, kam se kam 1 patti. Tukda ek copy me shuru hokar kisi baad wali copy me khatam ho sakta hai. Tukde ki value uski pattiyon ka jod hai. **Kisi tukde ki sabse badi value print karo.**",
+      "input_format": "Pehli line me 2 integers `n` aur `k`, pattern me pattiyon ki ginti aur thaan par copies ki ginti.\n\nDoosri line me `n` integers `v[1] v[2] ... v[n]`, pattern ki pattiyon ki values.",
+      "output_format": "1 integer print karo: thaan ke kisi tukde ki sabse badi value. Ye 0 ya negative ho sakti hai.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ k ≤ 10^9`\n- `-10^4 ≤ v[i] ≤ 10^4`\n- Jawab size me `10^18` tak ja sakta hai; 64-bit type use karo.",
+      "statement_rules": {
+        "no_answer": "Thaan par kam se kam 1 patti hai, aur har akeli patti ek tukda hai, isliye sabse achha tukda hamesha milta hai.",
+        "ties": "Kai tukdon ki sabse badi value ek jaisi ho sakti hai. Sirf value print karo, to output wahi rehta hai chahe tum koi bhi tukda dhoondho.",
+        "output_when_empty": "Tukda kabhi khaali nahi ho sakta: usme kam se kam 1 patti hai. Agar har patti ki value negative hai, to sabse achha tukda sabse badi value wali 1 patti hai, aur tum wo negative number print karte ho. Agar sabse achhi value 0 hai, to 0 print karo."
+      },
+      "hints": [
+        "Agar k = 1 hai to ye 1 row ka seedha best stretch hai: Kadane. Jab kai copies hon to tukda kin shakalon ka ho sakta hai?",
+        "Tukda ya to lagaatar 2 copies ke andar aa jaata hai, ya wo ek copy ka ant, kuch poori copies, aur baad ki kisi copy ki shuruaat hai. Beech ki poori copies tabhi madad karti hain jab 1 copy ki value 0 se zyada ho.",
+        "2 copies (v, phir dobara v) par Kadane chalao. Agar k ≥ 2 aur total > 0, to (k - 2) · total jodo; agar total ≤ 0, to kuch mat jodo. Agar k = 1, to sirf 1 copy par Kadane chalao. 64 bits use karo: (k - 2) · total 10^18 tak ja sakta hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Poore thaan par Kadane chalao, patti i ko v[i mod n] padhkar. Sahi hai, par 10^5 pattiyon ki k = 10^9 copies ke liye 10^14 steps tak." },
+        { "name": "optimal", "summary": "k = 1 par 1 copy par Kadane, warna lagaatar 2 copies par. Agar k ≥ 2 aur 1 copy ki value 0 se zyada hai, to (k - 2) poori copies jodo. Jawab ke liye 64-bit." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Thaan 2 -5 4 2 -5 4 2 -5 4 2 -5 4 hai. 1 copy ki value 2 - 5 + 4 = 1 hai. Sabse achha tukda pehle 4 se shuru hokar aakhri 2 par khatam hota hai: 4 + 2 - 5 + 4 + 2 - 5 + 4 + 2 = 8. Ye 2 copies ka sabse achha tukda, 4 + 2 = 6, plus value 1 ki 2 aur poori copies hai." },
+            { "explanation": "Thaan 3 -7 -2 4 3 -7 -2 4 3 -7 -2 4 hai. 1 copy ki value -2 hai, to poori copy lene wala lamba tukda sirf nuksaan karta hai. Sabse achha tukda 4 3 hai, ek copy ka ant agli copy ki shuruaat se juda: 7." },
+            { "explanation": "k = 1 par thaan bas 4 -6 1 -2 5 hai. Sabse achha tukda aakhri patti, 5, hai. Aakhri 5 ko pehle 4 se jodna 9 deta, par uske liye doosri copy chahiye, aur wo hai hi nahi." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "roll-dry-run",
+          "alt": "Pattern 2 -5 4 hai aur k = 4. Kadane 2 copies, 2 -5 4 2 -5 4, par chalta hai: har patti par khatam hone wala sabse achha tukda 2, -3, 4, 6, 1, 5 hai, aur ab tak ka best badhkar 6 hota hai. 1 copy ki value 1 hai, jo 0 se zyada hai, to 2 aur poori copies judti hain: 6 + 2 · 1 = 8, aur 8 print hota hai.",
+          "data": {
+            "steps": {
+              "cell": { "caption": "2 copies ki patti {i + 1} v[{i % n}] = {v[i % n]} hai. Yahan khatam hone wala sabse achha tukda: {cur}. Ab tak ka best: {best2}." },
+              "repeat": { "caption": "1 copy ki value {total} hai, 0 se zyada, to {k - 2} aur poori copies jodo: {best2} + {k - 2} · {total} = {ans}." }
+            },
+            "end": { "caption": "{join($out)} print hua: kisi tukde ki sabse badi value." },
+            "view": [{ "id": "v", "label": "v[i]: pattern, 1 copy" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n values ka ek pattern v k baar dohraaya gaya (k 10^9 tak); lagaatar cells (kam se kam 1) ka sabse achha jod print karo. Niyam kya hai, kharcha kitna, aur jaal kaun se?",
+        "back": "k = 1: v par Kadane. k ≥ 2: v + v (2 copies) par Kadane, phir (k - 2) · total sirf tab jodo jab total > 0. O(n). 64-bit (10^18 tak). Jaal: total ≤ 0 par copies jodna, sirf 1 copy par Kadane, k = 1 par 2 copies, (k - 2) · total me int overflow, saari k · n cells chalna."
+      }
+    }
+  }
+}

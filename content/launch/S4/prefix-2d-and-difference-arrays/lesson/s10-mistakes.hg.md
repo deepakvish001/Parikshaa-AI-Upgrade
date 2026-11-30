@@ -1,0 +1,10 @@
+- **Chhoota hua kona.** `+ P[r1-1][c1-1]` nahi, to kona do baar hatta hai. `(1, 1)` se shuru hone wala test ise chhupa deta hai. Kinaaron se door wala rectangle test karo.
+- **`r1 - 1` ki jagah `r1`.** `P[r1][c2]` row `r1` ko bhi hata deta hai, 1D jaisa hi off-by-one. 1 × 1 rectangle ko wahi 1 cell dena chahiye.
+- **Galat build.** `P[i][j] = a[i][j] + P[i-1][j] + P[i][j-1]` overlap ko do baar ginta hai. `P[2][2]` haath se jaancho.
+- **`d[r+1] -= x` ki jagah `d[r] -= x`.** Update 1 element pehle ruk jaata hai. `l = r` wali range ise turant dikhati hai: kuch badalta hi nahi.
+- **`n + 1` size ka difference array.** `r = n` wala update `d[n+1]` me likhta hai, jo bounds ke bahar hai: C++ me chupchaap bug, Java me `ArrayIndexOutOfBoundsException`. `n + 2` use karo.
+- **2D me sirf 2 ya 3 marks.** Rectangle update ko chaaron 4 kone chahiye.
+- **`d` ko jawab samajhna.** Uski values badlaav hain, totals nahi. Pehle prefix sum lo.
+- **Mile-jule updates aur reads.** Difference array beech me har baar poore pass ke bina jawab nahi de sakta.
+- **32-bit grid.** 10^9 ke 3 cells bhi `int` paar kar jaate hain. `P` aur `d` ko `long long` / `long` me rakho.
+- **Rows aur columns ki adla-badli.** Jo grid square nahi hai us par `P[c][r]` galat value deta hai ya array se bahar chala jaata hai. Rows ke liye `i` aur columns ke liye `j`, hamesha.

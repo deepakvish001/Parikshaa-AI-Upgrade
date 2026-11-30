@@ -1,0 +1,10 @@
+- **The missing corner.** No `+ P[r1-1][c1-1]`, so the corner is taken away twice. A test that starts at `(1, 1)` hides it. Test a rectangle away from the edges.
+- **`r1` instead of `r1 - 1`.** `P[r1][c2]` removes row `r1` too, the same off-by-one as in 1D. A 1 × 1 rectangle must give that 1 cell.
+- **A wrong build.** `P[i][j] = a[i][j] + P[i-1][j] + P[i][j-1]` counts the overlap twice. Check `P[2][2]` by hand.
+- **`d[r] -= x` instead of `d[r+1] -= x`.** The update stops 1 element too early. A range with `l = r` shows it at once: nothing changes.
+- **A difference array of size `n + 1`.** An update with `r = n` writes to `d[n+1]`, out of bounds: a silent bug in C++, an `ArrayIndexOutOfBoundsException` in Java. Use `n + 2`.
+- **Only 2 or 3 marks in 2D.** A rectangle update needs all 4 corners.
+- **Reading `d` as the answer.** Its values are changes, not totals. Take the prefix sum first.
+- **Mixed updates and reads.** A difference array cannot answer in the middle without a full pass each time.
+- **A 32-bit grid.** Even 3 cells of 10^9 pass `int`. Keep `P` and `d` in `long long` / `long`.
+- **Swapped rows and columns.** `P[c][r]` on a grid that is not square gives a wrong value or runs off the array. Use `i` for rows and `j` for columns, always.
