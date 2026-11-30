@@ -181,6 +181,7 @@ export async function loadContent(paths) {
   const items = [];
   const manifests = [];
   const problems = [];
+  const notes = [];
   const parse = (file, text) => {
     const shown = relative(ROOT, file) || file;
     try {
@@ -222,10 +223,13 @@ export async function loadContent(paths) {
       const files = walk(full, full, problems, unsafeNameChar, shownName)
         .map((file) => ({ file, rel: relative(full, file).split(sep).join("/") }))
         .sort((a, b) => (a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0));
-      // The upload's limits on a ZIP (BUNDLE_LIMITS), held to the folder as it would be zipped.
-      if (files.length > BUNDLE_LIMITS.entries) problems.push(`${p}: the folder has ${files.length} files; a ZIP may hold at most ${BUNDLE_LIMITS.entries}`);
+      // The upload's limits on a ZIP (BUNDLE_LIMITS), held to the folder as it would be zipped. A folder over them is
+      // still checked: it goes in through the repo import (content-import-cli, which reads the folder itself) or in
+      // parts, so this is a note, not an error.
+      const asZip = "the console takes it in parts (one ZIP per chapter folder), or the repo import (docs/STAGING.md) takes the folder as it is";
+      if (files.length > BUNDLE_LIMITS.entries) notes.push(`${p}: the folder has ${files.length} files; a ZIP may hold at most ${BUNDLE_LIMITS.entries}: ${asZip}`);
       const bytes = files.reduce((n, f) => n + statSync(f.file).size, 0);
-      if (bytes > BUNDLE_LIMITS.inflatedBytes) problems.push(`${p}: the folder holds ${(bytes / MIB).toFixed(1)} MiB; a ZIP may hold at most ${(BUNDLE_LIMITS.inflatedBytes / MIB).toFixed(1)} MiB when unpacked`);
+      if (bytes > BUNDLE_LIMITS.inflatedBytes) notes.push(`${p}: the folder holds ${(bytes / MIB).toFixed(1)} MiB; a ZIP may hold at most ${(BUNDLE_LIMITS.inflatedBytes / MIB).toFixed(1)} MiB when unpacked: ${asZip}`);
       let count = 0;
       for (const { file, rel } of files) {
         if (!file.endsWith(".json")) {
@@ -261,7 +265,7 @@ export async function loadContent(paths) {
       items.push({ item: resolveFiles(doc.data, dirname(full), dirname(full), local, ""), file: full, path: basename(full), assets: new Map(), problems: local });
     }
   }
-  return { items, manifests, problems };
+  return { items, manifests, problems, notes };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1042,7 +1046,8 @@ export async function validate(paths, options = {}) {
   const g = await loadGates();
   const log = options.log ?? ((line) => process.stderr.write(`${line}\n`));
   if (g.stale !== null) log(`warning: ${g.stale}`);
-  const { items, manifests, problems } = await loadContent(paths);
+  const { items, manifests, problems, notes } = await loadContent(paths);
+  for (const n of notes) log(`warning: ${n}`);
   const reports = [];
   const global = [...problems];
   for (const m of manifests) {
@@ -1050,6 +1055,8 @@ export async function validate(paths, options = {}) {
     for (const p of g.manifestProblems(m.data)) global.push(`${relative(ROOT, m.file)}: ${p.message}`);
   }
   const tracks = new Set(manifests.flatMap((m) => (Array.isArray(m.data?.manifest?.tracks) ? m.data.manifest.tracks : []).map((t) => t?.slug)));
+  // v1.1: the languages the manifest asks every item for (one bundle per run gives one manifest).
+  const languages = [...new Set(manifests.flatMap((m) => g.manifestLanguages(m.data?.manifest)))];
   // Gates 1 and 2, item by item: the upload's own code (content-uploads.ts, upload()).
   for (const { item, file, path, assets, problems: local } of items) {
     const type = g.contentTypeOf(item);
@@ -1065,7 +1072,7 @@ export async function validate(paths, options = {}) {
     }
     report.errors.push(...g.schemaProblems(type, item));
     if (report.errors.length > 0) continue;
-    const rules = g.ruleProblems(type, item, { assets, file: path });
+    const rules = g.ruleProblems(type, item, { assets, file: path, languages });
     report.errors.push(...rules.errors);
     report.warnings.push(...rules.warnings);
     if (manifests.length > 0) for (const p of item.placement ?? []) if (!tracks.has(p.track)) report.errors.push(`placement: the track ${p.track} is not declared in the manifest's tracks`);

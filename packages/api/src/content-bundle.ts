@@ -340,6 +340,24 @@ export function schemaProblems(type: ContentType, item: unknown): string[] {
 /** What the bundle schema finds wrong with a manifest document (`{schema, manifest, items?}`). */
 export function manifestProblems(doc: unknown): GateProblem[] {
   const validate = validators().bundle;
-  if (validate(doc)) return [];
-  return messages(validate.errors).map((message) => ({ gate: "manifest", message: `manifest: ${message}` }));
+  if (!validate(doc)) return messages(validate.errors).map((message) => ({ gate: "manifest", message: `manifest: ${message}` }));
+  // v1.1: a track's translations mirror it, in the other language (F1 §3.2).
+  const manifest = (doc as { manifest: { text_language?: string; tracks?: { slug: string; modules: string[]; translations?: Record<string, { modules?: string[] }> }[] } }).manifest;
+  const base = manifest.text_language ?? "en";
+  const out: GateProblem[] = [];
+  for (const t of manifest.tracks ?? []) {
+    for (const [lang, text] of Object.entries(t.translations ?? {})) {
+      if (lang === base) out.push({ gate: "manifest", message: `manifest: tracks ${t.slug}: translations.${lang} is the tracks' own language (text_language ${base})` });
+      if (text.modules !== undefined && text.modules.length !== t.modules.length) {
+        out.push({ gate: "manifest", message: `manifest: tracks ${t.slug}: translations.${lang}.modules has ${text.modules.length} titles, the track has ${t.modules.length} modules (the same count, in the same order)` });
+      }
+    }
+  }
+  return out;
+}
+
+/** The bundle manifest's `languages` (v1.1), for gate 2's language rules; empty when it gives none. */
+export function manifestLanguages(manifest: unknown): readonly string[] {
+  const languages = isObject(manifest) ? manifest.languages : undefined;
+  return Array.isArray(languages) ? languages.filter((l): l is string => typeof l === "string") : [];
 }

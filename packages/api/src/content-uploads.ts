@@ -16,7 +16,7 @@ import {
   type UploadItemDraft,
   type UploadSummary,
 } from "@parikshaa/store";
-import { BundleRefused, contentHash, contentTypeOf, readBundle, schemaProblems } from "./content-bundle.js";
+import { BundleRefused, contentHash, contentTypeOf, manifestLanguages, readBundle, schemaProblems } from "./content-bundle.js";
 import { runGates, type Built, type Run } from "./content-gates.js";
 import { project, projectionProblems, type ProblemProjection, type Projection } from "./content-publish.js";
 import { DUPLICATE_AT, mainText, ruleProblems, shingles, TextIndex } from "./content-rules.js";
@@ -114,6 +114,7 @@ export class ContentUploads {
     const problems: GateProblem[] = [...bundle.problems];
     if (manifest === null) problems.push({ gate: "manifest", message: "The bundle has no manifest: give bundle_id, version, title, author, created_on, licence and originality" });
     if (bundle.items.length === 0) problems.push({ gate: "manifest", message: "The bundle has no items" });
+    const languages = manifestLanguages(manifest);
     const tracks = new Set(Array.isArray(manifest?.tracks) ? manifest.tracks.flatMap((t) => (isObject(t) && typeof t.slug === "string" ? [t.slug] : [])) : []);
 
     // Gates 1 and 2, item by item.
@@ -136,7 +137,7 @@ export class ContentUploads {
       else {
         for (const m of schemaProblems(type, b.item)) errors.push({ gate: "schema", message: m });
         if (errors.length === 0) {
-          const rules = ruleProblems(type, b.item, { assets: bundle.assets, file: b.file });
+          const rules = ruleProblems(type, b.item, { assets: bundle.assets, file: b.file, languages });
           errors.push(...rules.errors.map((message) => ({ gate: "rules", message })));
           warnings.push(...rules.warnings);
           for (const p of (it.placement as Placement[] | undefined) ?? []) if (!tracks.has(p.track)) errors.push({ gate: "rules", message: `placement: the track ${p.track} is not declared in the manifest's tracks` });

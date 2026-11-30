@@ -174,10 +174,58 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 60
+                },
+                "translations": {
+                  "description": "v1.1: the track's title, description and module titles in another language; modules in the same order and count as the base's.",
+                  "type": "object",
+                  "minProperties": 1,
+                  "propertyNames": {
+                    "enum": [
+                      "en",
+                      "hi-Latn"
+                    ]
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160
+                      },
+                      "description": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 20000
+                      },
+                      "modules": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        }
+                      }
+                    }
+                  }
                 }
               }
             },
             "x-db": "prep_tracks, prep_modules"
+          },
+          "languages": {
+            "description": "v1.1 (F1 §3.2): the languages every item of this bundle must have, its base text_language and its translations together.",
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "common.schema.json#/$defs/text_language"
+            }
+          },
+          "text_language": {
+            "$ref": "common.schema.json#/$defs/text_language",
+            "description": "v1.1: the language of the tracks' own titles, descriptions and module names (default en)."
           },
           "notes": {
             "type": "string"
@@ -225,6 +273,68 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
           "en",
           "hi-Latn"
         ]
+      },
+      "translations": {
+        "description": "CONTENT-FORMAT v1.1 (§2h, F1 §3.2): the item's learner-visible text in the other language, by language code. Each type's $defs/text says which keys; a translation has the same keys and nesting as the item, arrays matched by the key x-match names, else by position. Code, tests, numbers as data, slugs and tags are never translated. Gate 2 holds the mirror to the item (content-text.ts). Never the item's own text_language.",
+        "type": "object",
+        "minProperties": 1,
+        "propertyNames": {
+          "enum": [
+            "en",
+            "hi-Latn"
+          ]
+        },
+        "x-db": "stored with the item (content_items.item); publishing shows the base language until the Hinglish slice (P19)"
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1
+      },
+      "text_revision_card": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "front": {
+            "$ref": "#/$defs/text"
+          },
+          "back": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      },
+      "text_visual": {
+        "description": "A visual's text in another language: alt, and in data only the kind's text keys (captions, notes, labels), at the same paths. In a visuals list, matched by id.",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "alt": {
+            "$ref": "#/$defs/text"
+          },
+          "data": {
+            "type": "object"
+          }
+        }
+      },
+      "text_mcq_inline": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stem": {
+            "$ref": "#/$defs/text"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "explanation": {
+            "$ref": "#/$defs/text"
+          }
+        }
       },
       "difficulty": {
         "enum": [
@@ -1240,6 +1350,127 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
           "$ref": "common.schema.json#/$defs/slug"
         },
         "x-needs-platform": "Related links resolved at publish; a missing slug is a warning until the bank has it."
+      },
+      "translations": {
+        "$ref": "common.schema.json#/$defs/translations",
+        "additionalProperties": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "$defs": {
+      "text": {
+        "description": "The learner-visible text of a DSA problem in another language (CONTENT-FORMAT v1.1 §2h).",
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "title": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "statement": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "input_format": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "output_format": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "constraints": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "statement_rules": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "case": {
+                "$ref": "common.schema.json#/$defs/text"
+              },
+              "ties": {
+                "$ref": "common.schema.json#/$defs/text"
+              },
+              "no_answer": {
+                "$ref": "common.schema.json#/$defs/text"
+              },
+              "multiple_answers": {
+                "$ref": "common.schema.json#/$defs/text"
+              },
+              "output_when_empty": {
+                "$ref": "common.schema.json#/$defs/text"
+              },
+              "floating": {
+                "$ref": "common.schema.json#/$defs/text"
+              }
+            }
+          },
+          "hints": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "approaches": {
+            "type": "array",
+            "x-match": "name",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "summary": {
+                  "$ref": "common.schema.json#/$defs/text"
+                }
+              }
+            }
+          },
+          "editorial": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "test_plan": {
+            "type": "array",
+            "x-match": "group",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "group"
+              ],
+              "properties": {
+                "group": {
+                  "type": "string"
+                },
+                "tests": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "explanation": {
+                        "$ref": "common.schema.json#/$defs/text"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "visuals": {
+            "type": "array",
+            "x-match": "id",
+            "items": {
+              "$ref": "common.schema.json#/$defs/text_visual"
+            }
+          },
+          "revision_card": {
+            "$ref": "common.schema.json#/$defs/text_revision_card"
+          }
+        }
       }
     }
   },
@@ -1301,9 +1532,10 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
           "lang-java",
           "lang-javascript",
           "sql",
-          "hld"
+          "hld",
+          "dsa"
         ],
-        "description": "The course (track) family. The exact track and module go in placement."
+        "description": "The course (track) family. The exact track and module go in placement. dsa (v1.1): the DSA + competitive programming curriculum (docs/content/curriculum/DSA-CP.md); its lessons may teach without runnable code or a hands-on task (S0's first chapters)."
       },
       "difficulty": {
         "$ref": "common.schema.json#/$defs/difficulty"
@@ -1484,6 +1716,107 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
         "type": "string",
         "pattern": "^https://",
         "x-db": "prep_lessons.video_url"
+      },
+      "translations": {
+        "$ref": "common.schema.json#/$defs/translations",
+        "additionalProperties": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "$defs": {
+      "text": {
+        "description": "The learner-visible text of a lesson in another language (CONTENT-FORMAT v1.1 §2h). Sections, quiz and outcomes by position; hands_on by id.",
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "title": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "outcomes": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "heading": {
+                  "$ref": "common.schema.json#/$defs/text"
+                },
+                "body": {
+                  "$ref": "common.schema.json#/$defs/text"
+                },
+                "code": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "caption": {
+                        "$ref": "common.schema.json#/$defs/text"
+                      }
+                    }
+                  }
+                },
+                "visual": {
+                  "$ref": "common.schema.json#/$defs/text_visual"
+                },
+                "qa": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "q": {
+                        "$ref": "common.schema.json#/$defs/text"
+                      },
+                      "a": {
+                        "$ref": "common.schema.json#/$defs/text"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "quiz": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/text_mcq_inline"
+            }
+          },
+          "hands_on": {
+            "type": "array",
+            "x-match": "id",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "$ref": "common.schema.json#/$defs/text"
+                },
+                "task": {
+                  "$ref": "common.schema.json#/$defs/text"
+                }
+              }
+            }
+          },
+          "revision_card": {
+            "$ref": "common.schema.json#/$defs/text_revision_card"
+          }
+        }
       }
     }
   },
@@ -1703,6 +2036,99 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
       },
       "revision_card": {
         "$ref": "common.schema.json#/$defs/revision_card"
+      },
+      "translations": {
+        "$ref": "common.schema.json#/$defs/translations",
+        "additionalProperties": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "$defs": {
+      "text": {
+        "description": "The learner-visible text of an MCQ in another language (CONTENT-FORMAT v1.1 §2h). Options by position (the same count); distractors by option; images by file.",
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "title": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "stem": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "passage": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "$ref": "common.schema.json#/$defs/text"
+              },
+              "text": {
+                "$ref": "common.schema.json#/$defs/text"
+              }
+            }
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "unit": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "explanation": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "distractors": {
+            "type": "array",
+            "x-match": "option",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "option"
+              ],
+              "properties": {
+                "option": {
+                  "type": "integer"
+                },
+                "mistake": {
+                  "$ref": "common.schema.json#/$defs/text"
+                }
+              }
+            }
+          },
+          "shortcut": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "images": {
+            "type": "array",
+            "x-match": "file",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "file"
+              ],
+              "properties": {
+                "file": {
+                  "type": "string"
+                },
+                "alt": {
+                  "$ref": "common.schema.json#/$defs/text"
+                }
+              }
+            }
+          },
+          "revision_card": {
+            "$ref": "common.schema.json#/$defs/text_revision_card"
+          }
+        }
       }
     }
   },
@@ -2150,6 +2576,59 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
         "maxItems": 8,
         "items": {
           "$ref": "common.schema.json#/$defs/slug"
+        }
+      },
+      "translations": {
+        "$ref": "common.schema.json#/$defs/translations",
+        "additionalProperties": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "$defs": {
+      "text": {
+        "description": "The learner-visible text of an SQL problem in another language (CONTENT-FORMAT v1.1 §2h). The schema, datasets and queries are never translated.",
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "title": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "stem": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "hints": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "approaches": {
+            "type": "array",
+            "x-match": "name",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "summary": {
+                  "$ref": "common.schema.json#/$defs/text"
+                }
+              }
+            }
+          },
+          "editorial": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "revision_card": {
+            "$ref": "common.schema.json#/$defs/text_revision_card"
+          }
         }
       }
     }
