@@ -417,9 +417,10 @@ export function ReviewQueue() {
           </section>
           <div className="decide">
             {done < CHECKLIST.length ? (
-              <button className="btn ok block" disabled aria-label={t(`${CHECKLIST.length - done} checklist items left`, `Checklist ke ${CHECKLIST.length - done} item baaki`, "जाँच सूची बाकी")} data-tip={t(`${CHECKLIST.length - done} checklist items left`, `Checklist ke ${CHECKLIST.length - done} item baaki`, "जाँच सूची बाकी")}>
+              <button className="btn ok block" disabled data-tip={t(`${CHECKLIST.length - done} checklist items left`, `Checklist ke ${CHECKLIST.length - done} item baaki`, "जाँच सूची बाकी")}>
                 <Check />
                 {t("Approve and publish", "Approve aur publish", "स्वीकृत व प्रकाशित")}
+                <span className="sr-only">. {t(`${CHECKLIST.length - done} checklist items left`, `Checklist ke ${CHECKLIST.length - done} item baaki`, "जाँच सूची बाकी")}</span>
               </button>
             ) : (
               <Gate mod="review" need="full" className="btn ok block" onClick={() => toast(t("Approved · published at 10:30", "Approve · 10:30 par publish", "स्वीकृत"))}>

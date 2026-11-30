@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X, Info, Check as CheckIcon } from "lucide-react";
 import { useT } from "../lib/core";
 
@@ -148,6 +149,8 @@ export function Kbd({ children }: { children: ReactNode }) {
   return <kbd className="kbd">{children}</kbd>;
 }
 
+/* n is 1..5 for the five rungs; their names are PROBLEM-STANDARD's L0..L4 (L0 Basics … L4 Expert), so the short form
+   is L{n − 1}: Easy is L1, Medium L2 (30-test minimum). */
 const LV = ["Starter", "Easy", "Medium", "Hard", "Expert"];
 const LV_HG = ["Shuruaat", "Aasaan", "Beech ka", "Mushkil", "Expert"];
 const LV_HI = ["शुरुआत", "आसान", "मध्यम", "कठिन", "विशेषज्ञ"];
@@ -160,7 +163,7 @@ export function Level({ n, short }: { n: 1 | 2 | 3 | 4 | 5; short?: boolean }) {
           <b key={k} className={k <= n ? "on" : ""} />
         ))}
       </i>
-      {short ? `L${n}` : t(LV[n - 1], LV_HG[n - 1], LV_HI[n - 1])}
+      {short ? `L${n - 1}` : t(LV[n - 1], LV_HG[n - 1], LV_HI[n - 1])}
     </span>
   );
 }
@@ -266,11 +269,14 @@ export function Seg<T extends string>({
   value,
   onChange,
   className,
+  label,
 }: {
-  items: { id: T; label: ReactNode; icon?: ReactNode }[];
+  items: { id: T; label: ReactNode; icon?: ReactNode; aria?: string }[];
   value: T;
   onChange: (v: T) => void;
   className?: string;
+  /** Names the group for a screen reader (e.g. "Reading language"). */
+  label?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [thumb, setThumb] = useState<{ left: number; width: number } | null>(null);
@@ -287,10 +293,10 @@ export function Seg<T extends string>({
     return () => ro.disconnect();
   }, []);
   return (
-    <div className={`seg ${className ?? ""}`} ref={ref}>
+    <div className={`seg ${className ?? ""}`} ref={ref} role={label ? "group" : undefined} aria-label={label}>
       {thumb && <span className="thumb" style={{ left: thumb.left, width: thumb.width }} />}
       {items.map((it) => (
-        <button key={it.id} aria-pressed={value === it.id} onClick={() => onChange(it.id)}>
+        <button key={it.id} aria-pressed={value === it.id} aria-label={it.aria} onClick={() => onChange(it.id)}>
           {it.icon}
           {it.label}
         </button>
@@ -378,6 +384,58 @@ export function Menu({
   );
 }
 
+/* Open dialogs and drawers, newest last: only the top one answers Escape and keeps Tab inside itself, so Escape in
+   an "Expand" dialog over a drawer closes the dialog and leaves the drawer open. */
+const LAYERS: number[] = [];
+let layerSeq = 0;
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** Focus for a modal layer (DESIGN-SYSTEM §8a, F2 §3.7.1, F3 §3.8): on open it remembers what had focus and moves
+    focus to the close button; Tab and Shift+Tab stay inside; Escape closes only the top layer; on close focus goes back
+    to what opened it (the "Expand" button, the figure). */
+function useLayer(open: boolean, box: React.RefObject<HTMLElement | null>, onClose: () => void) {
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    if (!open) return;
+    const id = ++layerSeq;
+    LAYERS.push(id);
+    const prev = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+    const first = box.current?.querySelector<HTMLElement>("[data-close]") ?? box.current;
+    first?.focus({ preventScroll: true });
+    const key = (e: KeyboardEvent) => {
+      if (LAYERS[LAYERS.length - 1] !== id || !box.current) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        close.current();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const all = [...box.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.getClientRects().length > 0 && !el.closest("[inert]"));
+      if (!all.length) return;
+      const a = all[0];
+      const z = all[all.length - 1];
+      const cur = document.activeElement;
+      if (!box.current.contains(cur) || cur === box.current) {
+        e.preventDefault();
+        (e.shiftKey ? z : a).focus();
+      } else if (e.shiftKey && cur === a) {
+        e.preventDefault();
+        z.focus();
+      } else if (!e.shiftKey && cur === z) {
+        e.preventDefault();
+        a.focus();
+      }
+    };
+    window.addEventListener("keydown", key);
+    return () => {
+      window.removeEventListener("keydown", key);
+      LAYERS.splice(LAYERS.indexOf(id), 1);
+      if (prev?.isConnected) prev.focus({ preventScroll: true });
+    };
+  }, [open, box]);
+}
+
 export function Modal({
   open,
   onClose,
@@ -387,6 +445,7 @@ export function Modal({
   footer,
   wide,
   icon,
+  className,
 }: {
   open: boolean;
   onClose: () => void;
@@ -396,57 +455,55 @@ export function Modal({
   footer?: ReactNode;
   wide?: boolean;
   icon?: ReactNode;
+  /** Extra class on the dialog box, e.g. "full" for a picture or a player that wants the whole screen. */
+  className?: string;
 }) {
-  useEffect(() => {
-    if (!open) return;
-    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
-  }, [open, onClose]);
+  const t = useT();
+  const box = useRef<HTMLDivElement>(null);
+  useLayer(open, box, onClose);
   const [shown, leaving] = usePresence(open);
   if (!shown) return null;
-  return (
+  return createPortal(
     <div className={`scrim ${leaving ? "out" : ""}`} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={`modal ${wide ? "wide" : ""} ${leaving ? "out" : ""}`} role="dialog" aria-modal="true">
+      <div ref={box} tabIndex={-1} className={`modal ${wide ? "wide" : ""} ${className ?? ""} ${leaving ? "out" : ""}`} role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : undefined}>
         <div className="modal-h">
           {icon}
           <div className="grow">
             <div className="h2">{title}</div>
             {sub && <p className="muted small mt4">{sub}</p>}
           </div>
-          <button className="icon-btn sm" onClick={onClose} aria-label="Close">
+          <button className="icon-btn sm" onClick={onClose} aria-label={t("Close", "Band karo", "बंद करें")} data-close="">
             <X />
           </button>
         </div>
         {children && <div className="modal-b">{children}</div>}
         {footer && <div className="modal-f">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
-export function Drawer({ open, onClose, title, children, footer }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode }) {
-  useEffect(() => {
-    if (!open) return;
-    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
-  }, [open, onClose]);
+export function Drawer({ open, onClose, title, children, footer, className }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; className?: string }) {
+  const t = useT();
+  const box = useRef<HTMLElement>(null);
+  useLayer(open, box, onClose);
   const [shown, leaving] = usePresence(open, 200);
   if (!shown) return null;
-  return (
+  return createPortal(
     <div className={`scrim drawer-scrim ${leaving ? "out" : ""}`} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <aside className={`drawer ${leaving ? "out" : ""}`} role="dialog" aria-modal="true">
+      <aside ref={box} tabIndex={-1} className={`drawer ${className ?? ""} ${leaving ? "out" : ""}`} role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : undefined}>
         <div className="row" style={{ padding: "16px 18px", borderBottom: "1px solid var(--line)" }}>
           <div className="h2 grow">{title}</div>
-          <button className="icon-btn sm" onClick={onClose} aria-label="Close">
+          <button className="icon-btn sm" onClick={onClose} aria-label={t("Close", "Band karo", "बंद करें")} data-close="">
             <X />
           </button>
         </div>
         <div style={{ padding: 18, flex: 1 }}>{children}</div>
         {footer && <div className="card-f">{footer}</div>}
       </aside>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -676,7 +733,7 @@ const KW = new Set(
 );
 const TY = new Set("int long void bool string vector map unordered_map pair size_t List int64_t ll String number boolean".split(" "));
 
-function tokenize(line: string): ReactNode[] {
+export function tokenize(line: string): ReactNode[] {
   const out: ReactNode[] = [];
   const re = /(\/\/.*$|#.*$|--.*$)|("[^"]*"|'[^']*'|`[^`]*`)|(\b\d[\d_]*(?:\.\d+)?(?:e\d+)?\b)|([A-Za-z_][A-Za-z0-9_]*)(?=\s*\()|([A-Za-z_][A-Za-z0-9_]*)|(\s+|.)/g;
   let m: RegExpExecArray | null;

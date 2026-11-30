@@ -1347,7 +1347,7 @@ export function StudioScreen() {
       <div className="ide-main">
         <nav className="ide-act" aria-label="Activity bar">
           {ACT.map(([id, ic, label, badge]) => (
-            <button key={id} className={side && view === id ? "on" : ""} onClick={() => pickView(id)} aria-label={label} data-tip={label}>
+            <button key={id} className={side && view === id ? "on" : ""} onClick={() => pickView(id)} aria-label={badge ? `${label}, ${badge}` : label} data-tip={label}>
               {ic}
               {badge && <span className={`act-badge ${id === "test" ? "bad" : ""}`}>{badge}</span>}
             </button>

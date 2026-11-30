@@ -819,7 +819,7 @@ export function AdmNotify() {
                 </span>
               </div>
             </div>
-            <div className="row g8">
+            <div className="row wrap g8">
               <button className="btn">
                 <CalendarClock />
                 {t("Send a test to me", "Mujhe test bhejo", "मुझे टेस्ट")}

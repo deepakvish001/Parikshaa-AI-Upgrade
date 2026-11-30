@@ -26,6 +26,9 @@ import { Link, navigate, useT, useCountdown, hms } from "../lib/core";
 import { useAi } from "../lib/state";
 import { Badge, Level, Meter, Ring, Card, PageHead, Modal, Tick, Hl, CountUp, Bars, Seg } from "../ui/kit";
 import { FocusBar } from "../ui/focus";
+import { useVariant } from "../lib/variant";
+import { useTc, useTextLang, langAttr } from "../lib/textlang";
+import { TextLangSwitch, Figure, PicOption, PICS } from "../ui/content";
 
 /* ---------------- hub ---------------- */
 
@@ -128,11 +131,25 @@ export function AptitudeBody() {
 
 export function AptSetBody() {
   const t = useT();
+  const tc = useTc();
+  const [tl] = useTextLang();
+  const la = langAttr(tl);
   const ai = useAi();
-  const [pick, setPick] = useState<number | null>(null);
+  // Mock switches: a text question or a picture question (VAR="aq=picture"; F3 §3.8 figures and picture options), and
+  // an option already picked (VAR="apick=1": B, wrong, so both the right and the wrong look show).
+  const [apick] = useVariant("apick", "");
+  const [pick, setPick] = useState<number | null>(apick === "" ? null : Number(apick));
+  const [aq, setAq] = useVariant("aq", "text");
+  const picQ = aq === "picture";
   const [q, setQ] = useState(3);
-  const opts = ["Increases by 4%", "Decreases by 4%", "No change", "Decreases by 2%"];
-  const right = 1;
+  const opts = [tc("Increases by 4%", "4% badha"), tc("Decreases by 4%", "4% ghata"), tc("No change", "Koi badlaav nahi"), tc("Decreases by 2%", "2% ghata")];
+  const right = picQ ? 0 : 1;
+  const picAlts = [
+    tc("Square with the dot in the bottom-left corner and the triangle pointing left", "Square: dot neeche-baayein kone me, triangle baayein ki taraf"),
+    tc("Square with the dot in the bottom-left corner and the triangle pointing up", "Square: dot neeche-baayein kone me, triangle upar ki taraf"),
+    tc("Square with the dot in the top-left corner and the triangle pointing left", "Square: dot upar-baayein kone me, triangle baayein ki taraf"),
+    tc("Square with the dot in the bottom-right corner and the triangle pointing left", "Square: dot neeche-daayein kone me, triangle baayein ki taraf"),
+  ];
   return (
     <div className="col g16">
       <div className="set-top">
@@ -140,8 +157,23 @@ export function AptSetBody() {
           <ArrowLeft />
           Aptitude
         </Link>
-        <b className="small">{t("Successive percentages · set 2", "Successive percentage · set 2", "क्रमिक प्रतिशत · सेट 2")}</b>
+        <b className="small">{picQ ? t("Figure series · set 1", "Figure series · set 1", "आकृति श्रृंखला · सेट 1") : t("Successive percentages · set 2", "Successive percentage · set 2", "क्रमिक प्रतिशत · सेट 2")}</b>
         <span className="grow" />
+        <span className="mock-switch">
+          <span className="tiny faint hide-narrow">{t("Mock: question", "Mock: sawaal", "मॉक: प्रश्न")}</span>
+          <Seg
+            label={t("Mock: kind of question", "Mock: sawaal ki kism", "मॉक: प्रश्न का प्रकार")}
+            value={aq}
+            onChange={(v) => {
+              setAq(v);
+              setPick(null);
+            }}
+            items={[
+              { id: "text", label: t("Text", "Text", "पाठ") },
+              { id: "picture", label: t("Pictures", "Pictures", "चित्र") },
+            ]}
+          />
+        </span>
         <span className="timer">
           <Clock className="faint" style={{ width: 14, height: 14 }} />
           0:48
@@ -154,35 +186,75 @@ export function AptSetBody() {
           </button>
         ))}
       </div>
+      {/* lang on the content (stem, picture, options, method), not on the card: its head and buttons are UI words. */}
       <section className="qcard">
-        <div className="row between">
+        <div className="qcard-h">
           <span className="eyebrow">
             {t("Question", "Sawaal", "प्रश्न")} {q + 1} / 10
           </span>
+          <span className="grow" />
+          {/* F1 §3.8: the switch in the card head; the chosen option is kept by its index across a switch. */}
+          <TextLangSwitch compact />
           <Level n={2} />
         </div>
-        <p className="q-stem">
-          {t(
-            "The price of a phone rises by 20% in March and then falls by 20% in April. Compared with February, the April price:",
-            "Phone ka daam March me 20% badha aur April me 20% ghata. February ke muqable April ka daam:",
-            "फ़ोन की क़ीमत मार्च में 20% बढ़ी और अप्रैल में 20% घटी। फ़रवरी की तुलना में अप्रैल की क़ीमत:",
-          )}
-        </p>
-        <div className="col g8">
-          {opts.map((o, i) => (
-            <button
-              key={i}
-              className={`option ${pick === i ? (i === right ? "right" : "wrong") : pick !== null && i === right ? "right" : ""}`}
-              onClick={() => pick === null && setPick(i)}
-              aria-pressed={pick === i}
-            >
-              <span className="opt-letter">{String.fromCharCode(65 + i)}</span>
-              <span className="grow">{o}</span>
-              {pick !== null && i === right && <Tick size={18} />}
-              {pick === i && i !== right && <X className="t-red" />}
-            </button>
-          ))}
-        </div>
+        {picQ ? (
+          <>
+            <p className="q-stem" lang={la}>
+              {tc("The three squares follow a rule. Which square comes next?", "Teeno square ek niyam se chalte hain. Agla square kaunsa hoga?")}
+            </p>
+            <Figure
+              lang={la}
+              src={PICS.stem.src}
+              w={PICS.stem.w}
+              h={PICS.stem.h}
+              // Alt describes what each square shows, never the rule the question asks for (DESIGN-SYSTEM §8a).
+              alt={tc(
+                "Four squares in a row. 1: dot in the top-left corner, triangle pointing up. 2: dot in the top-right corner, triangle pointing right. 3: dot in the bottom-right corner, triangle pointing down. 4: dashed, with a question mark.",
+                "Ek line me chaar square. 1: dot upar-baayein kone me, triangle upar ki taraf. 2: dot upar-daayein kone me, triangle daayein ki taraf. 3: dot neeche-daayein kone me, triangle neeche ki taraf. 4: dashed, sawaal ke nishaan ke saath.",
+              )}
+            />
+            <div className="pic-opts" role="group" aria-label={t("Options", "Vikalp", "विकल्प")}>
+              {PICS.opts.map((o, i) => (
+                <PicOption
+                  key={i}
+                  letter={String.fromCharCode(65 + i)}
+                  src={o.src}
+                  alt={picAlts[i]}
+                  pressed={pick === i}
+                  lang={la}
+                  state={pick === null ? "" : i === right ? "right" : pick === i ? "wrong" : ""}
+                  onClick={() => pick === null && setPick(i)}
+                />
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="q-stem" lang={la}>
+              {tc(
+                "The price of a phone rises by 20% in March and then falls by 20% in April. Compared with February, the April price:",
+                "Phone ka daam March me 20% badha aur April me 20% ghata. February ke muqable April ka daam:",
+              )}
+            </p>
+            <div className="col g8">
+              {opts.map((o, i) => (
+                <button
+                  key={i}
+                  className={`option ${pick === i ? (i === right ? "right" : "wrong") : pick !== null && i === right ? "right" : ""}`}
+                  onClick={() => pick === null && setPick(i)}
+                  aria-pressed={pick === i}
+                >
+                  <span className="opt-letter">{String.fromCharCode(65 + i)}</span>
+                  <span className="grow" lang={la}>
+                    {o}
+                  </span>
+                  {pick !== null && i === right && <Tick size={18} />}
+                  {pick === i && i !== right && <X className="t-red" />}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
         {pick !== null && (
           <div className="sol">
             <div className="sol-time">
@@ -196,23 +268,31 @@ export function AptSetBody() {
             </div>
             <div className="col g6">
               <span className="eyebrow">{t("Method", "Tareeka", "तरीका")}</span>
-              <p className="small">
-                {t("Take ₹100. After +20%: ₹120. After −20% of 120: ₹96. So it is 4% lower.", "₹100 maano. +20% ke baad ₹120. 120 ka −20%: ₹96. Yaani 4% kam.", "₹100 मानें। ₹120, फिर ₹96। 4% कम।")}
+              <p className="small" lang={la}>
+                {picQ
+                  ? tc("Follow the two parts one at a time. The dot goes top-left, top-right, bottom-right, so next is bottom-left. The triangle points up, right, down, so next it points left. Only A has both.", "Dono hisse alag-alag dekho. Dot: upar-baayein, upar-daayein, neeche-daayein, to agla neeche-baayein. Triangle: upar, daayein, neeche, to agla baayein. Dono sirf A me.")
+                  : tc("Take ₹100. After +20%: ₹120. After −20% of 120: ₹96. So it is 4% lower.", "₹100 maano. +20% ke baad ₹120. 120 ka −20%: ₹96. Yaani 4% kam.")}
               </p>
             </div>
             <div className="shortcut">
               <Lightbulb />
               <div>
                 <b className="small">{t("Shortcut", "Shortcut", "शॉर्टकट")}</b>
-                <p className="small">
-                  <Hl>a + b + ab/100</Hl> = 20 − 20 − 400/100 = <b>−4%</b>
-                </p>
+                {picQ ? (
+                  <p className="small" lang={la}>
+                    {tc("Check one part first and cross out options: the dot alone leaves A and B.", "Pehle ek hissa jaancho aur options kaato: sirf dot se A aur B bachte hain.")}
+                  </p>
+                ) : (
+                  <p className="small">
+                    <Hl>a + b + ab/100</Hl> = 20 − 20 − 400/100 = <b>−4%</b>
+                  </p>
+                )}
               </div>
             </div>
             <div className="row g8">
               <button className="btn sm ai" onClick={() => ai.setOpen(true)}>
                 <Sparkles />
-                {t("Why not 0%?", "0% kyun nahi?", "0% क्यों नहीं?")}
+                {picQ ? t("Why not B?", "B kyun nahi?", "B क्यों नहीं?") : t("Why not 0%?", "0% kyun nahi?", "0% क्यों नहीं?")}
               </button>
               <span className="grow" />
               <button

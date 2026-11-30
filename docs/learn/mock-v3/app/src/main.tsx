@@ -22,6 +22,7 @@ import "./styles/notebook.css";
 import "./styles/interview.css";
 import "./styles/v43.css";
 import "./styles/ai.css";
+import "./styles/launch.css";
 import { LangProvider, ThemeProvider, ToastProvider, Link, useRoute, useT } from "./lib/core";
 import { AiProvider, SideProvider, RoleProvider, useRole } from "./lib/state";
 import { byId } from "./screens/registry";
@@ -83,7 +84,7 @@ function App() {
   const impl = SCREEN_MAP[def.id];
   const Body = impl?.Body ?? (() => <Soon id={def.id} />);
   const Rail = impl?.Rail;
-  // Mock v4.3: the twelve core screens can be seen empty, loading, failing, offline or on a first visit.
+  // Mock v4.3: the core screens (thirteen with the checkpoint) can be seen empty, loading, failing, offline or on a first visit.
   const [mstate] = useMockState();
   const core = STATE_SCREENS.includes(def.id);
   const st = core ? mstate : "ok";
@@ -106,7 +107,7 @@ function App() {
             <Body />
             {st === "offline" && (
               <div className="st-float">
-                <OfflineBanner />
+                <OfflineBanner id={def.id} />
               </div>
             )}
             {st === "first" && <FirstCard id={def.id} floating />}
@@ -131,7 +132,7 @@ function App() {
           <StateBody id={def.id} state={st} />
         ) : (
           <>
-            {st === "offline" && <OfflineBanner />}
+            {st === "offline" && <OfflineBanner id={def.id} />}
             {st === "first" && <FirstCard id={def.id} />}
             <Body />
           </>

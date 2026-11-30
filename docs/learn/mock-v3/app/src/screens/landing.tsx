@@ -453,7 +453,7 @@ function Workbench() {
               <span>▾ tests</span>
               <span className="in">settle.test.ts</span>
             </div>
-            <div className="wb-code mono">
+            <div className="wb-code mono" tabIndex={0} role="region" aria-label="Code: settle.ts">
               <span>
                 <b className="k">for</b> (<b className="k">const</b> g <b className="k">of</b> gets) {"{"}
               </span>

@@ -546,7 +546,12 @@ content); the EN | HG `Seg` switches just this player. The chrome words follow t
 pane (min 300 px). At ≤ 480 px container width: five 40 × 40 px buttons in one row, the range on its own row, the Segs
 and toggles on a third row; the code panel collapses to a "Code · line 8" disclosure. A layer whose scale would fall
 below 0.6 (cells under ~29 px) is drawn at 0.75 in a horizontally scrolling box that keeps the active element in view
-(instant under reduced motion); long arrays use the `around` adapter. "Expand" opens the player in the brand `Dialog`
+(instant under reduced motion); long arrays use the `around` adapter. **Amended (P01 review):** a doc may carry a
+`narrow` layout (the same layers stacked, array above stack and output, at most 310 wide, so a 320 px phone shows the
+whole drawing at 0.75 or more); below 0.6 the player uses it, and only a doc without one (or a box too small even for
+it) scrolls sideways at 0.75, keeping every marked element, every pointer and the stack/output in view, with a
+`--panel` fade on the hidden edge and a "scroll sideways" line. Arrow keys step the player only while the player
+itself has focus; in the code panel, the table or the sideways drawing they scroll that box. "Expand" opens the player in the brand `Dialog`
 (`variant="full"`, focus trapped, Escape closes), which also gives landscape on phones. The page never scrolls
 sideways at 390 px.
 

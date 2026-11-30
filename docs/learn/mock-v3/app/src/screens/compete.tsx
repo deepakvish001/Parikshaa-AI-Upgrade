@@ -533,7 +533,7 @@ export function ContestResultBody() {
             </div>
           </div>
           <p className="muted">{t("Your best round so far. B cost you 10 minutes of penalty; the overflow again.", "Ab tak ka sabse accha round. B par 10 minute penalty; phir se overflow.", "अब तक का सबसे अच्छा राउंड।")}</p>
-          <div className="row g8">
+          <div className="row wrap g8">
             <button className="btn">
               <Share2 />
               {t("Share result card", "Result card share karo", "साझा करें")}

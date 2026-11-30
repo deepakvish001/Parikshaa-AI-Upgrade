@@ -10,7 +10,7 @@ import { FocusBar } from "./focus";
 
 type T3 = [string, string, string];
 type Kind = "list" | "workspace" | "cards" | "doc";
-type Copy = { kind: Kind; noun: T3; empty: [T3, T3, T3, string]; first: [T3, T3[], T3, string] };
+type Copy = { kind: Kind; noun: T3; empty: [T3, T3, T3, string]; first: [T3, T3[], T3, string]; offline?: T3 };
 
 const COPY: Record<string, Copy> = {
   aaj: {
@@ -78,6 +78,18 @@ const COPY: Record<string, Copy> = {
     noun: ["this project", "ye project", "यह प्रोजेक्ट"],
     empty: [["No project open", "Koi project khula nahi", "कोई प्रोजेक्ट खुला नहीं"], ["Pick a project from Build, or start a blank one.", "Build se project chuno ya khaali shuru karo.", "बिल्ड से चुनें।"], ["Open Build", "Build kholo", "बिल्ड खोलें"], "build"],
     first: [["Studio runs in your browser", "Studio browser me chalta hai", "स्टूडियो ब्राउज़र में"], [["Files on the left, editor in the middle", "Baayein files, beech me editor", "बाएँ फ़ाइलें"], ["Tests check each milestone", "Tests har milestone jaanchte hain", "टेस्ट हर पड़ाव जाँचते हैं"], ["Sahayak hints; it does not write your code", "Sahayak hint deta hai; code nahi likhta", "सहायक संकेत देता है"]], ["Open the project", "Project kholo", "प्रोजेक्ट खोलें"], "studio"],
+  },
+  // Learn launch P01: the timed checkpoint. Offline matters most here: the clock is the server's, so it keeps running.
+  checkpoint: {
+    kind: "workspace",
+    noun: ["this checkpoint", "ye checkpoint", "यह जाँच"],
+    empty: [["No checkpoint for this stage yet", "Is stage ka checkpoint abhi nahi", "इस चरण की जाँच अभी नहीं"], ["It opens when its two sets are ready. Reading and practice go on meanwhile.", "Iske do set taiyaar hone par khulega. Tab tak padhna aur practice chalta rahega.", "दोनों सेट तैयार होने पर खुलेगी।"], ["Back to the course", "Course par wapas", "कोर्स पर वापस"], "course"],
+    first: [["Your first checkpoint", "Aapka pehla checkpoint", "आपकी पहली जाँच"], [["One clock for the whole set, kept by the server", "Poore set ki ek ghadi, server ke paas", "पूरे सेट की एक घड़ी, सर्वर पर"], ["Statements in English; Shabdkosh gives the meanings", "Statement English me; Shabdkosh matlab deta hai", "प्रश्न अंग्रेज़ी में; शब्दकोश अर्थ देता है"], ["Miss it and a repair path opens; nothing gets locked", "Chooka to repair ka raasta; kuch band nahi hota", "छूटा तो सुधार पथ; कुछ बंद नहीं"]], ["See the rules", "Niyam dekho", "नियम देखें"], "checkpoint"],
+    offline: [
+      "You are offline. The clock keeps running on the server; your code is saved on this device and goes up when you are back. Submitting needs the net.",
+      "Net nahi hai. Ghadi server par chalti rehti hai; aapka code is device par save hai aur net aate hi chala jaayega. Submit ke liye net chahiye.",
+      "नेट नहीं है। घड़ी सर्वर पर चलती रहती है; आपका कोड इस डिवाइस पर सहेजा है और नेट आते ही भेजा जाएगा। जमा करने के लिए नेट चाहिए।",
+    ],
   },
   notebook: {
     kind: "workspace",
@@ -218,18 +230,25 @@ export function StateBody({ id, state }: { id: string; state: MockState }) {
   return null;
 }
 
-/** Shown above the normal screen when there is no network. */
-export function OfflineBanner() {
+/** Shown above the normal screen when there is no network (a screen may have its own words, e.g. the checkpoint). */
+export function OfflineBanner({ id }: { id?: string }) {
   const t = useT();
+  const own = id ? COPY[id]?.offline : undefined;
   return (
     <div className="banner marker st-offline" role="status">
       <WifiOff />
       <span className="grow">
-        <b>{t("You are offline.", "Net nahi hai.", "नेट नहीं है।")}</b>{" "}
-        {t(
-          "Keep reading and writing; we save on this device and sync when you are back. Submitting and Sahayak need the net.",
-          "Padhte-likhte raho; sab is device par save hoga aur net aate hi sync. Submit aur Sahayak ko net chahiye.",
-          "पढ़ते-लिखते रहें; नेट आते ही सिंक होगा।",
+        {own ? (
+          t(...own)
+        ) : (
+          <>
+            <b>{t("You are offline.", "Net nahi hai.", "नेट नहीं है।")}</b>{" "}
+            {t(
+              "Keep reading and writing; we save on this device and sync when you are back. Submitting and Sahayak need the net.",
+              "Padhte-likhte raho; sab is device par save hoga aur net aate hi sync. Submit aur Sahayak ko net chahiye.",
+              "पढ़ते-लिखते रहें; नेट आते ही सिंक होगा।",
+            )}
+          </>
         )}
       </span>
     </div>
@@ -292,7 +311,7 @@ const STATES: { id: MockState; label: T3 }[] = [
   { id: "offline", label: ["Offline", "Net nahi", "ऑफ़लाइन"] },
 ];
 
-/** Mock chrome: pick the state of this screen. Only on the twelve core screens. */
+/** Mock chrome: pick the state of this screen. Only on the thirteen core screens (the checkpoint since P01). */
 export function StateFab() {
   const t = useT();
   const [s, set] = useMockState();
