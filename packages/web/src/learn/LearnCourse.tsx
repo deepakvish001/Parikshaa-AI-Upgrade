@@ -45,7 +45,6 @@ export const C = {
   stages: ["Stages", "Stages", "चरण"],
   stage: ["Stage {id}", "Stage {id}", "चरण {id}"],
   soon: ["Coming soon", "Jald aa raha", "जल्द आ रहा"],
-  soonBody: ["This stage's chapters are being written.", "Is stage ke chapters likhe ja rahe hain.", "इस चरण के अध्याय लिखे जा रहे हैं।"],
   partial: ["{n} of {m} chapters are here; the rest are on their way.", "{m} me se {n} chapters aa gaye; baaki raaste me hain.", "{m} में से {n} अध्याय आ गए; बाकी रास्ते में हैं।"],
   done: ["Done", "Poora", "पूरा"],
   lesson: ["Lesson", "Lesson", "पाठ"],
@@ -431,9 +430,7 @@ function StageBlock({ stage, next, open: startOpen }: { readonly stage: CourseSt
           </button>
         )}
       </h2>
-      {soon ? (
-        <p className="lc-stage-note ln-faint">{t(C.soonBody)}</p>
-      ) : (
+      {soon ? null : (
         <Meter className="lc-meter lc-stage-meter" label={fill(t(C.partProgress), { title: `${stage.stage.id} ${title}`, done: stage.done, total: stage.total })} value={stage.done} max={Math.max(1, stage.total)} size="thin" tone={complete ? "tick" : "pen"} />
       )}
       {open && !soon ? (
