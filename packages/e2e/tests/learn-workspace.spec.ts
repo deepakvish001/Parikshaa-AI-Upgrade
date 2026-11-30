@@ -46,12 +46,12 @@ test("a code problem on a laptop: run, a wrong answer, a hint, the right answer,
   await page.setViewportSize({ width: 1440, height: 900 });
 
   // Aaj's task at hand opens the workspace, not "not in Learn yet".
-  await page.goto(`/practice/${site}?learn_v2=1`);
+  await page.goto(`/practice/${site}?learn_v2=1&learn_full=1`);
   await page.getByRole("link", { name: "Jaari rakho" }).click();
   await expect(page.getByRole("heading", { level: 1, name: day.now.title })).toBeVisible();
   await expect(page.getByRole("radio").first()).toBeVisible();
 
-  await page.goto(`/practice/${site}/problems/${day.code.slug}?learn_v2=1`);
+  await page.goto(`/practice/${site}/problems/${day.code.slug}?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: day.code.title })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Example 1" })).toBeVisible();
   await expect(page.getByRole("button", { name: /Hint 1 kholo · free/ })).toBeVisible();
@@ -108,7 +108,7 @@ test("a code problem on a laptop: run, a wrong answer, a hint, the right answer,
 test("on a phone, on paper: the panes are tabs, a choice problem is answered, and nothing spills sideways", async ({ page, request }) => {
   const { site, day } = await seeded(page, request, "light");
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`/practice/${site}/problems/${day.code.slug}?learn_v2=1`);
+  await page.goto(`/practice/${site}/problems/${day.code.slug}?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: day.code.title })).toBeVisible();
   const tabs = page.getByRole("tablist", { name: "Workspace ke pane" });
   await expect(tabs.getByRole("tab", { name: "Code" })).toHaveAttribute("aria-selected", "true");
@@ -120,7 +120,7 @@ test("on a phone, on paper: the panes are tabs, a choice problem is answered, an
   expect(await seriousOrCritical(page)).toEqual([]);
 
   // A choice problem (the plan's task at hand): the same panes, an answer in place of the editor.
-  await page.goto(`/practice/${site}/problems/${day.potd.slug}?learn_v2=1`);
+  await page.goto(`/practice/${site}/problems/${day.potd.slug}?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: day.potd.title })).toBeVisible();
   await tabs.getByRole("tab", { name: "Jawab" }).click();
   await page.getByRole("radio", { name: "11" }).check();

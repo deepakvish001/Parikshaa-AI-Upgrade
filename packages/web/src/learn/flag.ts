@@ -5,7 +5,9 @@
  * The repository had no flag system, so this is the smallest one that is safe:
  *
  * - Off unless something turns it on. The build can turn it on for everyone
- *   with `VITE_LEARN_V2=on`; nothing sets that yet.
+ *   with `VITE_LEARN_V2=on`: the staging site and its previews are built so
+ *   (.github/workflows/deploy-web.yml, the launch preview, launch.ts);
+ *   production only when its environment sets the variable.
  * - One browser can opt in for testing with `?learn_v2=1` on a practice
  *   site's address, and back out with `?learn_v2=0`. The choice is kept on
  *   that device (localStorage), so the shell's own links keep it on.

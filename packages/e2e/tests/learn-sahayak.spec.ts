@@ -43,7 +43,7 @@ test("on a laptop: Fail kyun in the workspace, a review and a doubt, credits goi
   const { site, day } = await seeded(page, request, "dark", true);
   const slug = day.code!.slug;
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(`/practice/${site}/problems/${slug}?learn_v2=1`);
+  await page.goto(`/practice/${site}/problems/${slug}?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: day.code!.title })).toBeVisible();
   await expect(page.locator(".cm-content")).toBeVisible();
   await page.getByRole("textbox", { name: "Aapka code" }).fill("print(-1)");
@@ -83,7 +83,7 @@ test("on a laptop: Fail kyun in the workspace, a review and a doubt, credits goi
 test("on a phone, on paper: Aaj's Fail kyun and a lesson open Sahayak's sheet, and a lesson's conversation is kept", async ({ page, request }) => {
   const { site, day } = await seeded(page, request, "light", false);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`/practice/${site}?learn_v2=1`);
+  await page.goto(`/practice/${site}?learn_v2=1&learn_full=1`);
   await page.getByRole("button", { name: "Fail kyun? Poochho" }).click();
   const sheet = page.getByRole("dialog", { name: "Sahayak" });
   await expect(sheet.getByRole("heading", { name: "Fail kyun hua?" })).toBeVisible();
@@ -97,7 +97,7 @@ test("on a phone, on paper: Aaj's Fail kyun and a lesson open Sahayak's sheet, a
 
   // A lesson: Sahayak reads it with the question; the API keeps what was asked.
   const lesson = day.lessons[0]!;
-  await page.goto(`/practice/${site}/lessons/${lesson.slug}?learn_v2=1`);
+  await page.goto(`/practice/${site}/lessons/${lesson.slug}?learn_v2=1&learn_full=1`);
   await page.getByRole("button", { name: "Is lesson par Sahayak se poochho" }).click();
   await expect(sheet.getByText(`Lesson · ${lesson.title}`)).toBeVisible();
   await ask(page, sheet, "Why does this matter?");

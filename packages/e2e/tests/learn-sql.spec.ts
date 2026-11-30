@@ -45,7 +45,7 @@ test("SQL on a laptop: the SQL screen, a problem's tables, a query error, a wron
   const { site, sql } = await seeded(page, request, "dark");
   await page.setViewportSize({ width: 1440, height: 900 });
 
-  await page.goto(`/practice/${site}/sql?learn_v2=1`);
+  await page.goto(`/practice/${site}/sql?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: "Asli tables par queries." })).toBeVisible();
   await expect(page.getByRole("status")).toHaveText("8 me se 8 problems");
   expect(await seriousOrCritical(page)).toEqual([]);
@@ -88,7 +88,7 @@ test("SQL on a laptop: the SQL screen, a problem's tables, a query error, a wron
 test("SQL on a phone, on paper, from the sheet: the query first, the tables in the Problem tab, nothing spills sideways", async ({ page, request }) => {
   const { site, sql } = await seeded(page, request, "light");
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`/practice/${site}/sheet?learn_v2=1`);
+  await page.goto(`/practice/${site}/sheet?learn_v2=1&learn_full=1`);
   await page.getByRole("link", { name: sql.problem.title }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: sql.problem.title })).toBeVisible();
   const tabs = page.getByRole("tablist", { name: "Workspace ke pane" });

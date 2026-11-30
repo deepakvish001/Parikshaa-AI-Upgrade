@@ -3,12 +3,14 @@ import { expect, test, type Page } from "@playwright/test";
 
 /**
  * Learn v2's shell (tracker row 139, K1-3) behind the flag `learn_v2`: off, a
- * practice site is today's; on (`?learn_v2=1`), the shell loads at a laptop's
+ * practice site is today's; on (`?learn_v2=1`, with `learn_full=1` for the
+ * full app rather than launch mode, learn-launch.spec.ts), the shell loads at a laptop's
  * width and a phone's, and axe finds nothing serious or critical in it, dark
  * or on paper, in Hinglish or in Hindi. Signed out (no session on this
  * device) the shell reads nothing of the learner's, so any site's address
  * shows it, with Aaj asking to sign in and no rail beside it; Aaj on a
  * learner's own day is learn-aaj.spec.ts. Its images are learn.visual.ts.
+ * Every Learn spec but learn-launch.spec.ts opens the full app the same way.
  */
 const SITE = "learn-shell";
 
@@ -35,7 +37,7 @@ for (const [name, viewport] of [
   test(`with the flag on, the shell loads on ${name}, and axe finds nothing serious`, async ({ page }) => {
     const phone = viewport.width <= 860;
     await page.setViewportSize(viewport);
-    await page.goto(`/practice/${SITE}?learn_v2=1`);
+    await page.goto(`/practice/${SITE}?learn_v2=1&learn_full=1`);
     await expect(page.getByRole("heading", { level: 1, name: "Aaj" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Apna din dekhne ke liye sign in karo" })).toBeVisible();
     const theme = () => page.evaluate(() => document.documentElement.dataset["theme"]);
@@ -89,7 +91,7 @@ for (const [name, viewport] of [
 }
 
 test("the flag stays on through a reload, and the ⋯ menu turns it off", async ({ page }) => {
-  await page.goto(`/practice/${SITE}/sql?learn_v2=1`);
+  await page.goto(`/practice/${SITE}/sql?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: "SQL" })).toBeVisible();
   await page.goto(`/practice/${SITE}/potd`);
   await expect(page.getByRole("heading", { level: 1, name: "Aaj ka problem" })).toBeVisible();
