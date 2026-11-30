@@ -7,6 +7,7 @@ import type { Lesson, QuizResult, TrackItem, TrackView } from "../practice/clien
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, useLearnData, useLearnQuery, useLesson, useOnline, usePlan, useTrack, useTracks, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, BookOpen, icon, Sparkles } from "./icons.tsx";
+import { LAUNCH_HOME, LAUNCH_TRACK } from "./launch.ts";
 import { LESSON_SCREEN, type Tri } from "./screens.ts";
 import { D, fill } from "./text.ts";
 import "./learn-lesson.css";
@@ -155,7 +156,7 @@ function Frame({ children }: { readonly children: ReactNode }) {
 }
 
 export function LessonReader({ slug }: { readonly slug: string }) {
-  const { t } = useLearn();
+  const { t, launch = false } = useLearn();
   const lesson = useLesson(slug);
   if (waitingForNetwork(lesson)) {
     return (
@@ -180,7 +181,7 @@ export function LessonReader({ slug }: { readonly slug: string }) {
             title={t(LL.notFoundTitle)}
             body={t(LL.notFoundBody)}
             action={
-              <ScreenLink to="sheet" className="ln-btn ln-btn-pri">
+              <ScreenLink to={launch ? LAUNCH_HOME : "sheet"} className="ln-btn ln-btn-pri">
                 {t(LL.toSheet)}
               </ScreenLink>
             }
@@ -197,20 +198,22 @@ export function LessonReader({ slug }: { readonly slug: string }) {
   return <Reader lesson={lesson.data} />;
 }
 
-/** The track this lesson is read in: the sheet's from the address, else the plan's, else the site's only one. */
+/** The track this lesson is read in: the sheet's from the address, else (in launch mode) the launch course, else the plan's, else the site's only one. */
 function useTrackOf(): string | null {
+  const { launch = false } = useLearn();
   const { signedIn } = useLearnData();
   const [fromAddress] = useState(trackFromAddress);
   const plan = usePlan();
   const tracks = useTracks();
   if (fromAddress !== null) return fromAddress;
+  if (launch) return LAUNCH_TRACK;
   const planned = signedIn ? (plan.data?.track.slug ?? null) : null;
   if (planned !== null) return planned;
   return tracks.data?.length === 1 ? tracks.data[0]!.slug : null;
 }
 
 function Reader({ lesson }: { readonly lesson: Lesson }) {
-  const { t, site, openSahayak, setHere } = useLearn();
+  const { t, site, openSahayak, setHere, launch = false } = useLearn();
   const { signedIn } = useLearnData();
   // Ctrl+J and the shell's Sahayak button ask about this lesson too (K2-6); a lesson behind Plus is not read to Sahayak.
   useEffect(() => {
@@ -230,7 +233,7 @@ function Reader({ lesson }: { readonly lesson: Lesson }) {
         {online ? null : <Offline />}
         <div className="ll-top">
           {track.data === undefined ? null : (
-            <ScreenLink to={`sheet/${encodeURIComponent(track.data.slug)}`} className="ln-btn ln-btn-ghost ln-btn-sm">
+            <ScreenLink to={launch ? LAUNCH_HOME : `sheet/${encodeURIComponent(track.data.slug)}`} className="ln-btn ln-btn-ghost ln-btn-sm">
               <ArrowLeft aria-hidden="true" />
               {track.data.title}
             </ScreenLink>

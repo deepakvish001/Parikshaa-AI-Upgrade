@@ -10,6 +10,8 @@ export interface LearnState {
   readonly t: (tri: Tri) => string;
   readonly theme: "dark" | "light";
   readonly setTheme: (theme: "dark" | "light") => void;
+  /** Whether Learn is in launch mode (launch.ts): only the launch course and what it needs. Left out, the full app. */
+  readonly launch?: boolean;
   /** The address of a screen of this site (`id` may carry a query: `signin?next=plan`). */
   readonly href: (id: string) => string;
   /** Go to a screen without reloading the page; `replace` leaves no step behind in the history (a redirect). */

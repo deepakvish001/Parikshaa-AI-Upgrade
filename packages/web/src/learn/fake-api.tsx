@@ -178,12 +178,16 @@ export function fakeApi(): FakeApi {
   return api;
 }
 
-/** Learn as main.tsx renders it: inside the app's query client (no retries, as there). */
-export function renderLearn(site = SITE) {
+/**
+ * Learn as main.tsx renders it: inside the app's query client (no retries, as there).
+ * The screens' own tests run the full app (`launch: false`); launch mode's tests pass
+ * `launch: true`, or `launch: "switch"` to let the switch and the address decide (launch.ts).
+ */
+export function renderLearn(site = SITE, { launch = false }: { readonly launch?: boolean | "switch" } = {}) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={queryClient}>
-      <LearnApp site={site} />
+      <LearnApp site={site} {...(launch === "switch" ? {} : { launch })} />
     </QueryClientProvider>,
   );
 }
