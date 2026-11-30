@@ -364,4 +364,4 @@ None so far.
   - The editorials describe sibling problems in one line each; the lane checked them and fixed one
     (two-list-budget-pairs on sorted-count-lookup).
   - Busy-machine timing warnings (C/C++ references at 25–60% of their limits, 10–60 ms locally) appeared in agent
-    runs; the final whole-chapter run had none.
+    runs and again in the final whole-chapter run (15 warnings, load average ~19); every item still passed.
