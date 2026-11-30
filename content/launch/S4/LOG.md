@@ -2,14 +2,18 @@
 
 ## Status (top; updated whenever the lane stops)
 
-Started 30 Nov 2026, 01:21 UTC.
+Started 30 Nov 2026, 01:21 UTC. Paused 03:07 UTC at five-hour 0.79 (seven-day 0.81): a chapter costs about 0.15 of
+the five-hour window, so the next one would pass 0.85. Resume scheduled for 04:00 UTC (the reset), chapter 4
+`two-pointers` next. At seven-day 0.92 the lane stops until 1 Dec 01:00 UTC (about 2–3 more chapters).
 
 - Chapters done: 3 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane)
 - Problems done: 44 of 446 (validated and pushed)
 - Validator (30 Nov 2026): prefix-sums 17/17, prefix-2d-and-difference-arrays 15/15, subarrays-and-kadane 15/15
   PASS (the first two lessons re-validated after their quiz options were reshuffled); one timing warning in chapter 2
   under machine load; parity 0 errors, 0 warnings; viz markers and trace stand-in 0 errors
-- Notes for the owner and the coordinating session: see the sections below
+- Notes for the owner and the coordinating session: see "Decisions" and "For the reviewer" below; one owner decision
+  is open (mandi-best-trade vs S1 best-single-trade). The lane's check tools live in its session scratchpad; if a new
+  session takes over, rebuild them from "How this lane checks its work".
 
 ## How this lane checks its work
 
