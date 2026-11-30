@@ -1,0 +1,13 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+void solve() {
+    // TODO: read n and the belt; print the best score and the smallest divider p
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    solve();
+    return 0;
+}

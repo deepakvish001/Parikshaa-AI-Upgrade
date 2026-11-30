@@ -1,0 +1,222 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "peak-score-until-day",
+  "version": 1,
+  "title": "Best score on the bus ride",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": { "topics": ["prefix-sums", "arrays"], "patterns": ["prefix-max", "running-total"], "extra": ["prefix-max-of-prefix-sums", "negative-values", "64-bit", "sentinel"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own bus-ride puzzle game story, statement, numbers, tests, solutions and editorial; a prefix maximum over prefix sums is common knowledge, the examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 12 }],
+  "statement": "Pinky plays a puzzle game on her phone during the bus ride to college. Each day she wins or loses points: on day `i` her points change by `a[i]`, which can be negative.\n\nHer score at the end of day `i` is the running total `T[i] = a[1] + a[2] + ... + a[i]`. Her score is 0 before day 1, but that moment is not the end of a day, so it does not count.\n\nHer friend asks `q` questions. Each question gives a day `r`. **For each question, print the highest score Pinky had at the end of any of the days 1 to `r`, that is, the largest of `T[1]`, `T[2]`, ..., `T[r]`.** The answer can be negative.",
+  "input_format": "The first line has 2 integers `n` and `q`.\n\nThe second line has the `n` integers `a[1]`, `a[2]`, ..., `a[n]`.\n\nEach of the next `q` lines has 1 integer `r`.",
+  "output_format": "Print `q` lines. Line `j` is the answer to question `j`.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ q ≤ 5 · 10^4`\n- `-10^9 ≤ a[i] ≤ 10^9`\n- `1 ≤ r ≤ n`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "q", "type": "int", "min": 1, "max": 50000 },
+    { "name": "a[i]", "type": "int", "min": -1000000000, "max": 1000000000, "note": "a running total can reach 2 · 10^14 in size" },
+    { "name": "r", "type": "int", "min": 1, "max": 200000, "note": "r ≤ n" }
+  ],
+  "statement_rules": {
+    "no_answer": "Every question covers at least day 1, so it always has an answer.",
+    "multiple_answers": "The answer is a single number, the largest running total, so it is unique.",
+    "output_when_empty": "The score before day 1 is not counted: if every running total up to r is negative, the answer is the largest of them, not 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-starts-at-zero.py" }, "expect": "WA", "why": "Starts the best at 0, as if the score before day 1 counted, so it prints 0 when every running total up to r is negative." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-max-of-days.cpp" }, "expect": "WA", "why": "Takes the prefix maximum of the daily points a[i] instead of the running totals T[i]." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-total.java" }, "expect": "WA", "why": "Keeps the running total in int, so 3 days of 10^9 points wrap around to a negative number." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-rescan.cpp" }, "expect": "TLE", "why": "Walks days 1..r again for every question: about 10^10 steps for 5 · 10^4 questions near the end of 2 · 10^5 days." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "q", "mode", "maxv"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6 3\n5 -3 4 -8 6 -2\n2\n3\n6\n", "expected": "5\n6\n6\n", "explanation": "The running totals are 5, 2, 6, -2, 4, 2. Up to day 2 the highest is 5. Up to day 3 it is 6. Up to day 6 it is still 6, from day 3, although the score on day 6 is only 2." },
+        { "input": "3 3\n-4 -1 -6\n1\n2\n3\n", "expected": "-4\n-4\n-4\n", "explanation": "The running totals are -4, -5, -11. Every one is negative, and the highest is -4 on day 1. The 0 before day 1 does not count." },
+        { "input": "4 2\n1000000000 1000000000 1000000000 -1000000000\n3\n4\n", "expected": "3000000000\n3000000000\n", "explanation": "After 3 days the score is 3 · 10^9, more than a 32-bit int holds. Day 4 drops it to 2 · 10^9, so the highest up to day 4 is still 3 · 10^9." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n-7\n1\n", "note": "1 day, a loss: the answer is -7" },
+        { "input": "1 1\n0\n1\n", "note": "1 day with no change" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3 1\n-1000000000 -1000000000 -1000000000\n3\n", "note": "the most negative days: the best is day 1, -10^9" }
+      ],
+      "gen": "gen",
+      "args": [[101, 40000, 40000, "big", 0], [102, 200000, 50000, "random", 9]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4 4\n-1 -2 -3 -4\n1\n2\n3\n4\n", "note": "all losses: the best stays at day 1" },
+        { "input": "5 3\n0 0 0 0 0\n1\n3\n5\n", "note": "no change at all: every answer is 0" },
+        { "input": "5 2\n-5 1 1 1 1\n1\n5\n", "note": "a deep start and a slow climb: the best is -1, still negative" },
+        { "input": "4 2\n3 -10 4 4\n2\n4\n", "note": "the best day (4) is not the best score (3)" },
+        { "input": "6 3\n2 -1 2 -1 2 -1\n2\n5\n6\n", "note": "up and down: the best grows in steps" },
+        { "input": "3 3\n1000000000 1000000000 1000000000\n1\n2\n3\n", "note": "the total passes 2^31 on day 3" },
+        { "input": "3 2\n5 -5 0\n2\n3\n", "note": "the score falls back to 0, the best stays 5" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 3, "random", 10], [2, 5, 5, "neg", 10], [3, 8, 6, "pos", 10], [4, 10, 10, "hill", 100], [5, 12, 12, "valley", 100], [6, 20, 15, "random", 1000], [7, 30, 30, "big", 0], [8, 50, 40, "neg", 1000000000], [9, 80, 60, "random", 1000000000], [10, 150, 100, "valley", 1000000000]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 40000, 40000, "random", 1000000000], [202, 40000, 40000, "hill", 1000000000], [203, 200000, 50000, "valley", 9], [204, 40000, 40000, "neg", 1000000000]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, 50000, "late", 9], [302, 200000, 50000, "late", 5]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n-1000000000\n1\n", "note": "the smallest possible answer" },
+        { "input": "4 1\n1000000000 1000000000 1000000000 1000000000\n4\n", "note": "an answer of 4 · 10^9" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Build the running totals T[i] = T[i - 1] + a[i] first. The question is then: what is the largest of T[1..r]?",
+    "The largest of T[1..r] is either the largest of T[1..r - 1] or T[r] itself. So best[i] = max(best[i - 1], T[i]) fills a prefix maximum array in 1 pass, and each question reads best[r].",
+    "Start with best[1] = T[1], not with 0: the 0 before day 1 is not a day, and with only losses the answer is negative. Keep T and best in long long / long."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · q)", "space": "O(n)", "summary": "For each question walk days 1..r, keep the running total and its largest value. Correct, but about 10^10 steps for 5 · 10^4 questions near the end of 2 · 10^5 days." },
+    { "name": "optimal", "time": "O(n + q)", "space": "O(n)", "summary": "In 1 pass build T[i] = T[i - 1] + a[i] and best[i] = max(best[i - 1], T[i]) with best[1] = T[1]. Each question prints best[r] in O(1)." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "peak-dry-run",
+      "kind": "dry-run",
+      "alt": "Daily points 5 -3 4 -8 6 -2. The running totals T are 5 2 6 -2 4 2 and the best so far is 5 5 6 6 6 6. The questions for days 2, 3 and 6 read best[2] = 5, best[3] = 6 and best[6] = 6.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "i", "T", "best", "r", "out"],
+        "steps": {
+          "grow": { "caption": "Day {i} adds {a[i - 1]} points: T[{i}] = {T[i]}, so best[{i}] = {best[i]}.", "focus": { "layer": "best", "at": "i" } },
+          "ask": { "caption": "Question r = {r}: the answer is best[{r}] = {out[-1]}.", "focus": { "layer": "best", "at": "r" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "r"] },
+          { "id": "a", "layer": "array", "label": "daily points a", "value": "a" },
+          { "id": "T", "layer": "array", "label": "running total T", "value": "T" },
+          { "id": "best", "layer": "array", "label": "best so far", "value": "best" },
+          { "id": "out", "layer": "array", "label": "answers so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Running totals T[i] of points that can be negative; each question r asks for the largest of T[1..r]. Which 2 arrays, which recurrence, and what is best[1]?",
+    "back": "T[i] = T[i - 1] + a[i]; best[1] = T[1]; best[i] = max(best[i - 1], T[i]); answer best[r]. O(n + q), 64-bit. Traps: best started at 0 (counts T[0]), max of a[i] instead of T[i], int totals, rescanning per question."
+  },
+  "related": ["rainfall-range-totals", "lowest-wallet-start", "stock-days-queries"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bus ki sawaari ka best score",
+      "statement": "Pinky college jaate waqt bus me apne phone par ek puzzle game khelti hai. Har din wo points jeetti ya haarti hai: din `i` par uske points `a[i]` se badalte hain, jo negative ho sakta hai.\n\nDin `i` ke ant me uska score running total `T[i] = a[1] + a[2] + ... + a[i]` hai. Din 1 se pehle uska score 0 hai, par wo pal kisi din ka ant nahi, isliye wo nahi ginta.\n\nUski dost `q` sawaal poochhti hai. Har sawaal ek din `r` deta hai. **Har sawaal ke liye wo sabse bada score print karo jo Pinky ka din 1 se `r` tak kisi bhi din ke ant me tha, yaani `T[1]`, `T[2]`, ..., `T[r]` me sabse bada.** Jawab negative ho sakta hai.",
+      "input_format": "Pehli line me 2 integers `n` aur `q` hain.\n\nDoosri line me `n` integers `a[1]`, `a[2]`, ..., `a[n]` hain.\n\nAgli `q` lines me se har ek me 1 integer `r` hai.",
+      "output_format": "`q` lines print karo. Line `j` sawaal `j` ka jawab hai.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ q ≤ 5 · 10^4`\n- `-10^9 ≤ a[i] ≤ 10^9`\n- `1 ≤ r ≤ n`",
+      "statement_rules": {
+        "no_answer": "Har sawaal kam se kam din 1 leta hai, isliye uska jawab hamesha hai.",
+        "multiple_answers": "Jawab ek hi number hai, sabse bada running total, isliye wo unique hai.",
+        "output_when_empty": "Din 1 se pehle ka score nahi ginta: agar r tak har running total negative hai, to jawab unme sabse bada hai, 0 nahi."
+      },
+      "hints": [
+        "Pehle running totals T[i] = T[i - 1] + a[i] banao. Tab sawaal hai: T[1..r] me sabse bada kya hai?",
+        "T[1..r] ka sabse bada ya to T[1..r - 1] ka sabse bada hai ya khud T[r]. To best[i] = max(best[i - 1], T[i]) 1 pass me prefix maximum array bharta hai, aur har sawaal best[r] padhta hai.",
+        "best[1] = T[1] se shuru karo, 0 se nahi: din 1 se pehle ka 0 koi din nahi, aur sirf haar ke saath jawab negative hai. T aur best ko long long / long me rakho."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har sawaal ke liye din 1..r chalo, running total aur uski sabse badi value rakho. Sahi hai, par 2 · 10^5 din ke ant ke paas 5 · 10^4 sawaalon ke liye lagbhag 10^10 steps." },
+        { "name": "optimal", "summary": "1 pass me T[i] = T[i - 1] + a[i] aur best[i] = max(best[i - 1], T[i]) banao, best[1] = T[1] ke saath. Har sawaal O(1) me best[r] print karta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Running totals 5, 2, 6, -2, 4, 2 hain. Din 2 tak sabse bada 5 hai. Din 3 tak 6. Din 6 tak bhi 6 hi hai, din 3 se, jabki din 6 ka score sirf 2 hai." },
+            { "explanation": "Running totals -4, -5, -11 hain. Har ek negative hai, aur sabse bada din 1 ka -4 hai. Din 1 se pehle wala 0 nahi ginta." },
+            { "explanation": "3 din ke baad score 3 · 10^9 hai, 32-bit int ki kshamta se zyada. Din 4 use 2 · 10^9 par gira deta hai, to din 4 tak sabse bada abhi bhi 3 · 10^9 hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "peak-dry-run",
+          "alt": "Daily points 5 -3 4 -8 6 -2. Running totals T 5 2 6 -2 4 2 hain aur ab tak ka best 5 5 6 6 6 6. Din 2, 3 aur 6 ke sawaal best[2] = 5, best[3] = 6 aur best[6] = 6 padhte hain.",
+          "data": {
+            "steps": {
+              "grow": { "caption": "Din {i} me {a[i - 1]} points jude: T[{i}] = {T[i]}, to best[{i}] = {best[i]} hua." },
+              "ask": { "caption": "Sawaal r = {r}: jawab best[{r}] = {out[-1]} hai." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "a", "label": "daily points a" }, { "id": "T", "label": "running total T" }, { "id": "best", "label": "ab tak ka best" }, { "id": "out", "label": "ab tak ke jawab" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Points jo negative ho sakte hain unke running totals T[i]; har sawaal r T[1..r] ka sabse bada maangta hai. Kaunse 2 arrays, kaunsa recurrence, aur best[1] kya hai?",
+        "back": "T[i] = T[i - 1] + a[i]; best[1] = T[1]; best[i] = max(best[i - 1], T[i]); jawab best[r]. O(n + q), 64-bit. Jaal: best 0 se shuru (T[0] ginta hai), T[i] ki jagah a[i] ka max, int totals, har sawaal par dobara scan."
+      }
+    }
+  }
+}
