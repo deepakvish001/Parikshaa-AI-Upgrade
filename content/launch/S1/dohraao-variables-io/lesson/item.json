@@ -1,0 +1,663 @@
+{
+  "schema": "parikshaa.content/lesson@1",
+  "slug": "dohraao-variables-io",
+  "version": 1,
+  "title": "Revision 1: variables, input and arithmetic",
+  "tier": "public",
+  "text_language": "en",
+  "course": "dsa",
+  "difficulty": "easy",
+  "tags": {
+    "topics": [
+      "revision",
+      "arithmetic",
+      "data-types"
+    ],
+    "patterns": [
+      "input-process-output",
+      "choose-type-by-range",
+      "ceil-division"
+    ],
+    "extra": [
+      "mixed-practice",
+      "s1"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team (lane C1)",
+    "generated_with": "ai",
+    "tool": "AI coding assistant in the Parikshaa repository",
+    "originality": "Written for Parikshaa: our own text, examples, code, quiz and explanations; nothing copied from any site, book or course.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Storing, reading and calculating data",
+      "position": 75
+    }
+  ],
+  "est_minutes": 52,
+  "prerequisites": [
+    "casting-and-math-functions"
+  ],
+  "outcomes": [
+    "can break a story problem into input, calculation and output",
+    "can choose the right data type and cast for each problem",
+    "can print the answer in the exact output format"
+  ],
+  "sections": [
+    {
+      "kind": "why",
+      "heading": "Why it matters: revision makes memory stick",
+      "body": {
+        "$file": "s01-why.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "What this part taught (a short recap)",
+      "body": {
+        "$file": "s02-recap.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "Spot the pattern: which tool when",
+      "body": {
+        "$file": "s03-patterns.md"
+      },
+      "visual": {
+        "id": "tool-table",
+        "kind": "table",
+        "alt": "Table matching a clue in a problem to the tool to use: big products, decimals, rounding up, splitting units, and spaces in input.",
+        "data": {
+          "headers": [
+            "Clue in the problem",
+            "Tool"
+          ],
+          "rows": [
+            [
+              "values up to 10^5 multiplied, or sums of big values",
+              "64-bit: long long / long, cast before multiplying"
+            ],
+            [
+              "an average or a share with decimals",
+              "cast to double before dividing, print with 2 decimals"
+            ],
+            [
+              "\"how many boxes, buses, packs\"",
+              "ceil: (a + b − 1) / b"
+            ],
+            [
+              "seconds into minutes, paise into rupees",
+              "/ for the big unit, % for what is left"
+            ],
+            [
+              "a name or address with spaces",
+              "read a whole line"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "kind": "example",
+      "heading": "Mixed worked examples",
+      "body": {
+        "$file": "s04-examples.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <iostream>\nusing namespace std;\n\nint main() {\n    long long units, rate, fixedCharge;          // units up to 10^6, rate up to 10^4\n    cin >> units >> rate >> fixedCharge;\n    long long bill = units * rate + fixedCharge;  // can reach about 10^10\n    cout << bill << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "stdin": "45000 12 150\n",
+          "expected_output": "540150\n",
+          "caption": "Example 1, C++: an electricity bill in 64-bit."
+        },
+        {
+          "lang": "java",
+          "src": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        In in = new In();\n        long units = in.nextLong();                   // units up to 10^6, rate up to 10^4\n        long rate = in.nextLong();\n        long fixedCharge = in.nextLong();\n        long bill = units * rate + fixedCharge;       // can reach about 10^10\n        System.out.println(bill);\n    }\n}\n\n// Reads numbers and words from the input. You do not need to change it.\nclass In {\n    private final BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    private StringTokenizer st = new StringTokenizer(\"\");\n\n    String next() {\n        try {\n            while (!st.hasMoreTokens()) {\n                String line = br.readLine();\n                if (line == null) return null;\n                st = new StringTokenizer(line);\n            }\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n        return st.nextToken();\n    }\n\n    // The rest of the current line (or the next line, if this one is used up).\n    String nextLine() {\n        try {\n            if (st.hasMoreTokens()) {\n                String rest = st.nextToken(\"\\n\").trim();\n                st = new StringTokenizer(\"\");\n                return rest;\n            }\n            return br.readLine();\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n    }\n\n    int nextInt() { return Integer.parseInt(next()); }\n    long nextLong() { return Long.parseLong(next()); }\n    double nextDouble() { return Double.parseDouble(next()); }\n}\n",
+          "runnable": true,
+          "stdin": "45000 12 150\n",
+          "expected_output": "540150\n",
+          "caption": "Example 1, Java."
+        },
+        {
+          "lang": "cpp",
+          "src": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int distance, speed;\n    cin >> distance >> speed;\n    int minutes = distance * 60 / speed;          // multiply first, then divide\n    cout << minutes / 60 << \" \" << minutes % 60 << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "stdin": "150 40\n",
+          "expected_output": "3 45\n",
+          "caption": "Example 2, C++: trip time in hours and minutes."
+        },
+        {
+          "lang": "java",
+          "src": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        In in = new In();\n        int distance = in.nextInt();\n        int speed = in.nextInt();\n        int minutes = distance * 60 / speed;          // multiply first, then divide\n        System.out.println(minutes / 60 + \" \" + minutes % 60);\n    }\n}\n\n// Reads numbers and words from the input. You do not need to change it.\nclass In {\n    private final BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    private StringTokenizer st = new StringTokenizer(\"\");\n\n    String next() {\n        try {\n            while (!st.hasMoreTokens()) {\n                String line = br.readLine();\n                if (line == null) return null;\n                st = new StringTokenizer(line);\n            }\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n        return st.nextToken();\n    }\n\n    // The rest of the current line (or the next line, if this one is used up).\n    String nextLine() {\n        try {\n            if (st.hasMoreTokens()) {\n                String rest = st.nextToken(\"\\n\").trim();\n                st = new StringTokenizer(\"\");\n                return rest;\n            }\n            return br.readLine();\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n    }\n\n    int nextInt() { return Integer.parseInt(next()); }\n    long nextLong() { return Long.parseLong(next()); }\n    double nextDouble() { return Double.parseDouble(next()); }\n}\n",
+          "runnable": true,
+          "stdin": "150 40\n",
+          "expected_output": "3 45\n",
+          "caption": "Example 2, Java."
+        },
+        {
+          "lang": "cpp",
+          "src": "#include <iostream>\n#include <iomanip>\nusing namespace std;\n\nint main() {\n    int a, b, c;\n    cin >> a >> b >> c;\n    double average = (a + b + c) / 3.0;\n    cout << fixed << setprecision(2) << average << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "stdin": "70 85 92\n",
+          "expected_output": "82.33\n",
+          "caption": "Example 3, C++: an average with 2 decimals."
+        },
+        {
+          "lang": "java",
+          "src": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        In in = new In();\n        int a = in.nextInt();\n        int b = in.nextInt();\n        int c = in.nextInt();\n        double average = (a + b + c) / 3.0;\n        System.out.printf(\"%.2f%n\", average);\n    }\n}\n\n// Reads numbers and words from the input. You do not need to change it.\nclass In {\n    private final BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    private StringTokenizer st = new StringTokenizer(\"\");\n\n    String next() {\n        try {\n            while (!st.hasMoreTokens()) {\n                String line = br.readLine();\n                if (line == null) return null;\n                st = new StringTokenizer(line);\n            }\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n        return st.nextToken();\n    }\n\n    // The rest of the current line (or the next line, if this one is used up).\n    String nextLine() {\n        try {\n            if (st.hasMoreTokens()) {\n                String rest = st.nextToken(\"\\n\").trim();\n                st = new StringTokenizer(\"\");\n                return rest;\n            }\n            return br.readLine();\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n    }\n\n    int nextInt() { return Integer.parseInt(next()); }\n    long nextLong() { return Long.parseLong(next()); }\n    double nextDouble() { return Double.parseDouble(next()); }\n}\n",
+          "runnable": true,
+          "stdin": "70 85 92\n",
+          "expected_output": "82.33\n",
+          "caption": "Example 3, Java."
+        }
+      ],
+      "visual": {
+        "id": "trip-time-dry-run",
+        "kind": "dry-run",
+        "alt": "Dry run of Example 2 for 150 km at 40 km per hour: 150 times 60 is 9000, divided by 40 gives 225 minutes, split into 3 hours and 45 minutes.",
+        "data": {
+          "schema": "parikshaa.visual/frames@1",
+          "layers": [
+            {
+              "id": "vars",
+              "layer": "vars",
+              "label": "variables"
+            },
+            {
+              "id": "out",
+              "layer": "output",
+              "label": "output"
+            }
+          ],
+          "frames": [
+            {
+              "step": "read",
+              "caption": "Read distance = 150 km and speed = 40 km per hour.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "distance",
+                      "v": 150
+                    },
+                    {
+                      "name": "speed",
+                      "v": 40
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "multiply",
+              "caption": "distance * 60 = 9000: the trip in 'minute-kilometres', before dividing.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "distance",
+                      "v": 150
+                    },
+                    {
+                      "name": "speed",
+                      "v": 40
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "divide",
+              "caption": "minutes = 9000 / 40 = 225.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "distance",
+                      "v": 150
+                    },
+                    {
+                      "name": "speed",
+                      "v": 40
+                    },
+                    {
+                      "name": "minutes",
+                      "v": 225
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "split",
+              "caption": "225 / 60 = 3 hours and 225 % 60 = 45 minutes.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "distance",
+                      "v": 150
+                    },
+                    {
+                      "name": "speed",
+                      "v": 40
+                    },
+                    {
+                      "name": "minutes",
+                      "v": 225
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "print",
+              "caption": "Print 3 45.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "distance",
+                      "v": 150
+                    },
+                    {
+                      "name": "speed",
+                      "v": 40
+                    },
+                    {
+                      "name": "minutes",
+                      "v": 225
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "3 45"
+                  ]
+                }
+              }
+            }
+          ],
+          "check": {
+            "code": "3/2"
+          }
+        }
+      }
+    },
+    {
+      "kind": "note",
+      "heading": "C++ and Java: the list of traps",
+      "body": {
+        "$file": "s05-traps.md"
+      }
+    },
+    {
+      "kind": "misconception",
+      "heading": "The 10 most common mistakes",
+      "body": {
+        "$file": "s06-top10.md"
+      }
+    },
+    {
+      "kind": "interview",
+      "heading": "Questions and answers (make it stick)",
+      "body": {
+        "$file": "s07-qa.md"
+      },
+      "qa": [
+        {
+          "q": "A problem multiplies a price up to 10^6 by a quantity up to 10^4. What type and why?",
+          "a": "64-bit, because the product can reach 10^10, which is more than 2147483647. I also cast one side before multiplying, or read both into 64-bit boxes."
+        },
+        {
+          "q": "You need minutes from km and km per hour. Why write distance * 60 / speed and not distance / speed * 60?",
+          "a": "Integer division cuts. distance / speed drops the fraction of an hour before it is turned into minutes. Multiplying first keeps everything in minutes until the one division at the end."
+        },
+        {
+          "q": "How many lorries of capacity 9 tonnes for 100 tonnes of grain?",
+          "a": "ceil(100 / 9) with integers: (100 + 8) / 9 = 108 / 9 = 12. Check: 11 lorries carry only 99 tonnes."
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "How to do the practice set (with time)",
+      "body": {
+        "$file": "s08-practice.md"
+      }
+    },
+    {
+      "kind": "summary",
+      "heading": "Summary and revision card",
+      "body": {
+        "$file": "s09-summary.md"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "Prices up to 10^6, quantity up to 10^4. Which line stores the cost correctly in Java?",
+      "options": [
+        "int cost = price * qty;",
+        "long cost = (long)(price * qty);",
+        "long cost = (long) price * qty;",
+        "double cost = price * qty;"
+      ],
+      "correct": 2,
+      "explanation": "The product can reach 10^10. Casting one operand first makes the multiply 64-bit; casting the result is too late."
+    },
+    {
+      "stem": "200 km at 60 km per hour. What does `distance * 60 / speed` give in minutes (int)?",
+      "options": [
+        "180",
+        "200",
+        "199",
+        "3"
+      ],
+      "correct": 1,
+      "explanation": "200 × 60 = 12000, 12000 / 60 = 200 minutes."
+    },
+    {
+      "stem": "125 people, boats carry 10 each. How many boats?",
+      "options": [
+        "12",
+        "13",
+        "12.5",
+        "11"
+      ],
+      "correct": 1,
+      "explanation": "Ceil with integers: (125 + 9) / 10 = 13."
+    },
+    {
+      "stem": "Marks 9 and 10. Which prints `9.50` in C++?",
+      "options": [
+        "cout << (9 + 10) / 2;",
+        "cout << fixed << setprecision(2) << (9 + 10) / 2.0;",
+        "cout << (double) ((9 + 10) / 2);",
+        "cout << setprecision(2) << 19 / 2;"
+      ],
+      "correct": 1,
+      "explanation": "Dividing by 2.0 makes it a double division (9.5), and the fixed 2-decimal format prints 9.50."
+    },
+    {
+      "stem": "The input is a city name with spaces, then a number. What should you read first?",
+      "options": [
+        "the number with nextInt",
+        "the whole line with nextLine / getline",
+        "one word with next",
+        "nothing, print first"
+      ],
+      "correct": 1,
+      "explanation": "The city comes first and may have spaces, so read the whole first line, then the number."
+    },
+    {
+      "stem": "3725 paise. Which prints rupees and paise as `37 25`?",
+      "options": [
+        "3725 / 10 and 3725 % 10",
+        "3725 / 100 and 3725 % 100",
+        "3725 % 100 and 3725 / 100",
+        "3725 / 1000 and 3725 % 1000"
+      ],
+      "correct": 1,
+      "explanation": "100 paise make a rupee: 3725 / 100 = 37 rupees and 3725 % 100 = 25 paise."
+    }
+  ],
+  "revision_card": {
+    "front": "For a new story problem, which 3 questions do you answer before coding, and which clues pick the tool?",
+    "back": "Input (order, type, largest value), process (cut or ceil, overflow, cast), output (exact text, decimals). Big products/sums → 64-bit; decimals → cast before dividing; \"how many boxes\" → (a + b − 1) / b; units → / and %; spaces → read a line. Multiply before dividing."
+  },
+  "next": [
+    "if-else-basics"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dohraao 1: variables, input, hisaab",
+      "outcomes": [
+        "kahani wale sawaal ko input, hisaab aur output me tod sakta hai",
+        "har sawaal ke liye sahi data type aur cast chun sakta hai",
+        "jawab exact output format me chhaap sakta hai"
+      ],
+      "sections": [
+        {
+          "heading": "Kyun zaroori hai: dohraao se yaad pakki",
+          "body": {
+            "$file": "s01-why.hg.md"
+          }
+        },
+        {
+          "heading": "Is hisse me kya seekha (chhota saar)",
+          "body": {
+            "$file": "s02-recap.hg.md"
+          }
+        },
+        {
+          "heading": "Pattern pehchaano: kaunsa auzaar kab",
+          "body": {
+            "$file": "s03-patterns.hg.md"
+          },
+          "visual": {
+            "id": "tool-table",
+            "alt": "Table: sawaal ke clue ko auzaar se milaana: bade guna, dashamlav, upar round, units todna, aur input me spaces.",
+            "data": {
+              "headers": [
+                "Sawaal me clue",
+                "Auzaar"
+              ],
+              "rows": [
+                [
+                  "10^5 tak ki values ka guna, ya badi values ka jod",
+                  "64-bit: long long / long, guna se pehle cast"
+                ],
+                [
+                  "dashamlav wala average ya hissa",
+                  "bhaag se pehle double me cast, 2 decimal me chhapo"
+                ],
+                [
+                  "\"kitne dabbe, bus, pack\"",
+                  "ceil: (a + b − 1) / b"
+                ],
+                [
+                  "seconds se minute, paise se rupaye",
+                  "badi unit ke liye /, bache ke liye %"
+                ],
+                [
+                  "spaces wala naam ya pata",
+                  "poori line padho"
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "heading": "Mixed worked examples",
+          "body": {
+            "$file": "s04-examples.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Udaharan 1, C++: 64-bit me bijli ka bill."
+            },
+            {
+              "caption": "Udaharan 1, Java."
+            },
+            {
+              "caption": "Udaharan 2, C++: safar ka samay ghante aur minute me."
+            },
+            {
+              "caption": "Udaharan 2, Java."
+            },
+            {
+              "caption": "Udaharan 3, C++: 2 decimal ke saath average."
+            },
+            {
+              "caption": "Udaharan 3, Java."
+            }
+          ],
+          "visual": {
+            "id": "trip-time-dry-run",
+            "alt": "40 km per ghanta par 150 km ke liye Udaharan 2 ka dry run: 150 guna 60 = 9000, 40 se bhaag 225 minute, jo 3 ghante aur 45 minute banta hai.",
+            "data": {
+              "layers": [
+                {
+                  "id": "vars",
+                  "label": "variables"
+                },
+                {
+                  "id": "out",
+                  "label": "output"
+                }
+              ],
+              "frames": [
+                {
+                  "caption": "distance = 150 km aur speed = 40 km per ghanta padho."
+                },
+                {
+                  "caption": "distance * 60 = 9000: bhaag se pehle safar 'minute-kilometre' me."
+                },
+                {
+                  "caption": "minutes = 9000 / 40 = 225."
+                },
+                {
+                  "caption": "225 / 60 = 3 ghante aur 225 % 60 = 45 minute."
+                },
+                {
+                  "caption": "3 45 chhapo."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "heading": "C++ aur Java: jaal ki list",
+          "body": {
+            "$file": "s05-traps.hg.md"
+          }
+        },
+        {
+          "heading": "10 sabse aam galtiyan",
+          "body": {
+            "$file": "s06-top10.hg.md"
+          }
+        },
+        {
+          "heading": "Sawaal-jawab (samajh pakki karo)",
+          "body": {
+            "$file": "s07-qa.hg.md"
+          },
+          "qa": [
+            {
+              "q": "Sawaal 10^6 tak ke daam ko 10^4 tak ki quantity se guna karta hai. Kaunsa type aur kyun?",
+              "a": "64-bit, kyunki guna 10^10 tak ja sakta hai, jo 2147483647 se zyada hai. Main guna se pehle ek taraf cast bhi karta hoon, ya dono ko 64-bit dabbon me padhta hoon."
+            },
+            {
+              "q": "km aur km per ghante se minute chahiye. distance * 60 / speed kyun likhein, distance / speed * 60 kyun nahi?",
+              "a": "Integer division kaatta hai. distance / speed ghante ka bhinn minute me badalne se pehle hi gira deta hai. Pehle guna karne se sab kuch aakhri ek bhaag tak minute me rehta hai."
+            },
+            {
+              "q": "100 tonne anaaj ke liye 9 tonne wali kitni lorry?",
+              "a": "Integers se ceil(100 / 9): (100 + 8) / 9 = 108 / 9 = 12. Jaancho: 11 lorry sirf 99 tonne le jaati hain."
+            }
+          ]
+        },
+        {
+          "heading": "Practice set ka tareeka (time ke saath)",
+          "body": {
+            "$file": "s08-practice.hg.md"
+          }
+        },
+        {
+          "heading": "Saar aur revision card",
+          "body": {
+            "$file": "s09-summary.hg.md"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "stem": "Daam 10^6 tak, quantity 10^4 tak. Java me kaunsi line keemat sahi rakhti hai?",
+          "options": [
+            "int cost = price * qty;",
+            "long cost = (long)(price * qty);",
+            "long cost = (long) price * qty;",
+            "double cost = price * qty;"
+          ],
+          "explanation": "Guna 10^10 tak ja sakta hai. Pehle ek operand cast karne se guna 64-bit hota hai; nateeje ko cast karna bahut der hai."
+        },
+        {
+          "stem": "60 km per ghante par 200 km. `distance * 60 / speed` minute me (int) kya deta hai?",
+          "options": [
+            "180",
+            "200",
+            "199",
+            "3"
+          ],
+          "explanation": "200 × 60 = 12000, 12000 / 60 = 200 minute."
+        },
+        {
+          "stem": "125 log, har naav 10 le jaati hai. Kitni naav?",
+          "options": [
+            "12",
+            "13",
+            "12.5",
+            "11"
+          ],
+          "explanation": "Integers se ceil: (125 + 9) / 10 = 13."
+        },
+        {
+          "stem": "Marks 9 aur 10. C++ me kaunsa `9.50` chhaapta hai?",
+          "options": [
+            "cout << (9 + 10) / 2;",
+            "cout << fixed << setprecision(2) << (9 + 10) / 2.0;",
+            "cout << (double) ((9 + 10) / 2);",
+            "cout << setprecision(2) << 19 / 2;"
+          ],
+          "explanation": "2.0 se bhaag dena double division (9.5) banata hai, aur fixed 2-decimal format 9.50 chhaapta hai."
+        },
+        {
+          "stem": "Input me pehle spaces wala shahar ka naam, phir ek number hai. Pehle kya padhna chahiye?",
+          "options": [
+            "nextInt se number",
+            "nextLine / getline se poori line",
+            "next se ek shabd",
+            "kuch nahi, pehle chhapo"
+          ],
+          "explanation": "Shahar pehle aata hai aur usme spaces ho sakte hain, isliye pehle poori pehli line padho, phir number."
+        },
+        {
+          "stem": "3725 paise. Kaunsa rupaye aur paise `37 25` chhaapta hai?",
+          "options": [
+            "3725 / 10 aur 3725 % 10",
+            "3725 / 100 aur 3725 % 100",
+            "3725 % 100 aur 3725 / 100",
+            "3725 / 1000 aur 3725 % 1000"
+          ],
+          "explanation": "100 paise ka ek rupaya: 3725 / 100 = 37 rupaye aur 3725 % 100 = 25 paise."
+        }
+      ],
+      "revision_card": {
+        "front": "Naye kahani wale sawaal me code se pehle kaunse 3 sawaal, aur kaunse clue auzaar chunte hain?",
+        "back": "Input (kram, type, sabse badi value), process (kaat ya ceil, overflow, cast), output (bilkul text, decimals). Bade guna/jod → 64-bit; dashamlav → bhaag se pehle cast; \"kitne dabbe\" → (a + b − 1) / b; units → / aur %; spaces → line padho. Bhaag se pehle guna."
+      }
+    }
+  }
+}

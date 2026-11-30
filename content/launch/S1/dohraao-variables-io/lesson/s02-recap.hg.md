@@ -1,0 +1,5 @@
+- **Variables aur types:** naam wala dabba; `int` 2147483647 tak, bade ke liye `long long` / `long`, dashamlav ke liye `double`, `char`, `bool`, `string`. `temp` se swap.
+- **Input padhna:** statement ke kram me padho; `cin >>` aur `in.nextInt()` spaces aur newlines chhodte hain; poori lines `getline(cin >> ws, s)` / `in.nextLine()` se.
+- **Hisaab:** `/` kaatta hai, `%` remainder hai; `a = b × (a / b) + (a % b)`; brackets, phir `* / %`, phir `+ -`.
+- **Overflow:** sabse bada nateeja jaancho; operation se pehle cast: `1LL * a * b`, `(long) a * b`.
+- **Casting aur math:** `(double) a / b`; dashamlav fixed format se chhapo; ceil `(a + b − 1) / b` se; poori power ke liye `pow` ki jagah guna.

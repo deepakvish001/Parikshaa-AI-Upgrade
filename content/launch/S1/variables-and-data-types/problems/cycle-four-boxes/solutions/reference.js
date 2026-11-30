@@ -1,0 +1,11 @@
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean);
+let shelf1 = Number(data[0]);
+let shelf2 = Number(data[1]);
+let shelf3 = Number(data[2]);
+let shelf4 = Number(data[3]);
+const temp = shelf4;
+shelf4 = shelf3;
+shelf3 = shelf2;
+shelf2 = shelf1;
+shelf1 = temp;
+console.log(shelf1 + " " + shelf2 + " " + shelf3 + " " + shelf4);

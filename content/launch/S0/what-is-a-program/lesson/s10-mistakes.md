@@ -1,0 +1,5 @@
+- **"The computer will understand what I mean."** It will not. It does exactly what you wrote. If you wrote `a - b` instead of `a + b`, it subtracts, every time, without a warning.
+- **"Compile and run are the same thing."** They are two steps. Compile checks the rules and translates; run does the work with the input. A program can compile fine and still print a wrong answer.
+- **"The judge reads my code."** It only compares your output with the expected output. A perfect idea with one extra space in the output is still Wrong Answer.
+- **"Pseudocode is a waste of time."** 3 lines of pseudocode take a minute and save many failed submissions, because you fix the order of steps before you fight with syntax.
+- **"I must print a message like 'Enter a number'."** On the judge, nobody is typing. Any extra text you print is compared with the expected output and makes it wrong. Print only what the Output section asks for.

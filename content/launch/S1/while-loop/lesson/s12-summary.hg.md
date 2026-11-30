@@ -1,0 +1,5 @@
+- `while` loop apna block tab tak chalata hai jab tak shart sach ho, har round se pehle jaanchi; shayad zero baar.
+- Teen hisse: shuruaat, shart, badlaav. Badlaav ke bina: infinite loop (TLE).
+- Counter: 0 se shuru, `++`. Accumulator: jod ke liye 0 se, guna ke liye 1 se; bade jod ke liye 64-bit.
+- Digits: `while (n > 0) { d = n % 10; ...; n /= 10; }`, daayein se baayein. n = 0 sambhalo; baad me chahiye to n copy karo.
+- Jab rounds ki ginti pehle se pata na ho tab `while` use karo.

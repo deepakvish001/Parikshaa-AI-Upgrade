@@ -1,0 +1,7 @@
+- **"Mujhe line-by-line padhna padega."** Numbers aur shabdon ke liye nahi: reads spaces aur newlines chhodte hain. Sirf kram maayne rakhta hai.
+- **Statement se alag kram me padhna.** Values galat dabbon me jaati hain. Program chal kar ek yakeen dilane wala galat jawab bhi chhaap sakta hai.
+- **Badi value `int` me padhna.** Padhte hi toot jaati hai. `long long` / `nextLong` use karo.
+- **Spaces wali line ko shabd ki tarah padhna.** Sirf pehla shabd milta hai.
+- **`cin >> x` ke turant baad `getline`.** Khaali line milti hai. `getline(cin >> ws, s)` use karo.
+- **"Enter the value:" chhapna.** Judge ka input pehle se maujood hai, aur prompt aapke output ka hissa ban jaata hai.
+- **Java me `Scanner` use karna.** Bade inputs ke liye bahut dheema hai. `In` use karo.

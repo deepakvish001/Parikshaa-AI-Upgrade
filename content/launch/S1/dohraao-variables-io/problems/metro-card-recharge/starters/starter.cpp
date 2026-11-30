@@ -1,0 +1,12 @@
+#include <iostream>
+using namespace std;
+
+int main() {
+    long long b;
+    int k, r;
+    cin >> b >> k >> r;   // the balance, the number of recharges and the amount per recharge are already read
+
+    // yahan likho: print the new balance b + k * r (it can pass 2^31 - 1, so work it out in 64-bit)
+
+    return 0;
+}

@@ -1,0 +1,4 @@
+- **Long C++ messages:** `g++` can print many lines for one mistake. Look at the **first** line that says `error:`. A missing `;` often shows up on the next line.
+- **Java exceptions:** Java names the kind of runtime error and the line, like `ArithmeticException: / by zero` and `at Main.main(Main.java:5)`. C++ often just stops, for example with `Floating point exception`, and gives no line.
+- **Silent mistakes in C++:** some C++ mistakes do not stop the program; they quietly give a wrong value. That is why we keep warnings on and read them.
+- **Debug output:** C++ uses `cerr`, Java uses `System.err`. Both go to the error stream, not to the judged output.

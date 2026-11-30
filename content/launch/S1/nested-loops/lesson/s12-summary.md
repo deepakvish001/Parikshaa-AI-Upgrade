@@ -1,0 +1,6 @@
+- **Nested loop:** for each round of the outer loop, the inner loop runs fully, from its start to its end. The inner variable changes fast, the outer one slowly.
+- **Names:** use different names, such as `i` and `j`. In C++ the same name hides the outer variable; in Java it does not compile.
+- **Triangle range:** `j = i + 1` gives each pair of different items once; `j = i` also allows (i, i).
+- **Work:** a full grid is n × m rounds; pairs with i < j are `n * (n - 1) / 2`. Multiply the sizes to see if the code is fast enough.
+- **Trace table:** one row per inner check, and remember that `j` restarts each outer round.
+- **Leaving both loops:** `break` leaves only the inner loop; set a flag and check it right after the inner loop.

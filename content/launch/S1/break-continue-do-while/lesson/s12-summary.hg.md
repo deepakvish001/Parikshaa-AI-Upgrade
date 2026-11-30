@@ -1,0 +1,4 @@
+- **`break`** loop turant khatam karta hai aur uske baad wali line par jaata hai. Ye sirf usi loop se nikalta hai jisme hai.
+- **`continue`** is round ka baaki hissa chhodta hai; loop chalta rehta hai. `while` loop me update ko isse pehle rakho.
+- **`do-while`** pehle body chalata hai aur baad me jaanchta hai, isliye body kam se kam ek baar chalti hai. `while (...)` ke baad `;` mat bhoolo.
+- **Flag:** loop se pehle set karo, cheez milne par badlo (aur aksar `break` karo), faisla loop ke baad karo.

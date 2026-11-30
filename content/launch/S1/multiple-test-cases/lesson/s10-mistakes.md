@@ -1,0 +1,6 @@
+- **A counter or sum declared before the loop.** Right on case 1, wrong from case 2. Declare it inside.
+- **"The sample passed, so it is right."** A sample with one case cannot catch a reset bug. Test with 2 or more cases.
+- **Stopping before the case is fully read.** A `break` after half of the numbers leaves the rest in the input, and the next case reads garbage.
+- **All answers on one line, or a missing newline.** Each case's answer goes on its own line unless the statement says otherwise.
+- **`endl` in a big loop, or `Scanner` on a big input.** The logic is right but the program gets TLE.
+- **Using t after `while (t--)`.** It is -1 by then. If you need it, keep a copy or use the `for (tc ...)` form.

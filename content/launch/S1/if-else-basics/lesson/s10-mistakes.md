@@ -1,0 +1,7 @@
+- **`=` instead of `==`** in a condition.
+- **`>` instead of `>=`** (or the other way) at the boundary. "At least", "not more than", "under" and "or more" each map to one operator: read them carefully.
+- **A `;` right after `if (...)`**: `if (age < 12);` ends the `if` there, and the block below runs for everyone.
+- **Missing braces** with two lines under an `if`.
+- **Java `==` on strings.** Use `equals`.
+- **"Both blocks might run."** Exactly one of `if` and `else` runs.
+- **Testing only the sample.** Test both sides and the exact boundary.

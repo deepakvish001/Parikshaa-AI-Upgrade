@@ -1,0 +1,7 @@
+- **"From a to b is b − a numbers."** It is b − a + 1 when both ends are included.
+- **`<` where `<=` was needed** (or the other way). Check the first and last value.
+- **Starting the "best so far" at 0.** It fails when every value is negative. Start from the first value.
+- **Tracing in your head.** Write the table. Your head skips rows.
+- **Tracing with a big input.** Use n = 1, 2, 3: small enough to finish, big enough to show the pattern.
+- **Updating in the wrong order:** in Example 1, `a = b; b = a + b;` uses the new `a` and breaks the sequence. That is why `c` exists.
+- **Forgetting to remove debug lines** that write to the normal output.

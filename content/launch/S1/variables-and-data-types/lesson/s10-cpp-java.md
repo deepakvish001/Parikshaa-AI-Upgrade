@@ -1,0 +1,5 @@
+- **Big whole numbers:** C++ `long long`, Java `long`. A Java number in code needs an `L` when it does not fit in `int`: `10000000000L`.
+- **true/false type:** C++ `bool`, Java `boolean`. C++ prints it as `1`/`0` unless you use `boolalpha`; Java prints `true`/`false`.
+- **Text:** C++ `string` (with `#include <string>`), Java `String` with a capital S.
+- **A variable with no value:** in C++, `int x;` inside `main` holds **garbage**, whatever was in that memory before, and printing it gives a random number. In Java, using a local variable before giving it a value is a **compile error**. Either way: always give a value before you use a box.
+- **Overflow:** neither language warns you at run time when an `int` overflows; the value just wraps around. The next chapters practise this.

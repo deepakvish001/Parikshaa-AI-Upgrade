@@ -1,0 +1,3 @@
+- **64-bit reverse:** C++ `long long rev = 0;`, Java `long rev = 0;`. A reverse kept in a Java `int` wraps past `Integer.MAX_VALUE` with no error.
+- **Digit to letter:** `'A' + d - 10` is a number in both languages. C++ `(char)('A' + d - 10)` and Java `(char) ('A' + d - 10)` turn it into a letter; without the cast you see a number such as 65.
+- **Ready-made tools:** Java has `Integer.toBinaryString(n)` and `Integer.parseInt("1101", 2)`; C++ prints hex with `cout << hex << n`. Write the loop yourself first: interviews ask for it.

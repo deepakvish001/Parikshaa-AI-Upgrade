@@ -1,0 +1,4 @@
+- **Loop ki condition.** C++ me number bhi condition ho sakta hai (0 false hai), isliye `while (t--)` chalta hai. Java ko `boolean` chahiye, isliye `while (t-- > 0)` likho. Dono theek t baar chalte hain.
+- **Tez input.** C++: `main` ke upar `ios::sync_with_stdio(false); cin.tie(nullptr);`. Java: `In` class apne `BufferedReader` ke saath; input bada ho to `Scanner` se bacho.
+- **Line khatam karna.** C++: `"\n"`, `endl` nahi. Java: jab tak t <= 10^4 hai, har case ke liye `System.out.println` theek hai.
+- **Per-case variables** dono bhashaon me loop ke andar jaate hain.

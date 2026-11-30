@@ -1,0 +1,4 @@
+- **`if (x = 5)` in C++** compiles: it puts 5 into x, and since 5 is not zero, the condition is always true. Compile with warnings (`-Wall`) and read them: g++ warns "suggest parentheses around assignment used as truth value".
+- **`if (x = 5)` in Java** is a compile error, because an `int` is not a `boolean`. So this trap is rarer in Java.
+- **Comparing text:** C++ `string` uses `==`. Java `String` must use `a.equals(b)`; `==` compares something else (S2 explains).
+- **true/false type:** C++ `bool`, Java `boolean`. In C++ any non-zero number counts as true in a condition; Java accepts only a real `boolean`.

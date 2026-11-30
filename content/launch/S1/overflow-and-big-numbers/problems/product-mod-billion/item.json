@@ -1,0 +1,589 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "product-mod-billion",
+  "version": 1,
+  "title": "Cheque check code",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "integer-overflow",
+      "modulo",
+      "arithmetic"
+    ],
+    "patterns": [
+      "choose-type-by-range",
+      "mod-of-product"
+    ],
+    "extra": [
+      "s1",
+      "overflow-and-big-numbers",
+      "long-long",
+      "bigint"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team (lane C1)",
+    "generated_with": "ai",
+    "tool": "AI coding assistant in the Parikshaa repository",
+    "originality": "Written for Parikshaa: our own Pune cooperative bank cheque story, statement, tests, solutions and editorial; nothing copied from another site or book.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Storing, reading and calculating data",
+      "position": 59
+    }
+  ],
+  "statement": "Sahyadri Cooperative Bank in Pune prints a small check code in the corner of every cheque. A clerk can use it to spot a cheque with a wrong number.\n\nThe code uses 3 numbers: `a`, a part of the account number, `b`, the cheque number, and `m`, the bank's secret key. The code is the remainder when `a × b` is divided by `m`, that is `(a × b) % m`. All 3 numbers are already read for you. Print the code.\n\nEach number is at most 10^9 and fits in an `int`. But `a × b` can reach 10^18, far more than the `int` limit 2^31 − 1 = 2147483647. That is why the starter keeps `a`, `b` and `m` in `long long` (C, C++), `long` (Java) or `BigInt` (JavaScript). Make the product in that big type, then take `% m`.",
+  "input_format": "One line with 3 whole numbers `a b m`, separated by single spaces: the account part, the cheque number and the bank key.",
+  "output_format": "Print one line with one whole number: `(a × b) % m`. It is between 0 and `m − 1`. Print nothing else.",
+  "constraints": "- 0 ≤ a ≤ 10^9.\n- 0 ≤ b ≤ 10^9.\n- 1 ≤ m ≤ 10^9.\n- So `a × b` is at most 10^18. That passes 2^31 − 1 and also 2^53 − 1, but it is below the `long long` / `long` limit, about 9.2·10^18.",
+  "constraints_structured": [
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "a * b",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000000000,
+      "note": "fits in long long / long; in JavaScript it needs BigInt"
+    }
+  ],
+  "statement_rules": {
+    "case": "Print only the number, with no label.",
+    "output_when_empty": "There are always 3 numbers, so there is always exactly one line to print.",
+    "no_answer": "Every input has an answer. With `m = 1` the code is always 0.",
+    "multiple_answers": "There is exactly one right output."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int.java"
+      },
+      "expect": "WA",
+      "why": "Reads into `int` and computes `a * b % m` in `int`: for `999999999 999999999 1000000000` the product wraps and the program prints 808348673 instead of 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-mod-first-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes `a % m` first, still in `int`. When `m` is big, `a % m` stays big, so `(a % m) * b` still wraps: `999999998 999999999 999999999` gives a wrong code."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-number.js"
+      },
+      "expect": "WA",
+      "why": "Uses plain `Number`: a product past 2^53 − 1 loses its last digits, so `999999999 999999999 1000000000` prints 0 instead of 1."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "lo",
+        "hi",
+        "mlo",
+        "mhi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "12 34 100\n",
+          "expected": "8\n",
+          "explanation": "12 × 34 = 408. 408 divided by 100 leaves 8, so the code is 8."
+        },
+        {
+          "input": "999999999 999999999 1000000000\n",
+          "expected": "1\n",
+          "explanation": "The product is 999999998000000001, far past 2147483647. In `long long` / `long` it is exact, and its last 9 digits give the remainder 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 0 1\n",
+          "note": "smallest values: the code is 0"
+        },
+        {
+          "input": "1 1 2\n",
+          "note": "1 × 1 = 1, and 1 % 2 = 1"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          1000000000,
+          1000000000,
+          999999999,
+          999999999
+        ],
+        [
+          102,
+          0,
+          1000000000,
+          1,
+          1000000000,
+          "edges"
+        ],
+        [
+          103,
+          999990000,
+          1000000000,
+          999999000,
+          1000000000
+        ],
+        [
+          104,
+          0,
+          1000000000,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "65536 65536 999999999\n",
+          "note": "product 2^32: in int it becomes exactly 0"
+        },
+        {
+          "input": "46340 46340 1000000000\n",
+          "note": "product 2147395600: the biggest square that still fits in int"
+        },
+        {
+          "input": "123456789 987654321 1000000000\n",
+          "note": "long product, remainder is its last 9 digits"
+        },
+        {
+          "input": "5 7 1\n",
+          "note": "m = 1: every code is 0"
+        },
+        {
+          "input": "0 999999999 7\n",
+          "note": "a = 0: the product is 0"
+        },
+        {
+          "input": "1000000000 1000000000 999999937\n",
+          "note": "largest product 10^18 with a prime key"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          0,
+          100,
+          1,
+          100
+        ],
+        [
+          2,
+          0,
+          1000,
+          1,
+          1000
+        ],
+        [
+          3,
+          0,
+          10,
+          1,
+          10
+        ],
+        [
+          4,
+          100,
+          99999,
+          1,
+          1000000000
+        ],
+        [
+          5,
+          0,
+          1000000,
+          1,
+          1000
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          900000000,
+          1000000000,
+          900000000,
+          1000000000
+        ],
+        [
+          202,
+          500000000,
+          1000000000,
+          1,
+          1000000000
+        ],
+        [
+          203,
+          999000000,
+          1000000000,
+          999000000,
+          1000000000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "999999998 999999999 999999999\n",
+          "note": "a % m stays 999999998: taking % first does not stop the int overflow"
+        },
+        {
+          "input": "987654321 123456789 999999937\n",
+          "note": "big product past 2^53 - 1: a plain Number loses digits"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How big can `a × b` be? Compare it with 2147483647, the `int` limit, and with 9.2·10^18, the `long long` / `long` limit.",
+    "Make the product in a 64-bit box: `long long product = a * b;` in C++, `long product = a * b;` in Java, then print `product % m`. In C print with `%lld`. In JavaScript the starter already gives you `BigInt` values.",
+    "Taking `a % m` first sounds safe, but it is not enough. If `m` is close to 10^9, `a % m` can still be close to 10^9, and the product can still pass 2^31 − 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(log b)",
+      "space": "O(1)",
+      "summary": "Build `a × b` by doubling and adding, like multiplying with only `+`: look at `b` one binary digit at a time, add the current doubled `a` when that digit is 1, and take `% m` after every step. No middle value passes `2 × m`."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1)",
+      "space": "O(1)",
+      "summary": "Keep `a`, `b` and `m` in `long long` / `long` (`BigInt` in JavaScript), make the product `a × b` exactly, and print `product % m`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 1000
+  },
+  "visuals": [
+    {
+      "id": "cheque-code-dry-run",
+      "kind": "dry-run",
+      "alt": "Dry run on the sample 12 34 100: the 3 numbers are read, the product 408 is made, the remainder 8 is found and printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "b",
+          "m",
+          "product",
+          "code"
+        ],
+        "steps": {
+          "read": {
+            "caption": "Read the 3 numbers: a = {a}, b = {b}, m = {m}.",
+            "focus": {
+              "layer": "vars",
+              "at": "a"
+            }
+          },
+          "product": {
+            "caption": "Multiply in a big box: product = {product}.",
+            "focus": {
+              "layer": "vars",
+              "at": "product"
+            }
+          },
+          "mod": {
+            "caption": "Take the remainder by m: code = {code}.",
+            "focus": {
+              "layer": "vars",
+              "at": "code"
+            }
+          },
+          "print": {
+            "caption": "Print the code.",
+            "focus": {
+              "layer": "out",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "a",
+              "b",
+              "m",
+              "product",
+              "code"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output",
+            "label": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "`a` and `b` are up to 10^9 and `m` up to 10^9. How do you print `(a × b) % m` safely in C++, Java and JavaScript?",
+    "back": "The product reaches 10^18: past `int`, below the 64-bit limit 9.2·10^18. Use `long long` / `long` for the product, then `% m`. In JavaScript use `BigInt`, since 10^18 passes 2^53 − 1. Taking `a % m` first in `int` does not fix it."
+  },
+  "related": [
+    "bulk-order-bill",
+    "chessboard-squares-big"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cheque ka check code",
+      "statement": "Pune ka Sahyadri Cooperative Bank har cheque ke kone me ek chhota check code chhaapta hai. Clerk isse galat number wala cheque pakad sakta hai.\n\nCode 3 numbers se banta hai: `a`, account number ka ek hissa, `b`, cheque number, aur `m`, bank ki secret key. Code wo remainder hai jo `a × b` ko `m` se divide karne par bachta hai, yaani `(a × b) % m`. Ye 3 numbers aapke liye pehle se padhe hue hain. Code chhapo.\n\nHar number zyada se zyada 10^9 hai aur `int` me fit hota hai. Par `a × b` 10^18 tak ja sakta hai, jo `int` ki limit 2^31 − 1 = 2147483647 se bahut zyada hai. Isiliye starter `a`, `b` aur `m` ko `long long` (C, C++), `long` (Java) ya `BigInt` (JavaScript) me rakhta hai. Product usi bade type me banao, phir `% m` lo.",
+      "input_format": "Ek line me 3 poore numbers `a b m`, single spaces se alag: account ka hissa, cheque number aur bank key.",
+      "output_format": "Ek line me ek poora number chhapo: `(a × b) % m`. Ye 0 aur `m − 1` ke beech hai. Aur kuch mat chhapo.",
+      "constraints": "- 0 ≤ a ≤ 10^9.\n- 0 ≤ b ≤ 10^9.\n- 1 ≤ m ≤ 10^9.\n- Isliye `a × b` zyada se zyada 10^18 hai. Ye 2^31 − 1 aur 2^53 − 1 dono paar karta hai, par `long long` / `long` ki limit, lagbhag 9.2·10^18, se neeche hai.",
+      "statement_rules": {
+        "case": "Sirf number chhapo, bina label ke.",
+        "output_when_empty": "Hamesha 3 numbers hain, isliye hamesha bilkul ek line chhapni hai.",
+        "no_answer": "Har input ka jawab hai. `m = 1` par code hamesha 0 hai.",
+        "multiple_answers": "Sirf ek sahi output hai."
+      },
+      "hints": [
+        "`a × b` sabse bada kitna ho sakta hai? Use 2147483647, `int` ki limit, se aur 9.2·10^18, `long long` / `long` ki limit, se compare karo.",
+        "Product 64-bit box me banao: C++ me `long long product = a * b;`, Java me `long product = a * b;`, phir `product % m` chhapo. C me `%lld` se chhapo. JavaScript me starter aapko pehle se `BigInt` values deta hai.",
+        "Pehle `a % m` lena safe lagta hai, par kaafi nahi. Agar `m` 10^9 ke kareeb hai, to `a % m` bhi 10^9 ke kareeb reh sakta hai, aur product phir bhi 2^31 − 1 paar kar sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "`a × b` ko double aur add karke banao, jaise sirf `+` se multiply karna: `b` ko ek binary digit ek baar me dekho, jab wo digit 1 ho to abhi ka double kiya hua `a` jodo, aur har step ke baad `% m` lo. Koi beech ki value `2 × m` paar nahi karti."
+        },
+        {
+          "name": "optimal",
+          "summary": "`a`, `b` aur `m` ko `long long` / `long` (JavaScript me `BigInt`) me rakho, product `a × b` exact banao, aur `product % m` chhapo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "12 × 34 = 408. 408 ko 100 se divide karne par 8 bachta hai, isliye code 8 hai."
+            },
+            {
+              "explanation": "Product 999999998000000001 hai, 2147483647 se bahut aage. `long long` / `long` me ye exact hai, aur iske aakhri 9 digits remainder 1 dete hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "cheque-code-dry-run",
+          "alt": "Sample 12 34 100 par dry run: 3 numbers padhe gaye, product 408 bana, remainder 8 nikla aur chhapa gaya.",
+          "data": {
+            "steps": {
+              "read": {
+                "caption": "3 numbers padho: a = {a}, b = {b}, m = {m}."
+              },
+              "product": {
+                "caption": "Bade box me multiply karo: product = {product}."
+              },
+              "mod": {
+                "caption": "m se remainder lo: code = {code}."
+              },
+              "print": {
+                "caption": "Code chhapo."
+              }
+            },
+            "end": {
+              "caption": "Chhapa {join($out)}: expected output jaisa hi."
+            },
+            "view": [
+              {
+                "id": "out",
+                "label": "output"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "`a` aur `b` 10^9 tak hain aur `m` 10^9 tak. C++, Java aur JavaScript me `(a × b) % m` safe tareeke se kaise chhapoge?",
+        "back": "Product 10^18 tak jaata hai: `int` se aage, 64-bit limit 9.2·10^18 se neeche. Product ke liye `long long` / `long` lo, phir `% m`. JavaScript me `BigInt` lo, kyunki 10^18, 2^53 − 1 paar karta hai. `int` me pehle `a % m` lene se ye theek nahi hota."
+      }
+    }
+  }
+}

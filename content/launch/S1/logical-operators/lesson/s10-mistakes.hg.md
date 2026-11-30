@@ -1,0 +1,6 @@
+- `a <= x && x <= b` ki jagah **`a <= x <= b`**.
+- **Jahan niyam "ya" kehta hai wahan `&&`** (aur ulta). "Ya to", "koi bhi", "kam se kam ek" ko OR padho; "dono", "sab", "aur bhi" ko AND.
+- **De Morgan ke bina condition ulta karna:** `x >= 20 && x <= 30` ka ulta `x < 20 || x > 30` hai, `x < 20 && x > 30` nahi (jo kabhi sach nahi).
+- **Bina brackets ke `&&` aur `||` milaana** aur galat grouping paana, jaise leap-year niyam me.
+- **Guard galat taraf:** `total / count > 50 && count != 0` jaanchne se pehle bhaag deta hai.
+- **`x == 6 || 7`**: iska matlab "x 6 ya 7 hai" nahi. `x == 6 || x == 7` likho.

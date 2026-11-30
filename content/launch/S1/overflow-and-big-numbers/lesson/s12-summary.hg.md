@@ -1,0 +1,5 @@
+- `int` 32 bits ka hai: 2147483647 tak (lagbhag 2·10^9). `long long` / `long` 64 bits: lagbhag 9·10^18.
+- Code se pehle constraints se sabse bada nateeja nikaalo. Guna aur bahut values ka jod aam khatra hain.
+- Overflow chup-chaap galat number deta hai. Java ghoomati hai; C++ ka signed overflow undefined behaviour hai.
+- Operation se **pehle** cast karo: `1LL * a * b` (C++), `(long) a * b` (Java). `(long)(a * b)` nahi.
+- Pakka na ho to 64-bit use karo. Bade poore numbers ke liye `double` mat lo.

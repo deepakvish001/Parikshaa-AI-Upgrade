@@ -1,0 +1,6 @@
+- **"Itni saari error lines, mera code bekaar hai."** Aksar ek chhoti galti sab banati hai. Pehli theek karo aur dobara compile karo.
+- **"Error bilkul usi line par hai jiska naam hai."** Aksar thik upar wali line par hoti hai, khaas kar chhoota `;` ya `}`.
+- **"WA matlab mera idea galat hai."** Bahut baar idea sahi hota hai aur format galat: chhoota space, ulti line, capital letter.
+- **"Maine division hata kar crash theek kar diya."** Line hatane se error chhupti hai aur jawab toot jaata hai. Dhoondho value zero kyun thi.
+- **"Debug prints reh sakte hain, nuksaan nahi."** `cout` ya `System.out` par debug line aapke output ka hissa hai aur use galat banati hai. Error stream use karo, aur submit se pehle debug lines hatao.
+- **Ek saath bahut cheezein badalna.** Ek cheez badlo, chalao, aur dekho kya hua. Warna pata nahi chalega kis badlaav ne theek kiya, ya kisne kuch naya toda.

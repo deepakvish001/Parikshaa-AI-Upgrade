@@ -1,0 +1,6 @@
+- **Loop se pehle declare kiya counter ya sum.** Case 1 par sahi, case 2 se galat. Andar declare karo.
+- **"Sample pass ho gaya, to sahi hai."** Ek case wala sample reset bug nahi pakad sakta. 2 ya zyada cases se test karo.
+- **Case poora padhne se pehle rukna.** Aadhe numbers ke baad `break` baaki ko input me chhod deta hai, aur agla case kachra padhta hai.
+- **Saare jawab ek line par, ya newline gayab.** Har case ka jawab apni line par jaata hai, jab tak statement kuch aur na kahe.
+- **Bade loop me `endl`, ya bade input par `Scanner`.** Logic sahi hai par program ko TLE milta hai.
+- **`while (t--)` ke baad t use karna.** Tab tak wo -1 hai. Zaroorat ho to copy rakho ya `for (tc ...)` wala tareeka use karo.

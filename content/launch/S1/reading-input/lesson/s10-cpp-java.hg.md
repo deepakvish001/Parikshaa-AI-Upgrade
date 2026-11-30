@@ -1,0 +1,5 @@
+- **Numbers aur shabd:** C++ har type ke liye `cin >> x`; Java type se method chunti hai: `nextInt`, `nextLong`, `nextDouble`, `next`.
+- **Lines:** C++ `getline(cin, s)`; Java `in.nextLine()`.
+- **Number ke baad line:** C++ me `cin >> x` newline peeche chhod deta hai, isliye `getline(cin >> ws, s)` use karo. Java ka `In.nextLine()` aapke liye agli line par chala jaata hai.
+- **Speed:** C++ `main` ke upar `ios::sync_with_stdio(false); cin.tie(nullptr);` se tez padhta hai (S3 samjhata hai). Java ko bade input par `Scanner` nahi use karna; `In` `BufferedReader` use karta hai.
+- **Ant ke aage padhna:** C++ variable ko waisa hi chhod kar chup-chaap aage badhta hai; Java ka `In` kuch nahi lautata, aur program exception ke saath rukta hai. Dono ka matlab hai aapke reads input se match nahi karte.

@@ -1,0 +1,4 @@
+- **`1 < x < 5`** C++ me compile hota hai aur lagbhag hamesha sach hai; Java me compile error hai. Dono me `1 < x && x < 5` likho.
+- **Numbers condition ki tarah:** C++ koi bhi non-zero number sach maanta hai, isliye `player` 1 ya 0 ho to `if (player)` chalta hai. Java ko asli boolean chahiye: `if (player == 1)`.
+- **`&` aur `|`:** Java me ye booleans par bhi chalte hain, par **short-circuit nahi karte**: dono hisse hamesha jaanche jaate hain, isliye `count != 0 & total / count > 50` phir bhi zero se bhaag deta hai. C++ me ye bit operations hain (S4). Conditions ke liye hamesha `&&` aur `||` use karo.
+- **`and`, `or`, `not`:** C++ ye shabd bhi maanta hai, par ye course symbols use karta hai, jo dono bhashaon me chalte hain.

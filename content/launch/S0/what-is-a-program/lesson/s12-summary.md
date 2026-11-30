@@ -1,0 +1,6 @@
+- An **algorithm** is a recipe: clear steps, in the right order, that end.
+- Every program is **input → process → output**. The statement's Input and Output sections tell you the first and last parts.
+- Write **pseudocode** first (3 to 6 lines), then turn it into code line by line.
+- **C++**: `g++` compiles to machine code. **Java**: `javac` makes bytecode, the JVM runs it, and the class must be `Main`.
+- **Compile** checks the rules; **run** does the work. The **judge** compares only your output, exactly.
+- A **dry run** (trace table) shows each variable after each line; it is your first debugging tool.

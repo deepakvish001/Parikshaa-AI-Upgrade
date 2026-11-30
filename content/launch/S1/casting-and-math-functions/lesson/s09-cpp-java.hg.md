@@ -1,0 +1,5 @@
+- **Headers:** C++ ko `sqrt` aur `pow` ke liye `<cmath>`, `setprecision` ke liye `<iomanip>` chahiye. Java ke `Math` ko kuch nahi.
+- **Dashamlav chhapna:** C++ `cout << fixed << setprecision(2) << x;`, Java `System.out.printf("%.2f%n", x);`. Inke bina same value ke liye C++ `7` aur Java `7.0` chhaapti hai.
+- **pow double lautata hai** dono me. C++ me `(int) pow(10, 2)` kuch systems par 99 ban sakta hai; guna karo.
+- **Rounding:** Java `Math.round` `long` lautata hai aur aadhe ko upar round karta hai (`Math.round(-2.5)` -2 hai). C++ `round` `double` lautata hai aur aadhe ko zero se door round karta hai (`round(-2.5)` -3 hai).
+- **Casts:** `(double) x` dono me chalta hai; C++ `double(x)` bhi maanta hai. Java `double` ko bina explicit cast ke `int` dabbe me nahi jaane deti; C++ jaane deta hai aur chup-chaap kaat deta hai.

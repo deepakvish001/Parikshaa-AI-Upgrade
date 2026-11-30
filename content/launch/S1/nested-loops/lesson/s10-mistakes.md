@@ -1,0 +1,6 @@
+- **Wrong variable in the inner update.** `for (int j = 1; j <= m; i++)` changes `i`, not `j`, so `j <= m` stays true for ever. Read each inner loop header aloud: start, check and update must all name `j`.
+- **"The inner loop runs once."** It runs completely in **every** outer round. Two loops of size n do n × n rounds, not n + n.
+- **Forgetting that the inner loop restarts.** If `j` is declared before the outer loop and never reset, the second outer round starts with `j` already at the end, and the inner loop does nothing.
+- **Wrong triangle range.** `j = 1` counts each pair twice and also counts (i, i). `j = i` still counts (i, i). For two different items, use `j = i + 1`.
+- **"`break` leaves both loops."** It leaves only the inner one. To stop both, set a flag and check it right after the inner loop.
+- **A line in the wrong loop.** A newline or a reset like `count = 0` inside the inner loop runs once per inner round, not once per row.

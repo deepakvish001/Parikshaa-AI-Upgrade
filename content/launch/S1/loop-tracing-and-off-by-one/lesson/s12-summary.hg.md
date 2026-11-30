@@ -1,0 +1,5 @@
+- **Trace table**: har variable ka ek column, har round ki ek row, round ke baad bhari. Shuruaati values row 0.
+- **Off-by-one:** loop variable ki pehli aur aakhri value jaancho. a se b tak dono shamil b − a + 1 values.
+- **Invariant:** har round se pehle aur baad sach ek vaakya; shuru me sach karo, sach rakho, ant me usse jawab padho.
+- **Loop theek karna:** sabse chhota fail input → trace → `cerr` / `System.err` par debug print → milao → ek cheez badlo → debug lines hatao.
+- "Ab tak ka best" pehli value se shuru hota hai, 0 se nahi.

@@ -1,0 +1,7 @@
+- **Ek round zyada ya kam:** `i < n` banaam `i <= n`, ya 1 ki jagah 0 se shuru. Chalane se pehle round gino.
+- **`for (...)` ke baad `;`:** `for (int i = 1; i <= n; i++);` khaali body n baar chalata hai, phir neeche ka block ek baar.
+- **`for` line ke saath body me bhi `i` badalna.** Ye values aise laanghta hai jo dekhna mushkil hai.
+- **Galat disha:** `for (int i = n; i >= 1; i++)` hamesha upar jaata hai (ya overflow tak).
+- `for` line me declare hone par **loop ke baad `i` use karna**.
+- **0 se shuru guna**, ya 1 se shuru jod.
+- **Factorial aur powers ke liye `int`.** 13! nahi aata.

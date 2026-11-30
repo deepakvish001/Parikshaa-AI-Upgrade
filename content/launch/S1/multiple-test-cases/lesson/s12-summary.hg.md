@@ -1,0 +1,6 @@
+- **Input ka shape:** pehle t, phir t cases. t ek baar padho, phir t baar loop: `while (t--)` (Java `while (t-- > 0)`) ya `for (int tc = 1; tc <= t; tc++)`.
+- **Loop ke andar:** ye case padho, hal karo, ek jawab apni line par chhaapo.
+- **Reset:** har per-case variable loop ke andar declare karo, sahi shuruaati value ke saath.
+- **Poora case padho**, chahe jawab jaldi pata chal jaaye.
+- **Sum of n:** poore input ka size seemit hai; har case ke apne n ke saath kaam karo.
+- **Tez I/O:** C++ `ios::sync_with_stdio(false); cin.tie(nullptr);` aur `"\n"`, `endl` nahi. Java: `In`, aur har case ke liye `println`.

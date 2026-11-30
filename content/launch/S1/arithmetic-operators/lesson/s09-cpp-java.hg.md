@@ -1,0 +1,5 @@
+- **`/` aur `%` ke niyam same:** dono me `7 / 2` 3 hai, `-7 / 2` -3 hai aur `-7 % 3` -1 hai (C++ ne ise C++11 me tay kiya).
+- **Java `Math.floorMod(a, b)`** positive `b` ke liye kabhi negative na hone wala remainder deta hai: `Math.floorMod(-7, 3)` 2 hai. C++ me iska built-in nahi; aap `((a % b) + b) % b` likhte ho.
+- **char aur int:** dono bhashaon me `'A' + 2` number 67 hai, kyunki char number ki tarah rakha jaata hai. Letter `C` ke liye wapas badlo: `(char)('A' + 2)`.
+- **Java me text ke saath `+`:** `"Sum " + 2 + 3` `Sum 23` chhaapta hai, kyunki text ke baad `+` jodta (join) hai. `Sum 5` ke liye `"Sum " + (2 + 3)` likho. C++ ka `<<` numbers ko is tarah nahi jodta.
+- **Overflow** dono me chup hai: 2^31 − 1 se upar ke `int` nateeje ghoom jaate hain. Agla chapter isi par hai.

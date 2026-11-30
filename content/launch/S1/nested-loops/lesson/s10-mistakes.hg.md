@@ -1,0 +1,6 @@
+- **Andar ke update me galat variable.** `for (int j = 1; j <= m; i++)` `i` badalta hai, `j` nahi, isliye `j <= m` hamesha sach rehta hai. Har andar ke loop ka header zor se padho: start, check aur update teeno me `j` hona chahiye.
+- **"Andar wala loop ek baar chalta hai."** Ye **har** bahar ke round me poora chalta hai. n size ke do loops n × n rounds karte hain, n + n nahi.
+- **Bhool jaana ki andar wala loop dobara shuru hota hai.** Agar `j` bahar wale loop se pehle declare hua aur kabhi reset nahi hua, to doosra bahar ka round `j` ko pehle se ant par paata hai, aur andar wala loop kuch nahi karta.
+- **Galat triangle range.** `j = 1` har pair do baar ginta hai aur (i, i) bhi ginta hai. `j = i` ab bhi (i, i) ginta hai. Do alag cheezon ke liye `j = i + 1` use karo.
+- **"`break` dono loops se nikalta hai."** Ye sirf andar wale se nikalta hai. Dono rokne ke liye flag set karo aur andar wale loop ke theek baad use jaancho.
+- **Line galat loop me.** Andar wale loop me rakhi newline ya `count = 0` jaisa reset har andar ke round me ek baar chalta hai, har row me ek baar nahi.

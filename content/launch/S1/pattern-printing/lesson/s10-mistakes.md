@@ -1,0 +1,6 @@
+- **Newline in the wrong place.** Inside the inner loop, it puts every star on its own line. Outside the outer loop, it prints everything on one line. It belongs after the inner loop, inside the outer loop.
+- **Guessing instead of counting.** Writing `j <= n` or `j <= i + 1` by feel. Fill the row table for n = 4 first, then find the formula, then test it on row 1 and row n.
+- **Off by one in the spaces.** A pyramid with n − i + 1 spaces is shifted one place right, and every row starts with a space. Check: the last row of a pyramid has 0 spaces.
+- **"Leading spaces do not matter."** They do: they are the shape. Only trailing spaces are sometimes ignored, and only by some judges.
+- **A space after every number.** `j` then `" "` leaves a trailing space on each row. Print the space before each number except the first.
+- **`&&` in the border test.** A cell is on the border if **any** one of the four tests is true, so join them with `||`.

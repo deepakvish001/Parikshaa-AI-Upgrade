@@ -1,0 +1,6 @@
+- Coding ek skill hai jo **roz ke abhyaas** se banti hai, 1 se 2 ghante, talent se nahi.
+- Course ek seedhi hai: **stage → module → chapter → practice seedhi**, aur har stage ke aakhir **checkpoint** aur repair path.
+- Roz ka tareeka: **padho, chalao, khud karo, practice**. Run dabane se pehle output ka andaaza lagao.
+- Galat jawab **1, 3, 7, 21, 60 aur 120 din** baad wapas aate hain. Unhe khaali page se dobara hal karo. **Galti-diary** rakho, har galti ki 3 line.
+- **Ek main bhasha** chuno. Job ke liye dono theek; Codeforces 2000+ aur ICPC ke liye **C++** behtar; **Java** saaf errors deti hai aur hamare judge par lagbhag 2 guna time limit paati hai.
+- Atak jao to: dobara padho, chhota example try karo, phir hint 1 se 3, phir editorial ek-ek kadam. Pehle hint se pehle har sawaal ko 20 se 30 minute do.

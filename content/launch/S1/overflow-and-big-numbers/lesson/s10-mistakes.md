@@ -1,0 +1,6 @@
+- **"The inputs fit in int, so the answer does too."** Products and long sums grow fast. Check the result.
+- **"`long long x = a * b;` is safe."** The multiply happens in `int` first. Cast one side before multiplying.
+- **"A negative output means my logic is wrong."** Often it means overflow. Check the types before rewriting the logic.
+- **"Overflow will crash the program."** It never does; it silently gives a wrong number.
+- **"Use double for big numbers."** A `double` keeps only about 15 to 16 correct digits, so big whole numbers lose their last digits. Use 64-bit integers.
+- **Forgetting `%lld` in C** and printing a `long long` with `%d`.

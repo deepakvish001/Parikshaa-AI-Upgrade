@@ -1,0 +1,5 @@
+- Make a **decision table** first: cases, conditions, examples. Check coverage and overlaps.
+- Specific cases before general ones; "at least" thresholds from high to low.
+- Default-then-override for "the biggest", "the price unless...".
+- Guards first; ranges with `&&`; `switch` only for exact values.
+- Test every edge: each threshold, one on each side, equal values, zero.

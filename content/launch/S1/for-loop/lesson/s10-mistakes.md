@@ -1,0 +1,7 @@
+- **One round too many or too few:** `i < n` against `i <= n`, or starting at 0 instead of 1. Count the rounds before you run.
+- **A `;` after the `for (...)`:** `for (int i = 1; i <= n; i++);` runs an empty body n times, then the block below once.
+- **Changing `i` inside the body** as well as in the `for` line. It skips values in ways that are hard to see.
+- **The wrong direction:** `for (int i = n; i >= 1; i++)` goes up forever (or until overflow).
+- **Using `i` after the loop** when it was declared in the `for` line.
+- **A product starting at 0**, or a sum starting at 1.
+- **`int` for factorials and powers.** 13! does not fit.

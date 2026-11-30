@@ -1,0 +1,590 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "longest-collatz-in-range",
+  "version": 1,
+  "title": "Tamanna's longest hailstone",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "loops",
+      "nested-loops",
+      "while-loop",
+      "collatz",
+      "long-long"
+    ],
+    "patterns": [
+      "reset-per-pass",
+      "best-so-far",
+      "tie-break-smallest",
+      "simulate-until"
+    ],
+    "extra": [
+      "s1",
+      "revision",
+      "maths-club"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team (lane C1)",
+    "generated_with": "ai",
+    "tool": "AI coding assistant in the Parikshaa repository",
+    "originality": "Written for Parikshaa: our own Sirsa maths-club story, statement, tests, solutions and editorial; nothing copied from another site or book.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Doing things again and again: loops",
+      "position": 141
+    }
+  ],
+  "statement": "Tamanna runs the maths club at her school in Sirsa. This week the club plays the hailstone game. Take a whole number. If it is even, halve it. If it is odd, multiply it by 3 and add 1. Do this again and again until the number becomes 1. Each change is 1 **step**.\n\nFor 6 the numbers go 6, 3, 10, 5, 16, 8, 4, 2, 1. That is 8 steps. The number 1 is already 1, so it takes 0 steps. The numbers go up and down like hailstones in a cloud, and that gives the game its name.\n\nTamanna gives the club a range of numbers from `a` to `b`, both included. Which number in the range takes the most steps to reach 1? If 2 or more numbers share the biggest step count, the **smaller** number wins.\n\n`a` and `b` are already read for you in the starter. Print the winning number and its step count. Careful: on the way to 1 the numbers can climb much higher than `b`.",
+  "input_format": "1 line with 2 whole numbers `a` and `b`, separated by a space.",
+  "output_format": "Print 1 line with 2 whole numbers separated by a space: the number in the range with the most steps, and its number of steps.",
+  "constraints": "- 1 ≤ a ≤ b ≤ 10^5.\n- b − a ≤ 2000, so the range has at most 2001 numbers.\n- Every number up to 10^5 reaches 1, in at most 350 steps.\n- On the way, a number can climb to 1570824736, close to 2^31 − 1. Keep it in `long long` (C, C++) or `long` (Java) to be safe.",
+  "constraints_structured": [
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the first number of the range"
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the last number of the range; a <= b and b - a <= 2000"
+    }
+  ],
+  "statement_rules": {
+    "case": "The output has only digits and one space, so there is no letter case.",
+    "output_when_empty": "The range always has at least 1 number, since `a ≤ b`. For `a = b = 1` print `1 0`.",
+    "no_answer": "There is no such case: every number in the range reaches 1.",
+    "multiple_answers": "There is exactly one right output: on a tie the smaller number is printed.",
+    "ties": "If 2 or more numbers in the range take the same, biggest number of steps, print the smallest of them."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ties-largest.py"
+      },
+      "expect": "WA",
+      "why": "Updates the best number with `>=` instead of `>`. On a tie a later, larger number takes over: the second sample prints `15 17` instead of `14 17`."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-steps-not-reset.cpp"
+      },
+      "expect": "WA",
+      "why": "Declares the step counter once, above the `x` loop, so it is never set back to 0. Every number adds its steps to the earlier ones, the last number always looks best, and the first sample prints `10 57` instead of `9 19`."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-range-without-b.py"
+      },
+      "expect": "WA",
+      "why": "Loops with `range(a, b)`, which stops at `b - 1`, so `b` itself is never tried. For `1 1` it never runs and prints `1 -1`; for `8 9` it prints `8 3` instead of `9 19`."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "alo",
+        "ahi",
+        "wlo",
+        "whi"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 10\n",
+          "expected": "9 19\n",
+          "explanation": "The steps are 5 for 5, 8 for 6, 16 for 7, 3 for 8, 19 for 9 and 6 for 10. The most is 19, for the number 9."
+        },
+        {
+          "input": "12 15\n",
+          "expected": "14 17\n",
+          "explanation": "12 and 13 take 9 steps each, 14 and 15 take 17 steps each. 14 and 15 tie for the most, so the smaller one, 14, wins."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n",
+          "note": "only the number 1: 0 steps"
+        },
+        {
+          "input": "1 2\n",
+          "note": "2 takes 1 step and wins"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          100000,
+          0,
+          0
+        ],
+        [
+          102,
+          98000,
+          98000,
+          2000,
+          2000
+        ],
+        [
+          103,
+          1,
+          1,
+          2000,
+          2000
+        ],
+        [
+          104,
+          76500,
+          76500,
+          2000,
+          2000
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "27 27\n",
+          "note": "a small number with a long path: 111 steps"
+        },
+        {
+          "input": "100 110\n",
+          "note": "a 3-way tie at 113 steps: 108 wins"
+        },
+        {
+          "input": "16 16\n",
+          "note": "a power of 2 only halves: 4 steps"
+        },
+        {
+          "input": "30000 32000\n",
+          "note": "a 2001-number range whose top count is shared by 2 numbers"
+        },
+        {
+          "input": "77031 77031\n",
+          "note": "the longest path below 10^5: 350 steps"
+        },
+        {
+          "input": "99999 100000\n",
+          "note": "the top of the range"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          100,
+          0,
+          10
+        ],
+        [
+          2,
+          1,
+          1000,
+          5,
+          30
+        ],
+        [
+          3,
+          100,
+          5000,
+          0,
+          50
+        ],
+        [
+          4,
+          1,
+          50,
+          0,
+          50
+        ],
+        [
+          5,
+          1000,
+          20000,
+          10,
+          100
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          1,
+          98000,
+          1900,
+          2000
+        ],
+        [
+          202,
+          60000,
+          98000,
+          2000,
+          2000
+        ],
+        [
+          203,
+          90000,
+          98000,
+          2000,
+          2000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "18 19\n",
+          "note": "18 and 19 tie at 20 steps; ties going to the larger number print 19"
+        },
+        {
+          "input": "8 9\n",
+          "note": "the answer is b itself: a loop that stops at b - 1 prints 8 3"
+        },
+        {
+          "input": "26 27\n",
+          "note": "27 has 111 steps, 26 only 10; a counter that is not reset still picks 27 but with 121"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Use 2 loops: an outer `for` over `x` from `a` to `b` (both included), and an inner `while (v != 1)` that plays the game on a copy `v = x`.",
+    "Set `steps = 0` at the start of every outer pass, next to `v = x`. If it is declared above the outer loop, each number adds to the steps of the one before.",
+    "Keep `best_x` and `best_s` (start `best_s` at -1) and change them only when `steps > best_s`. Since `x` goes up, a tie keeps the smaller number. Keep `v` in 64 bits."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((b − a + 1) × steps)",
+      "space": "O(b − a + steps)",
+      "summary": "For every number, write its whole path down to 1 in a list, so its steps are the length of the list minus 1. Then sort all the (steps, number) pairs. Easy to trust, but it needs lists, which come later in the course."
+    },
+    {
+      "name": "optimal",
+      "time": "O((b − a + 1) × steps)",
+      "space": "O(1)",
+      "summary": "For each `x` from `a` to `b`, copy `v = x`, set `steps = 0`, and run the game until `v` is 1, counting the steps. Keep the best `x` with a strict `>`, so ties stay with the smaller number."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 1000
+  },
+  "visuals": [
+    {
+      "id": "hailstone-dry-run",
+      "kind": "dry-run",
+      "alt": "Dry run on the first sample: a = 5 and b = 10. Each number gets a fresh copy and a step counter of 0. The best becomes 5 with 5 steps, then 6 with 8, then 7 with 16, then 9 with 19, and 9 19 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "b",
+          "x",
+          "v",
+          "s",
+          "best_x",
+          "best_s"
+        ],
+        "steps": {
+          "read": {
+            "caption": "Read a = {a} and b = {b}: try every number from {a} to {b}.",
+            "focus": {
+              "layer": "vars",
+              "at": "b"
+            }
+          },
+          "start": {
+            "caption": "Number x = {x}: copy v = {v} and start the step counter at s = {s}.",
+            "focus": {
+              "layer": "vars",
+              "at": "s"
+            }
+          },
+          "better": {
+            "caption": "x = {x} took {s} steps, more than every number before it: best_x = {best_x}, best_s = {best_s}.",
+            "focus": {
+              "layer": "vars",
+              "at": "best_x"
+            }
+          },
+          "print": {
+            "caption": "The range is done: print {best_x} and {best_s}.",
+            "focus": {
+              "layer": "out",
+              "at": "len($out) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "a",
+              "b",
+              "x",
+              "v",
+              "s",
+              "best_x",
+              "best_s"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output",
+            "label": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Find the number in `[a, b]` whose hailstone path to 1 is longest (ties: the smaller number). Which 2 variables must be set fresh for every number, and which comparison keeps the tie rule?",
+    "back": "For every `x`: `v = x` and `steps = 0`, inside the outer loop. Then `while (v != 1)` halve or do `3 * v + 1`, and count. Update the best only when `steps > best_s`; `>=` would hand ties to the larger number."
+  },
+  "related": [
+    "collatz-steps",
+    "biggest-and-where",
+    "halve-to-one"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tamanna ka sabse lamba hailstone",
+      "statement": "Tamanna Sirsa me apne school ka maths club chalati hai. Is hafte club hailstone game khelta hai. Ek poora number lo. Agar wo even hai, use aadha karo. Agar odd hai, use 3 se guna karo aur 1 jodo. Ye baar baar karo jab tak number 1 na ban jaaye. Har badlaav 1 **step** hai.\n\n6 ke liye numbers chalte hain 6, 3, 10, 5, 16, 8, 4, 2, 1. Ye 8 steps hain. Number 1 pehle se 1 hai, isliye usme 0 steps lagte hain. Numbers baadal me olon (hailstones) ki tarah upar neeche jaate hain, aur isi se game ka naam pada.\n\nTamanna club ko `a` se `b` tak numbers ki ek range deti hai, dono shaamil. Range ka kaunsa number 1 tak pahunchne me sabse zyada steps leta hai? Agar 2 ya zyada numbers ka step count sabse bada aur barabar ho, to **chhota** number jeetta hai.\n\n`a` aur `b` starter me aapke liye pehle se padhe hue hain. Jeetne wala number aur uska step count chhaapo. Dhyan rakho: 1 tak ke raaste me numbers `b` se bahut upar chadh sakte hain.",
+      "input_format": "1 line me 2 poore numbers `a` aur `b`, ek space se alag.",
+      "output_format": "1 line chhaapo jisme 2 poore numbers ek space se alag hon: range ka sabse zyada steps wala number, aur uske steps ki ginti.",
+      "constraints": "- 1 ≤ a ≤ b ≤ 10^5.\n- b − a ≤ 2000, isliye range me zyada se zyada 2001 numbers hain.\n- 10^5 tak ka har number 1 tak pahunchta hai, zyada se zyada 350 steps me.\n- Raaste me ek number 1570824736 tak chadh sakta hai, jo 2^31 − 1 ke paas hai. Surakshit rehne ke liye use `long long` (C, C++) ya `long` (Java) me rakho.",
+      "statement_rules": {
+        "case": "Output me sirf digits aur ek space hai, isliye koi letter case nahi hai.",
+        "output_when_empty": "Range me hamesha kam se kam 1 number hota hai, kyunki `a ≤ b`. `a = b = 1` ke liye `1 0` chhaapo.",
+        "no_answer": "Aisa koi case nahi hai: range ka har number 1 tak pahunchta hai.",
+        "multiple_answers": "Bilkul ek hi sahi output hai: tie par chhota number chhapta hai.",
+        "ties": "Agar range ke 2 ya zyada numbers barabar, sabse zyada steps lete hain, to unme se sabse chhota chhaapo."
+      },
+      "hints": [
+        "2 loops use karo: `a` se `b` tak (dono shaamil) `x` par bahar wala `for`, aur ek andar wala `while (v != 1)` jo copy `v = x` par game khelta hai.",
+        "Bahar ke har round ki shuruaat me `v = x` ke paas `steps = 0` set karo. Agar ye bahar wale loop ke upar declare ho, to har number pichhle ke steps me judta jaata hai.",
+        "`best_x` aur `best_s` rakho (`best_s` ko -1 se shuru karo) aur unhe sirf tab badlo jab `steps > best_s` ho. Kyunki `x` upar jaata hai, tie par chhota number rehta hai. `v` ko 64 bits me rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har number ke liye 1 tak ka poora raasta ek list me likho, to uske steps list ki lambai minus 1 hain. Phir saare (steps, number) pairs sort karo. Bharosa karna aasan hai, par isme lists chahiye, jo course me baad me aati hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "`a` se `b` tak har `x` ke liye `v = x` copy karo, `steps = 0` set karo, aur `v` ke 1 hone tak game chalao, steps ginte hue. Best `x` strict `>` se rakho, taaki tie chhote number ke paas rahe."
+        }
+      ],
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Steps hain 5 ke liye 5, 6 ke liye 8, 7 ke liye 16, 8 ke liye 3, 9 ke liye 19 aur 10 ke liye 6. Sabse zyada 19 hai, number 9 ke liye."
+            },
+            {
+              "explanation": "12 aur 13 9 steps lete hain, 14 aur 15 17 steps lete hain. 14 aur 15 sabse zyada par tie hain, isliye chhota, 14, jeetta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "hailstone-dry-run",
+          "alt": "Pehle sample par dry run: a = 5 aur b = 10. Har number ko nayi copy aur 0 wala step counter milta hai. Best pehle 5 steps ke saath 5 banta hai, phir 8 ke saath 6, phir 16 ke saath 7, phir 19 ke saath 9, aur 9 19 chhapta hai.",
+          "data": {
+            "steps": {
+              "read": {
+                "caption": "a = {a} aur b = {b} padho: {a} se {b} tak har number aazmao."
+              },
+              "start": {
+                "caption": "Number x = {x}: v = {v} copy karo aur step counter s = {s} se shuru karo."
+              },
+              "better": {
+                "caption": "x = {x} ne {s} steps liye, pichhle har number se zyada: best_x = {best_x}, best_s = {best_s}."
+              },
+              "print": {
+                "caption": "Range poori: {best_x} aur {best_s} chhapo."
+              }
+            },
+            "end": {
+              "caption": "Chhapa {join($out)}: expected output jaisa hi."
+            },
+            "view": [
+              {
+                "id": "out",
+                "label": "output"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "`[a, b]` me wo number dhoondo jiska 1 tak ka hailstone raasta sabse lamba ho (tie: chhota number). Kaunse 2 variables har number ke liye naye set hone chahiye, aur kaunsa comparison tie rule rakhta hai?",
+        "back": "Har `x` ke liye: `v = x` aur `steps = 0`, bahar wale loop ke andar. Phir `while (v != 1)` aadha karo ya `3 * v + 1`, aur gino. Best sirf tab badlo jab `steps > best_s` ho; `>=` tie bade number ko de deta."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

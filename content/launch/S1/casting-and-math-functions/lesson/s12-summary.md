@@ -1,0 +1,6 @@
+- Mixed types widen to the bigger type: `7 / 2.0` is 3.5. Cast **before** the operation: `(double) a / b`.
+- `double` → `int` cuts: `(int) 7.9` is 7.
+- Print decimals with a fixed format: `fixed << setprecision(2)` (C++), `printf("%.2f%n", x)` (Java).
+- Math tools: `abs`, `min`, `max`, `sqrt`, `pow`; `sqrt` and `pow` return double. Multiply for whole-number powers.
+- Integers only: floor `a / b`, ceil `(a + b − 1) / b`, nearest `(a + b / 2) / b` (positive values).
+- Doubles are not exact: never `==`, no money in doubles, avoid values ending in 5 at the rounding place.

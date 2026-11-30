@@ -1,0 +1,6 @@
+- **"If it looks right on the screen, it is right."** The judge compares characters, not looks. `Hello,Meera!` and `Hello, Meera!` look alike and are different.
+- **Printing the variable's name.** `cout << "name";` prints the word `name`. To print the value, write `name` without quotes.
+- **Deleting the input lines.** Without `cin >> name;` the variable is empty, so the output is wrong on every test.
+- **Forgetting a `;` or a `}`.** One missing symbol and nothing runs (Compile Error). The editor's auto-brackets help, but check the end of every statement.
+- **Renaming the Java class.** `public class Hello` does not run on our judge. Keep `Main`.
+- **"Submit is the test."** Run is the test. Submit is the final answer. Run on the samples and on one input of your own first.

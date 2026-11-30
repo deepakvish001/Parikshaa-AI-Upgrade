@@ -1,0 +1,7 @@
+import sys
+
+data = sys.stdin.read().split()
+f = int(data[0])   # the first seat number is already read
+l = int(data[1])   # the last seat number is already read
+
+# yahan likho: a for loop over the seats f to l (both included); print the count and the sum

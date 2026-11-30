@@ -1,0 +1,5 @@
+- An else-if ladder checks from the top and runs only the first true block.
+- Order the rungs: "at least" rules from the highest threshold down; "at most" rules from the lowest up.
+- Test one value per band and every threshold and its neighbour.
+- `switch` for one value against exact options; `break` after each case; `default` for the rest. Java allows strings, C++ does not.
+- Ternary `c ? x : y` for short two-way choices; brackets around it inside longer expressions.

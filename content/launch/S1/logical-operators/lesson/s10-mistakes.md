@@ -1,0 +1,6 @@
+- **`a <= x <= b`** instead of `a <= x && x <= b`.
+- **`&&` where the rule says "or"** (and the other way). Read "either", "any", "at least one" as OR; "both", "all", "and also" as AND.
+- **Flipping a condition without De Morgan:** the opposite of `x >= 20 && x <= 30` is `x < 20 || x > 30`, not `x < 20 && x > 30` (which is never true).
+- **Mixing `&&` and `||` without brackets** and getting the wrong grouping, as in the leap-year rule.
+- **The guard on the wrong side:** `total / count > 50 && count != 0` divides before checking.
+- **`x == 6 || 7`**: it does not mean "x is 6 or 7". Write `x == 6 || x == 7`.

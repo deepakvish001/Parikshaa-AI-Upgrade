@@ -1,0 +1,3 @@
+- **64-bit ulta:** C++ `long long rev = 0;`, Java `long rev = 0;`. Java `int` me rakha ulta bina error ke `Integer.MAX_VALUE` ke paar ghoom jaata hai.
+- **Digit se letter:** `'A' + d - 10` dono bhashaon me number hai. C++ `(char)('A' + d - 10)` aur Java `(char) ('A' + d - 10)` use letter banate hain; cast ke bina 65 jaisa number dikhta hai.
+- **Bane-banaye tools:** Java me `Integer.toBinaryString(n)` aur `Integer.parseInt("1101", 2)` hain; C++ `cout << hex << n` se hex chhaapta hai. Pehle loop khud likho: interview me wahi poocha jaata hai.

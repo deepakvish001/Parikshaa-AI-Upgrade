@@ -1,0 +1,6 @@
+- Ginti pata: `for`. Ginti pata nahi: `while`. Kam se kam ek baar: `do-while`.
+- Digits: `% 10`, `/ 10`, `while (n > 0)`; n ki copy rakho.
+- `break` sirf apne loop se nikalta hai; "mil gaya" ke liye flag lo.
+- T cases: har total aur flag case loop ke andar reset karo.
+- Patterns: rows bahar, columns andar, har row ke baad newline.
+- Chhota input trace karo: pehla pass, aakhri pass, ginti. Bade totals ke liye `long long` ya `long`.

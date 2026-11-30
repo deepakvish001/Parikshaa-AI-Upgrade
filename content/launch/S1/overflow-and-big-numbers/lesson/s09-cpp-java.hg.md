@@ -1,0 +1,5 @@
+- **Overflow kya karta hai:** Java hamesha ghooma deti hai, bina error. C++ ka signed overflow undefined behaviour hai: compiler kuch bhi kar sakta hai, isliye kabhi uspar bharosa mat karo.
+- **64-bit type:** C++ `long long` (`cout` se chhapo, ya C me `%lld`), Java `long`.
+- **64-bit hisaab karwana:** C++ `1LL * a * b`, Java `(long) a * b`. Dono galat roop, `(long long)(a * b)` aur `(long)(a * b)`, bahut der se cast karte hain.
+- **Java literals:** jo number `int` me na aaye use `L` chahiye: `10000000000L`.
+- **Java me pakadna:** `Math.multiplyExact(a, b)` aur `Math.addExact(a, b)` overflow par ghumaane ki jagah exception dete hain. Debugging me kaam aate hain.

@@ -1,0 +1,1 @@
+In contests, nearly every problem has t test cases, so this shape is the first thing you type. In interviews and online assessments, the same reset bug appears as a variable that keeps its value between calls or rounds.

@@ -1,0 +1,5 @@
+- **Tareeka:** n = 4 ka pattern banao, har row ke spaces aur stars gino, har ginti ko i ke formula me likho, phir rows ke liye bahar wala loop aur har hisse ke liye ek andar wala loop code karo.
+- **Formulas:** right triangle i stars; inverted triangle n − i + 1; right-aligned n − i spaces phir i stars; pyramid n − i spaces phir 2i − 1 stars.
+- **Number patterns:** wahi ginti, chhaapo `i`, `j`, ek counter, ya `(char)('A' + j - 1)`.
+- **Hollow:** star sirf agar `i == 1 || i == n || j == 1 || j == n`. **Diamond:** ek pyramid, phir i ko n − 1 se neeche 1 tak wahi formulas ke saath.
+- **Exact output:** andar wale loop ke baad newline; leading spaces hamesha ginte hain; line ke ant me kabhi space mat chhodo.

@@ -1,0 +1,6 @@
+- **Algorithm** ek recipe hai: saaf kadam, sahi kram me, jo khatam hon.
+- Har program **input → process → output** hai. Statement ke Input aur Output section pehla aur aakhri hissa batate hain.
+- Pehle **pseudocode** likho (3 se 6 line), phir line-by-line code me badlo.
+- **C++**: `g++` machine code banata hai. **Java**: `javac` bytecode banata hai, JVM chalata hai, aur class `Main` honi chahiye.
+- **Compile** niyam jaanchta hai; **run** kaam karta hai. **Judge** sirf aapka output bilkul milaata hai.
+- **Dry run** (trace table) har line ke baad har variable dikhata hai; ye aapka pehla debugging auzaar hai.

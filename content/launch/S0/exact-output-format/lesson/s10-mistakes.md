@@ -1,0 +1,6 @@
+- **"Close enough is fine."** For the judge there is no "close". `Total : 5`, `total: 5` and `Total:5` are all different from `Total: 5`.
+- **Printing a space after every value.** That leaves a space at the end of the line. Print separators **between** values.
+- **Using spaces where a tab is asked, or the opposite.** They look the same and are different characters.
+- **One `"\` too few.** `"C:\data"` in code does not print `C:\data`; you need `"C:\\data"`.
+- **Java `println(a + b)` to print two numbers.** It prints their sum.
+- **Extra blank lines "for neatness".** A blank line in the middle of the output is a real difference.

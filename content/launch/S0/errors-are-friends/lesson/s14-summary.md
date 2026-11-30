@@ -1,0 +1,6 @@
+- **CE**: a rule is broken, nothing runs. Read the first `error:` line: file, line, reason. Check the line above too.
+- **RE**: the program stops while running. Now that means division by zero; find which value was zero and why.
+- **WA**: no error, wrong output. Compare your output with the expected one, line by line, then character by character.
+- **Java**: exception kind, detail and `at Main.main(Main.java:N)` tell you what and where.
+- **Debug print**: print variables to `cerr` or `System.err`, compare with your hand work, then delete the debug lines.
+- Change one thing at a time, and write each mistake in your diary.

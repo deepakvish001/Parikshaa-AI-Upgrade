@@ -1,0 +1,6 @@
+- **Input shape:** first t, then t cases. Read t once, then loop t times: `while (t--)` (Java `while (t-- > 0)`) or `for (int tc = 1; tc <= t; tc++)`.
+- **Inside the loop:** read this case, solve it, print one answer on its own line.
+- **Reset:** declare every per-case variable inside the loop, with the right starting value.
+- **Read the whole case**, even when the answer is known early.
+- **Sum of n:** the total input size is limited; work with each case's own n.
+- **Fast I/O:** C++ `ios::sync_with_stdio(false); cin.tie(nullptr);` and `"\n"`, not `endl`. Java: `In`, and `println` per case.
