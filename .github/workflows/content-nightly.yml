@@ -1,0 +1,89 @@
+name: Content nightly
+
+# Every sample in content/samples through the content validator's whole run,
+# once a night (plan P00b, VF36): the schemas and the gates, every reference
+# solution in every language and every wrong one against the tests on the
+# runner, and the mutation run (--mutate) that says how strong each problem's
+# tests are. Too slow for every pull request: the PR suites run one small
+# item, and this runs only on those that change the content or what checks it.
+#
+# The validator starts its own runner here with no isolation: this machine is
+# thrown away after the run, and the code it runs is the samples' own. Once
+# the validator runs bundle code only in a sandbox unless told otherwise
+# (plan P02a), the run asks for that with --unsafe-local.
+#
+# The JSON report is uploaded as the artifact "content-report" and summed up
+# on the run's page. The run fails when any item does.
+#
+# GitHub runs a schedule, and offers Actions → Content nightly → Run workflow,
+# only once this file is on the default branch (main). A pull request runs it
+# from its own copy, so one that changes the content, the validator, the
+# schemas, the gates or the runner runs it as well: the Learn branch's pull
+# request to main does, before this file is there, and so does each content
+# lane's merge after.
+
+on:
+  schedule:
+    # 02:17 IST, off the hour when every scheduled workflow starts.
+    - cron: "47 20 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - content/**
+      - scripts/content-validate.mjs
+      - scripts/content-report.mjs
+      - docs/content/schema/**
+      - packages/api/src/content-*.ts
+      - packages/runner/src/**
+      - .github/workflows/content-nightly.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: content-nightly-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      # The samples' code runs below with this machine's network and no
+      # sandbox, and an AI may have written it (plan D28): no token is left
+      # in .git for it to read.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # The runner the validator starts (packages/runner/dist) and the API's
+      # own gates it calls (packages/api/dist).
+      - run: npm run build
+
+      # ubuntu-latest has the compilers the references need: gcc, g++, Java
+      # and Python 3; Node is the one set up above.
+      - name: Validate every sample
+        run: |
+          flags=(--mutate --json)
+          usage="$(node scripts/content-validate.mjs --help)"
+          if grep -q -- '--unsafe-local' <<<"$usage"; then flags+=(--unsafe-local); fi
+          node scripts/content-validate.mjs content/samples "${flags[@]}" >content-report.json
+
+      - name: Summary
+        if: always()
+        run: node scripts/content-report.mjs content-report.json >>"$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: content-report
+          path: content-report.json
+          if-no-files-found: error
+          retention-days: 30

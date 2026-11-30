@@ -175,13 +175,16 @@ jobs:
           cp deploy/judge0/judge0.conf /tmp/ && docker compose -f /tmp/judge0-compose.yml config -q
 
   # ROADMAP §13: the product in real browsers against a real Postgres, then
-  # killed mid-write, then under load. Slower than `check`, so its own job.
-  e2e:
+  # killed mid-write, then under load. Slower than `check`, so in jobs of
+  # their own: two halves side by side, each with its own Postgres (plan
+  # P00b). A private repository's runner has 2 cores, not 4: on 10 Nov 2026
+  # one job doing it all took 8 minutes to install the browsers and 17 to run
+  # them, and was stopped at 30 with chaos, load and the drill still to run.
+  # Each half has 45 minutes and should need under 30, with the browsers
+  # from the Actions cache (the e2e-setup action) rather than downloaded,
+  # which took anything from 0.6 to 22.8 minutes in November 2026.
+  e2e-browsers:
     runs-on: ubuntu-latest
-    # A private repository's runner has 2 cores, not 4: on 10 Nov 2026 the
-    # browser install took 8 minutes and the three browsers 17, and the job
-    # was stopped at 30 with every test green but chaos, load and the drill
-    # still to run.
     timeout-minutes: 45
     services:
       postgres:
@@ -195,37 +198,48 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v7
+      - uses: ./.github/actions/e2e-setup
         with:
-          node-version: 22
-          cache: npm
-
-      - run: npm ci
-
-      # The roles the harnesses expect. The owner may terminate the runtime
-      # role's connections, which the chaos run does on purpose; the backup
-      # role bypasses row-level security, which a dump of the ledger needs.
-      - name: Database and roles
-        run: |
-          psql -h localhost -U postgres -v ON_ERROR_STOP=1 \
-            -c "CREATE ROLE parikshaa_owner LOGIN" \
-            -c "CREATE ROLE parikshaa_app LOGIN" \
-            -c "GRANT pg_signal_backend TO parikshaa_owner" \
-            -c "CREATE ROLE parikshaa_backup LOGIN BYPASSRLS" \
-            -c "GRANT pg_read_all_data TO parikshaa_backup" \
-            -c "CREATE DATABASE parikshaa_e2e OWNER parikshaa_owner"
-
-      - run: npm run build && npm run build:clients && npm run build -w @parikshaa/e2e
-
-      - run: npx playwright install --with-deps chromium firefox webkit
-        working-directory: packages/e2e
+          browsers: chromium firefox webkit
 
       - run: npx playwright test
         working-directory: packages/e2e
 
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            packages/e2e/playwright-report
+            packages/e2e/test-results
+          retention-days: 7
+
+  # The rest of §13, all Chromium or no browser at all: the committed images,
+  # Lighthouse, chaos, load, the restore drill and the import as RDS would.
+  e2e-ops:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          # A throwaway database on the runner: no password to keep, and none in the repository.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/e2e-setup
+        with:
+          browsers: chromium
+
       # Screens held to their committed images (visual/__screenshots__): a
       # change to how anything looks fails until the images are updated on
-      # purpose with `npm run visual:update -w @parikshaa/e2e`.
+      # purpose, with `npm run visual:update -w @parikshaa/e2e` or the
+      # "Visual update" workflow (visual-update.yml), whose images match
+      # this runner's.
       - run: npm run visual -w @parikshaa/e2e
 
       # Lighthouse's mobile run — a mid-range phone on slow 4G — on the pages
@@ -249,6 +263,8 @@ jobs:
           sudo apt-get install -y -q postgresql-client-16
           echo /usr/lib/postgresql/16/bin >>"$GITHUB_PATH"
 
+      # The load run above left the database it dumps: ledgers written by 300
+      # candidates.
       - name: Restore drill
         run: |
           pg_restore --version
@@ -284,9 +300,26 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
+          name: e2e-ops-report
           path: |
-            packages/e2e/playwright-report
             packages/e2e/visual-report
             packages/e2e/test-results
           retention-days: 7
+
+  # The one name for both halves, as a required check knows it from before
+  # the split: green only when both are. It runs whatever happened to them,
+  # so a half that failed, was cancelled or ran out of time turns it red: a
+  # skipped job reads as passed, and would not hold a merge back.
+  e2e:
+    needs: [e2e-browsers, e2e-ops]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Both halves passed
+        env:
+          BROWSERS: ${{ needs.e2e-browsers.result }}
+          OPS: ${{ needs.e2e-ops.result }}
+        run: |
+          echo "e2e-browsers: $BROWSERS, e2e-ops: $OPS"
+          test "$BROWSERS" = success && test "$OPS" = success
