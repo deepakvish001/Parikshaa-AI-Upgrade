@@ -1,0 +1,634 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "over-runs-zero-based",
+  "version": 1,
+  "title": "Overs in the scorer's app",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "prefix-sums",
+      "arrays"
+    ],
+    "patterns": [
+      "prefix-sum-range-query",
+      "zero-based-indexing"
+    ],
+    "extra": [
+      "range-sum",
+      "off-by-one",
+      "inclusive-range",
+      "queries",
+      "pre-size-n-plus-1"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own district cricket league story, statement, numbers, tests, solutions and editorial; the 0-based prefix-sum range query is common knowledge.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Array techniques",
+      "position": 2
+    }
+  ],
+  "statement": "Meera keeps score for her district's under-16 cricket league on a phone app. The app stores the runs of every over of the season in 1 list, `runs`. Like most programs, it counts from 0: `runs[0]` is the first over, `runs[1]` the second, and `runs[n - 1]` the last.\n\nThe coaches ask questions. Each question gives 2 indexes `l` and `r` of this same list, also counted from 0, and asks for the runs scored from over `l` to over `r`. **Both overs are included**, so `l = r` means 1 over.\n\n**For each question, print `runs[l] + runs[l + 1] + ... + runs[r]`.**",
+  "input_format": "The first line has 2 integers `n` and `q`: the number of overs and the number of questions.\n\nThe second line has `n` integers `runs[0], runs[1], ..., runs[n - 1]`.\n\nEach of the next `q` lines has 2 integers `l` and `r`, 0-based indexes of the first and the last over of the question.",
+  "output_format": "Print `q` lines. Line `k` has the total runs of overs `l` to `r` of question `k`, both included.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 4 · 10^4`\n- `0 ≤ runs[i] ≤ 36` (the app does not count extras)\n- `0 ≤ l ≤ r ≤ n - 1`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "runs[i]",
+      "type": "int",
+      "min": 0,
+      "max": 36
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 0,
+      "max": 99999
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 99999
+    }
+  ],
+  "statement_rules": {
+    "no_answer": "Every question has an answer, because 0 ≤ l ≤ r ≤ n - 1.",
+    "output_when_empty": "There is always at least 1 question. Overs with no runs add 0, and a total of 0 prints 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pre-minus-one.py"
+      },
+      "expect": "WA",
+      "why": "Builds pre[i] = runs[0] + ... + runs[i] and answers pre[r] - pre[l - 1]; at l = 0 Python reads pre[-1], the last element, instead of failing, so every range from over 0 is wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-based-recipe.java"
+      },
+      "expect": "RE",
+      "why": "Copies the 1-based answer pre[r] - pre[l - 1] onto 0-based input: it adds the wrong overs, and at l = 0 it reads pre[-1] and throws ArrayIndexOutOfBoundsException."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-exclusive-r.cpp"
+      },
+      "expect": "WA",
+      "why": "Answers pre[r] - pre[l], which is overs l to r - 1: it treats r as not included and forgets over r."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "q",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 3\n4 0 12 6 1\n0 2\n1 3\n4 4\n",
+          "expected": "16\n18\n1\n",
+          "explanation": "Overs 0 to 2 are runs[0] + runs[1] + runs[2] = 4 + 0 + 12 = 16. Overs 1 to 3 are 0 + 12 + 6 = 18. Over 4 is the last over, with 1 run."
+        },
+        {
+          "input": "6 3\n1 2 3 4 5 6\n0 5\n0 0\n2 5\n",
+          "expected": "21\n1\n18\n",
+          "explanation": "0 5 is the whole season: 1 + 2 + 3 + 4 + 5 + 6 = 21. 0 0 is only the first over, runs[0] = 1. 2 5 is 3 + 4 + 5 + 6 = 18."
+        },
+        {
+          "input": "3 2\n36 36 0\n0 1\n2 2\n",
+          "expected": "72\n0\n",
+          "explanation": "The first 2 overs have 36 runs each, so overs 0 to 1 give 72. Over 2 is a maiden over with 0 runs, and its total prints 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n0\n0 0\n",
+          "note": "1 maiden over"
+        },
+        {
+          "input": "1 1\n36\n0 0\n",
+          "note": "1 over of 36 runs"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n5 7\n0 0\n1 1\n0 1\n",
+          "note": "the first index 0 and the last index n - 1"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          40000,
+          "whole"
+        ],
+        [
+          102,
+          100000,
+          40000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3\n3 1 4 1 5\n0 0\n0 2\n0 4\n",
+          "note": "every range starts at over 0"
+        },
+        {
+          "input": "5 3\n3 1 4 1 5\n4 4\n2 4\n0 4\n",
+          "note": "every range ends at the last over n - 1"
+        },
+        {
+          "input": "5 2\n0 0 0 0 9\n0 4\n4 4\n",
+          "note": "the only runs are in over r, so leaving r out gives 0"
+        },
+        {
+          "input": "5 2\n9 0 0 0 0\n0 4\n0 0\n",
+          "note": "the only runs are in over 0"
+        },
+        {
+          "input": "4 3\n0 0 0 0\n0 3\n1 2\n3 3\n",
+          "note": "a run of maiden overs: every total is 0"
+        },
+        {
+          "input": "6 3\n2 8 0 0 0 0\n1 1\n1 5\n2 5\n",
+          "note": "shifting the range by 1 over changes the answer"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          5,
+          "small"
+        ],
+        [
+          2,
+          7,
+          8,
+          "small"
+        ],
+        [
+          3,
+          10,
+          10,
+          "random"
+        ],
+        [
+          4,
+          12,
+          12,
+          "zero_start"
+        ],
+        [
+          5,
+          15,
+          10,
+          "last"
+        ],
+        [
+          6,
+          20,
+          15,
+          "single"
+        ],
+        [
+          7,
+          30,
+          20,
+          "random"
+        ],
+        [
+          8,
+          50,
+          40,
+          "small"
+        ],
+        [
+          9,
+          80,
+          60,
+          "zero_start"
+        ],
+        [
+          10,
+          200,
+          150,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          40000,
+          "random"
+        ],
+        [
+          202,
+          100000,
+          40000,
+          "single"
+        ],
+        [
+          203,
+          60000,
+          40000,
+          "last"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          40000,
+          "zero_start"
+        ],
+        [
+          302,
+          100000,
+          40000,
+          "last"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n0 0 0\n0 2\n0 0\n2 2\n",
+          "note": "every answer is 0"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          100000,
+          5,
+          "sixes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Many questions on 1 fixed list: build a prefix array once. But first decide exactly what pre[k] means when the list starts at index 0.",
+    "Let pre have n + 1 slots, with pre[0] = 0 and pre[i + 1] = pre[i] + runs[i]. Then pre[k] is the total of the first k overs, overs 0 to k - 1. Which pre values cover overs 0 to r, and overs 0 to l - 1?",
+    "Overs 0 to r are the first r + 1 overs, and overs 0 to l - 1 are the first l overs. So the answer is pre[r + 1] - pre[l], and it needs no special case for l = 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "For every question, add runs[l] to runs[r] one by one. Correct, but up to 10^5 · 4 · 10^4 = 4 · 10^9 additions at the limits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "Build pre with n + 1 slots, pre[k] = runs of overs 0 to k - 1, then answer each question with pre[r + 1] - pre[l]."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "overs-prefix-dry-run",
+      "kind": "dry-run",
+      "alt": "The runs 4, 0, 12, 6, 1 of overs 0 to 4 are added into pre = 0, 4, 4, 16, 22, 23, where pre[k] is the total of the first k overs. Then overs 0 to 2 give pre[3] - pre[0] = 16, overs 1 to 3 give pre[4] - pre[1] = 18, and over 4 gives pre[5] - pre[4] = 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "runs",
+          "pre",
+          "i",
+          "l",
+          "r",
+          "total",
+          "out"
+        ],
+        "steps": {
+          "build": {
+            "caption": "Over {i}: pre[{i + 1}] = pre[{i}] + runs[{i}] = {pre[i]} + {runs[i]} = {pre[i + 1]}, the runs of overs 0 to {i}.",
+            "focus": {
+              "layer": "pre",
+              "at": "i + 1"
+            }
+          },
+          "answer": {
+            "caption": "Overs {l} to {r}: pre[{r + 1}] - pre[{l}] = {pre[r + 1]} - {pre[l]} = {total}.",
+            "focus": {
+              "layer": "pre",
+              "at": "r + 1"
+            },
+            "compare": [
+              {
+                "layer": "pre",
+                "at": "l"
+              }
+            ]
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: 1 subtraction per question, no special case for l = 0."
+        },
+        "view": [
+          {
+            "id": "runs",
+            "layer": "array",
+            "label": "runs (over 0 to n - 1)",
+            "value": "runs"
+          },
+          {
+            "id": "pre",
+            "layer": "array",
+            "label": "pre (first k overs)",
+            "value": "pre"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "l",
+              "r",
+              "total"
+            ]
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "0-based list, 0-based questions [l, r] with both ends in: what is pre[k], what is the answer, and what goes wrong with the 1-based recipe pre[r] - pre[l - 1]?",
+    "back": "pre has n + 1 slots, pre[0] = 0, pre[i + 1] = pre[i] + a[i], so pre[k] = first k elements. Answer pre[r + 1] - pre[l]. The 1-based recipe adds the wrong elements and reads pre[-1] at l = 0; pre[r] - pre[l] forgets element r."
+  },
+  "related": [
+    "rainfall-range-totals",
+    "even-readings-in-range",
+    "circular-track-sums"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Scorer ke app me overs",
+      "statement": "Meera apne zile ki under-16 cricket league ka score phone app par rakhti hai. App season ke har over ke runs 1 list `runs` me rakhta hai. Zyaadatar programs ki tarah ye 0 se ginta hai: `runs[0]` pehla over hai, `runs[1]` doosra, aur `runs[n - 1]` aakhri.\n\nCoaches sawaal poochhte hain. Har sawaal isi list ke 2 indexes `l` aur `r` deta hai, ye bhi 0 se gine hue, aur over `l` se over `r` tak bane runs poochhta hai. **Dono overs shaamil hain**, to `l = r` matlab 1 over.\n\n**Har sawaal ke liye `runs[l] + runs[l + 1] + ... + runs[r]` print karo.**",
+      "input_format": "Pehli line me 2 integers `n` aur `q`: overs ki ginti aur sawaalon ki ginti.\n\nDoosri line me `n` integers `runs[0], runs[1], ..., runs[n - 1]`.\n\nAgli `q` lines me se har ek me 2 integers `l` aur `r`, sawaal ke pehle aur aakhri over ke 0-based indexes.",
+      "output_format": "`q` lines print karo. Line `k` me sawaal `k` ke over `l` se `r` tak ke kul runs hon, dono shaamil.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 4 · 10^4`\n- `0 ≤ runs[i] ≤ 36` (app extras nahi ginta)\n- `0 ≤ l ≤ r ≤ n - 1`",
+      "statement_rules": {
+        "no_answer": "Har sawaal ka jawab hai, kyunki 0 ≤ l ≤ r ≤ n - 1.",
+        "output_when_empty": "Kam se kam 1 sawaal hamesha hai. Bina run wale overs 0 jodte hain, aur 0 ka total 0 print hota hai."
+      },
+      "hints": [
+        "1 tay list par bahut saare sawaal: ek baar prefix array banao. Par pehle bilkul tay karo ki jab list index 0 se shuru hoti hai to pre[k] ka matlab kya hai.",
+        "pre me n + 1 khaane rakho, pre[0] = 0 aur pre[i + 1] = pre[i] + runs[i]. Tab pre[k] pehle k overs ka total hai, yaani over 0 se k - 1. Kaunsi pre values over 0 se r, aur over 0 se l - 1 ko dhakti hain?",
+        "Over 0 se r pehle r + 1 overs hain, aur over 0 se l - 1 pehle l overs. To jawab pre[r + 1] - pre[l] hai, aur l = 0 ke liye koi special case nahi chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye runs[l] se runs[r] tak ek-ek karke jodo. Sahi hai, par limits par 10^5 · 4 · 10^4 = 4 · 10^9 jod tak."
+        },
+        {
+          "name": "optimal",
+          "summary": "n + 1 khaanon wala pre banao, pre[k] = over 0 se k - 1 ke runs, phir har sawaal ka jawab pre[r + 1] - pre[l] se do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Over 0 se 2 hain runs[0] + runs[1] + runs[2] = 4 + 0 + 12 = 16. Over 1 se 3 hain 0 + 12 + 6 = 18. Over 4 aakhri over hai, 1 run ke saath."
+            },
+            {
+              "explanation": "0 5 poora season hai: 1 + 2 + 3 + 4 + 5 + 6 = 21. 0 0 sirf pehla over hai, runs[0] = 1. 2 5 hai 3 + 4 + 5 + 6 = 18."
+            },
+            {
+              "explanation": "Pehle 2 overs me har ek ke 36 runs hain, to over 0 se 1 me 72. Over 2 maiden over hai 0 runs ke saath, aur uska total 0 print hota hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "overs-prefix-dry-run",
+          "alt": "Over 0 se 4 ke runs 4, 0, 12, 6, 1 jud kar pre = 0, 4, 4, 16, 22, 23 bante hain, jahan pre[k] pehle k overs ka total hai. Phir over 0 se 2 dete hain pre[3] - pre[0] = 16, over 1 se 3 dete hain pre[4] - pre[1] = 18, aur over 4 deta hai pre[5] - pre[4] = 1.",
+          "data": {
+            "steps": {
+              "build": {
+                "caption": "Over {i}: pre[{i + 1}] = pre[{i}] + runs[{i}] = {pre[i]} + {runs[i]} = {pre[i + 1]}, over 0 se {i} tak ke runs."
+              },
+              "answer": {
+                "caption": "Over {l} se {r}: pre[{r + 1}] - pre[{l}] = {pre[r + 1]} - {pre[l]} = {total} runs."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har sawaal par 1 ghatav, l = 0 ke liye koi special case nahi."
+            },
+            "view": [
+              {
+                "id": "runs",
+                "label": "runs (over 0 se n - 1)"
+              },
+              {
+                "id": "pre",
+                "label": "pre (pehle k overs)"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "0-based list, 0-based sawaal [l, r] dono sire shaamil: pre[k] kya hai, jawab kya hai, aur 1-based recipe pre[r] - pre[l - 1] se kya bigadta hai?",
+        "back": "pre me n + 1 khaane, pre[0] = 0, pre[i + 1] = pre[i] + a[i], to pre[k] = pehle k elements. Jawab pre[r + 1] - pre[l]. 1-based recipe galat elements jodti hai aur l = 0 par pre[-1] padhti hai; pre[r] - pre[l] element r bhool jaata hai."
+      }
+    }
+  }
+}
