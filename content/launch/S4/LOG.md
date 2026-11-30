@@ -4,11 +4,11 @@
 
 Started 30 Nov 2026, 01:21 UTC.
 
-- Chapters done: 2 of 29 (prefix-sums, prefix-2d-and-difference-arrays)
-- Problems done: 30 of 446 (validated and pushed)
-- Validator (30 Nov 2026): prefix-sums 17/17 PASS; prefix-2d-and-difference-arrays 15/15 PASS (one warning: the C
-  reference of arithmetic-progression-add at 336 ms, over 25% of 1 s, while other jobs loaded the machine);
-  parity 0 errors, 0 warnings; viz markers and trace stand-in 0 errors
+- Chapters done: 3 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane)
+- Problems done: 44 of 446 (validated and pushed)
+- Validator (30 Nov 2026): prefix-sums 17/17, prefix-2d-and-difference-arrays 15/15, subarrays-and-kadane 15/15
+  PASS (the first two lessons re-validated after their quiz options were reshuffled); one timing warning in chapter 2
+  under machine load; parity 0 errors, 0 warnings; viz markers and trace stand-in 0 errors
 - Notes for the owner and the coordinating session: see the sections below
 
 ## How this lane checks its work
@@ -59,6 +59,8 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 | 1 | prefix-sums | PASS (10 code blocks, 8-frame dry run, 10 quiz, 5 Q&A, hands-on 6 tests) | 16 / 16 (12 L1, 4 L2) | 17/17 PASS; 31–39 tests each; 3–4 wrong solutions caught each; parity 0; viz 0 | done |
 | 2 | prefix-2d-and-difference-arrays | PASS (10 code blocks, 10-frame dry run, 7 quiz, 5 Q&A, hands-on 8 tests) | 14 / 14 (8 L1, 6 L2) | 15/15 PASS; 33–42 tests each; 3–5 wrong solutions caught each; parity 0; viz 0 | done |
 
+| 3 | subarrays-and-kadane | PASS (10 code blocks, 10-frame dry run, 6 quiz, 6 Q&A, hands-on 12 tests) | 14 / 14 (6 L1, 8 L2) | 15/15 PASS; 35–45 tests each; 3–5 wrong solutions caught each; parity 0; viz 0 | done |
+
 ## Pictures needed
 
 None so far (S4 uses text and dry runs).
@@ -107,3 +109,23 @@ None so far (S4 uses text and dry runs).
   brief now says which fields exist.
 - No 64-bit trap where values cannot pass 2^31 (paint-the-fence-layers, meeting-room-peak, festival-lights-on);
   the editorials say `int` is safe there.
+
+### subarrays-and-kadane (chapter 3)
+
+- Problems (position: slug): 201 cricket-best-spell (blank-file), 202 mandi-best-trade, 203 worst-loss-stretch, 204
+  positive-stretches-count, 205 pick-or-block-best, 206 longest-best-stretch (L1); 207 circular-ring-best-sum, 208
+  best-stretch-min-length-k, 209 best-stretch-one-deletion, 210 flip-one-block-total, 211 strip-best-rectangle, 212
+  repeated-tape-best-sum, 213 two-disjoint-best-stretches, 214 alternating-sign-stretch (L2).
+- **Overlap to decide:** S1 already has `best-single-trade` (buy once, sell later, 0 floor). `mandi-best-trade` is the
+  same task, now with its own story (potatoes in Agra cold storage) and taught as Kadane on daily price changes. Keep
+  both, or swap mandi-best-trade for another L1. S1 `best-streak-sum` (plain max subarray) is why
+  cricket-best-spell also asks for the start and end with a stated tie rule.
+- positive-stretches-count: n ≤ 4000 (not 3000) so the O(n^3) triple loop really TLEs (3.75x in C++).
+- flip-one-block-total: the O(n^2) TLE wrong is only 1.7x on its 2 tests with values near 10^9 (the 900 KB cap), 13x
+  on the n = 2·10^5 tests; the verdict holds.
+- strip-best-rectangle keeps n ≤ 100, m ≤ 2000; the Python reference uses map/accumulate to stay at 1.2 s of 3 s.
+  repeated-tape-best-sum's JavaScript reference uses BigInt for the last step (answers up to 10^18).
+- Dry-run `focus.at` uses an expression (`i % n`) in repeated-tape-best-sum; captions in two problems use 0-based
+  indexes while statements count from 1 (the editorials say so).
+- Lessons: quiz options in prefix-sums and prefix-2d-and-difference-arrays had the answer at option 0 almost always;
+  shuffled (same order in both languages; no explanation names a position). Lesson writers now spread answers.
