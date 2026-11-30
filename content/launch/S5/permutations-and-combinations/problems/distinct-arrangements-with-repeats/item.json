@@ -1,0 +1,657 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "distinct-arrangements-with-repeats",
+  "version": 1,
+  "title": "Distinct arrangements with repeats",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "recursion",
+      "backtracking",
+      "combinatorics"
+    ],
+    "patterns": [
+      "permutations",
+      "used-array",
+      "duplicates-skip"
+    ],
+    "extra": [
+      "dictionary-order",
+      "multinomial",
+      "push-pop"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school-fest name-board story, statement, tests, solutions and editorial; listing distinct permutations of a multiset is a classic public idea, the words, the examples and the tests are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line with a word `s` of lowercase English letters: the letters on Meena's tiles.",
+  "output_format": "Print every distinct word that uses all the tiles, one per line, in dictionary order. Then print one line with the number of distinct words.",
+  "constraints": "- `1 ≤ |s| ≤ 9`\n- `s` has only the letters `a` to `z`.\n- `s` has at most 70000 distinct arrangements, so the output stays under 700 KB.\n- The recursion is at most `|s| + 1 ≤ 10` calls deep.",
+  "constraints_structured": [
+    {
+      "name": "|s|",
+      "type": "int",
+      "min": 1,
+      "max": 9,
+      "note": "recursion depth at most |s| + 1"
+    },
+    {
+      "name": "arrangements",
+      "type": "int",
+      "min": 1,
+      "max": 70000,
+      "note": "the number of lines before the count"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The word is never empty: even one tile gives one word, so the smallest output is that word and the count 1.",
+    "multiple_answers": "Two orders of the tiles that spell the same word are the same arrangement: print it once. Print every distinct word, in dictionary order."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-skip.py"
+      },
+      "expect": "WA",
+      "why": "Never skips an equal letter, so two tiles with the same letter are both tried in the same seat and every word with a repeated letter is printed more than once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skip-without-used.py"
+      },
+      "expect": "WA",
+      "why": "Skips a[i] whenever it equals a[i - 1], without checking that a[i - 1] is still unused, so the second copy of a letter can never be placed and every word that needs it is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-swap-unsorted.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses the swap method with a seen-set per seat: each word comes out once, but swapping shuffles the tail, so the words are not in dictionary order (cba before cab)."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-count-factorial.java"
+      },
+      "expect": "WA",
+      "why": "Prints the right words but writes n! as the count, which counts orders of the tiles, not distinct words, when a letter repeats."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "m",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "aab\n",
+          "expected": "aab\naba\nbaa\n3\n",
+          "explanation": "Sorted, the tiles are a a b. The two a tiles look the same, so the 3! = 6 orders of the tiles give only 3 different words: aab, aba and baa, in dictionary order."
+        },
+        {
+          "input": "toot\n",
+          "expected": "oott\notot\notto\ntoot\ntoto\nttoo\n6\n",
+          "explanation": "Two o tiles and two t tiles: 4! / (2! · 2!) = 6 different words. The input is not sorted, but the words still come out in dictionary order, starting with oott."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\n",
+          "note": "one tile: one word"
+        },
+        {
+          "input": "aa\n",
+          "note": "two equal tiles: one word"
+        },
+        {
+          "input": "ba\n",
+          "note": "two different tiles, given out of order"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aaaaaaaaa\n",
+          "note": "9 equal tiles: one word"
+        },
+        {
+          "input": "abcdefgh\n",
+          "note": "8 different tiles: 40320 words"
+        },
+        {
+          "input": "aabbbcccc\n",
+          "note": "9 tiles in three groups: 1260 words"
+        },
+        {
+          "input": "zzzzzzzzy\n",
+          "note": "9 tiles, 8 equal: 9 words"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abc\n",
+          "note": "all different: the swap method would print cba before cab"
+        },
+        {
+          "input": "aaab\n",
+          "note": "three equal and one different: 4 words"
+        },
+        {
+          "input": "abab\n",
+          "note": "two pairs, input not sorted: 6 words"
+        },
+        {
+          "input": "cba\n",
+          "note": "input in decreasing order"
+        },
+        {
+          "input": "banana\n",
+          "note": "three a, two n, one b: 60 words"
+        },
+        {
+          "input": "zzza\n",
+          "note": "the single letter is the smallest"
+        },
+        {
+          "input": "mmmiiis\n",
+          "note": "two groups of three and a single: 140 words"
+        },
+        {
+          "input": "qq\n",
+          "note": "two equal tiles, not a"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          2
+        ],
+        [
+          2,
+          4,
+          2
+        ],
+        [
+          3,
+          5,
+          3
+        ],
+        [
+          4,
+          5,
+          2,
+          "heavy"
+        ],
+        [
+          5,
+          6,
+          3,
+          "pairs"
+        ],
+        [
+          6,
+          6,
+          4
+        ],
+        [
+          7,
+          5,
+          5,
+          "desc"
+        ],
+        [
+          8,
+          6,
+          2
+        ],
+        [
+          9,
+          7,
+          3,
+          "heavy"
+        ],
+        [
+          10,
+          4,
+          4
+        ],
+        [
+          11,
+          7,
+          2,
+          "pairs"
+        ],
+        [
+          12,
+          6,
+          6,
+          "desc"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          9,
+          5
+        ],
+        [
+          202,
+          9,
+          4,
+          "pairs"
+        ],
+        [
+          203,
+          9,
+          9,
+          "heavy"
+        ],
+        [
+          204,
+          8,
+          8,
+          "desc"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          9,
+          5,
+          "pairs"
+        ],
+        [
+          302,
+          9,
+          3,
+          "heavy"
+        ],
+        [
+          303,
+          9,
+          6
+        ],
+        [
+          304,
+          8,
+          4,
+          "pairs"
+        ],
+        [
+          305,
+          9,
+          7,
+          "desc"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcdefggg\n",
+          "note": "the most words: 60480 lines plus the count"
+        },
+        {
+          "input": "z\n",
+          "note": "the fewest: one word and the count 1"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Sort the tiles. Draw the tree for a a b where each level fills the next seat with an unused tile. Which two branches spell the same words?",
+    "Use used[i] to know which tiles are free. Two equal tiles must always go into the word in the same order: the left copy first. So skip a[i] when a[i] == a[i − 1] and the left copy a[i − 1] is still free.",
+    "The full check in the loop: if used[i], continue; if i > 0 and a[i] == a[i − 1] and not used[i − 1], continue. Then mark, push, recurse, pop, unmark. Sorted tiles and a loop from i = 0 give dictionary order by themselves. The count is the number of lines (it equals n! / (c1! · c2! · …))."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n! · n log(n!))",
+      "space": "O(n! · n)",
+      "summary": "Make all n! orders of the tiles (itertools.permutations), put the words into a set so repeats collapse, sort the set and print it. Correct, but it builds every order, even the ones that repeat a word."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n² · W), W = the number of distinct words",
+      "space": "O(n) stack plus the output",
+      "summary": "Sort the tiles. build(used, cur): if cur is full, save it. Else for each i: skip if used[i]; skip if a[i] == a[i − 1] and a[i − 1] is not used; else mark, push, recurse, pop, unmark. Each distinct word is made once, already in dictionary order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "arrangements-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, sorted to a a b. The first a goes into seat 0, the second a into seat 1 and b into seat 2: aab is saved. Then b goes into seat 1 and the second a after it: aba is saved. Back at seat 0, the second a is skipped because the first a is free. With b in seat 0, the first a and then the second give baa; the second a in seat 1 is skipped. Three words.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "used",
+          "cur",
+          "i"
+        ],
+        "steps": {
+          "found": {
+            "caption": "All {len(a)} seats are filled: cur is a full word. Save it and go back.",
+            "focus": {
+              "layer": "cur",
+              "at": "len(cur) - 1"
+            }
+          },
+          "skip": {
+            "caption": "Seat {len(cur)}: tile {i} is {a[i]}, the same letter as tile {i - 1}, and tile {i - 1} is still free. Putting tile {i} here would spell the same words again: skip it.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            },
+            "compare": [
+              {
+                "layer": "a",
+                "at": "i - 1"
+              }
+            ]
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "a (sorted tiles)",
+            "value": "a",
+            "pointers": [
+              {
+                "name": "i",
+                "at": "i",
+                "tone": "red",
+                "steps": [
+                  "skip"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "used",
+            "layer": "array",
+            "label": "used",
+            "value": "used"
+          },
+          {
+            "id": "cur",
+            "layer": "array",
+            "label": "cur (the word so far)",
+            "value": "cur"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Print every DISTINCT arrangement of a word with repeated letters, in dictionary order, n ≤ 9. What is the skip rule, and why does it need used[i − 1]?",
+    "back": "Sort. build: full → save. for i: if used[i] continue; if i > 0 and a[i] == a[i−1] and !used[i−1] continue; mark, push, recurse, pop, unmark. Equal tiles always enter left copy first, so each word is made once. Count = n! / (c1!·c2!·…). Traps: no skip (repeats), skip without !used[i−1] (loses words), swap method (not sorted), count n!."
+  },
+  "related": [
+    "seating-orders-all",
+    "kth-arrangement-of-letters",
+    "rank-of-arrangement"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Repeat waale letters ki alag arrangements",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me lowercase English letters ka ek word `s`: Meena ki tiles par likhe letters.",
+      "output_format": "Saari tiles use karne waala har alag word print karo, har line par ek, dictionary order me. Phir ek line me alag words ki ginti print karo.",
+      "constraints": "- `1 ≤ |s| ≤ 9`\n- `s` me sirf `a` se `z` tak ke letters hain.\n- `s` ki zyada se zyada 70000 alag arrangements hain, to output 700 KB se neeche rehta hai.\n- Recursion zyada se zyada `|s| + 1 ≤ 10` calls gehri hai.",
+      "statement_rules": {
+        "output_when_empty": "Word kabhi khaali nahi hota: ek tile bhi ek word deti hai, to sabse chhota output wo word aur ginti 1 hai.",
+        "multiple_answers": "Tiles ke do order jo same word banate hain, ek hi arrangement hain: use ek baar print karo. Har alag word print karo, dictionary order me."
+      },
+      "hints": [
+        "Tiles sort karo. a a b ka tree banao jahan har level agli seat ko ek unused tile se bharta hai. Kaunsi do branches same words banati hain?",
+        "Kaunsi tiles free hain, ye jaanne ke liye used[i] lo. Do barabar tiles word me hamesha ek hi kram me jaani chahiye: pehle left copy. To a[i] skip karo jab a[i] == a[i − 1] aur left copy a[i − 1] abhi free hai.",
+        "Loop me poora check: agar used[i], to continue; agar i > 0 aur a[i] == a[i − 1] aur used[i − 1] nahi, to continue. Phir mark, push, recurse, pop, unmark. Sorted tiles aur i = 0 se loop apne aap dictionary order dete hain. Ginti lines ki ginti hai (ye n! / (c1! · c2! · …) ke barabar hai)."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Tiles ke saare n! order banao (itertools.permutations), words ko ek set me daalo taaki repeats mil jaayein, set sort karke print karo. Sahi hai, par ye har order banata hai, wo bhi jo word repeat karte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Tiles sort karo. build(used, cur): agar cur bhar gaya, save karo. Warna har i ke liye: skip agar used[i]; skip agar a[i] == a[i − 1] aur a[i − 1] used nahi; warna mark, push, recurse, pop, unmark. Har alag word ek hi baar banta hai, pehle se dictionary order me."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sort karne par tiles a a b hain. Dono a tiles ek jaisi dikhti hain, to tiles ke 3! = 6 order sirf 3 alag words dete hain: aab, aba aur baa, dictionary order me."
+            },
+            {
+              "explanation": "Do o tiles aur do t tiles: 4! / (2! · 2!) = 6 alag words. Input sorted nahi hai, phir bhi words dictionary order me aate hain, oott se shuru."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "arrangements-dry-run",
+          "alt": "Pehla sample, sort hokar a a b. Pehla a seat 0 me, doosra a seat 1 me aur b seat 2 me: aab save hota hai. Phir b seat 1 me aur uske baad doosra a: aba save hota hai. Seat 0 par wapas, doosra a skip hota hai kyunki pehla a free hai. Seat 0 me b ke saath, pehla a aur phir doosra baa dete hain; seat 1 me doosra a skip hota hai. Teen words.",
+          "data": {
+            "steps": {
+              "found": {
+                "caption": "Saari {len(a)} seats bhar gayi: cur ek poora word hai. Use save karo aur wapas jao."
+              },
+              "skip": {
+                "caption": "Seat {len(cur)}: tile {i} {a[i]} hai, tile {i - 1} jaisa hi letter, aur tile {i - 1} abhi free hai. Tile {i} ko yahan rakhne se wahi words dobara banenge: skip karo."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            },
+            "view": [
+              {
+                "id": "a",
+                "label": "a (sorted tiles)"
+              },
+              {
+                "id": "cur",
+                "label": "cur (ab tak ka word)"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Repeat letters waale word ki har ALAG arrangement dictionary order me print karo, n ≤ 9. Skip ka niyam kya hai, aur use used[i − 1] kyun chahiye?",
+        "back": "Sort. build: bhar gaya → save. for i: agar used[i] to continue; agar i > 0 aur a[i] == a[i−1] aur !used[i−1] to continue; mark, push, recurse, pop, unmark. Barabar tiles hamesha left copy pehle aati hain, to har word ek baar banta hai. Ginti = n! / (c1!·c2!·…). Jaal: skip nahi (repeats), !used[i−1] ke bina skip (words kho jaate hain), swap method (sorted nahi), ginti n!."
+      }
+    }
+  }
+}

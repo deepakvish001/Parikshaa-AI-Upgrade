@@ -1,0 +1,599 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ruler-mark-at",
+  "version": 1,
+  "title": "Ruler mark at",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "recursion"
+    ],
+    "patterns": [
+      "leap-of-faith",
+      "recursion-tree",
+      "halving",
+      "divide-and-conquer"
+    ],
+    "extra": [
+      "long-long",
+      "bit-shift",
+      "off-by-one"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own carpentry-shop story, statement, tests, solutions and editorial; the ruler pattern R(k) = R(k - 1), k, R(k - 1) is a classic public idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of questions.\n\nEach of the next `t` lines has two integers `k` and `p`.",
+  "output_format": "Print `t` lines. Line `q` is the height of the mark at position `p` of `R(k)` for the `q`-th question.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ k ≤ 60`\n- `1 ≤ p ≤ 2^k - 1`\n- `p` can reach `2^60 - 1 = 1152921504606846975`: use 64-bit integers, and compute `2^(k - 1)` in 64 bits.\n- Each call goes down one level, from `k` to `k - 1`, so the recursion is at most 60 calls deep, safe for every language.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "note": "the recursion depth is at most k"
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 1152921504606846975,
+      "note": "at most 2^k - 1 for its own k"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "For k = 1 the only position is p = 1, and the mark there is 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-right-offset.py"
+      },
+      "expect": "WA",
+      "why": "Maps a position in the right half to p - middle + 1 instead of p - middle, so every position right of the middle reads the mark one place too far."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-middle-goes-right.cpp"
+      },
+      "expect": "WA",
+      "why": "Checks p >= middle before p == middle, so the middle is sent into the right copy as position 0 and the answer k comes out as 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-shift.java"
+      },
+      "expect": "WA",
+      "why": "Writes long middle = 1 << (k - 1), which shifts an int before it becomes a long, so every k above 31 gets a wrong middle."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "klo",
+        "khi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n3 5\n4 8\n4 10\n",
+          "expected": "1\n4\n2\n",
+          "explanation": "R(3) = 1 2 1 3 1 2 1, and position 5 holds 1. Position 8 is the middle of R(4), so the mark is 4. Position 10 of R(4) is position 10 - 8 = 2 of the right copy of R(3), which holds 2."
+        },
+        {
+          "input": "3\n18 131072\n18 262143\n5 24\n",
+          "expected": "18\n1\n4\n",
+          "explanation": "131072 = 2^17 is the middle of R(18): 18. 262143 = 2^18 - 1 is the last mark, always 1. In R(5) position 24 is position 8 of the right copy of R(4), its middle: 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n",
+          "note": "the smallest ruler"
+        },
+        {
+          "input": "3\n2 1\n2 2\n2 3\n",
+          "note": "every position of R(2)"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n60 576460752303423488\n60 1152921504606846975\n",
+          "note": "the middle and the last mark of R(60)"
+        },
+        {
+          "input": "4\n31 1073741824\n32 2147483648\n33 4294967296\n60 1\n",
+          "note": "middles where an int shift first breaks, and the first mark of R(60)"
+        },
+        {
+          "input": "3\n60 576460752303423487\n60 576460752303423489\n60 1152921504606846974\n",
+          "note": "next to the middle of R(60), and the mark before the last"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n18 1\n18 262143\n18 131072\n18 131071\n",
+          "note": "both ends, the middle and the mark before it"
+        },
+        {
+          "input": "5\n5 16\n5 8\n5 24\n5 4\n5 28\n",
+          "note": "the middles of the halves and quarters of R(5)"
+        },
+        {
+          "input": "3\n17 65536\n17 65537\n17 65535\n",
+          "note": "the middle and its two neighbours"
+        },
+        {
+          "input": "4\n10 512\n10 768\n10 896\n10 960\n",
+          "note": "middles nested inside the right half again and again: 10, 9, 8, 7"
+        },
+        {
+          "input": "3\n4 15\n4 14\n4 12\n",
+          "note": "the right end of R(4)"
+        },
+        {
+          "input": "4\n3 1\n3 2\n3 3\n3 4\n",
+          "note": "the first half of R(3) and its middle"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          10,
+          1,
+          5
+        ],
+        [
+          2,
+          20,
+          1,
+          10
+        ],
+        [
+          3,
+          30,
+          1,
+          16,
+          "near"
+        ],
+        [
+          4,
+          30,
+          1,
+          16,
+          "high"
+        ],
+        [
+          5,
+          30,
+          1,
+          16,
+          "odd"
+        ],
+        [
+          6,
+          50,
+          1,
+          16,
+          "mix"
+        ],
+        [
+          7,
+          15,
+          3,
+          8
+        ],
+        [
+          8,
+          40,
+          10,
+          16,
+          "mix"
+        ],
+        [
+          9,
+          25,
+          1,
+          12,
+          "near"
+        ],
+        [
+          10,
+          12,
+          14,
+          16,
+          "high"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          10000,
+          1,
+          60
+        ],
+        [
+          202,
+          10000,
+          30,
+          60,
+          "mix"
+        ],
+        [
+          203,
+          10000,
+          1,
+          60,
+          "high"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          10000,
+          32,
+          60,
+          "near"
+        ],
+        [
+          302,
+          10000,
+          40,
+          60,
+          "high"
+        ]
+      ],
+      "tests": [
+        {
+          "input": "4\n40 549755813888\n41 1099511627776\n50 562949953421312\n59 288230376151711744\n",
+          "note": "middles of big rulers: an int shift gives a wrong middle, and >= sends them right"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        {
+          "input": "3\n60 576460752303423488\n1 1\n60 1152921504606846975\n",
+          "note": "the biggest answer 60 and the smallest answer 1"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write R(4) and mark its middle. Where are the two copies of R(3) inside it, and where does each one start?",
+    "Let middle = 2^(k - 1). If p == middle the answer is k. If p < middle, it is the same position in R(k - 1). If p > middle, which position of the right copy is it?",
+    "markAt(k, p): if p == middle return k; if p < middle return markAt(k - 1, p); else return markAt(k - 1, p - middle). Compute middle as 1LL << (k - 1) (Java: 1L << (k - 1)), never 1 << (k - 1)."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^k) per question",
+      "space": "O(2^k)",
+      "summary": "Build the list R(k) from the rule and read position p. It has 2^k - 1 marks, so it works only for small k, about k ≤ 20; R(60) has more than 10^18 marks."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k) per question",
+      "space": "O(k) stack",
+      "summary": "Leap of faith on the halves: middle = 2^(k - 1); p == middle gives k, p < middle goes to markAt(k - 1, p), p > middle goes to markAt(k - 1, p - middle). At most 60 calls, each O(1)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "ruler-mark-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For k = 3 and p = 5 the call goes right to position 1 of R(2), then left to R(1), where position 1 is the middle: 1 comes back up. For k = 4 and p = 8, p is the middle: 4. For k = 4 and p = 10 the call goes right to position 2 of R(3), then left to R(2), where 2 is the middle: 2 comes back up.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "k",
+          "p",
+          "middle",
+          "ans"
+        ],
+        "steps": {
+          "middle": {
+            "caption": "markAt({k}, {p}): p is the middle 2^({k} - 1) = {middle}, so the mark is {ans}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'ans'"
+            }
+          },
+          "left": {
+            "caption": "markAt({k}, {p}): {p} < {middle}, so it is the same position in the left copy of R({k - 1}), which returned {ans}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'ans'"
+            }
+          },
+          "right": {
+            "caption": "markAt({k}, {p}): {p} > {middle}, so it is position {p - middle} of the right copy of R({k - 1}), which returned {ans}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'ans'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "k",
+              "p",
+              "middle",
+              "ans"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "R(1) = [1], R(k) = R(k - 1), k, R(k - 1). How do you find the mark at position p of R(60) without building it, and what are the three traps?",
+    "back": "middle = 2^(k - 1). p == middle: k. p < middle: markAt(k - 1, p). p > middle: markAt(k - 1, p - middle). O(k) time and depth, k ≤ 60. Traps: 1 << (k - 1) in int (wrong for k > 31), p - middle ± 1 on the right, and testing p >= middle before p == middle. Bonus: the answer is 1 + the number of trailing zero bits of p."
+  },
+  "related": [
+    "laddoo-box-splits",
+    "indent-the-calls",
+    "kth-call-in-tree",
+    "halves-and-thirds-leaves"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ruler ka mark",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: sawaalon ki ginti.\n\nAgli `t` lines me har line par do integers `k` aur `p`.",
+      "output_format": "`t` lines print karo. Line `q` me `q`-ve sawaal ke liye `R(k)` ki position `p` wale mark ki height.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ k ≤ 60`\n- `1 ≤ p ≤ 2^k - 1`\n- `p` `2^60 - 1 = 1152921504606846975` tak ja sakta hai: 64-bit integers lo, aur `2^(k - 1)` ko 64 bits me nikaalo.\n- Har call ek level neeche jaati hai, `k` se `k - 1`, to recursion zyada se zyada 60 calls gehri hai, har language ke liye surakshit.",
+      "statement_rules": {
+        "output_when_empty": "k = 1 ke liye ek hi position p = 1 hai, aur wahan mark 1 hai."
+      },
+      "hints": [
+        "R(4) likho aur uska beech mark karo. Uske andar R(3) ki do copies kahan hain, aur har ek kahan se shuru hoti hai?",
+        "Maan lo middle = 2^(k - 1). Agar p == middle to jawab k hai. Agar p < middle, to ye R(k - 1) me wahi position hai. Agar p > middle, to ye right copy ki kaun si position hai?",
+        "markAt(k, p): agar p == middle to k lautao; agar p < middle to markAt(k - 1, p) lautao; warna markAt(k - 1, p - middle) lautao. middle ko 1LL << (k - 1) se nikaalo (Java: 1L << (k - 1)), kabhi 1 << (k - 1) se nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Niyam se list R(k) banao aur position p padho. Isme 2^k - 1 marks hain, to ye sirf chhote k ke liye chalta hai, lagbhag k ≤ 20; R(60) me 10^18 se zyada marks hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Hisson par leap of faith: middle = 2^(k - 1); p == middle se k, p < middle se markAt(k - 1, p), p > middle se markAt(k - 1, p - middle). Zyada se zyada 60 calls, har ek O(1)."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "R(3) = 1 2 1 3 1 2 1, aur position 5 par 1 hai. Position 8 R(4) ka beech hai, to mark 4 hai. R(4) ki position 10 R(3) ki right copy ki position 10 - 8 = 2 hai, jahan 2 hai."
+            },
+            {
+              "explanation": "131072 = 2^17 R(18) ka beech hai: 18. 262143 = 2^18 - 1 aakhri mark hai, hamesha 1. R(5) me position 24 R(4) ki right copy ki position 8 hai, uska beech: 4."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "ruler-mark-dry-run",
+          "alt": "Pehla sample. k = 3 aur p = 5 ke liye call right me R(2) ki position 1 par jaati hai, phir left me R(1) par, jahan position 1 beech hai: 1 wapas upar aata hai. k = 4 aur p = 8 ke liye p beech hai: 4. k = 4 aur p = 10 ke liye call right me R(3) ki position 2 par jaati hai, phir left me R(2) par, jahan 2 beech hai: 2 wapas upar aata hai.",
+          "data": {
+            "steps": {
+              "middle": {
+                "caption": "markAt({k}, {p}): p beech 2^({k} - 1) = {middle} hai, to mark {ans} hai."
+              },
+              "left": {
+                "caption": "markAt({k}, {p}): {p} < {middle}, to ye R({k - 1}) ki left copy me wahi position hai, jisne {ans} lautaya."
+              },
+              "right": {
+                "caption": "markAt({k}, {p}): {p} > {middle}, to ye R({k - 1}) ki right copy ki position {p - middle} hai, jisne {ans} lautaya."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "R(1) = [1], R(k) = R(k - 1), k, R(k - 1). R(60) ko banaye bina position p ka mark kaise nikaaloge, aur teen jaal kya hain?",
+        "back": "middle = 2^(k - 1). p == middle: k. p < middle: markAt(k - 1, p). p > middle: markAt(k - 1, p - middle). O(k) time aur depth, k ≤ 60. Jaal: int me 1 << (k - 1) (k > 31 ke liye galat), right me p - middle ± 1, aur p == middle se pehle p >= middle jaanchna. Bonus: jawab hai 1 + p ke peeche ke zero bits ki ginti."
+      }
+    }
+  }
+}

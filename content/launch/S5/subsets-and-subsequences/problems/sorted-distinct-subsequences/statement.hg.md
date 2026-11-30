@@ -1,0 +1,7 @@
+School fest me Tara shabdon ka stall chalati hai. Wo kaagaz ki ek patti par ek shabd `s` likhti hai. Visitor jo letters chahe kaat sakta hai; jo letters bachte hain, apne kram me hi, wo ek naya shabd banate hain. Jaise, `noon` se tum pehla `n` aur dono `o` rakh kar `noo` pa sakte ho. Ye naye shabd `s` ke **subsequences** hain.
+
+Tara ko un **saare alag shabdon** ka chart chahiye jo visitor bana sakta hai. Shabd me kam se kam ek letter rehna chahiye, to khaali shabd nahi gina jaata. Agar ek hi shabd kai tareekon se ban sakta hai, to wo chart par sirf ek baar jaata hai: `aba` se sirf pehla `a` ya sirf aakhri `a` rakhne par ek hi shabd `a` milta hai.
+
+**`s` ka har alag non-empty subsequence print karo, har line par ek, dictionary order me. Phir print karo ki wo kitne hain.** Dictionary order do shabdon ki tulna letter dar letter karta hai; jab ek shabd doosre ki shuruaat ho, to chhota pehle aata hai. To `a` `ab` se pehle aata hai, aur `ab` `b` se pehle.
+
+Ise ek recursive function `collectSubsequences(s, i, cur, found)` se likho (Python aur C me: `collect_subsequences`). Letters `0` se `i − 1` tak ka faisla ho chuka hai aur `cur` me rakhe gaye letters hain, kram me. Function letter `i` ko skip karta hai, phir use rakhta hai, aur jab `i = |s|` ho to `cur` ka shabd `found` me jodta hai agar wo khaali nahi. `found` ko set banao, taaki har shabd ek baar rahe, aur print karne se pehle use sort karo.

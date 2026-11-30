@@ -1,0 +1,699 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "truck-load-split-search",
+  "version": 1,
+  "title": "Truck load split search",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "recursion",
+      "backtracking",
+      "binary-search",
+      "sorting"
+    ],
+    "patterns": [
+      "meet-in-the-middle",
+      "pick-or-skip"
+    ],
+    "extra": [
+      "subset-sums",
+      "upper-bound",
+      "long-long",
+      "largest-at-most"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own transport-company story, statement, tests, solutions and editorial; splitting a subset search into two halves is a classic public idea, the words, the examples and the tests are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `W`: the number of consignments and the insurance cover in paise.\n\nThe second line has `n` integers `a_1 … a_n`: the value of each consignment in paise.",
+  "output_format": "Print one integer: the largest total value of a set of consignments that is at most `W`.",
+  "constraints": "- `1 ≤ n ≤ 36`\n- `1 ≤ a_i ≤ 10^12`\n- `1 ≤ W ≤ 10^14`\n- Totals reach `3.6 · 10^13`, far above `2^31`: use 64-bit integers (`long long`, `long`).\n- Each half has at most 18 items, so at most `2^18 = 262144` sums; the recursion that lists them is at most 19 calls deep.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 36,
+      "note": "2^36 sets is too many; each half has at most 18 items"
+    },
+    {
+      "name": "a_i",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000000,
+      "note": "64-bit"
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 100000000000000,
+      "note": "64-bit"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every consignment is worth more than W, the truck goes empty: print 0.",
+    "ties": "Only the total is printed, so it does not matter which set reaches it."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-plain-search.cpp"
+      },
+      "expect": "TLE",
+      "why": "Runs plain pick / not-pick over all n items: correct, but n = 36 means 2^37 − 1 calls, about 1.4 · 10^11, far beyond the time limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-sums.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the values, W and the sums in int: with values near 10^9 a half sum passes 2147483647, wraps to a negative number and looks like a load that fits (and values above 2^31 − 1 do not even parse)."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-misses-equal.py"
+      },
+      "expect": "WA",
+      "why": "Uses bisect_left(second, W − x) − 1, the largest half sum strictly below W − x, so a load of exactly W is never found and it prints something smaller."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "vlo",
+        "vhi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 19\n6 11 8 3\n",
+          "expected": "19\n",
+          "explanation": "11 + 8 = 19 fits exactly. 6 + 11 = 17 and 6 + 8 + 3 = 17 are smaller, and 6 + 11 + 3 = 20 is too much."
+        },
+        {
+          "input": "5 2500000000000\n900000000000 800000000000 700000000000 1000000000000 600000000000\n",
+          "expected": "2500000000000\n",
+          "explanation": "900000000000 + 1000000000000 + 600000000000 is exactly the cover. The values and totals pass 2147483647, so they need 64-bit integers."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5\n5\n",
+          "note": "one consignment that is exactly W"
+        },
+        {
+          "input": "1 4\n5\n",
+          "note": "one consignment, too valuable: 0"
+        },
+        {
+          "input": "2 10\n7 4\n",
+          "note": "both together are too much: 7"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "36 100000000000000\n1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000\n",
+          "note": "n = 36, every value 10^12, W = 10^14: all fit, 3.6 · 10^13, the largest answer"
+        },
+        {
+          "input": "36 999999999999\n1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000\n",
+          "note": "n = 36, nothing fits: 0"
+        },
+        {
+          "input": "36 1\n1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n",
+          "note": "n = 36, W = 1: one consignment"
+        },
+        {
+          "input": "36 17000000000005\n1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000\n",
+          "note": "36 equal values: 17 of them"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 10\n4 5 6\n",
+          "note": "odd n: halves of 1 and 2 items, 4 + 6"
+        },
+        {
+          "input": "6 50\n20 1 1 1 1 30\n",
+          "note": "the answer needs one item from each half: 20 + 30"
+        },
+        {
+          "input": "4 9\n4 5 100 200\n",
+          "note": "the answer is inside the first half alone"
+        },
+        {
+          "input": "4 300\n100 200 4 5\n",
+          "note": "a pair from one half is exactly W"
+        },
+        {
+          "input": "5 1000000000000\n1000000000000 1 2 3 4\n",
+          "note": "one big value is exactly W"
+        },
+        {
+          "input": "4 100000000000000\n1 2 3 4\n",
+          "note": "W far above the total"
+        },
+        {
+          "input": "8 20\n7 7 7 7 7 7 7 7\n",
+          "note": "equal values: 14"
+        },
+        {
+          "input": "10 1000\n1 2 4 8 16 32 64 128 256 512\n",
+          "note": "powers of two: every total up to 1023 is possible"
+        },
+        {
+          "input": "7 6\n9 8 7 7 8 9 10\n",
+          "note": "nothing fits in a bigger case: 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          1,
+          20
+        ],
+        [
+          2,
+          8,
+          1,
+          100,
+          "exact"
+        ],
+        [
+          3,
+          10,
+          1,
+          1000
+        ],
+        [
+          4,
+          12,
+          1,
+          1000000000000
+        ],
+        [
+          5,
+          9,
+          100,
+          200,
+          "half"
+        ],
+        [
+          6,
+          11,
+          1,
+          50,
+          "none"
+        ],
+        [
+          7,
+          13,
+          1,
+          1000000,
+          "exact"
+        ],
+        [
+          8,
+          14,
+          1000000000,
+          2100000000,
+          "int"
+        ],
+        [
+          9,
+          15,
+          1,
+          1000000000000,
+          "all"
+        ],
+        [
+          10,
+          16,
+          1,
+          1000000000000,
+          "half"
+        ],
+        [
+          11,
+          16,
+          1,
+          1000000000,
+          "exact"
+        ],
+        [
+          12,
+          1,
+          1,
+          100
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          36,
+          1,
+          1000000000000
+        ],
+        [
+          202,
+          35,
+          1,
+          1000000000000,
+          "half"
+        ],
+        [
+          203,
+          36,
+          1000000,
+          1000000000
+        ],
+        [
+          204,
+          33,
+          1,
+          1000000000000,
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          36,
+          1,
+          1000000000000,
+          "exact"
+        ],
+        [
+          302,
+          36,
+          500000000000,
+          1000000000000,
+          "exact"
+        ],
+        [
+          303,
+          36,
+          1,
+          1000000000000,
+          "none"
+        ],
+        [
+          304,
+          36,
+          1,
+          1000000000000,
+          "all"
+        ],
+        [
+          305,
+          36,
+          1000000000,
+          2100000000,
+          "int"
+        ],
+        [
+          306,
+          36,
+          1500000000,
+          2147483647,
+          "int"
+        ],
+        [
+          307,
+          36,
+          999999000000,
+          1000000000000,
+          "half"
+        ],
+        [
+          308,
+          34,
+          1,
+          1000,
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "16 100000000000000\n1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000\n",
+          "note": "16 values of 10^12 all fit: 1.6 · 10^13"
+        },
+        {
+          "input": "16 500000000000\n1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000 1000000000000\n",
+          "note": "nothing fits: 0"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "2^36 is about 6.9 · 10^10 sets: far too many. But 2^18 is only 262144. What if you look at the first 18 consignments and the last 18 separately?",
+    "Any set is a set from the first half plus a set from the second half. List all sums of each half with pick / not-pick. For a first-half sum x, which second-half sum y is best?",
+    "Sort the second-half sums. For each x ≤ W, the best y is the largest sum ≤ W − x: upper_bound(W − x) minus one (bisect_right − 1 in Python). 0 is always there, the empty choice. Use 64-bit numbers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n)",
+      "space": "O(1)",
+      "summary": "Try every set as a bitmask (or pick / not-pick over all n items) and keep the largest total ≤ W. Correct, but for n = 36 it is 2^36 sets, about 6.9 · 10^10."
+    },
+    {
+      "name": "optimal",
+      "time": "O(2^(n/2) · n)",
+      "space": "O(2^(n/2))",
+      "summary": "Meet in the middle. List the 2^(n/2) sums of each half with pick / not-pick recursion, sort the second list, and for each first sum x ≤ W binary search the largest second sum ≤ W − x. The best x + y is the answer, about 262144 · 18 steps."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "truck-load-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, 6 11 8 3 with W = 19. The first half 6 11 gives the sums 17, 6, 11 and 0; the second half 8 3 gives 11, 8, 3 and 0, sorted to 0, 3, 8, 11. For x = 17 the largest fitting y is 0, so the best is 17. For x = 6 it is 11, total 17, no better. For x = 11 it is 8, total 19, the new best. For x = 0 it is 11. The answer is 19.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "s",
+          "first",
+          "second",
+          "x",
+          "y",
+          "best",
+          "W"
+        ],
+        "steps": {
+          "half": {
+            "caption": "listSums reached i = {i}, the end of its half: every item of the half is decided, so it saves the sum {s}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'s'"
+            }
+          },
+          "best": {
+            "caption": "x = {x} from the first half leaves room {W - x}. The largest second-half sum that fits is y = {y}, so the load {x + y} is the best so far.",
+            "focus": {
+              "layer": "vars",
+              "at": "'best'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "s",
+              "x",
+              "y",
+              "best",
+              "W"
+            ]
+          },
+          {
+            "id": "first",
+            "layer": "array",
+            "label": "first (sums of the first half)",
+            "value": "first"
+          },
+          {
+            "id": "second",
+            "layer": "array",
+            "label": "second (sums of the second half)",
+            "value": "second"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Largest subset sum ≤ W with n ≤ 36 and values up to 10^12. Why not plain pick / not-pick, what do you do instead, and what are the traps?",
+    "back": "2^36 ≈ 6.9 · 10^10 is too slow. Meet in the middle: list the ≤ 2^18 sums of each half by recursion, sort the second, and for each x ≤ W take the largest y ≤ W − x (upper_bound − 1; 0 is always there). O(2^(n/2) · n). Traps: int sums (overflow), lower_bound − 1 (misses x + y == W), upper_bound without − 1 (y too big)."
+  },
+  "related": [
+    "count-target-split-search",
+    "closest-equal-teams",
+    "first-bill-to-target"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Truck load ki do-hisse search",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `W`: consignments ki ginti aur paise me insurance cover.\n\nDoosri line me `n` integers `a_1 … a_n`: paise me har consignment ki keemat.",
+      "output_format": "Ek integer print karo: consignments ke kisi set ki sabse badi kul keemat jo zyada se zyada `W` ho.",
+      "constraints": "- `1 ≤ n ≤ 36`\n- `1 ≤ a_i ≤ 10^12`\n- `1 ≤ W ≤ 10^14`\n- Total `3.6 · 10^13` tak jaate hain, `2^31` se bahut upar: 64-bit integers lo (`long long`, `long`).\n- Har half me zyada se zyada 18 items hain, to zyada se zyada `2^18 = 262144` sums; unhe list karne waala recursion zyada se zyada 19 calls gehra hai.",
+      "statement_rules": {
+        "output_when_empty": "Agar har consignment ki keemat W se zyada hai, to truck khaali jaata hai: 0 print karo.",
+        "ties": "Sirf total print hota hai, to farak nahi padta ki kaunsa set us tak pahunchta hai."
+      },
+      "hints": [
+        "2^36 lagbhag 6.9 · 10^10 sets hai: bahut zyada. Par 2^18 sirf 262144 hai. Agar pehle 18 consignments aur aakhri 18 ko alag-alag dekho to?",
+        "Har set pehle half ka ek set plus doosre half ka ek set hai. Pick / not-pick se har half ke saare sums list karo. Pehle half ke sum x ke liye doosre half ka kaunsa sum y sabse achha hai?",
+        "Doosre half ke sums sort karo. Har x ≤ W ke liye sabse achha y wo sabse bada sum hai jo ≤ W − x ho: upper_bound(W − x) minus ek (Python me bisect_right − 1). 0 hamesha hota hai, khaali choice. 64-bit numbers lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har set ko bitmask se try karo (ya saare n items par pick / not-pick) aur ≤ W waala sabse bada total rakho. Sahi hai, par n = 36 ke liye ye 2^36 sets hai, lagbhag 6.9 · 10^10."
+        },
+        {
+          "name": "optimal",
+          "summary": "Meet in the middle. Pick / not-pick recursion se har half ke 2^(n/2) sums list karo, doosri list sort karo, aur pehle ke har sum x ≤ W ke liye binary search se doosri list ka sabse bada sum ≤ W − x dhoondho. Sabse bada x + y jawab hai, lagbhag 262144 · 18 steps."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "11 + 8 = 19 theek fit hota hai. 6 + 11 = 17 aur 6 + 8 + 3 = 17 chhote hain, aur 6 + 11 + 3 = 20 zyada hai."
+            },
+            {
+              "explanation": "900000000000 + 1000000000000 + 600000000000 theek cover ke barabar hai. Values aur totals 2147483647 paar karte hain, isliye 64-bit integers chahiye."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "truck-load-dry-run",
+          "alt": "Pehla sample, 6 11 8 3 aur W = 19. Pehla half 6 11 sums 17, 6, 11 aur 0 deta hai; doosra half 8 3 sums 11, 8, 3 aur 0 deta hai, sort hokar 0, 3, 8, 11. x = 17 ke liye sabse bada fit hone waala y 0 hai, to best 17. x = 6 ke liye wo 11 hai, total 17, behtar nahi. x = 11 ke liye wo 8 hai, total 19, naya best. x = 0 ke liye wo 11 hai. Jawab 19 hai.",
+          "data": {
+            "steps": {
+              "half": {
+                "caption": "listSums i = {i} par pahuncha, apne half ka ant: half ke har item ka faisla ho gaya, to ye sum {s} save karta hai."
+              },
+              "best": {
+                "caption": "Pehle half ka x = {x} jagah {W - x} chhodta hai. Fit hone waala doosre half ka sabse bada sum y = {y} hai, to load {x + y} ab tak ka best hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            },
+            "view": [
+              {
+                "id": "first",
+                "label": "first (pehle half ke sums)"
+              },
+              {
+                "id": "second",
+                "label": "second (doosre half ke sums)"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n ≤ 36 aur 10^12 tak ki values ke saath ≤ W sabse bada subset sum. Saada pick / not-pick kyun nahi, uske bajaye kya karte ho, aur jaal kya hain?",
+        "back": "2^36 ≈ 6.9 · 10^10 bahut dheema hai. Meet in the middle: recursion se har half ke ≤ 2^18 sums list karo, doosre ko sort karo, aur har x ≤ W ke liye sabse bada y ≤ W − x lo (upper_bound − 1; 0 hamesha hai). O(2^(n/2) · n). Jaal: int sums (overflow), lower_bound − 1 (x + y == W chhoot jaata hai), − 1 ke bina upper_bound (y bahut bada)."
+      }
+    }
+  }
+}

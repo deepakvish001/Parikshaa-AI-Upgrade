@@ -1,0 +1,593 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "size-k-masks",
+  "version": 1,
+  "title": "Quiz teams by bitmask",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "recursion",
+      "backtracking",
+      "bitmask"
+    ],
+    "patterns": [
+      "bitmask-enumeration"
+    ],
+    "extra": [
+      "bit-order",
+      "combinations",
+      "off-by-one"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school-quiz story, statement, tests, solutions and editorial; listing subsets by bitmask is a standard idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`: the number of students and the team size.\n\nThe second line has `n` names: the names of students `0` to `n − 1`.",
+  "output_format": "Print one line per team of exactly `k` students, in increasing order of the mask: the mask in decimal, then the names of the team in index order, separated by spaces.\n\nThen print one more line: the number of teams.",
+  "constraints": "- `1 ≤ k ≤ n ≤ 16`\n- Every name has 1 to 5 lowercase letters, and the names are all different.\n- Masks go from `0` to `2^n − 1 ≤ 65535`, so `1 << n` fits in an `int`.\n- The output has at most `C(16, 8) + 1 = 12871` lines.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 16,
+      "note": "2^n masks, at most 65536"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 16,
+      "note": "k <= n"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 5,
+      "note": "lowercase letters, all different"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "k is at least 1 and at most n, so there is always at least one team: the last line is at least 1.",
+    "multiple_answers": "The order is fixed by the masks: student i is bit i (worth 2^i), and the lines go from the smallest mask to the largest."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-bit-order-reversed.cpp"
+      },
+      "expect": "WA",
+      "why": "Reads the mask left to right as it is written on paper, so student 0 is taken as the highest bit; the masks and the count are right but each line names the wrong students."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-misses-full-mask.py"
+      },
+      "expect": "WA",
+      "why": "Loops over range((1 << n) - 1), which stops at 2^n - 2, so the full mask is never checked and the one team of k = n students is missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-bits-to-n-minus-one.java"
+      },
+      "expect": "WA",
+      "why": "Counts the set bits with a loop that stops before bit n - 1, so the last student is never counted: real teams with that student are dropped and teams one too big are printed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "k",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2\nasha ravi zoya\n",
+          "expected": "3 asha ravi\n5 asha zoya\n6 ravi zoya\n3\n",
+          "explanation": "Mask 3 is 011 in binary: bits 0 and 1, so students 0 and 1, asha and ravi. Mask 5 is 101: asha and zoya. Mask 6 is 110: ravi and zoya. The other masks from 0 to 7 have 0, 1 or 3 bits set. C(3, 2) = 3 teams."
+        },
+        {
+          "input": "4 2\nasha ravi zoya dev\n",
+          "expected": "3 asha ravi\n5 asha zoya\n6 ravi zoya\n9 asha dev\n10 ravi dev\n12 zoya dev\n6\n",
+          "explanation": "The 6 teams come in mask order. Mask 6 (ravi and zoya) comes before mask 9 (asha and dev), because a team with student 3 has bit 3 set and is worth at least 8. C(4, 2) = 6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nom\n",
+          "note": "one student, k = n: the only team is the full mask 1"
+        },
+        {
+          "input": "2 1\nom jai\n",
+          "note": "two students, teams of one: masks 1 and 2"
+        },
+        {
+          "input": "2 2\nom jai\n",
+          "note": "two students, k = n: only mask 3"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "16 16\naarav bela charu diya esha farah gopal hina ishan jaya kabir lata manav neha om pari\n",
+          "note": "the largest n with k = n: only the full mask 65535"
+        },
+        {
+          "input": "16 1\naarav bela charu diya esha farah gopal hina ishan jaya kabir lata manav neha om pari\n",
+          "note": "the largest n, teams of one: the 16 powers of two up to 32768"
+        },
+        {
+          "input": "16 15\naarav bela charu diya esha farah gopal hina ishan jaya kabir lata manav neha om pari\n",
+          "note": "the largest n, k = n - 1: each team leaves out one student"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5\na bb ccc dddd eeeee\n",
+          "note": "k = n with names of every length"
+        },
+        {
+          "input": "5 1\nmeera arjun kavi tanu sid\n",
+          "note": "teams of one: the masks are 1, 2, 4, 8, 16"
+        },
+        {
+          "input": "5 4\nmeera arjun kavi tanu sid\n",
+          "note": "k = n - 1: the masks are 15, 23, 27, 29, 30"
+        },
+        {
+          "input": "3 3\nx y z\n",
+          "note": "one-letter names, k = n"
+        },
+        {
+          "input": "6 3\nzara yash xena will vik umar\n",
+          "note": "names in falling dictionary order: the order is by mask, not by name"
+        },
+        {
+          "input": "4 1\nab ba abc cba\n",
+          "note": "names that look alike: the line must use the student of each bit"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          0
+        ],
+        [
+          2,
+          4,
+          2
+        ],
+        [
+          3,
+          4,
+          4
+        ],
+        [
+          4,
+          5,
+          0,
+          "short"
+        ],
+        [
+          5,
+          5,
+          3
+        ],
+        [
+          6,
+          6,
+          6
+        ],
+        [
+          7,
+          6,
+          2,
+          "long"
+        ],
+        [
+          8,
+          7,
+          0
+        ],
+        [
+          9,
+          8,
+          4
+        ],
+        [
+          10,
+          8,
+          8,
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          16,
+          8
+        ],
+        [
+          202,
+          15,
+          7
+        ],
+        [
+          203,
+          16,
+          12,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\nram shyam gita sita\n",
+          "note": "k = 3 of 4: the reversed bit order, the missing last bit and k = n - 1 all show"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          12,
+          12
+        ],
+        [
+          302,
+          10,
+          5,
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          16,
+          8,
+          "long"
+        ]
+      ],
+      "tests": [
+        {
+          "input": "16 16\nxa xb xc xd xe xf xg xh xi xj xk xl xm xn xo xp\n",
+          "note": "the shortest output for n = 16: 2 lines"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the masks 0 to 7 in binary for 3 students. Which masks have exactly two 1 bits? Which students do they stand for, if student i is bit i?",
+    "Loop mask from 0 to 2^n - 1. Count the 1 bits with (mask >> i) & 1 for i from 0 to n - 1. If the count is k, print the mask and the names of its bits.",
+    "for mask in 0 .. (1 << n) - 1 (the full mask too): if countBits(mask, n) == k, print mask and names[i] for every i in 0 .. n - 1 with (mask >> i) & 1. Bit i is student i: do not read the mask from the left. The count at the end is C(n, k)."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(C(n, k) · (k + log C(n, k)))",
+      "space": "O(C(n, k))",
+      "summary": "Use a library to list every choice of k positions, turn each choice into its mask by adding 2^i for each position, then sort the teams by mask. Correct, but it needs a sort, because the library order is not mask order."
+    },
+    {
+      "name": "optimal",
+      "time": "O(2^n · n)",
+      "space": "O(1) besides the output",
+      "summary": "One loop over every mask from 0 to 2^n − 1. Count its 1 bits in bits 0 to n − 1; if there are k, write the mask and the names of its set bits from bit 0 up. Increasing masks give the order for free."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "masks-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, asha, ravi and zoya with k = 2. The loop checks masks 0 to 7 and counts their 1 bits. Masks 3, 5 and 6 have exactly two, so their lines are added: asha ravi, asha zoya and ravi zoya. Mask 7 has three bits and is skipped. The count 3 is printed last.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "mask",
+          "ones",
+          "n",
+          "k",
+          "lines"
+        ],
+        "steps": {
+          "check": {
+            "caption": "Mask {mask} has {ones} of its {n} bits set; we need k = {k}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'ones'"
+            }
+          },
+          "team": {
+            "caption": "Mask {mask} has exactly {k} bits, so its team joins the list: {lines[-1]}.",
+            "focus": {
+              "layer": "lines",
+              "at": "len(lines) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "mask",
+              "ones",
+              "n",
+              "k"
+            ]
+          },
+          {
+            "id": "lines",
+            "layer": "array",
+            "label": "team lines",
+            "value": "lines"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "List every subset of exactly k of n items by bitmask, in increasing mask order: the loop, the bit order, and the three traps?",
+    "back": "for mask in 0 .. 2^n − 1: if popcount(mask) == k, print mask and item i for every set bit i, from bit 0 up. Bit i = item i, worth 2^i. O(2^n · n), C(n, k) lines. Traps: reading student 0 as the highest bit, stopping at mask < 2^n − 1 (loses the full mask), counting bits only up to n − 2."
+  },
+  "related": [
+    "thali-picks-all",
+    "budget-window-subsets",
+    "kth-subset-in-dictionary-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bitmask se quiz teams",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k`: students ki ginti aur team ka size.\n\nDoosri line me `n` naam: students `0` se `n − 1` tak ke naam.",
+      "output_format": "Theek `k` students wali har team ke liye ek line print karo, mask ke badhte kram me: mask decimal me, phir team ke naam index ke kram me, space se alag.\n\nPhir ek aur line print karo: teams ki ginti.",
+      "constraints": "- `1 ≤ k ≤ n ≤ 16`\n- Har naam me 1 se 5 lowercase letters hain, aur saare naam alag hain.\n- Masks `0` se `2^n − 1 ≤ 65535` tak jaate hain, to `1 << n` ek `int` me aa jaata hai.\n- Output me zyada se zyada `C(16, 8) + 1 = 12871` lines hain.",
+      "statement_rules": {
+        "output_when_empty": "k kam se kam 1 aur zyada se zyada n hai, to hamesha kam se kam ek team hoti hai: aakhri line kam se kam 1 hai.",
+        "multiple_answers": "Kram masks se tay hai: student i bit i hai (keemat 2^i), aur lines sabse chhote mask se sabse bade tak jaati hain."
+      },
+      "hints": [
+        "3 students ke liye masks 0 se 7 binary me likho. Kin masks me theek do 1 bits hain? Agar student i bit i hai, to wo kin students ke liye hain?",
+        "mask ko 0 se 2^n - 1 tak chalao. i ko 0 se n - 1 tak lekar (mask >> i) & 1 se 1 bits gino. Agar ginti k hai, to mask aur uske bits ke naam print karo.",
+        "mask 0 .. (1 << n) - 1 ke liye (poora mask bhi): agar countBits(mask, n) == k, to mask aur 0 .. n - 1 ke har us i ka names[i] print karo jisme (mask >> i) & 1. Bit i student i hai: mask ko baayein se mat padho. Aakhir ki ginti C(n, k) hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Library se k positions ka har chunaav list karo, har position ke liye 2^i jod kar chunaav ko uske mask me badlo, phir teams ko mask se sort karo. Sahi hai, par sort chahiye, kyunki library ka kram mask ka kram nahi hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "0 se 2^n − 1 tak har mask par ek loop. Bits 0 se n − 1 me uske 1 bits gino; agar k hain, to mask aur uske set bits ke naam bit 0 se upar likho. Badhte masks kram muft me de dete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Mask 3 binary me 011 hai: bits 0 aur 1, yaani students 0 aur 1, asha aur ravi. Mask 5 101 hai: asha aur zoya. Mask 6 110 hai: ravi aur zoya. 0 se 7 ke baaki masks me 0, 1 ya 3 bits set hain. C(3, 2) = 3 teams."
+            },
+            {
+              "explanation": "6 teams mask ke kram me aati hain. Mask 6 (ravi aur zoya) mask 9 (asha aur dev) se pehle aata hai, kyunki student 3 wali team me bit 3 set hai aur uski keemat kam se kam 8 hai. C(4, 2) = 6."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "masks-dry-run",
+          "alt": "Pehla sample, asha, ravi aur zoya, k = 2. Loop masks 0 se 7 jaanchta hai aur unke 1 bits ginta hai. Masks 3, 5 aur 6 me theek do hain, to unki lines judti hain: asha ravi, asha zoya aur ravi zoya. Mask 7 me teen bits hain aur wo chhoot jaata hai. Ginti 3 sabse aakhir me print hoti hai.",
+          "data": {
+            "steps": {
+              "check": {
+                "caption": "Mask {mask} ke {n} bits me se {ones} set hain; hume k = {k} chahiye."
+              },
+              "team": {
+                "caption": "Mask {mask} me theek {k} bits hain, to uski team list me judti hai: {lines[-1]}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            },
+            "view": [
+              {
+                "id": "lines",
+                "label": "team ki lines"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n items me se theek k ka har subset bitmask se list karo, badhte mask ke kram me: loop, bit ka kram, aur teen jaal?",
+        "back": "mask 0 .. 2^n − 1 ke liye: agar popcount(mask) == k, to mask aur har set bit i ka item i print karo, bit 0 se upar. Bit i = item i, keemat 2^i. O(2^n · n), C(n, k) lines. Jaal: student 0 ko sabse ooncha bit padhna, mask < 2^n − 1 par rukna (poora mask chhootta hai), bits sirf n − 2 tak ginna."
+      }
+    }
+  }
+}

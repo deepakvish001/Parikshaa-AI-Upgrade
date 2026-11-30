@@ -1,0 +1,537 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "laddoo-box-splits",
+  "version": 1,
+  "title": "Laddoo box splits",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "recursion"
+    ],
+    "patterns": [
+      "leap-of-faith",
+      "recursion-tree",
+      "call-count",
+      "halving"
+    ],
+    "extra": [
+      "long-long",
+      "closed-form"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own mithai-shop story, statement, tests, solutions and editorial; counting the calls of a halving recursion is a classic idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of orders.\n\nEach of the next `t` lines has one integer `n`: the laddoos in the first box of that order.",
+  "output_format": "Print `t` lines. Line `q` is the number of boxes ever made for the `q`-th order, the first box included.",
+  "constraints": "- `1 ≤ t ≤ 1000`\n- `1 ≤ n ≤ 2 · 10^9`\n- The answer can reach `3999999999`, above `2147483647`: use 64-bit integers.\n- The recursion `countBoxes(n) = 1 + countBoxes(a) + countBoxes(b)` is only about 32 calls deep, but it makes one call per box: about `4 · 10^9` calls for the largest `n`.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000000000,
+      "note": "n fits in a 32-bit int, the answer does not"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If n is 1, the box is never split: print 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-plain-recursion.cpp"
+      },
+      "expect": "TLE",
+      "why": "Really splits every box with one call per box, which is right but makes 2n - 1 calls, about 4 · 10^9 for n = 2 · 10^9."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-answer-2n.py"
+      },
+      "expect": "WA",
+      "why": "Prints 2n, counting one box too many: there are n - 1 splits, so 2(n - 1) new boxes plus the first one is 2n - 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-answer.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the answer in an int because n fits in one, so 2n - 1 for n above 2^30 passes 2147483647 and prints a negative number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "lo",
+        "hi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n1\n2\n3\n5\n6\n",
+          "expected": "1\n3\n5\n9\n11\n",
+          "explanation": "1 laddoo: one box. 2 splits into 1 and 1: 3 boxes. 3 splits into 1 and 2, and the 2 splits again: 5 boxes. 5 splits into 2 and 3: 1 + 3 + 5 = 9. 6 splits into 3 and 3: 1 + 5 + 5 = 11."
+        },
+        {
+          "input": "3\n7\n8\n100\n",
+          "expected": "13\n15\n199\n",
+          "explanation": "7 splits into 3 and 4: 1 + 5 + 7 = 13. 8 splits into 4 and 4: 1 + 7 + 7 = 15. Every answer is 2n - 1, so 100 gives 199."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n",
+          "note": "one laddoo, no split"
+        },
+        {
+          "input": "1\n2\n",
+          "note": "one split"
+        },
+        {
+          "input": "2\n3\n4\n",
+          "note": "an uneven split, then an even one"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2000000000\n",
+          "note": "the largest n: the answer 3999999999 needs 64 bits"
+        },
+        {
+          "input": "3\n1073741823\n1073741824\n1073741825\n",
+          "note": "around 2^30: the answers 2147483645 and 2147483647 still fit an int, 2147483649 does not"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n2\n4\n8\n16\n1024\n",
+          "note": "powers of two: every split is even"
+        },
+        {
+          "input": "4\n1\n1\n1\n1\n",
+          "note": "every answer is 1"
+        },
+        {
+          "input": "3\n3\n5\n7\n",
+          "note": "odd n: every first split is uneven"
+        },
+        {
+          "input": "3\n2047\n2048\n2049\n",
+          "note": "just below, at and just above a power of two"
+        },
+        {
+          "input": "2\n999\n1000\n",
+          "note": "neighbours: answers differ by 2"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          1,
+          20
+        ],
+        [
+          2,
+          8,
+          1,
+          100,
+          "ones"
+        ],
+        [
+          3,
+          6,
+          1,
+          1000
+        ],
+        [
+          4,
+          10,
+          1,
+          50
+        ],
+        [
+          5,
+          7,
+          1,
+          2000,
+          "pow2"
+        ],
+        [
+          6,
+          9,
+          2,
+          9
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          1000,
+          1,
+          2000000000
+        ],
+        [
+          202,
+          1000,
+          1,
+          2000000000,
+          "big"
+        ],
+        [
+          203,
+          1000,
+          1,
+          2000000000,
+          "pow2"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          1000,
+          1073741825,
+          2000000000,
+          "big"
+        ]
+      ],
+      "tests": [
+        {
+          "input": "2\n2000000000\n1999999999\n",
+          "note": "the plain recursion needs about 8 · 10^9 calls here; an int answer goes negative"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        {
+          "input": "2\n2000000000\n1\n",
+          "note": "the biggest answer 3999999999 and the smallest answer 1"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work out the answers for n = 1, 2, 3, 4 and 5 by drawing the boxes. Do you see a pattern?",
+    "Take the leap of faith: suppose countBoxes(a) and countBoxes(b) are already right for the two halves. Then countBoxes(n) = 1 + countBoxes(a) + countBoxes(b). What do you get if both follow your pattern?",
+    "If countBoxes(k) = 2k - 1 for the smaller boxes, then 1 + (2a - 1) + (2b - 1) = 2(a + b) - 1 = 2n - 1. Print 2n - 1 in a 64-bit long long / long: for n = 2 · 10^9 it is 3999999999."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per order",
+      "space": "O(log n) stack",
+      "summary": "Really split the boxes: countBoxes(n) = 1 + countBoxes(floor(n / 2)) + countBoxes(ceil(n / 2)), and 1 for n = 1. Right, but one call per box: 2n - 1 calls, about 4 · 10^9 for the largest n."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per order",
+      "space": "O(1)",
+      "summary": "The leap of faith with induction proves countBoxes(n) = 2n - 1: 1 + (2a - 1) + (2b - 1) = 2n - 1. Print it as a 64-bit number."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 1000
+  },
+  "visuals": [
+    {
+      "id": "laddoo-boxes-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one order at a time: n = 1 is the base case and gives 1 box; then 2, 3, 5 and 6 give 2n - 1 boxes each: 3, 5, 9 and 11.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "total"
+        ],
+        "steps": {
+          "base": {
+            "caption": "countBoxes(1): one laddoo, never split, so {total} box.",
+            "focus": {
+              "layer": "vars",
+              "at": "'total'"
+            }
+          },
+          "formula": {
+            "caption": "countBoxes({n}) returns 2 · {n} - 1 = {total}: the first box and the boxes of its two halves.",
+            "focus": {
+              "layer": "vars",
+              "at": "'total'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "n",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How many calls does split(n) make, if every n > 1 calls split(floor(n / 2)) and split(ceil(n / 2)) and split(1) stops? How do you prove it?",
+    "back": "2n - 1. Leap of faith: calls(n) = 1 + calls(a) + calls(b), and with calls(k) = 2k - 1 for the halves this is 1 + (2a - 1) + (2b - 1) = 2n - 1. Traps: printing 2n, an int answer for n > 2^30, and running the recursion itself on n = 2 · 10^9."
+  },
+  "related": [
+    "indent-the-calls",
+    "ruler-mark-at",
+    "recursion-tree-work",
+    "halves-and-thirds-leaves"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Laddoo box ke tukde",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: orders ki ginti.\n\nAgli `t` lines me har line par ek integer `n`: us order ke pehle box ke laddoo.",
+      "output_format": "`t` lines print karo. Line `q` me `q`-ve order ke liye kabhi bane boxes ki ginti, pehla box bhi gin kar.",
+      "constraints": "- `1 ≤ t ≤ 1000`\n- `1 ≤ n ≤ 2 · 10^9`\n- Jawab `3999999999` tak ja sakta hai, `2147483647` se upar: 64-bit integers lo.\n- Recursion `countBoxes(n) = 1 + countBoxes(a) + countBoxes(b)` sirf lagbhag 32 calls gehri hai, par ye har box ke liye ek call karti hai: sabse bade `n` ke liye lagbhag `4 · 10^9` calls.",
+      "statement_rules": {
+        "output_when_empty": "Agar n 1 hai, to box kabhi toda nahi jaata: 1 print karo."
+      },
+      "hints": [
+        "Boxes bana kar n = 1, 2, 3, 4 aur 5 ke jawab nikaalo. Koi pattern dikhta hai?",
+        "Leap of faith lo: maan lo dono hisson ke liye countBoxes(a) aur countBoxes(b) pehle se sahi hain. To countBoxes(n) = 1 + countBoxes(a) + countBoxes(b). Agar dono tumhare pattern par chalein to kya milta hai?",
+        "Agar chhote boxes ke liye countBoxes(k) = 2k - 1 hai, to 1 + (2a - 1) + (2b - 1) = 2(a + b) - 1 = 2n - 1. 2n - 1 ko 64-bit long long / long me print karo: n = 2 · 10^9 ke liye ye 3999999999 hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sach me boxes todo: countBoxes(n) = 1 + countBoxes(floor(n / 2)) + countBoxes(ceil(n / 2)), aur n = 1 ke liye 1. Sahi hai, par har box ke liye ek call: 2n - 1 calls, sabse bade n ke liye lagbhag 4 · 10^9."
+        },
+        {
+          "name": "optimal",
+          "summary": "Leap of faith aur induction saabit karte hain ki countBoxes(n) = 2n - 1: 1 + (2a - 1) + (2b - 1) = 2n - 1. Ise 64-bit number me print karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "1 laddoo: ek box. 2 toot kar 1 aur 1: 3 boxes. 3 toot kar 1 aur 2, aur 2 phir tootta hai: 5 boxes. 5 toot kar 2 aur 3: 1 + 3 + 5 = 9. 6 toot kar 3 aur 3: 1 + 5 + 5 = 11."
+            },
+            {
+              "explanation": "7 toot kar 3 aur 4: 1 + 5 + 7 = 13. 8 toot kar 4 aur 4: 1 + 7 + 7 = 15. Har jawab 2n - 1 hai, to 100 se 199 aata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "laddoo-boxes-dry-run",
+          "alt": "Pehla sample, ek-ek order: n = 1 base case hai aur 1 box deta hai; phir 2, 3, 5 aur 6 har ek 2n - 1 boxes dete hain: 3, 5, 9 aur 11.",
+          "data": {
+            "steps": {
+              "base": {
+                "caption": "countBoxes(1): ek laddoo, kabhi toda nahi, to {total} box."
+              },
+              "formula": {
+                "caption": "countBoxes({n}) lautata hai 2 · {n} - 1 = {total}: pehla box aur uske do hisson ke boxes."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Agar har n > 1 split(floor(n / 2)) aur split(ceil(n / 2)) ko bulata hai aur split(1) ruk jaata hai, to split(n) kitni calls karta hai? Saabit kaise karoge?",
+        "back": "2n - 1. Leap of faith: calls(n) = 1 + calls(a) + calls(b), aur hisson ke liye calls(k) = 2k - 1 ho to ye 1 + (2a - 1) + (2b - 1) = 2n - 1 hai. Jaal: 2n print karna, n > 2^30 ke liye int jawab, aur n = 2 · 10^9 par khud recursion chalana."
+      }
+    }
+  }
+}

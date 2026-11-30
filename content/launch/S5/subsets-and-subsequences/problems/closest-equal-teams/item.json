@@ -1,0 +1,612 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "closest-equal-teams",
+  "version": 1,
+  "title": "Closest equal teams",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "recursion",
+      "backtracking"
+    ],
+    "patterns": [
+      "pick-or-skip",
+      "pruning"
+    ],
+    "extra": [
+      "partition",
+      "count-ties",
+      "symmetry"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own sports-day tug-of-war story, statement, tests, solutions and editorial; splitting into two equal halves with a pick/not-pick search is a classic public idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the number of students (even).\n\nThe second line has `n` integers `r[0], r[1], ..., r[n-1]`: the strength ratings.",
+  "output_format": "Print two integers on one line: the smallest difference between the two team strengths, and the number of splits into two teams of `n / 2` that reach it.",
+  "constraints": "- `2 ≤ n ≤ 20`, `n` is even\n- `1 ≤ r[i] ≤ 10^6`\n- A team's strength is at most `10^7`; the number of splits is at most `C(20, 10) / 2 = 92378`.\n- The recursion is at most `n + 1 = 21` calls deep, safe for every language.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 20,
+      "note": "n is even"
+    },
+    {
+      "name": "r[i]",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "For n = 2 there is exactly one split: print the difference of the two ratings and 1.",
+    "ties": "Count every split that reaches the smallest difference; a split and the same split with the teams swapped count once.",
+    "multiple_answers": "Students with equal ratings are still different students, so swapping them between the teams gives a different split."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-sizes.py"
+      },
+      "expect": "WA",
+      "why": "Uses the plain pick/not-pick tree with no size count, so teams of unequal size (even an empty team B) are tried, and the smallest difference and its count come from illegal splits."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counts-twice.cpp"
+      },
+      "expect": "WA",
+      "why": "Lets the first student join either team, so every split is found twice (A and B swapped) and the number of ways is doubled."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-full-forgets-rest.java"
+      },
+      "expect": "WA",
+      "why": "Stops when team A is full but compares it with team B as it is so far, forgetting that every student not placed yet must join B."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "lo",
+        "hi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n12 6 5 1 7 2\n",
+          "expected": "3 2\n",
+          "explanation": "The total is 33, an odd number, so the difference can never be 0. With the first student (rating 12) in team A there are 10 splits. Two of them reach the smallest difference 3: team A {12, 5, 1} = 18 against {6, 7, 2} = 15, and team A {12, 1, 2} = 15 against {6, 5, 7} = 18."
+        },
+        {
+          "input": "4\n7 7 7 7\n",
+          "expected": "0 3\n",
+          "explanation": "All ratings are equal, so every split has difference 0. The first student can be with any of the other 3 students: 3 splits, not 6, because swapping the teams gives the same split."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n5 9\n",
+          "note": "n = 2: the only split, difference 4"
+        },
+        {
+          "input": "2\n3 3\n",
+          "note": "n = 2 with equal ratings: 0 1"
+        },
+        {
+          "input": "4\n1 2 3 4\n",
+          "note": "{1, 4} against {2, 3}: 0 1"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          100,
+          20,
+          1000000,
+          1000000,
+          "same"
+        ],
+        [
+          101,
+          20,
+          1,
+          1000000
+        ],
+        [
+          102,
+          20,
+          999900,
+          1000000
+        ],
+        [
+          103,
+          20,
+          1,
+          1000000,
+          "heavy"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1000000\n",
+          "note": "n = 2, the biggest gap"
+        },
+        {
+          "input": "6\n10 10 10 10 10 11\n",
+          "note": "an odd total: the difference can never be 0"
+        },
+        {
+          "input": "8\n1 2 4 8 16 32 64 128\n",
+          "note": "powers of two: every team sum is different"
+        },
+        {
+          "input": "4\n5 5 1 1\n",
+          "note": "two pairs: {5, 1} against {5, 1} in 2 ways"
+        },
+        {
+          "input": "6\n100 1 1 1 1 1\n",
+          "note": "the heavy student needs the weakest partners"
+        },
+        {
+          "input": "8\n3 1 4 1 5 9 2 6\n",
+          "note": "a mixed case with ties"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          1,
+          20
+        ],
+        [
+          2,
+          6,
+          1,
+          10
+        ],
+        [
+          3,
+          8,
+          1,
+          100,
+          "twins"
+        ],
+        [
+          4,
+          10,
+          1,
+          1000
+        ],
+        [
+          5,
+          12,
+          1,
+          5,
+          "few"
+        ],
+        [
+          6,
+          14,
+          1,
+          1000000
+        ],
+        [
+          7,
+          16,
+          1,
+          50,
+          "twins"
+        ],
+        [
+          8,
+          10,
+          1,
+          100,
+          "heavy"
+        ],
+        [
+          9,
+          12,
+          1,
+          3
+        ],
+        [
+          10,
+          8,
+          1,
+          1000000,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          20,
+          1,
+          1000000
+        ],
+        [
+          202,
+          18,
+          1,
+          1000000
+        ],
+        [
+          203,
+          20,
+          1,
+          1000,
+          "few"
+        ],
+        [
+          204,
+          20,
+          1,
+          100
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          20,
+          1,
+          30,
+          "twins"
+        ],
+        [
+          302,
+          20,
+          1,
+          1000000,
+          "heavy"
+        ],
+        [
+          303,
+          20,
+          1,
+          2,
+          "few"
+        ],
+        [
+          304,
+          16,
+          1,
+          1000000,
+          "twins"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "18\n7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7\n",
+          "note": "the biggest count for n = 18: C(18, 9) / 2 = 24310"
+        },
+        {
+          "input": "20\n1 1 1 1 1 1 1 1 1 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1 1000000\n",
+          "note": "half weak, half strong: a big count at difference 0"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Students go one by one into team A or team B: that is a pick/not-pick tree. What must you remember about each team, so you can stop at the right time and compute the difference?",
+    "Carry the size and the sum of both teams. When one team already has n / 2 students, the others all go to the other team: add the sum of the students left (a suffix sum) and compute the difference at once. Keep the smallest difference and how many times you met it.",
+    "Start with the first student already in team A, so a split and its swap are not both counted. Leaves of this tree are exactly the splits, C(n, n / 2) / 2 of them. Reset the count to 1 when you find a smaller difference, add 1 when you meet the same one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n)",
+      "space": "O(1)",
+      "summary": "Every bitmask with exactly n / 2 bits set and bit 0 set is a team A; add its ratings and compare with the total. 2^20 masks for n = 20: fine here, and simple."
+    },
+    {
+      "name": "optimal",
+      "time": "O(C(n, n/2))",
+      "space": "O(n) stack",
+      "summary": "Pick/not-pick: student i joins A or B, carrying both sizes and sums. Prune when a team is full (the rest join the other team, added with a suffix sum). The first student starts in team A. Each leaf is one split, found in O(1); keep the minimum and its count."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "teams-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, ratings 12, 6, 5, 1, 7, 2 with a total of 33. The first student starts in team A. Each frame where a team becomes full gives one split; the ten splits have differences 13, 5, 17, 7, 3, 15, 5, 7, 3 and 9. The smallest, 3, is met twice.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "size_a",
+          "sum_a",
+          "size_b",
+          "sum_b",
+          "diff"
+        ],
+        "steps": {
+          "full": {
+            "caption": "A team is full after {i} students: team A has {size_a} students worth {sum_a}, team B has {size_b} worth {sum_b}, and the rest join the other team. This split's difference is {diff}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'diff'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "size_a",
+              "sum_a",
+              "size_b",
+              "sum_b",
+              "diff"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Split n ≤ 20 players into two teams of n / 2 with the closest sums, and count the best splits: the search and the traps?",
+    "back": "Pick/not-pick with sizes and sums of both teams; prune when a team is full (the rest go to the other team, via a suffix sum). Fix the first player in team A so swaps count once. C(n, n/2) / 2 leaves. Traps: no size count (unequal teams), not fixing the first player (count doubled), the pruned leaf forgetting to add the players left."
+  },
+  "related": [
+    "thali-picks-all",
+    "size-k-masks",
+    "count-target-split-search",
+    "truck-load-split-search"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse kareebi barabar teams",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: students ki ginti (even).\n\nDoosri line me `n` integers `r[0], r[1], ..., r[n-1]`: strength ratings.",
+      "output_format": "Ek line par do integers print karo: dono team strengths ka sabse chhota farak, aur `n / 2` ki do teams me un splits ki ginti jo us tak pahunchte hain.",
+      "constraints": "- `2 ≤ n ≤ 20`, `n` even hai\n- `1 ≤ r[i] ≤ 10^6`\n- Ek team ki strength zyada se zyada `10^7` hai; splits ki ginti zyada se zyada `C(20, 10) / 2 = 92378` hai.\n- Recursion zyada se zyada `n + 1 = 21` calls gehri hai, har language ke liye surakshit.",
+      "statement_rules": {
+        "output_when_empty": "n = 2 par theek ek split hai: dono ratings ka farak aur 1 print karo.",
+        "ties": "Sabse chhote farak tak pahunchne wala har split gino; ek split aur teams badla hua wahi split ek baar gine jaate hain.",
+        "multiple_answers": "Barabar ratings wale students phir bhi alag students hain, isliye unhe teams ke beech badalne se alag split banta hai."
+      },
+      "hints": [
+        "Students ek-ek karke team A ya team B me jaate hain: ye pick/not-pick tree hai. Har team ke baare me kya yaad rakhna hoga, taaki sahi waqt par ruk sako aur farak nikaal sako?",
+        "Dono teams ka size aur sum saath rakho. Jab ek team me pehle se n / 2 students hon, to baaki sab doosri team me jaate hain: bache students ka sum (suffix sum) jodo aur turant farak nikaalo. Sabse chhota farak aur wo kitni baar mila, ye rakho.",
+        "Pehle student ko pehle se team A me rakh kar shuru karo, taaki ek split aur uska swap dono na gine jaayein. Is tree ki leaves theek splits hain, C(n, n / 2) / 2. Chhota farak mile to ginti 1 kar do, wahi farak mile to 1 jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Theek n / 2 bits aur bit 0 set wala har bitmask ek team A hai; uski ratings jodo aur total se milao. n = 20 ke liye 2^20 masks: yahan theek hai, aur aasan."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pick/not-pick: student i A ya B me jaata hai, dono sizes aur sums saath. Team full ho to prune karo (baaki doosri team me, suffix sum se jode). Pehla student team A me shuru hota hai. Har leaf ek split hai, O(1) me; minimum aur uski ginti rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Total 33 hai, ek odd number, isliye farak kabhi 0 nahi ho sakta. Pehla student (rating 12) team A me ho to 10 splits hain. Unme se do sabse chhote farak 3 tak pahunchte hain: team A {12, 5, 1} = 18 samne {6, 7, 2} = 15, aur team A {12, 1, 2} = 15 samne {6, 5, 7} = 18."
+            },
+            {
+              "explanation": "Saari ratings barabar hain, isliye har split ka farak 0 hai. Pehla student baaki 3 students me se kisi ke bhi saath ho sakta hai: 3 splits, 6 nahi, kyunki teams badalne se wahi split banta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "teams-dry-run",
+          "alt": "Pehla sample, ratings 12, 6, 5, 1, 7, 2 aur total 33. Pehla student team A me shuru hota hai. Jis frame me koi team full hoti hai wo ek split deta hai; das splits ke farak 13, 5, 17, 7, 3, 15, 5, 7, 3 aur 9 hain. Sabse chhota, 3, do baar milta hai.",
+          "data": {
+            "steps": {
+              "full": {
+                "caption": "{i} students ke baad ek team full hai: team A me {size_a} students jinki keemat {sum_a}, team B me {size_b} jinki keemat {sum_b}, aur baaki doosri team me jaate hain. Is split ka farak {diff} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n ≤ 20 players ko n / 2 ki do teams me sabse kareebi sums ke saath baanto, aur sabse achhe splits gino: search aur jaal?",
+        "back": "Dono teams ke sizes aur sums ke saath pick/not-pick; team full ho to prune (baaki doosri team me, suffix sum se). Pehle player ko team A me fix karo taaki swaps ek baar gine jaayein. C(n, n/2) / 2 leaves. Jaal: size count nahi (asamaan teams), pehla player fix nahi (ginti double), pruned leaf par bache players jodna bhoolna."
+      }
+    }
+  }
+}
