@@ -4,9 +4,10 @@
 
 Started 30 Nov 2026, 01:21 UTC.
 
-- Chapters done: 0 of 29 (in progress: prefix-sums)
-- Problems done: 0 of 446
-- Validator: not run yet
+- Chapters done: 1 of 29 (prefix-sums)
+- Problems done: 16 of 446 (validated and pushed)
+- Validator (30 Nov 2026): prefix-sums 17/17 PASS (lesson + 16 problems), no warnings; parity 0 errors, 0 warnings;
+  viz markers and trace stand-in 0 errors
 - Notes for the owner and the coordinating session: see the sections below
 
 ## How this lane checks its work
@@ -54,7 +55,7 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 
 | # | Chapter | Lesson | Problems done / target | Validator | Notes |
 |---|---|---|---|---|---|
-| 1 | prefix-sums | writing | 0 / 16 | — | in progress |
+| 1 | prefix-sums | PASS (10 code blocks, 8-frame dry run, 10 quiz, 5 Q&A, hands-on 6 tests) | 16 / 16 (12 L1, 4 L2) | 17/17 PASS; 31–39 tests each; 3–4 wrong solutions caught each; parity 0; viz 0 | done |
 
 ## Pictures needed
 
@@ -62,4 +63,25 @@ None so far (S4 uses text and dry runs).
 
 ## For the reviewer
 
-(added per chapter)
+### prefix-sums (chapter 1)
+
+- Problems (position: slug, level): 1 rainfall-range-totals L1 (the chapter's blank-file problem), 2 over-runs-zero-based,
+  3 even-readings-in-range, 4 vowel-count-queries, 5 xor-range-locks, 6 equal-weight-split-point, 7 lowest-wallet-start,
+  8 best-k-day-stretch, 9 stair-climb-effort, 10 average-target-check, 11 split-zeros-ones-score, 12 peak-score-until-day
+  (L1); 13 circular-track-sums, 14 fair-removal-count, 15 min-flips-sorted-signal, 16 stock-days-queries (L2).
+  English editorials 2,547–2,833 words (L1) and 3,516–3,621 (L2); Hinglish about the same.
+- 900 KB cap: some stated limits cannot all be reached in one test. best-k-day-stretch, peak-score-until-day,
+  rainfall-range-totals and stock-days-queries keep the stated limits but their longest tests use short numbers
+  (explained at the top of each gen.py). Other problems chose smaller n/q so the full test fits.
+- L2 TLE wrong solutions (C++): circular-track-sums > 3x on 12 tests, fair-removal-count up to 9x,
+  min-flips-sorted-signal > 10x, stock-days-queries 3.2–5.7x (closest to the line; on a faster runner it still TLEs
+  but with a smaller margin). L1 problems with a slow idea that cannot TLE under the cap (average-target-check,
+  stair-climb-effort) have no TLE wrong; their editorials say so.
+- int-overflow wrongs live in Java (defined wrap, so WA); the C++ one in rainfall-range-totals is `FAIL` (undefined).
+  equal-weight-split-point and fair-removal-count catch the int wrong only with hand-built tests whose sides differ
+  by exactly 2^32 (wrap keeps true equalities); the editorials explain why random tests miss it.
+- xor-range-locks has no int-breaking test on purpose: XOR of values below 2^30 stays below 2^30.
+- Lesson: the C++ overflow demo wraps through `unsigned` (signed overflow is undefined); Java uses a real `int`. Section 9
+  says `partial_sum` keeps its running total in the input's element type; please confirm the wording. The lesson's
+  canteen-card example and the problem lowest-wallet-start share the idea, with different stories and numbers.
+- `rating` is set on every problem (schema allows it); limits use JavaScript 2000 ms as the brief says.
