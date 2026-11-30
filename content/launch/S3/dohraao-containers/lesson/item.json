@@ -1,0 +1,1195 @@
+{
+  "schema": "parikshaa.content/lesson@1",
+  "slug": "dohraao-containers",
+  "version": 1,
+  "title": "Revision: STL and Collections, with a timed mini-checkpoint",
+  "tier": "public",
+  "text_language": "en",
+  "course": "lang-cpp",
+  "difficulty": "medium",
+  "tags": {
+    "topics": [
+      "stl",
+      "containers",
+      "hashing",
+      "bst",
+      "heap"
+    ],
+    "patterns": [
+      "container-choice",
+      "seen-before",
+      "floor-ceiling",
+      "multiset-count-map",
+      "min-heap",
+      "integer-cache-trap"
+    ],
+    "extra": [
+      "revision",
+      "timed-checkpoint",
+      "vector",
+      "set",
+      "map",
+      "priority-queue",
+      "treemap",
+      "arraydeque",
+      "c++",
+      "java"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own revision text, decision tables, programs, dry run, quiz, checkpoint rule and task on choosing C++ STL and Java Collections containers; the container behaviour and the traps were checked on GCC 13 and OpenJDK 21; the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "STL and Collections: ready-made tools",
+      "position": 600
+    }
+  ],
+  "est_minutes": 22,
+  "prerequisites": [
+    "library-algorithms-and-utilities",
+    "ordered-sets-and-maps",
+    "stack-queue-deque-pq-apis"
+  ],
+  "outcomes": [
+    "can choose the right container from a statement without being told: vector, set, map, hash set or map, stack, queue or priority queue",
+    "can say the cost of each operation out loud for the chosen container",
+    "can spot the container traps of C++ and Java, such as `m[key]`, `Integer ==`, the default heap order and `null` in `ArrayDeque`",
+    "can solve 4 of 6 problems in a timed 30-minute mini-checkpoint"
+  ],
+  "sections": [
+    {
+      "kind": "why",
+      "heading": "Why it matters: revision makes it stick",
+      "body": {
+        "$file": "s01-why.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "What this module covered (a short recap)",
+      "body": {
+        "$file": "s02-recap.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "Spot the pattern: which tool when",
+      "body": {
+        "$file": "s03-pattern.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // visitor ids in the order they came, each up to 10^9\n    vector<int> ids = {40213, 7, 99, 7, 40213, 512, 99, 3};\n    unordered_set<int> seen;                        // needs only \"add\" and \"seen before?\"\n    int firstRepeat = -1;\n    for (int x : ids) {\n        if (seen.count(x) && firstRepeat == -1) firstRepeat = x;\n        seen.insert(x);                             // a 2nd insert of x changes nothing\n    }\n    cout << \"visits: \" << ids.size() << \"\\n\";\n    cout << \"distinct ids: \" << seen.size() << \"\\n\";\n    cout << \"first repeat: \" << firstRepeat << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "visits: 8\ndistinct ids: 5\nfirst repeat: 7\n",
+          "caption": "Worked example 1: distinct visitors with a hash set (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // visitor ids in the order they came, each up to 10^9\n        int[] ids = {40213, 7, 99, 7, 40213, 512, 99, 3};\n        HashSet<Integer> seen = new HashSet<>();    // needs only \"add\" and \"seen before?\"\n        int firstRepeat = -1;\n        for (int x : ids) {\n            boolean isNew = seen.add(x);            // add returns false when x was already there\n            if (!isNew && firstRepeat == -1) firstRepeat = x;\n        }\n        System.out.println(\"visits: \" + ids.length);\n        System.out.println(\"distinct ids: \" + seen.size());\n        System.out.println(\"first repeat: \" + firstRepeat);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "visits: 8\ndistinct ids: 5\nfirst repeat: 7\n",
+          "caption": "Worked example 1: distinct visitors with a hash set (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "heading": "Mixed worked examples",
+      "body": {
+        "$file": "s04-worked.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // seats 1 to 10 are free; each request wants the nearest free seat at or after x\n    set<int> freeSeats;\n    for (int s = 1; s <= 10; s++) freeSeats.insert(s);\n    vector<int> requests = {4, 4, 9, 10, 10, 2};\n    for (int x : requests) {\n        auto it = freeSeats.lower_bound(x);         // member lower_bound: O(log n)\n        if (it == freeSeats.end()) {\n            cout << \"want \" << x << \": none\\n\";\n        } else {\n            cout << \"want \" << x << \": seat \" << *it << \"\\n\";\n            freeSeats.erase(it);                    // erase by iterator: exactly 1 seat\n        }\n    }\n    cout << \"free left: \" << freeSeats.size() << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "want 4: seat 4\nwant 4: seat 5\nwant 9: seat 9\nwant 10: seat 10\nwant 10: none\nwant 2: seat 2\nfree left: 5\n",
+          "caption": "Worked example 2: the nearest free seat with an ordered set (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // seats 1 to 10 are free; each request wants the nearest free seat at or after x\n        TreeSet<Integer> freeSeats = new TreeSet<>();\n        for (int s = 1; s <= 10; s++) freeSeats.add(s);\n        int[] requests = {4, 4, 9, 10, 10, 2};\n        for (int x : requests) {\n            Integer seat = freeSeats.ceiling(x);    // Integer, not int: null means none\n            if (seat == null) {\n                System.out.println(\"want \" + x + \": none\");\n            } else {\n                System.out.println(\"want \" + x + \": seat \" + seat);\n                freeSeats.remove(seat);\n            }\n        }\n        System.out.println(\"free left: \" + freeSeats.size());\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "want 4: seat 4\nwant 4: seat 5\nwant 9: seat 9\nwant 10: seat 10\nwant 10: none\nwant 2: seat 2\nfree left: 5\n",
+          "caption": "Worked example 2: the nearest free seat with an ordered set (Java)"
+        },
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // after each new score, print the 3rd largest score so far, or -1 if fewer than 3\n    vector<int> scores = {50, 20, 70, 40, 90, 60, 10};\n    priority_queue<int, vector<int>, greater<int>> top;   // min-heap: smallest of the top 3 on top\n    for (int x : scores) {\n        top.push(x);\n        if (top.size() > 3) top.pop();             // drop the smallest, keep the 3 largest\n        cout << \"after \" << x << \": \" << (top.size() < 3 ? -1 : top.top()) << \"\\n\";\n    }\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "after 50: -1\nafter 20: -1\nafter 70: 20\nafter 40: 40\nafter 90: 50\nafter 60: 60\nafter 10: 60\n",
+          "caption": "Worked example 3: the 3rd largest score with a min-heap of 3 (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // after each new score, print the 3rd largest score so far, or -1 if fewer than 3\n        int[] scores = {50, 20, 70, 40, 90, 60, 10};\n        PriorityQueue<Integer> top = new PriorityQueue<>();   // Java's default is already a min-heap\n        for (int x : scores) {\n            top.add(x);\n            if (top.size() > 3) top.poll();         // drop the smallest, keep the 3 largest\n            System.out.println(\"after \" + x + \": \" + (top.size() < 3 ? -1 : top.peek()));\n        }\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "after 50: -1\nafter 20: -1\nafter 70: 20\nafter 40: 40\nafter 90: 50\nafter 60: 60\nafter 10: 60\n",
+          "caption": "Worked example 3: the 3rd largest score with a min-heap of 3 (Java)"
+        },
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\n// levels of a balanced tree that holds s values: about log2(s) + 1\nlong long levels(long long s) {\n    long long d = 0;\n    while (s > 0) { d++; s /= 2; }\n    return max(d, 1LL);\n}\n\nint main() {\n    // 1 statement, 3 candidates: count the values each one looks at\n    vector<pair<string, int>> cmds = {{\"add\", 7}, {\"add\", 3}, {\"add\", 9}, {\"add\", 1},\n                                      {\"has\", 9}, {\"smallest\", 0}, {\"has\", 4}, {\"smallest\", 0}};\n    vector<int> vals;                               // the values added so far, unsorted\n    long long tv = 0, th = 0, ts = 0;               // totals: vector, hash set, ordered set\n    for (auto& [op, x] : cmds) {\n        long long n = vals.size(), cv, ch, cs;\n        string ans;\n        if (op == \"add\") {\n            cv = 1; ch = 1; cs = levels(n);\n            vals.push_back(x);\n            ans = \"add \" + to_string(x);\n        } else if (op == \"has\") {\n            long long i = 0;\n            while (i < n && vals[i] != x) i++;      // the vector scans until it finds x\n            bool found = i < n;\n            cv = found ? i + 1 : n; ch = 1; cs = levels(n);\n            ans = \"has \" + to_string(x) + \" \" + (found ? \"YES\" : \"NO\");\n        } else {\n            cv = n; ch = n; cs = 1;                 // only the ordered set keeps the smallest at the front\n            ans = \"smallest \" + to_string(*min_element(vals.begin(), vals.end()));\n        }\n        tv += cv; th += ch; ts += cs;\n        cout << ans << \" | vector \" << cv << \", hash \" << ch << \", set \" << cs << \"\\n\";\n    }\n    cout << \"total | vector \" << tv << \", hash \" << th << \", set \" << ts << \"\\n\";\n    long long N = 200000, bv = 0, bs = 0;           // N adds, then N smallest queries\n    for (long long s = 0; s < N; s++) { bv += 1 + N; bs += levels(s) + 1; }\n    cout << \"n = \" << N << \" | vector \" << bv << \", hash \" << bv << \", set \" << bs << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "add 7 | vector 1, hash 1, set 1\nadd 3 | vector 1, hash 1, set 1\nadd 9 | vector 1, hash 1, set 2\nadd 1 | vector 1, hash 1, set 2\nhas 9 YES | vector 3, hash 1, set 3\nsmallest 1 | vector 4, hash 4, set 1\nhas 4 NO | vector 4, hash 1, set 3\nsmallest 1 | vector 4, hash 4, set 1\ntotal | vector 19, hash 14, set 14\nn = 200000 | vector 40000200000, hash 40000200000, set 3537858\n",
+          "caption": "Dry run: the values each candidate looks at (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "import java.util.*;\n\npublic class Main {\n    // levels of a balanced tree that holds s values: about log2(s) + 1\n    static long levels(long s) {\n        long d = 0;\n        while (s > 0) { d++; s /= 2; }\n        return Math.max(d, 1L);\n    }\n\n    public static void main(String[] args) {\n        // 1 statement, 3 candidates: count the values each one looks at\n        String[] ops = {\"add\", \"add\", \"add\", \"add\", \"has\", \"smallest\", \"has\", \"smallest\"};\n        int[] xs = {7, 3, 9, 1, 9, 0, 4, 0};\n        ArrayList<Integer> vals = new ArrayList<>();   // the values added so far, unsorted\n        long tv = 0, th = 0, ts = 0;                   // totals: vector, hash set, ordered set\n        for (int k = 0; k < ops.length; k++) {\n            String op = ops[k];\n            int x = xs[k];\n            long n = vals.size(), cv, ch, cs;\n            String ans;\n            if (op.equals(\"add\")) {\n                cv = 1; ch = 1; cs = levels(n);\n                vals.add(x);\n                ans = \"add \" + x;\n            } else if (op.equals(\"has\")) {\n                int i = 0;\n                while (i < n && vals.get(i) != x) i++;  // unboxes to int, so != compares values\n                boolean found = i < n;\n                cv = found ? i + 1 : n; ch = 1; cs = levels(n);\n                ans = \"has \" + x + \" \" + (found ? \"YES\" : \"NO\");\n            } else {\n                cv = n; ch = n; cs = 1;                // only the ordered set keeps the smallest at the front\n                ans = \"smallest \" + Collections.min(vals);\n            }\n            tv += cv; th += ch; ts += cs;\n            System.out.println(ans + \" | vector \" + cv + \", hash \" + ch + \", set \" + cs);\n        }\n        System.out.println(\"total | vector \" + tv + \", hash \" + th + \", set \" + ts);\n        long N = 200000, bv = 0, bs = 0;               // N adds, then N smallest queries\n        for (long s = 0; s < N; s++) { bv += 1 + N; bs += levels(s) + 1; }\n        System.out.println(\"n = \" + N + \" | vector \" + bv + \", hash \" + bv + \", set \" + bs);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "add 7 | vector 1, hash 1, set 1\nadd 3 | vector 1, hash 1, set 1\nadd 9 | vector 1, hash 1, set 2\nadd 1 | vector 1, hash 1, set 2\nhas 9 YES | vector 3, hash 1, set 3\nsmallest 1 | vector 4, hash 4, set 1\nhas 4 NO | vector 4, hash 1, set 3\nsmallest 1 | vector 4, hash 4, set 1\ntotal | vector 19, hash 14, set 14\nn = 200000 | vector 40000200000, hash 40000200000, set 3537858\n",
+          "caption": "Dry run: the values each candidate looks at (Java)"
+        }
+      ],
+      "visual": {
+        "id": "three-candidates-dry-run",
+        "kind": "dry-run",
+        "alt": "8 commands, add 7, add 3, add 9, add 1, has 9, smallest, has 4 and smallest, are run against 3 candidates. Per command the unsorted vector looks at 1, 1, 1, 1, 3, 4, 4 and 4 values, the hash set at 1, 1, 1, 1, 1, 4, 1 and 4, and the ordered set at 1, 1, 2, 2, 3, 1, 3 and 1. The totals are 19, 14 and 14; for 200000 adds and 200000 smallest queries they grow to about 4 · 10^10 for the vector and the hash set and about 3.5 · 10^6 for the set.",
+        "data": {
+          "schema": "parikshaa.visual/frames@1",
+          "layers": [
+            {
+              "id": "vars",
+              "layer": "vars",
+              "label": "values looked at for this command"
+            },
+            {
+              "id": "vec",
+              "layer": "array",
+              "label": "the vector, in arrival order"
+            },
+            {
+              "id": "set",
+              "layer": "array",
+              "label": "the ordered set, sorted"
+            },
+            {
+              "id": "out",
+              "layer": "output",
+              "label": "printed"
+            }
+          ],
+          "frames": [
+            {
+              "step": "start",
+              "caption": "Both arrays are empty. For every command we count the values each candidate would look at: the vector, a hash set and an ordered set.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "command",
+                      "v": "-"
+                    },
+                    {
+                      "name": "vector",
+                      "v": "-"
+                    },
+                    {
+                      "name": "hash",
+                      "v": "-"
+                    },
+                    {
+                      "name": "set",
+                      "v": "-"
+                    }
+                  ]
+                },
+                "vec": {
+                  "cells": [
+                    "-"
+                  ]
+                },
+                "set": {
+                  "cells": [
+                    "-"
+                  ]
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "add 7",
+              "caption": "An add costs 1 for the vector and the hash set. The set is empty, so it also pays 1.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "command",
+                      "v": "add 7"
+                    },
+                    {
+                      "name": "vector",
+                      "v": 1
+                    },
+                    {
+                      "name": "hash",
+                      "v": 1
+                    },
+                    {
+                      "name": "set",
+                      "v": 1
+                    }
+                  ]
+                },
+                "vec": {
+                  "cells": [
+                    "7"
+                  ],
+                  "active": 0
+                },
+                "set": {
+                  "cells": [
+                    "7"
+                  ],
+                  "active": 0
+                },
+                "out": {
+                  "lines": [
+                    "add 7 | vector 1, hash 1, set 1"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "add 3",
+              "caption": "The vector keeps arrival order, the set keeps sorted order: 3 goes in front of 7. A tree with 1 value has 1 level.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "command",
+                      "v": "add 3"
+                    },
+                    {
+                      "name": "vector",
+                      "v": 1
+                    },
+                    {
+                      "name": "hash",
+                      "v": 1
+                    },
+                    {
+                      "name": "set",
+                      "v": 1
+                    }
+                  ]
+                },
+                "vec": {
+                  "cells": [
+                    "7",
+                    "3"
+                  ],
+                  "active": 1
+                },
+                "set": {
+                  "cells": [
+                    "3",
+                    "7"
+                  ],
+                  "active": 0
+                },
+                "out": {
+                  "lines": [
+                    "add 7 | vector 1, hash 1, set 1",
+                    "add 3 | vector 1, hash 1, set 1"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "add 9",
+              "caption": "With 2 values the tree has 2 levels, so the set pays 2.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "command",
+                      "v": "add 9"
+                    },
+                    {
+                      "name": "vector",
+                      "v": 1
+                    },
+                    {
+                      "name": "hash",
+                      "v": 1
+                    },
+                    {
+                      "name": "set",
+                      "v": 2
+                    }
+                  ]
+                },
+                "vec": {
+                  "cells": [
+                    "7",
+                    "3",
+                    "9"
+                  ],
+                  "active": 2
+                },
+                "set": {
+                  "cells": [
+                    "3",
+                    "7",
+                    "9"
+                  ],
+                  "active": 2
+                },
+                "out": {
+                  "lines": [
+                    "add 7 | vector 1, hash 1, set 1",
+                    "add 3 | vector 1, hash 1, set 1",
+                    "add 9 | vector 1, hash 1, set 2"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "add 1",
+              "caption": "1 is the new smallest. The set puts it at the front; the vector puts it at the end.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "command",
+                      "v": "add 1"
+                    },
+                    {
+                      "name": "vector",
+                      "v": 1
+                    },
+                    {
+                      "name": "hash",
+                      "v": 1
+                    },
+                    {
+                      "name": "set",
+                      "v": 2
+                    }
+                  ]
+                },
+                "vec": {
+                  "cells": [
+                    "7",
+                    "3",
+                    "9",
+                    "1"
+                  ],
+                  "active": 3
+                },
+                "set": {
+                  "cells": [
+                    "1",
+                    "3",
+                    "7",
+                    "9"
+                  ],
+                  "active": 0
+                },
+                "out": {
+                  "lines": [
+                    "add 7 | vector 1, hash 1, set 1",
+                    "add 3 | vector 1, hash 1, set 1",
+                    "add 9 | vector 1, hash 1, set 2",
+                    "add 1 | vector 1, hash 1, set 2"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "has 9",
+              "caption": "The vector scans 7, 3, 9 and finds it: 3 looks. The hash set jumps to the bucket: 1. The set walks 3 levels.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "command",
+                      "v": "has 9"
+                    },
+                    {
+                      "name": "vector",
+                      "v": 3
+                    },
+                    {
+                      "name": "hash",
+                      "v": 1
+                    },
+                    {
+                      "name": "set",
+                      "v": 3
+                    }
+                  ]
+                },
+                "vec": {
+                  "cells": [
+                    "7",
+                    "3",
+                    "9",
+                    "1"
+                  ],
+                  "active": 2
+                },
+                "set": {
+                  "cells": [
+                    "1",
+                    "3",
+                    "7",
+                    "9"
+                  ],
+                  "active": 3
+                },
+                "out": {
+                  "lines": [
+                    "add 7 | vector 1, hash 1, set 1",
+                    "add 3 | vector 1, hash 1, set 1",
+                    "add 9 | vector 1, hash 1, set 2",
+                    "add 1 | vector 1, hash 1, set 2",
+                    "has 9 YES | vector 3, hash 1, set 3"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "smallest",
+              "caption": "Only the set knows its smallest: it is at the front, 1 step. The vector and the hash set must look at all 4 values.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "command",
+                      "v": "smallest"
+                    },
+                    {
+                      "name": "vector",
+                      "v": 4
+                    },
+                    {
+                      "name": "hash",
+                      "v": 4
+                    },
+                    {
+                      "name": "set",
+                      "v": 1
+                    }
+                  ]
+                },
+                "vec": {
+                  "cells": [
+                    "7",
+                    "3",
+                    "9",
+                    "1"
+                  ]
+                },
+                "set": {
+                  "cells": [
+                    "1",
+                    "3",
+                    "7",
+                    "9"
+                  ],
+                  "active": 0
+                },
+                "out": {
+                  "lines": [
+                    "add 7 | vector 1, hash 1, set 1",
+                    "add 3 | vector 1, hash 1, set 1",
+                    "add 9 | vector 1, hash 1, set 2",
+                    "add 1 | vector 1, hash 1, set 2",
+                    "has 9 YES | vector 3, hash 1, set 3",
+                    "smallest 1 | vector 4, hash 4, set 1"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "has 4",
+              "caption": "4 is missing, so the vector scans all 4 values before it can say NO. The hash set still needs 1 look, the set 3.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "command",
+                      "v": "has 4"
+                    },
+                    {
+                      "name": "vector",
+                      "v": 4
+                    },
+                    {
+                      "name": "hash",
+                      "v": 1
+                    },
+                    {
+                      "name": "set",
+                      "v": 3
+                    }
+                  ]
+                },
+                "vec": {
+                  "cells": [
+                    "7",
+                    "3",
+                    "9",
+                    "1"
+                  ]
+                },
+                "set": {
+                  "cells": [
+                    "1",
+                    "3",
+                    "7",
+                    "9"
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "add 7 | vector 1, hash 1, set 1",
+                    "add 3 | vector 1, hash 1, set 1",
+                    "add 9 | vector 1, hash 1, set 2",
+                    "add 1 | vector 1, hash 1, set 2",
+                    "has 9 YES | vector 3, hash 1, set 3",
+                    "smallest 1 | vector 4, hash 4, set 1",
+                    "has 4 NO | vector 4, hash 1, set 3"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "smallest",
+              "caption": "The same query again costs the same: 4, 4 and 1. Nothing was saved from last time.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "command",
+                      "v": "smallest"
+                    },
+                    {
+                      "name": "vector",
+                      "v": 4
+                    },
+                    {
+                      "name": "hash",
+                      "v": 4
+                    },
+                    {
+                      "name": "set",
+                      "v": 1
+                    }
+                  ]
+                },
+                "vec": {
+                  "cells": [
+                    "7",
+                    "3",
+                    "9",
+                    "1"
+                  ]
+                },
+                "set": {
+                  "cells": [
+                    "1",
+                    "3",
+                    "7",
+                    "9"
+                  ],
+                  "active": 0
+                },
+                "out": {
+                  "lines": [
+                    "add 7 | vector 1, hash 1, set 1",
+                    "add 3 | vector 1, hash 1, set 1",
+                    "add 9 | vector 1, hash 1, set 2",
+                    "add 1 | vector 1, hash 1, set 2",
+                    "has 9 YES | vector 3, hash 1, set 3",
+                    "smallest 1 | vector 4, hash 4, set 1",
+                    "has 4 NO | vector 4, hash 1, set 3",
+                    "smallest 1 | vector 4, hash 4, set 1"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "totals",
+              "caption": "At this size the totals are 19, 14 and 14. The last line scales to 200000 adds and 200000 smallest queries: the scans grow to about 4 · 10^10, the set stays near 3.5 · 10^6.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "command",
+                      "v": "totals"
+                    },
+                    {
+                      "name": "vector",
+                      "v": 19
+                    },
+                    {
+                      "name": "hash",
+                      "v": 14
+                    },
+                    {
+                      "name": "set",
+                      "v": 14
+                    }
+                  ]
+                },
+                "vec": {
+                  "cells": [
+                    "7",
+                    "3",
+                    "9",
+                    "1"
+                  ]
+                },
+                "set": {
+                  "cells": [
+                    "1",
+                    "3",
+                    "7",
+                    "9"
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "add 7 | vector 1, hash 1, set 1",
+                    "add 3 | vector 1, hash 1, set 1",
+                    "add 9 | vector 1, hash 1, set 2",
+                    "add 1 | vector 1, hash 1, set 2",
+                    "has 9 YES | vector 3, hash 1, set 3",
+                    "smallest 1 | vector 4, hash 4, set 1",
+                    "has 4 NO | vector 4, hash 1, set 3",
+                    "smallest 1 | vector 4, hash 4, set 1",
+                    "total | vector 19, hash 14, set 14",
+                    "n = 200000 | vector 40000200000, hash 40000200000, set 3537858"
+                  ]
+                }
+              }
+            }
+          ],
+          "check": {
+            "code": "3/4"
+          }
+        }
+      }
+    },
+    {
+      "kind": "note",
+      "heading": "C++ and Java: the list of traps",
+      "body": {
+        "$file": "s05-cpp-java.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 1. read without inserting: count (or find), not m[key]\n    map<string, int> m;\n    cout << \"has bob: \" << m.count(\"bob\") << \", size \" << m.size() << \"\\n\";\n    int bob = m[\"bob\"];                             // the trap: this read inserts \"bob\" -> 0\n    cout << \"after m[\\\"bob\\\"] read \" << bob << \": size \" << m.size() << \"\\n\";\n\n    // 2. remove 1 copy from a multiset: erase(find(x)), not erase(x)\n    multiset<int> ms = {2, 2, 2, 5};\n    ms.erase(ms.find(2));\n    cout << \"copies of 2 left: \" << ms.count(2) << \"\\n\";\n\n    // 3. the default heap order differs between the languages\n    priority_queue<int> maxHeap;                    // C++ default: largest on top\n    priority_queue<int, vector<int>, greater<int>> minHeap;\n    for (int x : {4, 1, 9}) { maxHeap.push(x); minHeap.push(x); }\n    cout << \"max-heap top \" << maxHeap.top() << \", min-heap top \" << minHeap.top() << \"\\n\";\n\n    // 4. size() is unsigned: cast before subtracting\n    vector<int> empty;\n    cout << \"last index of empty: \" << (int)empty.size() - 1 << \"\\n\";\n\n    // 5. compare values (C++ ints have no cache trap)\n    int a = 1000, b = 1000;\n    cout << \"1000 equals 1000: \" << (a == b ? \"true\" : \"false\") << \"\\n\";\n\n    // 6. descending order without overflow\n    vector<int> v = {2000000000, -2000000000, 5};\n    sort(v.begin(), v.end(), greater<int>());\n    cout << \"descending: \" << v[0] << \" \" << v[1] << \" \" << v[2] << \"\\n\";\n\n    // 7. remove by value, not by position\n    vector<int> list = {10, 20, 30};\n    list.erase(find(list.begin(), list.end(), 10));\n    cout << \"after removing value 10: \" << list[0] << \" \" << list[1] << \"\\n\";\n\n    // 8. the largest key <= 0 may not exist\n    map<int, int> tm = {{5, 1}, {8, 1}};\n    auto it = tm.upper_bound(0);                    // first key > 0\n    cout << \"floor of 0: \" << (it == tm.begin() ? string(\"none\") : to_string(prev(it)->first)) << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "has bob: 0, size 0\nafter m[\"bob\"] read 0: size 1\ncopies of 2 left: 2\nmax-heap top 9, min-heap top 1\nlast index of empty: -1\n1000 equals 1000: true\ndescending: 2000000000 5 -2000000000\nafter removing value 10: 20 30\nfloor of 0: none\n",
+          "caption": "The safe form of 8 traps (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        // 1. Java reads never insert; putIfAbsent shows what C++ m[key] does\n        TreeMap<String, Integer> m = new TreeMap<>();\n        System.out.println(\"has bob: \" + (m.containsKey(\"bob\") ? 1 : 0) + \", size \" + m.size());\n        m.putIfAbsent(\"bob\", 0);\n        int bob = m.get(\"bob\");\n        System.out.println(\"after m[\\\"bob\\\"] read \" + bob + \": size \" + m.size());\n\n        // 2. a multiset in Java: TreeMap value -> count, lower the count by 1\n        TreeMap<Integer, Integer> ms = new TreeMap<>(Map.of(2, 3, 5, 1));\n        ms.merge(2, -1, Integer::sum);\n        if (ms.get(2) == 0) ms.remove(2);\n        System.out.println(\"copies of 2 left: \" + ms.getOrDefault(2, 0));\n\n        // 3. the default heap order differs between the languages\n        PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Collections.reverseOrder());\n        PriorityQueue<Integer> minHeap = new PriorityQueue<>();   // Java default: smallest on top\n        for (int x : new int[]{4, 1, 9}) { maxHeap.add(x); minHeap.add(x); }\n        System.out.println(\"max-heap top \" + maxHeap.peek() + \", min-heap top \" + minHeap.peek());\n\n        // 4. size() is an int in Java, so size() - 1 is -1 on an empty list\n        ArrayList<Integer> empty = new ArrayList<>();\n        System.out.println(\"last index of empty: \" + (empty.size() - 1));\n\n        // 5. compare Integer objects with equals: == is true only inside the cache, -128 to 127\n        Integer a = 1000, b = 1000;\n        System.out.println(\"1000 equals 1000: \" + a.equals(b));\n\n        // 6. descending order without overflow: Integer.compare, never b - a\n        Integer[] v = {2000000000, -2000000000, 5};\n        Arrays.sort(v, (x, y) -> Integer.compare(y, x));\n        System.out.println(\"descending: \" + v[0] + \" \" + v[1] + \" \" + v[2]);\n\n        // 7. remove by value: remove(Integer.valueOf(10)); remove(10) would mean index 10\n        ArrayList<Integer> list = new ArrayList<>(List.of(10, 20, 30));\n        list.remove(Integer.valueOf(10));\n        System.out.println(\"after removing value 10: \" + list.get(0) + \" \" + list.get(1));\n\n        // 8. floorKey returns null when no key is <= 0: keep it as Integer and check\n        TreeMap<Integer, Integer> tm = new TreeMap<>(Map.of(5, 1, 8, 1));\n        Integer f = tm.floorKey(0);\n        System.out.println(\"floor of 0: \" + (f == null ? \"none\" : f.toString()));\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "has bob: 0, size 0\nafter m[\"bob\"] read 0: size 1\ncopies of 2 left: 2\nmax-heap top 9, min-heap top 1\nlast index of empty: -1\n1000 equals 1000: true\ndescending: 2000000000 5 -2000000000\nafter removing value 10: 20 30\nfloor of 0: none\n",
+          "caption": "The safe form of 8 traps (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "misconception",
+      "heading": "The 10 most common mistakes",
+      "body": {
+        "$file": "s06-mistakes.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "Timed mini-checkpoint: the 30-minute rule",
+      "body": {
+        "$file": "s07-checkpoint.md"
+      }
+    },
+    {
+      "kind": "interview",
+      "heading": "Questions and answers (make it solid)",
+      "body": {
+        "$file": "s08-qa.md"
+      },
+      "qa": [
+        {
+          "q": "When is a sorted `vector` better than a `set`?",
+          "a": "When the data stops changing. Sort once in O(n log n), then answer each query with `lower_bound` in O(log n). It uses less memory and runs faster, since the values sit side by side. With inserts between queries each one shifts O(n) values, and the `set` wins."
+        },
+        {
+          "q": "Why not a priority queue for \"add x, remove x, smallest\"?",
+          "a": "A heap is fast only at its top. `pq.remove(x)` in Java is O(n), and C++ `priority_queue` cannot remove other values at all. A `multiset`, or a `TreeMap` of counts in Java, does all 3 in O(log n)."
+        },
+        {
+          "q": "`List<Integer> list = new ArrayList<>(List.of(5, 7, 1)); list.remove(1);` What is left?",
+          "a": "[5, 1]. With an `int` argument Java picks `remove(int index)`, so the item at index 1, the 7, goes. `list.remove(Integer.valueOf(1))` would leave [5, 7]."
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "heading": "How to do the practice set (with time)",
+      "body": {
+        "$file": "s09-practice.md"
+      }
+    },
+    {
+      "kind": "summary",
+      "heading": "Summary and revision card",
+      "body": {
+        "$file": "s10-summary.md"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "C++: `map<string, int> m; if (m[\"ann\"] > 0) cout << \"yes\"; cout << m.size();` What is printed?",
+      "options": [
+        "1",
+        "0",
+        "yes1",
+        "It does not compile"
+      ],
+      "correct": 0,
+      "explanation": "Reading `m[\"ann\"]` inserts \"ann\" with value 0, so the test is false and the size is 1. 0 is what `m.count` would leave. \"yes\" needs a value above 0. The code is valid C++."
+    },
+    {
+      "stem": "C++: `multiset<int> s = {2, 2, 2, 5}; s.erase(2); cout << s.size();` What is printed?",
+      "options": [
+        "3",
+        "1",
+        "4",
+        "0"
+      ],
+      "correct": 1,
+      "explanation": "`erase` with a value removes every copy of it, so only 5 is left: size 1. 3 is what `s.erase(s.find(2))` gives. 4 would mean nothing was removed, and 0 would mean the 5 went too."
+    },
+    {
+      "stem": "Java, default JVM: `Integer a = 1000, b = 1000, c = 100, d = 100;` What does `(a == b) + \" \" + (c == d)` give?",
+      "options": [
+        "true true",
+        "false true",
+        "false false",
+        "true false"
+      ],
+      "correct": 1,
+      "explanation": "`==` compares objects. 100 is inside the cache from −128 to 127, so c and d are the same object: true. 1000 is outside it, so a and b are 2 objects: false. \"true true\" assumes values are compared, and the other 2 options get the cache backwards."
+    },
+    {
+      "stem": "q commands: add x, delete 1 copy of any x, print the largest. Values repeat. Which choice does all 3 in O(log n)?",
+      "options": [
+        "`priority_queue` / `PriorityQueue`",
+        "`multiset` / `TreeMap` of value → count",
+        "`unordered_multiset` / `HashMap` of counts",
+        "sorted `vector` / sorted `ArrayList`"
+      ],
+      "correct": 1,
+      "explanation": "A tree keeps order, so insert, delete and the largest are all O(log n), and counts handle repeats. A heap cannot delete any value fast. A hash has no order, so the largest needs a scan. A sorted list shifts O(n) values on every insert or delete."
+    },
+    {
+      "stem": "C++: `vector<int> v; for (int i = 0; i < v.size() - 1; i++) cout << v[i];` What happens?",
+      "options": [
+        "The loop runs 0 times",
+        "`v.size() - 1` wraps to a huge unsigned value, so the loop reads past the end: undefined behaviour",
+        "It does not compile",
+        "It prints −1"
+      ],
+      "correct": 1,
+      "explanation": "`size()` is unsigned, so 0 − 1 becomes about 1.8 · 10^19 and `i < ...` is true: the loop reads memory that is not there. It would run 0 times only with `(int)v.size() - 1`. It compiles, at most with a warning. Nothing prints −1, since the subtraction never gives a negative value."
+    },
+    {
+      "stem": "In the 30-minute mini-checkpoint you read all 6 problems and ordered them. You have spent 7 minutes on your 2nd problem with no working idea. What does the rule say?",
+      "options": [
+        "Keep going until it is solved",
+        "Note what you tried, move to the next problem and come back in the last 3 minutes",
+        "Start it again in your other language",
+        "Stop and reread the lesson"
+      ],
+      "correct": 1,
+      "explanation": "After 7 minutes without an idea the rule says move on, because 4 other problems may be quicker points. Pushing on can eat the whole half hour. Switching language does not give you the missing idea. Rereading the lesson belongs after the clock, in round 2."
+    }
+  ],
+  "hands_on": [
+    {
+      "id": "bag-of-numbers-cpp",
+      "title": "The bag of numbers: add, remove, has, smallest (C++)",
+      "task": {
+        "$file": "s09-handson-task.md"
+      },
+      "lang": "cpp",
+      "starter": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int q;\n    cin >> q;\n    // TODO: pick a container that keeps duplicates, removes any 1 copy and knows its smallest\n    string out, op;\n    while (q--) {\n        cin >> op;\n        if (op == \"add\") {\n            long long x; cin >> x;\n        } else if (op == \"remove\") {\n            long long x; cin >> x;\n        } else if (op == \"has\") {\n            long long x; cin >> x;\n            out += \"NO\\n\";\n        } else {\n            out += \"EMPTY\\n\";\n        }\n    }\n    cout << out;\n    return 0;\n}\n",
+      "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int q;\n    cin >> q;\n    multiset<long long> bag;                        // duplicates, any removal, smallest: ordered\n    string out, op;\n    while (q--) {\n        cin >> op;\n        if (op == \"add\") {\n            long long x; cin >> x;\n            bag.insert(x);\n        } else if (op == \"remove\") {\n            long long x; cin >> x;\n            auto it = bag.find(x);\n            if (it != bag.end()) bag.erase(it);     // 1 copy; bag.erase(x) would remove them all\n        } else if (op == \"has\") {\n            long long x; cin >> x;\n            out += bag.count(x) ? \"YES\\n\" : \"NO\\n\";\n        } else {\n            out += bag.empty() ? \"EMPTY\\n\" : to_string(*bag.begin()) + \"\\n\";\n        }\n    }\n    cout << out;\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "visible-1",
+          "input": "10\nadd 5\nadd 2\nhas 5\nsmallest\nadd 2\nremove 2\nsmallest\nremove 2\nsmallest\nhas 2\n",
+          "expected": "YES\n2\n2\n5\nNO\n",
+          "hidden": false
+        },
+        {
+          "id": "visible-2",
+          "input": "8\nsmallest\nremove 7\nhas 7\nadd -3\nadd 1000000000\nsmallest\nremove -3\nsmallest\n",
+          "expected": "EMPTY\nNO\n-3\n1000000000\n",
+          "hidden": false
+        },
+        {
+          "id": "hidden-1",
+          "input": "10\nadd 4\nadd 4\nadd 4\nremove 4\nhas 4\nremove 4\nhas 4\nremove 4\nhas 4\nsmallest\n",
+          "expected": "YES\nYES\nNO\nEMPTY\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-2",
+          "input": "8\nadd -1000000000\nadd 1000000000\nhas -1000000000\nremove 1000000000\nhas 1000000000\nsmallest\nremove -1000000000\nsmallest\n",
+          "expected": "YES\nNO\n-1000000000\nEMPTY\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-3",
+          "input": "3000\nhas 17\nsmallest\nsmallest\nadd 20\nhas -10\nadd -20\nhas -14\nsmallest\nadd 20\nsmallest\nadd 17\nremove 19\nsmallest\nadd 0\nadd -16\nsmallest\nadd -15\nadd 17\nhas -1\nadd -12\nsmallest\nsmallest\nremove 0\nhas -12\nadd 3\nadd 9\nremove 6\nhas 12\nadd -14\nhas -6\nadd -16\nhas 5\nremove 20\nadd -7\nremove 1\nhas -8\nadd -2\nsmallest\nadd -5\nadd -5\nadd 7\nsmallest\nhas -5\nremove 20\nhas 7\nhas 11\nremove 10\nremove 11\nremove 7\nhas 6\nremove 0\nsmallest\nadd 16\nadd 11\nremove 0\nadd 2\nsmallest\nadd -8\nremove 2\nadd -1\nadd 13\nadd -3\nremove -15\nadd -7\nsmallest\nadd -16\nremove 9\nadd -9\nadd 20\nremove -8\nsmallest\nremove -4\nremove 6\nsmallest\nadd -18\nhas 15\nremove 14\nadd 11\nremove -19\nremove 16\nadd 4\nhas 3\nsmallest\nadd -10\nadd -18\nadd -1\nadd 7\nadd 11\nadd 1\nremove 1\nadd 16\nadd -2\nremove 11\nhas -15\nhas -11\nadd 4\nadd 12\nhas 20\nremove -1\nadd -16\nhas -8\nsmallest\nhas -6\nremove -17\nadd -12\nadd -17\nremove 9\nremove -9\nremove 9\nadd -20\nhas -17\nhas -2\nsmallest\nhas -15\nadd 4\nadd 13\nremove 1\nremove -19\nremove -14\nhas -5\nadd 7\nsmallest\nadd -6\nadd -19\nadd -12\nadd 2\nremove -14\nremove -12\nremove 12\nremove -19\nadd 11\nremove -10\nhas 14\nhas 8\nadd -16\nremove -16\nremove 19\nadd -18\nhas 0\nadd -2\nremove 9\nhas 15\nhas -13\nadd 1\nadd 1\nremove 2\nremove 0\nremove 16\nadd -16\nhas 8\nadd -3\nhas -17\nadd 3\nadd 6\nadd -13\nadd -1\nhas -12\nremove -4\nadd 17\nsmallest\nremove 10\nadd 8\nadd 19\nadd 19\nsmallest\nremove -20\nadd 0\nsmallest\nadd 12\nadd 12\nremove 2\nadd -6\nadd -6\nadd -7\nadd -16\nadd -19\nsmallest\nremove -8\nsmallest\nremove -8\nremove 3\nadd -20\nadd 15\nsmallest\nadd 18\nremove -14\nremove 17\nhas 20\nhas 12\nadd -4\nadd 6\nhas 18\nadd 3\nadd -7\nremove 3\nadd 3\nadd -19\nhas -8\nhas -18\nsmallest\nadd 11\nadd -1\nhas -5\nadd 6\nadd -20\nadd 6\nadd 16\nremove -10\nadd 2\nremove 15\nhas 19\nadd 14\nhas 8\nadd -9\nsmallest\nsmallest\nadd 5\nhas -3\nhas -6\nhas 0\nremove 5\nsmallest\nremove 16\nadd -9\nremove 5\nhas -17\nadd 12\nadd -3\nadd -14\nadd 10\nhas -11\nadd 3\nremove 11\nhas 0\nremove -15\nadd -2\nadd 8\nhas 6\nadd -10\nremove -1\nsmallest\nremove -5\nadd -19\nremove -12\nadd -13\nremove -2\nadd -13\nadd -9\nadd 2\nadd 6\nhas 18\nadd -8\nremove 16\nsmallest\nhas 3\nremove -2\nsmallest\nsmallest\nadd 10\nremove 0\nadd -4\nsmallest\nsmallest\nremove -17\nremove 13\nadd -13\nadd 19\nremove 2\nsmallest\nsmallest\nadd 12\nhas -20\nhas 3\nhas -11\nremove -16\nremove -19\nhas 2\nadd 5\nadd -15\nadd 8\nsmallest\nhas -13\nadd -7\nadd -14\nremove -17\nadd -4\nsmallest\nadd 16\nadd -17\nadd 15\nadd -16\nadd -16\nsmallest\nadd 13\nhas -15\nhas -18\nsmallest\nhas -7\nadd 16\nadd -2\nadd -16\nhas 16\nadd 8\nadd 3\nremove -16\nsmallest\nadd -7\nsmallest\nremove 7\nadd -5\nadd -7\nhas -3\nhas -12\nsmallest\nadd -11\nadd 2\nremove 3\nremove 3\nsmallest\nremove 10\nadd -9\nadd -11\nadd -4\nadd -20\nadd 20\nhas -17\nhas 14\nadd 6\nhas -9\nhas -6\nadd 4\nadd 11\nhas 18\nhas -15\nadd 5\nadd 14\nremove 9\nadd -9\nhas -7\nhas -13\nsmallest\nadd -11\nsmallest\nsmallest\nadd 17\nhas -13\nsmallest\nhas 20\nhas 17\nremove -13\nremove 7\nremove 11\nadd 1\nremove -2\nadd 0\nadd -15\nremove 0\nhas 11\nremove 12\nadd -15\nsmallest\nadd 10\nsmallest\nremove -3\nremove 20\nremove 7\nadd 4\nhas 7\nadd 15\nhas 20\nadd 8\nadd 7\nsmallest\nhas 0\nadd -1\nadd 9\nremove 2\nadd 0\nsmallest\nhas -12\nadd 3\nhas -15\nremove 10\nsmallest\nadd -13\nadd -11\nsmallest\nhas -5\nremove -9\nhas -1\nsmallest\nhas -8\nadd -20\nadd -7\nadd -13\nremove 20\nremove -14\nadd 5\nremove -17\nadd -6\nhas 6\nadd 13\nadd -16\nadd -5\nadd -7\nadd -1\nadd 12\nadd 3\nsmallest\nadd 7\nadd -9\nadd -15\nadd 14\nremove 10\nremove 1\nadd -5\nadd 16\nremove -6\nhas -11\nadd -8\nsmallest\nhas 3\nsmallest\nadd 14\nadd 19\nremove 3\nremove 4\nremove -20\nadd 20\nremove -15\nhas 20\nadd 7\nremove 19\nadd -19\nhas -1\nhas 12\nremove 2\nremove 13\nremove -4\nsmallest\nhas 8\nremove 1\nhas 9\nhas -12\nadd -1\nremove 12\nadd 18\nadd -10\nhas -5\nhas 18\nadd -16\nhas 4\nhas 7\nremove 0\nadd 12\nadd 12\nremove 9\nsmallest\nsmallest\nsmallest\nadd -1\nadd -7\nsmallest\nremove 14\nhas 19\nremove -1\nsmallest\nremove 0\nremove 8\nsmallest\nadd 11\nadd 20\nadd -6\nadd 8\nremove -20\nremove 2\nhas -15\nadd 16\nremove -16\nsmallest\nadd -1\nremove 11\nremove 5\nadd 5\nhas 1\nhas -13\nsmallest\nremove 17\nremove 3\nhas 14\nsmallest\nsmallest\nsmallest\nadd -3\nadd 14\nadd 9\nremove 18\nsmallest\nsmallest\nhas 0\nadd 16\nsmallest\nremove -2\nadd -15\nadd -20\nhas -18\nremove -11\nremove 15\nremove -16\nhas 7\nsmallest\nhas -10\nremove -13\nhas 8\nadd -12\nremove -12\nadd -1\nadd 13\nhas -18\nadd -7\nsmallest\nadd -9\nadd 4\nremove -7\nadd -10\nadd -4\nadd 0\nsmallest\nremove -2\nadd -11\nadd 17\nadd -17\nhas 18\nremove 6\nadd -16\nhas 1\nadd -15\nhas -5\nadd -19\nhas -2\nhas -7\nhas 18\nremove -2\nsmallest\nadd -7\nremove -20\nadd 12\nremove 7\nsmallest\nadd 19\nhas -18\nsmallest\nsmallest\nadd 3\nadd 4\nremove -18\nhas -12\nadd 15\nadd -17\nremove -12\nhas 3\nhas 10\nremove -6\nhas 0\nhas 6\nremove -8\nremove 15\nsmallest\nsmallest\nhas -3\nremove 20\nadd 17\nhas -3\nadd 10\nadd 7\nremove -17\nadd 2\nadd 14\nadd -11\nremove -9\nhas -12\nhas 15\nremove 6\nremove -17\nadd -16\nadd 6\nremove 10\nsmallest\nadd 9\nsmallest\nremove -2\nsmallest\nremove 10\nremove -18\nsmallest\nadd 3\nadd -12\nadd -11\nremove 18\nadd -8\nadd -5\nsmallest\nadd 20\nhas 9\nadd -2\nadd 14\nhas -9\nsmallest\nadd 10\nadd 11\nadd -11\nhas -3\nsmallest\nhas 7\nadd 19\nadd -2\nadd 10\nsmallest\nsmallest\nhas -10\nsmallest\nremove -18\nremove 13\nadd 9\nsmallest\nremove 4\nadd -6\nhas 6\nsmallest\nadd 15\nhas 11\nsmallest\nadd 15\nadd 4\nhas 12\nsmallest\nsmallest\nadd 2\nadd -12\nadd -2\nremove 10\nadd -19\nhas -11\nadd 15\nadd -10\nremove -14\nsmallest\nadd 9\nhas -4\nadd 20\nhas 7\nadd 11\nadd -14\nhas 10\nadd -17\nsmallest\nadd 12\nadd 8\nadd -18\nsmallest\nremove -8\nadd -13\nsmallest\nadd 0\nadd 7\nadd 7\nremove -17\nremove -14\nremove -2\nremove 1\nadd -5\nadd -2\nadd -1\nadd -12\nsmallest\nhas -16\nadd -11\nsmallest\nadd 17\nsmallest\nsmallest\nadd 14\nadd -1\nadd -18\nhas -10\nsmallest\nadd 1\nhas -18\nhas -19\nadd -13\nadd -5\nhas 13\nadd 17\nsmallest\nadd 3\nhas 18\nadd -18\nhas 10\nhas -13\nremove 1\nremove -5\nhas -19\nremove -19\nadd 3\nadd -19\nremove 5\nadd 16\nremove 0\nremove -12\nsmallest\nhas 0\nsmallest\nsmallest\nadd 14\nadd -8\nremove -15\nsmallest\nadd 6\nadd 2\nadd 15\nadd -14\nhas 9\nhas 11\nremove -11\nadd -4\nhas -4\nadd -4\nsmallest\nhas 16\nremove 16\nremove -4\nremove 11\nhas -9\nhas 20\nsmallest\nsmallest\nsmallest\nhas 18\nadd -19\nadd -20\nhas -2\nremove 10\nremove -16\nsmallest\nadd -7\nadd 5\nadd 5\nadd -9\nhas -18\nremove -17\nremove -2\nadd -4\nadd 19\nadd 5\nremove 19\nadd -20\nsmallest\nremove -2\nadd -19\nremove -9\nsmallest\nsmallest\nsmallest\nremove 13\nsmallest\nremove 15\nadd -10\nhas 8\nsmallest\nadd -2\nremove -19\nremove 10\nadd 0\nhas -18\nadd 17\nsmallest\nadd 10\nhas -9\nsmallest\nadd 15\nadd 2\nadd -16\nsmallest\nadd 10\nremove 14\nadd -9\nhas -16\nadd -5\nsmallest\nadd 16\nhas -10\nadd -4\nremove 11\nadd -15\nadd -9\nsmallest\nsmallest\nremove -4\nremove -17\nhas 8\nadd -5\nadd -17\nadd -20\nremove 15\nsmallest\nremove 15\nremove 12\nhas -3\nsmallest\nsmallest\nadd 13\nremove 3\nadd -3\nadd 3\nadd 3\nremove 16\nsmallest\nhas 16\nadd -9\nhas -15\nhas 6\nadd 19\nhas 2\nadd -12\nsmallest\nadd 20\nadd -14\nremove 8\nsmallest\nadd 19\nhas -9\nremove -3\nsmallest\nremove -12\nadd -19\nhas -11\nsmallest\nadd 13\nhas -14\nadd -7\nremove -8\nadd -11\nhas -10\nadd 8\nadd -8\nhas -18\nsmallest\nadd -5\nadd 5\nadd 12\nsmallest\nremove 20\nadd -9\nsmallest\nremove 13\nsmallest\nsmallest\nremove 0\nsmallest\nremove -10\nsmallest\nsmallest\nadd -5\nsmallest\nremove 0\nsmallest\nadd 6\nremove 18\nhas 6\nadd -3\nadd 16\nsmallest\nsmallest\nadd 11\nremove 9\nadd 5\nremove -3\nsmallest\nsmallest\nadd -20\nsmallest\nhas 19\nadd 13\nsmallest\nhas 7\nadd -3\nadd 8\nsmallest\nadd -11\nadd -11\nadd 13\nremove -14\nadd 7\nsmallest\nadd 14\nhas 15\nremove 16\nhas 14\nhas -18\nremove -18\nremove 0\nadd -4\nadd 13\nremove 7\nsmallest\nhas 16\nadd -19\nadd -9\nremove -6\nadd -10\nadd 8\nadd -1\nsmallest\nadd 8\nadd -1\nadd 4\nsmallest\nsmallest\nadd 8\nhas -8\nadd 18\nremove 12\nremove -3\nadd 9\nhas 0\nadd -11\nhas -11\nremove 16\nhas 10\nremove 17\nadd -11\nsmallest\nhas 15\nadd -2\nsmallest\nadd 16\nsmallest\nadd -12\nhas 4\nadd 11\nhas -18\nhas 5\nremove 18\nhas -20\nsmallest\nadd 20\nremove 14\nhas -17\nadd 2\nremove 14\nhas -7\nhas 15\nadd -17\nadd -10\nadd -12\nadd -10\nadd 5\nremove 9\nadd 8\nremove -10\nremove 14\nhas 9\nsmallest\nremove 12\nadd 15\nremove -17\nremove 11\nsmallest\nhas 9\nremove 8\nhas -8\nsmallest\nadd -6\nremove 15\nadd 12\nhas 15\nadd -19\nremove 12\nhas 6\nhas -17\nsmallest\nadd -3\nadd 6\nadd 13\nadd 1\nadd 0\nhas -16\nhas -13\nremove 7\nadd -17\nhas 16\nadd 20\nremove 19\nremove -1\nadd 12\nadd -9\nhas -6\nsmallest\nhas 14\nadd -6\nremove -11\nsmallest\nsmallest\nsmallest\nsmallest\nsmallest\nsmallest\nadd 20\nhas 5\nadd -15\nsmallest\nadd 4\nhas 15\nhas -16\nadd -6\nadd 0\nadd 15\nadd -15\nadd -19\nadd -4\nadd -10\nadd 0\nadd 4\nsmallest\nremove 18\nadd 19\nhas 15\nadd -17\nhas 2\nhas -2\nremove -11\nadd -13\nadd -12\nhas -7\nadd -8\nsmallest\nadd 4\nremove 11\nadd 14\nadd 15\nsmallest\nremove -3\nhas -4\nhas 7\nremove 20\nremove -2\nremove -2\nsmallest\nadd 2\nadd -8\nhas 13\nsmallest\nadd 17\nsmallest\nadd -11\nadd -2\nadd -15\nhas 1\nadd -6\nadd -12\nadd 5\nremove -8\nadd -4\nremove -7\nhas -5\nhas -17\nadd 0\nremove -20\nhas -10\nremove 5\nhas 16\nadd -19\nadd -3\nsmallest\nremove -9\nremove -3\nremove 11\nsmallest\nadd 8\nsmallest\nadd -2\nadd -16\nhas 12\nadd -6\nadd 9\nadd 10\nadd 8\nadd -16\nsmallest\nadd 6\nadd -17\nsmallest\nadd 5\nsmallest\nremove 14\nadd -6\nremove 4\nadd -4\nadd -1\nadd 13\nhas 20\nsmallest\nhas 8\nremove 2\nremove 11\nremove -10\nsmallest\nadd 13\nhas 5\nsmallest\nsmallest\nsmallest\nadd 14\nremove -4\nadd -8\nsmallest\nhas -17\nhas 8\nadd -2\nsmallest\nremove 2\nremove 8\nremove 3\nsmallest\nremove -17\nadd -7\nadd 4\nadd -18\nsmallest\nhas -5\nhas -14\nadd 11\nhas -7\nadd -5\nsmallest\nhas -2\nadd 0\nremove 20\nsmallest\nsmallest\nadd 15\nadd 20\nadd 16\nadd 1\nadd -12\nadd 10\nadd 9\nremove -15\nadd 1\nadd -9\nsmallest\nadd 20\nsmallest\nadd 19\nsmallest\nadd -19\nhas 9\nhas 5\nadd 20\nremove -5\nremove 11\nadd 16\nremove -5\nhas -16\nsmallest\nadd 11\nhas 2\nsmallest\nremove 19\nsmallest\nadd 16\nadd -13\nadd -5\nadd 11\nadd -10\nsmallest\nadd -19\nhas -9\nadd 7\nadd -17\nsmallest\nremove 4\nhas 10\nremove -1\nremove -18\nadd 11\nhas 19\nadd -9\nsmallest\nremove -2\nremove -3\nadd -4\nhas 3\nhas 16\nsmallest\nadd 13\nadd -14\nadd 11\nadd 20\nhas 3\nremove 4\nadd 11\nhas 10\nadd -20\nremove 18\nsmallest\nhas -1\nadd -17\nsmallest\nsmallest\nremove -2\nadd 0\nadd -16\nremove 1\nadd 13\nadd -1\nhas 9\nsmallest\nadd -20\nremove 18\nhas 7\nadd 4\nhas -6\nremove 13\nsmallest\nremove 9\nadd -10\nadd 5\nadd 6\nremove -17\nsmallest\nadd -10\nremove 8\nadd 4\nhas 12\nadd 2\nremove 9\nsmallest\nadd 18\nadd -5\nadd 9\nremove 6\nhas 8\nremove -17\nsmallest\nremove 13\nadd -9\nhas -3\nadd -1\nhas 17\nhas 11\nremove -2\nremove -13\nremove 19\nadd 17\nremove -17\nsmallest\nremove 13\nhas -17\nadd 13\nadd -5\nadd -7\nremove 20\nsmallest\nhas 20\nhas -19\nsmallest\nhas -6\nadd 3\nadd -15\nremove 19\nsmallest\nhas 7\nsmallest\nhas -19\nremove 20\nadd -7\nremove -15\nadd 4\nsmallest\nhas -14\nadd -10\nadd -15\nremove 14\nadd 8\nadd -3\nadd -8\nsmallest\nhas 20\nsmallest\nhas 18\nremove -20\nadd 8\nsmallest\nsmallest\nadd -4\nremove 18\nadd -5\nadd -7\nhas 9\nhas 16\nremove 17\nremove 16\nadd -3\nsmallest\nhas -19\nhas -14\nremove -19\nremove 11\nremove -7\nhas -11\nhas 19\nadd -4\nremove -15\nhas 9\nadd 20\nadd -19\nadd -15\nadd 1\nadd 4\nadd 6\nadd -10\nsmallest\nsmallest\nremove -6\nsmallest\nhas 15\nhas 0\nsmallest\nremove 16\nadd 19\nadd 1\nremove -3\nadd 18\nremove 19\nsmallest\nsmallest\nsmallest\nadd 3\nremove -14\nadd 19\nremove -5\nhas -15\nhas -18\nhas -18\nadd 3\nadd 7\nadd -12\nremove -12\nremove 13\nhas 5\nadd 17\nsmallest\nadd -14\nadd 14\nsmallest\nadd -18\nremove 16\nremove -20\nremove -14\nhas 3\nadd -7\nadd 16\nhas -7\nhas 20\nsmallest\nremove 4\nremove -15\nremove 14\nadd 18\nhas -9\nremove -19\nadd 1\nremove -13\nadd 1\nadd -8\nadd -18\nadd 5\nsmallest\nhas 16\nadd -5\nhas 10\nsmallest\nremove 0\nadd 11\nadd 12\nadd -14\nremove -20\nsmallest\nadd 1\nsmallest\nremove -13\nadd -12\nadd -13\nadd -11\nadd 9\nhas -10\nadd 11\nadd -17\nsmallest\nadd -18\nhas -19\nremove 18\nadd 9\nadd -20\nadd -5\nremove 2\nsmallest\nadd 15\nadd 11\nadd -16\nremove 18\nadd 10\nadd -13\nsmallest\nhas -15\nremove 1\nsmallest\nadd 17\nsmallest\nremove 9\nremove -12\nadd -2\nhas 10\nadd 3\nadd 1\nadd 16\nadd -11\nremove -17\nadd -1\nhas -3\nsmallest\nhas -3\nsmallest\nadd 18\nadd 13\nhas 4\nhas 6\nsmallest\nsmallest\nsmallest\nremove 3\nadd 7\nhas 12\nadd 16\nremove 11\nhas 19\nadd -3\nadd -9\nremove -18\nhas 19\nadd 6\nsmallest\nadd -4\nsmallest\nremove -17\nadd -14\nsmallest\nadd -5\nhas -17\nremove -11\nadd 7\nadd -19\nadd 7\nremove -1\nadd 7\nsmallest\nadd -5\nadd -14\nremove -17\nadd 12\nremove -16\nhas 14\nhas 20\nhas -4\nremove 1\nremove -17\nhas 12\nremove -2\nremove -20\nadd 18\nremove -14\nremove 13\nhas -6\nhas -10\nhas -2\nadd -11\nsmallest\nadd 18\nhas -4\nsmallest\nremove 20\nadd 20\nhas -12\nadd -8\nremove -14\nhas 17\nadd -14\nhas -4\nadd 8\nhas 14\nadd 0\nadd 16\nhas -12\nremove 9\nhas -18\nremove -18\nhas 18\nremove 12\nadd 3\nadd -18\nadd 18\nremove -14\nremove -13\nadd 7\nhas -8\nadd 11\nsmallest\nsmallest\nadd 7\nadd 15\nremove -11\nhas 7\nadd 11\nadd 8\nsmallest\nadd 11\nsmallest\nsmallest\nhas -3\nadd 9\nadd 11\nadd -20\nadd -15\nadd 4\nadd -2\nremove -8\nsmallest\nremove -4\nadd -15\nsmallest\nremove 3\nsmallest\nadd -11\nremove -15\nhas -4\nhas -6\nremove -5\nremove -18\nsmallest\nadd 4\nremove -5\nadd 14\nadd -17\nadd -17\nadd 14\nadd -20\nadd -7\nremove 7\nsmallest\nremove 7\nhas 3\nsmallest\nadd 16\nhas 6\nadd 20\nremove 6\nadd 18\nadd -2\nadd 17\nhas 17\nhas 17\nhas -4\nhas 0\nsmallest\nadd 7\nadd -1\nadd -19\nadd 7\nremove 18\nsmallest\nadd 7\nadd 0\nremove 1\nsmallest\nsmallest\nadd 2\nadd 16\nremove -7\nhas 2\nadd -9\nremove 0\nsmallest\nadd -16\nadd -18\nremove 19\nadd -2\nsmallest\nremove 3\nhas -12\nadd 1\nhas -1\nremove -13\nhas -8\nhas -11\nremove -3\nadd -5\nadd 1\nadd 8\nadd 0\nadd 16\nremove -15\nsmallest\nadd -7\nadd -20\nremove -10\nhas 5\nadd 13\nremove -12\nsmallest\nsmallest\nadd -13\nremove 20\nhas -1\nadd -20\nadd -17\nadd -1\nhas -19\nhas 10\nhas 7\nsmallest\nremove 2\nhas 1\nadd 6\nhas 4\nhas -19\nadd 0\nhas -14\nremove -8\nhas -10\nremove 8\nhas 0\nadd -12\nhas -5\nadd 19\nhas -11\nhas 14\nadd -8\nadd 2\nhas -6\nadd -8\nadd 19\nsmallest\nadd -13\nremove -18\nremove 1\nhas -18\nadd -2\nadd 11\nadd -6\nhas -6\nhas 17\nadd -12\nsmallest\nadd -4\nremove -5\nremove -16\nadd 19\nhas -2\nadd 4\nadd -14\nadd 17\nadd 18\nhas 4\nsmallest\nadd 15\nremove 10\nadd -17\nadd -9\nremove 7\nadd 2\nremove 0\nremove -11\nadd -6\nadd 2\nhas 1\nsmallest\nhas -3\nsmallest\nremove 5\nhas 18\nadd 0\nremove -15\nsmallest\nremove -10\nremove 9\nremove -19\nsmallest\nadd -17\nhas -14\nremove 11\nadd 15\nadd -12\nadd 0\nhas 0\nadd -5\nadd 18\nremove -2\nadd -19\nremove -8\nremove -10\nadd -5\nadd -6\nadd -14\nsmallest\nsmallest\nadd 3\nsmallest\nremove 6\nadd 0\nhas -17\nadd -12\nhas -17\nhas -18\nremove 0\nadd 9\nsmallest\nsmallest\nadd -18\nadd -11\nsmallest\nadd 7\nremove -11\nadd 5\nremove -13\nsmallest\nsmallest\nhas -15\nsmallest\nhas -8\nhas 15\nsmallest\nremove 4\nremove 15\nremove -5\nhas -6\nremove 1\nremove -8\nhas -9\nremove 13\nremove -20\nadd 6\nsmallest\nremove -19\nadd 11\nadd 16\nsmallest\nremove -10\nremove 12\nadd 7\nsmallest\nsmallest\nadd -2\nremove -10\nadd 0\nremove -10\nadd -10\nremove 11\nadd 0\nremove 20\nremove 11\nhas -7\nadd -16\nhas 7\nremove -19\nremove 11\nhas -12\nremove -3\nremove -9\nadd 9\nsmallest\nadd 19\nadd -9\nremove 11\nadd -9\nhas 0\nsmallest\nadd -5\nadd 7\nsmallest\nadd -14\nsmallest\nhas -5\nhas -7\nadd 9\nadd -13\nremove -6\nhas 15\nadd -8\nhas -8\nhas 1\nremove -15\nadd 19\nremove -7\nhas -6\nhas 6\nadd -4\nremove -6\nadd -17\nadd 17\nadd -6\nremove 6\nremove 9\nsmallest\nremove -4\nremove 7\nhas 4\nadd -1\nadd 0\nsmallest\nhas 17\nhas -1\nsmallest\nsmallest\nsmallest\nhas 7\nhas -12\nhas -10\nadd 7\nremove -12\nhas -3\nhas -2\nadd -9\nhas -4\nhas -4\nremove 8\nadd 11\nhas -9\nhas -15\nremove -6\nremove 20\nhas -18\nadd -2\nhas 7\nadd -8\nadd -7\nsmallest\nremove 14\nadd -5\nhas -3\nadd 8\nadd -3\nhas -19\nremove 5\nadd 14\nadd -3\nhas -12\nsmallest\nadd 5\nadd 10\nsmallest\nadd 13\nhas 2\nhas 11\nremove -13\nhas 7\nremove -1\nremove 18\nhas 18\nadd -1\nadd 17\nadd 2\nremove -9\nadd 0\nadd -9\nsmallest\nremove -17\nsmallest\nadd 10\nadd 12\nadd -12\nhas 2\nadd 3\nremove -17\nhas 1\nhas -9\nsmallest\nhas 20\nremove -12\nhas 6\nhas 3\nadd 17\nhas -4\nadd -14\nremove -9\nadd 17\nadd -3\nremove 6\nremove 9\nhas -3\nadd -11\nhas -12\nadd 1\nhas -15\nremove 7\nadd -19\nhas 20\nhas -9\nadd -13\nadd 2\nadd -8\nadd 16\nadd 10\nremove 17\nsmallest\nadd 0\nsmallest\nadd -4\nsmallest\nsmallest\nremove -5\nhas 11\nadd -20\nhas 0\nadd -8\nremove -11\nhas -16\nremove -1\nremove -10\nhas -18\nadd -4\nsmallest\nremove 11\nadd 13\nadd 13\nadd -4\nadd 4\nsmallest\nadd 17\nsmallest\nsmallest\nremove -14\nadd 5\nhas 4\nsmallest\nadd 8\nremove 20\nremove 9\nremove 12\nremove 2\nhas 2\nadd 0\nsmallest\nremove -20\nadd 13\nadd -1\nremove -1\nadd -5\nadd 0\nadd -10\nremove 18\nhas -14\nadd 13\nsmallest\nadd 8\nhas 8\nadd 3\nadd 11\nadd 17\nremove -6\nremove 5\nadd 5\nremove 6\nsmallest\nadd 15\nsmallest\nremove 2\nsmallest\nhas 1\nsmallest\nsmallest\nadd -9\nhas -19\nremove -1\nsmallest\nadd -17\nsmallest\nremove 18\nadd -7\nremove 17\nhas 18\nsmallest\nsmallest\nsmallest\nhas 17\nremove -6\nadd 5\nhas 0\nsmallest\nhas -11\nhas -11\nadd 0\nremove 18\nadd -2\nsmallest\nadd 18\nhas 7\nadd -7\nhas -2\nremove 2\nadd -5\nremove 13\nadd 6\nhas 20\nadd 1\nhas -12\nhas 2\nhas -1\nhas 5\nhas -1\nremove -5\nhas 10\nremove 5\nhas -18\nadd -10\nadd 16\nhas -17\nsmallest\nadd 9\nadd 15\nhas 15\nremove -17\nremove 11\nremove -1\nremove 20\nhas 16\nhas -16\nsmallest\nadd 2\nadd 16\nsmallest\nadd -18\nremove -4\nadd -9\nremove -12\nhas 17\nadd -3\nremove -14\nhas -3\nadd -19\nremove 9\nsmallest\nremove 10\nadd 5\nhas 8\nadd -19\nadd -6\nsmallest\nhas -10\nremove -8\nadd -3\nsmallest\nadd -17\nhas -6\nadd 0\nhas -13\nremove 9\nsmallest\nremove 16\nadd 8\nhas -7\nremove -4\nremove 1\nremove -13\nhas 12\nhas -18\nremove -3\nhas 11\nadd 8\nadd 4\nremove -11\nremove -11\nadd -1\nremove 11\nadd 5\nremove -17\nadd -11\nsmallest\nadd -11\nhas 5\nadd 20\nadd 2\nsmallest\nremove 10\nadd -14\nremove -12\nsmallest\nsmallest\nadd -17\nadd 11\nadd 16\nsmallest\nhas -15\nsmallest\nadd 4\nsmallest\nremove -12\nadd 11\nhas -10\nremove 17\nadd 4\nremove 13\nadd -5\nadd -19\nhas 11\nadd -3\nsmallest\nadd 20\nadd 9\nsmallest\nremove -15\nadd -14\nhas 10\nadd -19\nadd -12\nremove 2\nhas -18\nadd 5\nadd 5\nremove 4\nadd 18\nadd -4\nhas 0\nadd 3\nhas -4\nadd -2\nremove -1\nadd -2\nhas 4\nadd -18\nsmallest\nadd 3\nsmallest\nhas 19\nhas -2\nadd 2\nhas -16\nsmallest\nsmallest\nhas 15\nremove 5\nhas -3\nadd 14\nadd 13\nadd 9\nremove 7\nremove -15\nremove 15\nsmallest\nadd -16\nadd 12\nadd -1\nsmallest\nsmallest\nsmallest\nsmallest\nremove -10\nremove 6\nadd -20\nremove 5\nsmallest\nremove 8\nhas -18\nadd 4\nhas 11\nhas -20\nadd 8\nhas -20\nhas 14\nadd -15\nhas 15\nsmallest\nremove -1\nsmallest\nhas -7\nadd 1\nhas 2\nsmallest\nadd -17\nhas -17\nadd 13\nadd -10\nadd 19\nadd -16\nremove 12\nhas -12\nhas 7\nadd -16\nsmallest\nadd 9\nadd 1\nremove 6\nadd -10\nhas -17\nsmallest\nadd 12\nsmallest\nadd 15\nadd -6\nadd 20\nremove 17\nhas 15\nhas -9\nsmallest\nremove -6\nremove -2\nadd -18\nremove -13\nsmallest\nsmallest\nadd -15\nadd 19\nadd 8\nhas -20\nadd 3\nremove -14\nadd -1\nadd -7\nremove -17\nhas -3\nremove 5\nadd -18\nhas -18\nadd -14\nhas -1\nadd -7\nadd 10\nsmallest\nadd -13\nsmallest\nremove 14\nadd -7\nadd 14\nadd 1\nadd 1\nadd -3\nremove -4\nsmallest\nhas 19\nhas 6\nremove 14\nhas 12\nadd 14\nremove 13\nhas 14\nadd -13\nremove 5\nremove -20\nadd 2\nremove -17\nremove 6\nadd -19\nadd -16\nadd 16\nadd 7\nadd 18\nadd 12\nhas 4\nhas -18\nsmallest\nremove 7\nhas 11\nadd 20\nadd -14\nadd 4\nadd -19\nremove 4\nhas 17\nadd -18\nadd -20\nremove 13\nhas -7\nremove -19\nhas 11\nremove -16\nhas -9\nremove -17\nhas 5\nadd -18\nremove -4\nsmallest\nremove -17\nhas -14\nremove 11\nhas 12\nadd -3\nremove 14\nremove 9\nhas -4\nremove 10\nremove -3\nsmallest\nhas 0\nhas 17\nremove -5\nremove -20\nadd 6\nadd -12\nadd -8\nremove -20\nremove 4\nadd 19\nhas -10\nsmallest\nadd 8\nadd 13\nremove 8\nadd 13\nadd -12\nremove -8\nremove -14\nsmallest\nadd -10\nsmallest\nhas 12\nhas -8\nhas -15\nremove -3\nadd -11\nadd -2\nhas 0\nremove -17\nremove 12\nhas -7\nremove 9\nadd 10\nremove -13\nadd 10\nsmallest\nadd 18\nhas 2\nhas 13\nremove 15\nhas -19\nadd -20\nadd 12\nadd -11\nhas 17\nremove 9\nremove 7\nsmallest\nremove -4\nadd -12\nsmallest\nadd -12\nadd 19\nsmallest\nhas 2\nadd 17\nhas -13\nsmallest\nsmallest\nremove -3\nadd 2\nadd 5\nremove 7\nadd 1\nsmallest\nadd 3\nremove -1\nadd -12\nhas -6\nadd 14\nremove 15\nhas 7\nsmallest\nhas 3\nadd 14\nremove 13\nremove 5\nremove 8\nremove 2\nremove 9\nremove 13\nadd 14\nsmallest\nadd 1\nhas 11\nsmallest\nhas 11\nsmallest\nhas 17\nadd -2\nadd 14\nadd -18\nsmallest\nadd -11\nremove 4\nadd -11\nhas 12\nadd -16\nsmallest\nhas 8\nhas 1\nremove 12\nremove 19\nsmallest\nremove 11\nsmallest\nadd 9\nadd 11\nsmallest\nadd -20\nhas 19\nremove 15\nhas -20\nhas 4\nremove 3\nadd -1\nadd 5\nremove 6\nadd 17\nadd 17\nsmallest\nsmallest\nremove -2\nadd 5\nsmallest\nhas -6\nsmallest\nadd 8\nsmallest\nremove -12\nhas -17\nsmallest\nsmallest\nadd 13\nadd -20\nremove 1\nhas 0\nremove 18\nhas 18\nsmallest\nremove 19\nsmallest\nsmallest\nadd 17\nadd -19\nadd -8\nhas 9\nadd -10\nsmallest\nhas -5\nhas 15\nadd 6\nremove 13\nhas -2\nremove -16\nadd 18\nremove 7\nadd 8\nadd 20\nadd -4\nsmallest\nhas -1\nsmallest\nremove -19\nhas -11\nsmallest\nadd -8\nremove -13\nadd 20\nhas -5\nsmallest\nhas 16\nadd -10\nremove 16\nsmallest\nadd 18\nremove 13\nsmallest\nadd -17\nremove 1\nadd -20\nhas 3\nadd -2\nremove 15\nadd 12\nremove 10\nhas -6\nsmallest\nremove 3\nadd -12\nadd 10\nhas 12\nadd 18\nremove -18\nsmallest\nadd -1\nremove -15\nadd -8\nremove 6\nadd 4\nsmallest\nadd 15\nadd 20\nadd 0\nremove 13\nadd 15\nremove 5\nhas -14\nadd 16\nremove -1\nremove -4\nadd 6\nremove -15\nhas -3\nremove -6\nhas 6\nremove 13\nremove -12\nremove 16\nhas -12\nadd -18\nsmallest\nsmallest\nhas -6\nhas -2\nhas 2\nsmallest\nhas 12\nadd 13\nremove -7\nremove 9\nadd 2\nadd -4\nadd -2\nsmallest\nadd -9\nhas -14\nhas -16\nadd 9\nadd 12\nsmallest\nremove -20\nremove 16\nadd 6\nadd -18\nadd -8\nsmallest\nremove 16\nremove -19\nhas -7\nremove -9\nhas 20\nremove -15\nadd -16\nadd -15\nadd -4\nremove -8\nhas 9\nadd -12\nsmallest\nhas 1\nadd 10\nremove 10\nremove 2\nremove -8\nhas -4\nadd 9\nremove -19\nadd -6\nsmallest\nadd 20\nremove 12\nhas 20\nremove -9\nadd -10\nadd 9\nadd -9\nhas -12\nremove 16\nadd -1\nsmallest\nadd 18\nadd 6\nadd 5\nadd 17\nadd -17\nsmallest\nhas 16\nremove 7\nadd -17\nadd -3\nadd -3\nhas 6\nremove 9\nadd 20\nadd 3\nremove 1\nsmallest\nadd -7\nadd 4\nsmallest\nremove -6\nremove -19\nsmallest\nremove -18\nadd 14\nsmallest\nhas 9\nadd -3\nhas -14\nadd 19\nadd -8\nhas -7\nadd 15\nadd 7\nhas -14\nremove 9\nsmallest\nadd 8\nadd 8\nremove -11\nadd 17\nadd -13\nadd -16\nsmallest\nadd 17\nhas -7\nremove 20\nremove 8\nremove -6\nremove -6\nadd -16\nadd -9\nsmallest\nsmallest\nremove -9\nremove 16\nhas 12\nremove -4\nremove 7\nhas -10\nsmallest\nremove 1\nhas 15\nremove -5\nremove 9\nhas 15\nremove -11\nadd -1\nhas -6\nremove -8\nadd -5\nremove -19\nhas 7\nremove 4\nremove -16\nremove -20\nhas -14\nremove -20\nadd -19\nadd 1\nhas -5\nadd 20\nremove 2\nhas -7\nadd -10\nremove -3\nhas 4\nsmallest\nsmallest\nremove -8\nremove -9\nremove -15\nadd 4\nsmallest\nadd -11\nhas 4\nhas 0\nremove -6\nadd 0\nhas -5\nadd -9\nhas -14\nadd 16\nadd -14\nadd -20\nremove -3\nadd 2\nsmallest\nadd 18\nhas 17\nhas 14\nadd -2\nhas 19\nadd 6\nadd 16\nadd -18\nadd -19\nadd 0\nadd -8\nadd -14\nadd -18\nhas 0\nhas -3\nremove 19\nadd -4\nadd -9\nhas -3\nsmallest\nremove -19\nadd -7\nremove -8\nadd 11\nremove -15\nsmallest\nhas 17\nhas 14\nhas 8\nsmallest\nhas 12\nhas -3\nadd -8\nadd 14\nadd 9\nadd -15\nhas 3\nremove 13\nhas -17\nhas 2\nremove 18\nsmallest\nremove 2\nadd -11\nhas 15\nadd 14\nhas 14\nhas 13\nhas -17\nadd -9\nremove -11\nadd -10\nadd -4\nadd -9\nadd 2\nadd -15\nadd -3\nadd 13\nadd 7\nhas -10\nadd -14\nhas -20\nadd 7\nadd -5\nremove -2\nremove -15\nsmallest\nremove -13\nhas -15\nhas 8\nhas -5\nadd -5\nsmallest\nsmallest\nadd -3\nhas -3\nremove -2\nremove 7\nsmallest\nremove 18\nhas 2\nadd -6\nadd -18\nadd -4\nsmallest\nsmallest\nremove 1\nadd 1\nremove -15\nadd -8\nremove 18\nremove -16\nadd -2\nremove 6\nadd 18\nremove 7\nhas 12\nadd -3\nadd -11\nremove -20\nhas -20\nremove -12\nremove -10\nadd -18\nhas 17\nremove 20\nsmallest\nremove -16\nadd 9\nadd -19\nadd 20\nsmallest\nadd 14\nadd -4\nadd 18\nremove -1\nremove 0\nadd -9\nadd 5\nadd -13\nadd 3\nsmallest\nsmallest\nadd 14\nremove 7\nhas -16\nadd -20\nadd 2\nremove 12\nremove -1\nhas -19\nsmallest\nremove 9\nremove 20\nadd -10\nsmallest\nremove 20\nsmallest\nadd -10\nadd -15\nadd 11\nadd -9\nadd -17\nsmallest\nremove 0\nadd -9\nadd -2\nhas 12\nremove -9\nadd -13\nsmallest\nadd 17\nadd -6\nadd 3\nremove 16\nadd 2\nadd 9\nadd -15\nadd -17\nadd -13\nadd -1\nadd 0\nsmallest\nadd -11\nadd -13\nsmallest\nhas 1\nadd -4\nadd 8\nremove -1\nhas 14\nadd 9\nadd -20\nremove 0\nadd 3\nadd -13\nadd -3\nadd -18\nremove 5\nhas 0\nhas -13\nadd -7\nadd -4\nsmallest\nhas 5\nremove -16\nremove 3\nadd 11\nremove -15\nhas 0\nremove 9\nadd -13\nadd -5\nadd -12\nsmallest\nhas -5\nadd -16\nremove 12\nsmallest\nadd -2\nhas 15\nsmallest\nhas 1\nadd -1\nadd -4\nhas 11\nadd -16\nsmallest\nsmallest\nsmallest\nhas 17\nremove 5\nsmallest\nadd 13\nremove 2\nadd -15\nadd 20\nremove 1\nadd 3\nremove 17\nadd 12\nremove 16\nhas -14\nsmallest\nadd -8\nadd 17\nremove -14\nremove 12\nremove -15\nremove 15\nhas -4\nsmallest\nadd -20\nhas 12\nremove 14\nadd 7\nremove -15\nhas 14\nsmallest\nadd 18\nhas 9\nremove -14\nadd 15\nhas -12\nremove -11\nadd 14\nadd -18\nadd 17\nhas -16\nadd -8\nremove -7\nremove 12\nadd 9\nadd -10\nadd -3\nhas 0\nadd -19\nadd 9\nhas 6\nsmallest\nhas -4\nhas -19\nhas -8\nhas -4\nremove 10\nhas 0\nhas -7\nadd -18\nadd -14\nadd -5\nremove 8\nadd -7\nadd -1\nhas 5\nremove -16\nhas 9\nadd -6\nremove -16\nhas 8\nhas 5\nadd -7\nadd -13\nhas -17\nremove 2\nremove 0\nadd 8\nsmallest\nhas -7\nhas 17\nremove 6\nhas 8\nhas -18\nadd -1\nhas 1\nhas -5\nremove -1\nsmallest\nsmallest\nadd 19\nadd 2\nhas -20\nhas -20\nhas -11\nsmallest\nadd 18\nhas -17\nsmallest\nremove 2\n",
+          "expected": "NO\nEMPTY\nEMPTY\nNO\nNO\n-20\n-20\n-20\n-20\nNO\n-20\n-20\nYES\nNO\nNO\nNO\nNO\n-20\n-20\nYES\nYES\nNO\nNO\n-20\n-20\n-20\n-20\n-20\nNO\nYES\n-20\nNO\nNO\nYES\nNO\n-20\nNO\nYES\nYES\n-20\nNO\nYES\n-20\nNO\nNO\nNO\nNO\nNO\nNO\nYES\nYES\n-20\n-20\n-20\n-20\n-20\n-20\nYES\nYES\nYES\nNO\nYES\n-20\nYES\nYES\nYES\n-20\n-20\nYES\nYES\nYES\n-20\nYES\nNO\nYES\nYES\n-20\nYES\n-20\nYES\n-20\n-20\n-20\n-20\n-20\n-20\nYES\nYES\nNO\nYES\n-20\nYES\n-20\n-20\nYES\nYES\n-20\nYES\nYES\n-20\n-20\nYES\nYES\n-20\n-20\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\n-20\n-20\n-20\nYES\n-20\nYES\nYES\nYES\n-20\n-20\nNO\nYES\n-20\nNO\n-20\nYES\nYES\n-20\n-20\nYES\nYES\n-20\nYES\nYES\n-20\nYES\n-20\nYES\n-20\nYES\nYES\nYES\n-20\nYES\nYES\nYES\nYES\nYES\nYES\nYES\n-20\n-20\n-20\n-20\nYES\n-20\n-20\nYES\n-20\nYES\nYES\n-20\nYES\n-20\n-20\n-20\n-20\n-20\nNO\n-20\nYES\nYES\n-20\nYES\nYES\nYES\n-20\n-20\nYES\nYES\nYES\nNO\nYES\nYES\n-20\n-20\nYES\n-20\n-20\nYES\nYES\nNO\nYES\nYES\n-20\n-20\nYES\nYES\nNO\nYES\n-20\n-20\n-20\n-20\n-20\nYES\nYES\n-20\nYES\n-20\nYES\n-20\n-20\nYES\n-20\n-20\nYES\n-20\nYES\n-20\nYES\n-20\n-20\nYES\n-20\nYES\nYES\nYES\n-20\n-20\n-20\n-20\nYES\n-20\n-20\n-20\nYES\n-20\nYES\nYES\nYES\n-20\nNO\nYES\nYES\nYES\n-20\nYES\n-20\n-20\n-20\nYES\nYES\nYES\n-20\nYES\nYES\nYES\n-20\n-20\n-20\nNO\nYES\n-20\nYES\n-20\n-20\n-20\n-20\n-20\nYES\n-20\nYES\n-20\nYES\n-20\n-20\nYES\n-20\nYES\n-20\n-20\nYES\n-20\nYES\n-20\n-20\n-20\nYES\nYES\nYES\nYES\n-20\n-20\nYES\n-20\nYES\n-20\nYES\nYES\nYES\n-20\n-20\n-20\n-20\n-20\n-20\n-20\n-20\n-20\n-20\nYES\n-20\n-20\n-20\n-20\n-20\nYES\n-20\nYES\n-20\n-20\nYES\nYES\nYES\n-20\nYES\n-20\n-20\n-20\nYES\nNO\nYES\nYES\n-20\nYES\n-20\n-20\nYES\nYES\nYES\nYES\n-20\nYES\nYES\nYES\nYES\n-20\n-20\nYES\nYES\n-20\nYES\nYES\nYES\n-20\nYES\nYES\nYES\nYES\n-20\nYES\n-20\n-20\n-20\n-20\n-20\n-20\nYES\n-20\nYES\nYES\n-20\nYES\nYES\nYES\nYES\n-20\n-20\nYES\nYES\n-20\nYES\n-20\n-20\nYES\nYES\nYES\nYES\nYES\n-20\n-20\n-20\nYES\n-20\n-20\n-20\nYES\n-20\nYES\n-20\nYES\n-20\n-20\n-20\n-20\nYES\nYES\n-20\n-20\n-20\nYES\nYES\nYES\n-20\nYES\n-20\n-20\n-20\n-20\n-20\nYES\nYES\nYES\n-20\nYES\n-20\n-20\n-20\nYES\n-20\nYES\nYES\n-20\nYES\nYES\n-20\nYES\nYES\n-20\nYES\n-20\n-20\nYES\n-20\nYES\nYES\n-20\n-20\nYES\n-20\nYES\n-20\nYES\nYES\nYES\n-20\nYES\n-20\nYES\nYES\n-20\nYES\n-20\nYES\n-20\nYES\n-20\nYES\n-20\nYES\n-20\nYES\n-20\n-20\nYES\nYES\n-20\nYES\nYES\nYES\nYES\nYES\n-20\n-20\n-20\nYES\nYES\n-20\n-20\n-20\n-20\nYES\nYES\nYES\nYES\n-20\n-20\nYES\nYES\nYES\n-20\nYES\n-20\nYES\nYES\n-20\n-20\n-20\nYES\n-20\nYES\n-20\n-20\nYES\n-20\n-20\nYES\nYES\n-20\nYES\n-20\nYES\nYES\n-20\n-20\n-20\nYES\nYES\nYES\n-20\n-20\n-20\nYES\n-20\nYES\nYES\nYES\nYES\nYES\nYES\nYES\n-20\nYES\n-20\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\n-20\n-20\nYES\n-20\n-20\n-20\nYES\n-20\n-20\n-20\nYES\nYES\n-20\n-20\nYES\n-20\nYES\nYES\nYES\nYES\nYES\n-20\n-20\n-20\n-20\nYES\n-20\n-20\nYES\nYES\nYES\nYES\n-20\nYES\n-20\n-20\nYES\nYES\nYES\nYES\n-20\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\n-20\nYES\nYES\nYES\n-20\nYES\nYES\n-20\nYES\n-20\nYES\n-20\nYES\n-20\n-20\nYES\nYES\n-20\n-20\n-20\nYES\nYES\nYES\n-20\n-20\n-20\n-20\n-20\nYES\n-20\nYES\nYES\n-20\nYES\nYES\n-20\n-20\n-20\n-20\nYES\nYES\nYES\n-20\nYES\n-20\n-20\n-20\nYES\nYES\nYES\nYES\nYES\nYES\nYES\n-20\nYES\n-20\nYES\nYES\n-20\n-20\n-20\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\n-20\nYES\nYES\nYES\n-20\n-20\nYES\nYES\nYES\nYES\n-20\n-20\nYES\nYES\nYES\n-20\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\n-20\n-20\n-20\n-20\nYES\nYES\nYES\nYES\n-20\n-20\n-20\n-20\nYES\n-20\nYES\n-20\nYES\n-20\nYES\n-20\n-20\n-20\nYES\n-20\n-20\nYES\n-20\n-20\nYES\n-20\n-20\n-20\nYES\nYES\n-20\nYES\nYES\n-20\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\n-20\nYES\nYES\nYES\n-20\n-20\nYES\nYES\n-20\nYES\n-20\nYES\n-20\nYES\nYES\n-20\nYES\nYES\nYES\nYES\n-20\nYES\n-20\n-20\n-20\n-20\nYES\n-20\n-20\nYES\nYES\n-20\n-20\nYES\nYES\nYES\nYES\nYES\n-20\n-20\nYES\nYES\nYES\n-20\n-20\nYES\nYES\n-20\n-20\n-20\n-20\n-20\n-20\nYES\nYES\nYES\nYES\nYES\nYES\n-20\n-20\nYES\nYES\n-20\nYES\nYES\nYES\n-20\nYES\n-20\n-20\nYES\nYES\n-20\n-20\n-20\nYES\nYES\nYES\nYES\n-20\n-20\n-20\nYES\nYES\nYES\nYES\nYES\nYES\n-20\nYES\nYES\nYES\nYES\nYES\nYES\n-20\nYES\nYES\nYES\n-20\nYES\nYES\nYES\n-20\n-20\n-20\nYES\nYES\nYES\nYES\nYES\n-20\nYES\nYES\nYES\nYES\n-20\n-20\n-20\nYES\nYES\n-20\n-20\n-20\nYES\nYES\n-20\nYES\n-20\nYES\n-20\nYES\n-20\nYES\n-20\nYES\n-20\nYES\nYES\n-20\n-20\n-20\nYES\nYES\nYES\n-20\n-20\n-20\nYES\n-20\n-20\nYES\n-20\n-20\nYES\nYES\n-20\n-20\n-20\nYES\n-20\nYES\nYES\nYES\n-20\nYES\n-20\nYES\n-20\nYES\n-20\nYES\n-20\n-20\nYES\nYES\n-20\nYES\n-20\n-20\nYES\nYES\nYES\nYES\n-20\n-20\nYES\nYES\nYES\n-20\nYES\n-20\nYES\nYES\n-20\n-20\nYES\nYES\nYES\n-20\nYES\nYES\n-20\nYES\nYES\n-20\n-20\nYES\nYES\n-20\n-20\n-20\n-20\nYES\nYES\nYES\nYES\n-20\n-20\nYES\n-20\n-20\nYES\nYES\n-20\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\n-20\n-20\n-20\nYES\nYES\nYES\nYES\n-20\nYES\nYES\nYES\nYES\nYES\nYES\n-20\n-20\nYES\nYES\nYES\n-20\nYES\nYES\nYES\nYES\nYES\n-20\nYES\nYES\nYES\nYES\nYES\nYES\n-20\nYES\nYES\nYES\n-20\n-20\nYES\n-20\nYES\n-20\n-20\nYES\nYES\nYES\n-20\n-20\n-20\n-20\nYES\nYES\n-20\n-20\n-20\n-20\nYES\n-20\n-20\n-20\nYES\nYES\nYES\nYES\n-20\nYES\nYES\n-20\nYES\n-20\nYES\n-20\nYES\nYES\n-20\n-20\n-20\nYES\n-20\nYES\n-20\nYES\n-20\nYES\nYES\n-20\nYES\nYES\nYES\nYES\nYES\n-20\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\n-20\nYES\nYES\nYES\nYES\nYES\nYES\n-20\n-20\nYES\nYES\nYES\n-20\nYES\n-20\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-4",
+          "input": "2005\nadd 1000000000\nadd 999999999\nadd 999999998\nadd 999999997\nadd 999999996\nadd 999999995\nadd 999999994\nadd 999999993\nadd 999999992\nadd 999999991\nadd 999999990\nadd 999999989\nadd 999999988\nadd 999999987\nadd 999999986\nadd 999999985\nadd 999999984\nadd 999999983\nadd 999999982\nadd 999999981\nadd 999999980\nadd 999999979\nadd 999999978\nadd 999999977\nadd 999999976\nadd 999999975\nadd 999999974\nadd 999999973\nadd 999999972\nadd 999999971\nadd 999999970\nadd 999999969\nadd 999999968\nadd 999999967\nadd 999999966\nadd 999999965\nadd 999999964\nadd 999999963\nadd 999999962\nadd 999999961\nadd 999999960\nadd 999999959\nadd 999999958\nadd 999999957\nadd 999999956\nadd 999999955\nadd 999999954\nadd 999999953\nadd 999999952\nadd 999999951\nadd 999999950\nadd 999999949\nadd 999999948\nadd 999999947\nadd 999999946\nadd 999999945\nadd 999999944\nadd 999999943\nadd 999999942\nadd 999999941\nadd 999999940\nadd 999999939\nadd 999999938\nadd 999999937\nadd 999999936\nadd 999999935\nadd 999999934\nadd 999999933\nadd 999999932\nadd 999999931\nadd 999999930\nadd 999999929\nadd 999999928\nadd 999999927\nadd 999999926\nadd 999999925\nadd 999999924\nadd 999999923\nadd 999999922\nadd 999999921\nadd 999999920\nadd 999999919\nadd 999999918\nadd 999999917\nadd 999999916\nadd 999999915\nadd 999999914\nadd 999999913\nadd 999999912\nadd 999999911\nadd 999999910\nadd 999999909\nadd 999999908\nadd 999999907\nadd 999999906\nadd 999999905\nadd 999999904\nadd 999999903\nadd 999999902\nadd 999999901\nadd 999999900\nadd 999999899\nadd 999999898\nadd 999999897\nadd 999999896\nadd 999999895\nadd 999999894\nadd 999999893\nadd 999999892\nadd 999999891\nadd 999999890\nadd 999999889\nadd 999999888\nadd 999999887\nadd 999999886\nadd 999999885\nadd 999999884\nadd 999999883\nadd 999999882\nadd 999999881\nadd 999999880\nadd 999999879\nadd 999999878\nadd 999999877\nadd 999999876\nadd 999999875\nadd 999999874\nadd 999999873\nadd 999999872\nadd 999999871\nadd 999999870\nadd 999999869\nadd 999999868\nadd 999999867\nadd 999999866\nadd 999999865\nadd 999999864\nadd 999999863\nadd 999999862\nadd 999999861\nadd 999999860\nadd 999999859\nadd 999999858\nadd 999999857\nadd 999999856\nadd 999999855\nadd 999999854\nadd 999999853\nadd 999999852\nadd 999999851\nadd 999999850\nadd 999999849\nadd 999999848\nadd 999999847\nadd 999999846\nadd 999999845\nadd 999999844\nadd 999999843\nadd 999999842\nadd 999999841\nadd 999999840\nadd 999999839\nadd 999999838\nadd 999999837\nadd 999999836\nadd 999999835\nadd 999999834\nadd 999999833\nadd 999999832\nadd 999999831\nadd 999999830\nadd 999999829\nadd 999999828\nadd 999999827\nadd 999999826\nadd 999999825\nadd 999999824\nadd 999999823\nadd 999999822\nadd 999999821\nadd 999999820\nadd 999999819\nadd 999999818\nadd 999999817\nadd 999999816\nadd 999999815\nadd 999999814\nadd 999999813\nadd 999999812\nadd 999999811\nadd 999999810\nadd 999999809\nadd 999999808\nadd 999999807\nadd 999999806\nadd 999999805\nadd 999999804\nadd 999999803\nadd 999999802\nadd 999999801\nadd 999999800\nadd 999999799\nadd 999999798\nadd 999999797\nadd 999999796\nadd 999999795\nadd 999999794\nadd 999999793\nadd 999999792\nadd 999999791\nadd 999999790\nadd 999999789\nadd 999999788\nadd 999999787\nadd 999999786\nadd 999999785\nadd 999999784\nadd 999999783\nadd 999999782\nadd 999999781\nadd 999999780\nadd 999999779\nadd 999999778\nadd 999999777\nadd 999999776\nadd 999999775\nadd 999999774\nadd 999999773\nadd 999999772\nadd 999999771\nadd 999999770\nadd 999999769\nadd 999999768\nadd 999999767\nadd 999999766\nadd 999999765\nadd 999999764\nadd 999999763\nadd 999999762\nadd 999999761\nadd 999999760\nadd 999999759\nadd 999999758\nadd 999999757\nadd 999999756\nadd 999999755\nadd 999999754\nadd 999999753\nadd 999999752\nadd 999999751\nadd 999999750\nadd 999999749\nadd 999999748\nadd 999999747\nadd 999999746\nadd 999999745\nadd 999999744\nadd 999999743\nadd 999999742\nadd 999999741\nadd 999999740\nadd 999999739\nadd 999999738\nadd 999999737\nadd 999999736\nadd 999999735\nadd 999999734\nadd 999999733\nadd 999999732\nadd 999999731\nadd 999999730\nadd 999999729\nadd 999999728\nadd 999999727\nadd 999999726\nadd 999999725\nadd 999999724\nadd 999999723\nadd 999999722\nadd 999999721\nadd 999999720\nadd 999999719\nadd 999999718\nadd 999999717\nadd 999999716\nadd 999999715\nadd 999999714\nadd 999999713\nadd 999999712\nadd 999999711\nadd 999999710\nadd 999999709\nadd 999999708\nadd 999999707\nadd 999999706\nadd 999999705\nadd 999999704\nadd 999999703\nadd 999999702\nadd 999999701\nadd 999999700\nadd 999999699\nadd 999999698\nadd 999999697\nadd 999999696\nadd 999999695\nadd 999999694\nadd 999999693\nadd 999999692\nadd 999999691\nadd 999999690\nadd 999999689\nadd 999999688\nadd 999999687\nadd 999999686\nadd 999999685\nadd 999999684\nadd 999999683\nadd 999999682\nadd 999999681\nadd 999999680\nadd 999999679\nadd 999999678\nadd 999999677\nadd 999999676\nadd 999999675\nadd 999999674\nadd 999999673\nadd 999999672\nadd 999999671\nadd 999999670\nadd 999999669\nadd 999999668\nadd 999999667\nadd 999999666\nadd 999999665\nadd 999999664\nadd 999999663\nadd 999999662\nadd 999999661\nadd 999999660\nadd 999999659\nadd 999999658\nadd 999999657\nadd 999999656\nadd 999999655\nadd 999999654\nadd 999999653\nadd 999999652\nadd 999999651\nadd 999999650\nadd 999999649\nadd 999999648\nadd 999999647\nadd 999999646\nadd 999999645\nadd 999999644\nadd 999999643\nadd 999999642\nadd 999999641\nadd 999999640\nadd 999999639\nadd 999999638\nadd 999999637\nadd 999999636\nadd 999999635\nadd 999999634\nadd 999999633\nadd 999999632\nadd 999999631\nadd 999999630\nadd 999999629\nadd 999999628\nadd 999999627\nadd 999999626\nadd 999999625\nadd 999999624\nadd 999999623\nadd 999999622\nadd 999999621\nadd 999999620\nadd 999999619\nadd 999999618\nadd 999999617\nadd 999999616\nadd 999999615\nadd 999999614\nadd 999999613\nadd 999999612\nadd 999999611\nadd 999999610\nadd 999999609\nadd 999999608\nadd 999999607\nadd 999999606\nadd 999999605\nadd 999999604\nadd 999999603\nadd 999999602\nadd 999999601\nadd 999999600\nadd 999999599\nadd 999999598\nadd 999999597\nadd 999999596\nadd 999999595\nadd 999999594\nadd 999999593\nadd 999999592\nadd 999999591\nadd 999999590\nadd 999999589\nadd 999999588\nadd 999999587\nadd 999999586\nadd 999999585\nadd 999999584\nadd 999999583\nadd 999999582\nadd 999999581\nadd 999999580\nadd 999999579\nadd 999999578\nadd 999999577\nadd 999999576\nadd 999999575\nadd 999999574\nadd 999999573\nadd 999999572\nadd 999999571\nadd 999999570\nadd 999999569\nadd 999999568\nadd 999999567\nadd 999999566\nadd 999999565\nadd 999999564\nadd 999999563\nadd 999999562\nadd 999999561\nadd 999999560\nadd 999999559\nadd 999999558\nadd 999999557\nadd 999999556\nadd 999999555\nadd 999999554\nadd 999999553\nadd 999999552\nadd 999999551\nadd 999999550\nadd 999999549\nadd 999999548\nadd 999999547\nadd 999999546\nadd 999999545\nadd 999999544\nadd 999999543\nadd 999999542\nadd 999999541\nadd 999999540\nadd 999999539\nadd 999999538\nadd 999999537\nadd 999999536\nadd 999999535\nadd 999999534\nadd 999999533\nadd 999999532\nadd 999999531\nadd 999999530\nadd 999999529\nadd 999999528\nadd 999999527\nadd 999999526\nadd 999999525\nadd 999999524\nadd 999999523\nadd 999999522\nadd 999999521\nadd 999999520\nadd 999999519\nadd 999999518\nadd 999999517\nadd 999999516\nadd 999999515\nadd 999999514\nadd 999999513\nadd 999999512\nadd 999999511\nadd 999999510\nadd 999999509\nadd 999999508\nadd 999999507\nadd 999999506\nadd 999999505\nadd 999999504\nadd 999999503\nadd 999999502\nadd 999999501\nadd 999999500\nadd 999999499\nadd 999999498\nadd 999999497\nadd 999999496\nadd 999999495\nadd 999999494\nadd 999999493\nadd 999999492\nadd 999999491\nadd 999999490\nadd 999999489\nadd 999999488\nadd 999999487\nadd 999999486\nadd 999999485\nadd 999999484\nadd 999999483\nadd 999999482\nadd 999999481\nadd 999999480\nadd 999999479\nadd 999999478\nadd 999999477\nadd 999999476\nadd 999999475\nadd 999999474\nadd 999999473\nadd 999999472\nadd 999999471\nadd 999999470\nadd 999999469\nadd 999999468\nadd 999999467\nadd 999999466\nadd 999999465\nadd 999999464\nadd 999999463\nadd 999999462\nadd 999999461\nadd 999999460\nadd 999999459\nadd 999999458\nadd 999999457\nadd 999999456\nadd 999999455\nadd 999999454\nadd 999999453\nadd 999999452\nadd 999999451\nadd 999999450\nadd 999999449\nadd 999999448\nadd 999999447\nadd 999999446\nadd 999999445\nadd 999999444\nadd 999999443\nadd 999999442\nadd 999999441\nadd 999999440\nadd 999999439\nadd 999999438\nadd 999999437\nadd 999999436\nadd 999999435\nadd 999999434\nadd 999999433\nadd 999999432\nadd 999999431\nadd 999999430\nadd 999999429\nadd 999999428\nadd 999999427\nadd 999999426\nadd 999999425\nadd 999999424\nadd 999999423\nadd 999999422\nadd 999999421\nadd 999999420\nadd 999999419\nadd 999999418\nadd 999999417\nadd 999999416\nadd 999999415\nadd 999999414\nadd 999999413\nadd 999999412\nadd 999999411\nadd 999999410\nadd 999999409\nadd 999999408\nadd 999999407\nadd 999999406\nadd 999999405\nadd 999999404\nadd 999999403\nadd 999999402\nadd 999999401\nadd 999999400\nadd 999999399\nadd 999999398\nadd 999999397\nadd 999999396\nadd 999999395\nadd 999999394\nadd 999999393\nadd 999999392\nadd 999999391\nadd 999999390\nadd 999999389\nadd 999999388\nadd 999999387\nadd 999999386\nadd 999999385\nadd 999999384\nadd 999999383\nadd 999999382\nadd 999999381\nadd 999999380\nadd 999999379\nadd 999999378\nadd 999999377\nadd 999999376\nadd 999999375\nadd 999999374\nadd 999999373\nadd 999999372\nadd 999999371\nadd 999999370\nadd 999999369\nadd 999999368\nadd 999999367\nadd 999999366\nadd 999999365\nadd 999999364\nadd 999999363\nadd 999999362\nadd 999999361\nadd 999999360\nadd 999999359\nadd 999999358\nadd 999999357\nadd 999999356\nadd 999999355\nadd 999999354\nadd 999999353\nadd 999999352\nadd 999999351\nadd 999999350\nadd 999999349\nadd 999999348\nadd 999999347\nadd 999999346\nadd 999999345\nadd 999999344\nadd 999999343\nadd 999999342\nadd 999999341\nadd 999999340\nadd 999999339\nadd 999999338\nadd 999999337\nadd 999999336\nadd 999999335\nadd 999999334\nadd 999999333\nadd 999999332\nadd 999999331\nadd 999999330\nadd 999999329\nadd 999999328\nadd 999999327\nadd 999999326\nadd 999999325\nadd 999999324\nadd 999999323\nadd 999999322\nadd 999999321\nadd 999999320\nadd 999999319\nadd 999999318\nadd 999999317\nadd 999999316\nadd 999999315\nadd 999999314\nadd 999999313\nadd 999999312\nadd 999999311\nadd 999999310\nadd 999999309\nadd 999999308\nadd 999999307\nadd 999999306\nadd 999999305\nadd 999999304\nadd 999999303\nadd 999999302\nadd 999999301\nadd 999999300\nadd 999999299\nadd 999999298\nadd 999999297\nadd 999999296\nadd 999999295\nadd 999999294\nadd 999999293\nadd 999999292\nadd 999999291\nadd 999999290\nadd 999999289\nadd 999999288\nadd 999999287\nadd 999999286\nadd 999999285\nadd 999999284\nadd 999999283\nadd 999999282\nadd 999999281\nadd 999999280\nadd 999999279\nadd 999999278\nadd 999999277\nadd 999999276\nadd 999999275\nadd 999999274\nadd 999999273\nadd 999999272\nadd 999999271\nadd 999999270\nadd 999999269\nadd 999999268\nadd 999999267\nadd 999999266\nadd 999999265\nadd 999999264\nadd 999999263\nadd 999999262\nadd 999999261\nadd 999999260\nadd 999999259\nadd 999999258\nadd 999999257\nadd 999999256\nadd 999999255\nadd 999999254\nadd 999999253\nadd 999999252\nadd 999999251\nadd 999999250\nadd 999999249\nadd 999999248\nadd 999999247\nadd 999999246\nadd 999999245\nadd 999999244\nadd 999999243\nadd 999999242\nadd 999999241\nadd 999999240\nadd 999999239\nadd 999999238\nadd 999999237\nadd 999999236\nadd 999999235\nadd 999999234\nadd 999999233\nadd 999999232\nadd 999999231\nadd 999999230\nadd 999999229\nadd 999999228\nadd 999999227\nadd 999999226\nadd 999999225\nadd 999999224\nadd 999999223\nadd 999999222\nadd 999999221\nadd 999999220\nadd 999999219\nadd 999999218\nadd 999999217\nadd 999999216\nadd 999999215\nadd 999999214\nadd 999999213\nadd 999999212\nadd 999999211\nadd 999999210\nadd 999999209\nadd 999999208\nadd 999999207\nadd 999999206\nadd 999999205\nadd 999999204\nadd 999999203\nadd 999999202\nadd 999999201\nadd 999999200\nadd 999999199\nadd 999999198\nadd 999999197\nadd 999999196\nadd 999999195\nadd 999999194\nadd 999999193\nadd 999999192\nadd 999999191\nadd 999999190\nadd 999999189\nadd 999999188\nadd 999999187\nadd 999999186\nadd 999999185\nadd 999999184\nadd 999999183\nadd 999999182\nadd 999999181\nadd 999999180\nadd 999999179\nadd 999999178\nadd 999999177\nadd 999999176\nadd 999999175\nadd 999999174\nadd 999999173\nadd 999999172\nadd 999999171\nadd 999999170\nadd 999999169\nadd 999999168\nadd 999999167\nadd 999999166\nadd 999999165\nadd 999999164\nadd 999999163\nadd 999999162\nadd 999999161\nadd 999999160\nadd 999999159\nadd 999999158\nadd 999999157\nadd 999999156\nadd 999999155\nadd 999999154\nadd 999999153\nadd 999999152\nadd 999999151\nadd 999999150\nadd 999999149\nadd 999999148\nadd 999999147\nadd 999999146\nadd 999999145\nadd 999999144\nadd 999999143\nadd 999999142\nadd 999999141\nadd 999999140\nadd 999999139\nadd 999999138\nadd 999999137\nadd 999999136\nadd 999999135\nadd 999999134\nadd 999999133\nadd 999999132\nadd 999999131\nadd 999999130\nadd 999999129\nadd 999999128\nadd 999999127\nadd 999999126\nadd 999999125\nadd 999999124\nadd 999999123\nadd 999999122\nadd 999999121\nadd 999999120\nadd 999999119\nadd 999999118\nadd 999999117\nadd 999999116\nadd 999999115\nadd 999999114\nadd 999999113\nadd 999999112\nadd 999999111\nadd 999999110\nadd 999999109\nadd 999999108\nadd 999999107\nadd 999999106\nadd 999999105\nadd 999999104\nadd 999999103\nadd 999999102\nadd 999999101\nadd 999999100\nadd 999999099\nadd 999999098\nadd 999999097\nadd 999999096\nadd 999999095\nadd 999999094\nadd 999999093\nadd 999999092\nadd 999999091\nadd 999999090\nadd 999999089\nadd 999999088\nadd 999999087\nadd 999999086\nadd 999999085\nadd 999999084\nadd 999999083\nadd 999999082\nadd 999999081\nadd 999999080\nadd 999999079\nadd 999999078\nadd 999999077\nadd 999999076\nadd 999999075\nadd 999999074\nadd 999999073\nadd 999999072\nadd 999999071\nadd 999999070\nadd 999999069\nadd 999999068\nadd 999999067\nadd 999999066\nadd 999999065\nadd 999999064\nadd 999999063\nadd 999999062\nadd 999999061\nadd 999999060\nadd 999999059\nadd 999999058\nadd 999999057\nadd 999999056\nadd 999999055\nadd 999999054\nadd 999999053\nadd 999999052\nadd 999999051\nadd 999999050\nadd 999999049\nadd 999999048\nadd 999999047\nadd 999999046\nadd 999999045\nadd 999999044\nadd 999999043\nadd 999999042\nadd 999999041\nadd 999999040\nadd 999999039\nadd 999999038\nadd 999999037\nadd 999999036\nadd 999999035\nadd 999999034\nadd 999999033\nadd 999999032\nadd 999999031\nadd 999999030\nadd 999999029\nadd 999999028\nadd 999999027\nadd 999999026\nadd 999999025\nadd 999999024\nadd 999999023\nadd 999999022\nadd 999999021\nadd 999999020\nadd 999999019\nadd 999999018\nadd 999999017\nadd 999999016\nadd 999999015\nadd 999999014\nadd 999999013\nadd 999999012\nadd 999999011\nadd 999999010\nadd 999999009\nadd 999999008\nadd 999999007\nadd 999999006\nadd 999999005\nadd 999999004\nadd 999999003\nadd 999999002\nadd 999999001\nadd 999999000\nadd 999998999\nadd 999998998\nadd 999998997\nadd 999998996\nadd 999998995\nadd 999998994\nadd 999998993\nadd 999998992\nadd 999998991\nadd 999998990\nadd 999998989\nadd 999998988\nadd 999998987\nadd 999998986\nadd 999998985\nadd 999998984\nadd 999998983\nadd 999998982\nadd 999998981\nadd 999998980\nadd 999998979\nadd 999998978\nadd 999998977\nadd 999998976\nadd 999998975\nadd 999998974\nadd 999998973\nadd 999998972\nadd 999998971\nadd 999998970\nadd 999998969\nadd 999998968\nadd 999998967\nadd 999998966\nadd 999998965\nadd 999998964\nadd 999998963\nadd 999998962\nadd 999998961\nadd 999998960\nadd 999998959\nadd 999998958\nadd 999998957\nadd 999998956\nadd 999998955\nadd 999998954\nadd 999998953\nadd 999998952\nadd 999998951\nadd 999998950\nadd 999998949\nadd 999998948\nadd 999998947\nadd 999998946\nadd 999998945\nadd 999998944\nadd 999998943\nadd 999998942\nadd 999998941\nadd 999998940\nadd 999998939\nadd 999998938\nadd 999998937\nadd 999998936\nadd 999998935\nadd 999998934\nadd 999998933\nadd 999998932\nadd 999998931\nadd 999998930\nadd 999998929\nadd 999998928\nadd 999998927\nadd 999998926\nadd 999998925\nadd 999998924\nadd 999998923\nadd 999998922\nadd 999998921\nadd 999998920\nadd 999998919\nadd 999998918\nadd 999998917\nadd 999998916\nadd 999998915\nadd 999998914\nadd 999998913\nadd 999998912\nadd 999998911\nadd 999998910\nadd 999998909\nadd 999998908\nadd 999998907\nadd 999998906\nadd 999998905\nadd 999998904\nadd 999998903\nadd 999998902\nadd 999998901\nadd 999998900\nadd 999998899\nadd 999998898\nadd 999998897\nadd 999998896\nadd 999998895\nadd 999998894\nadd 999998893\nadd 999998892\nadd 999998891\nadd 999998890\nadd 999998889\nadd 999998888\nadd 999998887\nadd 999998886\nadd 999998885\nadd 999998884\nadd 999998883\nadd 999998882\nadd 999998881\nadd 999998880\nadd 999998879\nadd 999998878\nadd 999998877\nadd 999998876\nadd 999998875\nadd 999998874\nadd 999998873\nadd 999998872\nadd 999998871\nadd 999998870\nadd 999998869\nadd 999998868\nadd 999998867\nadd 999998866\nadd 999998865\nadd 999998864\nadd 999998863\nadd 999998862\nadd 999998861\nadd 999998860\nadd 999998859\nadd 999998858\nadd 999998857\nadd 999998856\nadd 999998855\nadd 999998854\nadd 999998853\nadd 999998852\nadd 999998851\nadd 999998850\nadd 999998849\nadd 999998848\nadd 999998847\nadd 999998846\nadd 999998845\nadd 999998844\nadd 999998843\nadd 999998842\nadd 999998841\nadd 999998840\nadd 999998839\nadd 999998838\nadd 999998837\nadd 999998836\nadd 999998835\nadd 999998834\nadd 999998833\nadd 999998832\nadd 999998831\nadd 999998830\nadd 999998829\nadd 999998828\nadd 999998827\nadd 999998826\nadd 999998825\nadd 999998824\nadd 999998823\nadd 999998822\nadd 999998821\nadd 999998820\nadd 999998819\nadd 999998818\nadd 999998817\nadd 999998816\nadd 999998815\nadd 999998814\nadd 999998813\nadd 999998812\nadd 999998811\nadd 999998810\nadd 999998809\nadd 999998808\nadd 999998807\nadd 999998806\nadd 999998805\nadd 999998804\nadd 999998803\nadd 999998802\nadd 999998801\nadd 999998800\nadd 999998799\nadd 999998798\nadd 999998797\nadd 999998796\nadd 999998795\nadd 999998794\nadd 999998793\nadd 999998792\nadd 999998791\nadd 999998790\nadd 999998789\nadd 999998788\nadd 999998787\nadd 999998786\nadd 999998785\nadd 999998784\nadd 999998783\nadd 999998782\nadd 999998781\nadd 999998780\nadd 999998779\nadd 999998778\nadd 999998777\nadd 999998776\nadd 999998775\nadd 999998774\nadd 999998773\nadd 999998772\nadd 999998771\nadd 999998770\nadd 999998769\nadd 999998768\nadd 999998767\nadd 999998766\nadd 999998765\nadd 999998764\nadd 999998763\nadd 999998762\nadd 999998761\nadd 999998760\nadd 999998759\nadd 999998758\nadd 999998757\nadd 999998756\nadd 999998755\nadd 999998754\nadd 999998753\nadd 999998752\nadd 999998751\nadd 999998750\nadd 999998749\nadd 999998748\nadd 999998747\nadd 999998746\nadd 999998745\nadd 999998744\nadd 999998743\nadd 999998742\nadd 999998741\nadd 999998740\nadd 999998739\nadd 999998738\nadd 999998737\nadd 999998736\nadd 999998735\nadd 999998734\nadd 999998733\nadd 999998732\nadd 999998731\nadd 999998730\nadd 999998729\nadd 999998728\nadd 999998727\nadd 999998726\nadd 999998725\nadd 999998724\nadd 999998723\nadd 999998722\nadd 999998721\nadd 999998720\nadd 999998719\nadd 999998718\nadd 999998717\nadd 999998716\nadd 999998715\nadd 999998714\nadd 999998713\nadd 999998712\nadd 999998711\nadd 999998710\nadd 999998709\nadd 999998708\nadd 999998707\nadd 999998706\nadd 999998705\nadd 999998704\nadd 999998703\nadd 999998702\nadd 999998701\nadd 999998700\nadd 999998699\nadd 999998698\nadd 999998697\nadd 999998696\nadd 999998695\nadd 999998694\nadd 999998693\nadd 999998692\nadd 999998691\nadd 999998690\nadd 999998689\nadd 999998688\nadd 999998687\nadd 999998686\nadd 999998685\nadd 999998684\nadd 999998683\nadd 999998682\nadd 999998681\nadd 999998680\nadd 999998679\nadd 999998678\nadd 999998677\nadd 999998676\nadd 999998675\nadd 999998674\nadd 999998673\nadd 999998672\nadd 999998671\nadd 999998670\nadd 999998669\nadd 999998668\nadd 999998667\nadd 999998666\nadd 999998665\nadd 999998664\nadd 999998663\nadd 999998662\nadd 999998661\nadd 999998660\nadd 999998659\nadd 999998658\nadd 999998657\nadd 999998656\nadd 999998655\nadd 999998654\nadd 999998653\nadd 999998652\nadd 999998651\nadd 999998650\nadd 999998649\nadd 999998648\nadd 999998647\nadd 999998646\nadd 999998645\nadd 999998644\nadd 999998643\nadd 999998642\nadd 999998641\nadd 999998640\nadd 999998639\nadd 999998638\nadd 999998637\nadd 999998636\nadd 999998635\nadd 999998634\nadd 999998633\nadd 999998632\nadd 999998631\nadd 999998630\nadd 999998629\nadd 999998628\nadd 999998627\nadd 999998626\nadd 999998625\nadd 999998624\nadd 999998623\nadd 999998622\nadd 999998621\nadd 999998620\nadd 999998619\nadd 999998618\nadd 999998617\nadd 999998616\nadd 999998615\nadd 999998614\nadd 999998613\nadd 999998612\nadd 999998611\nadd 999998610\nadd 999998609\nadd 999998608\nadd 999998607\nadd 999998606\nadd 999998605\nadd 999998604\nadd 999998603\nadd 999998602\nadd 999998601\nadd 999998600\nadd 999998599\nadd 999998598\nadd 999998597\nadd 999998596\nadd 999998595\nadd 999998594\nadd 999998593\nadd 999998592\nadd 999998591\nadd 999998590\nadd 999998589\nadd 999998588\nadd 999998587\nadd 999998586\nadd 999998585\nadd 999998584\nadd 999998583\nadd 999998582\nadd 999998581\nadd 999998580\nadd 999998579\nadd 999998578\nadd 999998577\nadd 999998576\nadd 999998575\nadd 999998574\nadd 999998573\nadd 999998572\nadd 999998571\nadd 999998570\nadd 999998569\nadd 999998568\nadd 999998567\nadd 999998566\nadd 999998565\nadd 999998564\nadd 999998563\nadd 999998562\nadd 999998561\nadd 999998560\nadd 999998559\nadd 999998558\nadd 999998557\nadd 999998556\nadd 999998555\nadd 999998554\nadd 999998553\nadd 999998552\nadd 999998551\nadd 999998550\nadd 999998549\nadd 999998548\nadd 999998547\nadd 999998546\nadd 999998545\nadd 999998544\nadd 999998543\nadd 999998542\nadd 999998541\nadd 999998540\nadd 999998539\nadd 999998538\nadd 999998537\nadd 999998536\nadd 999998535\nadd 999998534\nadd 999998533\nadd 999998532\nadd 999998531\nadd 999998530\nadd 999998529\nadd 999998528\nadd 999998527\nadd 999998526\nadd 999998525\nadd 999998524\nadd 999998523\nadd 999998522\nadd 999998521\nadd 999998520\nadd 999998519\nadd 999998518\nadd 999998517\nadd 999998516\nadd 999998515\nadd 999998514\nadd 999998513\nadd 999998512\nadd 999998511\nadd 999998510\nadd 999998509\nadd 999998508\nadd 999998507\nadd 999998506\nadd 999998505\nadd 999998504\nadd 999998503\nadd 999998502\nadd 999998501\nadd 999998500\nadd 999998499\nadd 999998498\nadd 999998497\nadd 999998496\nadd 999998495\nadd 999998494\nadd 999998493\nadd 999998492\nadd 999998491\nadd 999998490\nadd 999998489\nadd 999998488\nadd 999998487\nadd 999998486\nadd 999998485\nadd 999998484\nadd 999998483\nadd 999998482\nadd 999998481\nadd 999998480\nadd 999998479\nadd 999998478\nadd 999998477\nadd 999998476\nadd 999998475\nadd 999998474\nadd 999998473\nadd 999998472\nadd 999998471\nadd 999998470\nadd 999998469\nadd 999998468\nadd 999998467\nadd 999998466\nadd 999998465\nadd 999998464\nadd 999998463\nadd 999998462\nadd 999998461\nadd 999998460\nadd 999998459\nadd 999998458\nadd 999998457\nadd 999998456\nadd 999998455\nadd 999998454\nadd 999998453\nadd 999998452\nadd 999998451\nadd 999998450\nadd 999998449\nadd 999998448\nadd 999998447\nadd 999998446\nadd 999998445\nadd 999998444\nadd 999998443\nadd 999998442\nadd 999998441\nadd 999998440\nadd 999998439\nadd 999998438\nadd 999998437\nadd 999998436\nadd 999998435\nadd 999998434\nadd 999998433\nadd 999998432\nadd 999998431\nadd 999998430\nadd 999998429\nadd 999998428\nadd 999998427\nadd 999998426\nadd 999998425\nadd 999998424\nadd 999998423\nadd 999998422\nadd 999998421\nadd 999998420\nadd 999998419\nadd 999998418\nadd 999998417\nadd 999998416\nadd 999998415\nadd 999998414\nadd 999998413\nadd 999998412\nadd 999998411\nadd 999998410\nadd 999998409\nadd 999998408\nadd 999998407\nadd 999998406\nadd 999998405\nadd 999998404\nadd 999998403\nadd 999998402\nadd 999998401\nadd 999998400\nadd 999998399\nadd 999998398\nadd 999998397\nadd 999998396\nadd 999998395\nadd 999998394\nadd 999998393\nadd 999998392\nadd 999998391\nadd 999998390\nadd 999998389\nadd 999998388\nadd 999998387\nadd 999998386\nadd 999998385\nadd 999998384\nadd 999998383\nadd 999998382\nadd 999998381\nadd 999998380\nadd 999998379\nadd 999998378\nadd 999998377\nadd 999998376\nadd 999998375\nadd 999998374\nadd 999998373\nadd 999998372\nadd 999998371\nadd 999998370\nadd 999998369\nadd 999998368\nadd 999998367\nadd 999998366\nadd 999998365\nadd 999998364\nadd 999998363\nadd 999998362\nadd 999998361\nadd 999998360\nadd 999998359\nadd 999998358\nadd 999998357\nadd 999998356\nadd 999998355\nadd 999998354\nadd 999998353\nadd 999998352\nadd 999998351\nadd 999998350\nadd 999998349\nadd 999998348\nadd 999998347\nadd 999998346\nadd 999998345\nadd 999998344\nadd 999998343\nadd 999998342\nadd 999998341\nadd 999998340\nadd 999998339\nadd 999998338\nadd 999998337\nadd 999998336\nadd 999998335\nadd 999998334\nadd 999998333\nadd 999998332\nadd 999998331\nadd 999998330\nadd 999998329\nadd 999998328\nadd 999998327\nadd 999998326\nadd 999998325\nadd 999998324\nadd 999998323\nadd 999998322\nadd 999998321\nadd 999998320\nadd 999998319\nadd 999998318\nadd 999998317\nadd 999998316\nadd 999998315\nadd 999998314\nadd 999998313\nadd 999998312\nadd 999998311\nadd 999998310\nadd 999998309\nadd 999998308\nadd 999998307\nadd 999998306\nadd 999998305\nadd 999998304\nadd 999998303\nadd 999998302\nadd 999998301\nadd 999998300\nadd 999998299\nadd 999998298\nadd 999998297\nadd 999998296\nadd 999998295\nadd 999998294\nadd 999998293\nadd 999998292\nadd 999998291\nadd 999998290\nadd 999998289\nadd 999998288\nadd 999998287\nadd 999998286\nadd 999998285\nadd 999998284\nadd 999998283\nadd 999998282\nadd 999998281\nadd 999998280\nadd 999998279\nadd 999998278\nadd 999998277\nadd 999998276\nadd 999998275\nadd 999998274\nadd 999998273\nadd 999998272\nadd 999998271\nadd 999998270\nadd 999998269\nadd 999998268\nadd 999998267\nadd 999998266\nadd 999998265\nadd 999998264\nadd 999998263\nadd 999998262\nadd 999998261\nadd 999998260\nadd 999998259\nadd 999998258\nadd 999998257\nadd 999998256\nadd 999998255\nadd 999998254\nadd 999998253\nadd 999998252\nadd 999998251\nadd 999998250\nadd 999998249\nadd 999998248\nadd 999998247\nadd 999998246\nadd 999998245\nadd 999998244\nadd 999998243\nadd 999998242\nadd 999998241\nadd 999998240\nadd 999998239\nadd 999998238\nadd 999998237\nadd 999998236\nadd 999998235\nadd 999998234\nadd 999998233\nadd 999998232\nadd 999998231\nadd 999998230\nadd 999998229\nadd 999998228\nadd 999998227\nadd 999998226\nadd 999998225\nadd 999998224\nadd 999998223\nadd 999998222\nadd 999998221\nadd 999998220\nadd 999998219\nadd 999998218\nadd 999998217\nadd 999998216\nadd 999998215\nadd 999998214\nadd 999998213\nadd 999998212\nadd 999998211\nadd 999998210\nadd 999998209\nadd 999998208\nadd 999998207\nadd 999998206\nadd 999998205\nadd 999998204\nadd 999998203\nadd 999998202\nadd 999998201\nadd 999998200\nadd 999998199\nadd 999998198\nadd 999998197\nadd 999998196\nadd 999998195\nadd 999998194\nadd 999998193\nadd 999998192\nadd 999998191\nadd 999998190\nadd 999998189\nadd 999998188\nadd 999998187\nadd 999998186\nadd 999998185\nadd 999998184\nadd 999998183\nadd 999998182\nadd 999998181\nadd 999998180\nadd 999998179\nadd 999998178\nadd 999998177\nadd 999998176\nadd 999998175\nadd 999998174\nadd 999998173\nadd 999998172\nadd 999998171\nadd 999998170\nadd 999998169\nadd 999998168\nadd 999998167\nadd 999998166\nadd 999998165\nadd 999998164\nadd 999998163\nadd 999998162\nadd 999998161\nadd 999998160\nadd 999998159\nadd 999998158\nadd 999998157\nadd 999998156\nadd 999998155\nadd 999998154\nadd 999998153\nadd 999998152\nadd 999998151\nadd 999998150\nadd 999998149\nadd 999998148\nadd 999998147\nadd 999998146\nadd 999998145\nadd 999998144\nadd 999998143\nadd 999998142\nadd 999998141\nadd 999998140\nadd 999998139\nadd 999998138\nadd 999998137\nadd 999998136\nadd 999998135\nadd 999998134\nadd 999998133\nadd 999998132\nadd 999998131\nadd 999998130\nadd 999998129\nadd 999998128\nadd 999998127\nadd 999998126\nadd 999998125\nadd 999998124\nadd 999998123\nadd 999998122\nadd 999998121\nadd 999998120\nadd 999998119\nadd 999998118\nadd 999998117\nadd 999998116\nadd 999998115\nadd 999998114\nadd 999998113\nadd 999998112\nadd 999998111\nadd 999998110\nadd 999998109\nadd 999998108\nadd 999998107\nadd 999998106\nadd 999998105\nadd 999998104\nadd 999998103\nadd 999998102\nadd 999998101\nadd 999998100\nadd 999998099\nadd 999998098\nadd 999998097\nadd 999998096\nadd 999998095\nadd 999998094\nadd 999998093\nadd 999998092\nadd 999998091\nadd 999998090\nadd 999998089\nadd 999998088\nadd 999998087\nadd 999998086\nadd 999998085\nadd 999998084\nadd 999998083\nadd 999998082\nadd 999998081\nadd 999998080\nadd 999998079\nadd 999998078\nadd 999998077\nadd 999998076\nadd 999998075\nadd 999998074\nadd 999998073\nadd 999998072\nadd 999998071\nadd 999998070\nadd 999998069\nadd 999998068\nadd 999998067\nadd 999998066\nadd 999998065\nadd 999998064\nadd 999998063\nadd 999998062\nadd 999998061\nadd 999998060\nadd 999998059\nadd 999998058\nadd 999998057\nadd 999998056\nadd 999998055\nadd 999998054\nadd 999998053\nadd 999998052\nadd 999998051\nadd 999998050\nadd 999998049\nadd 999998048\nadd 999998047\nadd 999998046\nadd 999998045\nadd 999998044\nadd 999998043\nadd 999998042\nadd 999998041\nadd 999998040\nadd 999998039\nadd 999998038\nadd 999998037\nadd 999998036\nadd 999998035\nadd 999998034\nadd 999998033\nadd 999998032\nadd 999998031\nadd 999998030\nadd 999998029\nadd 999998028\nadd 999998027\nadd 999998026\nadd 999998025\nadd 999998024\nadd 999998023\nadd 999998022\nadd 999998021\nadd 999998020\nadd 999998019\nadd 999998018\nadd 999998017\nadd 999998016\nadd 999998015\nadd 999998014\nadd 999998013\nadd 999998012\nadd 999998011\nadd 999998010\nadd 999998009\nadd 999998008\nadd 999998007\nadd 999998006\nadd 999998005\nadd 999998004\nadd 999998003\nadd 999998002\nadd 999998001\nsmallest\nremove 999998001\nsmallest\nhas 999998001\nhas 999998000\n",
+          "expected": "999998001\n999998002\nNO\nNO\n",
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "bag-of-numbers-java",
+      "title": "The bag of numbers: add, remove, has, smallest (Java)",
+      "task": {
+        "$file": "s09-handson-task.md"
+      },
+      "lang": "java",
+      "starter": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader in = new BufferedReader(new InputStreamReader(System.in), 1 << 16);\n        int q = Integer.parseInt(in.readLine().trim());\n        // TODO: pick a container that keeps duplicates, removes any 1 copy and knows its smallest\n        StringBuilder sb = new StringBuilder();\n        while (q-- > 0) {\n            StringTokenizer st = new StringTokenizer(in.readLine());\n            String op = st.nextToken();\n            if (op.equals(\"add\")) {\n                long x = Long.parseLong(st.nextToken());\n            } else if (op.equals(\"remove\")) {\n                long x = Long.parseLong(st.nextToken());\n            } else if (op.equals(\"has\")) {\n                long x = Long.parseLong(st.nextToken());\n                sb.append(\"NO\\n\");\n            } else {\n                sb.append(\"EMPTY\\n\");\n            }\n        }\n        System.out.print(sb);\n    }\n}\n",
+      "solution": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader in = new BufferedReader(new InputStreamReader(System.in), 1 << 16);\n        int q = Integer.parseInt(in.readLine().trim());\n        TreeMap<Long, Integer> bag = new TreeMap<>();   // value -> copies; ordered, so firstKey() is the smallest\n        StringBuilder sb = new StringBuilder();\n        while (q-- > 0) {\n            StringTokenizer st = new StringTokenizer(in.readLine());\n            String op = st.nextToken();\n            if (op.equals(\"add\")) {\n                long x = Long.parseLong(st.nextToken());\n                bag.merge(x, 1, Integer::sum);\n            } else if (op.equals(\"remove\")) {\n                long x = Long.parseLong(st.nextToken());\n                Integer c = bag.get(x);                 // null when x is not there\n                if (c != null) {\n                    if (c == 1) bag.remove(x); else bag.put(x, c - 1);\n                }\n            } else if (op.equals(\"has\")) {\n                long x = Long.parseLong(st.nextToken());\n                sb.append(bag.containsKey(x) ? \"YES\\n\" : \"NO\\n\");\n            } else {\n                sb.append(bag.isEmpty() ? \"EMPTY\" : bag.firstKey().toString()).append('\\n');\n            }\n        }\n        System.out.print(sb);\n    }\n}\n",
+      "tests": [
+        {
+          "id": "visible-1",
+          "input": "10\nadd 5\nadd 2\nhas 5\nsmallest\nadd 2\nremove 2\nsmallest\nremove 2\nsmallest\nhas 2\n",
+          "expected": "YES\n2\n2\n5\nNO\n",
+          "hidden": false
+        },
+        {
+          "id": "visible-2",
+          "input": "8\nsmallest\nremove 7\nhas 7\nadd -3\nadd 1000000000\nsmallest\nremove -3\nsmallest\n",
+          "expected": "EMPTY\nNO\n-3\n1000000000\n",
+          "hidden": false
+        },
+        {
+          "id": "hidden-1",
+          "input": "10\nadd 4\nadd 4\nadd 4\nremove 4\nhas 4\nremove 4\nhas 4\nremove 4\nhas 4\nsmallest\n",
+          "expected": "YES\nYES\nNO\nEMPTY\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-2",
+          "input": "8\nadd -1000000000\nadd 1000000000\nhas -1000000000\nremove 1000000000\nhas 1000000000\nsmallest\nremove -1000000000\nsmallest\n",
+          "expected": "YES\nNO\n-1000000000\nEMPTY\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-3",
+          "input": "3000\nhas 17\nsmallest\nsmallest\nadd 20\nhas -10\nadd -20\nhas -14\nsmallest\nadd 20\nsmallest\nadd 17\nremove 19\nsmallest\nadd 0\nadd -16\nsmallest\nadd -15\nadd 17\nhas -1\nadd -12\nsmallest\nsmallest\nremove 0\nhas -12\nadd 3\nadd 9\nremove 6\nhas 12\nadd -14\nhas -6\nadd -16\nhas 5\nremove 20\nadd -7\nremove 1\nhas -8\nadd -2\nsmallest\nadd -5\nadd -5\nadd 7\nsmallest\nhas -5\nremove 20\nhas 7\nhas 11\nremove 10\nremove 11\nremove 7\nhas 6\nremove 0\nsmallest\nadd 16\nadd 11\nremove 0\nadd 2\nsmallest\nadd -8\nremove 2\nadd -1\nadd 13\nadd -3\nremove -15\nadd -7\nsmallest\nadd -16\nremove 9\nadd -9\nadd 20\nremove -8\nsmallest\nremove -4\nremove 6\nsmallest\nadd -18\nhas 15\nremove 14\nadd 11\nremove -19\nremove 16\nadd 4\nhas 3\nsmallest\nadd -10\nadd -18\nadd -1\nadd 7\nadd 11\nadd 1\nremove 1\nadd 16\nadd -2\nremove 11\nhas -15\nhas -11\nadd 4\nadd 12\nhas 20\nremove -1\nadd -16\nhas -8\nsmallest\nhas -6\nremove -17\nadd -12\nadd -17\nremove 9\nremove -9\nremove 9\nadd -20\nhas -17\nhas -2\nsmallest\nhas -15\nadd 4\nadd 13\nremove 1\nremove -19\nremove -14\nhas -5\nadd 7\nsmallest\nadd -6\nadd -19\nadd -12\nadd 2\nremove -14\nremove -12\nremove 12\nremove -19\nadd 11\nremove -10\nhas 14\nhas 8\nadd -16\nremove -16\nremove 19\nadd -18\nhas 0\nadd -2\nremove 9\nhas 15\nhas -13\nadd 1\nadd 1\nremove 2\nremove 0\nremove 16\nadd -16\nhas 8\nadd -3\nhas -17\nadd 3\nadd 6\nadd -13\nadd -1\nhas -12\nremove -4\nadd 17\nsmallest\nremove 10\nadd 8\nadd 19\nadd 19\nsmallest\nremove -20\nadd 0\nsmallest\nadd 12\nadd 12\nremove 2\nadd -6\nadd -6\nadd -7\nadd -16\nadd -19\nsmallest\nremove -8\nsmallest\nremove -8\nremove 3\nadd -20\nadd 15\nsmallest\nadd 18\nremove -14\nremove 17\nhas 20\nhas 12\nadd -4\nadd 6\nhas 18\nadd 3\nadd -7\nremove 3\nadd 3\nadd -19\nhas -8\nhas -18\nsmallest\nadd 11\nadd -1\nhas -5\nadd 6\nadd -20\nadd 6\nadd 16\nremove -10\nadd 2\nremove 15\nhas 19\nadd 14\nhas 8\nadd -9\nsmallest\nsmallest\nadd 5\nhas -3\nhas -6\nhas 0\nremove 5\nsmallest\nremove 16\nadd -9\nremove 5\nhas -17\nadd 12\nadd -3\nadd -14\nadd 10\nhas -11\nadd 3\nremove 11\nhas 0\nremove -15\nadd -2\nadd 8\nhas 6\nadd -10\nremove -1\nsmallest\nremove -5\nadd -19\nremove -12\nadd -13\nremove -2\nadd -13\nadd -9\nadd 2\nadd 6\nhas 18\nadd -8\nremove 16\nsmallest\nhas 3\nremove -2\nsmallest\nsmallest\nadd 10\nremove 0\nadd -4\nsmallest\nsmallest\nremove -17\nremove 13\nadd -13\nadd 19\nremove 2\nsmallest\nsmallest\nadd 12\nhas -20\nhas 3\nhas -11\nremove -16\nremove -19\nhas 2\nadd 5\nadd -15\nadd 8\nsmallest\nhas -13\nadd -7\nadd -14\nremove -17\nadd -4\nsmallest\nadd 16\nadd -17\nadd 15\nadd -16\nadd -16\nsmallest\nadd 13\nhas -15\nhas -18\nsmallest\nhas -7\nadd 16\nadd -2\nadd -16\nhas 16\nadd 8\nadd 3\nremove -16\nsmallest\nadd -7\nsmallest\nremove 7\nadd -5\nadd -7\nhas -3\nhas -12\nsmallest\nadd -11\nadd 2\nremove 3\nremove 3\nsmallest\nremove 10\nadd -9\nadd -11\nadd -4\nadd -20\nadd 20\nhas -17\nhas 14\nadd 6\nhas -9\nhas -6\nadd 4\nadd 11\nhas 18\nhas -15\nadd 5\nadd 14\nremove 9\nadd -9\nhas -7\nhas -13\nsmallest\nadd -11\nsmallest\nsmallest\nadd 17\nhas -13\nsmallest\nhas 20\nhas 17\nremove -13\nremove 7\nremove 11\nadd 1\nremove -2\nadd 0\nadd -15\nremove 0\nhas 11\nremove 12\nadd -15\nsmallest\nadd 10\nsmallest\nremove -3\nremove 20\nremove 7\nadd 4\nhas 7\nadd 15\nhas 20\nadd 8\nadd 7\nsmallest\nhas 0\nadd -1\nadd 9\nremove 2\nadd 0\nsmallest\nhas -12\nadd 3\nhas -15\nremove 10\nsmallest\nadd -13\nadd -11\nsmallest\nhas -5\nremove -9\nhas -1\nsmallest\nhas -8\nadd -20\nadd -7\nadd -13\nremove 20\nremove -14\nadd 5\nremove -17\nadd -6\nhas 6\nadd 13\nadd -16\nadd -5\nadd -7\nadd -1\nadd 12\nadd 3\nsmallest\nadd 7\nadd -9\nadd -15\nadd 14\nremove 10\nremove 1\nadd -5\nadd 16\nremove -6\nhas -11\nadd -8\nsmallest\nhas 3\nsmallest\nadd 14\nadd 19\nremove 3\nremove 4\nremove -20\nadd 20\nremove -15\nhas 20\nadd 7\nremove 19\nadd -19\nhas -1\nhas 12\nremove 2\nremove 13\nremove -4\nsmallest\nhas 8\nremove 1\nhas 9\nhas -12\nadd -1\nremove 12\nadd 18\nadd -10\nhas -5\nhas 18\nadd -16\nhas 4\nhas 7\nremove 0\nadd 12\nadd 12\nremove 9\nsmallest\nsmallest\nsmallest\nadd -1\nadd -7\nsmallest\nremove 14\nhas 19\nremove -1\nsmallest\nremove 0\nremove 8\nsmallest\nadd 11\nadd 20\nadd -6\nadd 8\nremove -20\nremove 2\nhas -15\nadd 16\nremove -16\nsmallest\nadd -1\nremove 11\nremove 5\nadd 5\nhas 1\nhas -13\nsmallest\nremove 17\nremove 3\nhas 14\nsmallest\nsmallest\nsmallest\nadd -3\nadd 14\nadd 9\nremove 18\nsmallest\nsmallest\nhas 0\nadd 16\nsmallest\nremove -2\nadd -15\nadd -20\nhas -18\nremove -11\nremove 15\nremove -16\nhas 7\nsmallest\nhas -10\nremove -13\nhas 8\nadd -12\nremove -12\nadd -1\nadd 13\nhas -18\nadd -7\nsmallest\nadd -9\nadd 4\nremove -7\nadd -10\nadd -4\nadd 0\nsmallest\nremove -2\nadd -11\nadd 17\nadd -17\nhas 18\nremove 6\nadd -16\nhas 1\nadd -15\nhas -5\nadd -19\nhas -2\nhas -7\nhas 18\nremove -2\nsmallest\nadd -7\nremove -20\nadd 12\nremove 7\nsmallest\nadd 19\nhas -18\nsmallest\nsmallest\nadd 3\nadd 4\nremove -18\nhas -12\nadd 15\nadd -17\nremove -12\nhas 3\nhas 10\nremove -6\nhas 0\nhas 6\nremove -8\nremove 15\nsmallest\nsmallest\nhas -3\nremove 20\nadd 17\nhas -3\nadd 10\nadd 7\nremove -17\nadd 2\nadd 14\nadd -11\nremove -9\nhas -12\nhas 15\nremove 6\nremove -17\nadd -16\nadd 6\nremove 10\nsmallest\nadd 9\nsmallest\nremove -2\nsmallest\nremove 10\nremove -18\nsmallest\nadd 3\nadd -12\nadd -11\nremove 18\nadd -8\nadd -5\nsmallest\nadd 20\nhas 9\nadd -2\nadd 14\nhas -9\nsmallest\nadd 10\nadd 11\nadd -11\nhas -3\nsmallest\nhas 7\nadd 19\nadd -2\nadd 10\nsmallest\nsmallest\nhas -10\nsmallest\nremove -18\nremove 13\nadd 9\nsmallest\nremove 4\nadd -6\nhas 6\nsmallest\nadd 15\nhas 11\nsmallest\nadd 15\nadd 4\nhas 12\nsmallest\nsmallest\nadd 2\nadd -12\nadd -2\nremove 10\nadd -19\nhas -11\nadd 15\nadd -10\nremove -14\nsmallest\nadd 9\nhas -4\nadd 20\nhas 7\nadd 11\nadd -14\nhas 10\nadd -17\nsmallest\nadd 12\nadd 8\nadd -18\nsmallest\nremove -8\nadd -13\nsmallest\nadd 0\nadd 7\nadd 7\nremove -17\nremove -14\nremove -2\nremove 1\nadd -5\nadd -2\nadd -1\nadd -12\nsmallest\nhas -16\nadd -11\nsmallest\nadd 17\nsmallest\nsmallest\nadd 14\nadd -1\nadd -18\nhas -10\nsmallest\nadd 1\nhas -18\nhas -19\nadd -13\nadd -5\nhas 13\nadd 17\nsmallest\nadd 3\nhas 18\nadd -18\nhas 10\nhas -13\nremove 1\nremove -5\nhas -19\nremove -19\nadd 3\nadd -19\nremove 5\nadd 16\nremove 0\nremove -12\nsmallest\nhas 0\nsmallest\nsmallest\nadd 14\nadd -8\nremove -15\nsmallest\nadd 6\nadd 2\nadd 15\nadd -14\nhas 9\nhas 11\nremove -11\nadd -4\nhas -4\nadd -4\nsmallest\nhas 16\nremove 16\nremove -4\nremove 11\nhas -9\nhas 20\nsmallest\nsmallest\nsmallest\nhas 18\nadd -19\nadd -20\nhas -2\nremove 10\nremove -16\nsmallest\nadd -7\nadd 5\nadd 5\nadd -9\nhas -18\nremove -17\nremove -2\nadd -4\nadd 19\nadd 5\nremove 19\nadd -20\nsmallest\nremove -2\nadd -19\nremove -9\nsmallest\nsmallest\nsmallest\nremove 13\nsmallest\nremove 15\nadd -10\nhas 8\nsmallest\nadd -2\nremove -19\nremove 10\nadd 0\nhas -18\nadd 17\nsmallest\nadd 10\nhas -9\nsmallest\nadd 15\nadd 2\nadd -16\nsmallest\nadd 10\nremove 14\nadd -9\nhas -16\nadd -5\nsmallest\nadd 16\nhas -10\nadd -4\nremove 11\nadd -15\nadd -9\nsmallest\nsmallest\nremove -4\nremove -17\nhas 8\nadd -5\nadd -17\nadd -20\nremove 15\nsmallest\nremove 15\nremove 12\nhas -3\nsmallest\nsmallest\nadd 13\nremove 3\nadd -3\nadd 3\nadd 3\nremove 16\nsmallest\nhas 16\nadd -9\nhas -15\nhas 6\nadd 19\nhas 2\nadd -12\nsmallest\nadd 20\nadd -14\nremove 8\nsmallest\nadd 19\nhas -9\nremove -3\nsmallest\nremove -12\nadd -19\nhas -11\nsmallest\nadd 13\nhas -14\nadd -7\nremove -8\nadd -11\nhas -10\nadd 8\nadd -8\nhas -18\nsmallest\nadd -5\nadd 5\nadd 12\nsmallest\nremove 20\nadd -9\nsmallest\nremove 13\nsmallest\nsmallest\nremove 0\nsmallest\nremove -10\nsmallest\nsmallest\nadd -5\nsmallest\nremove 0\nsmallest\nadd 6\nremove 18\nhas 6\nadd -3\nadd 16\nsmallest\nsmallest\nadd 11\nremove 9\nadd 5\nremove -3\nsmallest\nsmallest\nadd -20\nsmallest\nhas 19\nadd 13\nsmallest\nhas 7\nadd -3\nadd 8\nsmallest\nadd -11\nadd -11\nadd 13\nremove -14\nadd 7\nsmallest\nadd 14\nhas 15\nremove 16\nhas 14\nhas -18\nremove -18\nremove 0\nadd -4\nadd 13\nremove 7\nsmallest\nhas 16\nadd -19\nadd -9\nremove -6\nadd -10\nadd 8\nadd -1\nsmallest\nadd 8\nadd -1\nadd 4\nsmallest\nsmallest\nadd 8\nhas -8\nadd 18\nremove 12\nremove -3\nadd 9\nhas 0\nadd -11\nhas -11\nremove 16\nhas 10\nremove 17\nadd -11\nsmallest\nhas 15\nadd -2\nsmallest\nadd 16\nsmallest\nadd -12\nhas 4\nadd 11\nhas -18\nhas 5\nremove 18\nhas -20\nsmallest\nadd 20\nremove 14\nhas -17\nadd 2\nremove 14\nhas -7\nhas 15\nadd -17\nadd -10\nadd -12\nadd -10\nadd 5\nremove 9\nadd 8\nremove -10\nremove 14\nhas 9\nsmallest\nremove 12\nadd 15\nremove -17\nremove 11\nsmallest\nhas 9\nremove 8\nhas -8\nsmallest\nadd -6\nremove 15\nadd 12\nhas 15\nadd -19\nremove 12\nhas 6\nhas -17\nsmallest\nadd -3\nadd 6\nadd 13\nadd 1\nadd 0\nhas -16\nhas -13\nremove 7\nadd -17\nhas 16\nadd 20\nremove 19\nremove -1\nadd 12\nadd -9\nhas -6\nsmallest\nhas 14\nadd -6\nremove -11\nsmallest\nsmallest\nsmallest\nsmallest\nsmallest\nsmallest\nadd 20\nhas 5\nadd -15\nsmallest\nadd 4\nhas 15\nhas -16\nadd -6\nadd 0\nadd 15\nadd -15\nadd -19\nadd -4\nadd -10\nadd 0\nadd 4\nsmallest\nremove 18\nadd 19\nhas 15\nadd -17\nhas 2\nhas -2\nremove -11\nadd -13\nadd -12\nhas -7\nadd -8\nsmallest\nadd 4\nremove 11\nadd 14\nadd 15\nsmallest\nremove -3\nhas -4\nhas 7\nremove 20\nremove -2\nremove -2\nsmallest\nadd 2\nadd -8\nhas 13\nsmallest\nadd 17\nsmallest\nadd -11\nadd -2\nadd -15\nhas 1\nadd -6\nadd -12\nadd 5\nremove -8\nadd -4\nremove -7\nhas -5\nhas -17\nadd 0\nremove -20\nhas -10\nremove 5\nhas 16\nadd -19\nadd -3\nsmallest\nremove -9\nremove -3\nremove 11\nsmallest\nadd 8\nsmallest\nadd -2\nadd -16\nhas 12\nadd -6\nadd 9\nadd 10\nadd 8\nadd -16\nsmallest\nadd 6\nadd -17\nsmallest\nadd 5\nsmallest\nremove 14\nadd -6\nremove 4\nadd -4\nadd -1\nadd 13\nhas 20\nsmallest\nhas 8\nremove 2\nremove 11\nremove -10\nsmallest\nadd 13\nhas 5\nsmallest\nsmallest\nsmallest\nadd 14\nremove -4\nadd -8\nsmallest\nhas -17\nhas 8\nadd -2\nsmallest\nremove 2\nremove 8\nremove 3\nsmallest\nremove -17\nadd -7\nadd 4\nadd -18\nsmallest\nhas -5\nhas -14\nadd 11\nhas -7\nadd -5\nsmallest\nhas -2\nadd 0\nremove 20\nsmallest\nsmallest\nadd 15\nadd 20\nadd 16\nadd 1\nadd -12\nadd 10\nadd 9\nremove -15\nadd 1\nadd -9\nsmallest\nadd 20\nsmallest\nadd 19\nsmallest\nadd -19\nhas 9\nhas 5\nadd 20\nremove -5\nremove 11\nadd 16\nremove -5\nhas -16\nsmallest\nadd 11\nhas 2\nsmallest\nremove 19\nsmallest\nadd 16\nadd -13\nadd -5\nadd 11\nadd -10\nsmallest\nadd -19\nhas -9\nadd 7\nadd -17\nsmallest\nremove 4\nhas 10\nremove -1\nremove -18\nadd 11\nhas 19\nadd -9\nsmallest\nremove -2\nremove -3\nadd -4\nhas 3\nhas 16\nsmallest\nadd 13\nadd -14\nadd 11\nadd 20\nhas 3\nremove 4\nadd 11\nhas 10\nadd -20\nremove 18\nsmallest\nhas -1\nadd -17\nsmallest\nsmallest\nremove -2\nadd 0\nadd -16\nremove 1\nadd 13\nadd -1\nhas 9\nsmallest\nadd -20\nremove 18\nhas 7\nadd 4\nhas -6\nremove 13\nsmallest\nremove 9\nadd -10\nadd 5\nadd 6\nremove -17\nsmallest\nadd -10\nremove 8\nadd 4\nhas 12\nadd 2\nremove 9\nsmallest\nadd 18\nadd -5\nadd 9\nremove 6\nhas 8\nremove -17\nsmallest\nremove 13\nadd -9\nhas -3\nadd -1\nhas 17\nhas 11\nremove -2\nremove -13\nremove 19\nadd 17\nremove -17\nsmallest\nremove 13\nhas -17\nadd 13\nadd -5\nadd -7\nremove 20\nsmallest\nhas 20\nhas -19\nsmallest\nhas -6\nadd 3\nadd -15\nremove 19\nsmallest\nhas 7\nsmallest\nhas -19\nremove 20\nadd -7\nremove -15\nadd 4\nsmallest\nhas -14\nadd -10\nadd -15\nremove 14\nadd 8\nadd -3\nadd -8\nsmallest\nhas 20\nsmallest\nhas 18\nremove -20\nadd 8\nsmallest\nsmallest\nadd -4\nremove 18\nadd -5\nadd -7\nhas 9\nhas 16\nremove 17\nremove 16\nadd -3\nsmallest\nhas -19\nhas -14\nremove -19\nremove 11\nremove -7\nhas -11\nhas 19\nadd -4\nremove -15\nhas 9\nadd 20\nadd -19\nadd -15\nadd 1\nadd 4\nadd 6\nadd -10\nsmallest\nsmallest\nremove -6\nsmallest\nhas 15\nhas 0\nsmallest\nremove 16\nadd 19\nadd 1\nremove -3\nadd 18\nremove 19\nsmallest\nsmallest\nsmallest\nadd 3\nremove -14\nadd 19\nremove -5\nhas -15\nhas -18\nhas -18\nadd 3\nadd 7\nadd -12\nremove -12\nremove 13\nhas 5\nadd 17\nsmallest\nadd -14\nadd 14\nsmallest\nadd -18\nremove 16\nremove -20\nremove -14\nhas 3\nadd -7\nadd 16\nhas -7\nhas 20\nsmallest\nremove 4\nremove -15\nremove 14\nadd 18\nhas -9\nremove -19\nadd 1\nremove -13\nadd 1\nadd -8\nadd -18\nadd 5\nsmallest\nhas 16\nadd -5\nhas 10\nsmallest\nremove 0\nadd 11\nadd 12\nadd -14\nremove -20\nsmallest\nadd 1\nsmallest\nremove -13\nadd -12\nadd -13\nadd -11\nadd 9\nhas -10\nadd 11\nadd -17\nsmallest\nadd -18\nhas -19\nremove 18\nadd 9\nadd -20\nadd -5\nremove 2\nsmallest\nadd 15\nadd 11\nadd -16\nremove 18\nadd 10\nadd -13\nsmallest\nhas -15\nremove 1\nsmallest\nadd 17\nsmallest\nremove 9\nremove -12\nadd -2\nhas 10\nadd 3\nadd 1\nadd 16\nadd -11\nremove -17\nadd -1\nhas -3\nsmallest\nhas -3\nsmallest\nadd 18\nadd 13\nhas 4\nhas 6\nsmallest\nsmallest\nsmallest\nremove 3\nadd 7\nhas 12\nadd 16\nremove 11\nhas 19\nadd -3\nadd -9\nremove -18\nhas 19\nadd 6\nsmallest\nadd -4\nsmallest\nremove -17\nadd -14\nsmallest\nadd -5\nhas -17\nremove -11\nadd 7\nadd -19\nadd 7\nremove -1\nadd 7\nsmallest\nadd -5\nadd -14\nremove -17\nadd 12\nremove -16\nhas 14\nhas 20\nhas -4\nremove 1\nremove -17\nhas 12\nremove -2\nremove -20\nadd 18\nremove -14\nremove 13\nhas -6\nhas -10\nhas -2\nadd -11\nsmallest\nadd 18\nhas -4\nsmallest\nremove 20\nadd 20\nhas -12\nadd -8\nremove -14\nhas 17\nadd -14\nhas -4\nadd 8\nhas 14\nadd 0\nadd 16\nhas -12\nremove 9\nhas -18\nremove -18\nhas 18\nremove 12\nadd 3\nadd -18\nadd 18\nremove -14\nremove -13\nadd 7\nhas -8\nadd 11\nsmallest\nsmallest\nadd 7\nadd 15\nremove -11\nhas 7\nadd 11\nadd 8\nsmallest\nadd 11\nsmallest\nsmallest\nhas -3\nadd 9\nadd 11\nadd -20\nadd -15\nadd 4\nadd -2\nremove -8\nsmallest\nremove -4\nadd -15\nsmallest\nremove 3\nsmallest\nadd -11\nremove -15\nhas -4\nhas -6\nremove -5\nremove -18\nsmallest\nadd 4\nremove -5\nadd 14\nadd -17\nadd -17\nadd 14\nadd -20\nadd -7\nremove 7\nsmallest\nremove 7\nhas 3\nsmallest\nadd 16\nhas 6\nadd 20\nremove 6\nadd 18\nadd -2\nadd 17\nhas 17\nhas 17\nhas -4\nhas 0\nsmallest\nadd 7\nadd -1\nadd -19\nadd 7\nremove 18\nsmallest\nadd 7\nadd 0\nremove 1\nsmallest\nsmallest\nadd 2\nadd 16\nremove -7\nhas 2\nadd -9\nremove 0\nsmallest\nadd -16\nadd -18\nremove 19\nadd -2\nsmallest\nremove 3\nhas -12\nadd 1\nhas -1\nremove -13\nhas -8\nhas -11\nremove -3\nadd -5\nadd 1\nadd 8\nadd 0\nadd 16\nremove -15\nsmallest\nadd -7\nadd -20\nremove -10\nhas 5\nadd 13\nremove -12\nsmallest\nsmallest\nadd -13\nremove 20\nhas -1\nadd -20\nadd -17\nadd -1\nhas -19\nhas 10\nhas 7\nsmallest\nremove 2\nhas 1\nadd 6\nhas 4\nhas -19\nadd 0\nhas -14\nremove -8\nhas -10\nremove 8\nhas 0\nadd -12\nhas -5\nadd 19\nhas -11\nhas 14\nadd -8\nadd 2\nhas -6\nadd -8\nadd 19\nsmallest\nadd -13\nremove -18\nremove 1\nhas -18\nadd -2\nadd 11\nadd -6\nhas -6\nhas 17\nadd -12\nsmallest\nadd -4\nremove -5\nremove -16\nadd 19\nhas -2\nadd 4\nadd -14\nadd 17\nadd 18\nhas 4\nsmallest\nadd 15\nremove 10\nadd -17\nadd -9\nremove 7\nadd 2\nremove 0\nremove -11\nadd -6\nadd 2\nhas 1\nsmallest\nhas -3\nsmallest\nremove 5\nhas 18\nadd 0\nremove -15\nsmallest\nremove -10\nremove 9\nremove -19\nsmallest\nadd -17\nhas -14\nremove 11\nadd 15\nadd -12\nadd 0\nhas 0\nadd -5\nadd 18\nremove -2\nadd -19\nremove -8\nremove -10\nadd -5\nadd -6\nadd -14\nsmallest\nsmallest\nadd 3\nsmallest\nremove 6\nadd 0\nhas -17\nadd -12\nhas -17\nhas -18\nremove 0\nadd 9\nsmallest\nsmallest\nadd -18\nadd -11\nsmallest\nadd 7\nremove -11\nadd 5\nremove -13\nsmallest\nsmallest\nhas -15\nsmallest\nhas -8\nhas 15\nsmallest\nremove 4\nremove 15\nremove -5\nhas -6\nremove 1\nremove -8\nhas -9\nremove 13\nremove -20\nadd 6\nsmallest\nremove -19\nadd 11\nadd 16\nsmallest\nremove -10\nremove 12\nadd 7\nsmallest\nsmallest\nadd -2\nremove -10\nadd 0\nremove -10\nadd -10\nremove 11\nadd 0\nremove 20\nremove 11\nhas -7\nadd -16\nhas 7\nremove -19\nremove 11\nhas -12\nremove -3\nremove -9\nadd 9\nsmallest\nadd 19\nadd -9\nremove 11\nadd -9\nhas 0\nsmallest\nadd -5\nadd 7\nsmallest\nadd -14\nsmallest\nhas -5\nhas -7\nadd 9\nadd -13\nremove -6\nhas 15\nadd -8\nhas -8\nhas 1\nremove -15\nadd 19\nremove -7\nhas -6\nhas 6\nadd -4\nremove -6\nadd -17\nadd 17\nadd -6\nremove 6\nremove 9\nsmallest\nremove -4\nremove 7\nhas 4\nadd -1\nadd 0\nsmallest\nhas 17\nhas -1\nsmallest\nsmallest\nsmallest\nhas 7\nhas -12\nhas -10\nadd 7\nremove -12\nhas -3\nhas -2\nadd -9\nhas -4\nhas -4\nremove 8\nadd 11\nhas -9\nhas -15\nremove -6\nremove 20\nhas -18\nadd -2\nhas 7\nadd -8\nadd -7\nsmallest\nremove 14\nadd -5\nhas -3\nadd 8\nadd -3\nhas -19\nremove 5\nadd 14\nadd -3\nhas -12\nsmallest\nadd 5\nadd 10\nsmallest\nadd 13\nhas 2\nhas 11\nremove -13\nhas 7\nremove -1\nremove 18\nhas 18\nadd -1\nadd 17\nadd 2\nremove -9\nadd 0\nadd -9\nsmallest\nremove -17\nsmallest\nadd 10\nadd 12\nadd -12\nhas 2\nadd 3\nremove -17\nhas 1\nhas -9\nsmallest\nhas 20\nremove -12\nhas 6\nhas 3\nadd 17\nhas -4\nadd -14\nremove -9\nadd 17\nadd -3\nremove 6\nremove 9\nhas -3\nadd -11\nhas -12\nadd 1\nhas -15\nremove 7\nadd -19\nhas 20\nhas -9\nadd -13\nadd 2\nadd -8\nadd 16\nadd 10\nremove 17\nsmallest\nadd 0\nsmallest\nadd -4\nsmallest\nsmallest\nremove -5\nhas 11\nadd -20\nhas 0\nadd -8\nremove -11\nhas -16\nremove -1\nremove -10\nhas -18\nadd -4\nsmallest\nremove 11\nadd 13\nadd 13\nadd -4\nadd 4\nsmallest\nadd 17\nsmallest\nsmallest\nremove -14\nadd 5\nhas 4\nsmallest\nadd 8\nremove 20\nremove 9\nremove 12\nremove 2\nhas 2\nadd 0\nsmallest\nremove -20\nadd 13\nadd -1\nremove -1\nadd -5\nadd 0\nadd -10\nremove 18\nhas -14\nadd 13\nsmallest\nadd 8\nhas 8\nadd 3\nadd 11\nadd 17\nremove -6\nremove 5\nadd 5\nremove 6\nsmallest\nadd 15\nsmallest\nremove 2\nsmallest\nhas 1\nsmallest\nsmallest\nadd -9\nhas -19\nremove -1\nsmallest\nadd -17\nsmallest\nremove 18\nadd -7\nremove 17\nhas 18\nsmallest\nsmallest\nsmallest\nhas 17\nremove -6\nadd 5\nhas 0\nsmallest\nhas -11\nhas -11\nadd 0\nremove 18\nadd -2\nsmallest\nadd 18\nhas 7\nadd -7\nhas -2\nremove 2\nadd -5\nremove 13\nadd 6\nhas 20\nadd 1\nhas -12\nhas 2\nhas -1\nhas 5\nhas -1\nremove -5\nhas 10\nremove 5\nhas -18\nadd -10\nadd 16\nhas -17\nsmallest\nadd 9\nadd 15\nhas 15\nremove -17\nremove 11\nremove -1\nremove 20\nhas 16\nhas -16\nsmallest\nadd 2\nadd 16\nsmallest\nadd -18\nremove -4\nadd -9\nremove -12\nhas 17\nadd -3\nremove -14\nhas -3\nadd -19\nremove 9\nsmallest\nremove 10\nadd 5\nhas 8\nadd -19\nadd -6\nsmallest\nhas -10\nremove -8\nadd -3\nsmallest\nadd -17\nhas -6\nadd 0\nhas -13\nremove 9\nsmallest\nremove 16\nadd 8\nhas -7\nremove -4\nremove 1\nremove -13\nhas 12\nhas -18\nremove -3\nhas 11\nadd 8\nadd 4\nremove -11\nremove -11\nadd -1\nremove 11\nadd 5\nremove -17\nadd -11\nsmallest\nadd -11\nhas 5\nadd 20\nadd 2\nsmallest\nremove 10\nadd -14\nremove -12\nsmallest\nsmallest\nadd -17\nadd 11\nadd 16\nsmallest\nhas -15\nsmallest\nadd 4\nsmallest\nremove -12\nadd 11\nhas -10\nremove 17\nadd 4\nremove 13\nadd -5\nadd -19\nhas 11\nadd -3\nsmallest\nadd 20\nadd 9\nsmallest\nremove -15\nadd -14\nhas 10\nadd -19\nadd -12\nremove 2\nhas -18\nadd 5\nadd 5\nremove 4\nadd 18\nadd -4\nhas 0\nadd 3\nhas -4\nadd -2\nremove -1\nadd -2\nhas 4\nadd -18\nsmallest\nadd 3\nsmallest\nhas 19\nhas -2\nadd 2\nhas -16\nsmallest\nsmallest\nhas 15\nremove 5\nhas -3\nadd 14\nadd 13\nadd 9\nremove 7\nremove -15\nremove 15\nsmallest\nadd -16\nadd 12\nadd -1\nsmallest\nsmallest\nsmallest\nsmallest\nremove -10\nremove 6\nadd -20\nremove 5\nsmallest\nremove 8\nhas -18\nadd 4\nhas 11\nhas -20\nadd 8\nhas -20\nhas 14\nadd -15\nhas 15\nsmallest\nremove -1\nsmallest\nhas -7\nadd 1\nhas 2\nsmallest\nadd -17\nhas -17\nadd 13\nadd -10\nadd 19\nadd -16\nremove 12\nhas -12\nhas 7\nadd -16\nsmallest\nadd 9\nadd 1\nremove 6\nadd -10\nhas -17\nsmallest\nadd 12\nsmallest\nadd 15\nadd -6\nadd 20\nremove 17\nhas 15\nhas -9\nsmallest\nremove -6\nremove -2\nadd -18\nremove -13\nsmallest\nsmallest\nadd -15\nadd 19\nadd 8\nhas -20\nadd 3\nremove -14\nadd -1\nadd -7\nremove -17\nhas -3\nremove 5\nadd -18\nhas -18\nadd -14\nhas -1\nadd -7\nadd 10\nsmallest\nadd -13\nsmallest\nremove 14\nadd -7\nadd 14\nadd 1\nadd 1\nadd -3\nremove -4\nsmallest\nhas 19\nhas 6\nremove 14\nhas 12\nadd 14\nremove 13\nhas 14\nadd -13\nremove 5\nremove -20\nadd 2\nremove -17\nremove 6\nadd -19\nadd -16\nadd 16\nadd 7\nadd 18\nadd 12\nhas 4\nhas -18\nsmallest\nremove 7\nhas 11\nadd 20\nadd -14\nadd 4\nadd -19\nremove 4\nhas 17\nadd -18\nadd -20\nremove 13\nhas -7\nremove -19\nhas 11\nremove -16\nhas -9\nremove -17\nhas 5\nadd -18\nremove -4\nsmallest\nremove -17\nhas -14\nremove 11\nhas 12\nadd -3\nremove 14\nremove 9\nhas -4\nremove 10\nremove -3\nsmallest\nhas 0\nhas 17\nremove -5\nremove -20\nadd 6\nadd -12\nadd -8\nremove -20\nremove 4\nadd 19\nhas -10\nsmallest\nadd 8\nadd 13\nremove 8\nadd 13\nadd -12\nremove -8\nremove -14\nsmallest\nadd -10\nsmallest\nhas 12\nhas -8\nhas -15\nremove -3\nadd -11\nadd -2\nhas 0\nremove -17\nremove 12\nhas -7\nremove 9\nadd 10\nremove -13\nadd 10\nsmallest\nadd 18\nhas 2\nhas 13\nremove 15\nhas -19\nadd -20\nadd 12\nadd -11\nhas 17\nremove 9\nremove 7\nsmallest\nremove -4\nadd -12\nsmallest\nadd -12\nadd 19\nsmallest\nhas 2\nadd 17\nhas -13\nsmallest\nsmallest\nremove -3\nadd 2\nadd 5\nremove 7\nadd 1\nsmallest\nadd 3\nremove -1\nadd -12\nhas -6\nadd 14\nremove 15\nhas 7\nsmallest\nhas 3\nadd 14\nremove 13\nremove 5\nremove 8\nremove 2\nremove 9\nremove 13\nadd 14\nsmallest\nadd 1\nhas 11\nsmallest\nhas 11\nsmallest\nhas 17\nadd -2\nadd 14\nadd -18\nsmallest\nadd -11\nremove 4\nadd -11\nhas 12\nadd -16\nsmallest\nhas 8\nhas 1\nremove 12\nremove 19\nsmallest\nremove 11\nsmallest\nadd 9\nadd 11\nsmallest\nadd -20\nhas 19\nremove 15\nhas -20\nhas 4\nremove 3\nadd -1\nadd 5\nremove 6\nadd 17\nadd 17\nsmallest\nsmallest\nremove -2\nadd 5\nsmallest\nhas -6\nsmallest\nadd 8\nsmallest\nremove -12\nhas -17\nsmallest\nsmallest\nadd 13\nadd -20\nremove 1\nhas 0\nremove 18\nhas 18\nsmallest\nremove 19\nsmallest\nsmallest\nadd 17\nadd -19\nadd -8\nhas 9\nadd -10\nsmallest\nhas -5\nhas 15\nadd 6\nremove 13\nhas -2\nremove -16\nadd 18\nremove 7\nadd 8\nadd 20\nadd -4\nsmallest\nhas -1\nsmallest\nremove -19\nhas -11\nsmallest\nadd -8\nremove -13\nadd 20\nhas -5\nsmallest\nhas 16\nadd -10\nremove 16\nsmallest\nadd 18\nremove 13\nsmallest\nadd -17\nremove 1\nadd -20\nhas 3\nadd -2\nremove 15\nadd 12\nremove 10\nhas -6\nsmallest\nremove 3\nadd -12\nadd 10\nhas 12\nadd 18\nremove -18\nsmallest\nadd -1\nremove -15\nadd -8\nremove 6\nadd 4\nsmallest\nadd 15\nadd 20\nadd 0\nremove 13\nadd 15\nremove 5\nhas -14\nadd 16\nremove -1\nremove -4\nadd 6\nremove -15\nhas -3\nremove -6\nhas 6\nremove 13\nremove -12\nremove 16\nhas -12\nadd -18\nsmallest\nsmallest\nhas -6\nhas -2\nhas 2\nsmallest\nhas 12\nadd 13\nremove -7\nremove 9\nadd 2\nadd -4\nadd -2\nsmallest\nadd -9\nhas -14\nhas -16\nadd 9\nadd 12\nsmallest\nremove -20\nremove 16\nadd 6\nadd -18\nadd -8\nsmallest\nremove 16\nremove -19\nhas -7\nremove -9\nhas 20\nremove -15\nadd -16\nadd -15\nadd -4\nremove -8\nhas 9\nadd -12\nsmallest\nhas 1\nadd 10\nremove 10\nremove 2\nremove -8\nhas -4\nadd 9\nremove -19\nadd -6\nsmallest\nadd 20\nremove 12\nhas 20\nremove -9\nadd -10\nadd 9\nadd -9\nhas -12\nremove 16\nadd -1\nsmallest\nadd 18\nadd 6\nadd 5\nadd 17\nadd -17\nsmallest\nhas 16\nremove 7\nadd -17\nadd -3\nadd -3\nhas 6\nremove 9\nadd 20\nadd 3\nremove 1\nsmallest\nadd -7\nadd 4\nsmallest\nremove -6\nremove -19\nsmallest\nremove -18\nadd 14\nsmallest\nhas 9\nadd -3\nhas -14\nadd 19\nadd -8\nhas -7\nadd 15\nadd 7\nhas -14\nremove 9\nsmallest\nadd 8\nadd 8\nremove -11\nadd 17\nadd -13\nadd -16\nsmallest\nadd 17\nhas -7\nremove 20\nremove 8\nremove -6\nremove -6\nadd -16\nadd -9\nsmallest\nsmallest\nremove -9\nremove 16\nhas 12\nremove -4\nremove 7\nhas -10\nsmallest\nremove 1\nhas 15\nremove -5\nremove 9\nhas 15\nremove -11\nadd -1\nhas -6\nremove -8\nadd -5\nremove -19\nhas 7\nremove 4\nremove -16\nremove -20\nhas -14\nremove -20\nadd -19\nadd 1\nhas -5\nadd 20\nremove 2\nhas -7\nadd -10\nremove -3\nhas 4\nsmallest\nsmallest\nremove -8\nremove -9\nremove -15\nadd 4\nsmallest\nadd -11\nhas 4\nhas 0\nremove -6\nadd 0\nhas -5\nadd -9\nhas -14\nadd 16\nadd -14\nadd -20\nremove -3\nadd 2\nsmallest\nadd 18\nhas 17\nhas 14\nadd -2\nhas 19\nadd 6\nadd 16\nadd -18\nadd -19\nadd 0\nadd -8\nadd -14\nadd -18\nhas 0\nhas -3\nremove 19\nadd -4\nadd -9\nhas -3\nsmallest\nremove -19\nadd -7\nremove -8\nadd 11\nremove -15\nsmallest\nhas 17\nhas 14\nhas 8\nsmallest\nhas 12\nhas -3\nadd -8\nadd 14\nadd 9\nadd -15\nhas 3\nremove 13\nhas -17\nhas 2\nremove 18\nsmallest\nremove 2\nadd -11\nhas 15\nadd 14\nhas 14\nhas 13\nhas -17\nadd -9\nremove -11\nadd -10\nadd -4\nadd -9\nadd 2\nadd -15\nadd -3\nadd 13\nadd 7\nhas -10\nadd -14\nhas -20\nadd 7\nadd -5\nremove -2\nremove -15\nsmallest\nremove -13\nhas -15\nhas 8\nhas -5\nadd -5\nsmallest\nsmallest\nadd -3\nhas -3\nremove -2\nremove 7\nsmallest\nremove 18\nhas 2\nadd -6\nadd -18\nadd -4\nsmallest\nsmallest\nremove 1\nadd 1\nremove -15\nadd -8\nremove 18\nremove -16\nadd -2\nremove 6\nadd 18\nremove 7\nhas 12\nadd -3\nadd -11\nremove -20\nhas -20\nremove -12\nremove -10\nadd -18\nhas 17\nremove 20\nsmallest\nremove -16\nadd 9\nadd -19\nadd 20\nsmallest\nadd 14\nadd -4\nadd 18\nremove -1\nremove 0\nadd -9\nadd 5\nadd -13\nadd 3\nsmallest\nsmallest\nadd 14\nremove 7\nhas -16\nadd -20\nadd 2\nremove 12\nremove -1\nhas -19\nsmallest\nremove 9\nremove 20\nadd -10\nsmallest\nremove 20\nsmallest\nadd -10\nadd -15\nadd 11\nadd -9\nadd -17\nsmallest\nremove 0\nadd -9\nadd -2\nhas 12\nremove -9\nadd -13\nsmallest\nadd 17\nadd -6\nadd 3\nremove 16\nadd 2\nadd 9\nadd -15\nadd -17\nadd -13\nadd -1\nadd 0\nsmallest\nadd -11\nadd -13\nsmallest\nhas 1\nadd -4\nadd 8\nremove -1\nhas 14\nadd 9\nadd -20\nremove 0\nadd 3\nadd -13\nadd -3\nadd -18\nremove 5\nhas 0\nhas -13\nadd -7\nadd -4\nsmallest\nhas 5\nremove -16\nremove 3\nadd 11\nremove -15\nhas 0\nremove 9\nadd -13\nadd -5\nadd -12\nsmallest\nhas -5\nadd -16\nremove 12\nsmallest\nadd -2\nhas 15\nsmallest\nhas 1\nadd -1\nadd -4\nhas 11\nadd -16\nsmallest\nsmallest\nsmallest\nhas 17\nremove 5\nsmallest\nadd 13\nremove 2\nadd -15\nadd 20\nremove 1\nadd 3\nremove 17\nadd 12\nremove 16\nhas -14\nsmallest\nadd -8\nadd 17\nremove -14\nremove 12\nremove -15\nremove 15\nhas -4\nsmallest\nadd -20\nhas 12\nremove 14\nadd 7\nremove -15\nhas 14\nsmallest\nadd 18\nhas 9\nremove -14\nadd 15\nhas -12\nremove -11\nadd 14\nadd -18\nadd 17\nhas -16\nadd -8\nremove -7\nremove 12\nadd 9\nadd -10\nadd -3\nhas 0\nadd -19\nadd 9\nhas 6\nsmallest\nhas -4\nhas -19\nhas -8\nhas -4\nremove 10\nhas 0\nhas -7\nadd -18\nadd -14\nadd -5\nremove 8\nadd -7\nadd -1\nhas 5\nremove -16\nhas 9\nadd -6\nremove -16\nhas 8\nhas 5\nadd -7\nadd -13\nhas -17\nremove 2\nremove 0\nadd 8\nsmallest\nhas -7\nhas 17\nremove 6\nhas 8\nhas -18\nadd -1\nhas 1\nhas -5\nremove -1\nsmallest\nsmallest\nadd 19\nadd 2\nhas -20\nhas -20\nhas -11\nsmallest\nadd 18\nhas -17\nsmallest\nremove 2\n",
+          "expected": "NO\nEMPTY\nEMPTY\nNO\nNO\n-20\n-20\n-20\n-20\nNO\n-20\n-20\nYES\nNO\nNO\nNO\nNO\n-20\n-20\nYES\nYES\nNO\nNO\n-20\n-20\n-20\n-20\n-20\nNO\nYES\n-20\nNO\nNO\nYES\nNO\n-20\nNO\nYES\nYES\n-20\nNO\nYES\n-20\nNO\nNO\nNO\nNO\nNO\nNO\nYES\nYES\n-20\n-20\n-20\n-20\n-20\n-20\nYES\nYES\nYES\nNO\nYES\n-20\nYES\nYES\nYES\n-20\n-20\nYES\nYES\nYES\n-20\nYES\nNO\nYES\nYES\n-20\nYES\n-20\nYES\n-20\n-20\n-20\n-20\n-20\n-20\nYES\nYES\nNO\nYES\n-20\nYES\n-20\n-20\nYES\nYES\n-20\nYES\nYES\n-20\n-20\nYES\nYES\n-20\n-20\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\n-20\n-20\n-20\nYES\n-20\nYES\nYES\nYES\n-20\n-20\nNO\nYES\n-20\nNO\n-20\nYES\nYES\n-20\n-20\nYES\nYES\n-20\nYES\nYES\n-20\nYES\n-20\nYES\n-20\nYES\nYES\nYES\n-20\nYES\nYES\nYES\nYES\nYES\nYES\nYES\n-20\n-20\n-20\n-20\nYES\n-20\n-20\nYES\n-20\nYES\nYES\n-20\nYES\n-20\n-20\n-20\n-20\n-20\nNO\n-20\nYES\nYES\n-20\nYES\nYES\nYES\n-20\n-20\nYES\nYES\nYES\nNO\nYES\nYES\n-20\n-20\nYES\n-20\n-20\nYES\nYES\nNO\nYES\nYES\n-20\n-20\nYES\nYES\nNO\nYES\n-20\n-20\n-20\n-20\n-20\nYES\nYES\n-20\nYES\n-20\nYES\n-20\n-20\nYES\n-20\n-20\nYES\n-20\nYES\n-20\nYES\n-20\n-20\nYES\n-20\nYES\nYES\nYES\n-20\n-20\n-20\n-20\nYES\n-20\n-20\n-20\nYES\n-20\nYES\nYES\nYES\n-20\nNO\nYES\nYES\nYES\n-20\nYES\n-20\n-20\n-20\nYES\nYES\nYES\n-20\nYES\nYES\nYES\n-20\n-20\n-20\nNO\nYES\n-20\nYES\n-20\n-20\n-20\n-20\n-20\nYES\n-20\nYES\n-20\nYES\n-20\n-20\nYES\n-20\nYES\n-20\n-20\nYES\n-20\nYES\n-20\n-20\n-20\nYES\nYES\nYES\nYES\n-20\n-20\nYES\n-20\nYES\n-20\nYES\nYES\nYES\n-20\n-20\n-20\n-20\n-20\n-20\n-20\n-20\n-20\n-20\nYES\n-20\n-20\n-20\n-20\n-20\nYES\n-20\nYES\n-20\n-20\nYES\nYES\nYES\n-20\nYES\n-20\n-20\n-20\nYES\nNO\nYES\nYES\n-20\nYES\n-20\n-20\nYES\nYES\nYES\nYES\n-20\nYES\nYES\nYES\nYES\n-20\n-20\nYES\nYES\n-20\nYES\nYES\nYES\n-20\nYES\nYES\nYES\nYES\n-20\nYES\n-20\n-20\n-20\n-20\n-20\n-20\nYES\n-20\nYES\nYES\n-20\nYES\nYES\nYES\nYES\n-20\n-20\nYES\nYES\n-20\nYES\n-20\n-20\nYES\nYES\nYES\nYES\nYES\n-20\n-20\n-20\nYES\n-20\n-20\n-20\nYES\n-20\nYES\n-20\nYES\n-20\n-20\n-20\n-20\nYES\nYES\n-20\n-20\n-20\nYES\nYES\nYES\n-20\nYES\n-20\n-20\n-20\n-20\n-20\nYES\nYES\nYES\n-20\nYES\n-20\n-20\n-20\nYES\n-20\nYES\nYES\n-20\nYES\nYES\n-20\nYES\nYES\n-20\nYES\n-20\n-20\nYES\n-20\nYES\nYES\n-20\n-20\nYES\n-20\nYES\n-20\nYES\nYES\nYES\n-20\nYES\n-20\nYES\nYES\n-20\nYES\n-20\nYES\n-20\nYES\n-20\nYES\n-20\nYES\n-20\nYES\n-20\n-20\nYES\nYES\n-20\nYES\nYES\nYES\nYES\nYES\n-20\n-20\n-20\nYES\nYES\n-20\n-20\n-20\n-20\nYES\nYES\nYES\nYES\n-20\n-20\nYES\nYES\nYES\n-20\nYES\n-20\nYES\nYES\n-20\n-20\n-20\nYES\n-20\nYES\n-20\n-20\nYES\n-20\n-20\nYES\nYES\n-20\nYES\n-20\nYES\nYES\n-20\n-20\n-20\nYES\nYES\nYES\n-20\n-20\n-20\nYES\n-20\nYES\nYES\nYES\nYES\nYES\nYES\nYES\n-20\nYES\n-20\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\n-20\n-20\nYES\n-20\n-20\n-20\nYES\n-20\n-20\n-20\nYES\nYES\n-20\n-20\nYES\n-20\nYES\nYES\nYES\nYES\nYES\n-20\n-20\n-20\n-20\nYES\n-20\n-20\nYES\nYES\nYES\nYES\n-20\nYES\n-20\n-20\nYES\nYES\nYES\nYES\n-20\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\n-20\nYES\nYES\nYES\n-20\nYES\nYES\n-20\nYES\n-20\nYES\n-20\nYES\n-20\n-20\nYES\nYES\n-20\n-20\n-20\nYES\nYES\nYES\n-20\n-20\n-20\n-20\n-20\nYES\n-20\nYES\nYES\n-20\nYES\nYES\n-20\n-20\n-20\n-20\nYES\nYES\nYES\n-20\nYES\n-20\n-20\n-20\nYES\nYES\nYES\nYES\nYES\nYES\nYES\n-20\nYES\n-20\nYES\nYES\n-20\n-20\n-20\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\n-20\nYES\nYES\nYES\n-20\n-20\nYES\nYES\nYES\nYES\n-20\n-20\nYES\nYES\nYES\n-20\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\n-20\n-20\n-20\n-20\nYES\nYES\nYES\nYES\n-20\n-20\n-20\n-20\nYES\n-20\nYES\n-20\nYES\n-20\nYES\n-20\n-20\n-20\nYES\n-20\n-20\nYES\n-20\n-20\nYES\n-20\n-20\n-20\nYES\nYES\n-20\nYES\nYES\n-20\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\n-20\nYES\nYES\nYES\n-20\n-20\nYES\nYES\n-20\nYES\n-20\nYES\n-20\nYES\nYES\n-20\nYES\nYES\nYES\nYES\n-20\nYES\n-20\n-20\n-20\n-20\nYES\n-20\n-20\nYES\nYES\n-20\n-20\nYES\nYES\nYES\nYES\nYES\n-20\n-20\nYES\nYES\nYES\n-20\n-20\nYES\nYES\n-20\n-20\n-20\n-20\n-20\n-20\nYES\nYES\nYES\nYES\nYES\nYES\n-20\n-20\nYES\nYES\n-20\nYES\nYES\nYES\n-20\nYES\n-20\n-20\nYES\nYES\n-20\n-20\n-20\nYES\nYES\nYES\nYES\n-20\n-20\n-20\nYES\nYES\nYES\nYES\nYES\nYES\n-20\nYES\nYES\nYES\nYES\nYES\nYES\n-20\nYES\nYES\nYES\n-20\nYES\nYES\nYES\n-20\n-20\n-20\nYES\nYES\nYES\nYES\nYES\n-20\nYES\nYES\nYES\nYES\n-20\n-20\n-20\nYES\nYES\n-20\n-20\n-20\nYES\nYES\n-20\nYES\n-20\nYES\n-20\nYES\n-20\nYES\n-20\nYES\n-20\nYES\nYES\n-20\n-20\n-20\nYES\nYES\nYES\n-20\n-20\n-20\nYES\n-20\n-20\nYES\n-20\n-20\nYES\nYES\n-20\n-20\n-20\nYES\n-20\nYES\nYES\nYES\n-20\nYES\n-20\nYES\n-20\nYES\n-20\nYES\n-20\n-20\nYES\nYES\n-20\nYES\n-20\n-20\nYES\nYES\nYES\nYES\n-20\n-20\nYES\nYES\nYES\n-20\nYES\n-20\nYES\nYES\n-20\n-20\nYES\nYES\nYES\n-20\nYES\nYES\n-20\nYES\nYES\n-20\n-20\nYES\nYES\n-20\n-20\n-20\n-20\nYES\nYES\nYES\nYES\n-20\n-20\nYES\n-20\n-20\nYES\nYES\n-20\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\n-20\n-20\n-20\nYES\nYES\nYES\nYES\n-20\nYES\nYES\nYES\nYES\nYES\nYES\n-20\n-20\nYES\nYES\nYES\n-20\nYES\nYES\nYES\nYES\nYES\n-20\nYES\nYES\nYES\nYES\nYES\nYES\n-20\nYES\nYES\nYES\n-20\n-20\nYES\n-20\nYES\n-20\n-20\nYES\nYES\nYES\n-20\n-20\n-20\n-20\nYES\nYES\n-20\n-20\n-20\n-20\nYES\n-20\n-20\n-20\nYES\nYES\nYES\nYES\n-20\nYES\nYES\n-20\nYES\n-20\nYES\n-20\nYES\nYES\n-20\n-20\n-20\nYES\n-20\nYES\n-20\nYES\n-20\nYES\nYES\n-20\nYES\nYES\nYES\nYES\nYES\n-20\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\nYES\n-20\nYES\nYES\nYES\nYES\nYES\nYES\n-20\n-20\nYES\nYES\nYES\n-20\nYES\n-20\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-4",
+          "input": "2005\nadd 1000000000\nadd 999999999\nadd 999999998\nadd 999999997\nadd 999999996\nadd 999999995\nadd 999999994\nadd 999999993\nadd 999999992\nadd 999999991\nadd 999999990\nadd 999999989\nadd 999999988\nadd 999999987\nadd 999999986\nadd 999999985\nadd 999999984\nadd 999999983\nadd 999999982\nadd 999999981\nadd 999999980\nadd 999999979\nadd 999999978\nadd 999999977\nadd 999999976\nadd 999999975\nadd 999999974\nadd 999999973\nadd 999999972\nadd 999999971\nadd 999999970\nadd 999999969\nadd 999999968\nadd 999999967\nadd 999999966\nadd 999999965\nadd 999999964\nadd 999999963\nadd 999999962\nadd 999999961\nadd 999999960\nadd 999999959\nadd 999999958\nadd 999999957\nadd 999999956\nadd 999999955\nadd 999999954\nadd 999999953\nadd 999999952\nadd 999999951\nadd 999999950\nadd 999999949\nadd 999999948\nadd 999999947\nadd 999999946\nadd 999999945\nadd 999999944\nadd 999999943\nadd 999999942\nadd 999999941\nadd 999999940\nadd 999999939\nadd 999999938\nadd 999999937\nadd 999999936\nadd 999999935\nadd 999999934\nadd 999999933\nadd 999999932\nadd 999999931\nadd 999999930\nadd 999999929\nadd 999999928\nadd 999999927\nadd 999999926\nadd 999999925\nadd 999999924\nadd 999999923\nadd 999999922\nadd 999999921\nadd 999999920\nadd 999999919\nadd 999999918\nadd 999999917\nadd 999999916\nadd 999999915\nadd 999999914\nadd 999999913\nadd 999999912\nadd 999999911\nadd 999999910\nadd 999999909\nadd 999999908\nadd 999999907\nadd 999999906\nadd 999999905\nadd 999999904\nadd 999999903\nadd 999999902\nadd 999999901\nadd 999999900\nadd 999999899\nadd 999999898\nadd 999999897\nadd 999999896\nadd 999999895\nadd 999999894\nadd 999999893\nadd 999999892\nadd 999999891\nadd 999999890\nadd 999999889\nadd 999999888\nadd 999999887\nadd 999999886\nadd 999999885\nadd 999999884\nadd 999999883\nadd 999999882\nadd 999999881\nadd 999999880\nadd 999999879\nadd 999999878\nadd 999999877\nadd 999999876\nadd 999999875\nadd 999999874\nadd 999999873\nadd 999999872\nadd 999999871\nadd 999999870\nadd 999999869\nadd 999999868\nadd 999999867\nadd 999999866\nadd 999999865\nadd 999999864\nadd 999999863\nadd 999999862\nadd 999999861\nadd 999999860\nadd 999999859\nadd 999999858\nadd 999999857\nadd 999999856\nadd 999999855\nadd 999999854\nadd 999999853\nadd 999999852\nadd 999999851\nadd 999999850\nadd 999999849\nadd 999999848\nadd 999999847\nadd 999999846\nadd 999999845\nadd 999999844\nadd 999999843\nadd 999999842\nadd 999999841\nadd 999999840\nadd 999999839\nadd 999999838\nadd 999999837\nadd 999999836\nadd 999999835\nadd 999999834\nadd 999999833\nadd 999999832\nadd 999999831\nadd 999999830\nadd 999999829\nadd 999999828\nadd 999999827\nadd 999999826\nadd 999999825\nadd 999999824\nadd 999999823\nadd 999999822\nadd 999999821\nadd 999999820\nadd 999999819\nadd 999999818\nadd 999999817\nadd 999999816\nadd 999999815\nadd 999999814\nadd 999999813\nadd 999999812\nadd 999999811\nadd 999999810\nadd 999999809\nadd 999999808\nadd 999999807\nadd 999999806\nadd 999999805\nadd 999999804\nadd 999999803\nadd 999999802\nadd 999999801\nadd 999999800\nadd 999999799\nadd 999999798\nadd 999999797\nadd 999999796\nadd 999999795\nadd 999999794\nadd 999999793\nadd 999999792\nadd 999999791\nadd 999999790\nadd 999999789\nadd 999999788\nadd 999999787\nadd 999999786\nadd 999999785\nadd 999999784\nadd 999999783\nadd 999999782\nadd 999999781\nadd 999999780\nadd 999999779\nadd 999999778\nadd 999999777\nadd 999999776\nadd 999999775\nadd 999999774\nadd 999999773\nadd 999999772\nadd 999999771\nadd 999999770\nadd 999999769\nadd 999999768\nadd 999999767\nadd 999999766\nadd 999999765\nadd 999999764\nadd 999999763\nadd 999999762\nadd 999999761\nadd 999999760\nadd 999999759\nadd 999999758\nadd 999999757\nadd 999999756\nadd 999999755\nadd 999999754\nadd 999999753\nadd 999999752\nadd 999999751\nadd 999999750\nadd 999999749\nadd 999999748\nadd 999999747\nadd 999999746\nadd 999999745\nadd 999999744\nadd 999999743\nadd 999999742\nadd 999999741\nadd 999999740\nadd 999999739\nadd 999999738\nadd 999999737\nadd 999999736\nadd 999999735\nadd 999999734\nadd 999999733\nadd 999999732\nadd 999999731\nadd 999999730\nadd 999999729\nadd 999999728\nadd 999999727\nadd 999999726\nadd 999999725\nadd 999999724\nadd 999999723\nadd 999999722\nadd 999999721\nadd 999999720\nadd 999999719\nadd 999999718\nadd 999999717\nadd 999999716\nadd 999999715\nadd 999999714\nadd 999999713\nadd 999999712\nadd 999999711\nadd 999999710\nadd 999999709\nadd 999999708\nadd 999999707\nadd 999999706\nadd 999999705\nadd 999999704\nadd 999999703\nadd 999999702\nadd 999999701\nadd 999999700\nadd 999999699\nadd 999999698\nadd 999999697\nadd 999999696\nadd 999999695\nadd 999999694\nadd 999999693\nadd 999999692\nadd 999999691\nadd 999999690\nadd 999999689\nadd 999999688\nadd 999999687\nadd 999999686\nadd 999999685\nadd 999999684\nadd 999999683\nadd 999999682\nadd 999999681\nadd 999999680\nadd 999999679\nadd 999999678\nadd 999999677\nadd 999999676\nadd 999999675\nadd 999999674\nadd 999999673\nadd 999999672\nadd 999999671\nadd 999999670\nadd 999999669\nadd 999999668\nadd 999999667\nadd 999999666\nadd 999999665\nadd 999999664\nadd 999999663\nadd 999999662\nadd 999999661\nadd 999999660\nadd 999999659\nadd 999999658\nadd 999999657\nadd 999999656\nadd 999999655\nadd 999999654\nadd 999999653\nadd 999999652\nadd 999999651\nadd 999999650\nadd 999999649\nadd 999999648\nadd 999999647\nadd 999999646\nadd 999999645\nadd 999999644\nadd 999999643\nadd 999999642\nadd 999999641\nadd 999999640\nadd 999999639\nadd 999999638\nadd 999999637\nadd 999999636\nadd 999999635\nadd 999999634\nadd 999999633\nadd 999999632\nadd 999999631\nadd 999999630\nadd 999999629\nadd 999999628\nadd 999999627\nadd 999999626\nadd 999999625\nadd 999999624\nadd 999999623\nadd 999999622\nadd 999999621\nadd 999999620\nadd 999999619\nadd 999999618\nadd 999999617\nadd 999999616\nadd 999999615\nadd 999999614\nadd 999999613\nadd 999999612\nadd 999999611\nadd 999999610\nadd 999999609\nadd 999999608\nadd 999999607\nadd 999999606\nadd 999999605\nadd 999999604\nadd 999999603\nadd 999999602\nadd 999999601\nadd 999999600\nadd 999999599\nadd 999999598\nadd 999999597\nadd 999999596\nadd 999999595\nadd 999999594\nadd 999999593\nadd 999999592\nadd 999999591\nadd 999999590\nadd 999999589\nadd 999999588\nadd 999999587\nadd 999999586\nadd 999999585\nadd 999999584\nadd 999999583\nadd 999999582\nadd 999999581\nadd 999999580\nadd 999999579\nadd 999999578\nadd 999999577\nadd 999999576\nadd 999999575\nadd 999999574\nadd 999999573\nadd 999999572\nadd 999999571\nadd 999999570\nadd 999999569\nadd 999999568\nadd 999999567\nadd 999999566\nadd 999999565\nadd 999999564\nadd 999999563\nadd 999999562\nadd 999999561\nadd 999999560\nadd 999999559\nadd 999999558\nadd 999999557\nadd 999999556\nadd 999999555\nadd 999999554\nadd 999999553\nadd 999999552\nadd 999999551\nadd 999999550\nadd 999999549\nadd 999999548\nadd 999999547\nadd 999999546\nadd 999999545\nadd 999999544\nadd 999999543\nadd 999999542\nadd 999999541\nadd 999999540\nadd 999999539\nadd 999999538\nadd 999999537\nadd 999999536\nadd 999999535\nadd 999999534\nadd 999999533\nadd 999999532\nadd 999999531\nadd 999999530\nadd 999999529\nadd 999999528\nadd 999999527\nadd 999999526\nadd 999999525\nadd 999999524\nadd 999999523\nadd 999999522\nadd 999999521\nadd 999999520\nadd 999999519\nadd 999999518\nadd 999999517\nadd 999999516\nadd 999999515\nadd 999999514\nadd 999999513\nadd 999999512\nadd 999999511\nadd 999999510\nadd 999999509\nadd 999999508\nadd 999999507\nadd 999999506\nadd 999999505\nadd 999999504\nadd 999999503\nadd 999999502\nadd 999999501\nadd 999999500\nadd 999999499\nadd 999999498\nadd 999999497\nadd 999999496\nadd 999999495\nadd 999999494\nadd 999999493\nadd 999999492\nadd 999999491\nadd 999999490\nadd 999999489\nadd 999999488\nadd 999999487\nadd 999999486\nadd 999999485\nadd 999999484\nadd 999999483\nadd 999999482\nadd 999999481\nadd 999999480\nadd 999999479\nadd 999999478\nadd 999999477\nadd 999999476\nadd 999999475\nadd 999999474\nadd 999999473\nadd 999999472\nadd 999999471\nadd 999999470\nadd 999999469\nadd 999999468\nadd 999999467\nadd 999999466\nadd 999999465\nadd 999999464\nadd 999999463\nadd 999999462\nadd 999999461\nadd 999999460\nadd 999999459\nadd 999999458\nadd 999999457\nadd 999999456\nadd 999999455\nadd 999999454\nadd 999999453\nadd 999999452\nadd 999999451\nadd 999999450\nadd 999999449\nadd 999999448\nadd 999999447\nadd 999999446\nadd 999999445\nadd 999999444\nadd 999999443\nadd 999999442\nadd 999999441\nadd 999999440\nadd 999999439\nadd 999999438\nadd 999999437\nadd 999999436\nadd 999999435\nadd 999999434\nadd 999999433\nadd 999999432\nadd 999999431\nadd 999999430\nadd 999999429\nadd 999999428\nadd 999999427\nadd 999999426\nadd 999999425\nadd 999999424\nadd 999999423\nadd 999999422\nadd 999999421\nadd 999999420\nadd 999999419\nadd 999999418\nadd 999999417\nadd 999999416\nadd 999999415\nadd 999999414\nadd 999999413\nadd 999999412\nadd 999999411\nadd 999999410\nadd 999999409\nadd 999999408\nadd 999999407\nadd 999999406\nadd 999999405\nadd 999999404\nadd 999999403\nadd 999999402\nadd 999999401\nadd 999999400\nadd 999999399\nadd 999999398\nadd 999999397\nadd 999999396\nadd 999999395\nadd 999999394\nadd 999999393\nadd 999999392\nadd 999999391\nadd 999999390\nadd 999999389\nadd 999999388\nadd 999999387\nadd 999999386\nadd 999999385\nadd 999999384\nadd 999999383\nadd 999999382\nadd 999999381\nadd 999999380\nadd 999999379\nadd 999999378\nadd 999999377\nadd 999999376\nadd 999999375\nadd 999999374\nadd 999999373\nadd 999999372\nadd 999999371\nadd 999999370\nadd 999999369\nadd 999999368\nadd 999999367\nadd 999999366\nadd 999999365\nadd 999999364\nadd 999999363\nadd 999999362\nadd 999999361\nadd 999999360\nadd 999999359\nadd 999999358\nadd 999999357\nadd 999999356\nadd 999999355\nadd 999999354\nadd 999999353\nadd 999999352\nadd 999999351\nadd 999999350\nadd 999999349\nadd 999999348\nadd 999999347\nadd 999999346\nadd 999999345\nadd 999999344\nadd 999999343\nadd 999999342\nadd 999999341\nadd 999999340\nadd 999999339\nadd 999999338\nadd 999999337\nadd 999999336\nadd 999999335\nadd 999999334\nadd 999999333\nadd 999999332\nadd 999999331\nadd 999999330\nadd 999999329\nadd 999999328\nadd 999999327\nadd 999999326\nadd 999999325\nadd 999999324\nadd 999999323\nadd 999999322\nadd 999999321\nadd 999999320\nadd 999999319\nadd 999999318\nadd 999999317\nadd 999999316\nadd 999999315\nadd 999999314\nadd 999999313\nadd 999999312\nadd 999999311\nadd 999999310\nadd 999999309\nadd 999999308\nadd 999999307\nadd 999999306\nadd 999999305\nadd 999999304\nadd 999999303\nadd 999999302\nadd 999999301\nadd 999999300\nadd 999999299\nadd 999999298\nadd 999999297\nadd 999999296\nadd 999999295\nadd 999999294\nadd 999999293\nadd 999999292\nadd 999999291\nadd 999999290\nadd 999999289\nadd 999999288\nadd 999999287\nadd 999999286\nadd 999999285\nadd 999999284\nadd 999999283\nadd 999999282\nadd 999999281\nadd 999999280\nadd 999999279\nadd 999999278\nadd 999999277\nadd 999999276\nadd 999999275\nadd 999999274\nadd 999999273\nadd 999999272\nadd 999999271\nadd 999999270\nadd 999999269\nadd 999999268\nadd 999999267\nadd 999999266\nadd 999999265\nadd 999999264\nadd 999999263\nadd 999999262\nadd 999999261\nadd 999999260\nadd 999999259\nadd 999999258\nadd 999999257\nadd 999999256\nadd 999999255\nadd 999999254\nadd 999999253\nadd 999999252\nadd 999999251\nadd 999999250\nadd 999999249\nadd 999999248\nadd 999999247\nadd 999999246\nadd 999999245\nadd 999999244\nadd 999999243\nadd 999999242\nadd 999999241\nadd 999999240\nadd 999999239\nadd 999999238\nadd 999999237\nadd 999999236\nadd 999999235\nadd 999999234\nadd 999999233\nadd 999999232\nadd 999999231\nadd 999999230\nadd 999999229\nadd 999999228\nadd 999999227\nadd 999999226\nadd 999999225\nadd 999999224\nadd 999999223\nadd 999999222\nadd 999999221\nadd 999999220\nadd 999999219\nadd 999999218\nadd 999999217\nadd 999999216\nadd 999999215\nadd 999999214\nadd 999999213\nadd 999999212\nadd 999999211\nadd 999999210\nadd 999999209\nadd 999999208\nadd 999999207\nadd 999999206\nadd 999999205\nadd 999999204\nadd 999999203\nadd 999999202\nadd 999999201\nadd 999999200\nadd 999999199\nadd 999999198\nadd 999999197\nadd 999999196\nadd 999999195\nadd 999999194\nadd 999999193\nadd 999999192\nadd 999999191\nadd 999999190\nadd 999999189\nadd 999999188\nadd 999999187\nadd 999999186\nadd 999999185\nadd 999999184\nadd 999999183\nadd 999999182\nadd 999999181\nadd 999999180\nadd 999999179\nadd 999999178\nadd 999999177\nadd 999999176\nadd 999999175\nadd 999999174\nadd 999999173\nadd 999999172\nadd 999999171\nadd 999999170\nadd 999999169\nadd 999999168\nadd 999999167\nadd 999999166\nadd 999999165\nadd 999999164\nadd 999999163\nadd 999999162\nadd 999999161\nadd 999999160\nadd 999999159\nadd 999999158\nadd 999999157\nadd 999999156\nadd 999999155\nadd 999999154\nadd 999999153\nadd 999999152\nadd 999999151\nadd 999999150\nadd 999999149\nadd 999999148\nadd 999999147\nadd 999999146\nadd 999999145\nadd 999999144\nadd 999999143\nadd 999999142\nadd 999999141\nadd 999999140\nadd 999999139\nadd 999999138\nadd 999999137\nadd 999999136\nadd 999999135\nadd 999999134\nadd 999999133\nadd 999999132\nadd 999999131\nadd 999999130\nadd 999999129\nadd 999999128\nadd 999999127\nadd 999999126\nadd 999999125\nadd 999999124\nadd 999999123\nadd 999999122\nadd 999999121\nadd 999999120\nadd 999999119\nadd 999999118\nadd 999999117\nadd 999999116\nadd 999999115\nadd 999999114\nadd 999999113\nadd 999999112\nadd 999999111\nadd 999999110\nadd 999999109\nadd 999999108\nadd 999999107\nadd 999999106\nadd 999999105\nadd 999999104\nadd 999999103\nadd 999999102\nadd 999999101\nadd 999999100\nadd 999999099\nadd 999999098\nadd 999999097\nadd 999999096\nadd 999999095\nadd 999999094\nadd 999999093\nadd 999999092\nadd 999999091\nadd 999999090\nadd 999999089\nadd 999999088\nadd 999999087\nadd 999999086\nadd 999999085\nadd 999999084\nadd 999999083\nadd 999999082\nadd 999999081\nadd 999999080\nadd 999999079\nadd 999999078\nadd 999999077\nadd 999999076\nadd 999999075\nadd 999999074\nadd 999999073\nadd 999999072\nadd 999999071\nadd 999999070\nadd 999999069\nadd 999999068\nadd 999999067\nadd 999999066\nadd 999999065\nadd 999999064\nadd 999999063\nadd 999999062\nadd 999999061\nadd 999999060\nadd 999999059\nadd 999999058\nadd 999999057\nadd 999999056\nadd 999999055\nadd 999999054\nadd 999999053\nadd 999999052\nadd 999999051\nadd 999999050\nadd 999999049\nadd 999999048\nadd 999999047\nadd 999999046\nadd 999999045\nadd 999999044\nadd 999999043\nadd 999999042\nadd 999999041\nadd 999999040\nadd 999999039\nadd 999999038\nadd 999999037\nadd 999999036\nadd 999999035\nadd 999999034\nadd 999999033\nadd 999999032\nadd 999999031\nadd 999999030\nadd 999999029\nadd 999999028\nadd 999999027\nadd 999999026\nadd 999999025\nadd 999999024\nadd 999999023\nadd 999999022\nadd 999999021\nadd 999999020\nadd 999999019\nadd 999999018\nadd 999999017\nadd 999999016\nadd 999999015\nadd 999999014\nadd 999999013\nadd 999999012\nadd 999999011\nadd 999999010\nadd 999999009\nadd 999999008\nadd 999999007\nadd 999999006\nadd 999999005\nadd 999999004\nadd 999999003\nadd 999999002\nadd 999999001\nadd 999999000\nadd 999998999\nadd 999998998\nadd 999998997\nadd 999998996\nadd 999998995\nadd 999998994\nadd 999998993\nadd 999998992\nadd 999998991\nadd 999998990\nadd 999998989\nadd 999998988\nadd 999998987\nadd 999998986\nadd 999998985\nadd 999998984\nadd 999998983\nadd 999998982\nadd 999998981\nadd 999998980\nadd 999998979\nadd 999998978\nadd 999998977\nadd 999998976\nadd 999998975\nadd 999998974\nadd 999998973\nadd 999998972\nadd 999998971\nadd 999998970\nadd 999998969\nadd 999998968\nadd 999998967\nadd 999998966\nadd 999998965\nadd 999998964\nadd 999998963\nadd 999998962\nadd 999998961\nadd 999998960\nadd 999998959\nadd 999998958\nadd 999998957\nadd 999998956\nadd 999998955\nadd 999998954\nadd 999998953\nadd 999998952\nadd 999998951\nadd 999998950\nadd 999998949\nadd 999998948\nadd 999998947\nadd 999998946\nadd 999998945\nadd 999998944\nadd 999998943\nadd 999998942\nadd 999998941\nadd 999998940\nadd 999998939\nadd 999998938\nadd 999998937\nadd 999998936\nadd 999998935\nadd 999998934\nadd 999998933\nadd 999998932\nadd 999998931\nadd 999998930\nadd 999998929\nadd 999998928\nadd 999998927\nadd 999998926\nadd 999998925\nadd 999998924\nadd 999998923\nadd 999998922\nadd 999998921\nadd 999998920\nadd 999998919\nadd 999998918\nadd 999998917\nadd 999998916\nadd 999998915\nadd 999998914\nadd 999998913\nadd 999998912\nadd 999998911\nadd 999998910\nadd 999998909\nadd 999998908\nadd 999998907\nadd 999998906\nadd 999998905\nadd 999998904\nadd 999998903\nadd 999998902\nadd 999998901\nadd 999998900\nadd 999998899\nadd 999998898\nadd 999998897\nadd 999998896\nadd 999998895\nadd 999998894\nadd 999998893\nadd 999998892\nadd 999998891\nadd 999998890\nadd 999998889\nadd 999998888\nadd 999998887\nadd 999998886\nadd 999998885\nadd 999998884\nadd 999998883\nadd 999998882\nadd 999998881\nadd 999998880\nadd 999998879\nadd 999998878\nadd 999998877\nadd 999998876\nadd 999998875\nadd 999998874\nadd 999998873\nadd 999998872\nadd 999998871\nadd 999998870\nadd 999998869\nadd 999998868\nadd 999998867\nadd 999998866\nadd 999998865\nadd 999998864\nadd 999998863\nadd 999998862\nadd 999998861\nadd 999998860\nadd 999998859\nadd 999998858\nadd 999998857\nadd 999998856\nadd 999998855\nadd 999998854\nadd 999998853\nadd 999998852\nadd 999998851\nadd 999998850\nadd 999998849\nadd 999998848\nadd 999998847\nadd 999998846\nadd 999998845\nadd 999998844\nadd 999998843\nadd 999998842\nadd 999998841\nadd 999998840\nadd 999998839\nadd 999998838\nadd 999998837\nadd 999998836\nadd 999998835\nadd 999998834\nadd 999998833\nadd 999998832\nadd 999998831\nadd 999998830\nadd 999998829\nadd 999998828\nadd 999998827\nadd 999998826\nadd 999998825\nadd 999998824\nadd 999998823\nadd 999998822\nadd 999998821\nadd 999998820\nadd 999998819\nadd 999998818\nadd 999998817\nadd 999998816\nadd 999998815\nadd 999998814\nadd 999998813\nadd 999998812\nadd 999998811\nadd 999998810\nadd 999998809\nadd 999998808\nadd 999998807\nadd 999998806\nadd 999998805\nadd 999998804\nadd 999998803\nadd 999998802\nadd 999998801\nadd 999998800\nadd 999998799\nadd 999998798\nadd 999998797\nadd 999998796\nadd 999998795\nadd 999998794\nadd 999998793\nadd 999998792\nadd 999998791\nadd 999998790\nadd 999998789\nadd 999998788\nadd 999998787\nadd 999998786\nadd 999998785\nadd 999998784\nadd 999998783\nadd 999998782\nadd 999998781\nadd 999998780\nadd 999998779\nadd 999998778\nadd 999998777\nadd 999998776\nadd 999998775\nadd 999998774\nadd 999998773\nadd 999998772\nadd 999998771\nadd 999998770\nadd 999998769\nadd 999998768\nadd 999998767\nadd 999998766\nadd 999998765\nadd 999998764\nadd 999998763\nadd 999998762\nadd 999998761\nadd 999998760\nadd 999998759\nadd 999998758\nadd 999998757\nadd 999998756\nadd 999998755\nadd 999998754\nadd 999998753\nadd 999998752\nadd 999998751\nadd 999998750\nadd 999998749\nadd 999998748\nadd 999998747\nadd 999998746\nadd 999998745\nadd 999998744\nadd 999998743\nadd 999998742\nadd 999998741\nadd 999998740\nadd 999998739\nadd 999998738\nadd 999998737\nadd 999998736\nadd 999998735\nadd 999998734\nadd 999998733\nadd 999998732\nadd 999998731\nadd 999998730\nadd 999998729\nadd 999998728\nadd 999998727\nadd 999998726\nadd 999998725\nadd 999998724\nadd 999998723\nadd 999998722\nadd 999998721\nadd 999998720\nadd 999998719\nadd 999998718\nadd 999998717\nadd 999998716\nadd 999998715\nadd 999998714\nadd 999998713\nadd 999998712\nadd 999998711\nadd 999998710\nadd 999998709\nadd 999998708\nadd 999998707\nadd 999998706\nadd 999998705\nadd 999998704\nadd 999998703\nadd 999998702\nadd 999998701\nadd 999998700\nadd 999998699\nadd 999998698\nadd 999998697\nadd 999998696\nadd 999998695\nadd 999998694\nadd 999998693\nadd 999998692\nadd 999998691\nadd 999998690\nadd 999998689\nadd 999998688\nadd 999998687\nadd 999998686\nadd 999998685\nadd 999998684\nadd 999998683\nadd 999998682\nadd 999998681\nadd 999998680\nadd 999998679\nadd 999998678\nadd 999998677\nadd 999998676\nadd 999998675\nadd 999998674\nadd 999998673\nadd 999998672\nadd 999998671\nadd 999998670\nadd 999998669\nadd 999998668\nadd 999998667\nadd 999998666\nadd 999998665\nadd 999998664\nadd 999998663\nadd 999998662\nadd 999998661\nadd 999998660\nadd 999998659\nadd 999998658\nadd 999998657\nadd 999998656\nadd 999998655\nadd 999998654\nadd 999998653\nadd 999998652\nadd 999998651\nadd 999998650\nadd 999998649\nadd 999998648\nadd 999998647\nadd 999998646\nadd 999998645\nadd 999998644\nadd 999998643\nadd 999998642\nadd 999998641\nadd 999998640\nadd 999998639\nadd 999998638\nadd 999998637\nadd 999998636\nadd 999998635\nadd 999998634\nadd 999998633\nadd 999998632\nadd 999998631\nadd 999998630\nadd 999998629\nadd 999998628\nadd 999998627\nadd 999998626\nadd 999998625\nadd 999998624\nadd 999998623\nadd 999998622\nadd 999998621\nadd 999998620\nadd 999998619\nadd 999998618\nadd 999998617\nadd 999998616\nadd 999998615\nadd 999998614\nadd 999998613\nadd 999998612\nadd 999998611\nadd 999998610\nadd 999998609\nadd 999998608\nadd 999998607\nadd 999998606\nadd 999998605\nadd 999998604\nadd 999998603\nadd 999998602\nadd 999998601\nadd 999998600\nadd 999998599\nadd 999998598\nadd 999998597\nadd 999998596\nadd 999998595\nadd 999998594\nadd 999998593\nadd 999998592\nadd 999998591\nadd 999998590\nadd 999998589\nadd 999998588\nadd 999998587\nadd 999998586\nadd 999998585\nadd 999998584\nadd 999998583\nadd 999998582\nadd 999998581\nadd 999998580\nadd 999998579\nadd 999998578\nadd 999998577\nadd 999998576\nadd 999998575\nadd 999998574\nadd 999998573\nadd 999998572\nadd 999998571\nadd 999998570\nadd 999998569\nadd 999998568\nadd 999998567\nadd 999998566\nadd 999998565\nadd 999998564\nadd 999998563\nadd 999998562\nadd 999998561\nadd 999998560\nadd 999998559\nadd 999998558\nadd 999998557\nadd 999998556\nadd 999998555\nadd 999998554\nadd 999998553\nadd 999998552\nadd 999998551\nadd 999998550\nadd 999998549\nadd 999998548\nadd 999998547\nadd 999998546\nadd 999998545\nadd 999998544\nadd 999998543\nadd 999998542\nadd 999998541\nadd 999998540\nadd 999998539\nadd 999998538\nadd 999998537\nadd 999998536\nadd 999998535\nadd 999998534\nadd 999998533\nadd 999998532\nadd 999998531\nadd 999998530\nadd 999998529\nadd 999998528\nadd 999998527\nadd 999998526\nadd 999998525\nadd 999998524\nadd 999998523\nadd 999998522\nadd 999998521\nadd 999998520\nadd 999998519\nadd 999998518\nadd 999998517\nadd 999998516\nadd 999998515\nadd 999998514\nadd 999998513\nadd 999998512\nadd 999998511\nadd 999998510\nadd 999998509\nadd 999998508\nadd 999998507\nadd 999998506\nadd 999998505\nadd 999998504\nadd 999998503\nadd 999998502\nadd 999998501\nadd 999998500\nadd 999998499\nadd 999998498\nadd 999998497\nadd 999998496\nadd 999998495\nadd 999998494\nadd 999998493\nadd 999998492\nadd 999998491\nadd 999998490\nadd 999998489\nadd 999998488\nadd 999998487\nadd 999998486\nadd 999998485\nadd 999998484\nadd 999998483\nadd 999998482\nadd 999998481\nadd 999998480\nadd 999998479\nadd 999998478\nadd 999998477\nadd 999998476\nadd 999998475\nadd 999998474\nadd 999998473\nadd 999998472\nadd 999998471\nadd 999998470\nadd 999998469\nadd 999998468\nadd 999998467\nadd 999998466\nadd 999998465\nadd 999998464\nadd 999998463\nadd 999998462\nadd 999998461\nadd 999998460\nadd 999998459\nadd 999998458\nadd 999998457\nadd 999998456\nadd 999998455\nadd 999998454\nadd 999998453\nadd 999998452\nadd 999998451\nadd 999998450\nadd 999998449\nadd 999998448\nadd 999998447\nadd 999998446\nadd 999998445\nadd 999998444\nadd 999998443\nadd 999998442\nadd 999998441\nadd 999998440\nadd 999998439\nadd 999998438\nadd 999998437\nadd 999998436\nadd 999998435\nadd 999998434\nadd 999998433\nadd 999998432\nadd 999998431\nadd 999998430\nadd 999998429\nadd 999998428\nadd 999998427\nadd 999998426\nadd 999998425\nadd 999998424\nadd 999998423\nadd 999998422\nadd 999998421\nadd 999998420\nadd 999998419\nadd 999998418\nadd 999998417\nadd 999998416\nadd 999998415\nadd 999998414\nadd 999998413\nadd 999998412\nadd 999998411\nadd 999998410\nadd 999998409\nadd 999998408\nadd 999998407\nadd 999998406\nadd 999998405\nadd 999998404\nadd 999998403\nadd 999998402\nadd 999998401\nadd 999998400\nadd 999998399\nadd 999998398\nadd 999998397\nadd 999998396\nadd 999998395\nadd 999998394\nadd 999998393\nadd 999998392\nadd 999998391\nadd 999998390\nadd 999998389\nadd 999998388\nadd 999998387\nadd 999998386\nadd 999998385\nadd 999998384\nadd 999998383\nadd 999998382\nadd 999998381\nadd 999998380\nadd 999998379\nadd 999998378\nadd 999998377\nadd 999998376\nadd 999998375\nadd 999998374\nadd 999998373\nadd 999998372\nadd 999998371\nadd 999998370\nadd 999998369\nadd 999998368\nadd 999998367\nadd 999998366\nadd 999998365\nadd 999998364\nadd 999998363\nadd 999998362\nadd 999998361\nadd 999998360\nadd 999998359\nadd 999998358\nadd 999998357\nadd 999998356\nadd 999998355\nadd 999998354\nadd 999998353\nadd 999998352\nadd 999998351\nadd 999998350\nadd 999998349\nadd 999998348\nadd 999998347\nadd 999998346\nadd 999998345\nadd 999998344\nadd 999998343\nadd 999998342\nadd 999998341\nadd 999998340\nadd 999998339\nadd 999998338\nadd 999998337\nadd 999998336\nadd 999998335\nadd 999998334\nadd 999998333\nadd 999998332\nadd 999998331\nadd 999998330\nadd 999998329\nadd 999998328\nadd 999998327\nadd 999998326\nadd 999998325\nadd 999998324\nadd 999998323\nadd 999998322\nadd 999998321\nadd 999998320\nadd 999998319\nadd 999998318\nadd 999998317\nadd 999998316\nadd 999998315\nadd 999998314\nadd 999998313\nadd 999998312\nadd 999998311\nadd 999998310\nadd 999998309\nadd 999998308\nadd 999998307\nadd 999998306\nadd 999998305\nadd 999998304\nadd 999998303\nadd 999998302\nadd 999998301\nadd 999998300\nadd 999998299\nadd 999998298\nadd 999998297\nadd 999998296\nadd 999998295\nadd 999998294\nadd 999998293\nadd 999998292\nadd 999998291\nadd 999998290\nadd 999998289\nadd 999998288\nadd 999998287\nadd 999998286\nadd 999998285\nadd 999998284\nadd 999998283\nadd 999998282\nadd 999998281\nadd 999998280\nadd 999998279\nadd 999998278\nadd 999998277\nadd 999998276\nadd 999998275\nadd 999998274\nadd 999998273\nadd 999998272\nadd 999998271\nadd 999998270\nadd 999998269\nadd 999998268\nadd 999998267\nadd 999998266\nadd 999998265\nadd 999998264\nadd 999998263\nadd 999998262\nadd 999998261\nadd 999998260\nadd 999998259\nadd 999998258\nadd 999998257\nadd 999998256\nadd 999998255\nadd 999998254\nadd 999998253\nadd 999998252\nadd 999998251\nadd 999998250\nadd 999998249\nadd 999998248\nadd 999998247\nadd 999998246\nadd 999998245\nadd 999998244\nadd 999998243\nadd 999998242\nadd 999998241\nadd 999998240\nadd 999998239\nadd 999998238\nadd 999998237\nadd 999998236\nadd 999998235\nadd 999998234\nadd 999998233\nadd 999998232\nadd 999998231\nadd 999998230\nadd 999998229\nadd 999998228\nadd 999998227\nadd 999998226\nadd 999998225\nadd 999998224\nadd 999998223\nadd 999998222\nadd 999998221\nadd 999998220\nadd 999998219\nadd 999998218\nadd 999998217\nadd 999998216\nadd 999998215\nadd 999998214\nadd 999998213\nadd 999998212\nadd 999998211\nadd 999998210\nadd 999998209\nadd 999998208\nadd 999998207\nadd 999998206\nadd 999998205\nadd 999998204\nadd 999998203\nadd 999998202\nadd 999998201\nadd 999998200\nadd 999998199\nadd 999998198\nadd 999998197\nadd 999998196\nadd 999998195\nadd 999998194\nadd 999998193\nadd 999998192\nadd 999998191\nadd 999998190\nadd 999998189\nadd 999998188\nadd 999998187\nadd 999998186\nadd 999998185\nadd 999998184\nadd 999998183\nadd 999998182\nadd 999998181\nadd 999998180\nadd 999998179\nadd 999998178\nadd 999998177\nadd 999998176\nadd 999998175\nadd 999998174\nadd 999998173\nadd 999998172\nadd 999998171\nadd 999998170\nadd 999998169\nadd 999998168\nadd 999998167\nadd 999998166\nadd 999998165\nadd 999998164\nadd 999998163\nadd 999998162\nadd 999998161\nadd 999998160\nadd 999998159\nadd 999998158\nadd 999998157\nadd 999998156\nadd 999998155\nadd 999998154\nadd 999998153\nadd 999998152\nadd 999998151\nadd 999998150\nadd 999998149\nadd 999998148\nadd 999998147\nadd 999998146\nadd 999998145\nadd 999998144\nadd 999998143\nadd 999998142\nadd 999998141\nadd 999998140\nadd 999998139\nadd 999998138\nadd 999998137\nadd 999998136\nadd 999998135\nadd 999998134\nadd 999998133\nadd 999998132\nadd 999998131\nadd 999998130\nadd 999998129\nadd 999998128\nadd 999998127\nadd 999998126\nadd 999998125\nadd 999998124\nadd 999998123\nadd 999998122\nadd 999998121\nadd 999998120\nadd 999998119\nadd 999998118\nadd 999998117\nadd 999998116\nadd 999998115\nadd 999998114\nadd 999998113\nadd 999998112\nadd 999998111\nadd 999998110\nadd 999998109\nadd 999998108\nadd 999998107\nadd 999998106\nadd 999998105\nadd 999998104\nadd 999998103\nadd 999998102\nadd 999998101\nadd 999998100\nadd 999998099\nadd 999998098\nadd 999998097\nadd 999998096\nadd 999998095\nadd 999998094\nadd 999998093\nadd 999998092\nadd 999998091\nadd 999998090\nadd 999998089\nadd 999998088\nadd 999998087\nadd 999998086\nadd 999998085\nadd 999998084\nadd 999998083\nadd 999998082\nadd 999998081\nadd 999998080\nadd 999998079\nadd 999998078\nadd 999998077\nadd 999998076\nadd 999998075\nadd 999998074\nadd 999998073\nadd 999998072\nadd 999998071\nadd 999998070\nadd 999998069\nadd 999998068\nadd 999998067\nadd 999998066\nadd 999998065\nadd 999998064\nadd 999998063\nadd 999998062\nadd 999998061\nadd 999998060\nadd 999998059\nadd 999998058\nadd 999998057\nadd 999998056\nadd 999998055\nadd 999998054\nadd 999998053\nadd 999998052\nadd 999998051\nadd 999998050\nadd 999998049\nadd 999998048\nadd 999998047\nadd 999998046\nadd 999998045\nadd 999998044\nadd 999998043\nadd 999998042\nadd 999998041\nadd 999998040\nadd 999998039\nadd 999998038\nadd 999998037\nadd 999998036\nadd 999998035\nadd 999998034\nadd 999998033\nadd 999998032\nadd 999998031\nadd 999998030\nadd 999998029\nadd 999998028\nadd 999998027\nadd 999998026\nadd 999998025\nadd 999998024\nadd 999998023\nadd 999998022\nadd 999998021\nadd 999998020\nadd 999998019\nadd 999998018\nadd 999998017\nadd 999998016\nadd 999998015\nadd 999998014\nadd 999998013\nadd 999998012\nadd 999998011\nadd 999998010\nadd 999998009\nadd 999998008\nadd 999998007\nadd 999998006\nadd 999998005\nadd 999998004\nadd 999998003\nadd 999998002\nadd 999998001\nsmallest\nremove 999998001\nsmallest\nhas 999998001\nhas 999998000\n",
+          "expected": "999998001\n999998002\nNO\nNO\n",
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "revision_card": {
+    "front": "STL and Collections revision: how to pick a container, what each costs, the C++ and Java traps, and the 30-minute checkpoint rule?",
+    "back": "List the operations first. No order needed: hash, O(1) average. Order, smallest, nearest: set / map, TreeSet / TreeMap, O(log n); duplicates: multiset, or TreeMap value -> count. Only the best item: heap, O(log n). Ends only: stack, queue, deque, ArrayDeque, O(1). Fixed data: sorted vector + lower_bound. C++: m[key] inserts (use count / find), multiset erase(x) removes all copies (erase(find(x))), priority_queue is a max-heap (greater<int> for min), size() is unsigned ((int)v.size() - 1), member lower_bound on a set. Java: Integer == only for -128..127 (equals), floorKey / ceiling can be null, PriorityQueue is a min-heap (reverseOrder for max), ArrayDeque rejects null, remove(int) is an index, Integer.compare not b - a. Checkpoint: 6 problems, 30 minutes, aim 4; read all in 3 minutes, easy first, about 4 minutes each, move on after 7 minutes without an idea, last 3 minutes to review."
+  },
+  "next": [
+    "local-setup-and-debugger"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dohraao: STL aur Collections, timed mini-checkpoint ke saath",
+      "outcomes": [
+        "bina bataye statement se sahi container chun sakta hai: vector, set, map, hash set ya map, stack, queue ya priority queue",
+        "chune hue container ke har operation ki cost bolkar bata sakta hai",
+        "C++ aur Java ke container jaal pakad sakta hai, jaise `m[key]`, `Integer ==`, heap ka default kram aur `ArrayDeque` me `null`",
+        "30 minute ke timed mini-checkpoint me 6 me se 4 problems kar sakta hai"
+      ],
+      "sections": [
+        {
+          "heading": "Kyun zaroori hai: dohraao se yaad pakki",
+          "body": {
+            "$file": "s01-why.hg.md"
+          }
+        },
+        {
+          "heading": "Is hisse me kya seekha (chhota saar)",
+          "body": {
+            "$file": "s02-recap.hg.md"
+          }
+        },
+        {
+          "heading": "Pattern pehchaano: kaunsa auzaar kab",
+          "body": {
+            "$file": "s03-pattern.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 1: hash set se alag-alag visitors (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 1: hash set se alag-alag visitors (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Mixed worked examples",
+          "body": {
+            "$file": "s04-worked.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 2: ordered set se sabse paas ki khaali seat (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 2: ordered set se sabse paas ki khaali seat (Java)"
+            },
+            {
+              "caption": "Hal kiya udaharan 3: 3 ke min-heap se 3rd sabse bada score (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 3: 3 ke min-heap se 3rd sabse bada score (Java)"
+            },
+            {
+              "caption": "Dry run: har candidate kitni values dekhta hai (C++)"
+            },
+            {
+              "caption": "Dry run: har candidate kitni values dekhta hai (Java)"
+            }
+          ],
+          "visual": {
+            "alt": "8 commands, add 7, add 3, add 9, add 1, has 9, smallest, has 4 aur smallest, 3 candidates par chalte hain. Har command par unsorted vector 1, 1, 1, 1, 3, 4, 4 aur 4 values dekhta hai, hash set 1, 1, 1, 1, 1, 4, 1 aur 4, aur ordered set 1, 1, 2, 2, 3, 1, 3 aur 1. Totals 19, 14 aur 14 hain; 200000 adds aur 200000 smallest queries par ye vector aur hash set ke liye lagbhag 4 · 10^10 aur set ke liye lagbhag 3.5 · 10^6 ho jaate hain.",
+            "data": {
+              "layers": [
+                {
+                  "id": "vars",
+                  "label": "is command me dekhi gayi values"
+                },
+                {
+                  "id": "vec",
+                  "label": "vector, aane ke kram me"
+                },
+                {
+                  "id": "set",
+                  "label": "ordered set, sorted"
+                },
+                {
+                  "id": "out",
+                  "label": "chhapa hua"
+                }
+              ],
+              "frames": [
+                {
+                  "caption": "Dono arrays khaali hain. Har command ke liye hum ginte hain ki har candidate kitni values dekhta: vector, hash set aur ordered set."
+                },
+                {
+                  "caption": "Add vector aur hash set ke liye 1 ka hai. Set khaali hai, to wo bhi 1 deta hai."
+                },
+                {
+                  "caption": "Vector aane ka kram rakhta hai, set sorted kram: 3, 7 ke aage jaata hai. 1 value wale tree me 1 level hai."
+                },
+                {
+                  "caption": "2 values ke saath tree me 2 levels hain, to set 2 deta hai."
+                },
+                {
+                  "caption": "1 naya sabse chhota hai. Set use aage rakhta hai; vector use aakhir me."
+                },
+                {
+                  "caption": "Vector 7, 3, 9 scan karke use paata hai: 3 looks. Hash set seedha bucket par jaata hai: 1. Set 3 levels chalta hai."
+                },
+                {
+                  "caption": "Sirf set apna sabse chhota jaanta hai: wo aage hai, 1 kadam. Vector aur hash set ko saari 4 values dekhni padti hain."
+                },
+                {
+                  "caption": "4 nahi hai, to NO kehne se pehle vector saari 4 values scan karta hai. Hash set ko ab bhi 1 look chahiye, set ko 3."
+                },
+                {
+                  "caption": "Wahi query phir se utni hi cost karti hai: 4, 4 aur 1. Pichhli baar se kuch bacha nahi."
+                },
+                {
+                  "caption": "Is size par totals 19, 14 aur 14 hain. Aakhri line 200000 adds aur 200000 smallest queries tak badhati hai: scans lagbhag 4 · 10^10 ho jaate hain, set 3.5 · 10^6 ke paas rehta hai."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "heading": "C++ aur Java: jaal ki list",
+          "body": {
+            "$file": "s05-cpp-java.hg.md"
+          },
+          "code": [
+            {
+              "caption": "8 jaal ka surakshit roop (C++)"
+            },
+            {
+              "caption": "8 jaal ka surakshit roop (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "10 sabse aam galtiyan",
+          "body": {
+            "$file": "s06-mistakes.hg.md"
+          }
+        },
+        {
+          "heading": "Timed mini-checkpoint: 30 minute ka niyam",
+          "body": {
+            "$file": "s07-checkpoint.hg.md"
+          }
+        },
+        {
+          "heading": "Sawaal-jawab (samajh pakki karo)",
+          "body": {
+            "$file": "s08-qa.hg.md"
+          },
+          "qa": [
+            {
+              "q": "Sorted `vector` kab `set` se behtar hai?",
+              "a": "Jab data badalna band ho jaaye. Shuru me O(n log n) me sort karo, phir har query `lower_bound` se O(log n) me. Ye kam memory leta hai aur tez chalta hai, kyunki values ek ke baad ek rakhi hain. Queries ke beech inserts hon to har insert O(n) values khiskata hai, aur `set` jeet jaata hai."
+            },
+            {
+              "q": "\"add x, remove x, smallest\" ke liye priority queue kyun nahi?",
+              "a": "Heap sirf apne top par tez hai. Java me `pq.remove(x)` O(n) hai, aur C++ `priority_queue` doosri values hata hi nahi sakta. `multiset`, ya Java me counts ka `TreeMap`, ye 3 kaam O(log n) me karta hai."
+            },
+            {
+              "q": "`List<Integer> list = new ArrayList<>(List.of(5, 7, 1)); list.remove(1);` Kya bachta hai?",
+              "a": "[5, 1]. `int` argument par Java `remove(int index)` chunta hai, to index 1 wala item, yaani 7, hat jaata hai. `list.remove(Integer.valueOf(1))` se [5, 7] bachta."
+            }
+          ]
+        },
+        {
+          "heading": "Practice set ka tareeka (time ke saath)",
+          "body": {
+            "$file": "s09-practice.hg.md"
+          }
+        },
+        {
+          "heading": "Saar aur revision card",
+          "body": {
+            "$file": "s10-summary.hg.md"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "stem": "C++: `map<string, int> m; if (m[\"ann\"] > 0) cout << \"yes\"; cout << m.size();` Kya print hota hai?",
+          "options": [
+            "1",
+            "0",
+            "yes1",
+            "Ye compile nahi hota"
+          ],
+          "explanation": "`m[\"ann\"]` padhne se \"ann\" value 0 ke saath insert hota hai, to test false hai aur size 1 hai. 0 wo hai jo `m.count` chhodta. \"yes\" ke liye value 0 se upar chahiye. Code sahi C++ hai."
+        },
+        {
+          "stem": "C++: `multiset<int> s = {2, 2, 2, 5}; s.erase(2); cout << s.size();` Kya print hota hai?",
+          "options": [
+            "3",
+            "1",
+            "4",
+            "0"
+          ],
+          "explanation": "Value ke saath `erase` uski har copy hata deta hai, to sirf 5 bachta hai: size 1. 3 wo hai jo `s.erase(s.find(2))` deta. 4 ka matlab kuch nahi hata, aur 0 ka matlab 5 bhi chala gaya."
+        },
+        {
+          "stem": "Java, default JVM: `Integer a = 1000, b = 1000, c = 100, d = 100;` `(a == b) + \" \" + (c == d)` kya deta hai?",
+          "options": [
+            "true true",
+            "false true",
+            "false false",
+            "true false"
+          ],
+          "explanation": "`==` objects compare karta hai. 100 −128 se 127 ke cache ke andar hai, to c aur d ek hi object hain: true. 1000 bahar hai, to a aur b 2 objects hain: false. \"true true\" maanta hai ki values compare hoti hain, aur baaki 2 options cache ko ulta samajhte hain."
+        },
+        {
+          "stem": "q commands: add x, kisi bhi x ki 1 copy delete, sabse bada print. Values repeat hoti hain. Kaunsa choice ye 3 kaam O(log n) me karta hai?",
+          "options": [
+            "`priority_queue` / `PriorityQueue`",
+            "`multiset` / value → count ka `TreeMap`",
+            "`unordered_multiset` / counts ka `HashMap`",
+            "sorted `vector` / sorted `ArrayList`"
+          ],
+          "explanation": "Tree kram rakhta hai, to insert, delete aur sabse bada sab O(log n) hain, aur counts repeats sambhalte hain. Heap kisi bhi value ko tezi se delete nahi kar sakta. Hash me kram nahi, to sabse bade ke liye scan chahiye. Sorted list har insert ya delete par O(n) values khiskati hai."
+        },
+        {
+          "stem": "C++: `vector<int> v; for (int i = 0; i < v.size() - 1; i++) cout << v[i];` Kya hota hai?",
+          "options": [
+            "Loop 0 baar chalta hai",
+            "`v.size() - 1` ghoom kar bahut bada unsigned value ban jaata hai, to loop end ke aage padhta hai: undefined behaviour",
+            "Ye compile nahi hota",
+            "Ye −1 print karta hai"
+          ],
+          "explanation": "`size()` unsigned hai, to 0 − 1 lagbhag 1.8 · 10^19 ban jaata hai aur `i < ...` true hai: loop wo memory padhta hai jo hai hi nahi. Ye 0 baar sirf `(int)v.size() - 1` ke saath chalta. Ye compile hota hai, zyada se zyada warning ke saath. −1 kuch print nahi karta, kyunki ghatana kabhi negative value nahi deta."
+        },
+        {
+          "stem": "30 minute ke mini-checkpoint me aapne saare 6 problems padhe aur unka kram banaya. Apne 2nd problem par 7 minute bina kaam ke idea ke lag gaye. Niyam kya kehta hai?",
+          "options": [
+            "Hal hone tak lage raho",
+            "Jo aazmaya wo likho, agle problem par jao aur aakhri 3 minute me wapas aao",
+            "Doosri language me phir se shuru karo",
+            "Ruko aur lesson phir se padho"
+          ],
+          "explanation": "Bina idea ke 7 minute ke baad niyam aage badhne ko kehta hai, kyunki baaki 4 problems jaldi ke points ho sakte hain. Lage rehna poora aadha ghanta kha sakta hai. Language badalne se chhoota hua idea nahi milta. Lesson phir se padhna clock ke baad, round 2 me aata hai."
+        }
+      ],
+      "hands_on": [
+        {
+          "id": "bag-of-numbers-cpp",
+          "title": "Numbers ka thaila: add, remove, has, smallest (C++)",
+          "task": {
+            "$file": "s09-handson-task.hg.md"
+          }
+        },
+        {
+          "id": "bag-of-numbers-java",
+          "title": "Numbers ka thaila: add, remove, has, smallest (Java)",
+          "task": {
+            "$file": "s09-handson-task.hg.md"
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "STL aur Collections dohraao: container kaise chunein, har ek ki cost, C++ aur Java ke jaal, aur 30 minute checkpoint ka niyam?",
+        "back": "Pehle operations likho. Kram nahi chahiye: hash, O(1) average. Kram, sabse chhota, sabse paas: set / map, TreeSet / TreeMap, O(log n); duplicates: multiset, ya TreeMap value -> count. Sirf sabse achha item: heap, O(log n). Sirf kinare: stack, queue, deque, ArrayDeque, O(1). Na badalne wala data: sorted vector + lower_bound. C++: m[key] insert karta hai (count / find lo), multiset erase(x) saari copies hatata hai (erase(find(x))), priority_queue max-heap hai (min ke liye greater<int>), size() unsigned hai ((int)v.size() - 1), set par member lower_bound. Java: Integer == sirf -128..127 ke liye (equals), floorKey / ceiling null ho sakte hain, PriorityQueue min-heap hai (max ke liye reverseOrder), ArrayDeque null nahi leta, remove(int) index hai, b - a nahi Integer.compare. Checkpoint: 6 problems, 30 minute, lakshya 4; 3 minute me sab padho, aasaan pehle, lagbhag 4 minute har ek, bina idea ke 7 minute ke baad aage badho, aakhri 3 minute review."
+      }
+    }
+  }
+}

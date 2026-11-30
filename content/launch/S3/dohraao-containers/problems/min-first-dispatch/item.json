@@ -1,0 +1,630 @@
+{
+ "schema": "parikshaa.content/dsa-problem@1",
+ "slug": "min-first-dispatch",
+ "version": 1,
+ "title": "Earliest deadline goes first",
+ "text_language": "en",
+ "tier": "public",
+ "difficulty": "easy",
+ "level": "L1",
+ "tags": {
+  "topics": [
+   "heap",
+   "priority-queue"
+  ],
+  "patterns": [
+   "lazy-deletion",
+   "choose-the-container"
+  ],
+  "extra": [
+   "min-heap-greater",
+   "comparator-overflow",
+   "integer-compare",
+   "pair-ordering",
+   "revision"
+  ]
+ },
+ "authoring": {
+  "author": "Parikshaa content team",
+  "generated_with": "ai+human",
+  "originality": "Written for Parikshaa: our own Surat parcel hub story, statement, tests, solutions and editorial; a min-heap with lazy deletion is common knowledge, the words and examples are ours.",
+  "review": {
+   "state": "self-checked"
+  }
+ },
+ "placement": [
+  {
+   "track": "dsa-cp",
+   "module": "STL and Collections: ready-made tools",
+   "position": 607
+  }
+ ],
+ "statement": "Imran runs the night shift at a parcel hub in Surat. Every parcel that comes in gets an id and a deadline `t`, in milliseconds on the hub's clock; parcels left over from last month have negative deadlines, so `t` can be anywhere from −2 billion to 2 billion. When a van is ready, it takes the waiting parcel with the earliest deadline, and if 2 parcels have the same deadline, the one with the smaller id. Sometimes a customer cancels a parcel while it is still waiting, and then it must never be sent.\n\n**Process the `q` lines in order: `add id t` puts a parcel in the waiting area, `cancel id` removes that parcel if it is still waiting, and `send` sends the waiting parcel with the smallest `t` (the smaller id on a tie) and prints its id, or prints `IDLE` if no parcel is waiting.**",
+ "input_format": "The first line has 1 integer `q`, the number of lines.\n\nEach of the next `q` lines is 1 command: `add id t`, `cancel id` or `send`.",
+ "output_format": "For every `send`, in order, print 1 line: the id of the parcel sent, or the word `IDLE`.",
+ "constraints": "- `1 ≤ q ≤ 4 · 10^4`\n- `1 ≤ id ≤ 10^6`, and every id is added at most once\n- `−2 · 10^9 ≤ t ≤ 2 · 10^9`\n- every `cancel id` names an id that was added earlier; it may already be sent or cancelled\n- at least 1 line is a `send`",
+ "constraints_structured": [
+  {
+   "name": "q",
+   "type": "int",
+   "min": 1,
+   "max": 40000
+  },
+  {
+   "name": "id",
+   "type": "int",
+   "min": 1,
+   "max": 1000000
+  },
+  {
+   "name": "t",
+   "type": "int",
+   "min": -2000000000,
+   "max": 2000000000
+  }
+ ],
+ "statement_rules": {
+  "no_answer": "When no parcel is waiting, send prints the word IDLE (in capitals).",
+  "multiple_answers": "Equal deadlines are broken by the smaller id, and ids are different, so every send has exactly 1 answer.",
+  "output_when_empty": "There is at least 1 send line, so the output is never empty."
+ },
+ "languages": [
+  "c",
+  "cpp",
+  "java",
+  "python",
+  "javascript"
+ ],
+ "starters": {
+  "python": {
+   "$file": "starters/starter.py"
+  },
+  "cpp": {
+   "$file": "starters/starter.cpp"
+  },
+  "java": {
+   "$file": "starters/starter.java"
+  },
+  "c": {
+   "$file": "starters/starter.c"
+  },
+  "javascript": {
+   "$file": "starters/starter.js"
+  }
+ },
+ "solutions": [
+  {
+   "role": "reference",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/reference.py"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/reference.cpp"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/reference.java"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "c",
+   "src": {
+    "$file": "solutions/reference.c"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "javascript",
+   "src": {
+    "$file": "solutions/reference.js"
+   }
+  },
+  {
+   "role": "brute",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/brute.py"
+   }
+  },
+  {
+   "role": "wrong",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/wrong-max-heap.cpp"
+   },
+   "expect": "WA",
+   "why": "Uses priority_queue<pair<int, int>> without greater<>, which is a max-heap: with deadlines 50, 20 and 20 waiting, the 1st send prints the parcel with 50 instead of the one with 20."
+  },
+  {
+   "role": "wrong",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/wrong-minus-comparator.java"
+   },
+   "expect": "WA",
+   "why": "The comparator returns a[0] - b[0]. For t = −2 · 10^9 against t = 2 · 10^9 the difference is −4 · 10^9, which wraps to 294967296 in int, so the heap order breaks: with deadlines 2 · 10^9, −2 · 10^9 and 0, the 1st send prints the parcel with 0."
+  },
+  {
+   "role": "wrong",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/wrong-no-lazy-delete.py"
+   },
+   "expect": "WA",
+   "why": "Ignores cancel, because a heap cannot delete from the middle, and never checks whether the top is still waiting: with 9 cancelled, the 2nd send of the first sample prints 9."
+  }
+ ],
+ "generators": [
+  {
+   "name": "gen",
+   "lang": "python",
+   "src": {
+    "$file": "gen.py"
+   },
+   "params": [
+    "seed",
+    "q",
+    "mode"
+   ]
+  }
+ ],
+ "validator": {
+  "lang": "python",
+  "src": {
+   "$file": "validator.py"
+  }
+ },
+ "test_plan": [
+  {
+   "group": "samples",
+   "hidden": false,
+   "tests": [
+    {
+     "input": "10\nadd 7 50\nadd 3 20\nadd 9 20\nsend\ncancel 9\nadd 4 35\nsend\ncancel 3\nsend\nsend\n",
+     "expected": "3\n4\n7\nIDLE\n",
+     "explanation": "Parcels 3 and 9 tie on deadline 20, and the smaller id 3 goes first. Parcel 9 is cancelled while it waits, so the 2nd send skips it and takes parcel 4. Cancelling parcel 3 after it left changes nothing."
+    },
+    {
+     "input": "6\nadd 1 2000000000\nadd 2 -2000000000\nadd 3 0\nsend\nsend\nsend\n",
+     "expected": "2\n3\n1\n",
+     "explanation": "The deadlines are 2 · 10^9, −2 · 10^9 and 0, so the order is parcel 2, then 3, then 1. The gap between the first 2 deadlines is 4 · 10^9, more than an int can hold."
+    },
+    {
+     "input": "8\nsend\nadd 5 -10\nadd 2 -10\nadd 8 -10\ncancel 2\nsend\nsend\nsend\n",
+     "expected": "IDLE\n5\n8\nIDLE\n",
+     "explanation": "The 1st send finds nothing. All 3 parcels have deadline −10, so the id decides, and parcel 2 is cancelled before it can go: 5, then 8, then nothing."
+    }
+   ]
+  },
+  {
+   "group": "minimal",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1\nsend\n",
+     "note": "1 line, nothing waiting"
+    },
+    {
+     "input": "2\nadd 1 0\nsend\n",
+     "note": "1 parcel in, 1 parcel out"
+    }
+   ]
+  },
+  {
+   "group": "boundary",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "3\nadd 1000000 2000000000\nadd 1 -2000000000\nsend\n",
+     "note": "the largest id and both extreme deadlines"
+    },
+    {
+     "input": "4\nadd 5 2000000000\nadd 6 2000000000\nsend\nsend\n",
+     "note": "a tie at the largest deadline"
+    }
+   ],
+   "gen": "gen",
+   "args": [
+    [
+     101,
+     40000,
+     "random"
+    ],
+    [
+     102,
+     40000,
+     "extreme"
+    ]
+   ]
+  },
+  {
+   "group": "edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "5\nadd 4 10\nadd 2 10\nadd 3 10\nsend\nsend\n",
+     "note": "equal deadlines: the id decides"
+    },
+    {
+     "input": "6\nadd 1 5\nadd 2 6\ncancel 1\ncancel 2\nsend\nsend\n",
+     "note": "2 cancelled pairs on top: the cleaning must be a loop"
+    },
+    {
+     "input": "5\nadd 9 -1\nsend\ncancel 9\nadd 8 -1\nsend\n",
+     "note": "a cancel after the parcel was sent"
+    },
+    {
+     "input": "4\nadd 1 -2000000000\nadd 2 2000000000\nsend\nsend\n",
+     "note": "the widest gap, in increasing order"
+    },
+    {
+     "input": "7\nadd 3 2000000000\nadd 1 -2000000000\nadd 2 1999999999\nadd 4 -1999999999\nsend\nsend\nsend\n",
+     "note": "deadlines near both ends"
+    },
+    {
+     "input": "5\nadd 10 0\nadd 20 0\ncancel 10\nadd 5 0\nsend\n",
+     "note": "the cancelled parcel had the smallest id"
+    },
+    {
+     "input": "3\nadd 2 1\ncancel 2\nsend\n",
+     "note": "the only parcel is cancelled"
+    }
+   ]
+  },
+  {
+   "group": "random_small",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     1,
+     6,
+     "small"
+    ],
+    [
+     2,
+     10,
+     "small"
+    ],
+    [
+     3,
+     12,
+     "ties"
+    ],
+    [
+     4,
+     15,
+     "cancel"
+    ],
+    [
+     5,
+     20,
+     "extreme"
+    ],
+    [
+     6,
+     25,
+     "small"
+    ],
+    [
+     7,
+     30,
+     "random"
+    ],
+    [
+     8,
+     40,
+     "idle"
+    ],
+    [
+     9,
+     50,
+     "cancel"
+    ],
+    [
+     10,
+     60,
+     "small"
+    ],
+    [
+     11,
+     70,
+     "extreme"
+    ],
+    [
+     12,
+     80,
+     "ties"
+    ]
+   ]
+  },
+  {
+   "group": "random_large",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     201,
+     40000,
+     "cancel"
+    ],
+    [
+     202,
+     40000,
+     "ties"
+    ],
+    [
+     203,
+     40000,
+     "idle"
+    ]
+   ]
+  },
+  {
+   "group": "anti",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     301,
+     40000,
+     "extreme"
+    ],
+    [
+     302,
+     30000,
+     "extreme"
+    ]
+   ]
+  },
+  {
+   "group": "output_edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "4\nsend\nsend\nsend\nsend\n",
+     "note": "every answer is IDLE"
+    },
+    {
+     "input": "2\nadd 1000000 7\nsend\n",
+     "note": "the answer is the largest id"
+    }
+   ]
+  }
+ ],
+ "checker": {
+  "kind": "exact"
+ },
+ "limits": {
+  "time_ms": {
+   "c": 1000,
+   "cpp": 1000,
+   "java": 2000,
+   "python": 3000,
+   "javascript": 3000
+  },
+  "memory_mb": 256
+ },
+ "hints": [
+  "You need the smallest (t, id) again and again while new parcels keep coming. Which container is built for exactly that, and is it smallest-first or largest-first by default in your language?",
+  "That container cannot remove a parcel from the middle. Do you have to? What if cancel only marks the parcel as gone, and send throws away marked parcels when they reach the top?",
+  "C++: priority_queue with greater<pair<int, int>>. Java: PriorityQueue with Integer.compare in the comparator, never a[0] - b[0], because 2 · 10^9 - (-2 · 10^9) does not fit in an int. Clean the top with a while loop, not an if."
+ ],
+ "approaches": [
+  {
+   "name": "brute",
+   "time": "O(q^2)",
+   "space": "O(q)",
+   "summary": "Keep the waiting parcels in a map from id to deadline, and for every send look at all of them for the smallest (t, id). Correct, but up to about 4 · 10^8 steps."
+  },
+  {
+   "name": "optimal",
+   "time": "O(q log q)",
+   "space": "O(q)",
+   "summary": "A min-heap of (t, id) plus a waiting flag per id. cancel only clears the flag; send pops dead pairs off the top in a while loop, then sends the top. Every pair is pushed once and popped at most once."
+  }
+ ],
+ "editorial": {
+  "$file": "editorial.md"
+ },
+ "editorial_length": {
+  "form": "standard",
+  "target_words": 2500
+ },
+ "visuals": [
+  {
+   "id": "dispatch-dry-run",
+   "kind": "dry-run",
+   "alt": "The first sample on a min-heap of (deadline, id) pairs and a set of waiting ids. 3 adds fill the heap, the 1st send takes (20, 3), the cancel of 9 only changes the waiting set, the 2nd send throws away (20, 9) and takes parcel 4, then parcel 7 goes and the last send finds the heap empty.",
+   "data": {
+    "schema": "parikshaa.visual/trace@1",
+    "input": {
+     "test": "samples-1"
+    },
+    "watch": [
+     "k",
+     "pid",
+     "t",
+     "heap",
+     "waiting",
+     "out"
+    ],
+    "steps": {
+     "add": {
+      "caption": "Line {k + 1}: parcel {pid} with deadline {t} joins; the heap holds {len(heap)} pairs.",
+      "focus": {
+       "layer": "heap",
+       "at": "0"
+      }
+     },
+     "cancel": {
+      "caption": "Line {k + 1}: parcel {pid} is cancelled; only the waiting set changes, the heap keeps {len(heap)} pairs.",
+      "focus": {
+       "layer": "vars",
+       "at": "waiting"
+      }
+     },
+     "skip": {
+      "caption": "Line {k + 1}: the top pair belongs to parcel {pid}, which is not waiting, so it is thrown away.",
+      "focus": {
+       "layer": "heap",
+       "at": "0"
+      }
+     },
+     "send": {
+      "caption": "Line {k + 1}: the top pair has deadline {t} and parcel {pid} is waiting, so parcel {pid} is sent.",
+      "focus": {
+       "layer": "printed",
+       "at": "len(out) - 1"
+      }
+     },
+     "idle": {
+      "caption": "Line {k + 1}: the heap is empty, so send prints IDLE.",
+      "focus": {
+       "layer": "printed",
+       "at": "len(out) - 1"
+      }
+     }
+    },
+    "end": {
+     "caption": "Printed {len(out)} answers, 1 per send line."
+    },
+    "view": [
+     {
+      "id": "heap",
+      "layer": "array",
+      "label": "the min-heap of (deadline, id)",
+      "value": "heap"
+     },
+     {
+      "id": "vars",
+      "layer": "vars",
+      "names": [
+       "k",
+       "pid",
+       "t",
+       "waiting"
+      ]
+     },
+     {
+      "id": "printed",
+      "layer": "output"
+     }
+    ],
+    "frames": {
+     "min": 5,
+     "max": 12,
+     "sample": "spread"
+    },
+    "code_sync": [
+     "cpp",
+     "java",
+     "python"
+    ]
+   }
+  }
+ ],
+ "revision_card": {
+  "front": "Take out the smallest (t, id) again and again, with cancels from the middle and t from −2 · 10^9 to 2 · 10^9. Which container, how do cancels work, and the 3 traps?",
+  "back": "A min-heap of (t, id) plus a waiting flag per id, with lazy deletion: cancel only clears the flag, send pops dead tops in a while loop. Traps: C++ priority_queue is a max-heap unless you pass greater<>, a Java comparator a[0] - b[0] overflows (use Integer.compare), and ignoring cancel sends cancelled parcels."
+ },
+ "related": [
+  "rooms-needed-heap",
+  "top-k-frequent"
+ ],
+ "translations": {
+  "hi-Latn": {
+   "title": "Sabse pehli deadline pehle jaati hai",
+   "statement": "Imran Surat ke ek parcel hub me night shift chalata hai. Aane wale har parcel ko ek id aur ek deadline `t` milti hai, hub ki ghadi par milliseconds me; pichhle mahine ke bache parcels ki deadlines negative hain, to `t` −2 billion se 2 billion tak kahin bhi ho sakta hai. Jab van taiyaar hoti hai, wo sabse pehli deadline wala waiting parcel leti hai, aur agar 2 parcels ki deadline same ho, to chhoti id wala. Kabhi kabhi customer parcel ko waiting rehte hue cancel kar deta hai, aur tab use kabhi nahi bhejna chahiye.\n\n**`q` lines ko order me process karo: `add id t` ek parcel waiting area me daalta hai, `cancel id` us parcel ko hatata hai agar wo abhi waiting hai, aur `send` sabse chhote `t` wala waiting parcel bhejta hai (tie par chhoti id) aur uski id print karta hai, ya koi parcel waiting na ho to `IDLE` print karta hai.**",
+   "input_format": "Pehli line me 1 integer `q`, lines ki ginti.\n\nAgli `q` lines me se har ek 1 command hai: `add id t`, `cancel id` ya `send`.",
+   "output_format": "Har `send` ke liye, order me, 1 line print karo: bheje gaye parcel ki id, ya shabd `IDLE`.",
+   "constraints": "- `1 ≤ q ≤ 4 · 10^4`\n- `1 ≤ id ≤ 10^6`, aur har id zyada se zyada ek baar add hoti hai\n- `−2 · 10^9 ≤ t ≤ 2 · 10^9`\n- har `cancel id` aisi id leta hai jo pehle add hui thi; wo pehle hi bheji ya cancel ho chuki ho sakti hai\n- kam se kam 1 line `send` hai",
+   "statement_rules": {
+    "no_answer": "Jab koi parcel waiting na ho, send shabd IDLE print karta hai (capitals me).",
+    "multiple_answers": "Barabar deadlines chhoti id se tootti hain, aur ids alag hain, isliye har send ka theek 1 jawab hai.",
+    "output_when_empty": "Kam se kam 1 send line hai, isliye output kabhi khaali nahi."
+   },
+   "hints": [
+    "Tumhe baar baar sabse chhota (t, id) chahiye jabki naye parcels aate rehte hain. Kaunsa container bilkul isi ke liye bana hai, aur tumhari language me wo default se smallest-first hai ya largest-first?",
+    "Wo container beech se parcel nahi hata sakta. Kya tumhe hatana zaroori hai? Agar cancel sirf parcel ko gaya hua mark kare, aur send marked parcels ko top par pahunchne par phenk de to?",
+    "C++: greater<pair<int, int>> ke saath priority_queue. Java: comparator me Integer.compare ke saath PriorityQueue, kabhi a[0] - b[0] nahi, kyunki 2 · 10^9 - (-2 · 10^9) int me fit nahi hota. Top ko if se nahi, while loop se saaf karo."
+   ],
+   "approaches": [
+    {
+     "name": "brute",
+     "summary": "Waiting parcels ko id se deadline ke map me rakho, aur har send ke liye sabse chhote (t, id) ke liye sab ko dekho. Sahi, par lagbhag 4 · 10^8 steps tak."
+    },
+    {
+     "name": "optimal",
+     "summary": "(t, id) ka min-heap plus har id ka ek waiting flag. cancel sirf flag saaf karta hai; send top se mare hue pairs while loop me pop karta hai, phir top bhejta hai. Har pair ek baar push aur zyada se zyada ek baar pop hota hai."
+    }
+   ],
+   "editorial": {
+    "$file": "editorial.hg.md"
+   },
+   "test_plan": [
+    {
+     "group": "samples",
+     "tests": [
+      {
+       "explanation": "Parcels 3 aur 9 deadline 20 par tie hain, aur chhoti id 3 pehle jaati hai. Parcel 9 intezaar karte hue cancel hota hai, to 2nd send use skip karke parcel 4 leta hai. Parcel 3 ke nikalne ke baad use cancel karna kuch nahi badalta."
+      },
+      {
+       "explanation": "Deadlines 2 · 10^9, −2 · 10^9 aur 0 hain, to order hai parcel 2, phir 3, phir 1. Pehli 2 deadlines ka gap 4 · 10^9 hai, jitna int rakh sakta hai usse zyada."
+      },
+      {
+       "explanation": "1st send ko kuch nahi milta. Teeno 3 parcels ki deadline −10 hai, to id faisla karti hai, aur parcel 2 jaane se pehle cancel ho jaata hai: 5, phir 8, phir kuch nahi."
+      }
+     ]
+    }
+   ],
+   "visuals": [
+    {
+     "id": "dispatch-dry-run",
+     "alt": "Pehla sample (deadline, id) pairs ke min-heap aur waiting ids ke set par. 3 adds heap bharte hain, 1st send (20, 3) leta hai, 9 ka cancel sirf waiting set badalta hai, 2nd send (20, 9) phenk kar parcel 4 leta hai, phir parcel 7 jaata hai aur aakhri send heap khaali paata hai.",
+     "data": {
+      "steps": {
+       "add": {
+        "caption": "Line {k + 1}: parcel {pid} deadline {t} ke saath aata hai; heap me {len(heap)} pairs hain."
+       },
+       "cancel": {
+        "caption": "Line {k + 1}: parcel {pid} cancel hota hai; sirf waiting set badalta hai, heap me {len(heap)} pairs rehte hain."
+       },
+       "skip": {
+        "caption": "Line {k + 1}: top pair parcel {pid} ka hai, jo waiting nahi, isliye use phenk diya jaata hai."
+       },
+       "send": {
+        "caption": "Line {k + 1}: top pair ki deadline {t} hai aur parcel {pid} waiting hai, isliye parcel {pid} bheja jaata hai."
+       },
+       "idle": {
+        "caption": "Line {k + 1}: heap khaali hai, isliye send IDLE print karta hai."
+       }
+      },
+      "end": {
+       "caption": "{len(out)} jawab print hue, har send line ka 1."
+      },
+      "view": [
+       {
+        "id": "heap",
+        "label": "(deadline, id) ka min-heap"
+       }
+      ]
+     }
+    }
+   ],
+   "revision_card": {
+    "front": "Baar baar sabse chhota (t, id) nikaalo, beech se cancels ke saath aur t −2 · 10^9 se 2 · 10^9 tak. Kaunsa container, cancels kaise chalte hain, aur 3 jaal?",
+    "back": "(t, id) ka min-heap plus har id ka waiting flag, lazy deletion ke saath: cancel sirf flag saaf karta hai, send mare hue tops ko while loop me pop karta hai. Jaal: C++ priority_queue max-heap hai jab tak greater<> na do, Java comparator a[0] - b[0] overflow karta hai (Integer.compare use karo), aur cancel ignore karna cancel hue parcels bhej deta hai."
+   }
+  }
+ }
+}

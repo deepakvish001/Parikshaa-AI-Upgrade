@@ -2,13 +2,14 @@
 
 ## Status (update at every stop)
 
-- Chapters done: 12 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
+- Chapters done: 13 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
   memory-stack-and-heap, classes-and-objects-for-dsa, generics-templates-and-boxing, containers-overview,
   sorting-with-comparators, hash-sets-and-maps, ordered-sets-and-maps, stack-queue-deque-pq-apis,
-  library-algorithms-and-utilities). Next: dohraao-containers (in progress in the lane's staging folder).
-- Problems done: 148 of 290 (validated)
+  library-algorithms-and-utilities, dohraao-containers). Next: local-setup-and-debugger (in progress in the
+  lane's staging folder).
+- Problems done: 160 of 290 (validated)
 - Validator (29–30 Nov 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9, chapter 6 7/7, chapter 7 17/17,
-  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14 PASS
+  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14, chapter 13 13/13 PASS
 - Owner/reviewer: see "For the reviewer" below
 
 ## For the coordinating session (things this lane may not edit)
@@ -365,3 +366,39 @@ None so far.
     (two-list-budget-pairs on sorted-count-lookup).
   - Busy-machine timing warnings (C/C++ references at 25–60% of their limits, 10–60 ms locally) appeared in agent
     runs and again in the final whole-chapter run (15 warnings, load average ~19); every item still passed.
+
+### 13. dohraao-containers: done (30 Nov 2026)
+
+- Lesson (revision chapter): 10 sections, 1,611 English words (24% over the 1,300 target), 5 programs in C++ and
+  Java with identical output (one shows the safe form of 8 traps), frames@1 dry run (8 commands tried against an
+  unsorted vector, a hash set and an ordered set, counting the values each looks at; 10 frames), 6 quiz MCQs,
+  3 interview Q&A, hands-on "bag of numbers" (multiset add/remove one/has/smallest, 6 tests).
+- Problems 12/12 (all L1, 34–41 tests): parcel-counter-mix, token-lookup-trap, boxed-id-match, unsigned-rise-count,
+  remove-index-or-value, nearest-free-desk, min-first-dispatch, ledger-window-sum, merged-distinct-list,
+  plate-stack-max, top-k-frequent, rooms-needed-heap. No statement names the container; each editorial opens its
+  solution with a "Which tool and why" comparison.
+- Validator on the stripped copy: 13/13 PASS (18 busy-machine timing warnings, load average ~20; references run in
+  10–200 ms locally). Own parity + viz check: 0 errors, 0 warnings.
+- For the reviewer:
+  - The lesson's ordered-set counts in the dry run are a model (tree levels, about log2 n + 1), not measured
+    comparisons; the prose says "about". The checkpoint's sub-rules (3 minutes to read, about 4 minutes a problem,
+    a 7-minute cap, the last 3 minutes kept) are the writer's own; the curriculum fixes only 30 minutes and 4 of 6.
+    The curriculum has no dry-run or hands-on heading here, so they sit in "Mixed worked examples" and "Practice set
+    ka tareeka".
+  - Three briefs repeated earlier problems, so the writers added a twist: parcel-counter-mix has a `turn` command
+    (deque + direction flag; plain version = `two-end-deck`), ledger-window-sum is pay/undo/total on a screen of the
+    last k entries (plain version = `last-k-readings`), top-k-frequent is a stream with `?` questions (static
+    version = `word-frequency-rank`; this puts it nearer CF 1200–1300 than the chapter's 800–1100).
+  - Two problems reuse earlier traps with a new task, as a revision chapter should: token-lookup-trap (`m[k]`
+    inserting, `get` unboxing null; as in `map-api-trace`), boxed-id-match (`Integer ==`; as in `same-number-check`).
+  - Thin TLE margins: parcel-counter-mix's `vector::erase(begin())` and boxed-id-match's nested loops run about
+    1.6–1.7× the 1 s C++ limit locally (the 1 MiB cap stops bigger tests). They were caught on every run, but a
+    faster judge could let them pass.
+  - nearest-free-desk's input starts with a desk sheet (`.`/`#`) so the linear-scan wrong is a clear TLE under
+    1 MiB. unsigned-rise-count's `size() - 1` wrong dies on SIGSEGV (reported as WA by the runner quirk); almost
+    every test has an empty sheet, so it is reliable. remove-index-or-value's Java `remove(v)` wrong gives RE on
+    most tests and WA on some.
+  - Python, C and JS references use other structures where those languages lack one (Fenwick tree, hand-written
+    heap, lazy-deletion heaps, a list with a head index); each editorial says so.
+  - The lane checked the one-line sibling descriptions in every editorial and fixed two (min-first-dispatch on
+    top-k-frequent, unsigned-rise-count on ledger-window-sum), in both languages.
