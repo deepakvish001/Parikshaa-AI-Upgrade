@@ -139,7 +139,7 @@ Example 2, `2100 1900 1900 1700 1500`, has changes `-200 0 -200 -200`. `cur` goe
 
 There is a second way to see the same thing, which you may have met before: walk the days and keep **the lowest price so far**. Selling on day `i` is best when you bought at the lowest price before day `i`, so the best trade that sells on day `i` earns `p[i] - low`. That number is exactly our `cur`: Kadane's `cur` is always `p[i]` minus the lowest earlier price. Both versions are O(n) and O(1). Seeing the trade as a block of changes is the chapter's lesson: many "pick 2 days" problems are subarray problems in disguise, and then the whole Kadane toolbox (indexes, circular, at least `k` long) applies.
 
-**Why is it correct?** Every trade `a < b` is the block of changes `d[a + 1..b]`, and every non-empty block of changes is a trade. Kadane finds the largest sum of a non-empty block, so `max(0, that)` is the answer, and starting `best` at 0 does the `max`. When `n = 1` there are no changes, the loop does not run, and we print 0.
+**Why is it correct?** Every trade `a < b` is the block of changes `d[a + 1..b]`, and every non-empty block of changes is a trade. Kadane finds the largest sum of a non-empty block, so `max(0, x)`, where `x` is that largest sum, is the answer, and starting `best` at 0 does the `max`. When `n = 1` there are no changes, the loop does not run, and we print 0.
 
 Now the tempting wrong turns.
 
