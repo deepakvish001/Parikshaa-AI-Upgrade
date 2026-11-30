@@ -380,7 +380,9 @@ export function assemble(o: AssembleOptions): {
       store: new ContentStore(o.sql),
       practice: practiceStore,
       prep: prepStore,
-      run: practice.judging ? (request) => practice.judgeRun(request) : null,
+      // The judge's content lane (P16): behind learners, on the own runner, as many items at once as it runs.
+      run: practice.contentJudging ? (request) => practice.judgeRun(request, "content") : null,
+      inFlight: practice.contentConcurrency,
       onError: (error) => app.log.error({ err: error }, "The content upload's worker stopped"),
     }),
     prepCommunity,

@@ -459,7 +459,8 @@ export async function wire(
     store: new ContentStore(sql),
     practice: new PracticeStore(sql),
     prep: new PrepStore(sql),
-    run: practice.judging ? (request) => practice.judgeRun(request) : null,
+    run: practice.contentJudging ? (request) => practice.judgeRun(request, "content") : null,
+    inFlight: practice.contentConcurrency,
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   const app = buildServer({

@@ -10,9 +10,11 @@ import type { ContentChecker, DesignItem, DsaItem, LessonItem, McqItem, SqlItem 
  * Producing steps (a generator's test input, the Python reference's expected
  * output, an SQL reference's rows, an MCQ solver's answer) ask the runner for
  * each test's whole output (`fullOutput`). Judging steps run every solution
- * against every test, as a learner's would be. Runs go one after another: a
- * bulk upload takes one place in the judge's queue at a time, and learners'
- * runs keep theirs.
+ * against every test, as a learner's would be. An item's runs go one after
+ * another, in the judge's content lane (PLAN P16): behind every learner's
+ * program, and on the own runner, never Judge0 (D26). Between steps the gates
+ * call `heartbeat`, so the worker can say it is still on the item and stop
+ * when the item is no longer its own.
  *
  * Not checked yet, and said so in every report it applies to: mutation
  * (gate 10), the time-limit gate (PROBLEM-STANDARD §4c) and a starter's
@@ -21,6 +23,15 @@ import type { ContentChecker, DesignItem, DsaItem, LessonItem, McqItem, SqlItem 
  */
 
 export type Run = (request: RunRequest) => Promise<RunResult>;
+
+export interface GateOptions {
+  /**
+   * Called before each request to the runner: between gate steps, and
+   * between the batches of one. It may throw to stop the gates (the worker's
+   * claim on the item is gone); what it throws comes out of `runGates`.
+   */
+  readonly heartbeat?: () => Promise<void>;
+}
 
 /** A test the gates made, with the expected output the reference gave. */
 export interface BuiltTest {
@@ -102,7 +113,10 @@ export function defaultSet<T>(item: T): T {
  * tests, 40 MiB, about 90 seconds of running each), the results joined.
  */
 class Runner {
-  constructor(readonly run: Run | null) {}
+  constructor(
+    readonly run: Run | null,
+    readonly heartbeat: () => Promise<void> = async () => undefined,
+  ) {}
 
   async all(request: RunRequest): Promise<RunResult> {
     if (this.run === null) throw new NoRunner();
@@ -124,6 +138,7 @@ class Runner {
     if (batch.length > 0 || request.tests.length === 0) batches.push(batch);
     const results: TestResult[] = [];
     for (const tests of batches) {
+      await this.heartbeat();
       const r = await this.run({ ...request, tests, limits: { timeMs, memoryMb: Math.min(1024, Math.max(32, request.limits?.memoryMb ?? 256)) } });
       if (!r.compiled) return r;
       results.push(...r.tests);
@@ -391,9 +406,9 @@ async function design(item: DesignItem, runner: Runner, out: GateOutcome) {
  * RunnerUnavailable when the runner cannot be reached, so the item waits for
  * another try; with no runner configured at all, an item that needs one fails.
  */
-export async function runGates(type: ContentType, item: unknown, run: Run | null): Promise<GateOutcome> {
+export async function runGates(type: ContentType, item: unknown, run: Run | null, options: GateOptions = {}): Promise<GateOutcome> {
   const out: GateOutcome = { problems: [], warnings: [], built: {} };
-  const runner = new Runner(run);
+  const runner = new Runner(run, options.heartbeat);
   try {
     if (type === "dsa-problem") await dsa(item as DsaItem, runner, out);
     else if (type === "sql-problem") await sql(item as SqlItem, runner, out);
@@ -403,7 +418,11 @@ export async function runGates(type: ContentType, item: unknown, run: Run | null
     else out.warnings.push(NOT_CHECKED.project);
   } catch (error) {
     if (!(error instanceof NoRunner)) throw error;
-    out.problems.push({ gate: "runner", message: "No code runner is set up on this server, so this item's programs could not be run. Set RUNNER_URL (or Judge0) and upload it again." });
+    out.problems.push({
+      gate: "runner",
+      message:
+        "No code runner is set up on this server for content checks, so this item's programs could not be run. Set CONTENT_RUNNER_URL or RUNNER_URL (the own runner: content checks never run on Judge0) and upload it again.",
+    });
   }
   return out;
 }

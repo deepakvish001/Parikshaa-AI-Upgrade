@@ -134,6 +134,40 @@ describe("uploads", () => {
     expect(await store.item(A, "problem", "apt-one")).toBeNull();
   });
 
+  it("keeps an item with the worker that says it is still on it, and the new claim proves it from then on (P16)", async () => {
+    await store.createUpload(A, upload([item("apt-one")]), at());
+    const claim = (await store.claimNext(A, 300_000, at()))!;
+    clock += 240_000;
+    const touched = (await store.touchClaim(A, claim, at()))!;
+    expect(Date.parse(touched.claimedAt)).toBeGreaterThan(Date.parse(claim.claimedAt));
+    expect(touched.slug).toBe("apt-one");
+    // Six minutes after the claim, but two after the touch: nobody else takes it.
+    clock += 120_000;
+    expect(await store.claimNext(A, 300_000, at())).toBeNull();
+    // The old claim no longer proves anything: neither a touch nor a report.
+    expect(await store.touchClaim(A, claim, at())).toBeNull();
+    expect(await store.finishItem(A, claim, { problems: [], warnings: [], draft: null }, at())).toBe("lost");
+    // Quiet for five minutes after the touch, it goes to another worker, and the first one's touch finds it gone.
+    clock += 301_000;
+    const other = await store.claimNext(A, 300_000, at());
+    expect(other?.slug).toBe("apt-one");
+    expect(await store.touchClaim(A, touched, at())).toBeNull();
+    expect(await store.finishItem(A, other!, { problems: [{ gate: "rules", message: "no" }], warnings: [], draft: null }, at())).toBe("failed");
+    // An item with its report is nobody's to touch.
+    expect(await store.touchClaim(A, other!, at())).toBeNull();
+  });
+
+  it("counts what an upload is held to: the items waiting or on the runner, and the uploads since a time", async () => {
+    const since = new Date(clock);
+    await store.createUpload(A, upload([item("apt-one"), item("apt-two"), item("apt-bad", { status: "failed", item: null, problems: [{ gate: "schema", message: "x" }] })]), at());
+    await store.createUpload(A, upload([item("apt-three")]), at());
+    await store.claimNext(A, 300_000, at());
+    await store.createUpload(B, upload([item("apt-one")]), at());
+    expect(await store.intake(A, since)).toEqual({ waiting: 3, uploads: 2 });
+    expect(await store.intake(A, new Date(clock + 1))).toEqual({ waiting: 3, uploads: 0 });
+    expect(await store.intake(B, since)).toEqual({ waiting: 1, uploads: 1 });
+  });
+
   it("puts an item back to wait when the runner cannot be reached", async () => {
     await store.createUpload(A, upload([item("apt-one")]), at());
     const claim = await store.claimNext(A, 300_000, at());

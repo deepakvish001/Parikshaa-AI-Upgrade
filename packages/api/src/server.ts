@@ -536,7 +536,9 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         too_new: 403,
         coupon_invalid: 422,
         too_large: 413,
+        busy: 429,
       }[error.code];
+      if (error.code === "busy") reply.header("retry-after", "600");
       return reply.code(status).send({ error: error.code, message: error.message });
     }
     if (error instanceof AttemptError) {

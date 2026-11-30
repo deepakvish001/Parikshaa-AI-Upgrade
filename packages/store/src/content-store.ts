@@ -473,6 +473,45 @@ export class ContentStore {
     }, staff(orgId));
   }
 
+  /**
+   * A worker's word that it is still on an item (PLAN P16): the claim's time
+   * moves on to `at`, so no other worker takes the item as gone quiet. The
+   * claim comes back with its new time, which proves it from then on; null
+   * when it is no longer this worker's (it went quiet too long and another
+   * took the item, or the item has its report).
+   */
+  async touchClaim<C extends Pick<ClaimedItem, "uploadId" | "position" | "claimedAt">>(orgId: OrgId, claim: C, at: Date = new Date()): Promise<C | null> {
+    const rows = await this.#sql.transaction(
+      (tx) =>
+        tx.query<{ claimed_at: string | Date }>(
+          `UPDATE content_upload_items SET claimed_at = GREATEST(claimed_at, $5::timestamptz)
+            WHERE org_id = $1 AND upload_id = $2 AND position = $3 AND status = 'checking' AND claimed_at = $4
+            RETURNING claimed_at`,
+          [orgId, claim.uploadId, claim.position, claim.claimedAt, at],
+        ),
+      staff(orgId),
+    );
+    const r = rows[0];
+    return r === undefined ? null : { ...claim, claimedAt: iso(r.claimed_at) };
+  }
+
+  /**
+   * What an upload is held to as it comes in (F4-A15): the organisation's
+   * items still waiting for the runner or on it, and its uploads since `since`.
+   */
+  async intake(orgId: OrgId, since: Date): Promise<{ readonly waiting: number; readonly uploads: number }> {
+    const rows = await this.#sql.transaction(
+      (tx) =>
+        tx.query<{ waiting: number | string; uploads: number | string }>(
+          `SELECT (SELECT count(*) FROM content_upload_items WHERE org_id = $1 AND status IN ('pending', 'checking')) AS waiting,
+                  (SELECT count(*) FROM content_uploads WHERE org_id = $1 AND created_at >= $2) AS uploads`,
+          [orgId, since],
+        ),
+      staff(orgId),
+    );
+    return { waiting: Number(rows[0]?.waiting ?? 0), uploads: Number(rows[0]?.uploads ?? 0) };
+  }
+
   /** Put a claimed item back to wait, as when the runner could not be reached. */
   async releaseItem(orgId: OrgId, claim: Pick<ClaimedItem, "uploadId" | "position" | "claimedAt">): Promise<void> {
     await this.#sql.transaction(

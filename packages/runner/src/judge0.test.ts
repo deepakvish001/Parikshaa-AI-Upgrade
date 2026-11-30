@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { runnerFromEnv } from "./backend.js";
+import { contentRunnerFromEnv, runnerFromEnv } from "./backend.js";
 import { HttpCodeRunner, RunnerUnavailable, type CodeRunner } from "./client.js";
 import type { RunRequest, RunResult } from "./execute.js";
 import { CHECKER_WRAPPER, FallbackCodeRunner, Judge0CodeRunner, mapLanguages, sqlProgram } from "./judge0.js";
@@ -343,6 +343,21 @@ describe("choosing the backend from the environment", () => {
     expect(runnerFromEnv({ RUNNER_BACKEND: "judge0", JUDGE0_URL: "http://j", JUDGE0_TOKEN: "t", RUNNER_URL: "http://r", RUNNER_TOKEN: "t" })).toBeInstanceOf(FallbackCodeRunner);
     expect(() => runnerFromEnv({ RUNNER_BACKEND: "judge0", JUDGE0_URL: "http://j" })).toThrow("JUDGE0_TOKEN");
     expect(() => runnerFromEnv({ RUNNER_BACKEND: "isolate" })).toThrow("gvisor or judge0");
+  });
+
+  it("puts content gates on the own runner, never Judge0 (D26)", () => {
+    // Its own runner: CONTENT_RUNNER_URL, with its own token or the learners'.
+    expect(contentRunnerFromEnv({ CONTENT_RUNNER_URL: "http://gates:8080", CONTENT_RUNNER_TOKEN: "c" })).toBeInstanceOf(HttpCodeRunner);
+    expect(contentRunnerFromEnv({ CONTENT_RUNNER_URL: "http://gates:8080", RUNNER_TOKEN: "t", RUNNER_BACKEND: "judge0" })).toBeInstanceOf(HttpCodeRunner);
+    expect(() => contentRunnerFromEnv({ CONTENT_RUNNER_URL: "http://gates:8080" })).toThrow("CONTENT_RUNNER_TOKEN");
+    // The in-house runner the learners use: shared (undefined), or none without it.
+    expect(contentRunnerFromEnv({ RUNNER_URL: "http://runner:8080", RUNNER_TOKEN: "t" })).toBeUndefined();
+    expect(contentRunnerFromEnv({})).toBeUndefined();
+    // Learners on Judge0: the in-house runner behind it, in its own slots; with none, content has no runner at all.
+    const behind = contentRunnerFromEnv({ RUNNER_BACKEND: "judge0", JUDGE0_URL: "http://j", JUDGE0_TOKEN: "t", RUNNER_URL: "http://r", RUNNER_TOKEN: "t" });
+    expect(behind).toBeInstanceOf(HttpCodeRunner);
+    expect(behind).not.toBeInstanceOf(FallbackCodeRunner);
+    expect(contentRunnerFromEnv({ RUNNER_BACKEND: "judge0", JUDGE0_URL: "http://j", JUDGE0_TOKEN: "t" })).toBeNull();
   });
 });
 

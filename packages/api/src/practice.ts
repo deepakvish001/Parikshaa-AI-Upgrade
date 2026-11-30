@@ -28,7 +28,7 @@ import {
   type QuestionBank,
   type Submission,
 } from "@parikshaa/store";
-import { JudgeQueue, type JudgeLane, type JudgeOptions } from "./judge-queue.js";
+import { CONTENT_LANE_DEFAULTS, JudgeQueue, type JudgeLane, type JudgeOptions } from "./judge-queue.js";
 import { editorialPrograms } from "./editorial-code.js";
 import { patternsOf } from "./patterns.js";
 import { RateLimiter } from "./rate-limit.js";
@@ -79,13 +79,17 @@ export class PracticeError extends Error {
       | "limit_reached"
       | "too_new"
       | "coupon_invalid"
-      | "too_large",
+      | "too_large"
+      | "busy",
     message: string,
   ) {
     super(message);
     this.name = "PracticeError";
   }
 }
+
+/** The learners' runner when only content has one: their code cannot run. */
+const NO_RUNNER: CodeRunner = { run: () => Promise.reject(new RunnerUnavailable("No code runner is configured")) };
 
 let decoy: Promise<string> | null = null;
 const decoyHash = () => (decoy ??= argon2Hash(randomBytes(24).toString("base64url")));
@@ -276,6 +280,8 @@ export class PracticeService {
   readonly #store: PracticeStore;
   readonly #bank: QuestionBank;
   readonly #judge: JudgeQueue | null;
+  /** Whether learners' code can run: the queue has a runner for contest and practice, not only content's. */
+  readonly #judging: boolean;
   readonly #boards = new Map<string, { readonly key: string; readonly at: number; readonly board: (ScoreboardRow & Person)[] }>();
   #people: People = async () => new Map();
   #companies: ProblemCompanies = async () => new Map();
@@ -287,7 +293,11 @@ export class PracticeService {
   constructor(options: { store: PracticeStore; bank: QuestionBank; runner?: CodeRunner | null; judge?: JudgeOptions; now?: () => number }) {
     this.#store = options.store;
     this.#bank = options.bank;
-    this.#judge = options.runner === undefined || options.runner === null ? null : new JudgeQueue(options.runner, options.judge);
+    const runner = options.runner ?? null;
+    const contentRunner = options.judge?.content?.runner;
+    this.#judging = runner !== null;
+    // A content runner alone (CONTENT_RUNNER_URL, no RUNNER_URL) still checks uploads; learners' code cannot run.
+    this.#judge = runner !== null ? new JudgeQueue(runner, options.judge) : contentRunner !== undefined && contentRunner !== null ? new JudgeQueue(NO_RUNNER, options.judge) : null;
     this.#now = options.now ?? (() => Date.now());
   }
 
@@ -466,23 +476,33 @@ export class PracticeService {
     return this.#judge?.stats() ?? null;
   }
 
-  /** Whether a code runner is configured. */
+  /** Whether a code runner is configured for learners' code. */
   get judging(): boolean {
-    return this.#judge !== null;
+    return this.#judging;
+  }
+
+  /** Whether the content upload's gates have a runner (D26: the own runner, never Judge0). */
+  get contentJudging(): boolean {
+    return this.#judge?.contentReady ?? false;
+  }
+
+  /** Content programs at once (`CONTENT_GATE_CONCURRENCY`): the items the upload's worker keeps in flight. */
+  get contentConcurrency(): number {
+    return this.#judge?.contentConcurrency ?? CONTENT_LANE_DEFAULTS.concurrency;
   }
 
   /**
-   * A staff program through the judge's queue, in practice's lane: the bulk
-   * content upload's gates (row 141), which run one at a time, so an upload
-   * holds one place in the queue and learners keep theirs.
+   * A staff program through the judge's queue, in the lane given: the bulk
+   * content upload's gates (row 141, P16) go in `content`, which waits behind
+   * every learner's program and is never turned away as busy.
    */
-  judgeRun(request: RunRequest): Promise<RunResult> {
-    if (this.#judge === null) throw new RunnerUnavailable("No code runner is configured");
-    return this.#judge.run(request, "practice");
+  judgeRun(request: RunRequest, lane: JudgeLane): Promise<RunResult> {
+    if (this.#judge === null || (lane !== "content" && !this.#judging)) throw new RunnerUnavailable("No code runner is configured");
+    return this.#judge.run(request, lane);
   }
 
   async #run(question: CodeQuestion, answer: CodeAnswer, tests: readonly { id: string; input: string; expected: string }[], lane: JudgeLane, ownInput = false): Promise<RunResult> {
-    if (this.#judge === null) throw new RunnerUnavailable("No code runner is configured");
+    if (this.#judge === null || !this.#judging) throw new RunnerUnavailable("No code runner is configured");
     const prepared = runnable(question, answer);
     return this.#judge.run({
       language: answer.language as never,
@@ -828,7 +848,7 @@ export class PracticeService {
    * no runner configured, nothing can be checked and nothing is refused.
    */
   async #checkEditorial(question: Question, editorial: string): Promise<void> {
-    if (question.kind !== "code" || this.#judge === null) return;
+    if (question.kind !== "code" || !this.#judging) return;
     const tests = (question.tests ?? []).map((t) => ({ id: t.id, input: t.input, expected: t.expected }));
     if (tests.length === 0) return;
     for (const program of editorialPrograms(editorial, question.languages ?? [question.language])) {

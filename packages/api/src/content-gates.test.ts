@@ -149,6 +149,29 @@ describe("the runner", () => {
   it("is not asked about a project, which says what was not checked", async () => {
     expect(await runGates("project", {}, null)).toEqual({ problems: [], warnings: [NOT_CHECKED.project], built: {} });
   });
+
+  it("is asked nothing without a heartbeat first, and a heartbeat that throws stops the gates (P16)", async () => {
+    const { run, requests } = fakeRunner();
+    const order: string[] = [];
+    const counted = async (request: Parameters<typeof run>[0]) => {
+      order.push("run");
+      return run(request);
+    };
+    const out = await runGates("dsa-problem", dsaItem(), counted, { heartbeat: async () => void order.push("beat") });
+    expect(messages(out)).toEqual([]);
+    expect(requests.length).toBeGreaterThan(5);
+    // One heartbeat before every request: between every step, and between one step's batches.
+    expect(order).toEqual(requests.flatMap(() => ["beat", "run"]));
+
+    class Gone extends Error {}
+    let beats = 0;
+    const stopping = runGates("dsa-problem", dsaItem(), run, {
+      heartbeat: async () => {
+        if (++beats === 3) throw new Gone("the claim is gone");
+      },
+    });
+    await expect(stopping).rejects.toBeInstanceOf(Gone);
+  });
 });
 
 describe("the projection", () => {
