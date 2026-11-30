@@ -1,0 +1,220 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "min-flips-sorted-signal",
+  "version": 1,
+  "title": "Red first, then green",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": { "topics": ["prefix-sums", "strings"], "patterns": ["prefix-count", "split-point"], "extra": ["binary-string", "suffix-count", "try-every-cut", "multiple-test-cases"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own level-crossing signal story, statement, tests, solutions and editorial; trying every split point with a prefix count is common knowledge, the strips and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 15 }],
+  "statement": "At a village level crossing near Itarsi, Raghav tests a new signal panel. The panel prints a test strip of `n` lights in a row: `0` is a red light and `1` is a green light. A correct strip shows some red lights first and then some green lights, like `0001111`. Either part may be empty, so `0000` (all red) and `111` (all green) are correct too.\n\nRaghav can repaint any light, red to green or green to red. Each repaint costs 1 rupee. He has `t` strips to fix. **For each strip, print the fewest repaints that make it correct.**",
+  "input_format": "The first line has 1 integer `t`, the number of strips.\n\nThen come the `t` strips, each on 2 lines: a line with the length `n`, and a line with the strip, a string of `n` characters, each `0` or `1`.",
+  "output_format": "Print `t` lines. Line `i` has 1 integer: the fewest repaints for strip `i`.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 8 · 10^5`\n- the lengths `n` of all strips add up to at most `8 · 10^5`\n- every character of a strip is `0` or `1`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "n", "type": "int", "min": 1, "max": 800000 },
+    { "name": "sum of n", "type": "int", "min": 1, "max": 800000 },
+    { "name": "s", "type": "string", "min": 1, "max": 800000, "note": "the strip; every character is 0 or 1" }
+  ],
+  "statement_rules": {
+    "no_answer": "Every strip can be made correct, for example by painting all of it red, so an answer always exists.",
+    "multiple_answers": "Only the number of repaints is printed, and the fewest number is unique.",
+    "output_when_empty": "A strip that is already correct needs 0 repaints, so print 0. Every strip has at least 1 light."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-forgets-ends.cpp" }, "expect": "WA", "why": "Tries only the cuts 1 to n - 1, so an all-red or all-green answer (cut n or cut 0) is never counted, and a strip of 1 light gets 1 instead of 0." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-swapped-digits.java" }, "expect": "WA", "why": "Counts the zeros on the left and the ones on the right, which is the cost of green first and red after, the opposite order." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-one-colour.py" }, "expect": "WA", "why": "Only tries to paint the whole strip one colour, min(zeros, ones), and misses every cut in the middle, like 0101 to 0011 with 1 repaint." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-recount.cpp" }, "expect": "TLE", "why": "Recounts the whole strip for every cut: (n + 1) · n, about 6.4 · 10^11 steps for 1 strip of 8 · 10^5 lights." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "total", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "2\n4\n0101\n4\n1100\n", "expected": "1\n2\n", "explanation": "For 0101, repaint light 1 to get 0001, or light 2 to get 0111: 1 repaint. For 1100, every cut in the middle costs more; painting all 4 lights red costs 2 (the two 1s), and all green also costs 2." },
+        { "input": "3\n3\n000\n6\n100001\n2\n10\n", "expected": "0\n1\n1\n", "explanation": "000 is already correct: all red, the green part is empty. In 100001 only the first light is wrong if we keep the last light green: 1 repaint gives 000001. 10 needs 1 repaint, to 00 or to 11." },
+        { "input": "1\n9\n001101011\n", "expected": "2\n", "explanation": "Cut after the first 2 lights: the left part 00 is already red, and the right part 1101011 has 2 red lights to repaint. Painting everything one colour would cost 4 or 5." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n0\n", "note": "1 red light, already correct" },
+        { "input": "1\n1\n1\n", "note": "1 green light, already correct" },
+        { "input": "2\n1\n1\n1\n0\n", "note": "2 strips of 1 light each" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 1, 800000, "half"], [102, 10000, 800000, "equal"], [103, 1, 800000, "ones"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n7\n0000000\n", "note": "all red: the best cut is c = n" },
+        { "input": "1\n7\n1111111\n", "note": "all green: the best cut is c = 0" },
+        { "input": "1\n7\n0001111\n", "note": "already correct with both parts" },
+        { "input": "1\n7\n1110000\n", "note": "the wrong order: 3 repaints, at cut 0 or cut n" },
+        { "input": "1\n8\n10101010\n", "note": "alternating lights" },
+        { "input": "1\n7\n1000000\n", "note": "1 green at the front: all red costs 1" },
+        { "input": "1\n7\n1111110\n", "note": "1 red at the end: all green costs 1" }
+      ],
+      "gen": "gen",
+      "args": [[11, 50, 400, "edgebest"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 12, "random"], [2, 5, 30, "half"], [3, 4, 40, "noisy"], [4, 6, 60, "sorted"], [5, 3, 45, "reverse"], [6, 8, 80, "alt"], [7, 10, 200, "edgebest"], [8, 20, 300, "equal"], [9, 2, 500, "random"], [10, 40, 1000, "noisy"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 1, 800000, "random"], [202, 1, 800000, "noisy"], [203, 50, 800000, "random"], [204, 8, 800000, "noisy"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 1, 800000, "zeros"], [302, 2, 800000, "edgebest"], [303, 1, 800000, "alt"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n6\n111000\n", "note": "the largest answer for its length, n / 2 = 3" }
+      ],
+      "gen": "gen",
+      "args": [[401, 5, 2000, "reverse"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Decide where the red part ends: a cut c from 0 to n. Then lights 0 to c - 1 must be red and lights c to n - 1 green. For 1 fixed cut, which lights must you repaint?",
+    "For cut c you repaint the green lights on the left and the red lights on the right. A prefix count of ones gives the left number in O(1), and the right number is (n - c) minus the ones on the right.",
+    "pre[c] = ones in the first c lights, cost(c) = pre[c] + (n - c) - (pre[n] - pre[c]). Take the smallest cost over every c from 0 to n, and do not skip c = 0 (all green) and c = n (all red)."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2) per strip", "space": "O(n)", "summary": "Try every cut and count the ones on the left and the zeros on the right by walking the strip again. Correct, but about 6.4 · 10^11 steps for 1 strip of 8 · 10^5 lights." },
+    { "name": "optimal", "time": "O(n) per strip", "space": "O(n)", "summary": "Build pre[c], the number of ones in the first c lights. The cost of cut c is pre[c] + (n - c) - (pre[n] - pre[c]); take the minimum over all n + 1 cuts." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "cuts-dry-run",
+      "kind": "dry-run",
+      "alt": "Strip 0101: pre is 0 0 1 1 2. The cuts 0 to 4 cost 2, 1, 2, 1, 2, so the answer is 1. Strip 1100: pre is 0 1 2 2 2. The cuts cost 2, 3, 4, 3, 2, so the answer is 2. The output is 1 and 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["s", "pre", "c", "left_ones", "right_zeros", "cost", "best"],
+        "steps": {
+          "cut": { "caption": "Cut {c}: repaint {left_ones} green on the left and {right_zeros} red on the right, cost {cost}. Best so far: {best}.", "focus": { "layer": "pre", "at": "c" } },
+          "answer": { "caption": "Strip {s} is done: the fewest repaints is {best}." }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["s", "c", "left_ones", "right_zeros", "cost", "best"] },
+          { "id": "pre", "layer": "array", "label": "pre[c]: ones in the first c lights", "value": "pre" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A 0/1 strip must become 0...01...1 with the fewest flips: what do you try, what does each try cost, and which tries are easy to forget?",
+    "back": "Try every cut c = 0..n; cost(c) = ones in s[0..c-1] + zeros in s[c..n-1] = pre[c] + (n - c) - (pre[n] - pre[c]); answer = min over c. O(n) per strip. Traps: skipping c = 0 and c = n, counting zeros on the left, recounting for each cut (O(n^2)), trying only one colour."
+  },
+  "related": ["split-zeros-ones-score", "equal-weight-split-point", "even-readings-in-range"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pehle laal, phir hara",
+      "statement": "Itarsi ke paas ek gaon ke railway phatak par Raghav ek naya signal panel test karta hai. Panel ek line me `n` lights ki test strip print karta hai: `0` laal light hai aur `1` hari light. Sahi strip me pehle kuch laal lights hoti hain aur phir kuch hari, jaise `0001111`. Koi bhi hissa khaali ho sakta hai, isliye `0000` (sab laal) aur `111` (sab hari) bhi sahi hain.\n\nRaghav koi bhi light dobara rang sakta hai, laal se hari ya hari se laal. Har repaint ka kharcha 1 rupaya hai. Use `t` strips theek karni hain. **Har strip ke liye sabse kam repaints print karo jo use sahi bana dein.**",
+      "input_format": "Pehli line me 1 integer `t`, strips ki ginti.\n\nPhir `t` strips aati hain, har ek 2 lines me: ek line me length `n`, aur ek line me strip, `n` characters ki string, har ek `0` ya `1`.",
+      "output_format": "`t` lines print karo. Line `i` me 1 integer: strip `i` ke liye sabse kam repaints.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 8 · 10^5`\n- saari strips ki lengths `n` ka jod zyada se zyada `8 · 10^5`\n- strip ka har character `0` ya `1` hai",
+      "statement_rules": {
+        "no_answer": "Har strip sahi banayi ja sakti hai, jaise poori laal rang kar, isliye jawab hamesha hai.",
+        "multiple_answers": "Sirf repaints ki ginti print hoti hai, aur sabse kam ginti ek hi hai.",
+        "output_when_empty": "Jo strip pehle se sahi hai use 0 repaints chahiye, to 0 print karo. Har strip me kam se kam 1 light hai."
+      },
+      "hints": [
+        "Tay karo ki laal hissa kahan khatam hota hai: ek cut c, 0 se n tak. Tab lights 0 se c - 1 laal honi chahiye aur lights c se n - 1 hari. 1 fixed cut ke liye kaunsi lights repaint karni padengi?",
+        "Cut c ke liye left ki hari lights aur right ki laal lights repaint hoti hain. Ones ka prefix count left wala number O(1) me deta hai, aur right wala number hai (n - c) me se right ke ones.",
+        "pre[c] = pehli c lights me ones, cost(c) = pre[c] + (n - c) - (pre[n] - pre[c]). Har c ke liye, 0 se n tak, sabse chhoti cost lo, aur c = 0 (sab hari) aur c = n (sab laal) mat chhodo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har cut aazmao aur left ke ones aur right ke zeros strip ko dobara chal kar gino. Sahi hai, par 8 · 10^5 lights ki 1 strip ke liye lagbhag 6.4 · 10^11 steps." },
+        { "name": "optimal", "summary": "pre[c] banao, pehli c lights me ones ki ginti. Cut c ki cost pre[c] + (n - c) - (pre[n] - pre[c]) hai; saare n + 1 cuts par minimum lo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "0101 me light 1 repaint karo to 0001 milta hai, ya light 2 to 0111: 1 repaint. 1100 me beech ka har cut zyada mehenga hai; saari 4 lights laal karna 2 ka kharcha (do 1s), aur sab hari bhi 2." },
+            { "explanation": "000 pehle se sahi hai: sab laal, hara hissa khaali. 100001 me agar aakhri light hari rakhein to sirf pehli light galat hai: 1 repaint se 000001. 10 ko 1 repaint chahiye, 00 ya 11 tak." },
+            { "explanation": "Pehli 2 lights ke baad cut karo: left hissa 00 pehle se laal hai, aur right hissa 1101011 me 2 laal lights repaint karni hain. Sab ek rang karna 4 ya 5 ka padta." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "cuts-dry-run",
+          "alt": "Strip 0101: pre 0 0 1 1 2 hai. Cuts 0 se 4 ki cost 2, 1, 2, 1, 2 hai, to jawab 1. Strip 1100: pre 0 1 2 2 2 hai. Cuts ki cost 2, 3, 4, 3, 2 hai, to jawab 2. Output 1 aur 2 hai.",
+          "data": {
+            "steps": {
+              "cut": { "caption": "Cut {c}: left ki {left_ones} hari aur right ki {right_zeros} laal repaint karo, cost {cost}. Ab tak best: {best}." },
+              "answer": { "caption": "Strip {s} poori hui: sabse kam repaints {best} hain." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "pre", "label": "pre[c]: pehli c lights me ones" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek 0/1 strip ko sabse kam flips me 0...01...1 banana hai: kya aazmaoge, har koshish ki cost kya hai, aur kaunsi koshishein bhoolna aasan hai?",
+        "back": "Har cut c = 0..n aazmao; cost(c) = s[0..c-1] me ones + s[c..n-1] me zeros = pre[c] + (n - c) - (pre[n] - pre[c]); jawab = c par min. Har strip O(n). Jaal: c = 0 aur c = n chhodna, left me zeros ginna, har cut par dobara ginna (O(n^2)), sirf ek rang aazmana."
+      }
+    }
+  }
+}
