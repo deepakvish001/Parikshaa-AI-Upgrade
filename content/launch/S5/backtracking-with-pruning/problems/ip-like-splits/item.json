@@ -1,0 +1,661 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ip-like-splits",
+  "version": 1,
+  "title": "Four-part ticket codes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "recursion",
+      "backtracking",
+      "strings"
+    ],
+    "patterns": [
+      "choose-explore-unchoose",
+      "pruning",
+      "constraint-satisfaction"
+    ],
+    "extra": [
+      "length-bound",
+      "no-leading-zeros",
+      "output-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own mela-ticket story, statement, tests, solutions and editorial; splitting digits into four numbers up to 255 is a common public exercise, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of tickets.\n\nEach of the next `t` lines has one digit string `s`.",
+  "output_format": "For each ticket, print every valid code, one per line, in the order of the statement. Then print one line with their count.",
+  "constraints": "- `1 ≤ t ≤ 1000`\n- `1 ≤ |s| ≤ 16`; `s` has only the digits `0` to `9`\n- A string has at most 19 codes (for 8 digits), so the output stays small.\n- The recursion is at most 5 calls deep.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "|s|",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no valid code exists (for example when s has fewer than 4 or more than 12 digits), print only the line 0.",
+    "multiple_answers": "Print all codes, ordered by the lengths of their numbers from left to right, shorter first."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leading-zeros.py"
+      },
+      "expect": "WA",
+      "why": "Never checks for a leading zero, so pieces like 00, 01 or 010 count as numbers and codes such as 0.0.0.01 are printed."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-allows-256.cpp"
+      },
+      "expect": "WA",
+      "why": "Writes the limit as > 256 instead of > 255, so 256 is accepted and codes like 256.256.256.256 are printed."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-three-checked.java"
+      },
+      "expect": "WA",
+      "why": "Checks only the first three numbers; the rest of the string becomes the fourth number after a length check alone, so 1.1.1.300 or 1.0.0.00 slip through."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-cuts.py"
+      },
+      "expect": "TLE",
+      "why": "Correct, but tries all 2^(n − 1) ways to cut the string and keeps those with 4 pieces; for 1000 strings of 13 to 16 digits that is millions of cuttings, while a length check would answer each string at once."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "lo",
+        "hi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n10203\n",
+          "expected": "1.0.20.3\n10.2.0.3\n2\n",
+          "explanation": "1.0.20.3 and 10.2.0.3 are the only codes. 1.02.0.3 and 1.0.2.03 have a leading zero, and 102.0.3 has only three numbers. 1.0.20.3 comes first because its first number is shorter."
+        },
+        {
+          "input": "3\n25525511135\n0000\n1111111111111\n",
+          "expected": "255.255.11.135\n255.255.111.35\n2\n0.0.0.0\n1\n0\n",
+          "explanation": "In 25525511135 the first two numbers must be 255 and 255 (2.55 or 25.5 leave too many digits). 0000 can only be 0.0.0.0. 13 digits are too many for four numbers of at most 3 digits: print 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n",
+          "note": "one digit: too short"
+        },
+        {
+          "input": "1\n1111\n",
+          "note": "four digits: exactly one code"
+        },
+        {
+          "input": "1\n123\n",
+          "note": "three digits: too short"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n255255255255\n",
+          "note": "the largest code"
+        },
+        {
+          "input": "1\n256256256256\n",
+          "note": "every number would be 256"
+        },
+        {
+          "input": "1\n9999999999999999\n",
+          "note": "16 digits: far too long"
+        },
+        {
+          "input": "1\n000000000000\n",
+          "note": "12 zeros: too long, since every number must be a single 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n010010\n",
+          "note": "zeros that may only stand alone"
+        },
+        {
+          "input": "1\n2560\n",
+          "note": "256 is too big, 2.5.6.0 is the only code"
+        },
+        {
+          "input": "1\n10000\n",
+          "note": "1.0.0.00 would end with 00"
+        },
+        {
+          "input": "1\n00001\n",
+          "note": "0.0.0.01 would end with 01"
+        },
+        {
+          "input": "1\n255255255256\n",
+          "note": "the last number is 256"
+        },
+        {
+          "input": "1\n1202557\n",
+          "note": "nine codes"
+        },
+        {
+          "input": "1\n1111300\n",
+          "note": "the last number cannot be 300"
+        },
+        {
+          "input": "2\n1234567890123\n123456789012\n",
+          "note": "13 digits and 12 digits"
+        },
+        {
+          "input": "1\n2552552552\n",
+          "note": "numbers near 255 in many places"
+        },
+        {
+          "input": "1\n11111111\n",
+          "note": "19 codes, the most for any string"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          4,
+          12
+        ],
+        [
+          2,
+          20,
+          1,
+          1,
+          "code"
+        ],
+        [
+          3,
+          20,
+          4,
+          10,
+          "low"
+        ],
+        [
+          4,
+          20,
+          4,
+          12,
+          "edge"
+        ],
+        [
+          5,
+          20,
+          1,
+          1,
+          "tail"
+        ],
+        [
+          6,
+          20,
+          1,
+          16
+        ],
+        [
+          7,
+          20,
+          4,
+          8,
+          "low"
+        ],
+        [
+          8,
+          20,
+          10,
+          12,
+          "edge"
+        ],
+        [
+          9,
+          20,
+          1,
+          5
+        ],
+        [
+          10,
+          20,
+          11,
+          13,
+          "rand"
+        ],
+        [
+          11,
+          20,
+          6,
+          9,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          1000,
+          4,
+          12
+        ],
+        [
+          202,
+          1000,
+          1,
+          1,
+          "code"
+        ],
+        [
+          203,
+          1000,
+          4,
+          12,
+          "low"
+        ],
+        [
+          204,
+          1000,
+          4,
+          12,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          1000,
+          13,
+          16
+        ],
+        [
+          302,
+          1000,
+          12,
+          16,
+          "edge"
+        ],
+        [
+          303,
+          1000,
+          1,
+          1,
+          "tail"
+        ],
+        [
+          304,
+          1000,
+          10,
+          16,
+          "low"
+        ],
+        [
+          305,
+          1000,
+          14,
+          16,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "200\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n11111111\n",
+          "note": "200 strings with 19 codes each: a large output"
+        },
+        {
+          "input": "1\n0\n",
+          "note": "one zero: no code, print 0"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each of the 4 numbers has 1, 2 or 3 digits. If you try the lengths 1, 2, 3 for each number in turn, in which order do the codes come out?",
+    "place(part, pos): if part == 4, it is a code only when pos == len(s). Otherwise try a piece of length 1..3 starting at pos; skip it if it has a leading zero or is above 255, and call place(part + 1, pos + size).",
+    "Prune: with left = 4 − part numbers to go and rest digits left, stop when rest < left or rest > 3 · left. Both piece checks can use break: a longer piece after a 0 still starts with 0, and a longer piece is bigger."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^(n−1) · n) per string",
+      "space": "O(n)",
+      "summary": "Try every way to cut the string (each of the n − 1 gaps cut or not), keep the cuttings with exactly 4 pieces that pass the checks, and sort them by piece lengths. Correct, but 32768 cuttings for 16 digits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per string: at most 121 calls",
+      "space": "O(1)",
+      "summary": "Backtracking over 4 numbers, trying lengths 1, 2, 3 in order so the codes come out sorted; reject a piece with a leading zero or above 255, and prune a branch whose digits left cannot fill the numbers left (fewer than 1 or more than 3 per number)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "ticket-codes-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, 10203. The search takes 1, then 0, then tries 2 and finds 1.0.20.3. The branch 1.0.2 leaves two digits for one number and the branch 1.0.203 is too big; the piece 02 is never allowed. With 10 first, the branch 10.2.0 finds 10.2.0.3, and the branches that leave too few or too many digits are cut. Two codes.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "part",
+          "pos",
+          "left",
+          "rest",
+          "cur",
+          "found"
+        ],
+        "steps": {
+          "found": {
+            "caption": "Four numbers and every digit used: {join(cur)} is code number {len(found)}.",
+            "focus": {
+              "layer": "found",
+              "at": "len(found) - 1"
+            }
+          },
+          "prune": {
+            "caption": "Prune: {rest} digits are left for {left} numbers, but they need between {left} and {3 * left} digits, so this branch stops at once.",
+            "focus": {
+              "layer": "vars",
+              "at": "'rest'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "part",
+              "pos",
+              "left",
+              "rest"
+            ]
+          },
+          {
+            "id": "cur",
+            "layer": "array",
+            "label": "cur (numbers placed so far)",
+            "value": "cur"
+          },
+          {
+            "id": "found",
+            "layer": "array",
+            "label": "found (codes)",
+            "value": "found"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Put 3 dots into a digit string to make 4 numbers 0..255 without leading zeros, all codes in order of piece lengths: the recursion, the checks, the prune, and the traps?",
+    "back": "place(part, pos): at part 4 accept if pos == n; else lengths 1, 2, 3 in order (that order sorts the output); break on a leading zero or a value above 255; prune when rest < left or rest > 3 · left. At most 121 calls. Traps: 00 / 01 accepted, 256 accepted, an unchecked last piece, trying all 2^(n − 1) cuttings."
+  },
+  "related": [
+    "expression-to-target",
+    "additive-number-split",
+    "word-trail-in-grid"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chaar hisson wale ticket codes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: tickets ki ginti.\n\nAgli `t` lines me har line par ek digit string `s`.",
+      "output_format": "Har ticket ke liye, har sahi code print karo, har line par ek, statement ke kram me. Phir ek line me unki ginti print karo.",
+      "constraints": "- `1 ≤ t ≤ 1000`\n- `1 ≤ |s| ≤ 16`; `s` me sirf digits `0` se `9` hain\n- Ek string ke zyada se zyada 19 codes hain (8 digits ke liye), to output chhota rehta hai.\n- Recursion zyada se zyada 5 calls gehri hai.",
+      "statement_rules": {
+        "output_when_empty": "Agar koi sahi code nahi hai (jaise jab s me 4 se kam ya 12 se zyada digits hon), to sirf line 0 print karo.",
+        "multiple_answers": "Saare codes print karo, unke numbers ki lambaiyon ke hisaab se baayen se daayen, chhoti pehle."
+      },
+      "hints": [
+        "4 numbers me se har ek ke 1, 2 ya 3 digits hain. Agar tum har number ke liye baari-baari lambaiyan 1, 2, 3 try karo, to codes kis kram me nikalte hain?",
+        "place(part, pos): agar part == 4, to code tabhi hai jab pos == len(s). Warna pos se shuru hone wala 1..3 lambai ka tukda try karo; agar usme leading zero ho ya wo 255 se upar ho to chhodo, aur place(part + 1, pos + size) bulao.",
+        "Prune: left = 4 − part numbers bache aur rest digits bache hon, to ruko jab rest < left ya rest > 3 · left. Dono tukda checks break use kar sakte hain: 0 ke baad lamba tukda bhi 0 se shuru hota hai, aur lamba tukda bada hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "String kaatne ka har tareeka try karo (n − 1 gaps me se har ek kata ya nahi), checks paas karne wali theek 4 tukdon ki cuttings rakho, aur unhe tukdon ki lambaiyon se sort karo. Sahi hai, par 16 digits ke liye 32768 cuttings."
+        },
+        {
+          "name": "optimal",
+          "summary": "4 numbers par backtracking, lambaiyan 1, 2, 3 kram me try karke taaki codes sorted niklein; leading zero wala ya 255 se upar ka tukda reject karo, aur us branch ko prune karo jiske bache digits bache numbers nahi bhar sakte (har number ke liye 1 se kam ya 3 se zyada)."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "1.0.20.3 aur 10.2.0.3 hi codes hain. 1.02.0.3 aur 1.0.2.03 me leading zero hai, aur 102.0.3 me sirf teen numbers hain. 1.0.20.3 pehle aata hai kyunki uska pehla number chhota hai."
+            },
+            {
+              "explanation": "25525511135 me pehle do numbers 255 aur 255 hone chahiye (2.55 ya 25.5 bahut zyada digits chhodte hain). 0000 sirf 0.0.0.0 ho sakta hai. Zyada se zyada 3 digits ke chaar numbers ke liye 13 digits bahut zyada hain: 0 print karo."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "ticket-codes-dry-run",
+          "alt": "Pehla sample, 10203. Search 1 leti hai, phir 0, phir 2 try karke 1.0.20.3 paati hai. Branch 1.0.2 ek number ke liye do digits chhodti hai aur branch 1.0.203 bahut badi hai; tukda 02 kabhi allowed nahi. Pehle 10 ke saath, branch 10.2.0 10.2.0.3 paati hai, aur jo branches bahut kam ya bahut zyada digits chhodti hain wo kat jaati hain. Do codes.",
+          "data": {
+            "steps": {
+              "found": {
+                "caption": "Chaar numbers aur har digit use hua: {join(cur)} code number {len(found)} hai."
+              },
+              "prune": {
+                "caption": "Prune: {left} numbers ke liye {rest} digits bache hain, par unhe {left} aur {3 * left} ke beech digits chahiye, to ye branch turant rukti hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Digit string me 3 dots lagakar bina leading zeros ke 0..255 ke 4 numbers banao, saare codes tukdon ki lambai ke kram me: recursion, checks, prune, aur jaal?",
+        "back": "place(part, pos): part 4 par accept karo agar pos == n; warna lambaiyan 1, 2, 3 kram me (yahi kram output sort karta hai); leading zero ya 255 se upar ki value par break; prune jab rest < left ya rest > 3 · left. Zyada se zyada 121 calls. Jaal: 00 / 01 maanna, 256 maanna, aakhri tukda bina check, saari 2^(n − 1) cuttings try karna."
+      }
+    }
+  }
+}
