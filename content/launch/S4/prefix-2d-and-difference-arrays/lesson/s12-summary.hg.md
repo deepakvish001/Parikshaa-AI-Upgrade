@@ -1,0 +1,7 @@
+- **2D prefix:** `P[i][j]` `(1, 1)` se `(i, j)` tak ka jod hai. `P[i][j] = a[i][j] + P[i-1][j] + P[i][j-1] - P[i-1][j-1]` banao, O(n·m) me.
+- **Rectangle query:** `P[r2][c2] - P[r1-1][c2] - P[r2][c1-1] + P[r1-1][c1-1]`, O(1) me. `+` us kone ko wapas rakhta hai jo do baar hata.
+- **1D difference:** `d[l] += x`, `d[r+1] -= x`, phir 1 prefix pass. Size `n + 2`. Kul O(n + m).
+- **2D difference:** 4 kone, `+x`, `-x`, `-x`, `+x`, phir 2D prefix. Size `(n+2) × (m+2)`.
+- **Kab:** sthir values aur bahut reads: prefix. Bahut adds aur ant me 1 read: difference. Pehle adds, phir reads: dono. Mile-jule: Fenwick tree, baad me.
+- **Jaal:** chhoota hua kona (kinaaron se door test karo), `d[r+1]` ki jagah `d[r]` (`l = r` test karo), 1 cell chhote arrays, 32-bit jod.
+- **C++ / Java:** index 1 se `(n+1) × (m+1)` table; bade grid ke liye flat array; jod ke liye `long long` / `long`.
