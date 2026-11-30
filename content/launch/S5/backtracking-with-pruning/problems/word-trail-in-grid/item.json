@@ -1,0 +1,648 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "word-trail-in-grid",
+  "version": 1,
+  "title": "Dish names on the canteen board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "recursion",
+      "backtracking",
+      "grid"
+    ],
+    "patterns": [
+      "grid-search",
+      "choose-explore-unchoose",
+      "pruning"
+    ],
+    "extra": [
+      "visited-marking",
+      "undo-the-mark",
+      "letter-count-check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own hostel canteen story, statement, tests, solutions and editorial; tracing a word through neighbouring cells is a standard idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `r`, `c` and `q`: the rows and columns of the board, and the number of words.\n\nEach of the next `r` lines has `c` lowercase letters with no spaces: one row of the board, from the top.\n\nEach of the next `q` lines has one word of lowercase letters.",
+  "output_format": "Print `q` lines. Line `t` is `YES` if word `t` can be traced on the board, and `NO` if it cannot.",
+  "constraints": "- `1 ≤ r, c ≤ 6`\n- `1 ≤ q ≤ 50`\n- Each word has 1 to 10 lowercase letters.\n- The recursion is at most 10 calls deep (one per letter), safe for every language.",
+  "constraints_structured": [
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "word length",
+      "type": "int",
+      "min": 1,
+      "max": 10,
+      "note": "lowercase letters; a trail may not reuse a cell"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A word that needs more cells than the board has, or a letter the board does not have, cannot be traced: print NO. A word of one letter is found if that letter is anywhere on the board.",
+    "multiple_answers": "A word may be traceable in several ways or from several start cells; it is still one YES. The same word may appear more than once in the list, and each one gets its own line."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-undo.py"
+      },
+      "expect": "WA",
+      "why": "Writes # into each cell of the trail but never writes the letter back, so after the first word (or the first failed start) the board has holes, and later real trails are missed (poha after chai prints NO)."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-diagonal-steps.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses 8 directions instead of 4, so a trail may step to a corner neighbour; on the canteen board hoho goes h, o, h and then diagonally to the other o, and prints YES."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-reuses-cells.java"
+      },
+      "expect": "WA",
+      "why": "Never marks the cells of the trail, so the trail may step back onto a cell it already used: aba is found on a board with one b next to one a."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "r",
+        "c",
+        "q",
+        "mode",
+        "letters"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 2 2\nab\ndc\nabcd\nabd\n",
+          "expected": "YES\nNO\n",
+          "explanation": "abcd goes a, b to the right, c below it, d to the left of c: every step is a side step and no cell repeats. For abd, after a and b the only free side neighbour of b is c, not d, and no other a exists: NO."
+        },
+        {
+          "input": "3 4 6\nchai\npohe\ndosa\nchai\npoha\ndosa\nsoda\nhoho\nidli\n",
+          "expected": "YES\nYES\nYES\nNO\nNO\nNO\n",
+          "explanation": "chai and dosa are whole rows. poha turns: p, o, h in the middle row, then up to a. soda has every letter, but after s, o, d the d has no free a next to it. hoho needs an o twice or a corner step. idli has no l on the board, so it is NO before any search."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\na\na\n",
+          "note": "one cell, one letter: YES"
+        },
+        {
+          "input": "1 1 2\na\nb\naa\n",
+          "note": "a missing letter, and a word longer than the board"
+        },
+        {
+          "input": "1 2 1\nab\nba\n",
+          "note": "a trail that goes right to left"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 6 3\nabcdef\nabcdef\nfedcba\nabcdefa\n",
+          "note": "one row of 6: the whole row both ways, and one letter too many"
+        },
+        {
+          "input": "6 1 2\na\nb\nc\nd\ne\nf\nabcdef\nfedcb\n",
+          "note": "one column of 6"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          6,
+          6,
+          50,
+          "mix",
+          3
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 1\naa\nbb\naba\n",
+          "note": "every letter is there, but the a would be used twice"
+        },
+        {
+          "input": "2 2 1\nab\nca\naa\n",
+          "note": "the two a's only touch at a corner"
+        },
+        {
+          "input": "1 4 1\naaab\naab\n",
+          "note": "the first start fails; its marks must be undone for the second start"
+        },
+        {
+          "input": "3 3 2\nabc\nfed\nghi\nabcdefghi\nabcdefgih\n",
+          "note": "a snake through all 9 cells, and one that needs a jump at the end"
+        },
+        {
+          "input": "2 3 4\nabc\ndef\nf\nz\na\nf\n",
+          "note": "words of one letter, one of them twice"
+        },
+        {
+          "input": "2 2 1\nab\ncd\nabdca\n",
+          "note": "a word longer than the board: the letter count says NO"
+        },
+        {
+          "input": "3 3 3\naaa\naba\naaa\naaaaaaaab\nbaaaaaaaa\naaaaaaaaaa\n",
+          "note": "the b in the middle can end or start a long trail of a's; 10 a's need more cells than there are"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          2,
+          5,
+          "mix",
+          3
+        ],
+        [
+          2,
+          3,
+          3,
+          8,
+          "mix",
+          2
+        ],
+        [
+          3,
+          2,
+          4,
+          6,
+          "tiles"
+        ],
+        [
+          4,
+          4,
+          4,
+          10,
+          "trails",
+          5
+        ],
+        [
+          5,
+          3,
+          5,
+          10,
+          "mix",
+          4
+        ],
+        [
+          6,
+          4,
+          3,
+          12,
+          "tiles"
+        ],
+        [
+          7,
+          5,
+          5,
+          10,
+          "mix",
+          6
+        ],
+        [
+          8,
+          1,
+          5,
+          6,
+          "mix",
+          3
+        ],
+        [
+          9,
+          4,
+          4,
+          15,
+          "same"
+        ],
+        [
+          10,
+          5,
+          2,
+          8,
+          "mix",
+          2
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          6,
+          6,
+          50,
+          "mix",
+          6
+        ],
+        [
+          202,
+          6,
+          6,
+          50,
+          "mix",
+          26
+        ],
+        [
+          203,
+          6,
+          6,
+          50,
+          "tiles"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 6 3\naaaaaa\naaaaaa\naaaaaa\naaaaaa\naaaaaa\naaaaab\naaaaaaaaab\nbaaaaaaaaa\naaaaaaaaba\n",
+          "note": "36 cells of a with one b in a corner: the trail may end at b, start at b, or pass b; each needs a long search"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          6,
+          6,
+          50,
+          "same"
+        ],
+        [
+          302,
+          6,
+          6,
+          50,
+          "tiles"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 3\nab\ncd\nabcd\ndcba\nacdb\n",
+          "note": "every answer is YES, in both directions round the square"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          6,
+          6,
+          50,
+          "trails",
+          3
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look for the word one letter at a time. If the first letter is in cell (i, j), where can the second letter be? What must you remember so the trail does not come back to (i, j)?",
+    "traceFrom(k, i, j): fail at once if (i, j) is off the board or does not hold word[k]. If k is the last index, succeed. Else write '#' into the cell, try the 4 side neighbours with k + 1, and write the letter back before you return. '#' never equals a letter, so a used cell fails the letter test for free.",
+    "Before any search, count the letters: if the word needs a letter more times than the board has it, the answer is NO without a single call. Then try every cell as the start and stop at the first success. Never return before the letter is written back."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(R · C · 3^(L − 1)) for all words together, L ≤ 10",
+      "space": "O(number of trails) for the set",
+      "summary": "Walk every trail of side neighbours with no repeated cell, up to the longest word, and put the string it spells into a set. Then every word is one lookup. It walks every trail on the board, however few of them could match a word."
+    },
+    {
+      "name": "optimal",
+      "time": "O(R · C · 3^(L − 1)) per word in the worst case, far less in practice",
+      "space": "O(L) stack",
+      "summary": "A letter count first (a word with more of some letter than the board has is NO at once), then from every start cell a search that matches one letter per call, marks the cell with #, tries the 4 side neighbours, and writes the letter back. A wrong letter, a cell off the board or a # ends a branch after one test, and the search stops at the first full match."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "trail-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, board ab over dc. For abcd the cells of a, b and c are marked with # one after another, the d is found next to c, and the three marks are undone on the way back: YES. For abd, a and b are marked, b has no free d next to it, both marks are undone, and no other cell holds a: NO.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "k",
+          "i",
+          "j",
+          "keep",
+          "ok"
+        ],
+        "steps": {
+          "mark": {
+            "caption": "Cell ({i}, {j}) holds {keep}, letter {k} of the word. It is marked # and the search looks around it for letter {k + 1}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'keep'"
+            }
+          },
+          "done": {
+            "caption": "Cell ({i}, {j}) holds the last letter, letter {k}: the whole word is traced.",
+            "focus": {
+              "layer": "vars",
+              "at": "'k'"
+            }
+          },
+          "undo": {
+            "caption": "Back at cell ({i}, {j}): the letter {keep} is written back. Found from here: {ok}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'ok'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "k",
+              "i",
+              "j",
+              "keep",
+              "ok"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Can a word be traced through side-neighbour cells of a grid without reusing a cell? The recursion, the mark, the prune, and the three traps?",
+    "back": "f(k, i, j): false if off the board or grid[i][j] != word[k]; true if k is last; else keep = grid[i][j], write '#', try 4 neighbours with k + 1, write keep back, return. Count letters first: NO without a search if the board lacks them. Traps: no undo (later words fail), 8 directions (diagonal steps), no mark (a cell used twice)."
+  },
+  "related": [
+    "colour-the-stalls",
+    "rat-maze-all-paths",
+    "crossword-word-fit",
+    "longest-simple-path-grid"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen board par dishes ke naam",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `r`, `c` aur `q`: board ki rows aur columns, aur words ki ginti.\n\nAgli `r` lines me har line me `c` chhote letters bina space ke: board ki ek row, upar se.\n\nAgli `q` lines me har line par chhote letters ka ek word.",
+      "output_format": "`q` lines print karo. Line `t` `YES` hai agar word `t` board par trace ho sakta hai, aur `NO` agar nahi.",
+      "constraints": "- `1 ≤ r, c ≤ 6`\n- `1 ≤ q ≤ 50`\n- Har word me 1 se 10 chhote letters hain.\n- Recursion zyada se zyada 10 calls gehri hai (har letter ki ek), har language ke liye surakshit.",
+      "statement_rules": {
+        "output_when_empty": "Jis word ko board se zyada cells chahiye, ya aisa letter jo board par nahi, wo trace nahi ho sakta: NO print karo. Ek letter ka word mil jaata hai agar wo letter board par kahin bhi hai.",
+        "multiple_answers": "Ek word kai tareekon se ya kai start cells se trace ho sakta hai; tab bhi wo ek hi YES hai. Ek hi word list me ek se zyada baar aa sakta hai, aur har ek ki apni line hai."
+      },
+      "hints": [
+        "Word ko ek-ek letter karke dhoondho. Agar pehla letter cell (i, j) me hai, to doosra letter kahan ho sakta hai? Kya yaad rakhna hai taaki trail wapas (i, j) par na aaye?",
+        "traceFrom(k, i, j): turant fail agar (i, j) board ke bahar hai ya usme word[k] nahi. Agar k aakhri index hai, to safal. Warna cell me '#' likho, k + 1 ke saath 4 side padosi try karo, aur lautne se pehle letter wapas likho. '#' kabhi kisi letter ke barabar nahi, to use hui cell letter test me apne aap fail hoti hai.",
+        "Kisi bhi search se pehle letters gino: agar word ko koi letter board se zyada baar chahiye, to jawab bina ek bhi call ke NO hai. Phir har cell ko shuruaat ki tarah try karo aur pehli safalta par ruko. Letter wapas likhne se pehle kabhi mat lauto."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Side padosiyon ki har trail par chalo jisme koi cell dohrati nahi, sabse lambe word tak, aur jo string wo banati hai use ek set me daalo. Phir har word ek lookup hai. Ye board ki har trail par chalta hai, chahe unme se kitni kam kisi word se mil sakti hon."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle letter count (jis word me kisi letter ki ginti board se zyada hai wo turant NO), phir har start cell se ek search jo har call me ek letter milata hai, cell par # lagata hai, 4 side padosi try karta hai, aur letter wapas likhta hai. Galat letter, board ke bahar ki cell ya # ek test ke baad branch khatam kar dete hain, aur search pehle poore milan par ruk jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "abcd chalta hai a, right me b, uske neeche c, c ke left me d: har step side step hai aur koi cell nahi dohrati. abd ke liye, a aur b ke baad b ka akela free side padosi c hai, d nahi, aur koi doosra a nahi: NO."
+            },
+            {
+              "explanation": "chai aur dosa poori rows hain. poha mudta hai: beech ki row me p, o, h, phir upar a. soda ke saare letters hain, par s, o, d ke baad d ke bagal me koi free a nahi. hoho ko ek o do baar ya ek kone ka step chahiye. idli ka l board par nahi, to wo kisi search se pehle hi NO hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "trail-dry-run",
+          "alt": "Pehla sample, board ab ke neeche dc. abcd ke liye a, b aur c ki cells ek ke baad ek # se mark hoti hain, c ke bagal me d milta hai, aur wapas aate hue teeno marks hat-te hain: YES. abd ke liye a aur b mark hote hain, b ke bagal me koi free d nahi, dono marks hat-te hain, aur kisi aur cell me a nahi: NO.",
+          "data": {
+            "steps": {
+              "mark": {
+                "caption": "Cell ({i}, {j}) me {keep} hai, word ka letter {k}. Is par # lagta hai aur search iske aas-paas letter {k + 1} dhoondhta hai."
+              },
+              "done": {
+                "caption": "Cell ({i}, {j}) me aakhri letter hai, letter {k}: poora word trace ho gaya."
+              },
+              "undo": {
+                "caption": "Wapas cell ({i}, {j}) par: letter {keep} wapas likha gaya. Yahan se mila: {ok}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kya ek word grid ki side-padosi cells se bina kisi cell ko dobara use kiye trace ho sakta hai? Recursion, mark, prune, aur teen jaal?",
+        "back": "f(k, i, j): false agar board ke bahar ya grid[i][j] != word[k]; true agar k aakhri hai; warna keep = grid[i][j], '#' likho, k + 1 ke saath 4 padosi try karo, keep wapas likho, lautao. Pehle letters gino: board me na hon to bina search NO. Jaal: undo nahi (baad ke words fail), 8 directions (diagonal steps), mark nahi (ek cell do baar)."
+      }
+    }
+  }
+}
