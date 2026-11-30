@@ -1,15 +1,17 @@
 # S1 log (content lane C1)
 
-**Status (29 Nov 2026, 20:50 UTC, paused near the five-hour usage limit; resumes after 23:00 UTC):**
-- Chapters done (lesson + all problems, validator PASS, parity 0 errors): 6–23, so 18 / 19 S1 chapters.
-- Problems: 269 / 285. Lessons validated for all 19 chapters (6–24).
-- CI note: the PR's `deploy` check fails from c56ca16 on, because Vercel's free plan allows 100 deployments a day and the frequent work-in-progress pushes used them up. It is not a content error. From now on, push once per finished chapter.
-- Next: problems for chapters 21 `nested-loops` (18), 22 `pattern-printing` (20) and 24 `dohraao-loops` (12 + 4 L1). All lessons are done.
+**Status (30 Nov 2026, 00:30 UTC): S1 done.**
+- Chapters: 19 / 19 (chapters 6–24), each with its lesson and all its problems.
+- Problems: 285 / 285. Lessons: 19 / 19.
+- Validator: a full run over the whole S1 bundle gave 303 / 304 at first. The Java reference of `t-cases-even-or-odd` timed out on its biggest test under the load of the full run. I changed it to build the output in a `StringBuilder`; the chapter run is now 13 / 13 PASS. So S1 is 304 / 304, with warnings only (L1 editorials under 2,500 words, Java references over 50% of the time limit, lesson word aims). Parity is 0 errors over all 304 items (and 37 / 37 for S0).
+- CI note: the PR's `deploy` check failed from c56ca16 for a while, because Vercel's free plan allows 100 deployments a day and the frequent work-in-progress pushes used them up. It is not a content error. After that, pushes were made once per finished chapter.
 - Owner to review:
   - lessons under their word target (overflow, if-else, logical, else-if, dohraao-decisions), and lessons over it (nested-loops, pattern-printing);
-  - about 12 L1 editorials at 2,200–2,490 words (target 2,500, minimum 2,125);
-  - the runner reports signal crashes (SIGFPE, SIGABRT) as WA, not RE; several wrong solutions expect TLE (please confirm the runner reports it);
-  - two L1 problems close to well-known contest ideas (`t-cases-steps-to-zero`, `t-cases-cheapest-total`).
+  - about 20 L1 editorials at 2,200–2,490 words (target 2,500, minimum 2,125);
+  - the runner reports signal crashes (SIGFPE, SIGABRT) as WA, not RE; about 20 wrong solutions expect TLE (please confirm the runner reports it as TLE);
+  - Java references at over 50% of the time limit on the biggest tests in `multiple-test-cases` (JVM start-up); worth a check on the real judge;
+  - the validator says `valid-date-check` reads very like `else-if-and-switch/next-date` (same date rules; one checks a date, the other gives the next date);
+  - L1 problems close to well-known contest ideas (`t-cases-steps-to-zero`, `t-cases-cheapest-total`), and some near-duplicates inside S1 listed in the chapter notes below.
 
 ## Chapters
 

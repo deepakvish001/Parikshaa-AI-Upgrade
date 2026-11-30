@@ -4,6 +4,7 @@ import java.util.*;
 public class Main {
     public static void main(String[] args) {
         In in = new In();
+        StringBuilder out = new StringBuilder();
         int t = in.nextInt();                    // viz: read-t
         for (int tc = 1; tc <= t; tc++) {
             long n = in.nextLong();              // viz: read-n
@@ -13,8 +14,9 @@ public class Main {
             } else {
                 ans = "ODD";                     // viz: decide
             }
-            System.out.println(ans);             // viz: print
+            out.append(ans).append('\n');       // viz: print
         }
+        System.out.print(out);
     }
 }
 
