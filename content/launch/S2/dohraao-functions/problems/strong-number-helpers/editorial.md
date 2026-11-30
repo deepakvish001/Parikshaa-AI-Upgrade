@@ -155,7 +155,7 @@ Notice how short this part is. The real work was in thinking.
 
 Let's watch the code on the first sample: every digit and its factorial, and each answer.
 
-[[visual:strong-number-check-dry-run]]
+[[visual:strong-number-helpers-dry-run]]
 
 ### What is the time complexity?
 

@@ -7,6 +7,7 @@
 # (so a 32-bit solution always crashes on such a test instead of sometimes printing a wrong count).
 import random
 import sys
+from array import array
 
 args = sys.stdin.readline().split()
 seed, t, lo, hi = map(int, args[:4])
@@ -14,14 +15,26 @@ mode = args[4] if len(args) > 4 else "random"
 rng = random.Random(seed)
 INT_MAX = 2**31 - 1
 
+# Every start up to hi remembers its path's (steps, highest value), so a long-mode test
+# (most random starts are rejected) walks each number once: about 1 s instead of 11 s.
+KNOWN = hi + 1
+known_steps = array("i", [-1]) * KNOWN
+known_top = array("q", [0]) * KNOWN
+known_steps[1], known_top[1] = 0, 1
+
 
 def path(n):
     """(steps, highest value) of the path from n to 1."""
-    steps, top = 0, n
-    while n != 1:
+    trail = []
+    while n >= KNOWN or known_steps[n] < 0:
+        trail.append(n)
         n = n // 2 if n % 2 == 0 else 3 * n + 1
+    steps, top = known_steps[n], known_top[n]
+    for m in reversed(trail):
         steps += 1
-        top = max(top, n)
+        top = max(top, m)
+        if m < KNOWN:
+            known_steps[m], known_top[m] = steps, top
     return steps, top
 
 

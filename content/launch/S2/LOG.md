@@ -58,6 +58,25 @@ Finished 29 Nov 2026, about 20:55 UTC (resumed 18:01 UTC after the usage reset; 
    and waiting minutes), so the import failed one of them. The story-to-code one is now `auto-fare-and-waiting`,
    "Auto fare and waiting" / "Auto ka fare aur waiting", and the six story-to-code problems that listed it in
    `related` point to the new slug. Validator on content/launch/S2 (`--no-run`): 334/334.
+11. **One slug and one title across the stages** (coordinator, 30 Nov 2026, before the first staging import). Each
+   stage is its own import, and a slug an earlier stage already put on the site fails the later copy. Five S2
+   problems had an S0 or S1 problem's slug; each is a different problem from the earlier one (recursion or helper
+   functions, `t` cases, a whole line), so each has a new slug, folder and title, and S2's `related` lists and dry-run
+   ids follow: `collatz-steps` → `collatz-steps-recursive` "Collatz steps, recursively" (S1 keeps "The number
+   train"); `product-of-digits` → `product-of-digits-recursive` "Product of digits, recursively" (S1: "The lucky
+   ticket score"); `strong-number-check` → `strong-number-helpers` "Strong numbers with helper functions" (S1: "The
+   ferry number game"); `vowel-or-consonant` → `line-vowel-consonant-count` "Vowels and consonants in a line" (S1: "The
+   letter tile game"); `cricket-score-line` → `cricket-ball-by-ball-score` "Cricket score, ball by ball" (S0: "Gully
+   cricket score slate"). `factorial-mod` keeps its slug but is now "Factorial modulo a prime, recursively", as S1's
+   `factorial-mod-prime` has the plain title. Hinglish titles changed with them. `node
+   scripts/content-launch-dupes.mjs` checks every stage for this. While checking: `collatz-steps-recursive`'s
+   generator took 10.8 s for `202 5000 1 1000000 long` (the runner's producing limit is 10 s, so the import's
+   `produce` gates would fail it); it now remembers each start's path (same output for every argument list,
+   1.4 s). Full gates (`--unsafe-local`) on the four changed chapters: every renamed and edited item passes;
+   `two-word-anagram-groups` and `vowel-free-tweets` (not changed here) fail only because their Python brute takes
+   4.6 s and 5.1 s on `output_edge-2` against 3 s. The import does not run brutes, but the lane should speed them up
+   or shrink that test. Local import (built CLI, `--publish --gates produce`, S0 then S1, S2, S3 into one site on a
+   local Postgres): 37/37, 304/304, 334/334, 189/189 passed and live, no slug clash.
 
 ## Chapters
 
@@ -100,7 +119,7 @@ None so far (S2 uses text and dry runs).
 - `rarest-in-range` is close to `least-common-value` (both: the value with the smallest positive count); it differs by the L..R range and by printing -1 when nothing in the range appears. Keep both, or drop one.
 - `electricity-slab-bill` allows up to 10^9 units (not 10^7) so the bill really needs 64-bit.
 - dohraao-arrays limits made smaller than first planned so every test stays under 900 KB: merge-attendance n, m ≤ 5·10^4; people-per-hour n ≤ 10^5; rotate-the-roster sum of n ≤ 5·10^4; bookshelf-queries q ≤ 3·10^4 (not 2·10^5).
-- characters-and-ascii: code-of-a-char and letter-positions overlap (both map letters to positions); the editorials differ, but the owner may want one swapped. Same for string-patterns count-vowels-consonants vs characters-and-ascii vowel-or-consonant.
+- characters-and-ascii: code-of-a-char and letter-positions overlap (both map letters to positions); the editorials differ, but the owner may want one swapped. Same for string-patterns count-vowels-consonants vs characters-and-ascii line-vowel-consonant-count (was vowel-or-consonant).
 - string-patterns letters-to-make-anagram: total length ≤ 8·10^5 (not 10^6) to keep tests under 900 KB; can-form-palindrome and almost-palindrome-pairs sum of lengths ≤ 5·10^5; decode-run-pairs codes ≤ 8·10^5 chars in total.
 - recursion problems keep depth ≤ 5000 so Java on its default stack is safe; worth one check on the real runner (minijudge ran Java with -Xss64m). ackermann-small adds "answers of one test sum to ≤ 6000" so the plain-recursion Python reference stays fast. fast-power-mod t ≤ 10^4 (not 10^5) to keep input under 900 KB; its starters leave the negative-b / b mod m fix as a TODO so the harness does not give the trap away. fibonacci-calls-count keeps t ≤ 10 because the Python reference needs about 1.6 s (limit 3 s): check timing on the real judge.
 - dohraao-foundations: kirana-ledger n ≤ 3·10^4 and cricket-team-pick sum of n ≤ 3·10^4 (not 10^5), to keep inputs under 900 KB. railway-platform-clash and report-card-ranks-free keep their stated maximums, but the largest tests are smaller (n = 7·10^4 and 10^5) because of the 900 KB cap; the railway "HH·100+MM" wrong only fails through a 1441-box array (RE).

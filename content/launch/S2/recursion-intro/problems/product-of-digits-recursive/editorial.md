@@ -142,7 +142,7 @@ Notice how short this part is. The real work was in the base case and the type.
 
 Let's watch the code on the first sample: 2341 down to 2 and back up, then 7, then 105.
 
-[[visual:product-of-digits-dry-run]]
+[[visual:product-of-digits-recursive-dry-run]]
 
 ### What is the time complexity?
 
