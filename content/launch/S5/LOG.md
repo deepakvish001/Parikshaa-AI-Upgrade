@@ -4,10 +4,12 @@
 
 Started 30 Nov 2026, 01:21 UTC.
 
-- Chapters done: 0 of 23 (chapter 1 being written)
-- Problems done: 0 of 306
-- Validator: lesson `recursion-tree-and-leap-of-faith` PASS
-- Being written now: chapter 1, `recursion-tree-and-leap-of-faith` (14 problems)
+- Chapters done: 1 of 23 (`recursion-tree-and-leap-of-faith`: lesson + 14 problems)
+- Problems done: 14 of 306 (validated and pushed)
+- Validator: every item of chapter 1 PASS (one timing warning: boss-chain-depths C reference 351 ms of 1000 ms while
+  five subagents shared the machine); chapter 2's lesson PASS (not pushed yet)
+- Whole-chapter checks on chapter 1: parity 0 errors, 0 warnings; viz markers 0 errors
+- Being written now: chapter 2, `subsets-and-subsequences` (12 problems)
 - For the owner and the coordinator: see "Decisions" and "Owner review" below
 
 ## How this lane checks its work
@@ -51,13 +53,34 @@ behaviour as `FAIL`, Java `In` class). New in S5:
 
 | # | Chapter | Lesson | Problems done / target | Validator | Notes |
 |---|---|---|---|---|---|
-| 1 | recursion-tree-and-leap-of-faith | written, PASS | 0 / 14 | lesson PASS (16 code blocks, 2 hands-on, 10 quiz) | in progress |
+| 1 | recursion-tree-and-leap-of-faith | written, PASS | 14 / 14 | lesson PASS (16 code blocks, 2 hands-on, 10 quiz); 14 problems PASS (2 L0, 8 L1, 4 L2; 24-41 tests each; 3-5 wrong solutions caught each); parity 0 errors; viz OK | done |
+| 2 | subsets-and-subsequences | written, PASS | 0 / 12 | lesson PASS (12 code blocks, 2 hands-on, 7 quiz) | in progress |
 
 ## Pictures needed
 
 None so far (dry runs and text cover S5 chapter 1).
 
 ## Owner review
+
+Chapter 1 (`recursion-tree-and-leap-of-faith`):
+
+- Several problems set `"brute": false` on `output_edge` or `boundary` (laddoo-box-splits, ruler-mark-at,
+  kth-call-in-tree, merge-work-total, bead-necklace-count) so those groups can hold the largest answers the brute
+  cannot reach; the schema allows it and the validator passes. Some `anti` groups mix literal tests and `gen` args.
+- `laddoo-box-splits` has a closed form (2n − 1); it teaches the leap of faith as a proof more than as code.
+- `boss-chain-depths`: the statement explains the deep-recursion handling per language; it could be cut to the depth
+  figure only if the owner wants the learner to find it.
+- `relay-chain-total`: with 10^5 values up to 10^9 the input cannot stay under 900 KB, so long tests use small kms on
+  most runners and about 10^9 on a few (the int trap still fires); the all-10^9 test has 40,000 runners.
+- `halves-and-thirds-leaves`: n ≤ 10^8 with the sum of n per file ≤ 10^8 (spec said 10^6).
+- `recursion-tree-work`: the C++ overflow wrong solution uses unsigned long long so it is a clear WA (no undefined
+  behaviour).
+- `bead-necklace-count`: the TLE wrong solution is in Python; a C++ version passed (g++ -O2 seems to merge the two
+  identical calls).
+- `kth-call-in-tree` names `runs-with-one-two-four` as "the gully-cricket problem of this chapter"; change if the two
+  move apart.
+- Measured here: Java default stack overflows near 1.6·10^4 frames of a simple recursion; C++ 64-byte frames at -O0
+  fit 10^5 in 7 MB.
 
 - The lesson's Java hands-on (`java-fast-power`) reads input with `Scanner` (one line, three numbers); problems use the
   `In` class.
