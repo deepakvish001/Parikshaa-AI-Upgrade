@@ -1,12 +1,13 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { strToU8, zipSync, type Zippable } from "fflate";
+import { strToU8, Zip, ZipPassThrough, zipSync, type Zippable } from "fflate";
 import { describe, expect, it } from "vitest";
-import { BUNDLE_LIMITS, BundleRefused, canonicalJson, contentHash, contentTypeOf, readBundle, schemaProblems } from "./content-bundle.js";
+import { BUNDLE_LIMITS, BundleRefused, canonicalJson, contentHash, contentTypeOf, readBundle, schemaProblems, unsafeNameChar } from "./content-bundle.js";
 import { jaccard, ruleProblems, shingles, TextIndex } from "./content-rules.js";
 import { CONTENT_SCHEMAS } from "./content/schemas.js";
 import { bundleJson, dsaItem, lessonItem, MANIFEST, mcqItem, sqlItem } from "./testing/content-fixtures.js";
+import { samplesZip } from "./testing/samples.js";
 
 /** Reading a content bundle (row 141 part B): the schemas, JSON and ZIP, `$file`, the limits, the hash, and gate 2's rules. */
 
@@ -131,6 +132,66 @@ describe("a ZIP bundle", () => {
     expect(bomb.length).toBeLessThan(BUNDLE_LIMITS.fileBytes);
     expect(refused(bomb)).toMatch(/more than 60\.0 MiB when unpacked/);
   });
+
+  it("gives its other files as assets, by their path below the root, and none for a single file", () => {
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+    const bundle = readBundle(
+      zip({
+        "batch/manifest.json": manifestDoc,
+        "batch/apt/two/item.json": JSON.stringify({ ...mcqItem(), explanation: { $file: "explain.md" } }),
+        "batch/apt/two/explain.md": "### Understand\n",
+        "batch/apt/two/media/figure.png": png,
+        "batch/notes.json": JSON.stringify({ not: "an item" }),
+        "batch/.hidden/secret.png": png,
+        "batch/apt/.DS_Store": "junk",
+        "__MACOSX/batch/apt/two/._figure.png": "junk",
+        "elsewhere/outside.png": png,
+      }),
+    );
+    expect([...bundle.assets.keys()].sort()).toEqual(["apt/two/explain.md", "apt/two/media/figure.png"]);
+    expect([...(bundle.assets.get("apt/two/media/figure.png") ?? [])]).toEqual([...png]);
+    expect(readBundle(bytes(bundleJson([mcqItem()]))).assets.size).toBe(0);
+  });
+
+  it("refuses two entries with one name, and names with control or text-direction characters", () => {
+    const refused = (b: Uint8Array) => {
+      try {
+        readBundle(b);
+        return null;
+      } catch (error) {
+        return [(error as BundleRefused).code, (error as Error).message];
+      }
+    };
+    // zipSync takes an object, so it cannot repeat a name; the streaming writer can, as a hostile tool would.
+    const twice = (() => {
+      const parts: Uint8Array[] = [];
+      const writer = new Zip((error, chunk) => {
+        if (error !== null) throw error;
+        parts.push(chunk);
+      });
+      for (const [name, text] of [["manifest.json", manifestDoc], ["a/item.json", JSON.stringify(mcqItem())], ["a/item.json", JSON.stringify(mcqItem({ correct: 1 }))]] as const) {
+        const entry = new ZipPassThrough(name);
+        writer.add(entry);
+        entry.push(strToU8(text), true);
+      }
+      writer.end();
+      return new Uint8Array(Buffer.concat(parts));
+    })();
+    expect(refused(twice)).toEqual(["invalid", "The ZIP has two files named a/item.json: zip the folder again"]);
+    const names: readonly (readonly [string, string])[] = [
+      ["a/item\u0000.json", "a/item\\u0000.json"],
+      ["a/item\u001b[31m.json", "a/item\\u001b[31m.json"],
+      ["a/item\u007f.json", "a/item\\u007f.json"],
+      ["a/item\u0085.json", "a/item\\u0085.json"],
+      ["a/\u202enosj.meti", "a/\\u202enosj.meti"],
+      ["a/picture\u2066.png", "a/picture\\u2066.png"],
+    ];
+    for (const [name, shown] of names) {
+      expect(refused(zip({ "manifest.json": manifestDoc, [name]: "{}" })), shown).toEqual(["invalid", `The ZIP has a file name with a control or text-direction character (${shown}): rename it`]);
+    }
+    expect(unsafeNameChar("dsa/two-sum/item.json")).toBeNull();
+    expect(unsafeNameChar("lessons/hindi-शब्द/item.json")).toBeNull();
+  });
 });
 
 describe("the content hash", () => {
@@ -139,6 +200,20 @@ describe("the content hash", () => {
     expect(contentHash({ b: 1, a: 2 })).toBe(contentHash({ a: 2, b: 1 }));
     expect(contentHash({ a: 2 })).not.toBe(contentHash({ a: 3 }));
     expect(contentHash(mcqItem())).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  // VF27: reading or hashing may change, but an unchanged item keeps its hash, or every item would look new to the version rule.
+  it("is unchanged for every sample: each equals the golden file", () => {
+    const golden = join(ROOT, "packages", "api", "src", "testing", "sample-hashes.json");
+    const doc = JSON.parse(readFileSync(golden, "utf8")) as { hashes: Record<string, string> };
+    const now = Object.fromEntries(readBundle(samplesZip()).items.map((i) => [i.file, contentHash(i.item)]));
+    if (process.env.UPDATE_SAMPLE_HASHES === "1") {
+      writeFileSync(golden, `${JSON.stringify({ ...doc, hashes: Object.fromEntries(Object.keys(now).sort().map((k) => [k, now[k]])) }, null, 2)}\n`);
+      return;
+    }
+    expect(Object.keys(now).sort()).toEqual(Object.keys(doc.hashes));
+    expect(Object.keys(now)).toHaveLength(61);
+    for (const [file, hash] of Object.entries(doc.hashes)) expect(now[file], `${file}: its hash changed (a sample changed on purpose? see the file's $comment)`).toBe(hash);
   });
 });
 

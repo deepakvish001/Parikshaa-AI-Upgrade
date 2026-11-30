@@ -136,7 +136,7 @@ export class ContentUploads {
       else {
         for (const m of schemaProblems(type, b.item)) errors.push({ gate: "schema", message: m });
         if (errors.length === 0) {
-          const rules = ruleProblems(type, b.item);
+          const rules = ruleProblems(type, b.item, { assets: bundle.assets, file: b.file });
           errors.push(...rules.errors.map((message) => ({ gate: "rules", message })));
           warnings.push(...rules.warnings);
           for (const p of (it.placement as Placement[] | undefined) ?? []) if (!tracks.has(p.track)) errors.push({ gate: "rules", message: `placement: the track ${p.track} is not declared in the manifest's tracks` });
