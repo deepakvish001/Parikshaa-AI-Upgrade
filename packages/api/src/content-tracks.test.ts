@@ -1,0 +1,153 @@
+import { readFileSync } from "node:fs";
+import type { PGlite } from "@electric-sql/pglite";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { orgId, type OrgId } from "@parikshaa/core";
+import { ContentStore, IdentityStore, pgliteExecutor, PracticeStore, practiceStaff, PrepStore } from "@parikshaa/store";
+import { ContentUploads, orderByKeys } from "./content-uploads.js";
+import { CURRICULA } from "./content/curricula.js";
+import { bundleJson, fakeRunner, lessonItem, MANIFEST, prose } from "./testing/content-fixtures.js";
+import { freshDatabase } from "./testing/harness.js";
+
+/**
+ * One curriculum track across stage bundles (launch preview, plan P38's
+ * first part): each stage's manifest lists only its own modules of dsa-cp,
+ * and publishing merges them into one track, modules in the curriculum's
+ * order (content/curricula.ts, from docs/content/curriculum/dsa-cp.json) and
+ * each module's items by their positions, whatever order they were
+ * published in, never dropping another stage's modules.
+ */
+
+let db: PGlite;
+let uploads: ContentUploads;
+let prep: PrepStore;
+let practice: PracticeStore;
+const ORG: OrgId = orgId("org-tracks");
+const actor = { orgId: ORG, id: "staff-1", name: "Asha Rao" };
+
+beforeEach(async () => {
+  db = await freshDatabase();
+  const sql = pgliteExecutor(db);
+  await new IdentityStore(sql).createOrganisation(ORG, "Tracks");
+  practice = new PracticeStore(sql);
+  await practice.saveSite({ orgId: ORG, slug: "learn", title: "Learn", welcome: "", open: true });
+  await db.exec("SET ROLE parikshaa_app");
+  prep = new PrepStore(sql);
+  uploads = new ContentUploads({ store: new ContentStore(sql), practice, prep, run: fakeRunner().run });
+});
+
+afterEach(async () => {
+  await db.close();
+});
+
+/** Words no other lesson has, so the duplicate check sees different lessons. */
+const own = (seed: string) => Array.from({ length: 120 }, (_, i) => `${seed.replace(/[^a-z]/g, "")}w${i}`).join(" ");
+
+/** A chapter's lesson of dsa-cp, in a module, at a position. */
+function chapter(slug: string, module: string, position: number) {
+  const base = lessonItem({ slug, title: `Chapter ${slug}`, course: "dsa", placement: [{ track: "dsa-cp", module, position }] });
+  return { ...base, sections: base.sections.map((s, i) => ({ ...s, body: `${prose(slug, 140)} ${own(`${slug}${i}`)}` })) };
+}
+
+/** A stage bundle: the dsa-cp track with only this stage's modules, their curriculum titles as the Hinglish. */
+const stage = (id: string, modules: readonly [string, string][]) => ({
+  ...MANIFEST,
+  bundle_id: `dsa-cp-${id}`,
+  title: `DSA + CP stage ${id}`,
+  languages: ["en"],
+  text_language: "en",
+  tracks: [
+    {
+      slug: "dsa-cp",
+      title: "DSA + competitive programming",
+      description: `From your first program to contest problems. This bundle holds stage ${id}.`,
+      modules: modules.map(([en]) => en),
+      translations: { "hi-Latn": { modules: modules.map(([, hi]) => hi) } },
+    },
+  ],
+});
+
+async function publish(items: readonly unknown[], manifest: Record<string, unknown>) {
+  const up = await uploads.upload(actor, { name: "stage.json", bytes: new TextEncoder().encode(bundleJson(items, manifest)) });
+  await uploads.idle(ORG);
+  const done = await uploads.detail(ORG, up.id);
+  expect(done.items.map((i) => [i.slug, i.status, i.problems])).toEqual(done.items.map((i) => [i.slug, "passed", []]));
+  const result = await uploads.publish(actor, up.id);
+  expect(result.refused).toEqual([]);
+  return result;
+}
+
+async function dsaTrack() {
+  const tracks = (await prep.tracks(practiceStaff(ORG))).filter((t) => t.slug === "dsa-cp");
+  expect(tracks).toHaveLength(1);
+  const lessons = new Map((await prep.lessons(practiceStaff(ORG))).map((l) => [l.id, l.slug]));
+  const problems = new Map((await practice.problems(practiceStaff(ORG))).map((p) => [p.id, p.slug]));
+  return {
+    track: tracks[0]!,
+    modules: tracks[0]!.modules.map((m) => [m.title, m.items.map((i) => (i.lessonId !== null ? lessons.get(i.lessonId) : problems.get(i.problemId!)))]),
+  };
+}
+
+const S0: [string, string][] = [
+  ["How to learn", "Seekhna kaise hai"],
+  ["First program and first mistakes", "Pehla program aur pehli galtiyan"],
+];
+const S1: [string, string][] = [["Storing, reading and calculating data", "Data rakhna, padhna, hisaab lagana"]];
+const S2: [string, string][] = [["Functions: build your own tools", "Functions: apna auzaar banao"]];
+
+describe("the dsa-cp track across stage bundles", () => {
+  it("knows the curriculum: 13 stages, 60 modules, in dsa-cp.json's order", () => {
+    const dsa = CURRICULA["dsa-cp"]!;
+    expect(dsa.stages.map((s) => s.id)).toEqual(["S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "S11", "S12"]);
+    expect(dsa.stages.flatMap((s) => s.modules)).toHaveLength(60);
+    expect(dsa.stages[0]!.modules[0]).toEqual({ slug: "s0-welcome", title: "Seekhna kaise hai", chapters: ["how-to-learn-coding", "what-is-a-program"] });
+    // Generated by scripts/content-schemas.mjs: the same as the curriculum file.
+    const doc = JSON.parse(readFileSync(new URL("../../../docs/content/curriculum/dsa-cp.json", import.meta.url), "utf8")) as {
+      levels: { id: string; title: string; modules: { slug: string; title: string; chapters: { slug: string }[] }[] }[];
+    };
+    expect(dsa.stages, "run node scripts/content-schemas.mjs").toEqual(doc.levels.map((l) => ({ id: l.id, title: l.title, modules: l.modules.map((m) => ({ slug: m.slug, title: m.title, chapters: m.chapters.map((c) => c.slug) })) })));
+  });
+
+  it("merges stages published out of order into one track in the curriculum's order, items by position", async () => {
+    await publish([chapter("functions-basics", S2[0]![0], 0)], stage("s2", S2));
+    // S0's items come in the bundle's order, not the module's.
+    await publish([chapter("what-is-a-program", S0[0]![0], 1), chapter("hello-world-in-studio", S0[1]![0], 0), chapter("how-to-learn-coding", S0[0]![0], 0)], stage("s0", S0));
+    await publish([chapter("variables-and-data-types", S1[0]![0], 0)], stage("s1", S1));
+
+    const { track, modules } = await dsaTrack();
+    expect(modules).toEqual([
+      ["How to learn", ["how-to-learn-coding", "how-to-learn-coding-add-two", "what-is-a-program", "what-is-a-program-add-two"]],
+      ["First program and first mistakes", ["hello-world-in-studio", "hello-world-in-studio-add-two"]],
+      ["Storing, reading and calculating data", ["variables-and-data-types", "variables-and-data-types-add-two"]],
+      ["Functions: build your own tools", ["functions-basics", "functions-basics-add-two"]],
+    ]);
+    // The track the first stage made stays: its title and description, published.
+    expect(track).toMatchObject({ title: "DSA + competitive programming", published: true });
+  });
+
+  it("orders a module whose manifest is gone by the chapters its lessons are, and keeps one it cannot place where it was", async () => {
+    // S1 first, then S0 with no Hinglish titles: S0's modules are placed by their lessons' chapters.
+    await publish([chapter("variables-and-data-types", S1[0]![0], 0)], stage("s1", S1));
+    const bare = stage("s0", S0);
+    await publish([chapter("how-to-learn-coding", "How to learn", 0)], { ...bare, tracks: [{ ...bare.tracks[0]!, translations: undefined }] });
+    expect((await dsaTrack()).modules.map(([title]) => title)).toEqual(["How to learn", "First program and first mistakes", "Storing, reading and calculating data"]);
+  });
+
+  it("re-publishing a stage adds what is new and moves nothing else", async () => {
+    await publish([chapter("how-to-learn-coding", S0[0]![0], 0)], stage("s0", S0));
+    await publish([chapter("variables-and-data-types", S1[0]![0], 0)], stage("s1", S1));
+    await publish([chapter("what-is-a-program", S0[0]![0], 1)], { ...stage("s0", S0), version: 2 });
+    expect((await dsaTrack()).modules).toEqual([
+      ["How to learn", ["how-to-learn-coding", "how-to-learn-coding-add-two", "what-is-a-program", "what-is-a-program-add-two"]],
+      ["First program and first mistakes", []],
+      ["Storing, reading and calculating data", ["variables-and-data-types", "variables-and-data-types-add-two"]],
+    ]);
+  });
+});
+
+describe("orderByKeys", () => {
+  it("sorts by key, keeps an element without one after the one before it, and is stable", () => {
+    const keys: Record<string, number | undefined> = { a: 3, b: undefined, c: 1, d: 1, e: undefined, f: 2 };
+    expect(orderByKeys(["a", "b", "c", "d", "e", "f"], (x) => keys[x])).toEqual(["c", "d", "e", "f", "a", "b"]);
+    expect(orderByKeys(["x", "c"], (x) => keys[x])).toEqual(["x", "c"]);
+  });
+});

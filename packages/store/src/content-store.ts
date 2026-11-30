@@ -160,6 +160,19 @@ export interface ContentItem {
   readonly updatedAt: string;
 }
 
+/** A published item's place in the tracks, and what it was written to the site as. */
+export interface PlacedItem {
+  readonly namespace: ContentNamespace;
+  readonly slug: string;
+  readonly problemId: string | null;
+  readonly lessonId: string | null;
+  /** A lesson's quiz and hands-on problems: slug (`<lesson>-<id>` for a hands-on task) to problem id. */
+  readonly children: Readonly<Record<string, string>>;
+  readonly placement: readonly { readonly track: string; readonly module: string; readonly position: number }[];
+  /** A lesson's hands-on task ids, in order. */
+  readonly handsOn: readonly string[];
+}
+
 /** The draft an item that passed its gates becomes. */
 export interface ContentDraft {
   readonly namespace: ContentNamespace;
@@ -595,6 +608,30 @@ export class ContentStore {
     return this.#sql.transaction(async (tx) => {
       const rows = await tx.query<ItemRow>(`SELECT ${ITEM_COLUMNS} FROM content_items WHERE org_id = $1 AND namespace = $2 AND slug = $3`, [orgId, namespace, slug]);
       return rows[0] === undefined ? null : toItem(rows[0]);
+    }, staff(orgId));
+  }
+
+  /**
+   * Every published item's place in the tracks (its kept item's `placement`),
+   * what it was written as, and its hands-on tasks' ids in order: publishing
+   * puts a module's items in the order of their positions with this.
+   */
+  async placements(orgId: OrgId): Promise<readonly PlacedItem[]> {
+    return this.#sql.transaction(async (tx) => {
+      const rows = await tx.query<{ namespace: ContentNamespace; slug: string; problem_id: string | null; lesson_id: string | null; children: Record<string, string>; placement: unknown; hands_on: unknown }>(
+        `SELECT namespace, slug, problem_id, lesson_id, children, item->'placement' AS placement, jsonb_path_query_array(item, '$.hands_on[*].id') AS hands_on
+           FROM content_items WHERE org_id = $1 AND published_version IS NOT NULL ORDER BY namespace, slug`,
+        [orgId],
+      );
+      return rows.map((r) => ({
+        namespace: r.namespace,
+        slug: r.slug,
+        problemId: r.problem_id,
+        lessonId: r.lesson_id,
+        children: r.children,
+        placement: Array.isArray(r.placement) ? (r.placement as PlacedItem["placement"]) : [],
+        handsOn: Array.isArray(r.hands_on) ? r.hands_on.filter((x): x is string => typeof x === "string") : [],
+      }));
     }, staff(orgId));
   }
 

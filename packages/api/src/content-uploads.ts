@@ -19,6 +19,7 @@ import {
 import { BundleRefused, contentHash, contentTypeOf, manifestLanguages, readBundle, schemaProblems } from "./content-bundle.js";
 import { runGates, type Built, type Run } from "./content-gates.js";
 import { project, projectionProblems, type ProblemProjection, type Projection } from "./content-publish.js";
+import { CURRICULA } from "./content/curricula.js";
 import { DUPLICATE_AT, mainText, ruleProblems, shingles, TextIndex } from "./content-rules.js";
 import type { Placement } from "./content/types.js";
 import { PracticeError } from "./practice.js";
@@ -310,7 +311,7 @@ export class ContentUploads {
         : only.map((k) => upload.items.find((i) => i.namespace === k.namespace && i.slug === k.slug) ?? { ...k, status: "missing" as const, version: 0, hash: "" });
     const published: { namespace: ContentNamespace; slug: string; version: number }[] = [];
     const refused: { namespace: ContentNamespace; slug: string; message: string }[] = [];
-    const site = new SiteWriter(actor.orgId, this.#practice, this.#prep);
+    const site = new SiteWriter(actor.orgId, this.#practice, this.#prep, this.#store);
     for (const want of wanted) {
       const refuse = (message: string) => refused.push({ namespace: want.namespace, slug: want.slug, message });
       if (want.status !== "passed") {
@@ -350,23 +351,55 @@ function fail(d: { status: string; problems: readonly GateProblem[]; item: unkno
   Object.assign(d, { status: "failed", item: null, problems: [...d.problems, { gate, message }] });
 }
 
+type Entry = { problemId: string } | { lessonId: string };
+const entryKey = (e: Entry) => ("problemId" in e ? `p:${e.problemId}` : `l:${e.lessonId}`);
+
+/**
+ * A list in the order of its keys, where it has them: an element without one
+ * stays right after the one before it (a problem staff added in the console
+ * keeps its place). Stable, so equal keys keep their order.
+ */
+export function orderByKeys<T>(list: readonly T[], keyOf: (x: T) => number | undefined): T[] {
+  let last = Number.NEGATIVE_INFINITY;
+  const keyed = list.map((x, i) => {
+    const own = keyOf(x);
+    if (own !== undefined) last = own;
+    return { x, key: last, i };
+  });
+  return keyed.sort((a, b) => a.key - b.key || a.i - b.i).map((k) => k.x);
+}
+
 /**
  * Writes projections to the practice site for one publish: problems and
  * lessons as they are published, then each track touched, once, at the end.
+ *
+ * A track's modules and their items are put in order then, whatever order
+ * the items were published in: each module's items by their placement's
+ * position (a lesson's hands-on tasks right after it), and, for a curriculum
+ * track (content/curricula.ts: dsa-cp), its modules in the curriculum's
+ * order. Stage bundles each list only their own modules of such a track, so
+ * publishing one never drops another's modules: it adds its own, and the
+ * curriculum says where each goes (by its title in the curriculum, which a
+ * manifest gives as the module's translated title, or by the chapters its
+ * lessons are).
  */
 class SiteWriter {
   readonly #orgId: OrgId;
   readonly #practice: PracticeStore;
   readonly #prep: PrepStore;
+  readonly #content: ContentStore;
   #problems: Map<string, { id: string; position: number }> | null = null;
   #next = 0;
-  #tracks: Map<string, { id: string | null; slug: string; title: string; description: string; position: number; published: boolean; modules: { title: string; items: ({ problemId: string } | { lessonId: string })[] }[] }> | null = null;
+  #tracks: Map<string, { id: string | null; slug: string; title: string; description: string; position: number; published: boolean; modules: { title: string; items: Entry[] }[] }> | null = null;
   readonly #touched = new Set<string>();
+  /** Per curriculum track: a module's title in a manifest, to its place in the curriculum. */
+  readonly #ranks = new Map<string, Map<string, number>>();
 
-  constructor(orgId: OrgId, practice: PracticeStore, prep: PrepStore) {
+  constructor(orgId: OrgId, practice: PracticeStore, prep: PrepStore, content: ContentStore) {
     this.#orgId = orgId;
     this.#practice = practice;
     this.#prep = prep;
+    this.#content = content;
   }
 
   async #problemsBySlug() {
@@ -441,7 +474,7 @@ class SiteWriter {
         ]),
       );
     }
-    const declared = isObject(manifest) && Array.isArray(manifest.tracks) ? (manifest.tracks as { slug: string; title: string; description: string; modules: string[] }[]) : [];
+    const declared = isObject(manifest) && Array.isArray(manifest.tracks) ? (manifest.tracks as { slug: string; title: string; description: string; modules: string[]; translations?: Record<string, { modules?: string[] }> }[]) : [];
     const same = (a: { problemId: string } | { lessonId: string }, b: { problemId: string } | { lessonId: string }) =>
       "problemId" in a ? "problemId" in b && a.problemId === b.problemId : "lessonId" in b && a.lessonId === b.lessonId;
     for (const p of placement) {
@@ -452,10 +485,11 @@ class SiteWriter {
         track = { id: null, slug: spec.slug, title: spec.title, description: spec.description, position: this.#tracks.size, published: NEW_TRACK_PUBLISHED, modules: [] };
         this.#tracks.set(p.track, track);
       }
-      // The manifest's modules, in its order, before any it does not name.
+      // The manifest's modules, in its order, before any it does not name (a curriculum track is ordered again at the end).
       for (const [i, title] of (spec?.modules ?? []).entries()) {
         if (!track.modules.some((m) => m.title === title)) track.modules.splice(Math.min(i, track.modules.length), 0, { title, items: [] });
       }
+      if (spec !== undefined) this.#learnRanks(spec);
       let module = track.modules.find((m) => m.title === p.module);
       if (module === undefined) {
         module = { title: p.module, items: [] };
@@ -468,7 +502,64 @@ class SiteWriter {
     }
   }
 
+  /** A curriculum track's module titles in this manifest, by their translated titles (the curriculum's own). */
+  #learnRanks(spec: { slug: string; modules: string[]; translations?: Record<string, { modules?: string[] }> }) {
+    const curriculum = CURRICULA[spec.slug];
+    if (curriculum === undefined) return;
+    const order = curriculum.stages.flatMap((s) => s.modules.map((m) => m.title));
+    const ranks = this.#ranks.get(spec.slug) ?? new Map<string, number>();
+    this.#ranks.set(spec.slug, ranks);
+    for (const [i, title] of spec.modules.entries()) {
+      const names = [title, ...Object.values(spec.translations ?? {}).map((t) => t.modules?.[i])];
+      const at = names.map((n) => (n === undefined ? -1 : order.indexOf(n))).find((x) => x >= 0);
+      if (at !== undefined) ranks.set(title, at);
+    }
+  }
+
+  /** Each touched track's modules and items in order (see the class), from where every published item says it goes. */
+  async #order() {
+    const placed = await this.#content.placements(this.#orgId);
+    // An entry's position in each module it is placed in: "track\0module" to key.
+    const keys = new Map<string, Map<string, number>>();
+    const lessonSlug = new Map<string, string>();
+    const set = (entry: string, track: string, module: string, key: number) => {
+      const at = keys.get(entry) ?? new Map<string, number>();
+      keys.set(entry, at);
+      at.set(`${track}\u0000${module}`, key);
+    };
+    for (const p of placed) {
+      if (p.lessonId !== null) lessonSlug.set(p.lessonId, p.slug);
+      for (const where of p.placement) {
+        if (typeof where?.position !== "number") continue;
+        if (p.problemId !== null) set(`p:${p.problemId}`, where.track, where.module, where.position);
+        if (p.lessonId !== null) {
+          set(`l:${p.lessonId}`, where.track, where.module, where.position);
+          p.handsOn.forEach((id, i) => {
+            const child = p.children[`${p.slug}-${id}`];
+            if (child !== undefined) set(`p:${child}`, where.track, where.module, where.position + (i + 1) / 1000);
+          });
+        }
+      }
+    }
+    for (const slug of this.#touched) {
+      const t = this.#tracks!.get(slug)!;
+      for (const m of t.modules) m.items = orderByKeys(m.items, (e) => keys.get(entryKey(e))?.get(`${slug}\u0000${m.title}`));
+      const curriculum = CURRICULA[slug];
+      if (curriculum === undefined) continue;
+      const ranks = this.#ranks.get(slug) ?? new Map<string, number>();
+      const chapters = new Map(curriculum.stages.flatMap((s) => s.modules).flatMap((m, i) => m.chapters.map((c) => [c, i] as const)));
+      const rankOf = (m: { title: string; items: Entry[] }) => {
+        const own = ranks.get(m.title);
+        if (own !== undefined) return own;
+        const byLesson = m.items.flatMap((e) => ("lessonId" in e ? [chapters.get(lessonSlug.get(e.lessonId) ?? "")] : [])).filter((x): x is number => x !== undefined);
+        return byLesson.length === 0 ? undefined : Math.min(...byLesson);
+      };
+      t.modules = orderByKeys(t.modules, rankOf);
+    }
+  }
+
   async saveTracks() {
+    if (this.#touched.size > 0) await this.#order();
     for (const slug of this.#touched) {
       const t = this.#tracks!.get(slug)!;
       try {
