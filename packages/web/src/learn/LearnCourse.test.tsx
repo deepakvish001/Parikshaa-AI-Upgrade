@@ -245,14 +245,37 @@ describe("the shell in launch mode", () => {
     expect(within(nav).queryByRole("link", { name: /Aarav Sharma/ })).not.toBeInTheDocument();
   });
 
-  it("opens the course in place of a hidden screen, onboarding or an address Learn does not have, leaving no step behind", async () => {
-    for (const path of ["/plan", "/sheet/dsa", "/onboarding", "/contests/weekly-12"]) {
+  it("opens the course in place of a hidden screen or onboarding, leaving no step behind", async () => {
+    for (const path of ["/plan", "/sheet/dsa", "/onboarding"]) {
       at(path);
       const view = renderLearn(SITE, { launch: true });
       expect(await screen.findByRole("heading", { level: 1, name: TRACK.title })).toBeInTheDocument();
       await waitFor(() => expect(window.location.pathname).toBe(`/practice/${SITE}/course`));
       view.unmount();
     }
+  });
+
+  it("leaves an address Learn does not have as it is (an unsubscribe link, a profile, a referral link): it says so and links to that page, query and all", async () => {
+    for (const [path, old] of [
+      ["/reminders?off=tok_123", `/practice/${SITE}/reminders?off=tok_123&learn_v2=0`],
+      ["/u/asha", `/practice/${SITE}/u/asha?learn_v2=0`],
+      ["/contests/weekly-12", `/practice/${SITE}/contests/weekly-12?learn_v2=0`],
+    ] as const) {
+      at(path);
+      const view = renderLearn(SITE, { launch: true });
+      await act(async () => undefined);
+      expect(`${window.location.pathname}${window.location.search}`).toBe(`/practice/${SITE}${path}`);
+      expect(screen.getByRole("heading", { level: 1, name: hg(T.notHereTitle) })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: hg(T.openOld) })).toHaveAttribute("href", old);
+      expect(screen.queryByRole("heading", { level: 1, name: TRACK.title })).not.toBeInTheDocument();
+      view.unmount();
+    }
+    // A referral link's coupon is kept for checkout and taken out of the address, as in the full app (data.tsx).
+    at("/plus?ref=ASHA10");
+    renderLearn(SITE, { launch: true });
+    await act(async () => undefined);
+    expect(`${window.location.pathname}${window.location.search}`).toBe(`/practice/${SITE}/plus`);
+    expect(screen.getByRole("link", { name: hg(T.openOld) })).toHaveAttribute("href", `/practice/${SITE}/plus?learn_v2=0`);
   });
 
   it("keeps a lesson and a problem's workspace, whose way back is the course", async () => {

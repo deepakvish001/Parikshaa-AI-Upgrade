@@ -77,7 +77,8 @@ const LAZY: Readonly<Record<string, () => ReactNode>> = {
  *
  * In launch mode (launch.ts, on unless `?learn_full=1`) the side bar, the
  * tabs, the "Aur" sheet and Ctrl+K offer only Aaj and the launch course; Aaj
- * shows the course, and any other address opens the course in its place.
+ * shows the course, and a hidden screen's address opens the course in its
+ * place. An address Learn does not have says so in either mode.
  */
 
 const THEME_KEY = "parikshaa.learn.theme";
@@ -751,13 +752,16 @@ function Page({ route, path, launch }: { readonly route: string | null; readonly
   if (page !== undefined) return <Suspense fallback={<Loading />}>{page()}</Suspense>;
   const screen = route === null ? undefined : screenById(route);
   if (screen === undefined) {
+    // The address's query goes along: an unsubscribe link's token (`?off=`) is what that page needs.
+    const query = new URLSearchParams(window.location.search);
+    query.set("learn_v2", "0");
     return (
       <div className="ln-placeholder">
         <h1 className="ln-page-h1">{t(T.notHereTitle)}</h1>
         <Empty
           title={t(T.notHereBody)}
           action={
-            <a className="ln-btn ln-btn-pri" href={`${path}?learn_v2=0`}>
+            <a className="ln-btn ln-btn-pri" href={`${path}?${query.toString()}`}>
               {t(T.openOld)}
             </a>
           }

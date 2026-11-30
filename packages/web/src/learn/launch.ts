@@ -6,7 +6,10 @@ import type { FlagStore } from "./flag.ts";
  * (DSA + competitive programming, docs/content/curriculum/DSA-CP.md) and
  * what working through it needs. Every other screen stays in the code and in
  * LEARN_SCREENS; it is only left out of the side bar, the phone's tabs, the
- * "Aur" sheet and Ctrl+K, and its address opens the course instead.
+ * "Aur" sheet and Ctrl+K, and its address opens the course instead. An
+ * address Learn does not have (the reminder email's unsubscribe link, a
+ * public profile, a referral link: the current practice site's pages) is not
+ * one of them: it says so and links to that page, as in the full app.
  *
  * - `LAUNCH_MODE` is the one switch. Set it to `false` when the other screens
  *   go live, and Learn is the full app again.
@@ -73,7 +76,13 @@ export function launchShows(route: string): boolean {
   return LAUNCH_SCREENS.includes(route) || LAUNCH_BARE.includes(route) || LAUNCH_SUB.test(route);
 }
 
-/** The address launch mode shows for `route`: the route itself, or the course in its place (a hidden screen, or one Learn does not have). */
-export function launchRoute(route: string | null): string {
-  return route !== null && launchShows(route) ? route : LAUNCH_HOME;
+/**
+ * The address launch mode shows for `route` (LearnApp's `routeOf`, which
+ * gives only Learn's own screens, or null): the route itself, or the course
+ * in place of a screen it hides. Null, an address Learn does not have, stays
+ * null, so the page says so and offers the current site's page.
+ */
+export function launchRoute(route: string | null): string | null {
+  if (route === null) return null;
+  return launchShows(route) ? route : LAUNCH_HOME;
 }

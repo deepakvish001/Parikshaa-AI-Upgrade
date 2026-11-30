@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { FlagStore } from "./flag.ts";
 import { LAUNCH_MODE, LAUNCH_SCREENS, LEARN_FULL_KEY, launchModeOn, launchRoute, launchShows, learnFullOn } from "./launch.ts";
+import { routeOf } from "./LearnApp.tsx";
 import { COURSE_SCREEN, LEARN_SCREENS, navScreens, screenOfRoute, tabOf } from "./screens.ts";
 
 /**
@@ -62,14 +63,20 @@ describe("the addresses", () => {
     }
   });
 
-  it("sends every other screen, onboarding and an address Learn does not have to the course", () => {
+  it("sends every other screen, their sub-addresses and onboarding to the course", () => {
     const hidden = LEARN_SCREENS.map((s) => s.id).filter((id) => id !== "aaj");
     expect(hidden).toEqual(expect.arrayContaining(["plan", "roadmap", "ai-track", "sheet", "sql", "aptitude", "potd", "ai-drill", "contests", "companies", "experiences", "build", "interview", "revision", "daily", "lists", "notes", "profile"]));
-    for (const route of [...hidden, "onboarding", "sheet/dsa", "aptitude/percentages", "aptitude/misses", "contests/weekly-12"]) {
+    for (const route of [...hidden, "onboarding", "sheet/dsa", "aptitude/percentages", "aptitude/misses"]) {
       expect(launchShows(route), route).toBe(false);
       expect(launchRoute(route)).toBe("course");
     }
-    expect(launchRoute(null)).toBe("course");
+  });
+
+  it("leaves an address Learn does not have as it is: the reminder email's unsubscribe link, a profile, a referral link", () => {
+    for (const path of ["/practice/demo/reminders", "/practice/demo/u/asha", "/practice/demo/plus", "/practice/demo/contests/weekly-12"]) {
+      expect(routeOf("demo", path), path).toBeNull();
+    }
+    expect(launchRoute(null)).toBeNull();
   });
 });
 
