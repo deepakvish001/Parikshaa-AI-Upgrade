@@ -1,0 +1,109 @@
+name: Content import (VM)
+
+# The repository's Learn content (content/launch/S0, S1, …) into a practice
+# site on the API's machine (docs/STAGING.md, "Content import"): the same
+# intake as the console's bulk upload (schema, rules, duplicate check, the
+# version rule), the runner's gates, and with publish every item that passed
+# goes live. Run by hand, from main, after the content is merged:
+#
+#   Actions → Content import (VM) → Run workflow → stages "S0 S1 S2"
+#
+# Like deploy-api.yml: migrations first, then over SSH the machine is brought
+# to this commit and scripts/content-import-vm.sh runs the import in a
+# one-off container of the API's image, with content/launch read-only and
+# the machine's own settings (database, runner). It prints the report and
+# fails when any item failed; the items that passed are kept (and published)
+# all the same. A second run imports only what is new or changed.
+#
+# Uses only what the environment already holds (no new secret):
+#   secret   MIGRATE_DATABASE_URL, VM_SSH_KEY
+#   variable VM_HOST, VM_USER, VM_KNOWN_HOSTS
+
+on:
+  workflow_dispatch:
+    inputs:
+      stages:
+        description: Stage folders under content/launch, in order, e.g. "S0 S1 S2"
+        type: string
+        required: true
+        default: S0 S1 S2
+      publish:
+        description: Publish every item that passed (off checks and keeps drafts only)
+        type: boolean
+        default: true
+      gates:
+        description: "produce: only tests and expected outputs (content its lane validated); full: every gate (slow on the machine's 2 CPUs)"
+        type: choice
+        options: [produce, full]
+        default: produce
+      target:
+        description: Where to import
+        type: choice
+        options: [staging]
+        default: staging
+      org:
+        description: The organisation
+        type: string
+        default: parikshaa
+      site:
+        description: Its practice site
+        type: string
+        default: demo
+
+permissions:
+  contents: read
+
+# One job on the machine at a time: never beside a deploy of it.
+concurrency:
+  group: deploy-api-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    environment: ${{ inputs.target }}
+    env:
+      MIGRATE_DATABASE_URL: ${{ secrets.MIGRATE_DATABASE_URL }}
+      VM_SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+      VM_HOST: ${{ vars.VM_HOST }}
+      VM_USER: ${{ vars.VM_USER }}
+      VM_KNOWN_HOSTS: ${{ vars.VM_KNOWN_HOSTS }}
+    steps:
+      # Staging runs main's code: content from a branch waits for its merge.
+      - name: From main only
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Run the content import from main (this run is on ${GITHUB_REF}): merge the content first."
+          exit 1
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      # As deploy-api.yml does before new code: every migration only adds.
+      - name: Migrate
+        env:
+          DATABASE_URL: ${{ secrets.MIGRATE_DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Not imported: set MIGRATE_DATABASE_URL in this environment (docs/STAGING.md)."
+            exit 1
+          fi
+          npm ci
+          npm run build
+          node packages/store/dist/migrate-cli.js
+
+      - name: Import
+        env:
+          SHA: ${{ github.sha }}
+          FETCH_TOKEN: ${{ github.token }}
+          STAGES: ${{ inputs.stages }}
+          PUBLISH: ${{ inputs.publish }}
+          GATES: ${{ inputs.gates }}
+          ORG: ${{ inputs.org }}
+          SITE: ${{ inputs.site }}
+        run: scripts/content-import.sh

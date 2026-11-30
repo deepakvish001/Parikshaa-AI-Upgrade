@@ -97,6 +97,44 @@ Jab tak ye set nahi, dono workflows kuch nahi karte aur "Not deployed: set …" 
 - Production: Actions → *Deploy API (VM)* → Run → `production`, phir *Deploy pages (Vercel)* → `production`. Pehle API, phir pages.
 - Purane photos (Storage se pehle ke) ek baar: VM par `docker compose … exec api npm run media-move -w @parikshaa/api`. Dobara chalane par jahan ruka tha wahin se.
 
+## 2a. Content import (Learn ka course repo se staging par)
+
+DSA + CP course ka content repo me hai: `content/launch/S0`, `S1`, `S2` (aage `S3`, `S4` … jab lanes ke branch merge
+hon). Ise staging ki site par laane ke liye console me ZIP upload nahi karna padta (S1 me 5,849 files hain, ek ZIP me
+2,000 tak hi jaati hain): **Actions → Content import (VM) → Run workflow**.
+
+| Input | Default | Matlab |
+|---|---|---|
+| `stages` | `S0 S1 S2` | `content/launch` ke stage folders, isi kram me |
+| `publish` | on | jo item paas hua, wo seedha Learn par live. Off: sirf jaanch, draft rakhe jaate hain |
+| `gates` | `produce` | `produce`: runner sirf tests aur expected outputs banata hai (generators + Python reference). Baaki references, brute, wrong solutions, starters aur validator dobara nahi chalte: lane ka validator unhe chala chuka hai. `full`: har gate (VM ke 2 CPU par bahut der lagti hai) |
+| `target` | `staging` | abhi sirf staging |
+| `org`, `site` | `parikshaa`, `demo` | kis organisation ki kis practice site me |
+
+Kya hota hai:
+
+1. Sirf `main` se chalta hai (staging main ka code chalata hai): content pehle merge, phir import.
+2. Migrations (jaise `deploy-api.yml`), phir SSH se VM: `~/parikshaa` isi commit par, API ki image isi commit par
+   build (sirf content badla ho to Docker cache se jaldi; image me `content/` nahi hota), aur
+   `packages/api/dist/content-import-cli.js` ek alag container me chalta hai: `content/launch` read-only, database aur
+   runner VM ki apni settings (`/etc/parikshaa.env`) se. Chalti API restart nahi hoti. Koi naya secret nahi: wahi
+   `VM_SSH_KEY`, `VM_HOST`, `VM_USER`, `VM_KNOWN_HOSTS`, `MIGRATE_DATABASE_URL`.
+3. Har stage ek upload hai, bilkul console ke bulk upload jaisa: schema, rules, duplicate check (bundle aur site dono se),
+   version rule, phir runner. Console → Content me har upload dikhta hai, `source: repo` aur gates ke saath; audit log
+   me `practice.content_imported` aur `practice.content_published` (gates aur commit ke saath).
+4. Report Actions ke log me: har item `PASS` / `SKIP` (yahi version aur content pehle se hai) / `FAIL` (wajah ke saath).
+   Ek bhi FAIL ho to job laal hota hai, par jo paas hue wo rakhe (aur publish) ho chuke hote hain.
+5. Dobara chalaiye to sirf naya ya badla hua aata hai. Live item ka content badla par version wahi hai to FAIL: "Raise
+   the version" (item.json me `version` badhaiye). Pichhli baar `publish` off tha to is baar wo drafts publish ho jaate hain.
+6. `dsa-cp` ek hi track banta hai: har stage apne modules laata hai, aur modules curriculum (`dsa-cp.json`) ke kram me
+   lagte hain, kisi aur stage ke modules hate nahi. Module ke andar items `placement.position` ke kram me.
+
+Abhi ki seema: Learn English base dikhata hai (Hinglish P19 me), dry run ki jagah alt text, pictures baad me.
+
+Repo me bina VM ke (database aur runner ke saath): `DATABASE_URL=… RUNNER_URL=… RUNNER_TOKEN=… node
+packages/api/dist/content-import-cli.js --org parikshaa --site demo --gates produce --publish content/launch/S0`.
+Pehle offline jaanch: `npm run build && node scripts/content-validate.mjs content/launch/S0 --no-run`.
+
 ## 3. Jaanch (owner, staging par)
 
 1. `https://staging.<domain>/console/` khule; `https://staging.<domain>/api/health` → ok.
