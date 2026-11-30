@@ -307,6 +307,16 @@ describe("visual-update.yml", () => {
   });
 });
 
+describe("deploy-web.yml: Learn v2 on staging (the launch preview)", () => {
+  const deploy = job(workflow("deploy-web.yml"), "deploy");
+  const build = deploy.steps.find((s) => s.name === "Build");
+
+  it("builds staging and its previews with Learn v2 on, production only when its environment says so", () => {
+    expect(build?.env).toEqual({ VITE_LEARN_V2: "${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'on' || vars.VITE_LEARN_V2 }}" });
+    expect(build?.run ?? "").not.toContain("${{");
+  });
+});
+
 describe("every workflow P00b touches", () => {
   it("keeps expressions out of shell scripts (no injection from inputs or refs)", () => {
     for (const j of [...Object.values(ci.jobs), ...Object.values(nightly.jobs), ...Object.values(visualUpdate.jobs)]) {

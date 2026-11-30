@@ -16,7 +16,8 @@ name: Deploy pages (Vercel)
 #   variable API_ORIGIN          the API's machine, e.g. https://api.staging.example.in
 # and the Vercel project itself holds PARIKSHAA_EDGE_SECRET (the value
 # setup-server.sh wrote on that machine). Until they are set this does nothing
-# and says so.
+# and says so. Production may also hold the variable VITE_LEARN_V2 ("on" opens
+# Learn v2 there too; staging and previews always build with it on).
 
 on:
   push:
@@ -78,6 +79,11 @@ jobs:
 
       - name: Build
         if: steps.settings.outputs.ready == 'true'
+        env:
+          # A practice site opens Learn v2 (packages/web/src/learn/flag.ts) on staging and its previews: the launch
+          # preview of the DSA + CP course (learn/launch.ts). Production keeps today's practice site unless its
+          # environment sets the variable VITE_LEARN_V2 to "on". ?learn_v2=0 on an address opts out either way.
+          VITE_LEARN_V2: ${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'on' || vars.VITE_LEARN_V2 }}
         run: |
           npm ci
           npm run build
