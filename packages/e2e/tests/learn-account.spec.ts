@@ -32,7 +32,7 @@ test("a learner signs up in Learn, makes a plan on the API, changes it, and sign
   await seedLearnDay(request, { org: `e2e-learn-${unique()}`, site, learner: { name: "Ravi Kumar", email: `ravi.${unique()}@learners.e2e.test` } });
   const email = `asha.${unique()}@learners.e2e.test`;
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(`/practice/${site}/signup?learn_v2=1`);
+  await page.goto(`/practice/${site}/signup?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: "Apna account banao." })).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
   await page.getByLabel("Aapka naam").fill("Asha Verma");
@@ -102,14 +102,14 @@ test("on a phone, signing in and the seeded learner's plan read well, dark and o
   const site = `learn-${unique()}`;
   const day = await seedLearnDay(request, { org: `e2e-learn-${unique()}`, site, learner: { name: "Asha Verma", email: `asha.${unique()}@learners.e2e.test` } });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`/practice/${site}/signin?learn_v2=1`);
+  await page.goto(`/practice/${site}/signin?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: "Aapka plan intezaar me hai." })).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
   await paper(page);
   expect(await seriousOrCritical(page)).toEqual([]);
 
   // Google's way back: the session in the fragment, kept and taken out of the address.
-  await page.goto(`/practice/${site}?learn_v2=1#session=${day.token}`);
+  await page.goto(`/practice/${site}?learn_v2=1&learn_full=1#session=${day.token}`);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Asha.");
   expect(new URL(page.url()).hash).toBe("");
   await page.goto(`/practice/${site}/plan`);

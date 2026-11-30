@@ -36,7 +36,7 @@ test("aptitude on a laptop: the hub, a wrong answer that names only the choice, 
   const { site, apt } = await seeded(page, request, "dark");
   await page.setViewportSize({ width: 1440, height: 900 });
 
-  await page.goto(`/practice/${site}/aptitude?learn_v2=1`);
+  await page.goto(`/practice/${site}/aptitude?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: "Tez, aur pehli baar me sahi." })).toBeVisible();
   await expect(page.getByText("10 me se 1 sahi · 1 abhi galat")).toBeVisible();
   for (const section of ["Quantitative aptitude", "Logical reasoning", "Verbal ability"]) await expect(page.getByRole("region", { name: section })).toBeVisible();
@@ -73,14 +73,14 @@ test("aptitude on a phone, on paper: the misses, a reading question's passage, n
   const { site, apt } = await seeded(page, request, "light");
   await page.setViewportSize({ width: 390, height: 844 });
 
-  await page.goto(`/practice/${site}/aptitude/misses?learn_v2=1`);
+  await page.goto(`/practice/${site}/aptitude/misses?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: "Aapki galtiyan" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Sawaal" }).getByRole("button")).toHaveCount(1);
   await expect(page.getByRole("heading", { level: 2, name: apt.miss.title })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(await seriousOrCritical(page)).toEqual([]);
 
-  await page.goto(`/practice/${site}/aptitude/${apt.reading.topic}?learn_v2=1`);
+  await page.goto(`/practice/${site}/aptitude/${apt.reading.topic}?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 2, name: apt.reading.title })).toBeVisible();
   await expect(page.getByRole("region", { name: apt.reading.passage, exact: true })).toContainText("Bhopal");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

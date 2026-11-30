@@ -35,7 +35,7 @@ test("the problems bank and the problem of the day on a laptop: the API's proble
   const { site, day } = await seeded(page, request, "dark");
   await page.setViewportSize({ width: 1440, height: 900 });
 
-  await page.goto(`/practice/${site}/practice?learn_v2=1`);
+  await page.goto(`/practice/${site}/practice?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: "Har problem, ek jagah." })).toBeVisible();
   await expect(page.getByRole("status")).toHaveText("3 me se 3 problems");
   await expect(page.getByRole("row").filter({ hasText: "Shortest paths" })).toContainText("Solve kiya");
@@ -71,11 +71,11 @@ test("the problems bank and the problem of the day on a laptop: the API's proble
 test("on a phone, on paper: the bank and the calendar fit and pass axe", async ({ page, request }) => {
   const { site, day } = await seeded(page, request, "light");
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`/practice/${site}/practice?learn_v2=1`);
+  await page.goto(`/practice/${site}/practice?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("link", { name: day.potd.title })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(await seriousOrCritical(page)).toEqual([]);
-  await page.goto(`/practice/${site}/potd?learn_v2=1`);
+  await page.goto(`/practice/${site}/potd?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: day.potd.title })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(await seriousOrCritical(page)).toEqual([]);

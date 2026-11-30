@@ -34,7 +34,7 @@ for (const [name, viewport] of [
     await signedIn(page, site, day);
     await page.setViewportSize(viewport);
     const home = page.waitForResponse((r) => r.url().endsWith(`/api/practice/${site}/home`) && r.status() === 200);
-    await page.goto(`/practice/${site}?learn_v2=1`);
+    await page.goto(`/practice/${site}?learn_v2=1&learn_full=1`);
     await home;
 
     // The heading: the learner's name and what is left of today's plan.
@@ -76,7 +76,7 @@ test("signed out, Aaj asks the learner to sign in on Learn's own page, and asks 
   page.on("request", (r) => {
     if (r.url().includes("/api/")) asked.push(new URL(r.url()).pathname);
   });
-  await page.goto(`/practice/${site}?learn_v2=1`);
+  await page.goto(`/practice/${site}?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: "Aaj" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Apna din dekhne ke liye sign in karo" })).toBeVisible();
   await expect(page.getByRole("main").getByRole("link", { name: "Sign in karo" })).toHaveAttribute("href", `/practice/${site}/signin`);
