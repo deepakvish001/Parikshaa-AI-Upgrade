@@ -1,0 +1,726 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hall-seat-count",
+  "version": 1,
+  "title": "Free seats in a block of the exam hall",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "arrays",
+      "prefix-sums",
+      "matrix",
+      "strings"
+    ],
+    "patterns": [
+      "2d-prefix-sum",
+      "range-count-query",
+      "inclusion-exclusion"
+    ],
+    "extra": [
+      "off-by-one",
+      "1-based",
+      "rows-vs-columns"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Patna exam centre story, statement, numbers, tests, solutions and editorial; counting with a 2D prefix table is a classic idea, the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Array techniques",
+      "position": 102
+    }
+  ],
+  "statement": "The board exam centre at a school in Patna has one big hall. Its seats stand in `n` rows and `m` columns. Rows are numbered from 1 to `n` (front to back) and columns from 1 to `m` (left to right).\n\nThe hall map is `n` lines of `m` characters. In line `i`, character `j` is the seat in row `i` and column `j`: `.` means the seat is **free**, and `#` means it is **taken**.\n\nThe centre head gets `q` requests to seat a group of late candidates together. Each request names a block of seats by its front-left seat `(r1, c1)` and its back-right seat `(r2, c2)`: every seat in rows `r1` to `r2` and columns `c1` to `c2`, both ends included.\n\n**For each request, print how many free seats the block has.**",
+  "input_format": "The first line has 3 integers `n`, `m` and `q`.\n\nThe next `n` lines are the hall map. Each line is a string of exactly `m` characters, each `.` or `#`, with no spaces.\n\nThe next `q` lines each have 4 integers `r1 c1 r2 c2`, one block per line.",
+  "output_format": "Print `q` lines. Line `k` has 1 integer: the number of free seats (`.`) in block `k`.",
+  "constraints": "- `1 ≤ n, m ≤ 1000`\n- `1 ≤ q ≤ 10^5`\n- Every character of the map is `.` or `#`.\n- `1 ≤ r1 ≤ r2 ≤ n` and `1 ≤ c1 ≤ c2 ≤ m`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "map[i]",
+      "type": "string",
+      "min_length": 1,
+      "max_length": 1000
+    },
+    {
+      "name": "r1, r2",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "c1, c2",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A block always holds at least 1 seat. If all its seats are taken, print 0.",
+    "no_answer": "Every block is inside the hall, so every request gets a count."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-r1-not-minus.java"
+      },
+      "expect": "WA",
+      "why": "Uses P[r1][...] instead of P[r1 - 1][...], so it also cuts row r1, the first row of the block, and loses its free seats."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-taken.py"
+      },
+      "expect": "WA",
+      "why": "Puts a 1 in the table for '#' instead of '.', so it prints the number of taken seats."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-swapped-axes.cpp"
+      },
+      "expect": "WA",
+      "why": "Reads r1 c1 r2 c2 as x1 y1 x2 y2 and looks up P[column][row], so it counts the mirrored block, and when n and m differ it reads cells outside the hall."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "m",
+        "q",
+        "free",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 5 3\n.#..#\n##.#.\n..#..\n1 1 3 5\n2 2 3 4\n1 3 2 3\n",
+          "expected": "9\n3\n2\n",
+          "explanation": "The rows have 3, 2 and 4 free seats, so the whole hall has 9. Rows 2 to 3 and columns 2 to 4 are #.# and .#., with 1 + 2 = 3 free. Column 3 of rows 1 and 2 is . and ., so 2."
+        },
+        {
+          "input": "4 2 2\n..\n#.\n.#\n..\n2 1 4 2\n1 2 1 2\n",
+          "expected": "4\n1\n",
+          "explanation": "The hall has 4 rows and only 2 columns. Rows 2 to 4 hold #., .# and .., which is 1 + 1 + 2 = 4 free seats. The block 1 2 1 2 is the single seat in row 1, column 2, and it is free."
+        },
+        {
+          "input": "2 3 2\n###\n#.#\n1 1 2 3\n1 1 1 3\n",
+          "expected": "1\n0\n",
+          "explanation": "Only 1 seat of the hall is free, in row 2. Row 1 is all taken, so the second block has 0 free seats."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n.\n1 1 1 1\n",
+          "note": "1 free seat"
+        },
+        {
+          "input": "1 1 1\n#\n1 1 1 1\n",
+          "note": "1 taken seat: print 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 2\n.\n1 1 1 1\n1 1 1 1\n",
+          "note": "the same 1-seat block twice"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          1,
+          1000,
+          3000,
+          50,
+          "random"
+        ],
+        [
+          102,
+          1000,
+          1,
+          3000,
+          50,
+          "random"
+        ],
+        [
+          103,
+          800,
+          800,
+          10000,
+          50,
+          "random"
+        ],
+        [
+          104,
+          1,
+          1,
+          100000,
+          50,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 1\n###\n...\n###\n2 1 2 3\n",
+          "note": "only the first row of the block has free seats: r1 - 1, not r1"
+        },
+        {
+          "input": "1 6 2\n.#.#..\n1 2 1 5\n1 1 1 6\n",
+          "note": "a hall with 1 row"
+        },
+        {
+          "input": "6 1 2\n.\n#\n.\n.\n#\n.\n2 1 5 1\n1 1 6 1\n",
+          "note": "a hall with 1 column"
+        },
+        {
+          "input": "2 3 1\n...\n...\n1 1 2 3\n",
+          "note": "every seat is free"
+        },
+        {
+          "input": "3 4 1\n####\n####\n###.\n3 4 3 4\n",
+          "note": "the last seat of the last row"
+        },
+        {
+          "input": "2 5 2\n#####\n....#\n2 1 2 4\n1 3 2 5\n",
+          "note": "a wide hall, n is not m"
+        },
+        {
+          "input": "3 3 2\n.##\n#.#\n##.\n1 2 2 3\n2 1 3 2\n",
+          "note": "a square hall where a block and its mirror image have different counts"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          2,
+          4,
+          50,
+          "random"
+        ],
+        [
+          2,
+          3,
+          5,
+          8,
+          50,
+          "inner"
+        ],
+        [
+          3,
+          5,
+          3,
+          10,
+          30,
+          "random"
+        ],
+        [
+          4,
+          4,
+          4,
+          10,
+          70,
+          "edge"
+        ],
+        [
+          5,
+          6,
+          7,
+          15,
+          50,
+          "single"
+        ],
+        [
+          6,
+          8,
+          8,
+          20,
+          90,
+          "random"
+        ],
+        [
+          7,
+          10,
+          1,
+          12,
+          50,
+          "random"
+        ],
+        [
+          8,
+          1,
+          12,
+          12,
+          50,
+          "random"
+        ],
+        [
+          9,
+          15,
+          20,
+          30,
+          40,
+          "inner"
+        ],
+        [
+          10,
+          20,
+          15,
+          40,
+          60,
+          "rowtop"
+        ],
+        [
+          11,
+          30,
+          30,
+          50,
+          50,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          800,
+          800,
+          10000,
+          50,
+          "random"
+        ],
+        [
+          202,
+          1000,
+          600,
+          8000,
+          70,
+          "random"
+        ],
+        [
+          203,
+          500,
+          1000,
+          10000,
+          30,
+          "edge"
+        ],
+        [
+          204,
+          600,
+          900,
+          10000,
+          50,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          700,
+          900,
+          5000,
+          50,
+          "single"
+        ],
+        [
+          302,
+          900,
+          300,
+          10000,
+          90,
+          "inner"
+        ],
+        [
+          303,
+          300,
+          900,
+          10000,
+          10,
+          "rowtop"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 2\n###\n###\n###\n1 1 3 3\n2 2 2 2\n",
+          "note": "every seat taken: every answer is 0"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          800,
+          800,
+          3,
+          100,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Counting the dots of a block one by one costs up to n · m steps per request. Turn each seat into a number first: what should a free seat be, and what a taken one?",
+    "Make a 0/1 grid: 1 for '.', 0 for '#'. The free seats of a block are the sum of that grid over the block, so a 2D prefix table P answers it.",
+    "free = P[r2][c2] - P[r1 - 1][c2] - P[r2][c1 - 1] + P[r1 - 1][c1 - 1]. Check the - 1 on both r1 and c1, and that the first index is always the row."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m) per query",
+      "space": "O(n · m)",
+      "summary": "For every request, walk over the rows r1..r2 and the columns c1..c2 and count the '.' seats. Correct, but up to 10^6 seats for each of 10^5 requests."
+    },
+    {
+      "name": "better",
+      "time": "O(n · m + q · n)",
+      "space": "O(n · m)",
+      "summary": "Build a 1D prefix count for each row; a block is then 1 subtraction per row, up to 10^8 steps for 10^5 requests on 1000 rows."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · m + q)",
+      "space": "O(n · m)",
+      "summary": "Turn the map into 1 for free and 0 for taken, and build the 2D prefix table once. Each block is then 4 lookups."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "hall-dry-run",
+      "kind": "dry-run",
+      "alt": "The hall map has the rows .#..#, ##.#. and ..#.., and each free seat counts 1 and each taken seat 0. The prefix table P fills row by row; the last cells of the rows are 3, 5 and 9. Then each block is 4 lookups: 9 - 0 - 0 + 0 = 9, 7 - 3 - 2 + 1 = 3 and 3 - 0 - 1 + 0 = 2. The program prints 9, 3 and 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "hall",
+          "P",
+          "m",
+          "i",
+          "j",
+          "r1",
+          "c1",
+          "r2",
+          "c2",
+          "free"
+        ],
+        "steps": {
+          "build": {
+            "when": "j == m",
+            "caption": "Row {i} ({hall[i - 1]}) done: P[{i}][{j}] = {P[i][j]}, the free seats in rows 1 to {i}."
+          },
+          "query": {
+            "caption": "Rows {r1} to {r2}, columns {c1} to {c2}: {P[r2][c2]} - {P[r1 - 1][c2]} - {P[r2][c1 - 1]} + {P[r1 - 1][c1 - 1]} = {free} free seats."
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the free seats of each block, each from 4 lookups."
+        },
+        "view": [
+          {
+            "id": "hall",
+            "layer": "array",
+            "label": "hall map, 1 string per row",
+            "value": "hall"
+          },
+          {
+            "id": "P",
+            "layer": "grid",
+            "label": "prefix table P of free seats",
+            "value": "P"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "j",
+              "r1",
+              "c1",
+              "r2",
+              "c2",
+              "free"
+            ]
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A map of '.' and '#', many questions \"how many '.' in rows r1..r2, columns c1..c2?\": what do you store, and which formula answers a question?",
+    "back": "Seat = 1 if '.', else 0. P[i][j] = seat + P[i - 1][j] + P[i][j - 1] - P[i - 1][j - 1]. Answer = P[r2][c2] - P[r1 - 1][c2] - P[r2][c1 - 1] + P[r1 - 1][c1 - 1]. O(n · m + q). Traps: r1 instead of r1 - 1, counting '#', P[col][row]."
+  },
+  "related": [
+    "orchard-rectangle-mangoes",
+    "best-square-plot",
+    "carpet-layers-grid"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Exam hall ke ek block me khaali seats",
+      "statement": "Patna ke ek school ke board exam centre me ek bada hall hai. Uski seats `n` rows aur `m` columns me lagi hain. Rows 1 se `n` tak (aage se peeche) aur columns 1 se `m` tak (baayen se daayen) gine jaate hain.\n\nHall ka map `m` characters ki `n` lines hai. Line `i` me character `j` row `i` aur column `j` ki seat hai: `.` matlab seat **khaali** hai, aur `#` matlab wo **bhari** hai.\n\nCentre head ko late aaye candidates ke ek group ko saath bithaane ki `q` requests milti hain. Har request seats ke ek block ko uski aage-baayen seat `(r1, c1)` aur peeche-daayen seat `(r2, c2)` se batati hai: rows `r1` se `r2` aur columns `c1` se `c2` tak ki har seat, dono sire shaamil.\n\n**Har request ke liye print karo ki block me kitni khaali seats hain.**",
+      "input_format": "Pehli line me 3 integers `n`, `m` aur `q`.\n\nAgli `n` lines hall ka map hain. Har line theek `m` characters ki string hai, har ek `.` ya `#`, bina spaces ke.\n\nAgli `q` lines me har ek me 4 integers `r1 c1 r2 c2`, har line me ek block.",
+      "output_format": "`q` lines print karo. Line `k` me 1 integer: block `k` me khaali seats (`.`) ki ginti.",
+      "constraints": "- `1 ≤ n, m ≤ 1000`\n- `1 ≤ q ≤ 10^5`\n- Map ka har character `.` ya `#` hai.\n- `1 ≤ r1 ≤ r2 ≤ n` aur `1 ≤ c1 ≤ c2 ≤ m`",
+      "statement_rules": {
+        "output_when_empty": "Block me hamesha kam se kam 1 seat hoti hai. Agar uski saari seats bhari hain, to 0 print karo.",
+        "no_answer": "Har block hall ke andar hai, isliye har request ko ek ginti milti hai."
+      },
+      "hints": [
+        "Block ke dots ek ek karke ginne me har request par n · m tak kadam lagte hain. Pehle har seat ko ek number banao: khaali seat kya ho, aur bhari kya?",
+        "Ek 0/1 grid banao: '.' ke liye 1, '#' ke liye 0. Block ki khaali seats us grid ka block par jod hain, to 2D prefix table P iska jawab deti hai.",
+        "free = P[r2][c2] - P[r1 - 1][c2] - P[r2][c1 - 1] + P[r1 - 1][c1 - 1]. r1 aur c1 dono par - 1 check karo, aur ki pehla index hamesha row hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har request ke liye rows r1..r2 aur columns c1..c2 par chalo aur '.' seats gino. Sahi hai, par 10^5 requests me se har ek ke liye 10^6 seats tak."
+        },
+        {
+          "name": "better",
+          "summary": "Har row ke liye 1D prefix count banao; phir block har row par 1 ghataav hai, 1000 rows par 10^5 requests ke liye 10^8 kadam tak."
+        },
+        {
+          "name": "optimal",
+          "summary": "Map ko khaali ke liye 1 aur bhari ke liye 0 me badlo, aur 2D prefix table ek baar banao. Phir har block 4 lookups hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rows me 3, 2 aur 4 khaali seats hain, to poore hall me 9. Rows 2 se 3 aur columns 2 se 4 #.# aur .#. hain, 1 + 2 = 3 khaali. Rows 1 aur 2 ka column 3 . aur . hai, to 2."
+            },
+            {
+              "explanation": "Hall me 4 rows aur sirf 2 columns hain. Rows 2 se 4 me #., .# aur .. hain, yaani 1 + 1 + 2 = 4 khaali seats. Block 1 2 1 2 row 1, column 2 ki akeli seat hai, aur wo khaali hai."
+            },
+            {
+              "explanation": "Hall ki sirf 1 seat khaali hai, row 2 me. Row 1 poori bhari hai, to doosre block me 0 khaali seats hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "hall-dry-run",
+          "alt": "Hall ke map ki rows .#..#, ##.#. aur ..#.. hain, aur har khaali seat 1 ginti hai aur har bhari seat 0. Prefix table P row dar row bharti hai; rows ke aakhri cells 3, 5 aur 9 hain. Phir har block 4 lookups hai: 9 - 0 - 0 + 0 = 9, 7 - 3 - 2 + 1 = 3 aur 3 - 0 - 1 + 0 = 2. Program 9, 3 aur 2 print karta hai.",
+          "data": {
+            "steps": {
+              "build": {
+                "caption": "Row {i} ({hall[i - 1]}) poori: P[{i}][{j}] = {P[i][j]}, rows 1 se {i} ki khaali seats."
+              },
+              "query": {
+                "caption": "Rows {r1} se {r2}, columns {c1} se {c2}: {P[r2][c2]} - {P[r1 - 1][c2]} - {P[r2][c1 - 1]} + {P[r1 - 1][c1 - 1]} = {free} khaali seats."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua: har block ki khaali seats, har ek 4 lookups se."
+            },
+            "view": [
+              {
+                "id": "hall",
+                "label": "hall ka map, har row ki 1 string"
+              },
+              {
+                "id": "P",
+                "label": "khaali seats ki prefix table P"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "'.' aur '#' ka map, kai sawaal \"rows r1..r2, columns c1..c2 me kitne '.'?\": kya store karoge, aur kaunsa formula jawab deta hai?",
+        "back": "Seat = 1 agar '.', warna 0. P[i][j] = seat + P[i - 1][j] + P[i][j - 1] - P[i - 1][j - 1]. Jawab = P[r2][c2] - P[r1 - 1][c2] - P[r2][c1 - 1] + P[r1 - 1][c1 - 1]. O(n · m + q). Jaal: r1 - 1 ki jagah r1, '#' ginna, P[col][row]."
+      }
+    }
+  }
+}

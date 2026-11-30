@@ -1,0 +1,747 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "best-square-plot",
+  "version": 1,
+  "title": "The best square plot to lease",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "arrays",
+      "prefix-sums",
+      "matrix"
+    ],
+    "patterns": [
+      "2d-prefix-sum",
+      "fixed-size-window",
+      "inclusion-exclusion"
+    ],
+    "extra": [
+      "64-bit",
+      "off-by-one",
+      "negative-values",
+      "ties-earliest"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Nashik farm cooperative story, statement, numbers, tests, solutions and editorial; the best fixed-size square with a 2D prefix sum is a common idea, the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Array techniques",
+      "position": 103
+    }
+  ],
+  "statement": "A farmers' cooperative near Nashik owns a big field, split into plots in `n` rows and `m` columns. Rows are numbered from 1 to `n` (top to bottom) and columns from 1 to `m` (left to right). From past seasons, the cooperative knows the expected profit of each plot: `a[i][j]` rupees for the plot in row `i` and column `j`. A profit can be negative (salty soil, no water) or 0.\n\nA grape grower wants to lease exactly one square of `k × k` plots. A square is named by its top-left plot `(r, c)`: it covers rows `r` to `r + k - 1` and columns `c` to `c + k - 1`, and it must lie fully inside the field. Its total is the sum of the profits of its `k · k` plots.\n\n**Print the largest total of a `k × k` square, and the row and column of its top-left plot.** If several squares have the same largest total, print the one with the smallest row; if they also share the row, the one with the smallest column.",
+  "input_format": "The first line has 3 integers `n`, `m` and `k`.\n\nThe next `n` lines each have `m` integers. Line `i` holds `a[i][1] a[i][2] ... a[i][m]`, the profits of the plots in row `i`.",
+  "output_format": "Print 3 integers on 1 line, separated by spaces: the largest total, then the row `r` and the column `c` of the top-left plot of that square (both numbered from 1).",
+  "constraints": "- `1 ≤ n, m ≤ 1000`\n- `1 ≤ k ≤ min(n, m)`\n- `-10^9 ≤ a[i][j] ≤ 10^9`\n- A total can be as large as `10^15` in size; use a 64-bit type.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "a[i][j]",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "ties": "If several squares have the same largest total, print the smallest row r; among those, the smallest column c.",
+    "output_when_empty": "Since k ≤ n and k ≤ m, at least 1 square always fits. The total is printed even when it is 0 or negative.",
+    "no_answer": "There is always an answer, because at least 1 square fits in the field.",
+    "multiple_answers": "The tie rule (smallest row, then smallest column) makes the output unique."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-zero.py"
+      },
+      "expect": "WA",
+      "why": "Starts the best total at 0, so when every square loses money it prints 0 1 1 instead of the least bad square."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-misses-last.java"
+      },
+      "expect": "WA",
+      "why": "Runs the 0-based top-left corner with r < n - k and c < m - k, so squares touching the bottom or right edge are never tried, and with k = n no square is tried at all."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-k2-loop.cpp"
+      },
+      "expect": "TLE",
+      "why": "Adds every k x k square again cell by cell, about 1.1 · 10^10 additions on a 600 x 700 field with k = 320."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tie-later.py"
+      },
+      "expect": "WA",
+      "why": "Replaces the best on >= instead of >, so on a tie it prints the last square found instead of the one with the smallest row and column."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "m",
+        "k",
+        "maxv",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 4 2\n1 -2 3 0\n4 5 -1 2\n-3 2 6 1\n",
+          "expected": "12 2 2\n",
+          "explanation": "There are 2 · 3 = 6 squares of 2 × 2. Their totals are 8, 5 and 4 in the top row of corners and 8, 12 and 8 in the second. The best is the square at row 2, column 2: 5 - 1 + 2 + 6 = 12."
+        },
+        {
+          "input": "2 3 2\n-5 -1 -4\n-6 -3 -2\n",
+          "expected": "-10 1 2\n",
+          "explanation": "Every plot loses money. The 2 squares total -15 and -10, so the least bad is -10, at row 1, column 2. The answer is negative, not 0."
+        },
+        {
+          "input": "3 3 2\n0 0 5\n0 0 5\n5 5 0\n",
+          "expected": "10 1 2\n",
+          "explanation": "The squares at (1, 2), (2, 1) and (2, 2) all total 10. The smallest row is 1, so (1, 2) wins, even though (2, 1) has a smaller column."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n5\n",
+          "note": "1 plot, 1 square"
+        },
+        {
+          "input": "1 1 1\n-5\n",
+          "note": "1 plot with a loss"
+        },
+        {
+          "input": "1 2 1\n-3 -7\n",
+          "note": "k = 1, both plots lose"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 2\n1000000000 1000000000\n1000000000 1000000000\n",
+          "note": "k = n = m, the total 4 · 10^9 does not fit in an int"
+        },
+        {
+          "input": "1 1 1\n-1000000000\n",
+          "note": "the smallest single profit"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          500,
+          500,
+          1,
+          9,
+          "random"
+        ],
+        [
+          102,
+          500,
+          500,
+          500,
+          9,
+          "random"
+        ],
+        [
+          103,
+          1,
+          1000,
+          1,
+          1000000000,
+          "random"
+        ],
+        [
+          104,
+          240,
+          240,
+          240,
+          1000000000,
+          "pos"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 2\n1 1 1\n1 1 1\n1 1 4\n",
+          "note": "the square in the bottom-right corner is the best"
+        },
+        {
+          "input": "2 2 2\n-1 -2\n-3 -4\n",
+          "note": "k = n = m, only 1 square, negative"
+        },
+        {
+          "input": "3 4 2\n0 0 0 0\n0 0 0 0\n0 0 0 0\n",
+          "note": "every square is 0: row 1, column 1"
+        },
+        {
+          "input": "2 3 1\n7 2 7\n7 1 3\n",
+          "note": "k = 1, 3 tied plots: the smallest row, then column"
+        },
+        {
+          "input": "1 5 1\n-4 -2 -9 -2 -3\n",
+          "note": "a field of 1 row, all negative, a tie"
+        },
+        {
+          "input": "5 1 1\n3\n8\n1\n8\n2\n",
+          "note": "a field of 1 column"
+        },
+        {
+          "input": "4 4 2\n-5 -5 -5 -5\n-5 9 9 -5\n-5 9 9 -5\n-5 -5 -5 -5\n",
+          "note": "the best square is in the middle"
+        },
+        {
+          "input": "3 5 3\n1 1 1 1 2\n1 1 1 1 2\n1 1 1 1 2\n",
+          "note": "a wide field, k = n: the last column of corners wins"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          2,
+          1,
+          10,
+          "random"
+        ],
+        [
+          2,
+          3,
+          4,
+          2,
+          10,
+          "neg"
+        ],
+        [
+          3,
+          5,
+          5,
+          5,
+          100,
+          "random"
+        ],
+        [
+          4,
+          6,
+          4,
+          2,
+          3,
+          "periodic"
+        ],
+        [
+          5,
+          7,
+          7,
+          3,
+          3,
+          "random"
+        ],
+        [
+          6,
+          8,
+          10,
+          4,
+          1000000000,
+          "random"
+        ],
+        [
+          7,
+          10,
+          10,
+          3,
+          100,
+          "lastbest"
+        ],
+        [
+          8,
+          12,
+          9,
+          4,
+          100,
+          "firstbest"
+        ],
+        [
+          9,
+          15,
+          15,
+          7,
+          2,
+          "random"
+        ],
+        [
+          10,
+          20,
+          12,
+          6,
+          1000,
+          "neg"
+        ],
+        [
+          11,
+          25,
+          25,
+          10,
+          1000000000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          600,
+          700,
+          320,
+          9,
+          "nonneg"
+        ],
+        [
+          202,
+          500,
+          500,
+          100,
+          9,
+          "periodic"
+        ],
+        [
+          203,
+          200,
+          300,
+          150,
+          1000000000,
+          "random"
+        ],
+        [
+          204,
+          500,
+          500,
+          37,
+          9,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          500,
+          500,
+          250,
+          9,
+          "neg"
+        ],
+        [
+          302,
+          500,
+          500,
+          251,
+          9,
+          "lastbest"
+        ],
+        [
+          303,
+          200,
+          300,
+          100,
+          1000000000,
+          "neg"
+        ],
+        [
+          304,
+          600,
+          700,
+          330,
+          9,
+          "nonneg"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 3\n-1000000000 -1000000000 -1000000000\n-1000000000 -1000000000 -1000000000\n-1000000000 -1000000000 -1000000000\n",
+          "note": "the smallest total here, -9000000000"
+        },
+        {
+          "input": "3 4 2\n5 5 5 5\n5 5 5 5\n5 5 5 5\n",
+          "note": "every square ties: row 1, column 1"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "There are (n - k + 1) · (m - k + 1) squares. Adding each one from scratch costs k · k steps. Which table gives the total of any rectangle in 4 lookups?",
+    "Build P[i][j] = a[i][j] + P[i - 1][j] + P[i][j - 1] - P[i - 1][j - 1]. The square at (r, c) ends at (r + k - 1, c + k - 1); its total is the 4-term block formula. Try r from 1 to n - k + 1 and c from 1 to m - k + 1.",
+    "Start the best at the first square (1, 1), not at 0, since every total can be negative. Loop rows outside and columns inside, and replace only on a strictly larger total, so ties keep the smallest row, then column."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((n - k + 1) · (m - k + 1) · k²)",
+      "space": "O(n · m)",
+      "summary": "For every top-left corner, add the k · k plots again. Correct, but about 1.1 · 10^10 additions on a 600 x 700 field with k = 320."
+    },
+    {
+      "name": "better",
+      "time": "O(n · m · k)",
+      "space": "O(n · m)",
+      "summary": "Keep a 1D prefix sum of each row, so one row of a square is 1 subtraction and a square costs k steps."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · m)",
+      "space": "O(n · m)",
+      "summary": "Build the 2D prefix table once; each square is then 4 lookups. Keep the largest, starting from the square at (1, 1), and replace it only on a strictly larger total."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "square-dry-run",
+      "kind": "dry-run",
+      "alt": "The field is 3 rows of 4 plots: 1 -2 3 0, 4 5 -1 2, -3 2 6 1, and k = 2. The prefix table fills row by row; its row ends are 2, 12 and 18. Then each of the 6 squares is 4 lookups: 8, 5, 4, 8, 12 and 8. The square at row 2, column 2 is the best with 12, so 12 2 2 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "P",
+          "m",
+          "k",
+          "i",
+          "j",
+          "r",
+          "c",
+          "total",
+          "best",
+          "br",
+          "bc"
+        ],
+        "steps": {
+          "build": {
+            "when": "j == m",
+            "caption": "Row {i} done: P[{i}][{j}] = {P[i][j]}, the total of rows 1 to {i}."
+          },
+          "square": {
+            "caption": "Square at ({r}, {c}): {P[r + k - 1][c + k - 1]} - ({P[r - 1][c + k - 1]}) - ({P[r + k - 1][c - 1]}) + ({P[r - 1][c - 1]}) = {total}. Best so far {best}."
+          },
+          "better": {
+            "caption": "{total} is larger than the old best, so best = {best} at row {br}, column {bc}."
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the largest total and its top-left plot."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "grid",
+            "label": "profit of each plot (row 0 and column 0 are the zero border)",
+            "value": "a"
+          },
+          {
+            "id": "P",
+            "layer": "grid",
+            "label": "prefix table P",
+            "value": "P"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "r",
+              "c",
+              "total",
+              "best",
+              "br",
+              "bc"
+            ]
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Largest total of a k × k square in an n × m grid (values can be negative), smallest row then column on ties: which formula, which loop bounds, what starting best?",
+    "back": "Build the 2D prefix P. Square (r, c) = P[r + k - 1][c + k - 1] - P[r - 1][c + k - 1] - P[r + k - 1][c - 1] + P[r - 1][c - 1]. r runs 1..n - k + 1 (outer), c runs 1..m - k + 1 (inner). Best starts at square (1, 1), not 0; replace only on >. O(n · m), 64-bit. Traps: best = 0, missing the last row or column of corners, >=, O(n · m · k²)."
+  },
+  "related": [
+    "orchard-rectangle-mangoes",
+    "hall-seat-count",
+    "remove-one-booking-max-free"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lease ke liye sabse accha square plot",
+      "statement": "Nashik ke paas kisaanon ki ek cooperative ke paas ek bada khet hai, jo `n` rows aur `m` columns ke plots me bata hai. Rows 1 se `n` tak (upar se neeche) aur columns 1 se `m` tak (baayen se daayen) gine jaate hain. Pichhle season se cooperative har plot ka andaazit profit jaanti hai: row `i` aur column `j` ke plot ke liye `a[i][j]` rupaye. Profit negative (khaari mitti, paani nahi) ya 0 ho sakta hai.\n\nEk angoor ugaane wala theek ek `k × k` plots ka square lease par lena chahta hai. Square ko uske top-left plot `(r, c)` se pehchaana jaata hai: wo rows `r` se `r + k - 1` aur columns `c` se `c + k - 1` ko dhakta hai, aur use poori tarah khet ke andar hona chahiye. Uska total uske `k · k` plots ke profits ka jod hai.\n\n**`k × k` square ka sabse bada total print karo, aur uske top-left plot ki row aur column.** Agar kai squares ka sabse bada total same hai, to sabse chhoti row wala print karo; agar row bhi same hai, to sabse chhote column wala.",
+      "input_format": "Pehli line me 3 integers `n`, `m` aur `k`.\n\nAgli `n` lines me har ek me `m` integers. Line `i` me `a[i][1] a[i][2] ... a[i][m]` hain, row `i` ke plots ke profits.",
+      "output_format": "1 line par 3 integers print karo, spaces se alag: sabse bada total, phir us square ke top-left plot ki row `r` aur column `c` (dono 1 se gine jaate hain).",
+      "constraints": "- `1 ≤ n, m ≤ 1000`\n- `1 ≤ k ≤ min(n, m)`\n- `-10^9 ≤ a[i][j] ≤ 10^9`\n- Ek total size me `10^15` tak ho sakta hai; 64-bit type use karo.",
+      "statement_rules": {
+        "ties": "Agar kai squares ka sabse bada total same hai, to sabse chhoti row r print karo; unme se sabse chhota column c.",
+        "output_when_empty": "Kyunki k ≤ n aur k ≤ m, kam se kam 1 square hamesha samaata hai. Total tab bhi print hota hai jab wo 0 ya negative ho.",
+        "no_answer": "Jawab hamesha hai, kyunki kam se kam 1 square khet me samaata hai.",
+        "multiple_answers": "Tie ka niyam (sabse chhoti row, phir sabse chhota column) output ko unique banata hai."
+      },
+      "hints": [
+        "(n - k + 1) · (m - k + 1) squares hain. Har ek ko shuru se jodne me k · k kadam lagte hain. Kaunsi table kisi bhi rectangle ka total 4 lookups me deti hai?",
+        "P[i][j] = a[i][j] + P[i - 1][j] + P[i][j - 1] - P[i - 1][j - 1] banao. (r, c) wala square (r + k - 1, c + k - 1) par khatam hota hai; uska total 4-term block formula hai. r ko 1 se n - k + 1 aur c ko 1 se m - k + 1 tak aazmao.",
+        "Best ko pehle square (1, 1) se shuru karo, 0 se nahi, kyunki har total negative ho sakta hai. Bahar rows aur andar columns ka loop chalao, aur sirf strictly bade total par badlo, taaki tie par sabse chhoti row, phir column rahe."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har top-left kone ke liye k · k plots phir se jodo. Sahi hai, par 600 x 700 khet aur k = 320 par lagbhag 1.1 · 10^10 jod."
+        },
+        {
+          "name": "better",
+          "summary": "Har row ka 1D prefix sum rakho, to square ki ek row 1 ghataav hai aur ek square k kadam leta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "2D prefix table ek baar banao; phir har square 4 lookups hai. Sabse bada rakho, (1, 1) wale square se shuru karke, aur sirf strictly bade total par badlo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2 × 2 ke 2 · 3 = 6 squares hain. Konon ki upar wali row me unke total 8, 5 aur 4 hain aur doosri me 8, 12 aur 8. Sabse accha row 2, column 2 ka square hai: 5 - 1 + 2 + 6 = 12."
+            },
+            {
+              "explanation": "Har plot nuksaan me hai. 2 squares ke total -15 aur -10 hain, to sabse kam bura -10 hai, row 1, column 2 par. Jawab negative hai, 0 nahi."
+            },
+            {
+              "explanation": "(1, 2), (2, 1) aur (2, 2) wale squares sab 10 ke hain. Sabse chhoti row 1 hai, to (1, 2) jeetta hai, bhale hi (2, 1) ka column chhota hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "square-dry-run",
+          "alt": "Khet me 4 plots ki 3 rows hain: 1 -2 3 0, 4 5 -1 2, -3 2 6 1, aur k = 2. Prefix table row dar row bharti hai; uski rows ke aakhri cells 2, 12 aur 18 hain. Phir 6 squares me se har ek 4 lookups hai: 8, 5, 4, 8, 12 aur 8. Row 2, column 2 wala square 12 ke saath sabse accha hai, to 12 2 2 print hota hai.",
+          "data": {
+            "steps": {
+              "build": {
+                "caption": "Row {i} poori: P[{i}][{j}] = {P[i][j]}, rows 1 se {i} ka total."
+              },
+              "square": {
+                "caption": "({r}, {c}) wala square: {P[r + k - 1][c + k - 1]} - ({P[r - 1][c + k - 1]}) - ({P[r + k - 1][c - 1]}) + ({P[r - 1][c - 1]}) = {total}. Ab tak ka best {best}."
+              },
+              "better": {
+                "caption": "{total} purane best se bada hai, to best = {best}, row {br}, column {bc} par."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua: sabse bada total aur uska top-left plot."
+            },
+            "view": [
+              {
+                "id": "a",
+                "label": "har plot ka profit (row 0 aur column 0 zero ka border hain)"
+              },
+              {
+                "id": "P",
+                "label": "prefix table P"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n × m grid me k × k square ka sabse bada total (values negative ho sakti hain), tie par sabse chhoti row phir column: kaunsa formula, loop ki kaunsi seemaayein, best ki shuruaati value kya?",
+        "back": "2D prefix P banao. Square (r, c) = P[r + k - 1][c + k - 1] - P[r - 1][c + k - 1] - P[r + k - 1][c - 1] + P[r - 1][c - 1]. r 1..n - k + 1 (bahar), c 1..m - k + 1 (andar). Best square (1, 1) se shuru, 0 se nahi; sirf > par badlo. O(n · m), 64-bit. Jaal: best = 0, konon ki aakhri row ya column chhootna, >=, O(n · m · k²)."
+      }
+    }
+  }
+}
