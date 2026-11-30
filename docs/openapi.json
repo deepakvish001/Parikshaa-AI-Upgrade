@@ -31049,7 +31049,7 @@
         "tags": [
           "Practice (staff)"
         ],
-        "description": "Programs running and waiting, by lane (a running contest's go first), and how many were served and turned away since the server started.",
+        "description": "Programs running and waiting, by lane (a running contest's go first; the content upload's gates go last, in their own lane), and how many were served and turned away since the server started.",
         "security": [
           {
             "staffAuth": []
@@ -31072,7 +31072,8 @@
                               "type": "number"
                             },
                             "running": {
-                              "type": "number"
+                              "type": "number",
+                              "description": "Slots in use on the learners' runner, content's included when it shares that runner."
                             },
                             "waiting": {
                               "type": "object",
@@ -31082,11 +31083,15 @@
                                 },
                                 "practice": {
                                   "type": "number"
+                                },
+                                "content": {
+                                  "type": "number"
                                 }
                               },
                               "required": [
                                 "contest",
-                                "practice"
+                                "practice",
+                                "content"
                               ],
                               "additionalProperties": false
                             },
@@ -31098,16 +31103,48 @@
                                 },
                                 "practice": {
                                   "type": "number"
+                                },
+                                "content": {
+                                  "type": "number"
                                 }
                               },
                               "required": [
                                 "contest",
-                                "practice"
+                                "practice",
+                                "content"
                               ],
                               "additionalProperties": false
                             },
                             "refused": {
-                              "type": "number"
+                              "type": "number",
+                              "description": "Learners' programs turned away as busy."
+                            },
+                            "content": {
+                              "type": "object",
+                              "properties": {
+                                "concurrency": {
+                                  "type": "number"
+                                },
+                                "running": {
+                                  "type": "number"
+                                },
+                                "ownRunner": {
+                                  "type": "boolean",
+                                  "description": "Whether content gates run on a runner of their own (CONTENT_RUNNER_URL)."
+                                },
+                                "refused": {
+                                  "type": "number",
+                                  "description": "Content programs that found no room; the upload's worker tries them again."
+                                }
+                              },
+                              "required": [
+                                "concurrency",
+                                "running",
+                                "ownRunner",
+                                "refused"
+                              ],
+                              "additionalProperties": false,
+                              "description": "The content upload's gates (PLAN P16)."
                             }
                           },
                           "required": [
@@ -31115,7 +31152,8 @@
                             "running",
                             "waiting",
                             "served",
-                            "refused"
+                            "refused",
+                            "content"
                           ],
                           "additionalProperties": false
                         },
@@ -71878,7 +71916,7 @@
         "tags": [
           "Practice (staff)"
         ],
-        "description": "A bundle (docs/content/CONTENT-FORMAT.md): one JSON file, or a ZIP of a folder with manifest.json at its root. The schema, rules, version and duplicate checks run at once and are in the answer; the code runner's gates run after it, one item at a time: read the upload again until its state is done. Nothing is shown on Learn until it is published.",
+        "description": "A bundle (docs/content/CONTENT-FORMAT.md): one JSON file, or a ZIP of a folder with manifest.json at its root. The schema, rules, version and duplicate checks run at once and are in the answer; the code runner's gates run after it, a few items at a time in the judge's content lane: read the upload again until its state is done. Nothing is shown on Learn until it is published. Refused as busy (429) past 60 uploads an hour for the organisation, or when it would leave more than 3000 items waiting for their checks.",
         "requestBody": {
           "required": true,
           "content": {
@@ -72340,6 +72378,29 @@
             }
           },
           "422": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "429": {
             "description": "A failed request. `error` is a stable code; `message` is for people.",
             "content": {
               "application/json": {

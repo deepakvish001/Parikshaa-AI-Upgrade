@@ -127,7 +127,7 @@ describe("the content lane's worker", () => {
     await Promise.all([one.idle(A), two.idle(A)]);
     expect(await statuses(id)).toEqual(["passed", "passed", "passed", "passed", "passed"]);
     // Each item's two sets went to the runner once: no item was checked twice.
-    expect(seen.toSorted()).toEqual([1, 2, 3, 4, 5].flatMap((n) => [JSON.stringify({ a: 10 + n, b: 30 }), JSON.stringify({ a: 20 + n, b: 40 })]).toSorted());
+    expect([...seen].sort()).toEqual([1, 2, 3, 4, 5].flatMap((n) => [JSON.stringify({ a: 10 + n, b: 30 }), JSON.stringify({ a: 20 + n, b: 40 })]).sort());
     expect((await store.upload(A, id))!.state).toBe("done");
   });
 

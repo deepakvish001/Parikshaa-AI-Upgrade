@@ -210,6 +210,26 @@ yahan saaf jeet hai.
 dobara chal sakta hai, isliye Spot theek), ARM (`c7g`, ~$0.098/ghanta 4 vCPU) agar sab compilers ARM par ek jaise
 chalein (parity suite batayega). Hetzner ab sasta nahi raha: 2026 me unke cloud daam 2–2.7 guna badhe.
 
+**Content ke gates ki lane (Learn PLAN P16, D26).** Bulk upload ke gates (DSA: generators, reference, brute, galat
+solutions, starters) learners ki `practice` lane me nahi chalte; unki apni `content` lane hai
+(`packages/api/src/judge-queue.ts`):
+
+- **Kahan:** `CONTENT_RUNNER_URL` (+ `CONTENT_RUNNER_TOKEN`, warna `RUNNER_TOKEN`) set ho to us runner par, apne slots
+  ke saath. Na ho to in-house runner (`RUNNER_URL`) par, learners ke khaali slot me, sirf tab jab koi contest ya
+  practice program intezaar me na ho. Judge0 par kabhi nahi (Python version alag hai). Launch par: alag runner
+  machine, taaki learners ka p95 na hile.
+- **Kitne ek saath:** `CONTENT_GATE_CONCURRENCY` (default 2); ek process utne hi item ek saath check karta hai.
+  Shared runner par ise `JUDGE_CONCURRENCY` se kaafi kam rakhein.
+- **Intezaar:** ek content program 30 minute tak line me ruk sakta hai, aur `JudgeBusy` (learner wala "judge busy")
+  kabhi nahi milta. Runner down ya lane full ho to worker apna claim rakhta hai, 5 s se 2 min tak ruk kar 6 baar
+  koshish karta hai; tab bhi na chale to item wapas `pending`.
+- **Heartbeat:** har gate step ke beech, aur har minute jab step line me ho, worker claim taaza karta hai; 5 minute
+  chup item doosra server le leta hai.
+- **Intake ki seema:** ek org ke 3,000 item intezaar me, aur ghante me 60 upload; usse upar 429 `busy`.
+
+**Naap (staging par baaki):** 50 item ka DSA bundle kitni der me poora hota hai, aur us dauraan learners ka verdict
+p95 badla ya nahi. Abhi koi naap nahi hua; staging par chalakar numbers yahan likhne hain.
+
 ---
 
 ## 5. Server aur infra: requests par kharch
