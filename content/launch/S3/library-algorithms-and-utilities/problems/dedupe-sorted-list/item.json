@@ -1,0 +1,227 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "dedupe-sorted-list",
+  "version": 1,
+  "title": "The donor list of the blood camp",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["sorting", "binary-search"],
+    "patterns": ["sort-unique-erase"],
+    "extra": ["std-unique", "std-lower-bound", "arrays-binarysearch", "rank-query", "in-place-compaction"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Lucknow blood camp story, statement, tests, solutions and editorial; sorting, removing repeats and binary search are common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 508 }],
+  "statement": "Farah runs a blood donation camp in Lucknow. Every donor gets a token number, and 2 desks write the tokens down as donors arrive. Some donors stood in both queues, so the joint list has repeats, and it is not in any order. The hospital wants a clean list: every token once, smallest first. Then volunteers ask about `q` tokens: for token `x`, what is its serial number in the clean list?\n\n**Print how many different tokens there are and the clean list in increasing order, then for every query `x` print its 1-based position in that list, or `ABSENT` if no donor has token `x`.**",
+  "input_format": "The first line has 2 integers `n` and `q`: the number of tokens written and the number of queries.\n\nThe second line has `n` integers: the tokens, in the order they were written.\n\nEach of the next `q` lines has 1 integer `x`.",
+  "output_format": "Print 1 line with the number of different tokens `d`.\n\nPrint 1 line with the `d` different tokens in increasing order, separated by single spaces.\n\nThen print `q` lines. Line `j` is the position of `x` in that list, counting from 1, or `ABSENT` if `x` is not in it.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 10^5`\n- `1 ≤ token ≤ 10^6`\n- `1 ≤ x ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "q", "type": "int", "min": 1, "max": 100000 },
+    { "name": "token", "type": "int", "min": 1, "max": 1000000 },
+    { "name": "x", "type": "int", "min": 1, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "A query whose token nobody has prints the word ABSENT.",
+    "multiple_answers": "Every line has exactly 1 correct answer: the clean list is unique, and so is the position of a token in it.",
+    "output_when_empty": "There is always at least 1 token, so the clean list has at least 1 value and the output has at least 3 lines."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-unique-unsorted.cpp" }, "expect": "WA", "why": "Calls unique before sort: unique removes only copies that stand next to each other, so on sample 1 the 2 copies of 42 and the first 17 survive, and it prints 7 tokens 8 17 17 42 42 60 99 instead of 5." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-no-erase.cpp" }, "expect": "WA", "why": "Sorts and calls unique but never erases the tail, so the size stays n: on sample 2 it prints the count 4 and the list 5 5 5 5 instead of 1 and 5." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-index-of.java" }, "expect": "TLE", "why": "The clean list is right, but every query calls list.indexOf(x), a linear search: 7 · 10^4 missing queries on 7 · 10^4 tokens are about 4.9 · 10^9 comparisons (over 5 s measured against 2 s)." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "q", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8 5\n42 17 42 8 99 17 17 60\n42\n50\n8\n100\n99\n", "expected": "5\n8 17 42 60 99\n3\nABSENT\n1\nABSENT\n5\n", "explanation": "Sorted, the tokens are 8 17 17 17 42 42 60 99. Keeping each value once gives 8 17 42 60 99, so there are 5 different tokens. 42 is at position 3, 8 at position 1 and 99 at position 5. Nobody has 50 or 100." },
+        { "input": "4 2\n5 5 5 5\n5\n4\n", "expected": "1\n5\n1\nABSENT\n", "explanation": "All 4 tokens are the same, so the clean list is just 5. Token 5 is at position 1, and token 4 is missing." },
+        { "input": "3 3\n1000000 1 500\n1\n1000000\n499\n", "expected": "3\n1 500 1000000\n1\n3\nABSENT\n", "explanation": "No token repeats, so the clean list is the 3 tokens sorted. 499 is just below a real token, but it is still missing." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n1\n1\n", "note": "1 token, found" },
+        { "input": "1 1\n7\n8\n", "note": "1 token, the query is missing" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n1000000\n1000000\n", "note": "the largest token and the largest query" },
+        { "input": "2 2\n1 1000000\n1\n1000000\n", "note": "the smallest and the largest token" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 20000, "few"], [102, 20000, 100000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "6 3\n9 9 9 9 9 9\n9\n8\n10\n", "note": "1 value 6 times; queries just below and above it" },
+        { "input": "5 3\n50 40 30 20 10\n10\n50\n35\n", "note": "the tokens come in decreasing order" },
+        { "input": "7 4\n3 1 3 2 3 1 2\n1\n2\n3\n4\n", "note": "no 2 equal tokens stand side by side in the input" },
+        { "input": "3 4\n500 600 700\n1\n499\n701\n1000000\n", "note": "every query is outside or between the tokens" },
+        { "input": "4 3\n2 2 1 1\n2\n2\n1\n", "note": "the same query twice" },
+        { "input": "6 2\n4 4 6 6 5 5\n5\n6\n", "note": "the copies already stand in pairs, but the pairs are not sorted" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 4, "small"], [2, 8, 6, "small"], [3, 10, 10, "spread"], [4, 12, 8, "few"], [5, 15, 15, "small"], [6, 20, 12, "sorted"], [7, 25, 20, "random"], [8, 30, 25, "spread"], [9, 35, 30, "few"], [10, 40, 40, "small"], [11, 50, 40, "distinct"], [12, 60, 50, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 60000, 60000, "random"], [202, 60000, 60000, "distinct"], [203, 60000, 60000, "sorted"], [204, 60000, 60000, "spread"], [205, 100000, 20000, "few"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 70000, 70000, "anti"], [302, 70000, 70000, "anti"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3 2\n5 5 5\n6\n4\n", "note": "every query prints ABSENT" },
+        { "input": "2 2\n8 3\n3\n8\n", "note": "every query is found" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Sort the tokens first. Where do the copies of 1 value end up?",
+    "After sorting, a token is a repeat exactly when it equals the token just before it. Which C++ call removes those, and what must you do with the iterator it returns?",
+    "The clean list is sorted and has no repeats, so the position of x is 1 binary search: lower_bound in C++, Arrays.binarySearch on the first d slots in Java. Check that the value found really is x."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2 + n · q)", "space": "O(n)", "summary": "Add each token to a list if it is not there yet, sort the list, and walk it for every query. Correct, but about 10^10 steps on the largest tests." },
+    { "name": "optimal", "time": "O((n + q) log n)", "space": "O(n)", "summary": "Sort, then erase(unique(...)) in C++ or a 1-pass compaction in Java; each query is 1 lower_bound or Arrays.binarySearch(a, 0, d, x), and the answer is the position + 1 when the value there is x." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "donor-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1. The 8 tokens are sorted into 8 17 17 17 42 42 60 99, the repeats are dropped to leave 8 17 42 60 99, and the queries 42, 50, 8, 100 and 99 print 3, ABSENT, 1, ABSENT and 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "v", "vals", "x", "i", "out"],
+        "steps": {
+          "sort": { "caption": "After sorting, the copies of each token stand together: {a}.", "focus": { "layer": "a", "at": "0" } },
+          "keep": { "caption": "{v} differs from the last kept token, so it joins the clean list: {vals}.", "focus": { "layer": "vals", "at": "len(vals) - 1" } },
+          "ask": { "caption": "Query {x}: lower_bound lands on position {i}, so the answer is {out[-1]}.", "focus": { "layer": "printed", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {len(out)} lines: the count, the clean list and 1 line for each query." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["v", "x", "i"] },
+          { "id": "a", "layer": "array", "label": "tokens after sorting", "value": "a" },
+          { "id": "vals", "layer": "array", "label": "clean list", "value": "vals" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Unsorted values with repeats: print the different values in order and answer \"what is the position of x?\" for many x. Which calls, in which order?",
+    "back": "sort, then a.erase(unique(a.begin(), a.end()), a.end()) in C++ (unique only removes neighbours and does not change the size), or Arrays.sort plus a 1-pass compaction in Java. Position of x: lower_bound or Arrays.binarySearch(a, 0, d, x), + 1, after checking the value there is x. O((n + q) log n)."
+  },
+  "related": ["frequency-by-search", "target-day-prefix"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Blood camp ki donor list",
+      "statement": "Farah Lucknow me ek blood donation camp chalati hai. Har donor ko ek token number milta hai, aur 2 desks donors ke aate hi tokens likh leti hain. Kuch donors dono queues me khade the, isliye saanjhi list me repeats hain, aur wo kisi order me nahi hai. Hospital ko saaf list chahiye: har token ek baar, sabse chhota pehle. Phir volunteers `q` tokens ke baare me poochte hain: token `x` ka saaf list me serial number kya hai?\n\n**Print karo ki kitne alag tokens hain aur badhte order me saaf list, phir har query `x` ke liye us list me uski 1-based position print karo, ya `ABSENT` agar kisi donor ke paas token `x` nahi hai.**",
+      "input_format": "Pehli line me 2 integers `n` aur `q`: likhe gaye tokens ki ginti aur queries ki ginti.\n\nDoosri line me `n` integers: tokens, jis order me likhe gaye.\n\nAgli `q` lines me se har ek me 1 integer `x`.",
+      "output_format": "1 line me alag tokens ki ginti `d` print karo.\n\n1 line me `d` alag tokens badhte order me print karo, ek-ek space se alag.\n\nPhir `q` lines print karo. Line `j` us list me `x` ki position hai, 1 se ginti karke, ya `ABSENT` agar `x` usme nahi hai.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 10^5`\n- `1 ≤ token ≤ 10^6`\n- `1 ≤ x ≤ 10^6`",
+      "statement_rules": {
+        "no_answer": "Jis query ka token kisi ke paas nahi, wo shabd ABSENT print karti hai.",
+        "multiple_answers": "Har line ka theek 1 sahi jawab hai: saaf list ek hi hai, aur usme token ki position bhi.",
+        "output_when_empty": "Hamesha kam se kam 1 token hai, isliye saaf list me kam se kam 1 value hai aur output me kam se kam 3 lines hain."
+      },
+      "hints": [
+        "Pehle tokens sort karo. 1 value ki copies kahan pahunchti hain?",
+        "Sort ke baad token tabhi repeat hai jab wo apne theek pehle wale token ke barabar ho. Kaunsi C++ call unhe hatati hai, aur jo iterator wo return karti hai uska kya karna hai?",
+        "Saaf list sorted hai aur usme repeats nahi, isliye x ki position 1 binary search hai: C++ me lower_bound, Java me pehle d slots par Arrays.binarySearch. Check karo ki mili value sach me x hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har token ko list me jodo agar wo abhi nahi hai, list sort karo, aur har query ke liye us par chalo. Sahi hai, par sabse bade tests par lagbhag 10^10 steps." },
+        { "name": "optimal", "summary": "Sort, phir C++ me erase(unique(...)) ya Java me 1-pass compaction; har query 1 lower_bound ya Arrays.binarySearch(a, 0, d, x) hai, aur jawab position + 1 hai jab wahan ki value x ho." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Sort karne par tokens 8 17 17 17 42 42 60 99 hain. Har value ek baar rakhne se 8 17 42 60 99 milta hai, to 5 alag tokens hain. 42 position 3 par hai, 8 position 1 par aur 99 position 5 par. 50 ya 100 kisi ke paas nahi." },
+            { "explanation": "Saare 4 tokens same hain, isliye saaf list bas 5 hai. Token 5 position 1 par hai, aur token 4 gayab hai." },
+            { "explanation": "Koi token repeat nahi hota, isliye saaf list 3 tokens sorted hai. 499 ek asli token se theek neeche hai, par phir bhi gayab hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "donor-dry-run",
+          "alt": "Sample 1. 8 tokens sort hokar 8 17 17 17 42 42 60 99 bante hain, repeats hatne par 8 17 42 60 99 bachta hai, aur queries 42, 50, 8, 100 aur 99 3, ABSENT, 1, ABSENT aur 5 print karti hain.",
+          "data": {
+            "steps": {
+              "sort": { "caption": "Sort ke baad har token ki copies saath khadi hain: {a}." },
+              "keep": { "caption": "{v} aakhri rakhe token se alag hai, isliye saaf list me judta hai: {vals}." },
+              "ask": { "caption": "Query {x}: lower_bound position {i} par aata hai, isliye jawab {out[-1]} hai." }
+            },
+            "end": { "caption": "{len(out)} lines print huin: ginti, saaf list aur har query ki 1 line." },
+            "view": [
+              { "id": "a", "label": "sort ke baad tokens" },
+              { "id": "vals", "label": "saaf list" }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Repeats wali bina sort ki values: alag values order me print karo aur bahut saare x ke liye \"x ki position kya hai?\" ka jawab do. Kaunsi calls, kis order me?",
+        "back": "C++ me sort, phir a.erase(unique(a.begin(), a.end()), a.end()) (unique sirf padosi hatata hai aur size nahi badalta), ya Java me Arrays.sort plus 1-pass compaction. x ki position: lower_bound ya Arrays.binarySearch(a, 0, d, x), + 1, ye check karne ke baad ki wahan ki value x hai. O((n + q) log n)."
+      }
+    }
+  }
+}

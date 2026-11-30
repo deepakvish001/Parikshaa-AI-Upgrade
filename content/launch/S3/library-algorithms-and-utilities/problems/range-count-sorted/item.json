@@ -1,0 +1,224 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "range-count-sorted",
+  "version": 1,
+  "title": "The Nashik ledger audit",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["sorting", "binary-search"],
+    "patterns": ["count-in-range"],
+    "extra": ["std-lower-bound", "std-upper-bound", "bisect", "sort-once-query-many", "arrays-sort"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Nashik cooperative bank ledger story, statement, tests, solutions and editorial; counting sorted values in a range with 2 binary searches is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 504 }],
+  "statement": "Meena audits the ledger of a small cooperative bank in Nashik. The ledger has `n` entries, each an amount in paise: positive for a deposit, negative for a withdrawal, and many entries can have the same amount. The entries are in the order they were written, not in sorted order. The bank manager sends her `q` questions, and each question gives 2 amounts `l` and `r`.\n\n**For each question, print how many ledger entries have an amount `v` with `l ≤ v ≤ r`.**",
+  "input_format": "The first line has 2 integers `n` and `q`: the number of entries and the number of questions.\n\nThe second line has `n` integers: the amounts, in ledger order.\n\nEach of the next `q` lines has 2 integers `l` and `r`.",
+  "output_format": "Print `q` lines. Line `j` is the number of entries whose amount lies between `l` and `r` of question `j`, both ends included.",
+  "constraints": "- `1 ≤ n ≤ 1.5 · 10^5`\n- `1 ≤ q ≤ 1.5 · 10^5`\n- `-2 · 10^9 ≤` amount `≤ 2 · 10^9`\n- `-2 · 10^9 ≤ l ≤ r ≤ 2 · 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 150000 },
+    { "name": "q", "type": "int", "min": 1, "max": 150000 },
+    { "name": "amount", "type": "int", "min": -2000000000, "max": 2000000000 },
+    { "name": "l", "type": "int", "min": -2000000000, "max": 2000000000 },
+    { "name": "r", "type": "int", "min": -2000000000, "max": 2000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "A question with no amount between l and r has the answer 0.",
+    "multiple_answers": "Each line has exactly 1 correct count.",
+    "output_when_empty": "There is always at least 1 question, so the output has at least 1 line."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-lower-bound-r.cpp" }, "expect": "WA", "why": "Uses lower_bound(r) for the right end, which stops at the first amount equal to r and leaves out every copy of r: in sample 1 the question 0 450 gets 2 instead of 4." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-scan-each-query.cpp" }, "expect": "TLE", "why": "Right answers, but every question checks all n amounts: 1.4 · 10^5 questions times 1.5 · 10^5 amounts are 2.1 · 10^10 checks (about 11 s measured)." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-no-sort.cpp" }, "expect": "WA", "why": "Forgets to sort, so lower_bound and upper_bound search an unsorted array: in sample 2 the question 3 3 gets 0, because the search sees 4 in the middle and never looks at the 3 at the end." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "q", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "7 5\n450 -120 900 450 0 -120 300\n0 450\n-500 -120\n100 299\n901 5000\n-2000000000 2000000000\n", "expected": "4\n2\n0\n0\n7\n", "explanation": "Sorted, the amounts are -120, -120, 0, 300, 450, 450, 900. From 0 to 450 there are 0, 300, 450 and 450, so 4. From -500 to -120 there are the 2 entries of -120. From 100 to 299 and from 901 to 5000 there is nothing. The last question covers every possible amount, so all 7." },
+        { "input": "5 3\n5 1 4 2 3\n2 4\n3 3\n6 10\n", "expected": "3\n1\n0\n", "explanation": "The amounts 2, 4 and 3 lie from 2 to 4. Only the amount 3 lies from 3 to 3. No amount is 6 or more." },
+        { "input": "3 2\n2000000000 -2000000000 2000000000\n2000000000 2000000000\n-2000000000 1999999999\n", "expected": "2\n1\n", "explanation": "2 entries are exactly 2000000000, the largest amount allowed. The 2nd question stops 1 paisa short of it, so only -2000000000 is counted." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n7\n7 7\n", "note": "1 entry, the range is exactly that amount" },
+        { "input": "1 1\n7\n8 9\n", "note": "1 entry, the range misses it" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n-2000000000\n-2000000000 2000000000\n", "note": "the smallest amount and the widest range" },
+        { "input": "2 1\n2000000000 -2000000000\n-2000000000 -2000000000\n", "note": "the smallest and the largest amount, a range of 1 value at the bottom" }
+      ],
+      "gen": "gen",
+      "args": [[101, 150000, 150000, "digit"], [102, 30000, 30000, "random"], [103, 150000, 1, "digit"], [104, 1, 150000, "digit"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4 2\n3 3 3 3\n3 3\n2 4\n", "note": "every entry is a copy of r" },
+        { "input": "3 2\n10 20 30\n11 19\n31 40\n", "note": "ranges in the gaps between amounts" },
+        { "input": "3 1\n10 20 30\n-5 5\n", "note": "a range below every amount" },
+        { "input": "5 2\n-1 -1 0 1 1\n-1 1\n0 0\n", "note": "negative amounts and copies at both ends" },
+        { "input": "6 2\n9 8 7 6 5 4\n4 9\n5 8\n", "note": "the ledger is in falling order" },
+        { "input": "4 3\n1 2 2 3\n2 2\n1 1\n3 3\n", "note": "ranges of 1 value on a copy, on the smallest and on the largest" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 4, "small"], [2, 5, 6, "small"], [3, 8, 8, "small"], [4, 10, 10, "dup"], [5, 12, 12, "tight"], [6, 15, 15, "small"], [7, 20, 20, "ends"], [8, 25, 25, "small"], [9, 30, 30, "random"], [10, 35, 35, "tight"], [11, 40, 40, "small"], [12, 50, 50, "dup"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 30000, 30000, "random"], [202, 30000, 30000, "tight"], [203, 150000, 150000, "digit"], [204, 30000, 30000, "dup"], [205, 30000, 30000, "ends"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 150000, 140000, "anti"], [302, 99999, 150000, "anti"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3 3\n1 2 3\n4 5\n-3 0\n10 20\n", "note": "every line is 0" },
+        { "input": "4 2\n5 5 5 5\n-2000000000 2000000000\n5 5\n", "note": "every line is n" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "If the amounts were sorted, where would all the amounts from l to r sit? Are they spread out, or together?",
+    "In sorted order they form 1 block. Its first index is the first amount at least l. Its end is the first amount greater than r. Which 2 library searches give these?",
+    "Sort once. In C++ print upper_bound(r) - lower_bound(l). In Python print bisect_right(r) - bisect_left(l). In Java sort with Arrays.sort and write the 2 searches yourself, because Arrays.binarySearch can land on any copy."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · q)", "space": "O(n)", "summary": "For each question, look at every amount and count those from l to r. Correct, but 2.25 · 10^10 checks on the largest tests." },
+    { "name": "optimal", "time": "O((n + q) log n)", "space": "O(n)", "summary": "Sort the amounts once. The amounts from l to r form 1 block; its size is upper_bound(r) - lower_bound(l) in C++, bisect_right minus bisect_left in Python, 2 hand-written searches in Java." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "ledger-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1. The 7 amounts are sorted into -120, -120, 0, 300, 450, 450, 900. Then each question finds its block: 4 amounts from 0 to 450, 2 from -500 to -120, none from 100 to 299, none from 901 to 5000, and all 7 for the widest range.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["l", "r", "lo", "hi", "vals", "out"],
+        "steps": {
+          "sorted": { "caption": "The {len(vals)} amounts are sorted once: copies now sit next to each other.", "focus": { "layer": "vals", "at": "0" } },
+          "count": { "caption": "Question {l} to {r}: the block starts at index {lo} and ends before index {hi}, so {hi - lo} amounts.", "focus": { "layer": "printed", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {len(out)} lines, 1 for each question." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["l", "r", "lo", "hi"] },
+          { "id": "vals", "layer": "array", "label": "amounts in sorted order", "value": "vals" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n unsorted values and many questions \"how many values lie in [l, r]\". What do you do once, what per question, and the 2 traps?",
+    "back": "Sort once (sort, Arrays.sort, list.sort). Per question: upper_bound(r) - lower_bound(l) in C++, bisect_right(r) - bisect_left(l) in Python, 2 hand-written bounds in Java. O((n + q) log n). Traps: lower_bound(r) drops every copy of r, and searching without sorting gives nonsense."
+  },
+  "related": ["sorted-count-lookup", "frequency-by-search"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nashik ledger ka audit",
+      "statement": "Meena Nashik ke ek chhote cooperative bank ke ledger ka audit karti hai. Ledger me `n` entries hain, har ek paise me ek amount: deposit ke liye positive, withdrawal ke liye negative, aur kai entries ka amount same ho sakta hai. Entries us order me hain jisme likhi gayi thi, sorted order me nahi. Bank manager use `q` sawaal bhejta hai, aur har sawaal 2 amounts `l` aur `r` deta hai.\n\n**Har sawaal ke liye print karo ki kitni ledger entries ka amount `v` aisa hai ki `l ≤ v ≤ r`.**",
+      "input_format": "Pehli line me 2 integers `n` aur `q`: entries ki ginti aur sawaalon ki ginti.\n\nDoosri line me `n` integers: amounts, ledger ke order me.\n\nAgli `q` lines me se har ek me 2 integers `l` aur `r`.",
+      "output_format": "`q` lines print karo. Line `j` un entries ki ginti hai jinka amount sawaal `j` ke `l` aur `r` ke beech hai, dono sire shaamil.",
+      "constraints": "- `1 ≤ n ≤ 1.5 · 10^5`\n- `1 ≤ q ≤ 1.5 · 10^5`\n- `-2 · 10^9 ≤` amount `≤ 2 · 10^9`\n- `-2 · 10^9 ≤ l ≤ r ≤ 2 · 10^9`",
+      "statement_rules": {
+        "no_answer": "Jis sawaal me l aur r ke beech koi amount nahi hai, uska jawab 0 hai.",
+        "multiple_answers": "Har line ki theek 1 sahi ginti hai.",
+        "output_when_empty": "Hamesha kam se kam 1 sawaal hai, isliye output me kam se kam 1 line hai."
+      },
+      "hints": [
+        "Agar amounts sorted hote, to l se r tak ke saare amounts kahan baithte? Bikhre hue, ya saath saath?",
+        "Sorted order me wo 1 block banate hain. Uska pehla index kam se kam l wala pehla amount hai. Uska end r se bada pehla amount hai. Kaunsi 2 library searches ye deti hain?",
+        "Ek baar sort karo. C++ me upper_bound(r) - lower_bound(l) print karo. Python me bisect_right(r) - bisect_left(l) print karo. Java me Arrays.sort se sort karo aur 2 searches khud likho, kyunki Arrays.binarySearch kisi bhi copy par ruk sakta hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har sawaal ke liye har amount dekho aur l se r tak wale gino. Sahi hai, par sabse bade tests par 2.25 · 10^10 checks." },
+        { "name": "optimal", "summary": "Amounts ek baar sort karo. l se r tak ke amounts 1 block banate hain; uska size C++ me upper_bound(r) - lower_bound(l), Python me bisect_right minus bisect_left, Java me 2 haath se likhi searches." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Sorted karne par amounts -120, -120, 0, 300, 450, 450, 900 hain. 0 se 450 tak 0, 300, 450 aur 450 hain, to 4. -500 se -120 tak -120 ki 2 entries hain. 100 se 299 tak aur 901 se 5000 tak kuch nahi. Aakhri sawaal har mumkin amount ko cover karta hai, to saare 7." },
+            { "explanation": "Amounts 2, 4 aur 3, 2 se 4 ke beech hain. 3 se 3 tak sirf amount 3 hai. Koi amount 6 ya usse zyada nahi hai." },
+            { "explanation": "2 entries theek 2000000000 hain, jo sabse bada allowed amount hai. 2nd sawaal usse 1 paisa pehle ruk jaata hai, to sirf -2000000000 gina jaata hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "ledger-dry-run",
+          "alt": "Sample 1. 7 amounts sort hokar -120, -120, 0, 300, 450, 450, 900 bante hain. Phir har sawaal apna block dhoondhta hai: 0 se 450 tak 4 amounts, -500 se -120 tak 2, 100 se 299 tak koi nahi, 901 se 5000 tak koi nahi, aur sabse chaudi range ke liye saare 7.",
+          "data": {
+            "steps": {
+              "sorted": { "caption": "{len(vals)} amounts ek baar sort hote hain: copies ab saath saath baithti hain." },
+              "count": { "caption": "Sawaal {l} se {r}: block index {lo} se shuru hota hai aur index {hi} se pehle khatam, to {hi - lo} amounts." }
+            },
+            "end": { "caption": "{len(out)} lines print huin, har sawaal ki 1." },
+            "view": [
+              { "id": "vals", "label": "sorted order me amounts" }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n unsorted values aur kai sawaal \"[l, r] me kitni values hain\". Ek baar kya karte ho, har sawaal par kya, aur 2 jaal?",
+        "back": "Ek baar sort karo (sort, Arrays.sort, list.sort). Har sawaal: C++ me upper_bound(r) - lower_bound(l), Python me bisect_right(r) - bisect_left(l), Java me 2 haath se likhe bounds. O((n + q) log n). Jaal: lower_bound(r) r ki har copy chhod deta hai, aur bina sort kiye search bekaar jawab deta hai."
+      }
+    }
+  }
+}

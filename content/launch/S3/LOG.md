@@ -2,13 +2,13 @@
 
 ## Status (update at every stop)
 
-- Chapters done: 10 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
+- Chapters done: 12 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
   memory-stack-and-heap, classes-and-objects-for-dsa, generics-templates-and-boxing, containers-overview,
-  sorting-with-comparators, hash-sets-and-maps, ordered-sets-and-maps, stack-queue-deque-pq-apis).
-  Next: library-algorithms-and-utilities (in progress in the lane's staging folder).
-- Problems done: 135 of 290 (validated)
+  sorting-with-comparators, hash-sets-and-maps, ordered-sets-and-maps, stack-queue-deque-pq-apis,
+  library-algorithms-and-utilities). Next: dohraao-containers (in progress in the lane's staging folder).
+- Problems done: 148 of 290 (validated)
 - Validator (29–30 Nov 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9, chapter 6 7/7, chapter 7 17/17,
-  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12 PASS
+  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14 PASS
 - Owner/reviewer: see "For the reviewer" below
 
 ## For the coordinating session (things this lane may not edit)
@@ -332,3 +332,36 @@ None so far.
     margin in the chapter; two-end-deck's largest test is 1,000,014 bytes.
   - Under a loaded machine (load average ~20–29) some C/C++ references ran at 25–50% of their limit, and once the
     kth-largest-stream C reference timed out in a combined agent run; the final whole-chapter run passed.
+
+### 12. library-algorithms-and-utilities: done (30 Nov 2026)
+
+- Lesson: 15 sections, 2,632 English words (about 25% over the 2,100 target, at the top of the aim), 7 programs in
+  C++ and Java with identical output, frames@1 dry run (next_permutation on 1 2 3: pivot, swap, reversed suffix,
+  7 frames), 7 quiz MCQs, 4 interview Q&A, hands-on "count of x and first position ≥ x" (7 tests; the largest is
+  n = q = 20,000 to keep item.json near 630 KB). Java gets a 10-line hand-written next permutation.
+- Problems 13/13 (L0 3, L1 8, L2 2): sorted-count-lookup, festival-total-sum, all-seating-orders (L0);
+  range-count-sorted, next-arrangement, first-extreme-positions, insertion-point-queries, dedupe-sorted-list,
+  target-day-prefix, rotate-the-shelf, frequency-by-search (L1); permutation-filter-count, two-list-budget-pairs
+  (L2, 48 and 43 tests, editorials 3,944 and 3,757 words).
+- Validator on the stripped copy: 14/14 PASS. Own parity + viz check: 0 errors (6 warnings: formula-only
+  constraints).
+- For the reviewer:
+  - `accumulate(..., 0)` overflow is undefined behaviour in C++, so no lesson program runs it; the prose says GCC
+    "usually" shows -1294967296. festival-total-sum's C++ wrong does rely on GCC's wrap (it prints 1205032704).
+  - The lesson's streams section quotes rough Java timings measured on this machine (OpenJDK 21, labelled as such).
+    Its "C++ and Java" note says crafted tests can push `Arrays.sort(int[])` to O(n²) on Java 8 and 11; that is from
+    the writer's knowledge, not tested here.
+  - Brief changes made by the writers: permutation-filter-count asks for neighbours that differ by AT LEAST d (with
+    "at most d" the sorted row is always the smallest good one; the editorial covers that as a follow-up);
+    two-list-budget-pairs raises the time limits (C/C++ 2 s, Java 4 s, Python/JS 6 s) and its references also sort
+    list A for speed (the dry run shows A sorted); first-extreme-positions has no TLE wrong (O(n·q) = 4·10^6 is
+    intended; sparse tables come later); dedupe-sorted-list's slow wrong is Java `list.indexOf` (C++ `find` was
+    too close to its limit); several problems gained an extra wrong (Java `Arrays.binarySearch` on repeated values).
+  - Java references write their own lower/upper bound where needed and the editorials say why `Arrays.binarySearch`
+    is not enough. all-seating-orders' Python reference uses `itertools.permutations`; names are 1–2 capital
+    letters so 8! orders stay under 1 MiB (967,686 bytes).
+  - next-arrangement's dry run is thin: C++ must call `next_permutation`, so the pivot steps are in the text only.
+  - The editorials describe sibling problems in one line each; the lane checked them and fixed one
+    (two-list-budget-pairs on sorted-count-lookup).
+  - Busy-machine timing warnings (C/C++ references at 25–60% of their limits, 10–60 ms locally) appeared in agent
+    runs; the final whole-chapter run had none.

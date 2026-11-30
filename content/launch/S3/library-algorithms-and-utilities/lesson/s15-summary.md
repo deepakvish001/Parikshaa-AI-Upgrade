@@ -1,0 +1,7 @@
+- **Why:** library calls are short, tested and clear, but each has a cost and rules; a broken rule gives a silent wrong answer.
+- **Search (sorted only, O(log n)):** `lower_bound` = first ≥ x, `upper_bound` = first > x, count = upper − lower, index = `it - v.begin()`, `end` means none.
+- **Java search:** `Arrays.binarySearch` gives any x among duplicates, −(insertion point) − 1 when missing; decode with `-r - 1`.
+- **Helpers (O(n)):** `accumulate` with `0LL`, `count`, `count_if`, `min_element` / `max_element` (first on ties), `fill`, `iota`, `reverse`, `partial_sum`; `unique` after sort, then erase.
+- **Permutations:** sort, then `do ... while (next_permutation(...))`; `false` after the last; O(n · n!), so n ≤ 10. Java: write the 4 steps.
+- **Streams:** fine for clear code; in CP loop over primitive arrays, since boxed streams are slow.
+- **Write it yourself** when Java lacks it, the test is not "≥ x", or the library hides a cost.

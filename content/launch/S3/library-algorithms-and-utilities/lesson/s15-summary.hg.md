@@ -1,0 +1,7 @@
+- **Kyun:** library calls chhoti, tested aur saaf hain, par har ek ki cost aur niyam hain; toda gaya niyam chupchaap galat jawab deta hai.
+- **Khoj (sirf sorted, O(log n)):** `lower_bound` = pehla ≥ x, `upper_bound` = pehla > x, ginti = upper − lower, index = `it - v.begin()`, `end` matlab koi nahi.
+- **Java khoj:** `Arrays.binarySearch` duplicates me koi bhi x deta hai, missing par −(insertion point) − 1; `-r - 1` se decode karo.
+- **Helpers (O(n)):** `0LL` ke saath `accumulate`, `count`, `count_if`, `min_element` / `max_element` (barabari me pehla), `fill`, `iota`, `reverse`, `partial_sum`; sort ke baad `unique`, phir erase.
+- **Permutations:** sort, phir `do ... while (next_permutation(...))`; aakhri ke baad `false`; O(n · n!), to n ≤ 10. Java: 4 kadam khud likho.
+- **Streams:** saaf code ke liye theek; CP me primitive arrays par loop, kyunki boxed streams dheeme hain.
+- **Khud likho** jab Java me na ho, test "≥ x" na ho, ya library cost chhupaye.

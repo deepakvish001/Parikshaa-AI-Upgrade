@@ -1,0 +1,223 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "insertion-point-queries",
+  "version": 1,
+  "title": "The Kota score lookup",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["binary-search", "arrays"],
+    "patterns": ["insertion-point"],
+    "extra": ["std-lower-bound", "arrays-binarysearch-decoding", "bisect-left", "duplicates", "first-copy"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Kota coaching centre story, statement, tests, solutions and editorial; finding the insertion point in a sorted array is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 507 }],
+  "statement": "A coaching centre in Kota puts the scores of its weekly mock test on a portal, sorted from low to high. There are `n` scores, and many students can have the same score. Students type `q` scores `x` into a search box. For each `x`, the portal shows where `x` would go in the list if it were added before every equal score: that is the 0-based index of the first score that is at least `x`, or `n` if every score is below `x`. It also says whether some student scored exactly `x`.\n\n**For each `x`, print the index of the first score `≥ x` (or `n`), then `YES` if `x` is in the list and `NO` if it is not.**",
+  "input_format": "The first line has 2 integers `n` and `q`: the number of scores and the number of searches.\n\nThe second line has `n` integers: the scores in non-decreasing order.\n\nEach of the next `q` lines has 1 integer `x`.",
+  "output_format": "Print `q` lines. Line `j` has the index for search `j`, a space, and `YES` or `NO`.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 10^5`\n- `0 ≤` score `≤ 10^9`, and the scores are in non-decreasing order\n- `0 ≤ x ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "q", "type": "int", "min": 1, "max": 100000 },
+    { "name": "score", "type": "int", "min": 0, "max": 1000000000 },
+    { "name": "x", "type": "int", "min": 0, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every search has an answer: when every score is below x, the index is n and the word is NO.",
+    "multiple_answers": "Each line has exactly 1 correct answer: the index is the FIRST score at least x, even when x has many copies.",
+    "output_when_empty": "There is always at least 1 search, so the output has at least 1 line."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-binarysearch-any-copy.java" }, "expect": "WA", "why": "Prints the index that Arrays.binarySearch returns when x is present, but with copies that is some copy, not the first: in sample 1 the search for 40 lands on index 3, the middle of 3 copies, instead of 1." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-decode-minus-r.java" }, "expect": "WA", "why": "Decodes a negative result of Arrays.binarySearch as -r, but the result is -(insertion point) - 1, so every missing score is off by 1: in sample 1 the search for 41 prints 5 instead of 4." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-linear-scan.cpp" }, "expect": "TLE", "why": "Right answers, but each search walks from the left to the first score at least x: when x is above every score that is all 10^5 scores, 10^10 steps for 10^5 searches (about 4 s measured)." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "q", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8 6\n35 40 40 40 52 61 61 90\n40\n41\n35\n10\n61\n95\n", "expected": "1 YES\n4 NO\n0 YES\n0 NO\n5 YES\n8 NO\n", "explanation": "The 3 copies of 40 sit at indexes 1, 2 and 3, and the first of them is index 1. 41 would go just before 52, at index 4. 35 is the first score, index 0. 10 is below every score, so it would go at index 0. 61 first appears at index 5. 95 is above every score, so the index is n = 8." },
+        { "input": "5 3\n7 7 7 7 7\n7\n8\n6\n", "expected": "0 YES\n5 NO\n0 NO\n", "explanation": "Every score is 7. The first 7 is at index 0, even though a search can land on any of the 5 copies. 8 is above every score, so 5. 6 is below every score, so 0." },
+        { "input": "3 3\n0 1000000000 1000000000\n1000000000\n0\n999999999\n", "expected": "1 YES\n0 YES\n1 NO\n", "explanation": "The smallest and the largest scores allowed. 1000000000 first appears at index 1. 0 is at index 0. 999999999 is missing and would go between them, at index 1." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n5\n5\n", "note": "1 score, found" },
+        { "input": "1 1\n5\n6\n", "note": "1 score, x above it" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1 2\n0\n0\n1000000000\n", "note": "the smallest score, x at both ends of its range" },
+        { "input": "2 2\n1000000000 1000000000\n0\n1000000000\n", "note": "the largest score with a copy" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 100000, "digit"], [102, 40000, 40000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "6 3\n2 4 4 4 4 9\n4\n3\n5\n", "note": "a long run of copies: the first copy, just before it, just after it" },
+        { "input": "4 2\n10 20 30 40\n5\n45\n", "note": "x below every score and above every score" },
+        { "input": "4 4\n10 20 30 40\n10\n20\n30\n40\n", "note": "every x present, no copies" },
+        { "input": "4 3\n10 20 30 40\n11\n21\n39\n", "note": "every x missing, between 2 scores" },
+        { "input": "7 2\n1 1 1 1 1 1 2\n1\n2\n", "note": "binarySearch lands in the middle of the copies of 1" },
+        { "input": "5 3\n0 0 5 5 5\n0\n5\n4\n", "note": "copies at the front and at the back" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 4, "small"], [2, 5, 6, "small"], [3, 8, 8, "dup"], [4, 10, 10, "present"], [5, 12, 12, "absent"], [6, 15, 15, "small"], [7, 20, 20, "flat"], [8, 25, 25, "random"], [9, 30, 30, "dup"], [10, 35, 35, "small"], [11, 40, 40, "present"], [12, 50, 50, "absent"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 40000, 40000, "random"], [202, 40000, 40000, "present"], [203, 40000, 40000, "absent"], [204, 40000, 40000, "dup"], [205, 40000, 40000, "flat"], [206, 100000, 100000, "digit"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, 100000, "anti"], [302, 100000, 100000, "anti9"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3 3\n4 5 6\n7\n8\n9\n", "note": "every line is n NO" },
+        { "input": "3 3\n4 4 4\n4\n4\n4\n", "note": "every line is 0 YES" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "The index of the first score at least x is also the number of scores below x. Why? And why does a sorted list let you find it without counting 1 by 1?",
+    "C++ lower_bound and Python bisect_left give exactly that index. Once you have it, how do you tell whether x is present by looking at 1 element?",
+    "Java Arrays.binarySearch returns some copy of x when x is present, and -(insertion point) - 1 when it is not. So -r - 1 is the answer for a missing x, but a present x with copies needs a real lower bound: write the 8-line loop with a[mid] < x."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · q)", "space": "O(n)", "summary": "For each x, walk from the left until a score at least x, or count the scores below x. Correct, but 10^10 steps when every x is above every score." },
+    { "name": "optimal", "time": "O(n + q log n)", "space": "O(n)", "summary": "Binary search for the first score at least x: C++ lower_bound, Python bisect_left, a hand-written lower bound in Java, C and JavaScript. x is present exactly when that index is below n and holds x." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "lookup-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1 with the scores 35, 40, 40, 40, 52, 61, 61, 90. The 6 searches give: 40 at index 1, found; 41 at index 4, missing; 35 at index 0, found; 10 at index 0, missing; 61 at index 5, found; 95 at index 8, missing.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["j", "x", "p", "a", "out"],
+        "steps": {
+          "hit": { "caption": "Search {j + 1} for {x}: the first score at least {x} is at index {p}, and it is {x} itself, so YES.", "focus": { "layer": "a", "at": "p" } },
+          "miss": { "caption": "Search {j + 1} for {x}: no score equals {x}; it would go at index {p}, so NO.", "focus": { "layer": "printed", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {len(out)} lines, 1 for each search." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["j", "x", "p"] },
+          { "id": "a", "layer": "array", "label": "scores in sorted order", "value": "a" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A sorted array with copies; for each x, the index of the first element ≥ x and whether x is present. The C++ and Python calls, and what Java's Arrays.binarySearch really returns?",
+    "back": "C++: it = lower_bound(a.begin(), a.end(), x); index it - a.begin(); present if it != end() && *it == x. Python: bisect_left. Java: Arrays.binarySearch gives ANY copy when found and -(ins) - 1 when not, so decode a miss as -r - 1 (never -r) and write a lower bound for the first copy. O(log n) per search; a scan is O(n)."
+  },
+  "related": ["sorted-count-lookup", "range-count-sorted"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kota ka score lookup",
+      "statement": "Kota ka ek coaching centre apne weekly mock test ke scores ek portal par daalta hai, kam se zyada sorted. `n` scores hain, aur kai students ka score same ho sakta hai. Students search box me `q` scores `x` type karte hain. Har `x` ke liye portal dikhata hai ki `x` list me kahan jaata agar use har barabar score se pehle joda jaata: yaani us pehle score ka 0-based index jo kam se kam `x` ho, ya `n` agar har score `x` se neeche hai. Ye ye bhi batata hai ki kya kisi student ka score theek `x` aaya.\n\n**Har `x` ke liye pehle score `≥ x` ka index (ya `n`) print karo, phir `YES` agar `x` list me hai aur `NO` agar nahi.**",
+      "input_format": "Pehli line me 2 integers `n` aur `q`: scores ki ginti aur searches ki ginti.\n\nDoosri line me `n` integers: non-decreasing order me scores.\n\nAgli `q` lines me se har ek me 1 integer `x`.",
+      "output_format": "`q` lines print karo. Line `j` me search `j` ka index, ek space, aur `YES` ya `NO` hai.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 10^5`\n- `0 ≤` score `≤ 10^9`, aur scores non-decreasing order me hain\n- `0 ≤ x ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Har search ka jawab hai: jab har score x se neeche hai, index n hai aur shabd NO.",
+        "multiple_answers": "Har line ka theek 1 sahi jawab hai: index kam se kam x wala PEHLA score hai, chahe x ki kai copies hon.",
+        "output_when_empty": "Hamesha kam se kam 1 search hai, isliye output me kam se kam 1 line hai."
+      },
+      "hints": [
+        "Kam se kam x wale pehle score ka index x se neeche wale scores ki ginti bhi hai. Kyun? Aur sorted list use 1 by 1 gine bina dhoondhne kyun deti hai?",
+        "C++ lower_bound aur Python bisect_left theek wahi index dete hain. Wo mil jaaye, to 1 element dekh kar kaise bataoge ki x maujood hai?",
+        "Java Arrays.binarySearch x maujood hone par x ki koi copy lautata hai, aur na hone par -(insertion point) - 1. To missing x ka jawab -r - 1 hai, par copies wale maujood x ko asli lower bound chahiye: a[mid] < x wala 8 line ka loop likho."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har x ke liye baayen se chalo jab tak kam se kam x wala score na mile, ya x se neeche wale scores gino. Sahi hai, par jab har x har score se upar ho to 10^10 steps." },
+        { "name": "optimal", "summary": "Kam se kam x wale pehle score ke liye binary search: C++ lower_bound, Python bisect_left, Java, C aur JavaScript me haath se likha lower bound. x tabhi maujood hai jab wo index n se neeche ho aur us par x ho." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "40 ki 3 copies indexes 1, 2 aur 3 par hain, aur unme pehli index 1 hai. 41, 52 se theek pehle, index 4 par jaata. 35 pehla score hai, index 0. 10 har score se neeche hai, to index 0 par jaata. 61 pehli baar index 5 par aata hai. 95 har score se upar hai, to index n = 8 hai." },
+            { "explanation": "Har score 7 hai. Pehla 7 index 0 par hai, chahe search 5 copies me se kisi par bhi pahunch sake. 8 har score se upar hai, to 5. 6 har score se neeche hai, to 0." },
+            { "explanation": "Sabse chhota aur sabse bada allowed score. 1000000000 pehli baar index 1 par aata hai. 0 index 0 par hai. 999999999 missing hai aur unke beech, index 1 par jaata." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "lookup-dry-run",
+          "alt": "Sample 1, scores 35, 40, 40, 40, 52, 61, 61, 90 ke saath. 6 searches dete hain: 40 index 1 par, mila; 41 index 4 par, missing; 35 index 0 par, mila; 10 index 0 par, missing; 61 index 5 par, mila; 95 index 8 par, missing.",
+          "data": {
+            "steps": {
+              "hit": { "caption": "Search {j + 1}, {x} ke liye: kam se kam {x} wala pehla score index {p} par hai, aur wo khud {x} hai, to YES." },
+              "miss": { "caption": "Search {j + 1}, {x} ke liye: koi score {x} ke barabar nahi; wo index {p} par jaata, to NO." }
+            },
+            "end": { "caption": "{len(out)} lines print huin, har search ki 1." },
+            "view": [
+              { "id": "a", "label": "sorted order me scores" }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Copies wala sorted array; har x ke liye pehle element ≥ x ka index aur kya x maujood hai. C++ aur Python calls, aur Java ka Arrays.binarySearch asal me kya lautata hai?",
+        "back": "C++: it = lower_bound(a.begin(), a.end(), x); index it - a.begin(); maujood agar it != end() && *it == x. Python: bisect_left. Java: Arrays.binarySearch mile to KOI copy aur na mile to -(ins) - 1 deta hai, to miss ko -r - 1 decode karo (kabhi -r nahi) aur pehli copy ke liye lower bound likho. Har search O(log n); scan O(n) hai."
+      }
+    }
+  }
+}
