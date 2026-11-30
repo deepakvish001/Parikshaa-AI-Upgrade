@@ -1,0 +1,221 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "arithmetic-progression-add",
+  "version": 1,
+  "title": "Laddoo rounds in the stadium row",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": { "topics": ["difference-arrays", "prefix-sums", "arrays"], "patterns": ["range-update", "second-order-difference"], "extra": ["arithmetic-progression", "difference-of-difference", "offline-updates", "64-bit", "overflow"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own sports day laddoo story, statement, tests, solutions and editorial; a second-order difference array is common knowledge, the rounds, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 113 }],
+  "statement": "It is sports day at the district stadium in Kanpur. One long row of the stand has `n` seats, numbered 1 to `n` from left to right. Every seat starts with 0 laddoos.\n\nRamesh Chacha, the halwai, walks along the row in `m` rounds. In a round from seat `l` to seat `r` he gives 1 laddoo to seat `l`, 2 laddoos to seat `l + 1`, 3 to seat `l + 2`, and so on, up to `r - l + 1` laddoos to seat `r`. In general, seat `j` with `l ≤ j ≤ r` gets `j - l + 1` laddoos in that round. Seats outside `l..r` get nothing in that round. Rounds can overlap, and the laddoos of all rounds add up.\n\n**After all `m` rounds, print how many laddoos each seat has.**",
+  "input_format": "The first line has 2 integers `n` and `m`, the number of seats and the number of rounds.\n\nEach of the next `m` lines has 2 integers `l` and `r`: one round from seat `l` to seat `r`.",
+  "output_format": "Print 1 line with `n` integers separated by single spaces: the laddoos of seat 1, seat 2, ..., seat `n` after all rounds. A seat that no round reached has 0.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ m ≤ 2 · 10^5`\n- `1 ≤ l ≤ r ≤ n`\n- A seat can end with up to `m · n = 4 · 10^10` laddoos, more than a 32-bit `int` holds.",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "m", "type": "int", "min": 1, "max": 200000 },
+    { "name": "l", "type": "int", "min": 1, "max": 200000 },
+    { "name": "r", "type": "int", "min": 1, "max": 200000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every seat has a count, so there is always an answer.",
+    "multiple_answers": "The count of each seat is fixed by the rounds, so the output is unique.",
+    "output_when_empty": "A seat that no round covers has 0 laddoos: print 0 for it. The line always has exactly n numbers."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-constant-add.py" }, "expect": "WA", "why": "Uses a plain 1-level difference array that adds the same 1 laddoo to every seat of a round, so it counts the rounds per seat instead of giving 1, 2, ..., r - l + 1." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-stop-growth-only.cpp" }, "expect": "WA", "why": "Cleans up the second-order difference with only -1 at r + 1, which stops the growth but never takes back the r - l + 1 laddoos, so every seat after r keeps getting them." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-cleanup-at-r.py" }, "expect": "WA", "why": "Puts the clean-up 1 seat too early, at r and r + 1 instead of r + 1 and r + 2, so seat r loses its r - l + 1 laddoos." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-overflow.java" }, "expect": "WA", "why": "Keeps the differences and the counts in int; a seat can pass 2^31 - 1 laddoos (about 8.8 · 10^9 in the tests) and the int wraps around." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-walk-each-round.java" }, "expect": "TLE", "why": "Walks every round seat by seat: about 8.8 · 10^9 steps for 8 · 10^4 seats and 1.1 · 10^5 rounds that cover most of the row." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "m", "omode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6 2\n2 4\n3 6\n", "expected": "0 1 3 5 3 4\n", "explanation": "Round 2..4 gives 1, 2, 3 to seats 2, 3, 4. Round 3..6 gives 1, 2, 3, 4 to seats 3, 4, 5, 6. Seat 3 gets 2 + 1 = 3 and seat 4 gets 3 + 2 = 5. Seat 1 is never reached, so it has 0." },
+        { "input": "5 3\n1 5\n1 5\n2 2\n", "expected": "2 5 6 8 10\n", "explanation": "The round 1..5 twice gives 2, 4, 6, 8, 10. The round 2..2 is only 1 seat long, so seat 2 gets 1 more laddoo: 5." },
+        { "input": "4 1\n1 2\n", "expected": "1 2 0 0\n", "explanation": "Seat 1 gets 1 and seat 2 gets 2. The round stops at seat 2, so seats 3 and 4 get nothing and print 0." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n1 1\n", "note": "1 seat, 1 round" },
+        { "input": "2 1\n2 2\n", "note": "the only round is the last seat; seat 1 stays 0" },
+        { "input": "1 3\n1 1\n1 1\n1 1\n", "note": "1 seat, the same round 3 times" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, 2000, "short"], [102, 9, 200000, "rand"], [103, 200000, 50, "single"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5 1\n5 5\n", "note": "a round of 1 seat at r = n: the clean-up lands past the row" },
+        { "input": "5 1\n1 5\n", "note": "1 round over the whole row: 1 2 3 4 5" },
+        { "input": "6 2\n1 2\n1 2\n", "note": "the seats after r must stay 0" },
+        { "input": "6 3\n2 5\n2 5\n2 5\n", "note": "the same round 3 times, and seat 6 after it stays 0" },
+        { "input": "7 2\n1 3\n5 7\n", "note": "2 rounds with a gap: seat 4 is 0 and the count restarts at seat 5" },
+        { "input": "4 2\n1 4\n4 4\n", "note": "a long round and a 1-seat round end on the same seat" },
+        { "input": "5 2\n3 4\n4 5\n", "note": "the second round starts where the first one ends" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, 300, "front"], [12, 300, 300, "tail"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 5, "rand"], [2, 8, 10, "rand"], [3, 10, 10, "short"], [4, 12, 12, "single"], [5, 20, 15, "front"], [6, 30, 30, "tail"], [7, 50, 40, "long"], [8, 100, 100, "rand"], [9, 200, 150, "wide"], [10, 500, 300, "rand"], [13, 1000, 500, "long"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 80000, 60000, "rand"], [202, 80000, 65000, "long"], [203, 80000, 110000, "wide"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 80000, 110000, "wide"], [302, 80000, 105000, "full"], [303, 80000, 108000, "wide"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 60000, 60000, "full"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Look at what a round adds to neighbouring seats: seat j + 1 gets exactly 1 more laddoo than seat j, inside l..r. The amounts grow by a fixed step, like an arithmetic progression.",
+    "A plain difference array handles 'add the same x to l..r'. Here the step between neighbours, not the amount, is the same. So keep a difference array of the steps: +1 at l, and a clean-up after r. Then take the prefix sum twice.",
+    "In e (the difference of the difference): e[l] += 1, e[r + 1] -= (r - l + 2), e[r + 2] += (r - l + 1). Prefix e once to get the step of each seat, then prefix the steps to get the laddoos. Size e as n + 3 and use 64-bit numbers."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · m)", "space": "O(n)", "summary": "For each round walk the seats l to r and add 1, 2, 3, ... laddoos. Correct, but up to 4 · 10^10 steps at the limits, and about 8.8 · 10^9 in the largest tests." },
+    { "name": "optimal", "time": "O(n + m)", "space": "O(n)", "summary": "Record each round with 3 changes in a second-order difference array e: +1 at l, -(r - l + 2) at r + 1, +(r - l + 1) at r + 2. Two prefix passes turn e into the steps and then into the laddoos, all 64-bit." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "laddoo-rounds-dry-run",
+      "kind": "dry-run",
+      "alt": "6 seats and 2 rounds, 2..4 and 3..6. Each round puts 3 marks in e. Then a first prefix pass gives the step of each seat, 0, 1, 2, 2, -2, 1, and a second prefix pass gives the laddoos 0, 1, 3, 5, 3, 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["l", "r", "length", "e", "j", "slope", "a"],
+        "steps": {
+          "op": { "caption": "Round {l}..{r} of length {length}: e[{l}] += 1, e[{r + 1}] -= {length + 1}, e[{r + 2}] += {length}.", "focus": { "layer": "e", "at": "l" } },
+          "seat": { "caption": "Seat {j}: step slope[{j}] = slope[{j - 1}] + e[{j}] = {slope[j]}, so a[{j}] = a[{j - 1}] + ({slope[j]}) = {a[j]} laddoos.", "focus": { "layer": "a", "at": "j" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["l", "r", "length", "j"] },
+          { "id": "e", "layer": "array", "label": "e: the difference of the difference", "value": "e" },
+          { "id": "slope", "layer": "array", "label": "slope[j]: how much seat j gets more than seat j - 1", "value": "slope" },
+          { "id": "a", "layer": "array", "label": "a[j]: laddoos of seat j", "value": "a" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "m rounds each add 1, 2, ..., r - l + 1 to the positions l..r. How do you record a round in O(1), and how do you get the final values?",
+    "back": "Second-order difference e (size n + 3): e[l] += 1, e[r + 1] -= len + 1, e[r + 2] += len, with len = r - l + 1. Prefix e once = the step of each position; prefix the steps = the values. O(n + m), 64-bit. Traps: adding a constant (1 level only), cleaning up with only -1 at r + 1 (the value stays after r), clean-up 1 place too early, int overflow, walking every round."
+  },
+  "related": ["salary-hike-rounds", "paint-the-fence-layers", "bus-route-boarding"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Stadium ki row me laddoo ke round",
+      "statement": "Kanpur ke district stadium me sports day hai. Stand ki ek lambi row me `n` seats hain, baayen se daayen 1 se `n` tak numbered. Har seat par shuru me 0 laddoo hain.\n\nHalwai Ramesh Chacha row par `m` round lagate hain. Seat `l` se seat `r` tak ke round me wo seat `l` ko 1 laddoo dete hain, seat `l + 1` ko 2 laddoo, seat `l + 2` ko 3, aur aise hi aage, seat `r` ko `r - l + 1` laddoo tak. Aam taur par, `l ≤ j ≤ r` wali seat `j` us round me `j - l + 1` laddoo paati hai. `l..r` ke bahar ki seats ko us round me kuch nahi milta. Round overlap kar sakte hain, aur saare rounds ke laddoo jud jaate hain.\n\n**Saare `m` rounds ke baad print karo ki har seat par kitne laddoo hain.**",
+      "input_format": "Pehli line me 2 integers `n` aur `m`, seats ki ginti aur rounds ki ginti.\n\nAgli `m` lines me se har ek me 2 integers `l` aur `r`: seat `l` se seat `r` tak ek round.",
+      "output_format": "1 line print karo jisme `n` integers ek-ek space se alag hon: saare rounds ke baad seat 1, seat 2, ..., seat `n` ke laddoo. Jis seat tak koi round nahi pahuncha uske 0 hain.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ m ≤ 2 · 10^5`\n- `1 ≤ l ≤ r ≤ n`\n- Ek seat par `m · n = 4 · 10^10` tak laddoo ho sakte hain, jo 32-bit `int` me nahi aate.",
+      "statement_rules": {
+        "no_answer": "Har seat ki ek ginti hai, isliye jawab hamesha hai.",
+        "multiple_answers": "Har seat ki ginti rounds se tay hai, isliye output unique hai.",
+        "output_when_empty": "Jis seat ko koi round cover nahi karta uske 0 laddoo hain: uske liye 0 print karo. Line me hamesha theek n numbers hote hain."
+      },
+      "hints": [
+        "Dekho ek round padosi seats ko kya deta hai: l..r ke andar seat j + 1 ko seat j se theek 1 laddoo zyada milta hai. Amount ek fixed step se badhta hai, arithmetic progression ki tarah.",
+        "Seedha difference array 'l..r me same x jodo' sambhalta hai. Yahan amount nahi, padosiyon ke beech ka step same hai. To steps ka difference array rakho: l par +1, aur r ke baad clean-up. Phir prefix sum do baar lo.",
+        "e (difference ka difference) me: e[l] += 1, e[r + 1] -= (r - l + 2), e[r + 2] += (r - l + 1). e ka ek baar prefix lo to har seat ka step milta hai, phir steps ka prefix lo to laddoo. e ka size n + 3 rakho aur 64-bit numbers lo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har round ke liye seats l se r tak chalo aur 1, 2, 3, ... laddoo jodo. Sahi hai, par limits par 4 · 10^10 tak steps, aur sabse bade tests me lagbhag 8.8 · 10^9." },
+        { "name": "optimal", "summary": "Har round ko second-order difference array e me 3 badlaav se likho: l par +1, r + 1 par -(r - l + 2), r + 2 par +(r - l + 1). Do prefix pass e ko pehle steps me aur phir laddoo me badalte hain, sab 64-bit." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Round 2..4 seats 2, 3, 4 ko 1, 2, 3 deta hai. Round 3..6 seats 3, 4, 5, 6 ko 1, 2, 3, 4 deta hai. Seat 3 ko 2 + 1 = 3 milte hain aur seat 4 ko 3 + 2 = 5. Seat 1 tak koi nahi pahunchta, to uske 0 hain." },
+            { "explanation": "Round 1..5 do baar 2, 4, 6, 8, 10 deta hai. Round 2..2 sirf 1 seat lamba hai, to seat 2 ko 1 laddoo aur milta hai: 5." },
+            { "explanation": "Seat 1 ko 1 milta hai aur seat 2 ko 2. Round seat 2 par ruk jaata hai, to seats 3 aur 4 ko kuch nahi milta aur 0 print hota hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "laddoo-rounds-dry-run",
+          "alt": "6 seats aur 2 round, 2..4 aur 3..6. Har round e me 3 nishaan lagata hai. Phir pehla prefix pass har seat ka step deta hai, 0, 1, 2, 2, -2, 1, aur doosra prefix pass laddoo 0, 1, 3, 5, 3, 4 deta hai.",
+          "data": {
+            "steps": {
+              "op": { "caption": "Round {l}..{r}, lambai {length}: e[{l}] += 1, e[{r + 1}] -= {length + 1}, e[{r + 2}] += {length}." },
+              "seat": { "caption": "Seat {j}: step slope[{j}] = slope[{j - 1}] + e[{j}] = {slope[j]}, to a[{j}] = a[{j - 1}] + ({slope[j]}) = {a[j]} laddoo." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "e", "label": "e: difference ka difference" }, { "id": "slope", "label": "slope[j]: seat j ko seat j - 1 se kitna zyada milta hai" }, { "id": "a", "label": "a[j]: seat j ke laddoo" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "m rounds me se har ek positions l..r me 1, 2, ..., r - l + 1 jodta hai. Ek round ko O(1) me kaise likhoge, aur final values kaise nikaaloge?",
+        "back": "Second-order difference e (size n + 3): e[l] += 1, e[r + 1] -= len + 1, e[r + 2] += len, jahan len = r - l + 1. e ka ek prefix = har position ka step; steps ka prefix = values. O(n + m), 64-bit. Jaal: constant jodna (sirf 1 level), r + 1 par sirf -1 se clean-up (r ke baad value bachi rehti hai), clean-up 1 jagah pehle, int overflow, har round par chalna."
+      }
+    }
+  }
+}
