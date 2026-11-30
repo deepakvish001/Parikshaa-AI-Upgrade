@@ -1,0 +1,6 @@
+- **Install:** Linux `sudo apt install build-essential gdb default-jdk`; macOS `xcode-select --install`, aur asli GCC ke liye `brew install gcc openjdk`; Windows: WSL (phir Linux wale steps) ya `pacman` ke saath MSYS2. `g++ --version` aur `javac -version` se jaancho.
+- **Chalao:** `g++ -std=c++17 -O2 -Wall -Wextra a.cpp -o a`, phir `./a < in.txt > out.txt` aur `diff out.txt expected.txt`. Java: `javac Main.java`, `java Main < in.txt`.
+- **Debugger:** `-g -O0` se compile karo. Breakpoint, step over, step into, step out, continue; watch expressions; call stack dikhata hai kisne kise bulaya.
+- **Flags:** `-Wall -Wextra` hamesha; `-fsanitize=address,undefined -D_GLIBCXX_DEBUG` sirf local jaanch ke liye, kyunki ye dheeme hain; Java `assert` sirf `java -ea` ke saath chalta hai.
+- **Submit:** poori file copy karo, stdin padho, stdout likho, na prompts na debug prints, Java class `Main`.
+- **Jaal:** undefined behaviour me sahi jawab kuch saabit nahi karta; time `-O2` build ka naapo; `>` file overwrite karta hai.

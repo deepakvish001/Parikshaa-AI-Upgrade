@@ -1,0 +1,231 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "shelf-position-lookup",
+  "version": 1,
+  "title": "Meena's pickle shelf",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["prefix-sums", "arrays"],
+    "patterns": ["prefix-sum-range-query"],
+    "extra": ["one-based-indexing", "off-by-one", "address-sanitizer", "glibcxx-debug", "ubsan-signed-overflow", "long-long-sum", "gdb-breakpoint"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Jaipur pickle shelf story, statement, tests, solutions and editorial; running totals are common knowledge, the words, examples and tool sessions are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Fast I/O and language traps", "position": 1 }],
+  "statement": "Meena sells homemade pickles in Jaipur. Her `n` jars stand on 1 long shelf, numbered 1 to `n` from the left, and every jar has a price in rupees. Customers ask her 2 kinds of questions all day. Some point at a place on the shelf and ask the price of the jar there. Others want to buy a whole stretch of jars and ask what jars `l` to `r` cost together.\n\n**Answer `q` questions: for `1 p` print the price of jar `p`, and for `2 l r` print the total price of jars `l`, `l + 1`, ..., `r`.**",
+  "input_format": "The first line has 2 integers `n` and `q`: the number of jars and the number of questions.\n\nThe second line has `n` integers: the prices of jar 1, jar 2, ..., jar `n`.\n\nEach of the next `q` lines is 1 question: either `1 p`, or `2 l r`.",
+  "output_format": "Print `q` lines, 1 per question, in the order of the questions: the price of jar `p`, or the total price of jars `l` to `r`.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ q ≤ 2 · 10^5`\n- `1 ≤ price of a jar ≤ 10^9`\n- `1 ≤ p ≤ n` and `1 ≤ l ≤ r ≤ n`\n- a total can reach 2 · 10^14, which needs a 64-bit integer",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "q", "type": "int", "min": 1, "max": 200000 },
+    { "name": "price", "type": "int", "min": 1, "max": 1000000000 },
+    { "name": "p", "type": "int", "min": 1, "max": 200000 },
+    { "name": "l", "type": "int", "min": 1, "max": 200000 },
+    { "name": "r", "type": "int", "min": 1, "max": 200000 },
+    { "name": "total", "type": "int64", "min": 1, "max": 200000000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every question has an answer: p, l and r are always jar numbers from 1 to n, and l ≤ r.",
+    "multiple_answers": "Each answer is 1 exact number, so every line has exactly 1 correct answer.",
+    "output_when_empty": "There is always at least 1 question, so the output has at least 1 line."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-prefix-size-n.cpp" }, "expect": "WA", "why": "The running totals pre[0..n] need n + 1 slots, but the vector has n. A question that ends at jar n reads pre[n], 1 slot past the end: no crash, just the bytes behind the vector. On sample 1 the question 2 1 5 prints a garbage number (101537 on our machine) instead of 200. ASan and -D_GLIBCXX_DEBUG both stop at that line." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-prefix.cpp" }, "expect": "WA", "why": "Keeps the running totals in int. On sample 2 the 3rd total, 3000000000, wraps to -1294967296, so 2 1 3 prints -1294967296. -fsanitize=undefined reports the signed overflow." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-loop-per-query.cpp" }, "expect": "TLE", "why": "Adds jars l..r again for every range question: 5 · 10^4 questions over almost all of 2 · 10^5 jars are about 10^10 additions (about 4 s measured)." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "q", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5 5\n40 15 70 25 50\n2 1 5\n1 5\n2 2 4\n1 1\n2 3 3\n", "expected": "200\n50\n110\n40\n70\n", "explanation": "The running totals are 40, 55, 125, 150, 200. All 5 jars cost 200. Jar 5 costs 50. Jars 2 to 4 cost 150 - 40 = 110. Jar 1 costs 40. Jars 3 to 3 are just jar 3, 70." },
+        { "input": "3 3\n1000000000 1000000000 1000000000\n2 1 3\n2 2 3\n1 2\n", "expected": "3000000000\n2000000000\n1000000000\n", "explanation": "The totals are 1000000000, 2000000000 and 3000000000; the last one does not fit in a 32-bit int. Jars 1 to 3 cost 3000000000, jars 2 to 3 cost 2000000000, and jar 2 costs 1000000000." },
+        { "input": "4 4\n9 9 9 9\n2 4 4\n2 1 4\n1 4\n2 1 1\n", "expected": "9\n36\n9\n9\n", "explanation": "Every question touches an end of the shelf: jar 4 is the last jar, and a range that starts at jar 1 uses pre[0] = 0. The answers are 9, 36, 9 and 9." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n1\n1 1\n", "note": "1 jar, 1 point question" },
+        { "input": "1 1\n1000000000\n2 1 1\n", "note": "1 jar, 1 range question over the whole shelf" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2 1\n1000000000 1000000000\n2 1 2\n", "note": "2 largest prices: 2000000000 still fits in an int" },
+        { "input": "3 2\n1 1000000000 1\n1 2\n2 1 3\n", "note": "the smallest and the largest price" }
+      ],
+      "gen": "gen",
+      "args": [[101, 200000, 30000, "small"], [102, 10, 200000, "points"], [103, 30000, 30000, "big"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5 3\n1 2 3 4 5\n2 5 5\n2 1 5\n2 1 1\n", "note": "ranges of length 1 at both ends, and the whole shelf" },
+        { "input": "4 2\n1000000000 1000000000 1000000000 1000000000\n2 1 4\n2 2 3\n", "note": "a total past 2^31 and one that still fits" },
+        { "input": "6 3\n7 7 7 7 7 7\n1 6\n2 6 6\n2 3 6\n", "note": "every question uses the last jar" },
+        { "input": "3 4\n5 1 5\n2 1 3\n1 1\n1 3\n2 2 2\n", "note": "point questions at both ends" },
+        { "input": "2 2\n1 1000000000\n2 1 2\n1 2\n", "note": "the last jar is the expensive one" },
+        { "input": "7 2\n1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000\n2 1 7\n2 3 5\n", "note": "totals past 2^32" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 6, "small"], [2, 8, 8, "small"], [3, 10, 10, "ends"], [4, 12, 10, "random"], [5, 15, 15, "small"], [6, 20, 12, "big"], [7, 25, 20, "ends"], [8, 30, 25, "small"], [9, 35, 30, "random"], [10, 40, 40, "big"], [11, 50, 40, "small"], [12, 60, 50, "ends"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 30000, 30000, "random"], [202, 30000, 30000, "big"], [203, 200000, 30000, "small"], [204, 30000, 30000, "ends"], [205, 100000, 40000, "small"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, 50000, "anti"], [302, 200000, 50000, "anti"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3 3\n1 1 1\n1 1\n1 2\n2 3 3\n", "note": "every answer is 1" }
+      ],
+      "gen": "gen",
+      "args": [[401, 90000, 6, "max"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Write down the total of jars 1 to i for every i. How do 2 of those totals give the cost of jars l to r?",
+    "With pre[i] = price of jars 1..i and pre[0] = 0, jars l..r cost pre[r] - pre[l - 1]. How many slots does pre need, and how big can a total get?",
+    "pre needs n + 1 slots (0 to n) in long long (C++) or long (Java). Test the questions 2 1 n and 1 n on your machine with -fsanitize=address,undefined: they touch both ends of the arrays."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · q)", "space": "O(n)", "summary": "For every range question, add jars l to r one by one. Correct, but about 10^10 additions on the anti tests." },
+    { "name": "optimal", "time": "O(n + q)", "space": "O(n)", "summary": "Running totals pre[0..n] in a 64-bit type with pre[0] = 0, built once. A point question reads a[p], a range question is pre[r] - pre[l - 1]." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "shelf-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1. The running totals grow 0, 40, 55, 125, 150, 200. The questions are answered as pre[5] - pre[0] = 200, a[5] = 50, pre[4] - pre[1] = 110, a[1] = 40 and pre[3] - pre[2] = 70.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["i", "a", "pre", "p", "l", "r", "out"],
+        "steps": {
+          "build": { "caption": "Jar {i} costs {a[i]}, so pre[{i}] = pre[{i - 1}] + {a[i]} = {pre[i]}.", "focus": { "layer": "pre", "at": "i" } },
+          "point": { "caption": "Question 1 {p}: jar {p} costs {a[p]}.", "focus": { "layer": "printed", "at": "len(out) - 1" } },
+          "range": { "caption": "Question 2 {l} {r}: pre[{r}] - pre[{l - 1}] = {pre[r]} - {pre[l - 1]} = {out[-1]}.", "focus": { "layer": "printed", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {len(out)} lines, 1 for each question." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "p", "l", "r"] },
+          { "id": "prices", "layer": "array", "label": "a: price of each jar (slot 0 unused)", "value": "a" },
+          { "id": "pre", "layer": "array", "label": "pre: total of jars 1 to i", "value": "pre" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n prices and many questions: the price at position p, or the total of positions l..r. Which array, how many slots, which type?",
+    "back": "1-based pre[0..n] with pre[0] = 0: n + 1 slots, long long (C++) or long (Java). Range = pre[r] - pre[l - 1], point = a[p]. Test l = 1 and r = n locally with -fsanitize=address,undefined or -D_GLIBCXX_DEBUG: a slot past the end is caught there, not on a plain run. O(n + q)."
+  },
+  "related": ["reset-per-case-tally", "overflowing-area-total"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Meena ki achaar wali shelf",
+      "statement": "Meena Jaipur me ghar ka bana achaar bechti hai. Uske `n` jars 1 lambi shelf par khade hain, baayein se 1 se `n` tak numbered, aur har jar ki ek price rupayon me hai. Customers din bhar usse 2 tarah ke sawaal poochte hain. Kuch shelf par ek jagah ki taraf ishaara karke wahan ke jar ki price poochte hain. Doosre jars ka poora hissa khareedna chahte hain aur poochte hain ki jars `l` se `r` tak milkar kitne ke hain.\n\n**`q` sawaalon ka jawab do: `1 p` ke liye jar `p` ki price print karo, aur `2 l r` ke liye jars `l`, `l + 1`, ..., `r` ki kul price print karo.**",
+      "input_format": "Pehli line me 2 integers `n` aur `q`: jars ki ginti aur sawaalon ki ginti.\n\nDoosri line me `n` integers: jar 1, jar 2, ..., jar `n` ki prices.\n\nAgli `q` lines me se har ek 1 sawaal hai: ya to `1 p`, ya `2 l r`.",
+      "output_format": "`q` lines print karo, har sawaal ki 1, sawaalon ke order me: jar `p` ki price, ya jars `l` se `r` tak ki kul price.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ q ≤ 2 · 10^5`\n- `1 ≤ ek jar ki price ≤ 10^9`\n- `1 ≤ p ≤ n` aur `1 ≤ l ≤ r ≤ n`\n- ek total 2 · 10^14 tak ja sakta hai, jiske liye 64-bit integer chahiye",
+      "statement_rules": {
+        "no_answer": "Har sawaal ka jawab hai: p, l aur r hamesha 1 se n tak ke jar numbers hain, aur l ≤ r.",
+        "multiple_answers": "Har jawab 1 exact number hai, isliye har line ka theek 1 sahi jawab hai.",
+        "output_when_empty": "Hamesha kam se kam 1 sawaal hai, isliye output me kam se kam 1 line hai."
+      },
+      "hints": [
+        "Har i ke liye jars 1 se i tak ka total likho. Un me se 2 totals jars l se r tak ki keemat kaise dete hain?",
+        "pre[i] = jars 1..i ki price aur pre[0] = 0 ho to jars l..r ki keemat pre[r] - pre[l - 1] hai. pre ko kitne slots chahiye, aur ek total kitna bada ho sakta hai?",
+        "pre ko n + 1 slots (0 se n) chahiye, C++ me long long ya Java me long me. Sawaal 2 1 n aur 1 n apni machine par -fsanitize=address,undefined ke saath test karo: ye arrays ke dono siron ko chhoote hain."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har range sawaal ke liye jars l se r tak ek-ek karke jodo. Sahi hai, par anti tests par lagbhag 10^10 additions." },
+        { "name": "optimal", "summary": "64-bit type me running totals pre[0..n], pre[0] = 0 ke saath, ek baar banao. Point sawaal a[p] padhta hai, range sawaal pre[r] - pre[l - 1] hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Running totals 40, 55, 125, 150, 200 hain. Saare 5 jars 200 ke hain. Jar 5 50 ka hai. Jars 2 se 4 150 - 40 = 110 ke hain. Jar 1 40 ka hai. Jars 3 se 3 sirf jar 3 hai, 70." },
+            { "explanation": "Totals 1000000000, 2000000000 aur 3000000000 hain; aakhri wala 32-bit int me nahi aata. Jars 1 se 3 3000000000 ke hain, jars 2 se 3 2000000000 ke, aur jar 2 1000000000 ka." },
+            { "explanation": "Har sawaal shelf ke ek sire ko chhoota hai: jar 4 aakhri jar hai, aur jar 1 se shuru hone wali range pre[0] = 0 use karti hai. Jawab 9, 36, 9 aur 9 hain." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "shelf-dry-run",
+          "alt": "Sample 1. Running totals 0, 40, 55, 125, 150, 200 ki tarah badhte hain. Sawaalon ke jawab pre[5] - pre[0] = 200, a[5] = 50, pre[4] - pre[1] = 110, a[1] = 40 aur pre[3] - pre[2] = 70 se aate hain.",
+          "data": {
+            "steps": {
+              "build": { "caption": "Jar {i} ki price {a[i]} hai, isliye pre[{i}] = pre[{i - 1}] + {a[i]} = {pre[i]}." },
+              "point": { "caption": "Sawaal 1 {p}: jar {p} ki price {a[p]} hai." },
+              "range": { "caption": "Sawaal 2 {l} {r}: pre[{r}] - pre[{l - 1}] = {pre[r]} - {pre[l - 1]} = {out[-1]}." }
+            },
+            "end": { "caption": "{len(out)} lines print huin, har sawaal ki 1." },
+            "view": [
+              { "id": "prices", "label": "a: har jar ki price (slot 0 khaali)" },
+              { "id": "pre", "label": "pre: jars 1 se i tak ka total" }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n prices aur bahut saare sawaal: position p ki price, ya positions l..r ka total. Kaunsa array, kitne slots, kaunsa type?",
+        "back": "1-based pre[0..n], pre[0] = 0 ke saath: n + 1 slots, C++ me long long ya Java me long. Range = pre[r] - pre[l - 1], point = a[p]. l = 1 aur r = n ko local machine par -fsanitize=address,undefined ya -D_GLIBCXX_DEBUG ke saath test karo: end ke baad wala slot wahan pakda jaata hai, plain run par nahi. O(n + q)."
+      }
+    }
+  }
+}

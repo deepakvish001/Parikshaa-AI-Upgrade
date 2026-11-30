@@ -2,14 +2,14 @@
 
 ## Status (update at every stop)
 
-- Chapters done: 13 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
+- Chapters done: 14 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
   memory-stack-and-heap, classes-and-objects-for-dsa, generics-templates-and-boxing, containers-overview,
   sorting-with-comparators, hash-sets-and-maps, ordered-sets-and-maps, stack-queue-deque-pq-apis,
-  library-algorithms-and-utilities, dohraao-containers). Next: local-setup-and-debugger (in progress in the
-  lane's staging folder).
-- Problems done: 160 of 290 (validated)
+  library-algorithms-and-utilities, dohraao-containers, local-setup-and-debugger). Next: fast-io-and-template
+  (in progress in the lane's staging folder).
+- Problems done: 166 of 290 (validated)
 - Validator (29–30 Nov 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9, chapter 6 7/7, chapter 7 17/17,
-  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14, chapter 13 13/13 PASS
+  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14, chapter 13 13/13, chapter 14 7/7 PASS
 - Owner/reviewer: see "For the reviewer" below
 
 ## For the coordinating session (things this lane may not edit)
@@ -402,3 +402,40 @@ None so far.
     heap, lazy-deletion heaps, a list with a head index); each editorial says so.
   - The lane checked the one-line sibling descriptions in every editorial and fixed two (min-first-dispatch on
     top-k-frequent, unsigned-rise-count on ledger-window-sum), in both languages.
+
+### 14. local-setup-and-debugger: done (30 Nov 2026)
+
+- First chapter of the module "Fast I/O and language traps" (positions 0–6).
+- Lesson: 13 sections, 2,497 English words (about 25% over the 2,000 target; inline code is counted), 5 programs in
+  C++ and Java with identical output, 3 worked examples with real, trimmed GCC 13.3 / OpenJDK 21 diagnostics (an
+  unset `sum` and `-Wuninitialized`; `h[i + 1]` past the end caught by `-D_GLIBCXX_DEBUG` and AddressSanitizer while
+  plain -O2 printed the right answer by luck; `n*(n-1)/2` int overflow caught by UBSan, and by `java -ea` in Java),
+  a real gdb transcript, frames@1 dry run (a debugger session on `maxOf` with `best = 0`; watch, array, call stack and
+  output layers, 8 frames), 6 quiz MCQs, 4 interview Q&A, hands-on "fix the `pre[r] - pre[l]` off-by-one" (5 tests).
+- Problems 6/6 (L1 4, L2 2): shelf-position-lookup, reset-per-case-tally, robot-wall-bumps, checked-schedule-gaps
+  (L1); overflowing-area-total, first-broken-entry (L2, 43 and 45 tests). Every editorial has a "How the tools catch
+  it" section with real, trimmed output (ASan, UBSan, `-D_GLIBCXX_DEBUG`, `-Wall`, `-Wconversion`, gdb break/watch,
+  `java -ea`).
+- Validator on the stripped copy: 7/7 PASS (12 busy-machine timing warnings, load average ~18). Own parity + viz
+  check: 0 errors, 0 warnings.
+- For the reviewer:
+  - The lesson states as fact that Java code must be `class Main` with no `package` line (checked in
+    `packages/runner/src/languages.ts`: g++ -O2 -std=c++17, Java saved as Main.java and run without `-ea`). It tells
+    learners to paste code into "the problem page's editor"; it does not name Studio, as nothing in docs/ ties Code
+    Studio to submission.
+  - Written from knowledge, not tested here: MSYS2's g++ usually has no AddressSanitizer; PowerShell rejects `<`;
+    IntelliJ keys and its "Redirect input from" option; VS Code's Java debugger has no stdin box; the `g++-15` and
+    `winget` Temurin names. Official sites are named as plain text (brew.sh, msys2.org, adoptium.net), not links.
+  - shelf-position-lookup's off-by-one wrong reads `pre[n]` past a vector of size n; the garbage differs between
+    machines, but every generated test has a range ending at n and prices are ≥ 1, so it fails reliably. Large tests
+    reach totals of 9·10^13, not the full 2·10^14 the statement allows (1 MiB cap).
+  - robot-wall-bumps' missing-edge-check wrong and reset-per-case-tally's "sized by the first case" wrong crash,
+    which the runner reports as WA. checked-schedule-gaps' C++ reference keeps an `assert` (the judge passes no
+    `-DNDEBUG`); its Java `assert` is off on the judge, and the editorial says so.
+  - overflowing-area-total adds "the sum of all areas ≤ 4·10^18" so totals fit in 64 bits. Its C reference ran up to
+    about 710 ms of 1000 ms on the loaded runner (≤ 0.05 s locally); limits were kept at 1000 ms.
+  - first-broken-entry's C++ wrongs are all silent under the sanitizers; the editorial makes that the point (logic
+    bugs need gdb conditional breakpoints).
+  - reset-per-case-tally is close in spirit to `vote-tally-winner` (many cases, count printed too).
+  - The lane checked the sibling descriptions in the editorials and fixed one (reset-per-case-tally on
+    first-broken-entry), in both languages.

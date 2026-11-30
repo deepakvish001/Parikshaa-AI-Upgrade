@@ -1,0 +1,223 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "checked-schedule-gaps",
+  "version": 1,
+  "title": "The longest silence",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["sorting", "arrays"],
+    "patterns": ["sort-then-adjacent-pairs"],
+    "extra": ["assert-input-promise", "java-assert-needs-ea", "long-long-difference", "ubsan-signed-overflow", "first-of-ties", "negative-values", "gdb-watch"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Hassan weather station story, statement, tests, solutions and editorial; sorting and comparing neighbours is common knowledge, the words, examples and tool sessions are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Fast I/O and language traps", "position": 4 }],
+  "statement": "Kavya looks after a small weather station near Hassan that sends a ping to her laptop from time to time. Her log has `n` ping times, in seconds from the moment the station was switched on; pings saved from a test run before that moment have negative times. The pings come over 2 different radio links, so the log is not in time order. The station never sends 2 pings in the same second, so all times are different. Kavya wants to find the longest silence.\n\n**Put the pings in time order and print the largest gap between 2 pings that follow each other, together with the 2 times of the first pair (the earliest in time) that has this gap.**",
+  "input_format": "The first line has 1 integer `n`: the number of pings.\n\nThe second line has `n` integers: the ping times, in the order of the log.",
+  "output_format": "Print 1 line with 3 integers: the largest gap, then the earlier and the later time of the first pair with that gap.",
+  "constraints": "- `2 ≤ n ≤ 10^5`\n- `-2 · 10^9 ≤ time ≤ 2 · 10^9`\n- all `n` times are different\n- a gap can reach 4 · 10^9, which needs a 64-bit integer",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 2, "max": 100000 },
+    { "name": "time", "type": "int", "min": -2000000000, "max": 2000000000 },
+    { "name": "gap", "type": "int64", "min": 1, "max": 4000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "There are at least 2 pings, so there is always at least 1 gap.",
+    "multiple_answers": "If several pairs share the largest gap, only the first one in time order is correct, so the line has exactly 1 correct answer.",
+    "output_when_empty": "The output is always exactly 1 line."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-no-sort.cpp" }, "expect": "WA", "why": "Forgets to sort and compares each time with the one before it in the log. Those are not neighbours in time: on sample 1 it prints 105 -30 75 instead of 30 -5 25." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-gap.cpp" }, "expect": "WA", "why": "Every time fits in an int, so it uses int for the gap too. On sample 2 the gap 1500000000 - (-2000000000) = 3500000000 wraps to a negative number, and it prints 500000000 1500000000 2000000000. -fsanitize=undefined reports the signed overflow." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-last-tie.cpp" }, "expect": "WA", "why": "Uses >= instead of >, so a later pair with the same gap overwrites the first one: on sample 1 it prints 30 40 70 instead of 30 -5 25." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n70 -5 40 -30 75 25\n", "expected": "30 -5 25\n", "explanation": "In time order the pings are -30, -5, 25, 40, 70, 75, and the gaps are 25, 30, 15, 30 and 5. The largest gap, 30, appears 2 times: from -5 to 25 and from 40 to 70. The first pair is -5 and 25." },
+        { "input": "3\n-2000000000 2000000000 1500000000\n", "expected": "3500000000 -2000000000 1500000000\n", "explanation": "In time order: -2000000000, 1500000000, 2000000000. The gaps are 3500000000 and 500000000. The first one does not fit in a 32-bit int." },
+        { "input": "4\n10 1 7 4\n", "expected": "3 1 4\n", "explanation": "In time order: 1, 4, 7, 10. Every gap is 3, so the first pair, 1 and 4, is the answer." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n0 1\n", "note": "2 pings, gap 1" },
+        { "input": "2\n2000000000 -2000000000\n", "note": "2 pings at the 2 ends: the largest possible gap" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n-2000000000 -1999999999\n", "note": "the smallest time and the smallest gap" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, "dense"], [102, 80000, "far"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n1 2 3 4 5\n", "note": "already sorted, every gap equal" },
+        { "input": "5\n5 4 3 2 1\n", "note": "in reverse order, every gap equal" },
+        { "input": "3\n-5 -1 -9\n", "note": "only negative times, a tie" },
+        { "input": "4\n100 0 -100 -1000\n", "note": "the largest gap is the first one" },
+        { "input": "2\n-1000000000 1147483648\n", "note": "the gap is exactly 2^31" },
+        { "input": "4\n0 -1 2000000000 -2000000000\n", "note": "the largest gap is the last one" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "small"], [3, 10, "ties"], [4, 12, "small"], [5, 15, "far"], [6, 20, "ties"], [7, 25, "small"], [8, 30, "random"], [9, 40, "ties"], [10, 50, "far"], [11, 61, "small"], [12, 60, "sorted"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 80000, "random"], [202, 80000, "far"], [203, 80000, "ties"], [204, 100000, "dense"], [205, 80000, "sorted"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 80000, "far"], [302, 2, "far"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n2000000000 -2000000000 0\n", "note": "2 equal gaps of 2000000000" },
+        { "input": "2\n-2 -1\n", "note": "both printed times are negative" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Which 2 pings can have a silence between them with no other ping inside it? Think about the times in increasing order.",
+    "After sorting, only neighbours matter: n - 1 gaps. How big can 1 gap be if the times go from -2 · 10^9 to 2 · 10^9?",
+    "Sort, then walk the neighbours with long long (C++) or long (Java) and replace the best only when a gap is strictly bigger, so the first pair stays. You may assert that neighbours differ; in Java that check runs only with java -ea."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "For every time x, find the next ping by scanning all times for the smallest one bigger than x. Try the x in increasing order and keep the first largest gap." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "Sort the times, then look at the n - 1 neighbour gaps in a 64-bit type. Keep the best with >, so a tie keeps the earlier pair." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "gaps-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1 after sorting: -30, -5, 25, 40, 70, 75. The gaps 25, 30, 15, 30 and 5 are checked in order; the best becomes 25, then 30 at -5 and 25, and the 2nd gap of 30 does not replace it.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["i", "g", "best", "a", "b", "times", "out"],
+        "steps": {
+          "check": { "caption": "Neighbours {times[i - 1]} and {times[i]}: the gap is {g}; the best so far is {best}.", "focus": { "layer": "times", "at": "i" } },
+          "take": { "caption": "{g} is bigger, so the best is now {best}, from {a} to {b}.", "focus": { "layer": "vars", "at": "best" } },
+          "done": { "caption": "The answer is {best}, from {a} to {b}.", "focus": { "layer": "printed", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed 1 line: the largest gap and its first pair." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "g", "best", "a", "b"] },
+          { "id": "times", "layer": "array", "label": "times in increasing order", "value": "times" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n distinct times in any order, up to 2 · 10^9 in size, some negative: the largest gap between neighbours in time and its first pair. Which steps, which type, which comparison?",
+    "back": "Sort, then the n - 1 neighbour gaps; the gap needs long long or long (up to 4 · 10^9), even though each time fits in int. Replace the best only on >, so a tie keeps the first pair. assert the distinct-times promise: C++ assert runs unless -DNDEBUG, Java assert only with java -ea (not on the judge). O(n log n)."
+  },
+  "related": ["robot-wall-bumps", "overflowing-area-total"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse lambi khamoshi",
+      "statement": "Kavya Hassan ke paas ek chhota weather station sambhalti hai jo samay-samay par uske laptop ko ek ping bhejta hai. Uske log me `n` ping times hain, station chalu hone ke pal se seconds me; us pal se pehle ke test run se save hue pings ke times negative hain. Pings 2 alag radio links se aate hain, isliye log time order me nahi hai. Station kabhi ek hi second me 2 pings nahi bhejta, isliye saare times alag hain. Kavya sabse lambi khamoshi dhoondhna chahti hai.\n\n**Pings ko time order me rakho aur ek ke baad ek aane wale 2 pings ke beech ka sabse bada gap print karo, saath me us gap wali pehli pair (time me sabse pehle wali) ke 2 times.**",
+      "input_format": "Pehli line me 1 integer `n`: pings ki ginti.\n\nDoosri line me `n` integers: ping times, log ke order me.",
+      "output_format": "3 integers ki 1 line print karo: sabse bada gap, phir us gap wali pehli pair ka pehla aur baad wala time.",
+      "constraints": "- `2 ≤ n ≤ 10^5`\n- `-2 · 10^9 ≤ time ≤ 2 · 10^9`\n- saare `n` times alag hain\n- ek gap 4 · 10^9 tak ja sakta hai, jiske liye 64-bit integer chahiye",
+      "statement_rules": {
+        "no_answer": "Kam se kam 2 pings hain, isliye hamesha kam se kam 1 gap hai.",
+        "multiple_answers": "Agar kai pairs sabse bada gap share karein, to sirf time order me pehli sahi hai, isliye line ka theek 1 sahi jawab hai.",
+        "output_when_empty": "Output hamesha theek 1 line hai."
+      },
+      "hints": [
+        "Kaunse 2 pings ke beech aisi khamoshi ho sakti hai jiske andar koi aur ping na ho? Times ko badhte order me socho.",
+        "Sort ke baad sirf padosi maayne rakhte hain: n - 1 gaps. Agar times -2 · 10^9 se 2 · 10^9 tak jaayein to 1 gap kitna bada ho sakta hai?",
+        "Sort karo, phir padosiyon par long long (C++) ya long (Java) ke saath chalo aur best tabhi badlo jab gap sach me bada ho, taaki pehli pair bani rahe. Tum assert kar sakte ho ki padosi alag hain; Java me wo check sirf java -ea ke saath chalta hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har time x ke liye saare times me x se bada sabse chhota time dhoondh kar agla ping nikaalo. x ko badhte order me try karo aur pehla sabse bada gap rakho." },
+        { "name": "optimal", "summary": "Times sort karo, phir 64-bit type me n - 1 padosi gaps dekho. Best ko > se rakho, taaki tie me pehle wali pair rahe." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Time order me pings -30, -5, 25, 40, 70, 75 hain, aur gaps 25, 30, 15, 30 aur 5 hain. Sabse bada gap, 30, 2 baar aata hai: -5 se 25 tak aur 40 se 70 tak. Pehli pair -5 aur 25 hai." },
+            { "explanation": "Time order me: -2000000000, 1500000000, 2000000000. Gaps 3500000000 aur 500000000 hain. Pehla 32-bit int me nahi aata." },
+            { "explanation": "Time order me: 1, 4, 7, 10. Har gap 3 hai, isliye pehli pair, 1 aur 4, jawab hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "gaps-dry-run",
+          "alt": "Sort ke baad sample 1: -30, -5, 25, 40, 70, 75. Gaps 25, 30, 15, 30 aur 5 order me check hote hain; best pehle 25, phir -5 aur 25 par 30 banta hai, aur 30 ka 2nd gap use nahi badalta.",
+          "data": {
+            "steps": {
+              "check": { "caption": "Padosi {times[i - 1]} aur {times[i]}: gap {g} hai; ab tak ka best {best} hai." },
+              "take": { "caption": "{g} bada hai, isliye best ab {best} hai, {a} se {b} tak." },
+              "done": { "caption": "Jawab {best} hai, {a} se {b} tak." }
+            },
+            "end": { "caption": "1 line print hui: sabse bada gap aur uski pehli pair." },
+            "view": [
+              { "id": "times", "label": "badhte order me times" }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kisi bhi order me n alag times, size me 2 · 10^9 tak, kuch negative: time me padosiyon ke beech sabse bada gap aur uski pehli pair. Kaunse steps, kaunsa type, kaunsi tulna?",
+        "back": "Sort, phir n - 1 padosi gaps; gap ko long long ya long chahiye (4 · 10^9 tak), bhale har time int me aata ho. Best sirf > par badlo, taaki tie me pehli pair rahe. Alag-times wale vaade ko assert karo: C++ assert -DNDEBUG ke bina chalta hai, Java assert sirf java -ea ke saath (judge par nahi). O(n log n)."
+      }
+    }
+  }
+}

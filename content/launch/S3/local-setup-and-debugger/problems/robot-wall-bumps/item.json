@@ -1,0 +1,224 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "robot-wall-bumps",
+  "version": 1,
+  "title": "The club robot's bumps",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["simulation", "grids"],
+    "patterns": ["grid-walk-with-bounds-check"],
+    "extra": ["check-bounds-before-read", "short-circuit-or", "rows-vs-columns", "assignment-in-condition", "address-sanitizer", "glibcxx-assertions", "gdb-conditional-breakpoint"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Kochi robotics club story, statement, tests, solutions and editorial; walking on a grid is common knowledge, the words, examples and tool sessions are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Fast I/O and language traps", "position": 3 }],
+  "statement": "Farhan built a small robot for his college robotics club in Kochi. The club room floor is a grid of tiles with `rows` rows and `cols` columns; some tiles hold a cupboard, and the robot starts on the tile marked `S`. It reads a string of commands: `U` moves 1 tile up, `D` 1 tile down, `L` 1 tile left and `R` 1 tile right. If a command would take the robot onto a cupboard or out of the room, the robot bumps and stays where it is, and then goes on with the next command.\n\n**Print the robot's final row and column, both counted from 1 (row 1 is the top row, column 1 the left column), and the number of bumps.**",
+  "input_format": "The first line has 2 integers `rows` and `cols`.\n\nEach of the next `rows` lines has `cols` characters: `.` is a free tile, `#` is a cupboard, and `S` is the free tile where the robot starts. There is exactly 1 `S`.\n\nThe next line has 1 integer `m`, the number of commands, and the last line has `m` letters, each `U`, `D`, `L` or `R`.",
+  "output_format": "Print 1 line with 3 integers: the final row, the final column and the number of bumps.",
+  "constraints": "- `1 ≤ rows ≤ 1000`\n- `1 ≤ cols ≤ 1000`\n- `1 ≤ m ≤ 2 · 10^5`\n- the grid has only `.`, `#` and exactly 1 `S`\n- the commands are only `U`, `D`, `L` and `R`",
+  "constraints_structured": [
+    { "name": "rows", "type": "int", "min": 1, "max": 1000 },
+    { "name": "cols", "type": "int", "min": 1, "max": 1000 },
+    { "name": "m", "type": "int", "min": 1, "max": 200000 }
+  ],
+  "statement_rules": {
+    "no_answer": "The robot is always somewhere on the grid, so there is always an answer.",
+    "multiple_answers": "The moves are fixed by the commands, so the line has exactly 1 correct answer.",
+    "output_when_empty": "The output is always exactly 1 line."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-no-edge-check.cpp" }, "expect": "WA", "why": "Tests only for a cupboard, not for the edge. A step off the grid reads g[r][-1] or g[-1][c], bytes outside the grid that are not '#', so the robot walks off the map; the next read is further out and the program crashes (on all 3 samples), which the judge reports as a wrong answer." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-swapped-bounds.cpp" }, "expect": "WA", "why": "Compares the row with cols and the column with rows. Square grids pass (samples 1 and 3 are fine), but on the 2 x 5 grid of sample 2 the robot cannot pass column 2, and a step down to row 3 reads g[2], past the end of the vector, and crashes." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-assign-in-if.cpp" }, "expect": "WA", "why": "Writes if (g[nr][nc] = '#'): an assignment, which is always true. Every command is a bump and the robot never moves: on sample 1 it prints 1 1 11 instead of 1 1 3. g++ -Wall warns: suggest parentheses around assignment used as truth value." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "rows", "cols", "m", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3 4\nS..#\n.#..\n....\n11\nRRRDDLLUULU\n", "expected": "1 1 3\n", "explanation": "The robot moves right 2 times, bumps into the cupboard at row 1, column 4, goes down 2 rows, left 2 columns and up 2 rows back to the start. Then L would leave the room on the left and U on the top: 2 more bumps. It ends on row 1, column 1 with 3 bumps." },
+        { "input": "2 5\n.....\nS..#.\n9\nRRRUURRDD\n", "expected": "2 5 3\n", "explanation": "The grid has 2 rows and 5 columns. The robot goes right to column 3, bumps into the cupboard, goes up to row 1, bumps into the top edge, goes right to column 5, down to row 2, and bumps into the bottom edge. It ends on row 2, column 5 with 3 bumps." },
+        { "input": "3 3\n#.#\n.S.\n#.#\n10\nUDDURLLRUU\n", "expected": "1 2 1\n", "explanation": "From the middle the robot visits all 4 free tiles around it and comes back each time. The 9th command, U, takes it to row 1, column 2, and the 10th, U again, would leave the room: 1 bump." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\nS\n1\nU\n", "note": "a 1 x 1 room: every command is a bump" },
+        { "input": "1 2\nS.\n1\nR\n", "note": "1 move, no bump" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\nS\n4\nUDLR\n", "note": "all 4 edges at once" }
+      ],
+      "gen": "gen",
+      "args": [[101, 1000, 700, 200000, "open"], [102, 700, 1000, 200000, "frame"], [103, 1000, 1, 200000, "frame"], [104, 1000, 1000, 2000, "frame"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2 3\nS##\n###\n4\nRDLU\n", "note": "2 cupboards and 2 edges around the start" },
+        { "input": "1 5\nS....\n7\nRRRRRRR\n", "note": "a 1-row room: 4 moves, then 3 bumps on the right edge" },
+        { "input": "5 1\n.\n.\nS\n.\n.\n6\nUUUUUU\n", "note": "a 1-column room: 2 moves, then 4 bumps on the top edge" },
+        { "input": "3 3\n...\n.S.\n...\n4\nUULL\n", "note": "into the top-left corner" },
+        { "input": "2 2\n.#\nS.\n6\nURDLUR\n", "note": "a cupboard and the left edge, in turns" },
+        { "input": "3 4\n....\n.S#.\n....\n8\nRDRRUULL\n", "note": "around a cupboard next to the start" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 4, 10, "open"], [2, 4, 4, 12, "maze"], [3, 1, 1, 5, "frame"], [4, 5, 5, 30, "walled"], [5, 6, 6, 40, "short"], [6, 1, 8, 30, "frame"], [7, 8, 1, 30, "open"], [8, 10, 10, 60, "maze"], [9, 7, 3, 50, "open"], [10, 3, 7, 50, "frame"], [11, 15, 12, 80, "short"], [12, 20, 20, 120, "open"], [13, 2, 2, 20, "frame"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 1000, 700, 200000, "maze"], [202, 700, 1000, 200000, "open"], [203, 1000, 1, 200000, "frame"], [204, 1, 1000, 200000, "frame"], [205, 1000, 900, 100000, "short"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 2, 1000, 200000, "frame"], [302, 1000, 3, 200000, "open"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2 2\nS.\n..\n4\nRDLU\n", "note": "0 bumps, back at the start" }
+      ],
+      "gen": "gen",
+      "args": [[401, 500, 500, 200000, "walled"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Simulate the commands 1 by 1. For each one, work out the tile the robot would step on. What 2 things can make that step a bump?",
+    "Checking the tile for a cupboard means reading g[nr][nc]. Is that read allowed when nr is -1 or equal to rows? Which test must come first?",
+    "Write the bump test as nr < 0 || nr >= rows || nc < 0 || nc >= cols || g[nr][nc] == '#': rows with rows, columns with columns, and || stops before the read. Run it on sample 2, which is not square, with -fsanitize=address,undefined."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(rows · cols + m)", "space": "O(rows · cols)", "summary": "Copy the grid into a bigger one with a frame of cupboards all around. Then a step off the room is a step into a cupboard, and no edge test is needed." },
+    { "name": "optimal", "time": "O(rows · cols + m)", "space": "O(rows · cols)", "summary": "Simulate the commands on the grid as it is. The bump test checks the 4 edges first and reads the tile only when it is inside the grid." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "robot-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1 on a 3 x 4 grid. The robot moves right 2 times, bumps into the cupboard, goes down, left and up back to the start, and then bumps into the left and the top edge: 3 bumps.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["ch", "r", "c", "nr", "nc", "bumps", "grid", "out"],
+        "steps": {
+          "move": { "caption": "{ch}: the tile at row {nr + 1}, column {nc + 1} is free, so the robot moves there.", "focus": { "layer": "vars", "at": "r" } },
+          "bump": { "caption": "{ch}: row {nr + 1}, column {nc + 1} is a cupboard or outside the room, so the robot stays. Bumps: {bumps}.", "focus": { "layer": "vars", "at": "bumps" } },
+          "done": { "caption": "All commands done: row {r + 1}, column {c + 1}, {bumps} bumps.", "focus": { "layer": "printed", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed 1 line: the final row, the final column and the bumps." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["ch", "r", "c", "nr", "nc", "bumps"] },
+          { "id": "floor", "layer": "grid", "label": "the club room (rows from 0 inside the program)", "value": "grid" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A robot on a grid with walls follows U/D/L/R; a step into a wall or off the grid is a bump. What is the bump test, and in which order?",
+    "back": "nr < 0 || nr >= rows || nc < 0 || nc >= cols || g[nr][nc] == '#': edges first, so || stops before the read; rows compared with rows, columns with columns. Test on a grid that is not square. -Wall catches = in place of ==; -fsanitize=address or -D_GLIBCXX_ASSERTIONS catches a read off the grid. O(rows · cols + m)."
+  },
+  "related": ["shelf-position-lookup", "checked-schedule-gaps"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Club robot ki takkarein",
+      "statement": "Farhan ne Kochi me apne college ke robotics club ke liye ek chhota robot banaya. Club room ka farsh `rows` rows aur `cols` columns ki tiles ka grid hai; kuch tiles par almaari hai, aur robot `S` wali tile se shuru hota hai. Ye commands ki ek string padhta hai: `U` 1 tile upar, `D` 1 tile neeche, `L` 1 tile baayein aur `R` 1 tile daayein le jaata hai. Agar koi command robot ko almaari par ya room ke bahar le jaaye, to robot takra jaata hai aur wahin rehta hai, aur phir agli command par chalta hai.\n\n**Robot ki aakhri row aur column print karo, dono 1 se gine hue (row 1 sabse upar wali row hai, column 1 sabse baayein wala column), aur takkaron ki ginti.**",
+      "input_format": "Pehli line me 2 integers `rows` aur `cols`.\n\nAgli `rows` lines me se har ek me `cols` characters hain: `.` khaali tile hai, `#` almaari hai, aur `S` wo khaali tile hai jahan se robot shuru hota hai. Theek 1 `S` hai.\n\nAgli line me 1 integer `m`, commands ki ginti, aur aakhri line me `m` letters, har ek `U`, `D`, `L` ya `R`.",
+      "output_format": "3 integers ki 1 line print karo: aakhri row, aakhri column aur takkaron ki ginti.",
+      "constraints": "- `1 ≤ rows ≤ 1000`\n- `1 ≤ cols ≤ 1000`\n- `1 ≤ m ≤ 2 · 10^5`\n- grid me sirf `.`, `#` aur theek 1 `S` hai\n- commands sirf `U`, `D`, `L` aur `R` hain",
+      "statement_rules": {
+        "no_answer": "Robot hamesha grid par kahin hai, isliye jawab hamesha hai.",
+        "multiple_answers": "Moves commands se tay hain, isliye line ka theek 1 sahi jawab hai.",
+        "output_when_empty": "Output hamesha theek 1 line hai."
+      },
+      "hints": [
+        "Commands ko 1-1 karke simulate karo. Har ek ke liye nikaalo ki robot kis tile par kadam rakhega. Kaunsi 2 cheezein us kadam ko takkar bana sakti hain?",
+        "Tile par almaari check karne ka matlab g[nr][nc] padhna hai. Kya ye read tab allowed hai jab nr -1 ho ya rows ke barabar? Kaunsa test pehle aana chahiye?",
+        "Takkar ka test nr < 0 || nr >= rows || nc < 0 || nc >= cols || g[nr][nc] == '#' likho: rows ke saath rows, columns ke saath columns, aur || read se pehle ruk jaata hai. Ise sample 2 par, jo square nahi hai, -fsanitize=address,undefined ke saath chalao."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Grid ko ek bade grid me copy karo jiske chaaron taraf almaariyon ka frame ho. Tab room se bahar kadam almaari me kadam hai, aur edge test ki zaroorat nahi." },
+        { "name": "optimal", "summary": "Commands ko grid par jaisa hai waisa simulate karo. Takkar ka test pehle 4 edges check karta hai aur tile sirf tab padhta hai jab wo grid ke andar ho." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Robot 2 baar daayein jaata hai, row 1, column 4 wali almaari se takrata hai, 2 rows neeche, 2 columns baayein aur 2 rows upar jaakar start par wapas aata hai. Phir L room ko baayein se chhod deta aur U upar se: 2 aur takkarein. Ye row 1, column 1 par 3 takkaron ke saath khatam hota hai." },
+            { "explanation": "Grid me 2 rows aur 5 columns hain. Robot daayein column 3 tak jaata hai, almaari se takrata hai, row 1 tak upar jaata hai, upar wale edge se takrata hai, daayein column 5 tak, neeche row 2 tak jaata hai, aur neeche wale edge se takrata hai. Ye row 2, column 5 par 3 takkaron ke saath khatam hota hai." },
+            { "explanation": "Beech se robot apne aas-paas ki saari 4 khaali tiles par jaata hai aur har baar wapas aata hai. 9th command, U, use row 1, column 2 par le jaata hai, aur 10th, phir U, room chhod deta: 1 takkar." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "robot-dry-run",
+          "alt": "3 x 4 grid par sample 1. Robot 2 baar daayein jaata hai, almaari se takrata hai, neeche, baayein aur upar jaakar start par wapas aata hai, aur phir baayein aur upar wale edge se takrata hai: 3 takkarein.",
+          "data": {
+            "steps": {
+              "move": { "caption": "{ch}: row {nr + 1}, column {nc + 1} wali tile khaali hai, isliye robot wahan jaata hai." },
+              "bump": { "caption": "{ch}: row {nr + 1}, column {nc + 1} almaari hai ya room ke bahar, isliye robot wahin rehta hai. Takkarein: {bumps}." },
+              "done": { "caption": "Saari commands poori: row {r + 1}, column {c + 1}, {bumps} takkarein." }
+            },
+            "end": { "caption": "1 line print hui: aakhri row, aakhri column aur takkarein." },
+            "view": [
+              { "id": "floor", "label": "club room (program ke andar rows 0 se)" }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Deewaron wale grid par robot U/D/L/R follow karta hai; deewar me ya grid ke bahar kadam takkar hai. Takkar ka test kya hai, aur kis order me?",
+        "back": "nr < 0 || nr >= rows || nc < 0 || nc >= cols || g[nr][nc] == '#': edges pehle, taaki || read se pehle ruk jaaye; rows ki tulna rows se, columns ki columns se. Aise grid par test karo jo square nahi. -Wall == ki jagah = pakadta hai; -fsanitize=address ya -D_GLIBCXX_ASSERTIONS grid ke bahar ki read pakadta hai. O(rows · cols + m)."
+      }
+    }
+  }
+}

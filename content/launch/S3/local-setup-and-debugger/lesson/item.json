@@ -1,0 +1,1068 @@
+{
+  "schema": "parikshaa.content/lesson@1",
+  "slug": "local-setup-and-debugger",
+  "version": 1,
+  "title": "Local setup and the debugger: breakpoints, stepping, sanitizers",
+  "tier": "public",
+  "text_language": "en",
+  "course": "lang-cpp",
+  "difficulty": "easy",
+  "tags": {
+    "topics": [
+      "debugging",
+      "tooling",
+      "compilers"
+    ],
+    "patterns": [
+      "breakpoints",
+      "sanitizers",
+      "assertions",
+      "io-redirection"
+    ],
+    "extra": [
+      "gdb",
+      "g++",
+      "jdk",
+      "vs-code",
+      "intellij",
+      "address-sanitizer",
+      "glibcxx-debug",
+      "c++",
+      "java"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own lesson text, tables, buggy programs, captured diagnostics, debugger dry run, quiz and task on setting up g++ and a JDK, running from the terminal, using a debugger and catching bugs with warnings, sanitizers and asserts; every message was produced on GCC 13 and OpenJDK 21, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Fast I/O and language traps",
+      "position": 0
+    }
+  ],
+  "est_minutes": 25,
+  "prerequisites": [
+    "constraints-to-algorithm",
+    "errors-are-friends"
+  ],
+  "outcomes": [
+    "can install g++ and a JDK on Windows (MSYS2 or WSL), macOS or Linux and run a program from the terminal",
+    "can create a file in VS Code or IntelliJ and give it input with `< in.txt`",
+    "can set a breakpoint in a debugger, step through the code and watch variables",
+    "can catch hidden bugs with `-Wall -Wextra -fsanitize=address,undefined -D_GLIBCXX_DEBUG` and `java -ea`",
+    "can bring code written outside back into Parikshaa and submit it"
+  ],
+  "sections": [
+    {
+      "kind": "why",
+      "heading": "Why it matters",
+      "body": {
+        "$file": "s01-why.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "Install: g++ and a JDK (Windows MSYS2/WSL, Mac, Linux)",
+      "body": {
+        "$file": "s02-install.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "Editor: VS Code or IntelliJ",
+      "body": {
+        "$file": "s03-editor.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "Running from the terminal: compile, run, `< in.txt`",
+      "body": {
+        "$file": "s04-terminal.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    long long sum = 0;\n    int best = 0;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        sum += x;\n        if (i == 0 || x > best) best = x;\n    }\n    cout << \"sum = \" << sum << \"\\n\";\n    cout << \"max = \" << best << \"\\n\";\n}\n",
+          "runnable": true,
+          "stdin": "5\n3 -8 12 0 7\n",
+          "expected_output": "sum = 14\nmax = 12\n",
+          "caption": "Read numbers from stdin, print their sum and maximum; run it with < in.txt (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int n = in.nextInt();\n        long sum = 0;\n        int best = 0;\n        for (int i = 0; i < n; i++) {\n            int x = in.nextInt();\n            sum += x;\n            if (i == 0 || x > best) best = x;\n        }\n        System.out.println(\"sum = \" + sum);\n        System.out.println(\"max = \" + best);\n    }\n}\n",
+          "runnable": true,
+          "stdin": "5\n3 -8 12 0 7\n",
+          "expected_output": "sum = 14\nmax = 12\n",
+          "caption": "Read numbers from stdin, print their sum and maximum; run it with < in.txt (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Debugger: breakpoint, step, watch",
+      "body": {
+        "$file": "s05-debugger.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "Bug-catching flags: warnings, sanitizers, debug STL, `java -ea`",
+      "body": {
+        "$file": "s06-flags.md"
+      }
+    },
+    {
+      "kind": "example",
+      "heading": "Worked examples (C++ and Java)",
+      "body": {
+        "$file": "s07-worked.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a[4] = {3, 1, 4, 1};\n    int sum = 0;\n    for (int i = 0; i < 4; i++) sum += a[i];\n    cout << \"sum = \" << sum << \"\\n\";\n}\n",
+          "runnable": true,
+          "expected_output": "sum = 9\n",
+          "caption": "Worked example 1, fixed: the sum starts at 0 (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        int[] a = {3, 1, 4, 1};\n        int sum = 0;\n        for (int i = 0; i < 4; i++) sum += a[i];\n        System.out.println(\"sum = \" + sum);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "sum = 9\n",
+          "caption": "Worked example 1, fixed: the sum starts at 0 (Java)"
+        },
+        {
+          "lang": "cpp",
+          "src": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    vector<int> h = {2, 5, 4, 9};\n    int best = 0;\n    for (int i = 0; i + 1 < (int)h.size(); i++)\n        best = max(best, h[i + 1] - h[i]);\n    cout << \"largest rise = \" << best << \"\\n\";\n}\n",
+          "runnable": true,
+          "expected_output": "largest rise = 5\n",
+          "caption": "Worked example 2, fixed: the loop stops at the last pair (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        int[] h = {2, 5, 4, 9};\n        int best = 0;\n        for (int i = 0; i + 1 < h.length; i++)\n            best = Math.max(best, h[i + 1] - h[i]);\n        System.out.println(\"largest rise = \" + best);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "largest rise = 5\n",
+          "caption": "Worked example 2, fixed: the loop stops at the last pair (Java)"
+        },
+        {
+          "lang": "cpp",
+          "src": "#include <cassert>\n#include <iostream>\nusing namespace std;\n\nint main() {\n    long long n = 50000;\n    long long pairs = n * (n - 1) / 2;\n    assert(pairs >= 0);\n    cout << \"pairs = \" << pairs << \"\\n\";\n}\n",
+          "runnable": true,
+          "expected_output": "pairs = 1249975000\n",
+          "caption": "Worked example 3, fixed: 64-bit maths with an assert as a guard (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        long n = 50000;\n        long pairs = n * (n - 1) / 2;\n        assert pairs >= 0 : \"pairs overflowed: \" + pairs;\n        System.out.println(\"pairs = \" + pairs);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "pairs = 1249975000\n",
+          "caption": "Worked example 3, fixed: 64-bit maths with an assert as a guard (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "heading": "Dry run: step by step",
+      "body": {
+        "$file": "s08-dryrun.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint maxOf(const vector<int>& a) {\n    int best = 0;\n    for (int i = 0; i < (int)a.size(); i++) {\n        if (a[i] > best) best = a[i];\n    }\n    return best;\n}\n\nint main() {\n    vector<int> a = {-4, -2, -7};\n    cout << \"max = \" << maxOf(a) << \"\\n\";\n}\n",
+          "runnable": true,
+          "expected_output": "max = 0\n",
+          "caption": "The program under the debugger: it prints max = 0, not -2 (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    static int maxOf(int[] a) {\n        int best = 0;\n        for (int i = 0; i < a.length; i++) {\n            if (a[i] > best) best = a[i];\n        }\n        return best;\n    }\n\n    public static void main(String[] args) {\n        int[] a = {-4, -2, -7};\n        System.out.println(\"max = \" + maxOf(a));\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "max = 0\n",
+          "caption": "The program under the debugger: it prints max = 0, not -2 (Java)"
+        }
+      ],
+      "visual": {
+        "id": "debugger-max-session",
+        "kind": "dry-run",
+        "alt": "A debugger session on a function that should return the largest of -4, -2 and -7. A breakpoint stops it in each of the 3 loop rounds; the watch shows best staying 0 because no value is above 0, the call stack shows maxOf over main, and step out reveals the return value 0. The program prints max = 0.",
+        "data": {
+          "schema": "parikshaa.visual/frames@1",
+          "layers": [
+            {
+              "id": "watch",
+              "layer": "vars",
+              "label": "Watch (- is not in scope)"
+            },
+            {
+              "id": "a",
+              "layer": "array",
+              "label": "the array a"
+            },
+            {
+              "id": "calls",
+              "layer": "stack",
+              "label": "call stack (top is running)"
+            },
+            {
+              "id": "out",
+              "layer": "output",
+              "label": "printed"
+            }
+          ],
+          "frames": [
+            {
+              "step": "set breakpoint",
+              "caption": "A breakpoint sits on the line if (a[i] > best), and best and a[i] are in Watch. Press Debug: the program runs until it reaches that line.",
+              "state": {
+                "watch": {
+                  "vars": [
+                    {
+                      "name": "i",
+                      "v": "-"
+                    },
+                    {
+                      "name": "a[i]",
+                      "v": "-"
+                    },
+                    {
+                      "name": "best",
+                      "v": "-"
+                    },
+                    {
+                      "name": "returned",
+                      "v": "-"
+                    }
+                  ]
+                },
+                "a": {
+                  "cells": [
+                    -4,
+                    -2,
+                    -7
+                  ]
+                },
+                "calls": {
+                  "items": [
+                    "main"
+                  ],
+                  "active": 0
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "breakpoint hit",
+              "caption": "Stopped inside maxOf, round 1. The call stack shows maxOf on top of main. Watch: i = 0, a[i] = -4, best = 0.",
+              "state": {
+                "watch": {
+                  "vars": [
+                    {
+                      "name": "i",
+                      "v": 0
+                    },
+                    {
+                      "name": "a[i]",
+                      "v": -4
+                    },
+                    {
+                      "name": "best",
+                      "v": 0
+                    },
+                    {
+                      "name": "returned",
+                      "v": "-"
+                    }
+                  ]
+                },
+                "a": {
+                  "cells": [
+                    -4,
+                    -2,
+                    -7
+                  ],
+                  "active": 0
+                },
+                "calls": {
+                  "items": [
+                    "main",
+                    "maxOf"
+                  ],
+                  "active": 1
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "step over",
+              "caption": "Step over runs the line. -4 > 0 is false, so best stays 0. A 1st hint: best is already bigger than a real value.",
+              "state": {
+                "watch": {
+                  "vars": [
+                    {
+                      "name": "i",
+                      "v": 0
+                    },
+                    {
+                      "name": "a[i]",
+                      "v": -4
+                    },
+                    {
+                      "name": "best",
+                      "v": 0
+                    },
+                    {
+                      "name": "returned",
+                      "v": "-"
+                    }
+                  ]
+                },
+                "a": {
+                  "cells": [
+                    -4,
+                    -2,
+                    -7
+                  ],
+                  "active": 0
+                },
+                "calls": {
+                  "items": [
+                    "main",
+                    "maxOf"
+                  ],
+                  "active": 1
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "continue",
+              "caption": "Continue runs to the breakpoint again. Round 2: a[i] = -2, the true maximum.",
+              "state": {
+                "watch": {
+                  "vars": [
+                    {
+                      "name": "i",
+                      "v": 1
+                    },
+                    {
+                      "name": "a[i]",
+                      "v": -2
+                    },
+                    {
+                      "name": "best",
+                      "v": 0
+                    },
+                    {
+                      "name": "returned",
+                      "v": "-"
+                    }
+                  ]
+                },
+                "a": {
+                  "cells": [
+                    -4,
+                    -2,
+                    -7
+                  ],
+                  "active": 1
+                },
+                "calls": {
+                  "items": [
+                    "main",
+                    "maxOf"
+                  ],
+                  "active": 1
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "step over",
+              "caption": "-2 > 0 is false too, so best stays 0. The right answer went past and was not kept.",
+              "state": {
+                "watch": {
+                  "vars": [
+                    {
+                      "name": "i",
+                      "v": 1
+                    },
+                    {
+                      "name": "a[i]",
+                      "v": -2
+                    },
+                    {
+                      "name": "best",
+                      "v": 0
+                    },
+                    {
+                      "name": "returned",
+                      "v": "-"
+                    }
+                  ]
+                },
+                "a": {
+                  "cells": [
+                    -4,
+                    -2,
+                    -7
+                  ],
+                  "active": 1
+                },
+                "calls": {
+                  "items": [
+                    "main",
+                    "maxOf"
+                  ],
+                  "active": 1
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "continue",
+              "caption": "Round 3: a[i] = -7, and -7 > 0 is false. best has not changed once.",
+              "state": {
+                "watch": {
+                  "vars": [
+                    {
+                      "name": "i",
+                      "v": 2
+                    },
+                    {
+                      "name": "a[i]",
+                      "v": -7
+                    },
+                    {
+                      "name": "best",
+                      "v": 0
+                    },
+                    {
+                      "name": "returned",
+                      "v": "-"
+                    }
+                  ]
+                },
+                "a": {
+                  "cells": [
+                    -4,
+                    -2,
+                    -7
+                  ],
+                  "active": 2
+                },
+                "calls": {
+                  "items": [
+                    "main",
+                    "maxOf"
+                  ],
+                  "active": 1
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "step out",
+              "caption": "Step out finishes maxOf and stops in main, showing the return value 0: a number that is not in the array. The bug shows here: best started at 0, above every value.",
+              "state": {
+                "watch": {
+                  "vars": [
+                    {
+                      "name": "i",
+                      "v": "-"
+                    },
+                    {
+                      "name": "a[i]",
+                      "v": "-"
+                    },
+                    {
+                      "name": "best",
+                      "v": "-"
+                    },
+                    {
+                      "name": "returned",
+                      "v": 0
+                    }
+                  ]
+                },
+                "a": {
+                  "cells": [
+                    -4,
+                    -2,
+                    -7
+                  ]
+                },
+                "calls": {
+                  "items": [
+                    "main"
+                  ],
+                  "active": 0
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "run to end",
+              "caption": "Continue to the end: the program prints max = 0. Fix: int best = a[0]; then it prints max = -2.",
+              "state": {
+                "watch": {
+                  "vars": [
+                    {
+                      "name": "i",
+                      "v": "-"
+                    },
+                    {
+                      "name": "a[i]",
+                      "v": "-"
+                    },
+                    {
+                      "name": "best",
+                      "v": "-"
+                    },
+                    {
+                      "name": "returned",
+                      "v": 0
+                    }
+                  ]
+                },
+                "a": {
+                  "cells": [
+                    -4,
+                    -2,
+                    -7
+                  ]
+                },
+                "calls": {
+                  "items": []
+                },
+                "out": {
+                  "lines": [
+                    "max = 0"
+                  ]
+                }
+              }
+            }
+          ],
+          "check": {
+            "code": "7/0"
+          }
+        }
+      }
+    },
+    {
+      "kind": "note",
+      "heading": "Try it yourself (hands-on)",
+      "body": {
+        "$file": "s09-handson.md"
+      }
+    },
+    {
+      "kind": "note",
+      "heading": "C++ and Java: what is different",
+      "body": {
+        "$file": "s10-cpp-java.md"
+      }
+    },
+    {
+      "kind": "misconception",
+      "heading": "Common mistakes and misconceptions",
+      "body": {
+        "$file": "s11-mistakes.md"
+      }
+    },
+    {
+      "kind": "interview",
+      "heading": "How it shows up in interviews and contests",
+      "body": {
+        "$file": "s12-interview.md"
+      },
+      "qa": [
+        {
+          "q": "Your C++ solution passes the samples on your machine but gets Runtime Error or Wrong Answer on the judge. What do you do first?",
+          "a": "Rebuild it with `-Wall -Wextra -fsanitize=address,undefined -D_GLIBCXX_DEBUG` and run the samples plus edge cases such as n = 1 and the largest values. The usual causes, a bad index, an unset variable or signed overflow, are undefined behaviour: they can work on 1 machine and fail on another. Compare outputs with `diff`, not by eye."
+        },
+        {
+          "q": "Why does the judge not build with `-fsanitize=address`?",
+          "a": "It makes the program about 2 times slower or more and uses much more memory, so the limits would measure the checker, not your code. The judge measures the `-O2` build; the sanitizer is a local tool."
+        },
+        {
+          "q": "What is the difference between step over, step into and step out?",
+          "a": "Step over runs the current line, function calls included, and stops at the next line. Step into enters the function called on this line and stops at its 1st line. Step out finishes the current function and stops in the caller."
+        },
+        {
+          "q": "A Java `assert` with a false condition did nothing. Why, and what follows for the judge?",
+          "a": "Assertions are off unless you run `java -ea`, and the judge does not. So use `assert` as a local guard, and never put needed work inside it, such as `assert list.remove(x);`: without `-ea` it never happens."
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "heading": "Summary and revision card",
+      "body": {
+        "$file": "s13-summary.md"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "Which command runs `./a` with the contents of `in.txt` as its input?",
+      "options": [
+        "`./a < in.txt`",
+        "`./a > in.txt`",
+        "`./a in.txt`",
+        "`./a | in.txt`"
+      ],
+      "correct": 0,
+      "explanation": "`<` connects the file to stdin. `>` sends the output into `in.txt` and empties it first, destroying your input. `./a in.txt` passes the name as an argument, while `cin` still waits for the keyboard. `|` pipes the output into a command called `in.txt`, which does not exist."
+    },
+    {
+      "stem": "Java: `int x = -1; assert x > 0 : \"bad\";` is run with `java Main`. What happens?",
+      "options": [
+        "It throws AssertionError with the message bad",
+        "Nothing: the assert line is skipped",
+        "It does not compile",
+        "It prints bad and goes on"
+      ],
+      "correct": 1,
+      "explanation": "Without `-ea` every `assert` is skipped, so nothing happens. AssertionError with \"bad\" comes only with `java -ea Main`. The line is valid Java, so it compiles. An assert never prints its message and goes on: it either throws or does nothing."
+    },
+    {
+      "stem": "C++: `vector<int> v(5); cout << v[5];` Which build stops with \"attempt to subscript container with out-of-bounds index 5\"?",
+      "options": [
+        "`-D_GLIBCXX_DEBUG`",
+        "`-Wall -Wextra`",
+        "`-O2`",
+        "`-fsanitize=undefined`"
+      ],
+      "correct": 0,
+      "explanation": "The debug library checks every `v[i]` and prints exactly that message. `-Wall -Wextra` works at compile time and does not know the index at run time. `-O2` only optimises and adds no checks. The undefined-behaviour sanitizer does not check `vector` indexes; AddressSanitizer would catch the read, with a different message."
+    },
+    {
+      "stem": "The debugger is stopped on `int s = sumOf(v);` and you want to see what happens inside `sumOf`. Which move?",
+      "options": [
+        "Step into",
+        "Step over",
+        "Step out",
+        "Continue"
+      ],
+      "correct": 0,
+      "explanation": "Step into enters `sumOf` and stops at its 1st line. Step over runs the whole call and stops after it, so you see only the result. Step out finishes the current function, here `main`. Continue runs to the next breakpoint, maybe past the whole call."
+    },
+    {
+      "stem": "You wrote a Java solution in IntelliJ as `package practice; public class Solution { ... }` and paste it unchanged into Parikshaa. What happens?",
+      "options": [
+        "It fails to compile: the judge saves the code as Main.java, so the class must be Main, with no package line",
+        "It runs, because the judge finds the class with main",
+        "It runs, but slower",
+        "It runs only if you also add -ea"
+      ],
+      "correct": 0,
+      "explanation": "The judge saves your code as `Main.java`; a public class `Solution` cannot live in that file, and a `package` line does not belong there either. The judge does not search for the class that has `main`. Speed has nothing to do with it, and `-ea` only switches on asserts."
+    },
+    {
+      "stem": "Your solution is clean under the sanitizer build. To check locally that it fits the time limit, which build do you time?",
+      "options": [
+        "The plain `-O2` build, as the judge runs it",
+        "The sanitizer build, because it is stricter",
+        "A `-O0` build, to be safe",
+        "Any build: the time is the same"
+      ],
+      "correct": 0,
+      "explanation": "The judge times the `-O2` build, so that is the one to measure. The sanitizer build can be several times slower, so it would warn about a limit you meet. `-O0` turns off optimisation and is also much slower than the judge's build. The time differs a lot between builds."
+    }
+  ],
+  "hands_on": [
+    {
+      "id": "range-sum-off-by-one-cpp",
+      "title": "Fix the off-by-one in prefix-sum range queries (C++)",
+      "task": {
+        "$file": "s09-handson-task.md"
+      },
+      "lang": "cpp",
+      "starter": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, q;\n    cin >> n >> q;\n    vector<long long> pre(n + 1, 0);  // pre[i] = a[1] + ... + a[i]\n    for (int i = 1; i <= n; i++) {\n        long long x;\n        cin >> x;\n        pre[i] = pre[i - 1] + x;\n    }\n    while (q--) {\n        int l, r;\n        cin >> l >> r;\n        cout << pre[r] - pre[l] << \"\\n\";\n    }\n}\n",
+      "solution": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, q;\n    cin >> n >> q;\n    vector<long long> pre(n + 1, 0);  // pre[i] = a[1] + ... + a[i]\n    for (int i = 1; i <= n; i++) {\n        long long x;\n        cin >> x;\n        pre[i] = pre[i - 1] + x;\n    }\n    while (q--) {\n        int l, r;\n        cin >> l >> r;\n        cout << pre[r] - pre[l - 1] << \"\\n\";\n    }\n}\n",
+      "tests": [
+        {
+          "id": "visible-1",
+          "input": "5 4\n4 -2 7 1 5\n1 3\n2 2\n1 5\n4 5\n",
+          "expected": "9\n-2\n15\n6\n",
+          "hidden": false
+        },
+        {
+          "id": "visible-2",
+          "input": "1 2\n10\n1 1\n1 1\n",
+          "expected": "10\n10\n",
+          "hidden": false
+        },
+        {
+          "id": "hidden-1",
+          "input": "6 3\n1000000000 1000000000 1000000000 1000000000 1000000000 1000000000\n1 6\n3 4\n6 6\n",
+          "expected": "6000000000\n2000000000\n1000000000\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-2",
+          "input": "5 6\n-1000000000 0 999999999 -5 3\n1 1\n1 2\n2 4\n3 5\n5 5\n1 5\n",
+          "expected": "-1000000000\n-1000000000\n999999994\n999999997\n3\n-3\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-3",
+          "input": "300 303\n-304574436 -676053861 -152123001 397871144 -896305688 -844444263 763673106 150797845 -797857272 -214689028 251527726 -875448262 953574602 89709946 -538939162 -919478676 -815429715 -68752979 -101982131 -849986617 -483180142 -805195284 183364967 -88351981 -873061157 775651415 214302567 -734137327 -520597972 354258844 347402586 251976312 -867152264 239319143 257440634 -148135158 -893507762 -525230392 -899964456 195428767 843546981 -714009258 -378068789 -99905759 -690214574 161114102 -747043104 226027820 -337540324 203143340 752618007 464589642 -611893051 -778689551 248976840 226652084 372056227 -596550046 -200282367 -790769431 176272276 529246225 -865161701 211971681 -872007462 329312984 -557707025 66042002 461147818 141860529 -81752513 669086092 -325374089 -127608 257484520 983075267 -26793960 -223507796 -356255274 -466507973 705916947 -613953843 501079114 674671376 -475806723 -824217697 233565527 -355219926 127850896 63254275 879343459 -262391578 566471824 -36135907 -381658364 307729534 -842802329 -746455672 99367390 -102088076 -645746582 625947775 -265440745 -673615702 50040257 -94409676 -915803061 434982632 -833311293 641903439 198458557 230563833 694566831 880074283 757400421 -326232346 -269592799 493135431 -247997635 276399590 66600997 245315469 711312494 -20306507 -852332696 803817087 -799004133 -420309824 18118420 496886434 426256013 -860413607 -869713403 570152711 506442651 -335123227 389698624 241130073 462945689 765070034 -42993736 -388835753 538946473 -171519193 904904516 435920783 -254811874 -951546493 -8516919 -236646636 -639118861 311939740 -748538692 60197637 -873396352 -531402371 649767776 -382744628 -722243993 585623283 -468251199 -145521240 -160441906 968847849 871364440 66240030 -826952973 -642731123 -35377407 -137475525 179913224 -403345009 897052332 -705953345 759390060 -75461800 855392516 181587503 -402095322 516975389 -108157530 -229544800 466136594 898789634 -183008540 -504464897 -675899810 -821791723 -621575304 -675089186 -501876421 414153796 -498914571 -974094769 41449535 784759831 265133103 -608421657 -435755934 -394558370 -991209044 -687162329 -100319241 148025344 -207033994 309562235 216208520 -315786630 -730509037 482823830 845122137 107009419 326270330 406529761 452128621 588675648 -884051150 -19365074 931732423 870414234 674971720 878002761 461523903 713419473 201026916 -157372719 -145151983 -143199486 -153633706 -777655786 34062382 362126469 -140055997 -866323820 -590669122 -855372098 -551684475 -53761000 -651456558 -763930756 -269740342 290051972 -887094738 -780141488 -999499036 217158539 -675161025 152379865 -782106930 -219153641 317990736 -945237251 -848998450 877614491 -553425010 318703118 -192053595 -680990258 362384195 -458280593 -253986632 293384711 -217964972 18232521 -736198315 -752280223 823078163 48118162 704747 31640628 39027013 -330302241 -815564081 -690510035 -780553767 609912490 -264195137 589892146 -431438899 27832785 779953373 486180603 -653313225 108819937 -950402311 -559304133 134424124 -223142502 -685173451 481908850 166453893 963113121 -941926698 628099605 134106386 -359857277 380653905 853976393 -804556335 495071203\n134 266\n188 209\n183 281\n115 251\n278 294\n169 226\n100 161\n206 300\n117 168\n266 297\n183 276\n15 29\n144 264\n133 182\n177 234\n179 225\n42 154\n53 111\n241 253\n173 225\n248 287\n1 246\n177 279\n44 105\n199 299\n103 225\n92 203\n171 193\n203 262\n206 216\n82 125\n66 73\n78 229\n239 290\n75 231\n243 285\n180 199\n281 298\n68 73\n8 60\n270 293\n72 183\n100 154\n15 143\n109 183\n257 272\n167 233\n279 292\n68 83\n182 296\n235 288\n257 265\n273 277\n269 270\n226 249\n3 79\n89 125\n243 282\n62 204\n32 198\n266 299\n285 300\n55 281\n287 287\n128 176\n142 152\n51 180\n232 235\n33 259\n167 296\n263 275\n142 257\n261 295\n245 277\n127 260\n133 276\n104 218\n71 177\n63 163\n227 267\n38 161\n220 229\n109 280\n156 187\n80 263\n188 206\n130 165\n240 254\n49 150\n250 260\n115 156\n221 286\n207 250\n216 241\n183 223\n48 232\n188 190\n174 244\n235 291\n10 206\n170 245\n263 267\n58 293\n118 144\n44 179\n140 150\n93 162\n67 276\n217 250\n208 227\n275 291\n293 300\n168 190\n143 157\n94 202\n38 175\n9 54\n134 155\n114 131\n136 167\n233 234\n174 244\n214 248\n67 78\n270 292\n123 151\n83 150\n26 118\n104 183\n157 292\n106 180\n229 293\n92 161\n178 280\n10 138\n19 26\n10 268\n283 289\n264 294\n126 240\n55 223\n222 285\n280 292\n260 279\n111 169\n176 201\n72 175\n178 184\n67 70\n37 167\n221 241\n29 72\n196 260\n145 298\n125 200\n24 259\n95 135\n138 252\n2 136\n187 229\n281 291\n126 134\n159 214\n183 206\n1 172\n196 206\n244 261\n258 299\n103 166\n259 259\n47 114\n46 82\n205 280\n22 223\n12 165\n156 215\n44 123\n200 297\n167 293\n77 149\n75 86\n263 290\n259 267\n269 270\n300 300\n44 59\n22 90\n185 198\n193 299\n232 238\n10 282\n126 251\n136 136\n234 242\n258 292\n48 216\n270 272\n243 259\n39 174\n121 173\n119 285\n236 299\n196 205\n246 289\n148 159\n102 121\n76 160\n131 297\n156 190\n7 253\n32 280\n138 163\n112 284\n251 269\n265 283\n238 267\n239 288\n61 289\n282 288\n160 181\n243 244\n149 266\n40 299\n231 265\n199 225\n108 127\n298 298\n73 264\n269 285\n185 201\n261 278\n58 238\n187 216\n255 286\n202 205\n82 82\n252 295\n231 282\n155 191\n214 258\n193 233\n62 277\n170 170\n167 253\n204 219\n101 283\n7 155\n130 225\n34 235\n200 275\n40 224\n220 255\n25 168\n53 66\n147 185\n128 196\n224 289\n162 210\n192 292\n220 223\n205 275\n282 288\n42 67\n211 268\n71 235\n147 271\n26 91\n88 208\n213 256\n145 221\n131 298\n134 237\n123 200\n248 283\n202 217\n86 250\n83 102\n107 235\n255 290\n113 228\n171 286\n219 236\n281 287\n125 148\n90 177\n285 287\n164 225\n189 222\n292 295\n11 222\n197 249\n269 282\n193 227\n174 270\n32 287\n143 290\n185 201\n258 291\n111 134\n139 202\n1 300\n1 1\n300 300\n",
+          "expected": "-11114753493\n-6384805846\n-12567913572\n-7716317824\n-78022782\n1788509654\n-477488059\n-7050053531\n-1003973529\n-2004044049\n-13269957840\n-5625774194\n-12333708494\n221042023\n-520064803\n430159824\n-2353716471\n-4038669474\n-5429551789\n2342167090\n-6095985891\n-18527752654\n-12561541974\n-3537700922\n-10213138302\n1721086274\n-6153377101\n-1237787210\n-4813897868\n2688034834\n-25483753\n702615798\n-425821243\n-11042206426\n44351180\n-8795843630\n-3451197260\n744570593\n931009839\n-10202563594\n-2906667517\n1544041380\n1265159425\n-7526371438\n2998487076\n-2005486689\n-644682549\n-354087835\n1691419233\n-14067471450\n-12890428520\n-1865472938\n-1940910530\n32345375\n-9188231838\n-10417080330\n834398419\n-7300948031\n-5214836635\n-7413651172\n-1954623991\n-286555227\n-12690700665\n134424124\n-932578297\n-459284217\n41540284\n-1234922470\n-14569328515\n-14014710460\n-3362572400\n-11246376746\n-2921373364\n-7086131813\n-11474120683\n-13048915817\n-2744564411\n1037387033\n-1818057410\n-11878040124\n-4482583055\n3200001113\n-10815516463\n556007212\n-10634945268\n-5554718699\n394314643\n-5315868054\n903903267\n-2021446258\n-365761770\n-11859970015\n-3201237674\n-1307468143\n-261464302\n-532373952\n-2118456213\n-5655888493\n-12927239228\n-14491540285\n-6119242507\n-865132826\n-15210747608\n2003678476\n-1759853604\n589971202\n-1656492823\n-12162462243\n-5579710273\n5687414583\n-1162145224\n385567182\n-1466734069\n-1513820466\n-6357138106\n-3797573648\n-9613444746\n536301195\n2239540699\n-636009099\n-1006379817\n-5655888493\n-3131115672\n1363433237\n-1964740819\n420409140\n1809324800\n-3847440799\n1799681526\n-12212492064\n2294822707\n-14447533263\n-1773363161\n-13389101705\n-8656829161\n-2242740930\n-20272687161\n-2828091561\n-2876912857\n-4914704155\n-384251395\n-11975637602\n77351064\n-3277284314\n1395480643\n-4277541777\n339208830\n1323691468\n111343324\n-4602554617\n-2794874224\n-4446692023\n-6920510347\n-14048455272\n-4990968972\n-14841885228\n-631762201\n-9422065240\n-11342099848\n-623828598\n-913594842\n-634210302\n-3396663934\n-5553165718\n-12986575996\n-1916980056\n-5142802965\n-3628043334\n1244887997\n362384195\n-1671669146\n-1265322715\n-7692172986\n-5626764431\n-8864669485\n-3208914536\n-594333755\n-9826802426\n-14417059174\n1064869537\n135183958\n-3910617750\n-921631145\n32345375\n495071203\n-1406940714\n-5894985790\n-4559640613\n-11203226830\n-2695740043\n-21020107536\n-8550020243\n-335123227\n-4312886199\n-3518539313\n-3379224329\n-259634600\n-5317630478\n-4031733316\n-755150501\n-13511244443\n-11482961006\n-2226542291\n-7462304330\n-4072249792\n1723670789\n-478618293\n-13670388316\n-1562449001\n-19052409245\n-17566803732\n-1770083842\n-10100926478\n-2579204455\n-2018015813\n-8050482502\n-10838941825\n-14292694930\n-1656737507\n1770622247\n-1667236226\n-13785134771\n-15041535531\n-10729197103\n3847696472\n3085753655\n853976393\n-10308211687\n-2242315974\n-6381163961\n-2387564822\n-4356181498\n-3852145910\n-4782898835\n-846490220\n-613953843\n-5041656717\n-11357701376\n-2937721774\n-5838772462\n1736727118\n-13093295653\n-137475525\n-10407432167\n2657342383\n-11686740814\n-9376215119\n936752950\n-5528652516\n-10249400011\n-1181727673\n-6760081956\n-5948018117\n-2620865292\n-1604066531\n-2969846372\n-14648360228\n-4476723672\n-10679569013\n2884912618\n-8224176371\n-1656737507\n-4337861214\n-5433883559\n-928739408\n-14048924425\n-3432398876\n-5287172922\n-4639458279\n-3046149886\n-12816411923\n-2241192828\n-4299962985\n-4829523508\n957493464\n-8979484656\n-593241684\n126638372\n-5074881814\n2501993845\n-12670179483\n1297845564\n-653641632\n613685569\n634174696\n-1375282320\n2382650596\n97250537\n783392414\n-9446673744\n-5683823920\n-747420375\n2555083242\n-10509834548\n-18220445364\n-15505647320\n-6381163961\n-4481652434\n2203155621\n-5984945468\n-24210172477\n-304574436\n495071203\n",
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "range-sum-off-by-one-java",
+      "title": "Fix the off-by-one in prefix-sum range queries (Java)",
+      "task": {
+        "$file": "s09-handson-task.md"
+      },
+      "lang": "java",
+      "starter": "import java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        StreamTokenizer in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));\n        PrintWriter out = new PrintWriter(new BufferedWriter(new OutputStreamWriter(System.out)));\n        in.nextToken(); int n = (int) in.nval;\n        in.nextToken(); int q = (int) in.nval;\n        long[] pre = new long[n + 1];  // pre[i] = a[1] + ... + a[i]\n        for (int i = 1; i <= n; i++) {\n            in.nextToken();\n            pre[i] = pre[i - 1] + (long) in.nval;\n        }\n        while (q-- > 0) {\n            in.nextToken(); int l = (int) in.nval;\n            in.nextToken(); int r = (int) in.nval;\n            out.println(pre[r] - pre[l]);\n        }\n        out.flush();\n    }\n}\n",
+      "solution": "import java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        StreamTokenizer in = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));\n        PrintWriter out = new PrintWriter(new BufferedWriter(new OutputStreamWriter(System.out)));\n        in.nextToken(); int n = (int) in.nval;\n        in.nextToken(); int q = (int) in.nval;\n        long[] pre = new long[n + 1];  // pre[i] = a[1] + ... + a[i]\n        for (int i = 1; i <= n; i++) {\n            in.nextToken();\n            pre[i] = pre[i - 1] + (long) in.nval;\n        }\n        while (q-- > 0) {\n            in.nextToken(); int l = (int) in.nval;\n            in.nextToken(); int r = (int) in.nval;\n            out.println(pre[r] - pre[l - 1]);\n        }\n        out.flush();\n    }\n}\n",
+      "tests": [
+        {
+          "id": "visible-1",
+          "input": "5 4\n4 -2 7 1 5\n1 3\n2 2\n1 5\n4 5\n",
+          "expected": "9\n-2\n15\n6\n",
+          "hidden": false
+        },
+        {
+          "id": "visible-2",
+          "input": "1 2\n10\n1 1\n1 1\n",
+          "expected": "10\n10\n",
+          "hidden": false
+        },
+        {
+          "id": "hidden-1",
+          "input": "6 3\n1000000000 1000000000 1000000000 1000000000 1000000000 1000000000\n1 6\n3 4\n6 6\n",
+          "expected": "6000000000\n2000000000\n1000000000\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-2",
+          "input": "5 6\n-1000000000 0 999999999 -5 3\n1 1\n1 2\n2 4\n3 5\n5 5\n1 5\n",
+          "expected": "-1000000000\n-1000000000\n999999994\n999999997\n3\n-3\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-3",
+          "input": "300 303\n-304574436 -676053861 -152123001 397871144 -896305688 -844444263 763673106 150797845 -797857272 -214689028 251527726 -875448262 953574602 89709946 -538939162 -919478676 -815429715 -68752979 -101982131 -849986617 -483180142 -805195284 183364967 -88351981 -873061157 775651415 214302567 -734137327 -520597972 354258844 347402586 251976312 -867152264 239319143 257440634 -148135158 -893507762 -525230392 -899964456 195428767 843546981 -714009258 -378068789 -99905759 -690214574 161114102 -747043104 226027820 -337540324 203143340 752618007 464589642 -611893051 -778689551 248976840 226652084 372056227 -596550046 -200282367 -790769431 176272276 529246225 -865161701 211971681 -872007462 329312984 -557707025 66042002 461147818 141860529 -81752513 669086092 -325374089 -127608 257484520 983075267 -26793960 -223507796 -356255274 -466507973 705916947 -613953843 501079114 674671376 -475806723 -824217697 233565527 -355219926 127850896 63254275 879343459 -262391578 566471824 -36135907 -381658364 307729534 -842802329 -746455672 99367390 -102088076 -645746582 625947775 -265440745 -673615702 50040257 -94409676 -915803061 434982632 -833311293 641903439 198458557 230563833 694566831 880074283 757400421 -326232346 -269592799 493135431 -247997635 276399590 66600997 245315469 711312494 -20306507 -852332696 803817087 -799004133 -420309824 18118420 496886434 426256013 -860413607 -869713403 570152711 506442651 -335123227 389698624 241130073 462945689 765070034 -42993736 -388835753 538946473 -171519193 904904516 435920783 -254811874 -951546493 -8516919 -236646636 -639118861 311939740 -748538692 60197637 -873396352 -531402371 649767776 -382744628 -722243993 585623283 -468251199 -145521240 -160441906 968847849 871364440 66240030 -826952973 -642731123 -35377407 -137475525 179913224 -403345009 897052332 -705953345 759390060 -75461800 855392516 181587503 -402095322 516975389 -108157530 -229544800 466136594 898789634 -183008540 -504464897 -675899810 -821791723 -621575304 -675089186 -501876421 414153796 -498914571 -974094769 41449535 784759831 265133103 -608421657 -435755934 -394558370 -991209044 -687162329 -100319241 148025344 -207033994 309562235 216208520 -315786630 -730509037 482823830 845122137 107009419 326270330 406529761 452128621 588675648 -884051150 -19365074 931732423 870414234 674971720 878002761 461523903 713419473 201026916 -157372719 -145151983 -143199486 -153633706 -777655786 34062382 362126469 -140055997 -866323820 -590669122 -855372098 -551684475 -53761000 -651456558 -763930756 -269740342 290051972 -887094738 -780141488 -999499036 217158539 -675161025 152379865 -782106930 -219153641 317990736 -945237251 -848998450 877614491 -553425010 318703118 -192053595 -680990258 362384195 -458280593 -253986632 293384711 -217964972 18232521 -736198315 -752280223 823078163 48118162 704747 31640628 39027013 -330302241 -815564081 -690510035 -780553767 609912490 -264195137 589892146 -431438899 27832785 779953373 486180603 -653313225 108819937 -950402311 -559304133 134424124 -223142502 -685173451 481908850 166453893 963113121 -941926698 628099605 134106386 -359857277 380653905 853976393 -804556335 495071203\n134 266\n188 209\n183 281\n115 251\n278 294\n169 226\n100 161\n206 300\n117 168\n266 297\n183 276\n15 29\n144 264\n133 182\n177 234\n179 225\n42 154\n53 111\n241 253\n173 225\n248 287\n1 246\n177 279\n44 105\n199 299\n103 225\n92 203\n171 193\n203 262\n206 216\n82 125\n66 73\n78 229\n239 290\n75 231\n243 285\n180 199\n281 298\n68 73\n8 60\n270 293\n72 183\n100 154\n15 143\n109 183\n257 272\n167 233\n279 292\n68 83\n182 296\n235 288\n257 265\n273 277\n269 270\n226 249\n3 79\n89 125\n243 282\n62 204\n32 198\n266 299\n285 300\n55 281\n287 287\n128 176\n142 152\n51 180\n232 235\n33 259\n167 296\n263 275\n142 257\n261 295\n245 277\n127 260\n133 276\n104 218\n71 177\n63 163\n227 267\n38 161\n220 229\n109 280\n156 187\n80 263\n188 206\n130 165\n240 254\n49 150\n250 260\n115 156\n221 286\n207 250\n216 241\n183 223\n48 232\n188 190\n174 244\n235 291\n10 206\n170 245\n263 267\n58 293\n118 144\n44 179\n140 150\n93 162\n67 276\n217 250\n208 227\n275 291\n293 300\n168 190\n143 157\n94 202\n38 175\n9 54\n134 155\n114 131\n136 167\n233 234\n174 244\n214 248\n67 78\n270 292\n123 151\n83 150\n26 118\n104 183\n157 292\n106 180\n229 293\n92 161\n178 280\n10 138\n19 26\n10 268\n283 289\n264 294\n126 240\n55 223\n222 285\n280 292\n260 279\n111 169\n176 201\n72 175\n178 184\n67 70\n37 167\n221 241\n29 72\n196 260\n145 298\n125 200\n24 259\n95 135\n138 252\n2 136\n187 229\n281 291\n126 134\n159 214\n183 206\n1 172\n196 206\n244 261\n258 299\n103 166\n259 259\n47 114\n46 82\n205 280\n22 223\n12 165\n156 215\n44 123\n200 297\n167 293\n77 149\n75 86\n263 290\n259 267\n269 270\n300 300\n44 59\n22 90\n185 198\n193 299\n232 238\n10 282\n126 251\n136 136\n234 242\n258 292\n48 216\n270 272\n243 259\n39 174\n121 173\n119 285\n236 299\n196 205\n246 289\n148 159\n102 121\n76 160\n131 297\n156 190\n7 253\n32 280\n138 163\n112 284\n251 269\n265 283\n238 267\n239 288\n61 289\n282 288\n160 181\n243 244\n149 266\n40 299\n231 265\n199 225\n108 127\n298 298\n73 264\n269 285\n185 201\n261 278\n58 238\n187 216\n255 286\n202 205\n82 82\n252 295\n231 282\n155 191\n214 258\n193 233\n62 277\n170 170\n167 253\n204 219\n101 283\n7 155\n130 225\n34 235\n200 275\n40 224\n220 255\n25 168\n53 66\n147 185\n128 196\n224 289\n162 210\n192 292\n220 223\n205 275\n282 288\n42 67\n211 268\n71 235\n147 271\n26 91\n88 208\n213 256\n145 221\n131 298\n134 237\n123 200\n248 283\n202 217\n86 250\n83 102\n107 235\n255 290\n113 228\n171 286\n219 236\n281 287\n125 148\n90 177\n285 287\n164 225\n189 222\n292 295\n11 222\n197 249\n269 282\n193 227\n174 270\n32 287\n143 290\n185 201\n258 291\n111 134\n139 202\n1 300\n1 1\n300 300\n",
+          "expected": "-11114753493\n-6384805846\n-12567913572\n-7716317824\n-78022782\n1788509654\n-477488059\n-7050053531\n-1003973529\n-2004044049\n-13269957840\n-5625774194\n-12333708494\n221042023\n-520064803\n430159824\n-2353716471\n-4038669474\n-5429551789\n2342167090\n-6095985891\n-18527752654\n-12561541974\n-3537700922\n-10213138302\n1721086274\n-6153377101\n-1237787210\n-4813897868\n2688034834\n-25483753\n702615798\n-425821243\n-11042206426\n44351180\n-8795843630\n-3451197260\n744570593\n931009839\n-10202563594\n-2906667517\n1544041380\n1265159425\n-7526371438\n2998487076\n-2005486689\n-644682549\n-354087835\n1691419233\n-14067471450\n-12890428520\n-1865472938\n-1940910530\n32345375\n-9188231838\n-10417080330\n834398419\n-7300948031\n-5214836635\n-7413651172\n-1954623991\n-286555227\n-12690700665\n134424124\n-932578297\n-459284217\n41540284\n-1234922470\n-14569328515\n-14014710460\n-3362572400\n-11246376746\n-2921373364\n-7086131813\n-11474120683\n-13048915817\n-2744564411\n1037387033\n-1818057410\n-11878040124\n-4482583055\n3200001113\n-10815516463\n556007212\n-10634945268\n-5554718699\n394314643\n-5315868054\n903903267\n-2021446258\n-365761770\n-11859970015\n-3201237674\n-1307468143\n-261464302\n-532373952\n-2118456213\n-5655888493\n-12927239228\n-14491540285\n-6119242507\n-865132826\n-15210747608\n2003678476\n-1759853604\n589971202\n-1656492823\n-12162462243\n-5579710273\n5687414583\n-1162145224\n385567182\n-1466734069\n-1513820466\n-6357138106\n-3797573648\n-9613444746\n536301195\n2239540699\n-636009099\n-1006379817\n-5655888493\n-3131115672\n1363433237\n-1964740819\n420409140\n1809324800\n-3847440799\n1799681526\n-12212492064\n2294822707\n-14447533263\n-1773363161\n-13389101705\n-8656829161\n-2242740930\n-20272687161\n-2828091561\n-2876912857\n-4914704155\n-384251395\n-11975637602\n77351064\n-3277284314\n1395480643\n-4277541777\n339208830\n1323691468\n111343324\n-4602554617\n-2794874224\n-4446692023\n-6920510347\n-14048455272\n-4990968972\n-14841885228\n-631762201\n-9422065240\n-11342099848\n-623828598\n-913594842\n-634210302\n-3396663934\n-5553165718\n-12986575996\n-1916980056\n-5142802965\n-3628043334\n1244887997\n362384195\n-1671669146\n-1265322715\n-7692172986\n-5626764431\n-8864669485\n-3208914536\n-594333755\n-9826802426\n-14417059174\n1064869537\n135183958\n-3910617750\n-921631145\n32345375\n495071203\n-1406940714\n-5894985790\n-4559640613\n-11203226830\n-2695740043\n-21020107536\n-8550020243\n-335123227\n-4312886199\n-3518539313\n-3379224329\n-259634600\n-5317630478\n-4031733316\n-755150501\n-13511244443\n-11482961006\n-2226542291\n-7462304330\n-4072249792\n1723670789\n-478618293\n-13670388316\n-1562449001\n-19052409245\n-17566803732\n-1770083842\n-10100926478\n-2579204455\n-2018015813\n-8050482502\n-10838941825\n-14292694930\n-1656737507\n1770622247\n-1667236226\n-13785134771\n-15041535531\n-10729197103\n3847696472\n3085753655\n853976393\n-10308211687\n-2242315974\n-6381163961\n-2387564822\n-4356181498\n-3852145910\n-4782898835\n-846490220\n-613953843\n-5041656717\n-11357701376\n-2937721774\n-5838772462\n1736727118\n-13093295653\n-137475525\n-10407432167\n2657342383\n-11686740814\n-9376215119\n936752950\n-5528652516\n-10249400011\n-1181727673\n-6760081956\n-5948018117\n-2620865292\n-1604066531\n-2969846372\n-14648360228\n-4476723672\n-10679569013\n2884912618\n-8224176371\n-1656737507\n-4337861214\n-5433883559\n-928739408\n-14048924425\n-3432398876\n-5287172922\n-4639458279\n-3046149886\n-12816411923\n-2241192828\n-4299962985\n-4829523508\n957493464\n-8979484656\n-593241684\n126638372\n-5074881814\n2501993845\n-12670179483\n1297845564\n-653641632\n613685569\n634174696\n-1375282320\n2382650596\n97250537\n783392414\n-9446673744\n-5683823920\n-747420375\n2555083242\n-10509834548\n-18220445364\n-15505647320\n-6381163961\n-4481652434\n2203155621\n-5984945468\n-24210172477\n-304574436\n495071203\n",
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "revision_card": {
+    "front": "Local setup and debugging: how to install and run, the debugger moves, the bug-catching flags, and how to submit back?",
+    "back": "Install: Linux apt install build-essential gdb default-jdk; macOS xcode-select --install (g++ is Clang; brew install gcc for real GCC); Windows WSL or MSYS2. Run: g++ -std=c++17 -O2 -Wall -Wextra a.cpp -o a, ./a < in.txt > out.txt, diff out.txt expected.txt; javac Main.java, java Main < in.txt. PowerShell has no <. Debugger: compile with -g -O0; breakpoint, step over, step into, step out, continue, watch, call stack, conditional breakpoint. Flags: -Wall -Wextra always; -fsanitize=address,undefined -D_GLIBCXX_DEBUG only locally, slow, the judge uses -O2; time the -O2 build. Java: assert runs only with java -ea, the judge has no -ea. A right answer under undefined behaviour proves nothing. Submit: whole file, stdin and stdout, no prompts or debug prints, Java class Main with no package."
+  },
+  "next": [
+    "fast-io-and-template"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Apne computer par setup aur debugger: breakpoint, step, sanitizers",
+      "outcomes": [
+        "Windows (MSYS2 ya WSL), Mac ya Linux par g++ aur JDK install karke terminal se program chala sakta hai",
+        "VS Code ya IntelliJ me file bana kar `< in.txt` se input de sakta hai",
+        "debugger me breakpoint laga sakta hai, step kar sakta hai aur variables watch kar sakta hai",
+        "`-Wall -Wextra -fsanitize=address,undefined -D_GLIBCXX_DEBUG` aur `java -ea` se chhupi galti pakad sakta hai",
+        "bahar likha code wapas Parikshaa me la kar submit kar sakta hai"
+      ],
+      "sections": [
+        {
+          "heading": "Kyun zaroori hai",
+          "body": {
+            "$file": "s01-why.hg.md"
+          }
+        },
+        {
+          "heading": "Install: g++ aur JDK (Windows MSYS2/WSL, Mac, Linux)",
+          "body": {
+            "$file": "s02-install.hg.md"
+          }
+        },
+        {
+          "heading": "Editor: VS Code ya IntelliJ",
+          "body": {
+            "$file": "s03-editor.hg.md"
+          }
+        },
+        {
+          "heading": "Terminal se chalana: compile, run, `< in.txt`",
+          "body": {
+            "$file": "s04-terminal.hg.md"
+          },
+          "code": [
+            {
+              "caption": "stdin se numbers padho, unka sum aur maximum chhapo; < in.txt ke saath chalao (C++)"
+            },
+            {
+              "caption": "stdin se numbers padho, unka sum aur maximum chhapo; < in.txt ke saath chalao (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Debugger: breakpoint, step, watch",
+          "body": {
+            "$file": "s05-debugger.hg.md"
+          }
+        },
+        {
+          "heading": "Galti pakadne wale flags: warnings, sanitizers, debug STL, `java -ea`",
+          "body": {
+            "$file": "s06-flags.hg.md"
+          }
+        },
+        {
+          "heading": "Hal kiye udaharan (C++ aur Java)",
+          "body": {
+            "$file": "s07-worked.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 1, theek: sum 0 se shuru (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 1, theek: sum 0 se shuru (Java)"
+            },
+            {
+              "caption": "Hal kiya udaharan 2, theek: loop aakhri pair par rukta hai (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 2, theek: loop aakhri pair par rukta hai (Java)"
+            },
+            {
+              "caption": "Hal kiya udaharan 3, theek: 64-bit hisaab, assert guard ke saath (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 3, theek: 64-bit hisaab, assert guard ke saath (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Dry run: kadam-kadam (visual)",
+          "body": {
+            "$file": "s08-dryrun.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Debugger ke neeche program: ye -2 nahi, max = 0 chhapta hai (C++)"
+            },
+            {
+              "caption": "Debugger ke neeche program: ye -2 nahi, max = 0 chhapta hai (Java)"
+            }
+          ],
+          "visual": {
+            "alt": "Ek function par debugger session jo -4, -2 aur -7 me sabse bada lautana chahiye. Breakpoint use 3 loop rounds me se har ek me rokta hai; watch dikhata hai ki best 0 hi rehta hai kyunki koi value 0 se upar nahi, call stack main ke upar maxOf dikhata hai, aur step out return value 0 dikhata hai. Program max = 0 chhapta hai.",
+            "data": {
+              "layers": [
+                {
+                  "id": "watch",
+                  "label": "Watch (- matlab scope me nahi)"
+                },
+                {
+                  "id": "a",
+                  "label": "array a"
+                },
+                {
+                  "id": "calls",
+                  "label": "call stack (upar wala chal raha hai)"
+                },
+                {
+                  "id": "out",
+                  "label": "chhapa hua"
+                }
+              ],
+              "frames": [
+                {
+                  "caption": "Line if (a[i] > best) par breakpoint laga hai, aur best aur a[i] Watch me hain. Debug dabao: program us line tak pahunchne tak chalta hai."
+                },
+                {
+                  "caption": "maxOf ke andar ruke, round 1. Call stack me maxOf main ke upar hai. Watch: i = 0, a[i] = -4, best = 0."
+                },
+                {
+                  "caption": "Step over line chalata hai. -4 > 0 false hai, to best 0 hi rehta hai. 1st ishaara: best pehle se ek asli value se bada hai."
+                },
+                {
+                  "caption": "Continue phir breakpoint tak chalata hai. Round 2: a[i] = -2, asli maximum."
+                },
+                {
+                  "caption": "-2 > 0 bhi false hai, to best 0 hi rehta hai. Sahi jawab saamne se nikal gaya aur rakha nahi gaya."
+                },
+                {
+                  "caption": "Round 3: a[i] = -7, aur -7 > 0 false hai. best ek baar bhi nahi badla."
+                },
+                {
+                  "caption": "Step out maxOf khatam karke main me rukta hai aur return value 0 dikhata hai: ek number jo array me hai hi nahi. Bug yahin dikhta hai: best 0 se shuru hua, har value se upar."
+                },
+                {
+                  "caption": "End tak Continue: program max = 0 chhapta hai. Fix: int best = a[0]; tab ye max = -2 chhapta hai."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "heading": "Khud karo (hands-on)",
+          "body": {
+            "$file": "s09-handson.hg.md"
+          }
+        },
+        {
+          "heading": "C++ aur Java: kya alag hai",
+          "body": {
+            "$file": "s10-cpp-java.hg.md"
+          }
+        },
+        {
+          "heading": "Aam galtiyan aur galat-fehmiyan",
+          "body": {
+            "$file": "s11-mistakes.hg.md"
+          }
+        },
+        {
+          "heading": "Interview aur contest me kaise aata hai",
+          "body": {
+            "$file": "s12-interview.hg.md"
+          },
+          "qa": [
+            {
+              "q": "Aapka C++ solution apni machine par samples pass karta hai par judge par Runtime Error ya Wrong Answer leta hai. Sabse pehle kya karoge?",
+              "a": "Use `-Wall -Wextra -fsanitize=address,undefined -D_GLIBCXX_DEBUG` ke saath dobara build karo aur samples ke saath n = 1 aur sabse badi values jaise edge cases chalao. Aam kaaran, galat index, bina set kiya variable ya signed overflow, undefined behaviour hain: wo 1 machine par chal kar doosri par fail ho sakte hain. Outputs `diff` se milao, aankh se nahi."
+            },
+            {
+              "q": "Judge `-fsanitize=address` se build kyun nahi karta?",
+              "a": "Ye program ko lagbhag 2 guna ya zyada dheema karta hai aur bahut zyada memory leta hai, to limits aapke code ki jagah checker ko naapengi. Judge `-O2` build naapta hai; sanitizer local auzaar hai."
+            },
+            {
+              "q": "Step over, step into aur step out me kya fark hai?",
+              "a": "Step over current line chalata hai, function calls samet, aur agli line par rukta hai. Step into is line par bulaye function me jaata hai aur uski 1st line par rukta hai. Step out current function khatam karke caller me rukta hai."
+            },
+            {
+              "q": "False condition wale Java `assert` ne kuch nahi kiya. Kyun, aur judge ke liye iska kya matlab hai?",
+              "a": "Assertions tab tak band hain jab tak `java -ea` na chalao, aur judge nahi chalata. To `assert` ko local guard ki tarah lo, aur zaroori kaam kabhi uske andar mat rakho, jaise `assert list.remove(x);`: `-ea` ke bina wo kabhi hota hi nahi."
+            }
+          ]
+        },
+        {
+          "heading": "Saar aur revision card",
+          "body": {
+            "$file": "s13-summary.hg.md"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "stem": "Kaunsa command `./a` ko `in.txt` ki content input ki tarah de kar chalata hai?",
+          "options": [
+            "`./a < in.txt`",
+            "`./a > in.txt`",
+            "`./a in.txt`",
+            "`./a | in.txt`"
+          ],
+          "explanation": "`<` file ko stdin se jodta hai. `>` output ko `in.txt` me bhejta hai aur pehle use khaali karta hai, aapka input mita kar. `./a in.txt` naam ko argument ki tarah deta hai, jabki `cin` ab bhi keyboard ka intezaar karta hai. `|` output ko `in.txt` naam ke command me pipe karta hai, jo hai hi nahi."
+        },
+        {
+          "stem": "Java: `int x = -1; assert x > 0 : \"bad\";` ko `java Main` se chalaya. Kya hota hai?",
+          "options": [
+            "Ye message bad ke saath AssertionError phenkta hai",
+            "Kuch nahi: assert line chhod di jaati hai",
+            "Compile nahi hota",
+            "Ye bad chhap kar aage chalta hai"
+          ],
+          "explanation": "`-ea` ke bina har `assert` chhod diya jaata hai, to kuch nahi hota. \"bad\" ke saath AssertionError sirf `java -ea Main` me aata hai. Line sahi Java hai, to compile hoti hai. Assert kabhi message chhap kar aage nahi chalta: ya to exception phenkta hai ya kuch nahi karta."
+        },
+        {
+          "stem": "C++: `vector<int> v(5); cout << v[5];` Kaunsa build \"attempt to subscript container with out-of-bounds index 5\" ke saath rukta hai?",
+          "options": [
+            "`-D_GLIBCXX_DEBUG`",
+            "`-Wall -Wextra`",
+            "`-O2`",
+            "`-fsanitize=undefined`"
+          ],
+          "explanation": "Debug library har `v[i]` jaanchti hai aur theek yahi message chhapti hai. `-Wall -Wextra` compile ke waqt kaam karte hain aur run time ka index nahi jaante. `-O2` sirf optimise karta hai, koi check nahi jodta. Undefined-behaviour sanitizer `vector` indexes nahi jaanchta; AddressSanitizer is padhne ko pakadta, alag message ke saath."
+        },
+        {
+          "stem": "Debugger `int s = sumOf(v);` par ruka hai aur aap dekhna chahte ho ki `sumOf` ke andar kya hota hai. Kaunsi chaal?",
+          "options": [
+            "Step into",
+            "Step over",
+            "Step out",
+            "Continue"
+          ],
+          "explanation": "Step into `sumOf` me jaata hai aur uski 1st line par rukta hai. Step over poori call chala kar uske baad rukta hai, to aap sirf result dekhte ho. Step out current function khatam karta hai, yahan `main`. Continue agle breakpoint tak chalta hai, shayad poori call ke aage."
+        },
+        {
+          "stem": "Aapne IntelliJ me Java solution `package practice; public class Solution { ... }` likha aur bina badle Parikshaa me paste kiya. Kya hota hai?",
+          "options": [
+            "Compile fail: judge code ko Main.java ki tarah save karta hai, to class Main honi chahiye, bina package line ke",
+            "Chalta hai, kyunki judge main wali class dhoondh leta hai",
+            "Chalta hai, par dheema",
+            "Sirf tab chalta hai jab -ea bhi jodo"
+          ],
+          "explanation": "Judge aapka code `Main.java` me save karta hai; public class `Solution` us file me nahi reh sakti, aur `package` line bhi wahan nahi chalti. Judge `main` wali class nahi dhoondhta. Speed ka isse lena-dena nahi, aur `-ea` sirf asserts chalu karta hai."
+        },
+        {
+          "stem": "Aapka solution sanitizer build me saaf hai. Local par time limit me fit hai ye jaanchne ke liye kaunse build ka time naapoge?",
+          "options": [
+            "Plain `-O2` build, jaise judge chalata hai",
+            "Sanitizer build, kyunki wo zyada sakht hai",
+            "`-O0` build, safe rehne ke liye",
+            "Koi bhi build: time ek jaisa hai"
+          ],
+          "explanation": "Judge `-O2` build ka time naapta hai, to wahi naapna hai. Sanitizer build kai guna dheema ho sakta hai, to wo us limit ki chetavni dega jo aap poori karte ho. `-O0` optimisation band karta hai aur wo bhi judge ke build se bahut dheema hai. Builds ke beech time bahut alag hota hai."
+        }
+      ],
+      "hands_on": [
+        {
+          "id": "range-sum-off-by-one-cpp",
+          "title": "Prefix-sum range queries ka off-by-one theek karo (C++)",
+          "task": {
+            "$file": "s09-handson-task.hg.md"
+          }
+        },
+        {
+          "id": "range-sum-off-by-one-java",
+          "title": "Prefix-sum range queries ka off-by-one theek karo (Java)",
+          "task": {
+            "$file": "s09-handson-task.hg.md"
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Local setup aur debugging: install aur run kaise, debugger ki chaalein, galti pakadne wale flags, aur wapas submit kaise?",
+        "back": "Install: Linux apt install build-essential gdb default-jdk; macOS xcode-select --install (g++ Clang hai; asli GCC ke liye brew install gcc); Windows WSL ya MSYS2. Run: g++ -std=c++17 -O2 -Wall -Wextra a.cpp -o a, ./a < in.txt > out.txt, diff out.txt expected.txt; javac Main.java, java Main < in.txt. PowerShell me < nahi. Debugger: -g -O0 se compile; breakpoint, step over, step into, step out, continue, watch, call stack, conditional breakpoint. Flags: -Wall -Wextra hamesha; -fsanitize=address,undefined -D_GLIBCXX_DEBUG sirf local, dheeme, judge -O2 use karta hai; time -O2 build ka naapo. Java: assert sirf java -ea ke saath, judge me -ea nahi. Undefined behaviour me sahi jawab kuch saabit nahi karta. Submit: poori file, stdin aur stdout, na prompts na debug prints, Java class Main bina package ke."
+      }
+    }
+  }
+}
