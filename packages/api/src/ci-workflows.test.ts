@@ -223,6 +223,9 @@ describe("content-nightly.yml", () => {
     for (const p of ["content/**", "scripts/content-validate.mjs", "scripts/content-report.mjs", "docs/content/schema/**", "packages/api/src/content-*.ts", "packages/runner/src/**", ".github/workflows/content-nightly.yml"]) {
       expect(paths).toContain(p);
     }
+    // Until P02b, a change only to the launch content (bundle v1.1) does not start the samples run;
+    // GitHub reads a "!" pattern only after the one it narrows.
+    expect(paths.indexOf("!content/launch/**")).toBeGreaterThan(paths.indexOf("content/**"));
     expect(nightly.permissions).toEqual({ contents: "read" });
     expect(read(".github/workflows/content-nightly.yml")).not.toContain("secrets.");
   });
