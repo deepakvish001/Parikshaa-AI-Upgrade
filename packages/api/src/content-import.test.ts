@@ -1,16 +1,18 @@
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { PGlite } from "@electric-sql/pglite";
 import { strToU8, zipSync, type Zippable } from "fflate";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { orgId, type OrgId } from "@parikshaa/core";
 import type { RunRequest, RunResult } from "@parikshaa/runner";
-import { ContentStore, IdentityStore, pgliteExecutor, PracticeStore, practiceStaff, PrepStore } from "@parikshaa/store";
+import { ContentStore, IdentityStore, LedgerStore, pgliteExecutor, PracticeStore, practiceStaff, PrepStore, staffScope } from "@parikshaa/store";
 import { readBundle } from "./content-bundle.js";
 import { NOT_CHECKED } from "./content-gates.js";
-import { formatReport, importStages, readFolder } from "./content-import.js";
-import { ContentUploads } from "./content-uploads.js";
+import { formatReport, importCommit, importExitCode, ImportSetupError, importSetup, importStages, parseImportArgs, readFolder } from "./content-import.js";
+import { ContentUploads, STALE_MS } from "./content-uploads.js";
 import { bundleJson, dsaItem, MANIFEST } from "./testing/content-fixtures.js";
 import { freshDatabase } from "./testing/harness.js";
 
@@ -138,6 +140,9 @@ describe("importing content/launch/S0", () => {
     const lessons = new Map((await prep.lessons(practiceStaff(ORG))).map((l) => [l.id, l.slug]));
     const [track] = await prep.tracks(practiceStaff(ORG));
     expect(track).toMatchObject({ slug: "dsa-cp", published: true });
+    // The course's description, as Learn shows it: nothing about the stage bundle it came with.
+    expect(track!.description).toMatch(/^From your first program to job interviews/);
+    expect(track!.description).not.toMatch(/\bbundle\b|\bstage\s+S?\d/i);
     expect(track!.modules.map((m) => [m.title, m.items.flatMap((i) => (i.lessonId === null ? [] : [lessons.get(i.lessonId)]))])).toEqual([
       ["How to learn", ["how-to-learn-coding", "what-is-a-program"]],
       ["First program and first mistakes", ["hello-world-in-studio", "errors-are-friends", "exact-output-format"]],
@@ -210,5 +215,178 @@ describe("produce-only gates", () => {
     // The input validator ran, which produce-only gates skip; the report does not say "produce only".
     expect(done.items[0]!.warnings).not.toContain(NOT_CHECKED.produce);
     expect(requests.some((r) => r.source === dsaItem().validator.src)).toBe(true);
+  });
+});
+
+describe("a run that was cut off", () => {
+  it("leaves what waited for the runner to the next run of the bundle, which gives each item one runner pass", { timeout: 180_000 }, async () => {
+    // Three chapters of S0: 13 items.
+    const folder = join(tmp, "S0");
+    cpSync(S0, folder, { recursive: true });
+    for (const chapter of ["hello-world-in-studio", "exact-output-format"]) rmSync(join(folder, chapter), { recursive: true });
+
+    // The first run's worker stops after one item (the job's time ran out) while a second is on the runner.
+    const cut = new ContentStore(pgliteExecutor(db));
+    let left = 1;
+    const claimFirst = cut.claimNext.bind(cut);
+    cut.claimNext = async (...args) => (left-- > 0 ? claimFirst(...args) : null);
+    const first = new ContentUploads({ store: cut, practice, prep, run: produceOnly });
+    const old = await first.importBundle(actor, readFolder(folder).bundle, { name: "S0", bytes: 1 }, { gates: "produce" });
+    await first.idle(ORG);
+    expect(await content.claimNext(ORG, STALE_MS)).not.toBeNull();
+    expect((await content.upload(ORG, old.id))!.counts).toMatchObject({ total: 13, passed: 1, checking: 1, pending: 11 });
+
+    // The next run: every runner pass, by upload and item.
+    const passes: string[] = [];
+    const claim = content.claimNext.bind(content);
+    content.claimNext = async (...args) => {
+      const c = await claim(...args);
+      if (c !== null) passes.push(`${c.uploadId} ${c.slug}`);
+      return c;
+    };
+    const report = await run([folder], true);
+    expect(report.ok).toBe(true);
+    const stage = report.stages[0]!;
+    expect(stage.items.filter((i) => i.status === "skipped")).toHaveLength(1);
+    expect(stage.items.every((i) => i.live)).toBe(true);
+    // Once each, and only from the new upload: none from the old one's leftovers.
+    expect(passes.sort()).toEqual(
+      stage.items
+        .filter((i) => i.status === "passed")
+        .map((i) => `${stage.uploadId} ${i.slug}`)
+        .sort(),
+    );
+    expect(passes).toHaveLength(12);
+
+    // The old upload is done: what waited there failed, superseded by the new one.
+    const retired = (await content.upload(ORG, old.id))!;
+    expect(retired).toMatchObject({ state: "done", counts: { passed: 1, failed: 12, pending: 0, checking: 0 } });
+    for (const i of retired.items.filter((x) => x.status === "failed")) {
+      expect(i.problems).toEqual([{ gate: "version", message: `Superseded by upload ${stage.uploadId}, a later import of this bundle, which checks this item again` }]);
+    }
+  });
+
+  it("touches only earlier imports of the same bundle: never a console upload of it, nor another bundle", async () => {
+    const upload = (bundleId: string, source: "console" | "repo") =>
+      content.createUpload(ORG, {
+        bundleId,
+        bundleVersion: 1,
+        title: bundleId,
+        fileName: bundleId,
+        bytes: 1,
+        manifest: {},
+        problems: [],
+        createdBy: actor,
+        items: [{ namespace: "problem", slug: "token-number-call", type: "dsa-problem", version: 1, hash: "h", title: "Token", status: "pending", item: {}, problems: [], warnings: [] }],
+        source,
+      });
+    const fromConsole = await upload("dsa-cp-s0-launch-v1", "console");
+    const otherBundle = await upload("dsa-cp-s1-launch-v1", "repo");
+    const earlier = await upload("dsa-cp-s0-launch-v1", "repo");
+    const now = await upload("dsa-cp-s0-launch-v1", "repo");
+    expect(await content.supersedeWaiting(ORG, now)).toBe(1);
+    const state = async (id: string) => {
+      const u = (await content.upload(ORG, id))!;
+      return [u.state, u.items[0]!.status];
+    };
+    expect(await state(earlier)).toEqual(["done", "failed"]);
+    for (const id of [fromConsole, otherBundle, now]) expect(await state(id)).toEqual(["checking", "pending"]);
+    // A console upload supersedes nothing, not even the import's.
+    expect(await content.supersedeWaiting(ORG, fromConsole)).toBe(0);
+    expect(await state(now)).toEqual(["checking", "pending"]);
+  });
+});
+
+describe("the command line's parts (content-import-cli.ts)", () => {
+  const SHA = "0123456789abcdef0123456789abcdef01234567";
+
+  it("reads its options", () => {
+    expect(parseImportArgs(["--org", "parikshaa", "--site", "demo", "--publish", "--gates", "produce", "--json", "report.json", "content/launch/S0", "S1"])).toEqual({
+      org: "parikshaa",
+      site: "demo",
+      publish: true,
+      gates: "produce",
+      json: "report.json",
+      folders: ["content/launch/S0", "S1"],
+    });
+    expect(parseImportArgs(["S0", "--site", "demo", "--org", "parikshaa"])).toEqual({ org: "parikshaa", site: "demo", publish: false, gates: "full", json: null, folders: ["S0"] });
+    expect(parseImportArgs(["--org", "parikshaa", "--help"])).toBe("help");
+  });
+
+  it("refuses what it cannot use, as a usage error (exit code 2)", () => {
+    const refused: [string[], RegExp][] = [
+      [["--site", "demo", "S0"], /^Usage: /],
+      [["--org", "parikshaa", "--site", "demo"], /^Usage: /],
+      [["--org", "--site", "demo", "S0"], /^--org needs a value/],
+      [["--org", "parikshaa", "--site", "demo", "--json"], /^--json needs a value/],
+      [["--org", "parikshaa", "--site", "demo", "--gates", "none", "S0"], /^--gates is full or produce, not none$/],
+      [["--org", "parikshaa", "--site", "demo", "--force", "S0"], /^unknown option --force/],
+      [["--org", "Parikshaa Org", "--site", "demo", "S0"], /^--org must be lowercase/],
+      [["--org", "parikshaa", "--site", "demo'; x", "S0"], /^--site must be lowercase/],
+    ];
+    for (const [args, message] of refused) {
+      expect(() => parseImportArgs(args), args.join(" ")).toThrow(message);
+      expect(() => parseImportArgs(args)).toThrow(ImportSetupError);
+    }
+  });
+
+  it("takes IMPORT_COMMIT only as a commit SHA", () => {
+    expect(importCommit(undefined)).toBe("");
+    expect(importCommit("")).toBe("");
+    expect(importCommit(SHA)).toBe(SHA);
+    expect(importCommit(`${SHA}ff`)).toBe(SHA);
+    expect(() => importCommit("main")).toThrow(ImportSetupError);
+    expect(() => importCommit("0123; rm -rf /")).toThrow(/IMPORT_COMMIT must be a commit SHA/);
+  });
+
+  it("refuses a site that does not exist, or that is another organisation's, as the app's database role", async () => {
+    await db.exec("RESET ROLE");
+    const sql = pgliteExecutor(db);
+    await new IdentityStore(sql).createOrganisation(orgId("other-org"), "Another organisation");
+    await practice.saveSite({ orgId: orgId("other-org"), slug: "other-site", title: "Theirs", welcome: "", open: true });
+    await db.exec("SET ROLE parikshaa_app");
+    const ledger = new LedgerStore(sql);
+    await expect(importSetup({ practice, ledger, org: "parikshaa", site: "nowhere", commit: "" })).rejects.toThrow(/^No practice site "nowhere"/);
+    await expect(importSetup({ practice, ledger, org: "parikshaa", site: "other-site", commit: "" })).rejects.toThrow('The practice site "other-site" belongs to other-org, not parikshaa');
+    await expect(importSetup({ practice, ledger, org: "other-org", site: "demo", commit: "" })).rejects.toThrow(ImportSetupError);
+    const ok = await importSetup({ practice, ledger, org: "parikshaa", site: "demo", commit: SHA });
+    expect(ok.actor).toEqual({ orgId: ORG, id: "content-import", name: "Content import from the repository (0123456789ab)" });
+    expect((await importSetup({ practice, ledger, org: "parikshaa", site: "demo", commit: "" })).actor.name).toBe("Content import from the repository");
+  });
+
+  it("writes the import's audit entries as the system, with the gates, the source and the commit, as the app's database role", async () => {
+    const ledger = new LedgerStore(pgliteExecutor(db));
+    const { actor: importer, audit: entries } = await importSetup({ practice, ledger, org: "parikshaa", site: "demo", commit: SHA });
+    // A stage with a manifest and no items: nothing to check, but both entries are written.
+    const empty = join(tmp, "S9");
+    mkdirSync(empty);
+    cpSync(join(S0, "manifest.json"), join(empty, "manifest.json"));
+    const report = await importStages({ uploads, actor: importer, folders: [empty], publish: true, gates: "produce", audit: entries, wait: { ms: 0, tries: 2 }, sleep: async () => undefined });
+    expect(report.stages[0]!.problems).toEqual(["The bundle has no items"]);
+    expect(importExitCode(report)).toBe(1);
+    const rows = (await ledger.listAudit(staffScope(ORG))).filter((r) => r.action.startsWith("practice.content_"));
+    expect(rows.map((r) => r.action).sort()).toEqual(["practice.content_imported", "practice.content_published"]);
+    for (const r of rows) {
+      expect(r).toMatchObject({ actorKind: "system", actorId: "content-import", target: report.stages[0]!.uploadId });
+      expect(r.detail).toMatchObject({ source: "repo", gates: "produce", commit: SHA });
+    }
+    expect(rows.find((r) => r.action === "practice.content_imported")!.detail).toMatchObject({ bundle: "dsa-cp-s0-launch-v1", folder: "S9", items: 0 });
+  });
+
+  it("exits 0 only when nothing failed", () => {
+    expect(importExitCode({ gates: "produce", publish: true, stages: [], ok: true })).toBe(0);
+    expect(importExitCode({ gates: "produce", publish: true, stages: [], ok: false })).toBe(1);
+  });
+
+  it("as built, exits 2 on a usage or setup error and 0 for --help, before it connects to anything", () => {
+    const cli = fileURLToPath(new URL("../dist/content-import-cli.js", import.meta.url));
+    const exec = (args: string[], env: NodeJS.ProcessEnv = {}) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8", env: { PATH: process.env["PATH"], ...env }, timeout: 60_000 });
+    const ok = ["--org", "parikshaa", "--site", "demo", "S0"];
+    expect(exec(["--help"])).toMatchObject({ status: 0, stdout: expect.stringMatching(/^Usage: /) });
+    expect(exec([])).toMatchObject({ status: 2, stderr: expect.stringMatching(/^Usage: /) });
+    expect(exec(["--org", "parikshaa", "--site", "demo", "--gates", "none", "S0"])).toMatchObject({ status: 2, stderr: "--gates is full or produce, not none\n" });
+    expect(exec(ok, { IMPORT_COMMIT: "main" })).toMatchObject({ status: 2, stderr: "IMPORT_COMMIT must be a commit SHA\n" });
+    expect(exec(ok)).toMatchObject({ status: 2, stderr: expect.stringMatching(/^Usage: /) });
+    expect(exec(ok, { DATABASE_URL: "postgres://nobody@127.0.0.1:9/none" })).toMatchObject({ status: 2, stderr: expect.stringMatching(/^RUNNER_URL and RUNNER_TOKEN are needed/) });
   });
 });

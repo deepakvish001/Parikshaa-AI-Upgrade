@@ -23,7 +23,9 @@ into the lane's `content/launch/<stage>/LOG.md`, and the coordinating session (`
 
 ```
 content/launch/S1/
-  manifest.json                     # bundle manifest (CONTENT-FORMAT §3), tracks for this stage, languages
+  manifest.json                     # bundle manifest (CONTENT-FORMAT §3), tracks for this stage, languages;
+                                    # the dsa-cp track's title and description describe the whole course
+                                    # (Learn shows them), never this stage or bundle
   LOG.md                            # per chapter: status, counts, validator result, open issues
   <chapter-slug>/
     lesson/item.json                # lesson@1, base en, translations["hi-Latn"]

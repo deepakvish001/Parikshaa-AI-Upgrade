@@ -241,6 +241,8 @@ export class ContentUploads {
       },
       this.#at(),
     );
+    // An earlier import of this bundle that was cut off: its waiting items are this upload's to check now.
+    if (origin.source === "repo") await this.#store.supersedeWaiting(actor.orgId, id, this.#at());
     this.kick(actor.orgId);
     return (await this.#store.upload(actor.orgId, id))!;
   }
@@ -419,6 +421,8 @@ class SiteWriter {
   readonly #touched = new Set<string>();
   /** Per curriculum track: a module's title in a manifest, to its place in the curriculum. */
   readonly #ranks = new Map<string, Map<string, number>>();
+  /** Each track's module titles as the site had them before this publish (a new track: none). */
+  readonly #stored = new Map<string, readonly string[]>();
 
   constructor(orgId: OrgId, practice: PracticeStore, prep: PrepStore, content: ContentStore) {
     this.#orgId = orgId;
@@ -498,6 +502,7 @@ class SiteWriter {
           },
         ]),
       );
+      for (const t of tracks) this.#stored.set(t.slug, t.modules.map((m) => m.title));
     }
     const declared = isObject(manifest) && Array.isArray(manifest.tracks) ? (manifest.tracks as { slug: string; title: string; description: string; modules: string[]; translations?: Record<string, { modules?: string[] }> }[]) : [];
     const same = (a: { problemId: string } | { lessonId: string }, b: { problemId: string } | { lessonId: string }) =>
@@ -579,7 +584,18 @@ class SiteWriter {
         const byLesson = m.items.flatMap((e) => ("lessonId" in e ? [chapters.get(lessonSlug.get(e.lessonId) ?? "")] : [])).filter((x): x is number => x !== undefined);
         return byLesson.length === 0 ? undefined : Math.min(...byLesson);
       };
-      t.modules = orderByKeys(t.modules, rankOf);
+      // A module with no place of its own (none in this publish's manifest, no lesson: an empty one, or problems
+      // only) keeps its place after the module it followed on the site before this publish, not after the last
+      // module this publish's manifest put in front.
+      const before = new Map<string, number>();
+      let last = Number.NEGATIVE_INFINITY;
+      for (const title of this.#stored.get(slug) ?? []) {
+        const m = t.modules.find((x) => x.title === title);
+        if (m === undefined) continue;
+        last = rankOf(m) ?? last;
+        before.set(title, last);
+      }
+      t.modules = orderByKeys(t.modules, (m) => before.get(m.title) ?? rankOf(m));
     }
   }
 

@@ -113,7 +113,14 @@ hon). Ise staging ki site par laane ke liye console me ZIP upload nahi karna pad
 
 Kya hota hai:
 
-1. Sirf `main` se chalta hai (staging main ka code chalata hai): content pehle merge, phir import.
+1. Sirf `main` se chalta hai (staging main ka code chalata hai): content pehle merge, phir import. Merge ke baad us
+   commit ka *Deploy API (VM)* poora hone dijiye, phir import chalaiye: koi deploy chal raha ho ya line me ho to pehla
+   job (`machine-free`, `scripts/content-import-precheck.sh`) import rok deta hai ("a deploy of the API … is running
+   or waiting"). Wajah: import aur deploy ek hi concurrency group (`deploy-api-staging`) me hain, taaki VM par dono
+   saath na chalein, aur GitHub us group me pehle se line me khade run ko cancel kar deta hai: bina is jaanch ke import
+   line me khade deploy ko cancel kar deta (wo commit agle push tak VM par na pahunchta), ya import ke intezaar me aaya
+   push import ko chupchaap cancel kar deta. Import chalte hue push hua to deploy import ke baad chalta hai (4 ghante
+   tak ruk sakta hai).
 2. Migrations (jaise `deploy-api.yml`), phir SSH se VM: `~/parikshaa` isi commit par, API ki image isi commit par
    build (sirf content badla ho to Docker cache se jaldi; image me `content/` nahi hota), aur
    `packages/api/dist/content-import-cli.js` ek alag container me chalta hai: `content/launch` read-only, database aur
@@ -129,7 +136,12 @@ Kya hota hai:
 5. Dobara chalaiye to sirf naya ya badla hua aata hai. Live item ka content badla par version wahi hai to FAIL: "Raise
    the version" (item.json me `version` badhaiye). Pichhli baar `publish` off tha to is baar wo drafts publish ho jaate hain.
 6. `dsa-cp` ek hi track banta hai: har stage apne modules laata hai, aur modules curriculum (`dsa-cp.json`) ke kram me
-   lagte hain, kisi aur stage ke modules hate nahi. Module ke andar items `placement.position` ke kram me.
+   lagte hain, kisi aur stage ke modules hate nahi. Module ke andar items `placement.position` ke kram me. Track ka
+   title aur description pehle publish hue stage ke manifest se aate hain: isliye har stage ke manifest me ye poore
+   course ki baat karein, stage ya bundle ki nahi (`content-tracks.test.ts` jaanchta hai).
+7. Pichhla import beech me kat gaya (timeout, SSH toota, cancel) to uske jo items runner ka intezaar kar rahe the, wo
+   agle import me us bundle ke naye upload ke ho jaate hain: purane upload me wo `FAIL` "Superseded by upload …" dikhte
+   hain, aur runner har item ko ek hi baar chalata hai.
 
 Abhi ki seema: Learn English base dikhata hai (Hinglish P19 me), dry run ki jagah alt text, pictures baad me.
 

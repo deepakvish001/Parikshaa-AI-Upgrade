@@ -1,6 +1,7 @@
 import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join, relative, sep } from "node:path";
-import type { ContentNamespace, GateMode, GateProblem, UploadDetail } from "@parikshaa/store";
+import { orgId } from "@parikshaa/core";
+import { staffScope, type ContentNamespace, type GateMode, type GateProblem, type LedgerStore, type PracticeStore, type UploadDetail } from "@parikshaa/store";
 import { BundleRefused, filesBundle, shownName, unsafeNameChar, type Bundle } from "./content-bundle.js";
 import { NOT_CHECKED } from "./content-gates.js";
 import type { ContentActor, ContentUploads, PublishResult } from "./content-uploads.js";
@@ -20,6 +21,10 @@ import type { ContentActor, ContentUploads, PublishResult } from "./content-uplo
  * changed (and refuses changed content under a version that is live: raise
  * the version). With `publish`, a skipped item whose kept version is still a
  * draft (an earlier run without `publish`) is published from its own upload.
+ * A run cut off while items waited for the runner (its timeout, a dropped
+ * connection) leaves them in its upload: the next import of that bundle
+ * retires them there (ContentStore.supersedeWaiting) and checks them itself,
+ * so each item still gets one runner pass.
  *
  * `gates: produce` is for repository content its lane has validated already:
  * the runner makes the tests and expected outputs publishing needs, and runs
@@ -227,6 +232,95 @@ export async function importStages(o: ImportOptions): Promise<ImportReport> {
   const ok = stages.every((s) => s.problems.length === 0 && s.items.every((i) => (i.status === "passed" || i.status === "skipped") && i.refused === null));
   return { gates: o.gates, publish: o.publish, stages, ok };
 }
+
+// --- the command line (content-import-cli.ts) ----------------------------------------------------
+
+/** A usage or setup error of the command line: exit code 2, the message as it is. */
+export class ImportSetupError extends Error {
+  override name = "ImportSetupError";
+}
+
+export const IMPORT_USAGE =
+  "Usage: DATABASE_URL=… RUNNER_URL=… RUNNER_TOKEN=… node packages/api/dist/content-import-cli.js --org <id> --site <slug> [--publish] [--gates full|produce] [--json report.json] <stage folder>...\n";
+
+export interface ImportArgs {
+  readonly org: string;
+  readonly site: string;
+  readonly publish: boolean;
+  readonly gates: GateMode;
+  readonly json: string | null;
+  /** As given: the command line resolves them against its working directory. */
+  readonly folders: readonly string[];
+}
+
+const SLUG = /^[a-z0-9][a-z0-9-]{1,62}$/;
+
+/** The command line's options, or "help" for --help. A usage error throws ImportSetupError. */
+export function parseImportArgs(args: readonly string[]): ImportArgs | "help" {
+  let org: string | undefined;
+  let site: string | undefined;
+  let publish = false;
+  let gates: GateMode = "full";
+  let json: string | null = null;
+  const folders: string[] = [];
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i]!;
+    const value = () => {
+      const v = args[++i];
+      if (v === undefined || v.startsWith("--")) throw new ImportSetupError(`${a} needs a value\n${IMPORT_USAGE}`);
+      return v;
+    };
+    if (a === "--org") org = value();
+    else if (a === "--site") site = value();
+    else if (a === "--publish") publish = true;
+    else if (a === "--json") json = value();
+    else if (a === "--gates") {
+      const g = value();
+      if (g !== "full" && g !== "produce") throw new ImportSetupError(`--gates is full or produce, not ${g}`);
+      gates = g;
+    } else if (a === "--help" || a === "-h") return "help";
+    else if (a.startsWith("--")) throw new ImportSetupError(`unknown option ${a}\n${IMPORT_USAGE}`);
+    else folders.push(a);
+  }
+  if (org === undefined || site === undefined || folders.length === 0) throw new ImportSetupError(IMPORT_USAGE);
+  if (!SLUG.test(org)) throw new ImportSetupError("--org must be lowercase letters, digits and hyphens, 2-63 characters");
+  if (!SLUG.test(site)) throw new ImportSetupError("--site must be lowercase letters, digits and hyphens, 2-63 characters");
+  return { org, site, publish, gates, json, folders };
+}
+
+/** IMPORT_COMMIT, the commit the folders come from: empty, or a commit SHA (40 characters kept at most). */
+export function importCommit(value: string | undefined): string {
+  const commit = (value ?? "").slice(0, 40);
+  if (commit !== "" && !/^[0-9a-f]{7,40}$/.test(commit)) throw new ImportSetupError("IMPORT_COMMIT must be a commit SHA");
+  return commit;
+}
+
+/**
+ * Who imports, and where its audit entries go: the organisation's own
+ * practice site, which must exist and be the organisation's (the import's
+ * only guard against writing into another organisation's site). Each audit
+ * entry is the system's, as content-import, with the commit when given.
+ */
+export async function importSetup(o: {
+  readonly practice: Pick<PracticeStore, "siteBySlug">;
+  readonly ledger: Pick<LedgerStore, "appendAudit">;
+  readonly org: string;
+  readonly site: string;
+  readonly commit: string;
+}): Promise<{ readonly actor: ContentActor; readonly audit: NonNullable<ImportOptions["audit"]> }> {
+  if (!SLUG.test(o.org)) throw new ImportSetupError("--org must be lowercase letters, digits and hyphens, 2-63 characters");
+  const org = orgId(o.org);
+  const site = await o.practice.siteBySlug(o.site);
+  if (site === null) throw new ImportSetupError(`No practice site "${o.site}": make it in the console first (docs/STAGING.md)`);
+  if (site.orgId !== org) throw new ImportSetupError(`The practice site "${o.site}" belongs to ${site.orgId}, not ${o.org}`);
+  const actor = { orgId: org, id: "content-import", name: `Content import from the repository${o.commit === "" ? "" : ` (${o.commit.slice(0, 12)})`}` };
+  const audit = (action: string, target: string, detail: Record<string, unknown>) =>
+    o.ledger.appendAudit(staffScope(org), { actorKind: "system", actorId: actor.id, action, target, detail: { ...detail, ...(o.commit === "" ? {} : { commit: o.commit }) } });
+  return { actor, audit };
+}
+
+/** The command line's exit code for a report: 0 when nothing failed, 1 otherwise (2 is a usage or setup error). */
+export const importExitCode = (report: ImportReport): 0 | 1 => (report.ok ? 0 : 1);
 
 /** The report as text: a line per item, what failed in full, and a count per stage. */
 export function formatReport(report: ImportReport): string {

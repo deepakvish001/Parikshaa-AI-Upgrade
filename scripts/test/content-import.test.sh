@@ -113,6 +113,40 @@ if import STAGES="S0 S99"; then fail "a stage the commit does not have is refuse
   check "a stage the commit does not have is refused" 'grep -q "content/launch/S99 has no manifest.json" "$work/out.log" && [[ ! -e "$work/docker.log" ]]'
 fi
 
+# --- the first job: no deploy of the machine running or waiting -----------------
+# gh: keeps its arguments, answers FAKE_RUNS (deploy-api.yml's runs, as GitHub's API gives them) through its --jq
+# filter with jq, and exits FAKE_GH_EXIT.
+cat >"$fake/gh" <<'EOF'
+#!/usr/bin/env bash
+printf '%s\n' "$@" >"$WORK/gh.args"
+[[ "${FAKE_GH_EXIT:-0}" == 0 ]] || exit "$FAKE_GH_EXIT"
+filter=""
+while (($# > 0)); do
+  if [[ "$1" == --jq ]]; then filter="$2"; shift 2; else shift; fi
+done
+printf '%s' "$FAKE_RUNS" | jq -r "$filter"
+EOF
+chmod +x "$fake/gh"
+runs() { printf '{"total_count":%d,"workflow_runs":[%s]}' "$#" "$(printf '{"status":"%s"},' "$@" | sed 's/,$//')"; }
+precheck() {
+  rm -f "$work/gh.args"
+  env -i PATH="$fake:$PATH" WORK="$work" GH_TOKEN=gh-token REPO=parikshaa/parikshaa-ai FAKE_RUNS="$(runs completed completed)" \
+    "$@" "$REPO/scripts/content-import-precheck.sh" >"$work/out.log" 2>&1
+}
+if precheck; then
+  check "the import goes ahead when every deploy has finished" 'grep -q "goes ahead" "$work/out.log"'
+else fail "the import goes ahead when every deploy has finished"; fi
+check "it reads deploy-api.yml's runs of this repository" 'grep -qx "repos/parikshaa/parikshaa-ai/actions/workflows/deploy-api.yml/runs?per_page=50" "$work/gh.args"'
+for status in queued waiting pending in_progress requested; do
+  if precheck FAKE_RUNS="$(runs "$status" completed)"; then fail "a deploy that is $status stops the import"; else
+    check "a deploy that is $status stops the import" 'grep -q "a deploy of the API (deploy-api.yml) is running or waiting" "$work/out.log"'
+  fi
+done
+if precheck FAKE_GH_EXIT=1; then fail "the runs that cannot be read stop the import"; else pass "the runs that cannot be read stop the import"; fi
+if precheck REPO='x; reboot'; then fail "a repository that is not owner/name is refused"; else
+  check "a repository that is not owner/name is refused" '[[ ! -e "$work/gh.args" ]]'
+fi
+
 if ((failures > 0)); then
   printf '\n%d failed\n' "$failures"
   exit 1

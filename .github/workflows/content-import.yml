@@ -18,6 +18,11 @@ name: Content import (VM)
 # Uses only what the environment already holds (no new secret):
 #   secret   MIGRATE_DATABASE_URL, VM_SSH_KEY
 #   variable VM_HOST, VM_USER, VM_KNOWN_HOSTS
+#
+# Never beside a deploy of the machine: the import's job shares deploy-api.yml's
+# concurrency group, and is queued only when no deploy is running or waiting
+# (scripts/content-import-precheck.sh), since GitHub cancels the run that waited
+# before in a group. A push while the import runs waits for it (up to 4 hours).
 
 on:
   workflow_dispatch:
@@ -53,22 +58,16 @@ on:
 permissions:
   contents: read
 
-# One job on the machine at a time: never beside a deploy of it.
-concurrency:
-  group: deploy-api-${{ inputs.target }}
-  cancel-in-progress: false
-
 jobs:
-  import:
+  # Before the import takes its place beside deploy-api.yml's runs: no deploy
+  # there to cancel (a waiting one) or to be cancelled by (one that starts
+  # while the import waits).
+  machine-free:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
-    environment: ${{ inputs.target }}
-    env:
-      MIGRATE_DATABASE_URL: ${{ secrets.MIGRATE_DATABASE_URL }}
-      VM_SSH_KEY: ${{ secrets.VM_SSH_KEY }}
-      VM_HOST: ${{ vars.VM_HOST }}
-      VM_USER: ${{ vars.VM_USER }}
-      VM_KNOWN_HOSTS: ${{ vars.VM_KNOWN_HOSTS }}
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     steps:
       # Staging runs main's code: content from a branch waits for its merge.
       - name: From main only
@@ -77,6 +76,31 @@ jobs:
           echo "::error::Run the content import from main (this run is on ${GITHUB_REF}): merge the content first."
           exit 1
 
+      - uses: actions/checkout@v7
+
+      - name: No deploy of the API running or waiting
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: scripts/content-import-precheck.sh
+
+  import:
+    needs: [machine-free]
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    environment: ${{ inputs.target }}
+    # One job on the machine at a time: never beside a deploy of it (the job
+    # above made sure no deploy waits in this group to be cancelled).
+    concurrency:
+      group: deploy-api-${{ inputs.target }}
+      cancel-in-progress: false
+    env:
+      MIGRATE_DATABASE_URL: ${{ secrets.MIGRATE_DATABASE_URL }}
+      VM_SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+      VM_HOST: ${{ vars.VM_HOST }}
+      VM_USER: ${{ vars.VM_USER }}
+      VM_KNOWN_HOSTS: ${{ vars.VM_KNOWN_HOSTS }}
+    steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v7

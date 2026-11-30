@@ -581,6 +581,42 @@ export class ContentStore {
     }, staff(orgId));
   }
 
+  /**
+   * What earlier imports of the same bundle left waiting for the runner (a run
+   * cut off by its timeout, a dropped connection, a cancel), retired once a new
+   * import of it is recorded: their pending and checking items fail, superseded
+   * by `uploadId`, which checks them again. Otherwise the version rule, which
+   * looks only at what is kept, would send each such item to the runner twice:
+   * once from the new upload and once from the old. Only uploads from the
+   * repository (source repo) are touched. A worker still on one of the items
+   * loses it (finishItem says "lost"), and each such upload is done. Gives how
+   * many items were retired.
+   */
+  async supersedeWaiting(orgId: OrgId, uploadId: string, at: Date = new Date()): Promise<number> {
+    return this.#sql.transaction(async (tx) => {
+      const problem = [{ gate: "version", message: `Superseded by upload ${uploadId}, a later import of this bundle, which checks this item again` }];
+      const retired = await tx.query<{ upload_id: string }>(
+        `UPDATE content_upload_items i SET status = 'failed', problems = i.problems || $3::jsonb, item = NULL, claimed_at = NULL, checked_at = $4
+           FROM content_uploads u, content_uploads mine
+          WHERE mine.org_id = $1 AND mine.id = $2 AND mine.source = 'repo'
+            AND u.org_id = $1 AND u.id <> $2 AND u.source = 'repo' AND u.bundle_id = mine.bundle_id
+            AND i.org_id = u.org_id AND i.upload_id = u.id AND i.status IN ('pending', 'checking')
+          RETURNING i.upload_id`,
+        [orgId, uploadId, json(problem), at],
+      );
+      const uploads = [...new Set(retired.map((r) => r.upload_id))];
+      if (uploads.length > 0) {
+        await tx.query(
+          `UPDATE content_uploads u SET state = 'done', finished_at = $3
+            WHERE u.org_id = $1 AND u.id = ANY($2) AND u.state = 'checking'
+              AND NOT EXISTS (SELECT 1 FROM content_upload_items i WHERE i.org_id = u.org_id AND i.upload_id = u.id AND i.status IN ('pending', 'checking'))`,
+          [orgId, uploads, at],
+        );
+      }
+      return retired.length;
+    }, staff(orgId));
+  }
+
   async #keep(tx: SqlExecutor, orgId: OrgId, draft: ContentDraft, at: Date): Promise<VersionDecision> {
     const rows = await tx.query<{ version: number; hash: string; published_version: number | null }>(
       `SELECT version, hash, published_version FROM content_items WHERE org_id = $1 AND namespace = $2 AND slug = $3 FOR UPDATE`,

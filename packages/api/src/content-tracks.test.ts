@@ -1,11 +1,11 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import type { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { orgId, type OrgId } from "@parikshaa/core";
 import { ContentStore, IdentityStore, pgliteExecutor, PracticeStore, practiceStaff, PrepStore } from "@parikshaa/store";
 import { ContentUploads, orderByKeys } from "./content-uploads.js";
 import { CURRICULA } from "./content/curricula.js";
-import { bundleJson, fakeRunner, lessonItem, MANIFEST, prose } from "./testing/content-fixtures.js";
+import { bundleJson, dsaItem, fakeRunner, lessonItem, MANIFEST, prose } from "./testing/content-fixtures.js";
 import { freshDatabase } from "./testing/harness.js";
 
 /**
@@ -59,7 +59,7 @@ const stage = (id: string, modules: readonly [string, string][]) => ({
     {
       slug: "dsa-cp",
       title: "DSA + competitive programming",
-      description: `From your first program to contest problems. This bundle holds stage ${id}.`,
+      description: "From your first program to contest problems.",
       modules: modules.map(([en]) => en),
       translations: { "hi-Latn": { modules: modules.map(([, hi]) => hi) } },
     },
@@ -92,6 +92,11 @@ const S0: [string, string][] = [
   ["First program and first mistakes", "Pehla program aur pehli galtiyan"],
 ];
 const S1: [string, string][] = [["Storing, reading and calculating data", "Data rakhna, padhna, hisaab lagana"]];
+const S1_ALL: [string, string][] = [
+  ...S1,
+  ["Making decisions: if-else", "Faisle lena: if-else"],
+  ["Doing things again and again: loops", "Baar-baar karna: loops"],
+];
 const S2: [string, string][] = [["Functions: build your own tools", "Functions: apna auzaar banao"]];
 
 describe("the dsa-cp track across stage bundles", () => {
@@ -121,7 +126,24 @@ describe("the dsa-cp track across stage bundles", () => {
       ["Functions: build your own tools", ["functions-basics", "functions-basics-add-two"]],
     ]);
     // The track the first stage made stays: its title and description, published.
-    expect(track).toMatchObject({ title: "DSA + competitive programming", published: true });
+    expect(track).toMatchObject({ title: "DSA + competitive programming", description: "From your first program to contest problems.", published: true });
+  });
+
+  it("is described by every launch stage's manifest as the whole course, never as one stage's bundle", () => {
+    // Whichever stage is published first gives the track its title and description, and Learn shows them for good.
+    const launch = new URL("../../../content/launch/", import.meta.url);
+    const stages = readdirSync(launch).filter((s) => /^S\d+$/.test(s));
+    expect(stages.length).toBeGreaterThanOrEqual(3);
+    for (const s of stages) {
+      const doc = JSON.parse(readFileSync(new URL(`${s}/manifest.json`, launch), "utf8")) as {
+        manifest: { tracks: { slug: string; title: string; description: string; translations?: Record<string, { title?: string; description?: string }> }[] };
+      };
+      const dsa = doc.manifest.tracks.find((t) => t.slug === "dsa-cp");
+      expect(dsa, `${s}: the dsa-cp track`).toBeDefined();
+      for (const text of [dsa!.title, dsa!.description, ...Object.values(dsa!.translations ?? {}).flatMap((t) => [t.title ?? "", t.description ?? ""])]) {
+        expect(text, `${s}/manifest.json`).not.toMatch(/\bbundle\b|\bstage\s+S?\d/i);
+      }
+    }
   });
 
   it("orders a module whose manifest is gone by the chapters its lessons are, and keeps one it cannot place where it was", async () => {
@@ -130,6 +152,32 @@ describe("the dsa-cp track across stage bundles", () => {
     const bare = stage("s0", S0);
     await publish([chapter("how-to-learn-coding", "How to learn", 0)], { ...bare, tracks: [{ ...bare.tracks[0]!, translations: undefined }] });
     expect((await dsaTrack()).modules.map(([title]) => title)).toEqual(["How to learn", "First program and first mistakes", "Storing, reading and calculating data"]);
+  });
+
+  it("keeps an earlier stage's empty module in the curriculum's place when a later stage comes", async () => {
+    // S0 with nothing in "How to learn" (its lessons did not pass), then S1 with its three modules.
+    await publish([chapter("hello-world-in-studio", S0[1]![0], 0)], stage("s0", S0));
+    await publish([chapter("variables-and-data-types", S1_ALL[0]![0], 0)], stage("s1", S1_ALL));
+    expect((await dsaTrack()).modules).toEqual([
+      ["How to learn", []],
+      ["First program and first mistakes", ["hello-world-in-studio", "hello-world-in-studio-add-two"]],
+      ["Storing, reading and calculating data", ["variables-and-data-types", "variables-and-data-types-add-two"]],
+      ["Making decisions: if-else", []],
+      ["Doing things again and again: loops", []],
+    ]);
+  });
+
+  it("keeps an earlier stage's module that holds only problems in its place when a later stage comes", async () => {
+    const problem = dsaItem({ placement: [{ track: "dsa-cp", module: S0[0]![0], position: 0 }] });
+    await publish([problem, chapter("hello-world-in-studio", S0[1]![0], 0)], stage("s0", S0));
+    await publish([chapter("variables-and-data-types", S1_ALL[0]![0], 0)], stage("s1", S1_ALL));
+    expect((await dsaTrack()).modules.map(([title, items]) => [title, (items as unknown[]).length])).toEqual([
+      ["How to learn", 1],
+      ["First program and first mistakes", 2],
+      ["Storing, reading and calculating data", 2],
+      ["Making decisions: if-else", 0],
+      ["Doing things again and again: loops", 0],
+    ]);
   });
 
   it("re-publishing a stage adds what is new and moves nothing else", async () => {
