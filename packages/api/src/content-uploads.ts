@@ -189,6 +189,22 @@ export class ContentUploads {
       else titles.set(title, i);
     });
 
+    // One item per place in a module: publishing orders a module by position, so two at one position interleave chapters.
+    const places = new Map<string, number>();
+    drafts.forEach((d, i) => {
+      if (d.status === "failed" || !isObject(d.item)) return;
+      for (const p of (d.item.placement as Placement[] | undefined) ?? []) {
+        if (typeof p.position !== "number") continue;
+        const place = `${p.track}\u0000${p.module}\u0000${p.position}`;
+        const first = places.get(place);
+        if (first !== undefined) {
+          fail(d, "rules", `placement: position ${p.position} of module "${p.module}" (track ${p.track}) is item ${first + 1}'s (${drafts[first]!.slug}); give each item its own position`);
+          return;
+        }
+        places.set(place, i);
+      }
+    });
+
     // Gate 11: text against the rest of the bundle and what the site has.
     const index = new TextIndex();
     if (manifest !== null) await this.#indexSite(actor.orgId, index);

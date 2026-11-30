@@ -236,6 +236,18 @@ describe("content validator", () => {
     expect(offline.items[2]?.errors).toContain("explanation: explain.md is not UTF-8 text");
   });
 
+  it("refuses a second item at a module position another item holds, as the upload does", () => {
+    const at = (position: number) => [{ track: "samples-aptitude", module: "Quant", position }];
+    const dir = folder({ a: { ...quant(1, "30"), placement: at(0) }, b: { ...quant(1, "30"), slug: "apt-test-b", title: "Test: b", placement: at(0) } });
+    writeFileSync(join(dir, "manifest.json"), SAMPLES_MANIFEST);
+    const run = validate(dir, "--no-run", "--json");
+    expect(run.status).toBe(1);
+    const report = JSON.parse(run.stdout) as { items: { slug: string; errors: string[] }[] };
+    expect(report.items.map((i) => i.slug)).toEqual(["apt-test-percent", "apt-test-b"]);
+    expect(report.items[0]?.errors.filter((e) => e.startsWith("placement"))).toEqual([]);
+    expect(report.items[1]?.errors).toEqual(['placement: position 0 of module "Quant" (track samples-aptitude) is apt-test-percent\'s; give each item its own position']);
+  });
+
   it("never reads a $file through a symbolic link, and runs nothing in a bundle that has one", () => {
     const outside = mkdtempSync(join(tmpdir(), "content-kit-outside-"));
     writeFileSync(join(outside, "solver.py"), "print(OUTSIDE_MARKER_42)\n");

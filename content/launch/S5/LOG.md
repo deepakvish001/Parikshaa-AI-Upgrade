@@ -1,5 +1,17 @@
 # Lane C5 log: stage S5
 
+## From the integrator (30 Nov 2026, launch preview): placement positions renumbered
+
+Every item in this stage had `placement.position` counted from 0 inside its chapter, so the four chapters shared
+positions 0-16 in the module "Recursion, backtracking and divide and conquer" and publishing (which orders a module
+by position) interleaved them: all four lessons first, then the problems mixed. The integrator renumbered them
+on `claude/learn-v2` (29 items changed) as the other lanes do: **position = chapter index in its module (from 0, dsa-cp.json
+order) × 100 + n**, the lesson at n = 0 (recursion-tree-and-leap-of-faith 0-14, subsets-and-subsequences 100-112,
+permutations-and-combinations 200-211, backtracking-with-pruning 300-303). Use the same rule for every new item
+(chapter 4's remaining problems at 304-316, merge-sort-and-inversions at 400+, and so on), and merge
+`claude/learn-v2` into this branch before the next push. The validator and the upload now refuse a second item at a
+position another item of the bundle holds in the same module, so run it on the whole stage folder, not one chapter.
+
 ## Status (top; updated whenever the lane stops)
 
 **Paused 30 Nov 2026, about 03:50 UTC, on the coordinating session's request** (weekly usage 0.84; the owner wants the

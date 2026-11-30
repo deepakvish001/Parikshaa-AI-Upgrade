@@ -1,9 +1,16 @@
+import { spawn, type ChildProcess } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { mkdtempSync, rmSync } from "node:fs";
+import { createServer } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { expect, type APIRequestContext, type APIResponse } from "@playwright/test";
 // The password hash alone: the whole API would load Fastify into the test runner.
 import { hashPassword } from "@parikshaa/api/passwords";
 // The aptitude starter pack's questions (K2-8), as data: the pack waits for the owner's approval, so e2e files them itself.
 import { APTITUDE_STARTER } from "@parikshaa/api/aptitude-pack";
-import { seedOrganisation } from "../src/database.js";
+import { appUrl, seedOrganisation } from "../src/database.js";
 
 /**
  * A learner's day on a practice site of its own, for Learn's Aaj (tracker row
@@ -374,4 +381,85 @@ export async function seedLearnLaunch(
   await ok(request.post(`/api/practice/${site}/problems/${printLine.slug}/submit`, { headers: auth, data: { answer: "0" } }));
   await ok(request.post(`/api/practice/${site}/problems/${twoLines.slug}/submit`, { headers: auth, data: { answer: "0" } }));
   return { session, next: { slug: twoLines.slug, title: "Two lines of hello" } };
+}
+
+/** The repository's root, for the stage folders and the built CLIs. */
+const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
+
+/** A child process to its end: its exit code and everything it printed. */
+function finished(child: ChildProcess): Promise<{ code: number | null; out: string }> {
+  let out = "";
+  child.stdout?.on("data", (d) => (out += d));
+  child.stderr?.on("data", (d) => (out += d));
+  return new Promise((resolve, reject) => {
+    child.once("error", reject);
+    child.once("close", (code) => resolve({ code, out }));
+  });
+}
+
+const freePort = () =>
+  new Promise<number>((resolve, reject) => {
+    const server = createServer();
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const address = server.address();
+      server.close(() => resolve(typeof address === "object" && address !== null ? address.port : 0));
+    });
+  });
+
+/** What `seedLaunchImport` makes. */
+export interface LaunchImport {
+  readonly session: string;
+  /** The import's report, as the Content import (VM) workflow prints it. */
+  readonly report: string;
+}
+
+/**
+ * A stage of the launch course (content/launch/<stage>) put on a practice
+ * site of its own the way staging gets it (docs/STAGING.md §2a): the built
+ * import CLI (packages/api/dist/content-import-cli.js) with `--publish
+ * --gates produce`, on this suite's database as the API's own role, and a
+ * runner service from packages/runner/dist/main.js on this machine
+ * (RUNNER_ISOLATION=unsafe-none, as the e2e server's E2E_RUNNER=local: only
+ * the repository's own code runs). Then a learner signs up, with nothing done.
+ * Run as root, a runner drops each run to uids 61000 and up and clears them
+ * with `pkill -u` afterwards, so two such runners on one machine kill each
+ * other's runs: as root, run one browser project at a time (CI's user is not
+ * root, and its runners share nothing).
+ */
+export async function seedLaunchImport(
+  request: APIRequestContext,
+  { org, site, stage, learner }: { readonly org: string; readonly site: string; readonly stage: string; readonly learner: { readonly name: string; readonly email: string } },
+): Promise<LaunchImport> {
+  const owner = await seedOrganisation(hashPassword, org, "Parikshaa launch preview");
+  const signedIn = await ok(request.post("/api/auth/login", { data: { email: owner.email, password: owner.password } }));
+  const staff = { authorization: `Bearer ${signedIn["token"] as string}` };
+  await ok(request.put("/api/practice-admin/site", { headers: staff, data: { slug: site, title: "Parikshaa demo", welcome: "", open: true } }));
+
+  const runnerToken = randomBytes(24).toString("hex");
+  const port = await freePort();
+  const work = mkdtempSync(join(tmpdir(), "e2e-runner-"));
+  const runner = spawn(process.execPath, [join(ROOT, "packages/runner/dist/main.js")], {
+    env: { ...process.env, RUNNER_ISOLATION: "unsafe-none", RUNNER_TOKEN: runnerToken, PORT: String(port), RUNNER_WORKDIR: work },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  const runnerEnded = finished(runner);
+  let report = "";
+  try {
+    await expect.poll(async () => (await fetch(`http://127.0.0.1:${port}/health`).catch(() => null))?.ok ?? false, { timeout: 30_000 }).toBe(true);
+    const cli = spawn(
+      process.execPath,
+      [join(ROOT, "packages/api/dist/content-import-cli.js"), "--org", org, "--site", site, "--publish", "--gates", "produce", join(ROOT, "content/launch", stage)],
+      { env: { ...process.env, DATABASE_URL: appUrl, RUNNER_URL: `http://127.0.0.1:${port}`, RUNNER_TOKEN: runnerToken }, stdio: ["ignore", "pipe", "pipe"] },
+    );
+    const { code, out } = await finished(cli);
+    report = out;
+    expect(code, out).toBe(0);
+  } finally {
+    runner.kill();
+    await runnerEnded;
+    rmSync(work, { recursive: true, force: true });
+  }
+  const signedUp = await ok(request.post(`/api/practice/${site}/signup`, { data: { name: learner.name, email: learner.email, password: "practice every single day" } }), 201);
+  return { session: signedUp["token"] as string, report };
 }

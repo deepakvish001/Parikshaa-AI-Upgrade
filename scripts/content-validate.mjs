@@ -1080,6 +1080,7 @@ export async function validate(paths, options = {}) {
   // A slug once per bundle, a title once per type, and gate 11 against the rest of the bundle, as the upload does.
   const seen = new Map();
   const titles = new Map();
+  const places = new Map();
   const index = new g.TextIndex();
   for (const [i, r] of reports.entries()) {
     if (r.skipped || r.type === "(unknown)") continue;
@@ -1091,6 +1092,18 @@ export async function validate(paths, options = {}) {
     const title = `${r.type}:${String(item.title ?? "").toLowerCase()}`;
     if (titles.has(title) && item.title) r.errors.push(`the same title as ${titles.get(title)}`);
     else titles.set(title, r.slug);
+    // One item per place in a module, as the upload checks: publishing orders a module by position.
+    if (r.errors.length === 0) {
+      for (const p of item.placement ?? []) {
+        if (typeof p.position !== "number") continue;
+        const place = `${p.track}\u0000${p.module}\u0000${p.position}`;
+        if (places.has(place)) {
+          r.errors.push(`placement: position ${p.position} of module "${p.module}" (track ${p.track}) is ${places.get(place)}'s; give each item its own position`);
+          break;
+        }
+        places.set(place, r.slug);
+      }
+    }
     if (r.errors.length > 0) continue;
     const doc = { label: `${r.slug} (${r.path})`, key, shingles: g.shingles(g.mainText(item)) };
     const close = index.closest(doc);

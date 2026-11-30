@@ -136,7 +136,7 @@ Kya hota hai:
 5. Dobara chalaiye to sirf naya ya badla hua aata hai. Live item ka content badla par version wahi hai to FAIL: "Raise
    the version" (item.json me `version` badhaiye). Pichhli baar `publish` off tha to is baar wo drafts publish ho jaate hain.
 6. `dsa-cp` ek hi track banta hai: har stage apne modules laata hai, aur modules curriculum (`dsa-cp.json`) ke kram me
-   lagte hain, kisi aur stage ke modules hate nahi. Module ke andar items `placement.position` ke kram me. Track ka
+   lagte hain, kisi aur stage ke modules hate nahi. Module ke andar items `placement.position` ke kram me, isliye module me har item ki apni position (chapter ka index × 100 + n; do item ek position par hon to doosra FAIL). Track ka
    title aur description pehle publish hue stage ke manifest se aate hain: isliye har stage ke manifest me ye poore
    course ki baat karein, stage ya bundle ki nahi (`content-tracks.test.ts` jaanchta hai).
 7. Pichhla import beech me kat gaya (timeout, SSH toota, cancel) to uske jo items runner ka intezaar kar rahe the, wo

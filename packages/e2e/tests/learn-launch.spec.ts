@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { seedLearnLaunch } from "./learn-day.js";
+import { seedLaunchImport, seedLearnLaunch } from "./learn-day.js";
 
 /**
  * Learn's launch mode (packages/web/src/learn/launch.ts; owner, 30 Nov 2026)
@@ -12,14 +12,16 @@ import { seedLearnLaunch } from "./learn-day.js";
  * full app. At a laptop's width and a phone's, dark and on paper, axe finds
  * nothing serious or critical. Its images are in learn.visual.ts.
  */
-const SITE = "e2e-learn-launch";
+// One organisation and site per browser project (they share the database), named in beforeAll.
+let SITE = "";
 let session = "";
 let next = { slug: "", title: "" };
 
 test.describe.configure({ mode: "serial" });
 
-test.beforeAll(async ({ request }) => {
-  ({ session, next } = await seedLearnLaunch(request, { org: "e2e-learn-launch", site: SITE, learner: { name: "Asha Verma", email: "asha.launch@e2e.test" } }));
+test.beforeAll(async ({ request, browserName }) => {
+  SITE = `e2e-learn-launch-${browserName}`;
+  ({ session, next } = await seedLearnLaunch(request, { org: SITE, site: SITE, learner: { name: "Asha Verma", email: `asha@${SITE}.test` } }));
 });
 
 async function seriousOrCritical(page: Page): Promise<string[]> {
@@ -99,4 +101,64 @@ test("a hidden screen's address opens the course; ?learn_full=1 shows every scre
   await page.goto(`/practice/${SITE}/sheet?learn_full=0`);
   await expect(page).toHaveURL(new RegExp(`/practice/${SITE}/course\\?learn_full=0$`));
   await expect(page.getByRole("navigation", { name: "Learn menu" }).getByRole("listitem")).toHaveCount(2);
+});
+
+/**
+ * The whole path once, on the real content: content/launch/S0 put on a site
+ * by the import CLI the "Content import (VM)" workflow runs (seedLaunchImport),
+ * then Learn in launch mode on it. Only Aaj and the course are offered, the
+ * course lists S0's two modules and its five chapters (each lesson with its
+ * problems), the later stages are on their way, a lesson opens in the reader
+ * and a problem in the workspace.
+ */
+test.describe("content/launch/S0, imported as staging imports it", () => {
+  let site = "";
+  let imported = { session: "", report: "" };
+
+  test.beforeAll(async ({ request, browserName }) => {
+    // The import runs every generator and Python reference in S0: a few minutes on a small machine.
+    test.setTimeout(900_000);
+    site = `e2e-launch-s0-${browserName}`;
+    imported = await seedLaunchImport(request, { org: site, site, stage: "S0", learner: { name: "Ravi Sharma", email: `ravi@${site}.test` } });
+  });
+
+  test("Learn offers only Aaj and the course, the course lists S0's chapters, a lesson and a problem open", async ({ page }) => {
+    expect(imported.report).toMatch(/^S0: (\d+) items: \1 passed, 0 skipped \(same version\), 0 failed; \1 live$/m);
+    await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${site}.session`, imported.session]);
+    await page.goto(`/practice/${site}?learn_v2=1`);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Ravi");
+    await expect(page.getByRole("navigation", { name: "Learn menu" }).getByRole("listitem")).toHaveCount(2);
+
+    await page.getByRole("navigation", { name: "Learn menu" }).getByRole("link", { name: "DSA + CP course" }).click();
+    await expect(page).toHaveURL(new RegExp(`/practice/${site}/course$`));
+    await expect(page.getByRole("heading", { level: 1, name: "DSA + competitive programming" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^S0 / })).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByRole("heading", { level: 3 })).toHaveText(["How to learn", "First program and first mistakes"]);
+    for (const lesson of [
+      "How to learn coding: a little every day, learn from mistakes, pick C++ or Java",
+      "What is a program: algorithm, compiler, JVM and judge",
+      "Your first program in the Studio: Hello",
+      "Errors are friends: compile error, runtime error, wrong answer",
+      "The output rule: spaces, newlines, exactly the same",
+    ]) {
+      await expect(page.getByRole("link", { name: lesson }).first()).toBeVisible();
+    }
+    await expect(page.getByRole("heading", { level: 2, name: /^S1 / })).toContainText("Jald aa raha");
+    expect(await seriousOrCritical(page)).toEqual([]);
+
+    // A lesson opens in the reader, with the way back to the course.
+    await page.getByRole("link", { name: "What is a program: algorithm, compiler, JVM and judge" }).first().click();
+    await expect(page.getByRole("heading", { level: 1, name: "What is a program: algorithm, compiler, JVM and judge" })).toBeVisible();
+    await page.getByRole("link", { name: "DSA + competitive programming" }).click();
+    await expect(page).toHaveURL(new RegExp(`/practice/${site}/course$`));
+
+    // A chapter's problems open under its lesson, and a problem opens in the workspace beside the editor.
+    const problems = page.getByRole("button", { name: /^Problems \d+\/\d+ , Your first program in the Studio: Hello$/ });
+    await problems.click();
+    await expect(problems).toHaveAttribute("aria-expanded", "true");
+    await page.getByRole("link", { name: "Namaste board at the school gate" }).first().click();
+    await expect(page).toHaveURL(new RegExp(`/practice/${site}/problems/namaste-board$`));
+    await expect(page.getByRole("heading", { level: 1, name: "Namaste board at the school gate" })).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Aapka code" })).toBeVisible();
+  });
 });
