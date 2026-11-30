@@ -28,7 +28,7 @@ mock me dekho: `#editorial` ("Chalte hue dekho", Mock: layer = Array / Stack / G
 | Pointer | arrow | Arrow + naam, rang `--pen` / `--red` / `--tick` / `--ai`; kadam badalne par 0.45 s khisakta hai (reduced motion me seedha) |
 | Layers (v1) | array, tree, graph, … | `array`, `vars`, `stack`, `queue`, `map`, `grid`, `output`, `text`; `tree`, `graph`, `list` P47 me (S5/S6 se pehle) |
 | Player | ← →, autoplay, download | Pehla / Pichhla / Chalao-Roko / Agla / Aakhri, slider, raftaar 0.5× 1× 2×, caption EN \| HG, **Table** (har kadam ek asli `<table>`), **Code** (kadam ki line `◀ line 7` ke saath, sirf rang nahi), **Bada karo** (dialog). Autoplay khud kabhi shuru nahi hota |
-| Phone | landscape | Container query: ≤ 480 px par 5 buttons 40 × 40 ek line me, slider alag line, baaki teesri line; drawing 0.6 se chhoti ho to 0.75 par, side me scroll, "abhi wala" nazar me |
+| Phone | landscape | Container query: ≤ 480 px par 5 buttons 40 × 40 ek line me, slider alag line, baaki teesri line; drawing 0.6 se chhoti ho to doc ka **narrow layout** (layers ek ke neeche ek, ≤ 310 chauda), to 320 px par bhi poora drawing 0.75+ par, scroll nahi; jiska narrow nahi wahi 0.75 par side scroll: har marked cell, pointer aur stack/output nazar me, kinare par `--panel` fade + "side me scroll karo" |
 | Download | PNG/PDF (Plus) | Abhi nahi (F2 Q7, baad me S8 ya kabhi nahi) |
 
 Jo nahi badla: har frame ka alt (shabdon me state), 5–12 frames (max 20), aakhri state = reference ka output, A2Z ke

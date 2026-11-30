@@ -28,6 +28,9 @@ export type VisualDoc = {
   input: string;
   alt: Bi;
   size: { w: number; h: number };
+  /** A second layout for a narrow container (F2 §3.7.1): the same layers stacked (array above stack and output),
+      at most 310 wide, so a 320 px phone shows the whole drawing at 0.75 or more instead of scrolling sideways. */
+  narrow?: { size: { w: number; h: number }; boxes: Record<string, Layer["box"]> };
   layers: Layer[];
   code: Record<CodeLang, { src: string; lines: Record<string, number> }>;
   frames: Frame[];
@@ -35,6 +38,12 @@ export type VisualDoc = {
 };
 
 const mark = (changed: string[], name: string) => changed.includes(name);
+
+type Vars = { name: string; v: Val; changed?: boolean }[];
+/** `changed` by comparing with the previous frame's variables, never written by hand. */
+function diffVars(prev: Vars | undefined, cur: Omit<Vars[number], "changed">[]): LayerState & { t: "vars" } {
+  return { t: "vars", vars: cur.map((x) => ({ ...x, changed: !prev?.some((p) => p.name === x.name && p.v === x.v) })) };
+}
 
 /* ---------------- array: pair with target sum (two pointers) ---------------- */
 
@@ -74,7 +83,9 @@ function pairDoc(): VisualDoc {
   let L = 0;
   let R = a.length - 1;
   let prev = { L: -1, R: -1, sum: -1 };
+  let hits = 0;
   while (L < R) {
+    hits++;
     const sum = a[L] + a[R];
     const found = sum === target;
     const step = found ? "found" : sum < target ? "less" : "more";
@@ -131,6 +142,10 @@ function pairDoc(): VisualDoc {
       "hi-Latn": "Two pointers ka dry run: L 0 se aur R 5 se shuru; har kadam a[L] + a[R] jodta hai, jo side kisi pair me nahi aa sakti use hilata hai, aur 2 aur 3 par rukta hai, jinka 4 + 6 = 10.",
     },
     size: { w: 470, h: 196 },
+    narrow: {
+      size: { w: 310, h: 168 },
+      boxes: { note: { x: 8, y: 6, w: 150, h: 24 }, a: { x: 22, y: 40, w: 282, h: 128 }, out: { x: 172, y: 4, w: 130, h: 26 } },
+    },
     layers: [
       { id: "note", layer: "text", box: { x: 18, y: 8, w: 200, h: 24 } },
       { id: "a", layer: "array", label: { en: "a", "hi-Latn": "a" }, box: { x: 30, y: 40, w: 420, h: 140 } },
@@ -143,13 +158,17 @@ function pairDoc(): VisualDoc {
       Python: { src: PAIR_PY, lines },
     },
     frames,
-    report: { test: "samples-1", hits: frames.length, kept: frames.length },
+    report: { test: "samples-1", hits, kept: frames.length },
   };
 }
 
 /* ---------------- stack: valid brackets ---------------- */
 
-const BR_CPP = `bool isValid(const string& s) {
+const BR_CPP = `bool matches(char open, char close) {
+    return (open == '(' && close == ')') || (open == '[' && close == ']') || (open == '{' && close == '}');
+}
+
+bool isValid(const string& s) {
     stack<char> st;
     for (char c : s) {
         if (c == '(' || c == '[' || c == '{') st.push(c);
@@ -160,7 +179,11 @@ const BR_CPP = `bool isValid(const string& s) {
     }
     return st.empty();
 }`;
-const BR_JAVA = `boolean isValid(String s) {
+const BR_JAVA = `boolean matches(char open, char close) {
+    return (open == '(' && close == ')') || (open == '[' && close == ']') || (open == '{' && close == '}');
+}
+
+boolean isValid(String s) {
     Deque<Character> st = new ArrayDeque<>();
     for (char c : s.toCharArray()) {
         if (c == '(' || c == '[' || c == '{') st.push(c);
@@ -190,7 +213,10 @@ function bracketsDoc(): VisualDoc {
   const st: { ch: string; at: number }[] = [];
   const doneAt = new Set<number>();
   const frames: Frame[] = [];
+  let hits = 0;
+  let prevVars: Vars | undefined;
   for (let i = 0; i < s.length; i++) {
+    hits++;
     const c = s[i];
     let caption: Bi;
     let step: string;
@@ -217,18 +243,17 @@ function bracketsDoc(): VisualDoc {
         },
         // One active element per frame (the character read); the stack shows its items plain, "top" marks the end.
         st: { t: "stack", items: st.map((x) => ({ v: x.ch })) },
-        v: {
-          t: "vars",
-          vars: [
-            { name: "i", v: i, changed: true },
-            { name: "c", v: `'${c}'`, changed: true },
-            { name: "size", v: st.length, changed: true },
-          ],
-        },
+        v: diffVars(prevVars, [
+          { name: "i", v: i },
+          { name: "c", v: `'${c}'` },
+          { name: "size", v: st.length },
+        ]),
         out: { t: "output", lines: [] },
       },
     });
+    prevVars = (frames[frames.length - 1].state.v as LayerState & { t: "vars" }).vars;
   }
+  hits++;
   frames.push({
     step: "end",
     done: true,
@@ -236,15 +261,12 @@ function bracketsDoc(): VisualDoc {
     state: {
       s: { t: "array", cells: [...s].map((v) => ({ v, s: "done" as CellState })), pointers: [] },
       st: { t: "stack", items: [] },
-      v: {
-        t: "vars",
-        vars: [
-          { name: "i", v: s.length, changed: true },
-          { name: "c", v: "—" },
-          { name: "size", v: 0 },
-        ],
-      },
-      out: { t: "output", lines: ["true"] },
+      v: diffVars(prevVars, [
+        { name: "i", v: s.length },
+        { name: "c", v: "—" },
+        { name: "size", v: st.length },
+      ]),
+      out: { t: "output", lines: [String(st.length === 0)] },
     },
   });
   return {
@@ -257,6 +279,10 @@ function bracketsDoc(): VisualDoc {
       "hi-Latn": "([]{}) par bracket stack ka dry run: har kholne wala bracket push hota, har band karne wala upar ka matching bracket pop karta, aur ant me stack khaali, isliye jawab true.",
     },
     size: { w: 470, h: 222 },
+    narrow: {
+      size: { w: 310, h: 292 },
+      boxes: { s: { x: 22, y: 30, w: 282, h: 130 }, st: { x: 36, y: 168, w: 84, h: 116 }, out: { x: 164, y: 240, w: 140, h: 26 } },
+    },
     layers: [
       { id: "s", layer: "array", label: { en: "s", "hi-Latn": "s" }, box: { x: 24, y: 44, w: 300, h: 130 } },
       { id: "st", layer: "stack", label: { en: "stack", "hi-Latn": "stack" }, box: { x: 362, y: 24, w: 84, h: 188 } },
@@ -264,12 +290,12 @@ function bracketsDoc(): VisualDoc {
       { id: "out", layer: "output", label: { en: "output", "hi-Latn": "output" }, box: { x: 24, y: 182, w: 200, h: 26 } },
     ],
     code: {
-      "C++": { src: BR_CPP, lines: { push: 4, pop: 7, end: 10 } },
-      Java: { src: BR_JAVA, lines: { push: 4, pop: 7, end: 10 } },
+      "C++": { src: BR_CPP, lines: { push: 8, pop: 11, end: 14 } },
+      Java: { src: BR_JAVA, lines: { push: 8, pop: 11, end: 14 } },
       Python: { src: BR_PY, lines: { push: 6, pop: 10, end: 11 } },
     },
     frames,
-    report: { test: "samples-1", hits: frames.length, kept: frames.length },
+    report: { test: "samples-1", hits, kept: frames.length },
   };
 }
 
@@ -326,39 +352,47 @@ function gridDoc(): VisualDoc {
     dp.map((row, r) =>
       row.map((v, c) => {
         const wall = g[r][c] === "#";
-        const s: CellState | undefined = wall
-          ? "muted"
-          : doneAll && r === R - 1 && c === C - 1
-            ? "done"
-            : cur && cur[0] === r && cur[1] === c
-              ? "active"
-              : cmp.some(([a, b]) => a === r && b === c)
-                ? "compare"
-                : undefined;
+        // The step's own cell is "active" even on a wall (the player draws it hatched, ▲ and the word "wall").
+        const s: CellState | undefined =
+          cur && cur[0] === r && cur[1] === c
+            ? "active"
+            : wall
+              ? "muted"
+              : doneAll && r === R - 1 && c === C - 1
+                ? "done"
+                : cmp.some(([a, b]) => a === r && b === c)
+                  ? "compare"
+                  : undefined;
         return { v: wall ? "#" : v, s, wall };
       }),
     );
-  const push = (step: string, caption: Bi, cur: [number, number] | null, cmp: [number, number][], vars: LayerState & { t: "vars" }, done = false) =>
+  let hits = 0;
+  let prevVars: Vars | undefined;
+  const push = (step: string, caption: Bi, cur: [number, number] | null, cmp: [number, number][], vars: Omit<Vars[number], "changed">[], done = false) => {
+    const v = diffVars(prevVars, vars);
+    prevVars = v.vars;
     frames.push({
       step,
       caption,
       done,
       state: {
         dp: { t: "grid", rows: snap(cur, cmp, done), rowLabels: ["r0", "r1", "r2"], colLabels: ["c0", "c1", "c2", "c3"] },
-        v: vars,
+        v,
         out: { t: "output", lines: done ? [String(dp[R - 1][C - 1])] : [] },
       },
     });
+  };
   for (let r = 0; r < R; r++)
     for (let c = 0; c < C; c++) {
+      hits++;
       if (g[r][c] === "#") {
         dp[r][c] = 0;
-        push("wall", { en: `(${r}, ${c}) is a wall: 0 ways go through it.`, "hi-Latn": `(${r}, ${c}) deewar hai: isse 0 raaste guzarte hain.` }, [r, c], [], { t: "vars", vars: [{ name: "r", v: r, changed: true }, { name: "c", v: c, changed: true }, { name: "dp[r][c]", v: 0, changed: true }] });
+        push("wall", { en: `(${r}, ${c}) is a wall: 0 ways go through it.`, "hi-Latn": `(${r}, ${c}) deewar hai: isse 0 raaste guzarte hain.` }, [r, c], [], [{ name: "r", v: r }, { name: "c", v: c }, { name: "dp[r][c]", v: dp[r][c] }]);
         continue;
       }
       if (r === 0 && c === 0) {
         dp[r][c] = 1;
-        push("start", { en: "dp[0][0] = 1: there is one way to stand at the start.", "hi-Latn": "dp[0][0] = 1: shuru par khade rehne ka ek raasta." }, [0, 0], [], { t: "vars", vars: [{ name: "r", v: 0, changed: true }, { name: "c", v: 0, changed: true }, { name: "dp[r][c]", v: 1, changed: true }] });
+        push("start", { en: "dp[0][0] = 1: there is one way to stand at the start.", "hi-Latn": "dp[0][0] = 1: shuru par khade rehne ka ek raasta." }, [0, 0], [], [{ name: "r", v: 0 }, { name: "c", v: 0 }, { name: "dp[r][c]", v: dp[0][0] }]);
         continue;
       }
       const up = r > 0 ? (dp[r - 1][c] ?? 0) : 0;
@@ -367,7 +401,7 @@ function gridDoc(): VisualDoc {
       // Row 0 is one frame: every cell there comes only from the left (the harness samples it the same way).
       if (r === 0 && c < C - 1) continue;
       if (r === 0) {
-        push("fill", { en: "Row 0: each cell can be reached only from the left, so 1 way each.", "hi-Latn": "Row 0: har cell sirf baayein se aata hai, isliye har ek me 1 raasta." }, [0, C - 1], [[0, C - 2]], { t: "vars", vars: [{ name: "r", v: 0, changed: true }, { name: "c", v: C - 1, changed: true }, { name: "dp[r][c]", v: 1, changed: true }] });
+        push("fill", { en: `Row 0: each cell can be reached only from the left, so ${dp[0][C - 1]} way each.`, "hi-Latn": `Row 0: har cell sirf baayein se aata hai, isliye har ek me ${dp[0][C - 1]} raasta.` }, [0, C - 1], [[0, C - 2]], [{ name: "r", v: 0 }, { name: "c", v: C - 1 }, { name: "dp[r][c]", v: dp[0][C - 1] }]);
         continue;
       }
       const cmp: [number, number][] = [];
@@ -378,10 +412,11 @@ function gridDoc(): VisualDoc {
         { en: `dp[${r}][${c}] = up ${up} + left ${left} = ${up + left}.`, "hi-Latn": `dp[${r}][${c}] = upar ${up} + baayein ${left} = ${up + left}.` },
         [r, c],
         cmp,
-        { t: "vars", vars: [{ name: "r", v: r, changed: c === 0 }, { name: "c", v: c, changed: true }, { name: "up", v: up, changed: true }, { name: "left", v: left, changed: true }] },
+        [{ name: "r", v: r }, { name: "c", v: c }, { name: "up", v: up }, { name: "left", v: left }],
       );
     }
-  push("end", { en: `The bottom-right cell holds the answer: ${dp[R - 1][C - 1]} paths. Return it.`, "hi-Latn": `Neeche-daayein cell me jawab: ${dp[R - 1][C - 1]} raaste. Return karo.` }, null, [], { t: "vars", vars: [{ name: "answer", v: dp[R - 1][C - 1], changed: true }] }, true);
+  hits++;
+  push("end", { en: `The bottom-right cell holds the answer: ${dp[R - 1][C - 1]} paths. Return it.`, "hi-Latn": `Neeche-daayein cell me jawab: ${dp[R - 1][C - 1]} raaste. Return karo.` }, null, [], [{ name: "answer", v: dp[R - 1][C - 1] }], true);
   const lines = { wall: 6, start: 7, fill: 10, end: 12 };
   return {
     id: "grid-paths",
@@ -393,6 +428,10 @@ function gridDoc(): VisualDoc {
       "hi-Latn": "DP table ka dry run: 3 × 4 grid ke har cell me waha tak ke raaston ki ginti, upar aur baayein wale cell ka jod; row 1, column 2 ki deewar me 0, aur neeche-daayein cell me ant me 4.",
     },
     size: { w: 470, h: 214 },
+    narrow: {
+      size: { w: 300, h: 266 },
+      boxes: { dp: { x: 6, y: 24, w: 300, h: 200 }, out: { x: 6, y: 234, w: 160, h: 26 } },
+    },
     layers: [
       { id: "dp", layer: "grid", label: { en: "dp", "hi-Latn": "dp" }, box: { x: 70, y: 24, w: 300, h: 180 } },
       { id: "v", layer: "vars", box: { x: 0, y: 0, w: 0, h: 0 } },
@@ -404,7 +443,7 @@ function gridDoc(): VisualDoc {
       Python: { src: GR_PY, lines: { wall: 6, start: 9, fill: 13, end: 14 } },
     },
     frames,
-    report: { test: "samples-1", hits: 12, kept: frames.length },
+    report: { test: "samples-1", hits, kept: frames.length },
   };
 }
 

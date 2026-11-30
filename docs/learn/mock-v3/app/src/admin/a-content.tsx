@@ -55,14 +55,15 @@ import {
   GitCompare,
   Activity,
   Check,
+  X,
 } from "lucide-react";
 import { Link, navigate, useT, useToast } from "../lib/core";
 import { useVariant } from "../lib/variant";
-import { useTc, useTextLang, langAttr } from "../lib/textlang";
+import { langAttr, type TextLang } from "../lib/textlang";
 import { DOCS, type CodeLang } from "../lib/dryrun-docs";
-import { Badge, Level, Tabs, Code, Card, Toggle, Drawer, Meter, Seg } from "../ui/kit";
+import { Badge, Level, Tabs, Code, Card, Toggle, Drawer, Meter, Seg, Empty, Skel } from "../ui/kit";
 import { DryRun, DryStage } from "../ui/dryrun";
-import { PICS, TextLangSwitch } from "../ui/content";
+import { PICS } from "../ui/content";
 import { AdmHead, Gate, Toolbar, Pager, RowMenu, Status, useSelection, FourEyes, useFirstLoad, SkelRows, BulkBar, ReasonDialog, useTotp } from "./akit";
 
 /* ---------------- problems list ---------------- */
@@ -436,7 +437,7 @@ export function AdmProblemEditor() {
           <div className="grid c2">
             {[
               [t("Patterns", "Patterns", "पैटर्न"), "Stack, Matching"],
-              [t("Rating / level", "Rating / level", "रेटिंग"), "1100 · L2"],
+              [t("Rating / level", "Rating / level", "रेटिंग"), "1100 · L1"],
               [t("Sheet", "Sheet", "शीट"), "DSA sheet · Step 8"],
               [t("Access", "Access", "पहुँच"), "Free"],
               [t("Companies (with source)", "Companies (source ke saath)", "कंपनियाँ"), "Nimbu Labs · 3 verified experiences"],
@@ -952,9 +953,11 @@ export function AdmAptitude() {
             <div className="field grow">
               <label>{t("Level", "Level", "स्तर")}</label>
               <select aria-label={t("Level", "Level", "स्तर")} className="select" defaultValue="2">
-                <option value="1">L1</option>
-                <option value="2">L2</option>
-                <option value="3">L3</option>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <option key={n} value={n}>
+                    L{n - 1}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
@@ -1430,8 +1433,9 @@ export function AdmFactory() {
 /* ================= Content (Learn launch F4 §3.11, F1 §3.9, F2 §3.7.3, F3 §3.9; P01 mock) =================
    One screen for every problem, quiz and lesson on the practice site: Items | Bulk upload | Media | Approvals, and an
    item page with Overview, Edit (both languages), Preview, Tests, Versions and Activity. Publish, review, delete and
-   export need two-step sign-in (mock switch totp=off shows that). Mock switches (VAR="…"): ctab, csel, mdraw (Content
-   page); citem, cedit, celang, ccmp, crd, vdraw (item page). */
+   export need two-step sign-in (mock switch totp=off shows that). Mock switches (VAR="…"): ctab, csel, mdraw, cst =
+   first | nomatch | loading | error (Content page, F4 §3.11's five states; "checking" is the live badge on a row);
+   citem, cedit, celang, ccmp, crd, vdraw, cist = loading | error | missing (item page). */
 
 type CState = "checking" | "draft" | "live" | "waiting" | "unpub" | "retired" | "removed";
 type CRow = {
@@ -1548,19 +1552,57 @@ function ContentFilters() {
   );
 }
 
-function ItemsTab() {
+function ItemsTab({ onUpload }: { onUpload: () => void }) {
   const t = useT();
   const toast = useToast();
   const [csel] = useVariant("csel", "none");
+  const [cst, setCst] = useVariant("cst", "ok");
   const s = useSelection(
     CROWS.map((r) => r.id),
     csel === "two" ? ["c2", "c5"] : [],
   );
   const [retire, setRetire] = useState(false);
-  const loading = useFirstLoad();
+  const firstLoad = useFirstLoad();
+  const loading = firstLoad || cst === "loading";
+  // F4 §3.11, DESIGN-SYSTEM §9: first time, no match, loading, error; "checking" is the live badge on a waiting row.
+  if (cst === "first")
+    return (
+      <section className="card">
+        <Empty
+          title={t("No content yet", "Abhi koi content nahi", "अभी कोई सामग्री नहीं")}
+          body={t("Upload a bundle from the content factory, or make one item here by hand. Both go through the same checks before anyone sees them.", "Content factory ka bundle upload karo, ya yahin haath se ek item banao. Dono kisi ke dekhne se pehle wahi checks se guzarte hain.", "बंडल अपलोड करें या एक आइटम बनाएँ।")}
+          action={
+            <div className="row wrap g8" style={{ justifyContent: "center" }}>
+              <Gate mod="content" className="btn" onClick={onUpload}>
+                <Upload />
+                {t("Upload a bundle", "Bundle upload", "बंडल अपलोड")}
+              </Gate>
+              <Gate mod="content" className="btn pri" onClick={() => navigate("adm-content-item")}>
+                <Plus />
+                {t("New item", "Naya item", "नया आइटम")}
+              </Gate>
+            </div>
+          }
+        />
+      </section>
+    );
+  const rows = cst === "nomatch" || cst === "error" ? [] : CROWS;
   return (
     <section className="card">
       <ContentFilters />
+      {cst === "error" && (
+        <div className="banner red ct-state" role="alert">
+          <CircleX />
+          <span className="small grow">
+            {t("Could not load the items: the server did not answer in time. Nothing was changed.", "Items load nahi hue: server time par nahi bola. Kuch nahi badla.", "आइटम लोड नहीं हुए। कुछ नहीं बदला।")}
+            <span className="tiny faint mono"> · ref 7KQ2-504</span>
+          </span>
+          <button className="btn sm" onClick={() => setCst("ok")}>
+            <RotateCw />
+            {t("Try again", "Phir koshish", "फिर कोशिश")}
+          </button>
+        </div>
+      )}
       <div style={{ padding: s.count ? "8px 12px" : 0 }}>
         <BulkBar count={s.count} total={1284} onAll={() => toast(t("600 keys selected: the rest stay for the next batch", "600 chune: baaki agle batch me", "600 चुने"))} onClear={s.clear}>
           <Gate mod="review" need="full" twoStep className="btn" onClick={() => toast(t("2 publish, 0 skipped", "2 publish, 0 chhoote", "2 प्रकाशित"))}>
@@ -1609,8 +1651,22 @@ function ItemsTab() {
           <tbody>
             {loading ? (
               <SkelRows cols={11} rows={6} />
+            ) : cst === "nomatch" ? (
+              <tr>
+                <td colSpan={11}>
+                  <div className="ct-nomatch">
+                    <Search aria-hidden="true" />
+                    <b>{t("No item matches these filters", "In filters se koi item nahi milta", "इन फ़िल्टरों से कोई आइटम नहीं")}</b>
+                    <span className="small muted">{t("Level L4 · State Waiting · Language Hinglish missing", "Level L4 · State Waiting · Bhasha Hinglish missing", "स्तर L4 · प्रतीक्षा · हिंग्लिश नहीं")}</span>
+                    <button className="btn sm" onClick={() => setCst("ok")}>
+                      <X />
+                      {t("Clear filters", "Filters hatao", "फ़िल्टर हटाएँ")}
+                    </button>
+                  </div>
+                </td>
+              </tr>
             ) : (
-              CROWS.map((r) => (
+              rows.map((r) => (
                 <tr key={r.id} aria-selected={!!s.sel[r.id]}>
                   <td data-label="">{s.box(r.id)}</td>
                   <td data-label={t("Item", "Item", "आइटम")}>
@@ -1682,7 +1738,7 @@ function ItemsTab() {
           </tbody>
         </table>
       </div>
-      <Pager total="1,284" shown="1–8" />
+      {cst === "ok" && <Pager total="1,284" shown="1–8" />}
       <ReasonDialog
         open={retire}
         onClose={() => setRetire(false)}
@@ -1700,11 +1756,12 @@ function ItemsTab() {
 function UploadTab({ openVisuals }: { openVisuals: () => void }) {
   const t = useT();
   const [f, setF] = useState("all");
-  const rows: [string, string, boolean, ("EN" | "HG")[], boolean, number, number, string][] = [
-    ["dsa/valid-brackets", "Valid brackets", true, ["EN", "HG"], false, 1, 0, ""],
-    ["dsa/grid-paths-wall", "Grid paths around a wall", true, ["EN", "HG"], false, 1, 0, ""],
-    ["apt/figure-series-dot", "Figure series: dot and triangle", true, ["EN", "HG"], false, 0, 5, ""],
-    ["dsa/prefix-sums-1d", "Prefix sums in one pass", false, ["EN"], true, 0, 0, t("Language: Hinglish is missing (L1). Add translations.hi-Latn.", "Bhasha: Hinglish nahi hai (L1). translations.hi-Latn jodo.", "भाषा: हिंग्लिश नहीं।")],
+  // [slug, title, passed, languages, Hinglish missing, dry runs, pictures, why it failed, the gate that failed]
+  const rows: [string, string, boolean, ("EN" | "HG")[], boolean, number, number, string, string][] = [
+    ["dsa/valid-brackets", "Valid brackets", true, ["EN", "HG"], false, 1, 0, "", ""],
+    ["dsa/grid-paths-wall", "Grid paths around a wall", true, ["EN", "HG"], false, 1, 0, "", ""],
+    ["apt/figure-series-dot", "Figure series: dot and triangle", false, ["EN", "HG"], false, 0, 5, t("Media: the Hinglish alt of opt-d is missing (M7). Add translations.hi-Latn.media[opt-d].alt.", "Media: opt-d ka Hinglish alt nahi hai (M7). translations.hi-Latn.media[opt-d].alt jodo.", "मीडिया: opt-d का हिंग्लिश alt नहीं।"), "media"],
+    ["dsa/prefix-sums-1d", "Prefix sums in one pass", false, ["EN"], true, 0, 0, t("Language: Hinglish is missing (L1). Add translations.hi-Latn.", "Bhasha: Hinglish nahi hai (L1). translations.hi-Latn jodo.", "भाषा: हिंग्लिश नहीं।"), "language"],
   ];
   return (
     <section className="card">
@@ -1718,8 +1775,8 @@ function UploadTab({ openVisuals }: { openVisuals: () => void }) {
           onChange={setF}
           items={[
             { id: "all", label: t("All 4", "Saare 4", "सभी 4") },
-            { id: "fail", label: t("Failed 1", "Fail 1", "विफल 1") },
-            { id: "pass", label: t("Passed 3", "Pass 3", "पास 3") },
+            { id: "fail", label: t("Failed 2", "Fail 2", "विफल 2") },
+            { id: "pass", label: t("Passed 2", "Pass 2", "पास 2") },
             { id: "lang", label: t("Missing a language", "Bhasha kam", "भाषा कम") },
           ]}
         />
@@ -1727,7 +1784,7 @@ function UploadTab({ openVisuals }: { openVisuals: () => void }) {
       <ul className="up-rows">
         {rows
           .filter((r) => (f === "fail" ? !r[2] : f === "pass" ? r[2] : f === "lang" ? r[4] : true))
-          .map(([slug, n, ok, langs, miss, vis, pics, why]) => (
+          .map(([slug, n, ok, langs, miss, vis, pics, why, failed]) => (
             <li key={slug} className={`up-row ${ok ? "" : "bad"}`}>
               {ok ? <CircleCheck className="t-tick" aria-label={t("Passed", "Pass", "पास")} /> : <CircleX className="t-red" aria-label={t("Failed", "Fail", "विफल")} />}
               <div className="grow">
@@ -1738,23 +1795,43 @@ function UploadTab({ openVisuals }: { openVisuals: () => void }) {
                   {["schema", "rules", "language", "runner", vis ? "visual" : "", pics ? "media" : "", "time-limit", "mutation"]
                     .filter(Boolean)
                     .map((g) => (
-                      <span key={g} className={`gate-w ${!ok && g === "language" ? "bad" : ""}`}>
-                        {!ok && g === "language" ? <CircleX /> : <Check />}
+                      <span key={g} className={`gate-w ${g === failed ? "bad" : ""}`}>
+                        {g === failed ? <CircleX /> : <Check />}
                         {g}
                       </span>
                     ))}
                 </div>
                 {why && <p className="small t-red mt4">{why}</p>}
                 {pics > 0 && (
-                  <details className="up-pics">
+                  <details className="up-pics" open={failed === "media"}>
                     <summary className="small">{t(`Pictures (${pics})`, `Pictures (${pics})`, `चित्र (${pics})`)}</summary>
-                    <div className="row wrap g8 mt8">
-                      {[PICS.stem, ...PICS.opts].map((p, k) => (
-                        <span key={k} className="fig-mat thumb">
-                          <img src={p.src} width={64} height={Math.round((64 * p.h) / p.w)} alt={k === 0 ? "Series of three squares and a question mark" : `Option ${String.fromCharCode(64 + k)}`} />
-                        </span>
+                    {/* F3 §3.9: each picture with its key, size and the alt in every language, so the reviewer reads the
+                        Hinglish alt here; a missing one is a dashed --coin chip. */}
+                    <ul className="up-pic-list">
+                      {UPLOAD_PICS.map((p) => (
+                        <li key={p.key} className="up-pic">
+                          <span className="fig-mat thumb">
+                            <img src={p.src} width={64} height={Math.round((64 * p.h) / p.w)} alt="" />
+                          </span>
+                          <div className="col g4 grow" style={{ minWidth: 0 }}>
+                            <span className="mono tiny">{p.key}</span>
+                            <span className="tiny faint num">
+                              {p.w} × {p.h} · {p.kb} KB
+                            </span>
+                            <span className="up-alt tiny" lang="en">
+                              <b>EN</b> {p.en}
+                            </span>
+                            {p.hg ? (
+                              <span className="up-alt tiny" lang="en-IN">
+                                <b>HG</b> {p.hg}
+                              </span>
+                            ) : (
+                              <span className="lchip missing up-alt-miss">{t("HG alt missing", "HG alt nahi", "HG alt नहीं")}</span>
+                            )}
+                          </div>
+                        </li>
                       ))}
-                    </div>
+                    </ul>
                   </details>
                 )}
               </div>
@@ -1770,6 +1847,15 @@ function UploadTab({ openVisuals }: { openVisuals: () => void }) {
     </section>
   );
 }
+
+/* The figure-series bundle's pictures as the upload report lists them: alt describes, never gives the answer away. */
+const UPLOAD_PICS: { key: string; src: string; w: number; h: number; kb: number; en: string; hg?: string }[] = [
+  { key: "series", src: PICS.stem.src, w: 1600, h: 420, kb: 21, en: "Four squares in a row. 1: dot top-left, triangle pointing up. 2: dot top-right, triangle pointing right. 3: dot bottom-right, triangle pointing down. 4: dashed, with a question mark.", hg: "Ek line me chaar square. 1: dot upar-baayein, triangle upar. 2: dot upar-daayein, triangle daayein. 3: dot neeche-daayein, triangle neeche. 4: dashed, sawaal ka nishaan." },
+  { key: "opt-a", src: PICS.opts[0].src, w: 800, h: 800, kb: 9, en: "Square with the dot in the bottom-left corner and the triangle pointing left.", hg: "Square: dot neeche-baayein kone me, triangle baayein ki taraf." },
+  { key: "opt-b", src: PICS.opts[1].src, w: 800, h: 800, kb: 9, en: "Square with the dot in the bottom-left corner and the triangle pointing up.", hg: "Square: dot neeche-baayein kone me, triangle upar ki taraf." },
+  { key: "opt-c", src: PICS.opts[2].src, w: 800, h: 800, kb: 9, en: "Square with the dot in the top-left corner and the triangle pointing left.", hg: "Square: dot upar-baayein kone me, triangle baayein ki taraf." },
+  { key: "opt-d", src: PICS.opts[3].src, w: 800, h: 800, kb: 8, en: "Square with the dot in the bottom-right corner and the triangle pointing left." },
+];
 
 type MediaCard = { name: string; src: string; w: number; h: number; kb: number; uses: number; en: boolean; hg: boolean };
 const MEDIA: MediaCard[] = [
@@ -1972,6 +2058,8 @@ function ApprovalsTab() {
 export function AdmContent() {
   const t = useT();
   const [tab, setTab] = useVariant("ctab", "items");
+  const [cst] = useVariant("cst", "ok");
+  const none = cst === "first";
   const [fs, setFs] = useState("");
   const [vis, setVis] = useState(false);
   const totp = useTotp();
@@ -2004,12 +2092,12 @@ export function AdmContent() {
         value={fs}
         onChange={setFs}
         items={[
-          ["all", "1,284", t("Total", "Kul", "कुल")],
-          ["live", "1,102", t("Live", "Live", "लाइव")],
-          ["waiting", "37", t("Drafts waiting", "Draft ruke", "प्रतीक्षा में")],
-          ["unpub", "12", t("Unpublished", "Unpublished", "अप्रकाशित")],
-          ["retired", "9", t("Retired", "Retired", "हटाए")],
-          ["review", "14", t("Needs review", "Review chahiye", "समीक्षा चाहिए")],
+          ["all", none ? "0" : "1,284", t("Total", "Kul", "कुल")],
+          ["live", none ? "0" : "1,102", t("Live", "Live", "लाइव")],
+          ["waiting", none ? "0" : "37", t("Drafts waiting", "Draft ruke", "प्रतीक्षा में")],
+          ["unpub", none ? "0" : "12", t("Unpublished", "Unpublished", "अप्रकाशित")],
+          ["retired", none ? "0" : "9", t("Retired", "Retired", "हटाए")],
+          ["review", none ? "0" : "14", t("Needs review", "Review chahiye", "समीक्षा चाहिए")],
         ]}
       />
       <Tabs
@@ -2022,7 +2110,7 @@ export function AdmContent() {
           { id: "approvals", label: t("Approvals", "Approvals", "मंज़ूरी"), count: 2 },
         ]}
       />
-      {tab === "items" && <ItemsTab />}
+      {tab === "items" && <ItemsTab onUpload={() => setTab("upload")} />}
       {tab === "upload" && <UploadTab openVisuals={() => setVis(true)} />}
       {tab === "media" && <MediaTab />}
       {tab === "approvals" && <ApprovalsTab />}
@@ -2037,6 +2125,9 @@ function VisualPreview({ open, onClose }: { open: boolean; onClose: () => void }
   const t = useT();
   const [w, setW] = useState("desk");
   const [code, setCode] = useState<CodeLang>("C++");
+  // The reviewer's caption language is local to this drawer: one control (the player's own EN | HG is hidden), and
+  // it never writes the learner's reading-language preference (parikshaa.learn.text).
+  const [cap, setCap] = useState<TextLang>("en");
   const doc = DOCS.stack;
   return (
     <Drawer open={open} onClose={onClose} title={t("Visuals · Valid brackets v4", "Visuals · Valid brackets v4", "दृश्य · v4")} className="wide">
@@ -2061,11 +2152,18 @@ function VisualPreview({ open, onClose }: { open: boolean; onClose: () => void }
               { id: "Python", label: "Python" },
             ]}
           />
-          <span className="grow" />
-          <TextLangSwitch compact />
+          <Seg
+            label={t("Caption language", "Caption ki bhasha", "कैप्शन की भाषा")}
+            value={cap}
+            onChange={setCap}
+            items={[
+              { id: "en", label: "EN", aria: "EN: English" },
+              { id: "hi-Latn", label: "HG", aria: "HG: Hinglish" },
+            ]}
+          />
         </div>
         <div className={`vp-frame vp-${w}`}>
-          <DryRun doc={doc} codeLang={code} codeOpen />
+          <DryRun doc={doc} codeLang={code} codeOpen cap={cap} />
         </div>
         <section className="col g8">
           <span className="h3">{t("Trace report", "Trace report", "ट्रेस रिपोर्ट")}</span>
@@ -2146,7 +2244,7 @@ function VisualPreview({ open, onClose }: { open: boolean; onClose: () => void }
 
 const GATES: [string, boolean, string][] = [
   ["schema", true, "content-format v1.1"],
-  ["rules", true, "34 tests ≥ 30 for L2 · 3 hints"],
+  ["rules", true, "34 tests ≥ 20 for L1 · 3 hints"],
   ["language", true, "EN base + HG · numbers and code match · links on the allow-list"],
   ["runner", true, "4 languages · 34/34 · slowest 0.21 s of 1 s"],
   ["visual", true, "1 dry run traced from Python · stdout matches samples-1"],
@@ -2241,7 +2339,7 @@ function EditTab() {
             className="textarea mono json-ed"
             spellCheck={false}
             aria-label={t("Item JSON", "Item JSON", "आइटम JSON")}
-            defaultValue={`{\n  "schema": "parikshaa.content/dsa-problem@1",\n  "slug": "valid-brackets",\n  "version": 4,\n  "text_language": "en",\n  "title": "Valid brackets",\n  "level": "L2",\n  "translations": {\n    "hi-Latn": { "title": "Valid brackets", "statement": "Ek string di hai…" }\n  },\n  "visuals": [{ "id": "stack-run", "data": { "schema": "parikshaa.visual/trace@1" } }],\n  "test_plan": { "basic": 6, "edge": 8, "corner": 6, "hard": 8, "long": 6 }\n}`}
+            defaultValue={`{\n  "schema": "parikshaa.content/dsa-problem@1",\n  "slug": "valid-brackets",\n  "version": 4,\n  "text_language": "en",\n  "title": "Valid brackets",\n  "level": "L1",\n  "translations": {\n    "hi-Latn": { "title": "Valid brackets", "statement": "Ek string di hai…" }\n  },\n  "visuals": [{ "id": "stack-run", "data": { "schema": "parikshaa.visual/trace@1" } }],\n  "test_plan": { "basic": 6, "edge": 8, "corner": 6, "hard": 8, "long": 6 }\n}`}
           />
           <div className="row g8">
             <button className="btn sm">{t("Format", "Format", "फ़ॉर्मैट")}</button>
@@ -2266,7 +2364,7 @@ function TestsTab() {
     <section className="card">
       <div className="card-h">
         <ListChecks className="ic" />
-        <span className="h3">{t("34 tests · L2 needs at least 30", "34 tests · L2 ko kam se kam 30", "34 टेस्ट · L2 को 30")}</span>
+        <span className="h3">{t("34 tests · L1 needs at least 20", "34 tests · L1 ko kam se kam 20", "34 टेस्ट · L1 को 20")}</span>
         <span className="grow" />
         <Badge tone="tick" icon={<CircleCheck />}>
           {t("Enough", "Kaafi", "पर्याप्त")}
@@ -2392,13 +2490,78 @@ function VersionsTab() {
   );
 }
 
+/** The item page when it cannot show the item: loading, error, or no item at this address (F4 §3.11). */
+function ItemState({ st, retry }: { st: string; retry: () => void }) {
+  const t = useT();
+  const back = (
+    <Link to="adm-content" className="link tiny">
+      ← {t("Content", "Content", "सामग्री")}
+    </Link>
+  );
+  if (st === "loading")
+    return (
+      <div className="col g16" aria-busy="true">
+        {back}
+        <span className="tiny faint">{t("Loading the item…", "Item load ho raha hai…", "आइटम लोड हो रहा है…")}</span>
+        <Skel w="40%" h={26} />
+        <Skel w="60%" h={14} />
+        <section className="card pad col g10">
+          {[90, 70, 84, 60, 76].map((w, i) => (
+            <Skel key={i} w={`${w}%`} h={14} />
+          ))}
+        </section>
+      </div>
+    );
+  if (st === "error")
+    return (
+      <div className="col g16">
+        {back}
+        <div className="banner red" role="alert">
+          <CircleX />
+          <span className="small grow">
+            {t("Could not load dsa/valid-brackets: the server did not answer in time. Nothing was changed; your draft is saved.", "dsa/valid-brackets load nahi hua: server time par nahi bola. Kuch nahi badla; aapka draft save hai.", "आइटम लोड नहीं हुआ। कुछ नहीं बदला।")}
+            <span className="tiny faint mono"> · ref 7KQ2-511</span>
+          </span>
+          <button className="btn sm" onClick={retry}>
+            <RotateCw />
+            {t("Try again", "Phir koshish", "फिर कोशिश")}
+          </button>
+        </div>
+      </div>
+    );
+  return (
+    <div className="col g16">
+      {back}
+      <section className="card">
+        <Empty
+          title={t("No item at this address", "Is address par koi item nahi", "इस पते पर कोई आइटम नहीं")}
+          body={t("dsa/valid-brackets-2 was never made here, or it was removed for good after a second person approved.", "dsa/valid-brackets-2 yahan kabhi bana nahi, ya doosre insaan ki manzoori ke baad hamesha ke liye hata.", "यह आइटम यहाँ नहीं है।")}
+          action={
+            <Link to="adm-content" className="btn pri">
+              {t("Back to Content", "Content par wapas", "सामग्री पर वापस")}
+            </Link>
+          }
+        />
+      </section>
+    </div>
+  );
+}
+
 export function AdmContentItem() {
+  const [cist, setCist] = useVariant("cist", "ok");
+  if (cist === "loading" || cist === "error" || cist === "missing") return <ItemState st={cist} retry={() => setCist("ok")} />;
+  return <ItemPage />;
+}
+
+function ItemPage() {
   const t = useT();
   const toast = useToast();
   const [tab, setTab] = useVariant("citem", "overview");
   const [vd, setVd] = useVariant("vdraw", "closed");
   const [rd, setRd] = useVariant("crd", "none");
   const [removal, setRemoval] = useState(false);
+  // Preview language: local to the console, so a reviewer's look never changes their own Learn reading language.
+  const [plang, setPlang] = useState<TextLang>("en");
   const totp = useTotp();
   const doc = DOCS.stack;
   return (
@@ -2542,15 +2705,23 @@ export function AdmContentItem() {
             <Eye className="ic" />
             <span className="h3">{t("What learners will see in v4", "v4 me learner kya dekhenge", "v4 में लर्नर क्या देखेंगे")}</span>
             <span className="grow" />
-            <TextLangSwitch compact />
+            <Seg
+              label={t("Preview language", "Preview ki bhasha", "पूर्वावलोकन की भाषा")}
+              value={plang}
+              onChange={setPlang}
+              items={[
+                { id: "en", label: "EN", aria: "EN: English" },
+                { id: "hi-Latn", label: "HG", aria: "HG: Hinglish" },
+              ]}
+            />
           </div>
           <div className="card-b col g12">
-            <PreviewText />
+            <PreviewText lang={plang} />
             <div className="ci-divider">
               <Lock aria-hidden="true" />
               {t("Shown after solving", "Solve karne ke baad dikhta", "हल करने के बाद")}
             </div>
-            <DryRun doc={doc} />
+            <DryRun doc={doc} cap={plang} />
           </div>
         </section>
       )}
@@ -2597,11 +2768,10 @@ export function AdmContentItem() {
   );
 }
 
-function PreviewText() {
-  const tc = useTc();
-  const [tl] = useTextLang();
+function PreviewText({ lang }: { lang: TextLang }) {
+  const tc = (en: string, hg: string) => (lang === "en" ? en : hg);
   return (
-    <div className="prose" lang={langAttr(tl)}>
+    <div className="prose" lang={langAttr(lang)}>
       <h2 className="h2">Valid brackets</h2>
       <p>{tc("Given a string made of the characters ()[]{}, print true if every opening bracket is closed by the same type of bracket in the right order, else false.", "Ek string di hai jisme sirf ()[]{} hain. Agar har kholne wala bracket usi kism ke bracket se sahi kram me band hota hai to true print karo, warna false.")}</p>
       <p>{tc("An empty string counts as valid.", "Khaali string valid maani jaati hai.")}</p>

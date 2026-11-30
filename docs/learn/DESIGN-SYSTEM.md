@@ -232,11 +232,17 @@ Mock me `#problem`, `#editorial`, `#lesson`, `#apt-set`, `#checkpoint`, `#adm-co
   (`en → en`, `hg`/`hi → hi-Latn`, Devanagari content abhi nahi), chuna hua `localStorage["parikshaa.learn.text"]` me
   (try/catch), aur ⋯ menu me UI bhasha badalne par wo yaad mit jaati hai. Sirf tab dikhta jab item me dono bhasha hon.
   Jagah: lesson me eyebrow ke daayein (phone par title ke neeche), workspace aur SQL me Problem pane ke `PaneHead` me
-  tabs ke daayein (`compact`: `EN | HG`, naam "English (EN)"), aptitude me `.qcard` ke sir me (chuna option index se
-  bacha rehta), editorial me eyebrow ke saath. Content wrapper par `lang` (`en` / `en-IN`); switch ke baad focus wahi.
-  Code kabhi nahi badalta.
+  tabs ke daayein (`compact`: `EN | HG`, naam "English (EN)"); **phone (≤ 600 px) par** pane ke sir me nahi (wahan
+  tabs dhak leta tha), statement ki tool row me Shabdkosh ke saath, aur Problem pane ke tabs bina icon (aur bina
+  "chhupao" `<`, jo phone tabs par kuch nahi karta) taaki 320 par teeno poore dikhein; aptitude me `.qcard` ke sir me
+  (chuna option index se bacha rehta), editorial me eyebrow ke saath. **`lang` sirf content par** (title, statement,
+  examples, options, caption, alt; `en` / `en-IN`), us wrapper par nahi jisme UI ke shabd bhi hon (Hints, Shabdkosh
+  toggle, "Sawaal 4 / 10", player ke buttons), warna Hindi UI ke Devanagari shabd `en-IN` aawaz me padhe jaate (WCAG
+  3.1.2). Switch ke baad focus wahi. Code kabhi nahi badalta.
 - **`OneLangNote`** (F1-A5): ek bhasha wala item = shaant "English" pill. "Ye abhi sirf English me hai." `.ln-faint`
-  line sirf tab jab learner ne khud Hinglish chuna; warna session me ek baar band hone wala note.
+  line sirf tab jab learner ne khud Hinglish chuna; warna session me ek baar band hone wala note. **`intended`**: jo
+  item jaan-boojh kar English me hai (S3 checkpoint) us par sirf pill, "abhi" kabhi nahi (anuvaad aane ka vaada nahi);
+  checkpoint me saath ki line: "Checkpoint ke statement English me hote hain: matlab ke liye Shabdkosh chalu karo".
 - **Shabdkosh** (`GlossaryToggle`, `GlossaryList`, `Term`; product P46): statement ke upar `Toggle` "Shabdkosh"
   (English UI me "Glossary"); chalu par statement ke shabd par dotted `--pen` underline aur ek `--panel-2` dabba
   (baayein 3 px `--marker`) jisme `dt` mono shabd, `dd` matlab **padhne ki bhasha me**. Checkpoint ke English statements
@@ -249,7 +255,12 @@ Mock me `#problem`, `#editorial`, `#lesson`, `#apt-set`, `#checkpoint`, `#adm-co
   wapas); hover/focus par kone me zoom ka nishaan (touch par hamesha). Caption `--ink-3` 12.5/1.45, 68 akshar tak.
   Haalatein: loading = picture ke shape ka `--sunk` skeleton; fail = dashed `--panel-2` dabba, "Picture load nahi
   hui", alt, **Phir se try karo**; chhupi = alt italic. Picture me shabd nahi, shabd caption me (translate hota hai).
-  **Picture option** (`PicOption`): letter + mat par picture (160 px tak), naam = letter + alt; sahi/galat icon + shabd.
+  **Alt batata hai kya dikhta hai, jawab ya niyam kabhi nahi** (pattern wale sawaal me har square me kya hai, "dot
+  ghadi ki disha me ghoomta" jaisa niyam nahi; warna screen reader wale ko jawab mil jaata). Zoom ka nishaan
+  `--raised` + `--ink` + `--line-2` (raw rang nahi).
+  **Picture option** (`PicOption`): letter + mat par picture (160 px tak), naam = letter + alt (padhne ki bhasha ka
+  `lang`); jawab ke baad letter ke saath **icon + shabd** (`Tick` + "Sahi", `X` + "Galat"), naam me bhi; sirf dhaar ka
+  rang kabhi nahi.
 - **`DryRun`** (`ui/dryrun.tsx`; product `@parikshaa/brand/dryrun`, P15): `figure role=group`
   `aria-roledescription="dry run"`, focus ho sakta (← → Home End, Space/K), andar `.paper-grid` par SVG (seeded wobble
   dabbe, Kalam sirf label, number mono), vars ke chips (badla hua `--pen-soft`), caption patti (`Kadam 4 / 11`, done par
@@ -257,11 +268,30 @@ Mock me `#problem`, `#editorial`, `#lesson`, `#apt-set`, `#checkpoint`, `#adm-co
   `Seg`, caption `EN | HG` `Seg`, **Table** (har kadam `<table>`), **Code** (kadam ki line `.mark` + "◀ line 7"),
   **Bada karo** (`Modal.full`). Haalatein: ek frame me ek hi `active` (hatch + 2.4 px + ▲), `compare` dashed pen,
   `done` tick-soft + ✓, `muted` sunk + grey hatch. Layers: array (pointer naam ke saath khisakte), stack (upar "top"),
-  grid (row/col label, deewar = muted). Container ≤ 480 px: 5 buttons 40 × 40 ek line, slider alag, baaki niche;
-  drawing 0.6 se chhoti ho to 0.75 par side me scroll. Autoplay khud nahi; tab chhupne ya player bahar jaane par rukta;
-  screen reader ko sirf haath se badle kadam bataye jaate. Look ke niyam: [VISUAL-STYLE.md](VISUAL-STYLE.md) §0.
+  grid (row/col label, deewar = muted; kadam deewar par ho to "abhi" jeet-ta hai: hatch + ▲ + shabd "deewar").
+  Container ≤ 480 px: 5 buttons 40 × 40 ek line, slider alag, baaki niche. **Drawing 0.6 se chhoti ho to doc ka
+  `narrow` layout** (layers ek ke neeche ek: array upar, stack/output neeche, ≤ 310 chauda), isliye 320 px phone par
+  poora drawing 0.75+ par dikhta, scroll nahi; jis doc ka narrow nahi wahi 0.75 par side scroll: har marked cell, har
+  pointer aur stack/output nazar me, chhupe kinare par `--panel` fade aur "Poora dekhne ke liye side me scroll karo".
+  **Keys sirf tab jab player khud focus me ho**: code panel, table ya side-scroll drawing me ← → us dabbe ko scroll
+  karte (WCAG 2.1.1), button/slider par wahi jo wo control karta. **Table** `aria-pressed` toggle, **Code** disclosure
+  (`aria-expanded` + `aria-controls`); "on" ka roop `--sunk` + `--line-2` + mota shabd. Table me abhi wali row khud
+  dabbe me nazar me (page nahi hilta), "▶" + mota number, sirf rang nahi. Screen reader ke vaakya har bhasha ke poore
+  template ("Kadam 1, 5 me se", "L 0 par", "C++ me line 7"), English kram me jode shabd nahi. Drawing ke andar ke shabd
+  ("top", "khaali", "deewar") caption ki bhasha me. Console me caption ki bhasha bahar se (`cap` prop, player ka
+  apna `EN | HG` tab chhupta). Autoplay khud nahi; tab chhupne ya player bahar jaane par rukta; screen reader ko sirf
+  haath se badle kadam bataye jaate. Look ke niyam: [VISUAL-STYLE.md](VISUAL-STYLE.md) §0.
+- **`Modal` / `Drawer`** (kit): khulte hi focus close button par (pehle wala element yaad), Tab aur Shift+Tab andar hi
+  ghoomte, Escape sirf sabse upar wali parat band karta (drawer ke upar "Bada karo" dialog: ek Escape = sirf dialog),
+  band hone par focus wapas usi par jisne khola ("Bada karo", picture). Close ka naam `t()` se ("Band karo").
+- **`Level`**: paanch seedhi, chhota roop **L0–L4** (PROBLEM-STANDARD: L0 Basics, L1 Easy, L2 Medium …), lamba roop
+  "Aasaan", "Beech ka"…; ek hi item har jagah ek hi level (Valid brackets = Aasaan = L1, 20 test ka minimum).
 - **Checkpoint timer** (`CheckpointTimer`, `screens/checkpoint.tsx`; product P45): focus bar ke beech `role="timer"`
-  pill (bacha samay tabular, "baaki · server ki ghadi", neeche patli patti `--pen`); 10 minute se kam par `--red-soft`.
+  pill (bacha samay tabular, "baaki · server ki ghadi", neeche patli patti `--pen`); 10 minute se kam par `--red-soft`
+  **aur** `TriangleAlert` + "10 min se kam" (sirf rang nahi); 10, 5 aur 1 minute bache par ek polite live region bolta.
+  **Set submit karo** pehle ek dialog: kitne sawaal abhi accept nahi, kitne MCQ bina jawab, ghadi par kitna samay, "iske
+  baad jawab nahi badal sakte" (Kaam jaari rakho / Abhi submit karo). Haalatein (mock ke 13 core screens me): offline
+  par "Ghadi server par chalti rehti hai; code is device par save hai; submit ke liye net chahiye".
   Phone par focus bar ka beech chhupta hai, isliye timer body ke upar poori chaudai me. Screen: niyam (7 sawaal, 20 MCQ,
   2 ghante, pass 5/7; ghadi server ki, Sahayak band, scoreboard nahi, padhna kabhi band nahi) → live (baayein sawaalon
   ki list: haalat icon + chhupa shabd, abhi wala `aria-current`; daayein sawaal English me + Shabdkosh) → nateeja (pass:
@@ -272,9 +302,16 @@ Mock me `#problem`, `#editorial`, `#lesson`, `#apt-set`, `#checkpoint`, `#adm-co
   dashed `--coin` "HG nahi", opacity nahi), phone (≤ 860 px) par har row label wala card. Item page ke tabs: Overview
   (checks ki list gate ke naam se), Edit (`Form | JSON` aur `English (base) | Hinglish`), Preview ("Solve ke baad
   dikhta" divider ke neeche player), Tests (group-war coverage, level ka minimum), Versions (Compare: `+`/`−` aur rang),
-  Activity. **VisualPreview** `Drawer.wide`: chaudai `Computer | Phone 390`, code bhasha, caption bhasha; har frame chhota
-  aur dono bhasha ke caption; trace report; code-sync table. Media: `DropZone`, mat par thumbnails, alt har bhasha me
-  (kami = laal), Block = 4-eyes. Approvals: maangne wala Approve nahi dekhta, "Wapas lo" dekhta.
+  Activity. **VisualPreview** `Drawer.wide`: chaudai `Computer | Phone 390`, code bhasha, **caption ki bhasha** (drawer
+  ka apna `Seg`, player ka `EN | HG` chhupa; learner ki `parikshaa.learn.text` kabhi nahi likhta); har frame chhota
+  aur dono bhasha ke caption; trace report (hits loop me gine, kept = frames); code-sync table. Preview tab me bhi apna
+  "Preview ki bhasha" `Seg`. Bulk upload ki report me har picture: thumbnail, key (mono), W × H · KB, EN aur HG alt;
+  HG alt na ho to dashed `--coin` "HG alt nahi" aur item `media` gate par fail. Media: `DropZone`, mat par thumbnails,
+  alt har bhasha me (kami = laal), Block = 4-eyes. Approvals: maangne wala Approve nahi dekhta, "Wapas lo" dekhta.
+  **Paanch haalatein** (F4 §3.11): pehli baar ("Abhi koi content nahi" + Bundle upload + Naya item), koi match nahi
+  ("In filters se koi item nahi milta" + Filters hatao), loading (skeleton rows), error (`Banner`: kya fail hua, "kuch
+  nahi badla", Phir koshish, ref), checking (row par ghoomta badge); item page: loading, error, "is address par koi
+  item nahi".
 - **`Gate` "Two-step sign-in chahiye"** (`akit.tsx`, F4-A2): `twoStep` wale kaam (publish, review, hatana, export) role
   hone par bhi bina TOTP ke band: `KeyRound` icon (`--coin`) + tooltip "Two-step sign-in chahiye: Account settings me
   chalu karo", aur page par ek `--coin` banner. Mock switch `totp=off`.
@@ -296,7 +333,7 @@ Mock me `#problem`, `#editorial`, `#lesson`, `#apt-set`, `#checkpoint`, `#adm-co
 - **Keyboard:** `Ctrl+K`, `Ctrl+J`, `Ctrl+\`, `?`, `G` phir akshar; Studio me `Ctrl+Shift+P`, `Ctrl+B`, ``Ctrl+` ``, `Ctrl+.`, `Ctrl+I`.
 - **Khaas pal (Moments), sirf 6:** pehla AC kisi pattern par, streak bachi (freeze), Pramaan pass, plan halka hua, HR ne
   profile kholi, contest me naya best; aur din ka kaam poora. Kahin aur Moment nahi, warna khaas nahi rehta. Confetti nahi.
-- **Har mukhya screen ki 5 haalatein** (mock me 12 screens): pehli baar (3 kadam ka card), khaali (Diya + ek agla kadam),
+- **Har mukhya screen ki 5 haalatein** (mock me 13 learner screens, checkpoint bhi; admin Content ki apni): pehli baar (3 kadam ka card), khaali (Diya + ek agla kadam),
   loading (page ke shape ka skeleton + likha hua "load ho raha hai"), error (kya hua, "aapka kuch nahi gaya", phir koshish,
   reference), offline (patti; padhna-likhna chalta rahe, submit aur Sahayak net ka intezaar karein). Focus screens me top
   bar har haalat me rahe.

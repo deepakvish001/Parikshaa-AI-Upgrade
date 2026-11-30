@@ -265,9 +265,9 @@ export function Panes({
 }
 
 /** Pane header: title, extra controls and a close button. */
-export function PaneHead({ children, onClose, closeLabel }: { children: ReactNode; onClose?: () => void; closeLabel?: string }) {
+export function PaneHead({ children, onClose, closeLabel, className }: { children: ReactNode; onClose?: () => void; closeLabel?: string; className?: string }) {
   return (
-    <div className="pane-h">
+    <div className={`pane-h ${className ?? ""}`}>
       {children}
       {onClose && (
         <button className="icon-btn sm pane-x" onClick={onClose} data-tip={closeLabel ?? "Hide"} data-tip-pos="bottom" aria-label={closeLabel ?? "Hide"}>

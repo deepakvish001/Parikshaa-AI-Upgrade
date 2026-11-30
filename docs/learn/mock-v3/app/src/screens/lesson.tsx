@@ -14,6 +14,7 @@ export function LessonBody() {
   const t = useT();
   const tc = useTc();
   const [tl] = useTextLang();
+  const la = langAttr(tl);
   const ai = useAi();
   const [ans, setAns] = useState<number | null>(null);
   const [saved, setSaved] = useState(false);
@@ -42,12 +43,13 @@ export function LessonBody() {
         <div className="ll-head">
           <span className="eyebrow ll-eye">{t("8 min read", "8 min padhai", "8 मिनट")}</span>
           <TextLangSwitch className="ll-tl" />
-          <h1 className="display lesson-h ll-title" lang={langAttr(tl)}>
+          <h1 className="display lesson-h ll-title" lang={la}>
             {tc("Deadlocks: the four conditions", "Deadlocks: chaar shartein")}
           </h1>
         </div>
-        <div lang={langAttr(tl)} className="col g16">
-          <p className="prose lead">
+        {/* lang on the content blocks only: the margin note, mock switch and quick-check eyebrow are UI words. */}
+        <div className="col g16">
+          <p className="prose lead" lang={la}>
             {tc(
               "A deadlock is when every process in a group waits for something only another process in the same group can release. Nobody moves, forever.",
               "Deadlock tab hota hai jab group ka har process kisi aisi cheez ka intezaar kare jo sirf usi group ka doosra process chhod sakta hai. Koi nahi hilta, kabhi nahi.",
@@ -57,8 +59,19 @@ export function LessonBody() {
             <PenNote>{t("asked a lot!", "bahut poocha jaata!", "बहुत पूछा जाता!")}</PenNote>
           </aside>
 
-          <figure className="rag">
-            <svg viewBox="0 0 420 200" width="100%" style={{ maxWidth: 420 }} role="img" aria-label={tc("Resource allocation graph with a cycle: P1 holds R1 and waits for R2, P2 holds R2 and waits for R1.", "Resource allocation graph me ek ghera: P1 ke paas R1, wo R2 ka intezaar karta; P2 ke paas R2, wo R1 ka intezaar karta.")}>
+          {/* One convention (F3: words in the caption, not the drawing): assignment R → P solid ink, request P → R
+              dashed red, so the cycle P1 → R2 → P2 → R1 → P1 is the loop you can follow with a finger. */}
+          <figure className="rag" lang={la}>
+            <svg
+              viewBox="0 0 420 216"
+              width="100%"
+              style={{ maxWidth: 420 }}
+              role="img"
+              aria-label={tc(
+                "Resource allocation graph with a cycle: R1 is held by P1, and P1 waits for R2; R2 is held by P2, and P2 waits for R1.",
+                "Resource allocation graph me ek ghera: R1 P1 ke paas hai aur P1, R2 ka intezaar karta hai; R2 P2 ke paas hai aur P2, R1 ka intezaar karta hai.",
+              )}
+            >
               <defs>
                 <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                   <path d="M0 0L10 5L0 10z" fill="var(--ink)" />
@@ -67,38 +80,41 @@ export function LessonBody() {
                   <path d="M0 0L10 5L0 10z" fill="var(--red)" />
                 </marker>
               </defs>
-              <circle cx="80" cy="60" r="28" fill="var(--pen-soft)" stroke="var(--pen)" strokeWidth="2" />
-              <text x="80" y="66" textAnchor="middle" className="dry-hand" fontSize="18" fontWeight="700">
+              <circle cx="80" cy="52" r="28" fill="var(--pen-soft)" stroke="var(--pen)" strokeWidth="2" />
+              <text x="80" y="58" textAnchor="middle" className="dry-hand" fontSize="18" fontWeight="700">
                 P1
               </text>
-              <circle cx="340" cy="140" r="28" fill="var(--pen-soft)" stroke="var(--pen)" strokeWidth="2" />
-              <text x="340" y="146" textAnchor="middle" className="dry-hand" fontSize="18" fontWeight="700">
-                P2
-              </text>
-              <rect x="310" y="32" width="56" height="56" rx="6" fill="var(--coin-soft)" stroke="var(--coin)" strokeWidth="2" />
-              <text x="338" y="66" textAnchor="middle" className="dry-hand" fontSize="18" fontWeight="700">
+              <rect x="310" y="24" width="56" height="56" rx="6" fill="var(--coin-soft)" stroke="var(--coin)" strokeWidth="2" />
+              <text x="338" y="58" textAnchor="middle" className="dry-hand" fontSize="18" fontWeight="700">
                 R1
               </text>
-              <rect x="52" y="112" width="56" height="56" rx="6" fill="var(--coin-soft)" stroke="var(--coin)" strokeWidth="2" />
-              <text x="80" y="146" textAnchor="middle" className="dry-hand" fontSize="18" fontWeight="700">
+              <circle cx="338" cy="164" r="28" fill="var(--pen-soft)" stroke="var(--pen)" strokeWidth="2" />
+              <text x="338" y="170" textAnchor="middle" className="dry-hand" fontSize="18" fontWeight="700">
+                P2
+              </text>
+              <rect x="52" y="136" width="56" height="56" rx="6" fill="var(--coin-soft)" stroke="var(--coin)" strokeWidth="2" />
+              <text x="80" y="170" textAnchor="middle" className="dry-hand" fontSize="18" fontWeight="700">
                 R2
               </text>
-              <path d="M310 60 L112 60" stroke="var(--ink)" strokeWidth="2" markerEnd="url(#ar)" />
-              <text x="210" y="50" textAnchor="middle" className="dry-idx">
-                R1 held by P1
-              </text>
-              <path d="M108 60 C 200 60, 280 100, 312 132" stroke="var(--red)" strokeWidth="2" strokeDasharray="5 4" markerEnd="url(#arr)" fill="none" />
-              <path d="M312 148 L112 148" stroke="var(--ink)" strokeWidth="2" markerEnd="url(#ar)" fill="none" />
-              <text x="210" y="168" textAnchor="middle" className="dry-idx">
-                R2 held by P2
-              </text>
-              <path d="M80 112 L80 92" stroke="var(--red)" strokeWidth="2" strokeDasharray="5 4" markerEnd="url(#arr)" />
+              {/* R1 → P1 and R2 → P2: held (solid) */}
+              <path d="M308 52 L112 52" stroke="var(--ink)" strokeWidth="2" markerEnd="url(#ar)" fill="none" />
+              <path d="M110 164 L306 164" stroke="var(--ink)" strokeWidth="2" markerEnd="url(#ar)" fill="none" />
+              {/* P1 → R2 and P2 → R1: waits for (dashed red) */}
+              <path d="M80 82 L80 132" stroke="var(--red)" strokeWidth="2" strokeDasharray="5 4" markerEnd="url(#arr)" fill="none" />
+              <path d="M338 134 L338 84" stroke="var(--red)" strokeWidth="2" strokeDasharray="5 4" markerEnd="url(#arr)" fill="none" />
             </svg>
-            <figcaption className="small muted">{tc("Solid: holds. Dashed red: waits for. The red loop is the deadlock.", "Solid: pakda hua. Laal dashed: intezaar. Laal ghera hi deadlock hai.")}</figcaption>
+            <figcaption className="small muted">
+              {tc(
+                "Solid arrow from a resource to a process: the process holds it. Dashed red arrow from a process to a resource: it waits for it. The loop P1 → R2 → P2 → R1 → P1 is the deadlock.",
+                "Resource se process tak solid teer: process ne use pakda hai. Process se resource tak laal dashed teer: wo uska intezaar karta hai. Ghera P1 → R2 → P2 → R1 → P1 hi deadlock hai.",
+              )}
+            </figcaption>
           </figure>
 
-          <h2 className="h2 mt8">{tc("All four must hold at once", "Chaaron ek saath hon tabhi")}</h2>
-          <ol className="conds">
+          <h2 className="h2 mt8" lang={la}>
+            {tc("All four must hold at once", "Chaaron ek saath hon tabhi")}
+          </h2>
+          <ol className="conds" lang={la}>
             {[
               [tc("Mutual exclusion", "Mutual exclusion"), tc("A resource can be held by one process at a time.", "Ek resource ek samay me ek hi process ke paas.")],
               [tc("Hold and wait", "Hold and wait"), tc("A process holds one resource while waiting for another.", "Ek pakad kar doosre ka intezaar.")],
@@ -115,8 +131,10 @@ export function LessonBody() {
             ))}
           </ol>
 
-          <h2 className="h2 mt8">{tc("The classic picture: five at one table", "Purani misaal: ek mez par paanch log")}</h2>
-          <p className="prose">
+          <h2 className="h2 mt8" lang={la}>
+            {tc("The classic picture: five at one table", "Purani misaal: ek mez par paanch log")}
+          </h2>
+          <p className="prose" lang={la}>
             {tc(
               "Five people share five forks; each needs the fork on both sides to eat. If all of them pick up the left fork first, every one holds one fork and waits for the next: all four conditions at once.",
               "Paanch log paanch forks baantte hain; khaane ke liye har ek ko dono taraf ka fork chahiye. Agar sab pehle baayan fork utha lein, to har ek ke paas ek fork hai aur wo agle ka intezaar karta hai: chaaron shartein ek saath.",
@@ -130,6 +148,7 @@ export function LessonBody() {
               h={dining.h}
               state={pic as PicState}
               open={fig === "open"}
+              lang={la}
               onRetry={() => setPic("ok")}
               alt={tc(
                 "A round table seen from above with five plates and five forks between them. Each person holds the fork on their left, and a dashed red arc shows each one waiting for the fork on the right.",
@@ -152,8 +171,11 @@ export function LessonBody() {
             </span>
           </div>
 
-          <h2 className="h2 mt8">{tc("Break any one condition", "Koi ek shart todo")}</h2>
-          <MdTable
+          <h2 className="h2 mt8" lang={la}>
+            {tc("Break any one condition", "Koi ek shart todo")}
+          </h2>
+          <div lang={la}>
+            <MdTable
             label={tc("Table: how to break each condition", "Table: har shart kaise todein")}
             head={[tc("Condition", "Shart"), tc("Break it by", "Kaise todo"), tc("What it costs", "Kya keemat")]}
             rows={[
@@ -162,11 +184,12 @@ export function LessonBody() {
               [tc("No preemption", "No preemption"), tc("Give back what you hold when a wait fails", "Intezaar fail ho to pakda hua wapas do"), tc("Work is redone", "Kaam dobara hota hai")],
               [tc("Circular wait", "Circular wait"), <>{tc("Take locks in one order, e.g. ", "Locks ek hi kram me lo, jaise ")}<code className="inl">A</code> → <code className="inl">B</code></>, tc("Cheapest; the fix interviewers expect", "Sabse sasta; interviewer yahi chahte")],
             ]}
-          />
+            />
+          </div>
 
           <div className="cheat">
             <span className="eyebrow">{t("Cheat sheet", "Cheat sheet", "सार")}</span>
-            <p>
+            <p lang={la}>
               <Hl long>{tc("Break any one condition and the deadlock cannot happen.", "Koi ek shart todo, deadlock ho hi nahi sakta.")}</Hl>{" "}
               {tc("Ordering locks the same way everywhere breaks circular wait; it's the fix interviewers expect.", "Har jagah locks ek hi kram me lena circular wait todta hai; interviewer yahi fix chahte hain.")}
             </p>
@@ -177,12 +200,14 @@ export function LessonBody() {
               <span className="eyebrow">{t("Quick check", "Jhat-pat check", "त्वरित जाँच")}</span>
               <span className="tiny faint">1 / 3</span>
             </div>
-            <b>{tc("Two threads always lock A then B. Can they deadlock on A and B?", "Do threads hamesha pehle A phir B lock karte hain. Kya A aur B par deadlock ho sakta hai?")}</b>
+            <b lang={la}>{tc("Two threads always lock A then B. Can they deadlock on A and B?", "Do threads hamesha pehle A phir B lock karte hain. Kya A aur B par deadlock ho sakta hai?")}</b>
             <div className="col g6">
               {[tc("Yes, always", "Haan, hamesha"), tc("No: same order means no circular wait", "Nahi: ek hi kram, circular wait nahi"), tc("Only on one CPU", "Sirf ek CPU par")].map((o, i) => (
                 <button key={i} className={`option ${ans === i ? (i === 1 ? "right" : "wrong") : ans !== null && i === 1 ? "right" : ""}`} onClick={() => setAns(i)} aria-pressed={ans === i}>
                   <span className="radio" aria-hidden="true" data-on={ans === i} />
-                  <span className="grow">{o}</span>
+                  <span className="grow" lang={la}>
+                    {o}
+                  </span>
                   {ans !== null && i === 1 && <Tick size={18} />}
                   {ans === i && i !== 1 && <X className="t-red" />}
                 </button>

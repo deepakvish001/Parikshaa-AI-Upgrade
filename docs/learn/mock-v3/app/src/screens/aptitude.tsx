@@ -133,9 +133,12 @@ export function AptSetBody() {
   const t = useT();
   const tc = useTc();
   const [tl] = useTextLang();
+  const la = langAttr(tl);
   const ai = useAi();
-  const [pick, setPick] = useState<number | null>(null);
-  // Mock switch: a text question or a picture question (VAR="aq=picture"; F3 §3.8 figures and picture options).
+  // Mock switches: a text question or a picture question (VAR="aq=picture"; F3 §3.8 figures and picture options), and
+  // an option already picked (VAR="apick=1": B, wrong, so both the right and the wrong look show).
+  const [apick] = useVariant("apick", "");
+  const [pick, setPick] = useState<number | null>(apick === "" ? null : Number(apick));
   const [aq, setAq] = useVariant("aq", "text");
   const picQ = aq === "picture";
   const [q, setQ] = useState(3);
@@ -183,7 +186,8 @@ export function AptSetBody() {
           </button>
         ))}
       </div>
-      <section className="qcard" lang={langAttr(tl)}>
+      {/* lang on the content (stem, picture, options, method), not on the card: its head and buttons are UI words. */}
+      <section className="qcard">
         <div className="qcard-h">
           <span className="eyebrow">
             {t("Question", "Sawaal", "प्रश्न")} {q + 1} / 10
@@ -195,14 +199,18 @@ export function AptSetBody() {
         </div>
         {picQ ? (
           <>
-            <p className="q-stem">{tc("The three squares follow a rule. Which square comes next?", "Teeno square ek niyam se chalte hain. Agla square kaunsa hoga?")}</p>
+            <p className="q-stem" lang={la}>
+              {tc("The three squares follow a rule. Which square comes next?", "Teeno square ek niyam se chalte hain. Agla square kaunsa hoga?")}
+            </p>
             <Figure
+              lang={la}
               src={PICS.stem.src}
               w={PICS.stem.w}
               h={PICS.stem.h}
+              // Alt describes what each square shows, never the rule the question asks for (DESIGN-SYSTEM §8a).
               alt={tc(
-                "Three squares in a row and a fourth one, dashed, with a question mark. In each square a dot moves one corner clockwise, starting top-left, and a triangle in the middle turns a quarter turn clockwise, starting pointing up.",
-                "Ek line me teen square aur chautha dashed square jisme sawaal ka nishaan. Har square me dot ghadi ki disha me ek kona aage jaata hai (upar-baayein se shuru), aur beech ka triangle ghadi ki disha me chauthai ghoomta hai (upar se shuru).",
+                "Four squares in a row. 1: dot in the top-left corner, triangle pointing up. 2: dot in the top-right corner, triangle pointing right. 3: dot in the bottom-right corner, triangle pointing down. 4: dashed, with a question mark.",
+                "Ek line me chaar square. 1: dot upar-baayein kone me, triangle upar ki taraf. 2: dot upar-daayein kone me, triangle daayein ki taraf. 3: dot neeche-daayein kone me, triangle neeche ki taraf. 4: dashed, sawaal ke nishaan ke saath.",
               )}
             />
             <div className="pic-opts" role="group" aria-label={t("Options", "Vikalp", "विकल्प")}>
@@ -213,6 +221,7 @@ export function AptSetBody() {
                   src={o.src}
                   alt={picAlts[i]}
                   pressed={pick === i}
+                  lang={la}
                   state={pick === null ? "" : i === right ? "right" : pick === i ? "wrong" : ""}
                   onClick={() => pick === null && setPick(i)}
                 />
@@ -221,7 +230,7 @@ export function AptSetBody() {
           </>
         ) : (
           <>
-            <p className="q-stem">
+            <p className="q-stem" lang={la}>
               {tc(
                 "The price of a phone rises by 20% in March and then falls by 20% in April. Compared with February, the April price:",
                 "Phone ka daam March me 20% badha aur April me 20% ghata. February ke muqable April ka daam:",
@@ -236,7 +245,9 @@ export function AptSetBody() {
                   aria-pressed={pick === i}
                 >
                   <span className="opt-letter">{String.fromCharCode(65 + i)}</span>
-                  <span className="grow">{o}</span>
+                  <span className="grow" lang={la}>
+                    {o}
+                  </span>
                   {pick !== null && i === right && <Tick size={18} />}
                   {pick === i && i !== right && <X className="t-red" />}
                 </button>
@@ -257,7 +268,7 @@ export function AptSetBody() {
             </div>
             <div className="col g6">
               <span className="eyebrow">{t("Method", "Tareeka", "तरीका")}</span>
-              <p className="small">
+              <p className="small" lang={la}>
                 {picQ
                   ? tc("Follow the two parts one at a time. The dot goes top-left, top-right, bottom-right, so next is bottom-left. The triangle points up, right, down, so next it points left. Only A has both.", "Dono hisse alag-alag dekho. Dot: upar-baayein, upar-daayein, neeche-daayein, to agla neeche-baayein. Triangle: upar, daayein, neeche, to agla baayein. Dono sirf A me.")
                   : tc("Take ₹100. After +20%: ₹120. After −20% of 120: ₹96. So it is 4% lower.", "₹100 maano. +20% ke baad ₹120. 120 ka −20%: ₹96. Yaani 4% kam.")}
@@ -268,7 +279,9 @@ export function AptSetBody() {
               <div>
                 <b className="small">{t("Shortcut", "Shortcut", "शॉर्टकट")}</b>
                 {picQ ? (
-                  <p className="small">{tc("Check one part first and cross out options: the dot alone leaves A and B.", "Pehle ek hissa jaancho aur options kaato: sirf dot se A aur B bachte hain.")}</p>
+                  <p className="small" lang={la}>
+                    {tc("Check one part first and cross out options: the dot alone leaves A and B.", "Pehle ek hissa jaancho aur options kaato: sirf dot se A aur B bachte hain.")}
+                  </p>
                 ) : (
                   <p className="small">
                     <Hl>a + b + ab/100</Hl> = 20 − 20 − 400/100 = <b>−4%</b>

@@ -60,15 +60,17 @@ export function EditorialBody() {
   const ai = useAi();
   const tc = useTc();
   const [tl] = useTextLang();
+  const la = langAttr(tl);
   const [ap, setAp] = useState<"brute" | "better" | "best">("best");
   const [lang, setLang] = useState("C++");
-  // Mock switches: which layer the player shows, the table / code views and the expand dialog
-  // (VAR="dry=stack,dryt=table,dryc=on,dryx=open").
+  // Mock switches: which layer the player shows, the table / code views, the expand dialog and the sideways-scroll
+  // fallback instead of the narrow layout (VAR="dry=stack,dryt=table,dryc=on,dryx=open,dryn=off").
   const [layerV, setLayerV] = useVariant("dry", "array");
   const setLayer = (v: DocKey) => setLayerV(v);
   const [dryt] = useVariant("dryt", "stage");
   const [dryc] = useVariant("dryc", "off");
   const [dryx] = useVariant("dryx", "closed");
+  const [dryn] = useVariant("dryn", "on");
   const layer = (layerV in DOCS ? layerV : "array") as DocKey;
   const doc = DOCS[layer];
   // The highlighted line follows the code tab the learner reads (F2: codeLang = the Code pane's language).
@@ -96,8 +98,9 @@ export function EditorialBody() {
         </div>
       </header>
 
-      <div className="edi-paper margin-page" lang={langAttr(tl)}>
-        <section id="e-idea">
+      {/* lang goes on the content (headings, prose, notes), not on wrappers that also hold UI-language chrome. */}
+      <div className="edi-paper margin-page">
+        <section id="e-idea" lang={la}>
           <h2 className="edi-h2">
             <span className="edi-n">1</span>
             {tc("The idea in one line", "Ek line me idea", "एक पंक्ति में विचार")}
@@ -114,7 +117,7 @@ export function EditorialBody() {
           </aside>
         </section>
 
-        <section id="e-approach">
+        <section id="e-approach" lang={la}>
           <h2 className="edi-h2">
             <span className="edi-n">2</span>
             {tc("Three ways, from slow to fast", "Teen tareeke, dheeme se tez", "तीन तरीके")}
@@ -152,7 +155,7 @@ export function EditorialBody() {
         </section>
 
         <section id="e-dry">
-          <h2 className="edi-h2">
+          <h2 className="edi-h2" lang={la}>
             <span className="edi-n">3</span>
             {tc("Watch it run", "Chalte hue dekho", "चलते हुए देखें")}
           </h2>
@@ -174,11 +177,11 @@ export function EditorialBody() {
               />
             </span>
           </div>
-          <DryRun key={`${layer}-${dryt}-${dryc}-${dryx}`} doc={doc} codeLang={playerLang} table={dryt === "table"} codeOpen={dryc === "on"} expanded={dryx === "open"} start={dryt === "table" || dryx === "open" ? 2 : 0} />
+          <DryRun key={`${layer}-${dryt}-${dryc}-${dryx}-${dryn}`} doc={doc} codeLang={playerLang} table={dryt === "table"} codeOpen={dryc === "on"} expanded={dryx === "open"} narrow={dryn !== "off"} start={dryt === "table" || dryx === "open" ? 2 : 0} />
         </section>
 
         <section id="e-code">
-          <h2 className="edi-h2">
+          <h2 className="edi-h2" lang={la}>
             <span className="edi-n">4</span>
             {tc("Code", "Code", "कोड")}
           </h2>
@@ -188,12 +191,12 @@ export function EditorialBody() {
             items={Object.keys(CODE).map((k) => ({ id: k, label: k }))}
           />
           <Code code={CODE[lang]} hl={lang === "C++" || lang === "Java" ? [4] : []} />
-          <aside className="margin-note" style={{ top: 150 }}>
+          <aside className="margin-note" style={{ top: 150 }} lang={la}>
             <PenNote>{tc("long long, not int!", "long long, int nahi!", "long long, int नहीं!")}</PenNote>
           </aside>
         </section>
 
-        <section id="e-mistakes">
+        <section id="e-mistakes" lang={la}>
           <h2 className="edi-h2">
             <span className="edi-n">5</span>
             {tc("Where people slip", "Log kahan fisalte hain", "लोग कहाँ फिसलते हैं")}

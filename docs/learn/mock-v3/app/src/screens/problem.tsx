@@ -67,12 +67,17 @@ function Statement() {
   const t = useT();
   const tc = useTc();
   const [tl] = useTextLang();
+  const la = langAttr(tl);
   const [hints, setHints] = useState(1);
   const [gl, setGl] = useVariant("gloss", "off");
   const on = gl === "on";
+  // lang sits on the content (title, statement, examples, hint text), not on the wrapper: hints, the glossary toggle
+  // and the footer are UI-language chrome (a Hindi UI must not be read with the en-IN voice).
   return (
-    <div className="stmt" lang={langAttr(tl)}>
-      <h1 className="stmt-h">Pair with target sum</h1>
+    <div className="stmt">
+      <h1 className="stmt-h" lang={la}>
+        Pair with target sum
+      </h1>
       <div className="row wrap g6">
         <Level n={2} />
         <Badge>Two pointers</Badge>
@@ -83,9 +88,12 @@ function Statement() {
       <div className="stmt-tools">
         <GlossaryToggle on={on} setOn={(v) => setGl(v ? "on" : "off")} />
         <span className="tiny faint">{t("4 words explained", "4 shabd samjhaye", "4 शब्द समझाए")}</span>
+        {/* F1 §3.8: on a phone the switch sits here, in the Problem tab's own head, not in the pane head beside the tabs. */}
+        <span className="grow" />
+        <TextLangSwitch compact className="stmt-tl" />
       </div>
       {on && <GlossaryList terms={STMT_GLOSS} />}
-      <div className="prose stmt-p">
+      <div className="prose stmt-p" lang={la}>
         <p>
           {tc("You are given a ", "Ek ")}
           <Term on={on}>sorted</Term>
@@ -101,7 +109,7 @@ function Statement() {
         </p>
         <p>{tc("If there are many answers, print any one. If there is no pair, print -1.", "Kai jawab hon to koi ek print karo. Koi pair na ho to -1.")}</p>
       </div>
-      <div className="ex">
+      <div className="ex" lang={la}>
         <div className="ex-h">{tc("Example 1", "Example 1")}</div>
         <pre className="ex-b">
           <span className="faint">Input   </span>n = 6, a = [1, 3, 4, 6, 8, 11], target = 10{"\n"}
@@ -109,14 +117,14 @@ function Statement() {
           <span className="faint">{tc("Why     ", "Kyun    ")}</span>a[2] + a[3] = 4 + 6 = 10
         </pre>
       </div>
-      <div className="ex">
+      <div className="ex" lang={la}>
         <div className="ex-h">{tc("Example 2", "Example 2")}</div>
         <pre className="ex-b">
           <span className="faint">Input   </span>n = 3, a = [2, 5, 9], target = 4{"\n"}
           <span className="faint">Output  </span>-1
         </pre>
       </div>
-      <div className="ex">
+      <div className="ex" lang={la}>
         <div className="ex-h">
           <Term on={on}>Constraints</Term>
         </div>
@@ -142,7 +150,11 @@ function Statement() {
               </b>
               <span className="tiny faint">{i < hints ? "" : i === hints ? t("click to open", "kholne ke liye click", "खोलें") : t(`opens after hint ${i}`, `hint ${i} ke baad`, `संकेत ${i} के बाद`)}</span>
             </button>
-            {i < hints && <p className="small">{h}</p>}
+            {i < hints && (
+              <p className="small" lang={la}>
+                {h}
+              </p>
+            )}
           </div>
         ))}
         <p className="tiny faint">{t("Hints you open show on your submission. They never cost coins.", "Khole hint submission par dikhte hain. Coins nahi katte.", "खोले संकेत सबमिशन पर दिखते हैं।")}</p>
@@ -216,7 +228,7 @@ function ProblemPane({ onClose }: { onClose: () => void }) {
   const [tab, setTab] = useState("stmt");
   return (
     <>
-      <PaneHead onClose={onClose} closeLabel={t("Hide problem", "Problem chhupao", "प्रश्न छिपाएँ")}>
+      <PaneHead onClose={onClose} closeLabel={t("Hide problem", "Problem chhupao", "प्रश्न छिपाएँ")} className="ws-ph">
         <Tabs
           value={tab}
           onChange={(v) => (v === "edit" ? navigate("editorial") : setTab(v))}
@@ -857,7 +869,7 @@ function SqlProblemPane({ onClose }: { onClose: () => void }) {
   ];
   return (
     <>
-      <PaneHead onClose={onClose} closeLabel={t("Hide problem", "Problem chhupao", "प्रश्न छिपाएँ")}>
+      <PaneHead onClose={onClose} closeLabel={t("Hide problem", "Problem chhupao", "प्रश्न छिपाएँ")} className="ws-ph">
         <Tabs
           value={tab}
           onChange={setTab}

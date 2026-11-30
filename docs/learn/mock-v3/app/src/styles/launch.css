@@ -36,10 +36,30 @@
 .pane-h .tabs {
   min-width: 0;
 }
+/* The phone copy of the switch in the statement's tool row (F1 §3.8: "on phone in the Problem tab's head"). */
+.stmt-tl {
+  display: none;
+}
 @media (max-width: 600px) {
-  /* a phone's pane head that also carries EN | HG: the tab words stay, their icons go */
-  .pane-h:has(.pane-tl) .tab svg {
+  /* On a phone the pane head keeps only its tabs: EN | HG beside them covered "Submissions" (390) or hid it (320). */
+  .pane-h .pane-tl {
     display: none;
+  }
+  .stmt-tl {
+    display: inline-flex;
+  }
+  /* the workspace Problem pane (DSA and SQL): tab words stay, their icons go, so all three tabs fit at 320 */
+  .ws-ph .tab svg {
+    display: none;
+  }
+  /* "Hide problem" does nothing when the panes are phone tabs, so it gives its room to the tabs */
+  .panes.is-phone .ws-ph .pane-x {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .ws-ph .tab {
+    padding: 0 10px;
   }
 }
 .tl-only .badge {
@@ -266,8 +286,10 @@
   border-radius: 8px;
   display: grid;
   place-items: center;
-  background: rgba(10, 10, 12, 0.72);
-  color: #ffffff;
+  background: var(--raised);
+  color: var(--ink);
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow-1);
   opacity: 0;
   transition: opacity 0.16s var(--ease);
 }
@@ -350,8 +372,30 @@
   gap: 8px;
   padding: 10px;
 }
-.pic-opt .opt-letter {
-  align-self: flex-start;
+.pic-opt-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+}
+/* After answering: an icon and a word beside the letter, so right and wrong never rest on colour alone. */
+.pic-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.pic-mark svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.pic-mark.right {
+  color: var(--tick-text);
+}
+.pic-mark.wrong {
+  color: var(--red-text);
 }
 .pic-opt .fig-mat {
   padding: 6px;
@@ -387,6 +431,43 @@
 }
 .dry2 .dry-stage {
   padding: 14px 12px 8px;
+}
+/* The narrow layout (layers stacked, ≤ 310 wide) gets the stage's whole width on a 320 px phone. */
+.dry2.fit-narrow .dry-stage {
+  padding: 12px 6px 6px;
+}
+.dry-stage-wrap {
+  position: relative;
+}
+/* Sideways fallback: a --panel fade on each edge that hides more of the drawing, and the words to say it scrolls. */
+.dry-stage-wrap::before,
+.dry-stage-wrap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 22px;
+  width: 28px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s var(--ease);
+  z-index: 1;
+}
+.dry-stage-wrap::before {
+  left: 0;
+  background: linear-gradient(to right, var(--panel), transparent);
+}
+.dry-stage-wrap::after {
+  right: 0;
+  background: linear-gradient(to left, var(--panel), transparent);
+}
+.dry-stage-wrap.fade-l::before,
+.dry-stage-wrap.fade-r::after {
+  opacity: 1;
+}
+.dry-scroll-hint {
+  margin: 0;
+  padding: 2px 12px 6px;
+  color: var(--ink-3);
 }
 /* A layer too small to read is drawn at 0.75 in a box that scrolls sideways (F2 §3.7.1); block, not flex, so the
    left edge stays reachable. */
@@ -506,6 +587,14 @@
   color: var(--ink-3);
   font-weight: 500;
 }
+/* Table and Code are on/off: the "on" look is a sunk fill, a stronger edge and heavier words, not colour alone. */
+.dry-opts .btn.dry-opt[aria-pressed="true"],
+.dry-opts .btn.dry-opt[aria-expanded="true"] {
+  background: var(--sunk);
+  border-color: var(--line-2);
+  color: var(--ink);
+  font-weight: 650;
+}
 .dry-code {
   border-top: 1px solid var(--line);
 }
@@ -540,6 +629,12 @@
 }
 .dry-table tr.on td {
   background: var(--pen-soft);
+  color: var(--ink);
+}
+.dry-table tr.on .dry-tstep {
+  font-weight: 700;
+  color: var(--pen-text);
+  white-space: nowrap;
 }
 .dry-meta {
   display: flex;
@@ -669,6 +764,49 @@
 }
 .cp-timer.phone {
   display: none;
+}
+.cp-timer.warn > svg {
+  color: var(--red-text);
+}
+.cp-timer.warn .cp-tl {
+  color: var(--red-text);
+  font-weight: 600;
+}
+.cp-lang {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+}
+.cp-lang svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.cp-check {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+}
+.cp-check li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cp-check svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--ink-3);
+}
+/* dialogs and drawers take focus on open (close button first); the box itself never shows a ring */
+.modal:focus,
+.drawer:focus {
+  outline: none;
 }
 .cp-list {
   padding: 14px;
@@ -1093,8 +1231,9 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* the bar is inverted (--ink fill, --page words), so its quiet edge is --page at low strength: tokens, no raw colour */
 .bulkbar .btn.gated {
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: color-mix(in srgb, var(--page) 14%, transparent);
 }
 .btn.gated.two-step > svg:first-child {
   color: var(--coin);
@@ -1103,6 +1242,52 @@
   list-style: none;
   margin: 0;
   padding: 0;
+}
+.up-pic-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px 16px;
+}
+.up-pic {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.up-alt {
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+.up-alt b {
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  color: var(--ink-3);
+  margin-right: 4px;
+}
+.up-alt-miss {
+  align-self: flex-start;
+}
+.ct-state {
+  margin: 10px 12px 0;
+}
+.ct-nomatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 28px 12px;
+  text-align: center;
+}
+.ct-nomatch > svg {
+  width: 22px;
+  height: 22px;
+  color: var(--ink-3);
 }
 .up-row {
   display: flex;

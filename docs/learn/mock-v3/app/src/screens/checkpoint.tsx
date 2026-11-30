@@ -1,8 +1,8 @@
+import { useEffect, useRef, useState } from "react";
 import { Timer, Send, CircleCheck, CircleX, Circle, CircleDot, ListChecks, Lock, BookOpen, ArrowRight, Play, RotateCcw, ShieldCheck, Languages, EyeOff, Route, Flag, CodeXml, TriangleAlert } from "lucide-react";
 import { Link, useT, useCountdown, hms } from "../lib/core";
 import { useVariant } from "../lib/variant";
-import { useTc } from "../lib/textlang";
-import { Badge, Meter, Seg } from "../ui/kit";
+import { Badge, Meter, Seg, Modal } from "../ui/kit";
 import { FocusBar } from "../ui/focus";
 import { OneLangNote, GlossaryToggle, GlossaryList, Term, type GlossTerm } from "../ui/content";
 
@@ -10,7 +10,8 @@ import { OneLangNote, GlossaryToggle, GlossaryList, Term, type GlossTerm } from 
    closing the tab never stops it and a late submit is refused. No scoreboard: only the learner sees the result.
    A fail opens the repair path (2–3 chapters picked from the tags of the wrong answers, the learner's own unsolved
    C/D rung problems there, one editorial-seen problem again) and then a retake with the other set. Reading is never
-   locked: a pass only marks the next stage "ready". Mock switch pk43-v-cp = brief | live | pass | repair. */
+   locked: a pass only marks the next stage "ready". Mock switches: pk43-v-cp = brief | live | pass | repair,
+   cpt=warn (under 10 minutes left), cpsub=open (the submit check). */
 
 const TOTAL = 2 * 60 * 60;
 
@@ -62,19 +63,20 @@ function StIcon({ st }: { st: PState }) {
   );
 }
 
-/** The checkpoint clock: what is left, out of the total, from the server's end time. */
+/** The checkpoint clock: what is left, out of the total, from the server's end time. Under 10 minutes it says so in
+    words and with a warning icon, not by turning red alone. */
 export function CheckpointTimer({ left, total, phone }: { left: number; total: number; phone?: boolean }) {
   const t = useT();
   const warn = left < 10 * 60;
   const label = `${hms(left)} ${t("left of", "baaki, kul", "शेष, कुल")} ${hms(total)}`;
   return (
     <div className={`cp-timer ${warn ? "warn" : ""} ${phone ? "phone" : ""}`} role="timer" aria-label={label}>
-      <Timer aria-hidden="true" />
+      {warn ? <TriangleAlert aria-hidden="true" /> : <Timer aria-hidden="true" />}
       <b className="num" aria-hidden="true">
         {hms(left)}
       </b>
       <span className="cp-tl tiny" aria-hidden="true">
-        {t("left · server clock", "baaki · server ki ghadi", "शेष · सर्वर घड़ी")}
+        {warn ? t("under 10 min · server clock", "10 min se kam · server ki ghadi", "10 मिनट से कम · सर्वर घड़ी") : t("left · server clock", "baaki · server ki ghadi", "शेष · सर्वर घड़ी")}
       </span>
       <span className="cp-tbar" aria-hidden="true">
         <i style={{ width: `${Math.round((left / total) * 100)}%` }} />
@@ -144,12 +146,28 @@ function Brief() {
   );
 }
 
+/** Said once (politely) when 10, 5 and 1 minutes are left: the pill turning red is not enough for a screen reader. */
+function useTimeMarks(left: number) {
+  const t = useT();
+  const markOf = (s: number) => (s <= 60 ? 1 : s <= 5 * 60 ? 5 : s <= 10 * 60 ? 10 : 0);
+  const seen = useRef(markOf(left));
+  const [say, setSay] = useState("");
+  useEffect(() => {
+    const m = markOf(left);
+    if (m && m !== seen.current) setSay(m === 1 ? t("1 minute left in the checkpoint.", "Checkpoint me 1 minute baaki.", "जाँच में 1 मिनट शेष।") : t(`${m} minutes left in the checkpoint.`, `Checkpoint me ${m} minute baaki.`, `जाँच में ${m} मिनट शेष।`));
+    seen.current = m;
+  }, [left, t]);
+  return say;
+}
+
+const SOLVED = PROBS.filter((p) => p.st === "ac").length;
+const MCQ_DONE = 12;
+
 function Live({ left }: { left: number }) {
   const t = useT();
-  const tc = useTc();
   const [gl, setGl] = useVariant("gloss", "off");
   const on = gl === "on";
-  const solved = PROBS.filter((p) => p.st === "ac").length;
+  const solved = SOLVED;
   return (
     <div className="cp-live">
       <CheckpointTimer left={left} total={TOTAL} phone />
@@ -184,7 +202,7 @@ function Live({ left }: { left: number }) {
           <ListChecks aria-hidden="true" />
           <span className="grow">
             <span className="cp-pn">{t("20 quick questions", "20 chhote sawaal", "20 छोटे प्रश्न")}</span>
-            <span className="tiny faint">{t("12 answered", "12 ke jawab diye", "12 उत्तर दिए")}</span>
+            <span className="tiny faint">{t(`${MCQ_DONE} answered`, `${MCQ_DONE} ke jawab diye`, `${MCQ_DONE} उत्तर दिए`)}</span>
           </span>
         </button>
         <p className="tiny faint cp-note">
@@ -192,16 +210,24 @@ function Live({ left }: { left: number }) {
           {t("No scoreboard. Only you see this set.", "Scoreboard nahi. Ye set sirf aap dekhte ho.", "स्कोरबोर्ड नहीं।")}
         </p>
       </aside>
-      <section className="card cp-prob" lang="en">
+      {/* The statement is English by design (DSA-CP: S3 checkpoint en + Hinglish glossary), so lang="en" sits on it,
+          not on the card: the eyebrow, buttons and glossary meanings are in the UI or reading language. */}
+      <section className="card cp-prob">
         <div className="cp-prob-h">
           <span className="eyebrow">{t("Problem 5 of 7 · CF 900", "Sawaal 5/7 · CF 900", "सवाल 5/7 · CF 900")}</span>
           <span className="grow" />
-          <OneLangNote />
+          <OneLangNote intended />
           <GlossaryToggle on={on} setOn={(v) => setGl(v ? "on" : "off")} />
         </div>
-        <h2 className="h2">Rotate the leaderboard</h2>
+        <p className="ln-faint cp-lang">
+          <Languages aria-hidden="true" />
+          {t("Checkpoint statements are in English: turn on Shabdkosh for meanings.", "Checkpoint ke statement English me hote hain: matlab ke liye Shabdkosh chalu karo.", "जाँच के प्रश्न अंग्रेज़ी में होते हैं: अर्थ के लिए शब्दकोश चालू करें।")}
+        </p>
+        <h2 className="h2" lang="en">
+          Rotate the leaderboard
+        </h2>
         {on && <GlossaryList terms={GLOSS} />}
-        <div className="prose">
+        <div className="prose" lang="en">
           <p>
             A leaderboard lists the scores of <code className="inl">n</code> players. <Term on={on}>Rotate</Term> it to the left by <code className="inl">k</code> places and print the new order. The first score moves to the end each time.
           </p>
@@ -209,7 +235,7 @@ function Live({ left }: { left: number }) {
             <code className="inl">k</code> can be much larger than <code className="inl">n</code>, so rotating one place at a time is too slow. In the explanation below, positions are <Term on={on}>1-indexed</Term>.
           </p>
         </div>
-        <div className="ex">
+        <div className="ex" lang="en">
           <div className="ex-h">Example</div>
           <pre className="ex-b">
             <span className="faint">Input   </span>n = 5, k = 7, scores = 40 15 32 8 27{"\n"}
@@ -217,8 +243,10 @@ function Live({ left }: { left: number }) {
             <span className="faint">Why     </span>7 <Term on={on}>modulo</Term> 5 = 2: rotating by 7 is the same as by 2
           </pre>
         </div>
-        <div className="ex-h">Constraints</div>
-        <ul className="cons mono">
+        <div className="ex-h" lang="en">
+          Constraints
+        </div>
+        <ul className="cons mono" lang="en">
           <li>1 ≤ n ≤ 2 · 10⁵ · 0 ≤ k ≤ 10⁹</li>
           <li>Time 1 s · memory 256 MB</li>
         </ul>
@@ -232,7 +260,7 @@ function Live({ left }: { left: number }) {
             {t("Come back later", "Baad me lautna", "बाद में लौटें")}
           </button>
           <span className="grow" />
-          <span className="tiny faint">{tc("Your code is saved on this device as you type.", "Code type karte hi is device par save hota hai.")}</span>
+          <span className="tiny faint">{t("Your code is saved on this device as you type.", "Code type karte hi is device par save hota hai.", "कोड टाइप करते ही इस डिवाइस पर सहेजा जाता है।")}</span>
         </div>
       </section>
     </div>
@@ -399,11 +427,61 @@ function Result({ pass }: { pass: boolean }) {
   );
 }
 
+/** "Submit the set?": what is still open and how much time is left, before a submit that cannot be undone. */
+function SubmitCheck({ open, onClose, onSubmit, left }: { open: boolean; onClose: () => void; onSubmit: () => void; left: number }) {
+  const t = useT();
+  const unsolved = PROBS.length - SOLVED;
+  const unanswered = 20 - MCQ_DONE;
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      icon={
+        <span className="opt-ic">
+          <Send />
+        </span>
+      }
+      title={t("Submit the set?", "Set submit karein?", "सेट जमा करें?")}
+      sub={t("After this you cannot change any answer, and the result is final for this set.", "Iske baad koi jawab nahi badal sakte, aur is set ka nateeja pakka ho jaata hai.", "इसके बाद कोई उत्तर नहीं बदल सकते।")}
+      footer={
+        <>
+          <span className="grow" />
+          <button className="btn" onClick={onClose}>
+            {t("Keep working", "Kaam jaari rakho", "काम जारी रखें")}
+          </button>
+          <button className="btn pri" onClick={onSubmit}>
+            <Send />
+            {t("Submit now", "Abhi submit karo", "अभी जमा करें")}
+          </button>
+        </>
+      }
+    >
+      <ul className="cp-check">
+        <li>
+          <CircleX aria-hidden="true" />
+          {t(`${unsolved} of 7 problems not accepted yet`, `7 me se ${unsolved} sawaal abhi accept nahi`, `7 में से ${unsolved} सवाल अभी स्वीकार नहीं`)}
+        </li>
+        <li>
+          <ListChecks aria-hidden="true" />
+          {t(`${unanswered} of 20 quick questions unanswered`, `20 me se ${unanswered} chhote sawaal bina jawab`, `20 में से ${unanswered} छोटे प्रश्न बिना उत्तर`)}
+        </li>
+        <li>
+          <Timer aria-hidden="true" />
+          {t(`${hms(left)} still left on the clock`, `Ghadi par abhi ${hms(left)} baaki`, `घड़ी पर अभी ${hms(left)} शेष`)}
+        </li>
+      </ul>
+    </Modal>
+  );
+}
+
 export function CheckpointScreen() {
   const t = useT();
   const [cp, setCp] = useVariant("cp", "live");
-  const [left] = useCountdown(72 * 60 + 40, cp === "live");
+  const [cpt] = useVariant("cpt", "normal");
+  const [sub, setSub] = useVariant("cpsub", "closed");
+  const [left] = useCountdown(cpt === "warn" ? 9 * 60 + 12 : 72 * 60 + 40, cp === "live");
   const phase = ["brief", "live", "pass", "repair"].includes(cp) ? cp : "live";
+  const say = useTimeMarks(left);
   return (
     <>
       <FocusBar
@@ -413,7 +491,7 @@ export function CheckpointScreen() {
         center={phase === "live" ? <CheckpointTimer left={left} total={TOTAL} /> : undefined}
         right={
           phase === "live" ? (
-            <button className="btn sm ink" onClick={() => setCp("pass")} aria-label={t("Submit the set", "Set submit karo", "सेट जमा करें")}>
+            <button className="btn sm ink" onClick={() => setSub("open")} aria-label={t("Submit the set", "Set submit karo", "सेट जमा करें")}>
               <Send />
               <span className="hide-phone">{t("Submit the set", "Set submit karo", "सेट जमा करें")}</span>
             </button>
@@ -442,6 +520,18 @@ export function CheckpointScreen() {
         {phase === "pass" && <Result pass />}
         {phase === "repair" && <Result pass={false} />}
       </div>
+      <div className="sr-only" aria-live="polite">
+        {phase === "live" ? say : ""}
+      </div>
+      <SubmitCheck
+        open={phase === "live" && sub === "open"}
+        left={left}
+        onClose={() => setSub("closed")}
+        onSubmit={() => {
+          setSub("closed");
+          setCp("pass");
+        }}
+      />
     </>
   );
 }

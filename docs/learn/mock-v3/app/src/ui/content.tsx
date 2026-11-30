@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from "react";
 import { Languages, Info, X, Maximize2, ImageOff, RotateCw, BookA } from "lucide-react";
 import { useT } from "../lib/core";
-import { useTextLang, useTc, type TextLang } from "../lib/textlang";
-import { Seg, Modal, Toggle, Badge } from "./kit";
+import { useTextLang, useTc, langAttr, type TextLang } from "../lib/textlang";
+import { Seg, Modal, Toggle, Badge, Tick } from "./kit";
 
 /* Learn launch pieces for content (P01 mock): the reading-language switch (F1 §3.8), the "English only" line,
    the Shabdkosh glossary (DSA-CP §16 #18), a Markdown table (PLAN D11) and the picture on its paper mat (F3 §3.8).
@@ -57,8 +57,9 @@ function seen() {
 }
 
 /** A one-language item (F1-A5): a quiet "English" pill; the line "only in English for now" only when the learner
-    chose Hinglish themselves, or once per session as a note they can close. */
-export function OneLangNote() {
+    chose Hinglish themselves, or once per session as a note they can close. `intended`: English by design (the S3
+    checkpoint), so never "for now", which would promise a translation that is not coming: only the pill. */
+export function OneLangNote({ intended }: { intended?: boolean }) {
   const t = useT();
   const [tl, , explicit] = useTextLang();
   const [closed, setClosed] = useState(seen);
@@ -67,7 +68,7 @@ export function OneLangNote() {
       <Badge sq>English</Badge>
     </span>
   );
-  if (tl === "en") return pill;
+  if (tl === "en" || intended) return pill;
   if (explicit)
     return (
       <span className="tl-one">
@@ -120,6 +121,7 @@ export function GlossaryToggle({ on, setOn }: { on: boolean; setOn: (v: boolean)
 export function GlossaryList({ terms }: { terms: GlossTerm[] }) {
   const t = useT();
   const tc = useTc();
+  const [tl] = useTextLang();
   return (
     <section className="gloss" aria-label={t("Glossary", "Shabdkosh", "शब्दकोश")}>
       <span className="eyebrow">
@@ -129,8 +131,9 @@ export function GlossaryList({ terms }: { terms: GlossTerm[] }) {
       <dl>
         {terms.map((g) => (
           <div key={g.term}>
-            <dt>{g.term}</dt>
-            <dd>{tc(g.en, g.hg)}</dd>
+            {/* the word is English; its meaning is in the reading language (also inside the English checkpoint) */}
+            <dt lang="en">{g.term}</dt>
+            <dd lang={langAttr(tl)}>{tc(g.en, g.hg)}</dd>
           </div>
         ))}
       </dl>
@@ -190,6 +193,7 @@ export function Figure({
   onRetry,
   open: openStart = false,
   small,
+  lang,
 }: {
   src: string;
   alt: string;
@@ -200,23 +204,32 @@ export function Figure({
   onRetry?: () => void;
   open?: boolean;
   small?: boolean;
+  /** The reading language of alt and caption (en / en-IN); the button and dialog words stay in the UI language. */
+  lang?: string;
 }) {
   const t = useT();
   const [open, setOpen] = useState(openStart);
-  if (state === "hidden") return <p className="fig-alt">{alt}</p>;
+  if (state === "hidden")
+    return (
+      <p className="fig-alt" lang={lang}>
+        {alt}
+      </p>
+    );
   if (state === "error")
     return (
       <figure className="fig">
         <div className="fig-fail" style={{ aspectRatio: `${w} / ${h}` }}>
           <ImageOff aria-hidden="true" />
           <b>{t("Picture did not load", "Picture load nahi hui", "चित्र लोड नहीं हुआ")}</b>
-          <span className="small">{alt}</span>
+          <span className="small" lang={lang}>
+            {alt}
+          </span>
           <button className="btn sm" onClick={onRetry}>
             <RotateCw />
             {t("Try again", "Phir se try karo", "फिर कोशिश करें")}
           </button>
         </div>
-        {caption && <figcaption>{caption}</figcaption>}
+        {caption && <figcaption lang={lang}>{caption}</figcaption>}
       </figure>
     );
   if (state === "loading")
@@ -225,26 +238,32 @@ export function Figure({
         <div className="fig-mat">
           <div className="fig-skel" style={{ aspectRatio: `${w} / ${h}` }} role="img" aria-label={t("Picture is loading", "Picture load ho rahi hai", "चित्र लोड हो रहा है")} />
         </div>
-        {caption && <figcaption>{caption}</figcaption>}
+        {caption && <figcaption lang={lang}>{caption}</figcaption>}
       </figure>
     );
   const enlarge = t("Enlarge picture", "Picture bada karo", "चित्र बड़ा करें");
   return (
     <figure className={`fig ${small ? "small" : ""}`}>
-      <button className="fig-btn" onClick={() => setOpen(true)} aria-label={`${enlarge}: ${alt}`}>
+      {/* Named from its content: the UI-language verb, then the picture's alt in its own language. */}
+      <button className="fig-btn" onClick={() => setOpen(true)}>
+        <span className="sr-only">{enlarge}: </span>
         <span className="fig-mat">
-          <img src={src} width={w} height={h} alt={alt} loading="lazy" decoding="async" />
+          <img src={src} width={w} height={h} alt={alt} lang={lang} loading="lazy" decoding="async" />
         </span>
         <span className="fig-zoom" aria-hidden="true">
           <Maximize2 />
         </span>
       </button>
-      {caption && <figcaption>{caption}</figcaption>}
+      {caption && <figcaption lang={lang}>{caption}</figcaption>}
       <Modal open={open} onClose={() => setOpen(false)} title={t("Picture", "Picture", "चित्र")} wide className="full fig-dialog">
         <div className="fig-mat big">
-          <img src={src} width={w} height={h} alt={alt} />
+          <img src={src} width={w} height={h} alt={alt} lang={lang} />
         </div>
-        {caption && <p className="fig-cap-big">{caption}</p>}
+        {caption && (
+          <p className="fig-cap-big" lang={lang}>
+            {caption}
+          </p>
+        )}
       </Modal>
     </figure>
   );
@@ -336,12 +355,31 @@ export const PICS = {
   bars: { src: bars(), w: 420, h: 260 },
 };
 
-/** A multiple-choice option that is only a picture: named by its letter and the picture's alt. */
-export function PicOption({ letter, src, alt, pressed, state, onClick }: { letter: string; src: string; alt: string; pressed: boolean; state?: "right" | "wrong" | ""; onClick: () => void }) {
+/** A multiple-choice option that is only a picture: named by its letter and the picture's alt (in the reading
+    language). Once answered, right and wrong are an icon and a word (hidden text in the UI language), never the border
+    colour alone (DESIGN-SYSTEM §8a, F3 §3.8). */
+export function PicOption({ letter, src, alt, pressed, state, onClick, lang }: { letter: string; src: string; alt: string; pressed: boolean; state?: "right" | "wrong" | ""; onClick: () => void; lang?: string }) {
+  const t = useT();
+  const word = state === "right" ? t("Correct", "Sahi", "सही") : state === "wrong" ? t("Wrong", "Galat", "गलत") : "";
   return (
-    <button className={`option pic-opt ${state ?? ""}`} aria-pressed={pressed} aria-label={`${letter}: ${alt}`} onClick={onClick}>
-      <span className="opt-letter" aria-hidden="true">
-        {letter}
+    <button className={`option pic-opt ${state ?? ""}`} aria-pressed={pressed} onClick={onClick}>
+      <span className="pic-opt-h">
+        <span className="opt-letter">{letter}</span>
+        <span className="sr-only" lang={lang}>
+          : {alt}.
+        </span>
+        {state === "right" && (
+          <span className="pic-mark right">
+            <Tick size={18} />
+            {word}
+          </span>
+        )}
+        {state === "wrong" && (
+          <span className="pic-mark wrong">
+            <X aria-hidden="true" />
+            {word}
+          </span>
+        )}
       </span>
       <span className="fig-mat sm">
         <img src={src} width={160} height={160} alt="" />

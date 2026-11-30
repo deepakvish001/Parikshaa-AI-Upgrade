@@ -239,7 +239,7 @@ New `$defs/media` in `docs/content/schema/common.schema.json`:
     "options": ["[[img:opt-a]]", "[[img:opt-b]]", "[[img:opt-c]]", "[[img:opt-d]]"],
     "correct": 2,
     "media": [
-      { "key": "series", "file": "media/next-figure-stem.png", "alt": "Four squares in a row; the dot moves one corner clockwise each step, starting top left." },
+      { "key": "series", "file": "media/next-figure-stem.png", "alt": "Four squares in a row. 1: dot top left. 2: dot top right. 3: dot bottom right. 4: dashed, with a question mark." },
       { "key": "opt-a", "file": "media/next-figure-a.png", "alt": "Option A: a square with the dot in the top left corner." },
       { "key": "opt-b", "file": "media/next-figure-b.png", "alt": "Option B: a square with the dot in the top right corner." },
       { "key": "opt-c", "file": "media/next-figure-c.png", "alt": "Option C: a square with the dot in the bottom left corner." },
@@ -250,7 +250,7 @@ New `$defs/media` in `docs/content/schema/common.schema.json`:
         "stem": "Series me agla figure kaunsa aayega?\n\n[[img:series]]",
         "options": ["[[img:opt-a]]", "[[img:opt-b]]", "[[img:opt-c]]", "[[img:opt-d]]"],
         "media": [
-          { "key": "series", "alt": "Ek line me chaar square; har kadam par dot ek kona clockwise khisakta hai, upar baayein se shuru." },
+          { "key": "series", "alt": "Ek line me chaar square. 1: dot upar baayein. 2: dot upar daayein. 3: dot neeche daayein. 4: dashed, sawaal ke nishaan ke saath." },
           { "key": "opt-a", "alt": "Option A: square jisme dot upar baayein kone me hai." }
         ]
       }
@@ -267,7 +267,8 @@ New `$defs/media` in `docs/content/schema/common.schema.json`:
   `--allow-missing-media` (drafting only) accepts a `brief` without a file; the upload never does.
   `docs/content/INSTRUCTIONS.md`, `docs/content/prompts/_shared-rules.md` and the MCQ, lesson and DSA prompts get the
   rules: own drawings or exports only (no screenshots of other sites, books or apps; no real company logos, DESIGN-SYSTEM
-  §9), no words inside pictures, alt describes what the question needs, light background, a picture only when words
+  §9), no words inside pictures, alt describes what the question needs and never explains the answer or the rule
+  the question asks for (say what each square shows, not how it changes), light background, a picture only when words
   cannot do the job (dry runs are F2 visuals, not pictures).
 
 ### 3.3 Upload gates (gate name `media` in the report)
