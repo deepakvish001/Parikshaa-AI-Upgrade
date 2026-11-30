@@ -689,8 +689,9 @@ export const candidateProbeParams = z.object({ probeId: z.string().min(1) });
 
 // --- accounts and administration --------------------------------------------
 
-const staffRole = z.enum(["owner", "author", "invigilator", "reviewer", "viewer", "recruiter", "hiring_manager"]);
-const apiKeyRole = z.enum(["author", "invigilator", "reviewer", "viewer", "recruiter"]);
+const staffRole = z.enum(["owner", "author", "invigilator", "reviewer", "viewer", "recruiter", "hiring_manager", "content_editor", "content_reviewer"]);
+// No key reviews or publishes Learn content: that is a person (D31).
+const apiKeyRole = z.enum(["author", "invigilator", "reviewer", "viewer", "recruiter", "content_editor"]);
 
 export const staffUser = z.object({
   id: z.string(),
@@ -726,6 +727,10 @@ export const whoAmIResponse = z.object({
   }),
   operator: z.boolean().describe("Parikshaa's own operator: may see and manage every organisation (GET /operator/companies)."),
   permissions: z.array(z.string()).readonly(),
+  waitingOnTwoFactor: z
+    .array(z.string())
+    .readonly()
+    .describe("What this account's role gives it but waits on two-step sign-in: publishing, reviewing, deleting and exporting Learn content (D32). Empty once it is on."),
   emailVerified: z.boolean().describe("False for an owner who signed their institution up and has not opened the link sent to their address: until then they cannot invite candidates, add staff or issue API keys."),
   mustEnrol2fa: z
     .boolean()

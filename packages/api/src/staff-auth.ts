@@ -37,6 +37,12 @@ export type Actor =
        * sent to their address yet: they may build, but not reach anyone else.
        */
       readonly emailUnverified?: boolean;
+      /**
+       * Signs in with a second factor (an authenticator app). Publishing,
+       * reviewing, deleting and exporting Learn content need it (D32); absent
+       * reads as no.
+       */
+      readonly totpEnabled?: boolean;
     }
   | {
       readonly kind: "api_key";
@@ -75,7 +81,18 @@ export type Permission =
   | "hire:manage"
   | "hire:review"
   | "hire:decide"
-  | "hire:offer";
+  | "hire:offer"
+  // Learn content (F4 §3.8): read it, keys and solutions included; upload and
+  // edit drafts; review a version; publish, unpublish and place it; retire or
+  // purge it; export the bank. Never on the exam write permission (VS6).
+  | "content:read"
+  | "content:edit"
+  | "content:review"
+  | "content:publish"
+  | "content:delete"
+  | "content:export";
+
+const CONTENT_ALL: readonly Permission[] = ["content:read", "content:edit", "content:review", "content:publish", "content:delete", "content:export"];
 
 const EVERYTHING: readonly Permission[] = [
   "exam:read",
@@ -97,13 +114,14 @@ const EVERYTHING: readonly Permission[] = [
   "hire:review",
   "hire:decide",
   "hire:offer",
+  ...CONTENT_ALL,
 ];
 
 const HIRE_ALL: readonly Permission[] = ["hire:manage", "hire:review", "hire:decide", "hire:offer"];
 
 const GRANTS: Record<StaffRole, ReadonlySet<Permission>> = {
   owner: new Set(EVERYTHING),
-  author: new Set(["exam:read", "exam:read_key", "exam:write", "attempt:start", "attempt:read", ...HIRE_ALL]),
+  author: new Set(["exam:read", "exam:read_key", "exam:write", "attempt:start", "attempt:read", ...HIRE_ALL, "content:read", "content:edit"]),
   invigilator: new Set(["exam:read", "attempt:start", "attempt:read", "attempt:extend"]),
   reviewer: new Set([
     "exam:read",
@@ -115,6 +133,8 @@ const GRANTS: Record<StaffRole, ReadonlySet<Permission>> = {
     "attempt:void",
     "hire:review",
     "hire:decide",
+    // An exam marker reads Learn content as it read the exam keys; it publishes nothing (F4 §3.8).
+    "content:read",
   ]),
   viewer: new Set(["exam:read", "attempt:read", "attempt:review", "hire:review"]),
   // Runs hiring end to end, the tests it sends included (P3).
@@ -122,6 +142,48 @@ const GRANTS: Record<StaffRole, ReadonlySet<Permission>> = {
   // Reviews and decides on the jobs they manage, which Hire checks job by job;
   // nothing of the organisation's exams, which no job could limit (F6).
   hiring_manager: new Set(["hire:review", "hire:decide"]),
+  // Learn's writers and its gatekeepers (F4 §3.8, ADMIN-PANEL §1 "Editor" and
+  // "Reviewer"): nothing of exams or hiring.
+  content_editor: new Set(["content:read", "content:edit"]),
+  content_reviewer: new Set(["content:read", "content:review", "content:publish", "content:delete", "content:export"]),
+};
+
+/**
+ * A person's decision, never an integration's, whatever its role: setting an
+ * attempt aside and granting time (the ledger records who), moving an
+ * applicant on and making an offer (S7), and every Learn-content step that
+ * reaches learners or carries the bank away (F4 §3.8, D31).
+ */
+const PERSON_ONLY: ReadonlySet<Permission> = new Set([
+  "attempt:void",
+  "attempt:extend",
+  "hire:decide",
+  "hire:offer",
+  "content:review",
+  "content:publish",
+  "content:delete",
+  "content:export",
+]);
+
+/**
+ * What an API key may do with Learn content: a `content_editor` key uploads
+ * bundles, reads its own uploads' reports and saves drafts, all under
+ * `content:edit`; nothing else, so no key reads the bank (D31, VS16). Every
+ * other key role, `author` included, has no Learn-content permission at all.
+ */
+const KEY_CONTENT: ReadonlySet<Permission> = new Set(["content:edit"]);
+
+/**
+ * What needs the person to sign in with a second factor (D32, VS8): the steps
+ * that put content in front of learners, take it down, approve it, or carry
+ * the bank away.
+ */
+export const NEEDS_TWO_FACTOR: ReadonlySet<Permission> = new Set(["content:review", "content:publish", "content:delete", "content:export"]);
+
+/** What the role allows, before the rules about people, addresses and second factors. */
+const roleGrants = (actor: Actor, permission: Permission): boolean => {
+  if (actor.kind === "api_key" && permission.startsWith("content:")) return actor.role === "content_editor" && KEY_CONTENT.has(permission);
+  return GRANTS[actor.role].has(permission);
 };
 
 /**
@@ -133,23 +195,56 @@ const GRANTS: Record<StaffRole, ReadonlySet<Permission>> = {
  * time is held to the same rule, because the ledger records who granted it.
  */
 export function can(actor: Actor, permission: Permission): boolean {
-  // Granting time is recorded against a person for the same reason; so are
-  // moving an applicant on and making an offer (S7).
-  if ((permission === "attempt:void" || permission === "attempt:extend" || permission === "hire:decide" || permission === "hire:offer") && actor.kind !== "user") return false;
-  if (actor.kind === "user" && actor.emailUnverified === true && UNTIL_VERIFIED.has(permission)) return false;
-  return GRANTS[actor.role].has(permission);
+  return refusalOf(actor, permission) === null;
+}
+
+/** Why an actor may not do something, in the words a 403 carries; null when it may. */
+export interface Refusal {
+  readonly error: "forbidden" | "email_unverified" | "two_factor_required";
+  readonly message: string;
+}
+
+export const TWO_FACTOR_MESSAGE = "Turn on two-step sign-in in Account settings to publish";
+
+/**
+ * The older problem, lesson and quiz pages change what learners see at once,
+ * so only people use them; a `content_editor` key uploads a bundle, which is
+ * checked and kept as a draft (D31).
+ */
+export const KEYS_UPLOAD_INSTEAD: Refusal = { error: "forbidden", message: "An API key changes Learn content by uploading a bundle; this page is for people" };
+
+/**
+ * `can()`, with the reason. The role decides first, so someone whose role
+ * could never publish is told that, not to set up a second factor.
+ */
+export function refusalOf(actor: Actor, permission: Permission): Refusal | null {
+  if (PERSON_ONLY.has(permission) && actor.kind !== "user") return { error: "forbidden", message: `This account does not have ${permission}` };
+  if (!roleGrants(actor, permission)) return { error: "forbidden", message: `This account does not have ${permission}` };
+  if (actor.kind === "user" && actor.emailUnverified === true && UNTIL_VERIFIED.has(permission)) {
+    return { error: "email_unverified", message: "Confirm your email address first: open the link we sent to it" };
+  }
+  if (actor.kind === "user" && NEEDS_TWO_FACTOR.has(permission) && actor.totpEnabled !== true) return { error: "two_factor_required", message: TWO_FACTOR_MESSAGE };
+  return null;
 }
 
 /**
  * What waits for a new owner's address to be shown to be theirs: everything
  * that reaches other people or spends. Inviting candidates and starting
  * attempts are `attempt:start`; adding staff and issuing keys the others;
- * publishing a job and making an offer the Hire ones (S7).
+ * publishing a job and making an offer the Hire ones (S7); putting Learn
+ * content in front of learners, taking it down and exporting the bank (F4 §3.8).
  */
-export const UNTIL_VERIFIED: ReadonlySet<Permission> = new Set(["attempt:start", "staff:manage", "apikey:manage", "hire:manage", "hire:offer"]);
+export const UNTIL_VERIFIED: ReadonlySet<Permission> = new Set(["attempt:start", "staff:manage", "apikey:manage", "hire:manage", "hire:offer", "content:publish", "content:delete", "content:export"]);
 
 /** Everything an actor may do, for a client deciding what to show. */
 export const permissionsOf = (actor: Actor): readonly Permission[] => EVERYTHING.filter((p) => can(actor, p));
+
+/**
+ * What the actor's role gives them but waits on a second factor, so a client
+ * can say "Needs two-step sign-in" rather than naming another role.
+ */
+export const waitingOnTwoFactor = (actor: Actor): readonly Permission[] =>
+  EVERYTHING.filter((p) => refusalOf(actor, p)?.error === "two_factor_required");
 
 export const MIN_PASSWORD_LENGTH = 12;
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
@@ -285,6 +380,7 @@ export class StaffAuth {
         email: user.email,
         ...(user.mustEnrol2fa ? { mustEnrol2fa: true } : {}),
         ...(user.emailUnverified ? { emailUnverified: true } : {}),
+        ...(user.totpEnabled ? { totpEnabled: true } : {}),
       };
     }
     if (bearer.startsWith(API_KEY_PREFIX)) {

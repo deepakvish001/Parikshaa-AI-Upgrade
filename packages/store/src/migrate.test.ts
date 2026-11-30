@@ -85,90 +85,21 @@ describe("migrate", () => {
   it("applies this repository's own migrations", async () => {
     const { applied } = await migrate(sql);
 
-    expect(applied).toEqual([
-      "0001_init.sql",
-      "0002_roles.sql",
-      "0003_tenancy.sql",
-      "0004_resilience.sql",
-      "0005_question_bank.sql",
-      "0006_invitations.sql",
-      "0007_integrations.sql",
-      "0008_invigilation.sql",
-      "0009_privacy.sql",
-      "0010_billing.sql",
-      "0011_proctoring.sql",
-      "0012_question_media.sql",
-      "0013_practice.sql",
-      "0014_staff_security.sql",
-      "0015_practice_identity.sql",
-      "0016_ats.sql",
-      "0017_lti.sql",
-      "0018_billing_more.sql",
-      "0019_prep.sql",
-      "0020_prep_plus.sql",
-      "0021_prep_community.sql",
-      "0022_exam_archive.sql",
-      "0023_staff_email_verified.sql",
-      "0024_attempt_feedback.sql",
-      "0024_static_hint.sql",
-      "0025_whatsapp.sql",
-      "0026_exam_lab.sql",
-      "0027_rechecks.sql",
-      "0028_mark_reviews.sql",
-      "0029_students_drives.sql",
-      "0030_author_usage.sql",
-      "0031_seats_attendance.sql",
-      "0032_shortlists.sql",
-      "0033_bank_transfer.sql",
-      "0033_prep_coupons_invoices.sql",
-      "0034_drive_apply.sql",
-      "0034_prep_reminders.sql",
-      "0035_course_outcomes.sql",
-      "0035_prep_sprints.sql",
-      "0036_company_v2.sql",
-      "0036_interviews.sql",
-      "0037_answer_scripts.sql",
-      "0037_notes_draft.sql",
-      "0038_campus.sql",
-      "0038_drive_colleges.sql",
-      "0039_offers.sql",
-      "0040_proxy_checks.sql",
-      "0041_plan_settings.sql",
-      "0042_payments_v2.sql",
-      "0043_sahayak_v2.sql",
-      "0044_profiles.sql",
-      "0045_community_v2.sql",
-      "0046_learn_v2.sql",
-      "0047_prep_push.sql",
-      "0048_seal_records.sql",
-      "0049_student_messages.sql",
-      "0050_exam_reviews.sql",
-      "0051_departments.sql",
-      "0052_interview_panel.sql",
-      "0053_accommodations.sql",
-      "0054_prep_next.sql",
-      "0055_remove_extras.sql",
-      "0056_supabase_lockdown.sql",
-      "0057_function_search_path.sql",
-      "0058_supabase_service_role.sql",
-      "0059_proctoring_v2.sql",
-      "0060_ai_interviews.sql",
-      "0061_ai_interview_resume.sql",
-      "0062_ai_assist.sql",
-      "0063_organisation_kind.sql",
-      "0064_classes.sql",
-      "0065_class_lab.sql",
-      "0066_media_storage.sql",
-      "0067_company_ids.sql",
-      "0068_library.sql",
-      "0069_code_timeline.sql",
-      "0070_candidate_accounts.sql",
-      "0071_hire.sql",
-      "0072_hire_apply.sql",
-      "0073_hire_pipeline.sql",
-      "0074_hire_privacy.sql",
-      "0075_content_uploads.sql",
-    ]);
+    // Every file in the directory, in name order: no list to keep by hand (VF33).
+    const files = (await readdir(MIGRATIONS_DIR)).filter((f) => f.endsWith(".sql")).sort();
+    expect(applied).toEqual(files);
+    expect(new Set(files).size).toBe(files.length);
+    for (const f of files) expect(f).toMatch(/^\d{4}_[a-z0-9_]+\.sql$/);
+    // Numbered in sequence: from 0039 on one file per number. The shared
+    // numbers before it are history, applied everywhere already. A gap is
+    // allowed: an independent migration may merge before a lower number
+    // (docs/learn/launch/PLAN.md §3), which then still sorts and runs first
+    // on a fresh database.
+    const numbers = files.map((f) => Number(f.slice(0, 4)));
+    expect(numbers[0]).toBe(1);
+    const shared = [...new Set(numbers.filter((n, i) => numbers.indexOf(n) !== i))];
+    expect(shared).toEqual([24, 33, 34, 35, 36, 37, 38]);
+    expect(numbers.length).toBe(new Set(numbers).size + 7);
     const tables = await sql.query<{ tablename: string }>(
       `SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename`,
     );

@@ -7,7 +7,7 @@ import type { PrepService } from "./prep.js";
 import { drawPlacement, markPlacement } from "./level-quiz.js";
 import * as S from "./schemas.js";
 import type { ExamService } from "./service.js";
-import type { Actor, Permission } from "./staff-auth.js";
+import { KEYS_UPLOAD_INSTEAD, refusalOf, type Actor, type Permission } from "./staff-auth.js";
 
 type Routes = FastifyInstance<RawServerDefault, RawRequestDefaultExpression, RawReplyDefaultExpression, FastifyBaseLogger, ZodTypeProvider>;
 
@@ -962,7 +962,7 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
   // --- staff -------------------------------------------------------------------------------------------
 
   routes.get("/practice-admin/tracks", { schema: { tags: ADMIN, summary: "Tracks", security: STAFF, response: { 200: z.object({ tracks: z.array(staffTrack).readonly() }), ...refusals } } }, async (request, reply) => {
-    const actor = await staff(request, reply, "exam:read");
+    const actor = await staff(request, reply, "content:read");
     if (actor === null) return;
     return reply.send({ tracks: await prep.staffTracks(actor.orgId) });
   });
@@ -971,7 +971,7 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
     "/practice-admin/tracks",
     { schema: { tags: ADMIN, summary: "Create a track", security: STAFF, body: trackBody, response: { 201: staffTrack, ...refusals } } },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:write");
+      const actor = await staff(request, reply, "content:publish");
       if (actor === null) return;
       const track = await prep.saveTrack(actor.orgId, null, stripUndefined(request.body));
       await service.recordAudit(actor, "prep.track_created", track.id);
@@ -993,7 +993,7 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:write");
+      const actor = await staff(request, reply, "content:publish");
       if (actor === null) return;
       const track = await prep.saveTrack(actor.orgId, request.params.id, stripUndefined(request.body));
       await service.recordAudit(actor, "prep.track_changed", track.id);
@@ -1002,14 +1002,18 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
   );
 
   routes.get("/practice-admin/lessons", { schema: { tags: ADMIN, summary: "Lessons", security: STAFF, response: { 200: z.object({ lessons: z.array(staffLesson).readonly() }), ...refusals } } }, async (request, reply) => {
-    const actor = await staff(request, reply, "exam:read");
+    const actor = await staff(request, reply, "content:read");
     if (actor === null) return;
     return reply.send({ lessons: await prep.staffLessons(actor.orgId) });
   });
 
   routes.post("/practice-admin/lessons", { schema: { tags: ADMIN, summary: "Write a lesson", security: STAFF, body: lessonBody, response: { 201: staffLesson, ...refusals } } }, async (request, reply) => {
-    const actor = await staff(request, reply, "exam:write");
+    const actor = await staff(request, reply, "content:edit");
     if (actor === null) return;
+    if (actor.kind !== "user") return reply.code(403).send(KEYS_UPLOAD_INSTEAD);
+    // A lesson saved as shown is published (VS6).
+    const no = request.body.published ? refusalOf(actor, "content:publish") : null;
+    if (no !== null) return reply.code(403).send(no);
     const lesson = await prep.saveLesson(actor.orgId, null, stripUndefined(request.body));
     await service.recordAudit(actor, "prep.lesson_created", lesson.id);
     return reply.code(201).send(lesson);
@@ -1019,8 +1023,12 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
     "/practice-admin/lessons/:id",
     { schema: { tags: ADMIN, summary: "Edit a lesson", security: STAFF, params: idParams, body: lessonBody, response: { 200: staffLesson, ...refusals } } },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:write");
+      const actor = await staff(request, reply, "content:edit");
       if (actor === null) return;
+      if (actor.kind !== "user") return reply.code(403).send(KEYS_UPLOAD_INSTEAD);
+      // Showing or hiding it is publishing (VS6); saving its visibility unchanged is not.
+      const no = request.body.published === ((await prep.lessonShown(actor.orgId, request.params.id)) ?? false) ? null : refusalOf(actor, "content:publish");
+      if (no !== null) return reply.code(403).send(no);
       const lesson = await prep.saveLesson(actor.orgId, request.params.id, stripUndefined(request.body));
       await service.recordAudit(actor, "prep.lesson_changed", lesson.id);
       return reply.send(lesson);
@@ -1031,7 +1039,7 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
     "/practice-admin/lessons/:id/quiz",
     { schema: { tags: ADMIN, summary: "A lesson's quiz: its problems, in order", security: STAFF, params: idParams, response: { 200: z.object({ problemIds: z.array(z.string()).readonly() }), ...refusals } } },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:read");
+      const actor = await staff(request, reply, "content:read");
       if (actor === null) return;
       return reply.send({ problemIds: await prep.staffLessonQuiz(actor.orgId, request.params.id) });
     },
@@ -1051,8 +1059,9 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:write");
+      const actor = await staff(request, reply, "content:edit");
       if (actor === null) return;
+      if (actor.kind !== "user") return reply.code(403).send(KEYS_UPLOAD_INSTEAD);
       const problemIds = await prep.setLessonQuiz(actor.orgId, request.params.id, request.body.problemIds);
       await service.recordAudit(actor, "prep.lesson_quiz", request.params.id, { questions: problemIds.length });
       return reply.send({ problemIds });
@@ -1070,7 +1079,7 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:read");
+      const actor = await staff(request, reply, "content:read");
       if (actor === null) return;
       return reply.send(await prep.potdSchedule(actor.orgId));
     },
@@ -1089,7 +1098,7 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:write");
+      const actor = await staff(request, reply, "content:publish");
       if (actor === null) return;
       await prep.setPotd(actor.orgId, request.params.day, request.body.problemId);
       await service.recordAudit(actor, "prep.potd_set", request.params.day, { problemId: request.body.problemId });

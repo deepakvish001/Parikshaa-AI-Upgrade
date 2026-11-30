@@ -16,9 +16,19 @@ import type { SqlExecutor } from "./sql.js";
  * caller. A copy of these tables grants nobody access.
  */
 
-export type StaffRole = "owner" | "author" | "invigilator" | "reviewer" | "viewer" | "recruiter" | "hiring_manager";
-/** An integration is never the owner, nor a job's hiring manager, which is a person. */
-export type ApiKeyRole = Exclude<StaffRole, "owner" | "hiring_manager">;
+export type StaffRole =
+  | "owner"
+  | "author"
+  | "invigilator"
+  | "reviewer"
+  | "viewer"
+  | "recruiter"
+  | "hiring_manager"
+  // Learn content (migration 0076, F4 §3.8): writes drafts; reviews and publishes them.
+  | "content_editor"
+  | "content_reviewer";
+/** An integration is never the owner, nor a job's hiring manager or a content reviewer, which are people. */
+export type ApiKeyRole = Exclude<StaffRole, "owner" | "hiring_manager" | "content_reviewer">;
 
 /** What an organisation is: a college examining its students, or a company hiring. */
 export type OrganisationKind = "institution" | "company";
@@ -228,12 +238,14 @@ export class IdentityStore {
     readonly passwordHash: string;
     /** False for an owner who signed their institution up, until they open the link sent to them. */
     readonly emailVerified?: boolean;
+    /** The member of staff who added this account, shown beside their approvals (VS29); null when nobody did. */
+    readonly createdById?: string | null;
   }): Promise<StaffUser> {
     const id = this.#newId();
     await this.#sql.query(
-      `INSERT INTO staff_users (id, org_id, email, name, role, password_hash, email_verified_at)
-       VALUES ($1, $2, $3, $4, $5, $6, CASE WHEN $7 THEN now() END)`,
-      [id, user.orgId, user.email.trim(), user.name, user.role, user.passwordHash, user.emailVerified ?? true],
+      `INSERT INTO staff_users (id, org_id, email, name, role, password_hash, email_verified_at, created_by_id)
+       VALUES ($1, $2, $3, $4, $5, $6, CASE WHEN $7 THEN now() END, $8)`,
+      [id, user.orgId, user.email.trim(), user.name, user.role, user.passwordHash, user.emailVerified ?? true, user.createdById ?? null],
     );
     return { id, orgId: user.orgId, email: user.email.trim(), name: user.name, role: user.role, disabled: false };
   }
@@ -311,16 +323,18 @@ export class IdentityStore {
   /**
    * The user behind a live session: not revoked, not expired, not disabled.
    * `mustEnrol2fa` says the organisation requires owners to use a second
-   * factor and this owner has none yet.
+   * factor and this owner has none yet; `totpEnabled` that this user has one,
+   * which publishing Learn content asks for (D32).
    */
   async userForSession(
     tokenHash: string,
     now: Date,
-  ): Promise<(StaffUser & { readonly mustEnrol2fa: boolean; readonly emailUnverified: boolean }) | null> {
-    const rows = await this.#sql.query<UserRow & { must_enrol: boolean; unverified: boolean }>(
+  ): Promise<(StaffUser & { readonly mustEnrol2fa: boolean; readonly emailUnverified: boolean; readonly totpEnabled: boolean }) | null> {
+    const rows = await this.#sql.query<UserRow & { must_enrol: boolean; unverified: boolean; totp: boolean }>(
       `SELECT u.id, u.org_id, u.email, u.name, u.role, u.password_hash, u.disabled_at,
               (u.role = 'owner' AND o.require_owner_2fa AND u.totp_enabled_at IS NULL) AS must_enrol,
-              (u.email_verified_at IS NULL) AS unverified
+              (u.email_verified_at IS NULL) AS unverified,
+              (u.totp_enabled_at IS NOT NULL) AS totp
          FROM staff_sessions s
          JOIN staff_users u ON u.id = s.user_id
          JOIN organisations o ON o.id = u.org_id
@@ -332,7 +346,9 @@ export class IdentityStore {
       [tokenHash, now.toISOString()],
     );
     const row = rows[0];
-    return row === undefined ? null : { ...withoutSecret(toUser(row)), mustEnrol2fa: row.must_enrol === true, emailUnverified: row.unverified === true };
+    return row === undefined
+      ? null
+      : { ...withoutSecret(toUser(row)), mustEnrol2fa: row.must_enrol === true, emailUnverified: row.unverified === true, totpEnabled: row.totp === true };
   }
 
   // --- an address shown to be theirs ---------------------------------------------

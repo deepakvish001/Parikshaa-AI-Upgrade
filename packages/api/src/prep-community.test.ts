@@ -6,7 +6,7 @@ import { pgliteExecutor } from "@parikshaa/store";
 import { achievementCard } from "./achievement-card.js";
 import { prizeOrder, rateContest, titleOf } from "./prep-community.js";
 import type { FakeRazorpay } from "./razorpay.js";
-import { addOrganisation, addStaff, bearer, freshDatabase, signIn, wire } from "./testing/harness.js";
+import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
  * Companies, interview experiences, the coin store and contest ratings
@@ -51,6 +51,8 @@ beforeEach(async () => {
   await addStaff(identity, org, "viewer@nit.test", "viewer");
   await db.exec(`SET ROLE parikshaa_app`);
   owner = await signIn(app, "owner@nit.test");
+  // Publishing Learn content needs two-step sign-in (D32).
+  await enrolTotp(app, owner, clock);
   viewer = await signIn(app, "viewer@nit.test");
   await ok("PUT", owner, "/practice-admin/site", { slug: "nit-practice", title: "NIT Practice", welcome: "", open: true }, 200);
   for (let i = 0; i < 7; i++) {

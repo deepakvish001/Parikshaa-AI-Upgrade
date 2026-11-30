@@ -13,8 +13,15 @@ type Routes = FastifyInstance<RawServerDefault, RawRequestDefaultExpression, Raw
 export interface ContentRouteDeps {
   readonly uploads: ContentUploads;
   readonly service: ExamService;
-  readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | null) => Promise<Actor | null>;
+  readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | ((actor: Actor) => Permission) | null) => Promise<Actor | null>;
 }
+
+/**
+ * Who may read upload reports: a person with `content:read`; an API key with
+ * `content:edit` (a `content_editor` key), its own uploads only (D31).
+ */
+const readsReports = (actor: Actor): Permission => (actor.kind === "api_key" ? "content:edit" : "content:read");
+const ownsReport = (actor: Actor, upload: UploadSummary): boolean => actor.kind === "user" || upload.createdBy.id === actor.id;
 
 const ADMIN = ["Practice (staff)"];
 const STAFF = [{ staffAuth: [] }];
@@ -98,7 +105,7 @@ export function registerContentRoutes(routes: Routes, deps: ContentRouteDeps): v
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:write");
+      const actor = await staff(request, reply, "content:edit");
       if (actor === null) return;
       const bytes = Buffer.from(request.body.file, "base64");
       const upload = await uploads.upload({ orgId: actor.orgId, id: actor.id, name: actor.name }, { name: request.body.name, bytes });
@@ -111,9 +118,9 @@ export function registerContentRoutes(routes: Routes, deps: ContentRouteDeps): v
     "/practice-admin/content/uploads",
     { schema: { tags: ADMIN, summary: "Content uploads, newest first", security: STAFF, response: { 200: z.object({ uploads: z.array(summary).readonly() }), ...refusals } } },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:read_key");
+      const actor = await staff(request, reply, readsReports);
       if (actor === null) return;
-      return reply.send({ uploads: (await uploads.list(actor.orgId)).map(toSummary) });
+      return reply.send({ uploads: (await uploads.list(actor.orgId)).filter((u) => ownsReport(actor, u)).map(toSummary) });
     },
   );
 
@@ -129,9 +136,12 @@ export function registerContentRoutes(routes: Routes, deps: ContentRouteDeps): v
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:read_key");
+      const actor = await staff(request, reply, readsReports);
       if (actor === null) return;
-      return reply.send(toDetail(await uploads.detail(actor.orgId, request.params.id)));
+      const upload = await uploads.detail(actor.orgId, request.params.id);
+      // Another key's upload is not there, as far as this key can tell.
+      if (!ownsReport(actor, upload)) return reply.code(404).send({ error: "not_found", message: "No such upload" });
+      return reply.send(toDetail(upload));
     },
   );
 
@@ -155,7 +165,7 @@ export function registerContentRoutes(routes: Routes, deps: ContentRouteDeps): v
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:write");
+      const actor = await staff(request, reply, "content:publish");
       if (actor === null) return;
       const result = await uploads.publish({ orgId: actor.orgId, id: actor.id, name: actor.name }, request.body.upload, request.body.items);
       await service.recordAudit(actor, "practice.content_published", request.body.upload, {
