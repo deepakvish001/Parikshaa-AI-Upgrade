@@ -1,0 +1,212 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "kirana-ledger",
+  "version": 1,
+  "title": "Kirana ledger",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "strings"], "patterns": ["running-sum", "max-with-index"], "extra": ["overflow", "64-bit", "no-answer", "ties"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kirana shop story, statement, tests, solutions and editorial; a running balance and a biggest entry are basic ideas, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "A first taste of recursion, and the foundations revised", "position": 41 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of ledger entries.\n\nEach of the next `n` lines has three parts separated by single spaces: a sign `+` or `-`, an integer amount in rupees, and an item name of lowercase English letters.",
+  "output_format": "Print two lines. The first is the balance at the end of the day, starting from 0. The second is the item of the biggest single `-` entry, or `NONE` if there is no `-` entry.",
+  "constraints": "- `1 ≤ n ≤ 3·10^4`\n- `1 ≤ amount ≤ 10^9`\n- an item name has 1 to 10 lowercase letters",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 30000 },
+    { "name": "amount", "type": "int", "min": 1, "max": 1000000000 },
+    { "name": "item", "type": "string", "note": "1 to 10 lowercase letters a to z" },
+    { "name": "balance", "type": "int64", "min": -30000000000000, "max": 30000000000000, "note": "the final balance needs 64 bits" }
+  ],
+  "statement_rules": {
+    "ties": "If several - entries share the biggest amount, print the item of the first of them.",
+    "no_answer": "If there is no - entry, the second line is NONE.",
+    "output_when_empty": "There is at least one entry, so the balance is always printed; it can be 0 or negative."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-balance.java" }, "expect": "WA", "why": "Keeps the balance in a 32-bit int, so once the total passes 2^31 - 1 it wraps around and prints a wrong (often negative) balance." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-biggest-income.py" }, "expect": "WA", "why": "Tracks the biggest + entry (money coming in) instead of the biggest - entry (money spent)." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-empty-none.cpp" }, "expect": "WA", "why": "Starts the best item as an empty string and prints it, so a ledger with no - entry prints an empty line instead of NONE." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n+ 2000 sales\n- 450 sugar\n- 1200 rice\n+ 300 milk\n- 1200 oil\n- 80 salt\n", "expected": "-630\nrice\n", "explanation": "2000 - 450 - 1200 + 300 - 1200 - 80 = -630, so more money went out than came in. The biggest spend is 1200, for rice and for oil; rice comes first." },
+        { "input": "3\n+ 1000000000 wholesale\n+ 1000000000 wholesale\n+ 1000000000 diwali\n", "expected": "3000000000\nNONE\n", "explanation": "The balance is 3000000000, more than a 32-bit int can hold. There is no - entry, so the item is NONE." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n+ 1 a\n", "note": "one income line, no spend" },
+        { "input": "1\n- 1 b\n", "note": "one spend line" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n- 1000000000 rent\n- 1000000000 rent\n- 1000000000 bijli\n", "note": "a balance below -2^31 and a tie at the largest amount" }
+      ],
+      "gen": "gen",
+      "args": [[101, 30000, "big"], [102, 30000, "neg"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n+ 5000 sales\n- 300 tea\n", "note": "the biggest line is income, not a spend" },
+        { "input": "2\n- 70 dal\n- 70 soap\n", "note": "two equal spends: the first stays" },
+        { "input": "3\n+ 10 a\n+ 20 b\n+ 30 c\n", "note": "no spend at all: NONE" },
+        { "input": "4\n- 5 x\n- 9 y\n- 9 z\n- 1 w\n", "note": "a tie in the middle" },
+        { "input": "3\n+ 1000000000 a\n+ 1000000000 b\n+ 147483648 c\n", "note": "the balance is exactly 2^31" },
+        { "input": "2\n+ 100 sales\n- 100 sales\n", "note": "the balance comes back to 0" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 6], [2, 8, "tie"], [3, 5, "allplus"], [4, 7, "bigplus"], [5, 6, "neg"], [6, 9, "big"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 30000], [202, 30000, "tie"], [203, 30000, "bigplus"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 30000, "big"], [302, 20000, "allplus"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n- 1000000000 abcdefghij\n", "note": "the longest item name and the smallest one-line balance" }
+      ],
+      "gen": "gen",
+      "args": [[401, 30000, "neg"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Write down the biggest balance that can happen: 3·10^4 entries of 10^9 rupees. Which type can hold it in C++ and in Java?",
+    "One pass does both jobs: add or subtract each amount, and, only for - lines, keep the biggest amount and its item.",
+    "Use strict > so the first of equal spends stays, and start the item as NONE so a ledger with no - line prints NONE without any extra check."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(n)", "summary": "Store all the rows. One pass for the balance, one pass for the biggest spend amount, and one more to find the first spend with that amount. Correct, but three walks and all rows in memory." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1)", "summary": "One pass with a 64-bit balance: add for +, subtract for -. For - lines only, if amount > best_spend, remember the amount and the item. best_item starts as NONE." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "kirana-ledger-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, line by line: the balance goes 2000, 1550, 350, 650, -550, -630, and the biggest spend changes to sugar and then to rice, which the equal oil spend does not replace.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["k", "sign", "amount", "item", "balance", "best_spend", "best_item"],
+        "steps": {
+          "money": { "caption": "Line {k}: {sign} {amount} for {item}, so the balance is now {balance}.", "focus": { "layer": "vars", "at": "'balance'" } },
+          "spend": { "caption": "This spend of {amount} is bigger than any before, so the biggest spend is now {best_item}.", "focus": { "layer": "vars", "at": "'best_item'" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["k", "sign", "amount", "item", "balance", "best_spend", "best_item"] }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Ledger lines '+ amount item' and '- amount item' (amount up to 10^9): final balance and the item of the biggest spend. Which two patterns, and which three traps?",
+    "back": "One pass: a 64-bit running balance, and for - lines only a max with name using strict >, best_item starting as NONE. O(n). Traps: a 32-bit balance, tracking the biggest + line, and printing an empty name instead of NONE."
+  },
+  "related": ["ration-card-queue", "mobile-recharge-plans", "library-fine-calculator"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kirana ka ledger",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: ledger ki entries ki ginti.\n\nAgli `n` lines me se har ek me single spaces ke saath teen hisse hain: sign `+` ya `-`, rupayon me ek integer amount, aur lowercase English letters ka item naam.",
+      "output_format": "Do lines print karo. Pehli me din ke ant ka balance, 0 se shuru karke. Doosri me sabse badi akeli `-` entry ka item, ya `NONE` agar koi `-` entry nahi hai.",
+      "constraints": "- `1 ≤ n ≤ 3·10^4`\n- `1 ≤ amount ≤ 10^9`\n- item ke naam me 1 se 10 lowercase letters hain",
+      "statement_rules": {
+        "ties": "Agar kai - entries ka amount barabar aur sabse bada ho, to unme se pehli ka item print karo.",
+        "no_answer": "Agar koi - entry nahi hai, to doosri line NONE hai.",
+        "output_when_empty": "Kam se kam ek entry hoti hai, isliye balance hamesha print hota hai; wo 0 ya negative bhi ho sakta hai."
+      },
+      "hints": [
+        "Sabse bada mumkin balance likho: 10^9 rupayon ki 3·10^4 entries. C++ aur Java me kaunsa type use rakh sakta hai?",
+        "Ek pass dono kaam karta hai: har amount jodo ya ghatao, aur sirf - lines ke liye sabse bada amount aur uska item rakho.",
+        "Strict > use karo taaki barabar kharchon me pehla rahe, aur item ko NONE se shuru karo taaki bina - line wala ledger bina extra check ke NONE print kare."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Saari rows rakho. Balance ke liye ek pass, sabse bade kharche ke amount ke liye ek pass, aur us amount wale pehle kharche ke liye ek aur. Sahi hai, par teen walks aur saari rows memory me." },
+        { "name": "optimal", "summary": "64-bit balance ke saath ek pass: + par jodo, - par ghatao. Sirf - lines ke liye, agar amount > best_spend, to amount aur item yaad rakho. best_item NONE se shuru hota hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "2000 - 450 - 1200 + 300 - 1200 - 80 = -630, to aaye paise se zyada paisa gaya. Sabse bada kharcha 1200 hai, rice ka bhi aur oil ka bhi; rice pehle aata hai." },
+            { "explanation": "Balance 3000000000 hai, jo 32-bit int me nahi aata. Koi - entry nahi, to item NONE hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "kirana-ledger-dry-run",
+          "alt": "Pehla sample, line-dar-line: balance 2000, 1550, 350, 650, -550, -630 hota hai, aur sabse bada kharcha pehle sugar phir rice banta hai, jise barabar oil wala kharcha nahi badalta.",
+          "data": {
+            "steps": {
+              "money": { "caption": "Line {k}: {item} ke liye {sign} {amount}, to balance ab {balance} hai." },
+              "spend": { "caption": "{amount} ka ye kharcha pehle ke har kharche se bada hai, to sabse bada kharcha ab {best_item} hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ledger lines '+ amount item' aur '- amount item' (amount 10^9 tak): aakhri balance aur sabse bade kharche ka item. Kaunse do patterns, aur kaunse teen jaal?",
+        "back": "Ek pass: 64-bit chalta balance, aur sirf - lines ke liye strict > wala max with naam, best_item NONE se shuru. O(n). Jaal: 32-bit balance, sabse badi + line track karna, aur NONE ki jagah khaali naam print karna."
+      }
+    }
+  }
+}

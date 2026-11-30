@@ -1,0 +1,214 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pair-sums-to-target",
+  "version": 1,
+  "title": "Lucky pairs",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["arrays", "counting"], "patterns": ["count-array", "count-while-walking", "partner-lookup"], "extra": ["64-bit", "pair-with-itself", "double-counting"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own festival stall story, statement, tests, solutions and editorial; counting pairs with a given sum is a common idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 92 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has two integers `n` and `T`: the number of cards and the lucky total.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the number on each card.",
+  "output_format": "Print one integer: the number of pairs of positions `i < j` with `a_i + a_j = T`.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ a_i ≤ 10^6`\n- `0 ≤ T ≤ 2·10^6`\n- The answer can be bigger than `2^31 − 1`.",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": 0, "max": 1000000 },
+    { "name": "T", "type": "int", "min": 0, "max": 2000000 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no two cards add up to T, print 0. With only 1 card the answer is always 0.",
+    "multiple_answers": "Two cards with the same number are still two different cards: each pair of positions counts once."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-counts-twice.py" }, "expect": "WA", "why": "Counts all the cards first and adds every card's partners from the whole list, so each pair is found twice, once from each card." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-pairs-with-self.cpp" }, "expect": "WA", "why": "Counts all the cards first and halves the total, but a card with x + x = T finds itself in box x, so it adds pairs of a card with itself." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-count.java" }, "expect": "WA", "why": "Keeps the answer in an int, which wraps around when there are more than 2^31 - 1 pairs." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "T", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6 8\n3 5 4 4 5 1\n", "expected": "3\n", "explanation": "The card 3 pairs with each of the two cards 5, which makes 2 pairs. The two cards 4 make 1 more pair. The card 1 would need a 7, and there is none. So there are 3 pairs." },
+        { "input": "5 1000000\n500000 0 500000 1000000 500000\n", "expected": "4\n", "explanation": "The three cards 500000 make 3 pairs among themselves (first and second, first and third, second and third). The cards 0 and 1000000 make 1 more. A card is never paired with itself, so there are 4 pairs." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 0\n0\n", "note": "one card: no pair, even though 0 + 0 = T" },
+        { "input": "2 0\n0 0\n", "note": "two cards 0 and T = 0: one pair" },
+        { "input": "2 2000000\n1000000 1000000\n", "note": "the biggest cards and the biggest T" },
+        { "input": "2 5\n2 3\n", "note": "two different cards that add up to T" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3 2000000\n1000000 0 1000000\n", "note": "T = 2000000: the card 0 would need 2000000, outside the boxes" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 1000000, 500000, 500000, "same"], [102, 100000, 2000000, 0, 1000000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4 10\n1 2 3 4\n", "note": "no pair at all" },
+        { "input": "4 8\n4 4 4 4\n", "note": "every card is T / 2: 6 pairs, pairing with itself gives 8, counting twice gives 12" },
+        { "input": "3 0\n0 0 0\n", "note": "T = 0 with three cards 0" },
+        { "input": "5 6\n3 3 1 5 3\n", "note": "three cards of T / 2 plus one ordinary pair" },
+        { "input": "4 7\n10 20 30 40\n", "note": "every partner would be negative" },
+        { "input": "6 1000001\n1000000 1 999999 2 0 1000000\n", "note": "the card 0 would need 1000001, past the biggest card" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 10, 8, 0, 9, "pool"], [2, 10, 9, 0, 20, "none"], [3, 10, 10, 0, 10, "mid"], [4, 10, 100, 0, 100, "two"], [5, 8, 6, 7, 20, "none"], [6, 12, 10, 0, 10], [7, 15, 1000000, 0, 1000000, "pool"], [8, 9, 0, 0, 3], [9, 20, 2000000, 999990, 1000000, "pool"], [10, 14, 12, 0, 12, "mid"], [11, 7, 4, 2, 2, "same"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 1000000, 0, 1000000], [202, 100000, 1000, 0, 1000, "pool"], [203, 100000, 999999, 0, 1000000, "pool"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, 1000000, 0, 1000000, "two"], [302, 100000, 2000000, 1000000, 1000000, "same"], [303, 100000, 1000000, 0, 1000000, "mid"], [304, 100000, 1999999, 0, 1000000, "none"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2 1\n0 0\n", "note": "the answer 0" }
+      ],
+      "gen": "gen",
+      "args": [[401, 2000, 0, 0, 0, "same"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "For a card x, its partner must show exactly T - x. Cards go up to 10^6, so a count array can say at once how many cards show T - x.",
+    "Walk the cards from left to right. For each card, first add the number of earlier cards that show T - x, and only then put the card itself in its box. Each pair is then counted once, from its right card, and a card never meets itself.",
+    "Check that T - x is between 0 and the last box before you read it, and keep the answer in 64 bits: 10^5 equal cards make about 5 * 10^9 pairs."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(1)", "summary": "Try every pair i < j and count the ones with a[i] + a[j] = T. Correct, but 10^5 cards make about 5 * 10^9 pairs to try." },
+    { "name": "optimal", "time": "O(n + top)", "space": "O(top)", "summary": "Walk the cards once with a count array of the cards seen so far. For each card x, add cnt[T - x] (when T - x is a real box) to a 64-bit answer, then do cnt[x]++. Each pair is counted once, from its right card." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "pairs-walk-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample with T = 8: the walk reads 3, 5, 4, 4, 5, 1. Each card first looks in box T - x for earlier partners and then goes into its own box. The pairs grow 0, 1, 1, 2, 3, and the card 1 needs 7, which has no box.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "target", "cnt", "x", "need", "pairs"],
+        "steps": {
+          "partner": { "caption": "Card {x} needs {need}. Earlier cards in box {need}: {cnt[need]}. Pairs so far: {pairs}.", "focus": { "layer": "cnt", "at": "need" } },
+          "add": { "caption": "Now card {x} goes into its box: box {x} holds {cnt[x]}.", "focus": { "layer": "cnt", "at": "x" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (cards)", "value": "a" },
+          { "id": "cnt", "layer": "array", "label": "cnt (box v = earlier cards showing v)", "value": "cnt", "pointers": [{ "name": "need", "at": "need", "tone": "pen", "steps": ["partner"] }, { "name": "x", "at": "x", "tone": "pen", "steps": ["add"] }] },
+          { "id": "vars", "layer": "vars", "names": ["target", "x", "need", "pairs"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count pairs i < j with a[i] + a[j] = T, values 0 to 10^6, n up to 10^5: which array, which order inside the loop, and which three traps?",
+    "back": "Walk once with cnt = cards seen so far. For each x: if 0 <= T - x <= top, pairs += cnt[T - x]; then cnt[x]++. Look first, then add. O(n + top). Traps: counting the whole list first (each pair twice), a card pairing with itself when 2x = T, and an int answer (5 * 10^9 pairs needs 64 bits)."
+  },
+  "related": ["kth-smallest-by-counting", "first-repeated-roll", "values-seen-k-times"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lucky jode",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me do integers `n` aur `T`: kitne cards hain aur lucky total.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: har card par likha number.",
+      "output_format": "Ek integer print karo: positions `i < j` ke kitne jode hain jinme `a_i + a_j = T`.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ a_i ≤ 10^6`\n- `0 ≤ T ≤ 2·10^6`\n- Jawab `2^31 − 1` se bada ho sakta hai.",
+      "statement_rules": {
+        "output_when_empty": "Agar koi do cards milkar T nahi banate, to 0 print karo. Sirf 1 card ho to jawab hamesha 0 hai.",
+        "multiple_answers": "Ek hi number wale do cards phir bhi do alag cards hain: positions ka har joda ek baar ginta hai."
+      },
+      "hints": [
+        "Card x ke liye uske partner par theek T - x hona chahiye. Cards 10^6 tak jaate hain, to ek count array turant bata sakta hai ki kitne cards par T - x hai.",
+        "Cards ko baayen se daayen chalo. Har card ke liye pehle un pichhle cards ki ginti jodo jin par T - x hai, aur uske baad hi card ko uske box me daalo. Tab har joda ek baar, apne daayen card se, gina jaata hai, aur koi card khud se nahi milta.",
+        "Padhne se pehle jaancho ki T - x 0 aur aakhri box ke beech hai, aur jawab 64 bits me rakho: 10^5 barabar cards lagbhag 5 * 10^9 jode banate hain."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har joda i < j aazmao aur wo gino jinme a[i] + a[j] = T. Sahi hai, par 10^5 cards me aazmane ko lagbhag 5 * 10^9 jode hain." },
+        { "name": "optimal", "summary": "Ab tak dekhe cards ke count array ke saath cards ko ek baar chalo. Har card x ke liye cnt[T - x] (jab T - x asli box ho) ko 64-bit jawab me jodo, phir cnt[x]++ karo. Har joda ek baar, apne daayen card se, gina jaata hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Card 3 dono cards 5 me se har ek ke saath joda banata hai, jo 2 jode hue. Dono cards 4 1 aur joda banate hain. Card 1 ko 7 chahiye, aur wo nahi hai. To 3 jode hain." },
+            { "explanation": "Teeno cards 500000 aapas me 3 jode banate hain (pehla aur doosra, pehla aur teesra, doosra aur teesra). Cards 0 aur 1000000 1 aur banate hain. Koi card khud se joda nahi banata, to 4 jode hain." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "pairs-walk-dry-run",
+          "alt": "Pehla sample, T = 8: walk 3, 5, 4, 4, 5, 1 padhta hai. Har card pehle pichhle partners ke liye box T - x me dekhta hai aur phir apne box me jaata hai. Jode 0, 1, 1, 2, 3 badhte hain, aur card 1 ko 7 chahiye, jiska koi box nahi.",
+          "data": {
+            "steps": {
+              "partner": { "caption": "Card {x} ko {need} chahiye. Box {need} me pichhle cards: {cnt[need]}. Ab tak jode: {pairs}." },
+              "add": { "caption": "Ab card {x} apne box me jaata hai: box {x} me {cnt[x]} hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Jode i < j gino jinme a[i] + a[j] = T, values 0 se 10^6, n 10^5 tak: kaunsa array, loop ke andar kaunsa kram, aur kaunse teen jaal?",
+        "back": "cnt = ab tak dekhe cards ke saath ek baar chalo. Har x ke liye: agar 0 <= T - x <= top, to pairs += cnt[T - x]; phir cnt[x]++. Pehle dekho, phir jodo. O(n + top). Jaal: pehle poori list ginna (har joda do baar), 2x = T par card ka khud se joda, aur int jawab (5 * 10^9 jodon ko 64 bits chahiye)."
+      }
+    }
+  }
+}

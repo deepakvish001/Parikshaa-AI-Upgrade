@@ -1,0 +1,209 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "join-two-lists",
+  "version": 1,
+  "title": "Join two lists",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "vectors"], "patterns": ["dynamic-array", "append-in-place", "pass-by-reference"], "extra": ["empty-list", "copy-vs-reference"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own weather club story, statement, tests, solutions and editorial; appending one list to another is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 118 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "Line 1 has one integer `n`: the size of list `a`.\n\nLine 2 has the `n` values of `a`, separated by single spaces (an empty line when `n = 0`).\n\nLine 3 has one integer `m`: the size of list `b`.\n\nLine 4 has the `m` values of `b` in the same way.",
+  "output_format": "Print two lines. Line 1 has the size of `a` after the join, `n + m`. Line 2 has the values of `a` after the join, separated by single spaces (an empty line when `n + m = 0`).",
+  "constraints": "- `0 ≤ n, m ≤ 3·10^4`\n- `-10^9 ≤ a_i, b_j ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 0, "max": 30000 },
+    { "name": "m", "type": "int", "min": 0, "max": 30000 },
+    { "name": "a_i, b_j", "type": "int", "min": -1000000000, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "ties": "Equal values are all kept, each in its own place: a's values first, then b's.",
+    "output_when_empty": "If m = 0, a is printed unchanged. If n + m = 0, print 0 on line 1 and an empty line 2."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-by-value.cpp" }, "expect": "WA", "why": "Takes a by value, so the function appends to its own copy; main still prints the old a, with size n." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-appends-reversed.java" }, "expect": "WA", "why": "Walks b from its last box down to box 0, so b is added to the end of a in reverse order." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-rebinds.py" }, "expect": "WA", "why": "Writes a = a + b inside the function, which builds a new list and points only the local name at it; the caller's list is unchanged." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "m", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n4 -2 9\n5\n1 -6 3 8 -1\n", "expected": "8\n4 -2 9 1 -6 3 8 -1\n", "explanation": "a keeps its 3 readings at the front. The 5 readings of b follow, in their own order: 1 first, -1 last. The new size is 3 + 5 = 8." },
+        { "input": "0\n\n3\n7 -7 7\n", "expected": "3\n7 -7 7\n", "explanation": "The old notebook is empty, so a starts with size 0 (its line is empty). After the join a holds exactly the readings of b, and its size is 3." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "0\n\n0\n\n", "note": "both lists empty: 0 and an empty line" },
+        { "input": "1\n5\n1\n-5\n", "note": "one value in each list" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1000000000\n1\n-1000000000\n", "note": "the extreme values" }
+      ],
+      "gen": "gen",
+      "args": [[101, 30000, 30000, -1000000000, 1000000000], [102, 0, 30000, -1000, 1000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1 2 3\n0\n\n", "note": "b empty: a does not change" },
+        { "input": "2\n6 6\n2\n6 6\n", "note": "every value equal" },
+        { "input": "2\n-1 -2\n3\n-3 -4 -5\n", "note": "all negative" },
+        { "input": "1\n0\n4\n1 2 3 4\n", "note": "b in rising order: reversing it shows" },
+        { "input": "4\n9 8 7 6\n1\n5\n", "note": "b has one value" },
+        { "input": "0\n\n1\n-1000000000\n", "note": "a empty, b has one value" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 4, -10, 10], [2, 5, 2, -100, 100], [3, 0, 6, -9, 9], [4, 6, 0, -50, 50], [5, 4, 4, -5, 5, "same"], [6, 2, 7, -20, 20, "rising"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 30000, 30000, -1000, 1000], [202, 20000, 30000, -1000000000, 1000000000, "rising"], [203, 30000, 1, -1000000000, 1000000000]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 1, 30000, -1000000000, 1000000000, "rising"], [302, 15000, 15000, -100, 100]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n-1000000000 1000000000\n2\n1000000000 -1000000000\n", "note": "every printed value is an extreme" },
+        { "input": "0\n\n0\n\n", "note": "the shortest output: 0 and an empty line" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "The function returns nothing, so its work must show up in the caller's list a. How must a be passed for that to happen?",
+    "Walk b from box 0 to its last box and push_back / add each value to a. In C++ the parameter must be vector<long long>& a, with the &.",
+    "Do not build a new list inside the function (a = a + b in Python, a = new ArrayList<>() in Java): that only changes the local name, not the caller's list."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n + m)", "space": "O(n + m)", "summary": "Build a brand-new list: copy a into it, then b, and print the new list. Correct output, but it does not change a, which is what the function is asked to do." },
+    { "name": "optimal", "time": "O(m)", "space": "O(m) more for a", "summary": "appendAll(a, b) walks b from box 0 and does a.push_back(b[i]) / a.add(b.get(i)). a is passed by reference (C++) or as the caller's ArrayList (Java), so the caller sees the joined list." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "join-two-lists-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: a starts as 4, -2, 9. The index i walks b from box 0 to box 4, and each value 1, -6, 3, 8, -1 is added to the end of a, until a has 8 values.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "b", "i"],
+        "steps": {
+          "add": { "caption": "Box {i} of b holds {b[i]}. It goes to the end of a, and the size of a is now {len(a)}.", "focus": { "layer": "a", "at": "len(a) - 1" }, "compare": [{ "layer": "b", "at": "i" }] }
+        },
+        "end": { "caption": "Printed {join($out)}: the new size, then a with b at its end." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (the caller's list)", "value": "a" },
+          { "id": "b", "layer": "array", "label": "b", "value": "b", "pointers": [{ "name": "i", "at": "i", "tone": "pen" }] },
+          { "id": "vars", "layer": "vars", "names": ["i"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A function must append list b to the end of list a in place: how is a passed, and which three traps?",
+    "back": "C++: void appendAll(vector<long long>& a, const vector<long long>& b) { for each x of b: a.push_back(x); }. Java: the method gets the caller's ArrayList, a.add(x). O(m). Traps: a taken by value (no &), walking b backwards, and a = a + b / a = new list inside the function."
+  },
+  "related": ["stack-of-plates", "split-by-sign", "sums-of-lines"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do lists jodo",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Line 1 me ek integer `n`: list `a` ka size.\n\nLine 2 me `a` ki `n` values, single spaces ke saath (`n = 0` ho to khaali line).\n\nLine 3 me ek integer `m`: list `b` ka size.\n\nLine 4 me `b` ki `m` values isi tarah.",
+      "output_format": "Do lines print karo. Line 1 me jodne ke baad `a` ka size, `n + m`. Line 2 me jodne ke baad `a` ki values, single spaces ke saath (`n + m = 0` ho to khaali line).",
+      "constraints": "- `0 ≤ n, m ≤ 3·10^4`\n- `-10^9 ≤ a_i, b_j ≤ 10^9`",
+      "statement_rules": {
+        "ties": "Barabar values sab rakhi jaati hain, har ek apni jagah par: pehle a ki values, phir b ki.",
+        "output_when_empty": "Agar m = 0, to a bina badle print hota hai. Agar n + m = 0, to line 1 par 0 aur line 2 khaali print karo."
+      },
+      "hints": [
+        "Function kuch nahi lautata, isliye uska kaam caller ki list a me dikhna chahiye. Iske liye a ko kaise bhejna hoga?",
+        "b par box 0 se uske aakhri box tak chalo aur har value ko a me push_back / add karo. C++ me parameter vector<long long>& a hona chahiye, & ke saath.",
+        "Function ke andar nayi list mat banao (Python me a = a + b, Java me a = new ArrayList<>()): isse sirf local naam badalta hai, caller ki list nahi."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Bilkul nayi list banao: usme pehle a copy karo, phir b, aur nayi list print karo. Output sahi hai, par ye a ko nahi badalta, jo function se maanga gaya hai." },
+        { "name": "optimal", "summary": "appendAll(a, b) b par box 0 se chalta hai aur a.push_back(b[i]) / a.add(b.get(i)) karta hai. a reference se (C++) ya caller ki ArrayList ki tarah (Java) bheji jaati hai, isliye caller ko judi hui list dikhti hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "a apni 3 readings aage rakhti hai. b ki 5 readings uske baad aati hain, apne kram me: 1 pehle, -1 aakhir me. Naya size 3 + 5 = 8 hai." },
+            { "explanation": "Purani notebook khaali hai, to a size 0 se shuru hoti hai (uski line khaali hai). Jodne ke baad a me theek b ki readings hain, aur uska size 3 hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "join-two-lists-dry-run",
+          "alt": "Pehla sample: a 4, -2, 9 se shuru hoti hai. Index i b par box 0 se box 4 tak chalta hai, aur har value 1, -6, 3, 8, -1 a ke ant me judti hai, jab tak a me 8 values na ho jaayen.",
+          "data": {
+            "steps": {
+              "add": { "caption": "b ke box {i} me {b[i]} hai. Ye a ke ant me jaata hai, aur ab a ka size {len(a)} hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: naya size, phir a jiske ant me b hai." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek function ko list b ko list a ke ant me usi jagah jodna hai: a kaise bheji jaati hai, aur kaunse teen jaal?",
+        "back": "C++: void appendAll(vector<long long>& a, const vector<long long>& b) { b ke har x ke liye: a.push_back(x); }. Java: method ko caller ki ArrayList milti hai, a.add(x). O(m). Jaal: a by value (bina &), b ko ulta chalna, aur function ke andar a = a + b / a = nayi list."
+      }
+    }
+  }
+}

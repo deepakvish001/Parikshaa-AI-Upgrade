@@ -1,0 +1,216 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "rank-of-a-student",
+  "version": 1,
+  "title": "Rank of a student",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["structs-and-classes", "arrays"], "patterns": ["record-type", "linear-search", "count-greater"], "extra": ["ties", "not-found", "queries"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own result-day story, statement, tests, solutions and editorial; finding a record by a key and counting larger values are basic ideas, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 38 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of students.\n\nEach of the next `n` lines has an integer `roll`, a name and an integer `marks`, separated by single spaces: one student, in register order.\n\nThe next line has one integer `q`: the number of queries.\n\nEach of the next `q` lines has one integer: a roll number to look up.",
+  "output_format": "Print `q` lines, one per query, in order. If a student has that roll number, print the student's name and rank, separated by one space. Otherwise print `NOT FOUND`.",
+  "constraints": "- `1 ≤ n ≤ 2000`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ roll ≤ 10^9`, and the roll numbers of the `n` students are all different.\n- `0 ≤ marks ≤ 100`\n- Each query is an integer from `1` to `10^9`; it may or may not be a roll number in the list, and the same number may be asked more than once.\n- Each name has 1 to 20 English letters (`A`–`Z`, `a`–`z`) and no spaces.",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 2000 },
+    { "name": "q", "type": "int", "min": 1, "max": 2000 },
+    { "name": "roll", "type": "int", "min": 1, "max": 1000000000 },
+    { "name": "marks", "type": "int", "min": 0, "max": 100 },
+    { "name": "name", "type": "string", "min": 1, "max": 20 }
+  ],
+  "statement_rules": {
+    "ties": "The rank of a student is 1 + the number of students with strictly more marks. Students with equal marks share the same rank, and the next rank skips: with marks 90, 75, 75, 60 the ranks are 1, 2, 2, 4.",
+    "no_answer": "If no student has the asked roll number, print NOT FOUND for that query.",
+    "output_when_empty": "There is always at least 1 student and at least 1 query. Every query prints exactly one line."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-ge-rank.cpp" }, "expect": "WA", "why": "Counts the students with marks >= mine (the student counts too), so students with equal marks get bigger, different ranks: two students on 75 below one on 90 get 3 instead of 2." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-no-not-found.java" }, "expect": "WA", "why": "Starts the found index at 0 instead of -1, so a roll number that is not in the list prints the first student instead of NOT FOUND." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-only-before.py" }, "expect": "WA", "why": "Counts only the students before the asked one in the list, as if the register were sorted by marks, so a better student further down is missed." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "q", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5\n101 Aman 72\n102 Bina 85\n103 Chetan 72\n104 Disha 60\n105 Ekta 85\n3\n103\n105\n110\n", "expected": "Chetan 3\nEkta 1\nNOT FOUND\n", "explanation": "Chetan has 72; Bina and Ekta have more (85), so his rank is 1 + 2 = 3. Aman also has 72 and shares rank 3. Nobody has more than Ekta's 85, so she is rank 1, together with Bina. No student has roll number 110." },
+        { "input": "3\n7 Farhan 50\n3 Gauri 50\n9 Hemant 49\n4\n9\n3\n7\n8\n", "expected": "Hemant 3\nGauri 1\nFarhan 1\nNOT FOUND\n", "explanation": "Farhan and Gauri both have 50, so both are rank 1. Two students have more than Hemant's 49, so he is rank 3; there is no rank 2. Roll numbers are not in order, and 8 is not in the list." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5 Om 0\n1\n5\n", "note": "one student, found: rank 1 even with 0 marks" },
+        { "input": "1\n5 Om 0\n1\n6\n", "note": "one student, not found" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1000000000 A 100\n1 B 0\n2 C 100\n3\n1\n1000000000\n2\n", "note": "the smallest and biggest roll numbers and marks" }
+      ],
+      "gen": "gen",
+      "args": [[101, 2000, 2000, 0, 100], [102, 2000, 2000, 100, 100, "same"], [103, 2000, 2000, 0, 100, "missing"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n11 Ravi 50\n12 Sita 60\n13 Tara 70\n14 Uma 90\n2\n11\n13\n", "note": "better students come later in the list" },
+        { "input": "3\n1 A 40\n2 B 40\n3 C 40\n3\n3\n2\n1\n", "note": "everyone has the same marks: all rank 1" },
+        { "input": "5\n21 P 90\n22 Q 75\n23 R 75\n24 S 75\n25 T 60\n3\n24\n25\n21\n", "note": "three students share rank 2, and the next rank is 5" },
+        { "input": "2\n7 Neha 30\n8 Om 31\n4\n7\n7\n9\n8\n", "note": "the same roll asked twice, and a missing roll between" },
+        { "input": "2\n90 Alok 50\n50 Bela 90\n2\n50\n90\n", "note": "roll numbers that look like marks" },
+        { "input": "2\n1 X 10\n2 Y 20\n3\n3\n4\n1000000000\n", "note": "every query is missing" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 5, 0, 10], [2, 8, 6, 0, 3, "ties"], [3, 6, 6, 50, 50, "same"], [4, 10, 8, 0, 100, "missing"], [5, 7, 7, 0, 100, "found"], [6, 9, 9, 0, 5, "repeat"], [7, 6, 8, 0, 100, "small"], [8, 10, 10, 0, 2], [9, 4, 10, 0, 100, "long"], [10, 10, 5, 90, 100, "ties"], [11, 6, 4, 0, 100, "bottom"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 2000, 2000, 0, 100], [202, 2000, 2000, 0, 100, "ties"], [203, 1999, 2000, 0, 100, "small"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 2000, 2000, 0, 100, "ties"], [302, 2000, 2000, 0, 100, "repeat"], [303, 2000, 2000, 0, 100, "found"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n123456789 Abcdefghijklmnopqrst 0\n987654321 B 100\n2\n123456789\n55\n", "note": "the longest name, the last rank, and NOT FOUND" }
+      ],
+      "gen": "gen",
+      "args": [[401, 2000, 2000, 0, 100, "bottom"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Each query is two small jobs. First: which student has this roll number, if any? Second: how good are that student's marks compared with everyone else's?",
+    "findRoll walks the list and returns the index i where cls[i].roll == roll, or -1 after the loop. Return -1, not 0: index 0 is a real student.",
+    "rankOf(cls, idx) counts the students j with cls[j].marks > cls[idx].marks, strictly, over the whole list, and returns that count + 1. Equal marks are not counted, so they share a rank."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n log n + q · n)", "space": "O(n)", "summary": "Sort a copy of all marks from high to low; the rank of a mark is 1 + its first position in that list, because everyone before it has strictly more. This sorts, which this stage has not met yet, and still searches per query." },
+    { "name": "optimal", "time": "O(q · n)", "space": "O(1) extra", "summary": "For each query, findRoll scans the list for the roll number (or returns -1, printed as NOT FOUND), then rankOf scans the list again and counts the students with strictly more marks. With n, q ≤ 2000 that is at most about 8·10^6 simple steps." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "student-rank-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, query by query: roll 103 is found at index 2 (Chetan, 72), and Bina and Ekta are counted as having more, so rank 3; roll 105 is found at index 4 (Ekta, 85) with nobody above, so rank 1; roll 110 is not found.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["roll", "at", "mine", "j", "more", "line"],
+        "steps": {
+          "found": { "caption": "Roll number {roll} is at index {at}.", "focus": { "layer": "vars", "at": "'at'" } },
+          "more": { "caption": "cls[{j}] has more than {mine} marks, so more = {more}.", "focus": { "layer": "vars", "at": "'more'" } },
+          "print": { "caption": "Query {roll} gives the line {line}.", "focus": { "layer": "vars", "at": "'line'" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["roll", "at", "mine", "j", "more", "line"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Look up a record by its roll number and give its rank, where equal marks share a rank: which two scans, and which three traps?",
+    "back": "findRoll: return i where cls[i].roll == roll, else -1 (print NOT FOUND). rankOf: 1 + count of j with cls[j].marks > mine, over the whole list. O(n) per query, O(q · n) total. Traps: >= (ties get different ranks), starting the index at 0 (missing rolls print a student), counting only earlier students."
+  },
+  "related": ["class-topper-record", "pass-list-by-name", "update-stock-records"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Student ki rank",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: students ki ginti.\n\nAgli `n` lines me har line par ek integer `roll`, ek naam aur ek integer `marks`, beech me ek-ek space: ek student, register ke kram me.\n\nAgli line me ek integer `q`: queries ki ginti.\n\nAgli `q` lines me har line par ek integer: dhoondhne wala roll number.",
+      "output_format": "`q` lines print karo, har query ki ek, kram se. Agar kisi student ka wo roll number hai, to uska naam aur rank print karo, beech me ek space. Warna `NOT FOUND` print karo.",
+      "constraints": "- `1 ≤ n ≤ 2000`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ roll ≤ 10^9`, aur `n` students ke roll numbers sab alag hain.\n- `0 ≤ marks ≤ 100`\n- Har query `1` se `10^9` tak ka ek integer hai; wo list ka roll number ho bhi sakta hai aur nahi bhi, aur ek hi number ek se zyada baar poocha ja sakta hai.\n- Har naam me 1 se 20 English letters (`A`–`Z`, `a`–`z`) hain, koi space nahi.",
+      "statement_rules": {
+        "ties": "Ek student ki rank = 1 + un students ki ginti jinke marks strictly zyada hain. Barabar marks wale students ki rank same hoti hai, aur agli rank chhoot jaati hai: marks 90, 75, 75, 60 ki ranks 1, 2, 2, 4 hain.",
+        "no_answer": "Agar kisi student ka poocha gaya roll number nahi hai, to us query ke liye NOT FOUND print karo.",
+        "output_when_empty": "Hamesha kam se kam 1 student aur kam se kam 1 query hoti hai. Har query theek ek line print karti hai."
+      },
+      "hints": [
+        "Har query do chhote kaam hai. Pehla: is roll number wala student kaun hai, agar koi hai? Doosra: us student ke marks baaki sabke muqable kitne achhe hain?",
+        "findRoll list par chalta hai aur wo index i lautata hai jahan cls[i].roll == roll ho, ya loop ke baad -1. -1 lautao, 0 nahi: index 0 ek asli student hai.",
+        "rankOf(cls, idx) poori list me un students j ko ginta hai jinke cls[j].marks > cls[idx].marks hain, strictly, aur wo ginti + 1 lautata hai. Barabar marks gine nahi jaate, isliye unki rank same rehti hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Saare marks ki ek copy bade se chhote sort karo; ek mark ki rank us list me uski pehli position + 1 hai, kyunki usse pehle sabke strictly zyada hain. Ye sort karta hai, jo is stage me abhi nahi aaya, aur har query par phir bhi search karta hai." },
+        { "name": "optimal", "summary": "Har query ke liye findRoll list me roll number dhoondhta hai (ya -1 lautata hai, jo NOT FOUND print hota hai), phir rankOf list ko dobara scan karke strictly zyada marks wale students ginta hai. n, q ≤ 2000 ke saath ye zyada se zyada lagbhag 8·10^6 seedhe kadam hain." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Chetan ke 72 hain; Bina aur Ekta ke zyada hain (85), isliye uski rank 1 + 2 = 3 hai. Aman ke bhi 72 hain aur wo bhi rank 3 par hai. Ekta ke 85 se zyada kisi ke nahi, isliye wo rank 1 hai, Bina ke saath. Roll number 110 kisi ka nahi hai." },
+            { "explanation": "Farhan aur Gauri dono ke 50 hain, isliye dono rank 1. Hemant ke 49 se zyada do students ke hain, isliye wo rank 3 hai; rank 2 koi nahi. Roll numbers kram me nahi hain, aur 8 list me nahi hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "student-rank-dry-run",
+          "alt": "Pehla sample, query-dar-query: roll 103 index 2 par milta hai (Chetan, 72), aur Bina aur Ekta zyada wale gine jaate hain, isliye rank 3; roll 105 index 4 par milta hai (Ekta, 85), upar koi nahi, isliye rank 1; roll 110 nahi milta.",
+          "data": {
+            "steps": {
+              "found": { "caption": "Roll number {roll} index {at} par hai." },
+              "more": { "caption": "cls[{j}] ke {mine} se zyada marks hain, isliye more = {more}." },
+              "print": { "caption": "Query {roll} se line {line} banti hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Roll number se record dhoondh kar uski rank dena, jahan barabar marks ki rank same ho: kaunse do scan, aur kaunse teen jaal?",
+        "back": "findRoll: jahan cls[i].roll == roll wo i lautao, warna -1 (NOT FOUND print karo). rankOf: 1 + un j ki ginti jinke cls[j].marks > mine, poori list me. Har query O(n), kul O(q · n). Jaal: >= (tie walon ki alag rank), index 0 se shuru karna (missing roll par koi student print), sirf pehle wale students ginna."
+      }
+    }
+  }
+}

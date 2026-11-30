@@ -1,0 +1,212 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "two-field-winner",
+  "version": 1,
+  "title": "Two-field winner",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["structs-and-classes", "arrays"], "patterns": ["record-type", "index-of-best", "tie-break"], "extra": ["ties", "strict-comparison"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own hill run story, statement, tests, solutions and editorial; comparing records by a second field on a tie is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 40 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of runners.\n\nEach of the next `n` lines has a name and two integers `points` and `time`, separated by single spaces: one runner, in the order they registered.",
+  "output_format": "Print one line: the name of the winner.",
+  "constraints": "- `1 ≤ n ≤ 2·10^4`\n- `0 ≤ points ≤ 1000`\n- `1 ≤ time ≤ 10^5` (seconds)\n- Each name has 1 to 20 English letters (`A`–`Z`, `a`–`z`) and no spaces.",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 20000 },
+    { "name": "points", "type": "int", "min": 0, "max": 1000 },
+    { "name": "time", "type": "int", "min": 1, "max": 100000 },
+    { "name": "name", "type": "string", "min": 1, "max": 20 }
+  ],
+  "statement_rules": {
+    "ties": "More points win. On equal points, the smaller time wins. If points and time are both equal, the runner who comes first in the input wins.",
+    "output_when_empty": "There is always at least 1 runner, so there is always a winner. With 1 runner, that runner wins, even with 0 points."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-points-only.py" }, "expect": "WA", "why": "Compares only the points, so among runners with equal points it keeps the first one even when a later runner was faster." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-time-reversed.cpp" }, "expect": "WA", "why": "On equal points it returns a.time > b.time, so the slowest runner of the top group wins instead of the fastest." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-last-on-full-tie.java" }, "expect": "WA", "why": "Moves best whenever the current best does not beat runner i, which is also true on a full tie, so the last of the fully tied runners wins." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "plo", "phi", "tlo", "thi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5\nRitu 8 540\nSahil 10 600\nTanya 10 575\nUday 9 500\nVani 10 575\n", "expected": "Tanya\n", "explanation": "Sahil, Tanya and Vani have the most points, 10. Among them Tanya and Vani have the smallest time, 575. They are still equal, so the first of them, Tanya, wins." },
+        { "input": "3\nWasim 0 100\nYamini 0 99\nZara 0 99\n", "expected": "Yamini\n", "explanation": "Everyone has 0 points. Yamini and Zara have the smallest time, 99, and Yamini comes first." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nOm 0 1\n", "note": "one runner with 0 points still wins" },
+        { "input": "2\nAsha 5 300\nBina 5 300\n", "note": "two runners in a full tie: the first one wins" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\nA 1000 100000\nB 1000 1\nC 0 1\n", "note": "the biggest points with the biggest and the smallest time" }
+      ],
+      "gen": "gen",
+      "args": [[101, 20000, 0, 1000, 1, 100000], [102, 20000, 1000, 1000, 1, 100000, "samepoints"], [103, 20000, 1000, 1000, 100000, 100000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\nPriya 9 500\nSonu 8 100\nTara 7 50\n", "note": "more points beat a faster time" },
+        { "input": "3\nGopal 5 300\nHema 5 200\nIndu 5 100\n", "note": "equal points, the fastest runner is last" },
+        { "input": "4\nKiran 6 250\nLeela 6 250\nMohan 6 250\nNaina 6 250\n", "note": "everyone in a full tie: the first one wins" },
+        { "input": "4\nRavi 3 90\nSita 7 400\nUday 7 380\nVeena 7 380\n", "note": "top points shared, then a full tie between the two fastest" },
+        { "input": "2\nYamini 0 5\nZubin 1 99999\n", "note": "one more point beats a much faster runner" },
+        { "input": "3\nAbcdefghijklmnopqrst 4 60\nX 4 59\nMnop 4 61\n", "note": "one second decides between a long and a short name" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 0, 10, 100, 200], [2, 8, 0, 3, 10, 12, "fulltie"], [3, 6, 0, 10, 1, 1000, "samepoints"], [4, 10, 0, 10, 50, 60, "toppack"], [5, 7, 0, 5, 1, 100, "lastbest"], [6, 9, 0, 1000, 1, 100000]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 20000, 0, 1000, 1, 100000], [202, 20000, 0, 1000, 1, 100000, "toppack"], [203, 19999, 0, 1000, 1, 100000, "lastbest"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 20000, 990, 1000, 1, 100, "fulltie"], [302, 20000, 500, 500, 1, 100000, "samepoints"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\nAbcdefghijklmnopqrst 1000 1\nB 1000 1\n", "note": "the longest name wins a full tie" },
+        { "input": "1\nQ 0 100000\n", "note": "the shortest possible output" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "First forget the list. Given just two runners a and b, how do you decide whether a is better? Which field do you look at first, and when do you look at the second one?",
+    "Write beats(a, b): if a.points != b.points, return a.points > b.points; otherwise return a.time < b.time. Both are strict, so a full tie returns false.",
+    "Keep best = 0. For i from 1 to n - 1, move best = i only when beats(runners[i], runners[best]) is true. A full tie never moves best, so the first runner stays."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(1) extra", "summary": "For each runner, check every other runner and see whether anyone beats them. Print the first runner whom nobody beats. Correct, but it compares every pair." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1) extra", "summary": "beats(a, b) compares points first and time second, both strictly. One pass keeps the index best of the best runner so far and moves it only when beats(runners[i], runners[best]) is true, so a full tie keeps the first runner." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "two-field-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one step per runner: best moves from Ritu to Sahil (more points), then to Tanya (same points, less time), and stays at Tanya when Uday has fewer points and Vani is a full tie, so Tanya is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["i", "pts", "sec", "best", "name"],
+        "steps": {
+          "check": { "caption": "runners[{i}] has {pts} points and {sec} seconds. Does it beat runners[{best}]?", "focus": { "layer": "vars", "at": "'pts'" } },
+          "move": { "caption": "Yes, runners[{i}] is strictly better, so best = {best}.", "focus": { "layer": "vars", "at": "'best'" } },
+          "print": { "caption": "winnerIndex chose a runner, and we print the name {name}.", "focus": { "layer": "vars", "at": "'name'" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "pts", "sec", "best", "name"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Best record by two fields (most points, then least time, then first in input): how do you compare two records, and which three traps?",
+    "back": "beats(a, b): if points differ return a.points > b.points, else return a.time < b.time. best = 0; best = i only when beats(r[i], r[best]). O(n). Traps: comparing only points, a.time > b.time (wrong direction), and !beats(best, i), which moves on a full tie."
+  },
+  "related": ["class-topper-record", "oldest-and-youngest", "best-average-player"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do fields se vijeta",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: runners ki ginti.\n\nAgli `n` lines me har line par ek naam aur do integers `points` aur `time`, beech me ek-ek space: ek runner, registration ke kram me.",
+      "output_format": "Ek line print karo: vijeta ka naam.",
+      "constraints": "- `1 ≤ n ≤ 2·10^4`\n- `0 ≤ points ≤ 1000`\n- `1 ≤ time ≤ 10^5` (seconds)\n- Har naam me 1 se 20 English letters (`A`–`Z`, `a`–`z`) hain, koi space nahi.",
+      "statement_rules": {
+        "ties": "Zyada points jeette hain. Points barabar hon to kam time jeetta hai. Agar points aur time dono barabar hon, to jo runner input me pehle aata hai wo jeetta hai.",
+        "output_when_empty": "Hamesha kam se kam 1 runner hota hai, isliye vijeta hamesha hota hai. 1 runner ho to wahi jeetta hai, chahe uske 0 points hon."
+      },
+      "hints": [
+        "Pehle list bhool jao. Sirf do runners a aur b ho, to kaise tay karoge ki a behtar hai? Pehle kaunsa field dekhte ho, aur doosra kab dekhte ho?",
+        "beats(a, b) likho: agar a.points != b.points, to a.points > b.points lautao; warna a.time < b.time lautao. Dono strict hain, isliye full tie par false aata hai.",
+        "best = 0 rakho. i ko 1 se n - 1 tak chalao, aur best = i tabhi karo jab beats(runners[i], runners[best]) true ho. Full tie best ko kabhi nahi hilata, isliye pehla runner rehta hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har runner ke liye baaki har runner ko check karo ki koi use beat karta hai ya nahi. Jise koi beat nahi karta, aisa pehla runner print karo. Sahi hai, par har jodi ki tulna karta hai." },
+        { "name": "optimal", "summary": "beats(a, b) pehle points aur phir time ki tulna karta hai, dono strict. Ek pass ab tak ke best runner ka index best rakhta hai aur use tabhi badalta hai jab beats(runners[i], runners[best]) true ho, isliye full tie par pehla runner rehta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Sahil, Tanya aur Vani ke sabse zyada points hain, 10. Unme Tanya aur Vani ka time sabse kam hai, 575. Ab bhi barabar hain, isliye unme pehli, Tanya, jeetti hai." },
+            { "explanation": "Sabke 0 points hain. Yamini aur Zara ka time sabse kam hai, 99, aur Yamini pehle aati hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "two-field-dry-run",
+          "alt": "Pehla sample, har runner ka ek kadam: best Ritu se Sahil par jaata hai (zyada points), phir Tanya par (same points, kam time), aur Tanya par hi rehta hai jab Uday ke points kam hain aur Vani full tie hai, isliye Tanya print hoti hai.",
+          "data": {
+            "steps": {
+              "check": { "caption": "runners[{i}] ke {pts} points aur {sec} seconds hain. Kya ye runners[{best}] ko beat karta hai?" },
+              "move": { "caption": "Haan, runners[{i}] strictly behtar hai, isliye best = {best}." },
+              "print": { "caption": "winnerIndex ne ek runner chuna, aur hum naam {name} print karte hain." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Do fields se best record (sabse zyada points, phir sabse kam time, phir input me pehla): do records ki tulna kaise, aur kaunse teen jaal?",
+        "back": "beats(a, b): points alag hon to a.points > b.points lautao, warna a.time < b.time. best = 0; best = i tabhi jab beats(r[i], r[best]). O(n). Jaal: sirf points dekhna, a.time > b.time (ulti disha), aur !beats(best, i), jo full tie par bhi hil jaata hai."
+      }
+    }
+  }
+}

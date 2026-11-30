@@ -1,0 +1,208 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "how-many-unique",
+  "version": 1,
+  "title": "How many unique",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "counting"], "patterns": ["count-array", "walk-the-counts"], "extra": ["size-max-plus-one", "off-by-one"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own library story, statement, tests, solutions and editorial; counting values with an array is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 85 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of borrowings.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the book codes, in the order they were written in the register.",
+  "output_format": "Print one line with two integers: how many different codes appear, and how many codes appear exactly once.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ a_i ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": 0, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least 1 code, so the first number is at least 1. The second number is 0 when every code repeats."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-once-for-both.py" }, "expect": "WA", "why": "Uses the test cnt[v] == 1 for both numbers, so a code that appears 2 or more times is never counted as different." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-stops-before-top.java" }, "expect": "WA", "why": "Makes 1000001 boxes but walks them only while v < 1000000, so the code 1000000 is never counted." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8\n4 0 7 4 2 7 7 9\n", "expected": "5 3\n", "explanation": "The different codes are 0, 2, 4, 7 and 9, so the first number is 5. The codes 4 and 7 repeat, so only 0, 2 and 9 appear exactly once, and the second number is 3." },
+        { "input": "6\n1000000 5 1000000 5 5 1000000\n", "expected": "2 0\n", "explanation": "Only two different codes, 5 and 1000000, and each is borrowed 3 times. No code appears exactly once, so the second number is 0." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "one borrowing of code 0: box 0 is a real box" },
+        { "input": "1\n1000000\n", "note": "one borrowing of the biggest code: the walk must reach the last box" },
+        { "input": "2\n3 3\n", "note": "one code twice: cnt == 1 for both prints 0 0" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n0 1000000 0\n", "note": "smallest and biggest codes" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 0, 1000000], [102, 100000, 1000000, 1000000, "same"], [103, 100000, 900000, 1000000, "allonce"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n6 6 6 6 6\n", "note": "every code equal" },
+        { "input": "5\n1 2 3 4 5\n", "note": "every code different: both numbers are n" },
+        { "input": "4\n0 0 1 1\n", "note": "every code twice, including 0" },
+        { "input": "3\n0 500000 1000000\n", "note": "three far-apart codes, each once" },
+        { "input": "6\n9 9 9 8 7 7\n", "note": "counts 3, 1 and 2" },
+        { "input": "2\n999999 1000000\n", "note": "the two biggest codes" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 0, 10], [2, 8, 0, 5], [3, 10, 0, 1000000], [4, 9, 0, 20, "fewvalues"], [5, 6, 0, 9, "allonce"], [6, 8, 0, 9, "pairs"], [7, 7, 0, 1000000, "tophit"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 0, 1000000], [202, 100000, 0, 1000, "fewvalues"], [203, 100000, 0, 1000000, "allonce"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, 0, 1000000, "tophit"], [302, 100000, 0, 1000000, "pairs"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n7 7 7 7\n", "note": "the smallest answers: 1 0" },
+        { "input": "5\n1000000 999999 999998 999997 999996\n", "note": "every code once, near the top: 5 5" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Both numbers depend only on how many times each code appears. Codes go up to 10^6, so what can hold one count per code?",
+    "Make a count array with top + 1 boxes, where top is the biggest code, and do cnt[x]++ for every code. Which boxes are the different codes, and which are the codes that appear once?",
+    "Walk v from 0 to top, the last box too. Use two separate ifs: cnt[v] > 0 adds 1 to distinct, and cnt[v] == 1 adds 1 to once."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "Keep a list of codes already seen, then count each of them again over the whole array. Correct, but every search walks a whole list, so 10^5 codes take about 10^10 steps." },
+    { "name": "optimal", "time": "O(n + top)", "space": "O(top)", "summary": "Count every code in an array of top + 1 boxes, then walk the boxes once: a box with cnt > 0 is a different code, and a box with cnt == 1 is a code that appears once." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "unique-counts-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: the count array has 10 boxes. The walk finds boxes 0, 2, 4, 7 and 9 full, so distinct grows to 5, and boxes 0, 2 and 9 hold exactly 1, so once grows to 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "cnt", "v", "distinct", "once"],
+        "steps": {
+          "seen": { "caption": "Box {v} holds {cnt[v]}, so code {v} was borrowed. Different codes so far: {distinct}.", "focus": { "layer": "cnt", "at": "v" } },
+          "once": { "caption": "Box {v} holds exactly 1, so code {v} was borrowed once. Codes borrowed once so far: {once}.", "focus": { "layer": "cnt", "at": "v" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (book codes)", "value": "a" },
+          { "id": "cnt", "layer": "array", "label": "cnt (box v = times code v was borrowed)", "value": "cnt", "pointers": [{ "name": "v", "at": "v", "tone": "pen" }] },
+          { "id": "vars", "layer": "vars", "names": ["v", "distinct", "once"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count how many different values there are, and how many appear exactly once, when values are 0 to 10^6: which array, which walk, and which two traps?",
+    "back": "cnt of size top + 1, cnt[x]++ for every value, then walk v = 0..top: cnt[v] > 0 adds to distinct, cnt[v] == 1 adds to once (two separate ifs). O(n + top). Traps: using == 1 for both, and stopping the walk before the last box."
+  },
+  "related": ["count-the-votes", "all-distinct-check", "values-seen-k-times"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kitne alag",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: kitni baar books li gayin.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: book codes, usi kram me jis kram me register me likhe gaye.",
+      "output_format": "Ek line me do integers print karo: kitne alag codes aate hain, aur kitne codes theek ek baar aate hain.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ a_i ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Hamesha kam se kam 1 code hota hai, isliye pehla number kam se kam 1 hai. Jab har code dohraaye, to doosra number 0 hota hai."
+      },
+      "hints": [
+        "Dono numbers sirf is baat par tike hain ki har code kitni baar aaya. Codes 10^6 tak jaate hain, to har code ka ek count kisme rakh sakte ho?",
+        "top + 1 boxes ka count array banao, jahan top sabse bada code hai, aur har code ke liye cnt[x]++ karo. Kaunse boxes alag codes hain, aur kaunse ek baar aane wale codes?",
+        "v ko 0 se top tak chalao, aakhri box bhi. Do alag if lagao: cnt[v] > 0 distinct me 1 jodta hai, aur cnt[v] == 1 once me 1 jodta hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Dekhe hue codes ki list rakho, phir har ek ko poore array me dobara gino. Sahi hai, par har khoj poori list chalti hai, to 10^5 codes me lagbhag 10^10 kadam lagte hain." },
+        { "name": "optimal", "summary": "Har code ko top + 1 boxes ke array me gino, phir boxes ko ek baar chalo: cnt > 0 wala box ek alag code hai, aur cnt == 1 wala box ek baar aane wala code hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Alag codes 0, 2, 4, 7 aur 9 hain, isliye pehla number 5 hai. Codes 4 aur 7 dohraate hain, to sirf 0, 2 aur 9 theek ek baar aate hain, aur doosra number 3 hai." },
+            { "explanation": "Sirf do alag codes, 5 aur 1000000, aur har ek 3 baar liya gaya. Koi code theek ek baar nahi aata, isliye doosra number 0 hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "unique-counts-dry-run",
+          "alt": "Pehla sample: count array me 10 boxes hain. Walk me boxes 0, 2, 4, 7 aur 9 bhare milte hain, to distinct badhkar 5 hota hai, aur boxes 0, 2 aur 9 me theek 1 hai, to once badhkar 3 hota hai.",
+          "data": {
+            "steps": {
+              "seen": { "caption": "Box {v} me {cnt[v]} hai, to code {v} liya gaya tha. Ab tak alag codes: {distinct}." },
+              "once": { "caption": "Box {v} me theek 1 hai, to code {v} ek hi baar liya gaya. Ab tak ek baar wale codes: {once}." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Jab values 0 se 10^6 tak hon, to kitni alag values hain aur kitni theek ek baar aati hain: kaunsa array, kaunsa walk, aur kaunse do jaal?",
+        "back": "top + 1 size ka cnt, har value ke liye cnt[x]++, phir v = 0..top walk: cnt[v] > 0 distinct me judta hai, cnt[v] == 1 once me (do alag if). O(n + top). Jaal: dono ke liye == 1 lagana, aur walk ko aakhri box se pehle rokna."
+      }
+    }
+  }
+}

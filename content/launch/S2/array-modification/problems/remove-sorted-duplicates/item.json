@@ -1,0 +1,213 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "remove-sorted-duplicates",
+  "version": 1,
+  "title": "Remove sorted duplicates",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays"], "patterns": ["write-index", "in-place-compaction"], "extra": ["sorted-input", "duplicates"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own sweet shop token story, statement, tests, solutions and editorial; compacting a sorted array with a write index is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 74 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of tokens on the roll.\n\nThe second line has `n` integers `a_1 a_2 ... a_n` in non-decreasing order: the token numbers, from the first one printed to the last.",
+  "output_format": "Print two lines. Line 1 has one integer `m`: how many different token numbers there are. Line 2 has those `m` numbers, each once, in the same order, separated by single spaces.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ a_i ≤ 10^6`\n- `a_1 ≤ a_2 ≤ ... ≤ a_n`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": 1, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "ties": "Equal token numbers always sit next to each other, because the roll is in non-decreasing order. Keep the first copy of each run and drop the others.",
+    "output_when_empty": "The roll has at least 1 token, so at least 1 value is kept and line 2 is never empty. If no number repeats, the roll is printed unchanged."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-forgets-last.py" }, "expect": "WA", "why": "Keeps a[i] when it differs from the next value a[i + 1], but the loop stops before the last box, so the last token number is never kept." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-compares-first.cpp" }, "expect": "WA", "why": "Compares each value with a[0] instead of the last kept value a[write - 1], so the repeats of every value after the first are all kept." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-returns-old-length.java" }, "expect": "WA", "why": "Compacts the array correctly but returns a.length instead of write, so the old boxes after the kept values are printed as well." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "pct", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "10\n204 204 207 207 207 210 215 215 220 231\n", "expected": "6\n204 207 210 215 220 231\n", "explanation": "204 is printed twice, 207 three times and 215 twice. Keeping one copy of each leaves 6 numbers, in the same order." },
+        { "input": "4\n7 7 7 7\n", "expected": "1\n7\n", "explanation": "The paper stuck on token 7 and it came out 4 times. Only one 7 is kept, so the count is 1." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n42\n", "note": "one token: nothing to remove" },
+        { "input": "2\n3 3\n", "note": "two equal tokens" },
+        { "input": "2\n3 4\n", "note": "two different tokens" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1 1000000 1000000\n", "note": "the smallest and the biggest token numbers" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 1, 1000000, 0, "distinct"], [102, 100000, 1, 1000000, 0, "same"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "6\n1 2 3 4 5 6\n", "note": "no repeats: the roll is unchanged" },
+        { "input": "6\n2 2 2 2 2 3\n", "note": "the last value appears only once" },
+        { "input": "6\n2 3 3 3 3 3\n", "note": "a long run at the end" },
+        { "input": "5\n4 4 6 6 6\n", "note": "two runs and nothing else" },
+        { "input": "8\n10 10 20 20 30 30 40 40\n", "note": "every value twice" },
+        { "input": "7\n1 5 5 5 5 5 9\n", "note": "a long run in the middle" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 8, 1, 20, 40], [2, 10, 1, 9, 60], [3, 6, 1, 1000000, 30], [4, 12, 1, 100, 50, "tailrun"], [5, 9, 1, 1000000, 0, "distinct"], [6, 7, 1, 5, 70], [7, 10, 500, 600, 20]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 1, 1000000, 50], [202, 100000, 1, 1000000, 90], [203, 100000, 1, 1000000, 10]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        { "input": "6\n5 5 7 7 9 9\n", "note": "every value repeats; comparing with a[0] keeps 7 7 9 9" }
+      ],
+      "gen": "gen",
+      "args": [[301, 100000, 1, 1000000, 95, "tailrun"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1000000\n", "note": "the shortest output, with the biggest number" },
+        { "input": "3\n1000000 1000000 1000000\n", "note": "three copies of the biggest number become one" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "The roll is in order, so all copies of a number sit next to each other. When you walk from left to right, how do you know that a value is new?",
+    "A value is new when it differs from the last value you kept. Keep a write index: the kept values live in boxes 0 to write - 1, and the last kept value is a[write - 1].",
+    "Start with write = 1 (a[0] is always kept). For read from 1 to n - 1: if a[read] != a[write - 1], copy a[write] = a[read] and do write++. Return write."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · m)", "space": "O(m)", "summary": "Build a new list and add a value only if it is not in the new list yet. Correct, but each check walks the whole new list, which is slow when there are many different numbers." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1) extra", "summary": "Keep a write index. a[0] is kept; each later value is copied to a[write] only when it differs from the last kept value a[write - 1]. One pass, in place, and write is the answer." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "sorted-duplicates-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: the read index walks the roll, and each time it finds a number different from the last kept one, that number is copied to the write index, until boxes 0 to 5 hold 204 207 210 215 220 231.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "read", "write"],
+        "steps": {
+          "keep": { "caption": "a[{read}] = {a[read]} differs from the last kept value {a[write - 1]}, so box {write} gets {a[write]}.", "focus": { "layer": "a", "at": "write" }, "compare": [{ "layer": "a", "at": "read" }] },
+          "done": { "caption": "The loop is over. write = {write}: boxes 0 to {write - 1} hold one copy of each token number.", "focus": { "layer": "vars", "at": "'write'" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (the roll, changed in place)", "value": "a", "pointers": [{ "name": "read", "at": "read", "tone": "pen", "steps": ["keep"] }, { "name": "write", "at": "write", "tone": "red", "steps": ["keep"] }] },
+          { "id": "vars", "layer": "vars", "names": ["read", "write"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Remove repeats from a sorted array in place: which index, which comparison, and which two traps?",
+    "back": "write = 1; for read from 1: if a[read] != a[write - 1], a[write++] = a[read]. Return write. O(n) time, O(1) extra. Traps: comparing with a[read + 1] and forgetting the last value, and comparing with a[0] instead of the last kept value."
+  },
+  "related": ["remove-all-of-value", "move-zeros-to-end", "evens-before-odds"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sorted array se repeat hatao",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: roll par tokens ki ginti.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`, non-decreasing order me: token numbers, pehle chhape gaye se aakhri tak.",
+      "output_format": "Do lines print karo. Line 1 me ek integer `m`: kitne alag token numbers hain. Line 2 me wo `m` numbers, har ek ek baar, usi kram me, single spaces ke saath.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ a_i ≤ 10^6`\n- `a_1 ≤ a_2 ≤ ... ≤ a_n`",
+      "statement_rules": {
+        "ties": "Barabar token numbers hamesha ek doosre ke bagal me hote hain, kyunki roll non-decreasing order me hai. Har run ki pehli copy rakho aur baaki hata do.",
+        "output_when_empty": "Roll par kam se kam 1 token hota hai, isliye kam se kam 1 value bachti hai aur line 2 kabhi khaali nahi hoti. Agar koi number repeat nahi hota, to roll waisa hi print hota hai."
+      },
+      "hints": [
+        "Roll kram me hai, isliye ek number ki saari copies bagal-bagal me hoti hain. Left se right chalte hue kaise pata chalega ki koi value nayi hai?",
+        "Value tab nayi hai jab wo aakhri rakhi gayi value se alag ho. Ek write index rakho: rakhi gayi values boxes 0 se write - 1 me hain, aur aakhri rakhi value a[write - 1] hai.",
+        "write = 1 se shuru karo (a[0] hamesha rakha jaata hai). read 1 se n - 1 tak: agar a[read] != a[write - 1], to a[write] = a[read] copy karo aur write++ karo. write lautao."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Ek nayi list banao aur value tabhi jodo jab wo nayi list me pehle se na ho. Sahi hai, par har check poori nayi list par chalta hai, jo bahut alag numbers hon to dheema hai." },
+        { "name": "optimal", "summary": "Ek write index rakho. a[0] rakha jaata hai; har agli value a[write] me tabhi copy hoti hai jab wo aakhri rakhi value a[write - 1] se alag ho. Ek pass, in place, aur write hi jawab hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "204 do baar chhapa hai, 207 teen baar aur 215 do baar. Har ek ki ek copy rakhne par 6 numbers bachte hain, usi kram me." },
+            { "explanation": "Token 7 par paper atak gaya aur wo 4 baar nikla. Sirf ek 7 rakha jaata hai, isliye ginti 1 hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "sorted-duplicates-dry-run",
+          "alt": "Pehla sample: read index roll par chalta hai, aur jab bhi aakhri rakhe number se alag number milta hai, wo write index par copy hota hai, jab tak boxes 0 se 5 me 204 207 210 215 220 231 na aa jaaye.",
+          "data": {
+            "steps": {
+              "keep": { "caption": "a[{read}] = {a[read]} aakhri rakhi value {a[write - 1]} se alag hai, isliye box {write} ko {a[write]} milta hai." },
+              "done": { "caption": "Loop khatam. write = {write}: boxes 0 se {write - 1} me har token number ki ek copy hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Sorted array se repeat in place hatana: kaunsa index, kaunsi tulna, aur kaunse do jaal?",
+        "back": "write = 1; read 1 se: agar a[read] != a[write - 1], to a[write++] = a[read]. write lautao. O(n) time, O(1) extra. Jaal: a[read + 1] se tulna karke aakhri value bhool jaana, aur aakhri rakhi value ki jagah a[0] se tulna."
+      }
+    }
+  }
+}

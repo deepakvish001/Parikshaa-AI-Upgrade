@@ -1,0 +1,214 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "longest-distinct-prefix",
+  "version": 1,
+  "title": "No song twice",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["arrays", "counting"], "patterns": ["seen-array", "stop-at-first-repeat", "prefix"], "extra": ["off-by-one", "far-repeat", "no-repeat-case"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own wedding playlist story, statement, tests, solutions and editorial; stopping at the first repeat with a seen array is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 93 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of songs in the list.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the code of each song, in the order of the list.",
+  "output_format": "Print one integer: how many songs, from the start of the list, can be played before the first song that was already played.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ a_i ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": 1, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The list is never empty, and the first song can always be played, so the answer is at least 1.",
+    "no_answer": "If no song repeats, the whole list is played and the answer is n."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-neighbours-only.py" }, "expect": "WA", "why": "Compares each song only with the one just before it, so a song that comes back after other songs, like 1 2 1, is never noticed." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-one-too-late.cpp" }, "expect": "WA", "why": "Returns i + 1 at the repeated song, so the song that was already played is counted inside the prefix." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-no-repeat-zero.java" }, "expect": "WA", "why": "Starts the answer at 0 and sets it only when a repeat is found, so a list with no repeat prints 0 instead of n." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode", "p"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8\n4 9 2 7 5 9 1 3\n", "expected": "5\n", "explanation": "The songs 4 9 2 7 5 are all new. The 6th song is 9, and 9 was already played as the 2nd song. So the DJ plays 5 songs. No two neighbours are equal here: the repeat is far back." },
+        { "input": "5\n6 1000000 1 42 7\n", "expected": "5\n", "explanation": "No song comes twice, so the whole list of 5 songs is played." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n", "note": "one song: the whole list" },
+        { "input": "1\n1000000\n", "note": "one song with the biggest code: its box must exist" },
+        { "input": "2\n5 5\n", "note": "the 2nd song repeats the 1st: answer 1" },
+        { "input": "2\n1 2\n", "note": "two different songs: answer n = 2" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1 1000000 1\n", "note": "smallest and biggest codes, the 1st song comes back" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 1, 1000000, "distinct"], [102, 100000, 1000000, 1000000, "same"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n7 7 7 7 7\n", "note": "every song the same: answer 1" },
+        { "input": "6\n1 2 3 4 5 1\n", "note": "the 1st song comes back at the very end: neighbours-only misses it" },
+        { "input": "6\n1 2 3 4 5 5\n", "note": "a repeat of the neighbour at the end" },
+        { "input": "4\n2 1 2 1\n", "note": "the 3rd song repeats the 1st" },
+        { "input": "5\n9 8 7 6 5\n", "note": "no repeat: answer n" },
+        { "input": "7\n3 1 4 1 5 9 2\n", "note": "the 4th song repeats the 2nd; the songs after it do not matter" },
+        { "input": "6\n1 2 3 1 2 3\n", "note": "the list played twice: answer 3" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 8, 1, 10], [2, 10, 1, 5], [3, 12, 1, 20, "late"], [4, 10, 1, 1000000, "distinct"], [5, 15, 1, 100, "noadj", 6], [6, 6, 4, 4, "same"], [7, 20, 1, 30], [8, 9, 1, 1000000, "noadj"], [9, 14, 999990, 1000000, "late", 8], [10, 11, 1, 50, "noadj"], [11, 30, 1, 1000, "late", 20]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 1, 1000000], [202, 100000, 1, 1000000, "late", 99999], [203, 100000, 1, 1000000, "distinct"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, 1, 1000000, "noadj", 70000], [302, 100000, 1, 1000000, "noadj", 100], [303, 100000, 1, 1000000, "late", 50000]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n6 6 1 2\n", "note": "the smallest answer, 1" }
+      ],
+      "gen": "gen",
+      "args": [[401, 5000, 1, 1000000, "distinct"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Play the songs in order. For each new song you only need to know one thing: was it played before? Codes go up to 10^6, so one box per code is fine.",
+    "Keep a seen array of top + 1 boxes. Before you mark song a[i], look at seen[a[i]]. A song can come back after many other songs, so checking only a[i - 1] is not enough.",
+    "If seen[a[i]] is already 1, songs 0 .. i - 1 were played, so the answer is i (not i + 1). If the loop ends with no repeat, the answer is n."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(1)", "summary": "For each song i, search all the songs before it. Stop at the first i that is found, and answer i; if none is found, answer n. Correct, but a list with no repeat makes about n^2 / 2 checks." },
+    { "name": "optimal", "time": "O(n + top)", "space": "O(top)", "summary": "Walk the list once with a seen array of top + 1 boxes. At song i, if seen[a[i]] is 1 the answer is i; else set seen[a[i]] = 1. If the walk ends, the answer is n." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "distinct-prefix-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: the songs 4, 9, 2, 7 and 5 are new, so each one fills its box in the seen array. The 6th song is 9, whose box is already full, so the walk stops and the answer is 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "seen", "i", "x"],
+        "steps": {
+          "mark": { "caption": "Song {i + 1} is {x}. Box {x} was empty, so it is new. Now seen[{x}] = {seen[x]}.", "focus": { "layer": "seen", "at": "x" } },
+          "stop": { "caption": "Song {i + 1} is {x}, but box {x} is already full. So only the first {i} songs are played.", "focus": { "layer": "seen", "at": "x" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (songs in list order)", "value": "a", "pointers": [{ "name": "i", "at": "i", "tone": "pen" }] },
+          { "id": "seen", "layer": "array", "label": "seen (box v = 1 once song v was played)", "value": "seen", "pointers": [{ "name": "x", "at": "x", "tone": "pen" }] },
+          { "id": "vars", "layer": "vars", "names": ["i", "x"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Values 1 to 10^6: how long is the longest prefix with no repeated value? Which array, which stop rule, what answer at the stop, and which three traps?",
+    "back": "seen of size top + 1. Walk i = 0..n - 1: if seen[a[i]] is 1, answer i; else seen[a[i]] = 1. No repeat: answer n. O(n + top). Traps: checking only a[i - 1] (misses far repeats), answering i + 1 (counts the repeated song), and starting the answer at 0 (prints 0 when nothing repeats)."
+  },
+  "related": ["first-repeated-roll", "all-distinct-check", "how-many-unique"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Koi gaana do baar nahi",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: list me kitne gaane hain.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: har gaane ka code, list ke kram me.",
+      "output_format": "Ek integer print karo: list ki shuruaat se kitne gaane bajaaye ja sakte hain, us pehle gaane se pehle jo pehle hi baj chuka hai.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ a_i ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "List kabhi khaali nahi hoti, aur pehla gaana hamesha baj sakta hai, to jawab kam se kam 1 hai.",
+        "no_answer": "Agar koi gaana repeat nahi hota, to poori list bajti hai aur jawab n hai."
+      },
+      "hints": [
+        "Gaane kram se bajao. Har naye gaane ke liye sirf ek baat jaanni hai: kya ye pehle baj chuka hai? Codes 10^6 tak jaate hain, to har code ka ek box theek hai.",
+        "top + 1 boxes ka ek seen array rakho. Gaana a[i] mark karne se pehle seen[a[i]] dekho. Gaana kai gaanon ke baad wapas aa sakta hai, to sirf a[i - 1] check karna kaafi nahi.",
+        "Agar seen[a[i]] pehle se 1 hai, to gaane 0 .. i - 1 baje, to jawab i hai (i + 1 nahi). Agar loop bina repeat ke khatam ho, to jawab n hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har gaane i ke liye uske pehle ke saare gaane dhoondo. Pehle i par ruko jo mil jaaye, aur jawab i do; agar koi na mile, jawab n. Sahi hai, par bina repeat wali list lagbhag n^2 / 2 checks leti hai." },
+        { "name": "optimal", "summary": "top + 1 boxes ke seen array ke saath list ek baar chalo. Gaane i par, agar seen[a[i]] 1 hai to jawab i hai; warna seen[a[i]] = 1 karo. Agar walk khatam ho jaaye, jawab n hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Gaane 4 9 2 7 5 sab naye hain. 6th gaana 9 hai, aur 9 2nd gaane ke roop me pehle hi baj chuka hai. To DJ 5 gaane bajata hai. Yahan koi do padosi barabar nahi hain: repeat door peeche hai." },
+            { "explanation": "Koi gaana do baar nahi aata, to 5 gaanon ki poori list bajti hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "distinct-prefix-dry-run",
+          "alt": "Pehla sample: gaane 4, 9, 2, 7 aur 5 naye hain, to har ek seen array me apna box bharta hai. 6th gaana 9 hai, jiska box pehle se bhara hai, to walk rukta hai aur jawab 5 hai.",
+          "data": {
+            "steps": {
+              "mark": { "caption": "Gaana {i + 1} hai {x}. Box {x} khaali tha, to ye naya hai. Ab seen[{x}] = {seen[x]}." },
+              "stop": { "caption": "Gaana {i + 1} hai {x}, par box {x} pehle se bhara hai. To sirf pehle {i} gaane bajte hain." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Values 1 se 10^6: bina repeated value ka sabse lamba prefix kitna lamba hai? Kaunsa array, rukne ka kaunsa niyam, rukne par kya jawab, aur kaunse teen jaal?",
+        "back": "top + 1 size ka seen. i = 0..n - 1 walk: agar seen[a[i]] 1 hai, jawab i; warna seen[a[i]] = 1. Koi repeat nahi: jawab n. O(n + top). Jaal: sirf a[i - 1] check karna (door ke repeat chhoot jaate hain), i + 1 jawab dena (repeated gaana gin lena), aur jawab 0 se shuru karna (kuch repeat na ho to 0 print hota hai)."
+      }
+    }
+  }
+}

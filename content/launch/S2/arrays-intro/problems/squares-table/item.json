@@ -1,0 +1,209 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "squares-table",
+  "version": 1,
+  "title": "Squares table",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays"], "patterns": ["fill-array", "lookup-table"], "extra": ["overflow", "off-by-one", "one-based-index"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Sports Day story, statement, tests, solutions and editorial; filling an array with squares and reading it by index is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 3 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has two integers `n q`: the number of blocks and the number of questions.\n\nThe second line has `q` integers `k_1 k_2 ... k_q`: the block asked about in each question.",
+  "output_format": "Print `q` lines. Line `j` is the number of students in block `k_j`, that is `k_j × k_j`.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 5·10^4`\n- `1 ≤ k_j ≤ n`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "q", "type": "int", "min": 1, "max": 50000 },
+    { "name": "k_j", "type": "int", "min": 1, "max": 100000 }
+  ],
+  "statement_rules": {
+    "ties": "The same block can be asked more than once; answer it every time.",
+    "output_when_empty": "There is always at least 1 block and at least 1 question, and every question names a block from 1 to n, so every line has an answer."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-overflow.java" }, "expect": "WA", "why": "Keeps the squares in an int array and multiplies two ints, so from block 46341 on the square wraps around to a wrong, even negative, number." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-box-k.cpp" }, "expect": "FAIL", "why": "Returns box k instead of box k - 1, so block 3 prints 16, and block n reads past the end of the array (undefined behaviour)." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-square-of-index.py" }, "expect": "WA", "why": "Fills box i with i * i, the box number squared, instead of (i + 1) * (i + 1), so every answer is the square of k - 1." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "q", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5 3\n3 1 5\n", "expected": "9\n1\n25\n", "explanation": "The table for 5 blocks is 1 4 9 16 25. Block 3 is in box 2 and has 9 students, block 1 is in box 0 and has 1, block 5 is in box 4 and has 25." },
+        { "input": "100000 4\n100000 46341 46340 2\n", "expected": "10000000000\n2147488281\n2147395600\n4\n", "explanation": "Block 100000 has 10000000000 students. Block 46341 has 2147488281, just above the int limit 2147483647, while block 46340 has 2147395600, just below it. Block 2 has 4." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n1\n", "note": "one block, one question" },
+        { "input": "2 2\n2 1\n", "note": "two blocks, asked last block first" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "100000 1\n100000\n", "note": "the biggest block only" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 50000], [102, 1, 50000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "46341 2\n46341 46340\n", "note": "the two blocks on both sides of the int limit" },
+        { "input": "10 10\n1 2 3 4 5 6 7 8 9 10\n", "note": "every block once, in order" },
+        { "input": "10 3\n10 10 10\n", "note": "the last block asked three times" },
+        { "input": "3 3\n1 1 1\n", "note": "the first block asked three times" },
+        { "input": "65536 2\n65536 65535\n", "note": "65536 squared is 2^32, which wraps to 0 in an int" },
+        { "input": "50000 2\n50000 1\n", "note": "a block above the int limit and the first block" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 5], [2, 10, 8], [3, 20, 6], [4, 3, 10], [5, 50, 5], [6, 1, 3], [7, 30, 7, "edges"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 50000], [202, 50000, 50000], [203, 99999, 40000, "edges"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, 50000, "big"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "100000 3\n100000 99999 1\n", "note": "the two biggest answers and the smallest" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Box i of the table belongs to block i + 1. What number goes into box 0? Into box 4?",
+    "Fill the table with the normal loop for i from 0 while i < n: sq[i] = (i + 1) * (i + 1). How big is the last box when n = 100000, and does it fit in an int?",
+    "Make the boxes and the side long long (C++) or long (Java) before you multiply. Block k is in box k - 1, so kthSquare returns sq[k - 1]."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(k) per question", "space": "O(1) extra", "summary": "No table: for every question add k rows of k students again. Correct, but a big block costs up to 10^5 additions per question, up to 5·10^9 in all." },
+    { "name": "optimal", "time": "O(n + q)", "space": "O(n)", "summary": "Fill the table once with sq[i] = (i + 1) * (i + 1) in 64-bit, then answer each question with one read of box k - 1." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "squares-table-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: the loop fills sq with 1, 4, 9, 16 and 25, one box at a time; then the questions 3, 1 and 5 read boxes 2, 0 and 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["sq", "i", "side", "k"],
+        "steps": {
+          "fill": { "caption": "Box {i} is block {side}: sq[{i}] = {side} * {side} = {sq[i]}.", "focus": { "layer": "sq", "at": "i" } },
+          "ask": { "caption": "Block {k} lives in box {k - 1}, so the answer is sq[{k - 1}] = {sq[k - 1]}.", "focus": { "layer": "sq", "at": "k - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "sq", "layer": "array", "label": "sq (box i is block i + 1)", "value": "sq", "pointers": [{ "name": "i", "at": "i", "tone": "pen", "steps": ["fill"] }, { "name": "k - 1", "at": "k - 1", "tone": "tick", "steps": ["ask"] }] },
+          { "id": "vars", "layer": "vars", "names": ["i", "side", "k"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Fill an array with the squares of 1..n and answer 'block k' questions: which loop, which index, which type, and which two traps?",
+    "back": "for (i = 0; i < n; i++) sq[i] = (long long)(i + 1) * (i + 1); answer sq[k - 1]. O(n + q) time, O(n) space. Traps: int overflow from 46341 on, and sq[k] instead of sq[k - 1]."
+  },
+  "related": ["numbered-list", "roll-call-lookup", "running-totals"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Squares ki table",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me do integers `n q`: blocks ki ginti aur sawaalon ki ginti.\n\nDoosri line me `q` integers `k_1 k_2 ... k_q`: har sawaal me poochha gaya block.",
+      "output_format": "`q` lines print karo. Line `j` me block `k_j` ke students ki ginti, yaani `k_j × k_j`.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 5·10^4`\n- `1 ≤ k_j ≤ n`",
+      "statement_rules": {
+        "ties": "Ek hi block ek se zyada baar poochha ja sakta hai; har baar jawab do.",
+        "output_when_empty": "Hamesha kam se kam 1 block aur kam se kam 1 sawaal hota hai, aur har sawaal 1 se n tak ka block poochhta hai, isliye har line ka jawab hota hai."
+      },
+      "hints": [
+        "Table ka box i block i + 1 ka hai. Box 0 me kya number jaayega? Box 4 me?",
+        "Table ko normal loop se bharo, i 0 se jab tak i < n: sq[i] = (i + 1) * (i + 1). n = 100000 par aakhri box kitna bada hai, aur kya wo int me aata hai?",
+        "Guna se pehle boxes aur side ko long long (C++) ya long (Java) banao. Block k box k - 1 me hai, to kthSquare sq[k - 1] lautata hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Koi table nahi: har sawaal par k rows ke k students phir se jodo. Sahi hai, par bada block har sawaal par 10^5 jod tak leta hai, kul 5·10^9 tak." },
+        { "name": "optimal", "summary": "Table ek baar sq[i] = (i + 1) * (i + 1) se 64-bit me bharo, phir har sawaal ka jawab box k - 1 ko ek baar padh kar do." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "5 blocks ki table 1 4 9 16 25 hai. Block 3 box 2 me hai aur usme 9 students hain, block 1 box 0 me hai aur usme 1, block 5 box 4 me hai aur usme 25." },
+            { "explanation": "Block 100000 me 10000000000 students hain. Block 46341 me 2147488281 hain, int ki seema 2147483647 se zara upar, jabki block 46340 me 2147395600 hain, zara neeche. Block 2 me 4 hain." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "squares-table-dry-run",
+          "alt": "Pehla sample: loop sq ko 1, 4, 9, 16 aur 25 se bharta hai, ek-ek box karke; phir sawaal 3, 1 aur 5 boxes 2, 0 aur 4 padhte hain.",
+          "data": {
+            "steps": {
+              "fill": { "caption": "Box {i} block {side} hai: sq[{i}] = {side} * {side} = {sq[i]}." },
+              "ask": { "caption": "Block {k} box {k - 1} me rehta hai, to jawab sq[{k - 1}] = {sq[k - 1]} hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Array ko 1..n ke squares se bharna aur 'block k' ke sawaal: kaunsa loop, kaunsa index, kaunsa type, aur kaunse do jaal?",
+        "back": "for (i = 0; i < n; i++) sq[i] = (long long)(i + 1) * (i + 1); jawab sq[k - 1]. O(n + q) time, O(n) space. Jaal: 46341 se int overflow, aur sq[k - 1] ki jagah sq[k]."
+      }
+    }
+  }
+}

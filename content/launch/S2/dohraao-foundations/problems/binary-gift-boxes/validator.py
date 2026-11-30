@@ -1,0 +1,26 @@
+import sys
+
+
+def fail(message):
+    print(message, file=sys.stderr)
+    sys.exit(1)
+
+
+lines = sys.stdin.read().split("\n")
+if lines and lines[-1] == "":
+    lines.pop()
+if not lines:
+    fail("empty input")
+if not lines[0].isdigit():
+    fail("line 1: expected t")
+t = int(lines[0])
+if not 1 <= t <= 10000:
+    fail(f"t = {t} is outside 1..10000")
+if len(lines) != t + 1:
+    fail(f"expected {t + 1} lines, got {len(lines)}")
+for k in range(1, t + 1):
+    s = lines[k]
+    if not s.isdigit() or s[0] == "0":
+        fail(f"line {k + 1}: expected one positive integer")
+    if int(s) > 10**18:
+        fail(f"line {k + 1}: n is above 10^18")

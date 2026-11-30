@@ -1,0 +1,280 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "mirror-check",
+  "version": 1,
+  "title": "Same both ways",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": ["arrays", "2d-arrays"],
+    "patterns": ["grid-traversal", "transpose", "early-exit"],
+    "extra": ["square-grid", "yes-no"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own bus depot story, statement, tests, solutions and editorial; checking that a square grid equals its transpose is a basic idea, the words and examples are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 108}],
+  "statement": {"$file": "statement.md"},
+  "input_format": "The first line has one integer `n`: the number of towns.\n\nEach of the next `n` lines has `n` integers. Number `j` on line `i` (both counting from 0) is `g[i][j]`, the distance in km from town `i` to town `j`.",
+  "output_format": "Print `YES` if `g[i][j] == g[j][i]` for every `i` and `j`, otherwise print `NO`.",
+  "constraints": "- `1 ≤ n ≤ 300`\n- `0 ≤ g[i][j] ≤ 10^4`",
+  "constraints_structured": [
+    {"name": "n", "type": "int", "min": 1, "max": 300},
+    {"name": "g[i][j]", "type": "int", "min": 0, "max": 10000}
+  ],
+  "statement_rules": {
+    "output_when_empty": "The chart always has at least 1 town. A chart with 1 town has no pair to compare, so the answer is YES.",
+    "no_answer": "There is always exactly one answer, YES or NO, in capital letters."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-first-row-only.py"},
+      "expect": "WA",
+      "why": "Compares only row 0 with column 0, so a chart whose broken pair is lower down (like g[1][2] and g[2][1]) gets a wrong YES."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-left-right.cpp"},
+      "expect": "WA",
+      "why": "Checks g[i][j] == g[i][n - 1 - j], a left-right mirror of each row, so it says NO to most correct charts and YES to rows like 1 2 1."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "n", "hi", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n0 12 7 30\n12 0 9 18\n7 9 0 25\n30 18 25 0\n",
+          "expected": "YES\n",
+          "explanation": "Every pair matches: g[0][1] = g[1][0] = 12, g[0][2] = g[2][0] = 7, g[0][3] = g[3][0] = 30, g[1][2] = g[2][1] = 9, g[1][3] = g[3][1] = 18 and g[2][3] = g[3][2] = 25. So the chart is the same both ways."
+        },
+        {
+          "input": "3\n0 5 8\n5 0 6\n8 4 0\n",
+          "expected": "NO\n",
+          "explanation": "Row 0 and column 0 agree (5 and 8), but g[1][2] = 6 while g[2][1] = 4. One broken pair is enough for NO."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n7\n", "note": "one town: nothing to compare, YES"},
+        {"input": "2\n0 1\n2 0\n", "note": "two towns, the only pair differs"}
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [{"input": "2\n10000 10000\n10000 10000\n", "note": "the biggest value everywhere"}],
+      "gen": "gen",
+      "args": [[101, 300, 10000, "sym"], [102, 300, 10000, "lastbad"], [103, 300, 0, "sym"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "2\n0 5\n5 0\n", "note": "two towns, same both ways"},
+        {
+          "input": "3\n1 2 3\n2 4 5\n3 5 6\n",
+          "note": "equal to its transpose, but no row reads the same from the right"
+        },
+        {
+          "input": "3\n1 2 1\n3 4 3\n5 6 5\n",
+          "note": "every row reads the same from the right, but it is not equal to its transpose"
+        },
+        {"input": "4\n0 3 4 5\n3 0 6 7\n4 6 0 8\n5 7 9 0\n", "note": "only the last pair (2, 3) is broken"},
+        {"input": "3\n1 1 1\n1 1 1\n1 1 1\n", "note": "every cell is the same"},
+        {"input": "3\n9 0 0\n0 4 0\n0 0 1\n", "note": "different numbers on the diagonal do not matter"},
+        {"input": "3\n0 2 2\n2 0 3\n2 1 0\n", "note": "row 0 equals column 0, the break is at (1, 2)"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 3, 9, "sym"],
+        [2, 4, 9, "onebad"],
+        [3, 5, 5, "lr"],
+        [4, 5, 3, "firstok"],
+        [5, 6, 9],
+        [6, 2, 3, "onebad"],
+        [7, 7, 20, "sym"]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 300, 10000, "sym"], [202, 300, 10000, "firstok"], [203, 250, 10000]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 300, 10000, "lr"], [302, 300, 10000, "firstok"], [303, 299, 10000, "sym"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n10000\n", "note": "one town with the biggest value: YES"},
+        {"input": "2\n0 10000\n9999 0\n", "note": "values that differ by 1: NO"}
+      ]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000}, "memory_mb": 256},
+  "hints": [
+    "Write out what g[i][j] == g[j][i] means for one pair, like i = 1, j = 2. Where are those two cells in the grid?",
+    "Every cell above the diagonal (j > i) has one partner below it. Two loops, i from 0 and j from i + 1, visit each pair once.",
+    "As soon as one pair differs, the answer is NO and you can return false. Only after every pair matched do you return true."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n^2) extra",
+      "summary": "Build the whole transpose t with t[j][i] = g[i][j], then compare t with g cell by cell. Correct, but it copies the grid and checks every pair twice."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2)",
+      "space": "O(1) extra",
+      "summary": "For i from 0 and j from i + 1, compare g[i][j] with g[j][i] and return false at the first mismatch. Each pair is checked once, and the diagonal is skipped."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 1000},
+  "visuals": [
+    {
+      "id": "mirror-check-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, pair by pair: for each cell (i, j) above the diagonal, the code reads g[i][j] in row i and g[j][i] in row j; all six pairs match, so the answer is YES.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["g", "n", "i", "j", "a", "b"],
+        "steps": {
+          "check": {
+            "caption": "Pair ({i}, {j}): g[{i}][{j}] = {a} and g[{j}][{i}] = {b}. They match, so we go on.",
+            "focus": {"layer": "rowi", "at": "j"},
+            "compare": [{"layer": "rowj", "at": "i"}]
+          }
+        },
+        "end": {"caption": "Printed {join($out)}: the same as the expected output."},
+        "view": [
+          {
+            "id": "rowi",
+            "layer": "array",
+            "label": "g[i] (row i)",
+            "value": "g[i]",
+            "pointers": [{"name": "j", "at": "j", "tone": "pen"}]
+          },
+          {
+            "id": "rowj",
+            "layer": "array",
+            "label": "g[j] (row j)",
+            "value": "g[j]",
+            "pointers": [{"name": "i", "at": "i", "tone": "tick"}]
+          },
+          {"id": "vars", "layer": "vars", "names": ["i", "j", "a", "b"]},
+          {"id": "out", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Is a square grid equal to its transpose? Which cells do you compare, which loops visit each pair once, and which two traps?",
+    "back": "for i in 0..n - 1, for j in i + 1..n - 1: if g[i][j] != g[j][i] return NO. O(n^2) time, O(1) extra. Traps: checking only row 0 against column 0, and checking g[i][n - 1 - j] (a left-right mirror) instead of g[j][i]."
+  },
+  "related": ["transpose-the-grid", "diagonal-difference", "rotate-grid-90"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dono taraf ek jaisa",
+      "statement": {"$file": "statement.hg.md"},
+      "input_format": "Pehli line me ek integer `n`: towns ki ginti.\n\nAgli `n` lines me har line par `n` integers. Line `i` ka number `j` (dono 0 se ginte hue) `g[i][j]` hai, town `i` se town `j` ki doori km me.",
+      "output_format": "Agar har `i` aur `j` ke liye `g[i][j] == g[j][i]` ho to `YES` print karo, warna `NO` print karo.",
+      "constraints": "- `1 ≤ n ≤ 300`\n- `0 ≤ g[i][j] ≤ 10^4`",
+      "statement_rules": {
+        "output_when_empty": "Chart me hamesha kam se kam 1 town hota hai. 1 town wale chart me tulna ke liye koi pair nahi hota, isliye jawab YES hai.",
+        "no_answer": "Jawab hamesha theek ek hota hai, YES ya NO, capital letters me."
+      },
+      "hints": [
+        "Ek pair ke liye g[i][j] == g[j][i] ka matlab likho, jaise i = 1, j = 2. Grid me ye do cells kahan hain?",
+        "Diagonal ke upar ke har cell (j > i) ka neeche ek partner hai. Do loops, i 0 se aur j i + 1 se, har pair ko ek baar dekhte hain.",
+        "Jaise hi ek pair alag mile, jawab NO hai aur tum false lauta sakte ho. Har pair match hone ke baad hi true lautao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poora transpose t banao jahan t[j][i] = g[i][j], phir t ko g se cell-dar-cell milao. Sahi hai, par grid ki copy banata hai aur har pair do baar jaanchta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "i 0 se aur j i + 1 se chalakar g[i][j] ko g[j][i] se milao aur pehle mismatch par false lautao. Har pair ek baar jaancha jaata hai, aur diagonal chhoot jaata hai."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har pair milta hai: g[0][1] = g[1][0] = 12, g[0][2] = g[2][0] = 7, g[0][3] = g[3][0] = 30, g[1][2] = g[2][1] = 9, g[1][3] = g[3][1] = 18 aur g[2][3] = g[3][2] = 25. To chart dono taraf ek jaisa hai."
+            },
+            {
+              "explanation": "Row 0 aur column 0 milte hain (5 aur 8), par g[1][2] = 6 hai jabki g[2][1] = 4. NO ke liye ek toota pair kaafi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "mirror-check-dry-run",
+          "alt": "Pehla sample, pair-dar-pair: diagonal ke upar ke har cell (i, j) ke liye code row i me g[i][j] aur row j me g[j][i] padhta hai; chhahon pairs milte hain, isliye jawab YES hai.",
+          "data": {
+            "steps": {
+              "check": {
+                "caption": "Pair ({i}, {j}): g[{i}][{j}] = {a} aur g[{j}][{i}] = {b}. Dono milte hain, to hum aage badhte hain."
+              }
+            },
+            "end": {"caption": "Print hua {join($out)}: expected output jaisa hi."}
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kya ek square grid apne transpose ke barabar hai? Kaunse cells milaoge, kaunse loops har pair ek baar dekhte hain, aur kaunse do jaal?",
+        "back": "i 0..n - 1 ke liye, j i + 1..n - 1 ke liye: agar g[i][j] != g[j][i] to NO. O(n^2) time, O(1) extra. Jaal: sirf row 0 ko column 0 se milana, aur g[j][i] ki jagah g[i][n - 1 - j] (left-right mirror) jaanchna."
+      }
+    }
+  }
+}

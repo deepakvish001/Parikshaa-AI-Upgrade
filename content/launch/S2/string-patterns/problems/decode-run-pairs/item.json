@@ -1,0 +1,211 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "decode-run-pairs",
+  "version": 1,
+  "title": "The k-th thread of the roll",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["strings"], "patterns": ["run-length", "parse-number", "subtract-and-skip"], "extra": ["64-bit", "one-based-index", "no-expansion"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Surat fabric mill story, statement, tests, solutions and editorial; finding a letter inside a run-length code without expanding it is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Strings and characters", "position": 49 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of questions.\n\nEach of the next `t` lines has a code and an integer `k`, with one space between them. A code is pairs of a small letter and a number, with nothing between them, like `r3g2b1`.",
+  "output_format": "Print `t` lines, one per question, each with one small letter: the letter at place `k` of the long word that the code stands for, counting places from 1.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- every number in a code is from 1 to `10^9` and has no leading zero\n- a code has 1 to `10^5` pairs, and all codes together have at most `8·10^5` characters\n- `1 ≤ k ≤` the length of the long word, so `k ≤ 10^14`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "number in a pair", "type": "int", "min": 1, "max": 1000000000, "note": "no leading zero" },
+    { "name": "pairs in a code", "type": "int", "min": 1, "max": 100000 },
+    { "name": "k", "type": "int64", "min": 1, "max": 100000000000000, "note": "never more than the length of the long word" }
+  ],
+  "statement_rules": {
+    "case": "Places are counted from 1: k = 1 is the first letter and k equal to the full length is the last letter. Two pairs in a row can have the same letter.",
+    "output_when_empty": "k is always between 1 and the length of the long word, so there is always a letter to print."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-walks-every-letter.py" }, "expect": "TLE", "why": "Expands the word in its head one letter at a time, counting up to k, which is k steps when k can be 10^14." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-total.java" }, "expect": "WA", "why": "Keeps the running total of letters in an int, so once it passes 2147483647 it turns negative and the letter is never found." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-off-by-one.cpp" }, "expect": "WA", "why": "Tests k < num as if k started from 0, so when k is the last letter of a pair it moves on to the next pair, and the very last letter is never found." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "lo", "hi", "mode", "kmode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "2\nr3g2b1 5\nk12a1000000000 13\n", "expected": "g\na\n", "explanation": "r3g2b1 stands for rrrggb. Places 1 to 3 are r and places 4 and 5 are g, so place 5 is g. In k12a1000000000 places 1 to 12 are k, and place 13 is the first of the one billion letters a." },
+        { "input": "3\nz1 1\na5b5 10\nm999999999n999999999o999999999p7 2999999998\n", "expected": "z\nb\np\n", "explanation": "z1 is one letter, and place 1 is z. In a5b5 place 10 is the last letter of the word, the 5th b. In the last code m, n and o fill places 1 to 2999999997, so place 2999999998 is the first p. That number is bigger than 2147483647, the largest 32-bit int." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\na1 1\n", "note": "one pair, one letter" },
+        { "input": "1\nb2 2\n", "note": "the last letter of a single pair" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nq1000000000 1000000000\n", "note": "the biggest number, and k is its last letter" }
+      ],
+      "gen": "gen",
+      "args": [[101, 1, 72000, 72000, "big", "last"], [102, 10000, 1, 1, "random", "any"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nx3y4 3\n", "note": "k is the last letter of the first pair" },
+        { "input": "1\nx3y4 7\n", "note": "k is the very last letter" },
+        { "input": "1\nx3y4 4\n", "note": "k is the first letter of the second pair" },
+        { "input": "1\na2a2b1 5\n", "note": "the same letter in two pairs in a row" },
+        { "input": "1\nc7 4\n", "note": "one pair, k in the middle" },
+        { "input": "1\nd1000000000e1000000000f1000000000 2147483648\n", "note": "k is 2^31, one past the largest int" },
+        { "input": "1\ng1h1i1j1 4\n", "note": "every pair has one letter" },
+        { "input": "1\nu999999999v2 1000000000\n", "note": "the count of the first pair has nine digits, k is just after it" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 1, 4, "small"], [2, 5, 1, 5, "small", "end"], [3, 5, 1, 5, "small", "start"], [4, 4, 2, 5, "random"], [5, 4, 3, 6, "big", "high"], [6, 5, 1, 6, "mixed", "last"], [7, 5, 1, 3, "random", "first"], [8, 4, 2, 6, "mixed", "end"], [9, 4, 3, 5, "big", "end"], [10, 6, 1, 4, "small", "last"], [11, 5, 2, 6, "random", "start"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 10000, 1, 6], [202, 1, 70000, 70000, "big", "high"], [203, 100, 500, 700, "random", "end"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 10000, 3, 6, "big", "high"], [302, 10000, 1, 6, "mixed", "end"], [303, 10000, 1, 6, "small", "last"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\nz1000000000y1 1000000001\na1z1 1\nk5m5 6\n", "note": "the very last letter y, the very first letter a, and m, the first letter of a second pair" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "One pair can stand for a billion letters, so the long word can never be written out. What does one pair tell you about places, without writing its letters?",
+    "Walk the pairs and read each number (num = num * 10 + digit). A pair with number num covers the next num places. If k <= num, the answer is this pair's letter.",
+    "If k > num, all num letters of this pair come before place k: do k -= num and go to the next pair. Keep k and num in 64-bit integers (long long, long), and test k <= num, not k < num, because places start from 1."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(length of the long word)", "space": "O(length of the long word)", "summary": "Expand the code into the long word, the way expand-compressed does, and read letter k - 1. Correct for small codes, but one pair can stand for 10^9 letters and a code for 10^14, which fits in no memory and no time limit." },
+    { "name": "optimal", "time": "O(code length)", "space": "O(1)", "summary": "Walk the pairs, reading each number. If k <= num, return the letter; else subtract num from k and go on. Each character of the code is read once, and the long word is never built. Use 64-bit integers." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "decode-pairs-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: for r3g2b1 with k = 5, the pair r3 does not hold place 5, so k becomes 2, and the pair g2 holds it, so the answer is g; for k12a1000000000 with k = 13, the pair k12 is skipped, k becomes 1, and the pair a1000000000 holds it, so the answer is a.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["s", "i", "ch", "num", "k", "answer", "out"],
+        "steps": {
+          "pair": { "caption": "The pair at index {i} is the letter {ch} with the number {num}. The place we want is k = {k} counted from the start of this pair, and the pair covers places 1 to {num}.", "focus": { "layer": "vars", "at": "'k'" } },
+          "print": { "caption": "kthChar returned {answer}, and it is printed.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["s", "i", "ch", "num", "k", "answer"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Find the k-th letter of a run-length code like a1000000000b5 without expanding it: what do you do with each pair, which type, and which three traps?",
+    "back": "Read each pair's number. If k <= num, return its letter; else k -= num. O(code length), O(1) memory. Use long long / long for k and num. Traps: expanding the word (10^14 letters), a 32-bit running total (overflow past 2^31), and k < num (k starts from 1)."
+  },
+  "related": ["expand-compressed", "compress-runs", "longest-run-of-a-letter"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Roll ka k-va dhaaga",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: sawaalon ki ginti.\n\nAgli `t` lines me har line me ek code aur ek integer `k` hai, beech me ek space. Code ek small letter aur ek number ke jode hain, beech me kuch nahi, jaise `r3g2b1`.",
+      "output_format": "`t` lines print karo, har sawaal ke liye ek, har ek me ek small letter: us lambe word ki jagah `k` wala letter jiske liye code khada hai, jagah 1 se ginte hue.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- code ka har number 1 se `10^9` tak hai aur shuru me zero nahi hota\n- code me 1 se `10^5` jode hain, aur saare codes milakar zyada se zyada `8·10^5` characters\n- `1 ≤ k ≤` lambe word ki length, to `k ≤ 10^14`",
+      "statement_rules": {
+        "case": "Jagah 1 se gini jaati hai: k = 1 pehla letter hai aur poori length ke barabar k aakhri letter. Lagaatar do jodon me same letter ho sakta hai.",
+        "output_when_empty": "k hamesha 1 aur lambe word ki length ke beech hai, to print karne ko hamesha ek letter hai."
+      },
+      "hints": [
+        "Ek joda ek arab letters ke liye khada ho sakta hai, to lamba word kabhi likha nahi ja sakta. Ek joda, apne letters likhe bina, jagahon ke baare me kya batata hai?",
+        "Jodon par chalo aur har number padho (num = num * 10 + digit). Number num wala joda agli num jagahen gherta hai. Agar k <= num, jawab is jode ka letter hai.",
+        "Agar k > num, is jode ke saare num letters jagah k se pehle aate hain: k -= num karo aur agle jode par jao. k aur num ko 64-bit integers (long long, long) me rakho, aur k <= num jaancho, k < num nahi, kyunki jagah 1 se shuru hoti hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Code ko lambe word me kholo, jaise expand-compressed karta hai, aur letter k - 1 padho. Chhote codes ke liye sahi, par ek joda 10^9 letters aur ek code 10^14 letters ke liye khada ho sakta hai, jo kisi memory ya time limit me nahi aata." },
+        { "name": "optimal", "summary": "Jodon par chalo, har number padhte hue. Agar k <= num, letter lautao; warna k me se num ghatao aur aage badho. Code ka har character ek baar padha jaata hai, aur lamba word kabhi nahi banta. 64-bit integers use karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "r3g2b1 ka matlab rrrggb hai. Jagah 1 se 3 par r hai aur jagah 4 aur 5 par g, to jagah 5 par g hai. k12a1000000000 me jagah 1 se 12 par k hai, aur jagah 13 ek arab letters a me se pehla hai." },
+            { "explanation": "z1 ek letter hai, aur jagah 1 par z hai. a5b5 me jagah 10 word ka aakhri letter hai, 5va b. Aakhri code me m, n aur o jagah 1 se 2999999997 bharte hain, to jagah 2999999998 pehla p hai. Ye number 2147483647 se bada hai, jo sabse bada 32-bit int hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "decode-pairs-dry-run",
+          "alt": "Pehla sample: r3g2b1 aur k = 5 ke liye joda r3 jagah 5 nahi rakhta, to k ban jaata hai 2, aur joda g2 use rakhta hai, to jawab g hai; k12a1000000000 aur k = 13 ke liye joda k12 chhoda jaata hai, k ban jaata hai 1, aur joda a1000000000 use rakhta hai, to jawab a hai.",
+          "data": {
+            "steps": {
+              "pair": { "caption": "Index {i} wala joda letter {ch} aur number {num} hai. Jo jagah chahiye wo is jode ke shuru se gini k = {k} hai, aur joda jagah 1 se {num} tak gherta hai." },
+              "print": { "caption": "kthChar ne {answer} lautaya, aur wo print hua." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "a1000000000b5 jaise run-length code ka k-va letter bina khole dhoondho: har jode ke saath kya karoge, kaunsa type, aur kaunse teen jaal?",
+        "back": "Har jode ka number padho. Agar k <= num, uska letter lautao; warna k -= num. O(code length), O(1) memory. k aur num ke liye long long / long. Jaal: word kholna (10^14 letters), 32-bit chalta total (2^31 ke baad overflow), aur k < num (k 1 se shuru hota hai)."
+      }
+    }
+  }
+}

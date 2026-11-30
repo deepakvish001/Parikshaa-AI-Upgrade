@@ -1,0 +1,633 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "letters-to-make-anagram",
+  "version": 1,
+  "title": "Letters to make anagrams",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "strings",
+      "counting"
+    ],
+    "patterns": [
+      "anagram",
+      "count-array-26",
+      "absolute-difference"
+    ],
+    "extra": [
+      "minimum-deletions",
+      "multiple-test-cases",
+      "quadratic-trap"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own letter-tiles story, statement, tests, solutions and editorial; counting the letters that have no partner is a known idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings and characters",
+      "position": 41
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of pairs.\n\nEach of the next `t` lines has two words `a` and `b` of small letters, separated by one space.",
+  "output_format": "Print `t` lines. Line `k` is the fewest letters that must be deleted in total, from the two words of pair `k`, so that what is left of them are anagrams of each other.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- every word has 1 to `4·10^5` small letters (`a`-`z`)\n- the total length of all words in the input is at most `8·10^5`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "|a|, |b|",
+      "type": "int",
+      "min": 1,
+      "max": 400000,
+      "note": "small letters only"
+    },
+    {
+      "name": "total length",
+      "type": "int",
+      "min": 2,
+      "max": 800000,
+      "note": "sum of the lengths of all words"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the words are already anagrams, print 0. Deleting every letter is allowed: two empty words count as anagrams, so the answer is never more than |a| + |b|.",
+    "multiple_answers": "Many sets of deletions can be the best ones; print only their size, which is always the same number."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-length-difference.cpp"
+      },
+      "expect": "WA",
+      "why": "Prints |len(a) - len(b)|, as if only the extra length had to go; words of equal length like xyz and abc still need all 6 letters deleted."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-only-from-longer.java"
+      },
+      "expect": "WA",
+      "why": "Deletes only from the longer word: it adds the boxes where the longer word has more and forgets the letters where the shorter word has more, so chai and chat gives 1 instead of 2."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cross-out-slow.py"
+      },
+      "expect": "TLE",
+      "why": "For each letter of a it walks through b looking for an unused equal letter, so the work is len(a) times len(b), about 10^11 steps for two long words with few letters in common."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "minlen",
+        "maxlen",
+        "mode",
+        "alpha"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nchai chat\npen paper\nabc abc\n",
+          "expected": "2\n4\n0\n",
+          "explanation": "chai and chat share c, h and a; the i of chai and the t of chat have no partner, so 2 letters go and both become cha. pen and paper share p and e; n from pen and a, p, r from paper must go: 4 letters, leaving pe and pe. abc and abc are already anagrams: 0."
+        },
+        {
+          "input": "3\nab abc\nxyz abc\naab abb\n",
+          "expected": "1\n6\n2\n",
+          "explanation": "Deleting c from abc leaves ab and ab: 1. xyz and abc share no letter, so all 6 letters go and two empty words are anagrams. aab has one extra a and abb has one extra b: delete one from each, 2 in total, even though the lengths are equal."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na a\n",
+          "note": "already anagrams"
+        },
+        {
+          "input": "1\na b\n",
+          "note": "both letters must go"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          1,
+          400000,
+          400000,
+          "disjoint"
+        ],
+        [
+          102,
+          1,
+          399997,
+          399997,
+          "anagram"
+        ],
+        [
+          103,
+          10000,
+          1,
+          1,
+          "mix",
+          3
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nabc def\n",
+          "note": "no common letter, equal lengths"
+        },
+        {
+          "input": "2\naaaa a\na aaaa\n",
+          "note": "one word inside the other, in both orders"
+        },
+        {
+          "input": "1\nbanana bandana\n",
+          "note": "one extra letter in the longer word"
+        },
+        {
+          "input": "1\nzzzz yyyy\n",
+          "note": "one letter each, different: everything goes"
+        },
+        {
+          "input": "1\nabcabc abc\n",
+          "note": "the longer word has every letter twice"
+        },
+        {
+          "input": "2\nabcd dcba\naabbccdd abcdabcd\n",
+          "note": "anagrams: answer 0"
+        },
+        {
+          "input": "1\nmango manga\n",
+          "note": "the same length, one letter differs: 2"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          1,
+          6
+        ],
+        [
+          2,
+          8,
+          2,
+          5,
+          "mix",
+          3
+        ],
+        [
+          3,
+          5,
+          1,
+          8,
+          "extra"
+        ],
+        [
+          4,
+          7,
+          3,
+          6,
+          "samelet"
+        ],
+        [
+          5,
+          6,
+          2,
+          9,
+          "disjoint"
+        ],
+        [
+          6,
+          10,
+          1,
+          4,
+          "mix",
+          2
+        ],
+        [
+          7,
+          8,
+          1,
+          12,
+          "near"
+        ],
+        [
+          8,
+          6,
+          1,
+          10,
+          "random",
+          4
+        ],
+        [
+          9,
+          5,
+          5,
+          15,
+          "random"
+        ],
+        [
+          10,
+          9,
+          1,
+          7,
+          "mix"
+        ],
+        [
+          11,
+          4,
+          10,
+          20,
+          "extra",
+          5
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          10000,
+          1,
+          38
+        ],
+        [
+          202,
+          4,
+          90000,
+          100000,
+          "random",
+          5
+        ],
+        [
+          203,
+          2,
+          150000,
+          199997,
+          "extra"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          2,
+          190000,
+          199000,
+          "disjoint",
+          6
+        ],
+        [
+          302,
+          1,
+          350000,
+          380000,
+          "random"
+        ],
+        [
+          303,
+          3000,
+          50,
+          120,
+          "samelet"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nq q\nqq q\n",
+          "note": "the smallest answers, 0 and 1"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A letter can stay only if the other word has a partner for it. For one letter, say p, how many copies can stay, and how many must go?",
+    "If a has x copies of a letter and b has y copies, min(x, y) pairs stay and |x - y| copies must be deleted, from whichever word has more. Do this for all 26 letters.",
+    "One count array: cnt[c - 'a']++ for every letter of a and cnt[c - 'a']-- for every letter of b. The answer is the sum of |cnt[k]| over the 26 boxes. Do not stop at |len(a) - len(b)|."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(|a| · |b|) per pair",
+      "space": "O(|b|)",
+      "summary": "For every letter of a, walk through b to find an equal letter that is not crossed out yet, and cross it out. The answer is |a| + |b| - 2 · matched. Correct, but two long words make about 10^11 steps."
+    },
+    {
+      "name": "better",
+      "time": "O(26 · (|a| + |b|)) per pair",
+      "space": "O(1) extra",
+      "summary": "For each of the 26 letters, count it in a and in b with a full pass each, and add |countA - countB|. Correct and fast enough, but it walks both words 26 times."
+    },
+    {
+      "name": "optimal",
+      "time": "O(|a| + |b| + 26) per pair",
+      "space": "26 boxes",
+      "summary": "One count array: + for each letter of a, - for each letter of b. Each box k holds countA - countB, so the answer is the sum of |cnt[k]|: every unmatched copy is deleted once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "letters-to-delete-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: for chai and chat, only the boxes of i (+1) and t (-1) are not 0, so total becomes 1 and then 2; for pen and paper the boxes of a, n, p and r give 1 each, so total goes 1, 2, 3, 4; abc and abc leave every box at 0.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "cnt",
+          "k",
+          "d",
+          "total"
+        ],
+        "steps": {
+          "add": {
+            "caption": "Box {k} is {cnt[k]}, so {d} of this letter must go: total = {total}.",
+            "focus": {
+              "layer": "cnt",
+              "at": "k"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "cnt",
+            "layer": "array",
+            "label": "cnt (box k = letter 'a' + k, count in a minus count in b)",
+            "value": "cnt",
+            "pointers": [
+              {
+                "name": "k",
+                "at": "k",
+                "tone": "pen"
+              }
+            ]
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "k",
+              "d",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Fewest deletions from two words to make them anagrams: what does each box hold, what is the answer, and which three traps?",
+    "back": "cnt[k] = (copies of letter k in a) - (copies in b); answer = sum of |cnt[k]| over 26 boxes. O(|a| + |b|), 26 boxes. Traps: |len(a) - len(b)| (equal lengths can still differ), deleting only from the longer word, and the cross-out loop that is |a| · |b|."
+  },
+  "related": [
+    "anagram-check",
+    "common-letters-two-words",
+    "can-form-palindrome"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Anagram banane ke liye letters",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: jodon ki ginti.\n\nAgli `t` lines me har line par small letters ke do words `a` aur `b` hain, ek space se alag.",
+      "output_format": "`t` lines print karo. Line `k` me sabse kam letters ki ginti jo jode `k` ke dono words se milaakar hatane honge, taaki jo bache wo ek doosre ke anagrams hon.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- har word me 1 se `4·10^5` small letters (`a`-`z`) hain\n- input ke saare words ki kul length zyada se zyada `8·10^5` hai",
+      "statement_rules": {
+        "output_when_empty": "Agar words pehle se anagrams hain, to 0 print karo. Har letter hatana bhi allowed hai: do khaali words anagrams gine jaate hain, isliye jawab kabhi |a| + |b| se zyada nahi hota.",
+        "multiple_answers": "Sabse achhe deletions ke kai sets ho sakte hain; sirf unka size print karo, jo hamesha ek hi number hota hai."
+      },
+      "hints": [
+        "Ek letter tabhi bach sakta hai jab doosre word me uski jodi ho. Ek letter, maan lo p, ki kitni copies bach sakti hain, aur kitni hatani hongi?",
+        "Agar a me kisi letter ki x copies hain aur b me y, to min(x, y) jodiyan bachti hain aur |x - y| copies hatani hongi, us word se jisme zyada hain. Ye saare 26 letters ke liye karo.",
+        "Ek count array: a ke har letter ke liye cnt[c - 'a']++ aur b ke har letter ke liye cnt[c - 'a']--. Jawab 26 boxes par |cnt[k]| ka jod hai. |len(a) - len(b)| par mat ruko."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "a ke har letter ke liye b par chalo aur aisa barabar letter dhoondho jo abhi kata na ho, aur use kaat do. Jawab |a| + |b| - 2 · matched hai. Sahi hai, par do lambe words lagbhag 10^11 kadam lete hain."
+        },
+        {
+          "name": "better",
+          "summary": "26 letters me se har ek ko a me aur b me ek-ek poore pass se gino, aur |countA - countB| jodo. Sahi aur kaafi tez, par dono words par 26 baar chalta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek count array: a ke har letter par +, b ke har letter par -. Har box k me countA - countB hai, to jawab |cnt[k]| ka jod hai: har bina jodi ki copy ek baar hatti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "chai aur chat me c, h aur a common hain; chai ke i aur chat ke t ki koi jodi nahi, to 2 letters hatte hain aur dono cha ban jaate hain. pen aur paper me p aur e common hain; pen se n aur paper se a, p, r hatane honge: 4 letters, aur pe aur pe bachte hain. abc aur abc pehle se anagrams hain: 0."
+            },
+            {
+              "explanation": "abc se c hatane par ab aur ab bachte hain: 1. xyz aur abc me koi letter common nahi, to saare 6 letters hatte hain aur do khaali words anagrams hain. aab me ek extra a hai aur abb me ek extra b: dono se ek-ek hatao, kul 2, jabki lengths barabar hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "letters-to-delete-dry-run",
+          "alt": "Pehla sample: chai aur chat ke liye sirf i (+1) aur t (-1) ke boxes 0 nahi, to total pehle 1 phir 2 banta hai; pen aur paper ke liye a, n, p aur r ke boxes har ek 1 dete hain, to total 1, 2, 3, 4 jaata hai; abc aur abc har box ko 0 chhodte hain.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "Box {k} {cnt[k]} hai, to is letter ke {d} hatane honge: total = {total}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Do words ko anagrams banane ke liye sabse kam deletions: har box me kya hai, jawab kya hai, aur kaunse teen jaal?",
+        "back": "cnt[k] = (a me letter k ki copies) - (b me copies); jawab = 26 boxes par |cnt[k]| ka jod. O(|a| + |b|), 26 boxes. Jaal: |len(a) - len(b)| (barabar lengths bhi alag ho sakti hain), sirf lambe word se hatana, aur kaatne wala loop jo |a| · |b| hai."
+      }
+    }
+  }
+}

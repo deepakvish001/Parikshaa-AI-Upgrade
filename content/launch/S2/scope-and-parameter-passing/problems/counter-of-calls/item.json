@@ -1,0 +1,188 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "counter-of-calls",
+  "version": 1,
+  "title": "Counter of calls",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["functions", "scope"], "patterns": ["global-counter", "reset-per-test"], "extra": ["strict-comparison", "python-global-keyword"] },
+  "authoring": { "author": "Parikshaa content team", "generated_with": "ai+human", "originality": "Written for Parikshaa: our own speed-camera story, statement, tests, solutions and editorial; counting with a global counter is a basic idea, the words and examples are ours.", "review": { "state": "self-checked" } },
+  "placement": [
+    { "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 25 }
+  ],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of days.\n\nEach day takes two lines. The first has two integers `n limit`: how many vehicles passed and the speed limit that day. The second has `n` integers: the speeds of the vehicles, in order.",
+  "output_format": "Print `t` lines. Line `k` is the number of vehicles on day `k` whose speed is above that day's limit.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n`, and the sum of `n` over all days is at most `10^5`\n- `1 ≤ limit, speed ≤ 300`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "sum of n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "limit, speed", "type": "int", "min": 1, "max": 300 }
+  ],
+  "statement_rules": { "ties": "A vehicle at exactly the limit (speed == limit) does not ring the alarm.", "output_when_empty": "Every day has at least 1 vehicle. If no vehicle on a day is above the limit, print 0 for that day." },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": { "python": { "$file": "starters/starter.py" }, "cpp": { "$file": "starters/starter.cpp" }, "java": { "$file": "starters/starter.java" }, "c": { "$file": "starters/starter.c" }, "javascript": { "$file": "starters/starter.js" } },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-local-counter.cpp" }, "expect": "WA", "why": "Declares int rings = 0 inside ring(), so each call counts in a new local box that dies at the end of the call, and the global counter printed by main stays 0." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-no-reset.java" }, "expect": "WA", "why": "newDay() never sets the counter back to 0, so every day also counts the alarms of the days before it." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-missing-global.py" }, "expect": "RE", "why": "ring() assigns to rings without a global rings line, so Python makes it a local variable and rings += 1 raises UnboundLocalError." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-counts-equal.py" }, "expect": "WA", "why": "Uses speed >= limit, so a vehicle at exactly the limit also rings the alarm." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "nmax", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "2\n5 60\n72 55 60 81 40\n4 40\n41 39 50 45\n", "expected": "2\n3\n", "explanation": "Day 1: only 72 and 81 are above 60. The vehicle at exactly 60 does not ring. Day 2 starts again from 0: 41, 50 and 45 are above 40, so 3." },
+        { "input": "3\n3 100\n100 99 1\n1 1\n2\n4 50\n60 70 80 90\n", "expected": "0\n1\n4\n", "explanation": "Day 1: nobody is above 100, so 0. Day 2: one vehicle at 2 is above the limit 1. Day 3: all 4 vehicles are above 50." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1 50\n50\n", "note": "one vehicle at exactly the limit: 0" },
+        { "input": "1\n1 50\n51\n", "note": "one vehicle just above the limit: 1" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n1 300\n300\n1 1\n300\n", "note": "the highest limit with a speed of 300, then the lowest limit" }
+      ],
+      "gen": "gen",
+      "args": [[101, 1, 100000, 1, 300, "all"], [102, 10000, 10, 1, 300]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n2 10\n10 10\n2 10\n11 11\n2 10\n9 9\n", "note": "at, above and below the limit on separate days" },
+        { "input": "4\n1 5\n6\n1 5\n6\n1 5\n6\n1 5\n6\n", "note": "the same day four times: a missing reset prints 1 2 3 4" },
+        { "input": "1\n6 60\n60 60 60 61 60 59\n", "note": "many vehicles at exactly the limit" },
+        { "input": "2\n3 300\n300 300 300\n3 1\n2 2 2\n", "note": "a quiet day, then a day where everybody rings" },
+        { "input": "3\n2 7\n8 9\n1 7\n1\n2 7\n100 6\n", "note": "a quiet day between two busy ones" },
+        { "input": "2\n5 1\n1 1 1 1 1\n5 2\n3 3 3 3 3\n", "note": "the smallest limit with nobody above it, then everybody above" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 5, 30, 60], [2, 5, 6, 1, 10, "equal"], [3, 4, 4, 40, 80, "busyfirst"], [4, 6, 3, 1, 300], [5, 2, 8, 50, 70, "none"], [6, 3, 7, 10, 20, "all"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 1, 100000, 1, 300], [202, 10000, 10, 1, 300, "equal"], [203, 1000, 100, 20, 120]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 10000, 10, 1, 300, "busyfirst"], [302, 2000, 50, 30, 90, "equal"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5 299\n300 300 300 300 300\n", "note": "every vehicle rings on the only day" }
+      ],
+      "gen": "gen",
+      "args": [[401, 1, 100000, 1, 300, "none"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "rings is declared outside every function, so it lives for the whole program. What must happen to it when a new day starts?",
+    "newDay() sets rings = 0. ring(speed, limit) does rings++ only when speed > limit. Do not declare a new rings inside either function.",
+    "In Python, start both functions with the line global rings, or Python makes a new local rings. In C++ and Java just use the name: no int in front of it."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(sum of n)", "space": "O(n) extra", "summary": "Skip the functions: for each day, build the list of speeds above the limit and print its length. Correct, but it does not use the counter that the camera software is built around." },
+    { "name": "optimal", "time": "O(sum of n)", "space": "O(1) extra", "summary": "A global counter rings. newDay() sets it to 0; ring(speed, limit) adds 1 when speed > limit. Both functions change the one global box, so main reads the day's total after the last call." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "counter-calls-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: rings is set to 0, climbs to 2 on day 1 (72 and 81), is printed, is set back to 0, climbs to 3 on day 2 (41, 50, 45) and is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["speed", "limit", "rings", "out"],
+        "steps": {
+          "reset": { "caption": "newDay() runs: the global rings is set back to {rings}.", "focus": { "layer": "vars", "at": "'rings'" } },
+          "ring": { "caption": "Speed {speed} is above the limit {limit}: the alarm rings and rings becomes {rings}.", "focus": { "layer": "vars", "at": "'rings'" } },
+          "print": { "caption": "The day is over: main reads the global rings and prints {rings}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["speed", "limit", "rings"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": { "front": "A counter that many calls must share: where is it declared, who resets it, and which two traps wait?", "back": "Declare it once outside every function (C++ global, Java static field, Python module level with global inside the function). Reset it at the start of every test case. O(1) per call. Traps: int rings = 0 inside the function (a new local box each call) and no reset between days." },
+  "related": ["sum-and-count-even", "reset-negatives", "min-and-max-together"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Calls ka counter",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: dinon ki ginti.\n\nHar din do lines leta hai. Pehli me do integers `n limit`: kitni gaadiyan guzri aur us din ki speed limit. Doosri me `n` integers: gaadiyon ki speeds, kram se.",
+      "output_format": "`t` lines print karo. Line `k` me din `k` ki un gaadiyon ki ginti jinki speed us din ki limit se upar hai.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n`, aur saare dinon ke `n` ka sum zyada se zyada `10^5`\n- `1 ≤ limit, speed ≤ 300`",
+      "statement_rules": { "ties": "Jo gaadi theek limit par hai (speed == limit), wo alarm nahi bajati.", "output_when_empty": "Har din kam se kam 1 gaadi hoti hai. Agar kisi din koi gaadi limit se upar nahi hai, to us din 0 print karo." },
+      "hints": [
+        "rings har function ke bahar declare hai, isliye wo poore program tak zinda rehta hai. Naya din shuru hone par uske saath kya hona chahiye?",
+        "newDay() rings = 0 karta hai. ring(speed, limit) sirf tab rings++ karta hai jab speed > limit ho. Kisi bhi function ke andar naya rings declare mat karo.",
+        "Python me dono functions ko global rings line se shuru karo, warna Python ek naya local rings bana deta hai. C++ aur Java me bas naam use karo: uske aage int nahi."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Functions chhod do: har din ke liye limit se upar wali speeds ki list banao aur uski lambai print karo. Sahi hai, par wo counter use nahi karta jiske aas-paas camera software bana hai." },
+        { "name": "optimal", "summary": "Ek global counter rings. newDay() use 0 karta hai; ring(speed, limit) jab speed > limit ho to 1 jodta hai. Dono functions ek hi global dabba badalte hain, isliye aakhri call ke baad main us din ka total padhta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Din 1: sirf 72 aur 81, 60 se upar hain. Theek 60 wali gaadi alarm nahi bajati. Din 2 phir 0 se shuru hota hai: 41, 50 aur 45, 40 se upar hain, to 3." },
+            { "explanation": "Din 1: koi 100 se upar nahi, to 0. Din 2: 2 wali ek gaadi limit 1 se upar hai. Din 3: saari 4 gaadiyan 50 se upar hain." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "counter-calls-dry-run",
+          "alt": "Pehla sample: rings 0 hota hai, din 1 me 2 tak badhta hai (72 aur 81), print hota hai, wapas 0 hota hai, din 2 me 3 tak badhta hai (41, 50, 45) aur print hota hai.",
+          "data": {
+            "steps": { "reset": { "caption": "newDay() chala: global rings wapas {rings} ho gaya." }, "ring": { "caption": "Speed {speed} limit {limit} se upar hai: alarm baja aur rings ab {rings} hai." }, "print": { "caption": "Din khatam: main global rings padhta hai aur {rings} print karta hai." } },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": { "front": "Ek counter jise kai calls share karti hain: wo kahan declare hota hai, kaun use reset karta hai, aur kaunse do jaal hain?", "back": "Use har function ke bahar ek baar declare karo (C++ global, Java static field, Python module level aur function ke andar global). Har test case ki shuruaat me reset karo. Har call O(1). Jaal: function ke andar int rings = 0 (har call me naya local dabba) aur dinon ke beech reset na karna." }
+    }
+  }
+}

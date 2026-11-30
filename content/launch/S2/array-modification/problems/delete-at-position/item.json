@@ -1,0 +1,214 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "delete-at-position",
+  "version": 1,
+  "title": "Delete at a position",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays"], "patterns": ["shift-left", "in-place-update", "size-counter"], "extra": ["empty-output", "one-based-position"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own bus conductor story, statement, tests, solutions and editorial; deleting from an array by shifting is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 66 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of passengers.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the fares, from the front seat to the back.\n\nThe third line has one integer `p`: the seat of the passenger who gets off, counting from 1.",
+  "output_format": "Print one line with the `n - 1` remaining fares, from the front to the back, separated by single spaces. If `n = 1`, print an empty line.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ a_i ≤ 10^6`\n- `1 ≤ p ≤ n`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": 1, "max": 1000000 },
+    { "name": "p", "type": "int", "min": 1, "max": 100000 }
+  ],
+  "statement_rules": {
+    "ties": "If other passengers paid the same fare, only the fare at place p is removed; the equal fares stay.",
+    "output_when_empty": "If the bus had 1 passenger, no fare is left and the output is one empty line."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-keeps-size.java" }, "expect": "WA", "why": "Shifts correctly but returns the old size, so main prints n values and the last fare appears twice." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-shift-from-right.py" }, "expect": "WA", "why": "Shifts left starting from the right end, so each box is overwritten before it moves and the last fare fills every box from the hole onwards." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-zero-based.cpp" }, "expect": "WA", "why": "Uses p as the box number instead of p - 1, so it removes the fare one seat behind and keeps the passenger who got off." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "7\n20 35 15 50 35 10 25\n2\n", "expected": "20 15 50 35 10 25\n", "explanation": "The passenger in seat 2 paid 35 and gets off. The 5 fares behind move one seat forward. The other 35, in seat 5, belongs to someone else, so it stays." },
+        { "input": "1\n40\n1\n", "expected": "\n", "explanation": "The only passenger gets off, so no fare is left and the output is an empty line." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5\n1\n", "note": "one passenger leaves: empty line" },
+        { "input": "2\n1 2\n1\n", "note": "two passengers, the front one leaves" },
+        { "input": "2\n1 2\n2\n", "note": "two passengers, the back one leaves" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1000000\n1\n", "note": "one passenger with the biggest fare" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 1, 1000000, "front"], [102, 100000, 1, 1000000, "back"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n1 2 3 4 5\n1\n", "note": "p = 1: every other fare moves" },
+        { "input": "5\n1 2 3 4 5\n5\n", "note": "p = n: nothing moves, only the size drops" },
+        { "input": "5\n1 2 3 4 5\n4\n", "note": "p = n - 1: one fare moves" },
+        { "input": "4\n6 6 6 6\n2\n", "note": "every fare equal" },
+        { "input": "6\n3 9 3 9 3 9\n3\n", "note": "repeating fares: only place 3 goes" },
+        { "input": "3\n1 1000000 1\n2\n", "note": "remove the biggest fare from the middle" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 1, 10], [2, 8, 1, 100], [3, 3, 1, 9, "front"], [4, 10, 1, 1000000, "back"], [5, 6, 1, 5, "same"], [6, 9, 1, 50, "middle"], [7, 2, 1, 10], [8, 7, 1, 1000]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 1, 1000000], [202, 99999, 1, 1000000, "middle"], [203, 100000, 1, 10]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        { "input": "6\n1 2 3 4 5 6\n2\n", "note": "the hole is far from the end, so shifting from the right copies 6 everywhere; a 0-based p removes 3 instead of 2" }
+      ],
+      "gen": "gen",
+      "args": [[301, 100000, 1, 1000000, "front"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n1\n", "note": "the output is an empty line" },
+        { "input": "3\n1000000 1000000 1000000\n1\n", "note": "every printed number is the biggest fare" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "p counts from 1. Which box holds the fare that must go?",
+    "The hole is at box pos = p - 1. Every value in boxes pos + 1 .. size - 1 moves one box to the left. Which one must move first, so that nothing is lost?",
+    "Start next to the hole: for i from pos up to size - 2, set a[i] = a[i + 1]. Then size-- and return size. The last box still holds an old copy, but it is no longer counted."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(n) extra", "summary": "Build a new list with every fare except box p - 1. Correct, but it uses a second array instead of closing the hole in place." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1) extra", "summary": "pos = p - 1. Shift from the hole forward: for i from pos to size - 2, a[i] = a[i + 1]. Then size-- and return it. At most n - 1 moves." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "delete-position-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: starting next to the hole at box 1, the fares 15, 50, 35, 10 and 25 each move one box left, then size drops from 7 to 6, so the old copy of 25 in box 6 is no longer printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "size", "pos", "i"],
+        "steps": {
+          "shift": { "caption": "a[{i}] = a[{i + 1}]: the fare {a[i]} moves one seat forward.", "focus": { "layer": "a", "at": "i" }, "compare": [{ "layer": "a", "at": "i + 1" }] },
+          "shrink": { "caption": "size is now {size}. Box {size} still holds an old {a[size]}, but only the first {size} boxes are printed.", "focus": { "layer": "vars", "at": "'size'" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (the fares, changed in place)", "value": "a", "pointers": [{ "name": "i", "at": "i", "tone": "pen", "steps": ["shift"] }, { "name": "size", "at": "size", "tone": "tick", "steps": ["shrink"] }] },
+          { "id": "vars", "layer": "vars", "names": ["size", "pos", "i"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Delete the value at 1-based place p from an array: which box, which loop direction, what to return, and which two traps?",
+    "back": "pos = p - 1; for (i = pos; i < size - 1; i++) a[i] = a[i + 1]; size--; return size. O(n) time, O(1) extra. Traps: forgetting size-- (prints the old last value twice) and shifting from the right end (copies the last value everywhere)."
+  },
+  "related": ["insert-at-position", "remove-all-of-value", "apply-shelf-operations"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek jagah se hatao",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: passengers ki ginti.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: fares, aage wali seat se peeche tak.\n\nTeesri line me ek integer `p`: utarne wale passenger ki seat, 1 se ginti.",
+      "output_format": "Ek line me bache hue `n - 1` fares print karo, aage se peeche tak, single spaces ke saath. Agar `n = 1` hai, to ek khaali line print karo.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ a_i ≤ 10^6`\n- `1 ≤ p ≤ n`",
+      "statement_rules": {
+        "ties": "Agar doosre passengers ne bhi wahi fare diya, to sirf jagah p wala fare hat'ta hai; barabar fares rehte hain.",
+        "output_when_empty": "Agar bus me 1 passenger tha, to koi fare nahi bachta aur output ek khaali line hai."
+      },
+      "hints": [
+        "p 1 se ginta hai. Kaunse box me wo fare hai jise jaana hai?",
+        "Chhed box pos = p - 1 par hai. Boxes pos + 1 .. size - 1 ki har value ek box left jaati hai. Inme se pehle kaun hilega, taaki kuch na khoye?",
+        "Chhed ke paas se shuru karo: i ke liye pos se size - 2 tak, a[i] = a[i + 1]. Phir size-- aur size return karo. Aakhri box me ab bhi purani copy hai, par wo ab gini nahi jaati."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Box p - 1 ko chhod kar har fare ki ek nayi list banao. Sahi hai, par ye chhed ko in place band karne ki jagah doosra array use karta hai." },
+        { "name": "optimal", "summary": "pos = p - 1. Chhed se aage ki taraf khiskao: i ke liye pos se size - 2 tak, a[i] = a[i + 1]. Phir size-- aur use return karo. Zyada se zyada n - 1 moves." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Seat 2 wale passenger ne 35 diya tha aur wo utar jaata hai. Peeche ke 5 fares ek seat aage aate hain. Doosra 35, seat 5 me, kisi aur ka hai, isliye wo rehta hai." },
+            { "explanation": "Akela passenger utar jaata hai, isliye koi fare nahi bachta aur output ek khaali line hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "delete-position-dry-run",
+          "alt": "Pehla sample: box 1 ke chhed ke paas se shuru karke fares 15, 50, 35, 10 aur 25 ek-ek box left khisakte hain, phir size 7 se 6 ho jaata hai, to box 6 me 25 ki purani copy ab print nahi hoti.",
+          "data": {
+            "steps": {
+              "shift": { "caption": "a[{i}] = a[{i + 1}]: fare {a[i]} ek seat aage aata hai." },
+              "shrink": { "caption": "size ab {size} hai. Box {size} me ab bhi purana {a[size]} hai, par sirf pehle {size} boxes print hote hain." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Array se 1-based jagah p ki value hatana: kaunsa box, loop ki kaunsi disha, kya return karna, aur kaunse do jaal?",
+        "back": "pos = p - 1; for (i = pos; i < size - 1; i++) a[i] = a[i + 1]; size--; return size. O(n) time, O(1) extra. Jaal: size-- bhoolna (purani aakhri value do baar print hoti hai) aur right end se khiskana (aakhri value har jagah copy ho jaati hai)."
+      }
+    }
+  }
+}

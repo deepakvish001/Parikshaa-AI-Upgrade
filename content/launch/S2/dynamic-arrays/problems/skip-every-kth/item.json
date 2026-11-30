@@ -1,0 +1,211 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "skip-every-kth",
+  "version": 1,
+  "title": "Skip every k-th book",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "vectors"], "patterns": ["dynamic-array", "filter-into-list", "return-a-list"], "extra": ["one-based-positions", "modulo", "empty-list"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school library story, statement, tests, solutions and editorial; dropping every k-th value of a list is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 119 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has two integers `n` and `k`: the number of books and the repair step.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the book codes, in the order of the row.",
+  "output_format": "Print two lines. Line 1 has `m`, the number of books that go back to the shelf. Line 2 has those `m` book codes in the order of the row, separated by single spaces (an empty line when `m = 0`).",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ k ≤ 10^5`\n- `1 ≤ a_i ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "k", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": 1, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "ties": "Equal book codes are separate books: each one is kept or removed by its own position.",
+    "output_when_empty": "If k = 1, every book goes to repair: print 0 on line 1 and an empty line 2. If k > n, no book goes to repair and the whole row is printed."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-erase-while-walking.cpp" }, "expect": "WA", "why": "Erases from the same vector while walking it with an index, so after the first erase every later book has slid one box left and the wrong positions are removed." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-zero-based.java" }, "expect": "WA", "why": "Tests the 0-based index with i % k == 0, so it removes the 1st, (k + 1)-th, (2k + 1)-th books instead of the k-th, 2k-th, 3k-th." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "k", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "7 3\n41 8 15 23 4 16 42\n", "expected": "5\n41 8 23 4 42\n", "explanation": "Positions 3 and 6 are multiples of 3, so 15 and 16 go to repair. The other 5 books go back in the same order." },
+        { "input": "5 1\n9 9 2 9 2\n", "expected": "0\n\n", "explanation": "With k = 1 every position is a multiple of 1, so all 5 books go to repair. Print 0 and then an empty line." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n7\n", "note": "one book, k = 1: it goes to repair" },
+        { "input": "1 2\n7\n", "note": "one book, k > n: it stays" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3 100000\n1 1000000 5\n", "note": "the biggest k and the biggest code" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 1, 1, 1000000], [102, 100000, 100000, 1, 1000000], [103, 100000, 2, 1, 1000000, "count"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4 4\n1 2 3 4\n", "note": "k = n: only the last book goes" },
+        { "input": "3 5\n6 7 8\n", "note": "k > n: nothing goes" },
+        { "input": "6 2\n1 2 3 4 5 6\n", "note": "k = 2: every second book goes" },
+        { "input": "3 1\n4 4 4\n", "note": "k = 1: everything goes" },
+        { "input": "5 2\n9 9 9 9 9\n", "note": "equal codes, removed by position" },
+        { "input": "4 3\n10 20 30 40\n", "note": "n = k + 1: one book after the removed one" },
+        { "input": "10 3\n1 2 3 4 5 6 7 8 9 10\n", "note": "codes equal to positions" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 2, 1, 10], [2, 8, 3, 1, 100], [3, 6, 0, 1, 9], [4, 10, 4, 1, 1000000], [5, 7, 2, 1, 5, "same"], [6, 9, 0, 1, 50, "count"], [7, 12, 5, 1, 30]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 7, 1, 1000000], [202, 50000, 0, 1, 10], [203, 99999, 1000, 1, 1000000, "count"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 2000, 3, 1, 1000000, "count"], [302, 100000, 99999, 1, 1000000], [303, 30, 10, 1, 30, "count"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2 1\n5 6\n", "note": "every book goes: 0 and an empty line" },
+        { "input": "3 7\n1000000 1000000 1000000\n", "note": "every printed code is the biggest" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Do you need to change the row at all? What if you start an empty list and copy only the books that stay?",
+    "Walk the boxes with i from 0. The position in the story is i + 1. The book goes to repair when (i + 1) % k == 0.",
+    "Skip when (i + 1) % k == 0, otherwise push_back / add v[i] to the new list, and return it. Never erase from v while you walk it: the books after the erase slide one box left."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(n)", "summary": "First mark the positions k, 2k, 3k, ... in a set, then copy every position that is not marked. Correct, but it needs a second structure and two passes for a rule that one test per position can check." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "skipEveryKth starts an empty list, walks v once and adds v[i] unless (i + 1) % k == 0, then returns the list. The old list is never changed, so no position shifts." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "skip-kth-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one step per book: i walks v from box 0 to box 6. Positions 3 and 6 are multiples of 3, so 15 and 16 are skipped; the other books are added to the end of kept.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["v", "k", "i", "pos", "kept"],
+        "steps": {
+          "skip": { "caption": "Position {pos} is a multiple of {k}, so the book {v[i]} goes to repair and kept stays the same.", "focus": { "layer": "v", "at": "i" } },
+          "keep": { "caption": "Position {pos} is not a multiple of {k}, so the book {v[i]} is added to kept, and the size of kept is now {len(kept)}.", "focus": { "layer": "kept", "at": "len(kept) - 1" }, "compare": [{ "layer": "v", "at": "i" }] }
+        },
+        "end": { "caption": "Printed {join($out)}: the count, then the books that go back, in their order." },
+        "view": [
+          { "id": "v", "layer": "array", "label": "v (the row, never changed)", "value": "v", "pointers": [{ "name": "i", "at": "i", "tone": "pen" }] },
+          { "id": "kept", "layer": "array", "label": "kept (the new list)", "value": "kept" },
+          { "id": "vars", "layer": "vars", "names": ["k", "i", "pos"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Return a new list without the k-th, 2k-th, ... values: which test, and which two traps?",
+    "back": "kept = empty list; for i from 0: if (i + 1) % k != 0, push_back / add v[i]; return kept. O(n) time, O(n) extra. Traps: erasing from the same list while walking it (later values shift left) and testing i % k (removes the 1st, (k + 1)-th, ...)."
+  },
+  "related": ["collect-the-evens", "first-copies-only", "keep-above-average"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har k-th book hatao",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me do integers `n` aur `k`: books ki ginti aur repair ka step.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: book codes, line ke kram me.",
+      "output_format": "Do lines print karo. Line 1 me `m`, yaani shelf par wapas jaane wali books ki ginti. Line 2 me wo `m` book codes line ke kram me, single spaces ke saath (`m = 0` ho to khaali line).",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ k ≤ 10^5`\n- `1 ≤ a_i ≤ 10^6`",
+      "statement_rules": {
+        "ties": "Barabar book codes alag-alag books hain: har ek apni position se rakhi ya hatai jaati hai.",
+        "output_when_empty": "Agar k = 1 ho, to har book repair me jaati hai: line 1 par 0 aur line 2 khaali print karo. Agar k > n ho, to koi book repair me nahi jaati aur poori line print hoti hai."
+      },
+      "hints": [
+        "Kya line ko badalna zaroori hai? Agar ek khaali list shuru karo aur sirf rehne wali books copy karo to?",
+        "Boxes par i ko 0 se chalao. Story wali position i + 1 hai. Book repair me tab jaati hai jab (i + 1) % k == 0 ho.",
+        "Jab (i + 1) % k == 0 ho to skip karo, warna v[i] ko nayi list me push_back / add karo, aur use lautao. Chalte-chalte v se kabhi erase mat karo: erase ke baad wali books ek box left khisak jaati hain."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Pehle positions k, 2k, 3k, ... ko ek set me mark karo, phir har wo position copy karo jo mark nahi hai. Sahi hai, par jis niyam ko har position par ek test se jaancha ja sakta hai, uske liye ek aur structure aur do pass lagte hain." },
+        { "name": "optimal", "summary": "skipEveryKth ek khaali list se shuru karta hai, v par ek baar chalta hai aur v[i] jodta hai jab tak (i + 1) % k == 0 na ho, phir list lautata hai. Purani list kabhi nahi badalti, isliye koi position nahi khisakti." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Positions 3 aur 6, 3 ke multiples hain, isliye 15 aur 16 repair me jaati hain. Baaki 5 books usi kram me wapas jaati hain." },
+            { "explanation": "k = 1 par har position 1 ka multiple hai, isliye saari 5 books repair me jaati hain. 0 print karo aur phir ek khaali line." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "skip-kth-dry-run",
+          "alt": "Pehla sample, har book ka ek kadam: i v par box 0 se box 6 tak chalta hai. Positions 3 aur 6, 3 ke multiples hain, isliye 15 aur 16 chhod di jaati hain; baaki books kept ke ant me judti hain.",
+          "data": {
+            "steps": {
+              "skip": { "caption": "Position {pos}, {k} ka multiple hai, isliye book {v[i]} repair me jaati hai aur kept waisa hi rehta hai." },
+              "keep": { "caption": "Position {pos}, {k} ka multiple nahi hai, isliye book {v[i]} kept me judti hai, aur ab kept ka size {len(kept)} hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: pehle ginti, phir wapas jaane wali books apne kram me." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "k-th, 2k-th, ... values ke bina nayi list lautao: kaunsa test, aur kaunse do jaal?",
+        "back": "kept = khaali list; i ke liye 0 se: agar (i + 1) % k != 0, to v[i] ko push_back / add karo; kept lautao. O(n) time, O(n) extra. Jaal: usi list par chalte-chalte erase karna (baad wali values left khisakti hain) aur i % k jaanchna (1st, (k + 1)-th, ... hat jaati hain)."
+      }
+    }
+  }
+}

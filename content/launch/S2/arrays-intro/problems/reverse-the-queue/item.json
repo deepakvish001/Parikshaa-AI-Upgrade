@@ -1,0 +1,208 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "reverse-the-queue",
+  "version": 1,
+  "title": "Reverse the queue",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays"], "patterns": ["reverse-loop", "two-indexes"], "extra": ["off-by-one", "out-of-bounds"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own bus stand story, statement, tests, solutions and editorial; reading an array backwards is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 1 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of people in the queue.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the token numbers, from the front of the queue to the back.",
+  "output_format": "Print one line with `n` integers: the token numbers from the back of the queue to the front (`a_n` first, `a_1` last), separated by single spaces.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ a_i ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": 1, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "ties": "Equal token numbers are all printed, each in its own place in the new order.",
+    "output_when_empty": "The queue always has at least 1 person, so the output line is never empty. With 1 person, print that one token."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-stops-at-one.cpp" }, "expect": "WA", "why": "The reverse loop runs while i > 0, so box 0 (the first person) is never copied and the last number printed is 0." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-starts-at-n.java" }, "expect": "RE", "why": "The reverse loop starts at i = n, and a[n] is not a box of the array, so Java throws ArrayIndexOutOfBoundsException." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-swap-twice.py" }, "expect": "WA", "why": "Swaps a[i] with a[n - 1 - i] for every i, so the second half of the loop swaps each pair back and the queue is printed unchanged." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n14 3 27 8 41 5\n", "expected": "5 41 8 27 3 14\n", "explanation": "The person at the back holds 5, so 5 is served first. The person at the front holds 14, so 14 is served last. Every token in between also swaps sides." },
+        { "input": "4\n1000000 1 52 52\n", "expected": "52 52 1 1000000\n", "explanation": "The last two people both hold 52, so 52 is printed twice. The biggest token 1000000 is at the front, so it comes last." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n7\n", "note": "one person: the answer equals the input" },
+        { "input": "2\n1 2\n", "note": "two people swap places" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1000000\n", "note": "one person with the biggest token" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 1, 1000000], [102, 100000, 1000000, 1000000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n5 5 5\n", "note": "every token equal: only the filling can go wrong" },
+        { "input": "5\n1 2 3 2 1\n", "note": "the queue reads the same both ways" },
+        { "input": "2\n9 4\n", "note": "two people, bigger token in front" },
+        { "input": "3\n1 1000000 1\n", "note": "smallest and biggest tokens" },
+        { "input": "7\n10 20 30 40 50 60 70\n", "note": "growing tokens come out shrinking" },
+        { "input": "4\n2 2 3 3\n", "note": "pairs of repeats" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 1, 10], [2, 8, 1, 100], [3, 3, 1, 9], [4, 10, 1, 1000000], [5, 6, 1, 5, "same"], [6, 9, 1, 50, "sorted"], [7, 6, 1, 20, "bigfront"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 1, 1000000], [202, 50000, 1, 10], [203, 99999, 1, 1000000, "sorted"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, 1, 1000000, "bigfront"], [302, 100000, 1, 1000000, "same"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n1000000 1000000 1000000 1000000 1000000\n", "note": "every printed number is the biggest token" },
+        { "input": "1\n1\n", "note": "the shortest possible output" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Box 0 of the answer gets the last person. Which box of a is that, written with n?",
+    "Use the reverse loop: i starts at n - 1 and goes down while i >= 0. Keep a second index j that starts at 0 and goes up by 1 each step.",
+    "Inside the loop write r[j] = a[i], then j++. Check the two ends: the first step reads a[n - 1], the last step reads a[0]."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(n)", "summary": "Count the people by their story numbers from n down to 1 and pick the token in box pos - 1 each time. Correct, but it mixes story numbers and box numbers, so every - 1 is a chance to slip." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "A reverse loop for i from n - 1 down to 0, with a second index j going up from 0: r[j] = a[i]. Each token is copied once, and i + j always equals n - 1." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "reverse-queue-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one step per person: i walks a from box 5 down to box 0 while j walks r from box 0 up to box 5, so r becomes 5, 41, 8, 27, 3, 14.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "r", "n", "i", "j"],
+        "steps": {
+          "fill": { "caption": "Box {i} of a holds {a[i]}. It goes into box {j} of r, and i + j = {i + j} = n - 1.", "focus": { "layer": "r", "at": "j" }, "compare": [{ "layer": "a", "at": "i" }] }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (front to back)", "value": "a", "pointers": [{ "name": "i", "at": "i", "tone": "pen" }] },
+          { "id": "r", "layer": "array", "label": "r (back to front)", "value": "r", "pointers": [{ "name": "j", "at": "j", "tone": "tick" }] },
+          { "id": "vars", "layer": "vars", "names": ["n", "i", "j"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Copy an array into a new array in reverse order: which loop, which two indexes, and which two traps?",
+    "back": "for (i = n - 1; i >= 0; i--) { r[j] = a[i]; j++; } with j starting at 0, so i + j = n - 1. O(n) time, O(n) extra. Traps: stopping at i > 0 (misses box 0) and starting at i = n (out of bounds)."
+  },
+  "related": ["swap-ends", "last-k-visitors", "pair-up-from-ends"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Queue ko ulta karo",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: queue me logon ki ginti.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: token numbers, queue ke aage se peeche tak.",
+      "output_format": "Ek line me `n` integers print karo: token numbers queue ke peeche se aage tak (`a_n` pehle, `a_1` aakhir me), single spaces ke saath.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ a_i ≤ 10^6`",
+      "statement_rules": {
+        "ties": "Barabar token numbers sab print hote hain, har ek naye kram me apni jagah par.",
+        "output_when_empty": "Queue me hamesha kam se kam 1 insaan hota hai, isliye output line kabhi khaali nahi hoti. 1 insaan ho to wahi ek token print karo."
+      },
+      "hints": [
+        "Jawab ka box 0 aakhri insaan ko milta hai. Wo a ka kaunsa box hai, n ki madad se likho?",
+        "Reverse loop lo: i n - 1 se shuru hota hai aur jab tak i >= 0 hai, neeche jaata hai. Ek doosra index j rakho jo 0 se shuru ho aur har kadam par 1 badhe.",
+        "Loop ke andar r[j] = a[i] likho, phir j++. Dono sire jaancho: pehla kadam a[n - 1] padhta hai, aakhri kadam a[0]."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Logon ko unke story numbers se n se 1 tak gino aur har baar box pos - 1 ka token uthao. Sahi hai, par ye story numbers aur box numbers mila deta hai, isliye har - 1 par fisalne ka mauka hai." },
+        { "name": "optimal", "summary": "Reverse loop i ke liye n - 1 se 0 tak, aur ek doosra index j jo 0 se upar jaata hai: r[j] = a[i]. Har token ek baar copy hota hai, aur i + j hamesha n - 1 ke barabar hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Sabse peeche wale ke paas 5 hai, isliye 5 ko pehle ticket milta hai. Sabse aage wale ke paas 14 hai, isliye 14 aakhir me aata hai. Beech ke har token ki jagah bhi ulat jaati hai." },
+            { "explanation": "Aakhri do logon ke paas 52 hai, isliye 52 do baar print hota hai. Sabse bada token 1000000 aage hai, isliye wo aakhir me aata hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "reverse-queue-dry-run",
+          "alt": "Pehla sample, har insaan ka ek kadam: i array a par box 5 se box 0 tak neeche chalta hai aur j array r par box 0 se box 5 tak upar, to r 5, 41, 8, 27, 3, 14 ban jaata hai.",
+          "data": {
+            "steps": {
+              "fill": { "caption": "a ke box {i} me {a[i]} hai. Ye r ke box {j} me jaata hai, aur i + j = {i + j} = n - 1." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek array ko ulte kram me naye array me copy karna: kaunsa loop, kaunse do indexes, aur kaunse do jaal?",
+        "back": "for (i = n - 1; i >= 0; i--) { r[j] = a[i]; j++; } jahan j 0 se shuru hota hai, to i + j = n - 1. O(n) time, O(n) extra. Jaal: i > 0 par rukna (box 0 chhoot jaata hai) aur i = n se shuru karna (out of bounds)."
+      }
+    }
+  }
+}

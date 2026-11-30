@@ -1,0 +1,217 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "rarest-in-range",
+  "version": 1,
+  "title": "Rarest book on the shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "counting"], "patterns": ["count-array", "walk-the-counts", "minimum-with-tie-rule"], "extra": ["skip-zero-counts", "value-range", "no-answer"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own library story, statement, tests, solutions and editorial; finding the least common value with a count array is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 94 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has three integers `n`, `L` and `R`: the number of issue slips, and the first and last book code on the shelf.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the book code on each slip.",
+  "output_format": "Print one integer: the book code from `L` to `R` that was issued at least once and the fewest times, the smaller code on a tie. If no book from `L` to `R` was issued, print `-1`.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ L ≤ R ≤ 10^5`\n- `1 ≤ a_i ≤ 10^5`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "L", "type": "int", "min": 1, "max": 100000 },
+    { "name": "R", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": 1, "max": 100000 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no slip has a code from L to R, print -1.",
+    "ties": "If several codes from L to R share the smallest count, print the smallest of those codes.",
+    "no_answer": "A code that was never issued has count 0 and is not a candidate. If every code from L to R has count 0, print -1."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-counts-zero.py" }, "expect": "WA", "why": "Does not skip empty boxes, so a code that was never issued (count 0) wins, and it never prints -1." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-ignores-range.cpp" }, "expect": "WA", "why": "Walks every code from 1 to the largest code instead of only L to R, so a rare book from another shelf can win." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-tie-last.java" }, "expect": "WA", "why": "Uses <= instead of <, so on a tie the bigger code replaces the smaller one." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "vlo", "vhi", "L", "R", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8 3 8\n5 3 9 5 4 3 5 2\n", "expected": "4\n", "explanation": "On the shelf 3 to 8, book 3 was issued 2 times, book 4 once and book 5 three times. Books 6, 7 and 8 were never issued, so they do not count. Books 9 and 2 are on other shelves. The rarest is 4." },
+        { "input": "4 10 20\n1 2 3 25\n", "expected": "-1\n", "explanation": "No slip has a code from 10 to 20, so no book from this shelf was issued. We print -1." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1 1\n1\n", "note": "one slip, shelf of one book: answer 1" },
+        { "input": "1 2 5\n1\n", "note": "one slip, below the shelf: -1" },
+        { "input": "1 100000 100000\n100000\n", "note": "the biggest code: box 100000 must exist" },
+        { "input": "2 1 100000\n7 7\n", "note": "the whole range as the shelf, one book" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3 1 100000\n1 100000 1\n", "note": "smallest and biggest codes: 100000 is rarer" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 1, 100000, 1, 100000], [102, 100000, 1, 100000, 50000, 50000, "outside"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "6 1 9\n4 8 4 8 6 6\n", "note": "three books tie at 2: the smallest code 4 wins" },
+        { "input": "5 3 5\n1 1 2 6 6\n", "note": "slips only outside the shelf: -1" },
+        { "input": "6 1 10\n3 3 3 7 7 9\n", "note": "the rarest is the last full box" },
+        { "input": "4 5 5\n5 5 1 9\n", "note": "L = R: a shelf of one book" },
+        { "input": "5 10 20\n10 20 20 10 15\n", "note": "L and R themselves are on the shelf" },
+        { "input": "6 2 3\n1 2 2 3 3 3\n", "note": "a rarer book just below the shelf" },
+        { "input": "6 4 9\n9 4 9 4 7 7\n", "note": "a tie where the bigger codes come first in the input" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 10, 1, 10, 3, 7], [2, 12, 1, 20, 5, 15, "outside"], [3, 15, 1, 30, 1, 30, "tie"], [4, 8, 1, 10, 4, 6, "empty"], [5, 20, 1, 8, 2, 6, "full"], [6, 9, 1, 100000, 1, 100000], [7, 14, 1, 50, 10, 40, "tie"], [8, 16, 1, 12, 3, 9, "outside"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 1, 100000, 1, 100000], [202, 100000, 1, 100000, 20000, 80000, "tie"], [203, 100000, 1, 1000, 1, 1000, "full"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, 1, 100000, 30000, 70000, "outside"], [302, 100000, 1, 100000, 40000, 40100, "empty"], [303, 100000, 1, 100000, 1, 100000, "tie"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2 99999 100000\n100000 100000\n", "note": "the biggest answer, 100000" },
+        { "input": "1 1 5\n6\n", "note": "-1 with one slip just above the shelf" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "You only need to know how many times each book code was issued. Codes go up to 10^5, so one box per code is fine.",
+    "Count with cnt[x]++, then walk only v = L to R. A box with cnt[v] = 0 means the book was never issued: skip it, it is not the rarest book.",
+    "Start with best = -1. Take v when cnt[v] > 0 and (best is -1 or cnt[v] < cnt[best]). Strict < keeps the smaller code on a tie, because the walk goes up."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "For every different code on the slips that lies from L to R, count it again over the whole list, and keep the one with the smallest count. Correct, but every count walks the whole list." },
+    { "name": "optimal", "time": "O(n + R)", "space": "O(R)", "summary": "Count the codes up to R in an array of R + 1 boxes. Walk v from L to R, skip empty boxes, and keep the v with the smallest count, using strict < so the smaller code wins a tie. If nothing was kept, the answer is -1." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "rarest-range-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample with the shelf 3 to 8: the slips up to 8 fill the count array. Then the walk from 3 to 8 takes book 3 with 2 issues, then book 4 with 1 issue, skips book 5 with 3 and the empty boxes 6, 7 and 8. The answer is 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "lo", "hi", "cnt", "x", "v", "best"],
+        "steps": {
+          "count": { "caption": "Slip for book {x}: box {x} now holds {cnt[x]}.", "focus": { "layer": "cnt", "at": "x" } },
+          "better": { "caption": "Box {v} holds {cnt[v]}: the fewest issues so far on the shelf. Best so far: {best}.", "focus": { "layer": "cnt", "at": "v" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (book codes on the slips)", "value": "a" },
+          { "id": "cnt", "layer": "array", "label": "cnt (box v = times book v was issued)", "value": "cnt", "pointers": [{ "name": "x", "at": "x", "tone": "pen", "steps": ["count"] }, { "name": "v", "at": "v", "tone": "pen", "steps": ["better"] }] },
+          { "id": "vars", "layer": "vars", "names": ["lo", "hi", "x", "v", "best"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Values 1 to 10^5 and a range L..R: which value in the range appears at least once and the fewest times (smallest on a tie), or -1? Which array, which walk, which test, and which three traps?",
+    "back": "cnt of size R + 1, count every x <= R. Walk v = L..R, best = -1; take v when cnt[v] > 0 and (best == -1 or cnt[v] < cnt[best]). O(n + R). Traps: not skipping count 0, walking outside L..R, and <= instead of < on a tie."
+  },
+  "related": ["least-common-value", "most-common-mark", "values-seen-k-times"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shelf ki sabse kam li gayi kitaab",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me teen integers `n`, `L` aur `R`: kitni issue slips hain, aur shelf par pehla aur aakhri book code.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: har slip par book code.",
+      "output_format": "Ek integer print karo: `L` se `R` tak ka wo book code jo kam se kam ek baar issue hua aur sabse kam baar, tie par chhota code. Agar `L` se `R` tak ki koi kitaab issue nahi hui, to `-1` print karo.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ L ≤ R ≤ 10^5`\n- `1 ≤ a_i ≤ 10^5`",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi slip par L se R tak ka code nahi hai, to -1 print karo.",
+        "ties": "Agar L se R tak ke kai codes ki sabse kam ginti barabar hai, to unme se sabse chhota code print karo.",
+        "no_answer": "Jo code kabhi issue nahi hua uski ginti 0 hai aur wo candidate nahi hai. Agar L se R tak har code ki ginti 0 hai, to -1 print karo."
+      },
+      "hints": [
+        "Tumhe sirf ye jaanna hai ki har book code kitni baar issue hua. Codes 10^5 tak jaate hain, to har code ka ek box theek hai.",
+        "cnt[x]++ se gino, phir sirf v = L se R tak chalo. cnt[v] = 0 wale box ka matlab kitaab kabhi issue nahi hui: use chhod do, wo sabse kam li gayi kitaab nahi hai.",
+        "best = -1 se shuru karo. v lo jab cnt[v] > 0 ho aur (best -1 ho ya cnt[v] < cnt[best]). Strict < tie par chhota code rakhta hai, kyunki walk upar jaata hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Slips par har alag code jo L se R ke beech hai, use poori list me dobara gino, aur sabse kam ginti wala rakho. Sahi hai, par har ginti poori list chalti hai." },
+        { "name": "optimal", "summary": "R tak ke codes ko R + 1 boxes ke array me gino. v ko L se R tak chalo, khaali boxes chhodo, aur sabse kam ginti wala v rakho, strict < ke saath taaki tie par chhota code jeete. Agar kuch nahi rakha, jawab -1 hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Shelf 3 se 8 par, kitaab 3 2 baar issue hui, kitaab 4 ek baar aur kitaab 5 teen baar. Kitaabein 6, 7 aur 8 kabhi issue nahi hui, to wo nahi gini jaati. Kitaabein 9 aur 2 doosri shelves par hain. Sabse kam li gayi 4 hai." },
+            { "explanation": "Kisi slip par 10 se 20 tak ka code nahi hai, to is shelf ki koi kitaab issue nahi hui. Hum -1 print karte hain." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "rarest-range-dry-run",
+          "alt": "Pehla sample, shelf 3 se 8: 8 tak ki slips count array bharti hain. Phir 3 se 8 tak ka walk kitaab 3 ko 2 issues ke saath leta hai, phir kitaab 4 ko 1 issue ke saath, kitaab 5 ko 3 ke saath aur khaali boxes 6, 7 aur 8 ko chhod deta hai. Jawab 4 hai.",
+          "data": {
+            "steps": {
+              "count": { "caption": "Kitaab {x} ki slip: box {x} me ab {cnt[x]} hai." },
+              "better": { "caption": "Box {v} me {cnt[v]} hai: shelf par ab tak sabse kam issues. Ab tak best: {best}." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Values 1 se 10^5 aur ek range L..R: range ki kaunsi value kam se kam ek baar aur sabse kam baar aati hai (tie par sabse chhoti), ya -1? Kaunsa array, kaunsa walk, kaunsa test, aur kaunse teen jaal?",
+        "back": "R + 1 size ka cnt, har x <= R gino. v = L..R walk, best = -1; v lo jab cnt[v] > 0 aur (best == -1 ya cnt[v] < cnt[best]). O(n + R). Jaal: ginti 0 na chhodna, L..R ke bahar walk karna, aur tie par < ki jagah <=."
+      }
+    }
+  }
+}

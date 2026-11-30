@@ -1,0 +1,205 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "digit-count-and-sum",
+  "version": 1,
+  "title": "Digit count and sum",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["strings"], "patterns": ["number-to-string", "walk-the-digits"], "extra": ["zero-case", "int64", "digit-sum"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own maths fair story, statement, tests, solutions and editorial; counting and adding the digits of a number is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Strings and characters", "position": 55 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: how many numbers there are.\n\nEach of the next `t` lines has one integer `n`.",
+  "output_format": "Print `t` lines. Line `k` has two numbers separated by one space: how many digits the `k`-th number has, and the sum of its digits.",
+  "constraints": "- `1 ≤ t ≤ 4·10^4`\n- `0 ≤ n ≤ 10^18`, written without leading zeros",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 40000 },
+    { "name": "n", "type": "int64", "min": 0, "max": 1000000000000000000, "note": "no leading zeros; read it as a 64-bit number" }
+  ],
+  "statement_rules": {
+    "output_when_empty": "0 is written with one digit, so its line is 1 0. Every number has at least one digit."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-zero-has-no-digits.py" }, "expect": "WA", "why": "Counts digits with while n > 0, so for n = 0 the loop never runs and it prints 0 0 instead of 1 0." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-read.java" }, "expect": "RE", "why": "Reads every number with Integer.parseInt into an int, which throws NumberFormatException for any value above 2147483647." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-read.cpp" }, "expect": "WA", "why": "Reads into an int; for a value above 2147483647 cin fails, n becomes the largest int, and every later number reads as 0." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "dlo", "dhi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n2026\n0\n45\n", "expected": "4 10\n1 0\n2 9\n", "explanation": "2026 has 4 digits and 2 + 0 + 2 + 6 = 10. 0 is written with one digit, so its line is 1 0. 45 has 2 digits and 4 + 5 = 9." },
+        { "input": "2\n1000000000000000000\n999999999999999999\n", "expected": "19 1\n18 162\n", "explanation": "10^18, the largest number, has 19 digits but only one 1, so the sum is 1. One less, 18 nines, has the biggest digit sum, 18 * 9 = 162." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "only zero" },
+        { "input": "1\n7\n", "note": "one non-zero digit" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n2147483647\n2147483648\n1000000000000000000\n", "note": "the int limit, one past it, and 10^18" }
+      ],
+      "gen": "gen",
+      "args": [[101, 40000, 18, 18, "nines"], [102, 40000, 17, 18, "powers"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n0\n0\n0\n", "note": "only zeros" },
+        { "input": "2\n9\n10\n", "note": "the step from one digit to two" },
+        { "input": "3\n100\n1000\n10000\n", "note": "powers of ten: many digits, sum 1" },
+        { "input": "1\n123456789012345678\n", "note": "18 different-looking digits" },
+        { "input": "2\n4294967296\n4294967295\n", "note": "around 2^32" },
+        { "input": "2\n10\n0\n", "note": "zero after a non-zero number" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 1, 3], [2, 8, 1, 18], [3, 6, 1, 2, "zeros"], [4, 10, 10, 18], [5, 7, 1, 18, "powers"], [6, 9, 1, 5, "nines"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 40000, 1, 18], [202, 40000, 15, 18], [203, 40000, 1, 18, "zeros"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 40000, 1, 2, "zeros"], [302, 40000, 11, 18]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n0\n999999999999999999\n", "note": "the smallest answer (1 0) and the biggest digit sum (18 162)" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Numbers go up to 10^18. Which type can hold that? And how many digits does 0 have?",
+    "Turn the number into text with to_string(n) or String.valueOf(n). The length of the text is the digit count, and to_string(0) is \"0\", length 1.",
+    "s = to_string(n); for each character ch of s add ch - '0' to total; return to_string(s.size()) + \" \" + to_string(total)."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(total digits)", "space": "O(1) extra", "summary": "Peel off digits with n % 10 and n / 10, adding and counting, until n is 0. Correct only if the loop runs at least once: the plain while (n > 0) loop says 0 has no digits." },
+    { "name": "optimal", "time": "O(total digits)", "space": "O(1) extra", "summary": "Write n as text with to_string / String.valueOf. The text length is the digit count, and adding ch - '0' over the characters gives the digit sum. to_string(0) is \"0\", so zero needs no special case." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "digit-info-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, number by number: 2026 becomes the text 2026 of 4 characters and total grows 2, 2, 4, 10; 0 becomes the text 0 of one character with total 0; 45 becomes 45 and total grows 4, 9.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["n", "s", "ch", "total", "out"],
+        "steps": {
+          "text": { "caption": "{n} is written as the text {s} of length {len(s)}: that is the digit count.", "focus": { "layer": "vars", "at": "'s'" } },
+          "digit": { "caption": "The digit {ch} is added: total = {total}.", "focus": { "layer": "vars", "at": "'total'" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["n", "s", "ch", "total"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Digit count and digit sum of n from 0 to 10^18: which conversion makes it easy, and which two traps?",
+    "back": "Read n as 64-bit; s = to_string(n) / String.valueOf(n); count = length of s; sum = total of ch - '0'. to_string(0) is \"0\", so 0 gives 1 0. O(digits). Traps: while (n > 0) gives 0 digits for 0, and reading into an int breaks past 2147483647."
+  },
+  "related": ["digits-to-number", "number-with-commas", "sum-numbers-in-line"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Digits ki ginti aur jod",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: kitne numbers hain.\n\nAgli `t` lines me har line par ek integer `n`.",
+      "output_format": "`t` lines print karo. Line `k` me ek space se alag do numbers: `k`-th number me kitne digits hain, aur uske digits ka jod.",
+      "constraints": "- `1 ≤ t ≤ 4·10^4`\n- `0 ≤ n ≤ 10^18`, bina leading zeros ke likha hua",
+      "statement_rules": {
+        "output_when_empty": "0 ek digit se likha jaata hai, to uski line 1 0 hai. Har number me kam se kam ek digit hai."
+      },
+      "hints": [
+        "Numbers 10^18 tak jaate hain. Kaunsa type ise rakh sakta hai? Aur 0 me kitne digits hain?",
+        "Number ko to_string(n) ya String.valueOf(n) se text banao. Text ki lambai digits ki ginti hai, aur to_string(0) \"0\" hai, lambai 1.",
+        "s = to_string(n); s ke har character ch ke liye total me ch - '0' jodo; return to_string(s.size()) + \" \" + to_string(total)."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "n % 10 aur n / 10 se digits utaaro, jodte aur ginte jao, jab tak n 0 na ho. Sahi tabhi hai jab loop kam se kam ek baar chale: seedha while (n > 0) loop kehta hai ki 0 me koi digit nahi." },
+        { "name": "optimal", "summary": "n ko to_string / String.valueOf se text banao. Text ki lambai digits ki ginti hai, aur characters par ch - '0' jodne se digit sum milta hai. to_string(0) \"0\" hai, to zero ke liye koi special case nahi." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "2026 me 4 digits hain aur 2 + 0 + 2 + 6 = 10. 0 ek digit se likha jaata hai, to uski line 1 0 hai. 45 me 2 digits hain aur 4 + 5 = 9." },
+            { "explanation": "10^18, sabse bada number, me 19 digits hain par sirf ek 1, to jod 1 hai. Usse ek kam, 18 nines, ka digit sum sabse bada hai, 18 * 9 = 162." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "digit-info-dry-run",
+          "alt": "Pehla sample, number-dar-number: 2026 4 characters ka text 2026 banta hai aur total 2, 2, 4, 10 badhta hai; 0 ek character ka text 0 banta hai, total 0; 45 text 45 banta hai aur total 4, 9 badhta hai.",
+          "data": {
+            "steps": {
+              "text": { "caption": "{n} text {s} ki tarah likha gaya, lambai {len(s)}: yahi digits ki ginti hai." },
+              "digit": { "caption": "Digit {ch} juda: total = {total}." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "0 se 10^18 tak ke n ke digits ki ginti aur jod: kaunsa conversion ise aasan banata hai, aur kaunse do jaal?",
+        "back": "n ko 64-bit me padho; s = to_string(n) / String.valueOf(n); ginti = s ki lambai; jod = ch - '0' ka total. to_string(0) \"0\" hai, to 0 deta hai 1 0. O(digits). Jaal: while (n > 0) 0 ke liye 0 digits deta hai, aur int me padhna 2147483647 ke baad toot jaata hai."
+      }
+    }
+  }
+}

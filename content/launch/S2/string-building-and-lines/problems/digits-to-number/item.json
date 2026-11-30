@@ -1,0 +1,209 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "digits-to-number",
+  "version": 1,
+  "title": "Digits to number",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["strings"], "patterns": ["string-to-number", "number-to-string"], "extra": ["leading-zeros", "int64", "overflow"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own sweet shop coupon story, statement, tests, solutions and editorial; reading a digit string as a number is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Strings and characters", "position": 54 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of coupons.\n\nEach of the next `t` lines has one string `s` of digits: the coupon.",
+  "output_format": "Print `t` lines. Line `k` has two numbers separated by one space: the number that coupon `k` stands for, and that number times 2. Neither number has leading zeros.",
+  "constraints": "- `1 ≤ t ≤ 2·10^4`\n- every `s` has 1 to 18 digits (`0`-`9`) and may start with zeros\n- so the number is at most `10^18 - 1`, and its double fits in 64 bits",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 20000 },
+    { "name": "length of s", "type": "int", "min": 1, "max": 18, "note": "digits only, leading zeros allowed" },
+    { "name": "value of s", "type": "int64", "min": 0, "max": 999999999999999999 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A coupon of only zeros stands for 0, so its line is 0 0. Every line has two numbers."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-parse.java" }, "expect": "RE", "why": "Reads the coupon with Integer.parseInt, which throws NumberFormatException for any value above 2147483647." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-keeps-zeros.py" }, "expect": "WA", "why": "Prints the coupon text as it came in, so 000250 keeps its leading zeros instead of becoming 250." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-strip-all-zeros.cpp" }, "expect": "WA", "why": "Cuts every leading zero off by hand, so a coupon of only zeros leaves an empty string instead of 0." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "lenlo", "lenhi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n000250\n0000\n98765432101\n", "expected": "250 500\n0 0\n98765432101 197530864202\n", "explanation": "000250 stands for 250, and 250 * 2 = 500. A coupon of only zeros stands for 0, so 0 0. The last coupon has 11 digits, more than a 32-bit int can hold, and its double is 197530864202." },
+        { "input": "2\n999999999999999999\n7\n", "expected": "999999999999999999 1999999999999999998\n7 14\n", "explanation": "The largest coupon, 18 nines, has a double of 19 digits that still fits in 64 bits. A one-digit coupon 7 gives 7 14." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "a single zero" },
+        { "input": "1\n5\n", "note": "a single non-zero digit" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n100000000000000000\n000000000000000000\n2147483648\n", "note": "the smallest 18-digit number, 18 zeros, and one past the int limit" },
+        { "input": "1\n000000000000000001\n", "note": "17 zeros in front of a 1" }
+      ],
+      "gen": "gen",
+      "args": [[101, 20000, 18, 18, "nines"], [102, 20000, 18, 18, "padded"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n2147483647\n2147483648\n", "note": "the int limit and one past it" },
+        { "input": "3\n0\n00\n000000000000000000\n", "note": "only zeros, of three lengths" },
+        { "input": "2\n10\n0010\n", "note": "a zero at the end is not a leading zero" },
+        { "input": "2\n500000000000000000\n050000000000000000\n", "note": "the same digits with and without a leading zero" },
+        { "input": "1\n1000000000\n", "note": "10 digits that still fit in an int" },
+        { "input": "2\n000000000000000009\n9\n", "note": "a 9 after 17 zeros, and a plain 9" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 1, 6], [2, 8, 1, 18], [3, 6, 1, 3, "zeros"], [4, 10, 10, 18, "nolead"], [5, 7, 1, 18, "padded"], [6, 9, 2, 9]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 20000, 1, 18], [202, 20000, 12, 18, "nolead"], [203, 20000, 18, 18, "padded"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 20000, 11, 18, "nolead"], [302, 20000, 1, 18, "zeros"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n000\n999999999999999999\n", "note": "the shortest line (0 0) and the longest (18 and 19 digits)" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "How big can the number be with 18 digits? Will it fit in an int, which stops at 2147483647?",
+    "You do not need to remove the zeros yourself. Converting the text to a number (stoll, Long.parseLong) drops them, and 0000 becomes 0.",
+    "value = stoll(s) (or Long.parseLong(s)); doubled = value * 2; return to_string(value) + \" \" + to_string(doubled). Keep both in 64-bit types."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(total digits)", "space": "O(digits)", "summary": "Work on the text only: skip the leading zeros but keep at least one digit, then double the number with school addition from the right, carrying as you go. Correct for any length, but long and easy to get wrong for 0000 and for the last carry." },
+    { "name": "optimal", "time": "O(total digits)", "space": "O(1) extra", "summary": "Convert the text with stoll / Long.parseLong into a 64-bit number (this drops the leading zeros), multiply by 2, and convert both back with to_string / String.valueOf." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "digits-to-number-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, coupon by coupon: 000250 is read as the number 250 and doubled to 500; 0000 is read as 0; 98765432101 is read as a 64-bit number and doubled to 197530864202.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["s", "value", "doubled", "answer", "out"],
+        "steps": {
+          "parse": { "caption": "The text {s} is read as the number {value}.", "focus": { "layer": "vars", "at": "'value'" } },
+          "double": { "caption": "{value} times 2 is {doubled}.", "focus": { "layer": "vars", "at": "'doubled'" } },
+          "print": { "caption": "cleanAndDouble returned {answer}, and it is printed.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["s", "value", "doubled", "answer"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A string of up to 18 digits with leading zeros: how do you print the number and its double, and which two traps?",
+    "back": "value = stoll(s) / Long.parseLong(s) (64-bit; leading zeros vanish, 0000 is 0), doubled = value * 2, print to_string / String.valueOf of both. O(digits). Traps: stoi / Integer.parseInt crash past 2147483647, and printing s itself keeps its leading zeros."
+  },
+  "related": ["digit-count-and-sum", "sum-numbers-in-line", "long-addition-strings"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Digits se number",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: coupons ki ginti.\n\nAgli `t` lines me har line par digits ki ek string `s`: coupon.",
+      "output_format": "`t` lines print karo. Line `k` me ek space se alag do numbers: coupon `k` jo number dikhata hai, aur us number ka 2 guna. Dono me koi leading zero nahi.",
+      "constraints": "- `1 ≤ t ≤ 2·10^4`\n- har `s` me 1 se 18 digits (`0`-`9`) hain aur ye zeros se shuru ho sakti hai\n- to number zyada se zyada `10^18 - 1` hai, aur uska double 64 bits me aa jaata hai",
+      "statement_rules": {
+        "output_when_empty": "Sirf zeros wala coupon 0 dikhata hai, to uski line 0 0 hai. Har line me do numbers hain."
+      },
+      "hints": [
+        "18 digits ke saath number kitna bada ho sakta hai? Kya wo int me aayega, jo 2147483647 par ruk jaata hai?",
+        "Zeros khud hatane ki zaroorat nahi. Text ko number banane se (stoll, Long.parseLong) wo hat jaate hain, aur 0000 ban jaata hai 0.",
+        "value = stoll(s) (ya Long.parseLong(s)); doubled = value * 2; return to_string(value) + \" \" + to_string(doubled). Dono ko 64-bit types me rakho."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Sirf text par kaam karo: leading zeros chhodo par kam se kam ek digit rakho, phir daayein se carry ke saath school wale jod se number double karo. Kisi bhi lambai ke liye sahi, par lamba hai aur 0000 aur aakhri carry par galti aasan hai." },
+        { "name": "optimal", "summary": "Text ko stoll / Long.parseLong se 64-bit number banao (isse leading zeros hat jaate hain), 2 se guna karo, aur dono ko to_string / String.valueOf se wapas text banao." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "000250 ka matlab 250 hai, aur 250 * 2 = 500. Sirf zeros wala coupon 0 dikhata hai, to 0 0. Aakhri coupon me 11 digits hain, jo 32-bit int me nahi aate, aur uska double 197530864202 hai." },
+            { "explanation": "Sabse bada coupon, 18 nines, ka double 19 digits ka hai jo phir bhi 64 bits me aata hai. Ek digit wala coupon 7 deta hai 7 14." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "digits-to-number-dry-run",
+          "alt": "Pehla sample, coupon-dar-coupon: 000250 number 250 ki tarah padha jaata hai aur 500 tak double hota hai; 0000 0 ki tarah padha jaata hai; 98765432101 64-bit number ki tarah padha jaata hai aur 197530864202 tak double hota hai.",
+          "data": {
+            "steps": {
+              "parse": { "caption": "Text {s} number {value} ki tarah padha gaya." },
+              "double": { "caption": "{value} ka 2 guna {doubled} hai." },
+              "print": { "caption": "cleanAndDouble ne {answer} lautaya, aur wo print hua." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "18 digits tak ki string, leading zeros ke saath: number aur uska double kaise print karoge, aur kaunse do jaal?",
+        "back": "value = stoll(s) / Long.parseLong(s) (64-bit; leading zeros gayab, 0000 matlab 0), doubled = value * 2, dono ka to_string / String.valueOf print karo. O(digits). Jaal: stoi / Integer.parseInt 2147483647 ke baad crash, aur s ko hi print karne se leading zeros reh jaate hain."
+      }
+    }
+  }
+}

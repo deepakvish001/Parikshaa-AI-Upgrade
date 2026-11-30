@@ -1,0 +1,214 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "move-zeros-to-end",
+  "version": 1,
+  "title": "Move zeros to the end",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays"], "patterns": ["read-write-index", "in-place-update", "stable-partition"], "extra": ["keep-order", "all-zero"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own ice cream cart story, statement, tests, solutions and editorial; compacting an array with a write index is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 67 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of slots.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the cups left in each slot, from left to right.",
+  "output_format": "Print one line with `n` integers separated by single spaces: first every non-zero count in its old order, then all the zeros.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ a_i ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": 0, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "ties": "Equal non-zero counts keep their old order relative to each other, like every other non-zero count.",
+    "output_when_empty": "There is always at least 1 slot, so the line is never empty. With no 0, or with every count 0, print the array unchanged."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-swap-with-last.java" }, "expect": "WA", "why": "Swaps each 0 with the last unfinished box, so every zero reaches the end but the count pulled forward jumps over the others and the order of the non-zero counts changes." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-no-zero-fill.py" }, "expect": "WA", "why": "Copies the non-zero counts forward but never fills the tail with zeros, so the last boxes keep their old values." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-fill-from-next.cpp" }, "expect": "WA", "why": "Fills zeros from write + 1 instead of write, so box write keeps an old count whenever at least one 0 had to move." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "hi", "pct", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8\n0 6 0 0 2 8 5 0\n", "expected": "6 2 8 5 0 0 0 0\n", "explanation": "The non-zero counts are 6, 2, 8 and 5, in that order, so they fill the first 4 slots. The 4 zeros go to the end." },
+        { "input": "6\n5 5 0 1000000 0 5\n", "expected": "5 5 1000000 5 0 0\n", "explanation": "The three 5 counts and 1000000 keep their order. The two zeros move to the end." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "one slot, sold out" },
+        { "input": "1\n5\n", "note": "one slot with cups" },
+        { "input": "2\n0 1\n", "note": "the zero is first and must move" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1000000 0 1000000\n", "note": "biggest counts around a zero" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 1000000, 50], [102, 100000, 1000000, 0, "allzero"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n0 0 0 0\n", "note": "every count is 0" },
+        { "input": "4\n1 2 3 4\n", "note": "no zero at all" },
+        { "input": "5\n0 0 0 1 2\n", "note": "all the zeros come first" },
+        { "input": "5\n1 2 0 0 0\n", "note": "the zeros are already at the end" },
+        { "input": "6\n0 1 0 2 0 3\n", "note": "zeros and counts take turns" },
+        { "input": "5\n9 0 9 0 9\n", "note": "equal non-zero counts" },
+        { "input": "3\n0 1000000 0\n", "note": "one big count between two zeros" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 10, 30], [2, 8, 100, 50], [3, 6, 9, 80], [4, 10, 1000000, 20], [5, 7, 5, 50, "zerofront"], [6, 9, 50, 0, "nozero"], [7, 4, 10, 100, "allzero"], [8, 10, 3, 40]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 1000000, 30], [202, 100000, 10, 70], [203, 99999, 1000000, 5]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        { "input": "6\n0 1 2 3 4 5\n", "note": "one zero at the front: swapping it with the last box puts 5 first" }
+      ],
+      "gen": "gen",
+      "args": [[301, 100000, 1000000, 50, "zerofront"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n1000000 0 1000000 0 1000000\n", "note": "the biggest counts printed before the zeros" },
+        { "input": "3\n0 0 1\n", "note": "the output starts with the only non-zero count" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Forget the zeros for a moment. Where should the first non-zero count end up? And the second?",
+    "Keep an index write = 0: the next free place at the front. Walk read over every box; when a[read] is not 0, copy it to a[write] and then write++.",
+    "After the walk, the counts you kept are in a[0 .. write - 1], in order. Every box from write to n - 1 must become 0, so fill them in a second loop."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(n) extra", "summary": "Put the non-zero counts in one new list and the zeros in another, then join them. Correct, but it needs extra arrays." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1) extra", "summary": "A write index starts at 0. For every read, if a[read] is not 0, copy it to a[write] and write++. Then set a[write .. n - 1] to 0. Each box is read once and written at most twice." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "move-zeros-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: read walks over 0 6 0 0 2 8 5 0; the counts 6, 2, 8 and 5 are copied to boxes 0 to 3 one by one, and then boxes 4 to 7 are filled with 0.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "read", "write", "i"],
+        "steps": {
+          "keep": { "caption": "a[{read}] = {a[read]} is not 0, so it is copied to a[{write}], the next free place at the front.", "focus": { "layer": "a", "at": "write" }, "compare": [{ "layer": "a", "at": "read" }] },
+          "fill": { "caption": "Every count we keep is placed. a[{i}] = 0 is part of the tail of zeros.", "focus": { "layer": "a", "at": "i" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (the freezer slots, changed in place)", "value": "a", "pointers": [{ "name": "read", "at": "read", "tone": "pen", "steps": ["keep"] }, { "name": "write", "at": "write", "tone": "tick", "steps": ["keep"] }, { "name": "i", "at": "i", "tone": "pen", "steps": ["fill"] }] },
+          { "id": "vars", "layer": "vars", "names": ["read", "write", "i"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Move every 0 to the end in place, keeping the order of the rest: which two indexes, which two loops, and which two traps?",
+    "back": "write = 0; for read in 0..n - 1: if a[read] != 0 { a[write] = a[read]; write++; }. Then a[write .. n - 1] = 0. O(n) time, O(1) extra. Traps: swapping zeros with the last box (order changes) and not filling the tail with zeros."
+  },
+  "related": ["remove-all-of-value", "evens-before-odds", "remove-sorted-duplicates"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Zeros ko end par bhejo",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: slots ki ginti.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: har slot me bache cups, left se right.",
+      "output_format": "Ek line me `n` integers single spaces ke saath print karo: pehle har non-zero count apne purane kram me, phir saare zeros.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ a_i ≤ 10^6`",
+      "statement_rules": {
+        "ties": "Barabar non-zero counts bhi baaki non-zero counts ki tarah aapas me apna purana kram rakhte hain.",
+        "output_when_empty": "Hamesha kam se kam 1 slot hota hai, isliye line kabhi khaali nahi hoti. Koi 0 na ho, ya har count 0 ho, to array bina badle print karo."
+      },
+      "hints": [
+        "Thodi der zeros ko bhool jao. Pehla non-zero count kahan pahunchna chahiye? Aur doosra?",
+        "Ek index write = 0 rakho: aage ki agli khaali jagah. read ko har box par chalao; jab a[read] 0 nahi hai, use a[write] me copy karo aur phir write++.",
+        "Walk ke baad rakhe hue counts a[0 .. write - 1] me kram se hain. write se n - 1 tak ka har box 0 banna chahiye, to unhe ek doosre loop me bharo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Non-zero counts ko ek nayi list me aur zeros ko doosri me rakho, phir dono jodo. Sahi hai, par isme extra arrays lagte hain." },
+        { "name": "optimal", "summary": "Ek write index 0 se shuru hota hai. Har read ke liye, agar a[read] 0 nahi hai, use a[write] me copy karo aur write++. Phir a[write .. n - 1] ko 0 karo. Har box ek baar padha jaata hai aur zyada se zyada do baar likha jaata hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Non-zero counts 6, 2, 8 aur 5 hain, isi kram me, to ye pehle 4 slots bharte hain. 4 zeros end par jaate hain." },
+            { "explanation": "Teeno 5 wale counts aur 1000000 apna kram rakhte hain. Dono zeros end par chale jaate hain." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "move-zeros-dry-run",
+          "alt": "Pehla sample: read 0 6 0 0 2 8 5 0 par chalta hai; counts 6, 2, 8 aur 5 ek-ek karke boxes 0 se 3 me copy hote hain, aur phir boxes 4 se 7 0 se bhar jaate hain.",
+          "data": {
+            "steps": {
+              "keep": { "caption": "a[{read}] = {a[read]} 0 nahi hai, to ye a[{write}] me copy hota hai, aage ki agli khaali jagah." },
+              "fill": { "caption": "Rakhne wala har count apni jagah par hai. a[{i}] = 0 zeros ki poonchh ka hissa hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har 0 ko in place end par bhejna, baaki ka kram bachaate hue: kaunse do indexes, kaunse do loops, aur kaunse do jaal?",
+        "back": "write = 0; for read in 0..n - 1: if a[read] != 0 { a[write] = a[read]; write++; }. Phir a[write .. n - 1] = 0. O(n) time, O(1) extra. Jaal: zeros ko aakhri box se swap karna (kram badal jaata hai) aur poonchh ko zeros se na bharna."
+      }
+    }
+  }
+}

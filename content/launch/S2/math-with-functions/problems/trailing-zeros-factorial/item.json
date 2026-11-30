@@ -1,0 +1,211 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "trailing-zeros-factorial",
+  "version": 1,
+  "title": "Zeros at the end of a factorial",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["functions", "math", "factorial"], "patterns": ["helper-function", "count-prime-factors"], "extra": ["overflow", "64-bit", "powers-of-five"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own maths club story, statement, tests, solutions and editorial; counting factors of 5 in n! is a standard idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Functions: build your own tools", "position": 30 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of questions.\n\nEach of the next `t` lines has one integer `n`.",
+  "output_format": "Print `t` lines. Line `k` is the number of zeros at the end of `n!` for question `k`.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `0 ≤ n ≤ 10^18`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "n", "type": "int", "min": 0, "max": 1000000000000000000 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one question. 0! = 1 and 1! = 1 have no zero at the end, so for n from 0 to 4 the answer is 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-only-div5.cpp" }, "expect": "WA", "why": "Counts only n / 5 and forgets that 25, 50, 125, ... bring more than one 5, so for n = 25 it prints 5 instead of 6." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-count.java" }, "expect": "WA", "why": "Keeps the count in an int; Java's += casts n / p down without a warning, and the answer for n near 10^18 (about 2.5 · 10^17) wraps around." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-builds-factorial.py" }, "expect": "TLE", "why": "Really builds n! and counts its zeros; Python ints never overflow, but for n = 10^18 the multiplying loop alone has 10^18 steps." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "4\n4\n5\n25\n100\n", "expected": "0\n1\n6\n24\n", "explanation": "4! = 24 has no zero at the end. 5! = 120 has one. For 25!, the numbers 5, 10, 15, 20 bring one 5 each and 25 = 5 × 5 brings two, so 6 zeros. For 100!, 100 / 5 = 20 and 100 / 25 = 4, so 24." },
+        { "input": "3\n0\n1000\n2026\n", "expected": "0\n249\n505\n", "explanation": "0! = 1 has no zero. For 1000!: 200 + 40 + 8 + 1 = 249. For 2026!: 405 + 81 + 16 + 3 = 505." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "smallest n" },
+        { "input": "1\n1\n", "note": "1! = 1" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1000000000000000000\n", "note": "largest n" },
+        { "input": "3\n999999999999999999\n999999999999999995\n999999999999999994\n", "note": "just below the largest n, around a multiple of 5" }
+      ],
+      "gen": "gen",
+      "args": [[101, 10000, 999999999999000000, 1000000000000000000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n0\n1\n2\n3\n4\n", "note": "every n with answer 0" },
+        { "input": "6\n24\n25\n124\n125\n624\n625\n", "note": "just below and at 5^2, 5^3 and 5^4: the answer jumps by more than one" },
+        { "input": "3\n3124\n3125\n3126\n", "note": "around 5^5" },
+        { "input": "4\n9\n10\n49\n50\n", "note": "around multiples of 5 and of 25" },
+        { "input": "4\n99\n100\n101\n149\n", "note": "the same answer for a run of n" },
+        { "input": "3\n20\n21\n22\n", "note": "20! is the last factorial that fits in 64 bits" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 0, 30], [2, 8, 0, 100], [3, 10, 0, 1000], [4, 10, 1, 3000, "pow5"], [5, 6, 20, 60], [6, 10, 100, 3000], [7, 10, 0, 3000, "log"], [8, 7, 0, 10], [9, 10, 120, 130], [10, 10, 600, 650]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 10000, 0, 1000000000000000000], [202, 10000, 0, 1000000000000000000, "log"], [203, 10000, 1, 1000000000000000000, "pow5"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n298023223876953124\n298023223876953125\n59604644775390625\n59604644775390624\n", "note": "around 5^25 and 5^24: many powers of 5, and the count is far past an int" }
+      ],
+      "gen": "gen",
+      "args": [[301, 10000, 10000000000, 1000000000000000000]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n0\n4\n3125\n3129\n", "note": "the smallest answer 0, and two n that give the same answer 781" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "A zero at the end comes from a factor 10 = 2 × 5. In n! there are many more 2s than 5s. So the answer is the number of 5s in 1 × 2 × ... × n.",
+    "Every multiple of 5 brings one 5. Every multiple of 25 brings one more, every multiple of 125 one more again. So the answer is n / 5 + n / 25 + n / 125 + ... with whole-number division.",
+    "Write trailingZeros(n) with m = n; while m >= 5: m = m / 5; count = count + m. Keep n, m and count in long long (C++) or long (Java): the answer for 10^18 is 249999999999999995."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n) big multiplications", "space": "O(n log n) bits for n!", "summary": "Build n! and count how many zeros sit at the end. In C++ or Java n! overflows from n = 21; in Python it works but is hopeless long before n = 10^18." },
+    { "name": "better", "time": "O(n)", "space": "O(1) extra", "summary": "Walk k = 1..n and count how many times 5 divides each k. Correct and no overflow, but still 10^18 steps for the largest n." },
+    { "name": "optimal", "time": "O(log n) per question", "space": "O(1) extra", "summary": "The number of 5s in n! is n / 5 + n / 25 + n / 125 + ... Compute it by dividing m = n by 5 again and again and adding each m: at most 25 steps for n ≤ 10^18, in 64-bit integers." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "trailing-zeros-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: for 4 the loop does not run; for 5, m becomes 1 and count 1; for 25, m becomes 5 then 1 and count 5 then 6; for 100, m becomes 20 then 4 and count 20 then 24.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["n", "m", "count", "answer", "out"],
+        "steps": {
+          "add": { "caption": "m is now {m}: that many numbers bring one more 5, so count = {count}.", "focus": { "layer": "vars", "at": "'count'" } },
+          "print": { "caption": "{n}! ends with {answer} zeros; {answer} is printed.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["n", "m", "count", "answer"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Zeros at the end of n! for n up to 10^18: what do you count, what is the formula, and which two traps break it?",
+    "back": "Count the 5s (2s are always more): n / 5 + n / 25 + n / 125 + ... Loop: m = n; while m >= 5: m /= 5; count += m. O(log n), 64-bit. Traps: only n / 5 (misses 25, 125, ...) and an int count (10^18 gives 249999999999999995)."
+  },
+  "related": ["seating-arrangements", "divisor-count-gifts", "lcm-one-to-n"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Factorial ke aakhir me zeros",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: sawaalon ki ginti.\n\nAgli `t` lines me har line par ek integer `n`.",
+      "output_format": "`t` lines print karo. Line `k` me sawaal `k` ke `n!` ke aakhir me kitne zeros hain.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `0 ≤ n ≤ 10^18`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sawaal hamesha hota hai. 0! = 1 aur 1! = 1 ke aakhir me koi zero nahi, isliye n 0 se 4 tak jawab 0 hai."
+      },
+      "hints": [
+        "Aakhir ka zero ek factor 10 = 2 × 5 se aata hai. n! me 2 bahut zyada hote hain, 5 kam. To jawab hai 1 × 2 × ... × n me 5 kitni baar aata hai.",
+        "Har 5 ka multiple ek 5 laata hai. Har 25 ka multiple ek aur, har 125 ka multiple phir ek aur. To jawab hai n / 5 + n / 25 + n / 125 + ... poore number wale division ke saath.",
+        "trailingZeros(n) aise likho: m = n; jab tak m >= 5: m = m / 5; count = count + m. n, m aur count ko long long (C++) ya long (Java) me rakho: 10^18 ka jawab 249999999999999995 hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "n! banao aur gino ki aakhir me kitne zeros hain. C++ ya Java me n! n = 21 se overflow ho jaata hai; Python me chalta hai par n = 10^18 se bahut pehle hi bekaar ho jaata hai." },
+        { "name": "better", "summary": "k = 1..n par chalo aur gino ki har k ko 5 kitni baar divide karta hai. Sahi hai aur overflow nahi, par sabse bade n ke liye phir bhi 10^18 steps." },
+        { "name": "optimal", "summary": "n! me 5 ki ginti n / 5 + n / 25 + n / 125 + ... hai. Ise m = n ko baar-baar 5 se divide karke aur har m jodkar nikaalo: n ≤ 10^18 ke liye zyada se zyada 25 steps, 64-bit integers me." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "4! = 24 ke aakhir me zero nahi. 5! = 120 me ek hai. 25! ke liye, 5, 10, 15, 20 ek-ek 5 laate hain aur 25 = 5 × 5 do laata hai, to 6 zeros. 100! ke liye, 100 / 5 = 20 aur 100 / 25 = 4, to 24." },
+            { "explanation": "0! = 1 me koi zero nahi. 1000! ke liye: 200 + 40 + 8 + 1 = 249. 2026! ke liye: 405 + 81 + 16 + 3 = 505." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "trailing-zeros-dry-run",
+          "alt": "Pehla sample: 4 par loop nahi chalta; 5 par m 1 banta hai aur count 1; 25 par m pehle 5 phir 1 aur count 5 phir 6; 100 par m pehle 20 phir 4 aur count 20 phir 24.",
+          "data": {
+            "steps": {
+              "add": { "caption": "Ab m = {m}: itne numbers ek aur 5 laate hain, to count = {count}." },
+              "print": { "caption": "{n}! ke aakhir me {answer} zeros hain; {answer} print hua." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n! ke aakhir me zeros, n 10^18 tak: kya ginte ho, formula kya hai, aur kaunse do jaal ise todte hain?",
+        "back": "5 gino (2 hamesha zyada hote hain): n / 5 + n / 25 + n / 125 + ... Loop: m = n; jab tak m >= 5: m /= 5; count += m. O(log n), 64-bit. Jaal: sirf n / 5 (25, 125, ... chhoot jaate hain) aur int count (10^18 ka jawab 249999999999999995)."
+      }
+    }
+  }
+}

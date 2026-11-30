@@ -1,0 +1,286 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "bookshelf-queries",
+  "version": 1,
+  "title": "Bookshelf queries",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["arrays", "dynamic-arrays"], "patterns": ["list-of-lists", "push-pop-at-end"], "extra": ["empty-check", "64-bit-values", "queries"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own college-library story, statement, tests, solutions and editorial; keeping one growing list per group is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 155 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has two integers `s` and `q`: the number of shelves and the number of queries.\n\nEach of the next `q` lines is one query: `add i x`, `take i` or `count i`.",
+  "output_format": "For every `take` query print the barcode of the book taken, or `EMPTY` if the shelf has no books. For every `count` query print the number of books on the shelf. Print one answer per line, in the order of the queries. `add` queries print nothing.",
+  "constraints": "- `1 ≤ s ≤ 10^5`\n- `1 ≤ q ≤ 3·10^4`\n- `1 ≤ i ≤ s`\n- `1 ≤ x ≤ 10^12`\n- there is at least one `take` or `count` query",
+  "constraints_structured": [
+    { "name": "s", "type": "int", "min": 1, "max": 100000 },
+    { "name": "q", "type": "int", "min": 1, "max": 30000 },
+    { "name": "i", "type": "int", "min": 1, "max": 100000 },
+    { "name": "x", "type": "int", "min": 1, "max": 1000000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "take on an empty shelf prints EMPTY and changes nothing.",
+    "output_when_empty": "count on an empty shelf prints 0. There is always at least one take or count query, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": { "$file": "solutions/wrong-one-shared-list.py" },
+      "expect": "WA",
+      "why": "Keeps one list for all the shelves, so count adds up every shelf and take can give a book from another shelf."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": { "$file": "solutions/wrong-takes-first.cpp" },
+      "expect": "WA",
+      "why": "take removes the first book of the shelf (the oldest) instead of the last one, so the shelf works like a queue."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": { "$file": "solutions/wrong-empty-crash.java" },
+      "expect": "RE",
+      "why": "take never checks for an empty shelf, so remove(size() - 1) becomes remove(-1) and throws IndexOutOfBoundsException."
+    }
+  ],
+  "generators": [{ "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "s", "q", "xhi", "mode"] }],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 9\nadd 1 501\nadd 1 502\nadd 2 777\ncount 1\ntake 1\ntake 3\ntake 1\ntake 1\ncount 2\n",
+          "expected": "2\n502\nEMPTY\n501\nEMPTY\n1\n",
+          "explanation": "Shelf 1 gets 501 and 502, so count 1 is 2. The first take 1 gives 502, the book put there last. Shelf 3 was never used, so take 3 is EMPTY. The next take 1 gives 501, and then shelf 1 is empty, so the last take 1 is EMPTY. Shelf 2 still has 1 book."
+        },
+        {
+          "input": "2 5\nadd 2 1000000000000\nadd 2 999999999999\ntake 2\ncount 2\ncount 1\n",
+          "expected": "999999999999\n1\n0\n",
+          "explanation": "The barcodes are too big for a 32-bit int. take 2 gives 999999999999, the last book, and leaves 1 book on shelf 2. Shelf 1 was never used, so count 1 is 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\ncount 1\n", "note": "one query: count on an empty shelf" },
+        { "input": "1 1\ntake 1\n", "note": "one query: take on an empty shelf" },
+        { "input": "1 2\nadd 1 5\ntake 1\n", "note": "one book in, one book out" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [{ "input": "100000 3\nadd 100000 1000000000000\ncount 100000\ntake 100000\n", "note": "the last shelf and the largest barcode" }],
+      "gen": "gen",
+      "args": [[101, 100000, 30000, 1000000000000], [102, 1, 30000, 1000000000000], [103, 100000, 30000, 1000000000000, "spread"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1 5\ntake 1\ntake 1\nadd 1 5\ntake 1\ntake 1\n", "note": "EMPTY changes nothing, then the shelf works normally" },
+        { "input": "2 6\nadd 1 7\nadd 2 7\ncount 1\ncount 2\ntake 2\ntake 1\n", "note": "the same barcode on two shelves" },
+        {
+          "input": "3 7\nadd 2 1\nadd 2 2\nadd 2 3\ntake 2\nadd 2 4\ntake 2\ncount 2\n",
+          "note": "a take between two adds: the newest book always goes first"
+        },
+        { "input": "5 5\ncount 1\ncount 2\ncount 3\ncount 4\ncount 5\n", "note": "count on shelves that were never used" },
+        { "input": "2 4\nadd 1 1\nadd 1 1\ntake 1\ncount 1\n", "note": "the same barcode twice on one shelf" },
+        { "input": "4 6\nadd 4 9\nadd 1 8\ntake 4\ntake 4\ntake 1\ncount 4\n", "note": "the last shelf emptied, then counted" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 2, 10, 20],
+        [2, 3, 12, 9, "stacky"],
+        [3, 1, 8, 5],
+        [4, 4, 15, 100, "emptytakes"],
+        [5, 2, 20, 50],
+        [6, 5, 10, 1000000000000],
+        [7, 3, 14, 7, "stacky"],
+        [8, 2, 9, 3, "emptytakes"],
+        [9, 6, 16, 30, "spread"],
+        [10, 3, 18, 1000000000000, "stacky"]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 1000, 30000, 1000000000000], [202, 10, 30000, 1000000000000, "stacky"], [203, 100000, 30000, 1000000, "emptytakes"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 5, 30000, 1000000000000, "emptytakes"], [302, 3, 30000, 1000000000000, "stacky"], [303, 50000, 30000, 1000000000000]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3 4\ntake 1\ntake 2\ntake 3\ntake 1\n", "note": "every answer is EMPTY" },
+        { "input": "1 2\nadd 1 1000000000000\ntake 1\n", "note": "the largest barcode is printed" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "The shelves never share books. How many separate containers do you need, and can you make one fixed table of s rows with room for q books each?",
+    "Give every shelf its own growing list: a list of lists with s + 1 lists, so that shelf i is list i. Every query touches only the end of one list.",
+    "add: push x at the end. take: if the list is empty print EMPTY, else print the last book and pop it. count: print the size. Store the books as 64-bit numbers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Keep one log of (shelf, book) pairs; take searches the log from the end for the newest pair of that shelf and deletes it, count walks the whole log. Correct, but each query can walk the whole log."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s + q)",
+      "space": "O(s + q)",
+      "summary": "A list of lists: shelves[i] is the dynamic array of shelf i. add is push_back, take is back + pop_back after an empty check, count is size. Each query is O(1)."
+    }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "bookshelf-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, query by query: shelf 1 grows to 501, 502; take 1 prints 502 and then 501; take on shelf 3 and on the emptied shelf 1 prints EMPTY; the two counts print 2 and 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["shelves", "kind", "i", "x", "out"],
+        "steps": {
+          "add": {
+            "caption": "add {i} {x}: book {x} goes to the end of shelf {i}; the size of shelf {i} is now {len(shelves[i])}.",
+            "focus": { "layer": "shelf", "at": "len(shelves[i]) - 1" }
+          },
+          "take": {
+            "caption": "take {i}: the last book of shelf {i}, {out[len(out) - 1]}, is printed and removed; the size of shelf {i} is now {len(shelves[i])}.",
+            "focus": { "layer": "out", "at": "len(out) - 1" }
+          },
+          "empty": {
+            "caption": "take {i}: shelf {i} has no books, so EMPTY is printed and nothing changes.",
+            "focus": { "layer": "out", "at": "len(out) - 1" }
+          },
+          "count": {
+            "caption": "count {i}: the size of shelf {i} is {len(shelves[i])}, so {out[len(out) - 1]} is printed.",
+            "focus": { "layer": "out", "at": "len(out) - 1" }
+          }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "shelf", "layer": "array", "label": "shelf i (the shelf of this query)", "value": "shelves[i]" },
+          { "id": "vars", "layer": "vars", "names": ["kind", "i"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "s groups, each growing and shrinking at its end, with queries add / take last / count: which structure, which cost, and which three traps?",
+    "back": "A list of lists with s + 1 dynamic arrays (vector<vector<long long>>, ArrayList<ArrayList<Long>>). add = push_back, take = check empty, back, pop_back, count = size. O(1) per query, O(s + q) memory. Traps: one shared list, taking the first book, no empty check (crash)."
+  },
+  "related": ["merge-attendance", "people-per-hour", "seat-swap-requests", "apply-shelf-operations"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bookshelf queries",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me do integers `s` aur `q`: shelves ki ginti aur queries ki ginti.\n\nAgli `q` lines me se har ek ek query hai: `add i x`, `take i` ya `count i`.",
+      "output_format": "Har `take` query ke liye uthayi gayi kitaab ka barcode print karo, ya `EMPTY` agar shelf par koi kitaab nahi hai. Har `count` query ke liye shelf par kitaabon ki ginti print karo. Har line me ek jawab, queries ke kram me. `add` queries kuch print nahi karti.",
+      "constraints": "- `1 ≤ s ≤ 10^5`\n- `1 ≤ q ≤ 3·10^4`\n- `1 ≤ i ≤ s`\n- `1 ≤ x ≤ 10^12`\n- kam se kam ek `take` ya `count` query hoti hai",
+      "statement_rules": {
+        "no_answer": "Khaali shelf par take EMPTY print karta hai aur kuch nahi badalta.",
+        "output_when_empty": "Khaali shelf par count 0 print karta hai. Hamesha kam se kam ek take ya count query hoti hai, isliye output kabhi khaali nahi hota."
+      },
+      "hints": [
+        "Shelves kabhi kitaabein nahi baant-ti. Kitne alag containers chahiye, aur kya tum s rows ki ek fixed table bana sakte ho jisme har row me q kitaabon ki jagah ho?",
+        "Har shelf ko apni badhti list do: s + 1 lists wali lists ki list, taaki shelf i list i ho. Har query sirf ek list ka aakhri sira chhooti hai.",
+        "add: x ko aakhir me push karo. take: list khaali ho to EMPTY print karo, warna aakhri kitaab print karke pop karo. count: size print karo. Kitaabein 64-bit numbers me rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "(shelf, book) jodiyon ka ek log rakho; take us shelf ki sabse nayi jodi ke liye log ko aakhir se khojta hai aur mita deta hai, count poore log par chalta hai. Sahi hai, par har query poore log par chal sakti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Lists ki list: shelves[i] shelf i ka dynamic array hai. add push_back hai, take khaali check ke baad back + pop_back hai, count size hai. Har query O(1) hai."
+        }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shelf 1 ko 501 aur 502 milti hain, isliye count 1 2 hai. Pehla take 1 502 deta hai, jo sabse baad me rakhi gayi. Shelf 3 kabhi use nahi hui, isliye take 3 EMPTY hai. Agla take 1 501 deta hai, phir shelf 1 khaali hai, isliye aakhri take 1 EMPTY hai. Shelf 2 par ab bhi 1 kitaab hai."
+            },
+            {
+              "explanation": "Barcodes 32-bit int ke liye bahut bade hain. take 2 aakhri kitaab 999999999999 deta hai aur shelf 2 par 1 kitaab chhodta hai. Shelf 1 kabhi use nahi hui, isliye count 1 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "bookshelf-dry-run",
+          "alt": "Pehla sample, query-dar-query: shelf 1 badh kar 501, 502 banti hai; take 1 pehle 502 aur phir 501 print karta hai; shelf 3 par aur khaali hui shelf 1 par take EMPTY print karta hai; do counts 2 aur 1 print karte hain.",
+          "data": {
+            "steps": {
+              "add": { "caption": "add {i} {x}: kitaab {x} shelf {i} ke aakhir me jaati hai; shelf {i} ka size ab {len(shelves[i])} hai." },
+              "take": {
+                "caption": "take {i}: shelf {i} ki aakhri kitaab, {out[len(out) - 1]}, print hoti hai aur hat jaati hai; shelf {i} ka size ab {len(shelves[i])} hai."
+              },
+              "empty": { "caption": "take {i}: shelf {i} par koi kitaab nahi, isliye EMPTY print hota hai aur kuch nahi badalta." },
+              "count": { "caption": "count {i}: shelf {i} ka size {len(shelves[i])} hai, isliye {out[len(out) - 1]} print hota hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "s groups, har ek apne aakhir par badhta aur ghatta, queries add / aakhri take / count ke saath: kaunsa structure, kitni keemat, aur kaunse teen jaal?",
+        "back": "s + 1 dynamic arrays wali lists ki list (vector<vector<long long>>, ArrayList<ArrayList<Long>>). add = push_back, take = khaali check, back, pop_back, count = size. Har query O(1), memory O(s + q). Jaal: ek baanti hui list, pehli kitaab uthana, khaali check nahi (crash)."
+      }
+    }
+  }
+}

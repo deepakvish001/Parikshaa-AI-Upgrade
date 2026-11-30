@@ -1,0 +1,206 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "above-average-days",
+  "version": 1,
+  "title": "Above average days",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays"], "patterns": ["two-passes", "compare-without-division"], "extra": ["overflow", "integer-division"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own city walking challenge story, statement, tests, solutions and editorial; comparing values with an average is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 8 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of days.\n\nThe second line has `n` integers: the step count of each day, from day 1 to day `n`.",
+  "output_format": "Print one integer: the number of days whose step count is at or above the average of all `n` days.",
+  "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `0 ≤ steps ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 50000 },
+    { "name": "steps", "type": "int", "min": 0, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "ties": "A day exactly equal to the average counts. The average does not have to be a whole number; compare with the exact average, not a rounded one.",
+    "output_when_empty": "There is always at least one day, and the biggest day is never below the average, so the answer is always at least 1. When every day is equal, every day counts."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-integer-average.py" }, "expect": "WA", "why": "Takes the average with integer division (total // n), which drops the fraction, so a day just below a non-whole average is counted." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-total.java" }, "expect": "WA", "why": "Keeps the total and a[i] * n in int; with values up to 10^9 they pass 2^31 - 1 and wrap around, so the comparison is wrong." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5\n4000 9000 6000 3000 8000\n", "expected": "3\n", "explanation": "The total is 30000, so the average is 30000 / 5 = 6000. The days with 9000, 6000 and 8000 are at or above it. The day with exactly 6000 counts, because at the average is enough." },
+        { "input": "3\n7000 7001 7001\n", "expected": "2\n", "explanation": "The total is 21002 and the average is 21002 / 3, a bit more than 7000. The two days with 7001 are above it. The day with 7000 is just below: 7000 × 3 = 21000 is less than 21002." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "one day with zero steps" },
+        { "input": "2\n1 2\n", "note": "two days, average 1.5" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1000000000 1000000000 0\n", "note": "the total passes 2^31 - 1" }
+      ],
+      "gen": "gen",
+      "args": [[101, 50000, 0, 1000000000], [102, 50000, 999999999, 1000000000, "near"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n0 0 0 0\n", "note": "every day zero: all days are at the average" },
+        { "input": "4\n5 6 6 6\n", "note": "average 5.75, one day just below" },
+        { "input": "3\n10 10 11\n", "note": "average 10.33, two days just below" },
+        { "input": "5\n1000000000 0 0 0 0\n", "note": "one big day, the rest zero" },
+        { "input": "4\n2500 2500 2500 2500\n", "note": "all equal, whole average" },
+        { "input": "6\n10 20 30 40 50 60\n", "note": "average 35 falls between two days" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 0, 20], [2, 8, 0, 1000000000], [3, 3, 7000, 7001, "near"], [4, 10, 0, 9, "near"], [5, 7, 0, 1000000000, "spike"], [6, 12, 1000, 20000]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 50000, 0, 1000000000], [202, 50000, 0, 100], [203, 50000, 0, 1000000000, "spike"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 50000, 999999998, 1000000000, "near"], [302, 50000, 3, 4, "near"], [303, 2000, 2000000, 3000000]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 50000, 0, 1000000000, "equal"], [402, 50000, 0, 1000000000, "spike"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "You need every value twice: once to find the total, and once to compare each day with the average. So store the values in an array and use two loops.",
+    "The average total / n may not be a whole number, and integer division drops the fraction. Multiply both sides by n: a[i] >= total / n is the same as a[i] * n >= total.",
+    "The total can reach 5·10^13 and a[i] * n can reach 5·10^13 too, more than an int holds. Keep total in long long (C++) or long (Java), and cast a[i] before multiplying."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(n)", "summary": "Compute the exact average as a fraction or a decimal and compare every day with it. A fraction is exact but slow and not in every language; a double can round and give a wrong answer at the edge." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "Loop 1 adds the values into a 64-bit total. Loop 2 counts the days with a[i] * n >= total, which is the same test as a[i] >= average with no division and no rounding." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "above-average-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: loop 1 adds the five days and total grows to 30000, then loop 2 compares each day times 5 with 30000 and count grows to 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "i", "n", "total", "count"],
+        "steps": {
+          "add": { "caption": "Day {i + 1} adds {a[i]}, so total = {total}.", "focus": { "layer": "a", "at": "i" } },
+          "check": { "caption": "Day {i + 1}: {a[i]} × {n} = {a[i] * n}, compared with total {total}.", "focus": { "layer": "a", "at": "i" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (steps per day)", "value": "a", "pointers": [{ "name": "i", "at": "i", "tone": "pen" }] },
+          { "id": "vars", "layer": "vars", "names": ["n", "total", "count"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the values at or above the average of an array, exactly, with no floating point. What do you compare, and which two traps?",
+    "back": "Two loops: total (64-bit), then count a[i] * n >= total. O(n). Traps: integer division total / n drops the fraction (7000 7001 7001), and an int total or int product overflows with values up to 10^9."
+  },
+  "related": ["running-totals", "rising-days", "gap-from-first"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Average se upar ke din",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: dinon ki ginti.\n\nDoosri line me `n` integers: har din ke steps, din 1 se din `n` tak.",
+      "output_format": "Ek integer print karo: un dinon ki ginti jinke steps saare `n` dinon ke average ke barabar ya usse upar hain.",
+      "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `0 ≤ steps ≤ 10^9`",
+      "statement_rules": {
+        "ties": "Jo din theek average ke barabar hai wo bhi gina jaata hai. Average poora number hona zaroori nahi; asli average se tulna karo, round kiye hue se nahi.",
+        "output_when_empty": "Kam se kam ek din hamesha hota hai, aur sabse bada din kabhi average se neeche nahi hota, isliye jawab hamesha kam se kam 1 hai. Jab har din barabar ho, to har din gina jaata hai."
+      },
+      "hints": [
+        "Tumhe har value do baar chahiye: ek baar total nikaalne ke liye, aur ek baar har din ko average se milaane ke liye. Isliye values array me rakho aur do loops chalao.",
+        "Average total / n poora number na ho, aur integer division fraction gira deta hai. Dono taraf n se guna karo: a[i] >= total / n wahi hai jo a[i] * n >= total.",
+        "Total 5·10^13 tak pahunch sakta hai aur a[i] * n bhi 5·10^13 tak, jo int me nahi aata. total ko long long (C++) ya long (Java) me rakho, aur guna karne se pehle a[i] ko cast karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Asli average fraction ya decimal ki tarah nikaalo aur har din ko usse milao. Fraction sahi hai par dheema aur har bhasha me nahi; double round ho sakta hai aur kinare par galat jawab de sakta hai." },
+        { "name": "optimal", "summary": "Loop 1 values ko 64-bit total me jodta hai. Loop 2 un dinon ko ginta hai jahan a[i] * n >= total, jo a[i] >= average wala hi test hai, bina division aur bina rounding ke." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Total 30000 hai, isliye average 30000 / 5 = 6000 hai. 9000, 6000 aur 8000 wale din uske barabar ya upar hain. Theek 6000 wala din gina jaata hai, kyunki average par hona kaafi hai." },
+            { "explanation": "Total 21002 hai aur average 21002 / 3, 7000 se thoda zyada. 7001 wale do din usse upar hain. 7000 wala din thoda neeche hai: 7000 × 3 = 21000, jo 21002 se kam hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "above-average-dry-run",
+          "alt": "Pehla sample: loop 1 paanch din jodta hai aur total 30000 tak badhta hai, phir loop 2 har din ko 5 se guna karke 30000 se milaata hai aur count 3 tak badhta hai.",
+          "data": {
+            "steps": {
+              "add": { "caption": "Din {i + 1} {a[i]} jodta hai, to total = {total}." },
+              "check": { "caption": "Din {i + 1}: {a[i]} × {n} = {a[i] * n}, total {total} se milaaya." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Array me average ke barabar ya upar wali values gino, bilkul sahi, bina floating point ke. Kya milaate ho, aur kaunse do jaal?",
+        "back": "Do loops: total (64-bit), phir a[i] * n >= total gino. O(n). Jaal: integer division total / n fraction gira deta hai (7000 7001 7001), aur int total ya int guna 10^9 tak ki values par overflow hota hai."
+      }
+    }
+  }
+}

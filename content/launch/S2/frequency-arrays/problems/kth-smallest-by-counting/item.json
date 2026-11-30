@@ -1,0 +1,215 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "kth-smallest-by-counting",
+  "version": 1,
+  "title": "K-th lightest parcel",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["arrays", "counting"], "patterns": ["count-array", "running-total", "walk-the-counts"], "extra": ["repeats", "off-by-one", "many-queries"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own courier story, statement, tests, solutions and editorial; finding the k-th value by walking a count array is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 91 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has two integers `n` and `q`: the number of parcels and the number of questions.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the weight of each parcel in grams.\n\nThe third line has `q` integers `k_1 k_2 ... k_q`: the questions.",
+  "output_format": "Print `q` lines. Line `j` has one integer: the weight of the `k_j`-th lightest parcel, counting parcels of equal weight one by one.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 50`\n- `0 ≤ a_i ≤ 10^6`\n- `1 ≤ k_j ≤ n`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "q", "type": "int", "min": 1, "max": 50 },
+    { "name": "a_i", "type": "int", "min": 0, "max": 1000000 },
+    { "name": "k_j", "type": "int", "min": 1, "max": 100000 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every question has an answer, because 1 ≤ k ≤ n.",
+    "ties": "Parcels of equal weight are counted one by one: in 0 0 5, the 1st and the 2nd lightest both weigh 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-counts-distinct.py" }, "expect": "WA", "why": "Adds 1 for every full box instead of cnt[v], so it finds the k-th different weight and ignores repeats." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-strict-greater.java" }, "expect": "WA", "why": "Stops when the running total is > k instead of >= k, so when the k-th parcel is the last of its weight it answers the (k + 1)-th." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-run-not-reset.cpp" }, "expect": "WA", "why": "Makes the running total once and never sets it back to 0, so every question after the first stops too early." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "q", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "7 3\n4 1 4 0 9 4 1\n3 6 1\n", "expected": "1\n4\n0\n", "explanation": "From lightest to heaviest the parcels are 0 1 1 4 4 4 9. The 3rd is 1, the 6th is 4 and the 1st is 0. The two parcels of 1 gram are counted one by one." },
+        { "input": "5 2\n1000000 0 1000000 1000000 0\n2 3\n", "expected": "0\n1000000\n", "explanation": "From lightest to heaviest: 0 0 1000000 1000000 1000000. The 2nd is the last parcel of 0 grams, and the 3rd is the first parcel of 1000000 grams." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n0\n1\n", "note": "one parcel of 0 grams: box 0 is a real box" },
+        { "input": "1 1\n1000000\n1\n", "note": "one parcel of the biggest weight: the walk must reach the last box" },
+        { "input": "2 2\n5 5\n1 2\n", "note": "two equal parcels: counting distinct weights has no 2nd one" },
+        { "input": "2 2\n3 1\n1 2\n", "note": "two different parcels, given heavier first" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3 3\n0 1000000 0\n1 2 3\n", "note": "smallest and biggest weights, every place asked" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 50, 0, 1000000], [102, 100000, 50, 1000000, 1000000, "same"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5 5\n7 7 7 7 7\n1 2 3 4 5\n", "note": "one weight: every answer is 7" },
+        { "input": "5 5\n4 3 2 1 0\n1 2 3 4 5\n", "note": "all different, k = n: > k never stops" },
+        { "input": "6 3\n2 2 2 9 9 9\n3 4 6\n", "note": "k = 3 is the last 2, k = 4 the first 9" },
+        { "input": "4 1\n1000000 999999 1000000 999999\n4\n", "note": "k = n with the biggest weight" },
+        { "input": "6 2\n0 0 0 0 0 1\n5 6\n", "note": "the 5th is still 0" },
+        { "input": "3 3\n10 20 30\n3 3 3\n", "note": "the same question three times: the total must start again at 0" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 6, 3, 0, 9], [2, 10, 5, 0, 5, "dup"], [3, 12, 6, 0, 20, "edgek"], [4, 8, 8, 0, 1000000, "distinct"], [5, 15, 10, 0, 3, "edgek"], [6, 5, 5, 7, 7, "same"], [7, 20, 10, 0, 1000000], [8, 9, 9, 0, 2, "dup"], [9, 14, 7, 999990, 1000000, "edgek"], [10, 11, 11, 0, 10, "distinct"], [11, 30, 20, 0, 6, "edgek"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 50, 0, 1000000], [202, 100000, 50, 0, 100, "dup"], [203, 100000, 50, 0, 1000000, "distinct"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, 50, 0, 1000000, "edgek"], [302, 100000, 50, 0, 1000, "dup"], [303, 100000, 50, 900000, 1000000, "edgek"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2 2\n1000000 1000000\n2 1\n", "note": "the biggest answer, twice" }
+      ],
+      "gen": "gen",
+      "args": [[401, 1000, 50, 999000, 1000000, "edgek"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "If the parcels stood in a line from lightest to heaviest, the k-th one is the answer. Weights go up to 10^6, so you can count each weight in an array instead of building that line.",
+    "Walk the boxes from 0 upward and keep a running total of how many parcels you have passed. A box with cnt[v] = 3 means 3 parcels of weight v, not 1.",
+    "The answer is the first v where the running total becomes >= k (not > k). Set the total back to 0 at the start of every question."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(q · n · k)", "space": "O(n)", "summary": "For each question, copy the weights and cross out the lightest one k times; the last one crossed out is the answer. Correct, but each crossing-out walks the whole list." },
+    { "name": "optimal", "time": "O(n + q · top)", "space": "O(top)", "summary": "Count the weights in an array of top + 1 boxes once. For each question, walk the boxes from 0, add cnt[v] to a running total, and stop at the first v where the total reaches k. At most 50 walks of about 10^6 boxes." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "kth-walk-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: the count array has boxes 0, 1, 4 and 9 full with 1, 2, 3 and 1. For k = 3 the running total goes 1, 3 and stops at weight 1. For k = 6 it goes 1, 3, 6 and stops at 4. For k = 1 it stops at once at 0.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "cnt", "k", "v", "run", "answers"],
+        "steps": {
+          "add": { "caption": "Box {v} holds {cnt[v]}, so the running total is {run}. We want parcel number {k}.", "focus": { "layer": "cnt", "at": "v" } },
+          "found": { "caption": "{run} is at least {k}, so parcel number {k} weighs {v}. Answers so far: {join(answers)}.", "focus": { "layer": "cnt", "at": "v" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (weights)", "value": "a" },
+          { "id": "cnt", "layer": "array", "label": "cnt (box v = parcels of weight v)", "value": "cnt", "pointers": [{ "name": "v", "at": "v", "tone": "pen" }] },
+          { "id": "vars", "layer": "vars", "names": ["k", "v", "run", "answers"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Values 0 to 10^6, up to 50 questions: what is the k-th smallest value, counting repeats? Which array, which walk, which stop rule, and which three traps?",
+    "back": "cnt of size top + 1 once. Per question: run = 0, walk v = 0..top, run += cnt[v], stop at the first v with run >= k. O(n + q · top). Traps: adding 1 instead of cnt[v] (ignores repeats), > k instead of >= k (gives the (k + 1)-th), and not setting run back to 0 for each question."
+  },
+  "related": ["values-seen-k-times", "how-many-unique", "most-common-mark"],
+  "translations": {
+    "hi-Latn": {
+      "title": "K-th sabse halka parcel",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me do integers `n` aur `q`: kitne parcels hain aur kitne sawaal.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: har parcel ka wazan grams me.\n\nTeesri line me `q` integers `k_1 k_2 ... k_q`: sawaal.",
+      "output_format": "`q` lines print karo. Line `j` me ek integer: `k_j`-th sabse halke parcel ka wazan, barabar wazan wale parcels ko ek-ek karke ginte hue.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 50`\n- `0 ≤ a_i ≤ 10^6`\n- `1 ≤ k_j ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Har sawaal ka jawab hota hai, kyunki 1 ≤ k ≤ n.",
+        "ties": "Barabar wazan wale parcels ek-ek karke gine jaate hain: 0 0 5 me 1st aur 2nd sabse halke dono ka wazan 0 hai."
+      },
+      "hints": [
+        "Agar parcels sabse halke se sabse bhaari tak line me khade hon, to k-th wala jawab hai. Wazan 10^6 tak jaate hain, to wo line banane ki jagah har wazan ko ek array me gin sakte ho.",
+        "Boxes ko 0 se upar chalo aur ek running total rakho ki kitne parcels paar kar liye. cnt[v] = 3 wale box ka matlab wazan v ke 3 parcels, 1 nahi.",
+        "Jawab wo pehla v hai jahan running total >= k ho jaata hai (> k nahi). Har sawaal ki shuruaat me total ko wapas 0 karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har sawaal ke liye wazan copy karo aur sabse halke ko k baar kaato; aakhri kaata hua jawab hai. Sahi hai, par har kaatna poori list chalta hai." },
+        { "name": "optimal", "summary": "Wazan ek baar top + 1 boxes ke array me gino. Har sawaal ke liye boxes ko 0 se chalo, cnt[v] ko running total me jodo, aur us pehle v par ruko jahan total k tak pahunche. Zyada se zyada 50 walks, har ek lagbhag 10^6 boxes ka." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Sabse halke se sabse bhaari tak parcels 0 1 1 4 4 4 9 hain. 3rd 1 hai, 6th 4 hai aur 1st 0 hai. 1 gram ke dono parcels ek-ek karke gine jaate hain." },
+            { "explanation": "Sabse halke se sabse bhaari tak: 0 0 1000000 1000000 1000000. 2nd 0 grams ka aakhri parcel hai, aur 3rd 1000000 grams ka pehla parcel." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "kth-walk-dry-run",
+          "alt": "Pehla sample: count array me boxes 0, 1, 4 aur 9 bhare hain, 1, 2, 3 aur 1 se. k = 3 ke liye running total 1, 3 jaata hai aur wazan 1 par rukta hai. k = 6 ke liye 1, 3, 6 jaata hai aur 4 par rukta hai. k = 1 ke liye turant 0 par rukta hai.",
+          "data": {
+            "steps": {
+              "add": { "caption": "Box {v} me {cnt[v]} hai, to running total {run} hai. Hume parcel number {k} chahiye." },
+              "found": { "caption": "{run} kam se kam {k} hai, to parcel number {k} ka wazan {v} hai. Ab tak jawab: {join(answers)}." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Values 0 se 10^6, zyada se zyada 50 sawaal: repeats ginte hue k-th sabse chhoti value kya hai? Kaunsa array, kaunsa walk, rukne ka kaunsa niyam, aur kaunse teen jaal?",
+        "back": "top + 1 size ka cnt ek baar. Har sawaal: run = 0, v = 0..top walk, run += cnt[v], pehle v par ruko jahan run >= k. O(n + q · top). Jaal: cnt[v] ki jagah 1 jodna (repeats bhoolna), >= k ki jagah > k ((k + 1)-th deta hai), aur har sawaal ke liye run ko 0 na karna."
+      }
+    }
+  }
+}

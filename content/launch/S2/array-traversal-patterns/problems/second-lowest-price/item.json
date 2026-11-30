@@ -1,0 +1,218 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "second-lowest-price",
+  "version": 1,
+  "title": "Second lowest price",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["arrays"], "patterns": ["two-variables-one-walk", "linear-scan", "running-minimum"], "extra": ["distinct-values", "sentinel", "no-answer", "ties"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own cycle shopping story, statement, tests, solutions and editorial; finding the second smallest distinct value is a classic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 53 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of shops.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the price of the cycle at each shop, in rupees.",
+  "output_format": "Print one line: the second lowest distinct price, or the word `NONE` if every shop has the same price.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ a_i ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": 1, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "ties": "Prices are compared as values, not as shops. If the lowest price appears at several shops, it is still only the lowest price; the answer is the lowest price that is strictly higher than it.",
+    "no_answer": "If every shop has the same price (this includes n = 1), there is no second lowest distinct price: print NONE.",
+    "output_when_empty": "The output is always one line: a price from the input, or NONE."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-second-starts-at-zero.cpp" }, "expect": "WA", "why": "Starts second at 0; every price is at least 1, so x < second is never true, second changes only when a new lowest price arrives, and when the first price is the lowest it prints 0." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-repeat-counts.java" }, "expect": "WA", "why": "Uses x <= first, so a repeat of the lowest price moves the lowest price itself into second place; 42 42 42 prints 42 instead of NONE." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-only-new-first.py" }, "expect": "WA", "why": "Updates second only when a new lowest price arrives, so a price that lands between first and second (300 between 275 and 320) is missed." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "9\n450 320 999 320 275 610 300 275 280\n", "expected": "280\n", "explanation": "The lowest price is 275 (at two shops). The prices above 275 are 450, 320, 999, 610, 300 and 280, and the lowest of them is 280." },
+        { "input": "3\n42 42 42\n", "expected": "NONE\n", "explanation": "Every shop asks 42. 42 is the lowest price and no price is strictly higher, so there is no second lowest distinct price." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5\n", "note": "one shop: NONE" },
+        { "input": "2\n5 3\n", "note": "two shops, lower price second" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n1 1000000000\n", "note": "the extreme prices: the answer is 10^9" },
+        { "input": "3\n1000000000 1000000000 1000000000\n", "note": "every price is the biggest one: NONE" }
+      ],
+      "gen": "gen",
+      "args": [[101, 70000, 1, 1000000000], [102, 100000, 1, 2]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n9 8 7 6 5\n", "note": "every price is a new lowest" },
+        { "input": "5\n5 6 7 8 9\n", "note": "the first price is the lowest; the answer comes right after it" },
+        { "input": "4\n3 3 3 4\n", "note": "the lowest price repeats, the answer is last" },
+        { "input": "4\n4 3 3 3\n", "note": "the answer is first, the lowest price repeats after it" },
+        { "input": "5\n50 40 45 41 60\n", "note": "two prices land between first and second" },
+        { "input": "2\n7 7\n", "note": "two equal prices: NONE" },
+        { "input": "6\n10 2 2 2 2 10\n", "note": "the answer appears twice, at both ends" },
+        { "input": "3\n1 1 2\n", "note": "the smallest possible prices" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 1, 10], [2, 8, 1, 5], [3, 6, 1, 3, "dupmin"], [4, 10, 1, 1000000000], [5, 7, 1, 100, "minfirst"], [6, 9, 20, 30, "desc"], [7, 4, 6, 6, "same"], [8, 10, 1, 4, "minfirst"], [9, 7, 100, 200, "dupmin"], [10, 6, 1, 2], [11, 9, 1, 1000, "random"], [12, 1, 1, 1000000000]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 70000, 1, 1000000000], [202, 100000, 1, 1000, "dupmin"], [203, 70000, 1, 1000000000, "desc"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 70000, 1, 1000000000, "minfirst"], [302, 100000, 1, 100, "dupmin"], [303, 100000, 777, 777, "same"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n999999999 1000000000\n", "note": "the biggest possible answer" },
+        { "input": "4\n1 1 1 1\n", "note": "NONE with the smallest price" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Keep two variables during one walk: first, the lowest price so far, and second, the lowest price strictly above first. What should they start at, so that any real price beats them?",
+    "When x < first, a new lowest price has arrived: the old first is not thrown away, it moves down to second. When x == first, nothing changes, because a repeat is not a new price.",
+    "There is a third case: first < x < second. Then x becomes second. At the end, if second still holds its starting value, every price was the same: return -1 and print NONE."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(1) extra", "summary": "Two walks: the first finds the lowest price, the second finds the lowest price strictly above it (or none). Correct and simple, but it reads the array twice." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1) extra", "summary": "One walk with first and second, both starting at LLONG_MAX: if x < first, second = first and first = x; else if first < x < second, second = x. If second never moved, print NONE." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "second-lowest-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one step per change: first and second become 450 and nothing, then 320 and 450, then 275 and 320; then 300 and 280 each land between first and second; the walk ends with first 275 and second 280.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "i", "x", "first", "second"],
+        "steps": {
+          "new-first": { "caption": "a[{i}] = {x} is below the lowest price so far. The old first moves down: second = {second}, and first = {first}.", "focus": { "layer": "a", "at": "i" } },
+          "new-second": { "caption": "a[{i}] = {x} is above first = {first} but below the old second, so second = {second}.", "focus": { "layer": "a", "at": "i" } },
+          "none": { "caption": "second never moved from its starting value, so every price is {first}: we return -1.", "focus": { "layer": "vars", "at": "'second'" } },
+          "answer": { "caption": "The walk is over with first = {first} and second = {second}. We return {second}.", "focus": { "layer": "vars", "at": "'second'" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (cycle prices)", "value": "a", "pointers": [{ "name": "i", "at": "i", "tone": "pen" }] },
+          { "id": "vars", "layer": "vars", "names": ["i", "x", "first", "second"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Second lowest DISTINCT value in one walk: the two variables, their start, the three cases, and how you know there is no answer?",
+    "back": "first = second = LLONG_MAX. If x < first: second = first, first = x. Else if x > first && x < second: second = x. Else (x == first or too big): nothing. If second is still LLONG_MAX at the end, there is none. Traps: second = 0, x <= first, and forgetting the middle case. O(n), O(1)."
+  },
+  "related": ["second-highest-score", "coldest-and-hottest", "top-two-sum"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Doosri sabse kam keemat",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: dukaanon ki ginti.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: har dukaan par cycle ki keemat, rupayon me.",
+      "output_format": "Ek line print karo: doosri sabse kam distinct keemat, ya shabd `NONE` agar har dukaan ki keemat ek jaisi hai.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ a_i ≤ 10^9`",
+      "statement_rules": {
+        "ties": "Keematein values ki tarah compare hoti hain, dukaanon ki tarah nahi. Agar sabse kam keemat kai dukaanon par ho, to bhi wo sirf sabse kam keemat hai; jawab wo sabse kam keemat hai jo usse strictly zyada ho.",
+        "no_answer": "Agar har dukaan ki keemat ek jaisi hai (isme n = 1 bhi aata hai), to koi doosri sabse kam distinct keemat nahi hai: NONE print karo.",
+        "output_when_empty": "Output hamesha ek line hota hai: input ki koi keemat, ya NONE."
+      },
+      "hints": [
+        "Ek walk me do variables rakho: first, ab tak ki sabse kam keemat, aur second, first se strictly upar wali sabse kam keemat. Ye kis value se shuru hon, taaki koi bhi asli keemat inhe hara de?",
+        "Jab x < first ho, ek nayi sabse kam keemat aayi hai: purana first phenka nahi jaata, wo neeche second par aa jaata hai. Jab x == first ho, kuch nahi badalta, kyunki dohrayi hui keemat nayi keemat nahi hai.",
+        "Ek teesra case bhi hai: first < x < second. Tab x second ban jaata hai. Ant me, agar second abhi bhi apni shuruaati value par hai, to har keemat ek jaisi thi: -1 return karo aur NONE print karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Do walks: pehla sabse kam keemat dhoondhta hai, doosra usse strictly upar wali sabse kam keemat (ya koi nahi). Sahi aur seedha hai, par array do baar padhta hai." },
+        { "name": "optimal", "summary": "first aur second ke saath ek walk, dono LLONG_MAX se shuru: agar x < first, to second = first aur first = x; warna agar first < x < second, to second = x. Agar second kabhi nahi hila, to NONE print karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Sabse kam keemat 275 hai (do dukaanon par). 275 se upar ki keematein 450, 320, 999, 610, 300 aur 280 hain, aur unme sabse kam 280 hai." },
+            { "explanation": "Har dukaan 42 maangti hai. 42 sabse kam keemat hai aur koi keemat usse strictly zyada nahi, isliye koi doosri sabse kam distinct keemat nahi hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "second-lowest-dry-run",
+          "alt": "Pehla sample, har badlaav ka ek kadam: first aur second pehle 450 aur kuch nahi bante, phir 320 aur 450, phir 275 aur 320; phir 300 aur 280 dono first aur second ke beech aate hain; walk first 275 aur second 280 par khatam hota hai.",
+          "data": {
+            "steps": {
+              "new-first": { "caption": "a[{i}] = {x} ab tak ki sabse kam keemat se neeche hai. Purana first neeche jaata hai: second = {second}, aur first = {first}." },
+              "new-second": { "caption": "a[{i}] = {x} first = {first} se upar hai par purane second se neeche, isliye second = {second}." },
+              "none": { "caption": "second apni shuruaati value se kabhi nahi hila, to har keemat {first} hai: hum -1 return karte hain." },
+              "answer": { "caption": "Walk khatam, first = {first} aur second = {second}. Hum {second} return karte hain." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek walk me doosri sabse kam DISTINCT value: do variables, unki shuruaat, teen cases, aur kaise pata chale ki jawab nahi hai?",
+        "back": "first = second = LLONG_MAX. Agar x < first: second = first, first = x. Warna agar x > first && x < second: second = x. Warna (x == first ya bahut bada): kuch nahi. Agar ant me second abhi bhi LLONG_MAX hai, to jawab nahi hai. Jaal: second = 0, x <= first, aur beech wala case bhoolna. O(n), O(1)."
+      }
+    }
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "monsoon-rain-days",
+  "version": 1,
+  "title": "Monsoon rain days",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "array-traversal"], "patterns": ["running-streak", "max-with-index"], "extra": ["multiple-test-cases", "ties", "end-of-array"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own monsoon story, statement, tests, solutions and editorial; tracking the longest run in a list is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "A first taste of recursion, and the foundations revised", "position": 36 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of seasons.\n\nEach season has two lines. The first has one integer `n`: the number of days. The second has `n` integers separated by single spaces: the rainfall of day 1, day 2 and so on, in millimetres.",
+  "output_format": "Print `t` lines. Line `k` has two integers separated by one space: the length of the longest rainy streak of season `k` and the day it starts on, or `0 0` if no day of that season has rain.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n`, and the sum of `n` over all seasons is at most `2·10^5`\n- `0 ≤ rainfall ≤ 500`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "n", "type": "int", "min": 1, "max": 200000, "note": "the sum of n over all seasons is at most 2·10^5" },
+    { "name": "rainfall", "type": "int", "min": 0, "max": 500 }
+  ],
+  "statement_rules": {
+    "ties": "If two or more streaks share the longest length, print the start day of the first one.",
+    "no_answer": "If no day of a season has rain above 0, print 0 0 for that season.",
+    "output_when_empty": "Every season has at least one day, so every season prints a line with two numbers."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-no-end-check.py" }, "expect": "WA", "why": "Compares the streak with the best only when a dry day ends it, so a streak that runs to the last day is never counted." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-start-never-moves.cpp" }, "expect": "WA", "why": "Resets the streak length on a dry day but sets the start only on the first rainy day, so a later longest streak gets the wrong start day." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-last-on-tie.java" }, "expect": "WA", "why": "Uses >= against the best, so when two streaks tie the later one wins instead of the first." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "n", "wet", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "2\n8\n0 12 5 0 3 7 9 0\n5\n4 4 0 6 6\n", "expected": "3 5\n2 1\n", "explanation": "Season 1 has rainy runs on days 2 to 3 and days 5 to 7; the second is longer, 3 days from day 5. Season 2 has two runs of 2 days; the first starts on day 1, so it wins the tie." },
+        { "input": "3\n4\n0 0 0 0\n6\n5 0 8 8 8 1\n1\n7\n", "expected": "0 0\n4 3\n1 1\n", "explanation": "Season 1 is all dry, so 0 0. In season 2 the longest run is days 3 to 6, and it lasts until the last day. Season 3 has one rainy day." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n0\n", "note": "one dry day" },
+        { "input": "1\n1\n500\n", "note": "one rainy day with the most rain" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5\n500 1 500 1 500\n", "note": "every day rains, smallest and largest values" }
+      ],
+      "gen": "gen",
+      "args": [[101, 1, 200000, 100], [102, 10000, 20, 60, "vary"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n6\n0 0 3 0 4 4\n", "note": "the longest streak is at the very end" },
+        { "input": "1\n7\n9 9 0 0 0 9 9\n", "note": "a tie between the first and the last streak" },
+        { "input": "1\n6\n2 0 3 3 0 1\n", "note": "a later streak is longer than the first" },
+        { "input": "2\n3\n0 0 0\n3\n1 1 1\n", "note": "all dry, then all rainy" },
+        { "input": "1\n9\n1 0 1 0 1 0 1 0 1\n", "note": "five one-day streaks, the first wins" },
+        { "input": "1\n5\n0 0 0 0 8\n", "note": "the only rain is on the last day" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 10, 60], [2, 2, 12, 60, "tie"], [3, 3, 12, 50, "endrun"], [4, 4, 8, 50, "vary"], [5, 2, 15, 80], [6, 3, 9, 30, "bigrain"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 1, 200000, 70], [202, 100, 2000, 85, "endrun"], [203, 2000, 100, 60, "vary"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 500, 200, 75, "tie"], [302, 1000, 50, 80, "endrun"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n2\n0 0\n2\n0 0\n2\n0 0\n", "note": "every line is 0 0" }
+      ],
+      "gen": "gen",
+      "args": [[401, 1, 3000, 100, "bigrain"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Walk the days once. What do you need to remember about the rainy streak you are in right now?",
+    "Keep cur_len and cur_start for the streak you are in, and best_len and best_start for the longest one so far. A new streak starts when it rains and cur_len is 0.",
+    "Compare cur_len with best_len on every rainy day, with strict >, not only when a dry day comes: then the streak that runs to the last day is checked too, and the first streak wins a tie."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2) per season", "space": "O(n)", "summary": "Try every start day, walk forward while it rains, and keep the longest run with strict >. Correct, but a season of all rain makes every start walk to the end." },
+    { "name": "optimal", "time": "O(n) per season", "space": "O(n)", "summary": "One walk with the current streak (length and start) and the best streak. On rain, start a streak if cur_len is 0, grow it, and copy it into the best at once when it is strictly longer; on a dry day, set cur_len to 0." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "monsoon-rain-days-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: in season 1 the best streak grows to 1 and 2 from day 2, then a new streak from day 5 reaches 3 and takes over, so 3 5 is printed; in season 2 the first streak reaches 2 and the tie later does not replace it, so 2 1 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["rain", "i", "cur_len", "cur_start", "best_len", "best_start", "line", "out"],
+        "steps": {
+          "best": { "caption": "Day {i + 1} rains and the streak from day {cur_start} is now {cur_len} long, longer than before, so now best_len = {best_len} and best_start = {best_start}.", "focus": { "layer": "vars", "at": "'best_len'" } },
+          "print": { "caption": "This season is done, and the line {line} is printed.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "rain", "layer": "array", "label": "rainfall of this season", "value": "rain", "pointers": [{ "name": "i", "at": "i", "tone": "pen", "steps": ["best"] }] },
+          { "id": "vars", "layer": "vars", "names": ["cur_len", "cur_start", "best_len", "best_start", "line"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A list of daily rainfall: the longest run of days with rain above 0, and its 1-based start, the first on a tie. Which pattern, and which three traps?",
+    "back": "One walk with cur_len, cur_start and best_len, best_start; start a streak when it rains and cur_len is 0, and update the best inside the rainy branch with strict >. O(n). Traps: missing the streak at the end, not moving the start, and >= on ties."
+  },
+  "related": ["ration-card-queue", "class-photo-rows", "temple-bell-pattern"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Monsoon ke baarish wale din",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: seasons ki ginti.\n\nHar season ki do lines hain. Pehli me ek integer `n`: dinon ki ginti. Doosri me `n` integers, single spaces ke saath: din 1, din 2 aur aage ki baarish, millimetre me.",
+      "output_format": "`t` lines print karo. Line `k` me do integers ek space ke saath: season `k` ki sabse lambi baarish wali ladi ki lambai aur uska shuru ka din, ya `0 0` agar us season ke kisi din baarish nahi hui.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n`, aur saare seasons ke `n` ka jod zyada se zyada `2·10^5` hai\n- `0 ≤ rainfall ≤ 500`",
+      "statement_rules": {
+        "ties": "Agar do ya zyada ladiyon ki lambai sabse zyada aur barabar ho, to pehli ladi ka shuru ka din print karo.",
+        "no_answer": "Agar season ke kisi din 0 se zyada baarish nahi hui, to us season ke liye 0 0 print karo.",
+        "output_when_empty": "Har season me kam se kam ek din hota hai, isliye har season do numbers wali ek line print karta hai."
+      },
+      "hints": [
+        "Dinon par ek baar chalo. Jis baarish wali ladi me tum abhi ho, uske baare me kya yaad rakhna hai?",
+        "Abhi wali ladi ke liye cur_len aur cur_start rakho, aur ab tak ki sabse lambi ke liye best_len aur best_start. Nayi ladi tab shuru hoti hai jab baarish ho aur cur_len 0 ho.",
+        "cur_len ko best_len se har baarish wale din par strict > se milao, sirf sookha din aane par nahi: tab aakhri din tak chalne wali ladi bhi jaanchi jaati hai, aur tie par pehli ladi jeetti hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har din ko shuru maan kar dekho, jab tak baarish ho aage chalo, aur strict > ke saath sabse lambi ladi rakho. Sahi hai, par har din baarish wale season me har shuru aakhir tak chalta hai." },
+        { "name": "optimal", "summary": "Abhi wali ladi (lambai aur shuru) aur sabse achhi ladi ke saath ek walk. Baarish par, agar cur_len 0 hai to ladi shuru karo, use badhao, aur strict lambi hote hi best me copy karo; sookhe din par cur_len ko 0 karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Season 1 me baarish ki ladiyan din 2 se 3 aur din 5 se 7 hain; doosri lambi hai, din 5 se 3 din. Season 2 me 2 din ki do ladiyan hain; pehli din 1 par shuru hoti hai, isliye tie wahi jeetti hai." },
+            { "explanation": "Season 1 poora sookha hai, to 0 0. Season 2 me sabse lambi ladi din 3 se 6 hai, aur wo aakhri din tak chalti hai. Season 3 me baarish wala ek din hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "monsoon-rain-days-dry-run",
+          "alt": "Pehla sample: season 1 me best ladi din 2 se 1 aur 2 tak badhti hai, phir din 5 se nayi ladi 3 tak pahunch kar aage nikal jaati hai, to 3 5 print hota hai; season 2 me pehli ladi 2 tak pahunchti hai aur baad ka tie use nahi badalta, to 2 1 print hota hai.",
+          "data": {
+            "steps": {
+              "best": { "caption": "Din {i + 1} par baarish hai aur din {cur_start} se ladi ab {cur_len} lambi hai, pehle se lambi, to ab best_len = {best_len} aur best_start = {best_start}." },
+              "print": { "caption": "Ye season poora hua, aur line {line} print hui." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Rozana baarish ki list: 0 se zyada baarish wale dinon ki sabse lambi ladi, aur uska 1-based shuru, tie par pehli. Kaunsa pattern, aur kaunse teen jaal?",
+        "back": "cur_len, cur_start aur best_len, best_start ke saath ek walk; baarish ho aur cur_len 0 ho to ladi shuru karo, aur best ko baarish wali branch ke andar strict > se update karo. O(n). Jaal: aakhir wali ladi chhootna, shuru ka din na badalna, aur tie par >=."
+      }
+    }
+  }
+}

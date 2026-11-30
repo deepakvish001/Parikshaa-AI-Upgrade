@@ -1,0 +1,213 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "almost-palindrome-pairs",
+  "version": 1,
+  "title": "Fewest changes to a palindrome",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["strings"], "patterns": ["two-pointers", "mirror-pairs", "greedy-smallest"], "extra": ["smallest-in-dictionary-order", "count-and-build"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own shop signboard story, statement, tests, solutions and editorial; fixing mirror pairs to make a palindrome is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Strings and characters", "position": 48 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of words.\n\nEach of the next `t` lines has one word of small English letters.",
+  "output_format": "Print `t` lines. Line `k` has the smallest number of single-letter changes that turn word `k` into a palindrome, one space, and the smallest palindrome in dictionary order that those changes can give.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- every word has at least 1 letter, all from `a` to `z`\n- all words together have at most `5·10^5` letters",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "word length", "type": "int", "min": 1, "max": 500000 },
+    { "name": "sum of word lengths", "type": "int", "min": 1, "max": 500000 }
+  ],
+  "statement_rules": {
+    "multiple_answers": "With the fewest changes there can be several palindromes, like aa and bb from ab; print the one that comes first in dictionary order.",
+    "case": "A change replaces one letter by another letter; letters are never added, removed or moved, and the middle letter of a word of odd length never needs a change.",
+    "output_when_empty": "A word that is already a palindrome needs 0 changes: print 0 and the word itself."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-counts-twice.cpp" }, "expect": "WA", "why": "Compares w[i] with w[n - 1 - i] for every i from 0 to n - 1, so each differing pair is counted twice, once from each side." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-copies-right-letter.java" }, "expect": "WA", "why": "Always repairs a pair by copying the right letter onto the left one, which gives a palindrome with the right count but not the smallest one when the right letter is the bigger." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-try-all-fix.py" }, "expect": "TLE", "why": "Rebuilds the reversed word and searches for the first mismatch after every single fix, which is O(n) work for each of up to n / 2 bad pairs: O(n^2) on a long word." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "2\nbinod\ndcba\n", "expected": "2 binib\n2 abba\n", "explanation": "In binod the pairs are b and d, then i and o; the middle n has no pair. Both pairs differ, so 2 changes. In each pair the bigger letter becomes the smaller one: d becomes b and o becomes i, giving binib. In dcba the pairs d, a and c, b differ; they become a and b, giving abba." },
+        { "input": "3\nkayak\nab\nzzaz\n", "expected": "0 kayak\n1 aa\n1 zaaz\n", "explanation": "kayak is already a palindrome, so 0 changes and the same word. ab has one pair that differs; aa and bb both need one change, and aa is smaller. In zzaz the outer pair z, z matches and the inner pair z, a differs, so the z becomes a: zaaz." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nq\n", "note": "one letter: already a palindrome" },
+        { "input": "1\nba\n", "note": "one differing pair, the bigger letter on the left" },
+        { "input": "1\nzz\n", "note": "one matching pair" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nzyxwvutsrqponmlkjihgfedcba\n", "note": "the whole alphabet backwards: all 13 pairs differ" }
+      ],
+      "gen": "gen",
+      "args": [[101, 1, 500000, 500000, "allbad"], [102, 10000, 50, 50, "wide"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nabcba\n", "note": "already a palindrome of odd length" },
+        { "input": "1\nabca\n", "note": "the outer pair matches, the inner pair differs" },
+        { "input": "1\nyaz\n", "note": "the middle letter is never touched" },
+        { "input": "1\nbcda\n", "note": "the bigger letter is on the left in one pair and on the right in the other" },
+        { "input": "1\nmnopqr\n", "note": "every pair differs, the right letter is always the bigger" },
+        { "input": "1\nqwerty\n", "note": "three differing pairs with the smaller letter on different sides" },
+        { "input": "2\naaaab\nbaaaa\n", "note": "the same fix from both directions" },
+        { "input": "1\nzzzzzzzzzy\n", "note": "one bad pair at the very ends" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 6, 1, 6], [2, 6, 2, 8, "pal"], [3, 6, 3, 9, "near"], [4, 6, 2, 8, "allbad"], [5, 6, 2, 8, "rightbig"], [6, 6, 1, 7, "wide"], [7, 8, 1, 3], [8, 5, 7, 9, "near"], [9, 5, 6, 9, "rightbig"], [10, 5, 5, 8, "wide"], [11, 6, 2, 9, "allbad"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 10000, 1, 50], [202, 100, 4000, 5000, "near"], [203, 5, 99000, 100000, "wide"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 1, 400000, 400000, "allbad"], [302, 10000, 10, 50, "rightbig"], [303, 1000, 100, 400, "allbad"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\nabcdefghij\nx\n", "note": "the biggest count for 10 letters, 5, and the smallest, 0" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "In a palindrome, position i and position n - 1 - i hold the same letter. Think of the word as these mirror pairs. Does fixing one pair ever spoil another?",
+    "Walk i from the left and j from the right while i < j. A pair that matches needs nothing; a pair that differs needs exactly one change, so the answer is the number of differing pairs. Count each pair once, not once from each side.",
+    "To repair a differing pair, both letters must become the same, and either one can stay. Keep the smaller one: s[i] = s[j] = min(s[i], s[j]). That is still one change, and it makes the word as small as possible."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(k^(n/2) * n)", "space": "O(n)", "summary": "Try every palindrome of the same length made of the word's letters, in dictionary order, count how many places differ from the word, and keep the first with the fewest. Correct, but far too many palindromes for long words." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "Two pointers from both ends. Every mirror pair that differs costs exactly one change; repair it by making both letters the smaller of the two. One walk gives the count and the smallest palindrome." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "fix-pairs-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: in binod the pair at 0 and 4 becomes b, b and the pair at 1 and 3 becomes i, i, so the word turns into binib with 2 changes; in dcba the pairs become a, a and b, b, giving abba with 2 changes.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["w", "s", "i", "j", "small", "answer", "out"],
+        "steps": {
+          "fix": { "caption": "Index {i} and index {j} held different letters, so both become the smaller one, {small}. That is one change.", "focus": { "layer": "vars", "at": "'small'" } },
+          "print": { "caption": "The word {w} gives {answer}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["w", "s", "i", "j", "small", "answer"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Fewest single-letter changes to make a word a palindrome, and the smallest result: what do you count, how do you repair a pair, and which three traps?",
+    "back": "i from the left, j from the right, while i < j: each differing pair costs 1 change; set both to min(s[i], s[j]). O(n). Traps: counting every pair twice (loop over all i), copying one fixed side (not the smallest), re-reversing the word after each fix (O(n^2))."
+  },
+  "related": ["palindrome-word", "palindrome-after-cleaning", "can-form-palindrome"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Palindrome tak kam se kam badlaav",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: words ki ginti.\n\nAgli `t` lines me har line me small English letters ka ek word hai.",
+      "output_format": "`t` lines print karo. Line `k` me ek-letter wale sabse kam badlaav jo word `k` ko palindrome banate hain, ek space, aur dictionary order me sabse chhota palindrome jo un badlaavon se ban sakta hai.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- har word me kam se kam 1 letter hai, sab `a` se `z` tak\n- saare words milakar zyada se zyada `5·10^5` letters",
+      "statement_rules": {
+        "multiple_answers": "Sabse kam badlaavon ke saath kai palindromes ho sakte hain, jaise ab se aa aur bb; wo print karo jo dictionary order me pehle aata hai.",
+        "case": "Badlaav ek letter ko doosre letter se badalta hai; letters kabhi jode, hataye ya khiskaaye nahi jaate, aur odd length wale word ke beech ke letter ko kabhi badlaav nahi chahiye.",
+        "output_when_empty": "Jo word pehle se palindrome hai use 0 badlaav chahiye: 0 aur wahi word print karo."
+      },
+      "hints": [
+        "Palindrome me position i aur position n - 1 - i par same letter hota hai. Word ko in aaine wale jodon ki tarah socho. Kya ek joda theek karne se kabhi doosra bigadta hai?",
+        "i ko baayen se aur j ko daayen se chalao jab tak i < j. Match karne wale jode ko kuch nahi chahiye; alag jode ko theek ek badlaav chahiye, to jawab alag jodon ki ginti hai. Har joda ek baar gino, har taraf se ek baar nahi.",
+        "Alag jode ko theek karne ke liye dono letters same hone chahiye, aur koi bhi ek reh sakta hai. Chhota wala rakho: s[i] = s[j] = min(s[i], s[j]). Ye abhi bhi ek badlaav hai, aur word ko jitna ho sake chhota banata hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Word ke letters se bana same length ka har palindrome dictionary order me aazmao, gino ki kitni jagah wo word se alag hai, aur sabse kam wala pehla rakho. Sahi hai, par lambe words ke liye bahut zyada palindromes." },
+        { "name": "optimal", "summary": "Dono ends se do pointers. Har alag aaina joda theek ek badlaav leta hai; use dono letters ko dono me se chhota banakar theek karo. Ek walk ginti aur sabse chhota palindrome dono deti hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "binod me jode hain b aur d, phir i aur o; beech ke n ka koi joda nahi. Dono jode alag hain, to 2 badlaav. Har jode me bada letter chhota ban jaata hai: d ban jaata hai b aur o ban jaata hai i, jisse binib banta hai. dcba me jode d, a aur c, b alag hain; wo a aur b ban jaate hain, jisse abba banta hai." },
+            { "explanation": "kayak pehle se palindrome hai, to 0 badlaav aur wahi word. ab me ek joda alag hai; aa aur bb dono ko ek badlaav chahiye, aur aa chhota hai. zzaz me bahar ka joda z, z match karta hai aur andar ka joda z, a alag hai, to z ban jaata hai a: zaaz." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "fix-pairs-dry-run",
+          "alt": "Pehla sample: binod me 0 aur 4 wala joda b, b banta hai aur 1 aur 3 wala joda i, i, to word 2 badlaavon ke saath binib ban jaata hai; dcba me jode a, a aur b, b bante hain, 2 badlaavon ke saath abba deta hai.",
+          "data": {
+            "steps": {
+              "fix": { "caption": "Index {i} aur index {j} par alag letters the, to dono chhote wale, {small}, ban jaate hain. Ye ek badlaav hai." },
+              "print": { "caption": "Word {w} ka jawab {answer} hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Word ko palindrome banane ke liye sabse kam ek-letter badlaav, aur sabse chhota nateeja: kya ginoge, joda kaise theek karoge, aur kaunse teen jaal?",
+        "back": "i baayen se, j daayen se, jab tak i < j: har alag joda 1 badlaav; dono ko min(s[i], s[j]) karo. O(n). Jaal: har joda do baar ginna (saare i par loop), hamesha ek tay side copy karna (sabse chhota nahi), har fix ke baad word dobara ulta karna (O(n^2))."
+      }
+    }
+  }
+}

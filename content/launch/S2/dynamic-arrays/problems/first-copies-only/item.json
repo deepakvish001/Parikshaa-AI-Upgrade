@@ -1,0 +1,210 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "first-copies-only",
+  "version": 1,
+  "title": "First copies only",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "vectors"], "patterns": ["dynamic-array", "seen-array", "remove-duplicates", "return-a-list"], "extra": ["array-size", "out-of-bounds"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own annual day lucky draw story, statement, tests, solutions and editorial; keeping the first copy of each value is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 120 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of slips in the box.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the token numbers on the slips, in the order they were dropped.",
+  "output_format": "Print two lines. Line 1 has `m`, the number of different tokens. Line 2 has those `m` tokens in the order of their first slip, separated by single spaces.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ a_i ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": 1, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "ties": "When a token appears more than once, only its first slip counts; it is printed once, at the place of that first slip.",
+    "output_when_empty": "There is always at least 1 slip, so the answer always has at least 1 token. If every slip has the same token, print 1 and that token."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-keeps-last.py" }, "expect": "WA", "why": "Walks the slips from the back, so it keeps the last copy of each token and the order follows the last slips, not the first ones." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-seen-too-small.java" }, "expect": "RE", "why": "Makes seen with 10^6 boxes (0..999999), so token 1000000 asks for a box that does not exist and Java throws ArrayIndexOutOfBoundsException." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-adjacent-only.cpp" }, "expect": "WA", "why": "Drops a token only when it equals the one just before it, so a repeat that is not side by side, like the second 4 in 4 9 4, is kept." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8\n4 9 4 1 9 9 2 4\n", "expected": "4\n4 9 1 2\n", "explanation": "The first slips of 4, 9, 1 and 2 are in that order. The later slips of 4 and 9 are repeats, so they are dropped." },
+        { "input": "5\n1000000 1 1000000 1 1000000\n", "expected": "2\n1000000 1\n", "explanation": "Only two different tokens: 1000000 comes first, then 1. The biggest token 1000000 must have its own box in the seen array." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5\n", "note": "one slip" },
+        { "input": "2\n7 7\n", "note": "two slips, the same token" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1000000 1000000 1\n", "note": "the biggest token, then the smallest" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 1, 1000000], [102, 100000, 1, 1], [103, 100000, 999990, 1000000, "far"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n5 4 3 2 1\n", "note": "all different: the answer is a copy" },
+        { "input": "4\n8 8 8 8\n", "note": "all the same" },
+        { "input": "6\n1 2 3 1 2 3\n", "note": "the whole row repeats" },
+        { "input": "5\n3 3 1 1 3\n", "note": "repeats side by side and far away" },
+        { "input": "4\n2 1000000 2 1000000\n", "note": "the biggest token repeats" },
+        { "input": "7\n1 2 1 3 1 4 1\n", "note": "one token keeps coming back" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 1, 5], [2, 8, 1, 3], [3, 10, 1, 100], [4, 6, 999995, 1000000], [5, 9, 1, 4, "far"], [6, 12, 1, 6, "far"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 1, 1000000], [202, 100000, 1, 1000], [203, 60000, 1, 50000, "far"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, 1, 100, "far"], [302, 100000, 999000, 1000000]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1000000 999999 1000000\n", "note": "the two biggest tokens" },
+        { "input": "5\n1 1 1 1 1\n", "note": "the shortest answer: one token" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "For each slip, you only need one yes/no answer: have I already taken this token? Where can you keep that answer for every token?",
+    "Tokens go up to 10^6, so make a seen array with 10^6 + 1 boxes (box x is for token x). Start an empty list firsts.",
+    "For each x in v: if seen[x], skip it; else set seen[x] = true and push_back / add x. Check the size: with only 10^6 boxes, token 1000000 is out of range."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · m)", "space": "O(m)", "summary": "For each slip, walk the answer so far and add the token only if it is not there yet. Correct, but with many different tokens each check is long, about n · n steps in the worst case." },
+    { "name": "optimal", "time": "O(n + 10^6)", "space": "O(10^6)", "summary": "A seen array of 10^6 + 1 booleans answers 'already taken?' in one step. Walk v once from the front: skip x if seen[x], else mark it and add it to the new list." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "first-copies-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one step per slip: i walks v from box 0 to box 7. The first slips of 4, 9, 1 and 2 are added to firsts; the later slips of 4 and 9 are skipped because seen already says yes.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["v", "i", "x", "firsts"],
+        "steps": {
+          "repeat": { "caption": "Box {i} holds {x}. seen[{x}] is already true, so this slip is a repeat and firsts stays the same.", "focus": { "layer": "v", "at": "i" } },
+          "first": { "caption": "Box {i} holds {x}. This is its first slip: seen[{x}] becomes true and {x} is added to firsts, so its size is now {len(firsts)}.", "focus": { "layer": "firsts", "at": "len(firsts) - 1" }, "compare": [{ "layer": "v", "at": "i" }] }
+        },
+        "end": { "caption": "Printed {join($out)}: the count, then each token once, in the order of its first slip." },
+        "view": [
+          { "id": "v", "layer": "array", "label": "v (all slips)", "value": "v", "pointers": [{ "name": "i", "at": "i", "tone": "pen" }] },
+          { "id": "firsts", "layer": "array", "label": "firsts (the new list)", "value": "firsts" },
+          { "id": "vars", "layer": "vars", "names": ["i", "x"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Keep only the first copy of each value (values 1..10^6), in order: which two structures, and which two traps?",
+    "back": "A seen array of 10^6 + 1 booleans and a new list. For x in v: if !seen[x], mark it and push_back x. O(n) time plus the array. Traps: a seen array of only 10^6 boxes (value 10^6 is out of range) and walking from the back (keeps the last copies)."
+  },
+  "related": ["skip-every-kth", "collect-the-evens", "group-by-remainder"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sirf pehli copy",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: box me slips ki ginti.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: slips par likhe token numbers, jis kram me daale gaye.",
+      "output_format": "Do lines print karo. Line 1 me `m`, yaani alag-alag tokens ki ginti. Line 2 me wo `m` tokens unki pehli slip ke kram me, single spaces ke saath.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ a_i ≤ 10^6`",
+      "statement_rules": {
+        "ties": "Jab koi token ek se zyada baar aaye, to sirf uski pehli slip ginti hai; wo ek baar print hota hai, usi pehli slip ki jagah par.",
+        "output_when_empty": "Hamesha kam se kam 1 slip hoti hai, isliye jawab me hamesha kam se kam 1 token hota hai. Agar har slip par same token ho, to 1 aur wo token print karo."
+      },
+      "hints": [
+        "Har slip ke liye sirf ek haan/na jawab chahiye: kya ye token main pehle hi le chuka hoon? Ye jawab har token ke liye kahan rakh sakte ho?",
+        "Tokens 10^6 tak jaate hain, isliye 10^6 + 1 boxes ka ek seen array banao (box x token x ke liye). Ek khaali list firsts shuru karo.",
+        "v ke har x ke liye: agar seen[x] hai to skip karo; warna seen[x] = true karo aur x ko push_back / add karo. Size jaancho: sirf 10^6 boxes ho to token 1000000 range ke bahar hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har slip ke liye ab tak ke jawab par chalo aur token tabhi jodo jab wo wahan na ho. Sahi hai, par bahut alag tokens hon to har check lamba hai, sabse bure case me lagbhag n · n kadam." },
+        { "name": "optimal", "summary": "10^6 + 1 booleans ka seen array 'pehle le chuke?' ka jawab ek kadam me deta hai. v par aage se ek baar chalo: seen[x] ho to x chhodo, warna use mark karo aur nayi list me jodo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "4, 9, 1 aur 2 ki pehli slips isi kram me hain. 4 aur 9 ki baad wali slips repeat hain, isliye hata di jaati hain." },
+            { "explanation": "Sirf do alag tokens: pehle 1000000 aata hai, phir 1. Sabse bade token 1000000 ka seen array me apna box hona chahiye." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "first-copies-dry-run",
+          "alt": "Pehla sample, har slip ka ek kadam: i v par box 0 se box 7 tak chalta hai. 4, 9, 1 aur 2 ki pehli slips firsts me judti hain; 4 aur 9 ki baad wali slips chhod di jaati hain kyunki seen pehle se haan kehta hai.",
+          "data": {
+            "steps": {
+              "repeat": { "caption": "Box {i} me {x} hai. seen[{x}] pehle se true hai, isliye ye slip repeat hai aur firsts waisa hi rehta hai." },
+              "first": { "caption": "Box {i} me {x} hai. Ye iski pehli slip hai: seen[{x}] true banta hai aur {x} firsts me judta hai, to ab uska size {len(firsts)} hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: pehle ginti, phir har token ek baar, apni pehli slip ke kram me." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har value ki sirf pehli copy rakho (values 1..10^6), kram me: kaunse do structures, aur kaunse do jaal?",
+        "back": "10^6 + 1 booleans ka seen array aur ek nayi list. v ke har x ke liye: agar !seen[x], to use mark karo aur x ko push_back karo. O(n) time plus array. Jaal: sirf 10^6 boxes ka seen array (value 10^6 range ke bahar) aur peeche se chalna (aakhri copies reh jaati hain)."
+      }
+    }
+  }
+}

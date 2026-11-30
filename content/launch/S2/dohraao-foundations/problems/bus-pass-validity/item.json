@@ -1,0 +1,212 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "bus-pass-validity",
+  "version": 1,
+  "title": "Bus pass validity",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["functions", "strings"], "patterns": ["day-number", "lookup-table"], "extra": ["leap-year", "multiple-test-cases", "substring"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own bus depot story, statement, tests, solutions and editorial; counting days with month lengths is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "A first taste of recursion, and the foundations revised", "position": 37 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of passes.\n\nEach of the next `t` lines has two dates separated by one space: the issue date and today's date, each written as `DD-MM-YYYY` with two digits for the day, two for the month and four for the year.",
+  "output_format": "Print `t` lines. Line `k` is `VALID` if today is at most 30 days after the issue date of pass `k`, and `EXPIRED` otherwise.",
+  "constraints": "- `1 ≤ t ≤ 2·10^4`\n- every date is a real calendar date with a year from 2000 to 2099\n- today is never before the issue date",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 20000 },
+    { "name": "year", "type": "int", "min": 2000, "max": 2099, "note": "both dates are real dates written as DD-MM-YYYY" },
+    { "name": "date", "type": "string", "note": "exactly 10 characters DD-MM-YYYY; today is on or after the issue date" }
+  ],
+  "statement_rules": {
+    "ties": "A pass used exactly 30 days after its issue date is VALID; 31 days after is EXPIRED.",
+    "output_when_empty": "There is at least one pass, and every pass gets VALID or EXPIRED. On the issue date itself the gap is 0 days, so the pass is VALID."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-no-leap.py" }, "expect": "WA", "why": "Treats every February as 28 days and every year as 365 days, so a gap that crosses 29 February comes out one day short." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-month-day-only.cpp" }, "expect": "WA", "why": "Computes the gap as (month difference) · 30 + (day difference) and never looks at the year, so real month lengths and passes from an earlier year give the wrong answer." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-strict-thirty.java" }, "expect": "WA", "why": "Uses gap < 30, so a pass used exactly 30 days after issue is called EXPIRED although at most 30 days is allowed." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n01-07-2025 31-07-2025\n14-02-2024 16-03-2024\n28-12-2023 05-01-2024\n", "expected": "VALID\nEXPIRED\nVALID\n", "explanation": "Pass 1 is used 30 days after issue, which is allowed. Pass 2: 2024 is a leap year, so 14 February to 16 March is 15 + 16 = 31 days. Pass 3 crosses New Year: 3 days to 31 December, then 5 more, 8 in all." },
+        { "input": "2\n10-03-2023 10-03-2024\n31-01-2025 02-03-2025\n", "expected": "EXPIRED\nVALID\n", "explanation": "Pass 1 is a full year old, even though the day and the month are the same. Pass 2: February 2025 has 28 days, so 31 January to 2 March is 28 + 2 = 30 days." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n01-01-2000 01-01-2000\n", "note": "used on the issue day" },
+        { "input": "1\n01-01-2000 01-02-2000\n", "note": "31 days later" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n01-12-2099 31-12-2099\n01-01-2000 31-12-2099\n", "note": "the last month of the range, and the whole range" }
+      ],
+      "gen": "gen",
+      "args": [[101, 20000, "near"], [102, 20000, "exact"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n15-02-2000 17-03-2000\n", "note": "2000 is a leap year by the 400 rule: 31 days" },
+        { "input": "1\n20-12-2024 19-01-2025\n", "note": "exactly 30 days across New Year" },
+        { "input": "1\n05-06-2030 05-06-2031\n", "note": "same day and month one year later" },
+        { "input": "1\n31-03-2026 30-04-2026\n", "note": "exactly 30 days from a 31-day month" },
+        { "input": "1\n28-02-2028 29-03-2028\n", "note": "leap February: exactly 30 days" },
+        { "input": "2\n01-02-2025 03-03-2025\n01-02-2024 03-03-2024\n", "note": "the same dates in a normal and a leap year" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 6, "random"], [2, 6, "near"], [3, 5, "leap"], [4, 5, "yearend"], [5, 6, "far"], [6, 4, "exact"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 20000, "random"], [202, 20000, "leap"], [203, 20000, "far"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 20000, "leap"], [302, 20000, "yearend"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n01-01-2000 31-12-2099\n10-10-2010 10-10-2011\n", "note": "every line is EXPIRED" }
+      ],
+      "gen": "gen",
+      "args": [[401, 5, "same"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Subtracting two dates is hard, but subtracting two numbers is easy. Can you turn each date into one number?",
+    "Count days from 1 January 2000: the days of all full years before y, plus the days of all full months before m in year y, plus d. Keep a table of month lengths and a function is_leap(y).",
+    "February has 29 days when y is divisible by 4 and not by 100, or divisible by 400. Cut the text with fixed positions: day 0..2, month 3..5, year 6..10. The pass is VALID when today minus issue is at most 30."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(31) per pass", "space": "O(1)", "summary": "Start at the issue date and step one day at a time, rolling the month and the year over, until today is reached or more than 30 steps are taken. Correct, but the roll-over rules are easy to get wrong." },
+    { "name": "optimal", "time": "O(12) per pass", "space": "O(1)", "summary": "Build year_start (days before each year from 2000) once. A date's day number is year_start[y - 2000] plus the month lengths before m (February 29 in a leap year) plus d. The pass is VALID when the difference of the two day numbers is at most 30." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "bus-pass-validity-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, pass by pass: each date becomes a day number counted from 1 January 2000, the gaps are 30, 31 and 8 days, and the verdicts are VALID, EXPIRED and VALID.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["issue", "today", "issue_day", "today_day", "gap", "verdict", "out"],
+        "steps": {
+          "issue": { "caption": "The pass was issued on {issue}, which is day number {issue_day}.", "focus": { "layer": "vars", "at": "'issue_day'" } },
+          "today": { "caption": "Today is {today}, which is day number {today_day}.", "focus": { "layer": "vars", "at": "'today_day'" } },
+          "verdict": { "caption": "The gap is {gap} days, so this pass is {verdict}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["issue", "today", "issue_day", "today_day", "gap", "verdict"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Two dates DD-MM-YYYY: is the second at most 30 days after the first? Which idea, and which three traps?",
+    "back": "Turn each date into a day number: days of full years before it (leap years 366) + days of full months before it (February 29 in a leap year) + the day. Gap = difference, VALID if <= 30. O(12) per date. Traps: no leap years, every month as 30 days, and < 30 instead of <= 30."
+  },
+  "related": ["library-fine-calculator", "mobile-recharge-plans", "railway-platform-clash"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bus pass ki validity",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: passes ki ginti.\n\nAgli `t` lines me se har ek me do tareekhein ek space ke saath: issue date aur aaj ki tareekh, dono `DD-MM-YYYY` ki tarah, din ke do digits, mahine ke do aur saal ke chaar.",
+      "output_format": "`t` lines print karo. Line `k` me `VALID` agar aaj pass `k` ki issue date ke zyada se zyada 30 din baad hai, warna `EXPIRED`.",
+      "constraints": "- `1 ≤ t ≤ 2·10^4`\n- har tareekh ek asli calendar tareekh hai jiska saal 2000 se 2099 tak hai\n- aaj kabhi issue date se pehle nahi hota",
+      "statement_rules": {
+        "ties": "Jo pass issue date ke theek 30 din baad use ho, wo VALID hai; 31 din baad EXPIRED.",
+        "output_when_empty": "Kam se kam ek pass hota hai, aur har pass ko VALID ya EXPIRED milta hai. Issue date ke din hi gap 0 din hai, isliye pass VALID hai."
+      },
+      "hints": [
+        "Do tareekhein ghatana mushkil hai, par do numbers ghatana aasan. Kya tum har tareekh ko ek number bana sakte ho?",
+        "1 January 2000 se din gino: y se pehle ke saare poore saalon ke din, plus saal y me m se pehle ke saare poore mahino ke din, plus d. Mahino ki lambai ki ek table aur ek function is_leap(y) rakho.",
+        "February me 29 din hote hain jab y 4 se bate aur 100 se nahi, ya 400 se bate. Text ko tay jagahon se kaato: din 0..2, mahina 3..5, saal 6..10. Pass VALID hai jab aaj minus issue zyada se zyada 30 ho."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Issue date se shuru karo aur ek-ek din aage badho, mahina aur saal palatte hue, jab tak aaj na aaye ya 30 se zyada kadam na ho jaayein. Sahi hai, par palatne ke niyam me galti aasan hai." },
+        { "name": "optimal", "summary": "year_start (2000 se har saal se pehle ke din) ek baar banao. Tareekh ka day number hai year_start[y - 2000] plus m se pehle ke mahino ki lambai (leap year me February 29) plus d. Pass VALID hai jab dono day numbers ka fark zyada se zyada 30 ho." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Pass 1 issue ke 30 din baad use hota hai, jo allowed hai. Pass 2: 2024 leap year hai, to 14 February se 16 March tak 15 + 16 = 31 din. Pass 3 naya saal paar karta hai: 31 December tak 3 din, phir 5 aur, kul 8." },
+            { "explanation": "Pass 1 poora ek saal purana hai, chahe din aur mahina wahi hon. Pass 2: February 2025 me 28 din hain, to 31 January se 2 March tak 28 + 2 = 30 din." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "bus-pass-validity-dry-run",
+          "alt": "Pehla sample, pass-dar-pass: har tareekh 1 January 2000 se gina day number banti hai, gaps 30, 31 aur 8 din hain, aur faisle VALID, EXPIRED aur VALID hain.",
+          "data": {
+            "steps": {
+              "issue": { "caption": "Pass {issue} ko bana tha, jo day number {issue_day} hai." },
+              "today": { "caption": "Aaj {today} hai, jo day number {today_day} hai." },
+              "verdict": { "caption": "Gap {gap} din hai, to ye pass {verdict} hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Do tareekhein DD-MM-YYYY: kya doosri pehli ke zyada se zyada 30 din baad hai? Kaunsa idea, aur kaunse teen jaal?",
+        "back": "Har tareekh ko day number banao: usse pehle ke poore saalon ke din (leap years 366) + usse pehle ke poore mahino ke din (leap year me February 29) + din. Gap = fark, <= 30 ho to VALID. Har tareekh O(12). Jaal: leap years nahi, har mahina 30 din ka, aur <= 30 ki jagah < 30."
+      }
+    }
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "roll-call-lookup",
+  "version": 1,
+  "title": "Roll call lookup",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays"], "patterns": ["index-access", "one-based-to-zero-based"], "extra": ["off-by-one", "queries"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school attendance story, statement, tests, solutions and editorial; reading a box of an array by its index is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 5 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of students.\n\nThe second line has `n` integers: the attendance marks of roll numbers `1, 2, ..., n`, in that order.\n\nThe third line has one integer `q`: the number of questions.\n\nEach of the next `q` lines has one integer `r`: a roll number.",
+  "output_format": "Print `q` lines. Line `k` is the attendance mark of the roll number asked in question `k`.",
+  "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `0 ≤ mark ≤ 200`\n- `1 ≤ q ≤ 5·10^4`\n- `1 ≤ r ≤ n`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 50000 },
+    { "name": "mark", "type": "int", "min": 0, "max": 200 },
+    { "name": "q", "type": "int", "min": 1, "max": 50000 },
+    { "name": "r", "type": "int", "min": 1, "max": 50000 }
+  ],
+  "statement_rules": {
+    "multiple_answers": "Each question has exactly one answer. The same roll number can be asked many times; answer it every time.",
+    "output_when_empty": "There is always at least one student and at least one question, and every roll number asked is between 1 and n, so every line has an answer, even when the mark is 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-reads-box-r.cpp" }, "expect": "WA", "why": "Stores roll k in box k - 1 but reads box r, so it prints the next student's mark, and roll n reads an unused extra box that holds 0." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-out-of-bounds.java" }, "expect": "RE", "why": "Reads a[r] instead of a[r - 1]; when someone asks for roll n, index n is outside the array and Java throws ArrayIndexOutOfBoundsException." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "q", "maxv", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n23 19 25 0 21 24\n5\n3\n1\n6\n4\n3\n", "expected": "25\n23\n24\n0\n25\n", "explanation": "Roll 3 is stored in box 2, which holds 25. Roll 1 is in box 0 (23) and roll 6, the last student, is in box 5 (24). Roll 4 was absent every day, so the mark is 0. Roll 3 is asked again and gets the same 25." },
+        { "input": "1\n17\n2\n1\n1\n", "expected": "17\n17\n", "explanation": "There is only one student. Roll 1 is in box 0, which holds 17, and the same question asked twice gets the same answer." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n1\n1\n", "note": "one student, mark 0, one question" },
+        { "input": "2\n5 9\n2\n2\n1\n", "note": "two students, last roll asked first" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n200 0 200\n3\n1\n2\n3\n", "note": "the largest and smallest marks, every roll once" }
+      ],
+      "gen": "gen",
+      "args": [[101, 50000, 50000, 200], [102, 50000, 50000, 200, "ends"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n10 20 30 40 50\n5\n5\n4\n3\n2\n1\n", "note": "every roll asked, from last to first" },
+        { "input": "4\n7 7 7 7\n3\n4\n1\n2\n", "note": "every student has the same mark" },
+        { "input": "4\n0 0 13 0\n4\n3\n1\n4\n3\n", "note": "mostly zero marks" },
+        { "input": "3\n8 2 6\n6\n3\n3\n3\n3\n3\n3\n", "note": "only the last roll is asked, many times" },
+        { "input": "3\n1 2 3\n4\n1\n1\n2\n1\n", "note": "roll n is never asked" },
+        { "input": "2\n150 0\n4\n2\n2\n1\n2\n", "note": "last student has mark 0" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 6, 30], [2, 8, 10, 200], [3, 3, 7, 5, "ends"], [4, 10, 10, 9, "rising"], [5, 7, 4, 200, "last"], [6, 12, 15, 100]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 50000, 50000, 200], [202, 30000, 50000, 200, "rising"], [203, 50000, 40000, 1]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 50000, 50000, 200, "last"], [302, 50000, 50000, 200, "rising"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n200 0\n4\n1\n2\n1\n2\n", "note": "the biggest and the smallest possible answers, in turn" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Read all n marks into an array first. Then each question is answered by looking at one box. Which box?",
+    "Roll numbers start at 1, but the boxes of an array start at 0. Roll 1 is in box 0, roll 2 is in box 1. What box is roll r in?",
+    "Roll r is in box r - 1, so markOf(a, r) returns a[r - 1]. Check the last roll: roll n is in box n - 1, the last box that exists."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n·q)", "space": "O(n)", "summary": "For every question, walk the list from roll 1, counting rolls, until you reach roll r, and print that mark. Correct, but it walks up to n students for every one of the q questions." },
+    { "name": "optimal", "time": "O(n + q)", "space": "O(n)", "summary": "Store the marks in an array, roll k in box k - 1. Each question is then one look: markOf(a, r) returns a[r - 1], with no loop at all." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "roll-call-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one question at a time: the pointer jumps to box r - 1 of the marks array, so rolls 3, 1, 6, 4 and 3 read boxes 2, 0, 5, 3 and 2 and print 25, 23, 24, 0 and 25.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "r", "ans"],
+        "steps": {
+          "ask": { "caption": "Roll {r} is stored in box {r - 1}, so the answer is a[{r - 1}] = {ans}.", "focus": { "layer": "a", "at": "r - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (roll 1 is box 0)", "value": "a", "pointers": [{ "name": "box", "at": "r - 1", "tone": "pen" }] },
+          { "id": "vars", "layer": "vars", "names": ["r", "ans"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Data is given for roll numbers 1..n and you store it in an array. Where is roll r, and what is the classic bug?",
+    "back": "Store roll k in box k - 1, and answer with a[r - 1]: O(1) per question, O(n + q) in total. The bug is a[r]: it gives the next student's value, and for r = n it is out of bounds (Java throws, C++ reads garbage)."
+  },
+  "related": ["first-last-middle", "numbered-list", "safe-index-check"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Roll call lookup",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: students ki ginti.\n\nDoosri line me `n` integers: roll numbers `1, 2, ..., n` ke attendance marks, isi kram me.\n\nTeesri line me ek integer `q`: sawaalon ki ginti.\n\nAgli `q` lines me har line par ek integer `r`: ek roll number.",
+      "output_format": "`q` lines print karo. Line `k` me sawaal `k` me poochhe gaye roll number ka attendance mark.",
+      "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `0 ≤ mark ≤ 200`\n- `1 ≤ q ≤ 5·10^4`\n- `1 ≤ r ≤ n`",
+      "statement_rules": {
+        "multiple_answers": "Har sawaal ka theek ek jawab hai. Ek hi roll number kai baar poochha ja sakta hai; har baar jawab do.",
+        "output_when_empty": "Kam se kam ek student aur kam se kam ek sawaal hamesha hota hai, aur poochha gaya har roll number 1 se n ke beech hai, isliye har line ka jawab hai, tab bhi jab mark 0 ho."
+      },
+      "hints": [
+        "Pehle saare n marks ek array me padh lo. Phir har sawaal ka jawab ek box dekh kar milta hai. Kaunsa box?",
+        "Roll numbers 1 se shuru hote hain, par array ke boxes 0 se. Roll 1 box 0 me hai, roll 2 box 1 me. Roll r kis box me hai?",
+        "Roll r box r - 1 me hai, isliye markOf(a, r) a[r - 1] lautata hai. Aakhri roll jaancho: roll n box n - 1 me hai, jo sach me maujood aakhri box hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har sawaal ke liye list ko roll 1 se chalo, rolls ginte hue, jab tak roll r na aa jaaye, aur wo mark print karo. Sahi hai, par q sawaalon me se har ek ke liye n students tak chalta hai." },
+        { "name": "optimal", "summary": "Marks ko array me rakho, roll k ko box k - 1 me. Phir har sawaal bas ek nazar hai: markOf(a, r) a[r - 1] lautata hai, koi loop nahi." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Roll 3 box 2 me rakha hai, jisme 25 hai. Roll 1 box 0 (23) me hai aur roll 6, aakhri student, box 5 (24) me. Roll 4 har din absent tha, isliye mark 0 hai. Roll 3 phir poochha gaya aur wahi 25 mila." },
+            { "explanation": "Sirf ek student hai. Roll 1 box 0 me hai, jisme 17 hai, aur ek hi sawaal do baar poochhne par jawab wahi aata hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "roll-call-dry-run",
+          "alt": "Pehla sample, ek-ek sawaal: pointer marks array ke box r - 1 par koodta hai, to rolls 3, 1, 6, 4 aur 3 boxes 2, 0, 5, 3 aur 2 padhte hain aur 25, 23, 24, 0 aur 25 print hota hai.",
+          "data": {
+            "steps": {
+              "ask": { "caption": "Roll {r} box {r - 1} me rakha hai, isliye jawab a[{r - 1}] = {ans} hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Data roll numbers 1..n ke liye diya hai aur tum use array me rakhte ho. Roll r kahan hai, aur classic bug kya hai?",
+        "back": "Roll k ko box k - 1 me rakho, aur jawab a[r - 1] se do: har sawaal O(1), kul O(n + q). Bug hai a[r]: ye agle student ki value deta hai, aur r = n par bahar chala jaata hai (Java exception deta hai, C++ kachra padhta hai)."
+      }
+    }
+  }
+}

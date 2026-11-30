@@ -1,0 +1,651 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fast-power-big",
+  "version": 1,
+  "title": "Fast power for huge exponents",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "recursion",
+      "math"
+    ],
+    "patterns": [
+      "fast-power",
+      "divide-by-two",
+      "modular-arithmetic",
+      "counting-calls"
+    ],
+    "extra": [
+      "long-long",
+      "bigint",
+      "stack-depth",
+      "queries"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own physics-lab story, statement, tests, solutions and editorial; fast modular power by recursion is a classic technique, the depth count, words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "A first taste of recursion, and the foundations revised",
+      "position": 32
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of questions.\n\nEach of the next `t` lines has two integers `b` and `e`, separated by one space.",
+  "output_format": "Print `t` lines. Line `k` has two integers for question `k`: `b^e % 998244353` and the depth of the fast-power recursion, separated by one space.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `0 ≤ b ≤ 10^9`\n- `0 ≤ e ≤ 10^18`\n- The fast-power recursion is at most 61 calls deep.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000,
+      "note": "reduce b % 998244353 first"
+    },
+    {
+      "name": "e",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000000000,
+      "note": "the depth is floor(log2 e) + 2 for e >= 1, and 1 for e = 0; at most 61"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "e can be 0: b^0 = 1 (0^0 counts as 1 too), and only the base-case frame runs, so the line is `1 1`."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-plain-power.cpp"
+      },
+      "expect": "FAIL",
+      "why": "Uses the plain recursion b · power(b, e - 1), which is e + 1 calls deep; for e near 10^18 the stack overflows and the program crashes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-depth-no-zero-frame.py"
+      },
+      "expect": "WA",
+      "why": "Counts the depth as the number of halvings (floor(log2 e) + 1, and 0 for e = 0), forgetting the last frame with e = 0, so every depth is one too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-mod-after-odd.java"
+      },
+      "expect": "WA",
+      "why": "Forgets % MOD after multiplying by b on odd steps, so the value grows to about 10^18 and the next square overflows a 64-bit long."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "blo",
+        "bhi",
+        "elo",
+        "ehi",
+        "spread"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 13\n7 0\n",
+          "expected": "1594323 5\n1 1\n",
+          "explanation": "3^13 = 1594323, below the modulus. The calls have e = 13, 6, 3, 1, 0: five frames. 7^0 = 1 takes one frame, the base case."
+        },
+        {
+          "input": "3\n2 1000000000000000000\n1000000000 998244352\n998244353 5\n",
+          "expected": "242199768 61\n1 31\n0 4\n",
+          "explanation": "e = 10^18 has 60 binary digits, so 61 frames. 10^9 to the power 998244352 is 1 modulo the prime 998244353 (Fermat), with 31 frames. b = 998244353 is 0 after % MOD, so 0^5 = 0, with 4 frames."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 0\n",
+          "note": "e = 0: only the base case"
+        },
+        {
+          "input": "1\n5 1\n",
+          "note": "e = 1: two frames"
+        },
+        {
+          "input": "1\n0 0\n",
+          "note": "0^0 counts as 1"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000000 1000000000000000000\n",
+          "note": "the largest b and e"
+        },
+        {
+          "input": "1\n999999999 576460752303423487\n",
+          "note": "e = 2^59 - 1: every step is odd, 60 frames"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          10000,
+          0,
+          1000000000,
+          100000000000000000,
+          1000000000000000000,
+          0
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n0 5\n0 1\n0 0\n",
+          "note": "b = 0"
+        },
+        {
+          "input": "2\n1 1000000000000000000\n1 0\n",
+          "note": "b = 1"
+        },
+        {
+          "input": "2\n998244353 1\n998244354 3\n",
+          "note": "b equal to the modulus and just above it"
+        },
+        {
+          "input": "1\n2 1024\n",
+          "note": "e a power of two: one odd step only"
+        },
+        {
+          "input": "1\n3 1023\n",
+          "note": "e = 2^10 - 1: all odd steps"
+        },
+        {
+          "input": "1\n123456789 998244352\n",
+          "note": "Fermat: the answer is 1"
+        },
+        {
+          "input": "4\n2 1\n2 2\n2 3\n2 4\n",
+          "note": "small e: depths 2, 3, 3, 4"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          0,
+          20,
+          0,
+          20,
+          0
+        ],
+        [
+          2,
+          5,
+          0,
+          10,
+          0,
+          10,
+          0
+        ],
+        [
+          3,
+          10,
+          0,
+          100,
+          0,
+          100,
+          0
+        ],
+        [
+          4,
+          10,
+          0,
+          1000,
+          0,
+          1000,
+          1
+        ],
+        [
+          5,
+          10,
+          2,
+          9,
+          0,
+          60,
+          0
+        ],
+        [
+          6,
+          10,
+          0,
+          1000000000,
+          0,
+          1000,
+          0
+        ],
+        [
+          7,
+          10,
+          0,
+          1000000000,
+          0,
+          1000000,
+          1
+        ],
+        [
+          8,
+          20,
+          0,
+          50,
+          0,
+          200,
+          0
+        ],
+        [
+          9,
+          20,
+          0,
+          1000000000,
+          0,
+          1000000000000000000,
+          1
+        ],
+        [
+          10,
+          20,
+          0,
+          3,
+          0,
+          30,
+          0
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          10000,
+          0,
+          1000000000,
+          0,
+          1000000000000000000,
+          1
+        ],
+        [
+          202,
+          10000,
+          0,
+          1000000000,
+          999999999999000000,
+          1000000000000000000,
+          0
+        ],
+        [
+          203,
+          10000,
+          998244353,
+          1000000000,
+          0,
+          1000000000000000000,
+          0
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n2 0\n999999999 1000000000000000000\n123456789 999999999999999999\n",
+          "note": "e = 0 for the depth; huge odd and even e for the plain recursion and the missing % MOD"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          1000,
+          2,
+          1000000000,
+          1000000000000,
+          1000000000000000000,
+          0
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n998244353 1000000000000000000\n",
+          "note": "the answer 0 with the largest depth, 61"
+        },
+        {
+          "input": "2\n7 0\n0 7\n",
+          "note": "the smallest lines: 1 1 and 0 4"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "e can be 10^18, so you cannot make e steps or e calls. How can the answer for e come from the answer for e / 2?",
+    "b^e = (b^(e/2))^2 if e is even, and (b^(e/2))^2 · b if e is odd. Call fastPow(b, e / 2) once, store it in half, and take % 998244353 after every product. Each call halves e, so about 60 calls.",
+    "fastPow(b, e): frames += 1 first; if e == 0 return 1; half = fastPow(b, e / 2); r = half · half % MOD; if e is odd r = r · b % MOD; return r. Reset frames = 0 per question and print it: e = 13 gives 5, e = 0 gives 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(e) per question",
+      "space": "O(e) stack",
+      "summary": "The plain recursion b^e = b · b^(e - 1) with % after each multiply. Correct, but e + 1 calls deep: for e near 10^18 the stack overflows, and even a loop would take years."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log e) per question",
+      "space": "O(log e) stack",
+      "summary": "Fast power: fastPow(b, 0) = 1; otherwise half = fastPow(b, e / 2) once, return half · half (· b if e is odd), % 998244353 after every product, in 64-bit (BigInt in JS). A counter on the first line counts every frame: floor(log2 e) + 2 for e >= 1, 1 for e = 0, at most 61."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "fast-power-big-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: fastPow(3, 13) goes down through e = 6, 3, 1 to e = 0, the fifth frame, which returns 1. On the way back the results are 3, 27, 729 and 1594323, and 1594323 5 is printed. Then 7^0 takes one frame and 1 1 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "b",
+          "e",
+          "half",
+          "result",
+          "frames",
+          "value",
+          "out"
+        ],
+        "steps": {
+          "base": {
+            "caption": "fastPow({b}, 0) is the base case: it returns 1. It is frame number {frames}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'frames'"
+            }
+          },
+          "back": {
+            "caption": "fastPow({b}, {e}) gets half = {half} back. {e} % 2 = {e % 2} (1 means odd: one more · {b}), so it returns {result}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'result'"
+            }
+          },
+          "print": {
+            "caption": "{b}^{e} % 998244353 = {value}, and the depth is {frames}.",
+            "focus": {
+              "layer": "out",
+              "at": "len(out) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "b",
+              "e",
+              "half",
+              "result",
+              "frames",
+              "value"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "b^e mod 998244353 for e up to 10^18, and the depth of the recursion: how, and how deep?",
+    "back": "fastPow(b, e): frames++ first; e == 0 -> 1; half = fastPow(b, e / 2) ONCE; r = half · half % MOD, then r · b % MOD if e is odd. Reduce b first; 64-bit (BigInt in JS). Depth = floor(log2 e) + 2 (1 for e = 0), at most 61. Traps: plain b · power(b, e - 1) (stack overflow), forgetting the e = 0 frame, a missing % after · b."
+  },
+  "related": [
+    "fast-power-mod",
+    "power-recursive",
+    "binary-of-number"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bahut bade exponent ke liye fast power",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: sawaalon ki ginti.\n\nAgli `t` lines me har line par do integers `b` aur `e`, ek space se alag.",
+      "output_format": "`t` lines print karo. Line `k` me sawaal `k` ke liye do integers: `b^e % 998244353` aur fast-power recursion ki gehraai, ek space se alag.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `0 ≤ b ≤ 10^9`\n- `0 ≤ e ≤ 10^18`\n- The fast-power recursion is at most 61 calls deep.",
+      "statement_rules": {
+        "output_when_empty": "e 0 ho sakta hai: b^0 = 1 (0^0 bhi 1 maana jaata hai), aur sirf base-case wala frame chalta hai, to line `1 1` hai."
+      },
+      "hints": [
+        "e 10^18 ho sakta hai, to tum e kadam ya e calls nahi kar sakte. e ka jawab e / 2 ke jawab se kaise aa sakta hai?",
+        "e even ho to b^e = (b^(e/2))^2, aur e odd ho to (b^(e/2))^2 · b. fastPow(b, e / 2) ek baar bulao, half me rakho, aur har product ke baad % 998244353 lo. Har call e ko aadha karti hai, to lagbhag 60 calls.",
+        "fastPow(b, e): pehle frames += 1; agar e == 0 to 1 lautao; half = fastPow(b, e / 2); r = half · half % MOD; agar e odd hai to r = r · b % MOD; r lautao. Har sawaal par frames = 0 karo aur print karo: e = 13 par 5, e = 0 par 1."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Seedhi recursion b^e = b · b^(e - 1), har multiply ke baad %. Sahi hai, par e + 1 calls gehri: e lagbhag 10^18 par stack overflow, aur loop ko bhi saal lag jaayenge."
+        },
+        {
+          "name": "optimal",
+          "summary": "Fast power: fastPow(b, 0) = 1; warna half = fastPow(b, e / 2) ek baar, half · half (e odd ho to · b) lautao, har product ke baad % 998244353, 64-bit me (JS me BigInt). Pehli line ka counter har frame ginta hai: e >= 1 par floor(log2 e) + 2, e = 0 par 1, zyada se zyada 61."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "3^13 = 1594323, modulus se neeche. Calls me e = 13, 6, 3, 1, 0 hai: paanch frames. 7^0 = 1 me ek frame lagta hai, base case."
+            },
+            {
+              "explanation": "e = 10^18 me 60 binary digits hain, to 61 frames. 10^9 ki power 998244352 prime 998244353 ke modulo me 1 hai (Fermat), 31 frames ke saath. b = 998244353 % MOD ke baad 0 hai, to 0^5 = 0, 4 frames ke saath."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "fast-power-big-dry-run",
+          "alt": "Pehla sample: fastPow(3, 13) e = 6, 3, 1 se hote hue e = 0 tak neeche jaata hai, jo paanchwa frame hai aur 1 lautata hai. Wapas aate waqt results 3, 27, 729 aur 1594323 hain, aur 1594323 5 print hota hai. Phir 7^0 ek frame leta hai aur 1 1 print hota hai.",
+          "data": {
+            "steps": {
+              "base": {
+                "caption": "fastPow({b}, 0) base case hai: ye 1 lautata hai. Ye frame number {frames} hai."
+              },
+              "back": {
+                "caption": "fastPow({b}, {e}) ko half = {half} wapas milta hai. {e} % 2 = {e % 2} (1 matlab odd: ek aur · {b}), to ye {result} lautata hai."
+              },
+              "print": {
+                "caption": "{b}^{e} % 998244353 = {value}, aur gehraai {frames} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "e 10^18 tak ke liye b^e mod 998244353, aur recursion ki gehraai: kaise, aur kitni gehri?",
+        "back": "fastPow(b, e): pehle frames++; e == 0 -> 1; half = fastPow(b, e / 2) EK BAAR; r = half · half % MOD, phir e odd ho to r · b % MOD. Pehle b chhota karo; 64-bit (JS me BigInt). Gehraai = floor(log2 e) + 2 (e = 0 par 1), zyada se zyada 61. Jaal: seedha b · power(b, e - 1) (stack overflow), e = 0 wala frame bhoolna, · b ke baad % chhootna."
+      }
+    }
+  }
+}

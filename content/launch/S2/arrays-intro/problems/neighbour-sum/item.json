@@ -1,0 +1,208 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "neighbour-sum",
+  "version": 1,
+  "title": "Noise from the neighbours",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays"], "patterns": ["neighbour-access", "new-array"], "extra": ["out-of-bounds", "in-place-trap"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Diwali lane story, statement, tests, solutions and editorial; adding the two neighbours of a box is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 10 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of houses in the lane.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: how loud each house is, from the first house to the last.",
+  "output_format": "Print one line with `n` integers separated by single spaces. Number `i` is the noise at house `i`: the loudness of house `i - 1` plus the loudness of house `i + 1`, where a house that does not exist counts as 0.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ a_i ≤ 10^5`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": 0, "max": 100000 }
+  ],
+  "statement_rules": {
+    "ties": "Houses with equal neighbours get equal noise; every house is printed, repeats too.",
+    "output_when_empty": "There is always at least 1 house, so the line is never empty. The first and the last house have only one neighbour each. With 1 house there is no neighbour at all, so the output is 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-right-end.java" }, "expect": "RE", "why": "Checks i > 0 for the left neighbour but reads a[i + 1] without a check, so at the last house it reads a[n] and Java throws ArrayIndexOutOfBoundsException." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-in-place.py" }, "expect": "WA", "why": "Writes each answer back into a, so every house after the first reads its left neighbour's new noise instead of that neighbour's loudness." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-skips-ends.cpp" }, "expect": "WA", "why": "Runs the loop only from i = 1 to n - 2 to stay inside the array, so the first and the last house keep 0 even though each has one real neighbour." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n4 1 7 2 9 3\n", "expected": "1 11 3 16 5 9\n", "explanation": "House 1 has no left neighbour, so its noise is 0 + 1 = 1. House 2 hears 4 + 7 = 11. House 4 hears 7 + 9 = 16. House 6 has no right neighbour, so its noise is 9 + 0 = 9." },
+        { "input": "1\n100000\n", "expected": "0\n", "explanation": "Only one house, and it has no neighbour on either side. Its own loudness does not count, so the noise is 0 + 0 = 0." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n7\n", "note": "one house: no neighbours, noise 0" },
+        { "input": "2\n3 4\n", "note": "two houses hear each other" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n100000 100000\n", "note": "two loudest houses" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 0, 100000], [102, 100000, 100000, 100000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1 2 3\n", "note": "three houses: only the middle one has two neighbours" },
+        { "input": "4\n0 0 0 0\n", "note": "a silent lane" },
+        { "input": "5\n0 0 9 0 0\n", "note": "one loud house in the middle is heard on both sides" },
+        { "input": "5\n7 0 0 0 7\n", "note": "only the end houses are loud; their neighbours hear them" },
+        { "input": "2\n5 0\n", "note": "two houses, the second one silent" },
+        { "input": "6\n1 1 1 1 1 1\n", "note": "every house equal: ends get 1, the rest get 2" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 0, 10], [2, 8, 0, 100], [3, 3, 0, 9], [4, 10, 0, 100000], [5, 6, 0, 5, "same"], [6, 9, 0, 50, "sorted"], [7, 7, 0, 20, "ends"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 0, 100000], [202, 50000, 0, 10], [203, 99999, 0, 100000, "sorted"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, 1, 100000, "ends"], [302, 100000, 1, 100000]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n100000 100000 100000 100000\n", "note": "the biggest noise, 200000, in the middle" },
+        { "input": "1\n0\n", "note": "the shortest output, a single 0" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "House i sits in box i. Which boxes hold its left and its right neighbour? Which house has no left box, and which has no right box?",
+    "Loop over every i from 0 to n - 1. Start left = 0 and right = 0, and read a box only when it exists: i > 0 for the left one, i < n - 1 for the right one.",
+    "Write b[i] = left + right into a new array b. Do not write into a: the next house still needs the old a[i] as its left neighbour."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "For every house, look at every other house and add its loudness when the two house numbers differ by exactly 1. Correct and never out of bounds, but it checks n houses to find at most 2." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "One loop over i. left is a[i - 1] when i > 0, else 0; right is a[i + 1] when i < n - 1, else 0. Write left + right into a new array b, so a stays unchanged for the next house." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "neighbour-sum-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one step per house: i walks a from box 0 to box 5, left and right read the boxes next to i or stay 0 at the ends, and b becomes 1, 11, 3, 16, 5, 9.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "b", "n", "i", "left", "right"],
+        "steps": {
+          "sum": { "caption": "House {i + 1}: left {left} + right {right} = {b[i]}, written into box {i} of b.", "focus": { "layer": "b", "at": "i" }, "compare": [{ "layer": "a", "at": "i" }] }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (loudness)", "value": "a", "pointers": [{ "name": "i", "at": "i", "tone": "pen" }] },
+          { "id": "b", "layer": "array", "label": "b (noise heard)", "value": "b", "pointers": [{ "name": "i", "at": "i", "tone": "tick" }] },
+          { "id": "vars", "layer": "vars", "names": ["n", "i", "left", "right"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Each box gets the sum of its left and right neighbours, missing ones count as 0: which checks, which array, and which three traps?",
+    "back": "left = i > 0 ? a[i - 1] : 0; right = i < n - 1 ? a[i + 1] : 0; b[i] = left + right, in a new array b. O(n). Traps: no check at an end (out of bounds; Python's a[-1] wraps silently), writing into a (the next house reads a new value), skipping the end houses."
+  },
+  "related": ["gap-from-first", "rising-days", "safe-index-check"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Padosiyon ka shor",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: gali me gharon ki ginti.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: har ghar kitna shor karta hai, pehle ghar se aakhri tak.",
+      "output_format": "Ek line me `n` integers single spaces ke saath print karo. Number `i` ghar `i` par sunaai dene wala shor hai: ghar `i - 1` ka shor jama ghar `i + 1` ka shor, jahan jo ghar hai hi nahi wo 0 gina jaata hai.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ a_i ≤ 10^5`",
+      "statement_rules": {
+        "ties": "Jin gharon ke padosi barabar hain unhe barabar shor milta hai; har ghar print hota hai, dohraye hue bhi.",
+        "output_when_empty": "Hamesha kam se kam 1 ghar hota hai, isliye line kabhi khaali nahi hoti. Pehle aur aakhri ghar ka sirf ek padosi hota hai. 1 ghar ho to koi padosi nahi, isliye output 0 hai."
+      },
+      "hints": [
+        "Ghar i box i me hai. Uske left aur right padosi kaunse boxes me hain? Kis ghar ka left box nahi hai, aur kis ka right box nahi?",
+        "Har i par 0 se n - 1 tak loop chalao. left = 0 aur right = 0 se shuru karo, aur box tabhi padho jab wo ho: left ke liye i > 0, right ke liye i < n - 1.",
+        "Naye array b me b[i] = left + right likho. a me mat likho: agle ghar ko apne left padosi ke roop me purana a[i] hi chahiye."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har ghar ke liye baaki har ghar dekho aur uska shor tab jodo jab dono ghar numbers me farak bilkul 1 ho. Sahi hai aur kabhi out of bounds nahi jaata, par zyada se zyada 2 ghar dhoondhne ke liye n ghar jaanchta hai." },
+        { "name": "optimal", "summary": "i par ek loop. left a[i - 1] hai jab i > 0, warna 0; right a[i + 1] hai jab i < n - 1, warna 0. left + right naye array b me likho, taaki agle ghar ke liye a bina badle rahe." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Ghar 1 ka koi left padosi nahi, isliye uska shor 0 + 1 = 1 hai. Ghar 2 sunta hai 4 + 7 = 11. Ghar 4 sunta hai 7 + 9 = 16. Ghar 6 ka koi right padosi nahi, isliye uska shor 9 + 0 = 9 hai." },
+            { "explanation": "Sirf ek ghar hai, aur uske dono taraf koi padosi nahi. Uska apna shor nahi gina jaata, isliye shor 0 + 0 = 0 hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "neighbour-sum-dry-run",
+          "alt": "Pehla sample, har ghar ka ek kadam: i array a par box 0 se box 5 tak chalta hai, left aur right i ke bagal wale boxes padhte hain ya siron par 0 rehte hain, aur b 1, 11, 3, 16, 5, 9 ban jaata hai.",
+          "data": {
+            "steps": {
+              "sum": { "caption": "Ghar {i + 1}: left {left} + right {right} = {b[i]}, b ke box {i} me likha gaya." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har box ko apne left aur right padosi ka jod milta hai, jo padosi nahi hai wo 0: kaunse checks, kaunsa array, aur kaunse teen jaal?",
+        "back": "left = i > 0 ? a[i - 1] : 0; right = i < n - 1 ? a[i + 1] : 0; b[i] = left + right, naye array b me. O(n). Jaal: kisi sire par check nahi (out of bounds; Python ka a[-1] chupchap ghoom jaata hai), a me likhna (agla ghar nayi value padhta hai), siron wale ghar chhod dena."
+      }
+    }
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "report-card-grade",
+  "version": 1,
+  "title": "Report card grade",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["functions", "conditionals"], "patterns": ["helper-function", "if-else-ladder"], "extra": ["boundaries", "char-return"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school story, grade bands, statement, tests, solutions and editorial; turning a number into a band with an if-else ladder is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Functions: build your own tools", "position": 8 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of students.\n\nEach of the next `t` lines has one integer `marks`: the marks of one student.",
+  "output_format": "Print `t` lines. Line `k` is the grade letter (`A`, `B`, `C`, `D` or `F`) of student `k`.",
+  "constraints": "- `1 ≤ t ≤ 5·10^4`\n- `0 ≤ marks ≤ 100`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 50000 },
+    { "name": "marks", "type": "int", "min": 0, "max": 100 }
+  ],
+  "statement_rules": {
+    "ties": "A mark on a band edge belongs to that band: 90 is A, 75 is B, 60 is C, 40 is D, and 39 is F.",
+    "output_when_empty": "There is always at least one student, and every mark from 0 to 100 has exactly one grade letter, so every line has an answer."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-strict-edge.py" }, "expect": "WA", "why": "Uses > instead of >=, so the lowest mark of each band (90, 75, 60, 40) drops into the band below it." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-bottom-up.cpp" }, "expect": "WA", "why": "Checks the bands from the bottom up with only lower edges, so marks >= 40 catches every mark from 40 to 100 and they all get D." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-top-is-99.java" }, "expect": "WA", "why": "Writes the A band as 90 to 99, so a perfect 100 matches no band and falls through to F." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5\n92\n75\n74\n40\n39\n", "expected": "A\nB\nC\nD\nF\n", "explanation": "92 is inside 90 to 100, so A. 75 is the lowest B mark and 74 is the highest C mark. 40 is the lowest D mark, and 39 is the highest F mark." },
+        { "input": "6\n100\n90\n89\n60\n59\n0\n", "expected": "A\nA\nB\nC\nD\nF\n", "explanation": "100 and 90 are both A: the top and the bottom of the A band. 89 is B, 60 is C, 59 is D, and 0 is F." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "one student, the lowest mark" },
+        { "input": "1\n100\n", "note": "one student, full marks (90..99 bug gives F)" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "12\n39\n40\n41\n59\n60\n61\n74\n75\n76\n89\n90\n91\n", "note": "every inner band edge with both neighbours" }
+      ],
+      "gen": "gen",
+      "args": [[101, 50000, 0, 100, "edges"], [102, 50000, 0, 100]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n90\n75\n60\n40\n", "note": "exactly the lowest mark of each band (strict > fails on all)" },
+        { "input": "5\n89\n74\n59\n39\n99\n", "note": "one below each band edge, and 99" },
+        { "input": "6\n91\n76\n61\n41\n1\n99\n", "note": "one above each band edge" },
+        { "input": "3\n100\n100\n100\n", "note": "everyone has full marks" },
+        { "input": "3\n0\n1\n38\n", "note": "only F marks" },
+        { "input": "4\n50\n65\n80\n95\n", "note": "the middle of each band (bottom-up check gives D for all)" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 0, 100], [2, 8, 0, 100, "edges"], [3, 10, 35, 95], [4, 6, 85, 100], [5, 7, 0, 45], [6, 9, 0, 100, "exact"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 50000, 0, 100], [202, 50000, 0, 100, "edges"], [203, 50000, 70, 100]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 50000, 0, 100, "exact"], [302, 50000, 40, 100]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n0\n45\n70\n80\n100\n", "note": "all five letters, from F up to A" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Look only at the edges first. Is 90 an A or a B? Is 75 a B or a C? Write each edge mark next to its letter before you write any code.",
+    "If you check the bands from the top down (A first, then B, ...), a mark that reaches the B check is already below 90. So each check needs only one number.",
+    "Use if (marks >= 90) return 'A'; then the same with 75, 60 and 40, and a last return 'F'. Keep >=, not >, so the edge marks stay inside their band."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(t)", "space": "O(1) extra", "summary": "Copy the table: check each band with both of its edges, like 75 <= marks <= 89. Correct in any order, but every edge is written twice, so there are twice as many places for a typo." },
+    { "name": "optimal", "time": "O(t)", "space": "O(1) extra", "summary": "gradeOf checks from the top band down with only lower edges: >= 90 is A, >= 75 is B, >= 60 is C, >= 40 is D, else F. Each return ends the function, so a later check already knows the mark is below the bands above." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "report-card-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, student by student: the marks 92, 75, 74, 40 and 39 are read, gradeOf returns A, B, C, D and F, and each letter is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["k", "marks", "grade", "out"],
+        "steps": {
+          "read": { "caption": "Student {k + 1} has {marks} marks. Now gradeOf({marks}) checks the bands from the top.", "focus": { "layer": "vars", "at": "'marks'" } },
+          "print": { "caption": "gradeOf({marks}) returned {grade}, so {grade} is printed.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["k", "marks", "grade"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Marks 0..100 to a grade letter with bands 90/75/60/40: in which order do you check, which comparison, and which two traps?",
+    "back": "gradeOf: if marks >= 90 return 'A'; >= 75 'B'; >= 60 'C'; >= 40 'D'; else 'F'. O(1) per call. Check from the top down with >=. Traps: > instead of >= (wrong at 90, 75, 60, 40) and checking from the bottom up (everyone gets D)."
+  },
+  "related": ["top-of-three-scores", "even-odd-lift", "festival-leap-years"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Report card ka grade",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: students ki ginti.\n\nAgli `t` lines me har line par ek integer `marks`: ek student ke marks.",
+      "output_format": "`t` lines print karo. Line `k` me student `k` ka grade letter (`A`, `B`, `C`, `D` ya `F`).",
+      "constraints": "- `1 ≤ t ≤ 5·10^4`\n- `0 ≤ marks ≤ 100`",
+      "statement_rules": {
+        "ties": "Band ke kinaare wala mark usi band ka hai: 90 A hai, 75 B hai, 60 C hai, 40 D hai, aur 39 F hai.",
+        "output_when_empty": "Kam se kam ek student hamesha hota hai, aur 0 se 100 tak har mark ka theek ek grade letter hai, isliye har line ka jawab hota hai."
+      },
+      "hints": [
+        "Pehle sirf kinaare dekho. 90 A hai ya B? 75 B hai ya C? Code likhne se pehle har kinaare wale mark ke saath uska letter likh lo.",
+        "Agar bands ko upar se neeche jaancho (pehle A, phir B, ...), to jo mark B wale check tak pahunchta hai wo pehle se 90 se kam hai. Isliye har check ko sirf ek number chahiye.",
+        "if (marks >= 90) return 'A'; likho, phir yahi 75, 60 aur 40 ke saath, aur aakhir me return 'F'. > nahi, >= rakho, taaki kinaare wale marks apne band me rahein."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Table ko copy karo: har band ko uske dono kinaaron se jaancho, jaise 75 <= marks <= 89. Kisi bhi kram me sahi hai, par har kinaara do baar likha jaata hai, to typo ki jagah bhi do guna." },
+        { "name": "optimal", "summary": "gradeOf upar ke band se neeche ki taraf sirf neeche ke kinaaron se jaanchta hai: >= 90 A, >= 75 B, >= 60 C, >= 40 D, warna F. Har return function khatam kar deta hai, isliye baad wale check ko pehle se pata hai ki mark upar ke bands se neeche hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "92, 90 se 100 ke andar hai, isliye A. 75 sabse kam B mark hai aur 74 sabse bada C mark. 40 sabse kam D mark hai, aur 39 sabse bada F mark." },
+            { "explanation": "100 aur 90 dono A hain: A band ka sabse upar aur sabse neeche ka mark. 89 B hai, 60 C hai, 59 D hai, aur 0 F hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "report-card-dry-run",
+          "alt": "Pehla sample, student-dar-student: marks 92, 75, 74, 40 aur 39 padhe jaate hain, gradeOf A, B, C, D aur F lautata hai, aur har letter print hota hai.",
+          "data": {
+            "steps": {
+              "read": { "caption": "Student {k + 1} ke {marks} marks hain. Ab gradeOf({marks}) bands ko upar se jaanchta hai." },
+              "print": { "caption": "gradeOf({marks}) ne {grade} lautaya, isliye {grade} print hua." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Marks 0..100 ko bands 90/75/60/40 se grade letter me badalna: kis kram me jaanchoge, kaunsi tulna, aur kaunse do jaal?",
+        "back": "gradeOf: if marks >= 90 return 'A'; >= 75 'B'; >= 60 'C'; >= 40 'D'; warna 'F'. Har call O(1). Upar se neeche >= ke saath jaancho. Jaal: >= ki jagah > (90, 75, 60, 40 par galat) aur neeche se upar jaanchna (sabko D)."
+      }
+    }
+  }
+}

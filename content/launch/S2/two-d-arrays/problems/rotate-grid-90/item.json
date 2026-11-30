@@ -1,0 +1,276 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "rotate-grid-90",
+  "version": 1,
+  "title": "Turn the photo to the right",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["arrays", "2d-arrays"],
+    "patterns": ["grid-traversal", "index-mapping", "rotation"],
+    "extra": ["non-square-grid", "new-grid"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own parade photo story, statement, tests, solutions and editorial; turning a grid by 90 degrees is a well-known exercise, the words and examples are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 110}],
+  "statement": {"$file": "statement.md"},
+  "input_format": "The first line has two integers `n m`: the number of rows and columns of the photo.\n\nEach of the next `n` lines has `m` integers: the brightness of the pixels of one row, from left to right.",
+  "output_format": "Print the photo turned 90 degrees clockwise: `m` lines, each with `n` integers separated by single spaces.",
+  "constraints": "- `1 ≤ n, m ≤ 500`\n- `n · m ≤ 10^5`\n- `0 ≤ g[r][c] ≤ 255`",
+  "constraints_structured": [
+    {"name": "n", "type": "int", "min": 1, "max": 500},
+    {"name": "m", "type": "int", "min": 1, "max": 500},
+    {"name": "n · m", "type": "int", "min": 1, "max": 100000},
+    {"name": "g[r][c]", "type": "int", "min": 0, "max": 255}
+  ],
+  "statement_rules": {
+    "output_when_empty": "The photo always has at least 1 pixel, so the output always has at least 1 line. The output has m lines of n numbers, which is a different shape from the input when n and m differ."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-anticlockwise.py"},
+      "expect": "WA",
+      "why": "Uses res[i][j] = g[j][m - 1 - i], which turns the photo to the left (anticlockwise) instead of to the right."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-transpose-only.cpp"},
+      "expect": "WA",
+      "why": "Only transposes (res[i][j] = g[j][i]) and never reverses the new rows, so each new row is an old column read from the top down; it looks right only for a single row."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-keeps-shape.java"},
+      "expect": "RE",
+      "why": "Makes the new grid n × m, the old shape, so for any photo that is not square res[i][j] runs past the end of a row and Java throws ArrayIndexOutOfBoundsException."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "n", "m", "hi", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3\n1 2 3\n4 5 6\n",
+          "expected": "4 1\n5 2\n6 3\n",
+          "explanation": "The photo has 2 rows and 3 columns, so the turned photo has 3 rows and 2 columns. New row 0 is old column 0 read from the bottom up: 4 then 1. New row 1 is 5 then 2, and new row 2 is 6 then 3."
+        },
+        {
+          "input": "3 3\n10 20 30\n40 50 60\n70 80 90\n",
+          "expected": "70 40 10\n80 50 20\n90 60 30\n",
+          "explanation": "After a turn to the right, the bottom-left pixel 70 goes to the top-left, the top-left pixel 10 goes to the top-right, and the centre 50 stays where it is."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {"input": "1 1\n7\n", "note": "one pixel stays the same"},
+        {"input": "1 2\n3 9\n", "note": "one row of two becomes one column of two"}
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 500, 200, 255], [102, 200, 500, 255], [103, 1, 500, 255], [104, 500, 1, 255], [105, 316, 316, 255]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "2 2\n1 2\n3 4\n", "note": "the smallest square that shows the turn"},
+        {"input": "1 4\n1 2 3 4\n", "note": "a single row: a transpose alone gives the right answer here"},
+        {"input": "4 1\n1\n2\n3\n4\n", "note": "a single column becomes one row read from the bottom up"},
+        {"input": "3 3\n5 5 5\n5 5 5\n5 5 5\n", "note": "every pixel the same"},
+        {"input": "2 2\n1 2\n2 1\n", "note": "a grid equal to its transpose still changes when turned"},
+        {"input": "3 2\n0 255\n128 64\n1 2\n", "note": "a tall photo with the smallest and biggest values"},
+        {"input": "2 4\n1 2 3 4\n5 6 7 8\n", "note": "a wide photo becomes a tall one"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 2, 3, 9],
+        [2, 3, 2, 9],
+        [3, 4, 4, 255],
+        [4, 1, 6, 50],
+        [5, 6, 1, 50],
+        [6, 5, 3, 255],
+        [7, 3, 5, 255],
+        [8, 7, 7, 9],
+        [9, 2, 8, 255],
+        [10, 8, 2, 255],
+        [11, 4, 4, 3, "const"]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 300, 300, 255], [202, 250, 400, 255], [203, 400, 250, 255]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 499, 200, 255], [302, 316, 316, 255], [303, 2, 500, 255]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {"input": "1 1\n255\n", "note": "one pixel with the biggest value"},
+        {"input": "2 1\n0\n255\n", "note": "a column of two becomes the row 255 0"}
+      ]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000}, "memory_mb": 256},
+  "hints": [
+    "Draw a 2 × 3 grid and turn the paper to the right. How many rows and columns does the new grid have? Which old cell ends up in the top-left corner?",
+    "New row i is old column i, read from the bottom row up. So the new grid has m rows and n columns, and new cell (i, j) is old cell (n - 1 - j, i).",
+    "Make res with m rows of n numbers, then fill res[i][j] = g[n - 1 - j][i] for i from 0 to m - 1 and j from 0 to n - 1. Check the formula on the 2 × 3 example before you trust it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(n · m) extra",
+      "summary": "Two steps: build the transpose t with t[c][r] = g[r][c] (m rows, n columns), then reverse every row of t. A transpose followed by a row reverse is exactly a turn to the right."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · m)",
+      "space": "O(n · m) for the answer",
+      "summary": "One pass with one formula: for every new cell, res[i][j] = g[n - 1 - j][i]. Each new cell is written once, straight from the cell it comes from."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "rotate-grid-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one new cell at a time: new row 0 takes 4 and then 1 from old column 0, new row 1 takes 5 and 2, new row 2 takes 6 and 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["g", "n", "m", "res", "i", "j"],
+        "steps": {
+          "place": {
+            "caption": "res[{i}][{j}] takes old cell ({n - 1 - j}, {i}), which holds {res[i][j]}. New row {i} is old column {i} read from the bottom up.",
+            "focus": {"layer": "row", "at": "j"}
+          }
+        },
+        "end": {"caption": "Printed {join($out)}: the same as the expected output."},
+        "view": [
+          {
+            "id": "row",
+            "layer": "array",
+            "label": "res[i] (the new row being filled)",
+            "value": "res[i]",
+            "pointers": [{"name": "j", "at": "j", "tone": "pen"}]
+          },
+          {"id": "vars", "layer": "vars", "names": ["n", "m", "i", "j"]},
+          {"id": "out", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Turn an n × m grid 90 degrees clockwise: what is the new shape, what is the formula, and which three traps?",
+    "back": "New shape m × n. res[i][j] = g[n - 1 - j][i] (new row i = old column i from the bottom up). Same as transpose then reverse each row. O(n · m). Traps: g[j][m - 1 - i] turns left, g[j][i] is only a transpose, and keeping the n × m shape breaks every non-square grid."
+  },
+  "related": ["transpose-the-grid", "flip-rows", "mirror-check"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Photo ko daayein ghumao",
+      "statement": {"$file": "statement.hg.md"},
+      "input_format": "Pehli line me do integers `n m`: photo ki rows aur columns ki ginti.\n\nAgli `n` lines me har line par `m` integers: ek row ke pixels ki brightness, baayein se daayein.",
+      "output_format": "Photo ko 90 degree clockwise ghumakar print karo: `m` lines, har line me `n` integers single spaces se alag.",
+      "constraints": "- `1 ≤ n, m ≤ 500`\n- `n · m ≤ 10^5`\n- `0 ≤ g[r][c] ≤ 255`",
+      "statement_rules": {
+        "output_when_empty": "Photo me hamesha kam se kam 1 pixel hota hai, isliye output me hamesha kam se kam 1 line hoti hai. Output me n numbers ki m lines hoti hain, jo n aur m alag hon to input se alag shakal hai."
+      },
+      "hints": [
+        "Ek 2 × 3 grid banao aur kaagaz ko daayein ghumao. Naye grid me kitni rows aur columns hain? Kaunsa purana cell upar-baayein kone me pahunchta hai?",
+        "Nayi row i purana column i hai, neeche wali row se upar ki taraf padha hua. To naye grid me m rows aur n columns hain, aur naya cell (i, j) purana cell (n - 1 - j, i) hai.",
+        "n numbers ki m rows wala res banao, phir i 0 se m - 1 tak aur j 0 se n - 1 tak res[i][j] = g[n - 1 - j][i] bharo. Formula par bharosa karne se pehle use 2 × 3 example par jaancho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Do kadam: t[c][r] = g[r][c] se transpose t banao (m rows, n columns), phir t ki har row ulti karo. Transpose ke baad row ulti karna theek daayein ghumana hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek pass, ek formula: har naye cell ke liye res[i][j] = g[n - 1 - j][i]. Har naya cell ek baar likha jaata hai, seedhe us cell se jahan se wo aata hai."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Photo me 2 rows aur 3 columns hain, to ghumi hui photo me 3 rows aur 2 columns hain. Nayi row 0 purana column 0 hai, neeche se upar padha hua: 4 phir 1. Nayi row 1 me 5 phir 2, aur nayi row 2 me 6 phir 3."
+            },
+            {
+              "explanation": "Daayein ghumane ke baad neeche-baayein wala pixel 70 upar-baayein jaata hai, upar-baayein wala pixel 10 upar-daayein jaata hai, aur beech wala 50 wahin rehta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "rotate-grid-dry-run",
+          "alt": "Pehla sample, ek-ek naya cell: nayi row 0 purane column 0 se pehle 4 aur phir 1 leti hai, nayi row 1 5 aur 2 leti hai, nayi row 2 6 aur 3.",
+          "data": {
+            "steps": {
+              "place": {
+                "caption": "res[{i}][{j}] purana cell ({n - 1 - j}, {i}) leta hai, jisme {res[i][j]} hai. Nayi row {i} purana column {i} hai, neeche se upar padha hua."
+              }
+            },
+            "end": {"caption": "Print hua {join($out)}: expected output jaisa hi."}
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n × m grid ko 90 degree clockwise ghumao: nayi shakal kya hai, formula kya hai, aur kaunse teen jaal?",
+        "back": "Nayi shakal m × n. res[i][j] = g[n - 1 - j][i] (nayi row i = purana column i neeche se upar). Transpose ke baad har row ulti karne jaisa hi. O(n · m). Jaal: g[j][m - 1 - i] baayein ghumata hai, g[j][i] sirf transpose hai, aur n × m shakal rakhna har non-square grid ko tod deta hai."
+      }
+    }
+  }
+}

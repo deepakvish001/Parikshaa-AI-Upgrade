@@ -1,0 +1,213 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "longest-same-run",
+  "version": 1,
+  "title": "Longest same run",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["arrays"], "patterns": ["run-length", "running-max", "single-pass"], "extra": ["last-group-check", "tie-break", "counter-reset"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Bhakra dam story, statement, tests, solutions and editorial; finding the longest block of equal neighbours is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 60 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of hourly readings.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the water level of each hour in millimetres from the danger mark, in time order.",
+  "output_format": "Print two integers on one line, separated by a space: the length of the longest block of equal neighbouring readings, and the reading in that block. On a tie in length, use the block that comes first.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `-10^9 ≤ a_i ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": -1000000000, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "ties": "If two or more blocks share the longest length, print the one that starts first. Equal readings that are not neighbours belong to different blocks.",
+    "output_when_empty": "There is always at least 1 reading, so the longest block has length at least 1. With 1 reading, print 1 and that reading."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-forgets-last-run.cpp" }, "expect": "WA", "why": "Compares a block with the best only when a different value arrives, and has no check after the loop, so the last block of the list is never compared." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-tie-keeps-last.py" }, "expect": "WA", "why": "Uses >= instead of >, so a later block that only equals the best length takes over and the last block wins a tie." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-reset-to-zero.java" }, "expect": "WA", "why": "Sets the counter to 0 instead of 1 when a new block starts, so the first box of every new block is not counted and later blocks come out one short." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "9\n4 4 7 7 7 -2 -2 -2 5\n", "expected": "3 7\n", "explanation": "The blocks are 4 4, then 7 7 7, then -2 -2 -2, then 5. The blocks of 7 and -2 both have length 3, the longest. The block of 7 comes first, so the answer is 3 7." },
+        { "input": "6\n-1000000000 3 3 3 3 3\n", "expected": "5 3\n", "explanation": "The first reading is a block of length 1. The last five readings are all 3, a block of length 5 that runs to the very end of the list." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n8\n", "note": "one reading: the loop never runs" },
+        { "input": "2\n6 6\n", "note": "two equal readings: one block of 2 at the end" },
+        { "input": "2\n6 -6\n", "note": "two different readings: a tie of length 1, the first wins" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n-1000000000\n", "note": "one reading at the lowest value" },
+        { "input": "3\n1000000000 1000000000 1000000000\n", "note": "one block of the highest value" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 1, 9, "same"], [102, 75000, -1000000000, 1000000000, "distinct"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n5 5 3 5 5\n", "note": "the same value in two separate blocks" },
+        { "input": "3\n1 2 3\n", "note": "every block has length 1: >= prints the last reading" },
+        { "input": "7\n2 2 3 3 4 4 4\n", "note": "the longest block is the last one" },
+        { "input": "6\n9 9 9 1 1 1\n", "note": "a tie between the only two blocks" },
+        { "input": "8\n0 0 -1 -1 0 0 -1 -1\n", "note": "a tie between four blocks of length 2" },
+        { "input": "5\n-3 -3 -3 -3 -3\n", "note": "the whole list is one block" },
+        { "input": "4\n7 1 1 1\n", "note": "a short block, then the longest block at the end" },
+        { "input": "5\n1 2 2 3 3\n", "note": "two blocks of 2 after a block of 1: resetting to 0 prints 1 1" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 6, 1, 3], [2, 10, -2, 2], [3, 12, 1, 5, "runs"], [4, 15, -5, 5, "tie"], [5, 9, 1, 4, "lastlong"], [6, 8, -1000000000, 1000000000, "wide"], [7, 10, 1, 9, "distinct"], [8, 7, 4, 4, "same"], [9, 20, -3, 3, "runs"], [10, 18, 1, 2, "tie"], [11, 14, -1000000000, 1000000000, "lastlong"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 75000, -1000000000, 1000000000, "wide"], [202, 100000, 1, 5, "runs"], [203, 100000, -9, 9, "tie"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, -9, 9, "lastlong"], [302, 100000, 1, 3, "tie"], [303, 75000, -1000000000, 1000000000, "distinct"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n-1000000000 -1000000000\n", "note": "the lowest value as the answer" },
+        { "input": "4\n1000000000 1000000000 1000000000 1000000000\n", "note": "the length equals n and the value is the highest" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Keep a counter cur for the block you are in right now. When does a box make the block longer, and when does it start a new one?",
+    "Start with cur = 1, bestLen = 1 and bestVal = a[0]. For i from 1: if a[i] == a[i - 1] then cur += 1, else cur = 1 (the new box is already a block of 1). Then, at every step, if cur > bestLen, save cur and a[i].",
+    "Compare at every step, not only when a block ends, or the last block is never checked. Use strict > so the first block wins a tie, and reset cur to 1, never to 0."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(1)", "summary": "Try every box as the start of a block, walk forward while the reading stays the same, and keep the longest with a strict >. Correct, but a list of equal readings makes it about n * n / 2 steps." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1)", "summary": "One walk with cur, the length of the block ending at box i: cur += 1 when a[i] equals a[i - 1], else cur = 1. At every step, if cur > bestLen, save cur and a[i]. Each box adds 1 to its own block once." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "longest-same-run-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: cur goes 2, 1, 2, 3, 1, 2, 3, 1 as i walks from box 1 to box 8. The best becomes 2 at the block of 4 and 3 at the block of 7, and the equal block of -2 does not take over.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "i", "cur", "best_len", "best_val"],
+        "steps": {
+          "step": { "caption": "Box {i} holds {a[i]} and box {i - 1} holds {a[i - 1]}, so the block ending here has length {cur}. The best so far: length {best_len}, value {best_val}.", "focus": { "layer": "a", "at": "i" }, "compare": [{ "layer": "a", "at": "i - 1" }] },
+          "record": { "caption": "{cur} is longer than every block before, so the best is now length {best_len}, value {best_val}.", "focus": { "layer": "a", "at": "i" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (hourly water level)", "value": "a", "pointers": [{ "name": "i", "at": "i", "tone": "pen" }] },
+          { "id": "vars", "layer": "vars", "names": ["i", "cur", "best_len", "best_val"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Longest block of equal neighbours and its value, the first block on a tie, in one walk: what does the counter mean, how does it change, and where do you compare?",
+    "back": "cur = length of the block ending at i. cur = 1, bestLen = 1, bestVal = a[0]; for i from 1: cur = (a[i] == a[i - 1]) ? cur + 1 : 1; if cur > bestLen, save cur and a[i]. O(n) time, O(1) extra. Traps: comparing only when a block ends (last block missed), >= (last block wins ties), reset to 0."
+  },
+  "related": ["max-and-its-count", "biggest-jump", "top-two-sum"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse lamba same block",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: har ghante ki readings ki ginti.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: har ghante ka paani ka level danger mark se millimetres me, samay ke kram me.",
+      "output_format": "Ek line me do integers print karo, ek space ke saath: barabar padosi readings ke sabse lambe block ki length, aur us block ki reading. Length me tie ho to jo block pehle aata hai wo lo.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `-10^9 ≤ a_i ≤ 10^9`",
+      "statement_rules": {
+        "ties": "Agar do ya zyada blocks ki length sabse lambi aur barabar ho, to jo pehle shuru hota hai wo print karo. Barabar readings jo padosi nahi hain, alag blocks me hain.",
+        "output_when_empty": "Hamesha kam se kam 1 reading hoti hai, isliye sabse lambe block ki length kam se kam 1 hai. 1 reading ho to 1 aur wahi reading print karo."
+      },
+      "hints": [
+        "Jis block me abhi ho uske liye ek counter cur rakho. Box kab block ko lamba karta hai, aur kab naya block shuru karta hai?",
+        "cur = 1, bestLen = 1 aur bestVal = a[0] se shuru karo. i ke liye 1 se: agar a[i] == a[i - 1] to cur += 1, warna cur = 1 (naya box pehle se 1 ka block hai). Phir har kadam par, agar cur > bestLen, to cur aur a[i] save karo.",
+        "Har kadam par compare karo, sirf block khatam hone par nahi, warna aakhri block kabhi nahi jaancha jaata. Strict > lo taaki tie par pehla block jeete, aur cur ko 1 par reset karo, kabhi 0 par nahi."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har box ko block ki shuruaat maan kar aazmao, jab tak reading same rahe aage chalo, aur strict > ke saath sabse lamba rakho. Sahi hai, par barabar readings ki list ise lagbhag n * n / 2 kadam bana deti hai." },
+        { "name": "optimal", "summary": "Ek walk cur ke saath, jo box i par khatam hone wale block ki length hai: a[i], a[i - 1] ke barabar ho to cur += 1, warna cur = 1. Har kadam par, agar cur > bestLen, to cur aur a[i] save karo. Har box apne block me ek baar 1 jodta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Blocks hain 4 4, phir 7 7 7, phir -2 -2 -2, phir 5. 7 aur -2 ke blocks dono ki length 3 hai, sabse lambi. 7 ka block pehle aata hai, isliye jawab 3 7 hai." },
+            { "explanation": "Pehli reading length 1 ka block hai. Aakhri paanch readings sab 3 hain, length 5 ka block jo list ke bilkul aakhir tak jaata hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "longest-same-run-dry-run",
+          "alt": "Pehla sample: jab i box 1 se box 8 tak chalta hai to cur 2, 1, 2, 3, 1, 2, 3, 1 hota hai. Best 4 ke block par 2 aur 7 ke block par 3 banta hai, aur -2 ka barabar block jagah nahi leta.",
+          "data": {
+            "steps": {
+              "step": { "caption": "Box {i} me {a[i]} hai aur box {i - 1} me {a[i - 1]}, isliye yahan khatam hone wale block ki length {cur} hai. Ab tak best: length {best_len}, value {best_val}." },
+              "record": { "caption": "{cur} pehle ke har block se lamba hai, isliye ab best hai length {best_len}, value {best_val}." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Barabar padosiyon ka sabse lamba block aur uski value, tie par pehla block, ek walk me: counter ka matlab kya hai, wo kaise badalta hai, aur compare kahan karte ho?",
+        "back": "cur = i par khatam hone wale block ki length. cur = 1, bestLen = 1, bestVal = a[0]; i ke liye 1 se: cur = (a[i] == a[i - 1]) ? cur + 1 : 1; agar cur > bestLen, to cur aur a[i] save karo. O(n) time, O(1) extra. Jaal: sirf block khatam hone par compare (aakhri block chhoot jaata hai), >= (tie par aakhri jeetta hai), 0 par reset."
+      }
+    }
+  }
+}

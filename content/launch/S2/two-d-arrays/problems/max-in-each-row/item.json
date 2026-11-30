@@ -1,0 +1,212 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "max-in-each-row",
+  "version": 1,
+  "title": "Best round of every player",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["arrays", "2d-arrays"], "patterns": ["row-traversal", "running-max", "argmax"], "extra": ["ties", "negative-numbers", "one-based-output"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own hostel quiz night story, statement, tests, solutions and editorial; finding the first maximum of each row and of a whole grid is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 105 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has two integers `n m`: the number of players (rows) and rounds (columns).\n\nEach of the next `n` lines has `m` integers: the scores of one player, from the first round to the last.",
+  "output_format": "Print `n + 1` lines. Line `r` (for `r` from 1 to `n`) has two integers: the best score of player `r` and the first round (from 1) where it happened.\n\nThe last line has two integers: the player and the round (both from 1) of the best score of the whole grid, the first one in row-major order on a tie.",
+  "constraints": "- `1 ≤ n, m ≤ 500`\n- `n · m ≤ 5·10^4`\n- `-10^9 ≤ g[r][c] ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 500 },
+    { "name": "m", "type": "int", "min": 1, "max": 500 },
+    { "name": "g[r][c]", "type": "int", "min": -1000000000, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "ties": "Inside a row, the first column with the biggest value wins. For the whole grid, the first cell in row-major order wins: the smaller row first, then the smaller column.",
+    "output_when_empty": "The grid always has at least 1 row and 1 column, so every row has a best score and there is always an overall best cell. When every score is negative, the best score is the least negative one, never 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-last-row-overall.py" }, "expect": "WA", "why": "Resets best for every row and prints what is left after the loop, so the overall answer is always the max of the last row." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-last-max-column.cpp" }, "expect": "WA", "why": "Scans a row with >=, so on a tie a later column takes over and the round printed is the last max, not the first." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-start-at-zero.java" }, "expect": "WA", "why": "Starts every max at 0, so a player whose scores are all negative gets the best score 0, which nobody scored, in round 1." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-later-tie-overall.py" }, "expect": "WA", "why": "The rows are right, but the overall compare uses >=, so when two players share the top score the later player wins instead of the first." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "m", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "4 4\n5 -2 9 9\n-7 -3 -3 -8\n4 12 1 12\n6 0 12 3\n", "expected": "9 3\n-3 2\n12 2\n12 3\n3 2\n", "explanation": "Player 1 scored 9 in rounds 3 and 4, so round 3, the first, is printed. Player 2 has only negative scores; the best is -3, first in round 2. The top score of the night is 12: player 3 has it in rounds 2 and 4 and player 4 in round 3. The first in row-major order is player 3, round 2." },
+        { "input": "2 1\n-5\n-5\n", "expected": "-5 1\n-5 1\n1 1\n", "explanation": "One round only, and both players scored -5. Each best score is -5 in round 1. The two players tie for the night, so the first one, player 1, round 1, is printed." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n5\n", "note": "one score: it is the best of its row and of the grid" },
+        { "input": "1 1\n-1000000000\n", "note": "one score, the smallest allowed" },
+        { "input": "1 3\n4 4 4\n", "note": "one row, all equal: round 1 wins" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 250, 200, -1000000000, 1000000000], [102, 100, 500, -1000000000, -1000000000, "flat"], [103, 1, 500, -1000000000, 1000000000], [104, 500, 1, -1000000000, 1000000000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2 3\n-1 -1 -1\n-2 -2 -2\n", "note": "every score negative: starting at 0 prints 0" },
+        { "input": "3 2\n1 2\n2 1\n2 2\n", "note": "the top score 2 in every row: the first row wins" },
+        { "input": "2 4\n0 0 0 0\n0 0 0 0\n", "note": "every score 0: round 1 and player 1" },
+        { "input": "3 3\n1 2 3\n4 5 6\n7 8 9\n", "note": "the overall max is in the last row, last column" },
+        { "input": "3 3\n9 1 1\n1 1 1\n1 1 9\n", "note": "the first and the last row share the top score" },
+        { "input": "2 5\n-5 3 -5 3 -5\n1000000000 -1000000000 1000000000 0 0\n", "note": "ties inside rows with extreme values" },
+        { "input": "4 1\n-3\n7\n7\n-3\n", "note": "a single column: the overall best is the first 7" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 4, -9, 9], [2, 4, 3, -100, 100], [3, 2, 6, -1000000000, 1000000000], [4, 6, 2, 0, 50], [5, 5, 5, -20, 20, "few"], [6, 7, 3, -5, 5], [7, 1, 8, -1000, 1000], [8, 5, 4, -50, -1], [9, 4, 6, -9, 9, "dup"], [10, 6, 5, -100, 100, "toprow"], [11, 3, 7, -3, -1, "few"], [12, 8, 2, -10, 10, "dup"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 220, 220, -1000000000, 1000000000], [202, 500, 100, -1000000000, 1000000000], [203, 100, 500, -1000, 1000, "few"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 250, 200, -1000000000, 1000000000, "toprow"], [302, 200, 250, -1000000000, -1, "dup"], [303, 500, 100, -3, -1, "few"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2 2\n1000000000 -1000000000\n-1000000000 1000000000\n", "note": "the biggest score twice: player 1, round 1 wins" },
+        { "input": "1 2\n-1000000000 -1000000000\n", "note": "the most negative best score" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Solve one row first. Keep the column of the best score so far, bestC, and start it at column 0, a real score. When should bestC move: when a score is bigger, or also when it is equal?",
+    "Move bestC only when row[c] > row[bestC]. Then on a tie the first column stays. For the whole grid, walk the rows in order and keep the best row bestR; the best of row r is g[r][cols[r]].",
+    "Change bestR only when g[r][cols[r]] > g[bestR][bestC], strictly. Start from row 0, never from the value 0, and never read the answer from variables that the last row overwrote."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · m)", "space": "O(n · m)", "summary": "For each row, find the max with a library max, then search the row again for its first column. For the whole grid, list all cells in row-major order and take the first one with the biggest value. Correct, but it walks the data several times and builds a list of every cell." },
+    { "name": "optimal", "time": "O(n · m)", "space": "O(n) extra", "summary": "firstMaxIndex keeps bestC, starts at column 0, and moves only on a strictly bigger score. overallBest walks the rows once, compares each row's best g[r][cols[r]] with the best so far, and moves only on a strictly bigger value, so the first cell in row-major order wins." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "max-in-each-row-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: inside each row best_c moves only when a score is strictly bigger, so ties keep the first round; each finished row adds its column to cols; then overall_best moves only once, to player 3, because player 4's 12 only ties.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["row", "c", "best_c", "r", "best_r", "cols"],
+        "steps": {
+          "newmax": { "caption": "Inside this row, {row[c]} at column {c} is bigger than the best so far, so best_c = {best_c}.", "focus": { "layer": "row", "at": "c" } },
+          "rowdone": { "caption": "Row {r} is done: its best score is {row[c]}, first at column {c}, printed as round {c + 1}.", "focus": { "layer": "row", "at": "c" } },
+          "newbest": { "caption": "Row {r} has the best score {row[c]}, strictly bigger than every row before it, so best_r = {best_r} and best_c = {best_c}.", "focus": { "layer": "vars", "at": "'best_r'" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "row", "layer": "array", "label": "row (the row being looked at)", "value": "row", "pointers": [{ "name": "c", "at": "c", "tone": "pen" }] },
+          { "id": "vars", "layer": "vars", "names": ["r", "c", "best_c", "best_r"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Max of each row with its first column, then the first overall max in row-major order: which compare, where to start, and which traps?",
+    "back": "Row: bestC = 0; for c in 1..m - 1: if row[c] > row[bestC], bestC = c. Grid: bestR = 0; for r in 1..n - 1: if g[r][cols[r]] > g[bestR][bestC], move. O(n · m). Traps: >= (last max wins), starting at 0 (all-negative rows), and reading the overall answer from the last row's leftovers."
+  },
+  "related": ["grid-row-sums", "row-with-most-ones", "column-totals"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har player ka sabse accha round",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me do integers `n m`: players (rows) aur rounds (columns) ki ginti.\n\nAgli `n` lines me har line par `m` integers: ek player ke scores, pehle round se aakhri tak.",
+      "output_format": "`n + 1` lines print karo. Line `r` (`r` 1 se `n` tak) me do integers: player `r` ka sabse accha score aur pehla round (1 se) jisme wo aaya.\n\nAakhri line me do integers: poore grid ke sabse acche score ka player aur round (dono 1 se), tie par row-major kram me pehla.",
+      "constraints": "- `1 ≤ n, m ≤ 500`\n- `n · m ≤ 5·10^4`\n- `-10^9 ≤ g[r][c] ≤ 10^9`",
+      "statement_rules": {
+        "ties": "Ek row ke andar, sabse badi value wala pehla column jeetta hai. Poore grid ke liye, row-major kram me pehla cell jeetta hai: pehle chhoti row, phir chhota column.",
+        "output_when_empty": "Grid me hamesha kam se kam 1 row aur 1 column hota hai, isliye har row ka ek sabse accha score hai aur ek overall best cell hamesha hota hai. Jab har score negative ho, to sabse accha score sabse kam negative wala hai, kabhi 0 nahi."
+      },
+      "hints": [
+        "Pehle ek row hal karo. Ab tak ke sabse acche score ka column bestC rakho, aur use column 0 se shuru karo, jo ek asli score hai. bestC kab hile: jab score bada ho, ya barabar hone par bhi?",
+        "bestC ko sirf tab hilao jab row[c] > row[bestC] ho. Tab tie par pehla column ruka rehta hai. Poore grid ke liye rows ko kram se chalo aur sabse acchi row bestR rakho; row r ka best g[r][cols[r]] hai.",
+        "bestR ko sirf tab badlo jab g[r][cols[r]] > g[bestR][bestC] ho, strictly. Row 0 se shuru karo, value 0 se kabhi nahi, aur jawab kabhi un variables se mat padho jinhe aakhri row ne overwrite kar diya."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har row ke liye library max se max nikalo, phir row me dobara uska pehla column dhoondho. Poore grid ke liye saare cells row-major kram me list karo aur sabse badi value wala pehla cell lo. Sahi hai, par ye data par kai baar chalta hai aur har cell ki list banata hai." },
+        { "name": "optimal", "summary": "firstMaxIndex bestC rakhta hai, column 0 se shuru karta hai, aur sirf strictly bade score par hilta hai. overallBest rows par ek baar chalta hai, har row ke best g[r][cols[r]] ko ab tak ke best se milata hai, aur sirf strictly badi value par hilta hai, isliye row-major kram me pehla cell jeetta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Player 1 ne rounds 3 aur 4 me 9 banaya, isliye round 3, jo pehla hai, print hota hai. Player 2 ke saare scores negative hain; sabse accha -3 hai, pehli baar round 2 me. Raat ka top score 12 hai: player 3 ke paas rounds 2 aur 4 me hai aur player 4 ke paas round 3 me. Row-major kram me pehla player 3, round 2 hai." },
+            { "explanation": "Sirf ek round hai, aur dono players ne -5 banaya. Har sabse accha score round 1 me -5 hai. Raat ke liye dono players barabar hain, isliye pehla, player 1, round 1, print hota hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "max-in-each-row-dry-run",
+          "alt": "Pehla sample: har row ke andar best_c sirf tab hilta hai jab score strictly bada ho, isliye tie par pehla round rehta hai; har poori hui row apna column cols me jodti hai; phir overall_best sirf ek baar, player 3 par, hilta hai, kyunki player 4 ka 12 sirf barabar hai.",
+          "data": {
+            "steps": {
+              "newmax": { "caption": "Is row ke andar column {c} par {row[c]} ab tak ke best se bada hai, isliye best_c = {best_c}." },
+              "rowdone": { "caption": "Row {r} poori hui: uska sabse accha score {row[c]} hai, pehli baar column {c} par, jo round {c + 1} ki tarah print hota hai." },
+              "newbest": { "caption": "Row {r} ka sabse accha score {row[c]} pehle ki har row se strictly bada hai, isliye best_r = {best_r} aur best_c = {best_c}." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har row ka max uske pehle column ke saath, phir row-major kram me pehla overall max: kaunsi tulna, kahan se shuru, aur kaunse jaal?",
+        "back": "Row: bestC = 0; c 1..m - 1 tak: agar row[c] > row[bestC], to bestC = c. Grid: bestR = 0; r 1..n - 1 tak: agar g[r][cols[r]] > g[bestR][bestC], to hilo. O(n · m). Jaal: >= (aakhri max jeetta hai), 0 se shuru karna (saare negative wali rows), aur overall jawab aakhri row ke bache variables se padhna."
+      }
+    }
+  }
+}
