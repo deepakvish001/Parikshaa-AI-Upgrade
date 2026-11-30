@@ -33,7 +33,7 @@
 | 21 | `nested-loops` | ✅ ~2,760 words (lessonlib count, over the 1,800 target; prose ~2,150), 7 MCQ, 5 examples, stop-both-loops dry run, 2 hands-on | 18 / 18 (A 4, B 6, C 5, D 3) | PASS 19/19 | 0 | Trim later if the target is a ceiling |
 | 22 | `pattern-printing` | ✅ ~2,300 words (lessonlib count, over the 1,800 target), 6 MCQ, 5 examples, pyramid dry run, 2 hands-on (right-aligned triangle) | 20 / 20 (A 3, B 4, C 11, D 2) | PASS 21/21 | 0 | Hands-on starter fails only on leading spaces: needs a runner that keeps them |
 | 23 | `multiple-test-cases` | ✅ ~1,860 words (lessonlib count, target 1,700), 6 MCQ, 4 examples, reset-per-case dry run, 2 hands-on | 12 / 12 (L0 10: A 2, B 3, C 3, D 2; L1 2) | PASS 13/13 (warnings: L1 editorials 2,305 and 2,201 words; 4 Java references over 50% of the time limit on the biggest tests) | 0 | Java output uses `println` as the json's java_notes say (big output is in S2) |
-| 24 | `dohraao-loops` | ✅ ~1,450 words (target 1,300), 6 MCQ, 4 mixed examples (one in the patterns section: max 6 code blocks per section), savings dry run | 0 / 16 | lesson PASS | 0 | The practice section says 16 problems (12 + 4 stretch); keep it true when the problems are written |
+| 24 | `dohraao-loops` | ✅ ~1,450 words (target 1,300), 6 MCQ, 4 mixed examples (one in the patterns section: max 6 code blocks per section), savings dry run | 16 / 16 (L0 12: A 3, B 4, C 5; L1 4) | PASS 17/17 (4 warnings: L1 editorials 2,261–2,468 words, under 2,500) | 0 | The practice section says 16 problems (12 + 4 stretch); keep it true when the problems are written |
 
 ## Notes for reviewers
 
@@ -50,6 +50,13 @@
   - `stacked-boxes-volume`: the starter reads the sides as `int` on purpose (each side fits; the skill is placing `1LL` first). The statement says so.
   - `total-paise-from-rupees`: the Java `nextInt` wrong solution expects RE (parse error).
   - The L1 editorials `chessboard-squares-big` (2,300 words) and `handshakes-big` (2,212) are above the 2,125 minimum but under the 2,500 target.
+
+- `dohraao-loops`:
+  - Bounds lowered for Python speed: `t-cases-primes-in-range` (sum of range lengths ≤ 10^5), `binary-palindromes-count` (n ≤ 2·10^5), `next-same-digit-sum` (n ≤ 10^5; the editorial proves at most 9n tries).
+  - `fewest-coins-greedy` uses a `switch` to pick each denomination (no arrays yet); greedy is checked optimal for this note set against a DP up to 20,000. The "one note at a time" loop was too fast to fail, so it is the brute, not a wrong solution.
+  - TLE wrong solutions: `is-triangle-number` (int total wraps, relies on signed overflow), `happy-number-steps` (no stop at 4; sum not reset), `kaprekar-routine-steps` (leading zeros dropped), `next-same-digit-sum` (digits taken from the loop variable).
+  - `sentinel-min-max-average` also rejects averages that would print as `-0.00`.
+  - Overlaps worth a look: `pair-gcd-total` vs `nested-loops/coprime-pairs-count`; `fewest-coins-greedy` vs `arithmetic-operators/notes-change-breakdown`.
 
 - `nested-loops`:
   - Where the required method is the O(n²) double loop (`dice-pair-total`, `grid-product-sum`, `row-sums-times-table`, `first-product-pair`), the editorial's "Brute force" is that submitted method and "Optimal" is the shortcut; `brute.py` holds the shortcut as the checker.
