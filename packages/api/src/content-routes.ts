@@ -31,6 +31,10 @@ const summary = z.object({
   fileName: z.string(),
   bytes: z.number(),
   state: z.enum(["checking", "done"]).describe("checking: items still wait for, or are on, the code runner."),
+  source: z.enum(["console", "repo"]).describe("console: uploaded here. repo: imported from the repository (content-import-cli, docs/STAGING.md)."),
+  gates: z
+    .enum(["full", "produce"])
+    .describe("full: every runner gate. produce: only the tests and expected outputs, for repository content its lane validated already (never a console upload)."),
   createdBy: author,
   createdAt: z.string(),
   finishedAt: z.string().nullable(),
@@ -90,10 +94,13 @@ export function registerContentRoutes(routes: Routes, deps: ContentRouteDeps): v
         description:
           "A bundle (docs/content/CONTENT-FORMAT.md): one JSON file, or a ZIP of a folder with manifest.json at its root. The schema, rules, version and duplicate checks run at once and are in the answer; the code runner's gates run after it, one item at a time: read the upload again until its state is done. Nothing is shown on Learn until it is published.",
         security: STAFF,
-        body: z.object({
-          name: z.string().trim().min(1).max(200).describe("The file's name, as chosen."),
-          file: z.string().min(1).describe("The file's bytes, base64. At most 20 MiB."),
-        }),
+        body: z
+          .object({
+            name: z.string().trim().min(1).max(200).describe("The file's name, as chosen."),
+            file: z.string().min(1).describe("The file's bytes, base64. At most 20 MiB."),
+          })
+          .strict()
+          .describe("Nothing else: an upload from the console always gets every gate."),
         response: { 201: detail, ...refusals },
       },
     },

@@ -317,6 +317,34 @@ describe("deploy-web.yml: Learn v2 on staging (the launch preview)", () => {
   });
 });
 
+describe("content-import.yml", () => {
+  const imports = workflow("content-import.yml");
+  const deploy = workflow("deploy-api.yml");
+  type Guarded = Job & { concurrency?: { group: string; "cancel-in-progress"?: boolean }; permissions?: Record<string, string> };
+  const free = job(imports, "machine-free") as Guarded;
+  const run = job(imports, "import") as Guarded;
+
+  it("never runs on the machine beside a deploy: the import job is in deploy-api.yml's group for staging", () => {
+    expect(deploy.concurrency?.group).toBe("deploy-api-${{ github.event_name == 'workflow_dispatch' && inputs.target || 'staging' }}");
+    expect(run.concurrency).toEqual({ group: "deploy-api-${{ inputs.target }}", "cancel-in-progress": false });
+  });
+
+  it("is queued in that group only after a job found no deploy running or waiting, so it cancels none and none cancels it", () => {
+    // A workflow-level group would take the import's place in the queue before that check, cancelling a waiting deploy.
+    expect(imports.concurrency).toBeUndefined();
+    expect(free.concurrency).toBeUndefined();
+    expect(run.needs).toEqual(["machine-free"]);
+    expect(free.permissions).toEqual({ contents: "read", actions: "read" });
+    expect(commands(free)).toContain("scripts/content-import-precheck.sh");
+    expect(free.steps.find((s) => s.run === "scripts/content-import-precheck.sh")?.env).toEqual({ GH_TOKEN: "${{ github.token }}", REPO: "${{ github.repository }}" });
+    expect(free.steps[0]?.if).toBe("github.ref != 'refs/heads/main'");
+  });
+
+  it("keeps expressions out of its shell scripts", () => {
+    for (const j of Object.values(imports.jobs)) for (const s of j.steps) expect(s.run ?? "").not.toContain("${{");
+  });
+});
+
 describe("every workflow P00b touches", () => {
   it("keeps expressions out of shell scripts (no injection from inputs or refs)", () => {
     for (const j of [...Object.values(ci.jobs), ...Object.values(nightly.jobs), ...Object.values(visualUpdate.jobs)]) {

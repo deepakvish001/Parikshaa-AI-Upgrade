@@ -168,6 +168,7 @@ describe("migrate", () => {
       "0073_hire_pipeline.sql",
       "0074_hire_privacy.sql",
       "0075_content_uploads.sql",
+      "0088_content_import.sql",
     ]);
     const tables = await sql.query<{ tablename: string }>(
       `SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename`,

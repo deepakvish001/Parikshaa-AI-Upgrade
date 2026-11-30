@@ -37,6 +37,8 @@ export interface RuleContext {
   readonly assets?: ReadonlyMap<string, Uint8Array>;
   /** Where the item sits in the bundle (`dsa/two-sum/item.json`), for paths relative to it. */
   readonly file?: string;
+  /** The bundle manifest's `languages` (v1.1): every Learn item has them all, base and translations (content-text.ts). */
+  readonly languages?: readonly string[];
 }
 
 const LANGS = ["c", "cpp", "java", "python", "javascript"] as const;
@@ -67,7 +69,8 @@ const same = (a: readonly string[], b: readonly string[]) => a.length === b.leng
 /** Whether the brute solution is held to a test group (CONTENT-FORMAT §4). */
 export const bruteHeldTo = (group: { readonly group: string; readonly brute?: boolean }) => group.brute ?? BRUTE_GROUPS.includes(group.group);
 
-function checkEditorial(md: string, length: { form: string; target_words: number } | undefined, lang: string, r: RuleReport, options: { needCodeTabs?: boolean; visuals?: readonly { id: string }[] } = {}) {
+/** An editorial's headings, callouts, markers and length, in the language `lang` (the translations' too, content-text.ts). */
+export function checkEditorial(md: string, length: { form: string; target_words: number } | undefined, lang: string, r: RuleReport, options: { needCodeTabs?: boolean; visuals?: readonly { id: string }[] } = {}) {
   const want = EDITORIAL_HEADINGS[lang] ?? EDITORIAL_HEADINGS.en!;
   const h2 = headings(md, 2);
   if (!same(h2, want)) r.errors.push(`editorial: ## headings must be exactly ${want.map((h) => `"${h}"`).join(", ")} in order; found ${h2.map((h) => `"${h}"`).join(", ") || "none"}`);

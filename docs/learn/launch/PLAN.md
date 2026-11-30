@@ -158,6 +158,7 @@ number may merge before a lower one only when it does not depend on it (marked "
 | `0085_timed_attempts.sql` | P45 | `timed_attempts (org_id, id, learner_id, checkpoint_id, set_index, started_at, ends_at, finished_at, score)`; learner policy on own rows (the `practice_submissions` pattern) | 0084 |
 | `0086_content_reports.sql` | P39 | `content_reports` (learner reports on an item; staff-only RLS; inserted through the service) | independent |
 | `0087_problem_tier.sql` | P40 | `practice_problems.tier text NOT NULL DEFAULT 'public' CHECK (tier IN ('public','premium'))` + backfill from the published item's `tier` (VF32) | 0080; only if P40 is built |
+| `0088_content_import.sql` | launch preview (LP-api, built first) | `content_uploads.source` (`console`, `repo`) and `gates` (`full`, `produce`), `CHECK (gates = 'full' OR source = 'repo')`: the repository's content import (`content-import-cli.ts`, docs/STAGING.md §2a) | independent (merged before 0076–0087) |
 
 Every new table: `tenant_isolation` RESTRICTIVE + `<table>_staff` policy (0075 DO-block pattern), grants to
 `parikshaa_app` only, learner policy only where stated. **Every new function sets `search_path`** (`''` with

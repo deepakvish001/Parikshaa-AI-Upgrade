@@ -53,6 +53,11 @@ Finished 29 Nov 2026, about 20:55 UTC (resumed 18:01 UTC after the usage reset; 
 8. **Undefined behaviour in C++ wrong solutions** (`% 0`, out-of-bounds reads) is marked `expect: "FAIL"`, not `RE`: the runner may give WA, RE or TLE.
 9. **Java input.** S2 starters and references use a small `In` class (BufferedReader + StringTokenizer) at the bottom of
    the file, never `Scanner`.
+10. **One slug per problem in the bundle** (coordinator, 30 Nov 2026, content import review). Two different problems
+   were both `auto-fare-meter` / "Auto fare meter" (functions-basics: fare by whole kilometres; story-to-code: metres
+   and waiting minutes), so the import failed one of them. The story-to-code one is now `auto-fare-and-waiting`,
+   "Auto fare and waiting" / "Auto ka fare aur waiting", and the six story-to-code problems that listed it in
+   `related` point to the new slug. Validator on content/launch/S2 (`--no-run`): 334/334.
 
 ## Chapters
 

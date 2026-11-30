@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# The content import's step on GitHub's runner (.github/workflows/content-import.yml;
+# docs/STAGING.md, "Content import"). Like deploy-api.yml, it logs in to the
+# API's machine, brings ~/parikshaa to this commit, and there runs
+# scripts/content-import-vm.sh, which imports content/launch/<stage> for each
+# stage into the practice site and prints the report. It fails when any item
+# failed.
+#
+# Everything comes from the environment, which the workflow fills from its
+# inputs and the environment's existing secrets and variables:
+#
+#   SHA             the commit to import from (github.sha)
+#   FETCH_TOKEN     the job's own read-only token, for git fetch (over SSH's input, never a command line)
+#   STAGES          stage folders under content/launch, e.g. "S0 S1 S2"
+#   PUBLISH         true: publish every item that passed. false: check and keep drafts only
+#   GATES           produce (repository content its lane validated) or full
+#   ORG, SITE       the organisation and its practice site (parikshaa, demo)
+#   VM_SSH_KEY, VM_HOST, VM_USER, VM_KNOWN_HOSTS   as for deploy-api.yml
+#
+# Every input is checked here before it reaches the machine's shell: a stage
+# is S<number>, the organisation and site are slugs, the commit is a SHA.
+set -euo pipefail
+
+die() { printf '::error::%s\n' "$*" >&2; exit 1; }
+
+missing=""
+for name in VM_SSH_KEY VM_HOST VM_USER VM_KNOWN_HOSTS FETCH_TOKEN; do
+  [[ -n "${!name:-}" ]] || missing="$missing $name"
+done
+[[ -z "$missing" ]] || die "Not imported: set$missing in this environment (docs/STAGING.md)."
+
+SHA="${SHA:-}"
+[[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || die "SHA must be a full commit SHA, not '$SHA'."
+ORG="${ORG:-parikshaa}"
+SITE="${SITE:-demo}"
+[[ "$ORG" =~ ^[a-z0-9][a-z0-9-]{1,62}$ ]] || die "org must be a slug (lowercase letters, digits, hyphens), not '$ORG'."
+[[ "$SITE" =~ ^[a-z0-9][a-z0-9-]{1,62}$ ]] || die "site must be a slug (lowercase letters, digits, hyphens), not '$SITE'."
+GATES="${GATES:-produce}"
+[[ "$GATES" == produce || "$GATES" == full ]] || die "gates must be produce or full, not '$GATES'."
+case "${PUBLISH:-false}" in
+  true) publish=(--publish) ;;
+  false) publish=() ;;
+  *) die "publish must be true or false, not '${PUBLISH:-}'." ;;
+esac
+read -r -a stages <<<"${STAGES:-}"
+((${#stages[@]} > 0)) || die "Name at least one stage, e.g. S0 S1 S2."
+for s in "${stages[@]}"; do
+  [[ "$s" =~ ^S[0-9]{1,2}$ ]] || die "A stage is S0, S1, …, S12, not '$s'."
+done
+[[ "$VM_USER" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || die "VM_USER must be a user name."
+[[ "$VM_HOST" =~ ^[A-Za-z0-9.:-]+$ ]] || die "VM_HOST must be a host name or address."
+
+install -m 700 -d ~/.ssh
+printf '%s\n' "$VM_SSH_KEY" >~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+printf '%s\n' "$VM_KNOWN_HOSTS" >~/.ssh/known_hosts
+
+# On the machine: fetch this commit with the token (read from SSH's input,
+# into git's environment only), check it out, then the import as root (the
+# settings file and Docker are root's).
+remote="set -e; read -r token; cd ~/parikshaa
+GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader \
+  GIT_CONFIG_VALUE_0=\"AUTHORIZATION: basic \$(printf 'x-access-token:%s' \"\$token\" | base64 -w0)\" \
+  git fetch --quiet origin '$SHA'
+unset token
+git checkout --quiet --detach '$SHA'
+sudo ./scripts/content-import-vm.sh --sha '$SHA' --org '$ORG' --site '$SITE' --gates '$GATES' ${publish[*]:-} ${stages[*]} </dev/null"
+
+echo "Importing ${stages[*]} into $ORG/$SITE at ${SHA:0:12} (gates $GATES, publish ${PUBLISH:-false})"
+# A first import of S0-S2 takes an hour or two: keep the quiet connection alive.
+printf '%s\n' "$FETCH_TOKEN" | ssh -i ~/.ssh/id_deploy -o BatchMode=yes -o ServerAliveInterval=60 "$VM_USER@$VM_HOST" "$remote"

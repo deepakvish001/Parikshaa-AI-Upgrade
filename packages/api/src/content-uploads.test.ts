@@ -164,4 +164,12 @@ describe("a bulk upload", () => {
     const res = await call("POST", owner, "/practice-admin/content/publish", { upload: u.id, items: [{ namespace: "problem", slug: "not-here" }] });
     expect(res.json()).toEqual({ published: [], refused: [{ namespace: "problem", slug: "not-here", message: "This upload has no such item" }] });
   });
+
+  it("gives a console upload every gate: it cannot ask for produce-only gates", async () => {
+    const asked = await call("POST", owner, "/practice-admin/content/uploads", { name: "b.json", file: Buffer.from(bundleJson([mcqItem()])).toString("base64"), gates: "produce" });
+    expect(asked.statusCode).toBe(400);
+    const u = await upload([mcqItem()]);
+    expect(u).toMatchObject({ source: "console", gates: "full" });
+    expect((await call("GET", owner, "/practice-admin/content/uploads")).json().uploads[0]).toMatchObject({ source: "console", gates: "full" });
+  });
 });

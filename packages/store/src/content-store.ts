@@ -25,6 +25,15 @@ export const namespaceOf = (type: ContentType): ContentNamespace => (type === "l
 
 export type UploadItemStatus = "pending" | "checking" | "passed" | "failed" | "skipped";
 
+/** Where an upload came from (migration 0088): the console, or the repository's content import. */
+export type UploadSource = "console" | "repo";
+/**
+ * Which runner gates an upload's items get: every one, or only what
+ * publishing needs (tests and expected outputs), for repository content its
+ * lane has validated already. `produce` only with `source: repo`.
+ */
+export type GateMode = "full" | "produce";
+
 /** One thing wrong with an item or a bundle: which gate found it, and what it is, in plain words. */
 export interface GateProblem {
   readonly gate: string;
@@ -64,6 +73,10 @@ export interface UploadDraft {
   readonly problems: readonly GateProblem[];
   readonly createdBy: ContentAuthor;
   readonly items: readonly UploadItemDraft[];
+  /** Default console. */
+  readonly source?: UploadSource;
+  /** Default full; produce is refused (by the database too) unless the source is repo. */
+  readonly gates?: GateMode;
 }
 
 export interface UploadCounts {
@@ -83,6 +96,8 @@ export interface UploadSummary {
   readonly fileName: string;
   readonly bytes: number;
   readonly state: "checking" | "done";
+  readonly source: UploadSource;
+  readonly gates: GateMode;
   readonly createdBy: ContentAuthor;
   readonly createdAt: string;
   readonly finishedAt: string | null;
@@ -135,6 +150,8 @@ export interface ClaimedItem {
   readonly hash: string;
   readonly item: unknown;
   readonly claimedAt: string;
+  /** The upload's gate mode: what the worker runs. */
+  readonly gates: GateMode;
 }
 
 export interface ContentItem {
@@ -158,6 +175,19 @@ export interface ContentItem {
   /** A lesson's quiz and hands-on problems: slug to problem id. */
   readonly children: Readonly<Record<string, string>>;
   readonly updatedAt: string;
+}
+
+/** A published item's place in the tracks, and what it was written to the site as. */
+export interface PlacedItem {
+  readonly namespace: ContentNamespace;
+  readonly slug: string;
+  readonly problemId: string | null;
+  readonly lessonId: string | null;
+  /** A lesson's quiz and hands-on problems: slug (`<lesson>-<id>` for a hands-on task) to problem id. */
+  readonly children: Readonly<Record<string, string>>;
+  readonly placement: readonly { readonly track: string; readonly module: string; readonly position: number }[];
+  /** A lesson's hands-on task ids, in order. */
+  readonly handsOn: readonly string[];
 }
 
 /** The draft an item that passed its gates becomes. */
@@ -212,6 +242,8 @@ interface UploadRow {
   file_name: string;
   bytes: number;
   state: "checking" | "done";
+  source: UploadSource;
+  gates: GateMode;
   created_by_id: string;
   created_by_name: string;
   created_at: string | Date;
@@ -228,7 +260,7 @@ interface UploadRow {
 }
 
 const UPLOAD_SELECT = `
-  SELECT u.id, u.bundle_id, u.bundle_version, u.title, u.file_name, u.bytes, u.state, u.created_by_id, u.created_by_name, u.created_at, u.finished_at,
+  SELECT u.id, u.bundle_id, u.bundle_version, u.title, u.file_name, u.bytes, u.state, u.source, u.gates, u.created_by_id, u.created_by_name, u.created_at, u.finished_at,
          count(i.position) AS total,
          count(i.position) FILTER (WHERE i.status = 'pending') AS pending,
          count(i.position) FILTER (WHERE i.status = 'checking') AS checking,
@@ -249,6 +281,8 @@ const toSummary = (r: UploadRow): UploadSummary => ({
   fileName: r.file_name,
   bytes: Number(r.bytes),
   state: r.state,
+  source: r.source,
+  gates: r.gates,
   createdBy: { id: r.created_by_id, name: r.created_by_name },
   createdAt: iso(r.created_at),
   finishedAt: isoOrNull(r.finished_at),
@@ -324,10 +358,13 @@ export class ContentStore {
   async createUpload(orgId: OrgId, draft: UploadDraft, at: Date = new Date()): Promise<string> {
     const id = this.#newId();
     const waiting = draft.items.some((i) => i.status === "pending");
+    const source = draft.source ?? "console";
+    const gates = draft.gates ?? "full";
+    if (gates === "produce" && source !== "repo") throw new Error("produce-only gates are for the repository's content import only");
     await this.#sql.transaction(async (tx) => {
       await tx.query(
-        `INSERT INTO content_uploads (org_id, id, bundle_id, bundle_version, title, file_name, bytes, manifest, problems, state, created_by_id, created_by_name, created_at, finished_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
+        `INSERT INTO content_uploads (org_id, id, bundle_id, bundle_version, title, file_name, bytes, manifest, problems, state, created_by_id, created_by_name, created_at, finished_at, source, gates)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`,
         [
           orgId,
           id,
@@ -343,6 +380,8 @@ export class ContentStore {
           draft.createdBy.name,
           at,
           waiting ? null : at,
+          source,
+          gates,
         ],
       );
       for (const [position, item] of draft.items.entries()) {
@@ -456,20 +495,33 @@ export class ContentStore {
    */
   async claimNext(orgId: OrgId, staleMs: number, at: Date = new Date()): Promise<ClaimedItem | null> {
     return this.#sql.transaction(async (tx) => {
-      const rows = await tx.query<{ upload_id: string; position: number; namespace: ContentNamespace; slug: string; type: string; version: number; hash: string; item: unknown; claimed_at: string | Date }>(
-        `UPDATE content_upload_items SET status = 'checking', claimed_at = $2
-          WHERE (org_id, upload_id, position) = (
+      const rows = await tx.query<{ upload_id: string; position: number; namespace: ContentNamespace; slug: string; type: string; version: number; hash: string; item: unknown; claimed_at: string | Date; gates: GateMode }>(
+        `UPDATE content_upload_items i SET status = 'checking', claimed_at = $2
+           FROM content_uploads u
+          WHERE u.org_id = i.org_id AND u.id = i.upload_id
+            AND (i.org_id, i.upload_id, i.position) = (
             SELECT org_id, upload_id, position FROM content_upload_items
              WHERE org_id = $1 AND (status = 'pending' OR (status = 'checking' AND claimed_at < $3))
              ORDER BY upload_id, position
              LIMIT 1
              FOR UPDATE SKIP LOCKED)
-          RETURNING upload_id, position, namespace, slug, type, version, hash, item, claimed_at`,
+          RETURNING i.upload_id, i.position, i.namespace, i.slug, i.type, i.version, i.hash, i.item, i.claimed_at, u.gates`,
         [orgId, at, new Date(at.getTime() - staleMs)],
       );
       const r = rows[0];
       if (r === undefined) return null;
-      return { uploadId: r.upload_id, position: Number(r.position), namespace: r.namespace, slug: r.slug, type: r.type, version: Number(r.version), hash: r.hash, item: r.item, claimedAt: iso(r.claimed_at) };
+      return {
+        uploadId: r.upload_id,
+        position: Number(r.position),
+        namespace: r.namespace,
+        slug: r.slug,
+        type: r.type,
+        version: Number(r.version),
+        hash: r.hash,
+        item: r.item,
+        claimedAt: iso(r.claimed_at),
+        gates: r.gates,
+      };
     }, staff(orgId));
   }
 
@@ -526,6 +578,42 @@ export class ContentStore {
         [orgId, claim.uploadId, at],
       );
       return status;
+    }, staff(orgId));
+  }
+
+  /**
+   * What earlier imports of the same bundle left waiting for the runner (a run
+   * cut off by its timeout, a dropped connection, a cancel), retired once a new
+   * import of it is recorded: their pending and checking items fail, superseded
+   * by `uploadId`, which checks them again. Otherwise the version rule, which
+   * looks only at what is kept, would send each such item to the runner twice:
+   * once from the new upload and once from the old. Only uploads from the
+   * repository (source repo) are touched. A worker still on one of the items
+   * loses it (finishItem says "lost"), and each such upload is done. Gives how
+   * many items were retired.
+   */
+  async supersedeWaiting(orgId: OrgId, uploadId: string, at: Date = new Date()): Promise<number> {
+    return this.#sql.transaction(async (tx) => {
+      const problem = [{ gate: "version", message: `Superseded by upload ${uploadId}, a later import of this bundle, which checks this item again` }];
+      const retired = await tx.query<{ upload_id: string }>(
+        `UPDATE content_upload_items i SET status = 'failed', problems = i.problems || $3::jsonb, item = NULL, claimed_at = NULL, checked_at = $4
+           FROM content_uploads u, content_uploads mine
+          WHERE mine.org_id = $1 AND mine.id = $2 AND mine.source = 'repo'
+            AND u.org_id = $1 AND u.id <> $2 AND u.source = 'repo' AND u.bundle_id = mine.bundle_id
+            AND i.org_id = u.org_id AND i.upload_id = u.id AND i.status IN ('pending', 'checking')
+          RETURNING i.upload_id`,
+        [orgId, uploadId, json(problem), at],
+      );
+      const uploads = [...new Set(retired.map((r) => r.upload_id))];
+      if (uploads.length > 0) {
+        await tx.query(
+          `UPDATE content_uploads u SET state = 'done', finished_at = $3
+            WHERE u.org_id = $1 AND u.id = ANY($2) AND u.state = 'checking'
+              AND NOT EXISTS (SELECT 1 FROM content_upload_items i WHERE i.org_id = u.org_id AND i.upload_id = u.id AND i.status IN ('pending', 'checking'))`,
+          [orgId, uploads, at],
+        );
+      }
+      return retired.length;
     }, staff(orgId));
   }
 
@@ -595,6 +683,30 @@ export class ContentStore {
     return this.#sql.transaction(async (tx) => {
       const rows = await tx.query<ItemRow>(`SELECT ${ITEM_COLUMNS} FROM content_items WHERE org_id = $1 AND namespace = $2 AND slug = $3`, [orgId, namespace, slug]);
       return rows[0] === undefined ? null : toItem(rows[0]);
+    }, staff(orgId));
+  }
+
+  /**
+   * Every published item's place in the tracks (its kept item's `placement`),
+   * what it was written as, and its hands-on tasks' ids in order: publishing
+   * puts a module's items in the order of their positions with this.
+   */
+  async placements(orgId: OrgId): Promise<readonly PlacedItem[]> {
+    return this.#sql.transaction(async (tx) => {
+      const rows = await tx.query<{ namespace: ContentNamespace; slug: string; problem_id: string | null; lesson_id: string | null; children: Record<string, string>; placement: unknown; hands_on: unknown }>(
+        `SELECT namespace, slug, problem_id, lesson_id, children, item->'placement' AS placement, jsonb_path_query_array(item, '$.hands_on[*].id') AS hands_on
+           FROM content_items WHERE org_id = $1 AND published_version IS NOT NULL ORDER BY namespace, slug`,
+        [orgId],
+      );
+      return rows.map((r) => ({
+        namespace: r.namespace,
+        slug: r.slug,
+        problemId: r.problem_id,
+        lessonId: r.lesson_id,
+        children: r.children,
+        placement: Array.isArray(r.placement) ? (r.placement as PlacedItem["placement"]) : [],
+        handsOn: Array.isArray(r.hands_on) ? r.hands_on.filter((x): x is string => typeof x === "string") : [],
+      }));
     }, staff(orgId));
   }
 

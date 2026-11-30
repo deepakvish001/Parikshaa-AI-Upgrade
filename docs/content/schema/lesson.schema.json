@@ -14,8 +14,8 @@
     "tier": { "$ref": "common.schema.json#/$defs/tier" },
     "text_language": { "$ref": "common.schema.json#/$defs/text_language" },
     "course": {
-      "enum": ["cn", "os", "dbms", "lld", "ood", "lang-c", "lang-cpp", "lang-python", "lang-java", "lang-javascript", "sql", "hld"],
-      "description": "The course (track) family. The exact track and module go in placement."
+      "enum": ["cn", "os", "dbms", "lld", "ood", "lang-c", "lang-cpp", "lang-python", "lang-java", "lang-javascript", "sql", "hld", "dsa"],
+      "description": "The course (track) family. The exact track and module go in placement. dsa (v1.1): the DSA + competitive programming curriculum (docs/content/curriculum/DSA-CP.md); its lessons may teach without runnable code or a hands-on task (S0's first chapters)."
     },
     "difficulty": { "$ref": "common.schema.json#/$defs/difficulty" },
     "tags": { "$ref": "common.schema.json#/$defs/tags" },
@@ -78,6 +78,40 @@
     },
     "revision_card": { "$ref": "common.schema.json#/$defs/revision_card" },
     "next": { "type": "array", "maxItems": 4, "items": { "$ref": "common.schema.json#/$defs/slug" } },
-    "video_url": { "type": "string", "pattern": "^https://", "x-db": "prep_lessons.video_url" }
+    "video_url": { "type": "string", "pattern": "^https://", "x-db": "prep_lessons.video_url" },
+    "translations": { "$ref": "common.schema.json#/$defs/translations", "additionalProperties": { "$ref": "#/$defs/text" } }
+  },
+  "$defs": {
+    "text": {
+      "description": "The learner-visible text of a lesson in another language (CONTENT-FORMAT v1.1 §2h). Sections, quiz and outcomes by position; hands_on by id.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "title": { "$ref": "common.schema.json#/$defs/text" },
+        "outcomes": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/text" } },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "heading": { "$ref": "common.schema.json#/$defs/text" },
+              "body": { "$ref": "common.schema.json#/$defs/text" },
+              "code": { "type": "array", "items": { "type": "object", "additionalProperties": false, "properties": { "caption": { "$ref": "common.schema.json#/$defs/text" } } } },
+              "visual": { "$ref": "common.schema.json#/$defs/text_visual" },
+              "qa": { "type": "array", "items": { "type": "object", "additionalProperties": false, "properties": { "q": { "$ref": "common.schema.json#/$defs/text" }, "a": { "$ref": "common.schema.json#/$defs/text" } } } }
+            }
+          }
+        },
+        "quiz": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/text_mcq_inline" } },
+        "hands_on": {
+          "type": "array",
+          "x-match": "id",
+          "items": { "type": "object", "additionalProperties": false, "required": ["id"], "properties": { "id": { "type": "string" }, "title": { "$ref": "common.schema.json#/$defs/text" }, "task": { "$ref": "common.schema.json#/$defs/text" } } }
+        },
+        "revision_card": { "$ref": "common.schema.json#/$defs/text_revision_card" }
+      }
+    }
   }
 }

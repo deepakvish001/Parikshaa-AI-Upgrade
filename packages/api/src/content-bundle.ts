@@ -204,7 +204,17 @@ function unzip(bytes: Uint8Array): Map<string, Uint8Array> {
 const hidden = (path: string) => path.split("/").some((segment) => segment.startsWith(".") || segment === "__MACOSX");
 
 function zipBundle(bytes: Uint8Array): Bundle {
-  const files = unzip(bytes);
+  return filesBundle(unzip(bytes));
+}
+
+/**
+ * A bundle from its files, by path, as a ZIP holds them once inflated: the
+ * manifest.json nearest the top is the root, every `*.json` below it with a
+ * content schema an item, `$file` read relative to it, the rest assets. The
+ * repository's content import (content-import.ts) reads a folder into the
+ * same map, so a folder and its ZIP give the same bundle.
+ */
+export function filesBundle(files: ReadonlyMap<string, Uint8Array>): Bundle {
   const manifests = [...files.keys()].filter((p) => !hidden(p) && posix.basename(p) === "manifest.json").sort((a, b) => a.split("/").length - b.split("/").length || a.localeCompare(b));
   const top = manifests[0];
   if (top === undefined) throw new BundleRefused("invalid", "The ZIP has no manifest.json: put it at the root of the bundle's folder");
@@ -340,6 +350,24 @@ export function schemaProblems(type: ContentType, item: unknown): string[] {
 /** What the bundle schema finds wrong with a manifest document (`{schema, manifest, items?}`). */
 export function manifestProblems(doc: unknown): GateProblem[] {
   const validate = validators().bundle;
-  if (validate(doc)) return [];
-  return messages(validate.errors).map((message) => ({ gate: "manifest", message: `manifest: ${message}` }));
+  if (!validate(doc)) return messages(validate.errors).map((message) => ({ gate: "manifest", message: `manifest: ${message}` }));
+  // v1.1: a track's translations mirror it, in the other language (F1 §3.2).
+  const manifest = (doc as { manifest: { text_language?: string; tracks?: { slug: string; modules: string[]; translations?: Record<string, { modules?: string[] }> }[] } }).manifest;
+  const base = manifest.text_language ?? "en";
+  const out: GateProblem[] = [];
+  for (const t of manifest.tracks ?? []) {
+    for (const [lang, text] of Object.entries(t.translations ?? {})) {
+      if (lang === base) out.push({ gate: "manifest", message: `manifest: tracks ${t.slug}: translations.${lang} is the tracks' own language (text_language ${base})` });
+      if (text.modules !== undefined && text.modules.length !== t.modules.length) {
+        out.push({ gate: "manifest", message: `manifest: tracks ${t.slug}: translations.${lang}.modules has ${text.modules.length} titles, the track has ${t.modules.length} modules (the same count, in the same order)` });
+      }
+    }
+  }
+  return out;
+}
+
+/** The bundle manifest's `languages` (v1.1), for gate 2's language rules; empty when it gives none. */
+export function manifestLanguages(manifest: unknown): readonly string[] {
+  const languages = isObject(manifest) ? manifest.languages : undefined;
+  return Array.isArray(languages) ? languages.filter((l): l is string => typeof l === "string") : [];
 }
