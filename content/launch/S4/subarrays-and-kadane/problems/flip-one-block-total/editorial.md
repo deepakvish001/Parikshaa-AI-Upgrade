@@ -50,13 +50,13 @@ read n and a[0..n-1] -> 1 pass over the array -> print 1 number
 
 - How many entries? **From 1 to 2 · 10^5.**
 - How big is an entry? **From -10^9 to 10^9.** It can be 0, and it can be negative.
-- Can every entry be negative? **Yes.** Then the best block is usually the whole ledger.
+- Can every entry be negative? **Yes.** Then the best block is the whole ledger.
 - Can every entry be positive? **Yes.** Then the best move is no move.
 
 ### Questions about the output
 
 - What do we print? **1 number, the largest total.** Not the block.
-- Can the answer be negative? **Only with no good move.** It can be 0 or negative only when no block helps and the plain total itself is 0 or negative. For example, the ledger `-5 9 -5` has plain total -1, and the smallest block sum is -5, so the answer is `-1 + 10 = 9`. A negative answer is still possible in principle, but turning over everything always gives `-total`, so the answer is at least the larger of `total` and `-total`, which is never negative. So in practice the answer is 0 or positive. We still print it with whatever sign it has.
+- Can the answer be negative? **No.** Turning over the whole ledger turns the total `T` into `-T`, so the answer is at least the larger of `T` and `-T`, which is never below 0. It is 0 only when no move can help, as on a ledger of zeros. The code does not need this fact, but it is a good check on your output.
 - How big can it get? Every entry counts at most `10^9` towards the total, so the answer is at most `2 · 10^5 · 10^9 = 2 · 10^14`. **That needs 64 bits:** `long long` in C++, `long` in Java. An `int` holds only up to `2,147,483,647`, about `2.1 · 10^9`, so even 3 entries of `10^9` overflow it.
 
 Now we know the task. Let's find the solution.
@@ -181,12 +181,22 @@ Example 4, `6 -10 5 -4 -4 -4 7`: `cur = 6 -10 -5 -9 -13 -17 -10`, so `w = -17`, 
 
 **Complexity boxes.** The brute force is O(n^2). Can sorting help? No: the block must be consecutive in the original order. Can prefix sums help? Yes, and they give the same idea in another dress: the block `l..r` has sum `P[r + 1] - P[l]`, so the smallest block sum is the smallest `P[r + 1] - P[l]` with `l ≤ r`, which you can find with a running maximum of `P` in 1 pass. Both ways are O(n), and we cannot do better, because we must read every entry.
 
+**The prefix view, worked out.** Let's check the "deepest drop" picture on Example 1 with numbers. The prefix sums are `P[0] = 0` and `P[i + 1] = P[i] + a[i]`:
+
+| k | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| P[k] | 0 | 5 | 2 | -2 | 0 | -6 | -5 |
+
+The block from index `l` to index `r` has sum `P[r + 1] - P[l]`. To make that as small as possible, we want a high `P[l]` early and a low `P[r + 1]` later. The highest point before the lowest point is `P[1] = 5`, and the lowest point after it is `P[5] = -6`. Their difference is `-6 - 5 = -11`, the same `w` that Kadane found, and it belongs to the same block, index 1 to index 4. In code this is a second 1-pass method: walk `k` from 1 to `n`, keep the largest `P` seen before `k`, and keep the smallest `P[k] - best` where `best` is that largest value. Both methods are O(n). We use the Kadane form because it is the tool of this chapter and needs no extra array, but it is worth seeing that the 2 methods are the same idea: "the smallest block ending here" is "the current prefix minus the highest prefix before it".
+
+**Ties do not matter.** In the Kadane step, when `a[i]` and `cur + a[i]` are equal, it does not matter which one we keep: the value of `cur` is the same either way, and only the value is used. The same goes for 2 different blocks with the same smallest sum, as in the ledger `-3 4 -3`, where the first `-3` alone and the last `-3` alone both have sum -3. Both give the same new total `T - 2 · w`, and the statement asks only for the total.
+
 ## Writing The Solution
 
 The plan fits in a few lines. Sanity checks first:
 
 - Is `T` 64-bit, and is it the sum of **all** entries?
-- Do `cur` and `w` start at `a[0]`, not at 0? Starting `w` at 0 means "an empty block", which turns into the wrong answer when every entry is positive... and hides it, because `T - 2 · 0 = T`. It happens to work here, but only by luck; start from real values.
+- Do `cur` and `w` start at the real first entry `a[0]`, not at 0? Starting `w` at 0 would happen to give the same answer here, because an empty block means "turn over nothing". Starting `cur` at 0 and the loop at index 1 would skip `a[0]` and is plainly wrong. Real starting values are the safe habit for every Kadane variant.
 - Is the update `cur = min(a[i], cur + a[i])`, with `min`, not `max`?
 - Is there a `w < 0` check before turning anything over?
 - Is `2 * w` computed in 64 bits? In C++ `2 * w` with `long long w` is 64-bit. In Java `2 * w` with `long w` is too.
@@ -251,6 +261,8 @@ public class Main {
 The `In` class of the full program reads numbers with a `BufferedReader` and a `StringTokenizer`, because `2 · 10^5` numbers is enough input for a slow reader to matter.
 
 **What overflow looks like here.** Take the edge test of 4 entries, all `-10^9`. The right answer is `4 · 10^9`: turn over everything. A Java version that keeps `total`, `cur` and `worst` in `int` prints 0. The total `-4 · 10^9` wraps to `294967296`, `2 * worst` wraps to the same number, and their difference is 0. Nothing crashes and nothing warns. On the test with 70000 entries of `-10^9`, the same code prints `-917977088` instead of `70000000000000`.
+
+**Test it against the brute force.** A short stress script is worth the 5 minutes it takes to write: make random ledgers with `n` up to 8 and entries from -5 to 5, run the fast solution and the brute force on each, and stop at the first difference. Small values make ties and zeros common, which is where `w < 0` versus `w <= 0` and the empty-block questions live. Such a loop finds "always turn over" within a few tries, because random ledgers with only positive entries show up often at small `n`. It finds "turn over the most negative card" at once. It does not find the `int` overflow, because small values give small totals; that needs a test with entries near `10^9` on purpose, which is why the hidden tests have several.
 
 [[code-tabs]]
 
