@@ -2,9 +2,11 @@
 
 ## Status (top; updated whenever the lane stops)
 
-Started 30 Nov 2026, 01:21 UTC. Paused 03:07 UTC at five-hour 0.79 (seven-day 0.81): a chapter costs about 0.15 of
-the five-hour window, so the next one would pass 0.85. Resume scheduled for 04:00 UTC (the reset), chapter 4
-`two-pointers` next. At seven-day 0.92 the lane stops until 1 Dec 01:00 UTC (about 2–3 more chapters).
+Started 30 Nov 2026, 01:21 UTC. **Stopped 30 Nov 03:40 UTC** on the coordinating session's pause request (weekly
+usage 0.84; the owner wants the rest of the budget until the seven-day reset spent on putting finished content live
+on staging). Exact stop point: chapters 1–3 done and pushed; nothing in progress, no uncommitted work; chapter 4
+`two-pointers` (L1 10, L2 10, L3 2; module "Array techniques", positions 300+) not started. Resume scheduled for
+1 Dec 2026, 01:15 UTC (seven-day reset + margin), starting with chapter 4.
 
 - Chapters done: 3 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane)
 - Problems done: 44 of 446 (validated and pushed)
