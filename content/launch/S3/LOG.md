@@ -6,14 +6,22 @@
   memory-stack-and-heap, classes-and-objects-for-dsa, generics-templates-and-boxing, containers-overview,
   sorting-with-comparators, hash-sets-and-maps, ordered-sets-and-maps, stack-queue-deque-pq-apis,
   library-algorithms-and-utilities, dohraao-containers, local-setup-and-debugger, fast-io-and-template).
-  Next: language-pitfalls (lesson in progress in the lane's staging folder; its 12 problems start after the
-  five-hour usage reset at 04:00 UTC on 30 Nov).
+  Next: language-pitfalls.
+- STOPPED 30 Nov 2026 03:40 UTC at the coordinating session's request (the owner wants the remaining weekly budget
+  for putting finished content live on staging); usage then: seven-day 0.84, five-hour 0.88. Resume scheduled for
+  2026-12-01T01:15Z (after the seven-day reset). Exact stop point: chapter 16 language-pitfalls has only its lesson
+  written, in the lane's staging folder (not in the repo; passes s3check and the validator alone). Its 12 problems
+  (L1 8 at positions 201–208, L2 4 at 209–212) are not started. Chapters 17–23 are not started.
 - Problems done: 174 of 290 (validated)
 - Validator (29–30 Nov 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9, chapter 6 7/7, chapter 7 17/17,
   chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14, chapter 13 13/13, chapter 14 7/7, chapter 15 9/9 PASS
 - Owner/reviewer: see "For the reviewer" below
 
 ## For the coordinating session (things this lane may not edit)
+
+- `docs/content/curriculum/dsa-cp.json`, chapter `language-pitfalls`, `cpp_notes` says `int(1e9) * 2` overflows. It
+  does not: 2000000000 fits in an `int` (2147483647 is the top). The S3 lesson says it "just fits" and uses
+  `int(1e9) * 3` as the real overflow (GCC gives `-Woverflow`). The curriculum note should be corrected.
 
 - The Java `In` helper box that S3 `fast-io-and-template` builds on ("Java FastReader line-by-line: `In` dabba
   khulta hai") does not exist anywhere in content/ yet; the curriculum docs only describe it (S1–S2 starters calling
