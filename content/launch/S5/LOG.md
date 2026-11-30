@@ -4,12 +4,14 @@
 
 Started 30 Nov 2026, 01:21 UTC.
 
-- Chapters done: 1 of 23 (`recursion-tree-and-leap-of-faith`: lesson + 14 problems)
-- Problems done: 14 of 306 (validated and pushed)
-- Validator: every item of chapter 1 PASS (one timing warning: boss-chain-depths C reference 351 ms of 1000 ms while
-  five subagents shared the machine); chapter 2's lesson PASS (not pushed yet)
-- Whole-chapter checks on chapter 1: parity 0 errors, 0 warnings; viz markers 0 errors
-- Being written now: chapter 2, `subsets-and-subsequences` (12 problems)
+- Chapters done: 2 of 23 (`recursion-tree-and-leap-of-faith` lesson + 14; `subsets-and-subsequences` lesson + 12)
+- Problems done: 26 of 306 (validated and pushed)
+- Validator: every item of chapters 1-2 PASS; the lessons of chapters 3 and 4 PASS too (committed with chapter 2)
+- Timing warnings only, under machine load: boss-chain-depths C 351 ms; count-target-split-search C/C++ about 260 ms
+  (25% mark is 250 ms)
+- Whole-chapter checks on chapters 1 and 2: parity 0 errors, 0 warnings; viz markers 0 errors
+- Being written now: chapter 3 `permutations-and-combinations` (11 problems), chapter 4 `backtracking-with-pruning`
+  (16 problems)
 - For the owner and the coordinator: see "Decisions" and "Owner review" below
 
 ## How this lane checks its work
@@ -54,7 +56,9 @@ behaviour as `FAIL`, Java `In` class). New in S5:
 | # | Chapter | Lesson | Problems done / target | Validator | Notes |
 |---|---|---|---|---|---|
 | 1 | recursion-tree-and-leap-of-faith | written, PASS | 14 / 14 | lesson PASS (16 code blocks, 2 hands-on, 10 quiz); 14 problems PASS (2 L0, 8 L1, 4 L2; 24-41 tests each; 3-5 wrong solutions caught each); parity 0 errors; viz OK | done |
-| 2 | subsets-and-subsequences | written, PASS | 0 / 12 | lesson PASS (12 code blocks, 2 hands-on, 7 quiz) | in progress |
+| 2 | subsets-and-subsequences | written, PASS | 12 / 12 | lesson PASS (12 code blocks, 2 hands-on, 7 quiz); 12 problems PASS (5 L1, 7 L2; 31-44 tests each; 3-4 wrong solutions caught each); parity 0 errors; viz OK | done |
+| 3 | permutations-and-combinations | written, PASS | 0 / 11 | lesson PASS (14 code blocks, 2 hands-on, 7 quiz) | in progress |
+| 4 | backtracking-with-pruning | written, PASS | 0 / 16 | lesson PASS (20 code blocks, 2 hands-on, 7 quiz; 4,533 words against 2,400: s04, s06, s10 could be trimmed) | in progress |
 
 ## Pictures needed
 
@@ -81,6 +85,19 @@ Chapter 1 (`recursion-tree-and-leap-of-faith`):
   move apart.
 - Measured here: Java default stack overflows near 1.6·10^4 frames of a simple recursion; C++ 64-byte frames at -O0
   fit 10^5 in 7 MB.
+
+Chapter 2 (`subsets-and-subsequences`):
+
+- AUTHORING asks every L2 for a slow idea that TLEs. Only truck-load-split-search and count-target-split-search have a
+  TLE wrong solution; in unique-gift-bundles and closest-equal-teams (n ≤ 18 / 20) nothing slow is slow enough, and in
+  sum-of-subset-spreads, kth-subset-in-dictionary-order and no-adjacent-stalls the exponential brute is the slow idea
+  but no wrong solution is a TLE.
+- size-k-masks has no recursion (the task is bitmasks); names capped at 5 letters to keep output under 900 KB.
+- sum-of-subset-spreads: prices ≤ 10^6 (not 10^9) so n = 10^5 stays under 900 KB.
+- first-bill-to-target: t ≤ 3 (a no-answer bill visits all 2^21 calls).
+- unique-gift-bundles: answer capped at 5000 lines (the real maximum for n ≤ 18 is 4,441).
+- truck-load-split-search story: a container truck with insurance cover in paise (10^12 kg made no sense).
+- no-adjacent-stalls: the Java wrong solution is RE (suffix table of n + 1 entries read at n + 1).
 
 - The lesson's Java hands-on (`java-fast-power`) reads input with `Scanner` (one line, three numbers); problems use the
   `In` class.

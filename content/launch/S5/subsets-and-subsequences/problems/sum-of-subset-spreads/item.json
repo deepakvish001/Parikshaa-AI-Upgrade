@@ -1,0 +1,621 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sum-of-subset-spreads",
+  "version": 1,
+  "title": "Price spreads at the mela",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "recursion",
+      "backtracking",
+      "math"
+    ],
+    "patterns": [
+      "pick-or-skip",
+      "contribution"
+    ],
+    "extra": [
+      "sorting",
+      "modular-arithmetic",
+      "powers-of-two",
+      "negative-mod"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Diwali-mela price story, statement, tests, solutions and editorial; counting each item's share of all subsets is a classic public idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the number of stalls.\n\nThe second line has `n` integers `a[0], a[1], ..., a[n-1]`: the plate prices.",
+  "output_format": "Print one integer: the sum of (costliest price - cheapest price) over all `2^n - 1` non-empty groups of stalls, modulo `10^9 + 7`.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ a[i] ≤ 10^6`\n- The true sum has about 30000 digits for `n = 10^5`: work modulo `10^9 + 7`, and keep powers of two modulo `10^9 + 7` too.\n- A product of a price and a value below `10^9 + 7` is below `10^15 + 7 · 10^6`: it fits in 64 bits, not in 32 bits.\n- No recursion is needed for the fast answer. A pick/not-pick search would be `n + 1` calls deep but have `2^n` leaves: only for small `n`.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "a[i]",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "answer modulo 10^9 + 7; products need 64 bits"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A group of one stall has spread 0, so for n = 1 the answer is 0. The empty group is not counted.",
+    "ties": "Equal prices are fine: in a group whose costliest plates tie, the spread is still costliest minus cheapest; groups with different stalls are counted separately even if their prices match."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-sort.py"
+      },
+      "expect": "WA",
+      "why": "Skips the sort, so it gives a[i] the 2^i subsets where it is the maximum even when some earlier prices are bigger, and the counts land on the wrong prices."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-negative-mod.cpp"
+      },
+      "expect": "WA",
+      "why": "Sums the max shares and the min shares separately modulo 10^9 + 7 and prints (asMax - asMin) % MOD; when the reduced asMin is the bigger one, C++ keeps the sign and a negative number is printed."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-shift-overflow.java"
+      },
+      "expect": "WA",
+      "why": "Writes 2^i as 1L << i and keeps the exact sum until the end; past about 40 stalls the products pass 2^63 and wrap, and from 64 stalls the shift itself wraps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "lo",
+        "hi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n40 10 30 20\n",
+          "expected": "230\n",
+          "explanation": "Sorted: 10, 20, 30, 40. Price 10 is the costliest in 1 group (alone) and the cheapest in 8: 10 · (1 - 8) = -70. Price 20: 2 times the max, 4 times the min, 20 · (2 - 4) = -40. Price 30: 30 · (4 - 2) = 60. Price 40: 40 · (8 - 1) = 280. The total is -70 - 40 + 60 + 280 = 230."
+        },
+        {
+          "input": "5\n7 7 2 9 2\n",
+          "expected": "135\n",
+          "explanation": "Sorted: 2, 2, 7, 7, 9. The shares are 2 · (1 - 16) = -30, 2 · (2 - 8) = -12, 7 · (4 - 4) = 0, 7 · (8 - 2) = 42 and 9 · (16 - 1) = 135, so the sum is 135. Equal prices are fine: in a group with both 2s, the first 2 after sorting counts as the minimum, and the spread is the same."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n",
+          "note": "one stall: the only group has spread 0"
+        },
+        {
+          "input": "2\n3 8\n",
+          "note": "two stalls: only the pair has a spread, 5"
+        },
+        {
+          "input": "2\n4 4\n",
+          "note": "two equal prices: 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          100,
+          1,
+          1000000,
+          1000000,
+          "same"
+        ],
+        [
+          101,
+          100000,
+          1,
+          1000000
+        ],
+        [
+          102,
+          100000,
+          1000000,
+          1000000,
+          "same"
+        ],
+        [
+          103,
+          100000,
+          1,
+          1000000,
+          "desc"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "15\n9 9 9 9 9 9 9 9 9 9 9 9 9 9 9\n",
+          "note": "15 equal prices: every spread is 0"
+        },
+        {
+          "input": "15\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15\n",
+          "note": "already sorted: 1..15"
+        },
+        {
+          "input": "15\n15 14 13 12 11 10 9 8 7 6 5 4 3 2 1\n",
+          "note": "sorted the wrong way: 15..1"
+        },
+        {
+          "input": "3\n1 1000000 1\n",
+          "note": "the biggest gap twice"
+        },
+        {
+          "input": "15\n1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1\n",
+          "note": "one cheap stall among 14 costly ones: 999999 · (2^14 - 1)"
+        },
+        {
+          "input": "12\n5 1 5 1 5 1 5 1 5 1 5 1\n",
+          "note": "only two prices, many ties"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          1,
+          20
+        ],
+        [
+          2,
+          10,
+          1,
+          100
+        ],
+        [
+          3,
+          15,
+          1,
+          1000000
+        ],
+        [
+          4,
+          12,
+          1,
+          5,
+          "dups"
+        ],
+        [
+          5,
+          15,
+          1,
+          1000000,
+          "desc"
+        ],
+        [
+          6,
+          13,
+          1,
+          1000,
+          "asc"
+        ],
+        [
+          7,
+          15,
+          3,
+          9,
+          "two"
+        ],
+        [
+          8,
+          8,
+          1,
+          1000000
+        ],
+        [
+          9,
+          14,
+          100,
+          200,
+          "dups"
+        ],
+        [
+          10,
+          15,
+          1,
+          10
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          1,
+          1000000
+        ],
+        [
+          202,
+          99999,
+          1,
+          1000000,
+          "dups"
+        ],
+        [
+          203,
+          50000,
+          1,
+          1000
+        ],
+        [
+          204,
+          70000,
+          1,
+          1000000,
+          "asc"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          1,
+          1000000,
+          "desc"
+        ],
+        [
+          302,
+          64,
+          1,
+          1000000
+        ],
+        [
+          303,
+          200,
+          999950,
+          1000000,
+          "dups"
+        ],
+        [
+          304,
+          1000,
+          1,
+          2,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "15\n1 1000000 1 1000000 1 1000000 1 1000000 1 1000000 1 1000000 1 1000000 1\n",
+          "note": "the biggest spreads the brute force can check: 999999 in most groups"
+        },
+        {
+          "input": "15\n1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000\n",
+          "note": "the answer 0 with 15 stalls"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the 7 non-empty groups of the sorted prices 10, 20, 30 and their spreads. In how many of them is 30 the costliest? The cheapest?",
+    "Sort the prices. Price a[i] is the maximum of a group when it is picked, every later price is skipped and each of the i earlier prices is picked or not: 2^i groups. It is the minimum in 2^(n-1-i) groups. So the answer is the sum of a[i] · (2^i - 2^(n-1-i)).",
+    "Precompute pow2[j] = 2^j mod (10^9 + 7) by doubling. For each i add a[i] · (pow2[i] - pow2[n-1-i]) and reduce modulo 10^9 + 7. In C++ and Java add MOD before the last %, because the difference can be negative and % keeps the sign; use 64-bit numbers for the products."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n)",
+      "space": "O(n)",
+      "summary": "A pick/not-pick recursion over all subsets that carries the current min and max, and adds max - min at each non-empty leaf. Correct, but 2^n leaves: only for n up to about 20."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Contribution counting: sort; a[i] is the max of 2^i groups and the min of 2^(n-1-i) groups, so add a[i] · (2^i - 2^(n-1-i)) for every i, with powers of two kept modulo 10^9 + 7 and the negative differences fixed by adding the modulus."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "spreads-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, prices 40, 10, 30, 20. After sorting they are 10, 20, 30, 40. Price 10 is the max of 1 group and the min of 8: total -70. Price 20 adds 20 · (2 - 4): -110. Price 30 adds 30 · (4 - 2): -50. Price 40 adds 40 · (8 - 1): 230.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "x",
+          "up",
+          "down",
+          "total"
+        ],
+        "steps": {
+          "sort": {
+            "caption": "Sorted the prices: now the cheapest is {a[0]} and the costliest is {a[n - 1]}. A group's max is its item with the largest index.",
+            "focus": {
+              "layer": "vars",
+              "at": "'i'"
+            }
+          },
+          "add": {
+            "caption": "Price {x} at index {i}: the max of {up} groups (the {i} cheaper prices are free) and the min of {down} groups. It adds {x} · ({up} - {down}), so total = {total}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'total'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "x",
+              "up",
+              "down",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sum of (max - min) over all 2^n - 1 non-empty subsets, modulo 10^9 + 7: the idea and the traps?",
+    "back": "Do not list subsets: count each item's share. Sort; a[i] is the max of 2^i subsets (earlier items free, later skipped) and the min of 2^(n-1-i). Answer = Σ a[i] · (2^i - 2^(n-1-i)) mod p, powers by doubling mod p. O(n log n). Traps: no sort, % of a negative difference in C++/Java (add p), 1L << i or exact sums (overflow)."
+  },
+  "related": [
+    "thali-picks-all",
+    "size-k-masks",
+    "count-target-split-search",
+    "no-adjacent-stalls"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mele me daamon ke spreads",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: stalls ki ginti.\n\nDoosri line me `n` integers `a[0], a[1], ..., a[n-1]`: plates ke daam.",
+      "output_format": "Ek integer print karo: stalls ke saare `2^n - 1` non-empty groups par (sabse mehnga daam - sabse sasta daam) ka sum, `10^9 + 7` modulo.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ a[i] ≤ 10^6`\n- `n = 10^5` ke liye asli sum me lagbhag 30000 digits hain: `10^9 + 7` modulo kaam karo, aur two ki powers bhi `10^9 + 7` modulo rakho.\n- Ek daam aur `10^9 + 7` se chhoti value ka guna `10^15 + 7 · 10^6` se kam hai: ye 64 bits me aata hai, 32 bits me nahi.\n- Tez jawab ke liye recursion nahi chahiye. Pick/not-pick search `n + 1` calls gehri hogi par uske `2^n` leaves honge: sirf chhote `n` ke liye.",
+      "statement_rules": {
+        "output_when_empty": "Ek stall wale group ka spread 0 hai, isliye n = 1 par jawab 0 hai. Khaali group gina nahi jaata.",
+        "ties": "Barabar daam theek hain: jis group me sabse mehnge daam barabar hon, uska spread phir bhi sabse mehnga minus sabse sasta hai; alag stalls wale groups alag gine jaate hain chahe unke daam milte hon."
+      },
+      "hints": [
+        "Sorted daam 10, 20, 30 ke 7 non-empty groups aur unke spreads likho. Kitne groups me 30 sabse mehnga hai? Sabse sasta?",
+        "Daam sort karo. Daam a[i] group ka maximum tab hai jab wo pick ho, har baad wala daam skip ho aur pehle ke i daamon me se har ek pick ho ya na ho: 2^i groups. Wo 2^(n-1-i) groups me minimum hai. To jawab a[i] · (2^i - 2^(n-1-i)) ka sum hai.",
+        "pow2[j] = 2^j mod (10^9 + 7) doubling se pehle bana lo. Har i ke liye a[i] · (pow2[i] - pow2[n-1-i]) jodo aur 10^9 + 7 modulo karo. C++ aur Java me aakhri % se pehle MOD jodo, kyunki farak negative ho sakta hai aur % sign rakhta hai; gunon ke liye 64-bit numbers lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare subsets par ek pick/not-pick recursion jo chalta min aur max saath rakhti hai, aur har non-empty leaf par max - min jodti hai. Sahi hai, par 2^n leaves: sirf lagbhag 20 tak ke n ke liye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Contribution counting: sort karo; a[i] 2^i groups ka max aur 2^(n-1-i) groups ka min hai, to har i ke liye a[i] · (2^i - 2^(n-1-i)) jodo, two ki powers 10^9 + 7 modulo rakh kar aur negative farak ko modulus jod kar theek karke."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sort karke: 10, 20, 30, 40. Daam 10 1 group me sabse mehnga hai (akela) aur 8 me sabse sasta: 10 · (1 - 8) = -70. Daam 20: 2 baar max, 4 baar min, 20 · (2 - 4) = -40. Daam 30: 30 · (4 - 2) = 60. Daam 40: 40 · (8 - 1) = 280. Total -70 - 40 + 60 + 280 = 230 hai."
+            },
+            {
+              "explanation": "Sort karke: 2, 2, 7, 7, 9. Hisse 2 · (1 - 16) = -30, 2 · (2 - 8) = -12, 7 · (4 - 4) = 0, 7 · (8 - 2) = 42 aur 9 · (16 - 1) = 135 hain, to sum 135 hai. Barabar daam theek hain: dono 2 wale group me sort ke baad pehla 2 minimum gina jaata hai, aur spread wahi rehta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "spreads-dry-run",
+          "alt": "Pehla sample, daam 40, 10, 30, 20. Sort ke baad wo 10, 20, 30, 40 hain. Daam 10 1 group ka max aur 8 ka min hai: total -70. Daam 20 20 · (2 - 4) jodta hai: -110. Daam 30 30 · (4 - 2) jodta hai: -50. Daam 40 40 · (8 - 1) jodta hai: 230.",
+          "data": {
+            "steps": {
+              "sort": {
+                "caption": "Daam sort ho gaye: ab sabse sasta {a[0]} hai aur sabse mehnga {a[n - 1]}. Group ka max uska sabse bade index wala item hai."
+              },
+              "add": {
+                "caption": "Index {i} par daam {x}: {up} groups ka max (pehle ke {i} saste daam free hain) aur {down} groups ka min. Ye {x} · ({up} - {down}) jodta hai, to total = {total}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Saare 2^n - 1 non-empty subsets par (max - min) ka sum, 10^9 + 7 modulo: idea aur jaal?",
+        "back": "Subsets ki list mat banao: har item ka hissa gino. Sort; a[i] 2^i subsets ka max hai (pehle ke items free, baad ke skip) aur 2^(n-1-i) ka min. Jawab = Σ a[i] · (2^i - 2^(n-1-i)) mod p, powers doubling se mod p. O(n log n). Jaal: sort nahi, C++/Java me negative farak ka % (p jodo), 1L << i ya exact sums (overflow)."
+      }
+    }
+  }
+}
