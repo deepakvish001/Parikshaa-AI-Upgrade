@@ -4,10 +4,11 @@
 
 Started 30 Nov 2026, 01:21 UTC.
 
-- Chapters done: 1 of 29 (prefix-sums)
-- Problems done: 16 of 446 (validated and pushed)
-- Validator (30 Nov 2026): prefix-sums 17/17 PASS (lesson + 16 problems), no warnings; parity 0 errors, 0 warnings;
-  viz markers and trace stand-in 0 errors
+- Chapters done: 2 of 29 (prefix-sums, prefix-2d-and-difference-arrays)
+- Problems done: 30 of 446 (validated and pushed)
+- Validator (30 Nov 2026): prefix-sums 17/17 PASS; prefix-2d-and-difference-arrays 15/15 PASS (one warning: the C
+  reference of arithmetic-progression-add at 336 ms, over 25% of 1 s, while other jobs loaded the machine);
+  parity 0 errors, 0 warnings; viz markers and trace stand-in 0 errors
 - Notes for the owner and the coordinating session: see the sections below
 
 ## How this lane checks its work
@@ -56,6 +57,7 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 | # | Chapter | Lesson | Problems done / target | Validator | Notes |
 |---|---|---|---|---|---|
 | 1 | prefix-sums | PASS (10 code blocks, 8-frame dry run, 10 quiz, 5 Q&A, hands-on 6 tests) | 16 / 16 (12 L1, 4 L2) | 17/17 PASS; 31–39 tests each; 3–4 wrong solutions caught each; parity 0; viz 0 | done |
+| 2 | prefix-2d-and-difference-arrays | PASS (10 code blocks, 10-frame dry run, 7 quiz, 5 Q&A, hands-on 8 tests) | 14 / 14 (8 L1, 6 L2) | 15/15 PASS; 33–42 tests each; 3–5 wrong solutions caught each; parity 0; viz 0 | done |
 
 ## Pictures needed
 
@@ -85,3 +87,23 @@ None so far (S4 uses text and dry runs).
   says `partial_sum` keeps its running total in the input's element type; please confirm the wording. The lesson's
   canteen-card example and the problem lowest-wallet-start share the idea, with different stories and numbers.
 - `rating` is set on every problem (schema allows it); limits use JavaScript 2000 ms as the brief says.
+
+### prefix-2d-and-difference-arrays (chapter 2)
+
+- Problems (position: slug): 101 orchard-rectangle-mangoes (blank-file), 102 hall-seat-count, 103 best-square-plot,
+  104 bus-route-boarding, 105 salary-hike-rounds, 106 festival-lights-on, 107 paint-the-fence-layers, 108
+  meeting-room-peak (L1); 109 carpet-layers-grid, 110 covered-by-exactly-k-carpets, 111 updates-then-range-queries,
+  112 remove-one-booking-max-free, 113 arithmetic-progression-add, 114 paint-then-rectangle-sums (L2).
+- First use of the `grid` view layer in trace dry runs (orchard, hall, best-square, carpet, covered, paint-then), with
+  no `focus` on grid steps because F2 does not define a grid `at` yet, and first use of a step `when`. Check these
+  when the trace harness lands. The lesson's frames@1 dry run marks 2 active cells with an index list.
+- 900 KB cap: most problems keep their stated limits but the longest tests use short numbers (each gen.py says so).
+  best-square-plot raised its stated limits to n, m ≤ 1000 so the O(n·m·k²) loop really TLEs (about 4x).
+  paint-then-rectangle-sums keeps v ≤ 10^5 so every total stays below 2^53 (exact in JavaScript).
+- TLE margins: bus-route-boarding's C++ per-stop loop is only about 2.5x (L1, so not required; it may stop failing on
+  a much faster runner, then drop it); the L2 TLE wrongs are 3.3x to over 20x. Some L2 TLE wrongs are Java, because
+  GCC -O2 vectorises the C++ brute too well under the size cap.
+- hall-seat-count `constraints_structured` had `min_length`/`max_length` (not in the schema); moved to `note`. The
+  brief now says which fields exist.
+- No 64-bit trap where values cannot pass 2^31 (paint-the-fence-layers, meeting-room-peak, festival-lights-on);
+  the editorials say `int` is safe there.

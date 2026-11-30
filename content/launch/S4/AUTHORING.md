@@ -61,7 +61,7 @@ goes in `.md` files through `{"$file": "editorial.md"}`; the Hinglish mirror poi
   Literal tests have `note`; generated ones use `gen` + `args`. A group whose tests the brute cannot finish in 5 s gets
   `"brute": false`.
 - **Statement**: short sentences, everyday words, one idea per sentence. Bold the question. Say what happens on ties,
-  empty or zero cases. Numbers as digits. `constraints_structured` for every input variable. `statement_rules`:
+  empty or zero cases. Numbers as digits. `constraints_structured` for every input variable (fields only `name`, `type`, `min`, `max`, `note`; a string's length goes in `note`). `statement_rules`:
   `output_when_empty` always; `ties`, `no_answer`, `multiple_answers` when they apply.
 - **Hinglish** (`translations["hi-Latn"]` and `*.hg.md`): Roman Hindi with technical terms in English, the way a good
   Indian teacher speaks ("Har query ke liye range ka jod print karo"). No Devanagari. Every number, inline code span and
