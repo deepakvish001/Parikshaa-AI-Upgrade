@@ -4,11 +4,11 @@
 
 - Chapters done: 10 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
   memory-stack-and-heap, classes-and-objects-for-dsa, generics-templates-and-boxing, containers-overview,
-  sorting-with-comparators, hash-sets-and-maps, ordered-sets-and-maps). Next: stack-queue-deque-pq-apis
-  (in progress in the lane's staging folder).
-- Problems done: 124 of 290 (validated)
-- Validator (29 Nov 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9, chapter 6 7/7, chapter 7 17/17,
-  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18 PASS
+  sorting-with-comparators, hash-sets-and-maps, ordered-sets-and-maps, stack-queue-deque-pq-apis).
+  Next: library-algorithms-and-utilities (in progress in the lane's staging folder).
+- Problems done: 135 of 290 (validated)
+- Validator (29–30 Nov 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9, chapter 6 7/7, chapter 7 17/17,
+  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12 PASS
 - Owner/reviewer: see "For the reviewer" below
 
 ## For the coordinating session (things this lane may not edit)
@@ -303,3 +303,32 @@ None so far.
     others, so the verdicts do not rely on the runner's signal quirk.
   - "Over 25% of the time limit" warnings appeared on busy runs for some C/C++ references (250–470 ms vs 10–60 ms
     locally).
+
+### 11. stack-queue-deque-pq-apis: done (30 Nov 2026)
+
+- Lesson: 14 sections, 2,484 English words (24% over the 2,000 target), 5 programs in C++ and Java with identical
+  output, frames@1 dry run (a hand-written min-heap through 9 operations, 10 frames; it shows the heap array is not
+  sorted), 8 quiz MCQs, hands-on min priority queue push/pop/peek (7 tests). The `b - a` comparator overflow is
+  shown with 2000000000 and -2000000000. Section 4 (Java ArrayDeque) has no code block of its own; its Java side is
+  in worked example 1. C++ reset advice is `pq = priority_queue<int>();`, not `pq = {}`.
+- Problems 11/11 (L0 4, L1 7): undo-typing-stack, ticket-counter-queue, two-end-deck, smallest-token-heap (L0);
+  bracket-depth-check, recent-calls-deque, kth-largest-stream, task-priority-board, rotate-queue-k,
+  merge-sorted-streams, last-stone-heap (L1, 36–38 tests).
+- Validator on the stripped copy: 12/12 PASS. Own parity + viz check: 0 errors, 0 warnings.
+- For the reviewer:
+  - Overlap with containers-overview: two-end-deck is close to `two-ended-line` (it starts from a given deck and
+    prints the final deck), undo-typing-stack to `last-item-tracker` (it prints the whole text), rotate-queue-k to
+    `rotate-the-queue` (the roster grows and shrinks between rotations and can be empty).
+  - Brief changes made by the writers: last-stone-heap weights go up to 10^12 and its Java trap is `(int)(b - a)`
+    (with positive weights ≤ 2·10^9, `b - a` cannot overflow); rotate-queue-k caps the roster at 1000 (each rotate is
+    O(size)); recent-calls-deque uses `front + w <= t` in int as its overflow wrong (`t - W + 1` cannot overflow);
+    task-priority-board has no TLE wrong (q ≤ 2·10^4; the editorial says the brute force would likely pass in C++).
+  - merge-sorted-streams says plainly that sorting everything is also fast enough here, and teaches the heap for
+    streams. Its editorial says `new PriorityQueue<int[]>()` throws ClassCastException on the first add (checked on
+    Java 21, and the text names the version).
+  - Dry runs use the F2 `stack`, `queue` and `tree` (`from: "heap"`) layers, new in this bundle; check the player
+    draws them. last-stone-heap's Python dry run shows negated weights (labelled).
+  - two-end-deck's slow wrong (`vector::insert(begin())`) is only about 2× its 1 s limit locally, the thinnest TLE
+    margin in the chapter; two-end-deck's largest test is 1,000,014 bytes.
+  - Under a loaded machine (load average ~20–29) some C/C++ references ran at 25–50% of their limit, and once the
+    kth-largest-stream C reference timed out in a combined agent run; the final whole-chapter run passed.
