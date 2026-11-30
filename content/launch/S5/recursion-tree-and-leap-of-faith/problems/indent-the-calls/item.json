@@ -1,0 +1,550 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "indent-the-calls",
+  "version": 1,
+  "title": "Indent the calls",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "recursion"
+    ],
+    "patterns": [
+      "recursion-tree",
+      "call-count",
+      "leap-of-faith"
+    ],
+    "extra": [
+      "depth-parameter",
+      "preorder"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own computer-lab story, statement, tests, solutions and editorial; printing a call tree with indentation is a classic teaching idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of trees to draw.\n\nEach of the next `t` lines has one integer `n`.",
+  "output_format": "For each `n`, in order: the lines of the tree of `walk(n)`, each `walk(k)` with `2 · depth` spaces in front, and then one line `calls: C`.",
+  "constraints": "- `1 ≤ t ≤ 3`\n- `0 ≤ n ≤ 16`\n- The tree of `walk(16)` has 3193 calls and its text is about 90 KB, so the whole output stays under 300 KB.\n- The recursion is at most 16 calls deep, safe for every language.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 16,
+      "note": "walk(16) makes 3193 calls; the depth is at most 16"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "For n = 0 or n = 1 the tree is one line, walk(0) or walk(1), and then calls: 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-indent-by-n.py"
+      },
+      "expect": "WA",
+      "why": "Indents each line by its value n instead of its depth, so the root gets the most spaces and the walk(0) leaves get none."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-right-first.cpp"
+      },
+      "expect": "WA",
+      "why": "Calls walk(n - 2) before walk(n - 1), so the count is right but the lines of every n ≥ 2 come out in the wrong order."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-counts-leaves.java"
+      },
+      "expect": "WA",
+      "why": "Returns left + right without the 1 for the call itself, so it counts only the leaves: 3 instead of 5 for n = 3."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "lo",
+        "hi"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3\n",
+          "expected": "walk(3)\n  walk(2)\n    walk(1)\n    walk(0)\n  walk(1)\ncalls: 5\n",
+          "explanation": "walk(3) calls walk(2) and then walk(1), both at depth 1 with 2 spaces. walk(2) calls walk(1) and walk(0) at depth 2 with 4 spaces. That is 5 calls; 3 of them are leaves."
+        },
+        {
+          "input": "2\n0\n4\n",
+          "expected": "walk(0)\ncalls: 1\nwalk(4)\n  walk(3)\n    walk(2)\n      walk(1)\n      walk(0)\n    walk(1)\n  walk(2)\n    walk(1)\n    walk(0)\ncalls: 9\n",
+          "explanation": "walk(0) is a leaf: one line and calls: 1. The tree of walk(4) holds the whole tree of walk(3), one level deeper, and then the tree of walk(2): 1 + 5 + 3 = 9 calls."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n",
+          "note": "a single leaf walk(0)"
+        },
+        {
+          "input": "1\n1\n",
+          "note": "a single leaf walk(1)"
+        },
+        {
+          "input": "1\n2\n",
+          "note": "the smallest tree with children"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n16\n",
+          "note": "the largest tree: 3193 calls, depth 16"
+        },
+        {
+          "input": "3\n16\n16\n16\n",
+          "note": "the largest output: three trees of walk(16)"
+        },
+        {
+          "input": "3\n0\n1\n16\n",
+          "note": "both leaves and the largest tree"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n0\n0\n1\n",
+          "note": "only leaves"
+        },
+        {
+          "input": "1\n5\n",
+          "note": "a middle-sized tree: 15 calls"
+        },
+        {
+          "input": "2\n2\n3\n",
+          "note": "two small trees back to back"
+        },
+        {
+          "input": "3\n1\n0\n2\n",
+          "note": "the two leaves and then the first inner call"
+        },
+        {
+          "input": "1\n8\n",
+          "note": "67 calls, depth 8"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          0,
+          8
+        ],
+        [
+          2,
+          2,
+          0,
+          8
+        ],
+        [
+          3,
+          3,
+          2,
+          7
+        ],
+        [
+          4,
+          1,
+          6,
+          9
+        ],
+        [
+          5,
+          3,
+          0,
+          5
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          3,
+          12,
+          16
+        ],
+        [
+          202,
+          3,
+          10,
+          15
+        ],
+        [
+          203,
+          2,
+          13,
+          16
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6\n",
+          "note": "a wrong child order, a wrong indent and a leaf count (13, not 25) all show up"
+        },
+        {
+          "input": "2\n2\n10\n",
+          "note": "the first test where walk(0) comes before walk(1) in a wrong order is n = 2"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n16\n0\n16\n",
+          "note": "the longest trees with the shortest one in between"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw the tree of walk(3) on paper. Which calls are on the same level? How many spaces does each level get?",
+    "Pass the depth down as a second argument: walk(n, depth) prints its own line, then calls walk(n - 1, depth + 1) and walk(n - 2, depth + 1), in that order.",
+    "Let walk also return its number of calls. Leaf: return 1. Otherwise return 1 + left + right, where left and right come back from the two calls. The 1 is the call itself."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(C · n)",
+      "space": "O(C)",
+      "summary": "Build the whole call tree as nested lists first, then print it with an explicit stack that remembers each node's depth, counting the nodes. C is the number of calls, at most 3193."
+    },
+    {
+      "name": "optimal",
+      "time": "O(C · n)",
+      "space": "O(n) stack",
+      "summary": "walk(n, depth, lines): add 2 · depth spaces and walk(n), stop at n < 2 with 1, else return 1 + walk(n - 1, depth + 1) + walk(n - 2, depth + 1). The printing itself is the work; the stack is at most 16 frames."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 1000
+  },
+  "visuals": [
+    {
+      "id": "indent-calls-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, walk(3): each call adds its line with 2 spaces per depth; walk(1), walk(0) and walk(1) are leaves and return 1; walk(2) returns 1 + 1 + 1 = 3 and walk(3) returns 1 + 3 + 1 = 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "depth",
+          "left",
+          "right",
+          "total",
+          "lines"
+        ],
+        "steps": {
+          "visit": {
+            "caption": "walk({n}) starts at depth {depth}, so its line gets {2 * depth} spaces.",
+            "focus": {
+              "layer": "lines",
+              "at": "len(lines) - 1"
+            }
+          },
+          "leaf": {
+            "caption": "walk({n}) is a leaf: it calls nothing and returns {total}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'total'"
+            }
+          },
+          "combine": {
+            "caption": "walk({n}) got {left} from walk({n - 1}) and {right} from walk({n - 2}), so it returns 1 + {left} + {right} = {total}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'total'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "lines",
+            "layer": "array",
+            "label": "lines so far",
+            "value": "lines"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "n",
+              "depth",
+              "left",
+              "right",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Print the call tree of walk(n) (calls walk(n - 1) then walk(n - 2) while n ≥ 2) with 2 spaces per depth, and count the calls. What is passed down and what comes back up?",
+    "back": "Pass depth down: the line is 2 · depth spaces + walk(n), children get depth + 1. Return the count up: 1 for a leaf, 1 + left + right otherwise. Traps: indenting by n, the children in the wrong order, and forgetting the 1 (counts only leaves)."
+  },
+  "related": [
+    "laddoo-box-splits",
+    "ruler-mark-at",
+    "kth-call-in-tree"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Calls ko indent karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: kitne trees banane hain.\n\nAgli `t` lines me har line par ek integer `n`.",
+      "output_format": "Har `n` ke liye, kram se: `walk(n)` ke tree ki lines, har `walk(k)` ke aage `2 · depth` spaces, aur phir ek line `calls: C`.",
+      "constraints": "- `1 ≤ t ≤ 3`\n- `0 ≤ n ≤ 16`\n- `walk(16)` ke tree me 3193 calls hain aur uska text lagbhag 90 KB hai, to poora output 300 KB se neeche rehta hai.\n- Recursion zyada se zyada 16 calls gehri hai, har language ke liye surakshit.",
+      "statement_rules": {
+        "output_when_empty": "n = 0 ya n = 1 ke liye tree ek line hai, walk(0) ya walk(1), aur phir calls: 1."
+      },
+      "hints": [
+        "Kaagaz par walk(3) ka tree banao. Kaun si calls ek hi level par hain? Har level ko kitne spaces milte hain?",
+        "Depth ko doosre argument ki tarah neeche bhejo: walk(n, depth) apni line print karta hai, phir walk(n - 1, depth + 1) aur walk(n - 2, depth + 1) ko bulata hai, isi kram me.",
+        "walk ko apni calls ki ginti bhi lautane do. Leaf: 1 lautao. Warna 1 + left + right lautao, jahan left aur right do calls se wapas aate hain. 1 khud call ke liye hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle poora call tree nested lists ki tarah banao, phir ek explicit stack se print karo jo har node ki depth yaad rakhe, aur nodes gino. C calls ki ginti hai, zyada se zyada 3193."
+        },
+        {
+          "name": "optimal",
+          "summary": "walk(n, depth, lines): 2 · depth spaces aur walk(n) jodo, n < 2 par 1 ke saath ruko, warna 1 + walk(n - 1, depth + 1) + walk(n - 2, depth + 1) lautao. Print karna hi asli kaam hai; stack zyada se zyada 16 frames ka hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "walk(3) pehle walk(2) aur phir walk(1) ko bulata hai, dono depth 1 par 2 spaces ke saath. walk(2) walk(1) aur walk(0) ko depth 2 par 4 spaces ke saath bulata hai. Ye 5 calls hain; inme 3 leaves hain."
+            },
+            {
+              "explanation": "walk(0) ek leaf hai: ek line aur calls: 1. walk(4) ke tree me walk(3) ka poora tree ek level gehra hai, aur phir walk(2) ka tree: 1 + 5 + 3 = 9 calls."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "indent-calls-dry-run",
+          "alt": "Pehla sample, walk(3): har call apni line jodti hai, har depth level ke liye 2 spaces; walk(1), walk(0) aur walk(1) leaves hain aur 1 lautati hain; walk(2) 1 + 1 + 1 = 3 lautata hai aur walk(3) 1 + 3 + 1 = 5.",
+          "data": {
+            "steps": {
+              "visit": {
+                "caption": "walk({n}) depth {depth} par shuru hota hai, to uski line ko {2 * depth} spaces milte hain."
+              },
+              "leaf": {
+                "caption": "walk({n}) ek leaf hai: ye kisi ko nahi bulata aur {total} lautata hai."
+              },
+              "combine": {
+                "caption": "walk({n}) ko walk({n - 1}) se {left} aur walk({n - 2}) se {right} mila, to ye 1 + {left} + {right} = {total} lautata hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            },
+            "view": [
+              {
+                "id": "lines",
+                "label": "ab tak ki lines"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "walk(n) ka call tree print karo (n ≥ 2 rehte walk(n - 1) phir walk(n - 2) bulata hai), har depth par 2 spaces, aur calls gino. Neeche kya jaata hai aur upar kya aata hai?",
+        "back": "Depth neeche bhejo: line hai 2 · depth spaces + walk(n), bachchon ko depth + 1. Ginti upar lautao: leaf ke liye 1, warna 1 + left + right. Jaal: n se indent karna, bachche galat kram me, aur 1 bhool jaana (sirf leaves ginta hai)."
+      }
+    }
+  }
+}

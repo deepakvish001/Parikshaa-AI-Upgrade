@@ -1,0 +1,25 @@
+import sys
+
+
+def fail(message):
+    print(message, file=sys.stderr)
+    sys.exit(1)
+
+
+lines = sys.stdin.read().split("\n")
+if lines and lines[-1] == "":
+    lines.pop()
+if not lines:
+    fail("empty input")
+t = int(lines[0])
+if not 1 <= t <= 3:
+    fail(f"t = {t} is outside 1..3")
+if len(lines) != t + 1:
+    fail(f"expected {t + 1} lines, got {len(lines)}")
+for q in range(1, t + 1):
+    parts = lines[q].split()
+    if len(parts) != 1:
+        fail(f"line {q + 1}: expected 1 number")
+    n = int(parts[0])
+    if not 0 <= n <= 16:
+        fail(f"line {q + 1}: n = {n} is outside 0..16")
