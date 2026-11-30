@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { manifestLanguages, manifestProblems, schemaProblems } from "./content-bundle.js";
 import { ruleProblems } from "./content-rules.js";
-import { bilingualDsa, bilingualLesson, MANIFEST_V11 } from "./testing/content-v11-fixtures.js";
+import { bilingualDsa, bilingualLesson, DSA_CP_TRACK, MANIFEST_V11 } from "./testing/content-v11-fixtures.js";
 
 /**
  * CONTENT-FORMAT v1.1 at intake (plan P02b, launch preview): `translations`
@@ -90,10 +90,10 @@ describe("v1.1 manifests", () => {
   });
 
   it("refuses module titles that do not mirror the track's, and a translation in the tracks' own language", () => {
-    const track = MANIFEST_V11.tracks[1]!;
-    const short = { ...MANIFEST_V11, tracks: [{ ...track, translations: { "hi-Latn": { ...track.translations!["hi-Latn"], modules: ["Seekhna kaise hai"] } } }] };
+    const track = DSA_CP_TRACK;
+    const short = { ...MANIFEST_V11, tracks: [{ ...track, translations: { "hi-Latn": { ...track.translations["hi-Latn"], modules: ["Seekhna kaise hai"] } } }] };
     expect(manifestProblems(doc(short))).toEqual([{ gate: "manifest", message: "manifest: tracks dsa-cp: translations.hi-Latn.modules has 1 titles, the track has 2 modules (the same count, in the same order)" }]);
-    const same = { ...MANIFEST_V11, tracks: [{ ...track, translations: { en: track.translations!["hi-Latn"] } }] };
+    const same = { ...MANIFEST_V11, tracks: [{ ...track, translations: { en: track.translations["hi-Latn"] } }] };
     expect(manifestProblems(doc(same))).toEqual([{ gate: "manifest", message: "manifest: tracks dsa-cp: translations.en is the tracks' own language (text_language en)" }]);
     expect(manifestProblems(doc({ ...MANIFEST_V11, languages: ["en", "hi"] })).map((p) => p.message).join("\n")).toMatch(/languages\[1\]: must be one of/);
   });

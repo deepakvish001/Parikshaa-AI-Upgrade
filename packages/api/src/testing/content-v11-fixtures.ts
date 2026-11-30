@@ -91,21 +91,21 @@ export function bilingualLesson(over: Record<string, unknown> = {}) {
   };
 }
 
+/** The dsa-cp track as a stage bundle declares it: its own modules, their Hinglish titles the curriculum's. */
+export const DSA_CP_TRACK = {
+  slug: "dsa-cp",
+  title: "DSA + competitive programming",
+  description: "From your first program to contest problems, in C++ and Java.",
+  modules: ["How to learn", "First program and first mistakes"],
+  free_modules: 2,
+  translations: { "hi-Latn": { title: "DSA + competitive programming", description: "Pehle program se contest ke sawaalon tak, C++ aur Java me.", modules: ["Seekhna kaise hai", "Pehla program aur pehli galtiyan"] } },
+};
+
 /** A v1.1 manifest: both languages for every item, and the track's Hinglish. */
 export const MANIFEST_V11 = {
   ...MANIFEST,
   bundle_id: "content-tests-v11",
   languages: ["en", "hi-Latn"],
   text_language: "en",
-  tracks: [
-    ...MANIFEST.tracks,
-    {
-      slug: "dsa-cp",
-      title: "DSA + competitive programming",
-      description: "From your first program to contest problems, in C++ and Java.",
-      modules: ["How to learn", "First program and first mistakes"],
-      free_modules: 2,
-      translations: { "hi-Latn": { title: "DSA + competitive programming", description: "Pehle program se contest ke sawaalon tak, C++ aur Java me.", modules: ["Seekhna kaise hai", "Pehla program aur pehli galtiyan"] } },
-    },
-  ],
+  tracks: [...MANIFEST.tracks, DSA_CP_TRACK],
 };

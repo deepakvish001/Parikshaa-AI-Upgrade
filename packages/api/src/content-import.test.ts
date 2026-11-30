@@ -134,7 +134,7 @@ describe("importing content/launch/S0", () => {
     const problems = await practice.problems(practiceStaff(ORG));
     expect(problems.find((p) => p.slug === "token-number-call")?.published).toBe(true);
     const one = problems.find((p) => p.slug === "token-number-call")!;
-    expect(one.question.tests?.length).toBeGreaterThanOrEqual(15);
+    expect((one.question as { tests?: unknown[] }).tests?.length).toBeGreaterThanOrEqual(15);
     const lessons = new Map((await prep.lessons(practiceStaff(ORG))).map((l) => [l.id, l.slug]));
     const [track] = await prep.tracks(practiceStaff(ORG));
     expect(track).toMatchObject({ slug: "dsa-cp", published: true });

@@ -66,4 +66,5 @@ git checkout --quiet --detach '$SHA'
 sudo ./scripts/content-import-vm.sh --sha '$SHA' --org '$ORG' --site '$SITE' --gates '$GATES' ${publish[*]:-} ${stages[*]} </dev/null"
 
 echo "Importing ${stages[*]} into $ORG/$SITE at ${SHA:0:12} (gates $GATES, publish ${PUBLISH:-false})"
-printf '%s\n' "$FETCH_TOKEN" | ssh -i ~/.ssh/id_deploy -o BatchMode=yes "$VM_USER@$VM_HOST" "$remote"
+# A first import of S0-S2 takes an hour or two: keep the quiet connection alive.
+printf '%s\n' "$FETCH_TOKEN" | ssh -i ~/.ssh/id_deploy -o BatchMode=yes -o ServerAliveInterval=60 "$VM_USER@$VM_HOST" "$remote"

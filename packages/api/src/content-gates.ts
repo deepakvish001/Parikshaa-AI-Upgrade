@@ -234,6 +234,7 @@ async function dsa(original: DsaItem, runner: Runner, out: GateOutcome, mode: Ga
   }
   if (out.problems.length > 0) return;
   if (mode === "produce") {
+    if (original.variants !== undefined) out.warnings.push(NOT_CHECKED.variants(original.variants.sets.length));
     (out as { built: Built }).built = { tests: built };
     return;
   }

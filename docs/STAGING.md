@@ -124,6 +124,8 @@ Kya hota hai:
    me `practice.content_imported` aur `practice.content_published` (gates aur commit ke saath).
 4. Report Actions ke log me: har item `PASS` / `SKIP` (yahi version aur content pehle se hai) / `FAIL` (wajah ke saath).
    Ek bhi FAIL ho to job laal hota hai, par jo paas hue wo rakhe (aur publish) ho chuke hote hain.
+   Pehli baar S0-S2 (675 items, `produce`) me VM par lagbhag 1-2 ghante lag sakte hain (har item ke Python tests runner
+   par banate hain); log me har minute "x of y checked" aata hai.
 5. Dobara chalaiye to sirf naya ya badla hua aata hai. Live item ka content badla par version wahi hai to FAIL: "Raise
    the version" (item.json me `version` badhaiye). Pichhli baar `publish` off tha to is baar wo drafts publish ho jaate hain.
 6. `dsa-cp` ek hi track banta hai: har stage apne modules laata hai, aur modules curriculum (`dsa-cp.json`) ke kram me

@@ -110,9 +110,25 @@ export interface ImportOptions {
   readonly wait?: { readonly ms: number; readonly tries: number };
   /** For tests: no real sleeping. */
   readonly sleep?: (ms: number) => Promise<void>;
+  /** How often a line says how far the runner's gates are (default a minute). */
+  readonly progressMs?: number;
 }
 
 const keyOf = (i: { namespace: ContentNamespace; slug: string }) => `${i.namespace}:${i.slug}`;
+
+/** Until the worker is idle, a line every minute with how far it is (a long quiet SSH session can be dropped). */
+async function idleWithProgress(o: ImportOptions, id: string): Promise<void> {
+  const idle = o.uploads.idle(o.actor.orgId).then(() => true);
+  for (;;) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const minute = new Promise<false>((r) => (timer = setTimeout(() => r(false), o.progressMs ?? 60_000)));
+    const done = await Promise.race([idle, minute]);
+    clearTimeout(timer);
+    if (done) return;
+    const d = await o.uploads.detail(o.actor.orgId, id);
+    o.log?.(`  ${d.counts.total - d.counts.pending - d.counts.checking} of ${d.counts.total} checked (${d.counts.failed} failed)`);
+  }
+}
 
 /** Wait for the upload's runner gates, waking the worker again while the runner is away. */
 async function checked(o: ImportOptions, id: string): Promise<UploadDetail> {
@@ -121,7 +137,7 @@ async function checked(o: ImportOptions, id: string): Promise<UploadDetail> {
   let left = -1;
   let idle = 0;
   for (;;) {
-    await o.uploads.idle(o.actor.orgId);
+    await idleWithProgress(o, id);
     const d = await o.uploads.detail(o.actor.orgId, id); // wakes the worker while it is checking
     if (d.state === "done") return d;
     const now = d.counts.pending + d.counts.checking;
