@@ -106,8 +106,9 @@ describe("the content routes and the older Learn writes", () => {
 
   const TRACK = { title: "Arrays", description: "", published: false, modules: [] };
   const LESSON = { title: "Two pointers", body: "Walk from both ends.", estMinutes: 10, published: false };
-  /** Every Learn-content write route, with a body its schema accepts. */
-  const WRITES: readonly (readonly ["POST" | "PUT" | "PATCH", string, object])[] = [
+  type Write = readonly ["POST" | "PUT" | "PATCH", string, object | undefined];
+  /** The older Learn-content writes (VS6, F4-A1), each with a body its schema accepts: people only. */
+  const LEGACY: readonly Write[] = [
     ["POST", "/practice-admin/problems", { bankQuestionId: "q-1", published: false }],
     ["PATCH", "/practice-admin/problems/p-1", { title: "Renamed" }],
     ["POST", "/practice-admin/tracks", TRACK],
@@ -116,10 +117,18 @@ describe("the content routes and the older Learn writes", () => {
     ["PUT", "/practice-admin/lessons/l-1", LESSON],
     ["PUT", "/practice-admin/lessons/l-1/quiz", { problemIds: [] }],
     ["PUT", "/practice-admin/potd/2026-12-01", { problemId: null }],
+    // A starter pack's lessons, problems and track are shown at once.
+    ["POST", "/practice-admin/starter-packs/sql-starter", undefined],
+  ];
+  /** Every Learn-content write route: the older ones and the bulk upload's. */
+  const WRITES: readonly Write[] = [
+    ...LEGACY,
     ["POST", "/practice-admin/content/uploads", { name: "bundle.json", file: Buffer.from("{}").toString("base64") }],
     ["POST", "/practice-admin/content/publish", { upload: "no-such-upload" }],
   ];
-  const READS = ["/practice-admin/problems", "/practice-admin/tracks", "/practice-admin/lessons", "/practice-admin/lessons/l-1/quiz", "/practice-admin/potd", "/practice-admin/content/uploads"];
+  /** The older pages' reads: answer keys and solutions, for people (F4-A3). */
+  const LEGACY_READS = ["/practice-admin/problems", "/practice-admin/tracks", "/practice-admin/lessons", "/practice-admin/lessons/l-1/quiz", "/practice-admin/potd", "/practice-admin/starter-packs"];
+  const READS = [...LEGACY_READS, "/practice-admin/content/uploads"];
 
   beforeEach(async () => {
     db = await freshDatabase();
@@ -190,8 +199,41 @@ describe("the content routes and the older Learn writes", () => {
     expect((await call("PUT", editor, "/practice-admin/potd/2026-12-01", { problemId: null })).statusCode).toBe(403);
     // Showing a problem: POST shows it unless it says hidden.
     expect((await call("POST", editor, "/practice-admin/problems", { bankQuestionId: "q-1" })).statusCode).toBe(403);
-    expect((await call("POST", editor, "/practice-admin/problems", { bankQuestionId: "q-1", published: false })).statusCode).not.toBe(403);
     expect((await call("PATCH", editor, "/practice-admin/problems/p-1", { published: true })).statusCode).toBe(403);
+    expect((await call("PATCH", editor, "/practice-admin/problems/p-1", { title: "Renamed" })).statusCode).toBe(404);
+    // A problem is a copy of a bank question, and the bank is the exams': an editor has none of it.
+    const fromBank = await call("POST", editor, "/practice-admin/problems", { bankQuestionId: "q-1", published: false });
+    expect(fromBank.statusCode).toBe(403);
+    expect(fromBank.json()).toEqual({ error: "forbidden", message: "This account does not have exam:read_key" });
+    expect((await call("POST", tokens["author"]!, "/practice-admin/problems", { bankQuestionId: "q-1", published: false })).statusCode).toBe(404);
+  });
+
+  it("hold the owner, too, to two-step sign-in for every step that reaches learners (O33)", async () => {
+    const made = await call("POST", tokens["owner"]!, "/staff", { email: "second@acme.test", name: "Second", role: "owner", password: "a long enough password" });
+    expect(made.statusCode).toBe(201);
+    const owner = await signIn(app, "second@acme.test", "a long enough password");
+    const refusals: readonly Write[] = [
+      ["POST", "/practice-admin/content/publish", { upload: "no-such-upload" }],
+      ["POST", "/practice-admin/tracks", TRACK],
+      ["PUT", "/practice-admin/tracks/t-1", TRACK],
+      ["PUT", "/practice-admin/potd/2026-12-01", { problemId: null }],
+      ["POST", "/practice-admin/starter-packs/sql-starter", undefined],
+      ["POST", "/practice-admin/lessons", { ...LESSON, published: true }],
+      ["POST", "/practice-admin/problems", { bankQuestionId: "q-1" }],
+      ["PATCH", "/practice-admin/problems/p-1", { published: true }],
+    ];
+    for (const [method, url, body] of refusals) {
+      const res = await call(method, owner, url, body);
+      expect(res.statusCode, `${method} ${url}`).toBe(403);
+      expect(res.json(), `${method} ${url}`).toEqual({ error: "two_factor_required", message: TWO_FACTOR_MESSAGE });
+    }
+    // Drafts and reads need no second factor.
+    expect((await call("POST", owner, "/practice-admin/lessons", LESSON)).statusCode).toBe(201);
+    for (const url of READS) expect((await call("GET", owner, url)).statusCode, url).toBe(200);
+    const me = (await call("GET", owner, "/auth/me")).json() as { permissions: string[]; waitingOnTwoFactor: string[] };
+    expect(me.permissions).toEqual(expect.arrayContaining(["content:read", "content:edit"]));
+    expect(me.permissions).not.toContain("content:publish");
+    expect(me.waitingOnTwoFactor).toEqual(["content:review", "content:publish", "content:delete", "content:export"]);
   });
 
   it("let the owner show a lesson an editor wrote", async () => {
@@ -208,8 +250,8 @@ describe("the content routes and the older Learn writes", () => {
     const publish = await call("POST", k, "/practice-admin/content/publish", { upload: "no-such-upload" });
     expect(publish.statusCode).toBe(403);
     expect(publish.json().error).toBe("forbidden");
-    for (const [method, url, body] of WRITES.slice(0, 8)) expect((await call(method, k, url, body)).statusCode, `${method} ${url}`).toBe(403);
-    for (const url of READS.slice(0, 5)) expect((await call("GET", k, url)).statusCode, url).toBe(403);
+    for (const [method, url, body] of LEGACY) expect((await call(method, k, url, body)).statusCode, `${method} ${url}`).toBe(403);
+    for (const url of LEGACY_READS) expect((await call("GET", k, url)).statusCode, url).toBe(403);
   });
 
   it("let a content_editor key upload and read only its own uploads' reports", async () => {

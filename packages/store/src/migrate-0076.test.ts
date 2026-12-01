@@ -43,15 +43,23 @@ describe("migration 0076_content_roles", () => {
   });
 
   it("keeps who added an account, empty for the accounts already there", async () => {
+    // Staging and production took the launch preview's 0088 before this
+    // migration merged: 0076 then runs last, on a schema that already has every
+    // later file, and needs nothing of them (PLAN §3).
     const all = (await readdir(MIGRATIONS_DIR)).filter((f) => f.endsWith(".sql")).sort();
     const dir = await mkdtemp(join(tmpdir(), "parikshaa-0076-"));
-    for (const f of all.filter((f) => f < "0076")) await copyFile(join(MIGRATIONS_DIR, f), join(dir, f));
+    const later = all.filter((f) => f > "0076_content_roles.sql");
+    expect(later).toContain("0088_content_import.sql");
+    for (const f of all.filter((f) => f !== "0076_content_roles.sql")) await copyFile(join(MIGRATIONS_DIR, f), join(dir, f));
     await migrate(sql, dir);
     await sql.exec(`INSERT INTO organisations (id, name) VALUES ('org-a', 'A')`);
     await staffRow("u-old", "owner");
+    await keyRow("k-old", "recruiter");
 
-    for (const f of all.filter((f) => f >= "0076")) await copyFile(join(MIGRATIONS_DIR, f), join(dir, f));
-    await migrate(sql, dir);
+    await copyFile(join(MIGRATIONS_DIR, "0076_content_roles.sql"), join(dir, "0076_content_roles.sql"));
+    const { applied } = await migrate(sql, dir);
+    expect(applied).toEqual(["0076_content_roles.sql"]);
+    await keyRow("k-new", "content_editor");
     await sql.exec(
       `INSERT INTO staff_users (id, org_id, email, name, role, password_hash, created_by_id) VALUES ('u-new', 'org-a', 'n@a.test', 'N', 'content_reviewer', 'h', 'u-old')`,
     );

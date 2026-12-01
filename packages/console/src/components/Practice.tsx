@@ -12,6 +12,7 @@ import {
 } from "../api.ts";
 import { DifficultyBadge, KIND_NAME } from "./Bank.tsx";
 import { EmptyState, SkeletonRows } from "./kit.tsx";
+import { Gate, NEEDS, showingNote, TwoStepBanner, type Allowed, type ContentCan } from "./content-kit.tsx";
 import { CoinStore, Companies, Experiences, StarterPacks, Stories } from "./CommunityAdmin.tsx";
 import { Lessons, PlusAdmin, ProblemOfTheDay, Tracks, TutorEvals } from "./PrepAdmin.tsx";
 
@@ -50,18 +51,26 @@ type Tab =
 
 export interface PracticeCan {
   readonly manage: boolean;
+  /** Change the site's other pages: contests, companies, the store, the discussion (`exam:write`). */
   readonly write: boolean;
+  /** Read the site's other pages (`exam:read`): a content role has Learn content only (F4 §3.8). */
+  readonly read: boolean;
   readonly readLearners: boolean;
   /** Read learners' code side by side, to compare it. */
   readonly review?: boolean;
+  /** Read the question bank (`exam:read_key`), which a problem is copied from. */
+  readonly bank: boolean;
+  /** Learn content: problems, tracks, lessons, uploads and the problem of the day (P06). */
+  readonly content: ContentCan;
 }
 
 const failure = (error: unknown, fallback: string) =>
   error instanceof ConsoleError ? (error.detail ?? (error.problems[0]?.message ?? fallback)) : fallback;
 
+const CONTENT_TABS: ReadonlySet<Tab> = new Set(["problems", "tracks", "lessons", "upload", "potd"]);
+
 export function PracticePanel({ client, can }: { client: ConsoleClient; can: PracticeCan }) {
-  const [tab, setTab] = useState<Tab>("site");
-  const tabs: [Tab, string][] = [
+  const all: [Tab, string][] = [
     ["site", "Site"],
     ["analytics", "Analytics"],
     ["problems", "Problems"],
@@ -80,6 +89,9 @@ export function PracticePanel({ client, can }: { client: ConsoleClient; can: Pra
     ...(can.readLearners ? ([["learners", "Learners"]] as [Tab, string][]) : []),
     ["discussion", "Discussion"],
   ];
+  // Learn content's pages for whoever may read it; the site's others for whoever reads the exams' side.
+  const tabs = all.filter(([name]) => (CONTENT_TABS.has(name) ? can.content.read : name === "learners" || can.read));
+  const [tab, setTab] = useState<Tab>(tabs[0]?.[0] ?? "site");
   return (
     <>
       <div className="tabs" role="tablist" aria-label="Practice">
@@ -89,26 +101,27 @@ export function PracticePanel({ client, can }: { client: ConsoleClient; can: Pra
           </button>
         ))}
       </div>
+      {CONTENT_TABS.has(tab) ? <TwoStepBanner can={can.content} /> : null}
       {tab === "site" ? (
         <>
           <SiteSettings client={client} canManage={can.manage} />
           {can.manage ? <SignInSettings client={client} /> : null}
         </>
       ) : null}
-      {tab === "problems" ? <Problems client={client} canWrite={can.write} canReview={can.review === true} /> : null}
+      {tab === "problems" ? <Problems client={client} can={can.content} canBank={can.bank} canLink={can.read} canReview={can.review === true} /> : null}
       {tab === "tracks" ? (
         <>
-          <StarterPacks client={client} canWrite={can.write} />
-          <Tracks client={client} canWrite={can.write} />
+          <StarterPacks client={client} can={can.content} />
+          <Tracks client={client} can={can.content} />
         </>
       ) : null}
-      {tab === "lessons" ? <Lessons client={client} canWrite={can.write} /> : null}
+      {tab === "lessons" ? <Lessons client={client} can={can.content} /> : null}
       {tab === "upload" ? (
         <Suspense fallback={<p className="notice">Loading…</p>}>
-          <BulkUpload client={client} canWrite={can.write} />
+          <BulkUpload client={client} can={can.content} />
         </Suspense>
       ) : null}
-      {tab === "potd" ? <ProblemOfTheDay client={client} canWrite={can.write} /> : null}
+      {tab === "potd" ? <ProblemOfTheDay client={client} can={can.content} /> : null}
       {tab === "plus" ? (
         <>
           <PlusAdmin client={client} canManage={can.manage} />
@@ -404,15 +417,29 @@ function LearnerSimilarity({ client, problemId, onClose }: { client: ConsoleClie
 
 const DIFFICULTIES: readonly Difficulty[] = ["easy", "medium", "hard"];
 
-function Problems({ client, canWrite, canReview }: { client: ConsoleClient; canWrite: boolean; canReview: boolean }) {
+function Problems({
+  client,
+  can,
+  canBank,
+  canLink,
+  canReview,
+}: {
+  client: ConsoleClient;
+  can: ContentCan;
+  /** Reads the question bank, which a problem is copied from. */
+  canBank: boolean;
+  /** Reads the site's address, to link each problem to its page. */
+  canLink: boolean;
+  canReview: boolean;
+}) {
   const problems = useQuery({ queryKey: ["practice", "problems"], queryFn: () => client.practiceProblems() });
-  const site = useQuery({ queryKey: ["practice", "site"], queryFn: () => client.practiceSite() });
+  const site = useQuery({ queryKey: ["practice", "site"], queryFn: () => client.practiceSite(), enabled: canLink });
   const [editing, setEditing] = useState<string | null>(null);
   const [comparing, setComparing] = useState<string | null>(null);
   const list = problems.data ?? [];
   return (
     <>
-      {canWrite ? <Publish client={client} published={list} /> : null}
+      {canBank && can.edit === "yes" ? <Publish client={client} published={list} can={can} /> : null}
       <section className="card" aria-label="Published problems">
         <div className="bar">
           <strong>Problems</strong>
@@ -447,7 +474,7 @@ function Problems({ client, canWrite, canReview }: { client: ConsoleClient; canW
                 editing === p.id ? (
                   <tr key={p.id}>
                     <td colSpan={6}>
-                      <ProblemEditor client={client} problem={p} onDone={() => setEditing(null)} />
+                      <ProblemEditor client={client} problem={p} publish={can.publish} onDone={() => setEditing(null)} />
                     </td>
                   </tr>
                 ) : comparing === p.id ? (
@@ -480,11 +507,9 @@ function Problems({ client, canWrite, canReview }: { client: ConsoleClient; canW
                     <td className="num">{p.submissions}</td>
                     <td className="num">{p.solvedBy}</td>
                     <td className="actions">
-                      {canWrite ? (
-                        <button type="button" className="secondary" onClick={() => setEditing(p.id)} aria-label={`Edit ${p.title}`}>
-                          Edit
-                        </button>
-                      ) : null}
+                      <Gate allowed={can.edit} needs={NEEDS.edit} className="secondary" onClick={() => setEditing(p.id)} aria-label={`Edit ${p.title}`}>
+                        Edit
+                      </Gate>
                       {canReview && p.question.kind === "code" ? (
                         <button type="button" className="quiet" onClick={() => setComparing(p.id)} aria-label={`Similar code for ${p.title}`}>
                           Similar code
@@ -502,7 +527,7 @@ function Problems({ client, canWrite, canReview }: { client: ConsoleClient; canW
   );
 }
 
-function Publish({ client, published }: { client: ConsoleClient; published: readonly PracticeProblem[] }) {
+function Publish({ client, published, can }: { client: ConsoleClient; published: readonly PracticeProblem[]; can: ContentCan }) {
   const queryClient = useQueryClient();
   const bank = useQuery({ queryKey: ["bank", "for-practice"], queryFn: () => client.listBank() });
   const [questionId, setQuestionId] = useState("");
@@ -569,16 +594,17 @@ function Publish({ client, published }: { client: ConsoleClient; published: read
         </div>
         {publish.isError ? <p className="error">{failure(publish.error, "Not published.")}</p> : null}
         <div className="row">
-          <button type="submit" disabled={questionId === "" || publish.isPending}>
+          {/* Learners see it at once: publishing (P06). */}
+          <Gate allowed={can.publish} needs={NEEDS.publish} type="submit" disabled={questionId === "" || publish.isPending}>
             Publish
-          </button>
+          </Gate>
         </div>
       </form>
     </section>
   );
 }
 
-function ProblemEditor({ client, problem, onDone }: { client: ConsoleClient; problem: PracticeProblem; onDone: () => void }) {
+function ProblemEditor({ client, problem, publish, onDone }: { client: ConsoleClient; problem: PracticeProblem; publish: Allowed; onDone: () => void }) {
   const queryClient = useQueryClient();
   const [title, setTitle] = useState(problem.title);
   const [slug, setSlug] = useState(problem.slug);
@@ -654,8 +680,20 @@ function ProblemEditor({ client, problem, onDone }: { client: ConsoleClient; pro
         </p>
       </div>
       <label className="inline">
-        <input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} /> Shown to learners (a hidden problem can still be set in a contest)
+        <input
+          type="checkbox"
+          checked={published}
+          disabled={showingNote(publish) !== null}
+          {...(showingNote(publish) === null ? {} : { "aria-describedby": id("shown-help") })}
+          onChange={(e) => setPublished(e.target.checked)}
+        />{" "}
+        Shown to learners (a hidden problem can still be set in a contest)
       </label>
+      {showingNote(publish) === null ? null : (
+        <p className="notice" id={id("shown-help")}>
+          {showingNote(publish)}
+        </p>
+      )}
       {save.isError ? <p className="error">{failure(save.error, "Not saved.")}</p> : null}
       <div className="row">
         <button type="submit" disabled={save.isPending}>

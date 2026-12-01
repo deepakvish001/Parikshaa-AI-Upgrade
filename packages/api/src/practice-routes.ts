@@ -560,7 +560,9 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
       if (actor === null) return;
       if (actor.kind !== "user") return reply.code(403).send(KEYS_UPLOAD_INSTEAD);
       // Shown to learners unless it says otherwise: that is publishing (VS6).
-      const no = request.body.published === false ? null : refusalOf(actor, "content:publish");
+      // And it copies a bank question, answer key and all: the bank is the
+      // exams', which a content role has none of (F4 §3.8).
+      const no = (request.body.published === false ? null : refusalOf(actor, "content:publish")) ?? refusalOf(actor, "exam:read_key");
       if (no !== null) return reply.code(403).send(no);
       const { bankQuestionId, ...rest } = request.body;
       const problem = await practice.publish(actor.orgId, {

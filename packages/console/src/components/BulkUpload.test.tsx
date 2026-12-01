@@ -5,6 +5,7 @@ import axe from "axe-core";
 import { describe, expect, it, vi } from "vitest";
 import { ConsoleError, type ConsoleClient, type ContentPublished, type ContentUpload, type ContentUploadItem } from "../api.ts";
 import { BUNDLE_MAX_BYTES, BulkUpload, standingOf } from "./BulkUpload.tsx";
+import type { ContentCan } from "./content-kit.tsx";
 
 /**
  * The console's bulk content upload (plan row 141, part B), against a stub of
@@ -100,11 +101,14 @@ function stub(reports: ContentUpload[] = [checking, done]) {
   return client;
 }
 
-function show(client: ReturnType<typeof stub>, canWrite = true) {
+/** An owner with two-step sign-in: uploads and publishes. */
+const OWNER: ContentCan = { read: true, edit: "yes", publish: "yes" };
+
+function show(client: ReturnType<typeof stub>, can: ContentCan = OWNER) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={queryClient}>
-      <BulkUpload client={client as unknown as ConsoleClient} canWrite={canWrite} pollMs={20} />
+      <BulkUpload client={client as unknown as ConsoleClient} can={can} pollMs={20} />
     </QueryClientProvider>,
   );
 }
@@ -270,17 +274,47 @@ describe("the bulk upload", () => {
     }
   });
 
-  it("lets a reader open the reports, but not upload or publish", async () => {
+  it("lets a reader open the reports, but not upload or publish, and says who may", async () => {
     const client = stub([done]);
     await client.uploadContent("launch.json", "e30=");
-    const { container } = show(client, false);
+    // An exam reviewer: reads Learn content, changes none of it (F4 §3.8).
+    const { container } = show(client, { read: true, edit: "no", publish: "no" });
     expect(screen.queryByLabelText("Content bundle (JSON or ZIP)")).not.toBeInTheDocument();
-    expect(screen.getByText(/Uploading and publishing are for staff who may change exams/)).toBeInTheDocument();
+    expect(screen.getByText("You can read the reports here. Uploading needs: Content editor or Owner; publishing needs: Content reviewer or Owner.")).toBeInTheDocument();
     await userEvent.click(await screen.findByRole("button", { name: "Launch batch 1" }));
     const report = await screen.findByRole("region", { name: "Report: Launch batch 1" });
     expect(within(report).getByRole("list", { name: "What failed in What each customer spent" })).toBeInTheDocument();
     expect(within(report).queryByRole("checkbox")).not.toBeInTheDocument();
-    expect(within(report).queryByRole("button", { name: /Publish/ })).not.toBeInTheDocument();
+    // The publish button stays in sight, locked, naming who may.
+    const locked = within(report).getByRole("button", { name: "Publish all passed (3). Needs: Content reviewer or Owner" });
+    expect(locked).toBeDisabled();
+    expect(within(report).queryByRole("button", { name: /^Publish selected/ })).not.toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("lets a content editor upload, and keeps publishing for a reviewer (P06)", async () => {
+    const client = stub([done]);
+    const { container } = show(client, { read: true, edit: "yes", publish: "no" });
+    await userEvent.upload(screen.getByLabelText("Content bundle (JSON or ZIP)"), bundle());
+    await userEvent.click(screen.getByRole("button", { name: "Upload and check" }));
+    const report = await screen.findByRole("region", { name: "Report: Launch batch 1" });
+    expect(client.uploadContent).toHaveBeenCalled();
+    expect(within(report).queryByRole("checkbox")).not.toBeInTheDocument();
+    expect(within(report).getByRole("button", { name: "Publish all passed (3). Needs: Content reviewer or Owner" })).toBeDisabled();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("names two-step sign-in, not another role, to a reviewer without it (D32)", async () => {
+    const client = stub([done]);
+    await client.uploadContent("launch.json", "e30=");
+    const { container } = show(client, { read: true, edit: "no", publish: "two-step" });
+    await userEvent.click(await screen.findByRole("button", { name: "Launch batch 1" }));
+    const report = await screen.findByRole("region", { name: "Report: Launch batch 1" });
+    const waiting = within(report).getByRole("button", { name: "Publish all passed (3). Needs two-step sign-in" });
+    expect(waiting).toBeDisabled();
+    expect(waiting).toHaveAttribute("title", "Needs two-step sign-in: turn it on in Account settings");
+    await userEvent.click(waiting);
+    expect(client.publishContent).not.toHaveBeenCalled();
     expect(await violations(container)).toEqual([]);
   });
 });

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Building2, Flag, MessageSquareText, Package, PartyPopper, Store, Trash2 } from "lucide-react";
 import { ConsoleError, type ConsoleClient, type StaffCompany, type StaffExperience, type StarterPack, type StoreItem, type SuccessStory } from "../api.ts";
 import { EmptyState, SkeletonRows } from "./kit.tsx";
+import { Gate, NEEDS, type ContentCan } from "./content-kit.tsx";
 
 /** How an interview ended, in words. */
 const VERDICT_WORDS: Record<"offer" | "reject" | "waiting", string> = { offer: "Offer", reject: "Not selected", waiting: "Waiting" };
@@ -21,7 +22,8 @@ const today = () => new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0
 
 // --- starter packs ------------------------------------------------------------------------------
 
-export function StarterPacks({ client, canWrite }: { client: ConsoleClient; canWrite: boolean }) {
+/** A pack's lessons, problems and track are shown to learners at once: publishing (P06). */
+export function StarterPacks({ client, can }: { client: ConsoleClient; can: ContentCan }) {
   const queryClient = useQueryClient();
   const packs = useQuery({ queryKey: ["prep", "starter-packs"], queryFn: () => client.starterPacks() });
   const take = useMutation({
@@ -50,11 +52,11 @@ export function StarterPacks({ client, canWrite }: { client: ConsoleClient; canW
             </span>
             {p.imported ? (
               <span className="notice">Added</span>
-            ) : canWrite ? (
-              <button type="button" disabled={take.isPending} onClick={() => take.mutate(p.name)}>
+            ) : (
+              <Gate allowed={can.publish} needs={NEEDS.publish} disabled={take.isPending} onClick={() => take.mutate(p.name)}>
                 Add {p.title}
-              </button>
-            ) : null}
+              </Gate>
+            )}
           </li>
         ))}
       </ul>

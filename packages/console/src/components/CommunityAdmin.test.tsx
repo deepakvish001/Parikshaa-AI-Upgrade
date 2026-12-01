@@ -91,12 +91,21 @@ describe("starter packs", () => {
       }),
     };
     const user = userEvent.setup();
-    show(<StarterPacks client={client as unknown as ConsoleClient} canWrite />);
+    show(<StarterPacks client={client as unknown as ConsoleClient} can={{ read: true, edit: "yes", publish: "yes" }} />);
     expect(await screen.findByText("(36 lessons, 80 problems)")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Add CS fundamentals" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Add SQL" }));
     await waitFor(() => expect(client.importStarterPack).toHaveBeenCalledWith("sql-starter"));
     expect(await screen.findByText("Added 8 problems, and the track.")).toBeTruthy();
+  });
+
+  it("leaves adding one to whoever may publish: a pack is shown to learners at once (P06)", async () => {
+    const client = {
+      starterPacks: vi.fn(async () => [{ name: "sql-starter", title: "SQL", description: "Queries that run.", lessons: 0, problems: 8, imported: false }]),
+      importStarterPack: vi.fn(),
+    };
+    show(<StarterPacks client={client as unknown as ConsoleClient} can={{ read: true, edit: "yes", publish: "no" }} />);
+    expect(await screen.findByRole("button", { name: "Add SQL. Needs: Content reviewer or Owner" })).toBeDisabled();
   });
 });
 

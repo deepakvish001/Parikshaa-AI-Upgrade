@@ -58,7 +58,18 @@ export interface AttemptReview {
   readonly assists?: readonly { readonly questionId: string; readonly prompt: string; readonly reply: string; readonly code: string | null; readonly at: number }[];
 }
 
-export type StaffRole = "owner" | "author" | "invigilator" | "reviewer" | "viewer" | "recruiter" | "hiring_manager";
+export type StaffRole =
+  | "owner"
+  | "author"
+  | "invigilator"
+  | "reviewer"
+  | "viewer"
+  | "recruiter"
+  | "hiring_manager"
+  // Learn content (F4 §3.8): writes drafts; reviews and publishes them.
+  | "content_editor"
+  | "content_reviewer";
+/** A key is never an owner, a job's hiring manager or a content reviewer: those are people. */
 export type ApiKeyRole = Exclude<StaffRole, "owner" | "hiring_manager" | "content_reviewer">;
 
 export interface StaffUser {
@@ -80,6 +91,11 @@ export interface WhoAmI {
   /** Parikshaa's own operator: may see and open every organisation. Absent from an older server. */
   readonly operator?: boolean;
   readonly permissions: readonly string[];
+  /**
+   * What the role gives but waits on two-step sign-in: publishing, reviewing,
+   * deleting and exporting Learn content (D32). Absent from an older server.
+   */
+  readonly waitingOnTwoFactor?: readonly string[];
   /** The organisation requires owners to use a second factor and this one has none yet. */
   readonly mustEnrol2fa: boolean;
   /** False for an owner who signed up and has not opened the link sent to their address. Absent from an older server. */
