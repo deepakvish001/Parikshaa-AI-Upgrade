@@ -1,0 +1,5 @@
+- **Rubric:** problem solving, coding, communication, testing, each 1 to 4. 3 everywhere is solid; a 1 anywhere is a red flag.
+- **Clarify:** input format, ranges, edge cases, output format, expected complexity; write the answers as a comment.
+- **Script:** restate, example, brute force with cost, improve, code, test, wrap up.
+- **Self-review:** each score with 1 line of evidence, and 1 thing to change.
+- **OA:** often about 90 minutes, 2 to 3 questions, hidden tests. Secure the brute, then optimise.

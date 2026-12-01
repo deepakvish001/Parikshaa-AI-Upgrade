@@ -2,17 +2,16 @@
 
 ## Status (update at every stop)
 
-- Chapters done: 17 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
+- Chapters done: 18 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
   memory-stack-and-heap, classes-and-objects-for-dsa, generics-templates-and-boxing, containers-overview,
   sorting-with-comparators, hash-sets-and-maps, ordered-sets-and-maps, stack-queue-deque-pq-apis,
   library-algorithms-and-utilities, dohraao-containers, local-setup-and-debugger, fast-io-and-template,
-  language-pitfalls, problem-solving-framework). Next: interview-basics-and-mock-rubric (in progress in the lane's
-  staging folder).
+  language-pitfalls, problem-solving-framework, interview-basics-and-mock-rubric). Next: reading-cp-statements.
 - Resumed 1 Dec 2026 01:15 UTC after the seven-day reset (paused 30 Nov 03:40 UTC for the staging rollout). PR #102
   is merged; this branch continues in draft PR #106.
-- Problems done: 200 of 290 (validated)
+- Problems done: 204 of 290 (validated)
 - Validator (29 Nov – 1 Dec 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9, chapter 6 7/7, chapter 7 17/17,
-  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14, chapter 13 13/13, chapter 14 7/7, chapter 15 9/9, chapter 16 13/13, chapter 17 15/15 PASS
+  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14, chapter 13 13/13, chapter 14 7/7, chapter 15 9/9, chapter 16 13/13, chapter 17 15/15, chapter 18 5/5 PASS
   (chapter 16 on the v1.1 validator with `--unsafe-local`)
 - Owner/reviewer: see "For the reviewer" below
 
@@ -559,3 +558,26 @@ None so far.
     handle); the brute still checks minimal, edge and random_small.
   - digit-root-steps' C reference ran at 22–23% of its 1000 ms limit in agent runs (25% warns), even with `fread`.
   - The lane fixed one sibling description (digit-root-steps on mirror-string-fix), in both languages.
+
+### 18. interview-basics-and-mock-rubric: done (1 Dec 2026)
+
+- Lesson: 13 sections (no dry run, as the curriculum says), 2,247 English words (24.8% over the 1,800 target),
+  2 worked examples written as mock-interview transcripts (clarify questions, think-aloud, then C++ and Java code;
+  second largest distinct value with NONE, first free ticket id with the n + 1 bound), 6 quiz MCQs, 3 interview Q&A,
+  20 English think-aloud sentences with their Hinglish meaning, hands-on "the largest jump" (8 tests; jumps reach 4·10^9).
+- Problems 4/4 (L1): pair-with-difference, merge-and-distinct-marks, first-unique-order-id, rotate-matrix-quarter
+  (38–40 tests). Each editorial opens with "Questions to ask first" (the clarify checklist answered from the
+  statement), then the think-aloud path from brute force, then "How to test it" with an OA partial-score paragraph.
+- Validator (v1.1, `--unsafe-local`): 5/5 PASS, no warnings. Own parity check: 0 errors, 0 warnings. Dupes: 0.
+- For the reviewer:
+  - The learner AI mock page is only planned (tracker row AE5 not built; DSA-CP.md §16 #5 says to use the self-review
+    form until it exists; `AiInterview.tsx` is the Hire-side candidate page). The lesson says Parikshaa "plans" an AI
+    mock page and that details depend on the platform page; the self-review form is something learners fill in
+    themselves. The rubric cell wording is the writer's reading of DSA-CP.md §8, and "mock #1 in S4 needs an average
+    of at least 2.5" comes from the S4 checkpoint text. The OA format is given with "often" and "formats vary".
+  - The lesson's two worked examples reuse the ideas of chapter 17's second-best-score and smallest-missing-roll, as
+    interview practice.
+  - `merge-and-distinct-marks` was planned as `merge-two-sorted-lists`, which containers-overview already uses; its
+    brute force (join and sort) is fast enough, so it has no TLE wrong (3 wrongs). first-unique-order-id's ids are
+    digit strings with leading zeros (a wrong parses them as numbers); its C/C++ references ran at 20–21% of the
+    limit in agent runs (25% warns).
