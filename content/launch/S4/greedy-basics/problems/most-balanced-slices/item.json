@@ -1,0 +1,623 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "most-balanced-slices",
+  "version": 1,
+  "title": "NCC drill tape in balanced pieces",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "greedy",
+      "strings"
+    ],
+    "patterns": [
+      "cut-at-balance-zero",
+      "stays-ahead-proof"
+    ],
+    "extra": [
+      "counter-example",
+      "prefix-balance",
+      "pieces-vs-cuts"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own NCC drill story, statement, numbers, tests, solutions and editorial; cutting a balanced string at every zero of the running balance is a classic idea, the examples and the piece-size output are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Sorting thinking, binary search and the basics of greedy",
+      "position": 406
+    }
+  ],
+  "statement": "At the NCC camp in Jabalpur, Havildar Thapa writes the turning drill for the cadets on a long paper tape. The tape has `n` letters, each `L` (turn left) or `R` (turn right). The tape has exactly as many `L` as `R`.\n\nHe wants to cut the tape into short drills for the new cadets. Each piece must be a block of letters in a row, every letter must go into exactly 1 piece, and the order of the letters does not change. A piece is **balanced** if it has as many `L` as `R`: after it, a cadet faces the front again.\n\n**Cut the tape into as many balanced pieces as possible. Print how many pieces there are, and the length of each piece from the start of the tape to its end.**",
+  "input_format": "The first line has 1 integer `n`, the length of the tape.\n\nThe second line has the tape: `n` letters, each `L` or `R`, with no spaces.",
+  "output_format": "Print 2 lines. The first line has 1 integer `k`, the largest number of balanced pieces. The second line has `k` integers, the lengths of the pieces in tape order, separated by spaces.",
+  "constraints": "- `2 ≤ n ≤ 2 · 10^5`, and `n` is even\n- The tape has only the letters `L` and `R`, exactly `n / 2` of each.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 200000,
+      "note": "even"
+    },
+    {
+      "name": "s",
+      "type": "string",
+      "note": "the tape, length n, only L and R, with n / 2 of each"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The whole tape is always balanced, so there is always at least 1 piece.",
+    "multiple_answers": "The cut with the most pieces is unique, so the piece lengths are fixed.",
+    "no_answer": "There is always an answer: the whole tape as 1 piece is balanced."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-run-pairs.py"
+      },
+      "expect": "WA",
+      "why": "The tempting wrong greedy: treats a piece as one run of a letter followed by one run of the other, so on LLRLRR it cuts LLR | LRR, and LLR is not balanced."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-cuts-not-pieces.java"
+      },
+      "expect": "WA",
+      "why": "Counts the cuts instead of the pieces, so it prints 1 less than the number of pieces."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-after-r.cpp"
+      },
+      "expect": "WA",
+      "why": "Cuts only when the balance returns to 0 on an R, so a piece that starts with R, like RL, is never cut off."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "mode",
+        "k"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nLRRLLLRR\n",
+          "expected": "3\n2 2 4\n",
+          "explanation": "Count L as +1 and R as -1 from the start: 1, 0, -1, 0, 1, 2, 1, 0. The count is 0 after letter 2, letter 4 and letter 8, so the pieces are LR, RL and LLRR."
+        },
+        {
+          "input": "6\nLLRLRR\n",
+          "expected": "1\n6\n",
+          "explanation": "The count goes 1, 2, 1, 2, 1, 0 and is 0 only at the end. LLR | LRR looks like 2 pieces, but LLR has 2 L and 1 R, so the whole tape is the only balanced piece."
+        },
+        {
+          "input": "6\nRLLRRL\n",
+          "expected": "3\n2 2 2\n",
+          "explanation": "The count goes -1, 0, 1, 0, -1, 0. Pieces may start with R: RL, LR and RL each have 1 L and 1 R."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nLR\n",
+          "note": "the smallest tape"
+        },
+        {
+          "input": "2\nRL\n",
+          "note": "the smallest tape, starting with R"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          200000,
+          "alt"
+        ],
+        [
+          102,
+          200000,
+          "deep"
+        ],
+        [
+          103,
+          200000,
+          "rdeep"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nLLRR\n",
+          "note": "1 piece, the balance never returns early"
+        },
+        {
+          "input": "4\nRRLL\n",
+          "note": "1 piece starting with R"
+        },
+        {
+          "input": "4\nLRRL\n",
+          "note": "2 pieces, the second starts with R"
+        },
+        {
+          "input": "4\nRLLR\n",
+          "note": "2 pieces, the first starts with R"
+        },
+        {
+          "input": "12\nLLRLRRRRLRLL\n",
+          "note": "2 pieces where run counting cuts 4"
+        },
+        {
+          "input": "10\nLRLLRRRLLR\n",
+          "note": "a 4-letter piece between 2-letter pieces"
+        },
+        {
+          "input": "8\nLLLLRRRR\n",
+          "note": "a deep piece"
+        },
+        {
+          "input": "14\nRLLLRRRLLRLRRL\n",
+          "note": "a mix of pieces that start with L and with R"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "random"
+        ],
+        [
+          2,
+          8,
+          "blocks",
+          2
+        ],
+        [
+          3,
+          10,
+          "signs",
+          3
+        ],
+        [
+          4,
+          12,
+          "runtrap"
+        ],
+        [
+          5,
+          16,
+          "random"
+        ],
+        [
+          6,
+          20,
+          "signs",
+          2
+        ],
+        [
+          7,
+          30,
+          "blocks",
+          3
+        ],
+        [
+          8,
+          40,
+          "runtrap"
+        ],
+        [
+          9,
+          60,
+          "signs",
+          5
+        ],
+        [
+          10,
+          100,
+          "random"
+        ],
+        [
+          11,
+          300,
+          "blocks",
+          6
+        ],
+        [
+          12,
+          600,
+          "signs",
+          10
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          200000,
+          "random"
+        ],
+        [
+          202,
+          200000,
+          "blocks",
+          50
+        ],
+        [
+          203,
+          200000,
+          "signs",
+          1000
+        ],
+        [
+          204,
+          199998,
+          "signs",
+          4
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          200000,
+          "runtrap"
+        ],
+        [
+          302,
+          200000,
+          "ralt"
+        ],
+        [
+          303,
+          200000,
+          "signs",
+          3
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nLR\n",
+          "note": "the shortest output, 1 piece of 2"
+        },
+        {
+          "input": "6\nRLRLRL\n",
+          "note": "every piece has 2 letters and starts with R"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Count L as +1 and R as -1 as you read the tape. What is this running count at the end of a balanced piece, if the pieces before it were balanced too?",
+    "Every cut must sit where the running count from the start is 0. Is there any reason not to cut at every such place?",
+    "Walk the tape once, keep the count and the start of the current piece, and cut each time the count is 0. The last cut is the end of the tape, and it counts as a piece."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · n)",
+      "space": "O(n)",
+      "summary": "best[j] = the most balanced pieces for the first j letters: try every last piece and check its balance. Correct, but about 2 · 10^10 steps when n = 2 · 10^5."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Keep the running count (L = +1, R = -1) and cut every time it is 0. Every valid cut must be at such a place, so cutting at all of them gives the most pieces, and that cut is unique."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "drill-dry-run",
+      "kind": "dry-run",
+      "alt": "The tape is LRRLLLRR. The running count goes 1, 0, -1, 0, 1, 2, 1, 0. It is 0 after letter 2, letter 4 and letter 8, so the tape is cut into pieces of 2, 2 and 4 letters, and 3 and 2 2 4 are printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "i",
+          "bal",
+          "start",
+          "sizes"
+        ],
+        "steps": {
+          "step": {
+            "caption": "Letter {i + 1} is {s[i]}, so the count of this piece becomes {bal}.",
+            "focus": {
+              "layer": "tape",
+              "at": "i"
+            }
+          },
+          "cut": {
+            "caption": "The count is 0: cut after letter {i + 1}. That piece has {sizes[len(sizes) - 1]} letters, and there are {len(sizes)} pieces so far.",
+            "focus": {
+              "layer": "tape",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: every place where the count was 0 became a cut."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "bal",
+              "start"
+            ]
+          },
+          {
+            "id": "tape",
+            "layer": "array",
+            "label": "the drill tape",
+            "value": "s"
+          },
+          {
+            "id": "sizes",
+            "layer": "array",
+            "label": "piece lengths so far",
+            "value": "sizes"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A string of L and R with equal counts; cut it into the most pieces that each have as many L as R. Where do you cut, and why is that the most?",
+    "back": "Keep bal (L = +1, R = -1) from the start and cut every time bal = 0. Any valid cut must be at a 0 of the prefix balance, and the greedy uses all of them, so it stays ahead of every other cutting. O(n). Traps: runs are not pieces, pieces may start with R, the end of the tape is a piece too."
+  },
+  "related": [
+    "stepping-stones-reach-end",
+    "most-shows-one-hall",
+    "letter-boxes-split"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "NCC drill tape ke balanced tukde",
+      "statement": "Jabalpur ke NCC camp me Havildar Thapa cadets ke liye turning drill ek lambe kaagaz ke tape par likhte hain. Tape me `n` letters hain, har ek `L` (baayen mudo) ya `R` (daayen mudo). Tape me theek utne hi `L` hain jitne `R`.\n\nWo naye cadets ke liye tape ko chhote drills me kaatna chahte hain. Har tukda lagaatar letters ka ek block hona chahiye, har letter theek 1 tukde me jaana chahiye, aur letters ka order nahi badalta. Ek tukda **balanced** hai agar usme utne hi `L` hain jitne `R`: uske baad cadet phir se saamne dekhta hai.\n\n**Tape ko zyada se zyada balanced tukdon me kaato. Kitne tukde hain ye print karo, aur har tukde ki length, tape ki shuruaat se ant tak.**",
+      "input_format": "Pehli line me 1 integer `n`, tape ki length.\n\nDoosri line me tape: `n` letters, har ek `L` ya `R`, bina spaces ke.",
+      "output_format": "2 lines print karo. Pehli line me 1 integer `k`, balanced tukdon ki sabse badi ginti. Doosri line me `k` integers, tape ke order me tukdon ki lengths, spaces se alag.",
+      "constraints": "- `2 ≤ n ≤ 2 · 10^5`, aur `n` even hai\n- Tape me sirf letters `L` aur `R` hain, har ek theek `n / 2`.",
+      "statement_rules": {
+        "output_when_empty": "Poora tape hamesha balanced hai, to hamesha kam se kam 1 tukda hai.",
+        "multiple_answers": "Sabse zyada tukdon wala kaatna unique hai, isliye tukdon ki lengths tay hain.",
+        "no_answer": "Jawab hamesha hai: poora tape 1 tukde ke roop me balanced hai."
+      },
+      "hints": [
+        "Tape padhte hue L ko +1 aur R ko -1 gino. Ek balanced tukde ke ant par ye running count kya hai, agar usse pehle ke tukde bhi balanced the?",
+        "Har cut wahan hona chahiye jahan shuruaat se running count 0 hai. Kya aisi har jagah par na kaatne ki koi wajah hai?",
+        "Tape par ek baar chalo, count aur current tukde ki shuruaat rakho, aur har baar count 0 hone par kaato. Aakhri cut tape ka ant hai, aur wo bhi ek tukda ginta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "best[j] = pehle j letters ke liye sabse zyada balanced tukde: har aakhri tukda aazmao aur uska balance check karo. Sahi hai, par n = 2 · 10^5 par lagbhag 2 · 10^10 kadam."
+        },
+        {
+          "name": "optimal",
+          "summary": "Running count (L = +1, R = -1) rakho aur har baar 0 hone par kaato. Har valid cut aisi hi jagah par hona chahiye, to sab par kaatna sabse zyada tukde deta hai, aur wo kaatna unique hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shuruaat se L ko +1 aur R ko -1 gino: 1, 0, -1, 0, 1, 2, 1, 0. Count letter 2, letter 4 aur letter 8 ke baad 0 hai, to tukde LR, RL aur LLRR hain."
+            },
+            {
+              "explanation": "Count 1, 2, 1, 2, 1, 0 chalta hai aur sirf ant me 0 hai. LLR | LRR 2 tukdon jaisa dikhta hai, par LLR me 2 L aur 1 R hain, to poora tape hi akela balanced tukda hai."
+            },
+            {
+              "explanation": "Count -1, 0, 1, 0, -1, 0 chalta hai. Tukde R se shuru ho sakte hain: RL, LR aur RL har ek me 1 L aur 1 R hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "drill-dry-run",
+          "alt": "Tape LRRLLLRR hai. Running count 1, 0, -1, 0, 1, 2, 1, 0 chalta hai. Wo letter 2, letter 4 aur letter 8 ke baad 0 hai, to tape 2, 2 aur 4 letters ke tukdon me kat ta hai, aur 3 aur 2 2 4 print hote hain.",
+          "data": {
+            "steps": {
+              "step": {
+                "caption": "Letter {i + 1} {s[i]} hai, to is tukde ka count {bal} ho jaata hai."
+              },
+              "cut": {
+                "caption": "Count 0 hai: letter {i + 1} ke baad kaato. Us tukde me {sizes[len(sizes) - 1]} letters hain, aur ab tak {len(sizes)} tukde hain."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua: har jagah jahan count 0 tha, wahan cut laga."
+            },
+            "view": [
+              {
+                "id": "tape",
+                "label": "drill ka tape"
+              },
+              {
+                "id": "sizes",
+                "label": "ab tak tukdon ki lengths"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "L aur R ki ek string jisme dono barabar hain; use sabse zyada aise tukdon me kaato jinme har ek me utne hi L hon jitne R. Kahan kaatte ho, aur wo sabse zyada kyun hai?",
+        "back": "Shuruaat se bal (L = +1, R = -1) rakho aur har baar bal = 0 par kaato. Har valid cut prefix balance ke kisi 0 par hi hona chahiye, aur greedy un sab ko use karta hai, to wo har doosre kaatne se aage rehta hai. O(n). Jaal: runs tukde nahi hain, tukde R se shuru ho sakte hain, tape ka ant bhi ek tukda hai."
+      }
+    }
+  }
+}

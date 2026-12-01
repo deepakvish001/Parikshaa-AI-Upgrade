@@ -1,0 +1,885 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "kth-across-three-counters",
+  "version": 1,
+  "title": "K-th fastest time across three timing counters",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "binary-search",
+      "arrays",
+      "sorting"
+    ],
+    "patterns": [
+      "binary-search-on-answer",
+      "first-true",
+      "upper-bound",
+      "precompute-counts"
+    ],
+    "extra": [
+      "kth-smallest",
+      "multiple-sorted-lists",
+      "stretch"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Nashik sports-meet story with 3 timing counters, statement, tests, solutions and editorial; the k-th smallest of several sorted lists is a known idea, and its form here (a prefix of each list per query), the proof that the first true value is a real time, and the precomputed-count search are written in our own words.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Sorting thinking, binary search and the basics of greedy",
+      "position": 319
+    }
+  ],
+  "statement": "At the district sports meet in Nashik, the 100 m race is run in 3 heats. Each heat has its own **timing counter** at the finish line, and the counter writes down the time of every runner in the order they finish. So each counter's list never goes down: heat 1 gives `T1[1] ≤ T1[2] ≤ ... ≤ T1[n1]`, and the same for heat 2 (`n2` times) and heat 3 (`n3` times). A time is a whole number of machine ticks, and 2 runners can have the same time, in 1 heat or in different heats.\n\nThe selectors try `q` **plans** for the final. A plan takes the first `p1` finishers of heat 1, the first `p2` of heat 2 and the first `p3` of heat 3 (any of them can be 0), and puts all their times in 1 row from the smallest to the largest. 2 equal times are 2 runners, side by side.\n\n**For each plan, print the time at place `k` of that row: the k-th smallest time among the picked runners.**",
+  "input_format": "The first line has 4 integers `n1`, `n2`, `n3` and `q`: the number of runners in each heat and the number of plans.\n\nThe next 3 lines hold the 3 counters' lists: line 2 has `n1` integers `T1[1] ... T1[n1]`, line 3 has `n2` integers, line 4 has `n3` integers, each line in non-decreasing order.\n\nEach of the next `q` lines has 4 integers `p1 p2 p3 k`.",
+  "output_format": "Print `q` lines. Line `i` has 1 integer: the time at place `k` of plan `i`.",
+  "constraints": "- `1 ≤ n1, n2, n3 ≤ 10^5`\n- `1 ≤ q ≤ 10^5`\n- `1 ≤` every time `≤ 10^9`, each list in non-decreasing order\n- `0 ≤ p1 ≤ n1`, `0 ≤ p2 ≤ n2`, `0 ≤ p3 ≤ n3`\n- `1 ≤ k ≤ p1 + p2 + p3`",
+  "constraints_structured": [
+    {
+      "name": "n1",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "runners in heat 1"
+    },
+    {
+      "name": "n2",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "runners in heat 2"
+    },
+    {
+      "name": "n3",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "runners in heat 3"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "plans"
+    },
+    {
+      "name": "T[i]",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "every time; each list non-decreasing"
+    },
+    {
+      "name": "p1",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "at most n1"
+    },
+    {
+      "name": "p2",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "at most n2"
+    },
+    {
+      "name": "p3",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "at most n3"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 300000,
+      "note": "at most p1 + p2 + p3"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "1 or 2 of `p1`, `p2`, `p3` can be 0: those heats give nothing to the row. Since `k ≥ 1` and `k ≤ p1 + p2 + p3`, the row is never empty and place `k` always exists.",
+    "ties": "Equal times are separate runners and take separate places in the row, so the k-th time can be equal to the (k - 1)-th or the (k + 1)-th.",
+    "multiple_answers": "The time at place k is 1 fixed number, so the output is unique."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-count-below.java"
+      },
+      "expect": "WA",
+      "why": "Searches the time v from 1 to 10^9 but counts the picked times < v (first index with time ≥ v) instead of ≤ v, so the first v whose count reaches k is 1 more than the real answer."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-strict-counts.cpp"
+      },
+      "expect": "WA",
+      "why": "Precomputes c1[t], c2[t], c3[t] as the times < G[t] instead of ≤ G[t], so on equal times the count stays too small and the search lands on a later, larger time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignore-plan.py"
+      },
+      "expect": "WA",
+      "why": "Adds c1[t] + c2[t] + c3[t] without min(p, c), so runners after the first p of a heat are counted as picked and the answer comes out too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sort-every-plan.cpp"
+      },
+      "expect": "TLE",
+      "why": "Copies and sorts the picked times for every plan: about 2 · 10^4 sorts of up to 7.5 · 10^4 times, far over 10^10 steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n1",
+        "n2",
+        "n3",
+        "q",
+        "vmode",
+        "V",
+        "pmode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3 5 2\n3 8 8 15\n5 8 20\n1 9 12 30 31\n2 3 4 4\n4 0 2 5\n",
+          "expected": "8\n9\n",
+          "explanation": "Plan 1 picks 3 8 from heat 1, 5 8 20 from heat 2 and 1 9 12 30 from heat 3: in 1 row 1 3 5 8 8 9 12 20 30, and place 4 is 8. Plan 2 picks all of heat 1, nobody from heat 2 and 1 9 from heat 3: 1 3 8 8 9 15, place 5 is 9: heat 2 gives nothing, so only 6 runners are in the row."
+        },
+        {
+          "input": "2 2 2 3\n7 7\n7 9\n4 7\n2 2 2 2\n2 2 2 6\n0 1 2 1\n",
+          "expected": "7\n9\n4\n",
+          "explanation": "All 6 runners in plan 1 and 2: 4 7 7 7 7 9. Place 2 is 7, though 4 copies of 7 come from 3 different heats; place 6 is 9. Plan 3 picks nobody from heat 1, the 7 of heat 2 and 4 7 of heat 3: 4 7 7, place 1 is 4."
+        },
+        {
+          "input": "3 1 2 2\n10 20 30\n5\n1 2\n3 0 0 2\n3 1 2 6\n",
+          "expected": "20\n30\n",
+          "explanation": "Plan 1 takes only heat 1: 10 20 30, place 2 is 20. Plan 2 takes everybody: 1 2 5 10 20 30, and place 6, the last place, is 30."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1 1\n5\n5\n5\n1 1 1 3\n",
+          "note": "3 equal times, place 3"
+        },
+        {
+          "input": "1 1 1 2\n3\n1\n2\n0 0 1 1\n1 1 1 2\n",
+          "note": "1 runner only, then the middle of 3"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          100000,
+          100000,
+          8000,
+          "rand",
+          9,
+          "rand"
+        ],
+        [
+          102,
+          3,
+          3,
+          3,
+          100000,
+          "rand",
+          9,
+          "rand"
+        ],
+        [
+          103,
+          100000,
+          100000,
+          100000,
+          8000,
+          "same",
+          9,
+          "full"
+        ],
+        [
+          104,
+          100000,
+          1,
+          1,
+          8000,
+          "steps",
+          9,
+          "klast"
+        ],
+        [
+          105,
+          1,
+          1,
+          100000,
+          8000,
+          "rand",
+          9,
+          "kone"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 3 3\n1 2 3\n10 20 30\n100 200 300\n3 3 3 3\n3 3 3 4\n3 3 3 9\n",
+          "note": "heats apart: the answer moves from the end of heat 1 to heat 2 to the end of heat 3"
+        },
+        {
+          "input": "3 3 3 2\n100 200 300\n10 20 30\n1 2 3\n3 3 3 3\n3 3 3 7\n",
+          "note": "heats apart in the other order"
+        },
+        {
+          "input": "4 4 4 3\n5 5 5 5\n5 5 5 5\n5 5 5 5\n4 4 4 1\n4 4 4 12\n1 0 0 1\n",
+          "note": "every time equal"
+        },
+        {
+          "input": "3 3 3 3\n2 2 9\n2 9 9\n1 2 9\n3 3 3 5\n3 3 3 6\n1 1 1 2\n",
+          "note": "ties across heats: counting < instead of <= breaks"
+        },
+        {
+          "input": "5 5 5 3\n1 2 3 4 5\n1 2 3 4 5\n1 2 3 4 5\n1 1 1 3\n2 0 0 2\n0 0 5 5\n",
+          "note": "short plans: whole heats would give smaller answers"
+        },
+        {
+          "input": "2 3 2 2\n1000000000 1000000000\n1 1 1000000000\n1 1000000000\n2 3 2 7\n2 3 2 4\n",
+          "note": "the largest and smallest times"
+        },
+        {
+          "input": "6 1 1 3\n1 3 5 7 9 11\n4\n6\n6 0 0 6\n6 1 1 4\n2 1 1 4\n",
+          "note": "the answer from each heat in turn"
+        },
+        {
+          "input": "4 3 5 1\n3 8 8 15\n5 8 20\n1 9 12 30 31\n1 1 1 3\n",
+          "note": "1 runner from each heat"
+        },
+        {
+          "input": "1 1 5 2\n50\n40\n10 20 30 60 70\n1 1 3 5\n0 0 5 4\n",
+          "note": "the last of the picked part of heat 3 is not the answer"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          10,
+          10,
+          10,
+          60,
+          "dup",
+          10,
+          "rand"
+        ],
+        [
+          12,
+          12,
+          3,
+          8,
+          60,
+          "steps",
+          40,
+          "lone"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          3,
+          3,
+          30,
+          "rand",
+          5,
+          "rand"
+        ],
+        [
+          2,
+          5,
+          2,
+          4,
+          30,
+          "rand",
+          9,
+          "mid"
+        ],
+        [
+          3,
+          8,
+          8,
+          8,
+          40,
+          "dup",
+          6,
+          "rand"
+        ],
+        [
+          4,
+          10,
+          6,
+          7,
+          40,
+          "apart",
+          20,
+          "rand"
+        ],
+        [
+          5,
+          6,
+          10,
+          5,
+          40,
+          "back",
+          20,
+          "mid"
+        ],
+        [
+          6,
+          12,
+          12,
+          12,
+          50,
+          "weave",
+          30,
+          "rand"
+        ],
+        [
+          7,
+          20,
+          15,
+          10,
+          60,
+          "steps",
+          50,
+          "rand"
+        ],
+        [
+          8,
+          30,
+          30,
+          30,
+          80,
+          "rand",
+          1000000000,
+          "rand"
+        ],
+        [
+          9,
+          25,
+          40,
+          20,
+          80,
+          "dup",
+          100,
+          "lone"
+        ],
+        [
+          10,
+          40,
+          25,
+          30,
+          80,
+          "rand",
+          50,
+          "kone"
+        ],
+        [
+          13,
+          50,
+          50,
+          50,
+          100,
+          "rand",
+          30,
+          "big"
+        ],
+        [
+          14,
+          60,
+          45,
+          35,
+          100,
+          "steps",
+          200,
+          "klast"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          25000,
+          25000,
+          25000,
+          20000,
+          "rand",
+          9999,
+          "big"
+        ],
+        [
+          202,
+          25000,
+          25000,
+          25000,
+          20000,
+          "weave",
+          9999,
+          "rand"
+        ],
+        [
+          203,
+          25000,
+          25000,
+          25000,
+          20000,
+          "steps",
+          9999,
+          "mid"
+        ],
+        [
+          204,
+          40000,
+          20000,
+          10000,
+          20000,
+          "rand",
+          9999,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          25000,
+          25000,
+          25000,
+          20000,
+          "dup",
+          9999,
+          "full"
+        ],
+        [
+          302,
+          25000,
+          25000,
+          25000,
+          20000,
+          "apart",
+          3333,
+          "big"
+        ],
+        [
+          303,
+          25000,
+          25000,
+          25000,
+          20000,
+          "rand",
+          9999,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          300,
+          300,
+          300,
+          300,
+          "same",
+          1000000000,
+          "rand"
+        ],
+        [
+          402,
+          300,
+          300,
+          300,
+          300,
+          "same",
+          1,
+          "rand"
+        ],
+        [
+          403,
+          300,
+          300,
+          300,
+          300,
+          "rand",
+          1000000000,
+          "klast"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "With 3 lists the split idea of 2 lists gets hard: you would need 2 numbers, how many come from heat 1 and from heat 2. Search for the answer value instead. For a time v, how do you count the picked times that are ≤ v, and how does that count change as v grows?",
+    "count(v) = (picked times ≤ v) never goes down as v grows, so the answer is the first v with count(v) ≥ k: a first true search. Over 1..10^9 that is about 30 steps, each with 3 boundary searches. The first true v is always a real time of some picked runner: why? Check the boundaries (≤, not <) on a plan with ties.",
+    "Faster: the answer is always one of the n1 + n2 + n3 times. Sort them all once into G, and precompute c1[t], c2[t], c3[t] = how many times of each heat are ≤ G[t]. For a plan, min(p1, c1[t]) of its heat-1 times are ≤ G[t], so count is 3 lookups. First true over t in 0..N - 1 needs about 19 steps of O(1) each."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · S log S), S = p1 + p2 + p3",
+      "space": "O(n1 + n2 + n3)",
+      "summary": "For each plan, copy the first p1, p2, p3 times into 1 list, sort it and take place k. Correct, but 2 · 10^4 plans of about 5 · 10^4 times each is far over 10^10 steps."
+    },
+    {
+      "name": "better",
+      "time": "O(q · log V · (log n1 + log n2 + log n3))",
+      "space": "O(n1 + n2 + n3)",
+      "summary": "Binary search the time v from 1 to 10^9 (V = 10^9): count the picked times ≤ v with 3 boundary searches (first time > v in each picked part), and find the first v whose count reaches k. About 30 · 3 · 17 = 1530 steps per plan."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N log N + q log N), N = n1 + n2 + n3",
+      "space": "O(N)",
+      "summary": "Sort all N times once into G and precompute, for every t, c1[t], c2[t], c3[t]: how many times of each heat are ≤ G[t]. For a plan, the picked times ≤ G[t] are min(p1, c1[t]) + min(p2, c2[t]) + min(p3, c3[t]), which grows with t; first true over t gives the answer G[t] in about 19 O(1) steps."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 5000
+  },
+  "visuals": [
+    {
+      "id": "three-counters-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1. All 12 times sorted are G = 1 3 5 8 8 8 9 12 15 20 30 31, and c1 holds how many heat 1 times are at most each G value. Plan 1 takes 2, 3 and 4 runners with k = 4. The search tries G[5] = 8: 2 + 2 + 1 = 5 picked runners are at most 8, enough, so it looks left. G[2] = 5 gives 1 + 1 + 1 = 3, too few, so it looks right. G[3] = 8 gives 5 again, enough, and the search ends: the answer is 8. Plan 2 takes 4, 0 and 2 runners with k = 5. G[5] = 8 gives 3 + 0 + 1 = 4, too few. G[8] = 15 gives 6, enough. G[6] = 9 gives 5, enough, and the answer is 9. The output is 8 and 9.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "G",
+          "c1",
+          "c2",
+          "c3",
+          "p1",
+          "p2",
+          "p3",
+          "k",
+          "lo",
+          "mid",
+          "have",
+          "ans"
+        ],
+        "steps": {
+          "probe": {
+            "caption": "Plan ({p1}, {p2}, {p3}), k = {k}: try G[{mid}] = {G[mid]}. Picked times at most {G[mid]}: {min(p1, c1[mid])} + {min(p2, c2[mid])} + {min(p3, c3[mid])} = {have}.",
+            "focus": {
+              "layer": "G",
+              "at": "mid"
+            }
+          },
+          "answer": {
+            "caption": "The first index whose count reaches {k} gives the time at place {k}: {G[ans]}.",
+            "focus": {
+              "layer": "G",
+              "at": "ans"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "p1",
+              "p2",
+              "p3",
+              "k",
+              "lo",
+              "mid",
+              "have",
+              "ans"
+            ]
+          },
+          {
+            "id": "G",
+            "layer": "array",
+            "label": "G: all times, sorted",
+            "value": "G"
+          },
+          {
+            "id": "c1",
+            "layer": "array",
+            "label": "c1: heat 1 times at most G[t]",
+            "value": "c1"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "3 sorted lists, q queries (p1, p2, p3, k): the k-th smallest among the first p1, p2, p3 elements. Why is a value search correct, why is its first true always a real element, and how do you make each query about 19 O(1) steps?",
+    "back": "count(v) = picked elements ≤ v is non-decreasing, so the answer is the first v with count(v) ≥ k; count jumps only at real elements, so that v is one (count(v - 1) < k ≤ count(v) means some picked element equals v). Use ≤ (upper bound), not <. Faster: G = all elements sorted, c_h[t] = elements of list h that are ≤ G[t] (1 merge walk); the plan's count is the sum of min(p_h, c_h[t]); first true over t in [0, N - 1], default N - 1. O(N log N + q log N)."
+  },
+  "related": [
+    "median-of-two-shelves-segments",
+    "last-affordable-day",
+    "admission-cutoff-ties",
+    "first-and-last-roll-call"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen timing counters me k-th sabse tez time",
+      "statement": "Nashik ke district sports meet me 100 m race 3 heats me hoti hai. Har heat ka finish line par apna **timing counter** hai, aur counter har runner ka time usi kram me likhta hai jisme wo khatam karte hain. Isliye har counter ki list kabhi neeche nahi jaati: heat 1 deti hai `T1[1] ≤ T1[2] ≤ ... ≤ T1[n1]`, aur heat 2 (`n2` times) aur heat 3 (`n3` times) ke liye bhi waise hi. Time machine ke ticks ki ek poori sankhya hai, aur 2 runners ka time same ho sakta hai, 1 heat me bhi ya alag heats me bhi.\n\nSelectors final ke liye `q` **plans** aazmate hain. Ek plan heat 1 ke pehle `p1` finishers, heat 2 ke pehle `p2` aur heat 3 ke pehle `p3` leta hai (inme se koi bhi 0 ho sakta hai), aur unke saare times sabse chhote se sabse bade tak 1 line me rakhta hai. 2 same times 2 runners hain, bagal bagal.\n\n**Har plan ke liye us line ki jagah `k` wala time print karo: chune hue runners me k-th sabse chhota time.**",
+      "input_format": "Pehli line me 4 integers `n1`, `n2`, `n3` aur `q`: har heat ke runners ki ginti aur plans ki ginti.\n\nAgli 3 lines me 3 counters ki lists hain: line 2 me `n1` integers `T1[1] ... T1[n1]`, line 3 me `n2` integers, line 4 me `n3` integers, har line non-decreasing kram me.\n\nAgli `q` lines me se har ek me 4 integers `p1 p2 p3 k`.",
+      "output_format": "`q` lines print karo. Line `i` me 1 integer: plan `i` ki jagah `k` wala time.",
+      "constraints": "- `1 ≤ n1, n2, n3 ≤ 10^5`\n- `1 ≤ q ≤ 10^5`\n- `1 ≤` har time `≤ 10^9`, har list non-decreasing kram me\n- `0 ≤ p1 ≤ n1`, `0 ≤ p2 ≤ n2`, `0 ≤ p3 ≤ n3`\n- `1 ≤ k ≤ p1 + p2 + p3`",
+      "statement_rules": {
+        "output_when_empty": "`p1`, `p2`, `p3` me se 1 ya 2 0 ho sakte hain: wo heats line ko kuch nahi deti. Kyunki `k ≥ 1` aur `k ≤ p1 + p2 + p3`, line kabhi khaali nahi hoti aur jagah `k` hamesha maujood hai.",
+        "ties": "Same times alag runners hain aur line me alag jagah lete hain, isliye k-th time (k - 1)-th ya (k + 1)-th ke barabar ho sakta hai.",
+        "multiple_answers": "Jagah k wala time 1 tay number hai, isliye output unique hai."
+      },
+      "hints": [
+        "3 lists ke saath 2 lists wala split idea mushkil ho jaata hai: 2 numbers chahiye honge, heat 1 se kitne aur heat 2 se kitne. Iske bajaye jawab ki value par search karo. Ek time v ke liye, v se ≤ chune hue times kaise gino, aur v badhne par wo ginti kaise badalti hai?",
+        "count(v) = (v se ≤ chune hue times) v badhne par kabhi nahi ghat ti, isliye jawab pehla v hai jahan count(v) ≥ k: ek first true search. 1..10^9 par ye lagbhag 30 kadam hai, har ek me 3 boundary searches. Pehla true v hamesha kisi chune hue runner ka asli time hota hai: kyun? Ties wale plan par boundaries (≤, < nahi) jaancho.",
+        "Aur tez: jawab hamesha n1 + n2 + n3 times me se ek hai. Unhe ek baar G me sort karo, aur c1[t], c2[t], c3[t] = har heat ke kitne times G[t] se ≤ hain, pehle se nikaal lo. Ek plan ke heat-1 times me se min(p1, c1[t]) G[t] se ≤ hain, to ginti 3 lookups hai. t par 0..N - 1 me first true ko lagbhag 19 kadam chahiye, har ek O(1)."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har plan ke liye pehle p1, p2, p3 times 1 list me copy karo, sort karo aur jagah k lo. Sahi hai, par 2 · 10^4 plans, har ek lagbhag 5 · 10^4 times ka, 10^10 kadam se bahut zyada hai."
+        },
+        {
+          "name": "better",
+          "summary": "Time v par 1 se 10^9 tak binary search karo (V = 10^9): v se ≤ chune hue times 3 boundary searches se gino (har chune hue hisse me v se bada pehla time), aur pehla v dhoondho jiski ginti k tak pahunche. Ek plan par lagbhag 30 · 3 · 17 = 1530 kadam."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare N times ek baar G me sort karo aur har t ke liye c1[t], c2[t], c3[t] pehle se nikaalo: har heat ke kitne times G[t] se ≤ hain. Ek plan ke liye G[t] se ≤ chune hue times min(p1, c1[t]) + min(p2, c2[t]) + min(p3, c3[t]) hain, jo t ke saath badhta hai; t par first true jawab G[t] lagbhag 19 O(1) kadamon me deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Plan 1 heat 1 se 3 8, heat 2 se 5 8 20 aur heat 3 se 1 9 12 30 chunta hai: 1 line me 1 3 5 8 8 9 12 20 30, aur jagah 4 par 8 hai. Plan 2 poori heat 1, heat 2 se koi nahi aur heat 3 se 1 9 chunta hai: 1 3 8 8 9 15, jagah 5 par 9 hai: heat 2 kuch nahi deti, isliye line me sirf 6 runners hain."
+            },
+            {
+              "explanation": "Plan 1 aur 2 me saare 6 runners: 4 7 7 7 7 9. Jagah 2 par 7 hai, halaanki 7 ki 4 copies 3 alag heats se aati hain; jagah 6 par 9 hai. Plan 3 heat 1 se koi nahi, heat 2 ka 7 aur heat 3 ke 4 7 chunta hai: 4 7 7, jagah 1 par 4 hai."
+            },
+            {
+              "explanation": "Plan 1 sirf heat 1 leta hai: 10 20 30, jagah 2 par 20 hai. Plan 2 sabko leta hai: 1 2 5 10 20 30, aur jagah 6, aakhri jagah, par 30 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "three-counters-dry-run",
+          "alt": "Sample 1. Saare 12 times sorted G = 1 3 5 8 8 8 9 12 15 20 30 31 hain, aur c1 batata hai ki heat 1 ke kitne times har G value se zyada nahi. Plan 1 k = 4 ke saath 2, 3 aur 4 runners leta hai. Search G[5] = 8 aazmaati hai: 2 + 2 + 1 = 5 chune hue runners 8 se zyada nahi, kaafi, to wo left dekhti hai. G[2] = 5 se 1 + 1 + 1 = 3 milte hain, kam, to wo right dekhti hai. G[3] = 8 phir 5 deta hai, kaafi, aur search khatam: jawab 8 hai. Plan 2 k = 5 ke saath 4, 0 aur 2 runners leta hai. G[5] = 8 se 3 + 0 + 1 = 4, kam. G[8] = 15 se 6, kaafi. G[6] = 9 se 5, kaafi, aur jawab 9 hai. Output 8 aur 9 hai.",
+          "data": {
+            "steps": {
+              "probe": {
+                "caption": "Plan ({p1}, {p2}, {p3}), k = {k}: G[{mid}] = {G[mid]} aazmao. {G[mid]} se zyada nahi wale chune hue times: {min(p1, c1[mid])} + {min(p2, c2[mid])} + {min(p3, c3[mid])} = {have}."
+              },
+              "answer": {
+                "caption": "Jis pehle index ki ginti {k} tak pahunchti hai, wo jagah {k} ka time deta hai: {G[ans]}."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua."
+            },
+            "view": [
+              {
+                "id": "G",
+                "label": "G: saare times, sorted"
+              },
+              {
+                "id": "c1",
+                "label": "c1: heat 1 ke times jo G[t] se zyada nahi"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "3 sorted lists, q queries (p1, p2, p3, k): pehle p1, p2, p3 elements me k-th sabse chhota. Value search sahi kyun hai, uska first true hamesha asli element kyun hai, aur har query ko lagbhag 19 O(1) kadam kaise banaoge?",
+        "back": "count(v) = v se ≤ chune hue elements non-decreasing hai, isliye jawab pehla v hai jahan count(v) ≥ k; count sirf asli elements par uchhalta hai, isliye wo v ek element hai (count(v - 1) < k ≤ count(v) ka matlab koi chuna hua element v ke barabar hai). ≤ (upper bound) use karo, < nahi. Aur tez: G = saare elements sorted, c_h[t] = list h ke elements jo G[t] se ≤ hain (1 merge walk); plan ki ginti min(p_h, c_h[t]) ka jod hai; t par [0, N - 1] me first true, default N - 1. O(N log N + q log N)."
+      }
+    }
+  }
+}

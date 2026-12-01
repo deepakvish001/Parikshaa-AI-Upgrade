@@ -1,0 +1,7 @@
+Ek pahadi qile me ek raaste par n seedhiyan hain jo gate tower tak chadhti hain aur phir doosri taraf utarti hain. Seedhiyon ki oonchaiyan, metre me, **top seedhi tak strictly badhti hain aur phir strictly ghat-ti hain**. Koi bhi taraf khaali ho sakti hai: top seedhi pehli ya aakhri ho sakti hai. Visitors ek oonchai h poochte hain aur jaanna chahte hain ki raasta kitna ooncha jaata hai. **Har query ke liye print karo ki kitni seedhiyan h ya usse zyada oonchai par hain.**
+
+Input me pehli line par n, doosri par n oonchaiyan, teesri par q, aur chauthi par q query oonchaiyan hain. 1 ≤ n ≤ 10^4, 1 ≤ q ≤ 10^4, aur har oonchai aur query 1 se 10^9 tak ka integer hai. q lines print karo, har ek me 0 se n tak ka 1 number.
+
+Oonchaiyon `12 30 47 65 58 40 21 9` aur queries `40 65 66 10 1 47` ke liye 6 lines par `4`, `1`, `0`, `7`, `8` aur `3` print karo. h = 40 ke liye seedhiyan 47, 65, 58 aur 40 ginti hain. 66 top se upar hai, to jawab 0 hai. Sirf aakhri seedhi, 9, 10 se neeche hai.
+
+Ise lesson ke template se 3 searches me karo. Pehle top ek baar dhoondho: `[0, n - 2]` me pehla i jahan `a[i] > a[i + 1]`, default n − 1 ke saath. Har query ke liye, agar top bhi h se neeche hai, to 0 print karo. Warna h ya zyada oonchai wali seedhiyan top ke aas-paas 1 block banati hain. Uska baayan end badhte hisse `[0, top]` par `a[i] >= h` ka first true hai. Uska daayan end girte hisse `[top, n - 1]` par `a[i] >= h` ka last true hai. Block ka size print karo. Starter input padhta hai; jo line 0 print karti hai use badlo.

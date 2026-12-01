@@ -1,0 +1,696 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sweet-boxes-split-k-times",
+  "version": 1,
+  "title": "Petha boxes for the baraat",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "binary-search",
+      "math"
+    ],
+    "patterns": [
+      "binary-search-on-answer",
+      "first-true",
+      "minimise-the-maximum"
+    ],
+    "extra": [
+      "monotone-check",
+      "ceiling-division",
+      "64-bit",
+      "cap-the-count",
+      "division-by-zero"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own petha shop and baraat story, statement, numbers, tests, solutions and editorial; minimising the largest part after a limited number of splits by binary search is a classic idea, the text and tests are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Sorting thinking, binary search and the basics of greedy",
+      "position": 512
+    }
+  ],
+  "statement": "Mohan runs a petha shop in Agra. A baraat has ordered his petha, packed in `n` boxes: box `i` holds `a[i]` pieces. The delivery boys carry the boxes on their cycles, and a box with too many pieces is heavy and breaks easily, so Mohan wants **the largest box to be as small as possible**.\n\nBefore the delivery he has time for at most `k` **splits**. One split takes one box and shares its pieces between 2 new boxes, each with at least 1 piece, in any way he likes. A new box can be split again later. A box with 1 piece cannot be split. Pieces are never cut, and no box is ever joined with another.\n\n**Print the smallest possible number of pieces in the largest box after at most `k` splits.**",
+  "input_format": "The first line has 2 integers `n` and `k`: the number of boxes and the largest number of splits.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, the pieces in each box.",
+  "output_format": "Print 1 integer: the smallest possible size of the largest box.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ k ≤ 10^14`\n- `1 ≤ a[i] ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 100000000000000,
+      "note": "up to 10^14: use a 64-bit type"
+    },
+    {
+      "name": "a[i]",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "no_answer": "There is always an answer: with no split at all the largest box is max(a).",
+    "multiple_answers": "Every size from the answer up can be reached and every smaller one cannot, so the smallest one is unique.",
+    "output_when_empty": "With k = 0 nothing changes: print the biggest box. A box can never go below 1 piece, so the answer is at least 1 even when k is huge."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-splits-s-div-x.py"
+      },
+      "expect": "WA",
+      "why": "Counts a[i] / x splits for a box instead of (a[i] - 1) / x; when x divides a[i] that is 1 split too many, so a size that works is rejected."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-splits.java"
+      },
+      "expect": "WA",
+      "why": "Counts the splits in an int with no cap; for small sizes the count passes 2^31 - 1 (about 7 · 10^13 in the tests), wraps, and the check gives the wrong answer."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-lo-zero.cpp"
+      },
+      "expect": "FAIL",
+      "why": "Starts the search at lo = 0; when the answer is 1 every probe says yes, mid reaches 0 and the check divides by 0 (undefined behaviour, a crash in practice)."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-every-size.cpp"
+      },
+      "expect": "TLE",
+      "why": "Tries every size 1, 2, 3, ... and counts the splits for each: O(answer · n), about 10^11 steps for 10^5 boxes and an answer near 10^6."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "amax",
+        "amode",
+        "kmode",
+        "v"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3\n45 70 30\n",
+          "expected": "30\n",
+          "explanation": "With largest box 30: the box of 45 needs 1 split (30 + 15), the box of 70 needs 2 (30 + 30 + 10), and the box of 30 needs none. That is 3 splits. Size 29 would need 1 + 2 + 1 = 4."
+        },
+        {
+          "input": "3 0\n5 12 7\n",
+          "expected": "12\n",
+          "explanation": "No splits are allowed, so the boxes stay as they are and the largest has 12 pieces."
+        },
+        {
+          "input": "3 2999999997\n1000000000 1000000000 1000000000\n",
+          "expected": "1\n",
+          "explanation": "Each box of 1000000000 pieces needs 999999999 splits to end as single pieces: 2999999997 in all, which is exactly k. The answer is 1, the smallest a box can be. k does not fit in 32 bits."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n1\n",
+          "note": "1 box of 1 piece, no splits"
+        },
+        {
+          "input": "1 0\n1000\n",
+          "note": "no splits: the answer is the box itself"
+        },
+        {
+          "input": "1 1\n7\n",
+          "note": "1 split of 7 pieces: 4 + 3"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          1000000,
+          "rand",
+          "ans",
+          1000
+        ],
+        [
+          102,
+          70000,
+          1000000000,
+          "same",
+          "all",
+          0
+        ],
+        [
+          103,
+          100000,
+          1000000,
+          "rand",
+          "zero",
+          0
+        ],
+        [
+          104,
+          70000,
+          1000000000,
+          "high",
+          "abs",
+          100000000000000
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n9\n",
+          "note": "2 splits make 3 equal boxes of 3"
+        },
+        {
+          "input": "2 1\n9 9\n",
+          "note": "only 1 of the 2 equal boxes can be split: the answer stays 9"
+        },
+        {
+          "input": "4 4\n8 8 8 8\n",
+          "note": "1 split per box halves every box"
+        },
+        {
+          "input": "3 100\n1 1 1\n",
+          "note": "boxes of 1 piece cannot be split; the splits are not used"
+        },
+        {
+          "input": "2 3\n10 1\n",
+          "note": "3 splits make 4 boxes from 10: the largest is 3"
+        },
+        {
+          "input": "3 2\n6 6 7\n",
+          "note": "only the box of 7 needs a split for size 6"
+        },
+        {
+          "input": "1 99999999999999\n1000000000\n",
+          "note": "far more splits than pieces: the answer is 1"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          300,
+          50,
+          "rand",
+          "ans",
+          7
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          10,
+          "rand",
+          "abs",
+          1
+        ],
+        [
+          2,
+          2,
+          20,
+          "rand",
+          "abs",
+          3
+        ],
+        [
+          3,
+          3,
+          30,
+          "rand",
+          "ans",
+          5
+        ],
+        [
+          4,
+          5,
+          50,
+          "high",
+          "ans",
+          9
+        ],
+        [
+          5,
+          8,
+          100,
+          "spread",
+          "abs",
+          4
+        ],
+        [
+          6,
+          10,
+          1000,
+          "rand",
+          "ans",
+          120
+        ],
+        [
+          7,
+          20,
+          1000,
+          "rand",
+          "all",
+          0
+        ],
+        [
+          8,
+          50,
+          1000,
+          "high",
+          "ans",
+          77
+        ],
+        [
+          9,
+          100,
+          1000,
+          "rand",
+          "abs",
+          500
+        ],
+        [
+          10,
+          200,
+          50,
+          "ones",
+          "abs",
+          10
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          1000000,
+          "rand",
+          "ans",
+          300000
+        ],
+        [
+          202,
+          100000,
+          1000000,
+          "high",
+          "abs",
+          100000
+        ],
+        [
+          203,
+          70000,
+          1000000000,
+          "rand",
+          "ans",
+          50000000
+        ],
+        [
+          204,
+          70000,
+          1000000000,
+          "spread",
+          "abs",
+          1000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          1000000,
+          "same",
+          "zero",
+          0
+        ],
+        [
+          302,
+          70000,
+          1000000000,
+          "high",
+          "ans",
+          3
+        ],
+        [
+          303,
+          100000,
+          1000000,
+          "rand",
+          "all",
+          0
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          1,
+          1000000000,
+          "same",
+          "zero",
+          0
+        ],
+        [
+          402,
+          70000,
+          1000000000,
+          "same",
+          "all",
+          0
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do not plan the splits one by one. Ask a yes/no question: can every box end with at most x pieces using at most k splits? How many splits does one box of s pieces need for that?",
+    "A box of s pieces must become at least ceil(s / x) boxes, and each split adds 1 box, so it needs ceil(s / x) - 1 = (s - 1) / x splits (whole division). A bigger x never needs more splits: binary search for the first x that fits in k.",
+    "Search lo = 1 (a box never has fewer than 1 piece, and x = 0 would divide by 0), hi = max(a) (no split needed), \"first true\": when x works, ans = mid and hi = mid - 1. Count in long long or long and stop as soon as the count passes k."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(max(a) · n)",
+      "space": "O(n)",
+      "summary": "Try every size x = 1, 2, 3, ... and count the splits for each until they fit in k. Correct, but with 10^5 boxes and an answer near 10^6 it is about 10^11 steps."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · log(max a))",
+      "space": "O(n)",
+      "summary": "The check \"sum of (a[i] - 1) / x ≤ k?\" is false for small x and true from the answer on. Binary search for the first true x in 1..max(a), counting in O(n) with a 64-bit count that stops as soon as it passes k. About 30 checks."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "petha-box-dry-run",
+      "kind": "dry-run",
+      "alt": "Boxes of 45, 70 and 30 pieces, at most 3 splits. The search runs on sizes 1 to 70. Size 35 needs 1 + 1 + 0 = 2 splits, which fits. Size 17 needs 2 + 4 + 1 = 7, too many. Size 26 needs 4, too many. Size 30 needs 1 + 2 + 0 = 3, which fits. Sizes 28 and 29 need 4 each, too many. The answer is 30.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "k",
+          "lo",
+          "hi",
+          "mid",
+          "need",
+          "ans"
+        ],
+        "steps": {
+          "probe": {
+            "caption": "Sizes {lo} to {hi} are still open. Try x = {mid}: getting every box down to {mid} pieces needs {need} splits, and Mohan may make {k}. Smallest size that works so far: {ans}.",
+            "focus": {
+              "layer": "vars",
+              "at": "mid"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the smallest the largest box can be."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "lo",
+              "hi",
+              "mid",
+              "need",
+              "ans"
+            ]
+          },
+          {
+            "id": "boxes",
+            "layer": "array",
+            "label": "a: pieces in each box",
+            "value": "a"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n boxes of a[i] pieces, at most k splits (1 box into 2 non-empty boxes); minimise the largest box. Decision, monotone why, lo and hi, and the traps?",
+    "back": "Decision: sum of (a[i] - 1) / x ≤ k? A box of s needs ceil(s / x) - 1 splits; a bigger x never needs more, so it is false and then true: \"first true\". lo = 1 (never 0: division by 0), hi = max(a), ans = max(a). Count in 64 bits and stop once it passes k. O(n · log(max a)). Traps: s / x instead of (s - 1) / x, lo = 0, an int count, halving the biggest box greedily, trying every size."
+  },
+  "related": [
+    "chapter-split-for-k-readers",
+    "ration-packet-size",
+    "new-poles-shortest-gap"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Baraat ke liye petha ke dibbe",
+      "statement": "Mohan Agra me petha ki dukaan chalata hai. Ek baraat ne uska petha order kiya hai, `n` dibbon me pack: dibba `i` me `a[i]` tukde hain. Delivery wale ladke dibbe apni cycle par le jaate hain, aur bahut tukdon wala dibba bhaari hota hai aur aasaani se toot-ta hai, to Mohan chahta hai ki **sabse bada dibba jitna ho sake utna chhota ho**.\n\nDelivery se pehle uske paas zyada se zyada `k` **splits** ka samay hai. Ek split ek dibba leta hai aur uske tukde 2 naye dibbon me baant-ta hai, har ek me kam se kam 1 tukda, jaise wo chahe. Naya dibba baad me phir split ho sakta hai. 1 tukde wala dibba split nahi ho sakta. Tukde kabhi kaate nahi jaate, aur koi dibba kabhi doosre se joda nahi jaata.\n\n**Zyada se zyada `k` splits ke baad sabse bade dibbe me tukdon ki sabse chhoti possible ginti print karo.**",
+      "input_format": "Pehli line me 2 integers `n` aur `k`: dibbon ki ginti aur splits ki sabse badi ginti.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, har dibbe ke tukde.",
+      "output_format": "1 integer print karo: sabse bade dibbe ka sabse chhota possible size.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ k ≤ 10^14`\n- `1 ≤ a[i] ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Jawab hamesha hota hai: bina kisi split ke sabse bada dibba max(a) hai.",
+        "multiple_answers": "Jawab se upar ka har size pahuncha ja sakta hai aur usse chhota koi nahi, to sabse chhota size unique hai.",
+        "output_when_empty": "k = 0 ke saath kuch nahi badalta: sabse bada dibba print karo. Dibba kabhi 1 tukde se neeche nahi ja sakta, to k bahut bada ho tab bhi jawab kam se kam 1 hai."
+      },
+      "hints": [
+        "Splits ek ek karke plan mat karo. Ek haan/na sawaal poochho: kya zyada se zyada k splits se har dibba zyada se zyada x tukdon par khatam ho sakta hai? Uske liye s tukdon ke ek dibbe ko kitne splits chahiye?",
+        "s tukdon ke dibbe ko kam se kam ceil(s / x) dibbe banna hai, aur har split 1 dibba jodta hai, to use ceil(s / x) - 1 = (s - 1) / x splits chahiye (poori division). Bada x kabhi zyada splits nahi maangta: pehle x ke liye binary search karo jo k me fit ho.",
+        "lo = 1 (dibbe me kabhi 1 se kam tukde nahi hote, aur x = 0 0 se divide karega), hi = max(a) (koi split nahi chahiye), \"first true\" se search karo: jab x chale, ans = mid aur hi = mid - 1. long long ya long me gino aur ginti k ke paar jaate hi ruk jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har size x = 1, 2, 3, ... try karo aur har ek ke splits gino jab tak wo k me fit na hon. Sahi hai, par 10^5 dibbon aur 10^6 ke aas paas jawab ke saath ye lagbhag 10^11 steps hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Check \"(a[i] - 1) / x ka jod ≤ k?\" chhote x ke liye false aur jawab se aage true hai. 1..max(a) me pehle true x ke liye binary search karo, O(n) me ek 64-bit ginti se gino jo k ke paar jaate hi ruk jaaye. Lagbhag 30 checks."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sabse bade dibbe 30 ke saath: 45 wale dibbe ko 1 split chahiye (30 + 15), 70 wale ko 2 (30 + 30 + 10), aur 30 wale ko koi nahi. Ye 3 splits hain. Size 29 ko 1 + 2 + 1 = 4 chahiye hote."
+            },
+            {
+              "explanation": "Koi split allowed nahi, to dibbe jaise hain waise rehte hain aur sabse bade me 12 tukde hain."
+            },
+            {
+              "explanation": "1000000000 tukdon ke har dibbe ko akele tukdon tak aane ke liye 999999999 splits chahiye: kul 2999999997, jo theek k hai. Jawab 1 hai, sabse chhota jo dibba ho sakta hai. k 32 bits me nahi aata."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "petha-box-dry-run",
+          "alt": "45, 70 aur 30 tukdon ke dibbe, zyada se zyada 3 splits. Search size 1 se 70 par chalti hai. Size 35 ko 1 + 1 + 0 = 2 splits chahiye, jo fit hota hai. Size 17 ko 2 + 4 + 1 = 7 chahiye, bahut zyada. Size 26 ko 4, bahut zyada. Size 30 ko 1 + 2 + 0 = 3, jo fit hota hai. Size 28 aur 29 me se har ek ko 4, bahut zyada. Jawab 30 hai.",
+          "data": {
+            "steps": {
+              "probe": {
+                "caption": "Size {lo} se {hi} abhi khule hain. x = {mid} try karo: har dibbe ko {mid} tukdon tak laane me {need} splits lagte hain, aur Mohan {k} kar sakta hai. Ab tak ka sabse chhota chalne wala size: {ans}."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua: sabse bada dibba itna chhota ho sakta hai."
+            },
+            "view": [
+              {
+                "id": "boxes",
+                "label": "a: har dibbe ke tukde"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "a[i] tukdon ke n dibbe, zyada se zyada k splits (1 dibba 2 non-empty dibbon me); sabse bade dibbe ko minimise karo. Decision, monotone kyun, lo aur hi, aur jaal?",
+        "back": "Decision: (a[i] - 1) / x ka jod ≤ k? s ke dibbe ko ceil(s / x) - 1 splits chahiye; bada x kabhi zyada nahi maangta, to ye false aur phir true hai: \"first true\". lo = 1 (kabhi 0 nahi: 0 se division), hi = max(a), ans = max(a). 64 bits me gino aur k ke paar jaate hi ruko. O(n · log(max a)). Jaal: (s - 1) / x ki jagah s / x, lo = 0, int ginti, sabse bade dibbe ko greedy se aadha karna, har size try karna."
+      }
+    }
+  }
+}

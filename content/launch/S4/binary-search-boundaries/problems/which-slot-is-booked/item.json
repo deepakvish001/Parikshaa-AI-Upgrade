@@ -1,0 +1,220 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "which-slot-is-booked",
+  "version": 1,
+  "title": "Whose turn on the cooperative tractor",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": { "topics": ["binary-search", "arrays"], "patterns": ["last-true", "interval-lookup"], "extra": ["disjoint-intervals", "upper-bound-minus-one", "half-open-end", "no-answer-zero"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own cooperative tractor booking story, statement, tests, solutions and editorial; finding the interval that holds a point by the last start at or before it is common knowledge, the bookings, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Sorting thinking, binary search and the basics of greedy", "position": 316 }],
+  "statement": "The farmers' cooperative of a village near Sangli owns 1 tractor. Its booking book counts time in minutes from the start of the season, which is minute 0.\n\nThere are `n` bookings, numbered 1 to `n` in the order of the book. Booking `i` starts at minute `s[i]` and lasts `d[i]` minutes, so the farmer has the tractor in the minutes `s[i], s[i] + 1, ..., s[i] + d[i] - 1`. In minute `s[i] + d[i]` the tractor is no longer his. The bookings are listed by start, and no 2 bookings share a minute. A booking may start in the very minute the previous one is over.\n\nThe mechanic wants to service the tractor and asks `q` questions. A question is a minute `t`. **For each question, print the number of the booking that has the tractor in minute `t`, or 0 if the tractor is free in that minute.**",
+  "input_format": "The first line has 2 integers `n` and `q`, the number of bookings and the number of questions.\n\nEach of the next `n` lines has 2 integers `s[i]` and `d[i]`: booking `i` starts at minute `s[i]` and lasts `d[i]` minutes. The lines come in the order of the bookings, 1 to `n`.\n\nThe last line has `q` integers, the minutes `t` of the questions.",
+  "output_format": "Print `q` lines. Line `j` has 1 integer: the number of the booking that has the tractor in the minute of question `j`, or 0.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 10^5`\n- `0 ≤ s[i]`, `1 ≤ d[i]` and `s[i] + d[i] - 1 ≤ 10^9`\n- `s[i] + d[i] ≤ s[i + 1]` (a booking starts after the previous one is over)\n- `0 ≤ t ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "q", "type": "int", "min": 1, "max": 100000 },
+    { "name": "s[i]", "type": "int", "min": 0, "max": 1000000000, "note": "s[i] + d[i] <= s[i + 1]" },
+    { "name": "d[i]", "type": "int", "min": 1, "max": 1000000001, "note": "s[i] + d[i] - 1 <= 10^9" },
+    { "name": "t", "type": "int", "min": 0, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "If no booking has the tractor in minute t (before the first booking, between 2 bookings, or after the last one), print 0.",
+    "ties": "The minute s[i] + d[i] - 1 still belongs to booking i, and the minute s[i] + d[i] does not. When booking i + 1 starts in minute s[i] + d[i], that minute belongs to booking i + 1.",
+    "multiple_answers": "No 2 bookings share a minute, so each minute has at most 1 booking and the output is unique.",
+    "output_when_empty": "A free minute prints 0. Every question gets exactly 1 line."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-end-off-by-one.py" }, "expect": "WA", "why": "Checks t <= s + d instead of t < s + d, so it also gives booking i the minute s + d, right after it is over, even when that minute is free." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-first-start-at-least.java" }, "expect": "WA", "why": "Searches for the first booking that starts at or after t, out of habit from searching for a value; the booking that holds t usually started before t, so it is found only when t is exactly a start minute." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-no-end-check.cpp" }, "expect": "WA", "why": "Finds the last booking that started by minute t and prints it without checking that it is still running, so a free minute after a booking gets that booking's number." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-scan-each.cpp" }, "expect": "TLE", "why": "Walks the bookings from the first one for every question: for minutes late in the season that is about 4.1 · 10^9 steps for 5.5 · 10^4 bookings and 7.5 · 10^4 questions." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "q", "imode", "tmode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5 3\n10 11\n25 1\n40 16\n70 21\n100 31\n25 60 90\n", "expected": "2\n0\n4\n", "explanation": "The bookings hold the minutes 10 to 20, 25, 40 to 55, 70 to 90 and 100 to 130. Minute 25 is the 1-minute booking 2. Minute 60 is after booking 3 is over and before booking 4 starts, so the tractor is free: 0. Minute 90 is the last minute of booking 4." },
+        { "input": "3 5\n0 1\n5 5\n999999999 2\n0 4 9 10 1000000000\n", "expected": "1\n0\n2\n0\n3\n", "explanation": "Booking 1 is only minute 0. Booking 2 holds the minutes 5 to 9: minute 4 is just before it and minute 10 just after it, both free. Booking 3 holds the minutes 999999999 and 1000000000, the last minute of the season." },
+        { "input": "3 4\n1 3\n4 3\n7 1\n3 4 8 0\n", "expected": "1\n2\n0\n0\n", "explanation": "The bookings touch: 1 to 3, 4 to 6 and 7. Minute 3 is the last minute of booking 1 and minute 4 is the first minute of booking 2. Minute 8 is after all bookings and minute 0 is before them." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n0 1\n0\n", "note": "1 booking of 1 minute, asked at that minute" },
+        { "input": "1 1\n5 3\n4\n", "note": "the only question is 1 minute before the only booking" },
+        { "input": "1 2\n0 1000000001\n1000000000 0\n", "note": "1 booking covers the whole season, from minute 0 to minute 10^9" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 30000, 10000, "edges", "ends"], [102, 100000, 1000, "spoint", "rand"], [103, 2000, 100000, "mixed", "rand"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3 4\n1 3\n4 3\n7 1\n3 4 6 7\n", "note": "touching bookings: the border minutes belong to the right booking" },
+        { "input": "2 3\n10 5\n20 5\n14 15 19\n", "note": "the last minute of a booking, the minute right after it, and 1 minute before the next" },
+        { "input": "4 4\n0 1\n1 1\n2 1\n3 1\n0 1 2 3\n", "note": "every minute from 0 to 3 is its own booking" },
+        { "input": "2 2\n5 1\n1000000000 1\n1000000000 999999999\n", "note": "the last minute of the season is booked, the minute before is free" },
+        { "input": "3 3\n100 50\n200 50\n300 50\n0 99 1000000000\n", "note": "every question is at a free minute: all answers are 0" },
+        { "input": "1 3\n7 1\n6 7 8\n", "note": "1 minute before, at and after a 1-minute booking" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, 300, "mixed", "ends"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 5, "spread", "rand"], [2, 8, 10, "mixed", "ends"], [3, 10, 10, "touch", "inside"], [4, 12, 12, "points", "ends"], [5, 20, 15, "mixed", "gaps"], [6, 30, 30, "spread", "ends"], [7, 50, 40, "edges", "mix"], [8, 100, 100, "mixed", "mix"], [9, 200, 150, "touch", "ends"], [10, 500, 300, "spread", "mix"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 55000, 75000, "short", "mix"], [202, 55000, 75000, "spoint", "rand"], [203, 50000, 70000, "short", "ends"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 55000, 75000, "short", "late"], [302, 55000, 75000, "spoint", "late"], [303, 25000, 25000, "spread", "ends"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 100000, 20, "spoint", "inside"], [402, 1, 70000, "edges", "rand"], [403, 50, 1000, "spread", "gaps"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Only 1 booking can hold minute t: the last one that started at or before t. Every later booking starts after t, and every earlier booking is over before that one starts.",
+    "The starts s[i] increase, so \"s[i] <= t\" is true, true, ..., then false. You want its last true: a binary search where you save mid and go right when s[mid] <= t.",
+    "Last true with idx = -1 as the default. Then the answer is idx + 1 if idx >= 0 and t < s[idx] + d[idx], else 0. The < matters: minute s + d is already free."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · q)", "space": "O(n)", "summary": "For each question, walk the bookings from the first one and stop at the one that holds t or at the first one that starts after t. Correct, but about 4.1 · 10^9 steps when most questions are late in the season." },
+    { "name": "optimal", "time": "O(n + q · log n)", "space": "O(n)", "summary": "Binary search for the last booking with s[i] <= t (last true, default -1). Only that booking can hold t; it does when t < s[i] + d[i]. Print its number, else 0." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "tractor-slot-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1: the starts are 10, 25, 40, 70, 100. For minute 25 the search keeps going right while the start is at most 25 and ends on booking 2, which holds minute 25. For minute 60 it ends on booking 3, which is over at minute 56, so the answer is 0. For minute 90 it ends on booking 4, which runs to minute 90.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["t", "lo", "hi", "mid", "idx", "s", "d", "ans"],
+        "steps": {
+          "probe": { "caption": "Minute {t}: bookings {lo + 1} to {hi + 1} are open. Booking {mid + 1} starts at {s[mid]}; the last start at or before {t} found so far is booking {idx + 1} (0 = none yet).", "focus": { "layer": "s", "at": "mid" } },
+          "answer": { "caption": "Minute {t}: the last booking that started by then is booking {idx + 1}, so the answer is {ans}.", "focus": { "layer": "vars", "at": "ans" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["t", "lo", "hi", "mid", "idx", "ans"] },
+          { "id": "s", "layer": "array", "label": "s[i]: start minute of booking i + 1", "value": "s" },
+          { "id": "d", "layer": "array", "label": "d[i]: minutes it lasts", "value": "d" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Bookings sorted by start, no 2 share a minute; booking i holds minutes s[i] .. s[i] + d[i] - 1. Which booking holds minute t, in O(log n)?",
+    "back": "Last true of s[i] <= t (save mid, go right; default -1). Only that booking can hold t; answer idx + 1 if idx >= 0 and t < s[idx] + d[idx], else 0. Traps: t <= s + d (the minute after the end), searching for the first start >= t, forgetting the end check, scanning the bookings per question."
+  },
+  "related": ["rate-card-on-date", "last-affordable-day", "farthest-stop-on-pass"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cooperative tractor par kiski baari",
+      "statement": "Sangli ke paas ek gaon ki kisaan cooperative ke paas 1 tractor hai. Uski booking book season ki shuruaat se minutes me time ginti hai, jo minute 0 hai.\n\n`n` bookings hain, book ke order me 1 se `n` tak numbered. Booking `i` minute `s[i]` par shuru hoti hai aur `d[i]` minute chalti hai, to kisaan ke paas tractor minutes `s[i], s[i] + 1, ..., s[i] + d[i] - 1` me hai. Minute `s[i] + d[i]` me tractor ab uska nahi hai. Bookings start ke order me likhi hain, aur koi 2 bookings ek minute share nahi karti. Ek booking theek usi minute shuru ho sakti hai jab pichhli khatam hui ho.\n\nMechanic tractor ki service karna chahta hai aur `q` sawaal poochhta hai. Ek sawaal ek minute `t` hai. **Har sawaal ke liye us booking ka number print karo jiske paas minute `t` me tractor hai, ya 0 agar us minute tractor khaali hai.**",
+      "input_format": "Pehli line me 2 integers `n` aur `q`, bookings ki ginti aur sawaalon ki ginti.\n\nAgli `n` lines me se har ek me 2 integers `s[i]` aur `d[i]`: booking `i` minute `s[i]` par shuru hoti hai aur `d[i]` minute chalti hai. Lines bookings ke order me aati hain, 1 se `n` tak.\n\nAakhri line me `q` integers, sawaalon ke minutes `t`.",
+      "output_format": "`q` lines print karo. Line `j` me 1 integer: us booking ka number jiske paas sawaal `j` ke minute me tractor hai, ya 0.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 10^5`\n- `0 ≤ s[i]`, `1 ≤ d[i]` aur `s[i] + d[i] - 1 ≤ 10^9`\n- `s[i] + d[i] ≤ s[i + 1]` (booking pichhli ke khatam hone ke baad shuru hoti hai)\n- `0 ≤ t ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Agar minute t me kisi booking ke paas tractor nahi hai (pehli booking se pehle, 2 bookings ke beech, ya aakhri ke baad), to 0 print karo.",
+        "ties": "Minute s[i] + d[i] - 1 abhi bhi booking i ka hai, aur minute s[i] + d[i] nahi. Jab booking i + 1 minute s[i] + d[i] me shuru hoti hai, to wo minute booking i + 1 ka hai.",
+        "multiple_answers": "Koi 2 bookings ek minute share nahi karti, to har minute ki zyada se zyada 1 booking hai aur output unique hai.",
+        "output_when_empty": "Khaali minute 0 print karta hai. Har sawaal ko theek 1 line milti hai."
+      },
+      "hints": [
+        "Minute t sirf 1 booking ke paas ho sakta hai: aakhri booking jo t par ya usse pehle shuru hui. Har baad wali booking t ke baad shuru hoti hai, aur har pehle wali us booking ke shuru hone se pehle khatam ho jaati hai.",
+        "Starts s[i] badhte hain, to \"s[i] <= t\" true, true, ..., phir false hai. Tumhe uska last true chahiye: ek binary search jisme s[mid] <= t hone par mid save karo aur right jao.",
+        "idx = -1 default ke saath last true. Phir jawab idx + 1 hai agar idx >= 0 aur t < s[idx] + d[idx], warna 0. < zaroori hai: minute s + d pehle se khaali hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har sawaal ke liye pehli booking se chalo aur us booking par ruko jiske paas t hai ya pehli booking par jo t ke baad shuru hoti hai. Sahi hai, par jab zyaadatar sawaal season me der ke hon to lagbhag 4.1 · 10^9 steps." },
+        { "name": "optimal", "summary": "s[i] <= t wali aakhri booking ke liye binary search (last true, default -1). Sirf wahi booking t ki ho sakti hai; hoti hai jab t < s[i] + d[i]. Uska number print karo, warna 0." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Bookings minutes 10 se 20, 25, 40 se 55, 70 se 90 aur 100 se 130 rakhti hain. Minute 25 1 minute wali booking 2 hai. Minute 60 booking 3 ke khatam hone ke baad aur booking 4 ke shuru hone se pehle hai, to tractor khaali hai: 0. Minute 90 booking 4 ka aakhri minute hai." },
+            { "explanation": "Booking 1 sirf minute 0 hai. Booking 2 minutes 5 se 9 rakhti hai: minute 4 usse theek pehle aur minute 10 theek baad hai, dono khaali. Booking 3 minutes 999999999 aur 1000000000 rakhti hai, season ka aakhri minute." },
+            { "explanation": "Bookings chhooti hain: 1 se 3, 4 se 6 aur 7. Minute 3 booking 1 ka aakhri minute hai aur minute 4 booking 2 ka pehla minute. Minute 8 saari bookings ke baad hai aur minute 0 unse pehle." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "tractor-slot-dry-run",
+          "alt": "Sample 1: starts 10, 25, 40, 70, 100 hain. Minute 25 ke liye search right jaati rehti hai jab tak start 25 ya kam hai aur booking 2 par khatam hoti hai, jiske paas minute 25 hai. Minute 60 ke liye wo booking 3 par khatam hoti hai, jo minute 56 par khatam ho chuki hai, to jawab 0 hai. Minute 90 ke liye wo booking 4 par khatam hoti hai, jo minute 90 tak chalti hai.",
+          "data": {
+            "steps": {
+              "probe": { "caption": "Minute {t}: bookings {lo + 1} se {hi + 1} khuli hain. Booking {mid + 1} {s[mid]} par shuru hoti hai; ab tak mili {t} ya usse pehle ki aakhri start booking {idx + 1} hai (0 = abhi koi nahi)." },
+              "answer": { "caption": "Minute {t}: tab tak shuru hui aakhri booking {idx + 1} hai, to jawab {ans} hai." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "s", "label": "s[i]: booking i + 1 ka start minute" }, { "id": "d", "label": "d[i]: kitne minute chalti hai" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Start ke order me bookings, koi 2 ek minute share nahi karti; booking i minutes s[i] .. s[i] + d[i] - 1 rakhti hai. Minute t kis booking ka hai, O(log n) me?",
+        "back": "s[i] <= t ka last true (mid save karo, right jao; default -1). Sirf wahi booking t ki ho sakti hai; jawab idx + 1 agar idx >= 0 aur t < s[idx] + d[idx], warna 0. Jaal: t <= s + d (end ke baad ka minute), pehla start >= t dhoondhna, end check bhoolna, har sawaal par bookings scan karna."
+      }
+    }
+  }
+}
