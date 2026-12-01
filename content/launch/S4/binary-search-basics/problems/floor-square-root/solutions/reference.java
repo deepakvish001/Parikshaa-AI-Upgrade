@@ -10,16 +10,14 @@ public class Main {
         StringBuilder out = new StringBuilder();
         for (int k = 0; k < q; k++) {
             long x = in.nextLong();
-            // Find the first r whose square is bigger than x; the answer is the r just before it.
-            // Invariant: every r < lo has r * r <= x, every r >= hi has r * r > x.
-            // hi = min(x, 10^9) + 1 is surely too big, and it keeps mid * mid at most 10^18.
-            long lo = 0, hi = Math.min(x, LIMIT) + 1;
-            while (lo < hi) {
+            // The course template, "last true" form: the largest r in [lo, hi] with r * r <= x.
+            // The answer is never above min(x, 10^9), and that bound keeps mid * mid at most 10^18.
+            long lo = 0, hi = Math.min(x, LIMIT), r = 0;  // r = 0 always fits
+            while (lo <= hi) {
                 long mid = lo + (hi - lo) / 2;  // viz: probe
-                if (mid * mid > x) hi = mid;
-                else lo = mid + 1;
+                if (mid * mid <= x) { r = mid; lo = mid + 1; }  // mid fits; a bigger side can only be right
+                else hi = mid - 1;
             }
-            long r = lo - 1;
             out.append(r).append('\n');  // viz: answer
         }
         System.out.print(out);

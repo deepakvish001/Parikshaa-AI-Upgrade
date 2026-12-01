@@ -112,18 +112,23 @@ Ye kitna dheema hai? `q` logon me se har ek ke liye `n` kadam, to `n · q` kadam
 
 Hume har insaan ke liye `p` par ya uske baad ka pehla stop chahiye. Sorted array par har index se poochho: **"kya `a[index] ≥ p`?"** Jawab baayein ke ek block ke liye `false` hain aur baaki sab ke liye `true`, kyunki marks sirf badhte hain. Jawab pehla `true` hai. Theek yahi binary search aadha-aadha karke dhoondhta hai.
 
-Hum chapter ka ek hi template use karte hain. Ye ek range `[lo, hi]` rakhta hai jisme jawab pakka hai, is **invariant** ke saath: `lo` se pehle ke har index par `a[index] < p`, aur `hi` se aage ke har index par `a[index] ≥ p`. Shuru me `lo = 0` aur `hi = n`: abhi kuch pata nahi, aur `n` ka matlab "end ke aage".
+Hum chapter ka ek hi template uske "pehla true" roop me use karte hain, lesson ka `lowerBound`. Range `[lo, hi]` **closed** hai: dono sire abhi check karne baaki hain. `i` ab tak mila sabse accha jawab yaad rakhta hai. **Invariant**, har round se pehle sach: `lo` ke baayein ke har index par `a[index] < p`, `hi` ke daayein ke har index par `a[index] ≥ p`, aur `i` un daayein walon me pehla hai (ya `n` jab tak koi nahi). Shuru me `lo = 0`, `hi = n - 1` aur `i = n`: abhi kuch check nahi hua, aur `n` ka matlab "end ke aage".
 
 ```
-lo = 0, hi = n
-while lo < hi:
+lo = 0, hi = n - 1, i = n           // i = n means "no stop at or after p" so far
+while lo <= hi:
     mid = lo + (hi - lo) / 2
-    if a[mid] < p: lo = mid + 1     // mid and everything left of it is < p
-    else:          hi = mid         // mid is >= p, the answer is mid or left of it
-i = lo                              // the first index with a[i] >= p, or n
+    if a[mid] >= p:                 // mid is a candidate
+        i = mid                     // remember it
+        hi = mid - 1                // a smaller candidate can only be left of mid
+    else:
+        lo = mid + 1                // mid and everything left of it is < p
+// now i = the first index with a[i] >= p, or n
 ```
 
-Har baar range aadhi hoti hai, aur loop `lo == hi` par rukta hai. Dono branch ek seema ko pakka hilaati hain (`lo`, `mid` ke aage badhta hai, `hi`, `mid` par girta hai, jo purane `hi` se chhota hai), to loop hamesha ke liye nahi ghoom sakta. Aur `mid = lo + (hi - lo) / 2` kabhi 2 bade numbers nahi jodta, to overflow nahi ho sakta.
+Har round `mid` ko khud hata deta hai (`hi = mid - 1` ya `lo = mid + 1`), to range kam se kam 1 chhoti hoti hai, aur loop `lo = hi + 1` par khatam hota hai, ek khaali range. Tab har index ya to `lo` ke baayein hai (`< p`) ya `hi` ke daayein (`≥ p`), aur `i` daayein walon me pehla hai. Aur `mid = lo + (hi - lo) / 2` kabhi 2 bade numbers nahi jodta, to overflow nahi ho sakta.
+
+> **Note:** Kahin aur tumhe isi search ka half-open roop mil sakta hai: `hi = n`, `while (lo < hi)`, `hi = mid`, aur jawab `lo`. Wo wahi index dhoondhta hai. Ye course 1 template rakhta hai, closed wala, taaki `lo <= hi`, `mid - 1` aur `mid + 1` ko kabhi dobara sochna na pade.
 
 Phir 2 ummeedwar:
 
@@ -137,26 +142,26 @@ Chalo isse Example 1 par chalaate hain. Stops index 0 se 5 par hain: `-40 -12 0 
 
 20 par insaan:
 
-- `lo = 0, hi = 6`, `mid = 3`, `a[3] = 15 < 20`, to `lo = 4`.
-- `lo = 4, hi = 6`, `mid = 5`, `a[5] = 60 ≥ 20`, to `hi = 5`.
-- `lo = 4, hi = 5`, `mid = 4`, `a[4] = 37 ≥ 20`, to `hi = 4`.
-- `lo == hi == 4`. 20 par ya baad ka pehla stop `a[4] = 37` hai. Baayan gap `20 - 15 = 5`, daayan gap `37 - 20 = 17`. `5 <= 17`, to 15 print karo.
+- `lo = 0, hi = 5`, `mid = 2`, `a[2] = 0 < 20`, to `lo = 3`.
+- `lo = 3, hi = 5`, `mid = 4`, `a[4] = 37 ≥ 20`: ek ummeedwar, to `i = 4` aur `hi = 3`.
+- `lo = 3, hi = 3`, `mid = 3`, `a[3] = 15 < 20`, to `lo = 4`.
+- `lo = 4 > hi = 3`, range khaali hai, aur `i = 4`. 20 par ya baad ka pehla stop `a[4] = 37` hai. Baayan gap `20 - 15 = 5`, daayan gap `37 - 20 = 17`. `5 <= 17`, to 15 print karo.
 
 -26 par insaan:
 
-- `mid = 3`, `a[3] = 15 ≥ -26`, to `hi = 3`.
-- `mid = 1`, `a[1] = -12 ≥ -26`, to `hi = 1`.
+- `mid = 2`, `a[2] = 0 ≥ -26`: `i = 2`, `hi = 1`.
 - `mid = 0`, `a[0] = -40 < -26`, to `lo = 1`.
+- `mid = 1`, `a[1] = -12 ≥ -26`: `i = 1`, `hi = 0`. Range khaali hai.
 - `i = 1`. Baayan gap `-26 - (-40) = 14`, daayan gap `-12 - (-26) = 14`. `14 <= 14`, tie, to baayan stop, -40, print karo.
 
 75 par insaan:
 
-- `mid = 3`, `15 < 75`, to `lo = 4`. `mid = 5`, `60 < 75`, to `lo = 6`.
-- `i = 6 = n`. 75 par ya baad koi stop nahi, to `a[5] = 60` print karo.
+- `mid = 2`, `0 < 75`, to `lo = 3`. `mid = 4`, `37 < 75`, to `lo = 5`. `mid = 5`, `60 < 75`, to `lo = 6`.
+- Range khaali hai aur `i` ab bhi `6 = n` hai. 75 par ya baad koi stop nahi, to `a[5] = 60` print karo.
 
-Output `15 -40 60` hai, jaisa chahiye. Har insaan ne 6 ki jagah 2 ya 3 baar dekha. `n = 10^5` ke saath ye 10^5 ki jagah zyada se zyada 17 baar dekhta hai.
+Output `15 -40 60` hai, jaisa chahiye. Har insaan ne 6 ki jagah 3 baar dekha. `n = 10^5` ke saath ye 10^5 ki jagah zyada se zyada 17 baar dekhta hai.
 
-**Ye sahi kyun hai?** Invariant ki wajah se search pehla `i` lautata hai jahan `a[i] ≥ p`: loop khatam hone par `i` se pehle sab `< p` hai aur `i` se aage sab `≥ p`. `a[i - 1]` se baayein ka koi bhi stop `a[i - 1]` se zyada door hai, kyunki marks badhte hain aur sab `p` se neeche hain. `a[i]` se daayein ka koi bhi stop usi wajah se `a[i]` se zyada door hai. To sabse paas wala stop `a[i - 1]` ya `a[i]` hai, aur unke gaps ko `<=` se milaana sahi wala chunta hai, tie par chhota mark.
+**Ye sahi kyun hai?** Invariant ki wajah se search pehla `i` lautata hai jahan `a[i] ≥ p`: range khaali hone par `lo` ke baayein sab `< p` hai, `lo` se aage sab `≥ p`, aur `i` unme pehla hai (ya `n`). `a[i - 1]` se baayein ka koi bhi stop `a[i - 1]` se zyada door hai, kyunki marks badhte hain aur sab `p` se neeche hain. `a[i]` se daayein ka koi bhi stop usi wajah se `a[i]` se zyada door hai. To sabse paas wala stop `a[i - 1]` ya `a[i]` hai, aur unke gaps ko `<=` se milaana sahi wala chunta hai, tie par chhota mark.
 
 Ab lalchaane wale galat raaste.
 
@@ -171,13 +176,12 @@ Teesra hai Java ka `Arrays.binarySearch`. Jab value nahi hoti, ye insertion poin
 **C++: apna lower bound, phir 2 ummeedwar.**
 
 ```cpp
-int lo = 0, hi = n;
-while (lo < hi) {
+int lo = 0, hi = n - 1, i = n;
+while (lo <= hi) {
     int mid = lo + (hi - lo) / 2;
-    if (a[mid] < p) lo = mid + 1;
-    else hi = mid;
+    if (a[mid] >= p) { i = mid; hi = mid - 1; }
+    else lo = mid + 1;
 }
-int i = lo;
 long long ans;
 if (i == n || (i > 0 && p - a[i - 1] <= a[i] - p)) ans = a[i - 1];
 else ans = a[i];
@@ -188,13 +192,12 @@ Condition aise likhi hai ki `i == n` par `a[i]` kabhi nahi padha jaata: `||` `i 
 **Java: wahi.**
 
 ```java
-int lo = 0, hi = n;
-while (lo < hi) {
+int lo = 0, hi = n - 1, i = n;
+while (lo <= hi) {
     int mid = lo + (hi - lo) / 2;
-    if (a[mid] < p) lo = mid + 1;
-    else hi = mid;
+    if (a[mid] >= p) { i = mid; hi = mid - 1; }
+    else lo = mid + 1;
 }
-int i = lo;
 long ans;
 if (i == n || (i > 0 && p - a[i - 1] <= a[i] - p)) ans = a[i - 1];
 else ans = a[i];
@@ -206,8 +209,8 @@ Dono marks ko 64-bit me rakhte hain. Java saare jawab ek `StringBuilder` me jama
 
 Agar search aur 2 ummeedwar saaf hain, to ye hissa chhota hai. Pehle sanity checks:
 
-- Kya search `lo = 0` aur `hi = n` se shuru hota hai, taaki "end ke aage" mumkin ho?
-- Kya `mid = lo + (hi - lo) / 2` hai, aur kya har branch `lo` ya `hi` hilaati hai?
+- Kya search `lo = 0`, `hi = n - 1` aur `i = n` se shuru hota hai, taaki "end ke aage" mumkin ho?
+- Kya loop `while (lo <= hi)` hai, kya `mid = lo + (hi - lo) / 2` hai, aur kya har branch `mid` ko chhodti hai (`hi = mid - 1` ya `lo = mid + 1`)?
 - Kya `a[i]` padhne se pehle `i == n` sambhala gaya?
 - Kya `a[i - 1]` padhne se pehle `i == 0` sambhala gaya?
 - Kya tie `<=` ke saath `a[i - 1]` ko jaata hai?
@@ -224,9 +227,9 @@ Chalo code ko Example 1 par chalaate hain aur har insaan ke liye range ko chhota
 
 [[visual:nearest-stop-dry-run]]
 
-20 ke liye search 15, 60 aur 37 dekhta hai aur index 4 par rukta hai. -26 ke liye wo 15, -12 aur -40 dekhta hai aur index 1 par rukta hai, jahan tie `<=` se tay hota hai. 75 ke liye wo 15 aur 60 dekhta hai aur end ke aage nikal jaata hai, to aakhri stop jawab hai.
+20 ke liye search 0, 37 aur 15 dekhta hai aur `i = 4` par khatam hota hai. -26 ke liye wo 0, -40 aur -12 dekhta hai aur `i = 1` par khatam hota hai, jahan tie `<=` se tay hota hai. 75 ke liye wo 0, 37 aur 60 dekhta hai, 75 par ya baad koi stop nahi milta, aur `i` `n = 6` hi rehta hai, to aakhri stop jawab hai.
 
-**Time complexity:** O(q · log n), aur stops padhne ke liye O(n). Har search `n + 1` jagahon ki range ko aadha karta hai, to `n = 10^5` ke liye lagbhag 17 kadam se zyada nahi. `q = 10^5` logon ke liye ye lagbhag 1.7 · 10^6 kadam hain, jabki brute force ke 10^10.
+**Time complexity:** O(q · log n), aur stops padhne ke liye O(n). Har search `n` stops ki range ko aadha karta hai, to `n = 10^5` ke liye lagbhag 17 kadam se zyada nahi. `q = 10^5` logon ke liye ye lagbhag 1.7 · 10^6 kadam hain, jabki brute force ke 10^10.
 
 **Space complexity:** Stops ke liye O(n). Har search sirf kuch variables use karta hai.
 
@@ -255,7 +258,7 @@ Aam galtiyan:
 - `i == n` par `a[i]` padhna, ya `i == 0` par `a[i - 1]`.
 - Java ka `Arrays.binarySearch` use karna aur uske negative return ko galat padhna.
 - Stop ke mark ki jagah uska index print karna.
-- `hi = mid` ke saath `while (lo <= hi)` wala loop, jo `lo == hi` par hamesha ghoom sakta hai.
+- 2 templates milaana: `hi = mid` ke saath `while (lo <= hi)` wala loop, jo `lo == hi` par hamesha ghoom sakta hai.
 
 Is chapter ke related problems: `best-bid-under-budget` (sirf `p` par ya usse pehle ka stop: floor search), `roll-number-lookup` (kya `p` theek ek stop hai, aur kahan), aur `k-closest-stalls` (1 sabse paas wala stop nahi, balki `k` sabse paas wale, unhi 2 ummeedwaron se bahar ki taraf badhte hue).
 

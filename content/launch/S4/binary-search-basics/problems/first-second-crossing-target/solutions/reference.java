@@ -20,15 +20,15 @@ public class Main {
         StringBuilder out = new StringBuilder();
         for (int k = 0; k < q; k++) {
             long T = in.nextLong();
-            // Find the first t with f(t) >= T.
-            // Invariant: every t < lo falls short of T, every t >= hi reaches T.
-            long lo = 0, hi = Math.min(T, LIMIT);
-            while (lo < hi) {
+            // The course template, "first true" form: the first t in [lo, hi] with f(t) >= T.
+            // hi = min(T, 10^9) surely reaches T, so it is a safe start for the best answer so far.
+            long lo = 0, hi = Math.min(T, LIMIT), ans = hi;
+            while (lo <= hi) {
                 long mid = lo + (hi - lo) / 2;
-                if (reaches(a, b, mid, T)) hi = mid;  // viz: probe
+                if (reaches(a, b, mid, T)) { ans = mid; hi = mid - 1; }  // viz: probe
                 else lo = mid + 1;
             }
-            out.append(lo).append('\n');  // viz: answer
+            out.append(ans).append('\n');  // viz: answer
         }
         System.out.print(out);
     }

@@ -104,36 +104,41 @@ Hamara `brute.py` ye loop nahi hai. Wo Python ka `math.isqrt` use karta hai, jo 
 
 ### Optimal
 
-Hume pehla bahut bada `r` chahiye, yaani pehla `r` jisme `r · r > x`. Phir jawab us `r` me se 1 kam hai. "Monotone sawaal ka pehla `true` dhoondho" theek chapter ka ek template hai:
+Hume **aakhri** fit hone wala `r` chahiye, yaani sabse bada `r` jisme `r · r ≤ x`. "Monotone sawaal ka aakhri `true` dhoondho" chapter ka ek template hai, uske last-true roop me: jab `mid` fit ho, use yaad rakho aur bade ke liye daayein dekho; jab na ho, baayein dekho.
 
 ```
-lo = 0, hi = min(x, 10^9) + 1        // hi is surely too big
-while lo < hi:
+lo = 0, hi = min(x, 10^9), r = 0     // the answer is in [lo, hi]; r = 0 always fits
+while lo <= hi:
     mid = lo + (hi - lo) / 2
-    if mid * mid > x: hi = mid       // mid is too big, the first too-big r is mid or before it
-    else:             lo = mid + 1   // mid fits, so the first too-big r is after mid
-r = lo - 1
+    if mid * mid <= x:               // mid fits
+        r = mid                      // remember it
+        lo = mid + 1                 // a bigger side can only be right of mid
+    else:
+        hi = mid - 1                 // mid is too big, and so is everything right of it
+// now r = the largest side that fits
 ```
 
-**Invariant**: `lo` se neeche ka har `r` fit hota hai (`r · r ≤ x`), aur `hi` se aage ka har `r` bahut bada hai (`r · r > x`). Shuru me 0 se neeche kuch nahi, to pehla hissa khaali aur true hai. Aur `hi = min(x, 10^9) + 1` sach me bahut bada hai: agar `x ≤ 10^9`, to `(x + 1) · (x + 1) > x`; warna `(10^9 + 1)^2 > 10^18 ≥ x`. Jab loop rukta hai, `lo == hi` pehla bahut bada `r` hai, to `lo - 1` aakhri fit hone wala.
+Range `[lo, hi]` **closed** hai, aur har round se pehle **invariant** ye hai: `lo` ke baayein ka har `r` fit hota hai (`r · r ≤ x`), `hi` ke daayein ka har `r` bahut bada hai (`r · r > x`), aur `r` ab tak dekhi sabse badi fit side rakhta hai. Shuru me 0 ke baayein kuch nahi, aur `hi = min(x, 10^9)` ke daayein kuch jawab nahi ho sakta: `x ≥ 1` ke liye `x` se badi side ka square `x` se bada hai, aur `10^9` se badi side ka square `10^18 ≥ x` se bada. Har round `mid` ko khud hata deta hai, to range kam se kam 1 chhoti hoti hai, aur loop `lo = hi + 1` par khatam hota hai. Tab har side ya to fit hone wali pata hai ya bahut badi, aur `r` aakhri fit hone wali hai. `r` 0 se shuru hota hai, jo sahi hai kyunki `0 · 0 ≤ x` hamesha.
 
-`mid · mid` kitna bada ho sakta hai? `mid` hamesha `hi ≤ 10^9 + 1` se neeche hai, to `mid · mid ≤ 10^18`. Ye signed 64-bit integer me aata hai, jiski seema lagbhag `9.2 · 10^18` hai. **Yahi seema overflow-safe compare hai.** Hume kuch chalaak nahi chahiye tha; humne bas aisa `r` aazmaane se mana kiya jo waise bhi jawab nahi ho sakta.
+`mid · mid` kitna bada ho sakta hai? `mid` kabhi `hi ≤ 10^9` se upar nahi, to `mid · mid ≤ 10^18`. Ye signed 64-bit integer me aata hai, jiski seema lagbhag `9.2 · 10^18` hai. **Yahi seema overflow-safe compare hai.** Hume kuch chalaak nahi chahiye tha; humne bas aisa `r` aazmaane se mana kiya jo waise bhi jawab nahi ho sakta.
 
-Chalo Example 1 me `x = 10` ke liye chalaate hain. Range `[0, 11]` hai.
+Chalo Example 1 me `x = 10` ke liye chalaate hain. Range `[0, 10]` hai.
 
-- `mid = 0 + (11 - 0) / 2 = 5`. `25 > 10`, bahut bada: `hi = 5`.
-- `mid = 0 + (5 - 0) / 2 = 2`. `4 ≤ 10`, fit: `lo = 3`.
-- `mid = 3 + (5 - 3) / 2 = 4`. `16 > 10`, bahut bada: `hi = 4`.
-- `mid = 3 + (4 - 3) / 2 = 3`. `9 ≤ 10`, fit: `lo = 4`.
-- `lo == hi == 4`, pehli bahut badi side. Jawab `4 - 1 = 3` hai.
+- `mid = 0 + (10 - 0) / 2 = 5`. `25 > 10`, bahut bada: `hi = 4`.
+- `mid = 0 + (4 - 0) / 2 = 2`. `4 ≤ 10`, fit: `r = 2`, `lo = 3`.
+- `mid = 3 + (4 - 3) / 2 = 3`. `9 ≤ 10`, fit: `r = 3`, `lo = 4`.
+- `mid = 4 + (4 - 4) / 2 = 4`. `16 > 10`, bahut bada: `hi = 3`.
+- `lo = 4 > hi = 3`, range khaali hai. Jawab `r = 3` hai.
 
-`x = 0` ke liye range `[0, 1]` hai. `mid = 0`, `0 ≤ 0` fit, `lo = 1`. Jawab 0 hai.
+`x = 0` ke liye range `[0, 0]` hai. `mid = 0`, `0 ≤ 0` fit, `r = 0`, `lo = 1`. Jawab 0 hai.
 
-`x = 4` ke liye range `[0, 5]` hai. `mid = 2`, `4 ≤ 4` fit, `lo = 3`. `mid = 4`, `16 > 4`, `hi = 4`. `mid = 3`, `9 > 4`, `hi = 3`. Jawab `3 - 1 = 2` hai. "Fit" me `≤` par dhyaan do: perfect square par `mid · mid == x` fit gina jaata hai, to square khud bach jaata hai.
+`x = 4` ke liye range `[0, 4]` hai. `mid = 2`, `4 ≤ 4` fit, `r = 2`, `lo = 3`. `mid = 3`, `9 > 4`, `hi = 2`. Jawab `r = 2` hai. "Fit" me `≤` par dhyaan do: perfect square par `mid · mid == x` fit gina jaata hai, to square khud bach jaata hai.
 
-`x = 10^18` ke liye range `[0, 10^9 + 1]` se shuru hoti hai, lagbhag 2^30 numbers. Ise aadha karte-karte lagbhag 30 kadam lagte hain. Har gali 30 kadam, `4 · 10^4` galiyan: kul lagbhag `1.2 · 10^6` kadam.
+`x = 10^18` ke liye range `[0, 10^9]` se shuru hoti hai, lagbhag 2^30 numbers. Ise aadha karte-karte lagbhag 30 kadam lagte hain. Har gali 30 kadam, `4 · 10^4` galiyan: kul lagbhag `1.2 · 10^6` kadam.
 
-**Ye sahi kyun hai?** Sawaal "kya `r · r > x`?" `⌊√x⌋` tak har `r` ke liye false hai aur uske baad har `r` ke liye true. Template har kadam par invariant rakhta hai, har kadam range chhoti karta hai, aur `lo` ko pehle true par khatam karta hai. 1 ghataane se `⌊√x⌋` milta hai.
+**Ye sahi kyun hai?** Sawaal "kya `r · r > x`?" `⌊√x⌋` tak har `r` ke liye false hai aur uske baad har `r` ke liye true. Template har kadam par invariant rakhta hai, har kadam range chhoti karta hai, aur `r` ko aakhri fit hone wali side par chhodta hai, jo `⌊√x⌋` hai.
+
+> **Note:** Kahin aur tumhe half-open roop mil sakta hai: `hi = min(x, 10^9) + 1`, `while (lo < hi)` aur `hi = mid` se pehli bahut badi side dhoondho, phir `lo - 1` print karo. Jawab wahi aata hai. Ye course 1 template rakhta hai, yaad rakhe jawab wala closed roop, taaki `lo <= hi`, `mid - 1` aur `mid + 1` problem-dar-problem na badlein.
 
 Ab lalchaane wale galat raaste.
 
@@ -141,20 +146,19 @@ Pehla, aur is problem ke hone ki wajah, `double` par `sqrt` hai. `(long long)sqr
 
 > **Note:** Kuch programmers `sqrt` ko ek correction loop se theek karte hain: `r = sqrt(x)` lo, phir `while r * r > x: r--` aur `while (r + 1) * (r + 1) <= x: r++`. Ye chalta hai, aur jaanne laayak trick hai. Par binary search apne aap exact hai, aur yahi idea tum cube roots aur doosre monotone formulas ke liye dobara use karoge, jahan koi library function nahi hota.
 
-Doosra galat raasta range hai. `hi = x + 1` maths me sahi seema hai, kyunki jawab kabhi `x` se upar nahi hota. Par tab pehla `mid` lagbhag `5 · 10^17` hai, aur `mid * mid` lagbhag `2.5 · 10^35`. Java me `long` chupchaap ghoom jaata hai, product koi be-mel number ban jaata hai, shayad negative, aur search galat taraf chalta hai. C++ me signed overflow undefined behaviour hai, jo aur bura hai. Ilaaj seema `min(x, 10^9) + 1` hai, ya aisa compare jo kabhi multiply na kare, jaise `mid > x / mid` (`mid ≥ 1` ke liye).
+Doosra galat raasta range hai. `hi = x` maths me sahi seema hai, kyunki jawab kabhi `x` se upar nahi hota. Par tab pehla `mid` lagbhag `5 · 10^17` hai, aur `mid * mid` lagbhag `2.5 · 10^35`. Java me `long` chupchaap ghoom jaata hai, product koi be-mel number ban jaata hai, shayad negative, aur search galat taraf chalta hai. C++ me signed overflow undefined behaviour hai, jo aur bura hai. Ilaaj seema `min(x, 10^9)` hai, ya aisa compare jo kabhi multiply na kare, jaise `mid > x / mid` (`mid ≥ 1` ke liye).
 
 Teesra galat taraf round karna hai: pehla `r` jisme `r · r ≥ x` dhoondhna aur use print karna. 4 par ye 2 print karta hai, 25 par 5, aur sahi lagta hai. 10 par ye 4 print karta hai, aur 4 by 4 square ko 16 diye chahiye, jo gali ke paas nahi. Ye square root ki ceiling hai, floor nahi. Har baar ek non-square check karo.
 
 **C++: search, `long long` me.**
 
 ```cpp
-long long lo = 0, hi = std::min(x, LIMIT) + 1;
-while (lo < hi) {
+long long lo = 0, hi = std::min(x, LIMIT), r = 0;
+while (lo <= hi) {
     long long mid = lo + (hi - lo) / 2;
-    if (mid * mid > x) hi = mid;
-    else lo = mid + 1;
+    if (mid * mid <= x) { r = mid; lo = mid + 1; }
+    else hi = mid - 1;
 }
-long long r = lo - 1;
 ```
 
 `LIMIT` `1000000000LL` hai. Hum `std::min` dono taraf `long long` ke saath likhte hain, kyunki `int` literal ke saath `min(x, 1000000000)` C++ me compile nahi hota.
@@ -162,13 +166,12 @@ long long r = lo - 1;
 **Java: wahi `long` ke saath.**
 
 ```java
-long lo = 0, hi = Math.min(x, LIMIT) + 1;
-while (lo < hi) {
+long lo = 0, hi = Math.min(x, LIMIT), r = 0;
+while (lo <= hi) {
     long mid = lo + (hi - lo) / 2;
-    if (mid * mid > x) hi = mid;
-    else lo = mid + 1;
+    if (mid * mid <= x) { r = mid; lo = mid + 1; }
+    else hi = mid - 1;
 }
-long r = lo - 1;
 ```
 
 Yahan `LIMIT` `1000000000L` hai. `x` ko `in.nextLong()` se padho; `nextInt()` `2^31 - 1` se upar ki kisi bhi value par exception deta hai.
@@ -178,10 +181,11 @@ Yahan `LIMIT` `1000000000L` hai. `x` ko `in.nextLong()` se padho; `nextInt()` `2
 Agar search saaf hai, to ye hissa chhota hai. Pehle sanity checks:
 
 - Kya `x` 64-bit type me padha gaya?
-- Kya `hi` `min(x, 10^9) + 1` se shuru hota hai, kabhi `x + 1` se nahi?
+- Kya `hi` `min(x, 10^9)` se shuru hota hai, kabhi `x` se nahi?
 - Kya `mid` 64-bit hai, taaki `mid * mid` 64 bits me nikle?
-- Kya "fit" `≤` use karta hai (to `mid * mid > x` ka matlab bahut bada), taaki perfect squares ka root bache?
-- Kya hum `lo - 1` print karte hain, `lo` nahi?
+- Kya "fit" `≤` use karta hai (`mid * mid <= x`), taaki perfect squares ka root bache?
+- Kya loop `while (lo <= hi)` hai, `r = mid` yaad rakhne ke baad `lo = mid + 1`, warna `hi = mid - 1`?
+- Kya hum yaad rakha `r` print karte hain, `lo` nahi?
 - Kya `x = 0` se 0 milta hai?
 - Kahin bhi `sqrt`, `pow` ya `double` nahi?
 
@@ -195,9 +199,9 @@ Chalo code ko Example 1 par chalaate hain aur har range ko chhota hote dekhte ha
 
 [[visual:diya-square-dry-run]]
 
-10 ke liye search 5, 2, 4 aur 3 aazmata hai aur 4 par khatam hota hai, to side 3 hai aur 1 diya gate ko jaata hai. 0 ke liye wo sirf 0 aazmata hai. 4 ke liye wo 2, 4 aur 3 aazmata hai aur 3 par khatam hota hai, to side 2 hai aur koi diya nahi bachta.
+10 ke liye search 5, 2, 3 aur 4 aazmata hai; aakhri fit hone wali side 3 thi, to 1 diya gate ko jaata hai. 0 ke liye wo sirf 0 aazmata hai. 4 ke liye wo 2 aur 3 aazmata hai; aakhri fit hone wali side 2 thi, aur koi diya nahi bachta.
 
-**Time complexity:** O(q · log M), jahan `M = min(x, 10^9) + 1`, to har gali zyada se zyada lagbhag 30 kadam. `4 · 10^4` galiyon ke liye ye lagbhag `1.2 · 10^6` kadam hain, jabki upar ginne me `4 · 10^13` tak.
+**Time complexity:** O(q · log M), jahan `M = min(x, 10^9)`, to har gali zyada se zyada lagbhag 30 kadam. `4 · 10^4` galiyon ke liye ye lagbhag `1.2 · 10^6` kadam hain, jabki upar ginne me `4 · 10^13` tak.
 
 **Space complexity:** Output ke alawa O(1). Har gali kuch variables use karti hai.
 
@@ -206,14 +210,14 @@ Dilchasp observations:
 - **Binary search ko array nahi chahiye.** Use aisa sawaal chahiye jo number badhne par pehle false, phir true ho. Yahan number side `r` hai.
 - **Range sahi hone ka hissa hai.** Tight `hi` search ko chhota karta hai aur `mid * mid` ko 64 bits ke andar rakhta hai.
 - **`double` me lagbhag 15 se 16 exact digits hain.** `10^18` me 19 hain. Us size par jo bhi exact chahiye wo integers me rehna chahiye.
-- **Floor, ceiling nahi.** "Pehla bahut bada, minus 1" floor deta hai; "pehla kaafi bada" ceiling deta hai. Condition likhne se pehle bolo kaunsa chahiye.
+- **Floor, ceiling nahi.** "Aakhri fit hone wali side" floor deti hai; "pehli kaafi badi side" ceiling deti hai. Condition likhne se pehle bolo kaunsa chahiye.
 - **Perfect squares aur unke padosi hi test cases hain.** `r · r - 1`, `r · r`, `r · r + 1`.
 
 Humne kaise test kiya:
 
 - Python ke exact `math.isqrt` ne har chhota test check kiya.
 - Bade `r` (`10^8` aur `10^9` ke beech) ke saath `x = r · r - 1` wale tests `double` par `sqrt` se 1 zyada print karwaate hain.
-- `10^18` ke paas ki values wale tests `hi = x + 1` me `mid * mid` overflow karwaate hain.
+- `10^18` ke paas ki values wale tests `hi = x` me `mid * mid` overflow karwaate hain.
 - Perfect squares aur unke padosiyon wale tests `≤` banaam `<` aur floor banaam ceiling check karte hain.
 - `x = 0`, `x = 1` aur sabse bada `x = 10^18` dono sire check karte hain.
 - `x = 2^31 - 1` aur `2^32` check karte hain ki `x` 32-bit `int` me nahi padha gaya.
@@ -223,7 +227,7 @@ Aam galtiyan:
 - Lagbhag `9 · 10^15` se upar ki values ke liye `double` par `sqrt` use karna.
 - `hi = x` ya `hi = x + 1` se shuru karna aur `mid * mid` overflow karna.
 - `x` ko `nextInt()` se ya `int` me padhna.
-- Usse pehle wale ki jagah pehla bahut bada `r` print karna.
+- Loop ke baad yaad rakhe `r` ki jagah `lo` print karna; `lo` usse 1 aage, pehli bahut badi side par khatam hota hai.
 - `>=` use karna aur ceiling square root paana.
 - `mid = (lo + hi) / 2` likhna, jo yahan theek hai par tab overflow karta hai jab `lo` aur `hi` khud type ki chhat ke paas hon; template wala roop `lo + (hi - lo) / 2` kabhi nahi karta.
 
@@ -237,6 +241,6 @@ Interview follow-ups:
 - **Agar `x` `10^36` tak ho sake?** 128-bit integers (C++ me `__int128`, Java me `BigInteger`) ya Python use karo. Search wahi hai, lagbhag 60 kadam.
 - **Kya 30 kadam se tez kuch hai?** Integers par Newton's method kuch hi kadam me pahunch jaata hai. `math.isqrt` andar wahi use karta hai. Is problem ke liye har gali 30 kadam pehle se limit se bahut neeche hai.
 
-**Revision card:** `[0, min(x, 10^9) + 1]` me pehla `r` jisme `r · r > x`, `r - 1` print karo; `mid = lo + (hi - lo) / 2`; 64-bit, `double` nahi; har `x` lagbhag 30 kadam.
+**Revision card:** `[0, min(x, 10^9)]` me aakhri `r` jisme `r · r ≤ x` (fit: `r = mid`, `lo = mid + 1`; warna `hi = mid - 1`); `mid = lo + (hi - lo) / 2`; 64-bit, `double` nahi; har `x` lagbhag 30 kadam.
 
 **Jab jawab exact integer ho, to use integers se dhoondho: ek monotone sawaal, ek tight range, aur aisa compare jo overflow na kar sake, kisi bhi floating-point shortcut se behtar hai.**

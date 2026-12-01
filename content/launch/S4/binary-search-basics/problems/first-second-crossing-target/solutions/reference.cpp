@@ -22,15 +22,15 @@ int main() {
     for (int k = 0; k < q; k++) {
         long long T;
         cin >> T;
-        // Find the first t with f(t) >= T.
-        // Invariant: every t < lo falls short of T, every t >= hi reaches T.
-        long long lo = 0, hi = std::min(T, LIMIT);
-        while (lo < hi) {
+        // The course template, "first true" form: the first t in [lo, hi] with f(t) >= T.
+        // hi = min(T, 10^9) surely reaches T, so it is a safe start for the best answer so far.
+        long long lo = 0, hi = std::min(T, LIMIT), ans = hi;
+        while (lo <= hi) {
             long long mid = lo + (hi - lo) / 2;
-            if (reaches(a, b, mid, T)) hi = mid;  // viz: probe
+            if (reaches(a, b, mid, T)) { ans = mid; hi = mid - 1; }  // viz: probe
             else lo = mid + 1;
         }
-        out += to_string(lo);  // viz: answer
+        out += to_string(ans);  // viz: answer
         out += '\n';
     }
     cout << out;

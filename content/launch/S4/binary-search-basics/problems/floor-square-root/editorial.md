@@ -104,36 +104,41 @@ Our `brute.py` is not this loop. It uses Python's `math.isqrt`, which computes t
 
 ### Optimal
 
-We want the first `r` that is too big, that is, the first `r` with `r · r > x`. Then the answer is that `r` minus 1. "Find the first `true` of a monotone question" is exactly the chapter's one template:
+We want the **last** `r` that fits, that is, the largest `r` with `r · r ≤ x`. "Find the last `true` of a monotone question" is the chapter's one template in its last-true form: when `mid` fits, remember it and look right for a bigger one; when it does not, look left.
 
 ```
-lo = 0, hi = min(x, 10^9) + 1        // hi is surely too big
-while lo < hi:
+lo = 0, hi = min(x, 10^9), r = 0     // the answer is in [lo, hi]; r = 0 always fits
+while lo <= hi:
     mid = lo + (hi - lo) / 2
-    if mid * mid > x: hi = mid       // mid is too big, the first too-big r is mid or before it
-    else:             lo = mid + 1   // mid fits, so the first too-big r is after mid
-r = lo - 1
+    if mid * mid <= x:               // mid fits
+        r = mid                      // remember it
+        lo = mid + 1                 // a bigger side can only be right of mid
+    else:
+        hi = mid - 1                 // mid is too big, and so is everything right of it
+// now r = the largest side that fits
 ```
 
-The **invariant**: every `r` below `lo` fits (`r · r ≤ x`), and every `r` from `hi` on is too big (`r · r > x`). At the start nothing below 0 exists, so the first half is empty and true. And `hi = min(x, 10^9) + 1` really is too big: if `x ≤ 10^9`, then `(x + 1) · (x + 1) > x`; otherwise `(10^9 + 1)^2 > 10^18 ≥ x`. When the loop stops, `lo == hi` is the first too-big `r`, so `lo - 1` is the last one that fits.
+The range `[lo, hi]` is **closed**, and the **invariant** before every round is: every `r` left of `lo` fits (`r · r ≤ x`), every `r` right of `hi` is too big (`r · r > x`), and `r` holds the largest fitting side seen so far. At the start nothing is left of 0, and nothing right of `hi = min(x, 10^9)` can be the answer: for `x ≥ 1` a side above `x` has a square above `x`, and a side above `10^9` has a square above `10^18 ≥ x`. Each round drops `mid` itself, so the range shrinks by at least 1, and the loop ends when `lo = hi + 1`. Then every side is either known to fit or known to be too big, and `r` is the last that fits. `r` starts at 0, which is right because `0 · 0 ≤ x` always.
 
-How big can `mid · mid` get? `mid` is always below `hi ≤ 10^9 + 1`, so `mid · mid ≤ 10^18`. That fits in a signed 64-bit integer, whose limit is about `9.2 · 10^18`. **This bound is the overflow-safe compare.** We did not need anything clever; we only refused to try an `r` that could not be the answer anyway.
+How big can `mid · mid` get? `mid` is never above `hi ≤ 10^9`, so `mid · mid ≤ 10^18`. That fits in a signed 64-bit integer, whose limit is about `9.2 · 10^18`. **This bound is the overflow-safe compare.** We did not need anything clever; we only refused to try an `r` that could not be the answer anyway.
 
-Let's walk Example 1 for `x = 10`. The range is `[0, 11]`.
+Let's walk Example 1 for `x = 10`. The range is `[0, 10]`.
 
-- `mid = 0 + (11 - 0) / 2 = 5`. `25 > 10`, too big: `hi = 5`.
-- `mid = 0 + (5 - 0) / 2 = 2`. `4 ≤ 10`, fits: `lo = 3`.
-- `mid = 3 + (5 - 3) / 2 = 4`. `16 > 10`, too big: `hi = 4`.
-- `mid = 3 + (4 - 3) / 2 = 3`. `9 ≤ 10`, fits: `lo = 4`.
-- `lo == hi == 4`, the first too-big side. The answer is `4 - 1 = 3`.
+- `mid = 0 + (10 - 0) / 2 = 5`. `25 > 10`, too big: `hi = 4`.
+- `mid = 0 + (4 - 0) / 2 = 2`. `4 ≤ 10`, fits: `r = 2`, `lo = 3`.
+- `mid = 3 + (4 - 3) / 2 = 3`. `9 ≤ 10`, fits: `r = 3`, `lo = 4`.
+- `mid = 4 + (4 - 4) / 2 = 4`. `16 > 10`, too big: `hi = 3`.
+- `lo = 4 > hi = 3`, the range is empty. The answer is `r = 3`.
 
-For `x = 0`, the range is `[0, 1]`. `mid = 0`, `0 ≤ 0` fits, `lo = 1`. The answer is 0.
+For `x = 0`, the range is `[0, 0]`. `mid = 0`, `0 ≤ 0` fits, `r = 0`, `lo = 1`. The answer is 0.
 
-For `x = 4`, the range is `[0, 5]`. `mid = 2`, `4 ≤ 4` fits, `lo = 3`. `mid = 4`, `16 > 4`, `hi = 4`. `mid = 3`, `9 > 4`, `hi = 3`. The answer is `3 - 1 = 2`. Note the `≤` in "fits": on a perfect square, `mid · mid == x` counts as fitting, so the square itself is kept.
+For `x = 4`, the range is `[0, 4]`. `mid = 2`, `4 ≤ 4` fits, `r = 2`, `lo = 3`. `mid = 3`, `9 > 4`, `hi = 2`. The answer is `r = 2`. Note the `≤` in "fits": on a perfect square, `mid · mid == x` counts as fitting, so the square itself is kept.
 
-For `x = 10^18`, the range starts as `[0, 10^9 + 1]`, about 2^30 numbers. Halving it takes about 30 steps. 30 steps per lane, `4 · 10^4` lanes: about `1.2 · 10^6` steps in total.
+For `x = 10^18`, the range starts as `[0, 10^9]`, about 2^30 numbers. Halving it takes about 30 steps. 30 steps per lane, `4 · 10^4` lanes: about `1.2 · 10^6` steps in total.
 
-**Why is it correct?** The question "is `r · r > x`?" is false for every `r` up to `⌊√x⌋` and true for every `r` after it. The template keeps the invariant at every step, shrinks the range every step, and ends with `lo` at the first true. Subtracting 1 gives `⌊√x⌋`.
+**Why is it correct?** The question "is `r · r > x`?" is false for every `r` up to `⌊√x⌋` and true for every `r` after it. The template keeps the invariant at every step, shrinks the range every step, and ends with `r` at the last side that fits, which is `⌊√x⌋`.
+
+> **Note:** Elsewhere you may meet a half-open form: search the first too-big side with `hi = min(x, 10^9) + 1`, `while (lo < hi)` and `hi = mid`, then print `lo - 1`. It gives the same answer. This course keeps 1 template, the closed one with a remembered answer, so that `lo <= hi`, `mid - 1` and `mid + 1` never change from problem to problem.
 
 Now the tempting wrong turns.
 
@@ -141,20 +146,19 @@ The first, and the reason this problem exists, is `sqrt` on a `double`. `(long l
 
 > **Note:** Some programmers fix `sqrt` with a correction loop: take `r = sqrt(x)`, then `while r * r > x: r--` and `while (r + 1) * (r + 1) <= x: r++`. That works, and it is a fine trick to know. But the binary search is exact by itself, and it is the same idea you will reuse for cube roots and other monotone formulas, where there is no library function.
 
-The second wrong turn is the range. `hi = x + 1` is a correct bound in maths, since the answer is never above `x`. But the first `mid` is then about `5 · 10^17`, and `mid * mid` is about `2.5 · 10^35`. In Java a `long` silently wraps around, the product becomes some unrelated number, maybe negative, and the search walks the wrong way. In C++ signed overflow is undefined behaviour, which is worse. The fix is the bound `min(x, 10^9) + 1`, or a compare that never multiplies, like `mid > x / mid` (for `mid ≥ 1`).
+The second wrong turn is the range. `hi = x` is a correct bound in maths, since the answer is never above `x`. But the first `mid` is then about `5 · 10^17`, and `mid * mid` is about `2.5 · 10^35`. In Java a `long` silently wraps around, the product becomes some unrelated number, maybe negative, and the search walks the wrong way. In C++ signed overflow is undefined behaviour, which is worse. The fix is the bound `min(x, 10^9)`, or a compare that never multiplies, like `mid > x / mid` (for `mid ≥ 1`).
 
 The third is rounding the wrong way: searching for the first `r` with `r · r ≥ x` and printing it. On 4 it prints 2, on 25 it prints 5, and it looks right. On 10 it prints 4, and a 4 by 4 square needs 16 diyas, which the lane does not have. That is the ceiling of the square root, not the floor. Check a non-square every time.
 
 **C++: the search, in `long long`.**
 
 ```cpp
-long long lo = 0, hi = std::min(x, LIMIT) + 1;
-while (lo < hi) {
+long long lo = 0, hi = std::min(x, LIMIT), r = 0;
+while (lo <= hi) {
     long long mid = lo + (hi - lo) / 2;
-    if (mid * mid > x) hi = mid;
-    else lo = mid + 1;
+    if (mid * mid <= x) { r = mid; lo = mid + 1; }
+    else hi = mid - 1;
 }
-long long r = lo - 1;
 ```
 
 `LIMIT` is `1000000000LL`. We write `std::min` with both sides `long long`, because `min(x, 1000000000)` with an `int` literal does not compile in C++.
@@ -162,13 +166,12 @@ long long r = lo - 1;
 **Java: the same with `long`.**
 
 ```java
-long lo = 0, hi = Math.min(x, LIMIT) + 1;
-while (lo < hi) {
+long lo = 0, hi = Math.min(x, LIMIT), r = 0;
+while (lo <= hi) {
     long mid = lo + (hi - lo) / 2;
-    if (mid * mid > x) hi = mid;
-    else lo = mid + 1;
+    if (mid * mid <= x) { r = mid; lo = mid + 1; }
+    else hi = mid - 1;
 }
-long r = lo - 1;
 ```
 
 Here `LIMIT` is `1000000000L`. Read `x` with `in.nextLong()`; `nextInt()` would throw on anything above `2^31 - 1`.
@@ -178,10 +181,11 @@ Here `LIMIT` is `1000000000L`. Read `x` with `in.nextLong()`; `nextInt()` would 
 If the search is clear, this part is short. Sanity checks first:
 
 - Is `x` read into a 64-bit type?
-- Does `hi` start at `min(x, 10^9) + 1`, never at `x + 1`?
+- Does `hi` start at `min(x, 10^9)`, never at `x`?
 - Is `mid` 64-bit, so `mid * mid` is computed in 64 bits?
-- Does "fits" use `≤` (so `mid * mid > x` means too big), so that perfect squares keep their root?
-- Do we print `lo - 1`, not `lo`?
+- Does "fits" use `≤` (`mid * mid <= x`), so that perfect squares keep their root?
+- Is the loop `while (lo <= hi)`, with `lo = mid + 1` after remembering `r = mid`, and `hi = mid - 1` otherwise?
+- Do we print the remembered `r`, not `lo`?
 - Does `x = 0` give 0?
 - No `sqrt`, no `pow`, no `double` anywhere?
 
@@ -195,9 +199,9 @@ Let's run the code on Example 1 and watch each range shrink.
 
 [[visual:diya-square-dry-run]]
 
-For 10 the search tries 5, 2, 4 and 3 and ends at 4, so the side is 3 and 1 diya goes to the gate. For 0 it tries only 0. For 4 it tries 2, 4 and 3 and ends at 3, so the side is 2 and no diya is left over.
+For 10 the search tries 5, 2, 3 and 4; the last side that fit was 3, so 1 diya goes to the gate. For 0 it tries only 0. For 4 it tries 2 and 3; the last side that fit was 2, and no diya is left over.
 
-**Time complexity:** O(q · log M), where `M = min(x, 10^9) + 1`, so at most about 30 steps per lane. For `4 · 10^4` lanes that is about `1.2 · 10^6` steps, against up to `4 · 10^13` for counting up.
+**Time complexity:** O(q · log M), where `M = min(x, 10^9)`, so at most about 30 steps per lane. For `4 · 10^4` lanes that is about `1.2 · 10^6` steps, against up to `4 · 10^13` for counting up.
 
 **Space complexity:** O(1) besides the output. Each lane uses a few variables.
 
@@ -206,14 +210,14 @@ Interesting observations:
 - **Binary search does not need an array.** It needs a question that is false, then true, as a number grows. Here the number is the side `r`.
 - **The range is part of correctness.** A tight `hi` makes the search shorter and keeps `mid * mid` inside 64 bits.
 - **`double` has about 15 to 16 exact digits.** `10^18` has 19. Anything that must be exact at that size must stay in integers.
-- **Floor, not ceiling.** "First too big, minus 1" gives the floor; "first big enough" gives the ceiling. Say which one you want before you write the condition.
+- **Floor, not ceiling.** "Last side that fits" gives the floor; "first side big enough" gives the ceiling. Say which one you want before you write the condition.
 - **Perfect squares and their neighbours are the test cases.** `r · r - 1`, `r · r`, `r · r + 1`.
 
 How we tested it:
 
 - Python's exact `math.isqrt` checked every small test.
 - Tests with `x = r · r - 1` for big `r` (between `10^8` and `10^9`) make `sqrt` on a `double` print 1 too much.
-- Tests with values near `10^18` make `hi = x + 1` overflow `mid * mid`.
+- Tests with values near `10^18` make `hi = x` overflow `mid * mid`.
 - Tests with perfect squares and their neighbours check `≤` against `<` and floor against ceiling.
 - `x = 0`, `x = 1` and the largest `x = 10^18` check both ends.
 - `x = 2^31 - 1` and `2^32` check that `x` is not read into a 32-bit `int`.
@@ -223,7 +227,7 @@ Common mistakes:
 - Using `sqrt` on a `double` for values above about `9 · 10^15`.
 - Starting with `hi = x` or `hi = x + 1` and overflowing `mid * mid`.
 - Reading `x` with `nextInt()` or into an `int`.
-- Printing the first too-big `r` instead of the one before it.
+- Printing `lo` after the loop instead of the remembered `r`; `lo` ends 1 past it, at the first too-big side.
 - Using `>=` and getting the ceiling square root.
 - Writing `mid = (lo + hi) / 2`, which is fine here but overflows when `lo` and `hi` themselves are near the top of the type; the template form `lo + (hi - lo) / 2` never does.
 
@@ -237,6 +241,6 @@ Interview follow-ups:
 - **What if `x` can be up to `10^36`?** Use 128-bit integers (`__int128` in C++, `BigInteger` in Java), or Python. The search is the same, about 60 steps.
 - **Is there something faster than 30 steps?** Newton's method on integers converges in a handful of steps. It is what `math.isqrt` uses inside. For this problem 30 steps per lane is already far below the limit.
 
-**Revision card:** first `r` with `r · r > x` in `[0, min(x, 10^9) + 1]`, print `r - 1`; `mid = lo + (hi - lo) / 2`; 64-bit, no `double`; about 30 steps per `x`.
+**Revision card:** last `r` with `r · r ≤ x` in `[0, min(x, 10^9)]` (fits: `r = mid`, `lo = mid + 1`; else `hi = mid - 1`); `mid = lo + (hi - lo) / 2`; 64-bit, no `double`; about 30 steps per `x`.
 
 **When the answer is an exact integer, search for it with integers: a monotone question, a tight range, and a compare that cannot overflow beat any floating-point shortcut.**

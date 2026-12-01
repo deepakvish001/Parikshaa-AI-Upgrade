@@ -8,11 +8,13 @@ out = []
 for k in range(3, 3 + q):
     T = int(data[k])
     lo, hi = 0, min(T, 10**9)
-    while lo < hi:
+    ans = hi
+    while lo <= hi:
         mid = lo + (hi - lo) // 2
         if a * mid * mid + b * mid > T:
-            hi = mid
+            ans = mid
+            hi = mid - 1
         else:
             lo = mid + 1
-    out.append(lo)
+    out.append(ans)
 sys.stdout.write("\n".join(map(str, out)) + "\n")

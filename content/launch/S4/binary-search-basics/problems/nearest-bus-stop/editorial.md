@@ -112,18 +112,23 @@ How slow is it? It does `n` steps for each of the `q` people, so `n · q` steps.
 
 We need, for every person, the first stop at or after `p`. On a sorted array, ask of every index: **"is `a[index] ≥ p`?"** The answers are `false` for a block of indices on the left and `true` for all the rest, because the marks only grow. The answer is the first `true`. That is exactly what binary search finds by halving.
 
-We use the chapter's one template. It keeps a range `[lo, hi]` that surely contains the answer, with this **invariant**: every index before `lo` has `a[index] < p`, and every index from `hi` on has `a[index] ≥ p`. At the start, `lo = 0` and `hi = n`: nothing is known yet, and `n` stands for "past the end".
+We use the chapter's one template in its "first true" form, the `lowerBound` of the lesson. The range `[lo, hi]` is **closed**: both ends are still to check. `i` remembers the best answer found so far. The **invariant**, true before every round: every index left of `lo` has `a[index] < p`, every index right of `hi` has `a[index] ≥ p`, and `i` is the first of those right ones (or `n` while there are none). At the start `lo = 0`, `hi = n - 1` and `i = n`: nothing is checked yet, and `n` stands for "past the end".
 
 ```
-lo = 0, hi = n
-while lo < hi:
+lo = 0, hi = n - 1, i = n           // i = n means "no stop at or after p" so far
+while lo <= hi:
     mid = lo + (hi - lo) / 2
-    if a[mid] < p: lo = mid + 1     // mid and everything left of it is < p
-    else:          hi = mid         // mid is >= p, the answer is mid or left of it
-i = lo                              // the first index with a[i] >= p, or n
+    if a[mid] >= p:                 // mid is a candidate
+        i = mid                     // remember it
+        hi = mid - 1                // a smaller candidate can only be left of mid
+    else:
+        lo = mid + 1                // mid and everything left of it is < p
+// now i = the first index with a[i] >= p, or n
 ```
 
-Each turn halves the range, and the loop stops when `lo == hi`. Both branches move a bound strictly (`lo` grows past `mid`, `hi` drops to `mid`, which is less than the old `hi`), so the loop cannot spin forever. And `mid = lo + (hi - lo) / 2` never adds 2 big numbers, so it cannot overflow.
+Each round drops `mid` itself (`hi = mid - 1` or `lo = mid + 1`), so the range gets at least 1 shorter, and the loop ends when `lo = hi + 1`, an empty range. Then every index is either left of `lo` (`< p`) or right of `hi` (`≥ p`), and `i` is the first of the right ones. And `mid = lo + (hi - lo) / 2` never adds 2 big numbers, so it cannot overflow.
+
+> **Note:** Elsewhere you may meet a half-open form of the same search: `hi = n`, `while (lo < hi)`, `hi = mid`, and the answer is `lo`. It finds the same index. This course keeps 1 template, the closed one, so that `lo <= hi`, `mid - 1` and `mid + 1` never have to be thought out again.
 
 Then the 2 candidates:
 
@@ -137,26 +142,26 @@ Let's walk Example 1 with this. The stops are at indices 0 to 5: `-40 -12 0 15 3
 
 Person at 20:
 
-- `lo = 0, hi = 6`, `mid = 3`, `a[3] = 15 < 20`, so `lo = 4`.
-- `lo = 4, hi = 6`, `mid = 5`, `a[5] = 60 ≥ 20`, so `hi = 5`.
-- `lo = 4, hi = 5`, `mid = 4`, `a[4] = 37 ≥ 20`, so `hi = 4`.
-- `lo == hi == 4`. The first stop at or after 20 is `a[4] = 37`. Left gap `20 - 15 = 5`, right gap `37 - 20 = 17`. `5 <= 17`, so print 15.
+- `lo = 0, hi = 5`, `mid = 2`, `a[2] = 0 < 20`, so `lo = 3`.
+- `lo = 3, hi = 5`, `mid = 4`, `a[4] = 37 ≥ 20`: a candidate, so `i = 4` and `hi = 3`.
+- `lo = 3, hi = 3`, `mid = 3`, `a[3] = 15 < 20`, so `lo = 4`.
+- `lo = 4 > hi = 3`, the range is empty, and `i = 4`. The first stop at or after 20 is `a[4] = 37`. Left gap `20 - 15 = 5`, right gap `37 - 20 = 17`. `5 <= 17`, so print 15.
 
 Person at -26:
 
-- `mid = 3`, `a[3] = 15 ≥ -26`, so `hi = 3`.
-- `mid = 1`, `a[1] = -12 ≥ -26`, so `hi = 1`.
+- `mid = 2`, `a[2] = 0 ≥ -26`: `i = 2`, `hi = 1`.
 - `mid = 0`, `a[0] = -40 < -26`, so `lo = 1`.
+- `mid = 1`, `a[1] = -12 ≥ -26`: `i = 1`, `hi = 0`. The range is empty.
 - `i = 1`. Left gap `-26 - (-40) = 14`, right gap `-12 - (-26) = 14`. `14 <= 14`, a tie, so print the left stop, -40.
 
 Person at 75:
 
-- `mid = 3`, `15 < 75`, so `lo = 4`. `mid = 5`, `60 < 75`, so `lo = 6`.
-- `i = 6 = n`. No stop is at or after 75, so print `a[5] = 60`.
+- `mid = 2`, `0 < 75`, so `lo = 3`. `mid = 4`, `37 < 75`, so `lo = 5`. `mid = 5`, `60 < 75`, so `lo = 6`.
+- The range is empty and `i` is still `6 = n`. No stop is at or after 75, so print `a[5] = 60`.
 
-The output is `15 -40 60`, as expected. Each person took 2 or 3 looks instead of 6. With `n = 10^5`, it takes at most 17 looks instead of 10^5.
+The output is `15 -40 60`, as expected. Each person took 3 looks instead of 6. With `n = 10^5`, it takes at most 17 looks instead of 10^5.
 
-**Why is it correct?** The search returns the first `i` with `a[i] ≥ p` because of the invariant: when the loop ends, everything before `i` is `< p` and everything from `i` on is `≥ p`. Any stop left of `a[i - 1]` is farther than `a[i - 1]`, since the marks increase and all of them are below `p`. Any stop right of `a[i]` is farther than `a[i]` for the same reason. So the nearest stop is `a[i - 1]` or `a[i]`, and comparing their gaps with `<=` picks the right one, the smaller mark on a tie.
+**Why is it correct?** The search returns the first `i` with `a[i] ≥ p` because of the invariant: when the range is empty, everything left of `lo` is `< p`, everything from `lo` on is `≥ p`, and `i` is the first of those (or `n`). Any stop left of `a[i - 1]` is farther than `a[i - 1]`, since the marks increase and all of them are below `p`. Any stop right of `a[i]` is farther than `a[i]` for the same reason. So the nearest stop is `a[i - 1]` or `a[i]`, and comparing their gaps with `<=` picks the right one, the smaller mark on a tie.
 
 Now the tempting wrong turns.
 
@@ -171,13 +176,12 @@ The third is Java's `Arrays.binarySearch`. When the value is missing it returns 
 **C++: our own lower bound, then 2 candidates.**
 
 ```cpp
-int lo = 0, hi = n;
-while (lo < hi) {
+int lo = 0, hi = n - 1, i = n;
+while (lo <= hi) {
     int mid = lo + (hi - lo) / 2;
-    if (a[mid] < p) lo = mid + 1;
-    else hi = mid;
+    if (a[mid] >= p) { i = mid; hi = mid - 1; }
+    else lo = mid + 1;
 }
-int i = lo;
 long long ans;
 if (i == n || (i > 0 && p - a[i - 1] <= a[i] - p)) ans = a[i - 1];
 else ans = a[i];
@@ -188,13 +192,12 @@ The condition is written so that `a[i]` is never read when `i == n`: the `||` st
 **Java: the same.**
 
 ```java
-int lo = 0, hi = n;
-while (lo < hi) {
+int lo = 0, hi = n - 1, i = n;
+while (lo <= hi) {
     int mid = lo + (hi - lo) / 2;
-    if (a[mid] < p) lo = mid + 1;
-    else hi = mid;
+    if (a[mid] >= p) { i = mid; hi = mid - 1; }
+    else lo = mid + 1;
 }
-int i = lo;
 long ans;
 if (i == n || (i > 0 && p - a[i - 1] <= a[i] - p)) ans = a[i - 1];
 else ans = a[i];
@@ -206,8 +209,8 @@ Both store the marks in 64-bit. Java collects all the answers in a `StringBuilde
 
 If the search and the 2 candidates are clear, this part is short. Sanity checks first:
 
-- Does the search start with `lo = 0` and `hi = n`, so that "past the end" is possible?
-- Is `mid = lo + (hi - lo) / 2`, and does each branch move `lo` or `hi`?
+- Does the search start with `lo = 0`, `hi = n - 1` and `i = n`, so that "past the end" is possible?
+- Is the loop `while (lo <= hi)`, is `mid = lo + (hi - lo) / 2`, and does each branch skip `mid` (`hi = mid - 1` or `lo = mid + 1`)?
 - Is `i == n` handled before `a[i]` is read?
 - Is `i == 0` handled before `a[i - 1]` is read?
 - Does a tie go to `a[i - 1]`, with `<=`?
@@ -224,9 +227,9 @@ Let's run the code on Example 1 and watch the range shrink for each person.
 
 [[visual:nearest-stop-dry-run]]
 
-For 20 the search looks at 15, 60 and 37 and stops at index 4. For -26 it looks at 15, -12 and -40 and stops at index 1, where the tie is decided by `<=`. For 75 it looks at 15 and 60 and runs off the end, so the last stop is the answer.
+For 20 the search looks at 0, 37 and 15 and ends with `i = 4`. For -26 it looks at 0, -40 and -12 and ends with `i = 1`, where the tie is decided by `<=`. For 75 it looks at 0, 37 and 60, finds no stop at or after 75, and `i` stays at `n = 6`, so the last stop is the answer.
 
-**Time complexity:** O(q · log n), plus O(n) to read the stops. Each search halves a range of `n + 1` slots, so it takes at most about 17 steps for `n = 10^5`. For `q = 10^5` people that is about 1.7 · 10^6 steps, against 10^10 for the brute force.
+**Time complexity:** O(q · log n), plus O(n) to read the stops. Each search halves a range of `n` stops, so it takes at most about 17 steps for `n = 10^5`. For `q = 10^5` people that is about 1.7 · 10^6 steps, against 10^10 for the brute force.
 
 **Space complexity:** O(n) for the stops. Each search uses only a few variables.
 
@@ -255,7 +258,7 @@ Common mistakes:
 - Reading `a[i]` when `i == n`, or `a[i - 1]` when `i == 0`.
 - Using Java's `Arrays.binarySearch` and decoding its negative return wrongly.
 - Printing the index of the stop instead of its mark.
-- A search loop `while (lo <= hi)` with `hi = mid`, which can spin forever when `lo == hi`.
+- Mixing 2 templates: `while (lo <= hi)` with `hi = mid`, which can spin forever when `lo == hi`.
 
 Related problems in this chapter: `best-bid-under-budget` (only the stop at or before `p`: a floor search), `roll-number-lookup` (is `p` exactly a stop, and where), and `k-closest-stalls` (not 1 nearest stop but the `k` nearest, grown outward from the same 2 candidates).
 

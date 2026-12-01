@@ -9,18 +9,20 @@ def main():
     out = []
     for k in range(3, 3 + q):
         T = int(data[k])
-        # Find the first t with a * t * t + b * t >= T. f only grows, so this is false, then true.
-        # Invariant: every t < lo falls short of T, every t >= hi reaches T.
-        # f(T) >= T, so hi = min(T, 10^9) already reaches T. Python integers never overflow.
+        # The course template, "first true" form: the first t in [lo, hi] with a * t * t + b * t >= T.
+        # f only grows, so this is false, then true. f(T) >= T, so hi = min(T, 10^9) surely reaches T
+        # and is a safe start for the best answer so far. Python integers never overflow.
         lo, hi = 0, min(T, LIMIT)
-        while lo < hi:
+        ans = hi
+        while lo <= hi:
             mid = lo + (hi - lo) // 2
             dist = a * mid * mid + b * mid  # viz: probe
             if dist >= T:
-                hi = mid
+                ans = mid  # mid reaches T; an earlier second can only be left of mid
+                hi = mid - 1
             else:
                 lo = mid + 1
-        out.append(lo)  # viz: answer
+        out.append(ans)  # viz: answer
     sys.stdout.write("\n".join(map(str, out)) + "\n")
 
 

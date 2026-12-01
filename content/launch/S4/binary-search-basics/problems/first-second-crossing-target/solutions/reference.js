@@ -7,12 +7,12 @@ const out = [];
 for (let k = 0; k < q; k++) {
   const T = BigInt(data[3 + k]);
   // The first t with a * t * t + b * t >= T.
-  let lo = 0n, hi = T < LIMIT ? T : LIMIT;
-  while (lo < hi) {
+  let lo = 0n, hi = T < LIMIT ? T : LIMIT, ans = hi;
+  while (lo <= hi) {
     const mid = lo + (hi - lo) / 2n;
-    if (a * mid * mid + b * mid >= T) hi = mid;
+    if (a * mid * mid + b * mid >= T) { ans = mid; hi = mid - 1n; }
     else lo = mid + 1n;
   }
-  out.push(lo.toString());
+  out.push(ans.toString());
 }
 process.stdout.write(out.join("\n") + "\n");

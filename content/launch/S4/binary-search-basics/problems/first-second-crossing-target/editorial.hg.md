@@ -101,18 +101,24 @@ Hamara `brute.py` ek alag checker hai. Wo `a t^2 + b t = T` ko quadratic formula
 
 ### Optimal
 
-Chapter ke ek template se pehla `t` binary search karo jisme `f(t) ≥ T`:
+Chapter ke ek template ke first-true roop se pehla `t` binary search karo jisme `f(t) ≥ T`: jab `mid` sahi ho, use yaad rakho aur pehle wale ke liye baayein dekho; jab kam pade, daayein dekho.
 
 ```
-lo = 0, hi = min(T, 10^9)        // hi already reaches T
-while lo < hi:
+lo = 0, hi = min(T, 10^9)        // the answer is in [lo, hi]
+ans = hi                          // hi surely reaches T, so it is a safe start
+while lo <= hi:
     mid = lo + (hi - lo) / 2
-    if reaches(mid): hi = mid     // mid is good, the first good t is mid or before it
-    else:            lo = mid + 1 // mid is short, the first good t is after mid
-print lo
+    if reaches(mid):              // mid is good
+        ans = mid                 // remember it
+        hi = mid - 1              // an earlier good second can only be left of mid
+    else:
+        lo = mid + 1              // mid is short, and so is everything left of it
+print ans
 ```
 
-**Invariant**: `lo` se neeche ka har `t`, `T` se kam padta hai, aur `hi` se aage ka har `t`, `T` tak pahunchta hai. Ye shuru me sahi hai (0 se neeche kuch nahi, aur `hi`, `T` tak pahunchta hai jaisa upar dikhaya), har kadam ise banaaye rakhta hai, aur har kadam range chhoti karta hai. Jab `lo == hi`, wo value pehla sahi second hai.
+Range `[lo, hi]` **closed** hai, aur **invariant** ye hai: `lo` ke baayein ka har `t`, `T` se kam padta hai, `hi` ke daayein ka har `t`, `T` tak pahunchta hai, aur `ans` un daayein walon me pehla hai. Ye shuru me sahi hai: 0 ke baayein kuch nahi, aur `ans = hi` sahi hai, jaisa upar dikhaya. Har round ise banaaye rakhta hai aur `mid` ko khud hata deta hai, to range kam se kam 1 chhoti hoti hai aur loop `lo = hi + 1` par khatam hota hai. Tab har second kam ya sahi pata hai, aur `ans` pehla sahi hai.
+
+> **Note:** Kahin aur tumhe isi search ka half-open roop mil sakta hai: `hi = mid` ke saath `while (lo < hi)`, aur jawab `lo`. Wo wahi second dhoondhta hai. Ye course 1 template rakhta hai, yaad rakhe `ans` wala closed roop, taaki `lo <= hi`, `mid - 1` aur `mid + 1` har problem me same rahein.
 
 Ab problem ka dil: `reaches(t)`, yaani `a · t · t + b · t ≥ T`, **bina overflow ke**. Hum ise 2 kadmon me todte hain.
 
@@ -127,27 +133,27 @@ Is check ka har number lagbhag `1.000000001 · 10^18` se neeche rehta hai. Kuch 
 
 Chalo Example 1 ko `f(t) = 2t^2 + 3t` ke saath chalaate hain.
 
-`T = 0` wali post: `hi = min(0, 10^9) = 0`, to turant `lo == hi == 0`. Ek bhi kadam nahi. 0 print karo.
+`T = 0` wali post: `hi = min(0, 10^9) = 0`, to range `[0, 0]` hai. `mid = 0`, `f(0) = 0 ≥ 0`, pahunchi: `ans = 0`, `hi = -1`. 0 print karo.
 
 `T = 5` wali post, range `[0, 5]`:
 
-- `mid = 2`. `f(2) = 14 ≥ 5`, pahunchi: `hi = 2`.
-- `mid = 1`. `f(1) = 5 ≥ 5`, theek pahunchi: `hi = 1`.
+- `mid = 2`. `f(2) = 14 ≥ 5`, pahunchi: `ans = 2`, `hi = 1`.
 - `mid = 0`. `f(0) = 0 < 5`, kam: `lo = 1`.
-- `lo == hi == 1`. 1 print karo.
+- `mid = 1`. `f(1) = 5 ≥ 5`, theek pahunchi: `ans = 1`, `hi = 0`.
+- `lo = 1 > hi = 0`, range khaali hai. `ans = 1` print karo.
 
 `T = 20` wali post, range `[0, 20]`:
 
-- `mid = 10`. `f(10) = 230 ≥ 20`: `hi = 10`.
-- `mid = 5`. `f(5) = 65 ≥ 20`: `hi = 5`.
+- `mid = 10`. `f(10) = 230 ≥ 20`: `ans = 10`, `hi = 9`.
+- `mid = 4`. `f(4) = 44 ≥ 20`: `ans = 4`, `hi = 3`.
+- `mid = 1`. `f(1) = 5 < 20`: `lo = 2`.
 - `mid = 2`. `f(2) = 14 < 20`: `lo = 3`.
-- `mid = 4`. `f(4) = 44 ≥ 20`: `hi = 4`.
-- `mid = 3`. `f(3) = 27 ≥ 20`: `hi = 3`.
-- `lo == hi == 3`. 3 print karo.
+- `mid = 3`. `f(3) = 27 ≥ 20`: `ans = 3`, `hi = 2`.
+- Range khaali hai. `ans = 3` print karo.
 
 Ab overflow-safe raasta dekhne ke liye Example 2 ke 1 kadam ka check haath se. `a = b = 10^9`, `T = 10^18`, aur maano `mid = 31622`. `bt = 10^9 · 31622 = 31622 · 10^9`, `T` se kam. `need = 10^18 - 31622 · 10^9 = 999968378 · 10^9`. `⌈need / a⌉ = 999968378`. `t · t = 31622^2 = 999950884`, jo kam hai, to nahi pahunchi: `lo = 31623`. `mid = 31623` par `t · t = 1000014129 ≥ 999968377`, to pahunchi. Jawab 31623 hai, aur jo bhi number chhua wo aaraam se 64 bits me aata hai.
 
-**Ye sahi kyun hai?** Poore seconds par `f` strictly badhta hai, to `f(t) ≥ T` jawab se neeche ke `t` ke liye false hai aur jawab se aage true. Template invariant rakhta hai aur pehle true par khatam hota hai. Check upar ke 2-kadam tark se theek `f(t) ≥ T` hai. To print hua `t` sabse chhota poora second hai jisme `f(t) ≥ T`.
+**Ye sahi kyun hai?** Poore seconds par `f` strictly badhta hai, to `f(t) ≥ T` jawab se neeche ke `t` ke liye false hai aur jawab se aage true. Template invariant rakhta hai aur `ans` ko pehle true par chhodta hai. Check upar ke 2-kadam tark se theek `f(t) ≥ T` hai. To print hua `t` sabse chhota poora second hai jisme `f(t) ≥ T`.
 
 Ab lalchaane wale galat raaste.
 
@@ -167,10 +173,10 @@ bool reaches(long long a, long long b, long long t, long long T) {
     return t * t >= (need + a - 1) / a;
 }
 
-long long lo = 0, hi = std::min(T, LIMIT);
-while (lo < hi) {
+long long lo = 0, hi = std::min(T, LIMIT), ans = hi;
+while (lo <= hi) {
     long long mid = lo + (hi - lo) / 2;
-    if (reaches(a, b, mid, T)) hi = mid;
+    if (reaches(a, b, mid, T)) { ans = mid; hi = mid - 1; }
     else lo = mid + 1;
 }
 ```
@@ -185,10 +191,10 @@ static boolean reaches(long a, long b, long t, long T) {
     return t * t >= (need + a - 1) / a;
 }
 
-long lo = 0, hi = Math.min(T, LIMIT);
-while (lo < hi) {
+long lo = 0, hi = Math.min(T, LIMIT), ans = hi;
+while (lo <= hi) {
     long mid = lo + (hi - lo) / 2;
-    if (reaches(a, b, mid, T)) hi = mid;
+    if (reaches(a, b, mid, T)) { ans = mid; hi = mid - 1; }
     else lo = mid + 1;
 }
 ```
@@ -200,7 +206,8 @@ Dono me `LIMIT` `10^9` hai. Har variable 64-bit hai, `a` aur `b` bhi, taaki `b *
 Agar search aur check saaf hain, to ye hissa chhota hai. Pehle sanity checks:
 
 - Kya `a`, `b`, `T` aur `t` sab 64-bit hain, taaki `b * t` aur `t * t` 64-bit products hon?
-- Kya `hi` `min(T, 10^9)` se shuru hota hai, aur `lo` 0 se?
+- Kya `hi` `min(T, 10^9)` se, `ans` `hi` se, aur `lo` 0 se shuru hota hai?
+- Kya loop `while (lo <= hi)` hai, sahi `mid` par `ans = mid; hi = mid - 1` aur warna `lo = mid + 1` ke saath?
 - Kya `reaches` jaise hi `b * t ≥ T` ho, true lautata hai?
 - Kya ceiling `(need + a - 1) / a` likhi hai, aur kya `t * t` ko `≥` se milaaya?
 - Kya search ka comparison `≥ T` (pahunchi) hai, `> T` nahi?
@@ -217,7 +224,7 @@ Chalo code ko Example 1 par chalaate hain aur 3 searches dekhte hain.
 
 [[visual:metro-post-dry-run]]
 
-0 wali post ko ek bhi kadam nahi chahiye. 5 wali post 2, 1 aur 0 aazmaati hai aur 1 par tikti hai, jahan train theek post par hai. 20 wali post 10, 5, 2, 4 aur 3 aazmaati hai aur 3 par tikti hai.
+0 wali post ko 1 kadam chahiye, `t = 0` par. 5 wali post 2, 0 aur 1 aazmaati hai aur 1 par tikti hai, jahan train theek post par hai. 20 wali post 10, 4, 1, 2 aur 3 aazmaati hai aur 3 par tikti hai.
 
 **Time complexity:** O(q · log M) jahan `M = min(T, 10^9)`, to har post lagbhag 30 kadam. `4 · 10^4` posts ke liye ye lagbhag `1.2 · 10^6` kadam hain, jabki second-dar-second chalne me `4 · 10^13` tak.
 
@@ -259,6 +266,6 @@ Interview follow-ups:
 - **Agar samay poore seconds na hon?** Tab real numbers par ek tay ginti ke kadam (maano 100) search karo, ya quadratic formula dhyaan se use karo. Ye chapter poore numbers tak rehta hai.
 - **`__int128` ya `BigInteger` se check kaise karoge?** Poora `f(t)` bade type me nikaalo aur milao. Padhne me aasaan hai, par dheema, aur har jagah nahi milta.
 
-**Revision card:** `[0, min(T, 10^9)]` me pehla `t` jisme `f(t) ≥ T`; check `bt = b · t`, agar `bt ≥ T` to true, warna `t · t ≥ (T - bt + a - 1) / a`; `≥`, 0 se shuru; har post lagbhag 30 kadam.
+**Revision card:** `[0, min(T, 10^9)]` me pehla `t` jisme `f(t) ≥ T` (sahi: `ans = mid`, `hi = mid - 1`; warna `lo = mid + 1`); check `bt = b · t`, agar `bt ≥ T` to true, warna `t · t ≥ (T - bt + a - 1) / a`; `≥`, 0 se shuru; har post lagbhag 30 kadam.
 
 **Binary search utna hi sahi hai jitna uska check: sawaal ko monotone banao, aisi range chuno jisme jawab pakka ho, aur pakka karo ki check search ke kisi bhi `mid` par overflow na kare.**

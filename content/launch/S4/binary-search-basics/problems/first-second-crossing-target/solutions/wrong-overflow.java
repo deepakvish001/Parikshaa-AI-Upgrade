@@ -9,16 +9,16 @@ public class Main {
         StringBuilder out = new StringBuilder();
         for (int k = 0; k < q; k++) {
             long T = in.nextLong();
-            long lo = 0, hi = Math.min(T, 1000000000L);
-            while (lo < hi) {
+            long lo = 0, hi = Math.min(T, 1000000000L), ans = hi;
+            while (lo <= hi) {
                 long mid = lo + (hi - lo) / 2;
                 // Mistake: a * mid * mid can be 10^27. A long silently wraps around, the value can
                 // come out small or negative, and the search goes the wrong way.
                 long dist = a * mid * mid + b * mid;
-                if (dist >= T) hi = mid;
+                if (dist >= T) { ans = mid; hi = mid - 1; }
                 else lo = mid + 1;
             }
-            out.append(lo).append('\n');
+            out.append(ans).append('\n');
         }
         System.out.print(out);
     }

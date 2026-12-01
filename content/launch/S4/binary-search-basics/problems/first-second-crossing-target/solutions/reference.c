@@ -16,13 +16,13 @@ int main(void) {
     for (int k = 0; k < q; k++) {
         long long T;
         scanf("%lld", &T);
-        long long lo = 0, hi = T < LIMIT ? T : LIMIT;
-        while (lo < hi) {
+        long long lo = 0, hi = T < LIMIT ? T : LIMIT, ans = hi;
+        while (lo <= hi) {
             long long mid = lo + (hi - lo) / 2;
-            if (reaches(a, b, mid, T)) hi = mid;
+            if (reaches(a, b, mid, T)) { ans = mid; hi = mid - 1; }
             else lo = mid + 1;
         }
-        printf("%lld\n", lo);
+        printf("%lld\n", ans);
     }
     return 0;
 }

@@ -145,7 +145,7 @@
         "$file": "solutions/wrong-hi-overflow.java"
       },
       "expect": "WA",
-      "why": "Searches with hi = x + 1, so mid can be about 5 · 10^17 and mid * mid wraps around the long range, which sends the search the wrong way."
+      "why": "Searches with hi = x, so mid can be about 5 · 10^17 and mid * mid wraps around the long range, which sends the search the wrong way."
     },
     {
       "role": "wrong",
@@ -154,7 +154,7 @@
         "$file": "solutions/wrong-ceil.py"
       },
       "expect": "WA",
-      "why": "Searches for the first r with r · r >= x and prints it, which is right on perfect squares but 1 too big for every other x."
+      "why": "Uses the first-true form for r · r >= x and prints that r, which is right on perfect squares but 1 too big for every other x."
     }
   ],
   "generators": [
@@ -426,8 +426,8 @@
   },
   "hints": [
     "If r · r ≤ x, then every smaller r fits too, and if r · r > x, every bigger r is too big. So the answers form a block of 'fits' followed by a block of 'too big'. Which tool finds the edge of such a block?",
-    "Binary search on r: find the first r with r · r > x, then print r - 1. Start with lo = 0 and hi = min(x, 10^9) + 1, which is surely too big.",
-    "Do not use sqrt() on a double: near 10^18 it cannot tell x from x + 1. Keep hi at most 10^9 + 1 so that mid * mid stays at most about 10^18 and never overflows a 64-bit integer."
+    "Binary search on r with the course template in its last-true form: lo = 0, hi = min(x, 10^9), r = 0; while lo <= hi, mid = lo + (hi - lo) / 2; if mid · mid <= x then r = mid, lo = mid + 1, else hi = mid - 1. Print r.",
+    "Do not use sqrt() on a double: near 10^18 it cannot tell x from x + 1. Keep hi at most 10^9 so that mid * mid stays at most about 10^18 and never overflows a 64-bit integer."
   ],
   "approaches": [
     {
@@ -440,7 +440,7 @@
       "name": "optimal",
       "time": "O(q · log x)",
       "space": "O(1)",
-      "summary": "r · r ≤ x is true for small r and false for big r. Binary search the first r with r · r > x in [0, min(x, 10^9) + 1] and print r - 1; about 30 steps per lane, all in exact 64-bit integers."
+      "summary": "r · r ≤ x is true for small r and false for big r. Binary search the last r with r · r ≤ x in [0, min(x, 10^9)] (if it fits: remember it, go right; else go left); about 30 steps per lane, all in exact 64-bit integers."
     }
   ],
   "editorial": {
@@ -454,7 +454,7 @@
     {
       "id": "diya-square-dry-run",
       "kind": "dry-run",
-      "alt": "For x = 10 the search over r in [0, 11] tries 5 (25 is too big), 2 (4 fits), 4 (16 too big) and 3 (9 fits), so the first r that is too big is 4 and the answer is 3. For x = 0 it tries 0, which fits, so the answer is 0. For x = 4 it tries 2 (fits), 4 and 3 (too big), so the answer is 2.",
+      "alt": "For x = 10 the search over r in [0, 10] tries 5 (25 is too big), 2 (4 fits), 3 (9 fits) and 4 (16 too big), so the largest side that fits is 3. For x = 0 it tries 0, which fits, so the answer is 0. For x = 4 it tries 2 (fits) and 3 (too big), so the answer is 2.",
       "data": {
         "schema": "parikshaa.visual/trace@1",
         "input": {
@@ -469,10 +469,10 @@
         ],
         "steps": {
           "probe": {
-            "caption": "x = {x}. The first r with r · r > x is in [{lo}, {hi}]. Try mid = {mid}: mid · mid = {mid * mid}."
+            "caption": "x = {x}. Still to check: [{lo}, {hi}], best side so far {r}. Try mid = {mid}: mid · mid = {mid * mid}."
           },
           "answer": {
-            "caption": "lo = hi = {lo} is the first r whose square is too big, so the side is {r}: {r * r} diyas in the square, {x - r * r} for the gate."
+            "caption": "The range is empty, so the largest side that fits is {r}: {r * r} diyas in the square, {x - r * r} for the gate."
           }
         },
         "end": {
@@ -510,7 +510,7 @@
   ],
   "revision_card": {
     "front": "Largest r with r · r ≤ x for x up to 10^18: why binary search, what range, and what are the 2 traps?",
-    "back": "r · r ≤ x is true, then false as r grows. Find the first r with r · r > x in lo = 0, hi = min(x, 10^9) + 1 (mid = lo + (hi - lo) / 2), print r - 1. O(log x). Traps: sqrt() on a double near 10^18, and hi = x + 1, which overflows mid * mid."
+    "back": "r · r ≤ x is true, then false as r grows. Last true: lo = 0, hi = min(x, 10^9), while lo <= hi (mid = lo + (hi - lo) / 2): if mid · mid <= x then r = mid, lo = mid + 1, else hi = mid - 1. O(log x). Traps: sqrt() on a double near 10^18, and hi = x, which overflows mid * mid."
   },
   "related": [
     "exact-cube-check",
@@ -531,8 +531,8 @@
       },
       "hints": [
         "Agar r · r ≤ x, to har chhota r bhi fit hota hai, aur agar r · r > x, to har bada r bhi bahut bada hai. To jawab 'fit' ka ek block aur phir 'bahut bada' ka ek block banate hain. Aise block ki seema kaunsa auzaar dhoondhta hai?",
-        "r par binary search: pehla r dhoondho jisme r · r > x, phir r - 1 print karo. lo = 0 aur hi = min(x, 10^9) + 1 se shuru karo, jo pakka bahut bada hai.",
-        "Double par sqrt() mat lagao: 10^18 ke paas wo x aur x + 1 me fark nahi kar sakta. hi ko 10^9 + 1 se upar mat jaane do, taaki mid * mid lagbhag 10^18 tak rahe aur 64-bit integer kabhi overflow na ho."
+        "r par course ke template ka last-true roop: lo = 0, hi = min(x, 10^9), r = 0; jab tak lo <= hi, mid = lo + (hi - lo) / 2; agar mid · mid <= x to r = mid, lo = mid + 1, warna hi = mid - 1. r print karo.",
+        "Double par sqrt() mat lagao: 10^18 ke paas wo x aur x + 1 me fark nahi kar sakta. hi ko 10^9 se upar mat jaane do, taaki mid * mid lagbhag 10^18 tak rahe aur 64-bit integer kabhi overflow na ho."
       ],
       "approaches": [
         {
@@ -541,7 +541,7 @@
         },
         {
           "name": "optimal",
-          "summary": "r · r ≤ x chhote r ke liye true aur bade r ke liye false hai. [0, min(x, 10^9) + 1] me pehla r binary search karo jisme r · r > x, aur r - 1 print karo; har gali lagbhag 30 kadam, sab exact 64-bit integers me."
+          "summary": "r · r ≤ x chhote r ke liye true aur bade r ke liye false hai. [0, min(x, 10^9)] me aakhri r binary search karo jisme r · r ≤ x (fit ho to yaad rakho, daayein jaao; warna baayein); har gali lagbhag 30 kadam, sab exact 64-bit integers me."
         }
       ],
       "editorial": {
@@ -566,14 +566,14 @@
       "visuals": [
         {
           "id": "diya-square-dry-run",
-          "alt": "x = 10 ke liye r par [0, 11] me search 5 (25 bahut bada), 2 (4 fit), 4 (16 bahut bada) aur 3 (9 fit) aazmata hai, to pehla bahut bada r 4 hai aur jawab 3. x = 0 ke liye wo 0 aazmata hai, jo fit hai, to jawab 0. x = 4 ke liye wo 2 (fit), 4 aur 3 (bahut bade) aazmata hai, to jawab 2.",
+          "alt": "x = 10 ke liye r par [0, 10] me search 5 (25 bahut bada), 2 (4 fit), 3 (9 fit) aur 4 (16 bahut bada) aazmata hai, to fit hone wali sabse badi side 3 hai. x = 0 ke liye wo 0 aazmata hai, jo fit hai, to jawab 0. x = 4 ke liye wo 2 (fit) aur 3 (bahut bada) aazmata hai, to jawab 2.",
           "data": {
             "steps": {
               "probe": {
-                "caption": "x = {x}. Pehla r jisme r · r > x, [{lo}, {hi}] me hai. mid = {mid} aazmao: mid · mid = {mid * mid}."
+                "caption": "x = {x}. Abhi check karna hai: [{lo}, {hi}], ab tak ki best side {r}. mid = {mid} aazmao: mid · mid = {mid * mid}."
               },
               "answer": {
-                "caption": "lo = hi = {lo} pehla r hai jiska square bahut bada hai, to side {r} hai: square me {r * r} diye, gate ke liye {x - r * r}."
+                "caption": "Range khaali hai, to fit hone wali sabse badi side {r} hai: square me {r * r} diye, gate ke liye {x - r * r}."
               }
             },
             "end": {
@@ -584,7 +584,7 @@
       ],
       "revision_card": {
         "front": "x 10^18 tak ho to sabse bada r jisme r · r ≤ x: binary search kyun, kaunsi range, aur 2 jaal kya hain?",
-        "back": "r badhne par r · r ≤ x pehle true, phir false hai. lo = 0, hi = min(x, 10^9) + 1 (mid = lo + (hi - lo) / 2) me pehla r jisme r · r > x dhoondho, r - 1 print karo. O(log x). Jaal: 10^18 ke paas double par sqrt(), aur hi = x + 1, jisse mid * mid overflow hota hai."
+        "back": "r badhne par r · r ≤ x pehle true, phir false hai. Last true: lo = 0, hi = min(x, 10^9), jab tak lo <= hi (mid = lo + (hi - lo) / 2): agar mid · mid <= x to r = mid, lo = mid + 1, warna hi = mid - 1. O(log x). Jaal: 10^18 ke paas double par sqrt(), aur hi = x, jisse mid * mid overflow hota hai."
       }
     }
   }

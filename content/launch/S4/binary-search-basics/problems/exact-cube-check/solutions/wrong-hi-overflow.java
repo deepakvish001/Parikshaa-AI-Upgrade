@@ -12,13 +12,15 @@ public class Main {
             // Mistake: hi = s is a true bound, but for a big s the first mid is about 5 * 10^17 and
             // mid * mid * mid wraps around the long range, so the search goes the wrong way.
             long lo = 0, hi = s;
-            while (lo < hi) {
+            String ans = "NO";
+            while (lo <= hi) {
                 long mid = lo + (hi - lo) / 2;
-                if (mid * mid * mid >= s) hi = mid;
-                else lo = mid + 1;
+                long cube = mid * mid * mid;
+                if (cube == s) { ans = Long.toString(x < 0 ? -mid : mid); break; }
+                if (cube < s) lo = mid + 1;
+                else hi = mid - 1;
             }
-            if (lo * lo * lo == s) out.append(x < 0 ? -lo : lo).append('\n');
-            else out.append("NO\n");
+            out.append(ans).append('\n');
         }
         System.out.print(out);
     }

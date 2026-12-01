@@ -12,15 +12,14 @@ int main() {
     for (int k = 0; k < q; k++) {
         long long p;
         cin >> p;
-        // lowerBound: the first index i with a[i] >= p, or n when every stop is left of p.
-        // Invariant: every index before lo is < p, every index from hi on is >= p.
-        int lo = 0, hi = n;
-        while (lo < hi) {
+        // lowerBound with the course template: i = the first index with a[i] >= p, or n if none.
+        // The range still to check is [lo, hi]; i is the best answer found so far.
+        int lo = 0, hi = n - 1, i = n;
+        while (lo <= hi) {
             int mid = lo + (hi - lo) / 2;  // viz: probe
-            if (a[mid] < p) lo = mid + 1;
-            else hi = mid;
+            if (a[mid] >= p) { i = mid; hi = mid - 1; }  // a candidate; a better one can only be left
+            else lo = mid + 1;
         }
-        int i = lo;
         // The nearest stop is a[i - 1] (the last stop left of p) or a[i] (the first stop at or right of p).
         // On a tie the left one wins, because its position is smaller.
         long long ans;

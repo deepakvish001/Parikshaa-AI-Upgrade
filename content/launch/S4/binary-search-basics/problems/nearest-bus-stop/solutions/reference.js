@@ -7,13 +7,12 @@ const out = [];
 for (let k = 0; k < q; k++) {
   const p = Number(data[2 + n + k]);
   // lowerBound: the first index i with a[i] >= p, or n when every stop is left of p.
-  let lo = 0, hi = n;
-  while (lo < hi) {
+  let lo = 0, hi = n - 1, i = n;
+  while (lo <= hi) {
     const mid = lo + Math.floor((hi - lo) / 2);
-    if (a[mid] < p) lo = mid + 1;
-    else hi = mid;
+    if (a[mid] >= p) { i = mid; hi = mid - 1; }
+    else lo = mid + 1;
   }
-  const i = lo;
   // Nearest is a[i - 1] or a[i]; on a tie the left one (smaller position) wins.
   let ans;
   if (i === n || (i > 0 && p - a[i - 1] <= a[i] - p)) ans = a[i - 1];

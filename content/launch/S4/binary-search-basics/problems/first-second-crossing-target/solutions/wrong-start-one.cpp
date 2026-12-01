@@ -20,13 +20,13 @@ int main() {
         cin >> T;
         // Mistake: it starts the clock at second 1, so for a post at T = 0 (the train is already
         // there at t = 0) it answers 1.
-        long long lo = 1, hi = std::max(1LL, std::min(T, 1000000000LL));
-        while (lo < hi) {
+        long long lo = 1, hi = std::max(1LL, std::min(T, 1000000000LL)), ans = hi;
+        while (lo <= hi) {
             long long mid = lo + (hi - lo) / 2;
-            if (reaches(a, b, mid, T)) hi = mid;
+            if (reaches(a, b, mid, T)) { ans = mid; hi = mid - 1; }
             else lo = mid + 1;
         }
-        out += to_string(lo);
+        out += to_string(ans);
         out += '\n';
     }
     cout << out;

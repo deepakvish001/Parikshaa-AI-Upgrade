@@ -9,17 +9,17 @@ def main():
     out = []
     for k in range(1, q + 1):
         x = int(data[k])
-        # Find the first r whose square is bigger than x; the answer is the r just before it.
-        # Invariant: every r < lo has r * r <= x, every r >= hi has r * r > x.
-        # hi = min(x, 10^9) + 1 is surely too big, and it keeps mid * mid at most 10^18.
-        lo, hi = 0, min(x, LIMIT) + 1
-        while lo < hi:
+        # The course template, "last true" form: the largest r in [lo, hi] with r * r <= x.
+        # The answer is never above min(x, 10^9), and that bound keeps mid * mid at most 10^18.
+        # r = 0 always fits, so it is a safe start for the best answer so far.
+        lo, hi, r = 0, min(x, LIMIT), 0
+        while lo <= hi:
             mid = lo + (hi - lo) // 2  # viz: probe
-            if mid * mid > x:
-                hi = mid
-            else:
+            if mid * mid <= x:
+                r = mid  # mid fits; a bigger side can only be right of mid
                 lo = mid + 1
-        r = lo - 1
+            else:
+                hi = mid - 1
         out.append(r)  # viz: answer
     sys.stdout.write("\n".join(map(str, out)) + "\n")
 

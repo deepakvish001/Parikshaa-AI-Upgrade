@@ -8,14 +8,16 @@ int main(void) {
         long long x;
         scanf("%lld", &x);
         long long s = x < 0 ? -x : x;
-        /* The first r with r^3 >= s; hi = min(s, 10^6) keeps mid^3 at most 10^18. */
-        long long lo = 0, hi = s < LIMIT ? s : LIMIT;
-        while (lo < hi) {
+        /* Search r with r^3 == s in [0, min(s, 10^6)]; the bound keeps mid^3 at most 10^18. */
+        long long lo = 0, hi = s < LIMIT ? s : LIMIT, root = -1;
+        while (lo <= hi) {
             long long mid = lo + (hi - lo) / 2;
-            if (mid * mid * mid >= s) hi = mid;
-            else lo = mid + 1;
+            long long cube = mid * mid * mid;
+            if (cube == s) { root = mid; break; }
+            if (cube < s) lo = mid + 1;
+            else hi = mid - 1;
         }
-        if (lo * lo * lo == s) printf("%lld\n", x < 0 ? -lo : lo);
+        if (root >= 0) printf("%lld\n", x < 0 ? -root : root);
         else printf("NO\n");
     }
     return 0;

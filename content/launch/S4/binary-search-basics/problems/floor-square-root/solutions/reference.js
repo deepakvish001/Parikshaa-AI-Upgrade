@@ -5,13 +5,13 @@ const LIMIT = 1000000000n;
 const out = [];
 for (let k = 1; k <= q; k++) {
   const x = BigInt(data[k]);
-  // The first r with r * r > x; the answer is r - 1.
-  let lo = 0n, hi = (x < LIMIT ? x : LIMIT) + 1n;
-  while (lo < hi) {
+  // The largest r with r * r <= x.
+  let lo = 0n, hi = x < LIMIT ? x : LIMIT, r = 0n;
+  while (lo <= hi) {
     const mid = lo + (hi - lo) / 2n;
-    if (mid * mid > x) hi = mid;
-    else lo = mid + 1n;
+    if (mid * mid <= x) { r = mid; lo = mid + 1n; }
+    else hi = mid - 1n;
   }
-  out.push((lo - 1n).toString());
+  out.push(r.toString());
 }
 process.stdout.write(out.join("\n") + "\n");

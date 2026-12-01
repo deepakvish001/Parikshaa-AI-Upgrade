@@ -6,14 +6,15 @@ const out = [];
 for (let k = 1; k <= q; k++) {
   const x = BigInt(data[k]);
   const s = x < 0n ? -x : x;
-  // The first r with r^3 >= s.
-  let lo = 0n, hi = s < LIMIT ? s : LIMIT;
-  while (lo < hi) {
+  // Search r with r^3 == s in [0, min(s, 10^6)].
+  let lo = 0n, hi = s < LIMIT ? s : LIMIT, ans = "NO";
+  while (lo <= hi) {
     const mid = lo + (hi - lo) / 2n;
-    if (mid * mid * mid >= s) hi = mid;
-    else lo = mid + 1n;
+    const cube = mid * mid * mid;
+    if (cube === s) { ans = (x < 0n ? -mid : mid).toString(); break; }
+    if (cube < s) lo = mid + 1n;
+    else hi = mid - 1n;
   }
-  if (lo * lo * lo === s) out.push((x < 0n ? -lo : lo).toString());
-  else out.push("NO");
+  out.push(ans);
 }
 process.stdout.write(out.join("\n") + "\n");

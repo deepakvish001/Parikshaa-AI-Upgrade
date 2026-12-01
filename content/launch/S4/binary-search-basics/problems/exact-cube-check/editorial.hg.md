@@ -7,7 +7,7 @@ Input:
 3
 8
 -8
-9
+7
 
 Output:
 2
@@ -15,7 +15,7 @@ Output:
 NO
 ```
 
-8, `2 · 2 · 2` hai, to jawab 2 hai. -8, `(-2) · (-2) · (-2)` hai, to jawab -2 hai. 9, `2^3 = 8` aur `3^3 = 27` ke beech hai, aur koi poora number cube karke 9 nahi deta, to NO.
+8, `2 · 2 · 2` hai, to jawab 2 hai. -8, `(-2) · (-2) · (-2)` hai, to jawab -2 hai. 7, `1^3 = 1` aur `2^3 = 8` ke beech hai, aur koi poora number cube karke 7 nahi deta, to NO.
 
 ## Samasya samjho
 
@@ -38,7 +38,7 @@ Wo details jo output tay karti hain:
 Hal ka dhaancha, hal jaanne se pehle:
 
 ```
-read x -> s = |x| -> find r with r^3 >= s, the smallest -> if r^3 == s: print r with the sign of x, else NO
+read x -> s = |x| -> search r with r^3 == s -> found: print r with the sign of x; not found: NO
 ```
 
 > **Note:** Jab problem me negative aur positive cases ek doosre ki parchhai hon, to positive case ek baar hal karo aur negative ko uspar map karo. Aakhir me sign ke saath 1 search, 2 searches se sahi karna aasaan hai.
@@ -61,7 +61,7 @@ Ab task pata hai. Chalo hal dhoondhte hain.
 
 Chalo pehle kuch cases haath se nikaalte hain.
 
-**Example 1:** `8, -8, 9` → `2, -2, NO`.
+**Example 1:** `8, -8, 7` → `2, -2, NO`.
 
 **Kyun ye example?** Ek positive cube, uski negative parchhai aur positive wale ke theek bagal me ek non-cube. Ye chhote numbers ke saath sign ka niyam aur NO wala case check karta hai.
 
@@ -73,19 +73,19 @@ Chalo pehle kuch cases haath se nikaalte hain.
 
 **Kyun ye example?** Wo 3 numbers jo khud apne cube root hain, aur ek negative non-cube. 0 sabse aasaani se bhoolne wali value hai.
 
-Chalo `s = 9` (`x = 9` ka size) ke liye 0 se shuru karke har `r` aazmaate hain:
+Chalo `s = 9` (Example 3 ke `x = -9` ka size) ke liye 0 se shuru karke har `r` aazmaate hain:
 
 - `r = 0`: `0^3 = 0 < 9`.
 - `r = 1`: `1 < 9`.
 - `r = 2`: `8 < 9`.
-- `r = 3`: `27 ≥ 9`. Ruko.
+- `r = 3`: `27 > 9`. Ruko: har baad ka cube aur bhi bada hai.
 
-Pehla `r` jiska cube 9 tak pahunchta hai 3 hai, par `27 ≠ 9`, to 9 cube nahi hai. `s = 8` ke liye wahi chaal `r = 2` par `8 = 8` ke saath rukti hai, ek cube. Yahi shabdon me brute force hai: **pehle `r` tak chalo jisme `r^3 ≥ s`, phir check karo ki barabar hai ya nahi.**
+Koi cube 9 ke barabar nahi tha, aur ek baar cube 9 paar kar le to koi waapas nahi aata, to 9 cube nahi hai. `s = 8` ke liye wahi chaal `r = 2` par `8 = 8` ke saath rukti hai, ek cube. Yahi shabdon me brute force hai: **tab tak upar chalo jab tak cube `s` ke barabar na ho (cube) ya `s` se bada na ho jaaye (cube nahi).**
 
 Observations:
 
 - **`r` badhne par `r^3` badhta hai** (`r ≥ 0` ke liye). To "kya `r^3 ≥ s`?" chhote `r` ke liye false hai aur kisi jagah se true. Ek monotone sawaal, jo binary search ko bas chahiye.
-- **Agar `s` cube hai, to uska root pehla `r` hai jisme `r^3 ≥ s`.** Agar nahi, to wo pehla `r` aage nikal jaata hai, aur uska cube `s` se strictly bada hai. To 1 search aur 1 comparison dono sawaalon ka jawab dete hain: "kya cube hai?" aur "root kya hai?".
+- **Cubes `0, 1, 8, 27, ...` ek sorted list hain.** "Kya `s` cube hai?" matlab "kya `s` us list me hai?", aur jis index par wo baitha hai wahi root hai. To 1 search dono sawaalon ka jawab deta hai: "kya cube hai?" aur "root kya hai?".
 - **Root zyada se zyada `10^6` hai,** aur `s ≥ 1` ke liye zyada se zyada `s`. To hum sirf `[0, min(s, 10^6)]` me `r` dhoondhte hain.
 - **Cube karna khatarnaak hai.** `(5 · 10^5)^3` pehle hi `1.25 · 10^17` hai, aur `10^9` ke paas ke number ka cube `10^27` hai, 64 bits se bahut aage. Range hume surakshit rakhti hai.
 
@@ -108,21 +108,21 @@ Hamara `brute.py` ek alag seedha tareeka hai: wo floating-point andaaza `round(s
 
 ### Optimal
 
-Hum chapter ke ek template se pehla `r` dhoondhte hain jisme `r^3 ≥ s`:
+Cubes ko kram me dekho: `0, 1, 8, 27, 64, ...`. Ye `r` se index ki hui ek **sorted list** banate hain, aisi list jo hume kabhi banani nahi padti: index `r` par value `r · r · r` hai. Tab "kya `s` cube hai?" theek lesson ke search ka sawaal hai: "kya `s` is sorted list me hai, aur kis index par?" To hum chapter ka ek template bina badle chalaate hain, `a[mid]` ki jagah `mid^3` ke saath:
 
 ```
 s = |x|
-lo = 0, hi = min(s, 10^6)          // hi^3 >= s already
-while lo < hi:
+lo = 0, hi = min(s, 10^6)          // if a root exists, it is in [lo, hi]
+answer = NO
+while lo <= hi:
     mid = lo + (hi - lo) / 2
-    if mid * mid * mid >= s: hi = mid       // mid is big enough, the answer is mid or before it
-    else:                    lo = mid + 1   // mid is too small
-r = lo
-if r * r * r == s: answer = (x < 0 ? -r : r)
-else: answer = NO
+    cube = mid * mid * mid
+    if cube == s: answer = (x < 0 ? -mid : mid); stop    // found
+    if cube < s: lo = mid + 1                             // the root can only be right of mid
+    else:        hi = mid - 1                             // the root can only be left of mid
 ```
 
-**Invariant**: `lo` se neeche ke har `r` me `r^3 < s`, aur `hi` se aage ke har `r` me `r^3 ≥ s`. Kya shuru me `hi` sach me kaafi bada hai? Agar `s ≤ 10^6`, to `hi = s`, aur har `s ≥ 0` ke liye `s^3 ≥ s`. Agar `s > 10^6`, to `hi = 10^6`, aur `(10^6)^3 = 10^18 ≥ s`. Dono case me haan. Jab loop khatam hota hai, `lo` pehla `r` hai jisme `r^3 ≥ s`.
+**Invariant** lesson wala hi hai: *agar `s` ka integer cube root hai, to wo `lo` aur `hi` ke beech hai*. Kya ye shuru me sach hai? `s` ka root zyada se zyada `s` hai (`s ≥ 1` ke liye `r ≤ r^3`, aur 0 ka root 0 hai), aur zyada se zyada `10^6` hai, kyunki `(10^6)^3 = 10^18 ≥ s`. To `[0, min(s, 10^6)]` use rakhta hai. Har chaal invariant banaaye rakhti hai: jab `mid^3 < s`, har `r ≤ mid` ka cube bahut chhota hai, to root `mid` ke daayein hai; jab `mid^3 > s`, wo `mid` ke baayein hai. Har round `mid` ko khud hata deta hai, to range kam se kam 1 chhoti hoti hai. Agar loop khaali range ke saath khatam ho, `lo = hi + 1`, to invariant kehta hai koi root nahi: NO print karo.
 
 Kyunki `mid ≤ 10^6`, `mid · mid · mid ≤ 10^18`, jo signed 64-bit integer me aata hai. **`hi` ki seema hi hamara overflow-safe compare hai.**
 
@@ -130,39 +130,40 @@ Chalo Example 1 chalaate hain.
 
 `x = 8` ke liye `s = 8`, range `[0, 8]`:
 
-- `mid = 4`. `64 ≥ 8`: `hi = 4`.
-- `mid = 2`. `8 ≥ 8`: `hi = 2`.
+- `mid = 4`. `64 > 8`: `hi = 3`.
 - `mid = 1`. `1 < 8`: `lo = 2`.
-- `lo == hi == 2`. `2^3 = 8 = s`, ek cube. `x` positive hai, to 2 print karo.
+- `mid = 2`. `8 == 8`: mil gaya. `x` positive hai, to 2 print karo.
 
-`x = -8` ke liye `s = 8`, aur wahi 3 kadam `r = 2` dete hain. `x` negative hai, to -2 print karo. Hume doosre search ki zaroorat nahi padi.
+`x = -8` ke liye `s = 8`, aur wahi 3 kadam 2 dhoondhte hain. `x` negative hai, to -2 print karo. Hume doosre search ki zaroorat nahi padi.
 
-`x = 9` ke liye `s = 9`, range `[0, 9]`:
+`x = 7` ke liye `s = 7`, range `[0, 7]`:
 
-- `mid = 4`. `64 ≥ 9`: `hi = 4`.
-- `mid = 2`. `8 < 9`: `lo = 3`.
-- `mid = 3`. `27 ≥ 9`: `hi = 3`.
-- `r = 3`, par `27 ≠ 9`. NO print karo.
+- `mid = 3`. `27 > 7`: `hi = 2`.
+- `mid = 1`. `1 < 7`: `lo = 2`.
+- `mid = 2`. `8 > 7`: `hi = 1`.
+- `lo = 2 > hi = 1`: range khaali hai. NO print karo.
 
 `s = 10^18` ke liye range `[0, 10^6]` hai, lagbhag 2^20 numbers, to search me lagbhag 20 kadam lagte hain. Har call 20 kadam, `4 · 10^4` calls: kul 10^6 se kam kadam.
 
 Chalo Example 2 ke `3375` par bhi search chalaate hain, wo cube jo floating point ko gira deta hai. `s = 3375`, aur kyunki `3375 ≤ 10^6`, range `[0, 3375]` hai:
 
-- `mid = 1687`. Uska cube lagbhag `4.8 · 10^9 ≥ 3375`: `hi = 1687`.
-- `mid = 843`, phir `421`, phir `210`, phir `105`, phir `52`, phir `26`. Har cube abhi bhi kam se kam 3375 hai (`26^3 = 17576`), to `hi` girta rehta hai: `hi = 26`.
-- `mid = 13`. `13^3 = 2197 < 3375`: `lo = 14`.
-- `mid = 20`. `8000 ≥ 3375`: `hi = 20`. Phir `mid = 17` (`4913`, `hi = 17`), `mid = 15` (`3375 ≥ 3375`, `hi = 15`), `mid = 14` (`2744 < 3375`, `lo = 15`).
-- `r = 15`, aur `15^3 = 3375`. 15 print karo.
+- `mid = 1687`. Uska cube lagbhag `4.8 · 10^9 > 3375`: `hi = 1686`.
+- `mid = 843`, phir `421`, phir `210`, phir `104`, phir `51`, phir `25`. Har cube abhi bhi 3375 se bada hai (`25^3 = 15625`), to `hi` girta rehta hai: `hi = 24`.
+- `mid = 12`. `12^3 = 1728 < 3375`: `lo = 13`.
+- `mid = 18`. `5832 > 3375`: `hi = 17`.
+- `mid = 15`. `15^3 = 3375`: mil gaya. 15 print karo.
 
-Is chaal ka har number exact integer hai. Kahin `14.999...` nahi, to cast se kuch kaata nahi ja sakta. Ye bhi dekho ki range 3375 se shuru hui, `10^6` se nahi: chhote `s` ke liye seema `min(s, 10^6)` bas `s` hai, aur search ab bhi sirf lagbhag 12 kadam hai.
+Is chaal ka har number exact integer hai. Kahin `14.999...` nahi, to cast se kuch kaata nahi ja sakta. Ye bhi dekho ki range 3375 se shuru hui, `10^6` se nahi: chhote `s` ke liye seema `min(s, 10^6)` bas `s` hai, aur search me phir bhi sirf 10 kadam lage.
 
-Sign sambhaalne ka ek aur sahi tareeka hai. Cube karna **saare** integers par monotone hai, negative par bhi: `-3 < -2` aur `-27 < -8`. To tum `[-10^6, 10^6]` me seedha `r` search kar sakte ho: pehla `r` jisme `r^3 ≥ x`, bina `|x|` ke. Ye chalta hai, aur `mid = lo + (hi - lo) / 2` ab bhi surakshit hai, kyunki `hi - lo` kabhi negative nahi hota. Hum `|x|` pasand karte hain kyunki wo search ke har number ko non-negative rakhta hai, jisse haath ki chaal aur overflow ka tark aasaan hota hai. Dono tarah baat wahi hai: **aisa sawaal dhoondho jo pehle false, phir true ho, aur badlaav ki jagah search karo.**
+Sign sambhaalne ka ek aur sahi tareeka hai. Cube karna **saare** integers par monotone hai, negative par bhi: `-3 < -2` aur `-27 < -8`. To tum `[-10^6, 10^6]` me seedha `r` search kar sakte ho jisme `r^3 == x`, bina `|x|` ke. Ye chalta hai, aur `mid = lo + (hi - lo) / 2` ab bhi surakshit hai, kyunki `hi - lo` kabhi negative nahi hota. Hum `|x|` pasand karte hain kyunki wo search ke har number ko non-negative rakhta hai, jisse haath ki chaal aur overflow ka tark aasaan hota hai. Dono tarah baat wahi hai: **sirf badhne wala formula ek sorted list hai jo tum kabhi banaate nahi, aur template use search karta hai.**
 
-**Ye sahi kyun hai?** "Kya `r^3 ≥ s`?" `r` ke 0 se badhne par pehle false, phir true hai. Template pehle true par khatam hota hai, jo `s` ka upar round kiya integer cube root hai. Agar `s` cube hai, to wo theek uska root hai, aur `r^3 == s`. Agar `s` cube nahi hai, to `(r - 1)^3 < s < r^3`, koi poora number cube karke `s` nahi deta, aur `r^3 ≠ s`. Sign sahi hai kyunki `(-r)^3 = -(r^3)`.
+> **Note:** Kahin aur tumhe half-open roop mil sakta hai: `while (lo < hi)` aur `hi = mid` se pehla `r` dhoondho jisme `r^3 ≥ s`, phir check karo ki us `r` ka cube `s` hai ya nahi. Jawab wahi aate hain. Ye course 1 template rakhta hai, `lo <= hi`, `mid + 1` aur `mid - 1` wala closed roop, isliye yahan hum uska seedha 3-way roop use karte hain.
+
+**Ye sahi kyun hai?** `r = 0, 1, 2, ...` ke cubes `r^3` strictly badhte hain, to wo bina dohraav ki sorted list hain, aur template sorted list me value theek tab dhoondhta hai jab wo wahan ho. Agar `s` `mid` par mila, to `mid^3 = s` aur `mid` root hai. Agar range khaali ho gayi, to invariant kehta hai `[0, min(s, 10^6)]` ka koi `r` cube karke `s` nahi deta, aur koi root us range ke bahar nahi ho sakta, to `s` cube nahi hai. Sign sahi hai kyunki `(-r)^3 = -(r^3)`.
 
 Ab lalchaane wale galat raaste.
 
-Pehla negatives bhoolna hai: seedha `x` par 0 se upar search karna. `x = -8` ke liye range khaali hai, search 0 lautata hai, aur `0 ≠ -8`, to wo NO print karta hai. **Lekin ye galat jawab hai!** -8 cube hai. Example 1 ise turant pakadta hai. Seekh: input ki range padho, aur jab usme negatives hon, to poochho ki jawab ke liye unka matlab kya hai.
+Pehla negatives bhoolna hai: seedha `x` par 0 se upar search karna. `x = -8` ke liye range `[0, -8]` shuru se khaali hai, to wo NO print karta hai. **Lekin ye galat jawab hai!** -8 cube hai. Example 1 ise turant pakadta hai. Seekh: input ki range padho, aur jab usme negatives hon, to poochho ki jawab ke liye unka matlab kya hai.
 
 Doosra `cbrt` hai. Kai bhashaon me ye hai, aur `(long long)cbrt((double)x)` perfect dikhta hai. Hai nahi. Floating-point cube root kam hi exact hota hai: `3375 = 15^3` ke liye ye `14.999999999999998` de sakta hai, aur integer me cast use 14 tak kaat deta hai. Phir `14^3 = 2744 ≠ 3375`, aur program ek asli cube ke liye NO print karta hai. Hamari machine par ye `(10^6)^3` tak ke lagbhag 14% cubes ke saath hota hai, aur bade `x` ke liye `double`, `x` ko exact rakh bhi nahi sakta. Kaatne ki jagah `llround` se round karna chhote numbers ke liye madad karta hai, par `10^18` ke paas input khud pehle se round ho chuka hota hai. Seekh square roots wali hi hai: **exact integer jawab ko exact integer tareeka chahiye.**
 
@@ -175,15 +176,14 @@ Teesra range hai. `hi = s` sahi upari seema hai, kyunki root kabhi number se bad
 ```cpp
 long long s = x < 0 ? -x : x;
 long long lo = 0, hi = std::min(s, LIMIT);
-while (lo < hi) {
+string ans = "NO";
+while (lo <= hi) {
     long long mid = lo + (hi - lo) / 2;
-    if (mid * mid * mid >= s) hi = mid;
-    else lo = mid + 1;
+    long long cube = mid * mid * mid;
+    if (cube == s) { ans = to_string(x < 0 ? -mid : mid); break; }
+    if (cube < s) lo = mid + 1;
+    else hi = mid - 1;
 }
-long long r = lo;
-string ans;
-if (r * r * r == s) ans = to_string(x < 0 ? -r : r);
-else ans = "NO";
 ```
 
 `LIMIT` `1000000LL` hai, to `std::min` ke dono taraf `long long` hain.
@@ -193,15 +193,14 @@ else ans = "NO";
 ```java
 long s = x < 0 ? -x : x;
 long lo = 0, hi = Math.min(s, LIMIT);
-while (lo < hi) {
+String ans = "NO";
+while (lo <= hi) {
     long mid = lo + (hi - lo) / 2;
-    if (mid * mid * mid >= s) hi = mid;
-    else lo = mid + 1;
+    long cube = mid * mid * mid;
+    if (cube == s) { ans = Long.toString(x < 0 ? -mid : mid); break; }
+    if (cube < s) lo = mid + 1;
+    else hi = mid - 1;
 }
-long r = lo;
-String ans;
-if (r * r * r == s) ans = Long.toString(x < 0 ? -r : r);
-else ans = "NO";
 ```
 
 Yahan `LIMIT` `1000000L` hai. `x` `in.nextLong()` se padha jaata hai.
@@ -212,8 +211,8 @@ Agar search aur sign wali trick saaf hai, to ye hissa chhota hai. Pehle sanity c
 
 - Kya `x` 64-bit hai, aur kya `s = |x|` bina overflow ke nikla?
 - Kya `hi` `min(s, 10^6)` se shuru hota hai, taaki `mid^3` zyada se zyada `10^18` rahe?
-- Kya condition `mid^3 >= s` hai (pehla kaafi bada `r`), `hi = mid` aur `lo = mid + 1` ke saath?
-- Loop ke baad kya cube ko `==` se milaaya gaya?
+- Kya loop `while (lo <= hi)` hai, aur kya compare 3-way hai: `== s` mil gaya, `< s` par `lo = mid + 1`, `> s` par `hi = mid - 1`?
+- Kya khaali range (`lo > hi`) NO par khatam hoti hai?
 - Kya root par `x` ka sign waapas laga?
 - Kya `x = 0` 0 print karta hai, NO nahi?
 - Kya shabd theek `NO` hai?
@@ -228,7 +227,7 @@ Chalo code ko Example 1 par chalaate hain aur 3 searches dekhte hain.
 
 [[visual:cube-round-dry-run]]
 
-8 ke liye search 4, 2 aur 1 aazmata hai aur 2 par khatam hota hai, jiska cube 8 hai. -8 ke liye wo `s = 8` par bilkul wahi kadam chalta hai, aur sirf print hua sign badalta hai. 9 ke liye wo 4, 2 aur 3 aazmata hai aur 3 par khatam hota hai, par `27 ≠ 9`, to NO.
+8 ke liye search 4, 1 aur 2 aazmata hai aur 2 dhoondh leta hai, jiska cube 8 hai. -8 ke liye wo `s = 8` par bilkul wahi kadam chalta hai, aur sirf print hua sign badalta hai. 7 ke liye wo 3, 1 aur 2 aazmata hai, koi cube 7 ke barabar nahi, aur range khaali ho jaati hai, to NO.
 
 **Time complexity:** O(q · log M) jahan `M = min(|x|, 10^6)`, to har call lagbhag 20 kadam. `4 · 10^4` calls ke liye ye 10^6 se kam kadam hain, jabki upar chalne me `4 · 10^10`.
 
@@ -237,7 +236,7 @@ Chalo code ko Example 1 par chalaate hain aur 3 searches dekhte hain.
 Dilchasp observations:
 
 - **Symmetry kaam aadha karti hai.** `(-r)^3 = -(r^3)`, to `|x|` par 1 search dono sign sambhaalta hai.
-- **"Pehla kaafi bada `r`, phir barabari check"** "kya exact hai?" aur "kya hai?" dono ka jawab saath deta hai. Yahi pattern perfect squares, perfect powers, aur "kya `x` is sorted list me hai?" check karta hai.
+- **Badhta hua formula ek sorted list hai.** Seedha search template "kya exact hai?" aur "kya hai?" dono ka jawab saath deta hai. Yahi idea perfect squares aur perfect powers check karta hai.
 - **Tight range ek overflow guard hai.** `10^6` root ki aakhri hadd hai, aur wahi `mid^3` ko 64 bits ke andar rakhta hai.
 - **`cbrt` aur cast 2 roundings hain.** Library ek baar round karti hai, cast phir kaat ta hai, aur exact cube neeche wale integer par gir sakta hai.
 - **0 cube hai.** `hi = 0` wala search ek bhi kadam nahi chalta, aur `0^3 == 0` jawab deta hai.
@@ -256,20 +255,20 @@ Aam galtiyan:
 - Har negative `x` ke liye NO print karna.
 - `cbrt` ya `pow(x, 1.0 / 3)` par bharosa; negative base aur fractional exponent ke saath `pow` to `NaN` bhi deta hai.
 - `hi = |x|` se shuru karna aur `mid * mid * mid` overflow karna.
-- Barabari check bhoolna aur non-cube ke liye upar round kiya root print karna.
+- `<` aur `>` use karna par `==` wala case bhoolna, to search mile hue root par kabhi nahi rukta aur har cube ke liye NO print karta hai.
 - 0 ke liye `NO` print karna.
 - `x` ko 32-bit `int` me padhna.
 
-Is chapter ke related problems: `floor-square-root` (squares ke liye wahi "pehla bahut bada" search, check ki jagah neeche round kiya), `first-second-crossing-target` (aise formula par samay ka search jiski value overflow ho sakti hai), aur `roll-number-lookup` (sorted array par wahi "dhoondho, phir barabari check" idea).
+Is chapter ke related problems: `floor-square-root` (squares ke liye wahi template, uske last-true roop me, check ki jagah neeche round kiya), `first-second-crossing-target` (aise formula par samay ka search jiski value overflow ho sakti hai), aur `roll-number-lookup` (sorted array par wahi "dhoondho, phir barabari check" idea).
 
 Interview follow-ups:
 
-- **Non-cube ke liye neeche round kiya cube root kaise print karoge?** `x ≥ 0` ke liye jab `r^3 > s` to `r - 1`, warna `r`. Negative `x` ke liye dhyaan do: negative root ko neeche round karna 0 se door jaana hai, to jawab `-r` hai.
+- **Non-cube ke liye neeche round kiya cube root kaise print karoge?** Jab range khaali hoti hai, `hi` us sabse bade `r` par ruka hota hai jisme `r^3 < s`, aur `lo = hi + 1`. `x ≥ 0` ke liye jawab `hi` hai. Negative `x` ke liye dhyaan do: negative root ko neeche round karna 0 se door jaana hai, to jawab `-lo` hai.
 - **Kisi bhi `k` ke liye `k`-th roots ka kya?** Wahi search, jahan `mid^k` baar-baar multiply karke nikalta hai aur product `s` paar karte hi jaldi ruk jaata hai. Wahi jaldi rukna overflow-safe check hai.
 - **Agar `|x|` `10^36` tak ho sake?** 128-bit integers ya `BigInteger` use karo, aur `10^12` tak search karo.
 - **Numbers ki poori array ko cube ke liye tez kaise test karoge?** Agar numbers chhote hain, to limit tak ke saare cubes ek hash set me pehle se rakh lo. Bade numbers ke liye har number ka search hi sahi auzaar hai.
 - **Kya bina kisi multiplication overflow ke cube check kar sakte ho?** Haan: `mid ≥ 1` ke liye integer division se `mid` ko `s / mid / mid` se milao. Ise padhna dheema hai, isliye hum tight seema pasand karte hain.
 
-**Revision card:** `s = |x|`; `[0, min(s, 10^6)]` me pehla `r` jisme `r^3 ≥ s`; cube tabhi jab `r^3 == s`; `r` ko `x` ke sign ke saath print karo, warna NO; lagbhag 20 kadam; 64-bit, `cbrt` nahi.
+**Revision card:** `s = |x|`; `[0, min(s, 10^6)]` me `r` par search template, `mid^3` aur `s` ka 3-way compare; mil gaya: `mid` ko `x` ke sign ke saath print karo; khaali range: NO; lagbhag 20 kadam; 64-bit, `cbrt` nahi.
 
-**Exact sawaalon ko exact auzaar chahiye: sign ko alag rakho, aisi range search karo jo overflow na kar sake, aur 1 barabari check ko faisla karne do.**
+**Exact sawaalon ko exact auzaar chahiye: sign ko alag rakho, aisi range search karo jo overflow na kar sake, aur 3-way compare ko faisla karne do.**

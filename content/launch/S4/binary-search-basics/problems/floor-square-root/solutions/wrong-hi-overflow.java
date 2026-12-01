@@ -8,15 +8,15 @@ public class Main {
         StringBuilder out = new StringBuilder();
         for (int k = 0; k < q; k++) {
             long x = in.nextLong();
-            // Mistake: hi = x + 1 is a correct bound, but then mid can be about 5 * 10^17, and
+            // Mistake: hi = x is a correct bound, but then mid can be about 5 * 10^17, and
             // mid * mid is far past the long range: it wraps around and the comparison lies.
-            long lo = 0, hi = x + 1;
-            while (lo < hi) {
+            long lo = 0, hi = x, r = 0;
+            while (lo <= hi) {
                 long mid = lo + (hi - lo) / 2;
-                if (mid * mid > x) hi = mid;
-                else lo = mid + 1;
+                if (mid * mid <= x) { r = mid; lo = mid + 1; }
+                else hi = mid - 1;
             }
-            out.append(lo - 1).append('\n');
+            out.append(r).append('\n');
         }
         System.out.print(out);
     }

@@ -101,18 +101,24 @@ Our `brute.py` is a different checker. It solves `a t^2 + b t = T` with the quad
 
 ### Optimal
 
-Binary search the first `t` with `f(t) ≥ T`, with the chapter's one template:
+Binary search the first `t` with `f(t) ≥ T`, with the chapter's one template in its first-true form: when `mid` is good, remember it and look left for an earlier one; when it is short, look right.
 
 ```
-lo = 0, hi = min(T, 10^9)        // hi already reaches T
-while lo < hi:
+lo = 0, hi = min(T, 10^9)        // the answer is in [lo, hi]
+ans = hi                          // hi surely reaches T, so it is a safe start
+while lo <= hi:
     mid = lo + (hi - lo) / 2
-    if reaches(mid): hi = mid     // mid is good, the first good t is mid or before it
-    else:            lo = mid + 1 // mid is short, the first good t is after mid
-print lo
+    if reaches(mid):              // mid is good
+        ans = mid                 // remember it
+        hi = mid - 1              // an earlier good second can only be left of mid
+    else:
+        lo = mid + 1              // mid is short, and so is everything left of it
+print ans
 ```
 
-The **invariant**: every `t` below `lo` is short of `T`, and every `t` from `hi` on reaches `T`. It holds at the start (nothing is below 0, and `hi` reaches `T` as shown above), each step keeps it, and each step shrinks the range. When `lo == hi`, that value is the first good second.
+The range `[lo, hi]` is **closed**, and the **invariant** is: every `t` left of `lo` is short of `T`, every `t` right of `hi` reaches `T`, and `ans` is the first of those right ones. It holds at the start: nothing is left of 0, and `ans = hi` is good, as shown above. Each round keeps it and drops `mid` itself, so the range shrinks by at least 1 and the loop ends when `lo = hi + 1`. Then every second is known to be short or good, and `ans` is the first good one.
+
+> **Note:** Elsewhere you may meet a half-open form of the same search: `while (lo < hi)` with `hi = mid`, and the answer is `lo`. It finds the same second. This course keeps 1 template, the closed one with a remembered `ans`, so that `lo <= hi`, `mid - 1` and `mid + 1` stay the same in every problem.
 
 Now the heart of the problem: `reaches(t)`, that is, `a · t · t + b · t ≥ T`, **without overflow**. We break it into 2 steps.
 
@@ -127,27 +133,27 @@ Why is `a · X ≥ need` the same as `X ≥ ⌈need / a⌉`? If `X ≥ ⌈need /
 
 Let's walk Example 1 with `f(t) = 2t^2 + 3t`.
 
-Post at `T = 0`: `hi = min(0, 10^9) = 0`, so `lo == hi == 0` at once. No step at all. Print 0.
+Post at `T = 0`: `hi = min(0, 10^9) = 0`, so the range is `[0, 0]`. `mid = 0`, `f(0) = 0 ≥ 0`, reached: `ans = 0`, `hi = -1`. Print 0.
 
 Post at `T = 5`, range `[0, 5]`:
 
-- `mid = 2`. `f(2) = 14 ≥ 5`, reached: `hi = 2`.
-- `mid = 1`. `f(1) = 5 ≥ 5`, reached exactly: `hi = 1`.
+- `mid = 2`. `f(2) = 14 ≥ 5`, reached: `ans = 2`, `hi = 1`.
 - `mid = 0`. `f(0) = 0 < 5`, short: `lo = 1`.
-- `lo == hi == 1`. Print 1.
+- `mid = 1`. `f(1) = 5 ≥ 5`, reached exactly: `ans = 1`, `hi = 0`.
+- `lo = 1 > hi = 0`, the range is empty. Print `ans = 1`.
 
 Post at `T = 20`, range `[0, 20]`:
 
-- `mid = 10`. `f(10) = 230 ≥ 20`: `hi = 10`.
-- `mid = 5`. `f(5) = 65 ≥ 20`: `hi = 5`.
+- `mid = 10`. `f(10) = 230 ≥ 20`: `ans = 10`, `hi = 9`.
+- `mid = 4`. `f(4) = 44 ≥ 20`: `ans = 4`, `hi = 3`.
+- `mid = 1`. `f(1) = 5 < 20`: `lo = 2`.
 - `mid = 2`. `f(2) = 14 < 20`: `lo = 3`.
-- `mid = 4`. `f(4) = 44 ≥ 20`: `hi = 4`.
-- `mid = 3`. `f(3) = 27 ≥ 20`: `hi = 3`.
-- `lo == hi == 3`. Print 3.
+- `mid = 3`. `f(3) = 27 ≥ 20`: `ans = 3`, `hi = 2`.
+- The range is empty. Print `ans = 3`.
 
 Now the check by hand for 1 step of Example 2, to see the overflow-safe path. `a = b = 10^9`, `T = 10^18`, and say `mid = 31622`. `bt = 10^9 · 31622 = 31622 · 10^9`, less than `T`. `need = 10^18 - 31622 · 10^9 = 999968378 · 10^9`. `⌈need / a⌉ = 999968378`. `t · t = 31622^2 = 999950884`, which is less, so not reached: `lo = 31623`. At `mid = 31623`, `t · t = 1000014129 ≥ 999968377`, so reached. The answer is 31623, and every number we touched fits easily in 64 bits.
 
-**Why is it correct?** `f` is strictly increasing on whole seconds, so `f(t) ≥ T` is false for `t` below the answer and true from it on. The template keeps the invariant and ends at the first true. The check is exactly `f(t) ≥ T`, by the 2-step argument above. So the printed `t` is the smallest whole second with `f(t) ≥ T`.
+**Why is it correct?** `f` is strictly increasing on whole seconds, so `f(t) ≥ T` is false for `t` below the answer and true from it on. The template keeps the invariant and ends with `ans` at the first true. The check is exactly `f(t) ≥ T`, by the 2-step argument above. So the printed `t` is the smallest whole second with `f(t) ≥ T`.
 
 Now the tempting wrong turns.
 
@@ -167,10 +173,10 @@ bool reaches(long long a, long long b, long long t, long long T) {
     return t * t >= (need + a - 1) / a;
 }
 
-long long lo = 0, hi = std::min(T, LIMIT);
-while (lo < hi) {
+long long lo = 0, hi = std::min(T, LIMIT), ans = hi;
+while (lo <= hi) {
     long long mid = lo + (hi - lo) / 2;
-    if (reaches(a, b, mid, T)) hi = mid;
+    if (reaches(a, b, mid, T)) { ans = mid; hi = mid - 1; }
     else lo = mid + 1;
 }
 ```
@@ -185,10 +191,10 @@ static boolean reaches(long a, long b, long t, long T) {
     return t * t >= (need + a - 1) / a;
 }
 
-long lo = 0, hi = Math.min(T, LIMIT);
-while (lo < hi) {
+long lo = 0, hi = Math.min(T, LIMIT), ans = hi;
+while (lo <= hi) {
     long mid = lo + (hi - lo) / 2;
-    if (reaches(a, b, mid, T)) hi = mid;
+    if (reaches(a, b, mid, T)) { ans = mid; hi = mid - 1; }
     else lo = mid + 1;
 }
 ```
@@ -200,7 +206,8 @@ while (lo < hi) {
 If the search and the check are clear, this part is short. Sanity checks first:
 
 - Are `a`, `b`, `T` and `t` all 64-bit, so that `b * t` and `t * t` are 64-bit products?
-- Does `hi` start at `min(T, 10^9)`, and does `lo` start at 0?
+- Does `hi` start at `min(T, 10^9)`, `ans` at `hi`, and `lo` at 0?
+- Is the loop `while (lo <= hi)`, with `ans = mid; hi = mid - 1` on a good `mid` and `lo = mid + 1` otherwise?
 - Does `reaches` return true as soon as `b * t ≥ T`?
 - Is the ceiling written as `(need + a - 1) / a`, and is `t * t` compared with `≥`?
 - Is the comparison in the search `≥ T` (reached), not `> T`?
@@ -217,7 +224,7 @@ Let's run the code on Example 1 and watch the 3 searches.
 
 [[visual:metro-post-dry-run]]
 
-The post at 0 needs no step. The post at 5 tries 2, 1 and 0 and settles on 1, where the train is exactly at the post. The post at 20 tries 10, 5, 2, 4 and 3 and settles on 3.
+The post at 0 needs 1 step, at `t = 0`. The post at 5 tries 2, 0 and 1 and settles on 1, where the train is exactly at the post. The post at 20 tries 10, 4, 1, 2 and 3 and settles on 3.
 
 **Time complexity:** O(q · log M) with `M = min(T, 10^9)`, so about 30 steps per post. For `4 · 10^4` posts that is about `1.2 · 10^6` steps, against up to `4 · 10^13` for walking second by second.
 
@@ -259,6 +266,6 @@ Interview follow-ups:
 - **What if the times need not be whole seconds?** Then search on real numbers for a fixed number of steps (say 100), or use the quadratic formula with care. This chapter keeps to whole numbers.
 - **How would you do the check with `__int128` or `BigInteger`?** Compute the full `f(t)` in the wider type and compare. It is simpler to read, but slower, and not available everywhere.
 
-**Revision card:** first `t` in `[0, min(T, 10^9)]` with `f(t) ≥ T`; check `bt = b · t`, true if `bt ≥ T`, else `t · t ≥ (T - bt + a - 1) / a`; `≥`, start at 0; about 30 steps per post.
+**Revision card:** first `t` in `[0, min(T, 10^9)]` with `f(t) ≥ T` (good: `ans = mid`, `hi = mid - 1`; else `lo = mid + 1`); check `bt = b · t`, true if `bt ≥ T`, else `t · t ≥ (T - bt + a - 1) / a`; `≥`, start at 0; about 30 steps per post.
 
 **A binary search is only as correct as its check: make the question monotone, choose a range that surely holds the answer, and make sure the check cannot overflow on any `mid` the search will ever try.**

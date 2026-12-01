@@ -11,19 +11,17 @@ public class Main {
         for (int k = 0; k < q; k++) {
             long x = in.nextLong();
             long s = x < 0 ? -x : x;  // (-r)^3 = -(r^3): search the root of |x|, put the sign back
-            // Find the first r with r * r * r >= s.
-            // Invariant: every r < lo has r^3 < s, every r >= hi has r^3 >= s.
-            // hi = min(s, 10^6) already has hi^3 >= s, and it keeps mid^3 at most 10^18.
+            // The course search template on r: r^3 grows with r, so search r in [0, min(s, 10^6)]
+            // for r^3 == s exactly. If the root exists, it is in this range; the bound keeps mid^3 <= 10^18.
             long lo = 0, hi = Math.min(s, LIMIT);
-            while (lo < hi) {
+            String ans = "NO";
+            while (lo <= hi) {
                 long mid = lo + (hi - lo) / 2;  // viz: probe
-                if (mid * mid * mid >= s) hi = mid;
-                else lo = mid + 1;
+                long cube = mid * mid * mid;
+                if (cube == s) { ans = Long.toString(x < 0 ? -mid : mid); break; }  // found: put the sign back
+                if (cube < s) lo = mid + 1;
+                else hi = mid - 1;
             }
-            long r = lo;
-            String ans;
-            if (r * r * r == s) ans = Long.toString(x < 0 ? -r : r);
-            else ans = "NO";
             out.append(ans).append('\n');  // viz: answer
         }
         System.out.print(out);

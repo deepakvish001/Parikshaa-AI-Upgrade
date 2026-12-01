@@ -6,14 +6,14 @@ n, q = int(data[0]), int(data[1])
 a = [int(x) for x in data[2:2 + n]]
 out = []
 for p in map(int, data[2 + n:2 + n + q]):
-    lo, hi = 0, n
-    while lo < hi:
+    lo, hi, i = 0, n - 1, n
+    while lo <= hi:
         mid = lo + (hi - lo) // 2
-        if a[mid] < p:
-            lo = mid + 1
+        if a[mid] >= p:
+            i = mid
+            hi = mid - 1
         else:
-            hi = mid
-    i = lo
+            lo = mid + 1
     if i == n or (i > 0 and p - a[i - 1] < a[i] - p):
         out.append(a[i - 1])
     else:
