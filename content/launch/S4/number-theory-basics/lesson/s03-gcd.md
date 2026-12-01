@@ -1,0 +1,19 @@
+Euclid's loop from stage S2 is fast: fewer than 100 steps even for values near 10^18. What makes gcd a contest tool is a handful of **properties**. Each one turns a question about many numbers into a few gcd calls.
+
+**1. gcd(a, b) = gcd(a, b − a).** A number that divides a and b also divides b − a, and the other way round. Euclid's `a % b` is this rule used many times at once. Its most useful form is for a whole list: **gcd(a1, a2, ..., an) = gcd(a1, a2 − a1, a3 − a1, ..., an − a1).** The differences do not change when you add the same x to every value. So if a problem adds x to every value and asks for the gcd, again and again for many x, compute g = gcd of the differences **once**, and each answer is just `gcd(a1 + x, g)`. Worked example 3 does this for 4 tanks of 17, 29, 41 and 65 litres: the differences are 12, 24 and 48, so g = 12, and for x = 7 the answer is gcd(24, 12) = 12, a 12 litre jug.
+
+The same rule answers "the largest d such that all values leave the same remainder mod d": values with the same remainder have differences that are multiples of d, so the answer is the gcd of the differences. Take absolute values: gcd is about sizes, and `%` in C++ and Java keeps the sign.
+
+**2. gcd(0, x) = x.** 0 is a multiple of every number. So the gcd of a list starts from `g = 0` and folds: `g = gcd(g, a[i])`. No special case for the first value. It is also why an empty part of a list can stand for 0, as you will see below.
+
+**3. The gcd of a list only goes down, and fast.** Each time the running gcd changes, it drops to a divisor of itself, at most half. So along a list of values up to 10^18 it changes at most about 60 times. Folding a list of n values costs O(n + log of the largest value), not O(n log). Once g = 1 it stays 1, and you may stop early.
+
+**4. Prefix and suffix gcd.** Let `pre[i]` = the gcd of positions 1 to i, and `suf[i]` = the gcd of positions i to n, with `pre[0] = suf[n + 1] = 0`. Then the gcd of everything **outside** positions l to r is `gcd(pre[l - 1], suf[r + 1])`. That is O(1) per question after O(n) setup, instead of a new fold each time. Unlike a sum, a gcd cannot be "subtracted out", so the 2 sides must be kept separately. Worked example 3 asks this for 7 values: outside positions 2 to 7 only 24 is left, so the answer is 24; outside 1 to 3 the values 18, 84, 7 and 48 give 1.
+
+**5. gcd(a, b) · lcm(a, b) = a · b.** So `lcm = a / g * b`, divide first. The middle value `a / g` is at most a, and the result is the lcm itself, so the line overflows only when the lcm does not fit.
+
+**When the lcm itself may not fit.** For an lcm of a list, or 2 values near 10^12, the lcm can pass 10^18 and then `long long` overflows silently. Check before you multiply: with `q = a / g`, the product `q * b` is more than a cap C exactly when `q > C / b` (integer division, b > 0). That test uses no product, so it cannot overflow. The other ways: C++ has `__int128`, a 128-bit integer, so `(__int128) q * b > C` is exact; Java has `Math.multiplyHigh(q, b)`, the top 64 bits of the 128-bit product, which is 0 exactly when the product of 2 non-negative values fits. The division test works in every language, so worked example 3 uses it. With the cap 10^18, lcm(10^9 + 7, 10^9 + 9) is reported as too big: the 2 are coprime, so the lcm is their product, just above 10^18.
+
+**The lcm of a list grows fast.** lcm(1, 2, ..., 50) already passes 10^18. A problem that wants the lcm of 10^5 values either promises a small answer or wants you to stop and say "too big" the moment it passes the cap.
+
+> **Note:** C++17 has `std::gcd` and `std::lcm` in `<numeric>`, and they are fine with 2 `long long` values. But the type of the result is the common type of the 2 arguments, so `std::lcm` of 2 `int`s overflows in `int`. That is why the programs here write their own `gcdOf`. Java has no gcd for `long`; `BigInteger.gcd` exists but is slow for plain numbers.
