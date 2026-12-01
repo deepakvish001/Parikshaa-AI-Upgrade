@@ -1,0 +1,687 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "range-xor-of-readings",
+  "version": 1,
+  "title": "Sensor log checksums",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "bit-manipulation",
+      "prefix-sums"
+    ],
+    "patterns": [
+      "prefix-xor",
+      "range-query",
+      "complement"
+    ],
+    "extra": [
+      "xor-inverse",
+      "off-by-one",
+      "many-queries"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own water plant story, statement, numbers, tests, solutions and editorial; prefix XOR is a standard idea, the block-and-rest twist and the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Bits and the basics of maths",
+      "position": 102
+    }
+  ],
+  "statement": "A water plant in Nashik has a sensor that writes `n` readings in a log, numbered from 1 to `n`. Each reading `a[i]` is a code from 0 to 2^30 - 1.\n\nThe plant checks a group of readings with its **checksum**: the bitwise XOR of all of them. (XOR is the operator `^` in C++, Java, Python and JavaScript. Bits are numbered from 0, the lowest bit first, and bit `b` of `x ^ y` is 1 exactly when bit `b` of `x` and bit `b` of `y` differ, so `5 ^ 3 = 6`.) The checksum of no readings at all is 0.\n\nAn inspector asks `q` questions. In each one, he takes the readings `l` to `r` (both included) to the lab. **For each question, print the checksum of the readings `l` to `r`, and the checksum of all the other readings, the ones left in the log.**",
+  "input_format": "The first line has 1 integer `n`, the number of readings.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, separated by spaces.\n\nThe third line has 1 integer `q`, the number of questions. Each of the next `q` lines has 2 integers `l` and `r`.",
+  "output_format": "Print `q` lines, 1 per question, in the input order. Each line has 2 integers separated by a space: the checksum of the readings `l` to `r`, then the checksum of all the other readings.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ a[i] ≤ 2^30 - 1`\n- `1 ≤ q ≤ 10^5`\n- `1 ≤ l ≤ r ≤ n`\n- Every checksum is below 2^30 and fits in a 32-bit `int`.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "a[i]",
+      "type": "int",
+      "min": 0,
+      "max": 1073741823
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "l ≤ r"
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "r ≤ n"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When l = 1 and r = n, the rest has no reading, and its checksum is 0.",
+    "multiple_answers": "Each checksum is a fixed number, so every line has exactly 1 correct form."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-skips-left-end.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses px[r] ^ px[l], which cancels reading l, so the block is readings l + 1 .. r."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-minus-one-wraps.py"
+      },
+      "expect": "WA",
+      "why": "Builds a prefix with no empty box and reads P[l - 2]; for l = 1 Python reads P[-1], the whole log, instead of 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-rest-by-minus.java"
+      },
+      "expect": "WA",
+      "why": "Computes the rest as total - block, the prefix-sum habit, instead of total ^ block."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "q",
+        "maxv",
+        "mode",
+        "qmode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n5 3 6 1 7 2\n4\n2 4\n1 6\n3 3\n5 6\n",
+          "expected": "4 0\n4 0\n6 2\n5 1\n",
+          "explanation": "Readings 2 to 4 are 3 ^ 6 ^ 1 = 4, and the rest, 5 ^ 7 ^ 2, is 0. The whole log XORs to 4 and leaves nothing, so 0. Reading 3 alone is 6 and the rest is 2. Readings 5 to 6 are 7 ^ 2 = 5 and the rest is 1."
+        },
+        {
+          "input": "1\n9\n1\n1 1\n",
+          "expected": "9 0\n",
+          "explanation": "1 reading: the block is the whole log, 9, and the rest has no reading, so its XOR is 0."
+        },
+        {
+          "input": "4\n8 8 8 8\n3\n1 2\n2 4\n1 4\n",
+          "expected": "0 0\n8 8\n0 0\n",
+          "explanation": "Equal readings cancel in pairs: 2 eights XOR to 0 and 3 eights to 8. The whole log XORs to 0, so the rest always equals the block."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n1\n1 1\n",
+          "note": "1 reading that is 0"
+        },
+        {
+          "input": "2\n1 2\n3\n1 1\n2 2\n1 2\n",
+          "note": "2 readings, every block"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1073741823 1073741823 1073741823\n3\n1 3\n2 3\n1 1\n",
+          "note": "the largest readings, 2^30 - 1"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          30000,
+          99,
+          "random",
+          "ends"
+        ],
+        [
+          102,
+          30000,
+          30000,
+          1073741823,
+          "random",
+          "any"
+        ],
+        [
+          103,
+          100000,
+          30000,
+          99,
+          "same",
+          "whole"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n4 7 1 9 2\n5\n1 1\n1 2\n1 3\n1 4\n1 5\n",
+          "note": "every block starts at reading 1"
+        },
+        {
+          "input": "5\n4 7 1 9 2\n4\n2 5\n3 5\n4 5\n5 5\n",
+          "note": "every block ends at the last reading"
+        },
+        {
+          "input": "6\n7 7 7 7 7 7\n3\n1 2\n1 3\n2 6\n",
+          "note": "all readings equal: the total is 0"
+        },
+        {
+          "input": "4\n0 0 0 0\n2\n1 4\n2 3\n",
+          "note": "all readings 0"
+        },
+        {
+          "input": "4\n1 2 4 8\n3\n1 4\n2 3\n4 4\n",
+          "note": "powers of two: each bit comes from 1 reading"
+        },
+        {
+          "input": "3\n1 6 1\n3\n2 2\n1 2\n3 3\n",
+          "note": "total - block differs from total ^ block"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          5,
+          7,
+          "random",
+          "any"
+        ],
+        [
+          2,
+          5,
+          10,
+          15,
+          "random",
+          "ends"
+        ],
+        [
+          3,
+          8,
+          15,
+          31,
+          "same",
+          "any"
+        ],
+        [
+          4,
+          10,
+          20,
+          1023,
+          "pow",
+          "single"
+        ],
+        [
+          5,
+          12,
+          25,
+          7,
+          "pairs",
+          "whole"
+        ],
+        [
+          6,
+          20,
+          30,
+          1073741823,
+          "random",
+          "any"
+        ],
+        [
+          7,
+          30,
+          40,
+          3,
+          "random",
+          "ends"
+        ],
+        [
+          8,
+          50,
+          50,
+          1,
+          "random",
+          "any"
+        ],
+        [
+          9,
+          80,
+          60,
+          255,
+          "pairs",
+          "ends"
+        ],
+        [
+          10,
+          100,
+          100,
+          1073741823,
+          "pow",
+          "any"
+        ],
+        [
+          11,
+          150,
+          100,
+          1000000,
+          "random",
+          "whole"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          30000,
+          99,
+          "random",
+          "any"
+        ],
+        [
+          202,
+          30000,
+          30000,
+          1073741823,
+          "pow",
+          "any"
+        ],
+        [
+          203,
+          100000,
+          30000,
+          99,
+          "pairs",
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          30000,
+          99,
+          "random",
+          "ends"
+        ],
+        [
+          302,
+          30000,
+          30000,
+          1073741823,
+          "same",
+          "single"
+        ],
+        [
+          303,
+          100000,
+          30000,
+          63,
+          "pairs",
+          "whole"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1073741823 0\n2\n1 1\n2 2\n",
+          "note": "the largest possible answer, 2^30 - 1, on both sides"
+        },
+        {
+          "input": "3\n5 5 0\n2\n1 2\n3 3\n",
+          "note": "both numbers 0 on every line"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "x ^ x = 0 and x ^ 0 = x. So if you XOR a value twice, it disappears. How can that remove readings 1 .. l - 1 from a longer XOR?",
+    "Build px[0] = 0 and px[i] = px[i - 1] ^ a[i]. Then readings l..r XOR to px[r] ^ px[l - 1]: the common prefix appears twice and cancels.",
+    "The block and the rest make up the whole log, so the rest is px[n] ^ block. XOR, not minus: total - block is wrong and can even be negative. For l = 1 use px[0] = 0, never px[-1]."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "For each question, walk the whole log and XOR every reading into the block or the rest. Correct, but 10^10 XORs at n = q = 10^5."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "Build the prefix XOR px[0..n] with px[0] = 0. The block is px[r] ^ px[l - 1] and the rest is px[n] ^ block, 2 XORs per question."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "range-xor-dry-run",
+      "kind": "dry-run",
+      "alt": "The readings 5 3 6 1 7 2 give the prefix XOR 0, 5, 6, 0, 1, 6, 4. The question 2 4 reads px[4] ^ px[1] = 4 and the rest 4 ^ 4 = 0. The whole log gives 4 and 0. Reading 3 gives 6 and 2. Readings 5 to 6 give 5 and 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "px",
+          "i",
+          "l",
+          "r",
+          "inside",
+          "rest",
+          "total"
+        ],
+        "steps": {
+          "build": {
+            "caption": "Take in reading {i}: px[{i}] = px[{i - 1}] ^ a[{i}] = {px[i - 1]} ^ {a[i]} = {px[i]}.",
+            "focus": {
+              "layer": "px",
+              "at": "i"
+            }
+          },
+          "ask": {
+            "caption": "Readings {l} to {r}: px[{r}] ^ px[{l - 1}] = {inside}. The rest: {total} ^ {inside} = {rest}.",
+            "focus": {
+              "layer": "px",
+              "at": "r"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {len($out)} lines, 1 per question."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "l",
+              "r",
+              "inside",
+              "rest",
+              "total"
+            ]
+          },
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "readings a[1..n] (box 0 unused)",
+            "value": "a"
+          },
+          {
+            "id": "px",
+            "layer": "array",
+            "label": "prefix XOR px[0..n]",
+            "value": "px"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Many questions l r on an array: the XOR of a[l..r] and the XOR of everything else. Which formulas, and why does the prefix trick work for XOR but not for OR?",
+    "back": "px[0] = 0, px[i] = px[i - 1] ^ a[i]; block = px[r] ^ px[l - 1]; rest = px[n] ^ block. It works because x ^ x = 0: the common prefix cancels, so XOR undoes itself. OR and AND cannot be undone. Traps: px[r] ^ px[l], P[-1] for l = 1 in Python, total - block. O(n + q), int is enough."
+  },
+  "related": [
+    "xor-from-l-to-r",
+    "stretches-with-xor-k",
+    "xor-of-every-stretch"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sensor log ke checksums",
+      "statement": "Nashik ke ek water plant me ek sensor hai jo log me `n` readings likhta hai, 1 se `n` tak numbered. Har reading `a[i]` 0 se 2^30 - 1 tak ka ek code hai.\n\nPlant readings ke ek group ko uske **checksum** se check karta hai: un sab ka bitwise XOR. (XOR C++, Java, Python aur JavaScript me operator `^` hai. Bits 0 se number hote hain, sabse neeche wala bit pehle, aur `x ^ y` ka bit `b` theek tab 1 hai jab `x` ka bit `b` aur `y` ka bit `b` alag hon, to `5 ^ 3 = 6`.) Bilkul koi reading na ho to checksum 0 hai.\n\nEk inspector `q` sawaal poochhta hai. Har ek me wo readings `l` se `r` (dono shaamil) lab le jaata hai. **Har sawaal ke liye readings `l` se `r` ka checksum print karo, aur baaki saari readings ka checksum, jo log me reh gayi.**",
+      "input_format": "Pehli line me 1 integer `n`, readings ki ginti.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, spaces se alag.\n\nTeesri line me 1 integer `q`, sawaalon ki ginti. Agli `q` lines me se har ek me 2 integers `l` aur `r`.",
+      "output_format": "`q` lines print karo, har sawaal ki 1, input ke order me. Har line me 2 integers, space se alag: readings `l` se `r` ka checksum, phir baaki saari readings ka checksum.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ a[i] ≤ 2^30 - 1`\n- `1 ≤ q ≤ 10^5`\n- `1 ≤ l ≤ r ≤ n`\n- Har checksum 2^30 se neeche hai aur 32-bit `int` me aata hai.",
+      "statement_rules": {
+        "output_when_empty": "Jab l = 1 aur r = n, to baaki me koi reading nahi, aur uska checksum 0 hai.",
+        "multiple_answers": "Har checksum ek tay number hai, to har line ka theek 1 sahi roop hai."
+      },
+      "hints": [
+        "x ^ x = 0 aur x ^ 0 = x. To kisi value ko do baar XOR karo, to wo gayab ho jaati hai. Ye lambe XOR se readings 1 .. l - 1 kaise hata sakta hai?",
+        "px[0] = 0 aur px[i] = px[i - 1] ^ a[i] banao. Tab readings l..r ka XOR px[r] ^ px[l - 1] hai: common prefix do baar aata hai aur cancel hota hai.",
+        "Block aur baaki milkar poora log hain, to baaki px[n] ^ block hai. XOR, minus nahi: total - block galat hai aur negative bhi ho sakta hai. l = 1 ke liye px[0] = 0 use karo, kabhi px[-1] nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye poore log par chalo aur har reading ko block ya baaki me XOR karo. Sahi hai, par n = q = 10^5 par 10^10 XORs."
+        },
+        {
+          "name": "optimal",
+          "summary": "px[0] = 0 ke saath prefix XOR px[0..n] banao. Block px[r] ^ px[l - 1] hai aur baaki px[n] ^ block, har sawaal par 2 XORs."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Readings 2 se 4 hain 3 ^ 6 ^ 1 = 4, aur baaki, 5 ^ 7 ^ 2, 0 hai. Poore log ka XOR 4 hai aur kuch nahi bachta, to 0. Akeli reading 3 6 hai aur baaki 2. Readings 5 se 6 hain 7 ^ 2 = 5 aur baaki 1."
+            },
+            {
+              "explanation": "1 reading: block poora log hai, 9, aur baaki me koi reading nahi, to uska XOR 0 hai."
+            },
+            {
+              "explanation": "Barabar readings jodiyon me cancel hoti hain: 2 aathon ka XOR 0 aur 3 aathon ka 8. Poore log ka XOR 0 hai, to baaki hamesha block ke barabar hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "range-xor-dry-run",
+          "alt": "Readings 5 3 6 1 7 2 prefix XOR 0, 5, 6, 0, 1, 6, 4 dete hain. Sawaal 2 4 px[4] ^ px[1] = 4 padhta hai aur baaki 4 ^ 4 = 0. Poora log 4 aur 0 deta hai. Reading 3 6 aur 2 deti hai. Readings 5 se 6 5 aur 1 deti hain.",
+          "data": {
+            "steps": {
+              "build": {
+                "caption": "Reading {i} jodo: px[{i}] = px[{i - 1}] ^ a[{i}] = {px[i - 1]} ^ {a[i]} = {px[i]}."
+              },
+              "ask": {
+                "caption": "Readings {l} se {r}: px[{r}] ^ px[{l - 1}] = {inside}. Baaki: {total} ^ {inside} = {rest}."
+              }
+            },
+            "end": {
+              "caption": "{len($out)} lines print hui, har sawaal ki 1."
+            },
+            "view": [
+              {
+                "id": "a",
+                "label": "readings a[1..n] (box 0 khaali)"
+              },
+              {
+                "id": "px",
+                "label": "prefix XOR px[0..n]"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Array par bahut sawaal l r: a[l..r] ka XOR aur baaki sab ka XOR. Kaunse formulas, aur prefix trick XOR ke liye kyun chalti hai par OR ke liye nahi?",
+        "back": "px[0] = 0, px[i] = px[i - 1] ^ a[i]; block = px[r] ^ px[l - 1]; baaki = px[n] ^ block. Ye isliye chalta hai kyunki x ^ x = 0: common prefix cancel hota hai, to XOR khud ko undo karta hai. OR aur AND undo nahi hote. Jaal: px[r] ^ px[l], Python me l = 1 ke liye P[-1], total - block. O(n + q), int kaafi hai."
+      }
+    }
+  }
+}
