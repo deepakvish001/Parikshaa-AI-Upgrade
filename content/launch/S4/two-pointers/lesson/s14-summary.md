@@ -1,0 +1,8 @@
+- **Idea:** 2 indexes move in a fixed direction, and each step rules out 1 element for good: O(n) steps.
+- **Opposite ends:** `l = 0`, `r = n - 1`, loop while `l < r`. Too small: `l++`. Too big: `r--`. Equal: found. This needs sorted data.
+- **Same direction:** `fast` reads every element, and `slow` writes what you keep. The front part built by `slow` is final. In place, O(1) memory.
+- **Two sequences:** 1 pointer per list. Take the smaller front, as in a merge. Cost O(n + m).
+- **Triplets:** sort, fix `a[i]`, run two pointers on the rest. O(n^2). Skip copies of `a[i]`, and after a match skip copies of `a[l]` and `a[r]`, bound first.
+- **Proof:** say the pair is at `p < q`. `l` cannot pass `p` while `r ≥ q`, and `r` cannot pass `q` while `l ≤ p`. So the pair is found.
+- **When not:** unsorted data that needs its original positions, sum windows with negative numbers, and tests with no order, like "the sum is a prime".
+- **C++ / Java:** `int` indexes, not `size_t`. Use `long long` / `long` for sums and counts. Sort primitive arrays with `Arrays.sort`, and print triplets through a `StringBuilder`.
