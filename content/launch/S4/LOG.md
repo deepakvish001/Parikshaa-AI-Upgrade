@@ -5,16 +5,16 @@
 Started 30 Nov 2026, 01:21 UTC; paused 30 Nov 03:40 UTC on the coordinator's request; resumed 1 Dec 01:15 UTC after
 the seven-day reset (claude/learn-v2 merged in first; PR #105 with chapters 1–3 was merged on 30 Nov).
 
-- Chapters done: 13 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
+- Chapters done: 14 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
   array-in-place-tricks, sliding-window-fixed, sliding-window-variable, matrix-patterns, dohraao-array-techniques;
   hashing-patterns, prefix-sum-with-hashmap, hash-set-tricks, string-interview-patterns) — modules "Array techniques"
-  and "Hashing patterns" complete; next: module "Sorting thinking, binary search and the basics of greedy"
-  (elementary-sorts)
-- Problems done: 202 of 446 (validated and pushed; chapters 1–11 merged via PRs #105, #107, #110; chapters 12–13 in
+  and "Hashing patterns" complete; module "Sorting thinking, binary search and the basics of greedy" 1 of 7
+  (elementary-sorts); next: counting-sort-and-sort-thinking
+- Problems done: 214 of 446 (validated and pushed; chapters 1–11 merged via PRs #105, #107, #110; chapters 12–14 in
   PR #113)
 - Validator: from chapter 4 the real folder is validated directly (`node scripts/content-validate.mjs <folder>
   --unsafe-local`; v1.1 accepts translations and `course: "dsa"`; this container has no Docker). All 47 earlier items
-  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; string-interview-patterns 17/17 PASS; all 215 S4 items pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
+  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; string-interview-patterns 17/17 PASS; elementary-sorts 13/13 PASS; all 228 S4 items pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
   `node scripts/content-launch-dupes.mjs`: 0 duplicates across S0–S5.
 - Notes for the owner and the coordinating session: see "Decisions" and "For the reviewer" below; open owner
   decisions: mandi-best-trade vs S1 best-single-trade; move-zeros-keep-order and remove-repeat-tokens vs their S2
@@ -82,6 +82,7 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 | 11 | prefix-sum-with-hashmap (module 2, index 1) | PASS (12 sections, 12 code blocks, 9-frame dry run, 6 quiz, hands-on 14 tests) | 15 / 15 (3 L1, 10 L2, 2 L3) | 16/16 PASS (direct, no warnings); 34–49 tests each; 4–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 12 | hash-set-tricks (module 2, index 2) | PASS (13 sections, 12 code blocks, 10-frame dry run, 6 quiz, 4 Q&A, hands-on 13 tests) | 13 / 13 (4 L1, 9 L2) | 14/14 PASS (direct); 37–42 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 13 | string-interview-patterns (module 2, index 3) | PASS (12 sections, 10 code blocks, 11-frame dry run, 7 quiz, 4 Q&A, hands-on 13 tests) | 16 / 16 (4 L1, 10 L2, 2 L3) | 17/17 PASS (direct); 35–50 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 14 | elementary-sorts (module 3, index 0) | PASS (11 sections, 10 code blocks, 8-frame dry run, 7 quiz, 4 Q&A, hands-on 13 tests) | 12 / 12 (6 L0, 6 L1) | 13/13 PASS (direct, no warnings); 31–38 tests each; 3 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 
 ## Pictures needed
 
@@ -373,3 +374,27 @@ None so far (S4 uses text and dry runs).
 - Two C++ references (the anagram problems) take 253–267 ms, just over a quarter of 1 s (timing warnings).
 - app-version-compare and meter-reading-parser had empty Hinglish `view` lists (validator caught it; fixed). The lane's
   parity tool now flags an empty Hinglish view when the base has layers.
+
+### elementary-sorts (chapter 14; module "Sorting thinking, binary search and the basics of greedy", positions 0–12)
+
+- First S4 chapter with L0 problems. L0 as lanes C2/C3: `difficulty: "easy"`, `rating: 800`, editorial
+  `target_words: 1000` with both `### Brute force` and `### Optimal` (the validator needs both); for "simulate the
+  sort" tasks the editorials say plainly that brute and optimal are both O(n²) simulations.
+- Problems (position: slug): 1 selection-pass-printout (blank-file), 2 bubble-swap-tally, 3 insertion-shift-tally, 4
+  bubble-rounds-early-stop, 5 first-step-down-index, 6 selection-swap-log (L0); 7 stable-result-check, 8
+  zeros-before-ones-swaps, 9 register-after-k-insertions, 10 nearly-sorted-roll-sheet, 11 after-k-bubble-rounds, 12
+  smallest-window-to-sort (L1).
+- **Owner decision:** bubble-swap-tally and insertion-shift-tally both equal an inversion count, which S3
+  count-inversions-small asks directly (n ≤ 3000). Kept with sort-specific framing and stories; the editorials link
+  them. Drop or keep?
+- bubble-rounds-early-stop's reference uses a formula (1 + the most strictly larger items before any item), checked
+  against the simulation on 20,000 random lists; brute.py is the simulation. An interview follow-up states an
+  O(n log n) way without proof.
+- nearly-sorted-roll-sheet n ≤ 10^5 (distinct roll numbers under the 900 KB cap); its validator checks the "at most k
+  places" promise exactly; library sort also passes (stated). after-k-bubble-rounds' Python reference does each round
+  with accumulate(max)/map(min) (a plain loop is too slow in Python); explained as "the carry view".
+- smallest-window-to-sort uses assembly heights (S5 inversion-count-basic has a coaches story); it has a real
+  `### Better` (compare with a sorted copy).
+- Lesson: section 4 / quiz 6 claim "at most k places away ⇒ each item in at most k inversions with later items ⇒
+  O(n·k)", checked by brute force up to n = 8, no formal proof. The interview answer points to the later
+  merge-sort-and-inversions chapter. The hands-on task is C++ only.
