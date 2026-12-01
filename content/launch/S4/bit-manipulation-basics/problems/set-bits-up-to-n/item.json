@@ -1,0 +1,216 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "set-bits-up-to-n",
+  "version": 1,
+  "title": "Ink dots on binary page numbers",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["bit-manipulation", "math"], "patterns": ["count-per-bit", "cycle-counting"], "extra": ["popcount", "64-bit", "shift-literal", "off-by-one"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Sivakasi press and ink dot story, statement, tests, solutions and editorial; counting the set bits of 1..N by cycles is common knowledge, the pages, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Bits and the basics of maths", "position": 15 }],
+  "statement": "A press in Sivakasi prints answer booklets for a machine-checked exam. The scanner reads page numbers in binary, so each page carries its page number as a row of dots: an ink dot for every 1 bit, and a blank for every 0 bit. Bits are numbered from 0, the lowest bit. Page 6 is `110` in binary, so it needs 2 ink dots.\n\nThe pages of a booklet are numbered from 1 to `N`. The press manager, Selvi, buys ink by the dot. She has `q` booklet sizes. **For each `N`, print the total number of ink dots on the pages 1 to `N`: the number of 1 bits in all the numbers 1, 2, ..., `N` together.**",
+  "input_format": "The first line has 1 integer `q`, the number of booklet sizes.\n\nEach of the next `q` lines has 1 integer `N`.",
+  "output_format": "Print `q` lines. Line `k` has 1 integer: the total number of 1 bits in the binary forms of 1, 2, ..., `N` for the `k`-th size.",
+  "constraints": "- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ N ≤ 10^15`",
+  "constraints_structured": [
+    { "name": "q", "type": "int", "min": 1, "max": 50000 },
+    { "name": "N", "type": "int", "min": 1, "max": 1000000000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every booklet has at least page 1, which has 1 ink dot, so every answer is at least 1.",
+    "multiple_answers": "Each total is 1 number, so the output is unique.",
+    "output_when_empty": "N ≥ 1, so no booklet is empty; for N = 1 the answer is 1. Page 0 does not exist and adds nothing."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-shift.java" }, "expect": "WA", "why": "Computes half = 1 << b with an int shift; Java shifts an int by b % 32 and 1 << 31 is negative, so every N of 2^31 or more gets wrong counts for its high bits." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-cycles-of-n.py" }, "expect": "WA", "why": "Splits the N numbers 1..N into cycles as if they were 0..N - 1, so it counts the pages 0..N - 1 and misses the 1 bits of page N." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-no-clamp.cpp" }, "expect": "WA", "why": "Adds rem - half for the part cycle without max(0, ...), so when fewer than half numbers are left it adds a negative count." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-popcount-loop.cpp" }, "expect": "TLE", "why": "Walks the pages 1..N and adds each popcount: O(N) per query, and a single N = 10^15 is 10^15 steps." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "q", "nmode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "2\n5\n10\n", "expected": "7\n17\n", "explanation": "Pages 1 to 5 are 1, 10, 11, 100, 101 in binary: 1 + 1 + 2 + 1 + 2 = 7 ink dots. Pages 6 to 10 are 110, 111, 1000, 1001, 1010: 2 + 3 + 1 + 2 + 2 = 10 more, so 17 for N = 10." },
+        { "input": "3\n1\n8\n16\n", "expected": "1\n13\n33\n", "explanation": "Page 1 alone has 1 dot. Over the numbers 0 to 7, each of the 3 bits is 1 on 4 numbers: 3 · 4 = 12 dots for pages 1 to 7, and page 8 = 1000 adds 1: 13. Pages 9 to 16 add 2 + 2 + 3 + 2 + 3 + 3 + 4 + 1 = 20: 33." },
+        { "input": "2\n1000000000000000\n2147483648\n", "expected": "24784747400675348\n33285996545\n", "explanation": "The largest booklet: about 2.5 · 10^16 dots, far over 32 bits. For N = 2^31 the total 33285996545 also passes 2^31 - 1. Neither can be found by walking the pages one by one." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n", "note": "page 1 only" },
+        { "input": "1\n2\n", "note": "pages 1 and 10" },
+        { "input": "1\n3\n", "note": "pages 1, 10, 11" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1000000000000000\n", "note": "the largest N" },
+        { "input": "2\n999999999999999\n562949953421311\n", "note": "10^15 - 1 and 2^49 - 1, the largest all-ones N" }
+      ],
+      "gen": "gen",
+      "args": [[101, 50000, "rand"], [102, 50000, "int31"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n7\n15\n31\n63\n", "note": "N = 2^k - 1: exactly k · 2^(k - 1) dots" },
+        { "input": "3\n4\n32\n1024\n", "note": "N = 2^k: the last page adds just 1 dot" },
+        { "input": "3\n6\n12\n100\n", "note": "the part cycle is shorter than half for some bits" },
+        { "input": "2\n2047\n2049\n", "note": "around 2^11" },
+        { "input": "5\n9\n9\n9\n9\n9\n", "note": "the same N 5 times" },
+        { "input": "1\n4095\n", "note": "2^12 - 1: 12 bits, each on half of 0..4095" }
+      ],
+      "gen": "gen",
+      "args": [[11, 30, "pow"], [12, 40, "tiny"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "tiny"], [2, 20, "tiny"], [3, 10, "small"], [4, 30, "pow"], [5, 50, "small"], [6, 100, "small"], [7, 100, "pow"], [8, 200, "small"], [9, 300, "small"], [10, 300, "tiny"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 50000, "rand"], [202, 50000, "big"], [203, 50000, "logu"], [204, 50000, "powbig"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 50000, "int31"], [302, 50000, "top"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 50000, "max"], [402, 50000, "top"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Do not count page by page. Count 1 bit position at a time: on how many of the pages 1..N is bit 0 set? Bit 1? Write the numbers 0 to 15 in a column and look at each bit's pattern.",
+    "Counting from 0, bit b repeats a cycle of length 2^(b+1): 2^b zeros, then 2^b ones. The numbers 0..N are N + 1 numbers, so they hold (N + 1) / 2^(b+1) whole cycles and a part cycle of (N + 1) % 2^(b+1) numbers.",
+    "Bit b is set on full · 2^b + max(0, rem - 2^b) pages, where full and rem come from N + 1. Add this over b = 0, 1, ... while 2^b ≤ N (about 50 bits). Use 1LL << b (C++) or 1L << b (Java) and 64-bit totals."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(N) per query", "space": "O(1)", "summary": "Walk the pages 1..N and add the popcount of each. Correct, but N can be 10^15, so a single query is 10^15 steps." },
+    { "name": "optimal", "time": "O(log N) per query", "space": "O(1)", "summary": "For each bit b, the numbers 0..N contain (N + 1) / 2^(b+1) whole cycles with 2^b ones each, plus max(0, rem - 2^b) ones in the part cycle, rem = (N + 1) % 2^(b+1). Add over about 50 bits with 64-bit shifts." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "ink-dots-dry-run",
+      "kind": "dry-run",
+      "alt": "For N = 5 the numbers 0 to 5 are 6 numbers. Bit 0: 3 whole cycles of length 2 give 3 ones. Bit 1: 1 whole cycle of length 4 gives 2 ones and the 2 numbers left give 0. Bit 2: no whole cycle, and the 6 numbers give 2 ones. Total 7. For N = 10 the 11 numbers 0 to 10 give 5, 5, 4 and 3 ones for bits 0 to 3, total 17.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["n", "b", "half", "full", "rem", "ones", "total"],
+        "steps": {
+          "bit": { "caption": "N = {n}, bit {b}: {full} whole cycles give {full} · {half} = {full * half} ones, and the {rem} numbers left give {ones - full * half}. Total so far: {total}." },
+          "answer": { "caption": "Every bit of N = {n} is done: {total} ink dots." }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["n", "b", "half", "full", "rem", "ones", "total"] },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Total number of 1 bits in 1, 2, ..., N for N up to 10^15 and many queries. What is the per-bit formula, and what are the traps?",
+    "back": "Count over 0..N (N + 1 numbers). For bit b: half = 2^b, full = (N + 1) >> (b + 1), rem = (N + 1) % 2^(b+1); ones = full · half + max(0, rem - half). Sum over b while 2^b ≤ N. O(log N) per query. Traps: 1 << b on an int, using N instead of N + 1, forgetting max(0, ...), int totals, walking 1..N."
+  },
+  "related": ["highest-bit-of-ids", "flip-count-between-codes", "range-and-of-days"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Binary page numbers par syahi ke dots",
+      "statement": "Sivakasi ki ek press machine se jaanche jaane wale exam ki answer booklets chhaapti hai. Scanner page numbers binary me padhta hai, to har page apna page number dots ki ek line ki tarah rakhta hai: har 1 bit ke liye syahi ka ek dot, aur har 0 bit ke liye khaali jagah. Bits 0 se gine jaate hain, sabse neeche wala bit. Page 6 binary me `110` hai, to use 2 ink dots chahiye.\n\nBooklet ke pages 1 se `N` tak numbered hain. Press manager, Selvi, syahi dot ke hisaab se khareedti hai. Uske paas `q` booklet sizes hain. **Har `N` ke liye pages 1 se `N` par kul ink dots print karo: saare numbers 1, 2, ..., `N` ke 1 bits ki kul ginti.**",
+      "input_format": "Pehli line me 1 integer `q`, booklet sizes ki ginti.\n\nAgli `q` lines me se har ek me 1 integer `N`.",
+      "output_format": "`q` lines print karo. Line `k` me 1 integer: `k`-th size ke liye 1, 2, ..., `N` ke binary roop me 1 bits ki kul ginti.",
+      "constraints": "- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ N ≤ 10^15`",
+      "statement_rules": {
+        "no_answer": "Har booklet me kam se kam page 1 hai, jisme 1 ink dot hai, to har jawab kam se kam 1 hai.",
+        "multiple_answers": "Har total 1 number hai, isliye output unique hai.",
+        "output_when_empty": "N ≥ 1, to koi booklet khaali nahi; N = 1 ke liye jawab 1 hai. Page 0 hota hi nahi aur kuch nahi jodta."
+      },
+      "hints": [
+        "Page-ba-page mat gino. Ek baar me 1 bit position gino: pages 1..N me se kitne par bit 0 set hai? Bit 1? Numbers 0 se 15 ek column me likho aur har bit ka pattern dekho.",
+        "0 se ginte hue bit b 2^(b+1) lambai ka ek cycle dohraata hai: 2^b zeros, phir 2^b ones. Numbers 0..N kul N + 1 numbers hain, to unme (N + 1) / 2^(b+1) poore cycles aur (N + 1) % 2^(b+1) numbers ka ek adhoora cycle hai.",
+        "Bit b full · 2^b + max(0, rem - 2^b) pages par set hai, jahan full aur rem N + 1 se aate hain. Ise b = 0, 1, ... par jodo jab tak 2^b ≤ N (lagbhag 50 bits). 1LL << b (C++) ya 1L << b (Java) aur 64-bit totals use karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Pages 1..N par chalo aur har ek ka popcount jodo. Sahi hai, par N 10^15 ho sakta hai, to ek hi query 10^15 steps hai." },
+        { "name": "optimal", "summary": "Har bit b ke liye numbers 0..N me (N + 1) / 2^(b+1) poore cycles hain jinme har ek me 2^b ones hain, plus adhoore cycle me max(0, rem - 2^b) ones, rem = (N + 1) % 2^(b+1). 64-bit shifts ke saath lagbhag 50 bits par jodo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Pages 1 se 5 binary me 1, 10, 11, 100, 101 hain: 1 + 1 + 2 + 1 + 2 = 7 ink dots. Pages 6 se 10 hain 110, 111, 1000, 1001, 1010: 2 + 3 + 1 + 2 + 2 = 10 aur, to N = 10 ke liye 17." },
+            { "explanation": "Akele page 1 par 1 dot hai. Numbers 0 se 7 par 3 bits me se har ek 4 numbers par 1 hai: pages 1 se 7 ke liye 3 · 4 = 12 dots, aur page 8 = 1000 1 jodta hai: 13. Pages 9 se 16 jodte hain 2 + 2 + 3 + 2 + 3 + 3 + 4 + 1 = 20: 33." },
+            { "explanation": "Sabse badi booklet: lagbhag 2.5 · 10^16 dots, 32 bits se bahut zyada. N = 2^31 ke liye total 33285996545 bhi 2^31 - 1 se aage hai. Dono me se koi bhi pages ek-ek karke chal kar nahi nikal sakta." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "ink-dots-dry-run",
+          "alt": "N = 5 ke liye numbers 0 se 5 kul 6 numbers hain. Bit 0: lambai 2 ke 3 poore cycles 3 ones dete hain. Bit 1: lambai 4 ka 1 poora cycle 2 ones deta hai aur bache 2 numbers 0. Bit 2: koi poora cycle nahi, aur 6 numbers 2 ones dete hain. Total 7. N = 10 ke liye 11 numbers 0 se 10 bits 0 se 3 ke liye 5, 5, 4 aur 3 ones dete hain, total 17.",
+          "data": {
+            "steps": {
+              "bit": { "caption": "N = {n}, bit {b}: {full} poore cycles {full} · {half} = {full * half} ones dete hain, aur bache {rem} numbers {ones - full * half} dete hain. Ab tak total: {total}." },
+              "answer": { "caption": "N = {n} ka har bit ho gaya: {total} ink dots." }
+            },
+            "end": { "caption": "{join($out)} print hua." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "10^15 tak ke N aur bahut si queries ke liye 1, 2, ..., N me 1 bits ki kul ginti. Per-bit formula kya hai, aur jaal kya hain?",
+        "back": "0..N par gino (N + 1 numbers). Bit b ke liye: half = 2^b, full = (N + 1) >> (b + 1), rem = (N + 1) % 2^(b+1); ones = full · half + max(0, rem - half). Jab tak 2^b ≤ N, b par jodo. Har query O(log N). Jaal: int par 1 << b, N + 1 ki jagah N use karna, max(0, ...) bhoolna, int totals, 1..N par chalna."
+      }
+    }
+  }
+}

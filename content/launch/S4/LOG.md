@@ -2,22 +2,22 @@
 
 ## Status (top; updated whenever the lane stops)
 
-Resumed 1 Dec 2026 after the stop for the weekly limit (the limit allowed work again); chapter 20 finished and pushed.
+Resumed 1 Dec 2026 after the stop for the weekly limit (the limit allowed work again); chapters 20 and 21 finished and pushed.
 
 Started 30 Nov 2026, 01:21 UTC; paused 30 Nov 03:40 UTC on the coordinator's request; resumed 1 Dec 01:15 UTC after
 the seven-day reset (claude/learn-v2 merged in first; PR #105 with chapters 1–3 was merged on 30 Nov).
 
-- Chapters done: 20 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
+- Chapters done: 21 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
   array-in-place-tricks, sliding-window-fixed, sliding-window-variable, matrix-patterns, dohraao-array-techniques;
   hashing-patterns, prefix-sum-with-hashmap, hash-set-tricks, string-interview-patterns) — modules "Array techniques"
   and "Hashing patterns" complete; module "Sorting thinking, binary search and the basics of greedy" 1 of 7
   (elementary-sorts, counting-sort-and-sort-thinking, binary-search-basics, binary-search-boundaries, greedy-basics,
-  binary-search-on-answer, dohraao-hashing-and-search: 7 of 7, module complete); next: module "Bits and the basics of maths" (bit-manipulation-basics)
-- Problems done: 317 of 446 (validated and pushed; chapters 1–19 merged via PRs #105, #107, #110, #113, #114, #116, #118;
-  chapter 20 in the next PR)
+  binary-search-on-answer, dohraao-hashing-and-search: 7 of 7, module complete); module "Bits and the basics of maths" 1 of 6 (bit-manipulation-basics); next: bitmask-subsets-and-xor-tricks
+- Problems done: 333 of 446 (validated and pushed; chapters 1–19 merged via PRs #105, #107, #110, #113, #114, #116, #118;
+  chapters 20–21 in PR #122)
 - Validator: from chapter 4 the real folder is validated directly (`node scripts/content-validate.mjs <folder>
   --unsafe-local`; v1.1 accepts translations and `course: "dsa"`; this container has no Docker). All 47 earlier items
-  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; string-interview-patterns 17/17 PASS; elementary-sorts 13/13 PASS; counting-sort-and-sort-thinking 15/15 PASS; binary-search-basics 17/17 PASS; binary-search-boundaries 21/21 PASS; greedy-basics 19/19 PASS; binary-search-on-answer 24/24 PASS (no warnings); dohraao-hashing-and-search 13/13 PASS; all 337 S4 items pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
+  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; string-interview-patterns 17/17 PASS; elementary-sorts 13/13 PASS; counting-sort-and-sort-thinking 15/15 PASS; binary-search-basics 17/17 PASS; binary-search-boundaries 21/21 PASS; greedy-basics 19/19 PASS; binary-search-on-answer 24/24 PASS (no warnings); dohraao-hashing-and-search 13/13 PASS; bit-manipulation-basics 17/17 PASS; all 354 S4 items pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
   `node scripts/content-launch-dupes.mjs`: 0 duplicates across S0–S5.
 - Notes for the owner and the coordinating session: see "Decisions" and "For the reviewer" below; open owner
   decisions: mandi-best-trade vs S1 best-single-trade; move-zeros-keep-order and remove-repeat-tokens vs their S2
@@ -92,6 +92,7 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 | 18 | greedy-basics (module 3, index 4) | PASS (13 sections, 12 code blocks, 10-frame dry run, 8 quiz, 4 Q&A, hands-on 23 tests) | 18 / 18 (8 L1, 9 L2, 1 L3) | 19/19 PASS (direct); 36–43 tests each; 3–5 wrong solutions caught each (each with a tempting wrong greedy); parity 0; viz 0; dupes 0 | done |
 | 19 | binary-search-on-answer (module 3, index 5) | PASS (14 sections, 10 code blocks, 7-frame dry run, 7 quiz, 4 Q&A, hands-on 24 tests) | 23 / 23 (3 L1, 15 L2, 5 L3) | 24/24 PASS (direct, no warnings); 35–45 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 20 | dohraao-hashing-and-search (module 3, index 6) | PASS (10 code blocks) | 12 / 12 (4 L1, 8 L2) | 13/13 PASS (direct); 33–39 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 21 | bit-manipulation-basics (module 4, index 0) | PASS (13 sections, 12 code blocks, 7-frame dry run, 8 quiz, hands-on 22 tests) | 16 / 16 (2 L0, 10 L1, 4 L2) | 17/17 PASS (direct); 32–39 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 
 ## Pictures needed
 
@@ -545,3 +546,23 @@ None so far (S4 uses text and dry runs).
 - TLE margins: 608's O(m²) brute is about 5.5× on the largest test (the thinnest); 610's greedy brute is just over 3×
   on random_large-1 and >10× on the anti tests. 608's largest input is 906 KB (under the cap). In 608, 610 and 611 every
   value fits in int (the editorials say so), so they have no int-overflow wrong.
+
+### bit-manipulation-basics (chapter 21; module "Bits and the basics of maths", positions 0–16)
+
+- Problems (position: slug): 1 switch-panel-bit-check (blank-file), 2 lamp-row-toggle (L0); 3 extra-parcel-code, 4
+  next-power-of-two-crates, 5 lowest-lit-bulb, 6 flip-count-between-codes, 7 highest-bit-of-ids, 8 flip-bit-range-mask,
+  9 signed-pattern-reader, 10 swap-neighbour-bits, 11 mirror-32-bit-code, 12 common-feature-flags (L1); 13
+  thrice-seen-but-one, 14 range-and-of-days, 15 set-bits-up-to-n, 16 best-and-pair (L2).
+- Every statement numbers bits from 0; every 64-bit editorial shows `1LL`/`1ULL` (C++) and `1L` (Java) and why.
+  Each problem has an int-shift or 32-bit-builtin wrong. The L1 brute forces (≤ 64 steps per query) are fast, and
+  the editorials say so; only the L2s have TLE wrongs (13: O(n²) about 4×; 14 ≥ 5×; 15 and 16 ≥ 6×).
+- Limits trimmed for the 900 KB cap: q ≤ 4·10^4 in 2 and 4, n ≤ 2·10^4 in 3, q ≤ 10^4–5·10^4 in 5–11 and 15; 13 and
+  16 use short numbers in their largest tests (written at the top of gen.py).
+- **Please look at:** 15 extends S1 ones-in-binary-total (loop, small n) to N ≤ 10^15 with queries and a new story;
+  3's overflow wrong uses 32-bit sums (a wrapping 64-bit sum difference gives the right answer, which the editorial
+  explains); the lesson's worked example 4 prints x & −x and the highest bit for fixed values (close to 5 and 7);
+  its XOR section and one interview answer hint at counting bits mod 3 (13) and splitting two single numbers (the
+  next chapter); two lesson programs rely on GCC for `>>` on negatives and `(signed char)0xF0` (C++20 guarantees
+  them; the text says so). 15's C reference takes 295 ms of 1 s (a validator warning: over 25% of the limit).
+- `constraints_structured` in 1, 2, 5 and 13 holds ±9223372036854775807 as JSON numbers (JS reads them rounded;
+  the validator accepts them, as in earlier 10^18 items).

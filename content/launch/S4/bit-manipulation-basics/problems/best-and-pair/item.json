@@ -1,0 +1,220 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "best-and-pair",
+  "version": 1,
+  "title": "Quiz partners with the most shared points",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": { "topics": ["bit-manipulation", "greedy"], "patterns": ["greedy-from-top-bit", "candidate-filtering"], "extra": ["maximum-and-pair", "counting-pairs", "64-bit", "proof"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own inter-college quiz and topic card story, statement, tests, solutions and editorial; the greedy from the top bit for the largest AND pair is common knowledge, the counting proof, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Bits and the basics of maths", "position": 16 }],
+  "statement": "An inter-college quiz in Bhopal has 30 topics, numbered 0 to 29. Topic `b` is worth `2^b` points, so one harder topic is worth more than all the easier topics together. Each of the `n` students has a topic card: a number `a[i]` whose bit `b` is 1 if the student knows topic `b`. Bits are numbered from 0, the lowest bit.\n\nThe quiz is played in pairs, and a pair scores the points of the topics that **both** partners know. That score is exactly `a[i] & a[j]`. The organiser, Farhan, wants to know the best possible pair. **Print the largest `a[i] & a[j]` over all pairs `i < j`, and the number of pairs `i < j` that reach it.**",
+  "input_format": "The first line has 1 integer `n`, the number of students.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, the topic cards.",
+  "output_format": "Print 1 line with 2 integers: the largest score `a[i] & a[j]` over all pairs `i < j`, and how many pairs `i < j` have exactly that score.",
+  "constraints": "- `2 ≤ n ≤ 2 · 10^5`\n- `0 ≤ a[i] < 2^30`, that is `0 ≤ a[i] ≤ 1073741823`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 2, "max": 200000 },
+    { "name": "a[i]", "type": "int", "min": 0, "max": 1073741823, "note": "below 2^30: topics 0 to 29" }
+  ],
+  "statement_rules": {
+    "ties": "Count every pair i < j whose score equals the largest score; 2 students with the same card are still 2 different students, and each pair of positions counts once.",
+    "no_answer": "n ≥ 2, so there is always at least 1 pair and the largest score exists.",
+    "multiple_answers": "The largest score and the number of pairs are both fixed numbers, so the output is unique.",
+    "output_when_empty": "If no 2 students share any topic, the largest score is 0 and every pair reaches it: print 0 and n(n - 1)/2."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-two-largest.cpp" }, "expect": "WA", "why": "Takes the AND of the 2 largest cards as the best score; the largest cards can share nothing (8 & 7 = 0) while 2 smaller ones share a high topic (7 & 6 = 6)." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-count.java" }, "expect": "WA", "why": "Computes the number of pairs c(c - 1)/2 in int; with 2 · 10^5 candidates the product is about 4 · 10^10 and wraps around." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-count-equal.py" }, "expect": "WA", "why": "Finds the best score but counts only the cards equal to it; cards with extra topics, like 13 and 14 for the score 12, also form best pairs." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-all-pairs.cpp" }, "expect": "TLE", "why": "Tries every pair i < j: about 2 · 10^10 pairs for 2 · 10^5 students." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "vmode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "7\n12 9 14 17 7 13 6\n", "expected": "12 3\n", "explanation": "12, 14 and 13 are 1100, 1110 and 1101: every pair of them shares exactly 1100 = 12, and no pair does better. 17 = 10001 is the largest card but shares bit 4 with nobody. So the best score is 12, reached by 3 pairs: (12, 14), (12, 13) and (14, 13)." },
+        { "input": "3\n8 7 6\n", "expected": "6 1\n", "explanation": "8 & 7 = 0 and 8 & 6 = 0, but 7 & 6 = 111 & 110 = 110 = 6. The 2 largest cards are not the best pair." },
+        { "input": "5\n1 2 4 8 16\n", "expected": "0 10\n", "explanation": "Every student knows exactly 1 topic, all different, so every pair scores 0. The best score is 0 and all 5 · 4 / 2 = 10 pairs reach it." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n0 0\n", "note": "2 students who know nothing: 1 pair with score 0" },
+        { "input": "2\n5 3\n", "note": "2 students: the only pair scores 101 & 011 = 1" },
+        { "input": "2\n1073741823 1073741823\n", "note": "2 students who know every topic" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1073741823 1073741823 536870912\n", "note": "the largest cards; 2^29 shares only topic 29 with them" }
+      ],
+      "gen": "gen",
+      "args": [[101, 75000, "full"], [102, 200000, "small"], [103, 75000, "eqmax"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n7 7 7 7\n", "note": "all equal: every pair is best, 6 pairs" },
+        { "input": "4\n8 7 6 5\n", "note": "the largest card has no partner" },
+        { "input": "5\n3 5 6 9 10\n", "note": "the best pair 9 & 10 = 8 is not the 2 largest overlapping cards" },
+        { "input": "6\n12 13 14 15 4 4\n", "note": "the greedy keeps bits 3, 2 and 1: only 14 & 15 = 14" },
+        { "input": "3\n0 0 5\n", "note": "the best score is 0 and all 3 pairs reach it" },
+        { "input": "4\n536870912 536870912 268435455 268435455\n", "note": "topic 29 alone beats topics 0 to 27 together" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, "trap"], [12, 500, "dup"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 2, "tiny"], [2, 5, "tiny"], [3, 10, "full"], [4, 20, "single"], [5, 50, "dup"], [6, 100, "full"], [7, 200, "dense"], [8, 400, "trap"], [9, 800, "onebig"], [10, 1200, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, "small"], [202, 200000, "dup10"], [203, 200000, "tiny"], [204, 200000, "equal10"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, "trap10"], [302, 200000, "single10"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 75000, "eqmax"], [402, 200000, "zeros"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Topic 29 is worth more than topics 0 to 28 together. So if any 2 students both know topic 29, the best pair must be 2 of them. What does that suggest about the order in which to decide the bits of the answer?",
+    "Go from bit 29 down to bit 0 and keep a list of candidates. If at least 2 candidates have bit b, the answer has bit b: keep only those candidates. If fewer than 2 have it, the answer does not have bit b: keep the list as it is.",
+    "At the end every candidate has every bit of the answer, so every pair of candidates scores at least the answer, and so exactly the answer. A card outside the list is missing some bit of the answer. So the count is c(c - 1)/2 for c candidates: use 64 bits, it reaches about 2 · 10^10."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(1) extra", "summary": "Try every pair i < j, keep the largest AND and how many pairs reach it. Correct, but about 2 · 10^10 pairs for 2 · 10^5 students." },
+    { "name": "optimal", "time": "O(30 · n)", "space": "O(n)", "summary": "Decide the bits from 29 down: if at least 2 candidates have bit b, set it in the answer and keep only them. The final candidates are exactly the cards that contain the answer, and every pair of them scores exactly the answer, so the count is c(c - 1)/2 in 64 bits." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "best-and-dry-run",
+      "kind": "dry-run",
+      "alt": "Cards 12, 9, 14, 17, 7, 13, 6. Bit 4: only 17 has it, so it is skipped and 7 candidates stay. Bit 3: 12, 9, 14, 13 have it, so the answer becomes 8 and 4 candidates stay. Bit 2: 12, 14, 13 have it, the answer becomes 12, 3 candidates stay. Bits 1 and 0: only 1 candidate each, skipped. 3 candidates give 3 pairs.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["b", "withb", "cand", "ans", "kept", "pairs"],
+        "steps": {
+          "bit": { "caption": "Bit {b}: {len(withb)} candidates have it. The answer so far is {ans}, and {kept} candidates stay: {cand}." },
+          "count": { "caption": "Every pair of the {kept} candidates scores exactly {ans}: {kept} · ({kept} - 1) / 2 = {pairs} pairs." }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["b", "ans", "kept", "pairs"] },
+          { "id": "cand", "layer": "array", "label": "candidates: cards with every bit of ans", "value": "cand" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n values below 2^30: the largest a[i] & a[j] over pairs and how many pairs reach it. What is the greedy, why is the count c(c - 1)/2, and what are the traps?",
+    "back": "From bit 29 down: if at least 2 candidates have bit b, set it and keep only them; else keep all. Final candidates = values containing every bit of ans; any 2 of them AND to ⊇ ans, which cannot beat the max, so exactly ans; others lack a bit. Count c(c - 1)/2 in 64 bits. O(30 · n). Traps: the 2 largest values, int count, counting only values equal to ans, all pairs O(n^2)."
+  },
+  "related": ["common-feature-flags", "highest-bit-of-ids", "thrice-seen-but-one"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse zyada saanjhe points wale quiz partners",
+      "statement": "Bhopal ke ek inter-college quiz me 30 topics hain, 0 se 29 tak numbered. Topic `b` ke `2^b` points hain, to ek mushkil topic saare aasaan topics ke milaakar points se zyada ka hai. `n` students me se har ek ke paas ek topic card hai: ek number `a[i]` jiska bit `b` 1 hai agar student topic `b` jaanta hai. Bits 0 se gine jaate hain, sabse neeche wala bit.\n\nQuiz jodiyon me khela jaata hai, aur ek jodi un topics ke points paati hai jo **dono** partners jaante hain. Wo score theek `a[i] & a[j]` hai. Organiser, Farhan, sabse achhi jodi jaanna chahta hai. **Saare pairs `i < j` par sabse bada `a[i] & a[j]` print karo, aur un pairs `i < j` ki ginti jo us tak pahunchte hain.**",
+      "input_format": "Pehli line me 1 integer `n`, students ki ginti.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, topic cards.",
+      "output_format": "2 integers wali 1 line print karo: saare pairs `i < j` par sabse bada score `a[i] & a[j]`, aur kitne pairs `i < j` ka score theek wahi hai.",
+      "constraints": "- `2 ≤ n ≤ 2 · 10^5`\n- `0 ≤ a[i] < 2^30`, yaani `0 ≤ a[i] ≤ 1073741823`",
+      "statement_rules": {
+        "ties": "Har wo pair i < j gino jiska score sabse bade score ke barabar hai; same card wale 2 students phir bhi 2 alag students hain, aur positions ka har pair ek baar ginta hai.",
+        "no_answer": "n ≥ 2, to hamesha kam se kam 1 pair hai aur sabse bada score maujood hai.",
+        "multiple_answers": "Sabse bada score aur pairs ki ginti dono tay numbers hain, isliye output unique hai.",
+        "output_when_empty": "Agar koi bhi 2 students koi topic share nahi karte, to sabse bada score 0 hai aur har pair us tak pahunchta hai: 0 aur n(n - 1)/2 print karo."
+      },
+      "hints": [
+        "Topic 29 topics 0 se 28 ke milaakar points se zyada ka hai. To agar koi bhi 2 students dono topic 29 jaante hain, to sabse achhi jodi unhi me se 2 honi chahiye. Isse jawab ke bits kis order me tay karne ka ishaara milta hai?",
+        "Bit 29 se neeche bit 0 tak jao aur candidates ki ek list rakho. Agar kam se kam 2 candidates me bit b hai, to jawab me bit b hai: sirf unhe rakho. Agar 2 se kam me hai, to jawab me bit b nahi: list jaisi hai waisi rakho.",
+        "Ant me har candidate me jawab ka har bit hai, to candidates ki har jodi kam se kam jawab score karti hai, aur isliye theek jawab. List ke bahar ke card me jawab ka koi bit gayab hai. To c candidates ke liye ginti c(c - 1)/2 hai: 64 bits use karo, ye lagbhag 2 · 10^10 tak jaati hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har pair i < j try karo, sabse bada AND aur us tak pahunchne wale pairs ki ginti rakho. Sahi hai, par 2 · 10^5 students ke liye lagbhag 2 · 10^10 pairs." },
+        { "name": "optimal", "summary": "Bits 29 se neeche tay karo: agar kam se kam 2 candidates me bit b hai, to use jawab me set karo aur sirf unhe rakho. Aakhri candidates theek wo cards hain jinme jawab hai, aur unki har jodi theek jawab score karti hai, to ginti 64 bits me c(c - 1)/2 hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "12, 14 aur 13 hain 1100, 1110 aur 1101: inme se har jodi theek 1100 = 12 share karti hai, aur koi jodi isse behtar nahi. 17 = 10001 sabse bada card hai par bit 4 kisi ke saath share nahi karta. To sabse bada score 12 hai, 3 pairs se: (12, 14), (12, 13) aur (14, 13)." },
+            { "explanation": "8 & 7 = 0 aur 8 & 6 = 0, par 7 & 6 = 111 & 110 = 110 = 6. 2 sabse bade cards sabse achhi jodi nahi hain." },
+            { "explanation": "Har student theek 1 topic jaanta hai, sab alag, to har jodi 0 score karti hai. Sabse bada score 0 hai aur saare 5 · 4 / 2 = 10 pairs us tak pahunchte hain." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "best-and-dry-run",
+          "alt": "Cards 12, 9, 14, 17, 7, 13, 6. Bit 4: sirf 17 me hai, to chhoot jaata hai aur 7 candidates rehte hain. Bit 3: 12, 9, 14, 13 me hai, to jawab 8 banta hai aur 4 candidates rehte hain. Bit 2: 12, 14, 13 me hai, jawab 12 banta hai, 3 candidates rehte hain. Bits 1 aur 0: har ek sirf 1 candidate me, chhoot jaate hain. 3 candidates 3 pairs dete hain.",
+          "data": {
+            "steps": {
+              "bit": { "caption": "Bit {b}: {len(withb)} candidates me ye hai. Ab tak jawab {ans} hai, aur {kept} candidates rehte hain: {cand}." },
+              "count": { "caption": "{kept} candidates ki har jodi theek {ans} score karti hai: {kept} · ({kept} - 1) / 2 = {pairs} pairs." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "cand", "label": "candidates: ans ke har bit wale cards" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "2^30 se chhoti n values: pairs par sabse bada a[i] & a[j] aur kitne pairs us tak pahunchte hain. Greedy kya hai, ginti c(c - 1)/2 kyun hai, aur jaal kya hain?",
+        "back": "Bit 29 se neeche: agar kam se kam 2 candidates me bit b hai, to use set karo aur sirf unhe rakho; warna sab rakho. Aakhri candidates = wo values jinme ans ka har bit hai; inme se koi 2 ka AND ⊇ ans hai, jo max ko nahi hara sakta, to theek ans; baakiyon me koi bit gayab hai. Ginti 64 bits me c(c - 1)/2. O(30 · n). Jaal: 2 sabse badi values, int ginti, sirf ans ke barabar values ginna, saare pairs O(n^2)."
+      }
+    }
+  }
+}
