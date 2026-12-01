@@ -1,0 +1,13 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n, k;
+    if (scanf("%d %d", &n, &k) != 2) return 0;
+    long long *v = malloc(sizeof(long long) * (size_t)n);   /* v[0..n-1]: day 1 is v[0] */
+    for (int i = 0; i < n; i++) scanf("%lld", &v[i]);
+    long long ans = 0;   /* TODO: the best total of 2 blocks of k days that do not share a day */
+    printf("%lld\n", ans);
+    free(v);
+    return 0;
+}

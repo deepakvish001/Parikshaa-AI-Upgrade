@@ -1,0 +1,10 @@
+- **Unsorted data par two pointers.** Wahan "bahut chhota, to `l` badhao" niyam ka koi matlab nahi. Pehle sort karo, ya hash map use karo.
+- **`l < r` ki jagah `l <= r`.** Tab ek element khud se pair ban jaata hai.
+- **Har kadam par dono pointers badhana.** Sirf ek pointer chalta hai, jab tak abhi match na mila ho.
+- **Sort karke sorted array ki positions print karna.** Agar sawaal asli positions maangta hai, to har index uski value ke saath rakho.
+- **Galat kram me duplicates chhodna.** `a[l] == a[l+1] && l < r` end ke paar padh sakta hai. Bound pehle rakho.
+- **Ginti me copies bhoolna.** Jod theek `x` wale pairs ginte waqt ek match kai pairs ho sakta hai. Agar `a[l] == a[r]`, to c(c-1)/2 pairs hain, jahan c = r - l + 1.
+- **"Two pointers sirf kuch pairs jaanchta hai, to ek chhoot sakta hai."** Wo sirf wahi pairs chhodta hai jo chal hi nahi sakte.
+- **Negative numbers par sum window.** Element hatane se jod badh sakta hai. Window ka niyam toot jaata hai.
+- **Jod ya ginti ke liye `int`.** 3 values ka jod, ya lagbhag n^2/2 pairs ki ginti, 2^31 - 1 paar kar sakti hai.
+- **`size_t` indexes.** 0 se `r--` -1 nahi deta. Wo ek bahut bada number deta hai.

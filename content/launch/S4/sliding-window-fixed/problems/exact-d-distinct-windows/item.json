@@ -1,0 +1,218 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "exact-d-distinct-windows",
+  "version": 1,
+  "title": "Dance practice with exactly d tunes",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": { "topics": ["sliding-window", "hashing"], "patterns": ["fixed-size-window", "frequency-map"], "extra": ["distinct-count", "erase-at-zero", "coordinate-compression", "exactly-vs-at-most"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own sangeet dance practice story, statement, tests, solutions and editorial; a frequency map that slides with the window is common knowledge, the story, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 513 }],
+  "statement": "There is a sangeet in Indore, and DJ Bunty has made a playlist of `n` songs that plays in a fixed order. Song `i` of the playlist has the id `a[i]`. The same song can appear many times, and equal ids mean the same song.\n\nThe dance group practises on a **slot**: exactly `k` songs in a row of the playlist. Meera, the choreographer, wants a slot with **exactly `d` different songs**. A song that plays 2 times in the slot still counts as 1 song.\n\n**Count the slots of `k` consecutive songs that have exactly `d` different songs.** 2 slots are different when they start at different positions, even if they hold the same songs.",
+  "input_format": "The first line has 3 integers `n`, `k` and `d`.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, the song ids in playlist order.",
+  "output_format": "Print 1 integer: the number of slots with exactly `d` different songs.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ d ≤ k ≤ n`\n- `1 ≤ a[i] ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "k", "type": "int", "min": 1, "max": 200000, "note": "k ≤ n" },
+    { "name": "d", "type": "int", "min": 1, "max": 200000, "note": "d ≤ k" },
+    { "name": "a[i]", "type": "int", "min": 1, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "ties": "Slots that hold the same songs but start at different positions are counted separately.",
+    "no_answer": "If no slot has exactly d different songs, the count is 0.",
+    "output_when_empty": "There are always n - k + 1 slots. If none of them has exactly d different songs, print 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-never-erase.java" }, "expect": "WA", "why": "Lowers the count of the song that leaves but never removes its key at 0, so cnt.size() also counts songs that already left the slot." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-at-most-d.py" }, "expect": "WA", "why": "Counts the slots with at most d different songs (distinct <= d) instead of exactly d." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-skip-first-window.cpp" }, "expect": "WA", "why": "Checks a slot only after a song has left (i >= k), so the first full slot, which ends at i = k - 1, is never counted." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-recount-each-window.cpp" }, "expect": "TLE", "why": "Builds a fresh set of the k songs for every slot: about 10^10 insertions for n = 2 · 10^5 and k = 10^5." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "k", "d", "mode", "m"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8 4 3\n7 3 7 5 5 3 3 9\n", "expected": "4\n", "explanation": "The 5 slots of 4 songs are 7 3 7 5 (songs 7, 3, 5: 3 different), 3 7 5 5 (3), 7 5 5 3 (3), 5 5 3 3 (only 5 and 3: 2) and 5 3 3 9 (3). 4 slots have exactly 3 different songs." },
+        { "input": "6 2 1\n5 5 6 6 6 5\n", "expected": "3\n", "explanation": "The slots of 2 songs are 5 5, 5 6, 6 6, 6 6 and 6 5. The 3 slots where both songs are the same have exactly 1 different song. The 2 slots 6 6 are counted separately because they start at different positions." },
+        { "input": "5 3 3\n4 4 4 4 4\n", "expected": "0\n", "explanation": "Every slot is 4 4 4, which is only 1 different song, so no slot has 3 different songs and the answer is 0." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1 1\n42\n", "note": "1 song, 1 slot" },
+        { "input": "3 3 1\n9 9 9\n", "note": "k = n: 1 slot, 1 song repeated" },
+        { "input": "2 1 1\n1000000000 1\n", "note": "k = 1: every slot has 1 song; the largest id" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, 200000, 0, "rand", 999], [102, 200000, 1, 1, "rand", 999], [103, 80000, 80000, -1, "big", 80000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5 5 3\n1 2 3 2 1\n", "note": "k = n: only the first slot exists, and it counts" },
+        { "input": "6 3 3\n1 2 3 1 2 3\n", "note": "every slot has 3 different songs" },
+        { "input": "6 3 2\n1 2 3 1 2 3\n", "note": "no slot has exactly 2 different songs" },
+        { "input": "7 3 2\n1 1 2 2 3 3 1\n", "note": "pairs of songs: every slot has 2 different songs" },
+        { "input": "8 2 2\n4 4 4 4 9 9 9 9\n", "note": "song 4 leaves for good: a key left at count 0 makes the slots 9 9 look like 2 songs" },
+        { "input": "6 4 2\n1000000000 1 1000000000 1 1000000000 1\n", "note": "the largest id, 2 songs taking turns" },
+        { "input": "5 1 1\n3 1 4 1 5\n", "note": "k = 1 and d = 1: every slot counts" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, 30, 0, "rand", 12], [12, 300, 50, 0, "fade", 15]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 2, 0, "rand", 3], [2, 8, 3, -1, "rand", 4], [3, 10, 4, 0, "blocks", 5], [4, 12, 5, 0, "rand", 6], [5, 20, 6, -1, "fade", 4], [6, 30, 7, 0, "blocks", 8], [7, 50, 10, 0, "big", 15], [8, 100, 20, -2, "rand", 30], [9, 200, 40, 0, "rare", 10], [10, 300, 60, 0, "rand", 40]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, 100000, 0, "rare", 100], [202, 200000, 60000, 0, "rare", 300], [203, 80000, 40000, 0, "big", 30000], [204, 200000, 100000, 0, "rand", 999]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, 100000, 0, "fade", 400], [302, 200000, 100000, -2, "rare", 100], [303, 200000, 90000, 0, "blocks", 600]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 200000, 1, 1, "rand", 999], [402, 200000, 50, 50, "cycle", 999], [403, 1000, 500, -2, "rand", 999]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Neighbouring slots share k - 1 songs. When the slot moves 1 step, exactly 1 song comes in on the right and 1 song goes out on the left. Can you update the count of different songs instead of counting again?",
+    "Keep cnt[song] = how many times the song plays inside the slot. A song becomes new to the slot when its count goes 0 → 1, and leaves the slot when its count goes 1 → 0. Those are the only moments the distinct count changes.",
+    "Slide i from 0 to n - 1: add a[i]; if i ≥ k, remove a[i - k] and erase its key when the count hits 0 (or keep a separate distinct counter); if i ≥ k - 1, the slot is full: add 1 to the answer when the distinct count is exactly d."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · k)", "space": "O(k)", "summary": "For every slot, put its k songs in a new set and compare the set size with d. Correct, but about 10^10 insertions for n = 2 · 10^5 and k = 10^5." },
+    { "name": "optimal", "time": "O(n) expected (map) or O(n log n) (compression)", "space": "O(n)", "summary": "Slide 1 window: a count map gets +1 for the song that comes in and -1 for the song that goes out; the distinct count changes only when a count goes 0 → 1 or 1 → 0 (erase that key). Each full slot with exactly d different songs adds 1." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "exact-d-dry-run",
+      "kind": "dry-run",
+      "alt": "The playlist is 7 3 7 5 5 3 3 9 with k = 4 and d = 3. The first full slot 7 3 7 5 has 3 different songs. When the first 7 leaves, a 7 is still inside, so nothing is erased. When the last 7 leaves, song 7 is erased and the count drops to 2 at the slot 5 5 3 3. Song 9 then brings it back to 3. 4 slots count.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "k", "d", "i", "x", "y", "s", "cnt", "distinct", "good"],
+        "steps": {
+          "erase": { "caption": "Song {y} leaves and its count hits 0, so its key is erased. Different songs now: {distinct}.", "focus": { "layer": "cnt", "at": "y" } },
+          "window": { "caption": "Slot from index {s} to {i}: {distinct} different songs (need {d}). Slots counted so far: {good}.", "focus": { "layer": "a", "at": "i" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "s", "x", "y", "distinct", "good"] },
+          { "id": "a", "layer": "array", "label": "a[i]: the playlist (0-based)", "value": "a" },
+          { "id": "cnt", "layer": "map", "label": "cnt: song → plays inside the slot", "value": "cnt", "sort": "key" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the windows of k items with exactly d different values, n up to 2 · 10^5. What do you slide, when does the distinct count change, and what are the traps?",
+    "back": "Slide a count map: +1 for a[i], -1 for a[i - k]; distinct goes up on 0 → 1 and down on 1 → 0 (erase the key, or size() lies). Count the full windows (i ≥ k - 1) with distinct == d. O(n). C++: compress ids + count array is faster than a map. Traps: never erasing, at most d instead of exactly d, skipping the first window, recounting every window (O(n · k))."
+  },
+  "related": ["window-all-distinct-count", "window-most-common-changes", "vowel-rich-window"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Theek d dhunon wali dance practice",
+      "statement": "Indore me ek sangeet hai, aur DJ Bunty ne `n` gaano ki ek playlist banayi hai jo ek tay order me chalti hai. Playlist ke gaane `i` ki id `a[i]` hai. Same gaana kai baar aa sakta hai, aur barabar ids ka matlab same gaana hai.\n\nDance group ek **slot** par practice karta hai: playlist ke theek `k` lagaataar gaane. Choreographer Meera ko aisa slot chahiye jisme **theek `d` alag gaane** hon. Jo gaana slot me 2 baar bajta hai wo phir bhi 1 gaana gina jaata hai.\n\n**`k` lagaataar gaanon ke wo slots gino jinme theek `d` alag gaane hain.** 2 slots alag hain jab wo alag positions se shuru hote hain, chahe unme same gaane hon.",
+      "input_format": "Pehli line me 3 integers `n`, `k` aur `d`.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, playlist ke order me gaanon ki ids.",
+      "output_format": "1 integer print karo: theek `d` alag gaanon wale slots ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ d ≤ k ≤ n`\n- `1 ≤ a[i] ≤ 10^9`",
+      "statement_rules": {
+        "ties": "Jo slots same gaane rakhte hain par alag positions se shuru hote hain, wo alag-alag gine jaate hain.",
+        "no_answer": "Agar kisi slot me theek d alag gaane nahi, to ginti 0 hai.",
+        "output_when_empty": "Hamesha n - k + 1 slots hote hain. Agar unme se kisi me theek d alag gaane nahi, to 0 print karo."
+      },
+      "hints": [
+        "Padosi slots k - 1 gaane share karte hain. Jab slot 1 step chalta hai, theek 1 gaana right se andar aata hai aur 1 gaana left se bahar jaata hai. Kya tum dobara ginne ki jagah alag gaanon ki ginti update kar sakte ho?",
+        "cnt[song] rakho = wo gaana slot ke andar kitni baar bajta hai. Gaana slot ke liye naya banta hai jab uski ginti 0 → 1 jaati hai, aur slot chhodta hai jab uski ginti 1 → 0 jaati hai. Sirf inhi palon me alag gaanon ki ginti badalti hai.",
+        "i ko 0 se n - 1 tak slide karo: a[i] jodo; agar i ≥ k, to a[i - k] hatao aur ginti 0 hone par uski key erase karo (ya alag distinct counter rakho); agar i ≥ k - 1, to slot bhara hai: jab alag gaanon ki ginti theek d ho to jawab me 1 jodo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har slot ke liye uske k gaane ek naye set me daalo aur set ka size d se milao. Sahi hai, par n = 2 · 10^5 aur k = 10^5 ke liye lagbhag 10^10 insertions." },
+        { "name": "optimal", "summary": "1 window slide karo: andar aane wale gaane ko count map me +1 aur bahar jaane wale ko -1 milta hai; alag gaanon ki ginti sirf tab badalti hai jab koi count 0 → 1 ya 1 → 0 jaaye (us key ko erase karo). Theek d alag gaanon wala har bhara slot 1 jodta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "4 gaanon ke 5 slots hain 7 3 7 5 (gaane 7, 3, 5: 3 alag), 3 7 5 5 (3), 7 5 5 3 (3), 5 5 3 3 (sirf 5 aur 3: 2) aur 5 3 3 9 (3). 4 slots me theek 3 alag gaane hain." },
+            { "explanation": "2 gaanon ke slots hain 5 5, 5 6, 6 6, 6 6 aur 6 5. Jin 3 slots me dono gaane same hain unme theek 1 alag gaana hai. 2 slots 6 6 alag-alag gine jaate hain kyunki wo alag positions se shuru hote hain." },
+            { "explanation": "Har slot 4 4 4 hai, jo sirf 1 alag gaana hai, to kisi slot me 3 alag gaane nahi aur jawab 0 hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "exact-d-dry-run",
+          "alt": "Playlist 7 3 7 5 5 3 3 9 hai, k = 4 aur d = 3 ke saath. Pehla bhara slot 7 3 7 5 me 3 alag gaane hain. Jab pehla 7 nikalta hai, ek 7 abhi bhi andar hai, to kuch erase nahi hota. Jab aakhri 7 nikalta hai, gaana 7 erase hota hai aur slot 5 5 3 3 par ginti 2 ho jaati hai. Phir gaana 9 use wapas 3 kar deta hai. 4 slots gine jaate hain.",
+          "data": {
+            "steps": {
+              "erase": { "caption": "Gaana {y} nikalta hai aur uski ginti 0 ho jaati hai, to uski key erase hoti hai. Ab alag gaane: {distinct}." },
+              "window": { "caption": "Index {s} se {i} tak slot: {distinct} alag gaane ({d} chahiye). Ab tak gine slots: {good}." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "a", "label": "a[i]: playlist (0-based)" }, { "id": "cnt", "label": "cnt: gaana → slot ke andar kitni baar" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "k items ki wo windows gino jinme theek d alag values hon, n 2 · 10^5 tak. Kya slide karoge, alag ginti kab badalti hai, aur jaal kya hain?",
+        "back": "Count map slide karo: a[i] ke liye +1, a[i - k] ke liye -1; distinct 0 → 1 par badhta hai aur 1 → 0 par ghatta hai (key erase karo, warna size() jhooth bolta hai). Bhari windows (i ≥ k - 1) gino jinme distinct == d. O(n). C++: ids compress karke count array map se tez hai. Jaal: kabhi erase na karna, theek d ki jagah zyada se zyada d, pehli window chhodna, har window dobara ginna (O(n · k))."
+      }
+    }
+  }
+}

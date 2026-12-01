@@ -1,0 +1,218 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "window-most-common-changes",
+  "version": 1,
+  "title": "One colour for the rangoli strip",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": { "topics": ["sliding-window", "hashing"], "patterns": ["fixed-size-window", "frequency-map", "count-of-counts"], "extra": ["max-frequency-in-window", "coordinate-compression", "repaint-the-rest"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own temple courtyard rangoli story, statement, tests, solutions and editorial; tracking the largest count in a sliding window with a count of counts is common knowledge, the story, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 514 }],
+  "statement": "Along the courtyard of a temple in Madurai there is a row of `n` tiles. Tile `i` has the colour `c[i]`, given as a number; equal numbers are the same colour.\n\nFor Pongal, the women of the street will draw a rangoli on a **strip of exactly `k` tiles in a row**, and the strip must be **all one colour** first. Gopal can repaint any tile in any colour, and each repainted tile costs 1 repaint. He may choose which strip of `k` tiles to use and which colour it becomes.\n\n**Print the fewest repaints that make some strip of `k` consecutive tiles all one colour.**",
+  "input_format": "The first line has 2 integers `n` and `k`.\n\nThe second line has `n` integers `c[1] c[2] ... c[n]`, the colours of the tiles in order.",
+  "output_format": "Print 1 integer: the fewest repaints.",
+  "constraints": "- `1 ≤ k ≤ n ≤ 2 · 10^5`\n- `1 ≤ c[i] ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "k", "type": "int", "min": 1, "max": 200000, "note": "k ≤ n" },
+    { "name": "c[i]", "type": "int", "min": 1, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Repainting all k tiles of any strip always works, so an answer always exists and it is at most k - 1.",
+    "ties": "If several strips or colours give the same fewest repaints, print that number once; which strip is used does not matter.",
+    "output_when_empty": "If some strip is already one colour, no tile needs a repaint: print 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-never-lower.py" }, "expect": "WA", "why": "Raises the largest count when a tile comes in but never lowers it when the most common colour leaves, so a stale (or k + 1) count makes the answer too small." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-distinct-minus-one.java" }, "expect": "WA", "why": "Uses the number of different colours minus 1 as the repaints, as if every other colour had only 1 tile; a strip like 1 1 4 4 needs 2 repaints, not 1." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-recount-each-window.cpp" }, "expect": "TLE", "why": "Counts the colours of every strip again from scratch: about 2 · 10^10 steps for n = 2 · 10^5 and k = 10^5." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "k", "mode", "m"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8 4\n6 1 6 3 6 3 3 3\n", "expected": "1\n", "explanation": "The strips of 4 tiles are 6 1 6 3, 1 6 3 6, 6 3 6 3, 3 6 3 3 and 6 3 3 3. The most common colour appears 2, 2, 2, 3 and 3 times, so they need 2, 2, 2, 1 and 1 repaints. The best is 1: for example repaint the 6 in 3 6 3 3." },
+        { "input": "5 4\n1 1 4 4 9\n", "expected": "2\n", "explanation": "The strip 1 1 4 4 has only 2 colours, but each appears 2 times, so 2 tiles must change. The strip 1 4 4 9 also needs 2 (keep the 4s). So the answer is 2." },
+        { "input": "5 5\n1000000000 3 1000000000 3 1000000000\n", "expected": "2\n", "explanation": "k = n, so the only strip is the whole row. Colour 1000000000 appears 3 times; repainting the 2 tiles of colour 3 is the cheapest." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n5\n", "note": "1 tile: nothing to repaint" },
+        { "input": "2 2\n3 4\n", "note": "2 different tiles, both in the strip: 1 repaint" },
+        { "input": "3 2\n1000000000 1000000000 1\n", "note": "the largest colour id; the first strip is already one colour" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, 200000, "rand", 999], [102, 200000, 1, "rand", 999], [103, 80000, 80000, "big", 80000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5 5\n1 2 3 4 5\n", "note": "k = n and all colours differ: k - 1 repaints" },
+        { "input": "6 3\n7 7 7 7 7 7\n", "note": "1 colour everywhere: 0 (a count that is never lowered reaches k + 1 here)" },
+        { "input": "4 4\n1 1 4 4\n", "note": "2 colours that tie: 2 repaints, not 1" },
+        { "input": "7 3\n5 5 5 2 9 2 9\n", "note": "the best strip is the first one, then colour 5 leaves for good" },
+        { "input": "6 2\n1 2 3 4 5 6\n", "note": "every tile differs: 1 repaint" },
+        { "input": "8 4\n9 9 8 8 7 7 6 6\n", "note": "pairs: every strip has 2 colours with 2 tiles each" },
+        { "input": "9 3\n4 2 4 1 1 3 1 3 3\n", "note": "the most common colour changes several times" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, 30, "rand", 6], [12, 300, 100, "peak", 20]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 2, "rand", 2], [2, 8, 3, "rand", 3], [3, 10, 4, "blocks", 3], [4, 12, 5, "skew", 4], [5, 20, 6, "peak", 5], [6, 30, 7, "blocks", 4], [7, 50, 10, "big", 6], [8, 100, 20, "rand", 5], [9, 200, 40, "peak", 30], [10, 300, 60, "skew", 20]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, 0, "rand", 999], [202, 200000, 70000, "peak", 300], [203, 80000, 40000, "big", 20000], [204, 200000, 90000, "blocks", 500]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, 0, "skew", 999], [302, 200000, 100000, "peak", 999], [303, 200000, 60000, "cycle", 7]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 200000, 999, "cycle", 999], [402, 200000, 1, "rand", 999], [403, 200000, 200000, "cycle", 999]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "For 1 fixed strip, which colour should it become? Keep the colour that already has the most tiles there; every other tile is 1 repaint. So a strip costs k minus its largest colour count.",
+    "Slide the strip and keep f[colour], the count of each colour inside. Adding a tile can only raise the largest count, which is easy. The hard part is a tile leaving: if it was the most common colour, the largest count may go down. How do you know whether another colour still has that count?",
+    "Keep cnt[c] = how many colours have exactly c tiles inside. On add: move colour x from cnt[f[x]] to cnt[f[x] + 1] and maxf = max(maxf, f[x] + 1). On remove: if f[y] == maxf and cnt[maxf] becomes 0, then maxf - 1. 1 tile leaving lowers maxf by at most 1. Answer = min over full strips of k - maxf."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · k)", "space": "O(n)", "summary": "For every strip, count its colours from scratch and take k minus the largest count. Correct, but about 2 · 10^10 steps for n = 2 · 10^5 and k = 10^5." },
+    { "name": "optimal", "time": "O(n log n) (compression) or O(n) expected (hash map)", "space": "O(n)", "summary": "Slide 1 window with f[colour] and cnt[count], the number of colours with each count. Adding raises maxf to f[x] if bigger; removing lowers maxf by 1 when the last colour with count maxf drops. Each full strip costs k - maxf; print the smallest." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "most-common-dry-run",
+      "kind": "dry-run",
+      "alt": "The tiles are 6 1 6 3 6 3 3 3 and k is 4. The first 3 strips have a largest count of 2 and cost 2. When a third 6 comes in before the old 6 leaves, the count of 6 is briefly 3; after the old 6 leaves, no colour has 3 tiles, so maxf drops back to 2. Later 3 reaches 3 tiles and the strips 3 6 3 3 and 6 3 3 3 cost 1. The answer is 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "k", "i", "x", "y", "f", "cnt", "maxf", "best"],
+        "steps": {
+          "drop": { "caption": "A tile of colour {y} leaves. No colour has {maxf + 1} tiles any more, so the largest count drops to {maxf}.", "focus": { "layer": "f", "at": "y" } },
+          "window": { "caption": "Strip ending at index {i}: the most common colour has {maxf} of {k} tiles, so it costs {k - maxf}. Best so far: {best}.", "focus": { "layer": "a", "at": "i" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "x", "y", "maxf", "best"] },
+          { "id": "a", "layer": "array", "label": "a[i]: tile colours (0-based)", "value": "a" },
+          { "id": "f", "layer": "map", "label": "f: colour → tiles inside the strip", "value": "f", "sort": "key" },
+          { "id": "cnt", "layer": "array", "label": "cnt[c]: colours with exactly c tiles", "value": "cnt" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Fewest changes to make some window of k items all equal = k - (largest count in the window). How do you keep the largest count while sliding, and what are the traps?",
+    "back": "f[x] = count of x in the window, cnt[c] = number of values with count c. Add x: cnt[f]--, f++, cnt[f]++, maxf = max(maxf, f). Remove y: cnt[f]--; if f == maxf and cnt[f] == 0 then maxf--; f--, cnt[f]++. Answer min of k - maxf over full windows. O(n) after compression. Traps: never lowering maxf, using distinct - 1, recounting every window."
+  },
+  "related": ["exact-d-distinct-windows", "min-recolor-k-run", "window-all-distinct-count"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rangoli patti ke liye ek rang",
+      "statement": "Madurai ke ek mandir ke aangan ke saath `n` tiles ki ek row hai. Tile `i` ka rang `c[i]` hai, ek number ke roop me; barabar numbers ka matlab same rang.\n\nPongal ke liye gali ki auratein **theek `k` lagaataar tiles ki ek patti** par rangoli banayengi, aur patti pehle **poori ek rang** ki honi chahiye. Gopal kisi bhi tile ko kisi bhi rang me rang sakta hai, aur har dobara rangi tile ki keemat 1 repaint hai. Wo chun sakta hai ki `k` tiles ki kaunsi patti use karni hai aur wo kis rang ki banegi.\n\n**Sabse kam repaints print karo jo `k` lagaataar tiles ki kisi patti ko poori ek rang ka bana dein.**",
+      "input_format": "Pehli line me 2 integers `n` aur `k`.\n\nDoosri line me `n` integers `c[1] c[2] ... c[n]`, order me tiles ke rang.",
+      "output_format": "1 integer print karo: sabse kam repaints.",
+      "constraints": "- `1 ≤ k ≤ n ≤ 2 · 10^5`\n- `1 ≤ c[i] ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Kisi bhi patti ki saari k tiles dobara rangna hamesha kaam karta hai, to jawab hamesha hai aur wo zyada se zyada k - 1 hai.",
+        "ties": "Agar kai pattiyan ya rang same sabse kam repaints dete hain, to wo number ek baar print karo; kaunsi patti use hoti hai isse farak nahi padta.",
+        "output_when_empty": "Agar koi patti pehle se ek rang ki hai, to kisi tile ko repaint nahi chahiye: 0 print karo."
+      },
+      "hints": [
+        "1 fixed patti ke liye, use kis rang ka banna chahiye? Wo rang rakho jiski wahan pehle se sabse zyada tiles hain; baaki har tile 1 repaint hai. To ek patti ki keemat k minus uski sabse badi rang ginti hai.",
+        "Patti slide karo aur f[colour] rakho, andar har rang ki ginti. Tile jodna sirf sabse badi ginti badha sakta hai, jo aasaan hai. Mushkil hissa tile ka nikalna hai: agar wo sabse aam rang tha, to sabse badi ginti ghat sakti hai. Tumhe kaise pata chalega ki kisi aur rang ki abhi bhi wahi ginti hai?",
+        "cnt[c] rakho = kitne rangon ki andar theek c tiles hain. Jodne par: rang x ko cnt[f[x]] se cnt[f[x] + 1] me le jaao aur maxf = max(maxf, f[x] + 1). Hataane par: agar f[y] == maxf aur cnt[maxf] 0 ho jaaye, to maxf - 1. 1 tile ka nikalna maxf ko zyada se zyada 1 ghataata hai. Jawab = bhari pattiyon par k - maxf ka minimum."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har patti ke liye uske rang shuru se gino aur k minus sabse badi ginti lo. Sahi hai, par n = 2 · 10^5 aur k = 10^5 ke liye lagbhag 2 · 10^10 steps." },
+        { "name": "optimal", "summary": "f[colour] aur cnt[count], har ginti wale rangon ki sankhya, ke saath 1 window slide karo. Jodna maxf ko f[x] tak badhata hai agar wo bada ho; hataana maxf ko 1 ghataata hai jab maxf ginti wala aakhri rang girta hai. Har bhari patti ki keemat k - maxf hai; sabse chhoti print karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "4 tiles ki pattiyan hain 6 1 6 3, 1 6 3 6, 6 3 6 3, 3 6 3 3 aur 6 3 3 3. Sabse aam rang 2, 2, 2, 3 aur 3 baar aata hai, to inhe 2, 2, 2, 1 aur 1 repaints chahiye. Sabse achha 1 hai: jaise 3 6 3 3 me 6 ko dobara rango." },
+            { "explanation": "Patti 1 1 4 4 me sirf 2 rang hain, par har ek 2 baar aata hai, to 2 tiles badalni padti hain. Patti 1 4 4 9 ko bhi 2 chahiye (4 wali rakho). To jawab 2 hai." },
+            { "explanation": "k = n hai, to akeli patti poori row hai. Rang 1000000000 3 baar aata hai; rang 3 ki 2 tiles dobara rangna sabse sasta hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "most-common-dry-run",
+          "alt": "Tiles 6 1 6 3 6 3 3 3 hain aur k 4 hai. Pehli 3 pattiyon ki sabse badi ginti 2 hai aur keemat 2. Jab purana 6 nikalne se pehle teesra 6 aata hai, 6 ki ginti thodi der 3 hoti hai; purane 6 ke nikalne ke baad kisi rang ki 3 tiles nahi, to maxf wapas 2 par girta hai. Baad me 3 ki 3 tiles hoti hain aur pattiyan 3 6 3 3 aur 6 3 3 3 ki keemat 1 hai. Jawab 1 hai.",
+          "data": {
+            "steps": {
+              "drop": { "caption": "Rang {y} ki ek tile nikalti hai. Ab kisi rang ki {maxf + 1} tiles nahi, to sabse badi ginti {maxf} par girti hai." },
+              "window": { "caption": "Index {i} par khatam hone wali patti: sabse aam rang ki {k} me se {maxf} tiles hain, to keemat {k - maxf} hai. Ab tak best: {best}." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "a", "label": "a[i]: tiles ke rang (0-based)" }, { "id": "f", "label": "f: rang → patti ke andar tiles" }, { "id": "cnt", "label": "cnt[c]: theek c tiles wale rang" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "k items ki kisi window ko poora barabar banane ke sabse kam badlaav = k - (window me sabse badi ginti). Slide karte hue sabse badi ginti kaise rakhoge, aur jaal kya hain?",
+        "back": "f[x] = window me x ki ginti, cnt[c] = ginti c wali values ki sankhya. x jodo: cnt[f]--, f++, cnt[f]++, maxf = max(maxf, f). y hatao: cnt[f]--; agar f == maxf aur cnt[f] == 0 to maxf--; f--, cnt[f]++. Jawab bhari windows par k - maxf ka min. Compression ke baad O(n). Jaal: maxf kabhi na ghataana, distinct - 1 use karna, har window dobara ginna."
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+- **Index as hash:** n jagah me values 1 se n. Jab tak `a[i] != a[a[i] - 1]`, `a[i]` ko index `a[i] - 1` par bhejo. Zyada se zyada n swaps, O(n). Phir jis index k par k + 1 nahi, wahan k + 1 gaayab hai.
+- **Sign marking:** v ko `a[v-1]` negative karke mark karo. Values `abs` se padho. Ant me positive matlab kabhi nahi dikha.
+- **Offset marking:** values 0 se n - 1. `a[a[i] % n] += n`. Ginti `a[d] / n` hai, aur asli value `a[i] % n`. `int` me n · n ka dhyaan rakho.
+- **Teen rang:** `low`, `mid`, `high`. 0: `low` se swap, dono upar. 1: `mid` upar. 2: `high` se swap, `high` neeche, `mid` ruka. Zyada se zyada n kadam.
+- **Majority vote:** n/2 se zyada ke liye 1 candidate aur 1 counter, n/3 se zyada ke liye dono 2. Hamesha 2nd counting pass se verify karo.
+- **Array par Floyd:** 1 se n me n + 1 values, index i `a[i]` ki taraf point karta hai. Slow aur fast se milo, phir 1 pointer 0 se dobara chalao. Wo dohraayi value par milte hain. Sirf padhna.
+- **Trade-off:** O(1) extra space, par input badalta hai (wapas theek karo) ya input ki khaas shakal chahiye. Judge bachaayi memory nahi dekh sakta. Ye interviews aur tight memory limits me maayne rakhta hai.

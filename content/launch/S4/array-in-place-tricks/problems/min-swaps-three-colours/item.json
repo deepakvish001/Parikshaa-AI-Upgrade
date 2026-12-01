@@ -1,0 +1,225 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "min-swaps-three-colours",
+  "version": 1,
+  "title": "Three sweets on the halwai's shelf",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": { "topics": ["arrays", "counting"], "patterns": ["cycle-decomposition", "three-colour-partition"], "extra": ["minimum-swaps", "2-cycles-and-3-cycles", "count-table", "dutch-flag-trap"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own sweet-shop shelf story, statement, tests, solutions and editorial; counting 2-way and 3-way exchanges among 3 kinds is a known idea, the shelves, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 413 }],
+  "statement": "Pooja runs a sweet shop in Indore. On her long glass shelf stand `n` jars in a row, and each jar holds 1 kind of sweet: 1 for laddoo, 2 for barfi, 3 for peda. The jar at position `i` (from the left) holds kind `a[i]`.\n\nBefore the Diwali rush she wants the shelf in order: all laddoo jars first, then all barfi jars, then all peda jars. The number of jars of each kind stays the same. In 1 swap she picks **any 2 jars** of the shelf, near or far, and exchanges their places. **Print the fewest swaps that put the shelf in order.** If the shelf is already in order, print 0.",
+  "input_format": "The first line has 1 integer `n`, the number of jars.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, the kind in each jar from left to right. Each is 1, 2 or 3.",
+  "output_format": "Print 1 integer: the fewest swaps of 2 jars that put all the 1s first, then all the 2s, then all the 3s.",
+  "constraints": "- `1 ≤ n ≤ 4 · 10^5`\n- `a[i]` is 1, 2 or 3\n- A kind may be missing from the shelf",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 400000 },
+    { "name": "a[i]", "type": "int", "min": 1, "max": 3, "note": "a kind may not appear at all" }
+  ],
+  "statement_rules": {
+    "multiple_answers": "Many swap plans can sort the shelf; only the smallest count is printed, and that number is unique.",
+    "output_when_empty": "There is always at least 1 jar. If the shelf is already in order (for example, all jars of 1 kind), print 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-half-misplaced.py" }, "expect": "WA", "why": "Halves the number of misplaced jars, as if every swap sent 2 jars home, but a 3-way loop of 3 jars needs 2 swaps, not 1." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-count-misplaced.java" }, "expect": "WA", "why": "Charges 1 swap per misplaced jar, missing that 2 jars standing in each other's zones go home with 1 swap." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-dutch-flag-count.cpp" }, "expect": "WA", "why": "Counts the swaps of the one-pass three-colour partition; it sorts the shelf, but it moves some jars twice, so it usually makes more swaps than the minimum." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-greedy-scan.cpp" }, "expect": "TLE", "why": "Scans the rest of the shelf for a partner for every misplaced jar: about n^2 / 2 = 8 · 10^10 steps when the shelf is all 3-way loops with n = 4 · 10^5." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode", "k"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8\n1 2 2 3 1 3 1 1\n", "expected": "4\n", "explanation": "There are 4 laddoo, 2 barfi and 2 peda jars, so the zones are positions 1-4, 5-6 and 7-8. Swap positions 2 and 5 (a barfi and a laddoo trade places), then positions 4 and 7 (a peda and a laddoo). Positions 3, 6 and 8 now hold barfi, peda and laddoo in a 3-way loop: 2 more swaps. 4 in all." },
+        { "input": "6\n2 2 3 3 1 1\n", "expected": "4\n", "explanation": "Every jar is in a wrong zone, but no 2 jars can simply trade: the laddoo zone holds barfi, while the barfi zone holds no laddoo. The 6 jars form 2 loops of 3 jars, and each loop needs 2 swaps." },
+        { "input": "5\n1 1 3 3 3\n", "expected": "0\n", "explanation": "There is no barfi jar, so the barfi zone is empty, and the shelf is already in order." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n2\n", "note": "1 jar, already in order" },
+        { "input": "2\n2 1\n", "note": "2 jars that trade places: 1 swap" },
+        { "input": "3\n2 3 1\n", "note": "the smallest 3-way loop: 2 swaps" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 400000, "rand", 1], [102, 400000, "sorted", 1], [103, 400000, "near", 50000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n3 1 2\n", "note": "the 3-way loop in the other direction" },
+        { "input": "6\n3 3 2 2 1 1\n", "note": "reversed: only 2-way trades, 2 swaps" },
+        { "input": "4\n3 3 3 3\n", "note": "1 kind only: 0" },
+        { "input": "5\n1 3 1 3 3\n", "note": "no barfi: 1 trade between the laddoo and peda zones" },
+        { "input": "9\n2 2 2 3 3 3 1 1 1\n", "note": "3 loops of 3 jars: 6 swaps for 9 misplaced jars" },
+        { "input": "7\n1 3 2 2 2 1 3\n", "note": "most jars already home, 1 trade" },
+        { "input": "6\n3 2 1 3 2 1\n", "note": "1 trade for every pair of kinds" },
+        { "input": "4\n2 2 1 1\n", "note": "no peda: 2 trades" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, "cyc", 1], [12, 301, "cycrev", 1], [13, 500, "two", 2]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "rand", 1], [2, 8, "rand", 1], [3, 10, "mix", 2], [4, 12, "skew", 60], [5, 20, "rand", 1], [6, 50, "mix", 8], [7, 100, "near", 10], [8, 300, "rand", 1], [9, 700, "mix", 100], [10, 1000, "two", 3], [14, 1500, "rand", 1]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 400000, "rand", 1], [202, 400000, "mix", 30000], [203, 400000, "skew", 20], [204, 400000, "two", 3], [205, 399998, "rand", 1]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 399999, "cyc", 1], [302, 400000, "cycrev", 1], [303, 400000, "mix", 100000]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 400000, "cyc", 1], [402, 400000, "same", 2]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Count the jars of each kind. The first cnt1 places are the laddoo zone, then the barfi zone, then the peda zone. Describe every misplaced jar by 2 numbers: its kind and the zone it stands in.",
+    "Count a 3 × 3 table: c[x][y] = jars of kind x standing in the zone of kind y. A kind-x jar in zone y and a kind-y jar in zone x can trade places: 1 swap, 2 jars home. Do all such trades first: min(c[x][y], c[y][x]) for each pair of kinds.",
+    "After the trades, the misplaced jars left form 3-way loops (a 2 in zone 1, a 3 in zone 2, a 1 in zone 3, or the reverse), and each loop of 3 jars needs 2 swaps. Answer = the 3 mins added up + 2 · (jars left) / 3."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "For every misplaced jar, scan the rest of the shelf for a jar it can trade places with and swap; then, for the jars still misplaced, scan for any jar of the kind their place needs. It gives the minimum, but the scans cost about n^2 / 2 steps." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1) extra", "summary": "Find the 3 zones from the counts, fill a 3 × 3 table of (kind, zone) counts in 1 pass, add min(c[x][y], c[y][x]) for each pair of kinds, and add 2 swaps for every 3 jars left over." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "sweet-jars-dry-run",
+      "kind": "dry-run",
+      "alt": "The shelf 1 2 2 3 1 3 1 1 has zones 1-4, 5-6 and 7-8. The table counts each jar by kind and zone. Kinds 1 and 2 give 1 trade, kinds 1 and 3 give 1 trade, kinds 2 and 3 give none; 3 jars are left in a 3-way loop, worth 2 swaps. 4 swaps in all.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "i", "zone", "c", "x", "y", "two", "swaps", "left"],
+        "steps": {
+          "count": { "caption": "Jar {i + 1} holds kind {a[i]} and stands in zone {zone + 1}. Jars of kind {a[i]} in zone {zone + 1} so far: {c[a[i] - 1][zone]}.", "focus": { "layer": "a", "at": "i" } },
+          "pair": { "caption": "Kinds {x + 1} and {y + 1}: kind {x + 1} in zone {y + 1} = {c[x][y]}, kind {y + 1} in zone {x + 1} = {c[y][x]}. Trades: {two}, so swaps = {swaps}; jars left over = {left}." },
+          "rest": { "caption": "Jars left in 3-way loops: {left}, so loops: {left // 3}, at 2 swaps each. swaps = {swaps}." }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "zone", "two", "swaps", "left"] },
+          { "id": "a", "layer": "array", "label": "a[i]: kind in the jar at position i + 1", "value": "a" },
+          { "id": "c1", "layer": "array", "label": "kind 1 jars in zones 1, 2, 3", "value": "c[0]" },
+          { "id": "c2", "layer": "array", "label": "kind 2 jars in zones 1, 2, 3", "value": "c[1]" },
+          { "id": "c3", "layer": "array", "label": "kind 3 jars in zones 1, 2, 3", "value": "c[2]" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "An array of only 1s, 2s and 3s; 1 move swaps ANY 2 positions. What is the fewest number of moves to sort it, and why does the three-colour partition not give it?",
+    "back": "Zones from the counts; table c[x][y] = kind x in zone y. Answer = Σ min(c[x][y], c[y][x]) over the 3 pairs (2-way trades, 1 swap for 2 jars) + 2 · (misplaced jars left) / 3 (3-way loops, 2 swaps for 3 jars). O(n), 9 counters. The Dutch flag sorts in 1 pass but moves some jars twice. Traps: misplaced / 2, misplaced, partition swap count, O(n^2) partner scans."
+  },
+  "related": ["three-colour-flags", "min-swaps-permutation-sort", "cyclic-sort-roll-calls"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Halwai ki shelf par teen mithaiyan",
+      "statement": "Pooja Indore me mithai ki dukaan chalati hai. Uski lambi kaanch ki shelf par `n` martaban ek line me khade hain, aur har martaban me 1 tarah ki mithai hai: 1 matlab laddoo, 2 matlab barfi, 3 matlab peda. Position `i` (baayein se) wale martaban me kism `a[i]` hai.\n\nDiwali ki bheed se pehle wo shelf ko kram me chahti hai: pehle saare laddoo ke martaban, phir saare barfi ke, phir saare pede ke. Har kism ke martabanon ki ginti waisi hi rehti hai. 1 swap me wo shelf ke **koi bhi 2 martaban** uthati hai, paas ke ya door ke, aur unki jagah aapas me badal deti hai. **Wo sabse kam swaps print karo jo shelf ko kram me laa dein.** Agar shelf pehle se kram me hai, to 0 print karo.",
+      "input_format": "Pehli line me 1 integer `n`, martabanon ki ginti.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, baayein se daayein har martaban ki kism. Har ek 1, 2 ya 3 hai.",
+      "output_format": "1 integer print karo: 2 martabanon ke sabse kam swaps jo pehle saare 1, phir saare 2, phir saare 3 laa dein.",
+      "constraints": "- `1 ≤ n ≤ 4 · 10^5`\n- `a[i]` 1, 2 ya 3 hai\n- Koi kism shelf se gayab ho sakti hai",
+      "statement_rules": {
+        "multiple_answers": "Shelf ko sort karne ke kai swap plans ho sakte hain; sirf sabse chhoti ginti print hoti hai, aur wo number unique hai.",
+        "output_when_empty": "Hamesha kam se kam 1 martaban hota hai. Agar shelf pehle se kram me hai (jaise saare martaban 1 hi kism ke), to 0 print karo."
+      },
+      "hints": [
+        "Har kism ke martaban gino. Pehli cnt1 jagahen laddoo zone hain, phir barfi zone, phir peda zone. Har galat jagah wale martaban ko 2 numbers se batao: uski kism aur wo zone jisme wo khada hai.",
+        "Ek 3 × 3 table gino: c[x][y] = kism y ke zone me khade kism x ke martaban. Zone y me kism x ka martaban aur zone x me kism y ka martaban jagah badal sakte hain: 1 swap, 2 martaban ghar. Aise saare trades pehle karo: kismon ke har pair ke liye min(c[x][y], c[y][x]).",
+        "Trades ke baad bache galat martaban 3-tarfa loops banate hain (zone 1 me 2, zone 2 me 3, zone 3 me 1, ya ulta), aur 3 martabanon ke har loop ko 2 swaps chahiye. Jawab = 3 mins ka jod + 2 · (bache martaban) / 3."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har galat jagah wale martaban ke liye baaki shelf me aisa martaban dhoondo jiske saath wo jagah badal sake aur swap karo; phir jo abhi bhi galat hain unke liye wo martaban dhoondo jiski kism unki jagah ko chahiye. Ye minimum deta hai, par scans lagbhag n^2 / 2 steps lete hain." },
+        { "name": "optimal", "summary": "Gintiyon se 3 zones nikaalo, 1 pass me (kism, zone) gintiyon ki 3 × 3 table bharo, kismon ke har pair ke liye min(c[x][y], c[y][x]) jodo, aur har 3 bache martabanon ke liye 2 swaps jodo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "4 laddoo, 2 barfi aur 2 peda ke martaban hain, to zones positions 1-4, 5-6 aur 7-8 hain. Positions 2 aur 5 swap karo (ek barfi aur ek laddoo jagah badalte hain), phir positions 4 aur 7 (ek peda aur ek laddoo). Ab positions 3, 6 aur 8 par barfi, peda aur laddoo ek 3-tarfa loop me hain: 2 aur swaps. Kul 4." },
+            { "explanation": "Har martaban galat zone me hai, par koi 2 martaban seedhe jagah nahi badal sakte: laddoo zone me barfi hai, jabki barfi zone me koi laddoo nahi. 6 martaban 3 martabanon ke 2 loops banate hain, aur har loop ko 2 swaps chahiye." },
+            { "explanation": "Koi barfi ka martaban nahi, to barfi zone khaali hai, aur shelf pehle se kram me hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "sweet-jars-dry-run",
+          "alt": "Shelf 1 2 2 3 1 3 1 1 ke zones 1-4, 5-6 aur 7-8 hain. Table har martaban ko kism aur zone se ginti hai. Kism 1 aur 2 se 1 trade, kism 1 aur 3 se 1 trade, kism 2 aur 3 se koi nahi; 3 martaban ek 3-tarfa loop me bachte hain, jo 2 swaps ke hain. Kul 4 swaps.",
+          "data": {
+            "steps": {
+              "count": { "caption": "Martaban {i + 1} me kism {a[i]} hai aur wo zone {zone + 1} me khada hai. Ab tak zone {zone + 1} me kism {a[i]} ke martaban: {c[a[i] - 1][zone]}." },
+              "pair": { "caption": "Kism {x + 1} aur {y + 1}: zone {y + 1} me kism {x + 1} = {c[x][y]}, zone {x + 1} me kism {y + 1} = {c[y][x]}. Trades: {two}, to swaps = {swaps}; bache martaban = {left}." },
+              "rest": { "caption": "3-tarfa loops me bache martaban: {left}, to loops: {left // 3}, har ek ke 2 swaps. swaps = {swaps}." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [
+              { "id": "a", "label": "a[i]: position i + 1 wale martaban ki kism" },
+              { "id": "c1", "label": "zones 1, 2, 3 me kism 1 ke martaban" },
+              { "id": "c2", "label": "zones 1, 2, 3 me kism 2 ke martaban" },
+              { "id": "c3", "label": "zones 1, 2, 3 me kism 3 ke martaban" }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Sirf 1, 2 aur 3 wala array; 1 move KOI BHI 2 positions swap karta hai. Use sort karne ke sabse kam moves kitne hain, aur three-colour partition ye kyun nahi deta?",
+        "back": "Gintiyon se zones; table c[x][y] = zone y me kism x. Jawab = 3 pairs par Σ min(c[x][y], c[y][x]) (2-tarfa trades, 2 martaban ke liye 1 swap) + 2 · (bache galat martaban) / 3 (3-tarfa loops, 3 martaban ke liye 2 swaps). O(n), 9 counters. Dutch flag 1 pass me sort karta hai par kuch martaban do baar hilaata hai. Jaal: misplaced / 2, misplaced, partition ke swaps ginna, O(n^2) partner scans."
+      }
+    }
+  }
+}

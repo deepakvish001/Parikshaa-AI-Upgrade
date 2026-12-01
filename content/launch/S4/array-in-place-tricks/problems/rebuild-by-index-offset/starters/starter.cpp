@@ -1,0 +1,14 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    vector<long long> a(n);   // a[i] = the seat the student in seat i moves to
+    for (int i = 0; i < n; i++) cin >> a[i];
+    // TODO: turn a into b, where b[i] = a[a[i]], and print it on 1 line
+    cout << '\n';
+    return 0;
+}

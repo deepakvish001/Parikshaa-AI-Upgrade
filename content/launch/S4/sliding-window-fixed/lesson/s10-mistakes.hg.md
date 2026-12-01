@@ -1,0 +1,9 @@
+- **n - k windows ginna.** Windows n - k + 1 hain. Loop `for s = 0; s < n - k` aakhri window chhod deta hai, aur k = n par ek bhi nahi paata.
+- **Galat value hatana.** Jab `a[i]` aata hai, to `a[i - k]` jaata hai, `a[i - k + 1]` nahi. 2nd wala abhi window ke andar hai.
+- **Window bharne se pehle jaanchna.** 1-loop shakal me window tabhi use karo jab `i >= k - 1`.
+- **`best` ko 0 se shuru karna.** Agar saari values negative hain, to jawab negative hai. Pehli window se shuru karo.
+- **Count-0 keys erase na karna.** Tab `map.size()` bahut bada hai, jaise Worked example 2 me.
+- **Sum ke liye `int`.** Badi values ki window overflow hoti hai. `long long` ya `long` use karo.
+- **Har window ke liye table dobara banana.** Har window me k values se bharna phir O(nk) hai.
+- **"Wahi letters matlab anagram."** `add` sirf `dal` ke letters use karta hai, par uske counts alag hain. Counts milao.
+- **"Sliding window har k-window sawaal par chalti hai."** Ise O(1) update chahiye: sum, count aur kinds achhe se update hote hain. Window ka maximum nahi hota, kyunki max jaane par tumhe agla pata nahi. Uske liye monotonic deque chahiye, stage S5 me.
