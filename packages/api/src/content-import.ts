@@ -1,4 +1,4 @@
-import { lstatSync, readdirSync, readFileSync } from "node:fs";
+import { closeSync, constants, fstatSync, openSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join, relative, sep } from "node:path";
 import { orgId } from "@parikshaa/core";
 import { staffScope, type ContentNamespace, type GateMode, type GateProblem, type LedgerStore, type PracticeStore, type UploadDetail } from "@parikshaa/store";
@@ -50,6 +50,16 @@ export const FOLDER_LIMITS = { entries: 20_000, bytes: 256 * MIB } as const;
 
 const hidden = (name: string) => name.startsWith(".") || name === "__MACOSX" || name === "node_modules";
 
+/** Opens a file for reading without following a symbolic link (one put in its place after the folder was listed). */
+function openPlainFile(full: string, rel: string): number {
+  try {
+    return openSync(full, constants.O_RDONLY | constants.O_NOFOLLOW);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ELOOP") throw new BundleRefused("invalid", `${rel}: a symbolic link: put the file itself in the folder`);
+    throw error;
+  }
+}
+
 /** A stage folder as a bundle: every file below it by its path, read as a ZIP's would be. */
 export function readFolder(root: string): { readonly bundle: Bundle; readonly bytes: number } {
   const files = new Map<string, Uint8Array>();
@@ -60,14 +70,22 @@ export function readFolder(root: string): { readonly bundle: Bundle; readonly by
       const full = join(dir, entry.name);
       const rel = relative(root, full).split(sep).join("/");
       if (unsafeNameChar(entry.name) !== null) throw new BundleRefused("invalid", `${shownName(rel)}: the name has a control or text-direction character: rename it`);
-      const stat = lstatSync(full);
-      if (stat.isSymbolicLink()) throw new BundleRefused("invalid", `${rel}: a symbolic link: put the file itself in the folder`);
-      if (stat.isDirectory()) walk(full);
-      else if (stat.isFile()) {
+      // The entry's own type (readdir's), never a second look at the path: a file is then opened once, without
+      // following a link, and its size and bytes come from that one handle, so what is counted is what is read.
+      if (entry.isSymbolicLink()) throw new BundleRefused("invalid", `${rel}: a symbolic link: put the file itself in the folder`);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.isFile()) {
         if (files.size >= FOLDER_LIMITS.entries) throw new BundleRefused("too_large", `the folder has more than ${FOLDER_LIMITS.entries} files: is it a stage folder?`);
-        bytes += stat.size;
-        if (bytes > FOLDER_LIMITS.bytes) throw new BundleRefused("too_large", `the folder holds more than ${FOLDER_LIMITS.bytes / MIB} MiB: is it a stage folder?`);
-        files.set(rel, new Uint8Array(readFileSync(full)));
+        const fd = openPlainFile(full, rel);
+        try {
+          const opened = fstatSync(fd);
+          if (!opened.isFile()) throw new BundleRefused("invalid", `${rel}: changed while the folder was read: run the import again`);
+          bytes += opened.size;
+          if (bytes > FOLDER_LIMITS.bytes) throw new BundleRefused("too_large", `the folder holds more than ${FOLDER_LIMITS.bytes / MIB} MiB: is it a stage folder?`);
+          files.set(rel, new Uint8Array(readFileSync(fd)));
+        } finally {
+          closeSync(fd);
+        }
       }
     }
   };

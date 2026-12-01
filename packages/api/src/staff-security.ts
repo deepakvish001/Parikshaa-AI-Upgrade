@@ -88,7 +88,7 @@ export class StaffSecurity {
     this.#identity = options.identity;
     this.#auth = options.auth;
     this.#secrets = options.secrets;
-    this.#publicUrl = options.publicUrl.replace(/\/+$/, "");
+    this.#publicUrl = withoutTrailingSlashes(options.publicUrl);
     this.#http = options.http ?? {};
     this.#mailer = options.mailer ?? null;
     this.#now = options.now ?? (() => Date.now());
@@ -368,3 +368,10 @@ const asActor = (user: StaffUser): User => ({
 
 const escape = (text: string) =>
   text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+/** The address without its trailing slashes, in one pass (no regular expression to backtrack on a long run of them). */
+function withoutTrailingSlashes(url: string): string {
+  let end = url.length;
+  while (end > 0 && url.charCodeAt(end - 1) === 47) end--;
+  return url.slice(0, end);
+}
