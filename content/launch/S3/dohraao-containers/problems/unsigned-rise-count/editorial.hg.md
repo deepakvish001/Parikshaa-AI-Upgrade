@@ -111,7 +111,7 @@ for (size_t i = 0; i < a.size() - 1; i++)
     if (a[i] < a[i + 1]) rises++;
 ```
 
-Ye perfect dikhta hai, aur Example 1 ki pehli sheet par 2 print karta hai, jo sahi hai. Phir khaali sheet aati hai. `a.size()` 0 hai, aur `a.size() - 1` `size_t` me compute hota hai, jisme negative numbers nahi hote. To 0 - 1 ghoom kar 18446744073709551615 ban jaata hai. Condition `0 < 18446744073709551615` true hai, aur loop bina elements wale vector se `a[0]` padhta hai. **Lekin ye galat jawab deta hai!** Hamari machine par program usi pal segmentation fault se crash hota hai aur kuch bhi print nahi karta. Kisi aur din, kisi aur vector ke saath, wo garbage memory padh kar ek bahut badi ginti print kar sakta hai. Dono hi tarah, khaali sheet ka jawab bas 0 hona chahiye.
+Ye perfect dikhta hai, aur Example 1 ki pehli sheet par 2 print karta hai, jo sahi hai. Phir khaali sheet aati hai. `a.size()` 0 hai, aur `a.size() - 1` `size_t` me compute hota hai, jisme negative numbers nahi hote. To 0 - 1 ghoom kar 18446744073709551615 ban jaata hai. Condition `0 < 18446744073709551615` true hai, aur loop bina elements wale vector se `a[0]` padhta hai. **Lekin ye crash hota hai!** Hamari machine par program usi pal segmentation fault se mar jaata hai aur kuch bhi print nahi karta. Kisi aur din, kisi aur vector ke saath, wo garbage memory padh kar ek bahut badi ginti print kar sakta hai. Dono hi tarah, khaali sheet ka jawab bas 0 hona chahiye.
 
 "Crash ya garbage" kyun? Naya `vector<int> a(0)` koi memory nahi rakhta, to uska data pointer aksar null hota hai, aur `a[0]` padhna address 0 ko chhoota hai. Operating system program ko turant rok deta hai. Par agar program 1 vector dobara use kare aur sheets ke beech `a.clear()` bulaaye, to purani memory wahin rehti hai. Tab `a[0]`, `a[1]` vagairah purani readings aur unke baad jo bhi pada hai wo padhte hain, loop chalta hi rehta hai, aur program ya to baad me crash hota hai ya aise rises ginta hai jo hain hi nahi. Undefined behaviour ka matlab theek yahi hai: result kismat par nirbhar hai, tumhare code par nahi. Jis test me sanyog se koi khaali sheet nahi, wo pass ho jaata hai, isliye ye bug asli code me lambe samay tak bacha rehta hai.
 
@@ -179,7 +179,7 @@ Humne kaise test kiya:
 - 1 se 3 tak ki readings wale tests me bahut barabar padosi hain, jo `<=` ko pakadta hai.
 - Jin tests me har sheet rise karti hai, aur sheets ke beech ki seemaayein bhi rise karti hain, wo agli sheet me ghusne wale loop ko pakadte hain.
 - 0 ya 1 reading wali 10^5 sheets wale tests check karte hain ki har jawab 0 hai.
-- Hamara judge crash se maare gaye C++ program ko wrong answer batata hai, to `size() - 1` wala program WA ke roop me likha hai. Kisi aur judge par wahi program "runtime error" dikhayega.
+- Hamara judge crash se maare gaye C++ program ko runtime error batata hai, to `size() - 1` wala program RE ke roop me likha hai. Agar wahi bug crash ki jagah purani memory padhta, to galat ginti print karta aur WA milta.
 
 Aam galtiyan:
 
@@ -196,6 +196,6 @@ Interview follow-ups:
 - **Agar falls aur flat steps bhi ginne hon to?** Same loop 3 counters ke saath use karo, 1 `<` ke liye, 1 `>` ke liye aur 1 `==` ke liye. `k ≥ 1` ke liye unka sum hamesha `k - 1` hai, jo tumhare code ka achha check hai.
 - **Agar readings 1 stream me aayein aur sheet ek marker value par khatam ho to?** Tab "pichhli reading" wala tareeka aur bhi achha baithta hai: har marker par `prev` aur ginti reset karo, aur sheet khatam hone par print karo.
 
-**Revision card:** har sheet ke andar `a[i] < a[i+1]` gino. C++ me `for (size_t i = 0; i + 1 < a.size(); i++)` likho, kabhi `i < a.size() - 1` nahi: khaali vector ke liye wo lagbhag 1.8 · 10^19 par ghoom jaata hai aur vector ke bahar padhta hai (crash, jo yahan WA judge hota hai). Java me `a.length - 1` signed -1 hai, to wo loop safe hai. `<=` ginna WA hai, aur pair ko 2 sheets ke paar jaane dena WA hai.
+**Revision card:** har sheet ke andar `a[i] < a[i+1]` gino. C++ me `for (size_t i = 0; i + 1 < a.size(); i++)` likho, kabhi `i < a.size() - 1` nahi: khaali vector ke liye wo lagbhag 1.8 · 10^19 par ghoom jaata hai aur vector ke bahar padhta hai (crash: RE). Java me `a.length - 1` signed -1 hai, to wo loop safe hai. `<=` ginna WA hai, aur pair ko 2 sheets ke paar jaane dena WA hai.
 
 **Unsigned size se kabhi ghatao mat: `i + 1 < n` likho, aur khaali sheet bas 0 hai.**

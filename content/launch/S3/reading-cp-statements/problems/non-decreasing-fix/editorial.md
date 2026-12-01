@@ -22,7 +22,7 @@ For `3 1 4 1 5` the cheapest ramp is `3 3 4 4 5` (raises 2 and 3), and the cheap
 
 ## Understand The Problem
 
-**Reading the statement.** This statement is kept in English in both versions of the course, on purpose: real contests are in English, and the words below are exactly the ones you will meet there. The algorithm is a single loop. What decides the answer is 5 phrases.
+**Reading the statement.** Real contests are in English, and the words below are exactly the ones you will meet there. The algorithm is a single loop. What decides the answer is 5 phrases.
 
 In our own words: we have a row of slabs. We can pour concrete on any slab to make it higher, but we can never make a slab lower. We want to know the least concrete needed for 2 different goals.
 

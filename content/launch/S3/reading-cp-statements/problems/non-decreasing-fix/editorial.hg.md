@@ -22,7 +22,7 @@ Output:
 
 ## Samasya samjho
 
-**Statement padhna.** Ye statement course ke dono versions me jaan-boojhkar English me rakha gaya hai: asli contests English me hote hain, aur neeche ke shabd theek wahi hain jo tumhe wahan milenge. Algorithm ek hi loop hai. Jawab 5 phrases tay karte hain.
+**Statement padhna.** Asli contests English me hote hain, aur neeche ke English shabd theek wahi hain jo tumhe wahan milenge. Algorithm ek hi loop hai. Jawab 5 phrases tay karte hain.
 
 Apne shabdon me: hamare paas slabs ki ek row hai. Hum kisi bhi slab par concrete daal kar use ooncha kar sakte hain, par kisi slab ko kabhi neecha nahi kar sakte. Hume 2 alag goals ke liye sabse kam concrete jaanna hai.
 

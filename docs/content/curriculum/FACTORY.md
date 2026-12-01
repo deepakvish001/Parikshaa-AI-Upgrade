@@ -71,10 +71,11 @@ Track: slug `dsa-cp`, one module per curriculum module (title from `dsa-cp.json`
   the gate takes since P03 (EDITORIAL-STYLE §2a, CONTENT-FORMAT §4): the 5 steps, with one approach in step 2 under
   `### Direct approach` (Hinglish `### Seedha tareeka`) instead of `### Brute force` → `### Optimal`, and 800 words
   are enough; `approaches` still lists 2 entries (the schema's minimum). The full shape is still taken.
-- **Kept in English on purpose.** Where the curriculum asks for an English text in the Hinglish (the chapter
-  `reading-cp-statements`: the statement, formats and constraints of its English-statement problems), the Hinglish
-  names those fields in `keep_base` (CONTENT-FORMAT §2h); every other field is translated. Without it the gate fails
-  the copy as not translated (L8).
+- **English inside the Hinglish.** Every chapter is in simple English and Hinglish (owner, 1 Dec 2026),
+  `reading-cp-statements` too: its English-statement problems translate the statement, formats and constraints, and
+  quote the statement's task line in English (a `>` quote inside the Hinglish, its numbers and `code` written once, so
+  L5 holds). `keep_base` (CONTENT-FORMAT §2h) is only for a field a curriculum asks to keep in English; without it an
+  English copy fails as not translated (L8).
 - **Kinds of test and the schema's groups.** This brief asks for basic, edge, corner, hard and long tests; the
   `dsa-problem` schema and the validator know only the schema's group names, so every lane writes them in these
   groups (lane C2's mapping, `content/launch/S2/LOG.md` decision 1, which lanes C4 and C5 keep too):

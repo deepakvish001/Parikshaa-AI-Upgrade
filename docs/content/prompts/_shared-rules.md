@@ -31,8 +31,8 @@ docs/content/CONTENT-FORMAT.md (v1.1); where a rule here names a section (§2h),
    - uses the Hinglish headings the type prompt gives for editorials and explanations;
    - is a real translation, not the English copied (the validator fails a copy as "not translated", the formats and
      constraints too), and as long and as complete as the English (under half is "cut short", an error).
-   Only when the request says a field stays in English on purpose (the chapter that teaches reading English contest
-   statements), leave that field out of the translation and list it in the translation's `keep_base`, by its key or
+   Only when the request says a field stays in English on purpose (the launch content has none: owner, 1 Dec 2026),
+   leave that field out of the translation and list it in the translation's `keep_base`, by its key or
    path: `"keep_base": ["statement", "input_format", "output_format", "constraints"]`. Only single text fields
    (never `hints`, `options` or another list), and never to skip a translation; everything else is translated.
    When the request says `text_language: hi-Latn`, swap the roles: Hinglish first, `translations.en` in simple

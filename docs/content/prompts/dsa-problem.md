@@ -107,7 +107,7 @@ is) and every number exactly as in the English, in the statement, formats, const
 difference there is an error. The words around the code in `input_format`, `output_format` and `constraints` are
 translated too ("Har string me `1` se `10^5` letters hain"). In a folder bundle the Hinglish editorial is its own
 file: `{"$file": "editorial.hg.md"}` next to `editorial.md`. **English on purpose:** only when the request says the
-statement stays in English (the chapter that teaches reading English contest statements), leave `statement`,
+statement stays in English (the launch content has none: owner, 1 Dec 2026), leave `statement`,
 `input_format`, `output_format` and `constraints` (and any statement rule the request names, by its path, such as
 `statement_rules.no_answer`) out of the translation and list them in its `keep_base`; translate everything else.
 

@@ -185,10 +185,10 @@ module names (default `en`), and `tracks[].translations["hi-Latn"]` gives them i
 `description`, `modules` (the same count, in the same order), `stages` (stage titles, the same count) and
 `checkpoints` (`{id, title}`, by id). Every launch bundle declares both languages.
 
-**Kept in the item's language on purpose (`keep_base`).** Some text stays in the base language by design: the
-chapter `reading-cp-statements` teaches reading an English contest statement (DSA-CP §5d), so its Hinglish keeps the
-statement, the formats and the constraints in English. The translation says so with `keep_base`, a list of the text
-fields it keeps, each a key of the type's `$defs/text` that holds one text, a nested one by its path:
+**Kept in the item's language on purpose (`keep_base`).** Some text may stay in the base language by design, where
+the curriculum asks for it: say an English contest statement the learner practises reading (DSA-CP §5d). The
+translation says so with `keep_base`, a list of the text fields it keeps, each a key of the type's `$defs/text` that
+holds one text, a nested one by its path:
 
 ```json
 "translations": { "hi-Latn": { "title": "Eye camp ki token slips", "hints": ["…"], "editorial": "…",
@@ -207,6 +207,10 @@ fields it keeps, each a key of the type's `$defs/text` that holds one text, a ne
 - Every other field is translated as usual: `keep_base` excuses only the fields it names. The validator prints the
   kept fields under the item as a `note:` line.
 - Use it only where the curriculum asks for the base language on purpose; never to skip a translation.
+- The launch content uses none (owner, 1 Dec 2026: every chapter in simple English and Hinglish). The
+  English-statement problems of `reading-cp-statements` translate their statement, formats and constraints, and keep
+  only the statement's task line in English, as a `>` quote inside the Hinglish statement; the Hinglish line after it
+  repeats no number or `code`, so both languages keep the same numbers and `code` (L5).
 
 **What gate 2 checks** (P03; report gate `language`, plan D16, unless the row names another; the validator runs the
 same code, `content-text.ts`):
