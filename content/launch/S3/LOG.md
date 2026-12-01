@@ -29,8 +29,10 @@
   methods on BufferedReader + StringTokenizer; its `nextLine()` returns the rest of the current line when tokens are
   left on it, else the next whole line. The S1–S2 starter should match this, or the S3 lesson needs a small edit.
 
-- `lesson@1` has no course value for the DSA track. Lessons here use `course: "lang-cpp"` (they carry C++ and Java
-  side by side and runnable code). A `dsa` course value (or `dsa-cp`) in `lesson.schema.json` would be more honest.
+- Done 1 Dec 2026: content format v1.1 added `course: "dsa"`, so every S3 lesson now uses it (they used `lang-cpp`
+  before). All 189 committed S3 items pass the v1.1 validator's schema and rule checks (`--no-run`) after the change.
+- The v1.1 validator runs bundle code only in a sandbox; this lane's container has no Docker, so the lane runs it with
+  `--unsafe-local` (a disposable container, our own bundle).
 - `manifest.json` uses `languages` and `tracks[].translations` (F1 §3.2). The current bundle schema rejects both until
   P02b; the lane's check copy removes them.
 - The validator still requires `### Brute force` and `### Optimal` in every DSA editorial, including L0 (DSA-CP.md
