@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { strToU8 } from "fflate";
 import { describe, expect, it } from "vitest";
 import { checkpointSlugs, contentHash, filesBundle, manifestProblems, schemaProblems } from "./content-bundle.js";
@@ -20,6 +21,9 @@ const doc = (manifest: unknown) => ({ schema: "parikshaa.content/bundle@1", mani
 const messages = (manifest: unknown) => manifestProblems(doc(manifest)).map((p) => p.message);
 const withTrack = (patch: Record<string, unknown>) => ({ ...MANIFEST_CHECKPOINTS, tracks: [MANIFEST.tracks[0], { ...DSA_CP_TRACK_V11, ...patch }] });
 const checkpoint = DSA_CP_TRACK_V11.checkpoints[0]!;
+/** A launch stage's manifest (content/launch/S<n>/manifest.json): the dsa-cp track with that stage's modules only. */
+const launchManifest = (stage: string) =>
+  (JSON.parse(readFileSync(new URL(`../../../content/launch/${stage}/manifest.json`, import.meta.url), "utf8")) as { manifest: { tracks: { slug: string }[] } & Record<string, unknown> }).manifest;
 
 describe("pictures (F3 §3.2)", () => {
   it("takes an MCQ whose stem and options are pictures, from the bundle or the library, in both languages", () => {
@@ -175,6 +179,34 @@ describe("a manifest's stages and checkpoints (D20)", () => {
     const os = { ...MANIFEST.tracks[0], stages: [{ title: "All", modules: ["Processes", "s0-welcome"] }] };
     expect(messages({ ...MANIFEST_CHECKPOINTS, tracks: [os] })).toEqual(['manifest: tracks os-basics: stages[0] ("All"): the module "s0-welcome" is not one of this track\'s modules here']);
     expect(messages(withTrack({ stages: [{ title: "Empty", modules: [] }] })).join("\n")).toMatch(/stages\[0\]\.modules: must NOT have fewer than 1 items/);
+  });
+
+  it("takes another stage bundle's module by the English title that bundle gives it, as F1 §3.2 names modules", () => {
+    // S5's bundle has only S5's modules; S1's first module is "Storing, reading and calculating data" in S1's manifest.
+    const s5 = launchManifest("S5");
+    const track = s5.tracks.find((t) => t.slug === "dsa-cp")!;
+    const stages = [
+      { title: "Neev 1", modules: ["Storing, reading and calculating data", "Faisle lena: if-else", "s1-loops"] },
+      { title: "Recursion se aage", modules: ["Recursion, backtracking and divide and conquer", "Linked lists"] },
+    ];
+    expect(messages({ ...s5, tracks: [{ ...track, stages, checkpoints: [{ ...checkpoint, after_module: "Doing things again and again: loops" }] }] })).toEqual([]);
+    // By its English title and its slug in two stages, it is still one module in two stages.
+    const twice = [stages[0]!, { title: "Again", modules: ["s1-variables-io"] }];
+    expect(messages({ ...s5, tracks: [{ ...track, stages: twice }] })).toEqual(['manifest: tracks dsa-cp: stages[1] ("Again"): the module "s1-variables-io" is in stage "Neev 1" too (a module is in one stage)']);
+  });
+
+  it("refuses a module named twice in one stage, under any of its names, and in two stages that share a title", () => {
+    const s0 = launchManifest("S0");
+    const track = s0.tracks.find((t) => t.slug === "dsa-cp")!;
+    expect(messages({ ...s0, tracks: [{ ...track, stages: [{ title: "Start", modules: ["How to learn", "s0-welcome", "Seekhna kaise hai"] }] }] })).toEqual([
+      'manifest: tracks dsa-cp: stages[0] ("Start"): the module "s0-welcome" is "How to learn" again (a module once in its stage)',
+      'manifest: tracks dsa-cp: stages[0] ("Start"): the module "Seekhna kaise hai" is "How to learn" again (a module once in its stage)',
+    ]);
+    const sameTitle = [{ title: "Start", modules: ["How to learn"] }, { title: "Start", modules: ["s0-welcome"] }];
+    expect(messages({ ...s0, tracks: [{ ...track, stages: sameTitle }] })).toEqual([
+      'manifest: tracks dsa-cp: stages[1]: the title "Start" twice',
+      'manifest: tracks dsa-cp: stages[1] ("Start"): the module "s0-welcome" is in stage "Start" too (a module is in one stage)',
+    ]);
   });
 
   it("refuses a checkpoint after an unknown module, with one set, with a question in two sets, or an id used twice", () => {

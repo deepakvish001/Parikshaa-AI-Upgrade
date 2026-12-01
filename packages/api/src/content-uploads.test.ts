@@ -1,9 +1,11 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
+import { readFileSync } from "node:fs";
 import type { FastifyInstance } from "fastify";
 import { strToU8, zipSync, type Zippable } from "fflate";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { pgliteExecutor } from "@parikshaa/store";
+import { checkpointSlugs } from "./content-bundle.js";
 import type { ContentUploads } from "./content-uploads.js";
 import { bundleJson, dsaItem, fakeRunner, lessonItem, MANIFEST, mcqItem, sqlItem } from "./testing/content-fixtures.js";
 import { DSA_CP_TRACK_V11, FIGURE_FILES, MANIFEST_CHECKPOINTS, pictureMcq } from "./testing/content-v11-fixtures.js";
@@ -197,9 +199,48 @@ describe("v1.1 at intake and publish (plan P02b)", () => {
     tracks: [MANIFEST.tracks[0], { ...DSA_CP_TRACK_V11, checkpoints: [{ ...DSA_CP_TRACK_V11.checkpoints[0], sets }] }],
   });
 
+  it("holds a checkpoint's slug on the site to the types it is held to in the bundle: a project or a lesson's task is no question", async () => {
+    const sample = JSON.parse(readFileSync(new URL("../../../content/samples/projects/proj-c-marks-report/item.json", import.meta.url), "utf8")) as Record<string, unknown>;
+    const { placement: _, ...project } = sample;
+    const refusal = (slug: string) => `manifest: tracks dsa-cp: checkpoints dsa-cp-s0-checkpoint: ${slug} is not a problem or MCQ of this bundle or one uploaded to the site already`;
+    // In the bundle, a project is refused; kept by an earlier upload, the same.
+    expect((await upload([dsaItem(), project], withCheckpoint([["list-total"], ["proj-c-marks-report"]]))).problems.map((p: { message: string }) => p.message)).toEqual([refusal("proj-c-marks-report")]);
+    expect(statuses(await upload([project]))).toEqual([["proj-c-marks-report", "passed"]]);
+    expect((await upload([dsaItem()], withCheckpoint([["list-total"], ["proj-c-marks-report"]]))).problems.map((p: { message: string }) => p.message)).toEqual([refusal("proj-c-marks-report")]);
+    // A published lesson's quiz and hands-on problems are on the site, but parts of the lesson.
+    const lesson = await upload([lessonItem()]);
+    expect((await call("POST", owner, "/practice-admin/content/publish", { upload: lesson.id })).json().published).toHaveLength(1);
+    expect((await call("GET", null, "/practice/learn/problems/os-what-a-process-is-add-two")).statusCode).toBe(200);
+    const tasks = await upload([dsaItem()], withCheckpoint([["list-total"], ["os-what-a-process-is-add-two", "os-what-a-process-is-q1"]]));
+    expect(tasks.problems.map((p: { message: string }) => p.message)).toEqual([refusal("os-what-a-process-is-add-two"), refusal("os-what-a-process-is-q1")]);
+  });
+
+  it("does not walk the checkpoints of a manifest its schema refuses, and walks a large one once", async () => {
+    // At the schema's limits: 60 checkpoints of 10 sets of 60 slugs, each slug in one set of its checkpoint.
+    const checkpoints = Array.from({ length: 60 }, (_, c) => ({
+      ...DSA_CP_TRACK_V11.checkpoints[0],
+      id: `cp-${c}`,
+      sets: Array.from({ length: 10 }, (_, s) => Array.from({ length: 60 }, (_, q) => `q-${c}-${s}-${q}`)),
+    }));
+    const manifest = { ...MANIFEST_CHECKPOINTS, languages: undefined, tracks: [MANIFEST.tracks[0], { ...DSA_CP_TRACK_V11, checkpoints, translations: undefined }] };
+    const started = Date.now();
+    expect(checkpointSlugs(manifest)).toHaveLength(36_000);
+    expect(Date.now() - started).toBeLessThan(1000);
+    // None of them is a question: the report names the first 20 and counts the rest.
+    const named = (await upload([dsaItem()], manifest)).problems.map((p: { message: string }) => p.message);
+    expect(named).toHaveLength(21);
+    expect(named[0]).toBe("manifest: tracks dsa-cp: checkpoints cp-0: q-0-0-0 is not a problem or MCQ of this bundle or one uploaded to the site already");
+    expect(named[20]).toBe("manifest: … and 35980 more checkpoint slugs like these");
+    // Past the schema's limits: refused for that alone, the checkpoints not walked.
+    const tooMany = { ...manifest, tracks: [MANIFEST.tracks[0], { ...DSA_CP_TRACK_V11, checkpoints: [...checkpoints, { ...checkpoints[0], id: "cp-60" }], translations: undefined }] };
+    expect((await upload([dsaItem()], tooMany)).problems.map((p: { message: string }) => p.message)).toEqual([expect.stringMatching(/tracks\[1\]\.checkpoints: must NOT have more than 60 items$/)]);
+    const tracks = { ...MANIFEST, tracks: Array.from({ length: 21 }, (_, i) => ({ ...MANIFEST.tracks[0], slug: `track-${i}` })) };
+    expect((await upload([dsaItem()], tracks)).problems.map((p: { message: string }) => p.message)).toEqual([expect.stringMatching(/tracks: must NOT have more than 20 items$/)]);
+  });
+
   it("takes a checkpoint over the bundle's problems and the site's, and refuses one naming a problem neither has", async () => {
     const lost = await upload([dsaItem()], withCheckpoint([["list-total"], ["nowhere-problem"]]));
-    expect(lost.problems).toEqual([{ gate: "manifest", message: "manifest: tracks dsa-cp: checkpoints dsa-cp-s0-checkpoint: nowhere-problem is not a problem or MCQ of this bundle or of the site" }]);
+    expect(lost.problems).toEqual([{ gate: "manifest", message: "manifest: tracks dsa-cp: checkpoints dsa-cp-s0-checkpoint: nowhere-problem is not a problem or MCQ of this bundle or one uploaded to the site already" }]);
     expect(statuses(lost)).toEqual([["list-total", "failed"]]);
     // A lesson is not a question for a timed set.
     const lesson = await upload([dsaItem(), lessonItem()], withCheckpoint([["list-total"], ["os-what-a-process-is"]]));

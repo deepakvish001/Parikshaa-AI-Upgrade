@@ -407,9 +407,11 @@ export function manifestProblems(doc: unknown): GateProblem[] {
     // v1.1 (D20): stages and checkpoints name modules this track has (here, or in its curriculum).
     const known = knownModules(t);
     const elsewhere = CURRICULA[t.slug] === undefined ? "" : `, nor in the ${t.slug} curriculum`;
-    const staged = new Map<string, string>();
+    // Each module's first stage (by index, so two stages with one title still count as two) and the name it had there.
+    const staged = new Map<string, { readonly stage: number; readonly name: string }>();
+    const stages = t.stages ?? [];
     const stageTitles = new Set<string>();
-    for (const [i, s] of (t.stages ?? []).entries()) {
+    for (const [i, s] of stages.entries()) {
       if (stageTitles.has(s.title)) problem(t, `stages[${i}]: the title "${s.title}" twice`);
       stageTitles.add(s.title);
       for (const m of s.modules) {
@@ -418,9 +420,10 @@ export function manifestProblems(doc: unknown): GateProblem[] {
           problem(t, `stages[${i}] ("${s.title}"): the module "${m}" is not one of this track's modules here${elsewhere}`);
           continue;
         }
-        const other = staged.get(id);
-        if (other === undefined) staged.set(id, s.title);
-        else if (other !== s.title) problem(t, `stages[${i}] ("${s.title}"): the module "${m}" is in stage "${other}" too (a module is in one stage)`);
+        const first = staged.get(id);
+        if (first === undefined) staged.set(id, { stage: i, name: m });
+        else if (first.stage !== i) problem(t, `stages[${i}] ("${s.title}"): the module "${m}" is in stage "${stages[first.stage]!.title}" too (a module is in one stage)`);
+        else problem(t, `stages[${i}] ("${s.title}"): the module "${m}" is "${first.name}" again (a module once in its stage)`);
       }
     }
     for (const [i, c] of (t.checkpoints ?? []).entries()) {
@@ -446,22 +449,22 @@ export function manifestProblems(doc: unknown): GateProblem[] {
  * identity (so a module named two ways is still one module): the manifest's
  * own titles and their translations, and, for a curriculum track
  * (content/curricula.ts: dsa-cp), every module of the curriculum by its title
- * or slug. Stage bundles each list only their own modules of a curriculum
- * track, so a stage or checkpoint may name another stage's module that way.
+ * (Hinglish), its English title (`title_en`, the base-language title its
+ * stage bundle gives it, F1 §3.2) or its slug. Stage bundles each list only
+ * their own modules of a curriculum track, so a stage or checkpoint may name
+ * another stage's module that way.
  */
 function knownModules(t: ManifestTrack): Map<string, string> {
   const known = new Map<string, string>();
   const curriculum = CURRICULA[t.slug]?.stages.flatMap((s) => s.modules) ?? [];
-  const slugOfTitle = new Map(curriculum.map((m) => [m.title, m.slug]));
+  const namesOf = (m: (typeof curriculum)[number]) => [m.title, ...(m.title_en === undefined ? [] : [m.title_en]), m.slug];
+  const slugOfName = new Map(curriculum.flatMap((m) => namesOf(m).map((n) => [n, m.slug] as const)));
   for (const [i, title] of t.modules.entries()) {
     const names = [title, ...Object.values(t.translations ?? {}).map((x) => x?.modules?.[i])].filter((n): n is string => n !== undefined);
-    const id = names.map((n) => slugOfTitle.get(n)).find((s) => s !== undefined) ?? `module:${title}`;
+    const id = names.map((n) => slugOfName.get(n)).find((s) => s !== undefined) ?? `module:${title}`;
     for (const n of names) known.set(n, id);
   }
-  for (const m of curriculum) {
-    if (!known.has(m.title)) known.set(m.title, m.slug);
-    if (!known.has(m.slug)) known.set(m.slug, m.slug);
-  }
+  for (const m of curriculum) for (const n of namesOf(m)) if (!known.has(n)) known.set(n, m.slug);
   return known;
 }
 
@@ -474,11 +477,21 @@ function knownModules(t: ManifestTrack): Map<string, string> {
 export function checkpointSlugs(manifest: unknown): { readonly track: string; readonly checkpoint: string; readonly slug: string }[] {
   const tracks = isObject(manifest) && Array.isArray(manifest.tracks) ? (manifest.tracks as unknown[]) : [];
   const out: { track: string; checkpoint: string; slug: string }[] = [];
+  // Each (track, checkpoint, slug) once, in one pass: an upload's manifest is walked inside its request.
+  const seen = new Set<string>();
   for (const t of tracks) {
     if (!isObject(t) || typeof t.slug !== "string" || !Array.isArray(t.checkpoints)) continue;
     for (const c of t.checkpoints) {
       if (!isObject(c) || typeof c.id !== "string" || !Array.isArray(c.sets)) continue;
-      for (const set of c.sets) for (const slug of Array.isArray(set) ? set : []) if (typeof slug === "string" && !out.some((o) => o.track === t.slug && o.checkpoint === c.id && o.slug === slug)) out.push({ track: t.slug, checkpoint: c.id, slug });
+      for (const set of c.sets) {
+        for (const slug of Array.isArray(set) ? set : []) {
+          if (typeof slug !== "string") continue;
+          const key = `${t.slug}\u0000${c.id}\u0000${slug}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          out.push({ track: t.slug, checkpoint: c.id, slug });
+        }
+      }
     }
   }
   return out;
@@ -486,7 +499,7 @@ export function checkpointSlugs(manifest: unknown): { readonly track: string; re
 
 /** The message for a checkpoint slug that names no problem: the upload's and the validator's words. */
 export const unknownCheckpointSlug = (s: { readonly track: string; readonly checkpoint: string; readonly slug: string }, site: boolean): string =>
-  `manifest: tracks ${s.track}: checkpoints ${s.checkpoint}: ${s.slug} is not a problem or MCQ of this bundle${site ? " or of the site" : ""}`;
+  `manifest: tracks ${s.track}: checkpoints ${s.checkpoint}: ${s.slug} is not a problem or MCQ of this bundle${site ? " or one uploaded to the site already" : ""}`;
 
 /** The bundle manifest's `languages` (v1.1), for gate 2's language rules; empty when it gives none. */
 export function manifestLanguages(manifest: unknown): readonly string[] {

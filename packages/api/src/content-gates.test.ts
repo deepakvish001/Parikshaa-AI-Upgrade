@@ -177,17 +177,27 @@ describe("the runner's 1 MiB per test (until P37, VF2)", () => {
     const datasets = item.datasets.map((d, i) => (i === 1 ? { ...d, rows_sql: `INSERT INTO orders VALUES (1, 'a', 1); -- ${"x".repeat(Math.round(1.2 * MIB))}` } : d));
     const out = await runGates("sql-problem", sqlItem({ datasets }), fakeRunner().run);
     expect(messages(out)).toEqual([`generator: test ${item.datasets[1]!.id} is 1.2 MiB; the runner takes at most 1 MiB until P37`]);
+    // The reference's rows are each test's expected output: over 1 MiB, no learner's query could be judged. In every mode.
+    const many = (input: string) => input.split("\n").filter((l) => l.startsWith("INSERT")).length === 200;
+    const huge = fakeRunner(new Map([[ORDERS.reference, (input: string) => ({ stdout: many(input) ? "c\t1\n".repeat(Math.round((1.5 * MIB) / 4)) : (FAKE_PROGRAMS.get(ORDERS.reference) as (i: string) => { stdout: string })(input).stdout })]]));
+    for (const mode of ["full", "produce"] as const) {
+      const rows = await runGates("sql-problem", item, huge.run, { mode });
+      expect(messages(rows), mode).toEqual(["reference: test many's expected output is 1.5 MiB; the runner takes at most 1 MiB until P37"]);
+      expect(rows.built, mode).toEqual({});
+    }
   });
 
-  it("names a lesson's hands-on test and a code block's input over it, in every mode, before anything runs", async () => {
+  it("names a lesson's hands-on test and a code block's input or expected output over it, in every mode, before anything runs", async () => {
     const lesson = lessonItem();
     const item = {
       ...lesson,
-      sections: lesson.sections.map((s, i) => (i === 1 ? { ...s, code: [{ ...s.code![0]!, stdin: big(1.1) }] } : s)),
-      hands_on: lesson.hands_on.map((h) => ({ ...h, tests: h.tests.map((t, i) => (i === 2 ? { ...t, expected: big(3) } : t)) })),
+      sections: lesson.sections.map((s, i) => (i === 1 ? { ...s, code: [{ ...s.code![0]!, stdin: big(1.1), expected_output: big(1.2) }] } : s)),
+      hands_on: lesson.hands_on.map((h) => ({ ...h, tests: h.tests.map((t, i) => (i === 1 ? { ...t, input: big(2) } : i === 2 ? { ...t, expected: big(3) } : t)) })),
     };
     const want = [
       'code: the code block in "The idea" (python): its stdin is 1.1 MiB; the runner takes at most 1 MiB until P37',
+      'code: the code block in "The idea" (python): its expected_output is 1.2 MiB; the runner takes at most 1 MiB until P37',
+      "hands-on: hands_on add-two: test t2 is 2.0 MiB; the runner takes at most 1 MiB until P37",
       "hands-on: hands_on add-two: test t3's expected output is 3.0 MiB; the runner takes at most 1 MiB until P37",
     ];
     for (const mode of ["full", "produce"] as const) {

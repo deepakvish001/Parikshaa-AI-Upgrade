@@ -140,6 +140,7 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
           "tracks": {
             "description": "Tracks (courses) the items' placement refers to. Modules in order.",
             "type": "array",
+            "maxItems": 20,
             "items": {
               "type": "object",
               "additionalProperties": false,
@@ -176,7 +177,7 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
                   "maximum": 60
                 },
                 "stages": {
-                  "description": "v1.1 (plan D20): the track's stages in order, each naming its modules. A module is named as this manifest's track names it (its title or a translated title), or, for a curriculum track (docs/content/curriculum: dsa-cp), as the curriculum names it (its title or slug): a stage bundle has only its own modules, so a stage may name modules another stage bundle brings. Each module in one stage at most.",
+                  "description": "v1.1 (plan D20): the track's stages in order, each naming its modules. A module is named as this manifest's track names it (its title or a translated title), or, for a curriculum track (docs/content/curriculum: dsa-cp), as the curriculum names it (its English title title_en, the base title its stage bundle gives it; its Hinglish title; or its slug): a stage bundle has only its own modules, so a stage may name modules another stage bundle brings. Each module in one stage at most, and once in it.",
                   "type": "array",
                   "maxItems": 20,
                   "items": {
@@ -310,6 +311,7 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
                       },
                       "checkpoints": {
                         "type": "array",
+                        "maxItems": 60,
                         "items": {
                           "type": "object",
                           "additionalProperties": false,

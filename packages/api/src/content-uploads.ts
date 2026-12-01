@@ -70,6 +70,8 @@ export const STALE_MS = 5 * 60_000;
 export const NEW_TRACK_PUBLISHED = true;
 
 const PLACEHOLDER_SLUG = "(no slug)";
+/** How many checkpoint slugs that name no question an upload's report lists one by one; the rest are counted. */
+const MAX_CHECKPOINT_MESSAGES = 20;
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
 export class ContentUploads {
@@ -239,14 +241,16 @@ export class ContentUploads {
       if (decision.action === "skip") Object.assign(d, { status: "skipped", item: null, warnings: [...d.warnings, `version ${d.version} with the same content is kept already: nothing to check`] });
       else if (decision.action === "refuse") fail(d, "version", decision.reason);
     }
-    // v1.1 (D20): each slug a checkpoint names is a problem or MCQ of this bundle, or one the site has already.
-    const named = checkpointSlugs(manifest);
+    // v1.1 (D20): each slug a checkpoint names is a problem or MCQ of this bundle, or one an earlier upload keeps: the
+    // same types either way. Only for a manifest that passed (its schema bounds how much there is to walk).
+    const named = problems.length === 0 ? checkpointSlugs(manifest) : [];
     if (named.length > 0) {
       const questions: readonly (ContentType | null)[] = ["dsa-problem", "sql-problem", "mcq"];
       const inBundle = new Set(bundle.items.flatMap((b) => (questions.includes(contentTypeOf(b.item)) && isObject(b.item) && typeof b.item.slug === "string" ? [b.item.slug] : [])));
-      const ask = [...new Set(named.map((n) => n.slug).filter((s) => !inBundle.has(s)))];
-      const onSite = await this.#store.standing(actor.orgId, ask.map((slug) => ({ namespace: "problem" as const, slug })));
-      for (const n of named) if (!inBundle.has(n.slug) && !onSite.has(`problem:${n.slug}`)) problems.push({ gate: "manifest", message: unknownCheckpointSlug(n, true) });
+      const onSite = await this.#store.keptQuestions(actor.orgId, named.map((n) => n.slug).filter((s) => !inBundle.has(s)));
+      const missing = named.filter((n) => !inBundle.has(n.slug) && !onSite.has(n.slug));
+      for (const n of missing.slice(0, MAX_CHECKPOINT_MESSAGES)) problems.push({ gate: "manifest", message: unknownCheckpointSlug(n, true) });
+      if (missing.length > MAX_CHECKPOINT_MESSAGES) problems.push({ gate: "manifest", message: `manifest: … and ${missing.length - MAX_CHECKPOINT_MESSAGES} more checkpoint slugs like these` });
     }
     // A bundle-level problem stops every item: nothing goes to the runner.
     if (problems.length > 0) for (const d of drafts) if (d.status === "pending") fail(d, "manifest", "the bundle's manifest has problems (above); fix them and upload again");

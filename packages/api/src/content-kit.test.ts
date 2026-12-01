@@ -162,6 +162,26 @@ describe("content validator", () => {
     expect(bad.stdout).toContain("does not pass");
   });
 
+  it("names a lesson's code or hands-on test over the runner's 1 MiB in the upload's words, before anything runs", () => {
+    const MIB = 1024 * 1024;
+    const big = (mib: number) => `1\n${"5".repeat(Math.round(mib * MIB))}\n`;
+    const base = lesson("5\n");
+    const item = {
+      ...base,
+      sections: base.sections.map((s, i) => (i === 1 ? { ...s, code: [{ ...s.code![0]!, stdin: big(1.1), expected_output: big(1.2) }] } : s)),
+      hands_on: base.hands_on.map((h) => ({ ...h, tests: h.tests.map((t, i) => (i === 1 ? { ...t, input: big(2) } : i === 2 ? { ...t, expected: big(3) } : t)) })),
+    };
+    const run = validate(folder({ l: item }), "--json", "--unsafe-local");
+    // The same sizes and words as the upload's gates (content-gates.ts, lessonSizes).
+    expect(JSON.parse(run.stdout).items[0].errors).toEqual([
+      'the code block in "Concept" (python): its stdin is 1.1 MiB; the runner takes at most 1 MiB until P37',
+      'the code block in "Concept" (python): its expected_output is 1.2 MiB; the runner takes at most 1 MiB until P37',
+      "hands_on double: test b is 2.0 MiB; the runner takes at most 1 MiB until P37",
+      "hands_on double: test c's expected output is 3.0 MiB; the runner takes at most 1 MiB until P37",
+    ]);
+    expect(run.status).toBe(1);
+  });
+
   it("runs a DSA item and gives each reference's slowest test against its language's limit (the time-limit preview)", () => {
     const run = validate(folder({ d: dsaItem() }), "--json", "--unsafe-local");
     const report = JSON.parse(run.stdout) as { items: { errors: string[]; times: { lang: string; slowestMs: number; limitMs: number; allowed: number; within: boolean }[] }[] };
@@ -328,7 +348,7 @@ describe("content format v1.1 in the validator (plan P02b)", () => {
     const outside = track({ checkpoints: [{ ...DSA_CP_TRACK_V11.checkpoints[0], sets: [["list-total"], ["nowhere-problem"]] }] });
     const warned = validate(bundleFolder(outside, items), "--no-run", "--json");
     expect(JSON.parse(warned.stdout).global).toEqual([]);
-    expect(warned.stderr).toContain("manifest: tracks dsa-cp: checkpoints dsa-cp-s0-checkpoint: nowhere-problem is not a problem or MCQ of this bundle; the upload refuses the bundle unless the site has it already");
+    expect(warned.stderr).toContain("manifest: tracks dsa-cp: checkpoints dsa-cp-s0-checkpoint: nowhere-problem is not a problem or MCQ of this bundle; the upload refuses the bundle unless an earlier upload brought it");
     expect(warned.status).toBe(0);
     const unknown = track({ stages: [{ title: "Start", modules: ["How to learn", "Pointers"] }], translations: { "hi-Latn": { ...DSA_CP_TRACK_V11.translations["hi-Latn"], stages: ["Shuruaat"] } } });
     const refused = validate(bundleFolder(unknown, items), "--no-run", "--json");

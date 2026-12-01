@@ -315,6 +315,8 @@ async function sql(original: SqlItem, runner: Runner, out: GateOutcome, mode: Ga
       problem("reference", `the reference fails on dataset ${d.id}: ${m.why}`);
       continue;
     }
+    // Its rows are the test's expected output, which every learner's run sends to the runner.
+    if (tooLarge(m.stdout)) problem("reference", overRunnerLimit(`test ${d.id}'s expected output`, Buffer.byteLength(m.stdout)));
     if (d.expected !== undefined && !agrees(unordered ? { kind: "unordered" } : undefined, d.expected, m.stdout)) problem("reference", `dataset ${d.id}: the expected rows given differ from the reference's`);
     if (d.purpose === "empty" && normalise(m.stdout) !== "" && !/COUNT|SUM|TOTAL|COALESCE/i.test(item.reference)) out.warnings.push(`dataset ${d.id} (empty) gives rows`);
     built.push({ id: d.id, group: d.purpose, hidden: d.hidden, input: inputs.find((i) => i.id === d.id)!.input, expected: m.stdout });

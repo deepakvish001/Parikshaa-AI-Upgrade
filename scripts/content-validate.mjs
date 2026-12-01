@@ -780,6 +780,7 @@ async function buildDsaTests(item, setIndex, runner, errors) {
       return;
     }
     t.expected = out.stdout;
+    if (Buffer.byteLength(out.stdout) > MIB) errors.push(overRunnerLimit(`test ${t.id}'s expected output`, Buffer.byteLength(out.stdout)));
     if (setIndex === 0 && t.given !== undefined && !sameOutput(t.given, t.expected, item.checker?.kind === "unordered")) errors.push(`test ${t.id}: the given expected output differs from the reference's`);
   });
   return tests;
@@ -911,6 +912,7 @@ async function runSql(item, runner, report) {
         report.errors.push(`reference fails on dataset ${d.id}: ${lastLine(out.stderr)}${tag}`);
         return;
       }
+      if (Buffer.byteLength(out.stdout) > MIB) report.errors.push(`${overRunnerLimit(`test ${d.id}'s expected output`, Buffer.byteLength(out.stdout))}${tag}`);
       if (index === 0 && d.expected !== undefined && !sameOutput(d.expected, out.stdout, unordered)) report.errors.push(`dataset ${d.id}: the given expected rows differ from the reference's${tag}`);
       if (d.purpose === "empty" && norm(out.stdout) !== "" && !/COUNT|SUM|TOTAL|COALESCE/i.test(it.reference)) report.warnings.push(`dataset ${d.id} (empty) gives rows${tag}`);
       tests.push({ id: d.id, input, expected: out.stdout });
@@ -1086,7 +1088,7 @@ export async function validate(paths, options = {}) {
   // already, which this run cannot see: here that is a warning, not an error.
   const problemSlugs = new Set(items.flatMap(({ item }) => (["dsa-problem", "sql-problem", "mcq"].includes(g.contentTypeOf(item)) && typeof item?.slug === "string" ? [item.slug] : [])));
   for (const m of manifests) {
-    for (const s of g.checkpointSlugs(m.data?.manifest)) if (!problemSlugs.has(s.slug)) log(`warning: ${relative(ROOT, m.file) || m.file}: ${g.unknownCheckpointSlug(s, false)}; the upload refuses the bundle unless the site has it already`);
+    for (const s of g.checkpointSlugs(m.data?.manifest)) if (!problemSlugs.has(s.slug)) log(`warning: ${relative(ROOT, m.file) || m.file}: ${g.unknownCheckpointSlug(s, false)}; the upload refuses the bundle unless an earlier upload brought it`);
   }
   // v1.1: the languages the manifest asks every item for (one bundle per run gives one manifest).
   const languages = [...new Set(manifests.flatMap((m) => g.manifestLanguages(m.data?.manifest)))];
