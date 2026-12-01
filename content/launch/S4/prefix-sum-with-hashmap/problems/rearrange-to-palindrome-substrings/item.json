@@ -1,0 +1,706 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "rearrange-to-palindrome-substrings",
+  "version": 1,
+  "title": "Mirror-ready letter blocks",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "prefix-sums",
+      "hashing",
+      "bit-manipulation",
+      "strings"
+    ],
+    "patterns": [
+      "prefix-with-hashmap",
+      "parity-bitmask",
+      "count-matching-prefixes"
+    ],
+    "extra": [
+      "palindrome-permutation",
+      "one-bit-neighbours",
+      "64-bit-count",
+      "stretch"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Sonepur mela letter-block stall story, statement, tests, solutions and editorial; counting parity masks that are equal or 1 bit apart is common knowledge, the blocks, numbers and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hashing patterns",
+      "position": 115
+    }
+  ],
+  "statement": "Ishaan runs a toy stall at the Sonepur mela. On the front table he lays `n` wooden letter blocks in a row, and each block shows a lowercase letter from `a` to `z`. Children pick up a **stretch**: 1 or more blocks next to each other. A stretch is **mirror-ready** if its blocks can be put back in some order so that the word reads the same from left to right and from right to left (a palindrome). For example, `aab` is mirror-ready because it can become `aba`, but `ab` is not.\n\n**Count the stretches that are mirror-ready.** 2 stretches are different if they start or end at different blocks, even when they show the same letters.",
+  "input_format": "The first line has 1 integer `n`: the number of blocks.\n\nThe second line has the string `s` of `n` lowercase letters, the blocks from left to right.",
+  "output_format": "Print 1 integer: the number of mirror-ready stretches. It can be larger than 2^31 - 1, so use a 64-bit integer.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `s` has exactly `n` characters, each from `a` to `z`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200000,
+      "note": "the answer is at most n (n + 1) / 2 = 20000100000, which needs 64 bits"
+    },
+    {
+      "name": "s",
+      "type": "string",
+      "note": "length n, lowercase letters a-z only"
+    }
+  ],
+  "statement_rules": {
+    "ties": "Stretches are counted by position: 2 stretches with the same letters at different places are counted twice.",
+    "no_answer": "There is always an answer: every single block is a palindrome by itself, so the count is at least n.",
+    "multiple_answers": "The count is a fixed number, so the output is unique.",
+    "output_when_empty": "A stretch has at least 1 block, so the empty stretch is not counted. Since n is at least 1, the answer is at least 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-even.py"
+      },
+      "expect": "WA",
+      "why": "Counts only earlier prefixes with the same mask, so it finds the stretches with every letter even and misses every stretch with exactly 1 odd letter, like a single block or aba."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-total.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the total in an int; with n = 2 · 10^5 the count reaches about 2 · 10^10, far above 2147483647, and it wraps around."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-empty-prefix.cpp"
+      },
+      "expect": "WA",
+      "why": "Starts the map empty instead of with mask 0 counted once, so no stretch that starts at the first block is counted, not even the first block alone."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-every-stretch.cpp"
+      },
+      "expect": "TLE",
+      "why": "Tries every start and grows the parity mask to the right: about n^2 / 2 = 2 · 10^10 steps for n = 2 · 10^5."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "mode",
+        "A"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nabaabc\n",
+          "expected": "13\n",
+          "explanation": "The 6 single blocks, then aa, aba, baa, aab, baab and abaab, and finally baabc, which can become abcba. That is 6 + 1 + 3 + 1 + 1 + 1 = 13. Stretches like ab, abaa or the whole abaabc have 2 letters an odd number of times, so they are not mirror-ready."
+        },
+        {
+          "input": "3\nabc\n",
+          "expected": "3\n",
+          "explanation": "Only the 3 single blocks. ab, bc and abc each have at least 2 letters that appear once, and a palindrome can have at most 1 such letter, in the middle."
+        },
+        {
+          "input": "4\nzzzz\n",
+          "expected": "10\n",
+          "explanation": "Every stretch is all z, so every stretch is a palindrome: 4 + 3 + 2 + 1 = 10, which is 4 · 5 / 2. For n = 2 · 10^5 the same string gives 20000100000, too big for a 32-bit int."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na\n",
+          "note": "1 block: 1"
+        },
+        {
+          "input": "2\nab\n",
+          "note": "2 different blocks: only the singles, 2"
+        },
+        {
+          "input": "2\naa\n",
+          "note": "2 equal blocks: 3"
+        },
+        {
+          "input": "3\naba\n",
+          "note": "the whole string is a palindrome with an odd middle: 4"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          200000,
+          "same",
+          1
+        ],
+        [
+          102,
+          200000,
+          "rand",
+          26
+        ],
+        [
+          103,
+          200000,
+          "rand",
+          2
+        ],
+        [
+          104,
+          200000,
+          "cycle",
+          26
+        ],
+        [
+          105,
+          200000,
+          "runs",
+          26
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "26\nabcdefghijklmnopqrstuvwxyz\n",
+          "note": "all 26 letters once: only the singles"
+        },
+        {
+          "input": "52\nabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz\n",
+          "note": "the alphabet twice: the whole string has every letter even"
+        },
+        {
+          "input": "4\naabb\n",
+          "note": "2 pairs: aab and abb need the 1-bit neighbours"
+        },
+        {
+          "input": "4\nabab\n",
+          "note": "alternating letters"
+        },
+        {
+          "input": "7\nracecar\n",
+          "note": "a real palindrome"
+        },
+        {
+          "input": "5\nabcba\n",
+          "note": "odd palindrome with 3 letters"
+        },
+        {
+          "input": "6\nabcabc\n",
+          "note": "every letter twice in the whole string"
+        },
+        {
+          "input": "2\nzz\n",
+          "note": "the last letter of the alphabet: bit 25"
+        },
+        {
+          "input": "6\nkayaks\n",
+          "note": "a palindrome word inside a longer word"
+        },
+        {
+          "input": "8\nmumbaiam\n",
+          "note": "mixed letters, a few long mirror-ready stretches"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          300,
+          "mirror",
+          5
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "rand",
+          2
+        ],
+        [
+          2,
+          10,
+          "rand",
+          3
+        ],
+        [
+          3,
+          12,
+          "rand",
+          4
+        ],
+        [
+          4,
+          20,
+          "rand",
+          3
+        ],
+        [
+          5,
+          15,
+          "twin",
+          4
+        ],
+        [
+          6,
+          30,
+          "rand",
+          5
+        ],
+        [
+          7,
+          50,
+          "mirror",
+          4
+        ],
+        [
+          8,
+          100,
+          "rand",
+          6
+        ],
+        [
+          9,
+          150,
+          "runs",
+          3
+        ],
+        [
+          10,
+          200,
+          "rand",
+          26
+        ],
+        [
+          12,
+          250,
+          "twin",
+          3
+        ],
+        [
+          13,
+          300,
+          "rand",
+          12
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          200000,
+          "rand",
+          10
+        ],
+        [
+          202,
+          200000,
+          "mirror",
+          26
+        ],
+        [
+          203,
+          200000,
+          "rand",
+          20
+        ],
+        [
+          204,
+          200000,
+          "twin",
+          6
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          200000,
+          "rand",
+          26
+        ],
+        [
+          302,
+          200000,
+          "rand",
+          3
+        ],
+        [
+          303,
+          200000,
+          "runs",
+          2
+        ],
+        [
+          304,
+          199999,
+          "same",
+          1
+        ],
+        [
+          305,
+          200000,
+          "cycle",
+          2
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          300,
+          "same",
+          1
+        ],
+        [
+          402,
+          300,
+          "cycle",
+          26
+        ],
+        [
+          403,
+          300,
+          "rand",
+          2
+        ],
+        [
+          404,
+          300,
+          "cycle",
+          3
+        ],
+        [
+          405,
+          300,
+          "mirror",
+          26
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When can some letters be arranged into a palindrome? Look at how many letters appear an odd number of times. What is the largest number allowed?",
+    "Keep a 26-bit parity mask for each prefix (bit c flips when letter c arrives). The stretch between 2 prefixes has the XOR of their masks as its odd set. It is mirror-ready when that XOR is 0 or has exactly 1 bit set.",
+    "Keep count[mask] for the prefixes seen so far, starting with count[0] = 1. At each block, add count[mask] (every letter even) and count[mask ^ (1 << b)] for b = 0..25 (exactly 1 odd letter), then increase count[mask]. 27 lookups per block, O(27 · n), and the total in 64 bits."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "summary": "Try every start l, grow r and flip 1 bit of a parity mask for each new block; the stretch is mirror-ready when the mask has at most 1 bit set (mask & (mask - 1) == 0). Correct, but about 2 · 10^10 steps for n = 2 · 10^5."
+    },
+    {
+      "name": "optimal",
+      "time": "O(27 · n)",
+      "space": "O(n)",
+      "summary": "Prefix parity masks in a hash map of counts, starting with mask 0 counted once. At each block, the stretches ending there that are mirror-ready start after a prefix whose mask equals the current one or differs in exactly 1 of the 26 bits: add those 27 counts, then count the current mask. Sum in 64 bits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 5000
+  },
+  "visuals": [
+    {
+      "id": "mirror-mask-dry-run",
+      "kind": "dry-run",
+      "alt": "The blocks are abaabc, with a, b and c as bits 1, 2 and 4. The count map starts with mask 0 once. Block 1 gives mask 1: 1 stretch. Block 2 gives mask 3: 1 stretch. Block 3 gives mask 2: 2 stretches. Block 4 gives mask 3 again: 1 equal mask and 2 masks 1 bit away, 3 stretches. Block 5 gives mask 1: 1 equal mask and 3 masks 1 bit away, 4 stretches. Block 6 gives mask 5: 2 stretches. The total is 13.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "i",
+          "mask",
+          "same",
+          "one_odd",
+          "total",
+          "seen"
+        ],
+        "steps": {
+          "add": {
+            "caption": "Block {i + 1} is {s[i]}: the mask is {mask}. Earlier prefixes with the same mask: {same}. With exactly 1 bit different: {one_odd}. So {same + one_odd} mirror-ready stretches end here: total = {total}.",
+            "focus": {
+              "layer": "s",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "mask",
+              "same",
+              "one_odd",
+              "total"
+            ]
+          },
+          {
+            "id": "s",
+            "layer": "array",
+            "label": "s: the letter blocks",
+            "value": "s"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count substrings whose letters can be rearranged into a palindrome. What makes a stretch good, and which prefixes do you look up?",
+    "back": "A palindrome has at most 1 letter with an odd count. Prefix parity mask (bit c flips on letter c); the stretch's odd set is the XOR of its 2 end masks. Good when that XOR is 0 or 1 bit: at each position add count[mask] + sum over b of count[mask ^ (1 << b)] (27 lookups), then count[mask]++. Start count[0] = 1. O(27 · n). Total up to n (n + 1) / 2: 64-bit. Traps: only the equal mask, int total, no count[0] = 1."
+  },
+  "related": [
+    "longest-all-even-letters",
+    "xor-target-stretches",
+    "equal-vowel-consonant-stretches",
+    "count-equal-three-letters"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mirror ke liye taiyaar letter blocks",
+      "statement": "Ishaan Sonepur mele me khilone ki dukaan chalata hai. Saamne ki table par wo `n` lakdi ke letter blocks ek row me rakhta hai, aur har block par `a` se `z` tak ka ek chhota letter hai. Bacche ek **stretch** uthate hain: 1 ya zyada blocks jo ek doosre ke bagal me hain. Stretch **mirror-ready** hai agar uske blocks ko kisi order me wapas rakha ja sake taaki word left se right aur right se left ek jaisa padha jaaye (ek palindrome). Jaise, `aab` mirror-ready hai kyunki wo `aba` ban sakta hai, par `ab` nahi.\n\n**Mirror-ready stretches gino.** 2 stretches alag hain agar wo alag blocks par shuru ya khatam hote hain, chahe unke letters same hon.",
+      "input_format": "Pehli line me 1 integer `n`: blocks ki ginti.\n\nDoosri line me `n` chhote letters ki string `s`, left se right blocks.",
+      "output_format": "1 integer print karo: mirror-ready stretches ki ginti. Ye 2^31 - 1 se badi ho sakti hai, isliye 64-bit integer use karo.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `s` me theek `n` characters hain, har ek `a` se `z` tak",
+      "statement_rules": {
+        "ties": "Stretches position se gine jaate hain: alag jagah par same letters wale 2 stretches do baar gine jaate hain.",
+        "no_answer": "Jawab hamesha hota hai: har akela block khud me palindrome hai, isliye ginti kam se kam n hai.",
+        "multiple_answers": "Ginti ek tay number hai, isliye output unique hai.",
+        "output_when_empty": "Stretch me kam se kam 1 block hai, isliye khaali stretch nahi gina jaata. Kyunki n kam se kam 1 hai, jawab kam se kam 1 hai."
+      },
+      "hints": [
+        "Kuch letters ko palindrome me kab lagaya ja sakta hai? Dekho kitne letters odd baar aate hain. Sabse badi allowed ginti kya hai?",
+        "Har prefix ke liye 26-bit parity mask rakho (letter c aane par bit c flip hota hai). 2 prefixes ke beech wale stretch ka odd set unke masks ka XOR hai. Wo tab mirror-ready hai jab wo XOR 0 ho ya usme theek 1 bit set ho.",
+        "Ab tak dekhe prefixes ke liye count[mask] rakho, count[0] = 1 se shuru karke. Har block par count[mask] jodo (har letter even) aur b = 0..25 ke liye count[mask ^ (1 << b)] jodo (theek 1 odd letter), phir count[mask] badhao. Har block par 27 lookups, O(27 · n), aur total 64 bits me."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har start l try karo, r badhao aur har naye block par parity mask ka 1 bit flip karo; stretch tab mirror-ready hai jab mask me zyada se zyada 1 bit set ho (mask & (mask - 1) == 0). Sahi hai, par n = 2 · 10^5 ke liye lagbhag 2 · 10^10 steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "Prefix parity masks counts ke hash map me, mask 0 ek baar gina hua shuru me. Har block par, wahan khatam hone wale mirror-ready stretches us prefix ke baad shuru hote hain jiska mask current ke barabar ho ya 26 me se theek 1 bit me alag ho: wo 27 counts jodo, phir current mask gino. Jod 64 bits me."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "6 akele blocks, phir aa, aba, baa, aab, baab aur abaab, aur aakhir me baabc, jo abcba ban sakta hai. Ye 6 + 1 + 3 + 1 + 1 + 1 = 13 hai. ab, abaa ya poora abaabc jaise stretches me 2 letters odd baar aate hain, isliye wo mirror-ready nahi."
+            },
+            {
+              "explanation": "Sirf 3 akele blocks. ab, bc aur abc har ek me kam se kam 2 letters ek baar aate hain, aur palindrome me aisa zyada se zyada 1 letter ho sakta hai, beech me."
+            },
+            {
+              "explanation": "Har stretch poora z hai, isliye har stretch palindrome hai: 4 + 3 + 2 + 1 = 10, jo 4 · 5 / 2 hai. n = 2 · 10^5 ke liye yahi string 20000100000 deti hai, jo 32-bit int ke liye bahut badi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "mirror-mask-dry-run",
+          "alt": "Blocks abaabc hain, a, b aur c bits 1, 2 aur 4 ke saath. Count map mask 0 ko ek baar gin kar shuru hota hai. Block 1 mask 1 deta hai: 1 stretch. Block 2 mask 3 deta hai: 1 stretch. Block 3 mask 2 deta hai: 2 stretches. Block 4 phir mask 3 deta hai: 1 barabar mask aur 1 bit door 2 masks, 3 stretches. Block 5 mask 1 deta hai: 1 barabar aur 1 bit door 3, 4 stretches. Block 6 mask 5 deta hai: 2 stretches. Total 13 hai.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "Block {i + 1} {s[i]} hai: mask {mask} hai. Same mask wale pehle ke prefixes: {same}. Theek 1 bit alag wale: {one_odd}. To yahan {same + one_odd} mirror-ready stretches khatam hote hain: total = {total}."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua."
+            },
+            "view": [
+              {
+                "id": "s",
+                "label": "s: letter blocks"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Wo substrings gino jinke letters rearrange karke palindrome ban sake. Stretch accha kab hai, aur kaun se prefixes dekhte ho?",
+        "back": "Palindrome me zyada se zyada 1 letter ka count odd hota hai. Prefix parity mask (letter c par bit c flip); stretch ka odd set uske 2 siron ke masks ka XOR hai. Accha jab wo XOR 0 ya 1 bit ho: har position par count[mask] + b par sum count[mask ^ (1 << b)] jodo (27 lookups), phir count[mask]++. Shuruaat count[0] = 1. O(27 · n). Total n (n + 1) / 2 tak: 64-bit. Jaal: sirf barabar mask, int total, count[0] = 1 nahi."
+      }
+    }
+  }
+}
