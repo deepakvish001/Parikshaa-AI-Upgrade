@@ -3,7 +3,7 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { UploadDetail, UploadSummary } from "@parikshaa/store";
 import { BUNDLE_LIMITS } from "./content-bundle.js";
-import type { ContentUploads } from "./content-uploads.js";
+import { INTAKE_LIMITS, type ContentUploads } from "./content-uploads.js";
 import * as S from "./schemas.js";
 import type { ExamService } from "./service.js";
 import type { Actor, Permission } from "./staff-auth.js";
@@ -91,8 +91,7 @@ export function registerContentRoutes(routes: Routes, deps: ContentRouteDeps): v
       schema: {
         tags: ADMIN,
         summary: "Upload a content bundle: each item is checked, and one that passes is kept as a draft",
-        description:
-          "A bundle (docs/content/CONTENT-FORMAT.md): one JSON file, or a ZIP of a folder with manifest.json at its root. The schema, rules, version and duplicate checks run at once and are in the answer; the code runner's gates run after it, one item at a time: read the upload again until its state is done. Nothing is shown on Learn until it is published.",
+        description: `A bundle (docs/content/CONTENT-FORMAT.md): one JSON file, or a ZIP of a folder with manifest.json at its root. The schema, rules, version and duplicate checks run at once and are in the answer; the code runner's gates run after it, a few items at a time in the judge's content lane: read the upload again until its state is done. Nothing is shown on Learn until it is published. Refused as busy (429) past ${INTAKE_LIMITS.uploadsPerHour} uploads an hour for the organisation, or when it would leave more than ${INTAKE_LIMITS.waiting} items waiting for their checks.`,
         security: STAFF,
         body: z
           .object({
@@ -101,7 +100,7 @@ export function registerContentRoutes(routes: Routes, deps: ContentRouteDeps): v
           })
           .strict()
           .describe("Nothing else: an upload from the console always gets every gate."),
-        response: { 201: detail, ...refusals },
+        response: { 201: detail, ...refusals, 429: S.errorResponse },
       },
     },
     async (request, reply) => {

@@ -33,3 +33,31 @@ export function runnerFromEnv(
   const judge0 = new Judge0CodeRunner(required("JUDGE0_URL"), required("JUDGE0_TOKEN"), timeout === undefined ? {} : { timeoutMs: Number.parseInt(timeout, 10) });
   return inHouse === undefined ? judge0 : new FallbackCodeRunner(judge0, inHouse, { onFallback });
 }
+
+/**
+ * Where the content upload's gates run (Learn PLAN P16, D26): always the own
+ * runner image (Python 3.11), never Judge0, whose Python is another version.
+ *
+ * - `CONTENT_RUNNER_URL` set: that runner, with `CONTENT_RUNNER_TOKEN` (or
+ *   `RUNNER_TOKEN`); the judge's content lane has its own slots on it.
+ * - Otherwise, with `RUNNER_BACKEND=judge0`: the in-house runner at
+ *   `RUNNER_URL` (the one behind Judge0), in slots of its own; null when it is
+ *   not set, and content gates have no runner.
+ * - Otherwise `undefined`: content gates share the learners' runner (the
+ *   in-house one, or none), behind every learner's program.
+ */
+export function contentRunnerFromEnv(env: Readonly<Record<string, string | undefined>>): CodeRunner | null | undefined {
+  const value = (name: string) => (env[name] === undefined || env[name] === "" ? undefined : env[name]);
+  const own = value("CONTENT_RUNNER_URL");
+  if (own !== undefined) {
+    const token = value("CONTENT_RUNNER_TOKEN") ?? value("RUNNER_TOKEN");
+    if (token === undefined) throw new Error("Missing required environment variable: CONTENT_RUNNER_TOKEN (or RUNNER_TOKEN)");
+    return new HttpCodeRunner(own, token);
+  }
+  if ((value("RUNNER_BACKEND") ?? "gvisor") !== "judge0") return undefined;
+  const runnerUrl = value("RUNNER_URL");
+  if (runnerUrl === undefined) return null;
+  const token = value("RUNNER_TOKEN");
+  if (token === undefined) throw new Error("Missing required environment variable: RUNNER_TOKEN");
+  return new HttpCodeRunner(runnerUrl, token);
+}
