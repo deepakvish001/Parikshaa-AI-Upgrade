@@ -1,0 +1,282 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "one-change-distinct",
+  "version": 1,
+  "title": "One bangle to swap",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["hashing", "sorting", "math"],
+    "patterns": ["count-distinct", "case-analysis"],
+    "extra": ["practice-contest", "small-formula", "edge-cases", "sum-of-n", "multi-test"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Laad Bazaar bangle stall story, statement, tests, solutions and editorial; counting different values with a set is common knowledge, the words, examples and measurements are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Think, read and your first contest", "position": 509}],
+  "statement": "Salma runs a bangle stall in Laad Bazaar, Hyderabad. Her stock has `m` designs, numbered from 1 to `m`, with plenty of bangles of every design. On the display tray there are `n` bangles, and bangle `i` has design `a_i`. Customers stop when they see many different designs, so before opening she may take at most 1 bangle off the tray and put in its place a bangle of any design from 1 to `m`. She has `t` trays to set up.\n\n**For each tray, print the largest number of different designs the tray can show after at most 1 swap.**",
+  "input_format": "The first line has 1 integer `t`: the number of trays (test cases).\n\nThen for each tray, 2 lines: a line with 2 integers `n` and `m`, the number of bangles and the number of designs in stock, and a line with `n` integers `a_1, a_2, ..., a_n`, the designs on the tray.",
+  "output_format": "Print `t` lines, 1 for each tray in the input order: the largest number of different designs after at most 1 swap.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ m ≤ 10^9`\n- `1 ≤ a_i ≤ m`\n- the sum of `n` over all trays is at most `2 · 10^5`",
+  "constraints_structured": [
+    {"name": "t", "type": "int", "min": 1, "max": 10000},
+    {"name": "n", "type": "int", "min": 1, "max": 200000},
+    {"name": "m", "type": "int", "min": 1, "max": 1000000000},
+    {"name": "a_i", "type": "int", "min": 1, "max": 1000000000, "note": "and a_i ≤ m"},
+    {"name": "sum_n", "type": "int", "min": 1, "max": 200000, "note": "the sum of n over all trays"}
+  ],
+  "statement_rules": {
+    "output_when_empty": "No tray is empty: n is at least 1, so every tray gets exactly 1 line, and the answer is at least 1."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-ignore-m.cpp"},
+      "expect": "WA",
+      "why": "Prints min(d + 1, n): 'if a design repeats, swap 1 copy for a new design'. It forgets that the stock has only m designs. When every design from 1 to m is already on the tray, like 1 2 1 with m = 2, there is no new design to bring: the answer is d = 2, not 3. Every sample passes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-no-cap-n.py"},
+      "expect": "WA",
+      "why": "Prints min(d + 1, m) and forgets the case with no repeat. When all n bangles already differ, swapping 1 of them removes 1 design and adds 1: the count stays n. Sample 1 (2 5 8 6 with m = 9) gets 5 instead of 4."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-list-lookup.py"},
+      "expect": "TLE",
+      "why": "Keeps the designs seen so far in a list, so every 'x not in seen' walks the whole list. With many different designs that is about n * n / 2 = 10^10 steps for 1 tray of 1.4 * 10^5 bangles, far over 3 seconds. A set does the same check in 1 step."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "t", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n5 10\n3 1 3 3 7\n4 9\n2 5 8 6\n1 1\n1\n",
+          "expected": "4\n4\n1\n",
+          "explanation": "3 1 3 3 7 shows 3 designs, and 3 repeats: swap 1 of the 3s for design 2, and 4 designs show. 2 5 8 6 already shows 4 different designs; any swap takes 1 away while it adds 1, so the answer stays 4. The tray with 1 bangle shows 1 design."
+        },
+        {
+          "input": "2\n6 4\n4 4 1 2 4 1\n3 100\n50 50 50\n",
+          "expected": "4\n2\n",
+          "explanation": "4 4 1 2 4 1 shows 3 designs (1, 2 and 4), design 3 is in stock, and 4 repeats: swap 1 of the 4s for a 3 and all 4 designs show. 50 50 50: swap 1 bangle for any other design, and 2 designs show."
+        },
+        {
+          "input": "1\n7 1000000000\n1000000000 1 1000000000 2 3 2 1\n",
+          "expected": "5\n",
+          "explanation": "4 designs show: 1, 2, 3 and 10^9. Several repeat, and most of the 10^9 designs are not on the tray. Only 1 swap is allowed, so the best is 4 + 1 = 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n1 1\n1\n", "note": "the smallest tray"},
+        {"input": "1\n1 1000000000\n7\n", "note": "1 bangle, a huge stock"}
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [{"input": "1\n2 1000000000\n1000000000 1000000000\n", "note": "the largest design number, repeated"}],
+      "gen": "gen",
+      "args": [[101, 1, "allused"], [102, 1, "repeat"], [103, 10000, "one"], [104, 1, "full"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n3 2\n1 2 1\n", "note": "every design in stock is on the tray: answer d"},
+        {"input": "1\n5 1\n1 1 1 1 1\n", "note": "m = 1"},
+        {"input": "1\n4 4\n4 3 2 1\n", "note": "d = n = m"},
+        {"input": "1\n2 2\n2 2\n", "note": "the smallest d + 1 case"},
+        {"input": "1\n3 1000000000\n1000000000 1000000000 999999999\n", "note": "big design numbers"},
+        {"input": "2\n6 3\n1 2 3 1 2 3\n6 4\n1 2 3 1 2 3\n", "note": "the same tray, m = 3 and m = 4"},
+        {
+          "input": "3\n3 3\n1 1 1\n3 3\n2 2 2\n3 3\n3 3 3\n",
+          "note": "the same answer 3 times; a set must start empty for each tray"
+        },
+        {"input": "2\n5 7\n7 6 5 4 3\n5 5\n5 4 3 2 1\n", "note": "no repeat: d = n"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 1, "small"],
+        [2, 3, "small"],
+        [3, 5, "small"],
+        [4, 8, "small"],
+        [5, 10, "small"],
+        [6, 20, "small"],
+        [7, 40, "small"],
+        [8, 100, "small"],
+        [9, 300, "small"],
+        [10, 1000, "small"],
+        [11, 2000, "small"],
+        [12, 5000, "small"]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 1, "mix"], [202, 10, "mix"], [203, 100, "mix"], [204, 10000, "mix"], [205, 2, "repeat"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 1, "distinct"], [302, 3, "allused"], [303, 50, "allused"], [304, 50, "distinct"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 10000, "mix"], [402, 2, "full"]]
+    }
+  ],
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "First count d, the number of different designs on the tray now. 1 swap takes 1 bangle away and brings 1 in. By how much can d change at most?",
+    "The swap helps only if 2 things are true at the same time. What must be true about the bangle you take away, and what about the design you bring in?",
+    "The bangle you remove must be a repeated design (so d < n), and the new design must be missing from the tray (so d < m). The answer is min(d + 1, n, m)."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 · d) per tray",
+      "space": "O(n)",
+      "summary": "Try every bangle with every useful new design (each design on the tray, and 1 missing design) and count the different designs each time. Correct, but far too slow for 2 · 10^5 bangles."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per tray with a hash set (O(n log n) with sorting)",
+      "space": "O(n)",
+      "summary": "Count d with a set or by sorting. A swap adds 1 design exactly when some design repeats (d < n) and some design is missing (d < m), so the answer is min(d + 1, n, m)."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "bangle-swap-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1: the first tray shows 3 designs, has a repeat and a missing design, so the answer is 4; the second shows 4 designs with no repeat, so the answer stays 4; the third has 1 bangle and m = 1, so the answer is 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["n", "m", "a", "d", "best", "out"],
+        "steps": {
+          "distinct": {
+            "caption": "{n} bangles with designs up to {m}: the tray shows d = {d} different designs.",
+            "focus": {"layer": "vars", "at": "d"}
+          },
+          "answer": {
+            "caption": "min(d + 1, n, m) = min({d + 1}, {n}, {m}) = {best}.",
+            "focus": {"layer": "printed", "at": "len(out) - 1"}
+          }
+        },
+        "end": {"caption": "Printed 3 lines: 4, 4 and 1."},
+        "view": [{"id": "vars", "layer": "vars", "names": ["n", "m", "a", "d", "best"]}, {"id": "printed", "layer": "output"}],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n values in [1, m]; change at most 1 of them to any value in [1, m]; most different values? Which 2 conditions must hold for a change to help, and what is the formula?",
+    "back": "Let d = number of different values (set or sort). A change helps only if some value repeats (d < n) and some value in [1, m] is unused (d < m). Answer min(d + 1, n, m). Traps: forgetting m, forgetting d = n."
+  },
+  "related": ["run-length-check", "two-seat-boats"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Badalne ko ek bangle",
+      "statement": "Salma Hyderabad ke Laad Bazaar me bangles ka stall chalati hai. Uske stock me `m` designs hain, 1 se `m` tak numbered, aur har design ke bahut saare bangles. Display tray par `n` bangles hain, aur bangle `i` ka design `a_i` hai. Customers tab rukte hain jab unhe bahut alag designs dikhte hain, isliye dukaan kholne se pehle wo tray se zyaada se zyaada 1 bangle utha kar uski jagah 1 se `m` tak ke kisi bhi design ka bangle rakh sakti hai. Use `t` trays sajaani hain.\n\n**Har tray ke liye zyaada se zyaada 1 swap ke baad tray jitne zyaada se zyaada alag designs dikha sakti hai, wo ginti print karo.**",
+      "input_format": "Pehli line me 1 integer `t`: trays (test cases) ki ginti.\n\nPhir har tray ke liye 2 lines: 2 integers `n` aur `m` wali line, bangles ki ginti aur stock me designs ki ginti, aur `n` integers `a_1, a_2, ..., a_n` wali line, tray ke designs.",
+      "output_format": "`t` lines print karo, har tray ki 1, input ke order me: zyaada se zyaada 1 swap ke baad alag designs ki sabse badi ginti.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ m ≤ 10^9`\n- `1 ≤ a_i ≤ m`\n- saari trays par `n` ka sum zyaada se zyaada `2 · 10^5` hai",
+      "statement_rules": {
+        "output_when_empty": "Koi tray khaali nahi: n kam se kam 1 hai, isliye har tray ko theek 1 line milti hai, aur jawab kam se kam 1 hai."
+      },
+      "hints": [
+        "Pehle d gino, tray par abhi ke alag designs ki ginti. 1 swap 1 bangle le jaata hai aur 1 laata hai. d zyaada se zyaada kitna badal sakta hai?",
+        "Swap tabhi madad karta hai jab 2 baatein ek saath sach hon. Jo bangle tum hatate ho uske baare me kya sach hona chahiye, aur jo design tum laate ho uske baare me kya?",
+        "Hataya gaya bangle repeat design ka hona chahiye (yaani d < n), aur naya design tray se missing hona chahiye (yaani d < m). Jawab min(d + 1, n, m) hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har bangle ko har kaam ke naye design se try karo (tray ka har design, aur 1 missing design) aur har baar alag designs gino. Sahi hai, par 2 · 10^5 bangles ke liye bahut slow."
+        },
+        {
+          "name": "optimal",
+          "summary": "Set se ya sort karke d gino. Swap theek tab 1 design jodta hai jab koi design repeat ho (d < n) aur koi design missing ho (d < m), isliye jawab min(d + 1, n, m) hai."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "3 1 3 3 7 3 designs dikhata hai, aur 3 repeat hota hai: 1 wale 3 ko design 2 se badlo, aur 4 designs dikhte hain. 2 5 8 6 pehle se 4 alag designs dikhata hai; koi bhi swap 1 le jaata hai jabki 1 laata hai, to jawab 4 hi rehta hai. 1 bangle wali tray 1 design dikhati hai."
+            },
+            {
+              "explanation": "4 4 1 2 4 1 3 designs dikhata hai (1, 2 aur 4), design 3 stock me hai, aur 4 repeat hota hai: 4 wale bangles me se 1 ko 3 se badlo aur saare 4 designs dikhte hain. 50 50 50: 1 bangle ko kisi bhi doosre design se badlo, aur 2 designs dikhte hain."
+            },
+            {
+              "explanation": "4 designs dikhte hain: 1, 2, 3 aur 10^9. Kai repeat hote hain, aur 10^9 me se zyaadatar designs tray par nahi. Sirf 1 swap allowed hai, to best 4 + 1 = 5 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "bangle-swap-dry-run",
+          "alt": "Sample 1: pehli tray 3 designs dikhati hai, usme repeat aur missing design hai, to jawab 4 hai; doosri 4 designs bina repeat ke dikhati hai, to jawab 4 hi rehta hai; teesri me 1 bangle aur m = 1 hai, to jawab 1 hai.",
+          "data": {
+            "steps": {
+              "distinct": {"caption": "{m} tak ke designs wale {n} bangles: tray d = {d} alag designs dikhati hai."},
+              "answer": {"caption": "min(d + 1, n, m) = min({d + 1}, {n}, {m}) = {best}."}
+            },
+            "end": {"caption": "3 lines print hui: 4, 4 aur 1."}
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "[1, m] me n values; unme se zyaada se zyaada 1 ko [1, m] ki kisi bhi value me badlo; sabse zyaada alag values? Change madad kare iske liye kaunsi 2 conditions chahiye, aur formula kya hai?",
+        "back": "d = alag values ki ginti (set ya sort). Change tabhi madad karta hai jab koi value repeat ho (d < n) aur [1, m] ki koi value unused ho (d < m). Jawab min(d + 1, n, m). Traps: m bhoolna, d = n bhoolna."
+      }
+    }
+  }
+}

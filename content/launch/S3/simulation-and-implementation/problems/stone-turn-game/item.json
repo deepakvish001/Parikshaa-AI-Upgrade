@@ -1,0 +1,294 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "stone-turn-game",
+  "version": 1,
+  "title": "Marbles from the tallest heap",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["simulation", "implementation", "math"],
+    "patterns": ["simulate-then-shortcut", "count-instead-of-play"],
+    "extra": ["tie-break", "rounding", "binary-digits", "long-long", "statement-checklist", "stress-test"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Udaipur veranda marbles story, rules, statement, tests, solutions and editorial; halving a number until it is 0 is common knowledge, the game, words and examples are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Think, read and your first contest", "position": 315}],
+  "statement": "Cousins Aarav and Bela play with marbles on the veranda in Udaipur. There are `n` heaps in a row, numbered 1 to `n`, and heap `i` holds `a_i` marbles. They take turns, Aarav first. On every turn the player picks the heap with the most marbles; if several heaps share the most, the player picks the leftmost of them. The player takes half of that heap, rounded up: from a heap of `x` marbles they take `⌈x / 2⌉`, so a heap of 1 marble is emptied. The game ends when every heap is empty.\n\n**Print the number of turns the game lasts, and for every heap the letter of the player who took its last marble: `A` for Aarav, `B` for Bela.**",
+  "input_format": "The first line has 1 integer `n`: the number of heaps.\n\nThe second line has `n` integers `a_1, a_2, ..., a_n`: the marbles in each heap, from left to right.",
+  "output_format": "Print 2 lines. The first line has 1 integer: the number of turns. The second line has a string of `n` letters; its `i`-th letter is `A` if Aarav took the last marble of heap `i`, and `B` if Bela did.",
+  "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `1 ≤ a_i ≤ 10^18`",
+  "constraints_structured": [
+    {"name": "n", "type": "int", "min": 1, "max": 50000},
+    {"name": "a_i", "type": "int64", "min": 1, "max": 1000000000000000000}
+  ],
+  "statement_rules": {
+    "no_answer": "The game always ends: every turn takes at least 1 marble.",
+    "multiple_answers": "The rules leave no choice, so there is exactly 1 correct output.",
+    "output_when_empty": "The output is never empty: exactly 2 lines, the turns and a string of n letters."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-heap-rightmost.cpp"},
+      "expect": "WA",
+      "why": "A max-heap of (marbles, index) puts the larger index on top, so on a tie it takes the rightmost heap. The heaps of 1 are then emptied from right to left: for 1 6 1 3 (sample 2) it prints ABAB instead of BABA."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-floor-half.cpp"},
+      "expect": "WA",
+      "why": "Takes half rounded down (at least 1 marble). A heap of 5 then lasts 4 turns (5, 3, 2, 1) instead of 3 (5, 2, 1): for 5 2 5 (sample 1) it prints 10 turns instead of 8."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-scan-every-turn.cpp"},
+      "expect": "TLE",
+      "why": "Plays every turn and scans all n heaps for the largest: up to 60 * n turns times n heaps. On 5 * 10^4 heaps of 10^18 that is 1.5 * 10^11 steps; we stopped it after 10 seconds."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "n", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n5 2 5\n",
+          "expected": "8\nBAB\n",
+          "explanation": "Turn 1: heaps 1 and 3 tie at 5, Aarav takes 3 from heap 1. Turn 2: Bela takes 3 from heap 3. Turns 3 to 5 bring heaps 1, 2 and 3 down to 1 marble each. Turns 6, 7 and 8 empty heaps 1, 2 and 3: Bela, Aarav, Bela."
+        },
+        {
+          "input": "4\n1 6 1 3\n",
+          "expected": "7\nBABA\n",
+          "explanation": "Heap 2 goes 6, 3, 1 on turns 1 and 2, and heap 4 goes 3, 1 on turn 3. Now every heap holds 1 marble, and turns 4 to 7 empty heaps 1 to 4 from the left: Bela, Aarav, Bela, Aarav."
+        },
+        {
+          "input": "2\n1000000000000000000 1\n",
+          "expected": "61\nBA\n",
+          "explanation": "Heap 1 is halved 59 times down to 1 marble while heap 2 waits. Turn 60 (Bela) empties heap 1 and turn 61 (Aarav) empties heap 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [{"input": "1\n1\n", "note": "1 marble: 1 turn, A"}, {"input": "1\n2\n", "note": "2 marbles: 2 turns, B"}]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n1000000000000000000\n", "note": "the largest heap: 60 turns"},
+        {"input": "1\n576460752303423488\n", "note": "2^59: 60 binary digits"}
+      ],
+      "gen": "gen",
+      "args": [[101, 50000, "maxall"], [102, 50000, "ones"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "4\n7 7 7 7\n", "note": "every turn is a tie"},
+        {"input": "6\n1 2 3 4 7 8\n", "note": "around powers of 2"},
+        {"input": "5\n9 7 5 3 1\n", "note": "descending"},
+        {"input": "5\n1 3 5 7 9\n", "note": "ascending"},
+        {"input": "2\n1 1\n", "note": "2 heaps of 1"},
+        {"input": "3\n4 4 1\n", "note": "a tie, then a small heap waits"},
+        {"input": "2\n999999999999999999 1000000000000000000\n", "note": "2 heaps with 60 binary digits"},
+        {"input": "8\n1 1 1 1 1 1 1 2\n", "note": "the only big heap is the rightmost"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 0, "small"],
+        [2, 0, "small"],
+        [3, 0, "small"],
+        [4, 0, "small"],
+        [5, 0, "small"],
+        [6, 0, "small"],
+        [7, 0, "small"],
+        [8, 0, "small"],
+        [9, 0, "small"],
+        [10, 0, "small"],
+        [11, 0, "small"],
+        [12, 0, "small"]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 50000, "random"], [202, 50000, "ties"], [203, 50000, "pow"], [204, 30000, "random"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 50000, "maxall"], [302, 50000, "ties"], [303, 40000, "pow"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n3\n", "note": "a single heap emptied by B"},
+        {"input": "3\n1 1 1\n", "note": "no halving at all: ABA"}
+      ]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "Write the rules as a numbered checklist first: largest heap, leftmost on a tie, take half rounded up. Then play 5 2 5 by hand. Playing every turn and scanning every heap is correct but too slow for 10^18.",
+    "Look at 1 heap alone: each of its turns turns x into x / 2 rounded down. How many turns until 0? Does the order of the turns change that number?",
+    "No heap is emptied while some heap still has 2 or more marbles, because the largest one is picked. So at the end every heap holds 1 marble, and they are emptied from left to right: heap i on turn total - n + i."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · T), T ≤ 60 · n",
+      "space": "O(n)",
+      "summary": "Play every turn: scan for the largest heap (leftmost on a tie), take half rounded up, note who empties each heap. Correct, but up to 1.5 · 10^11 steps."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · log(max a))",
+      "space": "O(n)",
+      "summary": "A heap of x lasts as many turns as x has binary digits; add them up. All heaps reach 1 before any is emptied, then they empty left to right, so heap i goes on turn total - n + i: odd is A, even is B."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "stones-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 2, heaps 1 6 1 3. The first pass finds 1, 3, 1 and 2 turns, 7 in total. The end phase starts after turn 3, so heaps 1 to 4 are emptied on turns 4 to 7: B, A, B, A.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-2"},
+        "watch": ["i", "a", "need", "total", "first_one", "turn", "letters", "out"],
+        "steps": {
+          "count": {
+            "caption": "Heap {i + 1} has {a[i]} marbles: it lasts {need} turns. Turns so far: {total}.",
+            "focus": {"layer": "heaps", "at": "i"}
+          },
+          "empty": {
+            "caption": "Heap {i + 1} loses its last marble on turn {turn}, so it gets {letters[i]}.",
+            "focus": {"layer": "who", "at": "i"}
+          }
+        },
+        "end": {"caption": "Printed {join(out)}."},
+        "view": [
+          {
+            "id": "heaps",
+            "layer": "array",
+            "label": "the heaps (index from 0)",
+            "value": "a",
+            "pointers": [{"name": "i", "at": "i", "tone": "pen"}]
+          },
+          {"id": "who", "layer": "array", "label": "who empties each heap", "value": "letters"},
+          {"id": "vars", "layer": "vars", "names": ["i", "need", "total", "first_one", "turn"]},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Heaps in a row; each turn take half (rounded up) of the largest heap, leftmost on a tie; A and B alternate. Heaps up to 10^18. Count the turns and who empties each heap: the 2 facts and the 4 traps?",
+    "back": "A heap of x lasts as many turns as x has binary digits. All heaps reach 1 before any is emptied, then the 1s go left to right: heap i on turn total - n + i, odd means A. Traps: rightmost tie (max-heap of pairs), rounding down, int for 10^18, scanning every heap on every turn."
+  },
+  "related": ["ration-queue-rounds", "state-cycle-shortcut"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse ooncha dher, aadhe kanche",
+      "statement": "Cousins Aarav aur Bela Udaipur me baramde par kanchon se khelte hain. Ek row me `n` dher hain, 1 se `n` tak numbered, aur dher `i` me `a_i` kanche hain. Wo baari-baari chalte hain, pehle Aarav. Har turn par player sabse zyaada kanchon wala dher chunta hai; agar kai dheron me sabse zyaada hain, to unme se sabse baayan chunta hai. Player us dher ka aadha, upar round karke, uthata hai: `x` kanchon ke dher se `⌈x / 2⌉`, to 1 kanche ka dher khaali ho jaata hai. Jab har dher khaali ho, game khatam.\n\n**Game kitne turns chalta hai wo print karo, aur har dher ke liye us player ka letter jisne uska aakhri kancha uthaya: Aarav ke liye `A`, Bela ke liye `B`.**",
+      "input_format": "Pehli line me 1 integer `n`: dheron ki ginti.\n\nDoosri line me `n` integers `a_1, a_2, ..., a_n`: har dher ke kanche, baayen se daayen.",
+      "output_format": "2 lines print karo. Pehli line me 1 integer: turns ki ginti. Doosri line me `n` letters ki string; uska `i`-th letter `A` hai agar Aarav ne dher `i` ka aakhri kancha uthaya, aur `B` agar Bela ne.",
+      "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `1 ≤ a_i ≤ 10^18`",
+      "statement_rules": {
+        "no_answer": "Game hamesha khatam hota hai: har turn kam se kam 1 kancha uthata hai.",
+        "multiple_answers": "Rules koi choice nahi chhodte, to theek 1 sahi output hai.",
+        "output_when_empty": "Output kabhi khaali nahi: theek 2 lines, turns aur n letters ki string."
+      },
+      "hints": [
+        "Pehle rules ko numbered checklist me likho: sabse bada dher, tie par sabse baayan, aadha upar round karke uthao. Phir 5 2 5 haath se khelo. Har turn khelna aur har dher scan karna sahi hai par 10^18 ke liye bahut dheema.",
+        "1 dher ko akele dekho: uska har turn x ko x / 2 neeche round karke banata hai. 0 tak kitne turns? Kya turns ka kram us number ko badalta hai?",
+        "Jab tak kisi dher me 2 ya zyaada kanche hain, koi dher khaali nahi hota, kyunki sabse bada chuna jaata hai. To aakhir me har dher me 1 kancha hota hai, aur wo baayen se daayen khaali hote hain: dher i turn total - n + i par."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har turn khelo: sabse bada dher scan karo (tie par sabse baayan), aadha upar round karke uthao, note karo kaun har dher khaali karta hai. Sahi, par 1.5 · 10^11 steps tak."
+        },
+        {
+          "name": "optimal",
+          "summary": "x ka dher utne turns chalta hai jitne x ke binary digits; unhe jodo. Koi khaali hone se pehle saare dher 1 tak aate hain, phir baayen se daayen khaali hote hain, to dher i turn total - n + i par: odd A, even B."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Turn 1: dher 1 aur 3 5 par tie, Aarav dher 1 se 3 uthata hai. Turn 2: Bela dher 3 se 3 uthati hai. Turns 3 se 5 dher 1, 2 aur 3 ko 1 kanche tak laate hain. Turns 6, 7 aur 8 dher 1, 2 aur 3 khaali karte hain: Bela, Aarav, Bela."
+            },
+            {
+              "explanation": "Dher 2 turns 1 aur 2 par 6, 3, 1 hota hai, aur dher 4 turn 3 par 3, 1. Ab har dher me 1 kancha hai, aur turns 4 se 7 dher 1 se 4 baayen se khaali karte hain: Bela, Aarav, Bela, Aarav."
+            },
+            {
+              "explanation": "Dher 1 59 baar aadha hokar 1 kanche tak aata hai jab tak dher 2 intezaar karta hai. Turn 60 (Bela) dher 1 khaali karta hai aur turn 61 (Aarav) dher 2."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "stones-dry-run",
+          "alt": "Sample 2, dher 1 6 1 3. Pehla pass 1, 3, 1 aur 2 turns paata hai, kul 7. Aakhri phase turn 3 ke baad shuru hota hai, to dher 1 se 4 turns 4 se 7 par khaali hote hain: B, A, B, A.",
+          "data": {
+            "steps": {
+              "count": {"caption": "Dher {i + 1} me {a[i]} kanche hain: ye {need} turns chalta hai. Ab tak turns: {total}."},
+              "empty": {"caption": "Dher {i + 1} apna aakhri kancha turn {turn} par khota hai, to use {letters[i]} milta hai."}
+            },
+            "end": {"caption": "Print hua {join(out)}."},
+            "view": [{"id": "heaps", "label": "dher (index 0 se)"}, {"id": "who", "label": "kaun har dher khaali karta hai"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Row me dher; har turn sabse bade dher ka aadha (upar round) uthao, tie par sabse baayan; A aur B baari-baari. Dher 10^18 tak. Turns gino aur kaun har dher khaali karta hai: 2 facts aur 4 jaal?",
+        "back": "x ka dher utne turns chalta hai jitne x ke binary digits. Koi khaali hone se pehle saare dher 1 tak aate hain, phir 1s baayen se daayen: dher i turn total - n + i par, odd matlab A. Jaal: daayan tie (pairs ka max-heap), neeche round, 10^18 ke liye int, har turn har dher scan karna."
+      }
+    }
+  }
+}

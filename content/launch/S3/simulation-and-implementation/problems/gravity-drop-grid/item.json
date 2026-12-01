@@ -1,0 +1,279 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "gravity-drop-grid",
+  "version": 1,
+  "title": "Pebbles on the science-fair board",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["simulation", "implementation", "grid", "matrix"],
+    "patterns": ["process-in-the-right-order", "column-by-column"],
+    "extra": ["gravity", "bottom-up-scan", "landing-pointer", "statement-checklist", "stress-test"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Pune science-fair pegboard story, statement, tests, solutions and editorial; letting things fall in a grid is common knowledge, the board, words and examples are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Think, read and your first contest", "position": 316}],
+  "statement": "A class in Pune builds a pegboard for the science fair. The board has `n` rows and `m` columns. Each cell holds a pebble `*`, a wooden peg `#` fixed to the board, or nothing `.`. The students place everything while the board lies flat, then stand it up with row 1 at the top. Every pebble falls straight down, in its own column, until the cell right below it is a peg, a pebble that has already stopped, or below the bottom row. Pegs never move.\n\n**Print the board after every pebble has stopped.**",
+  "input_format": "The first line has 2 integers `n` and `m`: the rows and the columns.\n\nEach of the next `n` lines has `m` characters, each `*`, `#` or `.`: the board from the top row to the bottom row.",
+  "output_format": "Print `n` lines of `m` characters: the board after every pebble has stopped, top row first.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ m ≤ 1000`\n- every character is `*`, `#` or `.`",
+  "constraints_structured": [{"name": "n", "type": "int", "min": 1, "max": 1000}, {"name": "m", "type": "int", "min": 1, "max": 1000}],
+  "statement_rules": {
+    "no_answer": "Every board has exactly 1 final state: pebbles only fall, and they stop.",
+    "multiple_answers": "There is exactly 1 correct board, compared character by character.",
+    "output_when_empty": "The output is never empty: exactly n lines, even when nothing moves."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-top-down.cpp"},
+      "expect": "WA",
+      "why": "Handles the pebbles from the top row down. A pebble stops on a pebble below it that has not fallen yet, and a gap stays: in column 1 of sample 1 the pebbles end in rows 2 and 4 instead of 3 and 4."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-through-pegs.java"},
+      "expect": "WA",
+      "why": "Counts the pebbles of each column and stacks them in its lowest cells that are not pegs, so pebbles pass through pegs: column 2 of sample 1 becomes . # * * instead of * # . *."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-one-row-per-round.py"},
+      "expect": "TLE",
+      "why": "Moves every pebble down by 1 row per round until nothing moves. A pebble that falls about 750 rows needs about 750 rounds over all 10^6 cells: about 10^9 steps; it did not finish in 20 seconds."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "n", "m", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 5\n**.*.\n.#..*\n*..#.\n.*...\n",
+          "expected": ".*...\n.#.*.\n*..#.\n**..*\n",
+          "explanation": "Column 1: both pebbles fall to the bottom. Column 2: the top pebble rests on the peg, the bottom one is already on the floor. Column 4: the pebble falls 1 row onto the peg. Column 5: the pebble falls to the bottom row."
+        },
+        {
+          "input": "6 3\n*..\n*.*\n.#.\n*..\n.*#\n...\n",
+          "expected": "...\n...\n.#.\n*.*\n*.#\n**.\n",
+          "explanation": "Column 1: 3 pebbles with gaps end as a stack of 3 on the floor. Column 2: the pebble under the peg falls to the bottom. Column 3: the pebble falls onto the peg in row 5, and the cell below the peg stays empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [{"input": "1 1\n*\n", "note": "1 pebble on the floor"}, {"input": "1 1\n.\n", "note": "1 empty cell"}]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {"input": "1 5\n*#.*.\n", "note": "n = 1: nothing can fall"},
+        {"input": "5 1\n*\n.\n#\n.\n*\n", "note": "m = 1"}
+      ],
+      "gen": "gen",
+      "args": [[101, 1000, 1000, "rain"], [102, 1000, 1, "random"], [103, 1, 1000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "3 3\n###\n***\n...\n", "note": "pegs on the top row"},
+        {"input": "3 3\n***\n***\n***\n", "note": "full board, nothing moves"},
+        {"input": "4 2\n*.\n#*\n*#\n.*\n", "note": "pebbles right on pegs"},
+        {"input": "5 1\n*\n*\n.\n.\n*\n", "note": "pebbles stop on pebbles"},
+        {"input": "4 3\n...\n...\n...\n...\n", "note": "empty board"},
+        {"input": "6 2\n**\n#.\n..\n*#\n..\n.*\n", "note": "several sections per column"},
+        {"input": "3 4\n*.*.\n#..#\n....\n", "note": "pegs in the middle row"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 0, 0, "small"],
+        [2, 0, 0, "small"],
+        [3, 0, 0, "small"],
+        [4, 0, 0, "small"],
+        [5, 0, 0, "small"],
+        [6, 0, 0, "small"],
+        [7, 0, 0, "small"],
+        [8, 0, 0, "small"],
+        [9, 0, 0, "small"],
+        [10, 0, 0, "small"],
+        [11, 0, 0, "small"],
+        [12, 0, 0, "small"]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 1000, 1000, "random"], [202, 1000, 1000, "pegs"], [203, 1000, 1000, "stairs"], [204, 700, 900, "full"]]
+    },
+    {"group": "anti", "hidden": true, "gen": "gen", "args": [[301, 1000, 1000, "rain"], [302, 1000, 600, "rain"]]},
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {"input": "2 3\n...\n.#.\n", "note": "no pebbles: the output equals the input"},
+        {"input": "2 2\n**\n..\n", "note": "every pebble moves"}
+      ]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "Write the rules as a checklist. Pebbles fall straight down, so the columns do not affect each other: solve 1 column at a time.",
+    "A pebble stops on a pebble that has already stopped. Which pebbles must be settled before a given pebble? Process the column in that order.",
+    "Walk each column from the bottom up and keep land, the lowest row the next pebble can reach. A peg sets land to the row above it; a pebble moves to land and land goes up by 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · n · m)",
+      "space": "O(n · m)",
+      "summary": "In rounds, move every pebble with an empty cell below it down by 1, until a round moves nothing. Correct, but about 10^9 steps when pebbles fall far."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · m)",
+      "space": "O(n · m)",
+      "summary": "Each column from the bottom up with land = the lowest free row: a peg sets land to the row above it, a pebble drops to land and land rises by 1. Every cell is visited once."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "gravity-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1, a 4 by 5 board. Column by column from the bottom up: pebbles in columns 1 and 5 fall to the floor, the pegs in columns 2 and 4 move land above them, and the pebble in column 4 lands on its peg. The final board matches the expected output.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["c", "r", "land", "g", "out"],
+        "steps": {
+          "peg": {
+            "caption": "Column {c + 1}, row {r + 1} is a peg: the next pebble above it can fall at most to row {r}.",
+            "focus": {"layer": "vars", "at": "land"}
+          },
+          "fall": {
+            "caption": "Column {c + 1}: the pebble from row {r + 1} lands on row {land + 2}. The next one can reach row {land + 1}.",
+            "focus": {"layer": "vars", "at": "land"}
+          }
+        },
+        "end": {"caption": "Printed the {len(out)} rows of the settled board."},
+        "view": [
+          {"id": "vars", "layer": "vars", "names": ["c", "r", "land"]},
+          {
+            "id": "board",
+            "layer": "grid",
+            "label": "the board (rows and columns from 0 inside the program)",
+            "value": "g"
+          },
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Grid of pebbles *, pegs # and empty cells; gravity pulls the pebbles down until a peg, a stopped pebble or the floor. n, m ≤ 1000. The order, the state and the 3 traps?",
+    "back": "Columns are independent. Walk each column bottom-up with land = the lowest free row: a peg sets land = r - 1, a pebble drops to land and land goes up by 1; clear the old cell first. O(n · m). Traps: top-down scan (stops on pebbles that still fall), pebbles through pegs, 1 row per round (10^9 steps)."
+  },
+  "related": ["paint-robot-cells", "conveyor-merge-sim"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Science fair ke board par kankad",
+      "statement": "Pune me ek class science fair ke liye pegboard banati hai. Board me `n` rows aur `m` columns hain. Har cell me ek kankad `*`, board me fixed lakdi ki khoonti `#`, ya kuch nahi `.` hai. Students board zameen par leta ho tab sab rakhte hain, phir use row 1 upar karke khada karte hain. Har kankad seedha neeche, apne hi column me, girta hai jab tak uske theek neeche wala cell khoonti, pehle se ruka hua kankad, ya sabse neeche ki row ke neeche na ho. Khoontiyaan kabhi nahi hilti.\n\n**Har kankad ke rukne ke baad board print karo.**",
+      "input_format": "Pehli line me 2 integers `n` aur `m`: rows aur columns.\n\nAgli `n` lines me se har ek me `m` characters hain, har ek `*`, `#` ya `.`: board, upar ki row se neeche ki row tak.",
+      "output_format": "`m` characters ki `n` lines print karo: har kankad ke rukne ke baad ka board, upar ki row pehle.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ m ≤ 1000`\n- har character `*`, `#` ya `.` hai",
+      "statement_rules": {
+        "no_answer": "Har board ki theek 1 aakhri state hai: kankad sirf girte hain, aur rukte hain.",
+        "multiple_answers": "Theek 1 sahi board hai, character dar character milaaya jaata hai.",
+        "output_when_empty": "Output kabhi khaali nahi: theek n lines, tab bhi jab kuch nahi hilta."
+      },
+      "hints": [
+        "Rules ko checklist me likho. Kankad seedha neeche girte hain, to columns ek doosre par asar nahi daalte: ek baar me 1 column hal karo.",
+        "Kankad pehle se ruke hue kankad par rukta hai. Kisi kankad se pehle kaun se kankad settle hone chahiye? Column ko usi kram me process karo.",
+        "Har column ko neeche se upar chalo aur land rakho, wo sabse neeche ki row jahan agla kankad pahunch sake. Khoonti land ko apne upar ki row par set karti hai; kankad land par jaata hai aur land 1 upar jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rounds me, har kankad jiske neeche khaali cell hai use 1 neeche karo, jab tak koi round kuch na hilaaye. Sahi, par jab kankad door girte hain to lagbhag 10^9 steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har column neeche se upar, land = sabse neeche ki khaali row: khoonti land ko apne upar ki row par set karti hai, kankad land par girta hai aur land 1 upar uthta hai. Har cell ek baar dekha jaata hai."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Column 1: dono kankad neeche tak girte hain. Column 2: upar wala kankad khoonti par tikta hai, neeche wala pehle se zameen par hai. Column 4: kankad 1 row girkar khoonti par aata hai. Column 5: kankad sabse neeche ki row tak girta hai."
+            },
+            {
+              "explanation": "Column 1: gap wale 3 kankad zameen par 3 ka dher bante hain. Column 2: khoonti ke neeche ka kankad neeche tak girta hai. Column 3: kankad row 5 ki khoonti par girta hai, aur khoonti ke neeche ka cell khaali rehta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "gravity-dry-run",
+          "alt": "Sample 1, 4 by 5 ka board. Column dar column neeche se upar: columns 1 aur 5 ke kankad zameen tak girte hain, columns 2 aur 4 ki khoontiyaan land ko apne upar le jaati hain, aur column 4 ka kankad apni khoonti par aata hai. Aakhri board expected output se milta hai.",
+          "data": {
+            "steps": {
+              "peg": {
+                "caption": "Column {c + 1}, row {r + 1} khoonti hai: uske upar ka agla kankad zyaada se zyaada row {r} tak gir sakta hai."
+              },
+              "fall": {
+                "caption": "Column {c + 1}: row {r + 1} ka kankad row {land + 2} par aata hai. Agla row {land + 1} tak pahunch sakta hai."
+              }
+            },
+            "end": {"caption": "Settle hue board ki {len(out)} rows print hui."},
+            "view": [{"id": "board", "label": "board (program ke andar rows aur columns 0 se)"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kankad *, khoontiyon # aur khaali cells ka grid; gravity kankadon ko khoonti, ruke kankad ya zameen tak kheenchti hai. n, m ≤ 1000. Kram, state aur 3 jaal?",
+        "back": "Columns alag-alag hain. Har column neeche se upar chalo, land = sabse neeche ki khaali row: khoonti land = r - 1 set karti hai, kankad land par girta hai aur land 1 upar; purana cell pehle khaali karo. O(n · m). Jaal: top-down scan (abhi girte kankadon par rukna), khoontiyon ke aar-paar kankad, har round 1 row (10^9 steps)."
+      }
+    }
+  }
+}

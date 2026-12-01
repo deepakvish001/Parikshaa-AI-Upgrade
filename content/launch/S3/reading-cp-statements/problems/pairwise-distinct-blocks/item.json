@@ -1,0 +1,266 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pairwise-distinct-blocks",
+  "version": 1,
+  "title": "Seed packets in boxes",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["greedy", "arrays", "implementation"],
+    "patterns": ["greedy-extend-block", "seen-array", "multi-test-reset"],
+    "extra": ["pairwise-distinct", "print-any", "special-checker", "reset-only-touched", "stays-ahead-proof", "statement-reading"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Nashik seed shop story, statement, tests, solutions, checker and editorial; cutting greedily at the first repeat is common knowledge, the words, the proof and the measurements are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Think, read and your first contest", "position": 203}],
+  "statement": "A seed shop in Nashik keeps `n` packets in a row on its counter. Packet `i` holds seeds of variety `a_i`. At closing time the shopkeeper packs the whole row into boxes: each box takes a contiguous stretch of the row, every packet goes into exactly 1 box, and no box may hold 2 packets of the same variety. Boxes cost money, so she wants as few as possible. The shop has `t` such rows to pack.\n\n**For each row, split `a_1, a_2, ..., a_n` into the smallest possible number of contiguous blocks such that the values inside each block are pairwise distinct, and print 1 such split.**\n\nValues are pairwise distinct when every 2 of them are different, not only every 2 neighbours.",
+  "input_format": "The first line has 1 integer `t`: the number of rows. Then `t` rows follow.\n\nThe first line of each row has 1 integer `n`: the number of packets.\n\nThe second line has `n` integers `a_1, a_2, ..., a_n`: the varieties, from left to right.",
+  "output_format": "For each row print 2 lines. The first line has 1 integer `k`: the smallest number of blocks. The second line has `k` integers: the lengths of the blocks from left to right. They must add up to `n`.\n\nIf several splits use `k` blocks, print any of them.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ a_i ≤ n`\n- the sum of `n` over all rows does not exceed `2 · 10^5`",
+  "constraints_structured": [
+    {"name": "t", "type": "int", "min": 1, "max": 10000},
+    {"name": "n", "type": "int", "min": 1, "max": 200000},
+    {"name": "a_i", "type": "int", "min": 1, "max": 200000, "note": "a_i ≤ n"},
+    {"name": "sum of n", "type": "int", "min": 1, "max": 200000, "note": "over all rows"}
+  ],
+  "statement_rules": {
+    "no_answer": "There is always an answer: blocks of length 1 are always allowed.",
+    "multiple_answers": "The smallest number of blocks is unique, but the split often is not. Any split with that number of blocks, lengths adding up to n and pairwise distinct values in every block is accepted by a checker.",
+    "output_when_empty": "The output is never empty: 2 lines for every row, and the second line has at least 1 length."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-neighbours-only.cpp"},
+      "expect": "WA",
+      "why": "Reads \"pairwise distinct\" as \"different from the previous value\" and cuts only between 2 equal neighbours. For 1 2 1 2 1 (sample 1) it prints 1 block, which holds 1 three times; the answer is 3."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-block-not-cleared.py"},
+      "expect": "WA",
+      "why": "Starts a fresh set for each row but not for each block, so every value seen earlier in the row forces another cut: 3 1 2 3 1 2 (sample 2) gets 4 blocks instead of 2."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-clear-per-block.cpp"},
+      "expect": "TLE",
+      "why": "Clears the whole seen-array (200001 ints) with memset at every cut. A row of 2*10^5 equal values has 2*10^5 blocks, so about 1.6*10^11 bytes are written: about 3 seconds on our machine."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "total", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n7\n1 2 3 1 4 2 5\n4\n2 2 2 2\n5\n1 2 1 2 1\n",
+          "expected": "2\n3 4\n4\n1 1 1 1\n3\n2 2 1\n",
+          "explanation": "Row 1: 1 2 3 | 1 4 2 5; 1 block is impossible because 1 appears twice, and 1 2 | 3 1 4 2 5 would be accepted too. Row 2: every value is 2, so 4 blocks of length 1. Row 3: no 2 neighbours are equal, but 1 appears 3 times, so 3 blocks are needed."
+        },
+        {
+          "input": "2\n6\n3 1 2 3 1 2\n1\n1\n",
+          "expected": "2\n3 3\n1\n1\n",
+          "explanation": "Row 1 is 3 1 2 written twice: 2 blocks of length 3. After the cut, the new block starts empty, so the second 1 and 2 are not repeats. Row 2 is a single packet."
+        }
+      ]
+    },
+    {"group": "minimal", "hidden": true, "tests": [{"input": "1\n1\n1\n", "note": "1 packet"}, {"input": "1\n2\n1 1\n", "note": "2 equal packets"}]},
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [{"input": "1\n2\n2 2\n", "note": "a_i = n"}],
+      "gen": "gen",
+      "args": [[101, 200000, "equal"], [102, 120000, "perm"], [103, 200000, "many"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n6\n1 2 3 4 5 6\n", "note": "all different: 1 block"},
+        {"input": "1\n6\n1 2 3 4 5 1\n", "note": "the repeat is the last value"},
+        {"input": "1\n6\n1 1 2 2 3 3\n", "note": "equal pairs side by side"},
+        {"input": "1\n8\n1 2 3 4 1 2 3 4\n", "note": "a run written twice"},
+        {"input": "1\n7\n1 2 3 2 1 4 5\n", "note": "the repeat is in the middle of the block"},
+        {"input": "2\n3\n1 2 1\n3\n2 1 2\n", "note": "no equal neighbours, 2 blocks each"},
+        {"input": "1\n5\n5 4 3 2 1\n", "note": "a permutation: 1 block"},
+        {"input": "1\n9\n1 2 1 3 1 4 1 5 1\n", "note": "1 appears 5 times"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 0, "small"],
+        [2, 0, "small"],
+        [3, 0, "small"],
+        [4, 0, "small"],
+        [5, 0, "small"],
+        [6, 0, "small"],
+        [7, 0, "small"],
+        [8, 0, "small"],
+        [9, 0, "small"],
+        [10, 0, "small"],
+        [11, 0, "small"],
+        [12, 0, "small"]
+      ]
+    },
+    {"group": "random_large", "hidden": true, "gen": "gen", "args": [[201, 200000, "mixed"], [202, 200000, "repeat"], [203, 150000, "mixed"], [204, 200000, "cycle"]]},
+    {"group": "anti", "hidden": true, "gen": "gen", "args": [[301, 200000, "equal"], [302, 200000, "repeat"], [303, 200000, "cycle"], [304, 1000, "repeat"]]},
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [{"input": "1\n3\n3 3 3\n", "note": "only blocks of length 1"}, {"input": "4\n1\n1\n1\n1\n1\n1\n1\n1\n", "note": "4 rows of 1 packet"}]
+    }
+  ],
+  "checker": {"kind": "custom", "source": {"$file": "checker.py"}},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "Pairwise distinct means every 2 values differ, not just neighbours: 1 2 1 is not allowed in 1 block. Try 1 2 1 2 1 by hand.",
+    "Grow the current block from the left as long as the next value is not in it; cut right before the first repeat. Compare this with any other split, 1 block at a time: the greedy block never ends earlier.",
+    "1 ≤ a_i ≤ n, so a seen-array works. At a cut, clear only the values of the block that closes (a[start..i-1]). Clearing the whole array at every cut costs n times its size when all values are equal."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3)",
+      "space": "O(n)",
+      "summary": "Dynamic programming over prefixes: best[i] = fewest blocks for the first i values, trying every last block and checking it with a set. Plainly correct, tiny rows only."
+    },
+    {
+      "name": "optimal",
+      "time": "O(sum of n)",
+      "space": "O(max n)",
+      "summary": "Greedy: extend the open block until the next value is already in it, then cut. A seen-array marks the open block; at a cut clear only that block's values, so every value is marked and cleared once."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "blocks-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1 with 3 rows. In 1 2 3 1 4 2 5 the second 1 closes a block of length 3, and the rest is 1 block of length 4. In 2 2 2 2 every value after the first closes a block: lengths 1 1 1 1. In 1 2 1 2 1 cuts come before the third and the fifth value: lengths 2 2 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["tc", "a", "i", "v", "start", "lengths", "out"],
+        "steps": {
+          "cut": {
+            "caption": "Row {tc + 1}: {v} at position {i + 1} is already in the open block, so close the block from position {start + 1}: length {i - start}. Only its own values are cleared.",
+            "focus": {"layer": "a", "at": "i"}
+          },
+          "done": {"caption": "Row {tc + 1} is packed into {len(lengths)} blocks with lengths {out[len(out) - 1]}.", "focus": {"layer": "printed", "at": "len(out) - 1"}}
+        },
+        "end": {"caption": "Printed {join(out)}."},
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "the row (index from 0)",
+            "value": "a",
+            "pointers": [{"name": "i", "at": "i", "tone": "red", "steps": ["cut"]}, {"name": "start", "at": "start", "tone": "pen", "steps": ["cut"]}]
+          },
+          {"id": "vars", "layer": "vars", "names": ["tc", "i", "v", "start", "lengths"]},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Split an array into the fewest contiguous blocks with pairwise distinct values, t rows, sum of n ≤ 2 · 10^5, a_i ≤ n, print any split. The method, the proof idea, and the 3 traps?",
+    "back": "Greedy: grow the open block until the next value repeats, then cut; greedy block ends are never before any other split's, so it is optimal. Seen-array (a_i ≤ n); at a cut clear only a[start..i-1]. Traps: comparing only neighbours, not clearing between blocks, clearing the whole array per block (n blocks when all values are equal). O(sum of n); a checker accepts any optimal split."
+  },
+  "related": ["many-tests-light-reset", "any-valid-pair"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Beej ke packets boxes me",
+      "statement": "Nashik ki ek beej ki dukaan apne counter par `n` packets ek row me rakhti hai. Packet `i` me variety `a_i` ke beej hain. Dukaan band hone par dukaandaar poori row boxes me pack karti hai: har box row ka ek contiguous hissa leta hai, har packet theek 1 box me jaata hai, aur kisi box me ek hi variety ke 2 packets nahi ho sakte. Boxes me paisa lagta hai, isliye wo jitne kam ho sakein utne chahti hai. Dukaan ko aisi `t` rows pack karni hain.\n\n**Har row ke liye `a_1, a_2, ..., a_n` ko sabse kam mumkin contiguous blocks me baanto, taaki har block ke andar ki values pairwise distinct hon, aur aisa 1 split print karo.**\n\nValues pairwise distinct tab hain jab unme se har 2 alag hon, sirf har 2 padosi nahi.",
+      "input_format": "Pehli line me 1 integer `t`: rows ki ginti. Phir `t` rows aati hain.\n\nHar row ki pehli line me 1 integer `n`: packets ki ginti.\n\nDoosri line me `n` integers `a_1, a_2, ..., a_n`: varieties, baayen se daayen.",
+      "output_format": "Har row ke liye 2 lines print karo. Pehli line me 1 integer `k`: blocks ki sabse chhoti ginti. Doosri line me `k` integers: blocks ki lengths baayen se daayen. Ye milkar `n` honi chahiye.\n\nAgar kai splits `k` blocks use karein, to unme se koi bhi print karo.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ a_i ≤ n`\n- saari rows ka `n` milakar `2 · 10^5` se zyaada nahi",
+      "statement_rules": {
+        "no_answer": "Jawab hamesha hai: length 1 ke blocks hamesha allowed hain.",
+        "multiple_answers": "Blocks ki sabse chhoti ginti unique hai, par split aksar nahi. Us ginti ke blocks wala, n tak judti lengths wala aur har block me pairwise distinct values wala koi bhi split checker maan leta hai.",
+        "output_when_empty": "Output kabhi khaali nahi: har row ke liye 2 lines, aur doosri line me kam se kam 1 length."
+      },
+      "hints": [
+        "Pairwise distinct matlab har 2 values alag, sirf padosi nahi: 1 2 1 ko 1 block me rakhna allowed nahi. 1 2 1 2 1 haath se try karo.",
+        "Current block ko baayen se tab tak badhao jab tak agli value usme na ho; pehle repeat se theek pehle kaato. Ise kisi bhi doosre split se, 1 block ek baar me, compare karo: greedy block kabhi pehle khatam nahi hota.",
+        "1 ≤ a_i ≤ n, isliye seen-array chalta hai. Cut par sirf band hone wale block ki values (a[start..i-1]) saaf karo. Har cut par poora array saaf karna, jab saari values barabar hon, uske size ka n guna leta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Prefixes par dynamic programming: best[i] = pehli i values ke liye sabse kam blocks, har aakhri block try karke aur use set se check karke. Saaf taur par sahi, sirf tiny rows."
+        },
+        {
+          "name": "optimal",
+          "summary": "Greedy: khule block ko tab tak badhao jab tak agli value usme pehle se na ho, phir kaato. Seen-array khule block ko mark karta hai; cut par sirf us block ki values saaf karo, to har value ek baar mark aur ek baar saaf hoti hai."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 1: 1 2 3 | 1 4 2 5; 1 block namumkin hai kyunki 1 do baar aata hai, aur 1 2 | 3 1 4 2 5 bhi maana jaata. Row 2: har value 2 hai, to length 1 ke 4 blocks. Row 3: koi 2 padosi barabar nahi, par 1 poore 3 baar aata hai, to 3 blocks chahiye."
+            },
+            {
+              "explanation": "Row 1 do baar likha 3 1 2 hai: length 3 ke 2 blocks. Cut ke baad naya block khaali shuru hota hai, to doosre 1 aur 2 repeat nahi hain. Row 2 akela packet hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "blocks-dry-run",
+          "alt": "Sample 1, 3 rows ke saath. 1 2 3 1 4 2 5 me doosra 1 length 3 ka block band karta hai, aur baaki length 4 ka 1 block hai. 2 2 2 2 me pehli ke baad har value ek block band karti hai: lengths 1 1 1 1. 1 2 1 2 1 me teesri aur paanchvi value se pehle cuts aate hain: lengths 2 2 1.",
+          "data": {
+            "steps": {
+              "cut": {
+                "caption": "Row {tc + 1}: position {i + 1} par {v} khule block me pehle se hai, to position {start + 1} se shuru block band karo: length {i - start}. Sirf uski apni values saaf hoti hain."
+              },
+              "done": {"caption": "Row {tc + 1} {len(lengths)} blocks me pack hui, lengths {out[len(out) - 1]}."}
+            },
+            "end": {"caption": "Print hua {join(out)}."},
+            "view": [{"id": "a", "label": "row (index 0 se)"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Array ko pairwise distinct values wale sabse kam contiguous blocks me baanto, t rows, n ka sum ≤ 2 · 10^5, a_i ≤ n, koi bhi split print karo. Tareeka, proof ka idea, aur 3 jaal?",
+        "back": "Greedy: khula block tab tak badhao jab tak agli value repeat na ho, phir kaato; greedy block ends kisi bhi doosre split ke ends se kabhi pehle nahi, isliye optimal. Seen-array (a_i ≤ n); cut par sirf a[start..i-1] saaf karo. Jaal: sirf padosi compare karna, blocks ke beech saaf na karna, har block par poora array saaf karna (saari values barabar hon to n blocks). O(n ka sum); checker koi bhi optimal split maanta hai."
+      }
+    }
+  }
+}

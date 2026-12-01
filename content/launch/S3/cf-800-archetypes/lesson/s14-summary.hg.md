@@ -1,0 +1,8 @@
+- **Kyun:** tumhare pehle rounds ke problems A aur B lagbhag 800 rated hote hain aur kuch families me aate hain.
+- **Parity:** dhoondho ki 1 operation kya kabhi nahi badalta; wo NO prove karta hai. Sweep aksar YES prove karta hai.
+- **Min/max aur sorting:** order maayne na rakhe to sort karo; best choices paas-paas baithte hain. Greedy ko exchange wali wajah chahiye.
+- **Counting aur digits:** shuffle se kuch na badle to gino. Digit sums chhote hote hain.
+- **Brute force:** candidates × check cost ≤ lagbhag 10^8; ek din me sirf 1440 minute hain.
+- **YES/NO:** dhoondho kab namumkin hai, phir sabse simple sahi jawab print karo.
+- **Chhote cases → pattern → proof:** table banao, guess karo, phir prove karo ya 1000 tak brute force se tulna karo.
+- **Code:** `'\n'` aur 1 bada print, 64-bit sums, odd ke liye `x % 2 != 0`.

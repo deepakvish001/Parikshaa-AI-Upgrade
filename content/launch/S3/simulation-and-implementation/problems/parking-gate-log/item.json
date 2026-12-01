@@ -1,0 +1,258 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "parking-gate-log",
+  "version": 1,
+  "title": "The guard's parking register",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["simulation", "implementation", "queue"],
+    "patterns": ["event-simulation", "lazy-deletion"],
+    "extra": ["tie-rule", "statement-checklist", "state-array", "corner-cases", "stress-test"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Pune market parking story, rules, statement, tests, solutions and editorial; simulating a queue of events is common knowledge, the words, examples and measurements are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Think, read and your first contest", "position": 301}],
+  "statement": "The parking lot behind Tulsi Baug market in Pune has `c` spaces. Guard Ganesh writes every event in a register, 1 line per event: `A t` means the next car arrives at the gate at second `t`, and `L x t` means car `x` goes away at second `t`. Cars are numbered 1, 2, 3, ... in the order of their `A` lines. A car that arrives when a space is free parks at once; otherwise it joins the back of the waiting line. When a parked car leaves, its space goes at once, at that same second, to the car at the front of the waiting line; if nobody waits, the space becomes free. A waiting car that goes away gives up: it leaves the line and never parks.\n\n**Handle the `q` register lines in the given order and print, for every car, the second at which it got a space, or `-1` if it never got one.**\n\nThe lines are handled strictly in register order, even when several lines share the same second. So when a car leaves and a new car arrives in the same second, the line written first happens first. A car that is still waiting when the register ends never got a space.",
+  "input_format": "The first line has 2 integers `c` and `q`: the number of spaces and the number of register lines.\n\nEach of the next `q` lines is either `A t` (a new car arrives at second `t`) or `L x t` (car `x` goes away at second `t`).",
+  "output_format": "Print 1 line for every car, in the order of the cars' numbers: the second at which that car got a space, or `-1` if it never got one.",
+  "constraints": "- `1 ≤ c ≤ 6 · 10^4`\n- `1 ≤ q ≤ 6 · 10^4`\n- `1 ≤ t ≤ 10^9`, and the seconds in the register never go down\n- an `L x t` line names a car that has already arrived and has not gone away yet, so every car goes away at most once\n- the register has at least 1 `A` line",
+  "constraints_structured": [
+    {"name": "c", "type": "int", "min": 1, "max": 60000},
+    {"name": "q", "type": "int", "min": 1, "max": 60000},
+    {"name": "t", "type": "int", "min": 1, "max": 1000000000, "note": "non-decreasing down the register"},
+    {"name": "x", "type": "int", "min": 1, "max": 60000, "note": "a car that has arrived and not gone away"}
+  ],
+  "statement_rules": {
+    "no_answer": "A car that never got a space (it gave up, or it was still waiting at the end) gets -1.",
+    "multiple_answers": "The rules fix every event, so each car has exactly 1 correct number.",
+    "output_when_empty": "The output is never empty: 1 line for every A line of the register."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-same-second-batch.cpp"},
+      "expect": "WA",
+      "why": "Handles the register 1 second at a time and serves the waiting line only at the end of each second. In sample 1 car 1 leaves at second 5 and car 5 arrives in the same second: car 5 takes the space at 5, although car 3 was waiting first. It prints 1 2 -1 8 5 instead of 1 2 5 6 8."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-waiting-left-zero.java"},
+      "expect": "WA",
+      "why": "Starts the answer array at 0 and writes -1 only for a car that gives up. Cars still waiting when the register ends keep the 0: sample 2 prints 4 -1 9 0 0 instead of 4 -1 9 -1 -1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-giveup-frees-space.py"},
+      "expect": "WA",
+      "why": "Reads every L line as a parked car driving out. A waiting car that gives up hands a space that does not exist to the front of the line, which is often that same car: sample 2 prints 4 7 9 -1 -1 instead of 4 -1 9 -1 -1."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "q", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 9\nA 1\nA 2\nA 2\nA 3\nL 1 5\nA 5\nL 3 6\nL 2 8\nL 4 9\n",
+          "expected": "1\n2\n5\n6\n8\n",
+          "explanation": "Cars 1 and 2 park at seconds 1 and 2. Cars 3 and 4 find the lot full and wait. At second 5 car 1 leaves and its space goes at once to car 3; car 5 arrives in the same second, but its line comes later, so it waits. Car 3 leaves at 6 and car 4 parks; car 2 leaves at 8 and car 5 parks. Car 4 leaves at 9 and nobody waits, so that space stays free."
+        },
+        {
+          "input": "1 7\nA 4\nA 4\nA 6\nL 2 7\nA 7\nL 1 9\nA 10\n",
+          "expected": "4\n-1\n9\n-1\n-1\n",
+          "explanation": "Car 1 takes the only space at second 4. Cars 2 and 3 wait. Car 2 gives up at 7: no space is freed. Car 4 arrives at 7 and waits behind car 3. Car 1 leaves at 9 and car 3 parks. Car 5 arrives at 10 and waits. The register ends with cars 4 and 5 still waiting, so they print -1, like car 2."
+        },
+        {
+          "input": "1 4\nA 3\nA 3\nL 1 3\nL 2 3\n",
+          "expected": "3\n3\n",
+          "explanation": "Everything happens in second 3. Car 1 parks, car 2 waits, car 1 leaves and car 2 gets the space in that same second, and then car 2 leaves. Both cars got a space at 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [{"input": "1 1\nA 1\n", "note": "1 car, 1 space"}, {"input": "1 2\nA 5\nL 1 5\n", "note": "a car parks and leaves in the same second"}]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {"input": "1 3\nA 1000000000\nA 1000000000\nL 1 1000000000\n", "note": "the largest second; a handover at 10^9"},
+        {"input": "60000 3\nA 1\nA 1\nA 2\n", "note": "the largest c: nobody ever waits"},
+        {"input": "1 2\nA 1\nA 1\n", "note": "c = 1, the second car waits to the end"}
+      ],
+      "gen": "gen",
+      "args": [[101, 60000, "big"], [102, 60000, "ties"], [103, 60000, "end"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "1 4\nA 2\nL 1 3\nA 3\nA 3\n", "note": "a leave empties the lot, then 2 arrivals in the same second"},
+        {"input": "1 5\nA 1\nA 1\nA 1\nL 2 2\nL 1 2\n", "note": "the front car gives up, so the space skips to car 3"},
+        {"input": "1 6\nA 1\nA 1\nA 1\nA 1\nL 3 2\nL 2 2\n", "note": "2 waiting cars give up; car 1 never leaves"},
+        {"input": "2 5\nA 1\nA 1\nA 1\nL 3 1\nA 1\n", "note": "a give-up must not free a space for the next arrival"},
+        {"input": "1 6\nA 1\nA 2\nA 3\nL 1 4\nL 2 4\nL 3 4\n", "note": "a chain of handovers in 1 second"},
+        {"input": "3 7\nA 1\nA 1\nA 1\nA 2\nL 2 3\nA 3\nL 4 4\n", "note": "a leave and an arrival in the same second with someone waiting"},
+        {"input": "2 5\nA 4\nL 1 4\nA 4\nA 4\nA 4\n", "note": "the lot fills again in the same second"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 0, "small"], [2, 0, "small"], [3, 0, "small"], [4, 0, "small"], [5, 0, "small"], [6, 0, "small"], [7, 0, "small"], [8, 0, "small"], [9, 0, "small"], [10, 0, "small"], [11, 0, "small"], [12, 0, "small"]]
+    },
+    {"group": "random_large", "hidden": true, "gen": "gen", "args": [[201, 60000, "random"], [202, 60000, "giveup"], [203, 55000, "random"], [204, 60000, "big"]]},
+    {"group": "anti", "hidden": true, "gen": "gen", "args": [[301, 60000, "ties"], [302, 60000, "end"], [303, 60000, "giveup"]]},
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {"input": "1 5\nA 7\nA 7\nA 7\nA 7\nA 7\n", "note": "only car 1 parks; 4 lines of -1"},
+        {"input": "4 4\nA 9\nA 9\nA 9\nA 9\n", "note": "every car parks at the same second"}
+      ]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "Write the rules as a numbered checklist: what happens on an A line when a space is free, when none is free, on an L line of a parked car, and on an L line of a waiting car. Each rule is a few lines of code.",
+    "Keep a state for every car (waiting, parked, gone), the number of free spaces, and the waiting line in order. A freed space goes to the front of the line at that same second, before the next register line is read.",
+    "Removing a car from the middle of the line is slow. Mark it gone instead, and skip gone cars when you look at the front. Start every answer at -1, so cars still waiting at the end are already right."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Follow the rules with a plain list for the waiting line and remove a car that gives up with a linear search. Correct, but each removal can cost up to q steps."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "A state for each car, a free-space counter and a waiting line with a head index. A car that gives up is only marked gone; gone cars are skipped when the front is needed. Every car enters and leaves the line once."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "parking-dry-run",
+      "kind": "dry-run",
+      "alt": "A lot with 1 space and 8 register lines. Car 1 parks at second 2, cars 2 and 3 wait. Car 2 gives up at 4 and is only marked. Car 1 leaves at 4: car 2 is skipped and car 3 parks at 4. Car 4 arrives at 4 and waits; it parks at 6 when car 3 leaves. Car 4 leaves at 7 and the space stays free. Printed 2, -1, 4, 6.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"stdin": "1 8\nA 2\nA 2\nA 3\nL 2 4\nL 1 4\nA 4\nL 3 6\nL 4 7\n"},
+        "watch": ["x", "y", "t", "free", "head", "line", "got", "state", "out"],
+        "steps": {
+          "park": {"caption": "Car {x} arrives at second {t} and a space is free, so it parks at once at second {t}.", "focus": {"layer": "got", "at": "x"}},
+          "wait": {"caption": "Car {x} arrives at second {t} but the lot is full: it joins the back of the waiting line.", "focus": {"layer": "line", "at": "len(line) - 1"}},
+          "giveup": {"caption": "Car {x} goes away at second {t} while it is still waiting. It is only marked gone; no space is freed.", "focus": {"layer": "got", "at": "x"}},
+          "handover": {"caption": "Car {x} leaves at second {t}. Gone cars at the front are skipped, and the space goes at once to car {y}.", "focus": {"layer": "got", "at": "y"}},
+          "free": {"caption": "Car {x} leaves at second {t} and nobody is waiting, so the space becomes free.", "focus": {"layer": "vars", "at": "free"}}
+        },
+        "end": {"caption": "Printed {join(out)}."},
+        "view": [
+          {"id": "line", "layer": "array", "label": "everyone who ever waited (the line starts at head)", "value": "line", "pointers": [{"name": "head", "at": "head", "tone": "pen"}]},
+          {"id": "got", "layer": "array", "label": "got: the second each car got a space (index = car)", "value": "got"},
+          {"id": "vars", "layer": "vars", "names": ["x", "t", "free", "head"]},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Parking lot with c spaces and a register of A t and L x t lines; print when each car got a space or -1. The tie rule, the state, and the 3 traps?",
+    "back": "Handle the lines strictly in order. A freed space goes at once, at that second, to the front of the waiting line; only if nobody waits does it become free. State: car states (waiting, parked, gone), free counter, line with a head index; a give-up is only marked and skipped later. Start answers at -1. Traps: serving the line only at the end of a second, leaving still-waiting cars at 0, treating a give-up as a freed space."
+  },
+  "related": ["ration-queue-rounds", "festival-schedule-clash"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Guard ka parking register",
+      "statement": "Pune me Tulsi Baug market ke peeche wali parking me `c` spaces hain. Guard Ganesh har event register me likhta hai, har event ki 1 line: `A t` ka matlab agli car second `t` par gate par aati hai, aur `L x t` ka matlab car `x` second `t` par chali jaati hai. Cars ko unki `A` lines ke kram me 1, 2, 3, ... number milte hain. Jo car tab aaye jab koi space khaali ho, wo turant park hoti hai; warna wo waiting line ke peeche lag jaati hai. Jab koi parked car jaati hai, uski space turant, usi second, waiting line ke sabse aage wali car ko milti hai; agar koi wait nahi kar raha, to space khaali ho jaati hai. Jo waiting car chali jaaye wo haar maan leti hai: wo line chhod deti hai aur kabhi park nahi hoti.\n\n**`q` register lines ko diye gaye kram me handle karo aur har car ke liye wo second print karo jab use space mili, ya `-1` agar kabhi nahi mili.**\n\nLines sakhti se register ke kram me handle hoti hain, tab bhi jab kai lines ka second same ho. To jab ek hi second me ek car jaaye aur nayi car aaye, to jo line pehle likhi hai wo pehle hoti hai. Jo car register khatam hone par bhi wait kar rahi hai, use kabhi space nahi mili.",
+      "input_format": "Pehli line me 2 integers `c` aur `q`: spaces ki ginti aur register lines ki ginti.\n\nAgli `q` lines me har ek ya to `A t` hai (nayi car second `t` par aati hai) ya `L x t` (car `x` second `t` par chali jaati hai).",
+      "output_format": "Har car ke liye 1 line print karo, cars ke numbers ke kram me: wo second jab us car ko space mili, ya `-1` agar kabhi nahi mili.",
+      "constraints": "- `1 ≤ c ≤ 6 · 10^4`\n- `1 ≤ q ≤ 6 · 10^4`\n- `1 ≤ t ≤ 10^9`, aur register me seconds kabhi neeche nahi jaate\n- `L x t` line us car ka naam leti hai jo aa chuki hai aur abhi gayi nahi, to har car zyaada se zyaada ek baar jaati hai\n- register me kam se kam 1 `A` line hai",
+      "statement_rules": {
+        "no_answer": "Jis car ko kabhi space nahi mili (usne haar maani, ya ant tak wait karti rahi) use -1 milta hai.",
+        "multiple_answers": "Rules har event tay kar dete hain, to har car ka theek 1 sahi number hai.",
+        "output_when_empty": "Output kabhi khaali nahi: register ki har A line ke liye 1 line."
+      },
+      "hints": [
+        "Rules ko numbered checklist me likho: A line par kya hota hai jab space khaali ho, jab koi khaali na ho, parked car ki L line par, aur waiting car ki L line par. Har rule code ki kuch lines hai.",
+        "Har car ki state rakho (waiting, parked, gone), khaali spaces ki ginti, aur kram me waiting line. Khaali hui space usi second line ke aage wali car ko jaati hai, agli register line padhne se pehle.",
+        "Line ke beech se car hatana dheema hai. Use sirf gone mark karo, aur aage dekhte waqt gone cars ko skip karo. Har jawab -1 se shuru karo, taaki ant me wait karti cars pehle se sahi hon."
+      ],
+      "approaches": [
+        {"name": "brute", "summary": "Waiting line ke liye seedhi list ke saath rules follow karo aur haar maanne wali car ko linear search se hatao. Sahi, par har removal q steps tak le sakta hai."},
+        {"name": "optimal", "summary": "Har car ki state, khaali spaces ka counter aur head index wali waiting line. Haar maanne wali car sirf gone mark hoti hai; aage wali car chahiye ho tab gone cars skip hoti hain. Har car line me ek baar aati aur ek baar nikalti hai."}
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {"explanation": "Cars 1 aur 2 seconds 1 aur 2 par park hoti hain. Cars 3 aur 4 parking bhari paati hain aur wait karti hain. Second 5 par car 1 jaati hai aur uski space turant car 3 ko milti hai; car 5 usi second aati hai, par uski line baad me hai, to wo wait karti hai. Car 3 second 6 par jaati hai aur car 4 park hoti hai; car 2 second 8 par jaati hai aur car 5 park hoti hai. Car 4 second 9 par jaati hai aur koi wait nahi kar raha, to wo space khaali rehti hai."},
+            {"explanation": "Car 1 second 4 par akeli space le leti hai. Cars 2 aur 3 wait karti hain. Car 2 second 7 par haar maanti hai: koi space khaali nahi hoti. Car 4 second 7 par aati hai aur car 3 ke peeche wait karti hai. Car 1 second 9 par jaati hai aur car 3 park hoti hai. Car 5 second 10 par aati hai aur wait karti hai. Register khatam hota hai aur cars 4 aur 5 abhi bhi wait kar rahi hain, to wo car 2 ki tarah -1 print karti hain."},
+            {"explanation": "Sab kuch second 3 me hota hai. Car 1 park hoti hai, car 2 wait karti hai, car 1 jaati hai aur car 2 ko usi second space milti hai, aur phir car 2 chali jaati hai. Dono cars ko space 3 par mili."}
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "parking-dry-run",
+          "alt": "1 space wali parking aur 8 register lines. Car 1 second 2 par park hoti hai, cars 2 aur 3 wait karti hain. Car 2 second 4 par haar maanti hai aur sirf mark hoti hai. Car 1 second 4 par jaati hai: car 2 skip hoti hai aur car 3 second 4 par park hoti hai. Car 4 second 4 par aati hai aur wait karti hai; car 3 ke jaane par wo 6 par park hoti hai. Car 4 second 7 par jaati hai aur space khaali rehti hai. Print hua 2, -1, 4, 6.",
+          "data": {
+            "steps": {
+              "park": {"caption": "Car {x} second {t} par aati hai aur ek space khaali hai, to wo turant second {t} par park hoti hai."},
+              "wait": {"caption": "Car {x} second {t} par aati hai par parking bhari hai: wo waiting line ke peeche lag jaati hai."},
+              "giveup": {"caption": "Car {x} second {t} par chali jaati hai jab wo abhi wait hi kar rahi hai. Use sirf gone mark kiya jaata hai; koi space khaali nahi hoti."},
+              "handover": {"caption": "Car {x} second {t} par jaati hai. Aage ki gone cars skip hoti hain, aur space turant car {y} ko milti hai."},
+              "free": {"caption": "Car {x} second {t} par jaati hai aur koi wait nahi kar raha, to space khaali ho jaati hai."}
+            },
+            "end": {"caption": "Print hua {join(out)}."},
+            "view": [
+              {"id": "line", "label": "jisne bhi kabhi wait kiya (line head se shuru hoti hai)"},
+              {"id": "got", "label": "got: har car ko space kis second mili (index = car)"}
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "c spaces wali parking aur A t aur L x t lines ka register; har car ko space kab mili ya -1 print karo. Tie rule, state, aur 3 jaal?",
+        "back": "Lines sakhti se kram me handle karo. Khaali hui space turant, usi second, waiting line ke aage wali car ko jaati hai; sirf tab khaali hoti hai jab koi wait nahi kar raha. State: cars ki states (waiting, parked, gone), free counter, head index wali line; haar maanna sirf mark hota hai aur baad me skip. Jawab -1 se shuru karo. Jaal: line ko sirf second ke ant me serve karna, ant tak wait karti cars ko 0 chhodna, haar maanne ko khaali space samajhna."
+      }
+    }
+  }
+}

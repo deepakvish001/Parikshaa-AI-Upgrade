@@ -1,0 +1,275 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "subarray-or-subsequence",
+  "version": 1,
+  "title": "Songs the guest remembers",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["arrays", "two-pointers", "implementation"],
+    "patterns": ["greedy-subsequence-match", "brute-window-match"],
+    "extra": ["subarray-vs-subsequence", "otherwise-order", "sum-of-n", "statement-reading", "greedy-proof", "stress-test"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Jaipur wedding band story, statement, tests, solutions and editorial; the greedy subsequence check is common knowledge, the words, examples and proof are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Think, read and your first contest", "position": 202}],
+  "statement": "A brass band in Jaipur played `n` songs at a wedding procession, one after another. Every song has a code, and the band's log lists the codes in the order they were played: `a_1, a_2, ..., a_n`. A guest wrote down `m` codes that she remembers hearing, in the order she heard them: `b_1, b_2, ..., b_m`. The band leader asks `t` such questions, each with its own log and its own list.\n\n**For each question, print `SUBARRAY` if `b` is a subarray of `a`; otherwise print `SUBSEQUENCE` if `b` is a subsequence of `a`; otherwise print `NEITHER`.**\n\n`b` is a subarray of `a` if it appears in `a` as 1 block of neighbouring elements: `b_1 = a_i, b_2 = a_(i+1), ..., b_m = a_(i+m-1)` for some `i`. `b` is a subsequence of `a` if you can cross out some elements of `a` (possibly none) so that the elements that are left, in their original order, are exactly `b`. Every subarray is also a subsequence; in that case the answer is `SUBARRAY`.",
+  "input_format": "The first line contains 1 integer `t`, the number of test cases. Then `t` test cases follow.\n\nThe first line of each test case contains 2 integers `n` and `m`, the lengths of `a` and `b`.\n\nThe second line contains `n` integers `a_1, a_2, ..., a_n`.\n\nThe third line contains `m` integers `b_1, b_2, ..., b_m`.",
+  "output_format": "For each test case, print 1 word on its own line: `SUBARRAY`, `SUBSEQUENCE` or `NEITHER`, in capital letters exactly as written here.",
+  "constraints": "- `1 ≤ t ≤ 1000`\n- `1 ≤ m ≤ n ≤ 5000`\n- `1 ≤ a_i, b_i ≤ 10^9`\n- the sum of `n` over all test cases does not exceed `5000`",
+  "constraints_structured": [
+    {"name": "t", "type": "int", "min": 1, "max": 1000},
+    {"name": "n", "type": "int", "min": 1, "max": 5000},
+    {"name": "m", "type": "int", "min": 1, "max": 5000, "note": "m ≤ n"},
+    {"name": "a_i, b_i", "type": "int", "min": 1, "max": 1000000000},
+    {"name": "sum of n", "type": "int", "min": 1, "max": 5000, "note": "over all test cases"}
+  ],
+  "statement_rules": {
+    "no_answer": "Every test case has an answer: 1 of the 3 words.",
+    "multiple_answers": "When b is a subarray it is also a subsequence; the statement's order decides, and the answer is SUBARRAY. So each test case has exactly 1 correct word.",
+    "output_when_empty": "The output is never empty: exactly t lines, 1 word on each."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-subsequence-as-subarray.cpp"},
+      "expect": "WA",
+      "why": "Reads \"subsequence\" as a block of neighbours: after finding b_1 it wants the rest right after it, so it can never print SUBSEQUENCE. For a = 5 8 2 9 2 7 and b = 5 9 7 (sample 1) it prints NEITHER."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-ignores-order.py"},
+      "expect": "WA",
+      "why": "Checks only that every code of b is in a often enough, not the order. For b = 9 8 2 (sample 1) all 3 codes are in a, so it prints SUBSEQUENCE, but 8 comes before 9 in a: NEITHER."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-subsequence-first.java"},
+      "expect": "WA",
+      "why": "Asks \"subsequence?\" before \"subarray?\". Every block is also a subsequence, so every SUBARRAY case prints SUBSEQUENCE, like b = 8 2 9 in sample 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-first-match-only.cpp"},
+      "expect": "WA",
+      "why": "Tries the block only at the first position where b_1 appears. For a = 3 1 3 3 4 and b = 3 4 (sample 2) that start fails and it prints SUBSEQUENCE; the block at position 4 is never tried."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "total", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n6 3\n5 8 2 9 2 7\n8 2 9\n6 3\n5 8 2 9 2 7\n5 9 7\n6 3\n5 8 2 9 2 7\n9 8 2\n",
+          "expected": "SUBARRAY\nSUBSEQUENCE\nNEITHER\n",
+          "explanation": "8 2 9 is the block at positions 2 to 4. 5 9 7 is at positions 1, 4 and 6: in order, with gaps. 9 8 2 has codes that are all in a, but the only 8 comes before the only 9."
+        },
+        {
+          "input": "3\n5 2\n3 1 3 3 4\n3 4\n3 3\n1 2 3\n1 2 3\n3 1\n7 7 7\n8\n",
+          "expected": "SUBARRAY\nSUBARRAY\nNEITHER\n",
+          "explanation": "In test 1 the first 3 is followed by 1, but the block 3 4 starts at position 4. In test 2 b is all of a. In test 3 the code 8 is not in a at all."
+        },
+        {
+          "input": "2\n5 3\n1 2 1 2 1\n1 1 1\n4 2\n4 4 4 4\n4 4\n",
+          "expected": "SUBSEQUENCE\nSUBARRAY\n",
+          "explanation": "1 1 1 uses positions 1, 3 and 5; no 2 ones stand next to each other, so it is not a block. 4 4 is a block in many places."
+        }
+      ]
+    },
+    {"group": "minimal", "hidden": true, "tests": [{"input": "1\n1 1\n1\n1\n", "note": "n = m = 1, equal"}, {"input": "1\n2 1\n1 2\n3\n", "note": "the code is missing"}]},
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [{"input": "1\n1 1\n1000000000\n1000000000\n", "note": "the largest code"}],
+      "gen": "gen",
+      "args": [[101, 5000, "flat"], [102, 5000, "many"], [103, 5000, "whole"], [104, 5000, "drop1"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n1 1\n5\n6\n", "note": "1 code, different"},
+        {"input": "1\n4 4\n1 2 3 4\n1 2 4 3\n", "note": "the same codes in another order"},
+        {"input": "1\n6 3\n1 2 1 2 1 3\n1 2 3\n", "note": "a subsequence, never a block"},
+        {"input": "1\n7 3\n2 5 2 5 2 5 9\n2 5 9\n", "note": "the block starts at the 3rd copy of b_1"},
+        {"input": "1\n5 2\n1 1 1 1 1\n1 1\n", "note": "all equal"},
+        {"input": "1\n6 3\n9 1 9 1 9 1\n1 1 1\n", "note": "every other code"},
+        {"input": "1\n5 3\n1 2 3 4 5\n5 4 3\n", "note": "reversed"},
+        {"input": "1\n4 2\n1000000000 1 1 1000000000\n1000000000 1000000000\n", "note": "large codes with a gap"},
+        {"input": "2\n3 2\n1 2 3\n2 3\n3 2\n1 2 3\n3 2\n", "note": "a block, then the same codes reversed"},
+        {"input": "1\n8 4\n1 2 3 1 2 3 4 4\n1 2 3 4\n", "note": "the first try fails at the last code"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 0, "small"],
+        [2, 0, "small"],
+        [3, 0, "small"],
+        [4, 0, "small"],
+        [5, 0, "small"],
+        [6, 0, "small"],
+        [7, 0, "small"],
+        [8, 0, "small"],
+        [9, 0, "small"],
+        [10, 0, "small"],
+        [11, 0, "small"],
+        [12, 0, "small"]
+      ]
+    },
+    {"group": "random_large", "hidden": true, "gen": "gen", "args": [[201, 5000, "big"], [202, 5000, "seq"], [203, 5000, "shuffled"], [204, 4999, "big"]]},
+    {"group": "anti", "hidden": true, "gen": "gen", "args": [[301, 5000, "trap"], [302, 5000, "shuffled"], [303, 5000, "seq"], [304, 5000, "sub"]]},
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {"input": "3\n2 2\n1 2\n2 1\n3 1\n1 1 1\n2\n2 2\n5 6\n6 5\n", "note": "every answer is NEITHER"},
+        {"input": "2\n3 2\n1 2 3\n1 3\n4 2\n4 3 2 1\n4 1\n", "note": "every answer is SUBSEQUENCE"}
+      ]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "Write both definitions in your own words. Which one allows gaps? Which one allows a changed order? (Only 1 of these 2 things is allowed at all.)",
+    "Every subarray is also a subsequence, so the order of your checks matters: test for a block first. The sum of n is at most 5000, so trying every start of a block is cheap.",
+    "For the subsequence, walk through a once with a pointer j into b: when a's code equals b_j, take it and move j. Taking each code at its earliest place never hurts, so b is a subsequence exactly when j reaches m."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(C(n, m) · m)",
+      "space": "O(n)",
+      "summary": "Straight from the definitions: try every start for a block, then every choice of m increasing positions for a subsequence. Exponential, tiny tests only."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n - m + 1) · m + n)",
+      "space": "O(n + m)",
+      "summary": "Try every start for a block (at most 6.25 · 10^6 comparisons for the whole input). If none matches, 1 greedy walk over a with a pointer into b decides the subsequence. Print in the statement's order."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "subseq-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1: 3 questions about a = 5 8 2 9 2 7. For b = 8 2 9 the block check matches at positions 2 to 4: SUBARRAY. For b = 5 9 7 no block matches; the walk takes 5, 9 and 7: SUBSEQUENCE. For b = 9 8 2 the walk takes 9 and never sees an 8 after it: NEITHER.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["tc", "n", "m", "a", "b", "i", "x", "j", "ans", "out"],
+        "steps": {
+          "found": {"caption": "Test {tc + 1}: a from position {i + 1} to {i + m} equals b, so b is a block: SUBARRAY.", "focus": {"layer": "a", "at": "i"}},
+          "take": {"caption": "Test {tc + 1}: {x} is the next code b needs, so take it. {j} of {m} codes found in order.", "focus": {"layer": "b", "at": "j - 1"}},
+          "verdict": {"caption": "Test {tc + 1}: the answer is {ans}.", "focus": {"layer": "printed", "at": "len(out) - 1"}}
+        },
+        "end": {"caption": "Printed {join(out)}."},
+        "view": [
+          {"id": "a", "layer": "array", "label": "a (the band's log)", "value": "a", "pointers": [{"name": "i", "at": "i", "tone": "pen", "steps": ["found"]}]},
+          {"id": "b", "layer": "array", "label": "b (the guest's list)", "value": "b", "pointers": [{"name": "taken", "at": "j - 1", "tone": "tick", "steps": ["take"]}]},
+          {"id": "vars", "layer": "vars", "names": ["tc", "x", "j", "ans"]},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Is b a subarray of a, else a subsequence, else neither? The 2 definitions, the check order, and the subsequence method with its proof?",
+    "back": "Subarray: 1 block of neighbours. Subsequence: cross out anything, keep the order. Every subarray is a subsequence, so check the block first (every start; the sum of n ≤ 5000 allows it). Subsequence: greedy walk with a pointer into b; taking each code at its earliest place is never later than any other choice. Traps: everyday meaning of the word, ignoring order, wrong check order, trying only the first b_1."
+  },
+  "related": ["is-it-a-permutation", "smallest-after-one-swap"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mehmaan ko yaad gaane",
+      "statement": "*Ye statement jaan-boojh kar English me rakha gaya hai: contest jaisa English statement padhne ki practice ke liye.*\n\nA brass band in Jaipur played `n` songs at a wedding procession, one after another. Every song has a code, and the band's log lists the codes in the order they were played: `a_1, a_2, ..., a_n`. A guest wrote down `m` codes that she remembers hearing, in the order she heard them: `b_1, b_2, ..., b_m`. The band leader asks `t` such questions, each with its own log and its own list.\n\n**For each question, print `SUBARRAY` if `b` is a subarray of `a`; otherwise print `SUBSEQUENCE` if `b` is a subsequence of `a`; otherwise print `NEITHER`.**\n\n`b` is a subarray of `a` if it appears in `a` as 1 block of neighbouring elements: `b_1 = a_i, b_2 = a_(i+1), ..., b_m = a_(i+m-1)` for some `i`. `b` is a subsequence of `a` if you can cross out some elements of `a` (possibly none) so that the elements that are left, in their original order, are exactly `b`. Every subarray is also a subsequence; in that case the answer is `SUBARRAY`.",
+      "input_format": "The first line contains 1 integer `t`, the number of test cases. Then `t` test cases follow.\n\nThe first line of each test case contains 2 integers `n` and `m`, the lengths of `a` and `b`.\n\nThe second line contains `n` integers `a_1, a_2, ..., a_n`.\n\nThe third line contains `m` integers `b_1, b_2, ..., b_m`.",
+      "output_format": "For each test case, print 1 word on its own line: `SUBARRAY`, `SUBSEQUENCE` or `NEITHER`, in capital letters exactly as written here.",
+      "constraints": "- `1 ≤ t ≤ 1000`\n- `1 ≤ m ≤ n ≤ 5000`\n- `1 ≤ a_i, b_i ≤ 10^9`\n- the sum of `n` over all test cases does not exceed `5000`",
+      "statement_rules": {
+        "no_answer": "Har test case ka jawab hai: 3 me se 1 word.",
+        "multiple_answers": "Jab b subarray hai to wo subsequence bhi hai; statement ka order tay karta hai, aur jawab SUBARRAY hai. To har test case ka theek 1 sahi word hai.",
+        "output_when_empty": "Output kabhi khaali nahi: theek t lines, har ek par 1 word."
+      },
+      "hints": [
+        "Dono definitions apne shabdon me likho. Kaunsi gaps allow karti hai? Kaunsi badla hua order allow karti hai? (In 2 cheezon me se sirf 1 allowed hai.)",
+        "Har subarray ek subsequence bhi hai, isliye checks ka order maayne rakhta hai: pehle block test karo. n ka sum zyaada se zyaada 5000 hai, to block ka har start try karna sasta hai.",
+        "Subsequence ke liye a me ek baar chalo, b me pointer j ke saath: jab a ka code b_j ke barabar ho, use lo aur j badhao. Har code ko uski sabse pehli jagah par lena kabhi nuksaan nahi karta, to b subsequence theek tab hai jab j m tak pahunche."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Seedhe definitions se: block ke liye har start, phir subsequence ke liye m badhti positions ka har choice try karo. Exponential, sirf tiny tests."
+        },
+        {
+          "name": "optimal",
+          "summary": "Block ke liye har start try karo (poore input ke liye zyaada se zyaada 6.25 · 10^6 comparisons). Agar koi match na kare, to b me pointer ke saath a par 1 greedy walk subsequence tay karti hai. Statement ke order me print karo."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "8 2 9 positions 2 se 4 wala block hai. 5 9 7 positions 1, 4 aur 6 par hai: order me, gaps ke saath. 9 8 2 ke saare codes a me hain, par akela 8 akele 9 se pehle aata hai."
+            },
+            {"explanation": "Test 1 me pehle 3 ke baad 1 aata hai, par block 3 4 position 4 se shuru hota hai. Test 2 me b poora a hai. Test 3 me code 8 a me hai hi nahi."},
+            {"explanation": "1 1 1 positions 1, 3 aur 5 use karta hai; koi 2 ones saath-saath nahi, to ye block nahi. 4 4 kai jagah block hai."}
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "subseq-dry-run",
+          "alt": "Sample 1: a = 5 8 2 9 2 7 ke baare me 3 sawaal. b = 8 2 9 ke liye block check positions 2 se 4 par match karta hai: SUBARRAY. b = 5 9 7 ke liye koi block match nahi karta; walk 5, 9 aur 7 leti hai: SUBSEQUENCE. b = 9 8 2 ke liye walk 9 leti hai aur uske baad kabhi 8 nahi dekhti: NEITHER.",
+          "data": {
+            "steps": {
+              "found": {"caption": "Test {tc + 1}: a position {i + 1} se {i + m} tak b ke barabar hai, to b ek block hai: SUBARRAY."},
+              "take": {"caption": "Test {tc + 1}: {x} wahi agla code hai jo b ko chahiye, to use lo. {m} me se {j} codes order me mile."},
+              "verdict": {"caption": "Test {tc + 1}: jawab {ans} hai."}
+            },
+            "end": {"caption": "Print hua {join(out)}."},
+            "view": [{"id": "a", "label": "a (band ka log)"}, {"id": "b", "label": "b (mehmaan ki list)"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kya b a ka subarray hai, warna subsequence, warna dono nahi? 2 definitions, check ka order, aur subsequence ka tareeka uske proof ke saath?",
+        "back": "Subarray: padosiyon ka 1 block. Subsequence: kuch bhi kaato, order rakho. Har subarray ek subsequence hai, to pehle block check karo (har start; n ka sum ≤ 5000 ise allow karta hai). Subsequence: b me pointer ke saath greedy walk; har code ko uski sabse pehli jagah par lena kisi bhi doosre choice se kabhi baad me nahi. Jaal: shabd ka roz wala matlab, order ignore karna, galat check order, sirf pehla b_1 try karna."
+      }
+    }
+  }
+}

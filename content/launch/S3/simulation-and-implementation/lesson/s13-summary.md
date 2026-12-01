@@ -1,0 +1,6 @@
+- **A and B are often implementation:** the idea is given; the risk is in the details.
+- **Statement → checklist:** 1 numbered line per rule, coded from top to bottom.
+- **State:** everything the next step needs; 1 meaning per variable; 0-based or 1-based decided once; a second grid for updates at the same moment.
+- **Clean code:** helpers such as `canStand` and `nextState`; C++ lambdas with `[&]`, Java `static` methods; clear names.
+- **Corners:** first and last, empty, size 1, ties, wrap-around with `(i - 1 + n) % n`, 64-bit totals.
+- **Long runs:** a formula, or a cycle: `firstSeen[state]`, stop at the first repeat, read step `start + (k - start) % len`.

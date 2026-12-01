@@ -1,0 +1,7 @@
+- **"Asking questions makes me look weak."** Clarifying is scored under problem solving.
+- **"I should jump straight to the best solution."** State the brute force and its cost first; it is your fallback.
+- **"My English must be perfect."** Short, clear sentences score well.
+- **"A hint means I have failed."** Using a hint well is part of communication.
+- **"The sample passed, so testing is done."** Test every edge case from your clarify list.
+- **"In an OA, an unsolved question is worth nothing."** A brute force often earns the small tests.
+- **"I will fill the self-review later."** Memory flatters you. Fill it at once.
