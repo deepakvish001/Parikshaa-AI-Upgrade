@@ -1,0 +1,637 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "bahi-khata-long-sum",
+  "version": 1,
+  "title": "Long sums in the bahi-khata",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "linked-list"
+    ],
+    "patterns": [
+      "reversal",
+      "three-pointers",
+      "dummy-node"
+    ],
+    "extra": [
+      "add-with-carry",
+      "most-significant-first",
+      "reverse-add-reverse"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own wholesale-shop ledger story, statement, tests, solutions and editorial; adding two numbers stored as linked lists of digits is a standard linked-list exercise, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Linked lists",
+      "position": 309
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of pairs of totals.\n\nEach pair takes six lines, three for each total. The first of the three has two integers `len` and `h`: the number of slips and the first slip. The second has `len` digits `d[1] … d[len]`: the digit on each slip. The third has `len` integers `next[1] … next[len]`: the slip after slip `i`, or `0` if slip `i` is the last. The slips of each total are numbered from `1`.",
+  "output_format": "Print `t` lines. Line `q` has the sum of the `q`-th pair, written as digits with no spaces and no leading zeros (the sum `0` is printed as `0`).",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ len ≤ 10^5` for each total, and the sum of all `len` in the input is at most `10^5`\n- `0 ≤ d[i] ≤ 9`; the first slip of a total is not `0` unless the total is just `0` (`len = 1`)\n- `1 ≤ h ≤ len`, `0 ≤ next[i] ≤ len`; following `next` from `h` visits every slip `1 … len` exactly once and ends at `0`.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "len",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "sum of all len in the input ≤ 10^5"
+    },
+    {
+      "name": "d[i]",
+      "type": "int",
+      "min": 0,
+      "max": 9,
+      "note": "no leading zero unless the total is 0"
+    },
+    {
+      "name": "next[i]",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "one chain from h through all len slips"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A total is never empty (len ≥ 1). If both totals are 0, print 0.",
+    "ties": "The sum can have one digit more than the longer total, when a carry comes out of the front digit (999 + 1 = 1000)."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-carry-lost.py"
+      },
+      "expect": "WA",
+      "why": "Stops the adding loop when both totals run out, so a carry out of the front digit is dropped: 999 + 1 prints 000."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-add-from-front.java"
+      },
+      "expect": "WA",
+      "why": "Adds the chains from their first slips without reversing them, so the most significant digits are lined up, totals of different lengths add wrongly and the carry moves the wrong way."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-walk-from-front.cpp"
+      },
+      "expect": "TLE",
+      "why": "Correct but slow: never reverses, and for every place walks from the first slip again to reach that place's digit, about (n^2 + m^2) / 2 steps, billions for 5·10^4 digits."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-sum-not-reversed.js"
+      },
+      "expect": "WA",
+      "why": "Builds the sum units digit first and forgets the final reverse, so every sum of two or more digits is printed backwards."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "lmin",
+        "lmax",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 2\n7 9 8\n0 3 1\n2 2\n5 4\n0 1\n1 1\n5\n0\n1 1\n5\n0\n",
+          "expected": "1032\n10\n",
+          "explanation": "The first total starts at slip 2 (digit 9), then slip 3 (digit 8), then slip 1 (digit 7): it is 987. The second is slip 2 (digit 4), then slip 1 (digit 5): 45. 987 + 45 = 1032. The second pair is 5 + 5 = 10."
+        },
+        {
+          "input": "3\n4 4\n0 2 0 1\n3 1 0 2\n2 2\n4 3\n0 1\n1 1\n0\n0\n1 1\n0\n0\n3 2\n9 9 9\n0 3 1\n1 1\n1\n0\n",
+          "expected": "1234\n0\n1000\n",
+          "explanation": "The first pair is 1200 + 34 = 1234 (the zeros inside 1200 are real digits). Then 0 + 0 = 0, printed as one 0. Last, 999 + 1 = 1000: the carry runs through every digit and makes a new front digit."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1\n0\n1 1\n1\n0\n",
+          "note": "1 + 1"
+        },
+        {
+          "input": "1\n1 1\n0\n0\n1 1\n7\n0\n",
+          "note": "0 + 7"
+        },
+        {
+          "input": "1\n1 1\n9\n0\n1 1\n9\n0\n",
+          "note": "9 + 9: a carry from one-digit totals"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          1,
+          50000,
+          50000,
+          "equal"
+        ],
+        [
+          102,
+          1,
+          99990,
+          99990,
+          "nines"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1\n0\n5 5\n9 9 9 9 9\n4 3 0 2 1\n",
+          "note": "1 + 99999: the second total is longer and the carry runs to its front"
+        },
+        {
+          "input": "1\n4 4\n0 0 0 5\n3 1 0 2\n4 2\n0 5 0 0\n0 3 4 1\n",
+          "note": "5000 + 5000 = 10000"
+        },
+        {
+          "input": "1\n2 1\n1 0\n2 0\n2 2\n0 9\n0 1\n",
+          "note": "10 + 90 = 100"
+        },
+        {
+          "input": "1\n3 3\n2 3 1\n2 0 1\n1 1\n0\n0\n",
+          "note": "123 + 0"
+        },
+        {
+          "input": "1\n3 3\n0 9 9\n2 0 1\n2 1\n9 1\n2 0\n",
+          "note": "909 + 91 = 1000"
+        },
+        {
+          "input": "4\n1 1\n8\n0\n1 1\n2\n0\n2 1\n4 6\n2 0\n2 2\n4 5\n0 1\n1 1\n7\n0\n1 1\n0\n0\n2 1\n3 1\n2 0\n4 2\n9 1 9 6\n0 3 4 1\n",
+          "note": "8 + 2, 46 + 54, 7 + 0, 31 + 1969"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          1,
+          4
+        ],
+        [
+          2,
+          5,
+          1,
+          8,
+          "equal"
+        ],
+        [
+          3,
+          5,
+          1,
+          7,
+          "nines"
+        ],
+        [
+          4,
+          6,
+          2,
+          9,
+          "short"
+        ],
+        [
+          5,
+          5,
+          1,
+          6,
+          "zero"
+        ],
+        [
+          6,
+          8,
+          1,
+          10,
+          "mix"
+        ],
+        [
+          7,
+          12,
+          1,
+          3,
+          "mix"
+        ],
+        [
+          8,
+          3,
+          15,
+          30
+        ],
+        [
+          9,
+          6,
+          3,
+          12,
+          "straight"
+        ],
+        [
+          10,
+          20,
+          1,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          1,
+          40000,
+          50000
+        ],
+        [
+          202,
+          500,
+          40,
+          90,
+          "mix"
+        ],
+        [
+          203,
+          10,
+          4000,
+          5000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          1,
+          50000,
+          50000
+        ],
+        [
+          302,
+          1,
+          99990,
+          99990,
+          "short"
+        ],
+        [
+          303,
+          10000,
+          1,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          1,
+          99990,
+          99990,
+          "nines"
+        ],
+        [
+          402,
+          5000,
+          1,
+          1,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "On paper you add 987 + 45 from the right: 7 + 5, then 8 + 4 + carry, and so on. Where is the units digit in these chains, and how long does it take to reach it?",
+    "Reverse both chains with three pointers. Now the units digits come first, and you can add place by place with a carry, walking both chains at once. Keep going while either chain has a slip left or the carry is not 0.",
+    "Append each digit of the sum to a new chain behind a dummy slip (digit = s % 10, carry = s // 10). That chain is units first, so reverse it once more and return its head."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 + m^2)",
+      "space": "O(1) extra",
+      "summary": "For each place from the units up, walk from the first slip of each total to the digit at that place, add it with the carry, and put the new digit in front of the sum. Correct, but every walk starts from the front."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(1) extra besides the sum",
+      "summary": "Reverse both chains so the units digits come first, add place by place with a carry into a new chain behind a dummy, keep going while a carry is left, then reverse the new chain so the most significant digit is first."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "ledger-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. 987 and 45 are reversed to 7 8 9 and 5 4. Adding place by place gives the digits 2, 3, 0 and a carry digit 1 on new slips, units first; reversing them gives 1032. Then 5 + 5 gives the slips 0 and 1, reversed to 10.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "b",
+          "s",
+          "carry",
+          "node"
+        ],
+        "steps": {
+          "digit": {
+            "caption": "Place sum {s}: digit {val[node]} goes on new slip {node} at the end of the sum, and carry {carry} moves to the next place.",
+            "focus": {
+              "layer": "vars",
+              "at": "'carry'"
+            }
+          },
+          "done": {
+            "caption": "The sum was built units first. Reversed, it starts at slip {head_sum} with the digit {val[head_sum]}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'node'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "a",
+              "b",
+              "s",
+              "carry",
+              "node"
+            ]
+          },
+          {
+            "id": "val",
+            "layer": "array",
+            "label": "val (digit on each slip; first total, second total, then the sum)",
+            "value": "val"
+          },
+          {
+            "id": "nxt",
+            "layer": "array",
+            "label": "nxt (next slip, 0 = none)",
+            "value": "nxt"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Add two numbers stored as linked lists with the most significant digit first: the three steps, the loop condition, and the traps?",
+    "back": "1) Reverse both lists (units first). 2) dummy, tail = dummy, carry = 0; while a or b or carry: s = carry + a.val + b.val (0 for a missing list); new node s % 10 after tail; carry = s / 10; move a, b. 3) Reverse dummy.next and return it. O(n + m), no big integers. Traps: stopping when both lists end (carry lost); adding from the heads without reversing; forgetting the last reverse."
+  },
+  "related": [
+    "returns-shelf-k-flips",
+    "relay-front-back-order",
+    "dhobi-slips-merge-sort"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bahi-khata ke lambe jod",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: totals ke jodon ki ginti.\n\nHar joda chhe lines leta hai, har total ke liye teen. Teen me se pehli me do integers `len` aur `h`: parchiyon ki ginti aur pehli parchi. Doosri me `len` digits `d[1] … d[len]`: har parchi par likha digit. Teesri me `len` integers `next[1] … next[len]`: parchi `i` ke baad wali parchi, ya `0` agar parchi `i` aakhri hai. Har total ki parchiyan `1` se numbered hain.",
+      "output_format": "`t` lines print karo. Line `q` me `q`-ve jode ka jod, bina space aur bina aage ke zero ke digits me likha hua (jod `0` ho to `0` print karo).",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- har total ke liye `1 ≤ len ≤ 10^5`, aur input ke saare `len` ka jod zyada se zyada `10^5`\n- `0 ≤ d[i] ≤ 9`; total ki pehli parchi `0` nahi hoti jab tak total sirf `0` na ho (`len = 1`)\n- `1 ≤ h ≤ len`, `0 ≤ next[i] ≤ len`; `h` se `next` follow karne par har parchi `1 … len` theek ek baar aati hai aur chain `0` par khatam hoti hai.",
+      "statement_rules": {
+        "output_when_empty": "Total kabhi khaali nahi hota (len ≥ 1). Agar dono totals 0 hain, to 0 print karo.",
+        "ties": "Jod me lambe total se ek digit zyada ho sakta hai, jab aage wale digit se carry nikalta hai (999 + 1 = 1000)."
+      },
+      "hints": [
+        "Kagaz par tum 987 + 45 daayein se jodte ho: 7 + 5, phir 8 + 4 + carry, aur aise hi. In chains me units digit kahan hai, aur us tak pahunchne me kitna samay lagta hai?",
+        "Teen pointers se dono chains ulti karo. Ab units digits pehle aate hain, aur tum dono chains par saath chalte hue carry ke saath jagah jagah jod sakte ho. Tab tak chalte raho jab tak kisi chain me parchi bachi ho ya carry 0 na ho.",
+        "Jod ka har digit ek dummy parchi ke peeche nayi chain me jodo (digit = s % 10, carry = s // 10). Wo chain units pehle hai, to use ek baar aur ulta karo aur uska head lautao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Units se upar har jagah ke liye, har total ki pehli parchi se us jagah ke digit tak chalo, carry ke saath jodo, aur naya digit jod ke aage rakho. Sahi, par har walk aage se shuru hoti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono chains ulti karo taaki units digits pehle aayein, carry ke saath jagah jagah jod kar dummy ke peeche nayi chain banao, carry bacha ho to chalte raho, phir nayi chain ulti karo taaki sabse bada digit pehle ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla total parchi 2 (digit 9) se shuru hota hai, phir parchi 3 (digit 8), phir parchi 1 (digit 7): ye 987 hai. Doosra parchi 2 (digit 4), phir parchi 1 (digit 5) hai: 45. 987 + 45 = 1032. Doosra joda 5 + 5 = 10 hai."
+            },
+            {
+              "explanation": "Pehla joda 1200 + 34 = 1234 hai (1200 ke andar ke zero asli digits hain). Phir 0 + 0 = 0, ek 0 ki tarah print. Aakhir me 999 + 1 = 1000: carry har digit se guzarta hai aur ek naya aage ka digit banata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "ledger-dry-run",
+          "alt": "Pehla sample. 987 aur 45 ulte hokar 7 8 9 aur 5 4 bante hain. Jagah jagah jodne se nayi parchiyon par digits 2, 3, 0 aur carry ka digit 1 aate hain, units pehle; unhe ulta karne par 1032 milta hai. Phir 5 + 5 parchiyan 0 aur 1 deta hai, ulta karke 10.",
+          "data": {
+            "steps": {
+              "digit": {
+                "caption": "Jagah ka jod {s}: digit {val[node]} jod ke ant me nayi parchi {node} par jaata hai, aur carry {carry} agli jagah jaata hai."
+              },
+              "done": {
+                "caption": "Jod units pehle bana tha. Ulta karne par wo parchi {head_sum} se shuru hota hai jis par digit {val[head_sum]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Do numbers jo sabse bade digit pehle wali linked lists me hain, unhe jodo: teen steps, loop ki shart, aur jaal?",
+        "back": "1) Dono lists ulti karo (units pehle). 2) dummy, tail = dummy, carry = 0; jab tak a ya b ya carry: s = carry + a.val + b.val (khatam list ke liye 0); tail ke baad naya node s % 10; carry = s / 10; a, b aage. 3) dummy.next ulta karo aur lautao. O(n + m), koi big integer nahi. Jaal: dono lists khatam hone par rukna (carry kho jaata hai); bina ulta kiye heads se jodna; aakhri ulta bhoolna."
+      }
+    }
+  }
+}

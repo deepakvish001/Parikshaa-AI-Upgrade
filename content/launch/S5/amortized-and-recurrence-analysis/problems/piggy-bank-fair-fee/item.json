@@ -1,0 +1,621 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "piggy-bank-fair-fee",
+  "version": 1,
+  "title": "A fair fee for the token machine",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "complexity",
+      "arrays",
+      "math"
+    ],
+    "patterns": [
+      "potential-method",
+      "amortized-analysis",
+      "dynamic-array",
+      "operation-counting"
+    ],
+    "extra": [
+      "bank-account",
+      "exact-fraction",
+      "gcd",
+      "overflow-safe-multiply",
+      "bigint-in-js",
+      "multiple-test-cases"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own mess token-machine story, statement, tests, solutions and editorial; the accounting (bank) view of a growing array is a standard idea, the question of the smallest fee and its words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 510
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of days.\n\nEach of the next `t` lines has three integers `n c f`: the pushes of the day, the starting capacity, and the growth factor.",
+  "output_format": "Print `t` lines. Line `q` is the smallest fee for day `q` as a reduced fraction `p/q`.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^18`\n- `1 ≤ c ≤ 10^18`\n- `2 ≤ f ≤ 10`\n- The copies of one day stay below `2 · 10^18`, so they fit in a signed 64-bit integer, but `capacity · f` may not: check before multiplying.\n- Doing the `n` pushes one by one is far too slow.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000000000000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000000000000
+    },
+    {
+      "name": "f",
+      "type": "int",
+      "min": 2,
+      "max": 10,
+      "note": "capacity times f can pass 2^63; check before multiplying"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the array never grows (n ≤ c), every push costs exactly 1, so the answer is 1/1.",
+    "multiple_answers": "The fraction must be in lowest terms (p and q have no common factor), so 24/9 is wrong and 8/3 is right."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-average.py"
+      },
+      "expect": "WA",
+      "why": "Uses the average over the whole day, total / n; but the bank must cover every moment, and just after a growth the running average is higher (16 1 2 gives 31/16 instead of 8/3)."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-not-reduced.cpp"
+      },
+      "expect": "WA",
+      "why": "Finds the right value S(i) / i but prints it without dividing by the gcd, so 16 1 2 prints 24/9 instead of 8/3."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/slow-every-push.java"
+      },
+      "expect": "TLE",
+      "why": "Does every push and keeps the largest running average: correct, but n can be 10^18 pushes."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-number-sizes.js"
+      },
+      "expect": "WA",
+      "why": "Uses plain Numbers; n, c and the copies pass 2^53 (about 9 · 10^15) and get rounded, so the fraction printed for big days is wrong."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "maxn",
+        "maxc",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n16 1 2\n3 5 3\n6 2 3\n",
+          "expected": "8/3\n1/1\n5/3\n",
+          "explanation": "Day 1: the growth pushes are 2, 3, 5 and 9; just after push 9 the total cost is 9 + 1 + 2 + 4 + 8 = 24, so the fee must be at least 24/9 = 8/3. Over the whole day the average is only 31/16, but the bank must survive push 9 too. Day 2: 3 pushes fit in capacity 5, every push costs 1: 1/1. Day 3: push 3 copies 2 tokens, total 5 after 3 pushes: 5/3."
+        },
+        {
+          "input": "3\n1000000 1 10\n1000000 999999 2\n1 1 2\n",
+          "expected": "19192/9091\n1999999/1000000\n1/1\n",
+          "explanation": "Day 1: the last growth is push 100001, after which 211112 coins were spent; 211112/100001 reduces by 11 to 19192/9091. Day 2: a single growth at push 1000000 copies 999999 tokens: 1999999/1000000, already in lowest terms. Day 3: one push, no growth: 1/1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2\n",
+          "note": "one push"
+        },
+        {
+          "input": "1\n2 1 2\n",
+          "note": "the first growth at push 2"
+        },
+        {
+          "input": "1\n3 1 3\n",
+          "note": "factor 3: one growth"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1000000000000000000 1 2\n1000000000000000000 1 10\n1000000000000000000 1000000000000000000 10\n",
+          "note": "the largest n with the smallest and largest c"
+        },
+        {
+          "input": "2\n1000000000000000000 999999999999999999 2\n1000000000000000000 500000000000000000 10\n",
+          "note": "one growth near 10^18: capacity times f would overflow"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n5 1 2\n9 1 2\n17 1 2\n",
+          "note": "n is exactly a growth push"
+        },
+        {
+          "input": "3\n4 1 2\n8 1 2\n16 1 2\n",
+          "note": "the array is full but no growth yet"
+        },
+        {
+          "input": "3\n10 10 2\n11 10 2\n12 10 2\n",
+          "note": "a big start: the first growth is push 11"
+        },
+        {
+          "input": "2\n100000 1 10\n100000 1 9\n",
+          "note": "large factors"
+        },
+        {
+          "input": "3\n7 3 2\n13 3 2\n25 3 2\n",
+          "note": "growth pushes of c = 3"
+        },
+        {
+          "input": "2\n6 2 3\n7 2 3\n",
+          "note": "a growth, then pushes that lower the average"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          30,
+          5
+        ],
+        [
+          2,
+          10,
+          200,
+          10,
+          "atgrow"
+        ],
+        [
+          3,
+          10,
+          200,
+          10,
+          "justbefore"
+        ],
+        [
+          4,
+          10,
+          300,
+          20,
+          "after"
+        ],
+        [
+          5,
+          10,
+          300,
+          300,
+          "nogrow"
+        ],
+        [
+          6,
+          20,
+          1000,
+          50,
+          "mixed"
+        ],
+        [
+          7,
+          20,
+          2000,
+          3,
+          "mixed"
+        ],
+        [
+          8,
+          10,
+          5000,
+          1,
+          "atgrow"
+        ],
+        [
+          9,
+          20,
+          100,
+          100
+        ],
+        [
+          10,
+          20,
+          2000,
+          2000,
+          "mixed"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          10000,
+          1000000000000000000,
+          1000000000000000000
+        ],
+        [
+          202,
+          10000,
+          1000000000000000000,
+          100,
+          "mixed"
+        ],
+        [
+          203,
+          10000,
+          1000000000000000000,
+          10,
+          "after"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          10000,
+          1000000000000000000,
+          10,
+          "atgrow"
+        ],
+        [
+          302,
+          10000,
+          1000000000000000000,
+          1000000000000000000,
+          "mixed"
+        ],
+        [
+          303,
+          10000,
+          1000000000000000000,
+          3,
+          "after"
+        ],
+        [
+          304,
+          10000,
+          1000000000000000000,
+          1000000,
+          "justbefore"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1000000000000000000 10\n100000 1 2\n",
+          "note": "the answer 1/1 for a single push, and a long reduced fraction"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "After i pushes the bank holds P · i minus the real cost so far, S(i). So P must be at least S(i) / i for every i. Where is S(i) / i largest?",
+    "Between two growths every push costs 1, so S(i) / i only goes down. At the growth pushes i = cap + 1 (cap = c, c · f, c · f^2, ... ≤ n - 1) it goes up from one growth to the next. So the answer is S(i) / i at the last growth push, with S(i) = i + (c + c·f + ... + cap), or 1/1 if nothing grows.",
+    "Loop over the capacities (at most about 60), keep the copies, remember spent and i of the last growth, then divide both by their gcd. Before cap *= f, check cap > (n - 1) / f to stop without overflow."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per day",
+      "space": "O(1)",
+      "summary": "Do every push, add its real cost, and keep the largest total / pushes as an exact fraction. Correct, but n can be 10^18."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log_f n) per day",
+      "space": "O(1)",
+      "summary": "The running average S(i) / i is highest right after a growth, and higher after each later growth, so the answer is S(i) / i at the last growth push. Walk cap = c, c·f, ... while cap ≤ n - 1, add cap to the copies, and reduce the last fraction by its gcd. At most about 60 rounds, all in 64-bit (BigInt in JavaScript)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "fair-fee-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For 16 1 2 the growth pushes are 2, 3, 5 and 9, with averages 3/2, 6/3, 12/5 and 24/9; the last one, 24/9 = 8/3, is the answer. For 3 5 3 nothing grows: 1/1. For 6 2 3 the only growth is push 3: 5/3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "cap",
+          "i",
+          "spent",
+          "num",
+          "den"
+        ],
+        "steps": {
+          "grow": {
+            "caption": "Push {i} copies {cap} tokens. After it {spent} coins were spent in {i} pushes, so the fee must be at least {spent}/{i}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'num'"
+            }
+          },
+          "fee": {
+            "caption": "No more growths up to push {n}: the fee is {num}/{den} in lowest terms.",
+            "focus": {
+              "layer": "vars",
+              "at": "'num'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "n",
+              "cap",
+              "i",
+              "spent",
+              "num",
+              "den"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A dynamic array of capacity c grows f times when full; what is the smallest fixed fee per push that keeps a bank non-negative after every push, and how do you compute it exactly for n = 10^18?",
+    "back": "P = max over i ≤ n of S(i) / i. Between growths the running average falls; from one growth push to the next it rises; so P = S(i) / i at the last growth push i = cap + 1 (cap = c, cf, cf^2, ... ≤ n - 1), with S = i + (c + cf + ... + cap), or 1 if nothing grows: about 60 steps, then reduce by the gcd. It is always below 1 + f/(f - 1). Traps: the whole-day average, an unreduced fraction, cap · f overflow, doubles or JS Numbers."
+  },
+  "related": [
+    "mess-tumbler-shelf-moves",
+    "thali-rack-bulk-resize",
+    "peda-box-sell-k"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Token machine ki sahi fees",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: dinon ki ginti.\n\nAgli `t` lines me har line par teen integers `n c f`: din ke pushes, shuruaati capacity, aur growth factor.",
+      "output_format": "`t` lines print karo. Line `q` me din `q` ki sabse chhoti fees, sabse chhote roop ke fraction `p/q` ki tarah.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^18`\n- `1 ≤ c ≤ 10^18`\n- `2 ≤ f ≤ 10`\n- Ek din ki copies `2 · 10^18` se neeche rehti hain, to signed 64-bit integer me aati hain, par `capacity · f` shayad nahi: guna se pehle jaancho.\n- `n` pushes ek-ek karke karna bahut slow hai.",
+      "statement_rules": {
+        "output_when_empty": "Agar array kabhi nahi badhta (n ≤ c), to har push theek 1 ka hai, to jawab 1/1 hai.",
+        "multiple_answers": "Fraction sabse chhote roop me hona chahiye (p aur q ka koi common factor nahi), to 24/9 galat hai aur 8/3 sahi."
+      },
+      "hints": [
+        "i pushes ke baad gullak me P · i minus ab tak ki asli cost, S(i), hai. To har i ke liye P kam se kam S(i) / i hona chahiye. S(i) / i sabse bada kahan hai?",
+        "Do badhaavon ke beech har push 1 ka hai, to S(i) / i sirf ghatta hai. Badhaane wale pushes i = cap + 1 (cap = c, c · f, c · f^2, ... ≤ n - 1) par ye ek badhaav se agle tak badhta hai. To jawab aakhri badhaane wale push par S(i) / i hai, S(i) = i + (c + c·f + ... + cap) ke saath, ya kuch na badhe to 1/1.",
+        "Capacities par loop karo (zyada se zyada lagbhag 60), copies rakho, aakhri badhaav ka spent aur i yaad rakho, phir dono ko unke gcd se bhaag do. cap *= f se pehle cap > (n - 1) / f jaancho taaki bina overflow ruk sako."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har push karo, uski asli cost jodo, aur sabse bada total / pushes exact fraction ki tarah rakho. Sahi hai, par n 10^18 ho sakta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chalta average S(i) / i badhaav ke turant baad sabse ooncha hai, aur har agle badhaav ke baad aur ooncha, to jawab aakhri badhaane wale push par S(i) / i hai. cap = c, c·f, ... par chalo jab tak cap ≤ n - 1, copies me cap jodo, aur aakhri fraction ko gcd se chhota karo. Zyada se zyada lagbhag 60 rounds, sab 64-bit me (JavaScript me BigInt)."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 1: badhaane wale pushes 2, 3, 5 aur 9 hain; push 9 ke turant baad kul cost 9 + 1 + 2 + 4 + 8 = 24 hai, to fees kam se kam 24/9 = 8/3 honi chahiye. Poore din ka average sirf 31/16 hai, par gullak ko push 9 ke baad bhi bachna hai. Din 2: 3 pushes capacity 5 me aa jaate hain, har push 1 ka: 1/1. Din 3: push 3 2 tokens copy karta hai, 3 pushes ke baad total 5: 5/3."
+            },
+            {
+              "explanation": "Din 1: aakhri badhaav push 100001 hai, jiske baad 211112 coins kharch hue; 211112/100001 11 se ghatkar 19192/9091 hota hai. Din 2: push 1000000 par ek akela badhaav 999999 tokens copy karta hai: 1999999/1000000, pehle se sabse chhote roop me. Din 3: ek push, koi badhaav nahi: 1/1."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "fair-fee-dry-run",
+          "alt": "Pehla sample. 16 1 2 ke liye badhaane wale pushes 2, 3, 5 aur 9 hain, averages 3/2, 6/3, 12/5 aur 24/9 ke saath; aakhri, 24/9 = 8/3, jawab hai. 3 5 3 me kuch nahi badhta: 1/1. 6 2 3 me akela badhaav push 3 hai: 5/3.",
+          "data": {
+            "steps": {
+              "grow": {
+                "caption": "Push {i} {cap} tokens copy karta hai. Uske baad {i} pushes me {spent} coins kharch hue, to fees kam se kam {spent}/{i} honi chahiye."
+              },
+              "fee": {
+                "caption": "Push {n} tak aur koi badhaav nahi: sabse chhote roop me fees {num}/{den} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Capacity c ka dynamic array bhara hone par f guna badhta hai; har push ke baad gullak ko non-negative rakhne wali sabse chhoti fixed fees kya hai, aur n = 10^18 ke liye ise exact kaise nikaalte ho?",
+        "back": "P = i ≤ n par S(i) / i ka maximum. Badhaavon ke beech chalta average ghatta hai; ek badhaane wale push se agle tak badhta hai; to P = aakhri badhaane wale push i = cap + 1 (cap = c, cf, cf^2, ... ≤ n - 1) par S(i) / i, S = i + (c + cf + ... + cap) ke saath, ya kuch na badhe to 1: lagbhag 60 steps, phir gcd se chhota karo. Ye hamesha 1 + f/(f - 1) se neeche hai. Jaal: poore din ka average, bina chhota kiya fraction, cap · f overflow, doubles ya JS Numbers."
+      }
+    }
+  }
+}

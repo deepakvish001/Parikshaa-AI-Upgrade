@@ -1,0 +1,653 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "shared-shelf-two-stacks",
+  "version": 1,
+  "title": "Two stacks on one shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "stack",
+      "arrays",
+      "design"
+    ],
+    "patterns": [
+      "stack-simulation"
+    ],
+    "extra": [
+      "array-stack",
+      "two-stacks-one-array",
+      "capacity",
+      "index-arithmetic"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own hostel-shelf story, statement, tests, solutions and editorial; two stacks in one array is a standard textbook idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `cap` and `q`: the number of slots on the shelf and the number of commands.\n\nEach of the next `q` lines has one command: `put A x`, `put B x`, `take A` or `take B`.",
+  "output_format": "Print `q` lines, the answer to each command in order: `OK` or `FULL` for a put, and a book number or `EMPTY` for a take.",
+  "constraints": "- `1 ≤ cap ≤ 10^5`\n- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ x ≤ 10^9`; book numbers can repeat.",
+  "constraints_structured": [
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "book numbers can repeat"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "take on a side with no book prints EMPTY and changes nothing; put on a full shelf prints FULL and changes nothing.",
+    "ties": "The shelf is full only when sa + sb == cap; either person may use any number of slots."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-half-split.py"
+      },
+      "expect": "WA",
+      "why": "Gives each person a fixed half of the shelf, so a put says FULL when one person's half is used up although the other half still has room."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-full-early.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps one slot free between the two piles (full when sa + sb == cap - 1), so the last slot is never used and a put says FULL one book too early."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-b-index.java"
+      },
+      "expect": "RE",
+      "why": "Reads Bilal's top at a[cap - sb] after lowering sb, one slot too far right; with one book on Bilal's side that is a[cap], which throws ArrayIndexOutOfBoundsException."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "cap",
+        "q",
+        "pput",
+        "pa",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 10\nput A 1\nput B 9\nput A 2\nput B 8\nput A 3\ntake B\nput A 3\ntake A\ntake B\ntake B\n",
+          "expected": "OK\nOK\nOK\nOK\nFULL\n8\nOK\n3\n9\nEMPTY\n",
+          "explanation": "Aman's 1 and 2 fill the left, Bilal's 9 and 8 the right: all 4 slots are used, so Aman's 3 is FULL. Bilal takes back 8, which frees a slot in the middle, and now Aman's 3 fits. Then Aman takes 3, Bilal takes 9, and Bilal has nothing left."
+        },
+        {
+          "input": "3 10\nput B 5\nput B 6\nput B 7\nput A 1\ntake A\ntake B\nput A 4\ntake B\ntake B\ntake A\n",
+          "expected": "OK\nOK\nOK\nFULL\nEMPTY\n7\nOK\n6\n5\n4\n",
+          "explanation": "Bilal uses all 3 slots alone, so Aman's put is FULL and Aman has nothing to take. After Bilal takes 7, Aman's 4 goes into the freed slot. Bilal then takes 6 and 5, and Aman takes 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\ntake A\n",
+          "note": "take on an empty side"
+        },
+        {
+          "input": "1 3\nput B 7\nput A 8\ntake B\n",
+          "note": "one slot: the second put is FULL"
+        },
+        {
+          "input": "1 4\nput A 5\ntake A\nput B 6\ntake B\n",
+          "note": "one slot used by Aman, then by Bilal"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 5\nput A 1000000000\nput B 1\ntake A\ntake B\ntake B\n",
+          "note": "the largest and smallest book numbers"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          100000,
+          50000,
+          90,
+          50
+        ],
+        [
+          12,
+          3,
+          50000,
+          0,
+          0,
+          "lopsided"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 5\nput A 1\nput A 2\nput A 3\nput B 4\ntake B\n",
+          "note": "Aman alone fills the shelf"
+        },
+        {
+          "input": "4 6\nput A 1\nput B 2\nput A 3\nput B 4\nput B 5\ntake A\n",
+          "note": "full with two books each"
+        },
+        {
+          "input": "5 8\nput B 1\nput B 2\nput B 3\nput B 4\nput A 5\nput A 6\ntake B\ntake A\n",
+          "note": "Bilal uses 4 of 5 slots, Aman the last one"
+        },
+        {
+          "input": "2 6\ntake B\nput B 9\ntake A\ntake B\ntake B\nput A 9\n",
+          "note": "takes on empty sides between puts"
+        },
+        {
+          "input": "3 9\nput A 7\nput A 7\nput B 7\nput B 7\ntake A\ntake B\ntake A\ntake B\ntake A\n",
+          "note": "the same book number everywhere"
+        },
+        {
+          "input": "6 9\nput B 1\nput B 2\nput B 3\nput B 4\nput B 5\nput B 6\ntake B\ntake B\ntake B\n",
+          "note": "one side takes the whole shelf, then gives back from the middle"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          12,
+          60,
+          50
+        ],
+        [
+          2,
+          4,
+          15,
+          50,
+          30
+        ],
+        [
+          3,
+          2,
+          14,
+          0,
+          0,
+          "lopsided"
+        ],
+        [
+          4,
+          5,
+          20,
+          0,
+          0,
+          "fill"
+        ],
+        [
+          5,
+          1,
+          10,
+          50,
+          50
+        ],
+        [
+          6,
+          6,
+          20,
+          70,
+          80
+        ],
+        [
+          7,
+          4,
+          25,
+          0,
+          0,
+          "lopsided"
+        ],
+        [
+          8,
+          3,
+          18,
+          0,
+          0,
+          "fill"
+        ],
+        [
+          9,
+          7,
+          20,
+          55,
+          20
+        ],
+        [
+          10,
+          2,
+          16,
+          40,
+          50
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          1000,
+          50000,
+          55,
+          50
+        ],
+        [
+          202,
+          50,
+          50000,
+          0,
+          0,
+          "fill"
+        ],
+        [
+          203,
+          100000,
+          50000,
+          80,
+          90
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          10,
+          50000,
+          0,
+          0,
+          "lopsided"
+        ],
+        [
+          302,
+          9,
+          50000,
+          0,
+          0,
+          "fill"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\nput A 1000000000\nput B 1000000000\ntake B\ntake A\n",
+          "note": "the biggest number on both sides"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two stacks share one array. Where should each stack start so that neither has to move when the other grows?",
+    "Aman's books go in a[0], a[1], ... and Bilal's in a[cap-1], a[cap-2], .... With sa and sb books, where is each top, and when is there no free slot?",
+    "Full iff sa + sb == cap. Aman: put a[sa] = x, sa++; take sa--, return a[sa]. Bilal: put a[cap - 1 - sb] = x, sb++; take sb--, return a[cap - 1 - sb]. Check FULL and EMPTY first."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(cap)",
+      "summary": "Two growing lists, one per person, and the shelf is full when their lengths add up to cap. Correct, but it does not build the shared array the task asks for."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(cap)",
+      "summary": "One array: Aman's stack grows from index 0 to the right, Bilal's from index cap - 1 to the left. Full iff sa + sb == cap. Every put and take is one check and one array access."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "shared-shelf-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample on 4 slots. Aman's 1 and 2 go into a[0] and a[1], Bilal's 9 and 8 into a[3] and a[2]. With sa + sb = 4 the shelf is full and Aman's 3 is refused. Bilal takes back 8 from a[2], and Aman's 3 then goes into a[2]. Aman takes 3, Bilal takes 9 from a[3], and Bilal's next take finds nothing.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "sa",
+          "sb",
+          "x"
+        ],
+        "steps": {
+          "puta": {
+            "caption": "Aman's book {x} goes into a[{sa - 1}], the next slot from the left. sa = {sa}, sb = {sb}.",
+            "focus": {
+              "layer": "a",
+              "at": "sa - 1"
+            }
+          },
+          "putb": {
+            "caption": "Bilal's book {x} goes into a[{cap - sb}], the next slot from the right. sa = {sa}, sb = {sb}.",
+            "focus": {
+              "layer": "a",
+              "at": "cap - sb"
+            }
+          },
+          "full": {
+            "caption": "sa + sb = {sa + sb} equals cap = {cap}: no free slot anywhere, so FULL.",
+            "focus": {
+              "layer": "vars",
+              "at": "'sa'"
+            }
+          },
+          "takea": {
+            "caption": "Aman takes back a[{sa}] = {x}. sa = {sa}.",
+            "focus": {
+              "layer": "a",
+              "at": "sa"
+            }
+          },
+          "takeb": {
+            "caption": "Bilal takes back a[{cap - 1 - sb}] = {x}. sb = {sb}.",
+            "focus": {
+              "layer": "a",
+              "at": "cap - 1 - sb"
+            }
+          },
+          "empty": {
+            "caption": "This side has no book on the shelf: EMPTY.",
+            "focus": {
+              "layer": "vars",
+              "at": "'sb'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "sa",
+              "sb",
+              "x",
+              "cap"
+            ]
+          },
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "a (the shelf: Aman's books from the left, Bilal's from the right)",
+            "value": "a"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Two stacks in one array of size cap: where does each live, where are the tops, and when is it full?",
+    "back": "Stack A from index 0 rightward (top a[sa - 1]); stack B from cap - 1 leftward (top a[cap - sb]). Full iff sa + sb == cap; push B writes a[cap - 1 - sb]. All O(1). Traps: fixed halves (FULL too early), keeping a gap slot, B's index off by one."
+  },
+  "related": [
+    "steel-plate-rack",
+    "laddoo-box-lightest",
+    "scorer-undo-redo"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek shelf par do stacks",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `cap` aur `q`: shelf ke slots aur commands ki ginti.\n\nAgli `q` lines me har line par ek command: `put A x`, `put B x`, `take A` ya `take B`.",
+      "output_format": "`q` lines print karo, har command ka jawab order me: put ke liye `OK` ya `FULL`, aur take ke liye book number ya `EMPTY`.",
+      "constraints": "- `1 ≤ cap ≤ 10^5`\n- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ x ≤ 10^9`; book numbers dohra sakte hain.",
+      "statement_rules": {
+        "output_when_empty": "Bina book wali side par take EMPTY print karta hai aur kuch nahi badalta; full shelf par put FULL print karta hai aur kuch nahi badalta.",
+        "ties": "Shelf tabhi full hai jab sa + sb == cap; koi bhi insaan kitne bhi slots use kar sakta hai."
+      },
+      "hints": [
+        "Do stacks ek array share karte hain. Har stack kahan se shuru ho taaki doosre ke badhne par kisi ko khisakna na pade?",
+        "Aman ki books a[0], a[1], ... me jaati hain aur Bilal ki a[cap-1], a[cap-2], ... me. sa aur sb books ke saath har top kahan hai, aur kab koi slot khaali nahi?",
+        "Full tabhi jab sa + sb == cap. Aman: put a[sa] = x, sa++; take sa--, a[sa] lautao. Bilal: put a[cap - 1 - sb] = x, sb++; take sb--, a[cap - 1 - sb] lautao. Pehle FULL aur EMPTY check karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Do badhti lists, har insaan ki ek, aur shelf tab full hai jab unki lambaiyon ka jod cap ho. Sahi hai, par wo saajha array nahi banata jo task maangta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek array: Aman ka stack index 0 se daayen badhta hai, Bilal ka index cap - 1 se baayen. Full tabhi jab sa + sb == cap. Har put aur take ek check aur ek array access hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Aman ki 1 aur 2 baayen bharti hain, Bilal ki 9 aur 8 daayen: saare 4 slots bhar gaye, to Aman ki 3 FULL hai. Bilal 8 wapas leta hai, jisse beech me ek slot khaali hota hai, aur ab Aman ki 3 aa jaati hai. Phir Aman 3 leta hai, Bilal 9 leta hai, aur Bilal ke paas kuch nahi bachta."
+            },
+            {
+              "explanation": "Bilal akela saare 3 slots use karta hai, to Aman ka put FULL hai aur Aman ke paas lene ko kuch nahi. Bilal ke 7 lene ke baad Aman ki 4 khaali hue slot me jaati hai. Phir Bilal 6 aur 5 leta hai, aur Aman 4 leta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "shared-shelf-dry-run",
+          "alt": "4 slots par pehla sample. Aman ki 1 aur 2 a[0] aur a[1] me jaati hain, Bilal ki 9 aur 8 a[3] aur a[2] me. sa + sb = 4 ke saath shelf full hai aur Aman ki 3 mana hoti hai. Bilal a[2] se 8 wapas leta hai, aur phir Aman ki 3 a[2] me jaati hai. Aman 3 leta hai, Bilal a[3] se 9 leta hai, aur Bilal ke agle take ko kuch nahi milta.",
+          "data": {
+            "steps": {
+              "puta": {
+                "caption": "Aman ki book {x} a[{sa - 1}] me jaati hai, baayen se agla slot. sa = {sa}, sb = {sb}."
+              },
+              "putb": {
+                "caption": "Bilal ki book {x} a[{cap - sb}] me jaati hai, daayen se agla slot. sa = {sa}, sb = {sb}."
+              },
+              "full": {
+                "caption": "sa + sb = {sa + sb} cap = {cap} ke barabar hai: kahin koi slot khaali nahi, to FULL."
+              },
+              "takea": {
+                "caption": "Aman a[{sa}] = {x} wapas leta hai. sa = {sa}."
+              },
+              "takeb": {
+                "caption": "Bilal a[{cap - 1 - sb}] = {x} wapas leta hai. sb = {sb}."
+              },
+              "empty": {
+                "caption": "Is side ki koi book shelf par nahi: EMPTY."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Size cap ke ek array me do stacks: har ek kahan rehta hai, tops kahan hain, aur kab full hai?",
+        "back": "Stack A index 0 se daayen (top a[sa - 1]); stack B cap - 1 se baayen (top a[cap - sb]). Full tabhi jab sa + sb == cap; B ka push a[cap - 1 - sb] likhta hai. Sab O(1). Jaal: fixed halves (jaldi FULL), beech me khaali slot rakhna, B ka index ek se khisakna."
+      }
+    }
+  }
+}

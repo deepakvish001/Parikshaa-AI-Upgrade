@@ -1,0 +1,641 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "watch-roster-rotate",
+  "version": 1,
+  "title": "Rotate the watch roster",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "linked-list"
+    ],
+    "patterns": [
+      "traversal",
+      "tail-pointer",
+      "insert-delete"
+    ],
+    "extra": [
+      "rotation",
+      "k-mod-n",
+      "long-long",
+      "cut-the-tail"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own housing-society night-watch story, statement, tests, solutions and editorial; rotating a linked list is a standard exercise, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Linked lists",
+      "position": 112
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of rosters.\n\nEach roster takes three lines. The first has three integers `n`, `h` and `k`: the number of guards, the guard at the top of the roster and the number of weeks. The second has `n` integers `badge[1] … badge[n]`: the badge number of each guard. The third has `n` integers `next[1] … next[n]`: the guard listed right after guard `i`, or `0` if guard `i` is the last.",
+  "output_format": "Print `t` lines. Line `q` has the badge numbers of the `q`-th roster after `k` weeks, from the top, separated by single spaces.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 5 · 10^4`, and the sum of `n` over all rosters is at most `5 · 10^4`\n- `1 ≤ h ≤ n`, `1 ≤ badge[i] ≤ 10^5`\n- `0 ≤ k ≤ 10^18`: use a 64-bit integer (`long long` in C++ and C, `long` in Java, `BigInt` in JavaScript)\n- `0 ≤ next[i] ≤ n`; following `next` from `h` visits every guard `1 … n` exactly once and ends at `0`.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "sum of n over all rosters ≤ 5 · 10^4"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000000000000,
+      "note": "64-bit"
+    },
+    {
+      "name": "badge[i]",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "next[i]",
+      "type": "int",
+      "min": 0,
+      "max": 50000,
+      "note": "one chain from h through all n guards"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If k is 0, or a multiple of n, the roster is the same as at the start: print it unchanged. A roster with one guard never changes."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-step-k-times.py"
+      },
+      "expect": "TLE",
+      "why": "Moves the last guard to the top once per week, k times, walking the roster each time; with k up to 10^18 this never finishes."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-cut.java"
+      },
+      "expect": "FAIL",
+      "why": "Joins the old last guard to the old top but never sets the new last guard's next to null, so the roster becomes a circle and the print never ends (the runner stops it for time or memory)."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-zero-rotation.cpp"
+      },
+      "expect": "WA",
+      "why": "Has no check for k % n == 0: the walk then stops at the last guard, the new top is 'none', and the roster prints as nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rotates-left.py"
+      },
+      "expect": "WA",
+      "why": "Cuts after the (k % n)-th guard instead of the (n - k % n)-th, so the first guards move to the bottom: a rotation to the left."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "nmin",
+        "nmax",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 3 8\n125 142 104 158 117 131\n6 4 5 0 1 2\n",
+          "expected": "142 158 104 117 125 131\n",
+          "explanation": "From guard 3 the roster is 3 5 1 6 2 4, with badges 104 117 125 131 142 158. Every 6 weeks the roster comes back to the start, so 8 weeks act like 8 % 6 = 2 weeks: the last 2 guards (badges 142 and 158) move to the top."
+        },
+        {
+          "input": "4\n4 1 0\n10 20 30 40\n2 3 4 0\n3 2 6\n5 6 7\n0 3 1\n1 1 1000000000000000000\n9\n0\n7 1 1000000000000000000\n1 2 3 4 5 6 7\n2 3 4 5 6 7 0\n",
+          "expected": "10 20 30 40\n6 7 5\n9\n7 1 2 3 4 5 6\n",
+          "explanation": "k = 0 changes nothing. The second roster is 6 7 5 and k = 6 is two full turns of 3 guards, so it comes back unchanged. One guard never moves. For 7 guards, 10^18 weeks leave a remainder of 1 when divided by 7, so it is one move: 7 goes to the top."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0\n5\n0\n",
+          "note": "one guard, k = 0"
+        },
+        {
+          "input": "1\n2 1 1\n1 2\n2 0\n",
+          "note": "two guards, one week"
+        },
+        {
+          "input": "1\n2 2 3\n1 2\n0 1\n",
+          "note": "two guards, three weeks"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 1000000000000000000\n100000 1 50\n2 3 0\n",
+          "note": "k = 10^18 and the largest and smallest badges"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          1,
+          50000,
+          50000,
+          "huge"
+        ],
+        [
+          102,
+          1,
+          50000,
+          50000,
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 1 5\n1 2 3 4 5\n2 3 4 5 0\n",
+          "note": "k = n: a full turn"
+        },
+        {
+          "input": "1\n5 1 4\n1 2 3 4 5\n2 3 4 5 0\n",
+          "note": "k = n - 1"
+        },
+        {
+          "input": "1\n5 1 1\n1 2 3 4 5\n2 3 4 5 0\n",
+          "note": "k = 1"
+        },
+        {
+          "input": "1\n4 4 10\n40 30 20 10\n0 1 2 3\n",
+          "note": "k = 2n + 2, stored in reverse"
+        },
+        {
+          "input": "1\n5 3 2\n11 22 33 44 55\n5 4 1 0 2\n",
+          "note": "right and left rotation give different answers"
+        },
+        {
+          "input": "3\n1 1 999999999999999999\n8\n0\n2 2 4\n3 4\n0 1\n3 3 999999999999999999\n7 8 9\n0 1 2\n",
+          "note": "n = 1, an even k for n = 2, and k = 10^18 - 1, a multiple of 3"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          1,
+          6,
+          "small"
+        ],
+        [
+          2,
+          6,
+          1,
+          8,
+          "short"
+        ],
+        [
+          3,
+          4,
+          2,
+          10,
+          "multiple"
+        ],
+        [
+          4,
+          5,
+          1,
+          5
+        ],
+        [
+          5,
+          5,
+          3,
+          9,
+          "huge"
+        ],
+        [
+          6,
+          4,
+          1,
+          8,
+          "zero"
+        ],
+        [
+          7,
+          8,
+          1,
+          10,
+          "small"
+        ],
+        [
+          8,
+          3,
+          10,
+          20,
+          "short"
+        ],
+        [
+          9,
+          10,
+          1,
+          4
+        ],
+        [
+          10,
+          6,
+          5,
+          12,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          1,
+          50000,
+          50000
+        ],
+        [
+          202,
+          400,
+          50,
+          150,
+          "small"
+        ],
+        [
+          203,
+          1,
+          50000,
+          50000,
+          "multiple"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          9000,
+          1,
+          9,
+          "short"
+        ],
+        [
+          302,
+          4500,
+          1,
+          19,
+          "huge"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 7\n1\n0\n",
+          "note": "the shortest output"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          1,
+          50000,
+          50000,
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "After n weeks every guard is back in the old place. So k weeks act exactly like k % n weeks. Find n by walking the roster once; keep k in a 64-bit integer.",
+    "Rotating by r = k % n moves the last r guards to the top, in order. So the roster splits into two parts: the first n - r guards and the last r guards. Which links must change to swap the parts?",
+    "If r == 0, return the old top. Otherwise walk to the (n - r)-th guard: that is the new last guard, and the guard after it is the new top. Set the new last guard's next to 0, link the old last guard to the old top, and return the new top."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · k)",
+      "space": "O(1)",
+      "summary": "Do what the story says, week by week: walk to the last guard and the one before it, and move the last guard to the top. Correct, but k can be 10^18; even with k reduced to k % n it is O(n^2)."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1) extra",
+      "summary": "Walk once to count n and find the tail. Let r = k % n; if r is 0, nothing changes. Else walk to the (n - r)-th guard (the new tail): the new head is its next. Cut after the new tail, link the old tail to the old head. Three link changes in all."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "roster-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The walk counts 6 guards and stops at guard 4, the last one. k = 8 leaves r = 2, so the new last guard is the 4th from the top: the walk goes 3, 5, 1, 6. Then guard 6's link is cut, guard 4 is linked to guard 3, and the roster starts at guard 2: badges 142 158 104 117 125 131.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "tail",
+          "new_tail"
+        ],
+        "steps": {
+          "count": {
+            "caption": "Walking to the end: guard {tail} is guard number {n} on the roster.",
+            "focus": {
+              "layer": "vars",
+              "at": "'n'"
+            }
+          },
+          "find": {
+            "caption": "Walking to the new last guard: now at guard {new_tail}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'new_tail'"
+            }
+          },
+          "cut": {
+            "caption": "The roster is cut after guard {new_tail}, and the old last guard {tail} now links to the old top {head}. The new top is guard {new_head}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'tail'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "n",
+              "tail",
+              "new_tail"
+            ]
+          },
+          {
+            "id": "nxt",
+            "layer": "array",
+            "label": "nxt (guard after each guard, 0 = none)",
+            "value": "nxt"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Rotate a singly linked list right by k (k up to 10^18) in O(n). The steps and the traps?",
+    "back": "Walk to the tail, counting n. r = k % n; if r == 0 return head. newTail = the (n - r)-th node; newHead = newTail.next; newTail.next = null; tail.next = head; return newHead. Traps: k steps one by one (TLE), k in a 32-bit int, no cut (a circle), no r == 0 check (a null head), and walking r instead of n - r (a left rotation)."
+  },
+  "related": [
+    "sangeet-night-playlist",
+    "recheck-copies-first",
+    "assembly-odd-even-lines"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Watch roster ghumao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: rosters ki ginti.\n\nHar roster teen lines leta hai. Pehli me teen integers `n`, `h` aur `k`: guards ki ginti, roster me sabse upar wala guard aur hafton ki ginti. Doosri me `n` integers `badge[1] … badge[n]`: har guard ka badge number. Teesri me `n` integers `next[1] … next[n]`: guard `i` ke theek baad likha guard, ya `0` agar guard `i` aakhri hai.",
+      "output_format": "`t` lines print karo. Line `q` me `k` hafton ke baad `q`-ve roster ke badge numbers, upar se, single space se alag.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 5 · 10^4`, aur saare rosters ke `n` ka jod zyada se zyada `5 · 10^4`\n- `1 ≤ h ≤ n`, `1 ≤ badge[i] ≤ 10^5`\n- `0 ≤ k ≤ 10^18`: 64-bit integer lo (C++ aur C me `long long`, Java me `long`, JavaScript me `BigInt`)\n- `0 ≤ next[i] ≤ n`; `h` se `next` follow karne par har guard `1 … n` theek ek baar aata hai aur chain `0` par khatam hoti hai.",
+      "statement_rules": {
+        "output_when_empty": "Agar k 0 hai, ya n ka multiple, to roster shuru jaisa hi hai: use bina badle print karo. Ek guard wala roster kabhi nahi badalta."
+      },
+      "hints": [
+        "n hafton ke baad har guard wapas purani jagah par hota hai. To k hafte theek k % n hafton jaisa kaam karte hain. Roster par ek baar chal kar n nikaalo; k ko 64-bit integer me rakho.",
+        "r = k % n se ghumane par aakhri r guards, kram me, upar aa jaate hain. To roster do hisson me bant-ta hai: pehle n - r guards aur aakhri r guards. Hisson ko adla-badli karne ke liye kaun se links badalne honge?",
+        "Agar r == 0, to purana top lautao. Warna (n - r)-ve guard tak chalo: wo naya aakhri guard hai, aur uske baad wala guard naya top. Naye aakhri guard ka next 0 karo, purane aakhri guard ko purane top se jodo, aur naya top lautao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Wahi karo jo kahani kehti hai, hafte-dar-hafte: aakhri guard aur usse pehle wale tak chalo, aur aakhri guard ko upar le jao. Sahi hai, par k 10^18 ho sakta hai; k ko k % n tak ghata kar bhi ye O(n^2) hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar chal kar n gino aur tail dhoondho. r = k % n lo; agar r 0 hai, kuch nahi badalta. Warna (n - r)-ve guard (nayi tail) tak chalo: naya head uska next hai. Nayi tail ke baad kaato, purani tail ko purane head se jodo. Kul teen link badlaav."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Guard 3 se roster 3 5 1 6 2 4 hai, badges 104 117 125 131 142 158 ke saath. Har 6 hafte me roster shuru par wapas aata hai, to 8 hafte 8 % 6 = 2 hafton jaisa kaam karte hain: aakhri 2 guards (badges 142 aur 158) upar aate hain."
+            },
+            {
+              "explanation": "k = 0 kuch nahi badalta. Doosra roster 6 7 5 hai aur k = 6 3 guards ke do poore chakkar hain, to wo bina badle wapas aata hai. Ek guard kabhi nahi hilta. 7 guards ke liye 10^18 hafte 7 se bhaag dene par 1 bachate hain, to ye ek move hai: 7 upar jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "roster-dry-run",
+          "alt": "Pehla sample. Walk 6 guards ginti hai aur guard 4 par rukti hai, jo aakhri hai. k = 8 se r = 2 bachta hai, to naya aakhri guard upar se 4th hai: walk 3, 5, 1, 6 jaati hai. Phir guard 6 ka link kaata jaata hai, guard 4 guard 3 se judta hai, aur roster guard 2 se shuru hota hai: badges 142 158 104 117 125 131.",
+          "data": {
+            "steps": {
+              "count": {
+                "caption": "End tak chalte hue: guard {tail} roster par guard number {n} hai."
+              },
+              "find": {
+                "caption": "Naye aakhri guard tak chalte hue: ab guard {new_tail} par."
+              },
+              "cut": {
+                "caption": "Roster guard {new_tail} ke baad kaata gaya, aur purana aakhri guard {tail} ab purane top {head} se juda hai. Naya top guard {new_head} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Singly linked list ko k (10^18 tak) se right rotate karo O(n) me. Steps aur jaal?",
+        "back": "Tail tak chalo, n gino. r = k % n; agar r == 0 to head lautao. newTail = (n - r)-va node; newHead = newTail.next; newTail.next = null; tail.next = head; newHead lautao. Jaal: k steps ek-ek karke (TLE), k 32-bit int me, cut nahi (ek gola), r == 0 check nahi (null head), aur n - r ki jagah r chalna (left rotation)."
+      }
+    }
+  }
+}

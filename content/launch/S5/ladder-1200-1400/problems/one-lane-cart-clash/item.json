@@ -1,0 +1,601 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "one-lane-cart-clash",
+  "version": 1,
+  "title": "Carts on the one-lane road",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "stack",
+      "arrays"
+    ],
+    "patterns": [
+      "stack-simulation",
+      "pop-while",
+      "collision-resolution",
+      "amortized-analysis"
+    ],
+    "extra": [
+      "equal-loads-both-out",
+      "direction-matters",
+      "empty-answer",
+      "ladder-mixed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own village road and sugarcane cart story, statement, tests, solutions and editorial; the collision-on-a-line idea is a common stack exercise, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The S5 ladder",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the number of carts.\n\nThe second line has `n` non-zero integers, the carts from west to east. A positive number is a cart moving **east** with that load; a negative number is a cart moving **west** with load equal to its absolute value.",
+  "output_format": "On the first line print `m`, the number of carts left on the road. If `m > 0`, print a second line with those `m` carts, west to east, in the same signed form as the input.",
+  "constraints": "- `1 ≤ n ≤ 100000`\n- every cart is a non-zero integer with `1 ≤ |load| ≤ 10000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "cart",
+      "type": "int",
+      "min": -10000,
+      "max": 10000,
+      "note": "never 0; the sign is the direction"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every cart ends up in the field, print only the line 0.",
+    "ties": "Two carts with equal loads that meet both go into the field."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-keeps-one.py"
+      },
+      "expect": "WA",
+      "why": "On equal loads it removes only the east cart and lets the west cart drive on, so in the first sample -6 survives and fights the next cart."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-any-signs-meet.cpp"
+      },
+      "expect": "WA",
+      "why": "Treats any two neighbours with different signs as a clash, so a west cart followed by an east cart, which drive apart, fight anyway."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-pop.java"
+      },
+      "expect": "WA",
+      "why": "Lets a west cart fight only the top cart; after one win it is pushed without meeting the next east cart behind, so -8 in the first sample never meets 4."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-round-by-round.py"
+      },
+      "expect": "TLE",
+      "why": "Replays the road round by round until nothing changes: correct, but a heavy west cart behind 98000 east carts removes one cart per round, about n squared steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "maxload",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\n4 7 -3 -8 6 -6 2\n",
+          "expected": "2\n-8 2\n",
+          "explanation": "-3 meets 7 and loses. -8 meets 7 and wins, then meets 4 and wins, and drives off to the west. -6 meets 6: equal loads, both go into the field. 2 drives off to the east."
+        },
+        {
+          "input": "4\n-2 -1 1 2\n",
+          "expected": "4\n-2 -1 1 2\n",
+          "explanation": "The west carts are all in front on the west side and the east carts all behind on the east side. They drive apart, so nobody ever meets and all 4 stay."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n-5\n",
+          "note": "one cart: it simply drives away"
+        },
+        {
+          "input": "2\n3 -3\n",
+          "note": "equal loads meet: nothing is left"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          10000
+        ],
+        [
+          102,
+          100000,
+          10000,
+          "wall"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n-3 3\n",
+          "note": "different signs but driving apart"
+        },
+        {
+          "input": "5\n1 2 3 4 -10\n",
+          "note": "one west cart beats every cart in front of it"
+        },
+        {
+          "input": "5\n10 -1 -2 -3 -4\n",
+          "note": "one east cart beats every west cart"
+        },
+        {
+          "input": "6\n5 5 5 -5 -5 -5\n",
+          "note": "equal loads, three pairs vanish"
+        },
+        {
+          "input": "4\n2 -2 2 -2\n",
+          "note": "alternating equal pairs: nothing is left"
+        },
+        {
+          "input": "6\n-7 3 -2 4 -9 8\n",
+          "note": "a mix: -2 loses to 3, then -9 beats 4 and 3"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          5
+        ],
+        [
+          2,
+          6,
+          3,
+          "ties"
+        ],
+        [
+          3,
+          8,
+          10
+        ],
+        [
+          4,
+          8,
+          4,
+          "waves"
+        ],
+        [
+          5,
+          9,
+          2,
+          "ties"
+        ],
+        [
+          6,
+          10,
+          20,
+          "apart"
+        ],
+        [
+          7,
+          10,
+          6
+        ],
+        [
+          8,
+          12,
+          5,
+          "waves"
+        ],
+        [
+          9,
+          12,
+          3,
+          "ties"
+        ],
+        [
+          10,
+          15,
+          30,
+          "wall"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          10000,
+          "waves"
+        ],
+        [
+          202,
+          100000,
+          5,
+          "ties"
+        ],
+        [
+          203,
+          100000,
+          10000,
+          "apart"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          10000,
+          "wall"
+        ],
+        [
+          302,
+          100000,
+          3,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n1 2 3 4 -4 -3 -2 -1\n",
+          "note": "every cart ends up in the field: only the line 0"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Only an east cart followed (further east) by a west cart can ever meet. Which carts can a new west cart meet, and in which order?",
+    "Read the carts from west to east and keep the safe ones on a stack. A west cart meets the stack top first, then the cart below it, and so on, while the top moves east.",
+    "While v < 0 and the top is > 0: if top < |v| pop and keep going; if equal, pop and drop v; if top > |v|, drop v. If v survives, push it. Each cart is pushed and popped at most once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Repeat: find any east cart directly followed by a west cart, settle that clash, and search again from the start, until no such pair is left."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "One pass west to east with a stack of safe carts. A west cart pops lighter east carts from the top while it can, vanishes on an equal or heavier one, and is pushed if it survives. Each cart is pushed and popped at most once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "cart-clash-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample 4 7 -3 -8 6 -6 2. 4 and 7 are pushed. -3 meets 7 and leaves the road. -8 pops 7 and then 4, finds the stack empty and is pushed. 6 is pushed, and -6 removes it while leaving itself. 2 is pushed. The stack ends as -8 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "top",
+          "st"
+        ],
+        "steps": {
+          "push": {
+            "caption": "Cart {v} is safe for now, so it goes on the stack. The stack holds {len(st)} carts.",
+            "focus": {
+              "layer": "st",
+              "at": "len(st) - 1"
+            }
+          },
+          "east-out": {
+            "caption": "Cart {v} meets {top}: {top} is lighter, so {top} goes into the field and {v} keeps driving west.",
+            "focus": {
+              "layer": "vars",
+              "at": "'top'"
+            }
+          },
+          "both-out": {
+            "caption": "Cart {v} meets {top}: equal loads, so both go into the field.",
+            "focus": {
+              "layer": "vars",
+              "at": "'v'"
+            }
+          },
+          "west-out": {
+            "caption": "Cart {v} meets {top}: {top} is heavier, so {v} goes into the field.",
+            "focus": {
+              "layer": "vars",
+              "at": "'v'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "st",
+            "layer": "stack",
+            "label": "st (safe carts, west at the bottom)",
+            "value": "st"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "top"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Carts move east (+) or west (-) on one lane; the lighter one in a clash leaves, equal both leave. Who is left?",
+    "back": "Stack, west to east. For v < 0: while top > 0: top < |v| pop and go on; equal pop both; top > |v| drop v. Push v if alive. O(n), each cart in and out once. Traps: - then + never meet, equal removes both, keep popping after a win."
+  },
+  "related": [
+    "canteen-spike-bill-slips",
+    "dead-end-siding-order",
+    "rake-coach-check-return"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek-lane sadak par gaadiyan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: gaadiyon ki ginti.\n\nDoosri line me `n` non-zero integers, gaadiyan pashchim se poorab. Positive number **poorab** jaati gaadi hai jiska load wahi number hai; negative number **pashchim** jaati gaadi hai jiska load uski absolute value hai.",
+      "output_format": "Pehli line me `m` print karo, sadak par bachi gaadiyon ki ginti. Agar `m > 0`, to doosri line me wo `m` gaadiyan print karo, pashchim se poorab, input wale signed roop me.",
+      "constraints": "- `1 ≤ n ≤ 100000`\n- har gaadi ek non-zero integer hai, `1 ≤ |load| ≤ 10000`",
+      "statement_rules": {
+        "output_when_empty": "Agar har gaadi khet me chali jaaye, to sirf line 0 print karo.",
+        "ties": "Barabar load wali do gaadiyan mile to dono khet me jaati hain."
+      },
+      "hints": [
+        "Sirf aisi poorab jaati gaadi jiske baad (aur poorab me) pashchim jaati gaadi ho, kabhi mil sakti hain. Ek nayi pashchim jaati gaadi kin gaadiyon se mil sakti hai, aur kis kram me?",
+        "Gaadiyan pashchim se poorab padho aur surakshit gaadiyon ko ek stack par rakho. Pashchim jaati gaadi pehle stack ke top se milti hai, phir uske neeche wali se, aur aage, jab tak top poorab jaa raha ho.",
+        "Jab tak v < 0 aur top > 0: agar top < |v| to pop karo aur chalte raho; barabar ho to pop karo aur v chhodo; agar top > |v| to v chhodo. Agar v bachi to push karo. Har gaadi zyada se zyada ek baar push aur ek baar pop hoti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dohrao: koi bhi poorab jaati gaadi dhoondho jiske theek baad pashchim jaati gaadi ho, wo takkar suljhao, aur shuru se phir dhoondho, jab tak aisa koi joda na bache."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pashchim se poorab ek pass, surakshit gaadiyon ke stack ke saath. Pashchim jaati gaadi jab tak ho sake top se halki poorab jaati gaadiyan pop karti hai, barabar ya bhaari par khatam hoti hai, aur bache to push hoti hai. Har gaadi zyada se zyada ek baar push aur pop hoti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "-3 ki takkar 7 se hoti hai aur wo haarti hai. -8 ki takkar 7 se hoti hai aur wo jeetti hai, phir 4 se bhi jeetti hai, aur pashchim ki taraf nikal jaati hai. -6 ki takkar 6 se: barabar load, dono khet me. 2 poorab ki taraf nikal jaati hai."
+            },
+            {
+              "explanation": "Pashchim jaati gaadiyan sab pashchim wale sire par aage hain aur poorab jaati gaadiyan sab poorab wale sire par. Wo ek doosre se door jaati hain, to koi kabhi nahi milta aur saari 4 bachti hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "cart-clash-dry-run",
+          "alt": "Pehla sample 4 7 -3 -8 6 -6 2. 4 aur 7 push hote hain. -3 ki takkar 7 se hoti hai aur wo sadak se hat jaati hai. -8 pehle 7 aur phir 4 ko pop karti hai, stack khaali paati hai aur push hoti hai. 6 push hoti hai, aur -6 use hataati hai aur khud bhi hat jaati hai. 2 push hoti hai. Stack ant me -8 2 hai.",
+          "data": {
+            "steps": {
+              "push": {
+                "caption": "Gaadi {v} abhi surakshit hai, to wo stack par jaati hai. Stack me {len(st)} gaadiyan hain."
+              },
+              "east-out": {
+                "caption": "Gaadi {v} ki takkar {top} se: {top} halki hai, to {top} khet me jaati hai aur {v} pashchim chalti rehti hai."
+              },
+              "both-out": {
+                "caption": "Gaadi {v} ki takkar {top} se: barabar load, to dono khet me jaati hain."
+              },
+              "west-out": {
+                "caption": "Gaadi {v} ki takkar {top} se: {top} bhaari hai, to {v} khet me jaati hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            },
+            "view": [
+              {
+                "id": "st",
+                "label": "st (surakshit gaadiyan, pashchim neeche)"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek lane par gaadiyan poorab (+) ya pashchim (-) jaati hain; takkar me halki hatti hai, barabar ho to dono. Kaun bachta hai?",
+        "back": "Stack, pashchim se poorab. v < 0 ke liye: jab tak top > 0: top < |v| pop karke aage; barabar to dono pop; top > |v| to v chhodo. Zinda ho to v push. O(n), har gaadi ek baar andar aur bahar. Jaal: - phir + kabhi nahi milte, barabar dono hataata hai, jeet ke baad pop karte raho."
+      }
+    }
+  }
+}

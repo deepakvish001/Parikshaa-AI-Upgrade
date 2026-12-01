@@ -1,0 +1,647 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "toran-longest-balanced-run",
+  "version": 1,
+  "title": "Longest neat stretch of the toran",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "stack"
+    ],
+    "patterns": [
+      "balanced-brackets",
+      "explicit-stack"
+    ],
+    "extra": [
+      "longest-valid-substring",
+      "index-stack",
+      "wall-index",
+      "leftmost-tie"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Onam toran story, statement, tests, solutions and editorial; the index stack for valid bracket stretches is a known idea, the three bead kinds, the leftmost-start rule, words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 14
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of torans.\n\nEach of the next `t` lines has one string `s` of the characters `( ) [ ] { }`.",
+  "output_format": "Print `t` lines. Line `q` has two integers: the length of the longest balanced stretch of the `q`-th toran and its start (from 1, the leftmost on ties), or `0 0`.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ |s|`, and the lengths of all strings add up to at most `2 · 10^5`\n- `s` has only `( ) [ ] { }`\n- an `O(n^2)` scan from every start is too slow on the biggest tests",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "|s| (sum over all lines)",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no stretch is balanced, print 0 0.",
+    "ties": "If several stretches have the largest length, print the start of the leftmost one."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-counter.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses the two-counter trick for one kind of bracket: it never compares kinds, so (] and ([)] count as balanced."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-skip-mismatch.java"
+      },
+      "expect": "WA",
+      "why": "Skips a closer of the wrong kind instead of making it a wall, so a later closer can match an opener before it and the stretch crosses the bad bead, as in (])."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rightmost-tie.py"
+      },
+      "expect": "WA",
+      "why": "Updates the answer with >= instead of >, so on a tie it reports the rightmost stretch instead of the leftmost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/slow-every-start.py"
+      },
+      "expect": "TLE",
+      "why": "Starts a fresh stack at every bead and extends right until the stretch breaks: O(n^2), about 2 * 10^10 steps on ()()()... with 200000 beads."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "total",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n(()]\n{[]}()\n)(\n",
+          "expected": "2 2\n6 1\n0 0\n",
+          "explanation": "In (()] the only balanced stretch is () at beads 2-3. All of {[]}() is balanced: 6 beads from bead 1. In )( nothing is balanced, so 0 0."
+        },
+        {
+          "input": "3\n([)]{}\n()(())[]\n()][{}\n",
+          "expected": "2 5\n8 1\n2 1\n",
+          "explanation": "([)] has crossing pairs, so only {} at beads 5-6 is balanced. The whole of ()(())[] is balanced. In ()][{} two stretches have length 2, at beads 1 and 5: the leftmost one wins."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n(\n",
+          "note": "one opener"
+        },
+        {
+          "input": "1\n()\n",
+          "note": "one pair"
+        },
+        {
+          "input": "1\n)\n",
+          "note": "one closer"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n(]\n",
+          "note": "two beads of different kinds: not a pair"
+        },
+        {
+          "input": "2\n{}\n}{\n",
+          "note": "two beads, both orders"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n(])\n([)]\n",
+          "note": "a wrong-kind closer must cut the stretch"
+        },
+        {
+          "input": "1\n()[]{}\n",
+          "note": "three kinds side by side"
+        },
+        {
+          "input": "1\n((()\n",
+          "note": "openers left waiting at the start"
+        },
+        {
+          "input": "1\n()(()\n",
+          "note": "a tie: leftmost wins"
+        },
+        {
+          "input": "1\n{[()()]}]{[()()]}\n",
+          "note": "a tie of length 8 across a wall"
+        },
+        {
+          "input": "1\n)))(((\n",
+          "note": "nothing balanced"
+        },
+        {
+          "input": "1\n([{}])([{}])\n",
+          "note": "two nested blocks joined"
+        },
+        {
+          "input": "1\n(()())\n",
+          "note": "a stretch that grows after an inner match"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          100
+        ],
+        [
+          2,
+          5,
+          100,
+          "noise"
+        ],
+        [
+          3,
+          3,
+          60,
+          "pairs"
+        ],
+        [
+          4,
+          3,
+          90,
+          "deep"
+        ],
+        [
+          5,
+          4,
+          120,
+          "swap"
+        ],
+        [
+          6,
+          4,
+          120,
+          "ties"
+        ],
+        [
+          7,
+          4,
+          120,
+          "onekind"
+        ],
+        [
+          8,
+          10,
+          300
+        ],
+        [
+          9,
+          10,
+          300,
+          "swap"
+        ],
+        [
+          10,
+          8,
+          400,
+          "ties"
+        ],
+        [
+          11,
+          20,
+          600,
+          "noise"
+        ],
+        [
+          12,
+          6,
+          300,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          1,
+          200000
+        ],
+        [
+          202,
+          10000,
+          200000,
+          "noise"
+        ],
+        [
+          203,
+          1,
+          200000,
+          "deep"
+        ],
+        [
+          204,
+          5,
+          200000,
+          "swap"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          1,
+          200000,
+          "pairs"
+        ],
+        [
+          302,
+          2,
+          200000,
+          "pairs"
+        ],
+        [
+          303,
+          1,
+          200000,
+          "ties"
+        ],
+        [
+          304,
+          3,
+          200000,
+          "onekind"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n([{}])\n}\n",
+          "note": "the whole string, and 0 0"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A balanced stretch that ends at bead i: where can it start? Think about the last bead before it that is not part of it.",
+    "Push the index of every opener. When a closer meets an opener of its kind on top, pop it: everything after the index now on top is balanced, so the length is i minus that index. Keep a wall index at the bottom (start with -1).",
+    "When a closer has no opener, or the opener on top is of another kind, no balanced stretch can contain it: clear the stack and push its index as the new wall. Update the answer only when the length is strictly bigger, so the leftmost stretch wins ties."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "From every start, extend to the right with a fresh stack until the stretch breaks, and remember the longest balanced prefix. Correct, but about 2 * 10^10 steps on a long almost-balanced string."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "One pass with a stack of indices whose bottom is a wall (start -1). Opener: push its index. Closer that matches the opener on top: pop, and the stretch after the new top is balanced with length i - top. Any other closer: it becomes the new wall. Keep the best with a strict > for the leftmost tie."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "toran-balanced-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. In (()] the inner pair closes at index 2 for a stretch of length 2 from bead 2, then ] meets ( and becomes a wall: 2 2. In {[]}() the stretch grows to 2, 4 and then 6 from bead 1: 6 1. In )( the first bead is a wall and the second never closes: 0 0.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "i",
+          "stack",
+          "length",
+          "best",
+          "start"
+        ],
+        "steps": {
+          "push": {
+            "caption": "{s[i]} at index {i} is an opener: its index is pushed and waits for its closer.",
+            "focus": {
+              "layer": "s",
+              "at": "i"
+            }
+          },
+          "match": {
+            "caption": "{s[i]} at index {i} closes the opener on top. Above the new top {stack[-1]}, everything up to {i} is balanced: length {length}. Best so far: {best} from {start}.",
+            "focus": {
+              "layer": "s",
+              "at": "i"
+            }
+          },
+          "reset": {
+            "caption": "{s[i]} at index {i} has no opener of its kind on top, so no balanced stretch can contain it: it becomes the new wall.",
+            "focus": {
+              "layer": "s",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "s",
+            "layer": "array",
+            "label": "s (beads, index from 0)",
+            "value": "s",
+            "pointers": [
+              {
+                "name": "i",
+                "at": "i",
+                "tone": "pen"
+              }
+            ]
+          },
+          {
+            "id": "stack",
+            "layer": "stack",
+            "label": "stack (wall at the bottom, then waiting openers)",
+            "value": "stack"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "length",
+              "best",
+              "start"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Longest balanced stretch with ( ) [ ] { } (leftmost on ties) in one pass: what does the stack hold, and the three traps?",
+    "back": "Indices: a wall at the bottom (start -1), then waiting openers. Opener: push i. Matching closer: pop, length = i - top, update with strict >. Any other closer: stack = [i]. O(n). Traps: one counter for all kinds (([)] looks fine), skipping a wrong-kind closer instead of making it a wall, >= picks the rightmost tie."
+  },
+  "related": [
+    "munim-ledger-expression",
+    "rangoli-code-kth-char",
+    "parcel-pile-undo-min"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Toran ka sabse lamba saaf hissa",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: torans ki ginti.\n\nAgli `t` lines me har line par characters `( ) [ ] { }` ki ek string `s`.",
+      "output_format": "`t` lines print karo. Line `q` me do integers: `q`-ve toran ke sabse lambe balanced hisse ki lambai aur uski shuruaat (1 se, tie par sabse left wala), ya `0 0`.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ |s|`, aur saari strings ki lambai milakar zyada se zyada `2 · 10^5`\n- `s` me sirf `( ) [ ] { }` hain\n- har shuruaat se `O(n^2)` scan sabse bade tests par bahut dheema hai",
+      "statement_rules": {
+        "output_when_empty": "Agar koi hissa balanced nahi hai, to 0 0 print karo.",
+        "ties": "Agar kai hisson ki lambai sabse badi hai, to sabse left wale ki shuruaat print karo."
+      },
+      "hints": [
+        "Bead i par khatam hone wala balanced hissa kahan se shuru ho sakta hai? Usse pehle ke us aakhri bead ke baare me socho jo uska hissa nahi hai.",
+        "Har opener ka index push karo. Jab closer ko top par apni kind ka opener mile, use pop karo: ab top wale index ke baad ka sab balanced hai, to lambai i minus wo index hai. Neeche ek wall index rakho (-1 se shuru).",
+        "Jab closer ka koi opener na ho, ya top wala opener doosri kind ka ho, to koi balanced hissa use nahi rakh sakta: stack khaali karo aur uska index nayi wall ki tarah push karo. Jawab sirf tab badlo jab lambai strictly badi ho, taaki tie par sabse left wala jeete."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har shuruaat se ek naye stack ke saath right ki taraf badho jab tak hissa toote nahi, aur sabse lamba balanced prefix yaad rakho. Sahi hai, par lambi lagbhag-balanced string par lagbhag 2 * 10^10 steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "Indices ke stack ke saath ek pass jiske neeche ek wall hai (-1 se shuru). Opener: uska index push. Top ke opener se milne wala closer: pop, aur naye top ke baad ka hissa balanced hai, lambai i - top. Koi aur closer: wo nayi wall banta hai. Sabse left tie ke liye best ko strict > se rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "(()] me sirf beads 2-3 wala () balanced hai. Poora {[]}() balanced hai: bead 1 se 6 beads. )( me kuch balanced nahi, to 0 0."
+            },
+            {
+              "explanation": "([)] me jodiyan ek doosre ko kaatti hain, to sirf beads 5-6 wala {} balanced hai. Poora ()(())[] balanced hai. ()][{} me do hisson ki lambai 2 hai, beads 1 aur 5 par: sabse left wala jeetta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "toran-balanced-dry-run",
+          "alt": "Pehla sample. (()] me andar ki jodi index 2 par band hoti hai, bead 2 se lambai 2 ka hissa, phir ] ( se milta hai aur wall banta hai: 2 2. {[]}() me hissa 2, 4 aur phir bead 1 se 6 tak badhta hai: 6 1. )( me pehla bead wall hai aur doosra kabhi band nahi hota: 0 0.",
+          "data": {
+            "steps": {
+              "push": {
+                "caption": "Index {i} par {s[i]} opener hai: uska index push hota hai aur apne closer ka intezaar karta hai."
+              },
+              "match": {
+                "caption": "Index {i} par {s[i]} top wale opener ko band karta hai. Naye top {stack[-1]} ke upar, {i} tak sab balanced hai: lambai {length}. Ab tak ka best: {start} se {best}."
+              },
+              "reset": {
+                "caption": "Index {i} par {s[i]} ke top par uski kind ka opener nahi hai, to koi balanced hissa use nahi rakh sakta: wo nayi wall banta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            },
+            "view": [
+              {
+                "id": "s",
+                "label": "s (beads, index 0 se)"
+              },
+              {
+                "id": "stack",
+                "label": "stack (neeche wall, phir rukne wale openers)"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "( ) [ ] { } ke saath sabse lamba balanced hissa (tie par sabse left) ek pass me: stack me kya hai, aur teen jaal?",
+        "back": "Indices: neeche ek wall (-1 se shuru), phir rukne wale openers. Opener: i push. Milta closer: pop, lambai = i - top, strict > se update. Koi aur closer: stack = [i]. O(n). Jaal: saari kinds ke liye ek counter (([)] theek lagta hai), galat kind ke closer ko wall banane ki jagah chhod dena, >= sabse right wala tie chunta hai."
+      }
+    }
+  }
+}
