@@ -1,0 +1,615 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "gold-rate-regret-total",
+  "version": 1,
+  "title": "Total regret in the gold diary",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "arrays",
+      "divide-and-conquer",
+      "sorting",
+      "recursion"
+    ],
+    "patterns": [
+      "merge-sort-counting",
+      "inversion-pairs",
+      "running-suffix-sum",
+      "contribution-counting"
+    ],
+    "extra": [
+      "long-long",
+      "ties-add-nothing",
+      "int-product-overflow",
+      "ladder-mixed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Zaveri Bazaar story, statement, tests, solutions and editorial; counting pairs while merging is a classic technique, and the twist, the words and the examples here are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The S5 ladder",
+      "position": 24
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the number of days.\n\nThe second line has `n` integers `p[0..n-1]`: the gold price on each day, in the order of the days.",
+  "output_format": "Print one integer: the sum of `p[i] - p[j]` over every pair of days `i < j` with `p[i] > p[j]`.",
+  "constraints": "- `1 ≤ n ≤ 100000`\n- `1 ≤ p[i] ≤ 10^6`\n- The answer can reach about `2.5 · 10^15`: use 64-bit integers, also for products like `count × price`.\n- Checking every pair is about `5 · 10^9` steps when `n = 100000`: too slow.\n- A recursive merge sort is only about 18 calls deep, safe in every language.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "p[i]",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "the total can reach about 2.5 · 10^15"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one day, or when the prices never go down, no pair has a regret: print 0.",
+    "ties": "Two equal prices give no regret, wherever they are."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/slow-all-pairs.cpp"
+      },
+      "expect": "TLE",
+      "why": "The right sum, but it checks all pairs of days: about 5 · 10^9 pairs when n = 100000."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-left-sum.py"
+      },
+      "expect": "WA",
+      "why": "For each right price it subtracts from the sum of the whole left half, not only of the left prices still waiting (the bigger ones), so the smaller left prices enter with a negative regret."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-sum.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the total in an int; once the regrets pass 2147483647 rupees the total wraps round."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-product.cpp"
+      },
+      "expect": "FAIL",
+      "why": "Computes (mid - i) * r with two ints; with tens of thousands of waiting days and prices near 10^6 the product passes 2^31 before it is added to the long long total (signed overflow, undefined behaviour)."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n5 3 8 2 6\n",
+          "expected": "14\n",
+          "explanation": "The pairs with a regret are 5 and 3 (2), 5 and 2 (3), 3 and 2 (1), 8 and 2 (6), and 8 and 6 (2): 2 + 3 + 1 + 6 + 2 = 14."
+        },
+        {
+          "input": "6\n4 4 1 7 7 2\n",
+          "expected": "20\n",
+          "explanation": "The two 4s are equal, and so are the two 7s: no regret. Each 4 regrets 3 against the 1 and 2 against the 2, and each 7 regrets 5 against the 2: 3 + 3 + 2 + 2 + 5 + 5 = 20. The 1 before the 2 is a rise, not a regret."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7\n",
+          "note": "one day: no pair"
+        },
+        {
+          "input": "2\n9 4\n",
+          "note": "one falling pair"
+        },
+        {
+          "input": "2\n4 9\n",
+          "note": "one rising pair: 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1000000 1\n",
+          "note": "the biggest single regret"
+        },
+        {
+          "input": "3\n1 1000000 1\n",
+          "note": "a peak between two lowest prices"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          "twohalf"
+        ],
+        [
+          102,
+          100000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n6 6 6 6 6\n",
+          "note": "all prices equal: 0"
+        },
+        {
+          "input": "6\n1 2 3 4 5 6\n",
+          "note": "rising: 0"
+        },
+        {
+          "input": "6\n6 5 4 3 2 1\n",
+          "note": "falling: every pair regrets, 35"
+        },
+        {
+          "input": "7\n9 1 9 1 9 1 9\n",
+          "note": "zigzag with ties"
+        },
+        {
+          "input": "6\n10 20 30 40 50 1\n",
+          "note": "one deep dip at the end"
+        },
+        {
+          "input": "6\n1 50 40 30 20 10\n",
+          "note": "a fall after the first day"
+        },
+        {
+          "input": "8\n3 3 2 2 1 1 3 3\n",
+          "note": "many ties, falls and a rise"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "small"
+        ],
+        [
+          2,
+          8,
+          "small"
+        ],
+        [
+          3,
+          10,
+          "random"
+        ],
+        [
+          4,
+          12,
+          "zigzag"
+        ],
+        [
+          5,
+          15,
+          "dip"
+        ],
+        [
+          6,
+          20,
+          "small"
+        ],
+        [
+          7,
+          30,
+          "random"
+        ],
+        [
+          8,
+          40,
+          "falling"
+        ],
+        [
+          9,
+          50,
+          "zigzag"
+        ],
+        [
+          10,
+          60,
+          "small"
+        ],
+        [
+          11,
+          80,
+          "random"
+        ],
+        [
+          12,
+          100,
+          "dip"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          "random"
+        ],
+        [
+          202,
+          100000,
+          "dip"
+        ],
+        [
+          203,
+          100000,
+          "zigzag"
+        ],
+        [
+          204,
+          100000,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          "falling"
+        ],
+        [
+          302,
+          100000,
+          "twohalf"
+        ],
+        [
+          303,
+          99999,
+          "random"
+        ],
+        [
+          304,
+          100000,
+          "rising"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1000000 1000000 1 1\n",
+          "note": "four pairs of the biggest regret"
+        },
+        {
+          "input": "5\n2 2 2 2 3\n",
+          "note": "no regret at all: 0"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For a pair of days, only the relative order of the two days and their prices matter. If you sort the first half of the days and, separately, the second half, does any pair with one day in each half change its regret?",
+    "Merge sort: the answer is (regret inside the left half) + (regret inside the right half) + (regret of pairs with the earlier day on the left). For the cross pairs, both halves can be sorted first.",
+    "While merging, when a right price r goes out, the left prices still waiting are exactly the ones bigger than r. Keep their count c and their sum s, and add s - c · r. Use 64-bit for s and for c · r."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "summary": "Two loops over all pairs i < j, adding p[i] - p[j] when it is positive. Right, but about 5 · 10^9 pairs when n = 100000."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Merge sort that also adds up regrets. Pairs inside a half are counted by the recursive calls; for a pair across the halves, when a right price r is merged, the left prices still waiting are all bigger, so it adds (their sum) - (their count) · r."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "gold-regret-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample 5 3 8 2 6. The merge sort splits it down to single days. Each time a right price is merged, the left prices still waiting are bigger and add their regret: 2 for 5 and 3, 0 inside 8 and then 2 6, 6 and 2 when 2 and 6 meet 8, and 5 and 1 at the top. The total is 14.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "r",
+          "nl",
+          "i",
+          "ls",
+          "tot"
+        ],
+        "steps": {
+          "add": {
+            "caption": "Right price {r} goes out. Left prices still waiting: {nl - i}, with sum {ls}. They are all bigger, so they add {ls} - {nl - i} × {r}. Regret so far in this merge: {tot}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'tot'"
+            }
+          },
+          "merged": {
+            "caption": "Merged into {out}. This part has a total regret of {tot}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'tot'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "r",
+              "nl",
+              "i",
+              "ls",
+              "tot"
+            ]
+          },
+          {
+            "id": "merged",
+            "layer": "array",
+            "label": "out (the merged part)",
+            "value": "out"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sum of p[i] - p[j] over all pairs i < j with p[i] > p[j], for n up to 10^5: how, and the traps?",
+    "back": "Merge sort. When a right value r is merged, the left values still waiting are all bigger: add (their sum) - (their count) · r, keeping the waiting sum by subtracting each left value as it leaves. O(n log n). Ties add 0. Traps: O(n^2) pairs, using the whole left sum, int total, int count × price."
+  },
+  "related": [
+    "inversion-count-basic",
+    "count-smaller-to-right",
+    "gap-above-k-pairs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sone ki diary ka total regret",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: dinon ki ginti.\n\nDoosri line me `n` integers `p[0..n-1]`: har din sone ki keemat, dinon ke kram me.",
+      "output_format": "Ek integer print karo: dinon ke har pair `i < j` jisme `p[i] > p[j]` ho, us par `p[i] - p[j]` ka jod.",
+      "constraints": "- `1 ≤ n ≤ 100000`\n- `1 ≤ p[i] ≤ 10^6`\n- Jawab lagbhag `2.5 · 10^15` tak ja sakta hai: 64-bit integers lo, `count × price` jaise products ke liye bhi.\n- `n = 100000` par har pair check karna lagbhag `5 · 10^9` steps hai: bahut dheema.\n- Recursive merge sort sirf lagbhag 18 calls gehra hai, har language me surakshit.",
+      "statement_rules": {
+        "output_when_empty": "Ek din ho, ya keematein kabhi neeche na jaayein, to kisi pair ka regret nahi: 0 print karo.",
+        "ties": "Do barabar keematein koi regret nahi detin, chahe kahin bhi hon."
+      },
+      "hints": [
+        "Dinon ke ek pair ke liye sirf dono dinon ka aapas ka kram aur unki keematein maayne rakhti hain. Agar dinon ka pehla aadha alag sort karo aur doosra aadha alag, to kya kisi aise pair ka regret badalta hai jiska ek din har aadhe me ho?",
+        "Merge sort: jawab = (left aadhe ke andar ka regret) + (right aadhe ke andar ka regret) + (un pairs ka regret jinka pehla din left me hai). Cross pairs ke liye dono aadhe pehle sort kiye ja sakte hain.",
+        "Merge karte waqt, jab right ki keemat r bahar jaati hai, to left ki jo keematein abhi ruki hain wo theek wahi hain jo r se badi hain. Unka count c aur sum s rakho, aur s - c · r jodo. s aur c · r ke liye 64-bit lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare pairs i < j par do loops, jab p[i] - p[j] positive ho to jodo. Sahi hai, par n = 100000 par lagbhag 5 · 10^9 pairs."
+        },
+        {
+          "name": "optimal",
+          "summary": "Merge sort jo regrets bhi jodta hai. Ek aadhe ke andar ke pairs recursive calls ginte hain; aadhon ke aar-paar wale pair ke liye, jab right ki keemat r merge hoti hai, to left ki ruki hui keematein sab badi hain, to ye (unka sum) - (unka count) · r jodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Regret wale pairs hain 5 aur 3 (2), 5 aur 2 (3), 3 aur 2 (1), 8 aur 2 (6), aur 8 aur 6 (2): 2 + 3 + 1 + 6 + 2 = 14."
+            },
+            {
+              "explanation": "Do 4 barabar hain, aur do 7 bhi: koi regret nahi. Har 4 ka 1 ke saath regret 3 aur 2 ke saath 2 hai, aur har 7 ka 2 ke saath regret 5 hai: 3 + 3 + 2 + 2 + 5 + 5 = 20. 2 se pehle ka 1 badhat hai, regret nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "gold-regret-dry-run",
+          "alt": "Pehla sample 5 3 8 2 6. Merge sort ise akele dinon tak todta hai. Har baar jab right ki keemat merge hoti hai, left ki ruki hui keematein badi hain aur apna regret jodti hain: 5 aur 3 ke liye 2, 8 ke andar 0 aur phir 2 6, jab 2 aur 6 8 se milte hain to 6 aur 2, aur sabse upar 5 aur 1. Total 14 hai.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "Right ki keemat {r} bahar jaati hai. Left ki ruki hui keematein: {nl - i}, sum {ls}. Ye sab badi hain, to ye {ls} - {nl - i} × {r} jodti hain. Is merge me ab tak regret: {tot}."
+              },
+              "merged": {
+                "caption": "Merge hokar {out} bana. Is hisse ka total regret {tot} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n 10^5 tak, saare pairs i < j jinme p[i] > p[j] ho, unpar p[i] - p[j] ka jod: kaise, aur jaal kya hain?",
+        "back": "Merge sort. Jab right ki value r merge hoti hai, left ki ruki hui values sab badi hain: (unka sum) - (unka count) · r jodo, har left value ke jaane par use ruke hue sum se ghata kar. O(n log n). Barabar values 0 jodti hain. Jaal: O(n^2) pairs, poore left ka sum, int total, int count × price."
+      }
+    }
+  }
+}
