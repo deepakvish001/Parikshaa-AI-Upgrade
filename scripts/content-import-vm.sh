@@ -3,7 +3,7 @@
 # run by scripts/content-import.sh over SSH once ~/parikshaa is at the commit:
 #
 #   sudo ./scripts/content-import-vm.sh --sha <commit> --org parikshaa --site demo \
-#        [--gates produce|full] [--publish] S0 S1 S2
+#        [--gates produce|full] [--concurrency 1-4] [--publish] S0 S1 S2
 #
 # It checks the checkout is at that commit, builds the API's image at it
 # (Docker's cache makes that quick when only content changed: the image has
@@ -11,7 +11,9 @@
 # one-off container of that image, with the API's own settings (the database,
 # the runner and its token, and the content lane's CONTENT_RUNNER_URL and
 # CONTENT_GATE_CONCURRENCY when set, from the settings file) and content/launch mounted
-# read-only. The running API is not restarted. The CLI prints the report; its
+# read-only. --concurrency N sets this run's items at once (IMPORT_CONCURRENCY,
+# on either runner; without it the settings file's, and 1 on the learners'
+# runner). The running API is not restarted. The CLI prints the report; its
 # exit code is this script's: 1 when any item failed.
 set -euo pipefail
 
@@ -20,15 +22,16 @@ ENV_FILE="${ENV_FILE:-/etc/parikshaa.env}"
 
 die() { printf '%s\n' "$*" >&2; exit 2; }
 
-sha="" org="" site="" gates="full" publish=() stages=()
+sha="" org="" site="" gates="full" concurrency="" publish=() stages=()
 while (($# > 0)); do
   case "$1" in
     --sha) sha="${2:-}"; shift 2 ;;
     --org) org="${2:-}"; shift 2 ;;
     --site) site="${2:-}"; shift 2 ;;
     --gates) gates="${2:-}"; shift 2 ;;
+    --concurrency) [[ "${2:-}" =~ ^[1-4]$ ]] || die "--concurrency is 1 to 4, not '${2:-}'"; concurrency="$2"; shift 2 ;;
     --publish) publish=(--publish); shift ;;
-    -h | --help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h | --help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     --*) die "unknown option: $1" ;;
     *) stages+=("$1"); shift ;;
   esac
@@ -60,11 +63,15 @@ fi
 echo "Building the API's image at ${sha:0:12}"
 "${compose[@]}" build --quiet api
 
-echo "Importing ${stages[*]} into $org/$site (gates $gates${publish[*]:+, publish})"
+# This run's own items at once, over the settings file's (importRunner in content-import.ts).
+chosen=()
+[[ -z "$concurrency" ]] || chosen=(-e IMPORT_CONCURRENCY="$concurrency")
+
+echo "Importing ${stages[*]} into $org/$site (gates $gates${concurrency:+, $concurrency at once}${publish[*]:+, publish})"
 set +e
 "${compose[@]}" run --rm --no-deps -T \
   -v "$REPO/content/launch:/content:ro" \
-  -e IMPORT_COMMIT="$sha" \
+  -e IMPORT_COMMIT="$sha" "${chosen[@]}" \
   api node packages/api/dist/content-import-cli.js \
   --org "$org" --site "$site" --gates "$gates" "${publish[@]}" "${folders[@]}"
 code=$?
