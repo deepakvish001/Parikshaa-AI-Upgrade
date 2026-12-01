@@ -17,13 +17,13 @@ position another item of the bundle holds in the same module, so run it on the w
 Resumed 1 Dec 2026, 01:15 UTC (after the seven-day reset); `claude/learn-v2` merged in (positions renumbered by the
 integrator; validator v1.1 runs on this folder directly).
 
-- Chapters done: 9 of 23: `linked-list-basics` (lesson + 12), `pointers-and-references` (lesson + 12), `dohraao-recursion-and-backtracking` (lesson + 12), `backtracking-with-pruning` (lesson + 16), `recursion-tree-and-leap-of-faith` (lesson + 14), `subsets-and-subsequences` (lesson + 12),
+- Chapters done: 10 of 23: `linked-list-fast-slow` (lesson + 12), `linked-list-basics` (lesson + 12), `pointers-and-references` (lesson + 12), `dohraao-recursion-and-backtracking` (lesson + 12), `backtracking-with-pruning` (lesson + 16), `recursion-tree-and-leap-of-faith` (lesson + 14), `subsets-and-subsequences` (lesson + 12),
   `permutations-and-combinations` (lesson + 11), `merge-sort-and-inversions` (lesson + 11),
   `quick-sort-and-quickselect` (lesson + 9)
-- Problems done: 109 of 306 (module 1 complete; module 2: chapters 8-9 done) (validated; chapters 1-3 merged, the rest pushed on this branch, PR #108)
-- Lessons done and PASS ahead of their problems: chapters 9-12 (linked-list-basics 100, linked-list-fast-slow 200,
-  linked-list-reversal 300, doubly-and-circular-lists 400 in module "Linked lists")
-- Being written (subagents): chapter 10 problems 201-212, chapter 11 problems 301-312
+- Problems done: 127 of 306 (module 1 complete; module 2: chapters 8-10 done, chapter 11 301-306) (validated; chapters 1-3 merged, the rest pushed on this branch, PR #108)
+- Lessons done and PASS ahead of their problems: chapters 11-14 (linked-list-reversal 300, doubly-and-circular-lists 400 in module "Linked lists";
+  stack-applications 0, queue-deque-applications 100 in module "Stack, queue and monotonic structures")
+- Being written (subagents): chapter 11 problems 307-312, chapter 12 problems 401-408, chapter 13 problems 1-16
 - Lane lead rule since chapter 10's lesson: commit only when the validator prints an explicit `PASS` line
 - Validator: `node scripts/content-validate.mjs --unsafe-local <item>` one item at a time (no Docker in this cloud
   container; `--unsafe-local` is the validator's own option for a disposable container), then
@@ -81,9 +81,11 @@ behaviour as `FAIL`, Java `In` class). New in S5:
 | 7 | dohraao-recursion-and-backtracking | written, PASS | 12 / 12 | lesson PASS (10 code blocks); 12 problems PASS (4 L1, 8 L2); parity 0 errors; viz OK | done |
 | 8 | pointers-and-references | written, PASS | 12 / 12 | lesson PASS (12 code blocks, 8 quiz; about 3,500 words against 2,200) | 6 L0 + 6 L1 PASS; parity 0 errors; viz OK; done |
 | 9 | linked-list-basics | written, PASS | 12 / 12 | lesson PASS (16 code blocks); 12 problems PASS (4 L0, 8 L1); parity 0 errors; viz OK | done |
-| 11 | linked-list-reversal | written, PASS | 0 / 12 | lesson PASS (16 code blocks) | problems being written |
+| 11 | linked-list-reversal | written, PASS | 6 / 12 | lesson PASS (16 code blocks); 301-306 PASS (304 renamed `yard-master-orders` after a slug clash with 312) | 307-312 being written |
 | 12 | doubly-and-circular-lists | written, PASS | 0 / 8 | lesson PASS (12 code blocks) | problems next |
-| 10 | linked-list-fast-slow | written, PASS | 0 / 12 | lesson PASS (14 code blocks; a hands-on test was shrunk under 900 KB after the first run failed on a 1.5 MB output) | problems being written |
+| 13 | stack-applications | written, PASS | 0 / 16 | lesson PASS (position 0 of module 3) | problems being written |
+| 14 | queue-deque-applications | written, PASS | 0 / 10 | lesson PASS (12 code blocks; English 56% over the 2000-word target) | problems next |
+| 10 | linked-list-fast-slow | written, PASS | 12 / 12 | lesson PASS (14 code blocks; a hands-on test was shrunk under 900 KB after the first run failed on a 1.5 MB output); 12 problems PASS | done |
 
 ## Pictures needed
 
@@ -206,3 +208,9 @@ Chapter 7 lesson: about 470 KB item.json because one hands-on test has 70000 num
 
 - The lesson's Java hands-on (`java-fast-power`) reads input with `Scanner` (one line, three numbers); problems use the
   `In` class.
+
+
+- `linked-list-fast-slow` `token-machine-repeat` (212): the writer changed the digit-square idea to f(x) = (x·x + c) mod m so that a slow O(L²) scan really TLEs; one line mentions "a well-known method for splitting numbers into factors" without a source.
+- `linked-list-fast-slow` 207-212: a visited-set solution passes the judge (the editorials say so); only O(n²)/O(L²) ideas without memory TLE.
+- `linked-list-reversal` `yard-master-orders` (304) and `shunting-yard-flips` (312) share one setting (Itarsi yard, Pandey ji): reads as a sequel; change one story if that is not wanted. 304's budget is sum of r ≤ 2·10⁶ (walking to l costs l steps).
+- `queue-deque-applications` lesson: interview qa 3 solves Josephus with a queue; library example needs Java 9+ (`List.of`).
