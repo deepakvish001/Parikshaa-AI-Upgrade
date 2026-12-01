@@ -5,16 +5,16 @@
 Started 30 Nov 2026, 01:21 UTC; paused 30 Nov 03:40 UTC on the coordinator's request; resumed 1 Dec 01:15 UTC after
 the seven-day reset (claude/learn-v2 merged in first; PR #105 with chapters 1–3 was merged on 30 Nov).
 
-- Chapters done: 14 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
+- Chapters done: 15 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
   array-in-place-tricks, sliding-window-fixed, sliding-window-variable, matrix-patterns, dohraao-array-techniques;
   hashing-patterns, prefix-sum-with-hashmap, hash-set-tricks, string-interview-patterns) — modules "Array techniques"
   and "Hashing patterns" complete; module "Sorting thinking, binary search and the basics of greedy" 1 of 7
-  (elementary-sorts); next: counting-sort-and-sort-thinking
-- Problems done: 214 of 446 (validated and pushed; chapters 1–11 merged via PRs #105, #107, #110; chapters 12–14 in
-  PR #113)
+  (elementary-sorts, counting-sort-and-sort-thinking: 2 of 7); next: binary-search-basics
+- Problems done: 228 of 446 (validated and pushed; chapters 1–14 merged via PRs #105, #107, #110, #113; chapter 15 in
+  a new PR)
 - Validator: from chapter 4 the real folder is validated directly (`node scripts/content-validate.mjs <folder>
   --unsafe-local`; v1.1 accepts translations and `course: "dsa"`; this container has no Docker). All 47 earlier items
-  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; string-interview-patterns 17/17 PASS; elementary-sorts 13/13 PASS; all 228 S4 items pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
+  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; string-interview-patterns 17/17 PASS; elementary-sorts 13/13 PASS; counting-sort-and-sort-thinking 15/15 PASS; all 243 S4 items pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
   `node scripts/content-launch-dupes.mjs`: 0 duplicates across S0–S5.
 - Notes for the owner and the coordinating session: see "Decisions" and "For the reviewer" below; open owner
   decisions: mandi-best-trade vs S1 best-single-trade; move-zeros-keep-order and remove-repeat-tokens vs their S2
@@ -83,6 +83,7 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 | 12 | hash-set-tricks (module 2, index 2) | PASS (13 sections, 12 code blocks, 10-frame dry run, 6 quiz, 4 Q&A, hands-on 13 tests) | 13 / 13 (4 L1, 9 L2) | 14/14 PASS (direct); 37–42 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 13 | string-interview-patterns (module 2, index 3) | PASS (12 sections, 10 code blocks, 11-frame dry run, 7 quiz, 4 Q&A, hands-on 13 tests) | 16 / 16 (4 L1, 10 L2, 2 L3) | 17/17 PASS (direct); 35–50 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 14 | elementary-sorts (module 3, index 0) | PASS (11 sections, 10 code blocks, 8-frame dry run, 7 quiz, 4 Q&A, hands-on 13 tests) | 12 / 12 (6 L0, 6 L1) | 13/13 PASS (direct, no warnings); 31–38 tests each; 3 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 15 | counting-sort-and-sort-thinking (module 3, index 1) | PASS (12 sections, 10 code blocks, 11-frame dry run, 6 quiz, hands-on 12 tests) | 14 / 14 (8 L1, 6 L2) | 15/15 PASS (direct); 36–43 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 
 ## Pictures needed
 
@@ -398,3 +399,23 @@ None so far (S4 uses text and dry runs).
 - Lesson: section 4 / quiz 6 claim "at most k places away ⇒ each item in at most k inversions with later items ⇒
   O(n·k)", checked by brute force up to n = 8, no formal proof. The interview answer points to the later
   merge-sort-and-inversions chapter. The hands-on task is C++ only.
+
+### counting-sort-and-sort-thinking (chapter 15; module 3, positions 100–114)
+
+- Problems (position: slug): 101 exam-marks-counting-sort (blank-file), 102 gaps-in-ticket-series, 103
+  dense-rank-scoreboard, 104 widest-gap-between-posts, 105 equal-weight-cart-pairs, 106 consistency-badge-level, 107
+  sort-by-menu-order, 108 meeting-point-on-road (L1); 109 widest-gap-bucket-method, 110 k-lightest-parcels-positions,
+  111 crowd-order-numbers, 112 strongest-triangle-frame, 113 unique-jersey-increments, 114 laddoo-for-children (L2).
+- **Please confirm:** strongest-triangle-frame adds q customers (each may use only sticks ≤ x) because the plain task
+  is S3 problem-solving-framework/triangle-from-sticks; same slug and idea, now a (value, index) sweep.
+  meeting-point-on-road is the unweighted version of S5 quick-sort-and-quickselect/weighted-median-meeting-point
+  (different story); keep both?
+- Limits: k-lightest-parcels-positions n ≤ 10^5 (so k = n positions fit the output cap); equal-weight-cart-pairs
+  weights ≤ 2·10^9 (so a Java int pair sum can wrap); longest tests use short numbers (gen.py says so).
+  gaps-in-ticket-series adds "missing ≤ 10^5" (its validator enforces it); the brute also passes there (stated).
+- widest-gap-between-posts has no int-overflow wrong (the largest gap 2·10^9 fits in int); an n = 1 crash (Java RE)
+  instead. exam-marks-counting-sort's dry run shows a 101-cell count array (wide in a renderer?).
+- unique-jersey-increments uses a hostel-room story (hashing-patterns has "Jersey numbers that clash").
+- Timing warnings (not errors): five C/C++ references at 251–287 ms on the largest tests (over a quarter of 1 s;
+  input reading of 2·10^5 numbers).
+- Lesson: the pigeonhole largest gap is shown as a hand table (problem 109 has the code); hands-on n ≤ 10^4.
