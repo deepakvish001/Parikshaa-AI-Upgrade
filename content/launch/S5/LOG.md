@@ -17,10 +17,10 @@ position another item of the bundle holds in the same module, so run it on the w
 Resumed 1 Dec 2026, 01:15 UTC (after the seven-day reset); `claude/learn-v2` merged in (positions renumbered by the
 integrator; validator v1.1 runs on this folder directly).
 
-- Chapters done: 15 of 23: `expression-evaluation` (lesson + 8), `queue-deque-applications` (lesson + 10), `stack-applications` (lesson + 16), `doubly-and-circular-lists` (lesson + 8), `linked-list-reversal` (lesson + 12), `linked-list-fast-slow` (lesson + 12), `linked-list-basics` (lesson + 12), `pointers-and-references` (lesson + 12), `dohraao-recursion-and-backtracking` (lesson + 12), `backtracking-with-pruning` (lesson + 16), `recursion-tree-and-leap-of-faith` (lesson + 14), `subsets-and-subsequences` (lesson + 12),
+- Chapters done: 16 of 23: `monotonic-deque` (lesson + 13), `expression-evaluation` (lesson + 8), `queue-deque-applications` (lesson + 10), `stack-applications` (lesson + 16), `doubly-and-circular-lists` (lesson + 8), `linked-list-reversal` (lesson + 12), `linked-list-fast-slow` (lesson + 12), `linked-list-basics` (lesson + 12), `pointers-and-references` (lesson + 12), `dohraao-recursion-and-backtracking` (lesson + 12), `backtracking-with-pruning` (lesson + 16), `recursion-tree-and-leap-of-faith` (lesson + 14), `subsets-and-subsequences` (lesson + 12),
   `permutations-and-combinations` (lesson + 11), `merge-sort-and-inversions` (lesson + 11),
   `quick-sort-and-quickselect` (lesson + 9)
-- Problems done: 175 of 306 (modules 1-2 complete; module 3: chapters 13-15 done) (validated; chapters 1-3 merged, the rest pushed on this branch, PR #108)
+- Problems done: 202 of 306 (modules 1-2 complete; module 3: chapters 13-15 and 17 done, chapter 16 301-307) (validated; chapters 1-3 merged, the rest pushed on this branch, PR #108)
 - Lessons done and PASS ahead of their problems: chapters 16-18 (monotonic-stack 300, monotonic-deque 400, amortized-and-recurrence-analysis 500 (being written) in module "Stack, queue and monotonic structures")
 - Being written (subagents): chapter 16 problems 301-316, chapter 17 problems 401-413
 - Lane lead rule since chapter 10's lesson: commit only when the validator prints an explicit `PASS` line
@@ -85,8 +85,8 @@ behaviour as `FAIL`, Java `In` class). New in S5:
 | 13 | stack-applications | written, PASS | 16 / 16 | lesson PASS (position 0 of module 3); 16 problems PASS | done |
 | 14 | queue-deque-applications | written, PASS | 10 / 10 | lesson PASS (12 code blocks; English 56% over the 2000-word target); 10 problems PASS | done |
 | 15 | expression-evaluation | written, PASS | 8 / 8 | lesson PASS (14 code blocks); 8 problems PASS | done |
-| 16 | monotonic-stack | written, PASS | 0 / 16 | lesson PASS (16 code blocks; ~4100 words vs 2400 target) | problems being written |
-| 17 | monotonic-deque | written, PASS | 0 / 13 | lesson PASS (14 code blocks) | problems being written |
+| 16 | monotonic-stack | written, PASS | 7 / 16 | lesson PASS (16 code blocks; ~4100 words vs 2400 target); 301-307 PASS | 308-316 being written |
+| 17 | monotonic-deque | written, PASS | 13 / 13 | lesson PASS (14 code blocks); 13 problems PASS | done |
 | 10 | linked-list-fast-slow | written, PASS | 12 / 12 | lesson PASS (14 code blocks; a hands-on test was shrunk under 900 KB after the first run failed on a 1.5 MB output); 12 problems PASS | done |
 
 ## Pictures needed
@@ -222,3 +222,5 @@ Chapter 7 lesson: about 470 KB item.json because one hands-on test has 70000 num
 - `stack-applications`: L1/L2 pairs on close ideas: `longest-balanced-start` (3) vs `toran-longest-balanced-run` (14), `laddoo-box-lightest` (4) vs `parcel-pile-undo-min` (12), `scorer-undo-redo` (7) vs `cyber-cafe-undo-redo` (16); each L2 adds a real twist, but check they don't read as repeats. `scorer-undo-redo` is also near the lesson's undo/redo example and S3 `undo-typing-stack` (undo only). `fest-call-chain-order` has no wrong solution for plain recursion (it would likely pass at depth 10^5 on our runner); the text teaches the explicit stack. Only one expression problem each at L0 (`postfix-tally-sheet`) and L2 (`munim-ledger-expression`), so chapter 15 keeps the topic.
 - `queue-deque-applications`: 110 `washing-machine-turns` brute is a direct formula, not a simulation (sample 2 has 3·10^9 turns); 107/108 interview follow-ups mention later topics (gcd of newest k, reverse a part); 107 two-stack gcd queue is near the stack chapter's two-stack and min-count ideas (different aggregate).
 - `expression-evaluation`: tag topic `expression-parsing` is new (validator accepts it); C signatures in 205/207 keep the operator table in globals (statements say so); 204's slow solution TLEs only on right-chain tests; each problem also ships a recursive brute.py that runs on small groups only.
+- `monotonic-stack` 301-307: 305 `station-rush-swing-total` is close to the lesson's contribution technique (twist: both-side tie rule + modular subtraction); 303/304/307 are classic ideas (remove k digits, maximal rectangle, trapped water) with our own stories, tests and editorials.
+- `monotonic-deque`: same-technique pairs with different questions: 406 `food-stall-best-length-band` vs 410 `mithai-buy-sell-within-k` (closest pair; 410 is the one to replace if too close), 405 vs 409 (two deques: shortest steep run vs count steady stretches), 404 vs 412 (deque DP). 407's answer rests on a proof; its brute is an independent DP. 413 uses single-digit levels only to keep input small.
