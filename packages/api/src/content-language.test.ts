@@ -57,6 +57,11 @@ const { translations: _drop, ...englishDsa } = bilingualDsa();
 /** A story of its own in English, and list-total's Hinglish word for word: a translated copy. */
 const RAVI = "Ravi counts the coins in his jar every evening and writes the sum in a small notebook. He wants a quick way to find that sum from the list of coins. Read the values of the coins and print the sum that Ravi writes in his notebook tonight.";
 const TWIN = { ...bilingualDsa(), slug: "coins-in-the-jar", title: "Coins in the jar", statement: RAVI };
+/** list-total with its statement kept in English in the Hinglish on purpose (keep_base, CONTENT-FORMAT §2h). */
+const KEPT = (() => {
+  const item = bilingualDsa();
+  return { ...item, translations: { "hi-Latn": { ...item.translations["hi-Latn"], statement: item.statement, keep_base: ["statement"] } } };
+})();
 
 beforeEach(async () => {
   db = await freshDatabase();
@@ -95,6 +100,17 @@ describe("the language gate at the upload", () => {
     const alone = await upload([englishDsa], MANIFEST);
     expect(alone.items[0]).toMatchObject({ status: "passed", problems: [] });
     expect(alone.items[0]!.warnings).toContain("only English: Learn shows English to every learner");
+  });
+
+  it("takes a field kept in English on purpose (keep_base), and says so in the languages line", async () => {
+    const report = await upload([KEPT]);
+    expect(report.items[0]).toMatchObject({ status: "passed", problems: [] });
+    expect(report.items[0]!.warnings.filter((w) => w.startsWith("languages: "))).toEqual([expect.stringMatching(/^languages: en \d+ words, hi-Latn \d+ words \(statement kept in English\)$/)]);
+    // Only for the fields it names: a copied hint is still not translated.
+    const hint = "Walk the list once, from the first value to the last, and add each value to a running total as you go.";
+    const hi = KEPT.translations["hi-Latn"];
+    const refused = await upload([{ ...KEPT, hints: [hint, ...KEPT.hints.slice(1)], translations: { "hi-Latn": { ...hi, hints: [hint, ...hi.hints.slice(1)] } } }]);
+    expect(refused.items[0]!.problems).toEqual([{ gate: "language", message: "translations.hi-Latn.hints[0]: not translated: 100% the same words as the item's text" }]);
   });
 
   it("checks for duplicates in each language, against the site and the rest of the bundle", async () => {
@@ -211,6 +227,30 @@ describe("the offline validator", () => {
       [TWIN.slug, []],
       ["list-total", ["translations.hi-Latn: the text is 100% the same as coins-in-the-jar (dsa/coins-in-the-jar/item.json) in Hinglish: a copy is not taken"]],
     ]);
+  });
+
+  it("prints the fields a translation keeps in English on purpose (keep_base) as a note, and passes them as the upload does", () => {
+    const files = {
+      "manifest.json": JSON.stringify({ schema: "parikshaa.content/bundle@1", manifest: BILINGUAL_MANIFEST }),
+      "dsa/list-total/item.json": JSON.stringify(KEPT),
+    };
+    const dir = folder(files);
+    const text = spawnSync(process.execPath, [SCRIPT, dir, "--no-run"], { cwd: ROOT, encoding: "utf8", timeout: 120_000 });
+    expect(text.status, text.stderr).toBe(0);
+    const note = "translations.hi-Latn keeps statement in English on purpose (keep_base): L8 (not translated) does not hold it, and Learn shows the item's English text for it";
+    expect(text.stdout).toContain(`PASS dsa-problem list-total`);
+    expect(text.stdout).toContain(`  note: ${note}`);
+    const json = spawnSync(process.execPath, [SCRIPT, dir, "--no-run", "--json"], { cwd: ROOT, encoding: "utf8", timeout: 120_000 });
+    const report = JSON.parse(json.stdout) as { items: { errors: string[]; warnings: string[]; notes?: string[] }[] };
+    expect(report.items[0]).toMatchObject({ errors: [], notes: [note] });
+    expect(report.items[0]!.warnings).toEqual(online(files).get("dsa/list-total/item.json")!.warnings);
+    // Without it, the same copy is not translated.
+    const copy = { ...KEPT, translations: { "hi-Latn": { ...KEPT.translations["hi-Latn"], keep_base: undefined } } };
+    const refused = spawnSync(process.execPath, [SCRIPT, folder({ ...files, "dsa/list-total/item.json": JSON.stringify(copy) }), "--no-run", "--json"], { cwd: ROOT, encoding: "utf8", timeout: 120_000 });
+    expect((JSON.parse(refused.stdout) as { items: { errors: string[]; notes?: string[] }[] }).items[0]).toEqual(
+      expect.objectContaining({ errors: ["translations.hi-Latn.statement: not translated: 100% the same words as the item's text"] }),
+    );
+    expect(refused.status).toBe(1);
   });
 
   it("warns, online and offline, when the English and Hinglish files are swapped", () => {

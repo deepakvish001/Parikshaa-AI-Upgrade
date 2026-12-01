@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { manifestLanguages, manifestProblems, schemaProblems } from "./content-bundle.js";
 import { countWords, jaccard, lessonWords, ruleGates, ruleProblems, shingles, TextIndex, type RuleContext } from "./content-rules.js";
-import { duplicateProblems, inLanguage, languageDocs, LINK_HOSTS, linkProblems, mainTexts, REQUIRED_TEXT_LANGUAGES, textKept, textProblems } from "./content-text.js";
+import { duplicateProblems, inLanguage, keptInBase, keptNote, languageDocs, LINK_HOSTS, linkProblems, mainTexts, REQUIRED_TEXT_LANGUAGES, textKept, textProblems } from "./content-text.js";
 import { bilingualDsa, bilingualItems, bilingualLesson, bilingualMcq, bilingualSql, LANGUAGE_FAULTS, withHinglish } from "./testing/bilingual-fixtures.js";
 import { dsaItem, lessonItem } from "./testing/content-fixtures.js";
 import { DSA_CP_TRACK, MANIFEST_V11, pictureMcq } from "./testing/content-v11-fixtures.js";
@@ -250,6 +250,86 @@ describe("the text schema walk, for the four Learn types", () => {
     const { translations: _, ...english } = item;
     const devanagari = { ...english, text_language: "hi-Latn", editorial: hi(item).editorial, visuals: [{ ...item.visuals[0]!, data: { frames: [{ step: 1, note: "1 जोड़ो", vars: { total: 1 } }] } }] };
     expect(errors(devanagari)).toContain("visuals[0].data.frames[0].note: Hinglish is written in Latin script, not Devanagari");
+  });
+});
+
+describe("fields kept in the item's language on purpose (keep_base)", () => {
+  // The English contest statement of the Hinglish chapter that teaches reading one (DSA-CP §5d).
+  const format = "The first line contains a single integer `t`, the number of test cases. Each test case has 2 lines: the first holds `n`, the second holds `n` integers.";
+  const english = (over: Record<string, unknown> = {}) => ({ ...bilingualDsa(), input_format: format, ...over });
+  const copied = (keep: readonly string[] | undefined, over: Record<string, unknown> = {}, patch: Record<string, unknown> = {}) => {
+    const item = english(over);
+    return withHinglish(item, { statement: item.statement, input_format: format, keep_base: keep, ...patch });
+  };
+
+  it("lets L8 pass exactly the fields it names, and nothing else", () => {
+    expect(errors(copied(undefined))).toEqual([
+      "translations.hi-Latn.statement: not translated: 100% the same words as the item's text",
+      "translations.hi-Latn.input_format: not translated: 100% the same words as the item's text",
+    ]);
+    expect(errors(copied(["statement"]))).toEqual(["translations.hi-Latn.input_format: not translated: 100% the same words as the item's text"]);
+    expect(errors(copied(["statement", "input_format"]))).toEqual([]);
+    // Its schema: a list of text keys, in the translation only.
+    expect(schemaProblems("dsa-problem", copied(["statement", "input_format"]))).toEqual([]);
+    expect(schemaProblems("dsa-problem", copied([]))).toEqual([expect.stringMatching(/^translations\.hi-Latn\.keep_base: /)]);
+    expect(schemaProblems("dsa-problem", copied(["Statement"])).join("\n")).toMatch(/translations\.hi-Latn\.keep_base\[0\]: .*pattern/);
+    expect(schemaProblems("dsa-problem", { ...english(), keep_base: ["statement"] })).toContain('(item): unknown field "keep_base"');
+  });
+
+  it("holds a kept field to every other rule: the same code, numbers and markers", () => {
+    const item = english({ statement: `${english().statement} Print \`total\` at the end.` });
+    const changed = withHinglish(item, { statement: `${item.statement.replace("`total`", "the total")}`, input_format: format, keep_base: ["statement", "input_format"] });
+    expect(errors(changed)).toEqual(["translations.hi-Latn.statement: the `code` spans differ from the item's (code is never translated, in backticks too)"]);
+  });
+
+  it("lets the translation leave a kept field out, at any depth, and reads it as the item's language", () => {
+    const item = english();
+    expect(errors(withHinglish(item, { statement: undefined, input_format: format, keep_base: ["input_format"] }))).toEqual(["translations.hi-Latn.statement missing"]);
+    expect(errors(withHinglish(item, { statement: undefined, input_format: undefined, keep_base: ["statement", "input_format"] }))).toEqual([]);
+    // statement_rules.output_when_empty is the item's only rule: kept, the translation needs no statement_rules.
+    expect(errors(copied(["statement", "input_format", "statement_rules.output_when_empty"], {}, { statement_rules: undefined }))).toEqual([]);
+    expect(errors(copied(["statement", "input_format"], {}, { statement_rules: undefined }))).toEqual(["translations.hi-Latn.statement_rules missing"]);
+    // The report counts only the translated words, and says what is kept.
+    const line = languagesLine(warnings(copied(["statement", "input_format"]), { languages: BOTH }));
+    expect(line).toEqual([expect.stringMatching(/^languages: en \d+ words, hi-Latn \d+ words \(statement, input_format kept in English\)$/)]);
+    // English kept in a Hinglish translation is not counted against its Hinglish (L10), as a copy would be.
+    const l10 = (keep?: readonly string[]) => {
+      const r = { errors: [] as string[], warnings: [] as string[] };
+      const own = { text_language: "en", title: "Total of a list", statement: item.statement };
+      textProblems("dsa-problem", { ...own, translations: { "hi-Latn": { title: "List ka total", statement: item.statement, ...(keep === undefined ? {} : { keep_base: keep }) } } }, r);
+      return r.warnings.filter((w) => w.includes("common Hindi words"));
+    };
+    expect(l10()).toHaveLength(1);
+    expect(l10(["statement"])).toEqual([]);
+  });
+
+  it("refuses a key that is not one text field of the type, and one the item has no text at", () => {
+    const wrong = (keep: readonly string[]) => errors(copied(["statement", "input_format", ...keep]));
+    const fields = "title, statement, input_format, output_format, constraints, statement_rules.case, statement_rules.ties, statement_rules.no_answer, statement_rules.multiple_answers, statement_rules.output_when_empty, statement_rules.floating, editorial, revision_card.front, revision_card.back";
+    expect(wrong(["solutions"])).toEqual([`translations.hi-Latn.keep_base: "solutions" is not one text field of dsa-problem; keep_base names one of ${fields}`]);
+    // A list, an object of fields, a key of the item that is not text: not one text field.
+    expect(wrong(["hints"])).toEqual([`translations.hi-Latn.keep_base: "hints" is not one text field of dsa-problem; keep_base names one of ${fields}`]);
+    expect(wrong(["statement_rules"])).toEqual([`translations.hi-Latn.keep_base: "statement_rules" is not one text field of dsa-problem; keep_base names one of ${fields}`]);
+    expect(wrong(["keep_base"])).toEqual([`translations.hi-Latn.keep_base: "keep_base" is not one text field of dsa-problem; keep_base names one of ${fields}`]);
+    expect(wrong(["statement_rules.ties"])).toEqual(["translations.hi-Latn.keep_base: the item has no text at statement_rules.ties to keep"]);
+    // An unknown key does not excuse a copy.
+    expect(errors(copied(["statement", "inputformat"]))).toEqual([
+      `translations.hi-Latn.keep_base: "inputformat" is not one text field of dsa-problem; keep_base names one of ${fields}`,
+      "translations.hi-Latn.input_format: not translated: 100% the same words as the item's text",
+    ]);
+    // Another type has its own fields.
+    expect(errors(withHinglish(bilingualMcq(), { keep_base: ["statement"] }), undefined, "mcq")[0]).toMatch(/^translations\.hi-Latn\.keep_base: "statement" is not one text field of mcq; keep_base names one of title, stem, /);
+  });
+
+  it("names the kept fields for the validator's note and for Learn", () => {
+    const item = copied(["statement", "input_format"]);
+    expect(keptInBase("dsa-problem", item)).toEqual([{ lang: "hi-Latn", fields: ["statement", "input_format"] }]);
+    expect(keptNote(item, keptInBase("dsa-problem", item)[0]!)).toBe(
+      "translations.hi-Latn keeps statement, input_format in English on purpose (keep_base): L8 (not translated) does not hold them, and Learn shows the item's English text for them",
+    );
+    // Only the valid ones; none for an item without keep_base.
+    expect(keptInBase("dsa-problem", copied(["statement", "solutions"]))).toEqual([{ lang: "hi-Latn", fields: ["statement"] }]);
+    expect(keptInBase("dsa-problem", bilingualDsa())).toEqual([]);
   });
 });
 

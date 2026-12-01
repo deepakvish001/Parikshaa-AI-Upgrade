@@ -22,7 +22,8 @@
  * upload's too, but for one: a checkpoint's slug outside the bundle is a warning here (the upload also takes a problem
  * the site has, which this run cannot see). Nor can this run see a slug's live version, so a later version of a live
  * item is held to every language the manifest asks for; the upload lets it miss one the live version lacked, with a
- * warning, while its text changes by less than 20% (plan P03, F1-A2).
+ * warning, while its text changes by less than 20% (plan P03, F1-A2). The fields a translation keeps in the item's
+ * language on purpose (its keep_base, CONTENT-FORMAT §2h) are printed under the item as a note.
  *
  * A bundle's code is untrusted (an AI may have written it), so it runs only in a sandbox unless --unsafe-local is
  * given (plan D28, VS21): by default the runner image (Dockerfile.runner) in Docker, with no network, a read-only
@@ -1141,6 +1142,9 @@ export async function validate(paths, options = {}) {
     const rules = g.ruleProblems(type, item, { assets, file: path, languages, sources: sources ?? [] });
     report.errors.push(...rules.errors);
     report.warnings.push(...rules.warnings);
+    // Fields a translation keeps in the item's language on purpose (keep_base, CONTENT-FORMAT §2h): a note, not a fault.
+    const notes = g.keptInBase(type, item).map((k) => g.keptNote(item, k));
+    if (notes.length > 0) report.notes = notes;
     if (manifests.length > 0) for (const p of item.placement ?? []) if (!tracks.has(p.track)) report.errors.push(`placement: the track ${p.track} is not declared in the manifest's tracks`);
   }
   // A slug once per bundle, a title once per type, and gate 11 against the rest of the bundle, as the upload does.
@@ -1217,6 +1221,7 @@ function format({ reports, global }) {
     if ((r.times ?? []).length > 0) lines.push(`  time: ${r.times.map((t) => `${t.lang} ${t.slowestMs}/${t.limitMs} ms (${Math.round(t.share * 100)}% of ${Math.round(t.allowed * 100)}%${t.within ? "" : ", over"})`).join(", ")}`);
     for (const e of r.errors) lines.push(`  error: ${e}`);
     for (const w of r.warnings) lines.push(`  warning: ${w}`);
+    for (const n of r.notes ?? []) lines.push(`  note: ${n}`);
   }
   const done = reports.filter((r) => !r.skipped);
   const passed = done.filter((r) => r.errors.length === 0).length;

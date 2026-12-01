@@ -18,8 +18,10 @@ validator and the upload both take v1.1 items as they are: no field needs removi
 
 Schema keys starting `x-` are notes for the importer: `x-db` says where a value is stored today, `x-needs-platform`
 what the platform must add before the value is used. Section 12 lists all of the second kind in one place. A rule
-marked **(P03)**, **(P04)**, **(P05)** and so on is designed but not in the gate yet: that slice of
-[the launch plan](../learn/launch/PLAN.md) §5 adds it. Write content that meets it already.
+marked **(P04)**, **(P05)** and so on is designed but not in the gate yet: that slice of
+[the launch plan](../learn/launch/PLAN.md) §5 adds it. Write content that meets it already. Slice P03's rules are in
+the gate: the language rules L1–L15 (§2h, §2d, §2e), the L0 editorial (§4) and the hands-on test groups (§7, a
+warning for now).
 
 ---
 
@@ -110,10 +112,14 @@ An `[[img:…]]` inside a code span or a fenced block is literal text, not a pic
 any field and language ("links to another problem site"; the list is `PROBLEM_SITES` in `content-rules.ts`:
 leetcode.com, geeksforgeeks.org, interviewbit.com, hackerrank.com, codeforces.com, codechef.com, hackerearth.com,
 indiabix.com, takeuforward.org, naukri.com/code360, codingninjas.com, spoj.com, atcoder.jp, algoexpert.io,
-educative.io, neetcode.io); use our own slugs in `related`. **(P03, rule L15)** Every Markdown link in learner text,
-in every language, points to a host on the allowed list (`LINK_HOSTS`: `cppreference.com`, `en.cppreference.com`,
-`docs.oracle.com`, `docs.python.org`, `developer.mozilla.org`, `www.postgresql.org`, `cp-algorithms.com`; the owner
-may add hosts); a link to any other host is an error.
+educative.io, neetcode.io); use our own slugs in `related`. **Rule L15:** every Markdown link in learner text, in
+every language (a visual's data and a track's description included), points to a host on the allowed list
+(`LINK_HOSTS` in `content-text.ts`: `cppreference.com`, `en.cppreference.com`, `docs.oracle.com`, `docs.python.org`,
+`developer.mozilla.org`, `www.postgresql.org`, `cp-algorithms.com`; the owner may add hosts); a link to any other
+host is an error. The gate reads links the way Learn's renderer does (`content-markdown.ts`): the host is the one a
+browser goes to, so a name or password before it (`https://en.cppreference.com:x@example.org/`) is refused. A line
+the renderer cannot get past (` ``` ` with more than a language name after it, a `#` heading that does not start its
+line) is an error too.
 
 ### 2e. `$file` (folder and ZIP bundles only)
 
@@ -122,8 +128,8 @@ file. Long editorials, solutions and generators live as their own `.md`, `.py`, 
 is easier to write, review and diff. A single-file JSON bundle has everything inline; `content-validate.mjs --pack`
 makes one from a folder. For a translation, the convention is the base file's name with `.hg` before the extension:
 `editorial.md` and `editorial.hg.md`, `statement.hg.md`, `explanation.hg.md` (`.en.md` when the base is Hinglish).
-**(P03, rule L13)** a `*.hg.md` file under the base, or a `*.en.md` file under `translations["hi-Latn"]`, is a
-warning (the files were swapped).
+**Rule L13:** a `*.hg.md` file under the base, or a `*.en.md` file under `translations["hi-Latn"]`, is a warning
+(the files were swapped).
 
 ### 2f. Placeholders and variants
 
@@ -179,28 +185,56 @@ module names (default `en`), and `tracks[].translations["hi-Latn"]` gives them i
 `description`, `modules` (the same count, in the same order), `stages` (stage titles, the same count) and
 `checkpoints` (`{id, title}`, by id). Every launch bundle declares both languages.
 
-**What gate 2 checks now** (report gate `rules` today; plan D16 names the language rules' gate `language`, from
-P03):
+**Kept in the item's language on purpose (`keep_base`).** Some text stays in the base language by design: the
+chapter `reading-cp-statements` teaches reading an English contest statement (DSA-CP §5d), so its Hinglish keeps the
+statement, the formats and the constraints in English. The translation says so with `keep_base`, a list of the text
+fields it keeps, each a key of the type's `$defs/text` that holds one text, a nested one by its path:
+
+```json
+"translations": { "hi-Latn": { "title": "Eye camp ki token slips", "hints": ["…"], "editorial": "…",
+  "keep_base": ["statement", "input_format", "output_format", "constraints", "statement_rules.no_answer"] } }
+```
+
+- Only text fields: `title`, `statement`, `input_format`, `output_format`, `constraints`, `statement_rules.<rule>`,
+  `editorial`, `revision_card.front` and `.back` (DSA); `stem`, `passage.title`, `explanation`, `shortcut`, `unit`
+  and the like for the other types. Never a list (`hints`, `options`, `sections`), an entry of one, a whole object
+  (`statement_rules`), or a field the item has no text at: gate 2 refuses each by name.
+- A kept field may be left out of the translation (L3 does not ask for it), or keep a copy of the item's text (a line
+  on top may say it is in English on purpose). Either way the not-translated rule (L8) does not hold it, it is not
+  read as the translation's language (L10, L11, and the word count of the report's `languages:` line, which names the
+  kept fields), and **Learn shows the item's own text for it** in that language (P19, P21). A copy is still held to
+  the item's code, numbers, markers and headings (L4, L5).
+- Every other field is translated as usual: `keep_base` excuses only the fields it names. The validator prints the
+  kept fields under the item as a `note:` line.
+- Use it only where the curriculum asks for the base language on purpose; never to skip a translation.
+
+**What gate 2 checks** (P03; report gate `language`, plan D16, unless the row names another; the validator runs the
+same code, `content-text.ts`):
 
 | Rule | What fails | Error or warning |
 |---|---|---|
-| L1 | A Learn item without every language of `manifest.languages`: "translations.hi-Latn missing: this bundle's manifest asks for en and hi-Latn" | error (project, system-design: warning) |
+| L1 | A Learn item without every language it needs: `REQUIRED_TEXT_LANGUAGES` (empty until P43), the manifest's `languages`, and the live version's: "translations.hi-Latn missing: this bundle's manifest asks for en and hi-Latn". A later version of a live item may miss a language the live version lacked, with a warning, while its base text changes by less than 20% (F1-A2; the upload only, the validator cannot see the site). An item in one language while nothing asks for the other: "only English: Learn shows English to every learner" | error; the one-language note and F1-A2's small change a warning; project, system-design: a warning ("not on Learn: language not required") |
 | L2 | A translation in the item's own language: "the item is written in en already" | error |
-| L3 | A text key the item has (not empty) missing from a translation; a key the item lacks; a list entry with no match key, a match key twice, or no entry in the item with that key; a list matched by position with another count; a non-text value that differs ("only text is translated") | error |
-| L4, L5 | Fenced code blocks not the item's, byte for byte; other `[[…]]` markers or `{{placeholders}}`; other numbers | error; numbers are an error in `statement`, `input_format`, `output_format`, `constraints`, `statement_rules`, `hints`, `stem`, `options` and `quiz`, a warning elsewhere |
-| L4 | A DSA or SQL editorial in a translation is checked as an editorial in that language: its own `##` headings, Notes, "Why this example?" (Hinglish: "Kyun ye example?"), `[[code-tabs]]`, visual markers, time complexity ("samay" in Hinglish), and `editorial_length.target_words` (below 85% fails) | error |
-| L8 | Prose that reads the same as the item's (word 3-gram similarity ≥ 0.85): "is it translated?" | warning |
-| L9 | Devanagari letters in `hi-Latn` text: "Hinglish is written in Latin script" | error |
+| L3 | A text key the item has (not empty) missing from a translation, unless `keep_base` names it; a key the item lacks; a list entry with no match key, a match key twice, or no entry in the item with that key; a list matched by position with another count; a non-text value that differs ("only text is translated"); a `keep_base` entry that is not one text field of the type, or names a field the item has no text at | error |
+| L4 | Fenced code blocks not the item's, byte for byte; other `[[…]]` markers or `{{placeholders}}`; another number of `##` or `###` headings, `> **Note:**` callouts or tables. A DSA or SQL editorial in a translation is checked as an editorial in that language: its own `##` headings, Notes, "Why this example?" (Hinglish: "Kyun ye example?"), `[[code-tabs]]`, visual markers, time complexity ("samay" in Hinglish), step 2's `###` headings (§4); an aptitude explanation its own `###` headings (§6) | error |
+| L5 | Other numbers, other inline `code` spans (code is never translated, inside backticks too) or other web addresses | error in `statement`, `input_format`, `output_format`, `constraints`, `statement_rules`, `hints`, `stem`, `options` and `quiz`; a warning elsewhere |
+| L6 | A field of 8 words or more with under half the item's words: "it looks cut short"; a field of 20 words or more outside 75%–160% of them | cut short an error; outside the range a warning |
+| L7 | Each language's length targets: an editorial below 85% of `editorial_length.target_words` (an L0 editorial: of 800, §4); a lesson under 800 words in a language | error (under the target a warning) |
+| L8 | Prose (the words outside code, 12 word 3-grams or more) at 85% or more the same as the item's: "not translated", in every field, formats and constraints too; not a field `keep_base` names | error |
+| L9 | Devanagari letters in `hi-Latn` text, a translation's or a Hinglish item's own, a visual's captions too: "Hinglish is written in Latin script" | error |
+| L10 | Hinglish prose (40 words or more, formats and constraints left out) with under 8% common Hindi words (hai, ka, ki, ke, ko, se, aur…) | warning |
+| L11 | English prose with 3% or more Hindi words; a field whose sentences average over 20 words; hard words (utilize, facilitate, commence…: say use, help, start) | warning |
+| L12 | Banned phrases and other problem sites, in every language (§2d) | error (gate `rules`) |
+| L13 | A `$file` named for the other language (§2e) | warning |
+| L14 | The duplicate check (gate 11) in each language: each language's title and statement, stem or lesson body against the bundle and the site's items in every language, never the item's own | 0.85 and over an error, 0.6 and over a warning (gate `duplicate`) |
+| L15 | A Markdown link to a host not on `LINK_HOSTS`, in any language, a visual's data and a track's description included; a line Learn's renderer cannot get past (§2d) | error |
 | — | A glossary term twice in one item (case ignored) | error |
 | — | A track translation in the tracks' own language; a track translation with another number of module or stage titles, or a checkpoint the track has not | error (gate `manifest`) |
 
-**Designed, not in the gate yet (P03)**: L6 length parity (a translation between 0.75 and 1.6 times the base's words;
-under 0.5 "looks cut short" is an error), L7 the lesson 800-word floor in each language, L10 Hinglish that reads as
-Hinglish (common Hindi words), L11 simple English (short sentences, plain words), L13 swapped `$file` names (§2e),
-L14 the duplicate check in each language, L15 link hosts (§2d), and F1-A2: a new version of an item published with
-fewer languages needs at least the published languages (a missing new language is a warning, an error when the base
-text changed by more than 20%). The server's own required languages (`REQUIRED_TEXT_LANGUAGES`) stay empty until P43;
-until then a bundle asks for its languages through `manifest.languages`.
+The report of a bilingual Learn item has the warning `languages: en 2400 words, hi-Latn 2550 words`: each
+language's words, the fields a translation keeps in the item's language named after it. The server's own required
+languages (`REQUIRED_TEXT_LANGUAGES`) stay empty until P43; until then a bundle asks for its languages through
+`manifest.languages`.
 
 **Publishing.** An item with translations publishes (launch preview, 30 Nov 2026: `V11_PUBLISH_READY.translations` is
 on); Learn shows its base language, and the translation is kept with the item until the Hinglish slices show it
@@ -353,9 +387,13 @@ In Hinglish (`hi-Latn`, as the base or in `translations`) the headings are `## S
 at least three `> **Note:**` callouts in a `long` editorial, at least one in a `standard` one (and as many "Why this
 example?"). Length: `editorial_length.form` is `long` or `standard` and `target_words` the owner's target for that
 tier and difficulty ([INSTRUCTIONS.md](INSTRUCTIONS.md) §4); the gate fails below 85% of it, in each language.
-**L0 (P03):** an L0 editorial has its own, shorter shape (EDITORIAL-STYLE §2a: one approach under
-`### Seedha tareeka`, 800 words); until P03 is merged the gate holds L0 to the shape above, `### Brute force` and
-`### Optimal` included.
+**L0** (P03, DSA-CP §5d, §16 #15; `L0_EDITORIAL_HEADING` and `L0_EDITORIAL_WORDS` in `content-rules.ts`): an L0
+editorial may take a shorter shape (EDITORIAL-STYLE §2a): step 2 has one approach, the optimal one, under
+`### Direct approach` in English and `### Seedha tareeka` in Hinglish (a heading that starts with these words), in
+place of `### Brute force` → `### Optimal`; and 800 words are enough (the gate holds it to 85% of the lower of 800 and
+`target_words`). The full shape above is still taken at L0. The rules then ask only for an `optimal` entry in
+`approaches`, but the schema still wants at least 2 entries (`minItems: 2`), so an L0 item keeps a short `brute`
+summary there too.
 
 **Stored as** a `practice_problems` row: `question` = `{kind: "code", stem, language: "python", languages, starters,
 inputFormat, outputFormat, constraints, tests, checker, limits: {timeMs, memoryMb}}`; tests are materialised from
@@ -418,7 +456,7 @@ questions → quiz → revision card).
 | `sections[].visual` | Diagrams (`mermaid`, `table`, `timeline`, ...) and dry runs, with `alt` (15+ characters) |
 | `quiz` | 3–10 inline MCQs with explanations |
 | `hands_on` | "Khud karo", at most 3: `{id, title, task, lang, starter, solution, tests, checker?}`; solution passes, starter compiles and fails; visible and hidden tests (3 at least). Required for language lessons (`lang-*`) |
-| `hands_on[].tests[].group` (v1.1) | `samples`, `minimal`, `boundary`, `edge` or `random`: what the test is for. **(P03)** a task has at least 8 tests, at least 2 in each of `samples`, `minimal`, `boundary`, `edge`, and at least one hidden; the report names the missing group. A warning until the samples are rewritten (P07, `HANDS_ON_TESTS_REQUIRED`), then an error |
+| `hands_on[].tests[].group` (v1.1) | `samples`, `minimal`, `boundary`, `edge` or `random`: what the test is for. Gate 2 (P03, `handsOnShortfall` in `content-rules.ts`): a task has at least 8 tests, at least 2 in each of `samples`, `minimal`, `boundary`, `edge`, and at least one hidden; the report names what is missing ("samples 1/2", "no hidden test"). A warning now; an error once the samples are rewritten (P07 turns on `HANDS_ON_TESTS_REQUIRED`) |
 | `revision_card` | Front and back |
 | `glossary`, `media`, `translations` (v1.1) | As DSA (§4), pictures (§2i), the other language (§2h) |
 
@@ -495,7 +533,7 @@ uses (plan D16).
 |---|---|---|---|
 | — | Reading the bundle: the ZIP, `$file`, the manifest's schema and its stages, checkpoints and track translations | `file`, `manifest` | all |
 | 1 | Schema (the files in [schema/](schema/)) | `schema` | all |
-| 2 | Semantics: slug unique in the bundle, difficulty matches level, required test groups and totals, references in every language, editorial headings, word count ≥ 85% of target, the Notes, `[[code-tabs]]` and every `[[visual:id]]` present, no links to other problem sites, rubric weights sum to 100, MCQ options distinct and the key in range, the track declared and each position free; v1.1: the language mirror (§2h), every `[[img:key]]` named in `media` (§2i), each glossary term once | `rules`, `duplicate` (a slug or title twice in the bundle); the L-rules become `language` with P03 | all |
+| 2 | Semantics: slug unique in the bundle, difficulty matches level, required test groups and totals, references in every language, editorial headings, word count ≥ 85% of target, the Notes, `[[code-tabs]]` and every `[[visual:id]]` present, no links to other problem sites, rubric weights sum to 100, MCQ options distinct and the key in range, the track declared and each position free; v1.1: the language mirror (§2h), every `[[img:key]]` named in `media` (§2i), each glossary term once | `rules`, `duplicate` (a slug or title twice in the bundle); the language rules L1–L15 (§2h) `language` | all |
 | — | Version rule (§2a) | `version` | all |
 | 3 | Constraints: every test input passes the item's `validator` | `constraints` (`generator` when a generator fails or makes a test over 1 MiB) | DSA |
 | 4 | References agree: the Python reference makes the expected outputs; every reference in every language passes every test on the runner | `reference` | DSA, SQL |
@@ -505,7 +543,7 @@ uses (plan D16).
 | 8 | Runnable code prints its `expected_output`; hands-on solutions pass | `code`, `hands-on` | lesson (project and LLD: not run yet) |
 | 9 | Solver matches the key (each variant set) | `solver` | MCQ, HLD estimates |
 | 10 | Mutation: the Python reference's small mutants are killed by the tests; ≥ 95% is the goal, equivalent mutants are marked by the reviewer. Offline only today (`--mutate`); in the upload from P36 | `mutation` | DSA |
-| 11 | Duplicate check: title and statement similarity against the bundle and, in the console, the bank (0.85 and over fails, 0.6 and over is a warning); per language from P03 (L14) | `duplicate` | all |
+| 11 | Duplicate check: title and statement similarity against the bundle and, in the console, the bank (0.85 and over fails, 0.6 and over is a warning); in each language (L14) | `duplicate` | all |
 | 12 | **(P04)** Traced dry run: the harness runs the Python reference on the visual's input and builds its frames | `visual` | DSA, lesson |
 | 13 | **(P05)** Pictures, at intake (§2i) | `media` | Learn types |
 | — | **(P35g)** Time limits against the references' timings (today a warning per slow reference, §4) | `time-limit` | DSA |
@@ -599,7 +637,7 @@ and P20a.
 | Source | ≤ 256 KB | runner |
 | Time limit | ≤ 10,000 ms | runner |
 | Memory | 32–1,024 MB | runner |
-| Lesson | 5–20 sections, ≤ 6 code blocks a section, 3–10 quiz questions, ≤ 3 hands-on tasks with ≥ 3 tests each (P03: ≥ 8, by group) | lesson schema, `prep_lesson_quiz` |
+| Lesson | 5–20 sections, ≤ 6 code blocks a section, 3–10 quiz questions, ≤ 3 hands-on tasks with ≥ 3 tests each (≥ 8 by group, §7: a warning until P07) | lesson schema, `prep_lesson_quiz` |
 | Pictures | ≤ 20 `media` an item, ≤ 4 MCQ `images`; alt 15–300 characters, caption 2–300, brief ≤ 1,000. From P05: ≤ 5 MB a picture, ≤ 300 pictures and ≤ 18 MiB of pictures a bundle | schemas; F3 §3.3 |
 | Glossary | ≤ 30 terms an item; term 1–60 characters, meaning 3–400 | common schema |
 | Tracks | ≤ 20 a manifest; `free_modules` 0–60 | bundle schema |

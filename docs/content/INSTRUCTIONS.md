@@ -82,7 +82,7 @@ originality ke niyam, har type ki quality checklist, aur review ka niyam. Format
 | `breaks the constraints (validator)` | Test niyam todta | Generator ke args ya validator theek karo |
 | `editorial: N words, below 85%` | Chhota editorial (Hinglish wale par bhi lagta) | Gehrai badhao: aur examples, galat raaste, proof; bharti nahi |
 | `## headings must be exactly ...` | Dhaancha galat | 5 headings isi kram me (Hinglish me apne naam: Samasya, ...) |
-| `"### Brute force" missing in step 2` | L0 me bhi abhi dono chahiye | `### Brute force` aur `### Optimal` dono likho; L0 ka chhota roop P03 ke baad (EDITORIAL-STYLE §2a) |
+| `"### Brute force" missing in step 2` | L1 se upar dono chahiye | `### Brute force` aur `### Optimal` dono likho; L0 par inki jagah ek `### Direct approach` (Hinglish: `### Seedha tareeka`) chal jaata hai (EDITORIAL-STYLE §2a) |
 | `solver says ..., the key is ...` | Jawab galat | Sawaal ya key theek karo; solver ko sach maano jab tak galat na nikle |
 | `links to another problem site` | Bahar ka link | Hatao; `related` me apne slugs |
 | `banned phrase` | AI ke ghise shabd | Line dobara likho |
@@ -96,7 +96,11 @@ originality ke niyam, har type ki quality checklist, aur review ka niyam. Format
 | `the numbers differ from the item's (write numbers as digits in both languages)` | Number shabdon me likha ya galat | Digits me, wahi number; statement, format, constraints, hints, stem, options, quiz me ye error hai |
 | `Hinglish is written in Latin script, not Devanagari` | Devanagari aa gayi | Roman Hinglish me likho |
 | `the item is written in en already` | Translation base bhasha me | Translation sirf doosri bhasha (`hi-Latn`) me |
-| warning `the same as the item's text: is it translated?` | English hi copy | Sach me Hinglish me likhwao |
+| `not translated: 88% the same words as the item's text` | English hi copy (L8, error; formats aur constraints me bhi) | Sach me Hinglish me likhwao. Sirf jahan curriculum jaan-boojh kar English maange (jaise `reading-cp-statements` ka English statement), translation ke `keep_base` me us field ka naam likho (CONTENT-FORMAT §2h) |
+| `` the `code` spans differ from the item's `` | Backticks ke andar ka text badla, ya ek taraf backticks zyada/kam (L5) | Har `` `code` `` span bilkul item wala, utni hi baar; backticks ke andar kabhi translate mat karo |
+| `keep_base: "x" is not one text field of ...` / `the item has no text at x to keep` | `keep_base` me galat naam | Sirf type ke ek-text wale field (`statement`, `input_format`, `statement_rules.no_answer`...), list nahi, aur jo item me ho |
+| `it looks cut short` | Translation aadhe se chhota (L6) | Poora matlab likho; warning `check it says the same` 75%–160% ke bahar par |
+| `link to x is not on the allowed list` | Link allowed host par nahi (L15) | Link hatao ya allowed host (cppreference, Oracle docs, Python docs, MDN, PostgreSQL docs, cp-algorithms) |
 | `[[img:x]] names no picture in media` | Marker ka picture nahi | `media` me us key ki entry, ya marker hatao |
 | `images: pictures in an upload are not taken yet` | MCQ `images` abhi upload nahi hote (P18 tak) | Sawaal bina picture ke likho, ya baad me console me jodo |
 | `glossary: the term "x" twice` | Ek shabd do baar | Ek hi entry |
@@ -121,8 +125,8 @@ lamba editorial maanga (7,000–8,000 shabd). Shuru ke targets, owner badal sakt
 | Lesson | 1,200–2,500 shabd | wahi |
 | HLD/LLD reference solution | 1,200–2,500 | 2,000–3,500 |
 
-Gate 85% se neeche fail karta hai; DSA aur SQL ka Hinglish editorial bhi usi target par jaancha jaata hai (lesson ka
-800 shabd wala niyam har bhasha par P03 se). **Lamba matlab gehra, bhara
+Gate 85% se neeche fail karta hai; DSA aur SQL ka Hinglish editorial bhi usi target par jaancha jaata hai, aur lesson
+ka 800 shabd wala niyam har bhasha par (L7). L0 editorial ke liye 800 shabd kaafi hain. **Lamba matlab gehra, bhara
 hua nahi:** har example poora hal, galat raaste aur kyun galat, sahi hone ka proof sketch, follow-up variants hal ke
 saath, aam galtiyan. DSA + CP curriculum ke L0 ke liye [curriculum/FACTORY.md](curriculum/FACTORY.md) §3 aur
 EDITORIAL-STYLE §2a.
@@ -159,7 +163,7 @@ EDITORIAL-STYLE §2a.
 - [ ] why → concept (diagram ke saath) → example → misconception → interview Q&A → summary.
 - [ ] Har chalne wala code `expected_output` ke saath runner par sahi; language lesson me hands-on task.
 - [ ] Hands-on ke har test ka `group` (samples, minimal, boundary, edge, random): kam se kam 8 test, pehle chaar group
-      me 2-2, ek hidden (P03 ka niyam; tab tak warning bhi nahi, par abhi se aise likho).
+      me 2-2, ek hidden (gate abhi warning deta hai; P07 ke baad error).
 - [ ] Quiz samajh jaanchta hai, ratta nahi.
 
 **Project / LLD**
@@ -179,7 +183,7 @@ EDITORIAL-STYLE §2a.
       technical shabd English me.
 - [ ] Accessibility: har visual/image ka alt; tables me header; rang par nirbhar nahi; code ki bhasha likhi.
 - [ ] Mana shabd nahi; bahar ke problem sites ke link nahi; link sirf allowed hosts par (cppreference, Oracle docs,
-      Python docs, MDN, PostgreSQL docs, cp-algorithms; P03 se baaki host error).
+      Python docs, MDN, PostgreSQL docs, cp-algorithms; baaki host error, L15).
 - [ ] Picture sirf jab shabd, table ya dry run kaam na kare; picture me shabd nahi; alt jawab nahi batata. Abhi
       picture wale item publish nahi hote (P20b tak): zaroorat ho to `LOG.md` ke "Pictures needed" me shabdon me
       likho.

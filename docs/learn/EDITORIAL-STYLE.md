@@ -100,26 +100,28 @@ Learner pehle sirf kadam 1 khol sakta hai, phir 2 ka pehla hissa, aur aage. Saha
 - **Parikshaa ka jod:** revision card (3 line + complexity), edge cases jo judge me test hain, aam galtiyan, interview
   follow-ups.
 
-## 2a. L0 editorial ka chhota roop (slice P03 ka niyam; abhi gate me nahi)
+## 2a. L0 editorial ka chhota roop (slice P03 se gate me)
 
-**Ye P03 ka niyam hai, aaj ka nahi.** [Launch plan](launch/PLAN.md) ka slice P03 ise gate me laata hai
-(`content-rules.ts` ka `checkEditorial`, `level: L0` par, plan D20). Jab tak P03 merge nahi hota, gate har DSA
-editorial me, L0 samet, kadam 2 me `### Brute force` aur `### Optimal` dono maangta hai, aur `approaches` me `brute` aur
-`optimal`; isliye abhi har L0 editorial upar wale poore dhaanche me likho (lanes yahi karti hain:
-`content/launch/S2/LOG.md` ka faisla 3, `target_words: 1000`).
+Gate ye roop leta hai: [launch plan](launch/PLAN.md) ka slice P03 (`content-rules.ts` ka `checkEditorial`,
+`level: L0` par; `L0_EDITORIAL_HEADING`, `L0_EDITORIAL_WORDS`; plan D20). L0 par upar wala poora dhaancha bhi chalta
+hai (kadam 2 me `### Brute force` → `### Optimal`): lanes ab tak wahi likhti aayi hain
+(`content/launch/S2/LOG.md` ka faisla 3, `target_words: 1000`).
 
 Kyun: [DSA-CP.md](../content/curriculum/DSA-CP.md) §5d aur §16 #15. L0 ke sawaal (curriculum me lagbhag 625)
-itne seedhe hain ki brute → better → optimal ka safar natak lagta hai. P03 ke baad L0 editorial ka roop:
+itne seedhe hain ki brute → better → optimal ka safar natak lagta hai. L0 editorial ka chhota roop:
 
 - Wahi 5 `##` headings, isi kram me (Hinglish me `## Samasya` … `## Jaancho aur seekho`).
-- Kadam 2 me **ek hi approach**, heading `### Seedha tareeka` ke neeche; `### Brute force`, `### Better`,
-  `### Optimal` nahi. Examples, "Kyun ye example?", index 0 se chalna aur pseudocode wahi.
-- **Lambai 800 shabd:** `editorial_length: {"form": "standard", "target_words": 800}` (gate 85% se neeche fail).
+- Kadam 2 me **ek hi approach**, optimal wala, heading `### Direct approach` (English base) ya `### Seedha tareeka`
+  (Hinglish) ke neeche, heading inhi shabdon se shuru ho; `### Brute force`, `### Better`, `### Optimal` nahi.
+  Examples, "Kyun ye example?", index 0 se chalna aur pseudocode wahi.
+- **Lambai 800 shabd:** gate L0 editorial ko 800 aur `target_words` me jo chhota ho, uske 85% se neeche fail karta
+  hai, har bhasha me. `editorial_length: {"form": "standard", "target_words": 800}` likho.
 - Dry-run visual rehta hai (kadam 4 me `[[visual:<id>]]`), `[[code-tabs]]` aur kam se kam ek `> **Note:**` bhi.
+- `approaches`: L0 par rules sirf `optimal` maangte hain, par schema abhi kam se kam 2 entries maangta hai
+  (`minItems: 2`), isliye ek chhota `brute` summary bhi rakho.
 
-P03 ke saath tay hona baaki: English base ka heading (DSA-CP sirf Hinglish naam `Seedha tareeka` deta hai), aur
-`approaches` list (schema me abhi kam se kam 2). P03 ka commit ye do baatein yahan likhega. Owner ki haan bhi chahiye
-(DSA-CP §15 kadam 1, §19 Q10).
+P03 me tay hua: English base ka heading `Direct approach` (DSA-CP sirf Hinglish naam `Seedha tareeka` deta tha).
+Launch content me ye roop lagane se pehle owner ki haan chahiye (DSA-CP §15 kadam 1, §19 Q10).
 
 ## 3. Awaaz aur likhne ke niyam
 

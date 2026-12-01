@@ -67,9 +67,14 @@ Track: slug `dsa-cp`, one module per curriculum module (title from `dsa-cp.json`
   lands; the lanes keep them under 900 KB); editorial in both languages with the 5 headings, `[[code-tabs]]` and the
   `[[visual:<id>]]` dry run. Java starters keep the input helper class (`In`) between a line `// fold:start In` and a
   line `// fold:end`, so the editor can fold it (P46). Editorial length (English): L0 1,000–1,500 words, L1 2,500,
-  L2 3,500, L3 5,000 (INSTRUCTIONS §4, public standard); depth, not filler. L0 keeps the full 5-step shape with
-  `### Brute force` and `### Optimal` (`target_words: 1000`) until slice P03 lands its L0 rule (EDITORIAL-STYLE §2a:
-  `### Seedha tareeka`, 800 words).
+  L2 3,500, L3 5,000 (INSTRUCTIONS §4, public standard); depth, not filler. An L0 editorial may take the short shape
+  the gate takes since P03 (EDITORIAL-STYLE §2a, CONTENT-FORMAT §4): the 5 steps, with one approach in step 2 under
+  `### Direct approach` (Hinglish `### Seedha tareeka`) instead of `### Brute force` → `### Optimal`, and 800 words
+  are enough; `approaches` still lists 2 entries (the schema's minimum). The full shape is still taken.
+- **Kept in English on purpose.** Where the curriculum asks for an English text in the Hinglish (the chapter
+  `reading-cp-statements`: the statement, formats and constraints of its English-statement problems), the Hinglish
+  names those fields in `keep_base` (CONTENT-FORMAT §2h); every other field is translated. Without it the gate fails
+  the copy as not translated (L8).
 - **Kinds of test and the schema's groups.** This brief asks for basic, edge, corner, hard and long tests; the
   `dsa-problem` schema and the validator know only the schema's group names, so every lane writes them in these
   groups (lane C2's mapping, `content/launch/S2/LOG.md` decision 1, which lanes C4 and C5 keep too):
@@ -94,13 +99,14 @@ Track: slug `dsa-cp`, one module per curriculum module (title from `dsa-cp.json`
 2. The validator takes v1.1 as it is (since LP-api, the launch preview's intake, 30 Nov 2026, and P02b): run it on
    the **stage folder itself**, never on a copy with `translations`, `manifest.languages`, `text_language` or
    `tracks[].translations` removed or `course: "dsa"` changed: `node scripts/content-validate.mjs content/launch/S<n>`:
-   **every item PASS**. It checks the language mirror too (CONTENT-FORMAT §2h: keys, list counts, code blocks,
-   markers, digits, Devanagari, the Hinglish editorial's headings and length). It runs bundle code only in a sandbox
+   **every item PASS**. It checks the language rules too (CONTENT-FORMAT §2h, L1–L15: keys, list counts, code blocks
+   and inline code, markers, digits, length parity, not-translated copies, Devanagari, links, the Hinglish editorial's
+   headings and length; how each language reads is a warning). It runs bundle code only in a sandbox
    (Docker); a lane container without Docker uses `--unsafe-local`, which is acceptable only there: a disposable
    container, on the lane's own bundle.
 3. `node scripts/content-launch-dupes.mjs` (every slug and title once across all stages).
-4. A parity check of your own (do not commit it) for what the gate does not check yet (P03): length parity, the
-   Hinglish reads as Hinglish, every `.hg.md` present and not swapped.
+4. Read the validator's language warnings (L6 length, L10 Hinglish that reads as Hinglish, L11 simple English, L13
+   swapped `.hg.md` files) and fix what they find; they do not fail the item, so nothing else catches them.
 5. Viz markers: every `# viz:` id in the Python reference appears in the C++ and Java references and in the visual's
    `steps` (the trace harness that checks this comes with P04).
 

@@ -33,7 +33,8 @@ translation (shared rule 5). It runs on **SQLite 3**.
 **Translation** (`translations["hi-Latn"]`, CONTENT-FORMAT §2h): `title`, `stem`, `hints` (all, in order),
 `approaches` (each `{name, summary}`, matched by `name`), `editorial`, `revision_card` (when the item has one). The
 schema, datasets, queries and every column name are never translated; table and column names inside the stem stay
-as they are, in backticks. The Hinglish editorial's headings are `## Samasya`, `## Samasya samjho`,
+as they are, in backticks (every `` `code` `` span exactly as the English has it: a difference in the stem or the
+hints is an error). The Hinglish editorial's headings are `## Samasya`, `## Samasya samjho`,
 `## Hal tak pahuncho`, `## Code likho`, `## Jaancho aur seekho`, with "**Kyun ye example?**", the same Notes, the same
 code blocks and `[[code-tabs]]`, every number as in the English, and the same `target_words` (85% at least).
 

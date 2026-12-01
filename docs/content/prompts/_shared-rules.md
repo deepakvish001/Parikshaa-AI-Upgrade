@@ -24,9 +24,17 @@ docs/content/CONTENT-FORMAT.md (v1.1); where a rule here names a section (§2h),
      `option`, `key`, `term`);
    - never translates code: fenced code blocks byte for byte the same, no `src`, starters, solutions, tests, SQL,
      slugs or tags in it;
+   - keeps every inline `` `code` `` span exactly as the English has it, as many times: never translate inside
+     backticks (write `` `1 ≤ n ≤ 10^5` ``, not a Hinglish version of it), and add no backticks the English lacks;
+     a hint that is code goes in backticks in both languages;
    - keeps `[[code-tabs]]`, `[[visual:<id>]]`, `[[img:<key>]]`, `{{placeholders}}` and `> **Note:**` exactly;
    - uses the Hinglish headings the type prompt gives for editorials and explanations;
-   - is a real translation, not the English copied, and as long and as complete as the English.
+   - is a real translation, not the English copied (the validator fails a copy as "not translated", the formats and
+     constraints too), and as long and as complete as the English (under half is "cut short", an error).
+   Only when the request says a field stays in English on purpose (the chapter that teaches reading English contest
+   statements), leave that field out of the translation and list it in the translation's `keep_base`, by its key or
+   path: `"keep_base": ["statement", "input_format", "output_format", "constraints"]`. Only single text fields
+   (never `hints`, `options` or another list), and never to skip a translation; everything else is translated.
    When the request says `text_language: hi-Latn`, swap the roles: Hinglish first, `translations.en` in simple
    English.
 6. **Numbers as digits** in both languages: "3 students" and "3 students hain", never "three" or "teen". The
@@ -41,9 +49,9 @@ docs/content/CONTENT-FORMAT.md (v1.1); where a rule here names a section (§2h),
    `codechef.com`, `hackerearth.com`, `indiabix.com`, `takeuforward.org`, `naukri.com/code360`, `codingninjas.com`,
    `spoj.com`, `atcoder.jp`, `algoexpert.io`, `educative.io`, `neetcode.io`). Link only where a learner needs a
    reference, and only to these hosts: `cppreference.com`, `en.cppreference.com`, `docs.oracle.com`,
-   `docs.python.org`, `developer.mozilla.org`, `www.postgresql.org`, `cp-algorithms.com` (the allowed list; from slice
-   P03 a link to any other host is an error). The same links in both languages. Our own problems go in `related` by
-   slug, never as links.
+   `docs.python.org`, `developer.mozilla.org`, `www.postgresql.org`, `cp-algorithms.com` (the allowed list; a link to
+   any other host is an error, rule L15). Write a link plainly, `[text](https://host/path)`, nothing before the host.
+   The same links in both languages. Our own problems go in `related` by slug, never as links.
 10. **Pictures** (§2i): only when the request asks for one, and only when words, a table or a dry run cannot do the
     job. Do not draw: add a `media` entry with a `key`, the `file` name the request gives, an `alt` that says what
     the learner needs from the picture (never the answer), and a `brief` that tells the illustrator exactly what to

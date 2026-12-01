@@ -29,9 +29,9 @@ English with its Hinglish translation (shared rule 5).
 - `hands_on` (required for language lessons, optional otherwise; at most 3): one task with `starter` (compiles,
   fails), `solution`, and `tests` (stdin → exact stdout), visible and hidden. Give each test its `group`:
   `samples`, `minimal`, `boundary`, `edge` or `random`. Write at least 8 tests with at least 2 in each of `samples`,
-  `minimal`, `boundary` and `edge`, and at least one hidden: today the validator needs 3 tests, visible and hidden,
-  and from slice P03 it names a missing group (a warning until the samples are rewritten, then an error). Each test's
-  input and output stay under 1 MiB.
+  `minimal`, `boundary` and `edge`, and at least one hidden: the validator needs 3 tests, visible and hidden, and
+  names what a task lacks of the 8 ("samples 1/2", "no hidden test"; a warning until the samples are rewritten in
+  P07, then an error). Each test's input and output stay under 1 MiB.
 - `revision_card` (front: a question; back: 3 lines), `outcomes` (2–4 "can ..." lines), `prerequisites`, `next`.
 - `glossary` when the request asks (shared rule 13).
 
@@ -42,7 +42,8 @@ English with its Hinglish translation (shared rule 5).
 order: `stem`, `options` in the same order, `explanation`), `hands_on` (each `{id, title, task}`, matched by `id`),
 `revision_card`, `glossary` (by `term`), `media` (by `key`). Code blocks inside a body are byte for byte the
 English ones; `src`, `stdin`, `expected_output`, starters, solutions and tests are never in the translation. The
-Hinglish body is as long as the English (the 800-word floor applies to each language from slice P03).
+Hinglish body is as long as the English (the 800-word floor applies to each language; under half the English's
+words in a field is "cut short", an error).
 
 **Request**
 ```

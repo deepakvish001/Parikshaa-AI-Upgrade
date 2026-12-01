@@ -37,7 +37,13 @@ import { checkAptitudeHeadings, checkEditorial, countWords, DUPLICATE_AT, jaccar
  *   8 words or more (a statement rule, a hint).
  * - L7 the length targets in each language: an editorial's, a lesson's 800.
  * - L8 not a copy: prose (the words outside code, 12 word 3-grams or more) at
- *   85% or more the same as the item's is "not translated", an error.
+ *   85% or more the same as the item's is "not translated", an error. Not a
+ *   field the translation's `keep_base` names (`KEEP_BASE`): one kept in the
+ *   item's language on purpose (an English contest statement in the Hinglish
+ *   chapter that teaches reading one, DSA-CP §5d). Such a field may be left
+ *   out (L3 does not ask for it), is not read as that language (L10, L11), and
+ *   Learn shows the item's own text for it; `keep_base` names only single text
+ *   fields of the type, and only ones the item has text at.
  * - L9 Hinglish in Latin script.
  * - L10 Hinglish reads as Hinglish; L11 English is simple: warnings.
  * - L12 banned phrases and problem sites, in every language (content-rules.ts
@@ -69,6 +75,14 @@ export const LINK_HOSTS: readonly string[] = ["cppreference.com", "en.cppreferen
 
 /** The types Learn shows: only they carry translations (F1-A1). */
 export const LEARN_TYPES: readonly ContentType[] = ["dsa-problem", "sql-problem", "mcq", "lesson"];
+
+/**
+ * A translation's list of the text fields it keeps in the item's language on
+ * purpose (`common.schema.json#/$defs/keep_base`, CONTENT-FORMAT §2h): each a
+ * key of the type's `$defs/text` that holds one text, a nested one by its path
+ * (`statement_rules.no_answer`). Not itself text: the walk leaves it out.
+ */
+export const KEEP_BASE = "keep_base";
 
 const NAMES: Readonly<Record<string, string>> = { en: "English", "hi-Latn": "Hinglish" };
 /** A language's name for a message: English, Hinglish. */
@@ -224,10 +238,95 @@ function textTree(type: ContentType): Extract<TextNode, { kind: "object" }> | nu
   if (!trees.has(type)) {
     const file = `${type}.schema.json`;
     const text = (CONTENT_SCHEMAS[file] as { $defs?: { text?: unknown } } | undefined)?.$defs?.text;
-    trees.set(type, isObject(text) ? textNode(file, text) : null);
+    const node = isObject(text) ? textNode(file, text) : null;
+    // `keep_base` is a list of the translation's own, not text the item has.
+    trees.set(type, node?.kind === "object" ? { ...node, props: new Map([...node.props].filter(([k]) => k !== KEEP_BASE)) } : node);
   }
   const tree = trees.get(type) ?? null;
   return tree?.kind === "object" ? tree : null;
+}
+
+/**
+ * The paths `keep_base` may name: every key of the type's text that holds one
+ * text, reached through objects only (`statement`, `statement_rules.no_answer`,
+ * `revision_card.front`), never a list, an entry of one or a visual's data.
+ */
+function singleTextPaths(node: Extract<TextNode, { kind: "object" }>, at = ""): string[] {
+  if (node.visual === true || node.open === true) return [];
+  return [...node.props].flatMap(([k, child]) => {
+    const path = at === "" ? k : `${at}.${k}`;
+    if (child.kind === "text") return child.optional === true ? [] : [path];
+    return child.kind === "object" ? singleTextPaths(child, path) : [];
+  });
+}
+
+/** The value at a dotted path of objects, or undefined. */
+function valueAt(value: unknown, path: string): unknown {
+  let v = value;
+  for (const k of path.split(".")) v = isObject(v) ? v[k] : undefined;
+  return v;
+}
+
+/**
+ * The fields a translation keeps in the item's language (`keep_base`), the
+ * ones it may name: a text field of the type the item has text at. What else
+ * it names is an error (an unknown key, a list, a field the item has no text
+ * at), in `r` when given.
+ */
+function keptPaths(type: ContentType, item: Record<string, unknown>, text: Record<string, unknown>, at: string, r?: RuleReport): ReadonlySet<string> {
+  const listed = text[KEEP_BASE];
+  const tree = textTree(type);
+  if (listed === undefined || tree === null) return new Set();
+  const where = `${at}.${KEEP_BASE}`;
+  if (!Array.isArray(listed)) {
+    r?.errors.push(`${where}: a list of the text fields kept in the item's language`);
+    return new Set();
+  }
+  const allowed = singleTextPaths(tree);
+  const kept = new Set<string>();
+  for (const path of listed) {
+    if (typeof path !== "string") continue;
+    if (!allowed.includes(path)) r?.errors.push(`${where}: "${path}" is not one text field of ${type}; keep_base names one of ${allowed.join(", ")}`);
+    else if (kept.has(path)) r?.errors.push(`${where}: "${path}" twice`);
+    else {
+      const value = valueAt(item, path);
+      if (typeof value !== "string" || value.trim() === "") r?.errors.push(`${where}: the item has no text at ${path} to keep`);
+      else kept.add(path);
+    }
+  }
+  return kept;
+}
+
+/**
+ * Each translation's fields kept in the item's language on purpose
+ * (`keep_base`), the valid ones in the order given: what the validator prints
+ * as a note, and what Learn shows in the item's own text in that language.
+ */
+export function keptInBase(type: ContentType, item: unknown): readonly { readonly lang: string; readonly fields: readonly string[] }[] {
+  if (!isObject(item) || !LEARN_TYPES.includes(type) || !isObject(item.translations)) return [];
+  const out: { lang: string; fields: string[] }[] = [];
+  for (const [lang, text] of Object.entries(item.translations)) {
+    if (!isObject(text)) continue;
+    const fields = [...keptPaths(type, item, text, `translations.${lang}`)];
+    if (fields.length > 0) out.push({ lang, fields });
+  }
+  return out;
+}
+
+/** The note for a translation's kept fields: "translations.hi-Latn keeps statement, … in English on purpose (keep_base) …". */
+export function keptNote(item: unknown, kept: { readonly lang: string; readonly fields: readonly string[] }): string {
+  const base = isObject(item) && isTextLanguage(item.text_language) ? item.text_language : "en";
+  const them = kept.fields.length === 1 ? "it" : "them";
+  return `translations.${kept.lang} keeps ${kept.fields.join(", ")} in ${languageName(base)} on purpose (keep_base): L8 (not translated) does not hold ${them}, and Learn shows the item's ${languageName(base)} text for ${them}`;
+}
+
+/** Whether a translation must have text under a node at `path` (relative to it): not a field it keeps in the item's language. */
+function wanted(node: TextNode, value: unknown, path: string, kept: ReadonlySet<string>): boolean {
+  if (kept.has(path)) return false;
+  if (node.kind === "object" && node.visual !== true && node.open !== true && isObject(value) && [...kept].some((k) => k.startsWith(`${path}.`))) {
+    return [...node.props.keys()].some((k) => wanted(propNode(node, k, value), value[k], `${path}.${k}`, kept));
+  }
+  return hasText(node, value);
 }
 
 /** Whether a value has learner text under a node: what a translation must then have too (L3). */
@@ -299,6 +398,8 @@ interface Leaf {
   readonly top: string;
   readonly text: string;
   readonly data?: true;
+  /** A field the translation keeps in the item's language (`keep_base`): read for links, not as this language. */
+  readonly kept?: true;
 }
 
 interface Walk {
@@ -306,7 +407,14 @@ interface Walk {
   readonly report: RuleReport;
   /** The text found, for the rules on a language as a whole (L9–L11, L15) and its word count. */
   readonly leaves: Leaf[];
+  /** Where the translation is (`translations.hi-Latn`): paths in `kept` are below it. */
+  readonly root: string;
+  /** The fields it keeps in the item's language (`keep_base`), by path. */
+  readonly kept: ReadonlySet<string>;
 }
+
+/** Whether `at` is a field the translation keeps in the item's language. */
+const isKept = (w: Walk, at: string) => at.startsWith(`${w.root}.`) && w.kept.has(at.slice(w.root.length + 1));
 
 function compareText(base: string, text: string, at: string, top: string, w: Walk): void {
   const { errors, warnings } = w.report;
@@ -331,7 +439,9 @@ function compareText(base: string, text: string, at: string, top: string, w: Wal
     else if (wb >= LENGTH_MIN_WORDS && (ratio < LENGTH_RANGE[0] || ratio > LENGTH_RANGE[1])) warnings.push(`${at}: ${wt} words against the item's ${wb} (${Math.round(ratio * 100)}%): check it says the same, no less and no more`);
   }
   if (w.lang === "hi-Latn" && DEVANAGARI.test(text)) errors.push(`${at}: Hinglish is written in Latin script, not Devanagari`);
-  // L8 on the words around the code: a hint, an option or a format line that is all code is rightly the same in both.
+  // L8 on the words around the code: a hint, an option or a format line that is all code is rightly the same in both;
+  // and a field the translation keeps in the item's language on purpose (keep_base) is the same by design.
+  if (isKept(w, at)) return;
   const a = shingles(proseOf(base));
   const b = shingles(proseOf(text));
   if (a.size >= COPY_MIN_SHINGLES && b.size >= COPY_MIN_SHINGLES && jaccard(a, b) >= COPY_AT) errors.push(`${at}: not translated: ${Math.round(jaccard(a, b) * 100)}% the same words as the item's text`);
@@ -398,7 +508,7 @@ function walk(node: TextNode, base: unknown, text: unknown, at: string, top: str
     if (typeof base !== "string") errors.push(`${at}: the item has no text here`);
     else {
       compareText(base, text, at, top, w);
-      w.leaves.push({ at, top, text });
+      w.leaves.push(isKept(w, at) ? { at, top, text, kept: true } : { at, top, text });
     }
     return;
   }
@@ -415,10 +525,14 @@ function walk(node: TextNode, base: unknown, text: unknown, at: string, top: str
     const root = top === "";
     const child = (k: string) => (node.kind === "map" ? node.items : propNode(node, k, base));
     for (const [k, v] of Object.entries(text)) {
+      // The translation's own list of the fields it keeps in the item's language: not text (keptPaths reads it).
+      if (root && k === KEEP_BASE) continue;
       if (!(k in base)) errors.push(`${at}.${k}: the item has no ${k}`);
       else walk(child(k), base[k], v, `${at}.${k}`, root ? k : top, w);
     }
-    for (const k of node.kind === "map" ? Object.keys(base) : node.props.keys()) if (!(k in text) && hasText(child(k), base[k])) errors.push(`${at}.${k} missing`);
+    // A field kept in the item's language may be left out: Learn shows the item's.
+    const relative = (k: string) => `${at}.${k}`.slice(w.root.length + 1);
+    for (const k of node.kind === "map" ? Object.keys(base) : node.props.keys()) if (!(k in text) && wanted(child(k), base[k], relative(k), w.kept)) errors.push(`${at}.${k} missing`);
     return;
   }
   if (!Array.isArray(text)) {
@@ -523,7 +637,8 @@ function languageProblems(lang: string, leaves: readonly Leaf[], label: string, 
     }
     for (const line of shown.stuck) r.errors.push(`${leaf.at}: ${stuckLine(line)}`);
   }
-  const prose = leaves.filter((l) => l.data !== true && !NOTATION.has(l.top));
+  // A field kept in the item's language (keep_base) is not this language's prose.
+  const prose = leaves.filter((l) => l.data !== true && l.kept !== true && !NOTATION.has(l.top));
   const all = prose.flatMap((l) => words(l.text));
   if (all.length < PROSE_MIN_WORDS) return;
   const hindi = all.filter((x) => HINDI_WORDS.has(x)).length;
@@ -671,24 +786,27 @@ export function textProblems(type: ContentType, item: unknown, r: RuleReport, co
       continue;
     }
     if (!isObject(text)) continue;
-    // L3–L9, field by field.
-    const w: Walk = { lang, report: r, leaves: [] };
+    // L3–L9, field by field; the fields kept in the item's language on purpose (keep_base) as the item's.
+    const kept = keptPaths(type, item, text, at, r);
+    const w: Walk = { lang, report: r, leaves: [], root: at, kept };
     walk(tree, item, text, at, "", w);
     languageProblems(lang, w.leaves, at, r);
-    counts.push(`${lang} ${textLeaves(w.leaves).reduce((n, l) => n + countWords(l.text), 0)} words`);
+    const keeps = kept.size === 0 ? "" : ` (${[...kept].join(", ")} kept in ${languageName(base)})`;
+    counts.push(`${lang} ${textLeaves(w.leaves.filter((l) => l.kept !== true)).reduce((n, l) => n + countWords(l.text), 0)} words${keeps}`);
     // L4, L7: an editorial with this language's headings, callouts, markers and length.
     const under = (mine: RuleReport) => {
       r.errors.push(...mine.errors.map((e) => `${at}.${e}`));
       r.warnings.push(...mine.warnings.map((e) => `${at}.${e}`));
     };
-    if ((type === "dsa-problem" || type === "sql-problem") && typeof text.editorial === "string") {
+    // An editorial or explanation kept in the item's language is the item's, held to that language's headings already (content-rules.ts).
+    if ((type === "dsa-problem" || type === "sql-problem") && typeof text.editorial === "string" && !kept.has("editorial")) {
       const mine: RuleReport = { errors: [], warnings: [] };
       const length = item.editorial_length as { form: string; target_words: number } | undefined;
       const level = typeof item.level === "string" ? item.level : undefined;
       checkEditorial(text.editorial, length, lang, mine, { visuals: Array.isArray(item.visuals) ? (item.visuals as { id: string }[]) : [], level, approaches: type === "dsa-problem" });
       under(mine);
     }
-    if (type === "mcq" && typeof item.section === "string" && item.section.startsWith("aptitude-") && typeof text.explanation === "string") {
+    if (type === "mcq" && typeof item.section === "string" && item.section.startsWith("aptitude-") && typeof text.explanation === "string" && !kept.has("explanation")) {
       const mine: RuleReport = { errors: [], warnings: [] };
       checkAptitudeHeadings(text.explanation, lang, mine);
       under(mine);

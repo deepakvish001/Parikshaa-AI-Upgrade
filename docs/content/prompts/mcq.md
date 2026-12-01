@@ -38,7 +38,8 @@ with its Hinglish translation (shared rule 5).
 **Translation** (`translations["hi-Latn"]`, CONTENT-FORMAT §2h): `title`, `stem`, `passage` (`{id, title, text}`,
 when the item has one), `options` (all, the same count and order), `unit` (numeric), `explanation`, `distractors`
 (each `{option, mistake}`, matched by `option`), `shortcut`, `revision_card`, `glossary` (by `term`), `media` (each
-`{key, alt, caption}`, by `key`). Every number in the stem and the options exactly as in the English, as digits.
+`{key, alt, caption}`, by `key`). Every number and every inline `` `code` `` span in the stem and the options exactly
+as in the English (numbers as digits, code never translated): a difference there is an error.
 
 **Request**
 ```
