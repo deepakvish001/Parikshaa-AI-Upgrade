@@ -1,0 +1,228 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "equal-sum-one-swap",
+  "version": 1,
+  "title": "One account swap to level the branches",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": { "topics": ["hashing", "math", "stress-testing"], "patterns": ["target-difference-lookup", "parity-check", "brute-vs-fast-compare"], "extra": ["custom-checker", "64-bit", "overflow", "any-valid-answer", "random-tests"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story of an auditor levelling the 2 branches of a cooperative bank with 1 account swap, statement, tests, checker, solutions and editorial; looking up a fixed difference in a hash set is common knowledge, the numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Contest skills I and the S4 ladder", "position": 10 }],
+  "statement": "A cooperative bank in Nashik has 2 branches. Branch A has `n` accounts with balances `a[1..n]`, and branch B has `m` accounts with balances `b[1..m]`, in rupees. A balance can be negative: that account is overdrawn. The **total** of a branch is the sum of its balances.\n\nThe auditor, Mrs. Kulkarni, wants both branches to have the same total. She will move **exactly 1** account of A to B and exactly 1 account of B to A: a swap of `a[i]` and `b[j]`. After the swap, the total of A is `SA - a[i] + b[j]` and the total of B is `SB - b[j] + a[i]`, where `SA` and `SB` are the totals before.\n\n**Print any pair `i j` such that the swap makes the 2 totals equal, or `-1` if no swap does.** The swap is required even when the totals are already equal: then you need 2 equal balances, one in each branch.",
+  "input_format": "The first line has 2 integers `n` and `m`.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, the balances of branch A.\n\nThe third line has `m` integers `b[1] b[2] ... b[m]`, the balances of branch B.",
+  "output_format": "Print 1 line: 2 integers `i j` (1-based positions, `1 ≤ i ≤ n`, `1 ≤ j ≤ m`) whose swap makes the totals equal, or the single integer `-1`.",
+  "constraints": "- `1 ≤ n, m ≤ 2 · 10^5`\n- `-10^9 ≤ a[i], b[j] ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "m", "type": "int", "min": 1, "max": 200000 },
+    { "name": "a[i]", "type": "int", "min": -1000000000, "max": 1000000000 },
+    { "name": "b[j]", "type": "int", "min": -1000000000, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "If no swap of 1 balance of A with 1 balance of B makes the totals equal, print -1. This always happens when SA - SB is odd.",
+    "multiple_answers": "If several pairs work, print any of them: a checker tests your pair against the input. Your pair does not have to match the sample output.",
+    "output_when_empty": "Both branches have at least 1 account, so there is always at least 1 possible swap to try. Exactly 1 swap must be made, even when SA = SB."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-no-parity.py" }, "expect": "WA", "why": "Skips the check that SA - SB is even and searches for the rounded-down d; it passes all 3 samples (the odd one has no pair for the rounded d) and prints a pair that cannot balance on hidden tests with an odd difference." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-sums.java" }, "expect": "WA", "why": "Keeps the totals in int; it passes all 3 samples, whose balances are small, but totals of up to 2 · 10^14 wrap around on the hidden tests and give a wrong d." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-sorted-positions.cpp" }, "expect": "WA", "why": "Sorts A and B and finds the pair with 2 pointers, but prints its positions in the sorted arrays; it passes all 3 samples, where those positions happen to be the input positions, and fails on shuffled hidden tests." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-equal-means-done.cpp" }, "expect": "WA", "why": "Prints -1 when the totals are already equal, as if no swap were needed; it passes all 3 samples, where the totals differ, but a swap of 2 equal balances is a valid answer on the hidden equal-total tests." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-all-pairs.cpp" }, "expect": "TLE", "why": "Correct, and it passes all 3 samples, but it tries every pair: 1.44 · 10^10 checks for 1.2 · 10^5 accounts in each branch when only the last pair works or none does." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "m", "mode", "V"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "4 3\n2 5 7 10\n3 8 5\n", "expected": "3 1\n", "explanation": "SA = 24 and SB = 16. Swapping a[3] = 7 with b[1] = 3 gives A the total 24 - 7 + 3 = 20 and B the total 16 - 3 + 7 = 20. This is the only pair that works." },
+        { "input": "2 1\n1 2\n4\n", "expected": "-1\n", "explanation": "SA = 3 and SB = 4. A swap moves a[i] - b[j] from A to B, so it changes SA - SB by 2 · (b[j] - a[i]), an even number. SA - SB = -1 is odd, so it can never become 0: print -1." },
+        { "input": "3 3\n-4 4 2\n-1 6 3\n", "expected": "1 1\n", "explanation": "Overdrawn accounts count with their minus sign. SA = 2 and SB = 8. Swapping a[1] = -4 with b[1] = -1 gives A the total 2 + 4 - 1 = 5 and B the total 8 + 1 - 4 = 5." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n5\n5\n", "note": "the totals are already equal; the only swap keeps them equal: 1 1" },
+        { "input": "1 1\n4\n2\n", "note": "the only swap gives 2 and 4: -1" },
+        { "input": "1 1\n0\n7\n", "note": "odd difference: -1" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n1000000000\n-1000000000\n", "note": "the largest and the smallest balance: the swap gives -10^9 and 10^9, so -1" }
+      ],
+      "gen": "gen",
+      "args": [[101, 200000, 1, "plant", 99], [102, 1, 200000, "plant", 99], [103, 35000, 35000, "plant"], [104, 35000, 35000, "rand"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3 2\n1 2 3\n4 2\n", "note": "equal totals 6 and 6: swap the 2s, 2 2" },
+        { "input": "4 4\n1000000000 1000000000 1000000000 1000000000\n-1000000000 -1000000000 1000000000 1000000000\n", "note": "SA - SB = 4 · 10^9 does not fit in int: swap 10^9 with -10^9, 1 1" },
+        { "input": "2 2\n2 4\n1 2\n", "note": "odd difference 3, but the rounded d = 1 has a pair 2 - 1: still -1" },
+        { "input": "2 2\n1 1\n2 2\n", "note": "a negative d = -1: 1 1" },
+        { "input": "1 3\n-5\n-5 0 0\n", "note": "equal negative totals: swap -5 with -5, 1 1" },
+        { "input": "4 4\n9 1 1 1\n3 3 3 3\n", "note": "d = 0 but no equal balances: -1" },
+        { "input": "3 3\n10 2 7\n9 1 5\n", "note": "unsorted lists: the pair 7 and 5 is at 3 3, but at 2 2 in the sorted copies" }
+      ],
+      "gen": "gen",
+      "args": [[11, 8, 8, "odd", 5], [12, 6, 6, "equal", 10], [13, 10, 10, "plant", 20]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 3, "rand", 5], [2, 5, 4, "rand", 10], [3, 6, 6, "plant", 10], [4, 8, 5, "odd", 4], [5, 7, 7, "equal", 6], [6, 10, 12, "rand", 20], [7, 20, 20, "plant", 100], [8, 50, 40, "rand", 30], [9, 100, 100, "plant", 1000], [10, 200, 150, "odd", 50]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 90000, 90000, "rand", 999], [202, 35000, 35000, "plantfar"], [203, 120000, 120000, "last"], [204, 90000, 90000, "odd", 999]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 120000, 120000, "nopair"], [302, 35000, 35000, "plantfar"], [303, 90000, 90000, "equal", 999], [304, 1000, 1000, "odd", 20]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        { "input": "1 1\n1000000000\n1000000000\n", "note": "the largest equal balances: 1 1" }
+      ],
+      "gen": "gen",
+      "args": [[401, 120000, 120000, "last"]]
+    }
+  ],
+  "checker": { "kind": "custom", "source": { "$file": "checker.py" } },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Write the 2 totals after swapping a[i] and b[j] and set them equal. What must a[i] - b[j] be? It is the same number for every pair.",
+    "SA - a + b = SB - b + a gives a - b = (SA - SB) / 2 = d. So SA - SB must be even, or the answer is -1. Then for each a[i] you need a balance b[j] = a[i] - d: put the balances of B in a hash map from value to position.",
+    "Use 64-bit totals (they reach 2 · 10^14 in size), print the positions of the input, not of a sorted copy, and remember that d = 0 still needs 2 equal balances. Stress test it against the pair-by-pair brute on random lists of 5 balances from -5 to 5."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · m)", "space": "O(1)", "summary": "Try every pair (i, j), compute both totals after the swap, and stop at the first pair that balances. Plainly correct and the stress-test brute, but up to 4 · 10^10 pairs." },
+    { "name": "optimal", "time": "O(n + m)", "space": "O(m)", "summary": "If SA - SB is odd, print -1. Else d = (SA - SB) / 2, put every balance of B in a hash map to its first position, and for each a[i] look up a[i] - d. Print the first hit or -1. Sorting with 2 pointers works too, in O((n + m) log), if you keep the original positions." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "one-swap-dry-run",
+      "kind": "dry-run",
+      "alt": "SA = 24 and SB = 16, so d = 4. The balances 3, 8 and 5 of B go into a map with their positions 1, 2 and 3. Then a[1] = 2 needs -2, a[2] = 5 needs 1, and a[3] = 7 needs 3, which is b[1]. The answer is 3 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "b", "diff", "d", "j", "i", "need", "first", "ans"],
+        "steps": {
+          "index": { "caption": "B's balance b[{j + 1}] = {b[j]} goes into the map with position {j + 1}. SA - SB = {diff}, so d = {d}.", "focus": { "layer": "b", "at": "j" } },
+          "check": { "caption": "a[{i + 1}] = {a[i]} needs a balance {a[i]} - {d} = {need} in B.", "focus": { "layer": "a", "at": "i" } },
+          "found": { "caption": "{need} is in B at position {first[need]}: swap a[{i + 1}] and b[{first[need]}].", "focus": { "layer": "a", "at": "i" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["diff", "d", "need", "ans"] },
+          { "id": "a", "layer": "array", "label": "a: balances of branch A", "value": "a" },
+          { "id": "b", "layer": "array", "label": "b: balances of branch B", "value": "b" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Swap exactly 1 element of A with 1 of B so the sums become equal. What must a - b be, when is it impossible, and which 4 tempting bugs pass the samples?",
+    "back": "a - b = d = (SA - SB) / 2; if SA - SB is odd, -1. Hash B value -> first position, look up a[i] - d for each i. O(n + m). Traps: no parity check (rounded d finds a fake pair), int totals, positions of a sorted copy, printing -1 when SA = SB (a swap of equal values is still needed). Any valid pair is accepted."
+  },
+  "related": ["days-between-far-dates", "shortest-first-vs-best", "floor-and-ceil-mean"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Branches barabar karne ke liye ek account swap",
+      "statement": "Nashik ke ek cooperative bank ki 2 branches hain. Branch A me `n` accounts hain jinke balances `a[1..n]` hain, aur branch B me `m` accounts jinke balances `b[1..m]` hain, rupaye me. Balance negative ho sakta hai: wo account overdrawn hai. Branch ka **total** uske balances ka jod hai.\n\nAuditor, Mrs. Kulkarni, chahti hain ki dono branches ka total same ho. Wo A ka **theek 1** account B me aur B ka theek 1 account A me bhejengi: `a[i]` aur `b[j]` ka swap. Swap ke baad A ka total `SA - a[i] + b[j]` hai aur B ka total `SB - b[j] + a[i]`, jahan `SA` aur `SB` pehle ke totals hain.\n\n**Koi bhi pair `i j` print karo jiska swap 2 totals ko barabar kar de, ya `-1` agar koi swap aisa nahi karta.** Swap tab bhi zaroori hai jab totals pehle se barabar hon: tab tumhe 2 barabar balances chahiye, har branch me ek.",
+      "input_format": "Pehli line me 2 integers `n` aur `m`.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, branch A ke balances.\n\nTeesri line me `m` integers `b[1] b[2] ... b[m]`, branch B ke balances.",
+      "output_format": "1 line print karo: 2 integers `i j` (1-based positions, `1 ≤ i ≤ n`, `1 ≤ j ≤ m`) jinka swap totals barabar kare, ya akela integer `-1`.",
+      "constraints": "- `1 ≤ n, m ≤ 2 · 10^5`\n- `-10^9 ≤ a[i], b[j] ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Agar A ke 1 balance aur B ke 1 balance ka koi swap totals barabar nahi karta, to -1 print karo. Ye hamesha hota hai jab SA - SB odd ho.",
+        "multiple_answers": "Agar kai pairs chalte hain, to koi bhi print karo: ek checker tumhara pair input ke against test karta hai. Tumhara pair sample output se match karna zaroori nahi.",
+        "output_when_empty": "Dono branches me kam se kam 1 account hai, to try karne ke liye hamesha kam se kam 1 swap hai. Theek 1 swap karna hi hai, SA = SB hone par bhi."
+      },
+      "hints": [
+        "a[i] aur b[j] ke swap ke baad ke 2 totals likho aur unhe barabar rakho. a[i] - b[j] kya hona chahiye? Har pair ke liye ye same number hai.",
+        "SA - a + b = SB - b + a se a - b = (SA - SB) / 2 = d milta hai. To SA - SB even hona chahiye, warna jawab -1 hai. Phir har a[i] ke liye tumhe ek balance b[j] = a[i] - d chahiye: B ke balances ko value se position ke hash map me daalo.",
+        "64-bit totals use karo (wo size me 2 · 10^14 tak jaate hain), input ki positions print karo, sorted copy ki nahi, aur yaad rakho ki d = 0 ko bhi 2 barabar balances chahiye. Ise -5 se 5 tak ke 5 balances wali random lists par pair-dar-pair brute ke against stress test karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har pair (i, j) try karo, swap ke baad dono totals nikaalo, aur pehle balance karne wale pair par ruko. Saaf sahi aur stress test ka brute, par 4 · 10^10 pairs tak." },
+        { "name": "optimal", "summary": "Agar SA - SB odd hai, -1 print karo. Warna d = (SA - SB) / 2, B ke har balance ko uski pehli position ke saath hash map me daalo, aur har a[i] ke liye a[i] - d dhoondho. Pehla hit ya -1 print karo. 2 pointers ke saath sorting bhi chalti hai, O((n + m) log) me, agar original positions rakho." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "SA = 24 aur SB = 16. a[3] = 7 ko b[1] = 3 se swap karne par A ka total 24 - 7 + 3 = 20 aur B ka total 16 - 3 + 7 = 20 hota hai. Sirf yahi pair chalta hai." },
+            { "explanation": "SA = 3 aur SB = 4. Swap a[i] - b[j] ko A se B me le jaata hai, to wo SA - SB ko 2 · (b[j] - a[i]) se badalta hai, jo even number hai. SA - SB = -1 odd hai, to wo kabhi 0 nahi ban sakta: -1 print karo." },
+            { "explanation": "Overdrawn accounts apne minus sign ke saath ginte hain. SA = 2 aur SB = 8. a[1] = -4 ko b[1] = -1 se swap karne par A ka total 2 + 4 - 1 = 5 aur B ka total 8 + 1 - 4 = 5 hota hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "one-swap-dry-run",
+          "alt": "SA = 24 aur SB = 16, to d = 4. B ke balances 3, 8 aur 5 apni positions 1, 2 aur 3 ke saath map me jaate hain. Phir a[1] = 2 ko -2 chahiye, a[2] = 5 ko 1, aur a[3] = 7 ko 3, jo b[1] hai. Jawab 3 1 hai.",
+          "data": {
+            "steps": {
+              "index": { "caption": "B ka balance b[{j + 1}] = {b[j]} position {j + 1} ke saath map me jaata hai. SA - SB = {diff}, to d = {d}." },
+              "check": { "caption": "a[{i + 1}] = {a[i]} ko B me {a[i]} - {d} = {need} balance chahiye." },
+              "found": { "caption": "{need} B me position {first[need]} par hai: a[{i + 1}] aur b[{first[need]}] ko swap karo." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "a", "label": "a: branch A ke balances" }, { "id": "b", "label": "b: branch B ke balances" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "A ke theek 1 element ko B ke 1 se swap karo taaki sums barabar ho jaayein. a - b kya hona chahiye, ye kab impossible hai, aur kaunse 4 lubhaane wale bugs samples pass kar lete hain?",
+        "back": "a - b = d = (SA - SB) / 2; agar SA - SB odd hai, -1. B ka hash value -> pehli position, har i ke liye a[i] - d dhoondho. O(n + m). Jaal: parity check nahi (rounded d nakli pair dhoondhta hai), int totals, sorted copy ki positions, SA = SB par -1 print karna (barabar values ka swap phir bhi chahiye). Koi bhi valid pair accept hota hai."
+      }
+    }
+  }
+}
