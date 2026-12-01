@@ -1,0 +1,616 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "garba-closest-height-pairs",
+  "version": 1,
+  "title": "Garba partners by height",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "linked-list",
+      "heap",
+      "priority-queue",
+      "simulation"
+    ],
+    "patterns": [
+      "doubly-linked-list",
+      "lazy-deletion",
+      "min-heap",
+      "greedy-adjacent-merge"
+    ],
+    "extra": [
+      "tie-leftmost",
+      "stale-entries",
+      "stop-on-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own garba-practice story, statement, tests, solutions and editorial; pairing neighbours with a heap and a linked list is a known technique, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The S5 ladder",
+      "position": 20
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the number of students.\n\nThe second line has `n` integers `h[1] h[2] ... h[n]`: the heights, from left to right.",
+  "output_format": "Print one line per pair, in the order the pairs are formed: the two student numbers, the smaller first.",
+  "constraints": "- `2 ≤ n ≤ 10^5`\n- `1 ≤ h[i] ≤ 10^6`\n- If `n` is odd, one student is left without a partner.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 100000
+    },
+    {
+      "name": "h[i]",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least two students, so at least one pair is printed. A student left alone at the end is not printed.",
+    "ties": "If several neighbouring pairs have the same smallest difference, the leftmost pair in the current row is formed first."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forget-new-neighbours.py"
+      },
+      "expect": "WA",
+      "why": "Never puts the two students who become neighbours across the gap into the heap, so those pairs are never formed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-check-left-only.py"
+      },
+      "expect": "WA",
+      "why": "Treats a heap entry as valid when only its left student is still in the row, so it can pair a student with someone who already left."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-rightmost-tie.cpp"
+      },
+      "expect": "WA",
+      "why": "Breaks ties between equal differences by the rightmost pair instead of the leftmost one."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-rescan-the-row.cpp"
+      },
+      "expect": "TLE",
+      "why": "Walks the whole row before every pair to find the closest neighbours: correct, but about 2.5 · 10^9 steps for 10^5 students."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "maxh",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\n150 152 149 160 158 161 151\n",
+          "expected": "1 2\n4 5\n6 7\n",
+          "explanation": "The differences are 2 3 11 2 3 10. Students 1 and 2 (the leftmost difference of 2) go first, then 4 and 5. Now 3 and 6 are neighbours with difference 12, so 6 and 7 (difference 10) go next. Student 3 is left alone."
+        },
+        {
+          "input": "6\n10 20 21 30 12 11\n",
+          "expected": "2 3\n5 6\n1 4\n",
+          "explanation": "Two pairs differ by 1; the leftmost, 2 and 3, goes first, then 5 and 6. The gap makes 1 and 4 neighbours, and they are the last pair."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n5 9\n",
+          "note": "two students, one pair"
+        },
+        {
+          "input": "3\n1 5 6\n",
+          "note": "three students: the right pair is closer"
+        },
+        {
+          "input": "3\n4 4 4\n",
+          "note": "three equal students: the left pair wins"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 1000000 1 1000000\n",
+          "note": "the largest differences"
+        },
+        {
+          "input": "5\n1000000 1000000 1 1 1000000\n",
+          "note": "zero differences at the largest and smallest heights"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          1000000,
+          "steps"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n5 5 5 5\n",
+          "note": "all equal: always the leftmost pair"
+        },
+        {
+          "input": "4\n1 2 100 101\n",
+          "note": "two separate close pairs, a stale entry in between"
+        },
+        {
+          "input": "6\n1 10 11 20 30 31\n",
+          "note": "the new neighbours are needed at the end"
+        },
+        {
+          "input": "5\n7 8 7 8 7\n",
+          "note": "ties everywhere with an odd n"
+        },
+        {
+          "input": "6\n100 1 2 3 4 200\n",
+          "note": "pairs from the middle; the far ends meet last"
+        },
+        {
+          "input": "8\n3 1 4 1 5 9 2 6\n",
+          "note": "a mixed row"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          9,
+          20,
+          "random"
+        ],
+        [
+          2,
+          10,
+          5,
+          "same"
+        ],
+        [
+          3,
+          12,
+          30,
+          "wave"
+        ],
+        [
+          4,
+          11,
+          40,
+          "far"
+        ],
+        [
+          5,
+          13,
+          20,
+          "random"
+        ],
+        [
+          6,
+          8,
+          3,
+          "same"
+        ],
+        [
+          7,
+          12,
+          50,
+          "steps"
+        ],
+        [
+          8,
+          13,
+          15,
+          "wave"
+        ],
+        [
+          9,
+          10,
+          100,
+          "far"
+        ],
+        [
+          10,
+          13,
+          6,
+          "random"
+        ],
+        [
+          11,
+          7,
+          2,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          1000000,
+          "random"
+        ],
+        [
+          202,
+          100000,
+          1000,
+          "wave"
+        ],
+        [
+          203,
+          99999,
+          1000000,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          1000000,
+          "steps"
+        ],
+        [
+          302,
+          100000,
+          50,
+          "same"
+        ],
+        [
+          303,
+          100000,
+          1000000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\n1 2 3 4 5 6 7 8 9 10\n",
+          "note": "all differences equal: pairs from the left, five lines"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "After one pair leaves, which neighbouring pairs disappear, and which new one appears?",
+    "Keep the row as a doubly linked list (prv, nxt) and all neighbour pairs in a min-heap ordered by (difference, left place). When a pair leaves, link its two outer neighbours and push their new pair.",
+    "Old entries stay in the heap: when popped, skip an entry unless both its students are still in the row (lazy deletion). Loop while at least two students are left, not while the heap is non-empty."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Before every pair, scan the whole row for the neighbours with the smallest difference (leftmost on a tie), remove them, and close the row. Correct, but about 2.5 · 10^9 steps for 10^5 students."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "A doubly linked list keeps the row; a min-heap of (difference, left, right) keeps the candidate pairs. Pop, skip entries with a student who has left, output the pair, link its outer neighbours and push their pair."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "garba-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The heap pops (2, 0, 1): students 1 and 2 dance first. It pops (2, 3, 4): students 4 and 5 dance, and places 2 and 5 become neighbours, so (12, 2, 5) is pushed. The entries (3, 1, 2) and (3, 4, 5) are stale and skipped. Then (10, 5, 6) gives students 6 and 7, and only student 3 is left.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "d",
+          "l",
+          "r",
+          "p",
+          "q",
+          "left_in_row"
+        ],
+        "steps": {
+          "stale": {
+            "caption": "The entry for places {l} and {r} (difference {d}) is stale: one of them has already left. Skip it.",
+            "focus": {
+              "layer": "vars",
+              "at": "'l'"
+            }
+          },
+          "pair": {
+            "caption": "Places {l} and {r} are neighbours with the smallest difference, {d}: students {l + 1} and {r + 1} go to dance.",
+            "focus": {
+              "layer": "vars",
+              "at": "'d'"
+            }
+          },
+          "close": {
+            "caption": "The row closes up: places {p} and {q} are now neighbours, and their pair goes into the heap. {left_in_row} students are left.",
+            "focus": {
+              "layer": "vars",
+              "at": "'p'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "h",
+            "layer": "array",
+            "label": "h (heights by place)",
+            "value": "h"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "d",
+              "l",
+              "r",
+              "p",
+              "q",
+              "left_in_row"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Repeatedly remove the adjacent pair with the smallest difference (leftmost on a tie) and close the gap; output the pairs. n up to 10^5. The method and the traps?",
+    "back": "Doubly linked list (prv, nxt) plus a min-heap of (difference, left, right). Pop; skip unless both students are alive (lazy deletion; no insertions, so alive means adjacent); output; link prv[l] and nxt[r] and push their pair. Stop when fewer than 2 remain. O(n log n). Traps: no new pair, checking one end only, rightmost tie, stopping on an empty heap, rescanning the row (O(n^2))."
+  },
+  "related": [
+    "halwai-orders-cancel-serve",
+    "annual-day-act-blocks",
+    "carrom-circle-knockout"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Height se garba partners",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: students ki ginti.\n\nDoosri line me `n` integers `h[1] h[2] ... h[n]`: heights, left se right.",
+      "output_format": "Har pair ki ek line print karo, us order me jisme pairs bante hain: do student numbers, chhota pehle.",
+      "constraints": "- `2 ≤ n ≤ 10^5`\n- `1 ≤ h[i] ≤ 10^6`\n- Agar `n` odd hai, to ek student bina partner ke rehta hai.",
+      "statement_rules": {
+        "output_when_empty": "Hamesha kam se kam do students hain, to kam se kam ek pair print hota hai. Aakhir me akela bacha student print nahi hota.",
+        "ties": "Agar kai padosi pairs ka sabse kam fark barabar ho, to abhi ki row ka sabse left pair pehle banta hai."
+      },
+      "hints": [
+        "Ek pair nikalne ke baad kaunse padosi pairs gayab hote hain, aur kaunsa naya aata hai?",
+        "Row ko doubly linked list (prv, nxt) ki tarah aur saare padosi pairs ko (difference, left place) se ordered min-heap me rakho. Jab pair nikle, uske do bahari padosiyon ko jodo aur unka naya pair push karo.",
+        "Purani entries heap me rehti hain: pop hone par entry ko skip karo jab tak uske dono students row me na hon (lazy deletion). Tab tak loop karo jab tak kam se kam do students bache hon, heap khaali na hone tak nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har pair se pehle poori row me sabse kam fark wale padosi dhoondho (tie par sabse left), unhe hatao, aur row jodo. Sahi, par 10^5 students par lagbhag 2.5 · 10^9 steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "Doubly linked list row rakhti hai; (difference, left, right) ka min-heap candidate pairs rakhta hai. Pop karo, jis entry ka student nikla ho use skip karo, pair output karo, uske bahari padosi jodo aur unka pair push karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Fark 2 3 11 2 3 10 hain. Students 1 aur 2 (2 ka sabse left fark) pehle jaate hain, phir 4 aur 5. Ab 3 aur 6 fark 12 ke saath padosi hain, to 6 aur 7 (fark 10) agle jaate hain. Student 3 akela rehta hai."
+            },
+            {
+              "explanation": "Do pairs ka fark 1 hai; sabse left, 2 aur 3, pehle jaata hai, phir 5 aur 6. Gap 1 aur 4 ko padosi banata hai, aur wo aakhri pair hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "garba-dry-run",
+          "alt": "Pehla sample. Heap (2, 0, 1) pop karta hai: students 1 aur 2 pehle naachte hain. Wo (2, 3, 4) pop karta hai: students 4 aur 5 naachte hain, aur jagah 2 aur 5 padosi bante hain, to (12, 2, 5) push hota hai. Entries (3, 1, 2) aur (3, 4, 5) stale hain aur skip hoti hain. Phir (10, 5, 6) students 6 aur 7 deta hai, aur sirf student 3 bachta hai.",
+          "data": {
+            "steps": {
+              "stale": {
+                "caption": "Jagah {l} aur {r} ki entry (fark {d}) stale hai: unme se ek pehle hi nikal chuka. Use skip karo."
+              },
+              "pair": {
+                "caption": "Jagah {l} aur {r} sabse kam fark, {d}, wale padosi hain: students {l + 1} aur {r + 1} naachne jaate hain."
+              },
+              "close": {
+                "caption": "Row judti hai: jagah {p} aur {q} ab padosi hain, aur unka pair heap me jaata hai. {left_in_row} students bache hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Baar-baar sabse kam fark wala padosi pair (tie par sabse left) hatao aur gap band karo; pairs output karo. n 10^5 tak. Method aur jaal?",
+        "back": "Doubly linked list (prv, nxt) plus (difference, left, right) ka min-heap. Pop; dono students zinda na hon to skip (lazy deletion; insertion nahi, to zinda matlab padosi); output; prv[l] aur nxt[r] jodo aur unka pair push. 2 se kam bachein to ruko. O(n log n). Jaal: naya pair nahi, sirf ek end check, right tie, khaali heap par rukna, row dobara scan (O(n^2))."
+      }
+    }
+  }
+}
