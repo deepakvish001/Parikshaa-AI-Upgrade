@@ -13,22 +13,14 @@ import {
   Clock,
   BadgeCheck,
   Lock,
-  Sparkles,
   ArrowRight,
-  ArrowLeft,
   Plus,
   Check,
-  Lightbulb,
-  Bookmark,
-  Languages,
   Route,
-  Target,
   Layers,
-  X,
 } from "lucide-react";
 import { Link, useT, useToast } from "../lib/core";
-import { useAi } from "../lib/state";
-import { Badge, Level, Meter, Ring, Seg, PageHead, Drawer, PenNote, Hl, Tick, LogoMark } from "../ui/kit";
+import { Badge, Level, Meter, Ring, Seg, PageHead, Drawer, LogoMark } from "../ui/kit";
 
 /* ---------------- notebook covers ---------------- */
 
@@ -302,7 +294,7 @@ export function RoadmapBody() {
 
 /* ---------------- course ---------------- */
 
-const CHAPTERS: { n: string; lessons: [string, "read" | "video" | "quiz" | "lab", string, "done" | "now" | "todo"][] }[] = [
+export const CHAPTERS: { n: string; lessons: [string, "read" | "video" | "quiz" | "lab", string, "done" | "now" | "todo"][] }[] = [
   { n: "1 · What an OS does", lessons: [["Kernel and user mode", "read", "6 min", "done"], ["System calls", "read", "8 min", "done"], ["Quiz: basics", "quiz", "5 min", "done"]] },
   { n: "2 · Processes and threads", lessons: [["Process vs thread", "read", "7 min", "done"], ["Context switch", "video", "9 min", "done"], ["Lab: fork() in C", "lab", "20 min", "done"]] },
   {
@@ -434,183 +426,4 @@ export function CourseRail() {
   );
 }
 
-/* ---------------- lesson ---------------- */
-
-export function LessonBody() {
-  const t = useT();
-  const ai = useAi();
-  const [ans, setAns] = useState<number | null>(null);
-  const [lang, setLang] = useState("hg");
-  const [saved, setSaved] = useState(false);
-  return (
-    <div className="col g16">
-      <div className="lesson-top">
-        <Link to="course" className="btn sm ghost">
-          <ArrowLeft />
-          {t("Operating systems", "Operating systems", "ऑपरेटिंग सिस्टम")}
-        </Link>
-        <span className="tiny faint">{t("Chapter 3 · lesson 4 of 6", "Chapter 3 · lesson 4/6", "अध्याय 3 · पाठ 4/6")}</span>
-        <span className="grow" />
-        <Seg
-          value={lang}
-          onChange={setLang}
-          items={[
-            { id: "en", label: "EN" },
-            { id: "hg", label: "HG", icon: <Languages /> },
-            { id: "hi", label: "हि" },
-          ]}
-        />
-        <button className={`icon-btn ${saved ? "starred" : ""}`} onClick={() => setSaved(!saved)} aria-pressed={saved} aria-label={t("Save", "Save", "सहेजें")} data-tip={t("Save", "Save", "सहेजें")}>
-          <Bookmark />
-        </button>
-      </div>
-      <div className="read-prog">
-        <i style={{ width: "46%" }} />
-      </div>
-      <article className="lesson margin-page">
-        <span className="eyebrow">{t("8 min read", "8 min padhai", "8 मिनट")}</span>
-        <h1 className="display lesson-h">{t("Deadlocks: the four conditions", "Deadlocks: chaar shartein", "डेडलॉक: चार शर्तें")}</h1>
-        <p className="prose lead">
-          {t(
-            "A deadlock is when every process in a group waits for something only another process in the same group can release. Nobody moves, forever.",
-            "Deadlock tab hota hai jab group ka har process kisi aisi cheez ka intezaar kare jo sirf usi group ka doosra process chhod sakta hai. Koi nahi hilta, kabhi nahi.",
-            "डेडलॉक तब होता है जब समूह की हर प्रक्रिया किसी और का इंतज़ार करती है।",
-          )}
-        </p>
-        <aside className="margin-note" style={{ top: 120, left: -4 }}>
-          <PenNote>{t("asked a lot!", "bahut poocha jaata!", "बहुत पूछा जाता!")}</PenNote>
-        </aside>
-
-        <figure className="rag">
-          <svg viewBox="0 0 420 200" width="100%" style={{ maxWidth: 420 }} aria-label="Resource allocation graph with a cycle">
-            <defs>
-              <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M0 0L10 5L0 10z" fill="var(--ink)" />
-              </marker>
-              <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M0 0L10 5L0 10z" fill="var(--red)" />
-              </marker>
-            </defs>
-            <circle cx="80" cy="60" r="28" fill="var(--pen-soft)" stroke="var(--pen)" strokeWidth="2" />
-            <text x="80" y="66" textAnchor="middle" className="dry-hand" fontSize="18" fontWeight="700">
-              P1
-            </text>
-            <circle cx="340" cy="140" r="28" fill="var(--pen-soft)" stroke="var(--pen)" strokeWidth="2" />
-            <text x="340" y="146" textAnchor="middle" className="dry-hand" fontSize="18" fontWeight="700">
-              P2
-            </text>
-            <rect x="310" y="32" width="56" height="56" rx="6" fill="var(--coin-soft)" stroke="var(--coin)" strokeWidth="2" />
-            <text x="338" y="66" textAnchor="middle" className="dry-hand" fontSize="18" fontWeight="700">
-              R1
-            </text>
-            <rect x="52" y="112" width="56" height="56" rx="6" fill="var(--coin-soft)" stroke="var(--coin)" strokeWidth="2" />
-            <text x="80" y="146" textAnchor="middle" className="dry-hand" fontSize="18" fontWeight="700">
-              R2
-            </text>
-            <path d="M310 60 L112 60" stroke="var(--ink)" strokeWidth="2" markerEnd="url(#ar)" />
-            <text x="210" y="50" textAnchor="middle" className="dry-idx">
-              R1 held by P1
-            </text>
-            <path d="M108 60 C 200 60, 280 100, 312 132" stroke="var(--red)" strokeWidth="2" strokeDasharray="5 4" markerEnd="url(#arr)" fill="none" />
-            <path d="M312 148 L112 148" stroke="var(--ink)" strokeWidth="2" markerEnd="url(#ar)" fill="none" />
-            <text x="210" y="168" textAnchor="middle" className="dry-idx">
-              R2 held by P2
-            </text>
-            <path d="M80 112 L80 92" stroke="var(--red)" strokeWidth="2" strokeDasharray="5 4" markerEnd="url(#arr)" />
-          </svg>
-          <figcaption className="small muted">
-            {t("Solid: holds. Dashed red: waits for. The red loop is the deadlock.", "Solid: pakda hua. Laal dashed: intezaar. Laal ghera hi deadlock hai.", "लाल घेरा ही डेडलॉक है।")}
-          </figcaption>
-        </figure>
-
-        <h2 className="h2 mt8">{t("All four must hold at once", "Chaaron ek saath hon tabhi", "चारों एक साथ")}</h2>
-        <ol className="conds">
-          {[
-            [t("Mutual exclusion", "Mutual exclusion", "पारस्परिक बहिष्करण"), t("A resource can be held by one process at a time.", "Ek resource ek samay me ek hi process ke paas.", "एक समय में एक।")],
-            [t("Hold and wait", "Hold and wait", "पकड़ो और रुको"), t("A process holds one resource while waiting for another.", "Ek pakad kar doosre ka intezaar.", "एक पकड़कर दूसरे का इंतज़ार।")],
-            [t("No preemption", "No preemption", "छीनना नहीं"), t("Nobody can take a resource away; it must be released.", "Koi chheen nahi sakta; khud chhodna hoga.", "कोई छीन नहीं सकता।")],
-            [t("Circular wait", "Circular wait", "चक्रीय प्रतीक्षा"), t("P1 waits for P2, which waits for P1: a loop.", "P1, P2 ka; P2, P1 ka intezaar: ek ghera.", "एक घेरा।")],
-          ].map(([h, p], i) => (
-            <li key={i}>
-              <span className="cond-n">{i + 1}</span>
-              <div>
-                <b>{h}</b>
-                <p className="small muted">{p}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-
-        <div className="cheat">
-          <span className="eyebrow">{t("Cheat sheet", "Cheat sheet", "सार")}</span>
-          <p>
-            <Hl long>{t("Break any one condition and the deadlock cannot happen.", "Koi ek shart todo, deadlock ho hi nahi sakta.", "कोई एक शर्त तोड़ें।")}</Hl>{" "}
-            {t("Ordering locks the same way everywhere breaks circular wait; it's the fix interviewers expect.", "Har jagah locks ek hi kram me lena circular wait todta hai; interviewer yahi fix chahte hain.", "लॉक का एक क्रम।")}
-          </p>
-        </div>
-
-        <div className="try">
-          <div className="row between">
-            <span className="eyebrow">{t("Quick check", "Jhat-pat check", "त्वरित जाँच")}</span>
-            <span className="tiny faint">1 / 3</span>
-          </div>
-          <b>{t("Two threads always lock A then B. Can they deadlock on A and B?", "Do threads hamesha pehle A phir B lock karte hain. Kya A aur B par deadlock ho sakta hai?", "क्या डेडलॉक हो सकता है?")}</b>
-          <div className="col g6">
-            {[t("Yes, always", "Haan, hamesha", "हाँ"), t("No: same order means no circular wait", "Nahi: ek hi kram, circular wait nahi", "नहीं: एक क्रम"), t("Only on one CPU", "Sirf ek CPU par", "केवल एक CPU पर")].map((o, i) => (
-              <button key={i} className={`option ${ans === i ? (i === 1 ? "right" : "wrong") : ans !== null && i === 1 ? "right" : ""}`} onClick={() => setAns(i)} aria-pressed={ans === i}>
-                <span className="radio" aria-hidden="true" data-on={ans === i} />
-                <span className="grow">{o}</span>
-                {ans !== null && i === 1 && <Tick size={18} />}
-                {ans === i && i !== 1 && <X className="t-red" />}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="lesson-foot">
-          <button className="btn ai" onClick={() => ai.setOpen(true)}>
-            <Sparkles />
-            {t("Ask Sahayak about this lesson", "Is lesson par Sahayak se poochho", "इस पाठ पर पूछें")}
-          </button>
-          <span className="grow" />
-          <Link to="course" className="btn pri">
-            {t("Next: Banker's algorithm", "Agla: Banker's algorithm", "अगला: बैंकर एल्गोरिदम")}
-            <ArrowRight />
-          </Link>
-        </div>
-      </article>
-    </div>
-  );
-}
-
-export function LessonRail() {
-  const t = useT();
-  return (
-    <>
-      <section className="card pad col g6 toc">
-        <span className="eyebrow">{t("Chapter 3", "Chapter 3", "अध्याय 3")}</span>
-        {CHAPTERS[2].lessons.map(([n, k, , s], i) => (
-          <Link key={n} to="lesson" className={s === "now" ? "on" : ""}>
-            <span className="num">{s === "done" ? <Check style={{ width: 11, height: 11 }} /> : i + 1}</span>
-            <span className={s === "done" ? "faint" : ""}>{n}</span>
-            {k === "quiz" && <ListChecks className="faint" style={{ width: 13, height: 13, marginLeft: "auto" }} />}
-          </Link>
-        ))}
-      </section>
-      <section className="card pad col g8">
-        <span className="h3 row g8">
-          <Lightbulb style={{ width: 16, height: 16, color: "var(--marker-ink)" }} />
-          {t("Interview angle", "Interview angle", "इंटरव्यू")}
-        </span>
-        <p className="small muted">{t("Usually asked as: 'How would you prevent a deadlock in your code?' Answer with lock ordering.", "Aise poocha jaata: 'Apne code me deadlock kaise rokoge?' Jawab: lock ordering.", "लॉक ऑर्डरिंग से जवाब दें।")}</p>
-      </section>
-      <section className="card pad row g10">
-        <Target style={{ width: 18, height: 18, color: "var(--pen-text)" }} />
-        <span className="small grow">{t("3 problems use this idea", "3 problems me ye idea", "3 प्रश्न")}</span>
-        <Link to="sheet" className="btn sm">
-          {t("Practise", "Practice", "अभ्यास")}
-        </Link>
-      </section>
-    </>
-  );
-}
+/* The lesson reader moved to ./lesson.tsx (Learn launch P01). */

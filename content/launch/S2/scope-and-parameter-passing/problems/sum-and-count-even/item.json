@@ -1,0 +1,186 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sum-and-count-even",
+  "version": 1,
+  "title": "Sum and count of even",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["functions", "arrays"], "patterns": ["two-return-values", "reference-parameters", "single-pass"], "extra": ["negative-numbers", "modulo-negative", "overflow-64bit"] },
+  "authoring": { "author": "Parikshaa content team", "generated_with": "ai+human", "originality": "Written for Parikshaa: our own mela story, statement, tests, solutions and editorial; a sum and an even count in one pass is a basic idea, the words and examples are ours.", "review": { "state": "self-checked" } },
+  "placement": [
+    { "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 24 }
+  ],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: how many numbers Kabir wrote.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the changes in the cash box, in order.",
+  "output_format": "Print one line with two integers: the sum of all `n` numbers, then how many of them are even.",
+  "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `-10^9 ≤ a_i ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 50000 },
+    { "name": "a_i", "type": "int", "min": -1000000000, "max": 1000000000 }
+  ],
+  "statement_rules": { "output_when_empty": "There is always at least 1 number. If no number is even, print 0 as the count. If the money in and the refunds cancel out, print 0 as the sum." },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": { "python": { "$file": "starters/starter.py" }, "cpp": { "$file": "starters/starter.cpp" }, "java": { "$file": "starters/starter.java" }, "c": { "$file": "starters/starter.c" }, "javascript": { "$file": "starters/starter.js" } },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-by-value.cpp" }, "expect": "WA", "why": "Declares total and evens without &, so the function fills its own copies and main prints the 0 0 it started with." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-odd-check.java" }, "expect": "WA", "why": "Counts odd values with x % 2 == 1 and returns n minus that; in Java -3 % 2 is -1, so negative odd values are counted as even." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-zero-not-even.py" }, "expect": "WA", "why": "Skips 0 when counting even values, but 0 % 2 == 0, so 0 is even." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-total.cpp" }, "expect": "FAIL", "why": "Keeps the sum in an int, which overflows (undefined behaviour) as soon as the total passes 2^31 - 1." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n14 -3 0 7 -8 5\n", "expected": "15 3\n", "explanation": "14 - 3 + 0 + 7 - 8 + 5 = 15. The even numbers are 14, 0 and -8, so the count is 3. -3, 7 and 5 are odd." },
+        { "input": "4\n1000000000 1000000000 1000000000 -999999999\n", "expected": "2000000001 3\n", "explanation": "Three entries of 1000000000 make 3000000000, which does not fit in a 32-bit int. After the refund the sum is 2000000001. The three 1000000000 entries are even and -999999999 is odd." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "one free try: sum 0, and 0 is even" },
+        { "input": "1\n-7\n", "note": "one negative odd value: no even number" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1000000000 1000000000 1000000000\n", "note": "the sum passes 2^31 - 1 with only three values" }
+      ],
+      "gen": "gen",
+      "args": [[101, 50000, 1000000000, 1000000000], [102, 50000, -1000000000, -1000000000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n-1 -3 -5 -7 -9\n", "note": "all negative odd: even count 0, and x % 2 is -1 in C++ and Java" },
+        { "input": "4\n0 0 0 0\n", "note": "all zero: sum 0 and every value is even" },
+        { "input": "4\n5 -5 2 -2\n", "note": "money in and refunds cancel out" },
+        { "input": "3\n-2 -4 -6\n", "note": "negative even values" },
+        { "input": "6\n1 2 3 4 5 6\n", "note": "even and odd take turns" },
+        { "input": "2\n-1000000000 999999999\n", "note": "the two extreme values, sum -1" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, -10, 10], [2, 8, -100, 100, "negodd"], [3, 6, -5, 5, "zero"], [4, 10, 1, 1000], [5, 7, -50, 50, "odd"], [6, 9, -1000000000, 1000000000]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 50000, -1000000000, 1000000000], [202, 50000, -1000, 1000, "zero"], [203, 50000, 0, 1000000000, "even"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 50000, -1000000000, 1000000000, "negodd"], [302, 50000, 999999000, 1000000000]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n-1000000000 -1000000000 -1000000000\n", "note": "a negative sum below -2^31" },
+        { "input": "2\n-1 1\n", "note": "both answers are 0" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "A function has only one return. In C++, can the function write its answers into variables that main owns? Which symbol after the type makes that happen?",
+    "One loop is enough: add x to total, and if x % 2 == 0, add 1 to evens. Start both at 0 inside the function.",
+    "Test for even with x % 2 == 0, never with x % 2 == 1 for odd: in C++ and Java -3 % 2 is -1. Keep total in long long (C++) or long (Java)."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(n) extra", "summary": "Walk the list twice: one pass adds up the values, a second pass builds a list of the even ones and counts it. Correct, but it reads the list two times and keeps an extra list." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1) extra", "summary": "One pass: total += x for every value, and evens += 1 when x % 2 == 0. The function hands both answers back: C++ through long long& total and int& evens, Java in a long[] {total, evens}, Python as a pair." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "sum-even-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, value by value: total goes 14, 11, 11, 18, 10, 15, and evens goes up to 1, 2 and 3 at 14, 0 and -8.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "x", "total", "evens"],
+        "steps": {
+          "add": { "caption": "Added {x} to the total: total is now {total}.", "focus": { "layer": "vars", "at": "'total'" } },
+          "even": { "caption": "{x} % 2 is 0, so {x} is even: evens becomes {evens}.", "focus": { "layer": "vars", "at": "'evens'" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (cash box changes)", "value": "a" },
+          { "id": "vars", "layer": "vars", "names": ["x", "total", "evens"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": { "front": "One function, two answers (sum and even count): how does each language give both back, and which two traps wait?", "back": "C++: void stats(const vector<long long>& a, long long& total, int& evens). Java: return new long[] {total, evens}. One pass, O(n). Traps: forgetting & (the caller's 0 0 never changes) and testing odd with x % 2 == 1 (fails for negative odd values in C++ and Java)." },
+  "related": ["min-and-max-together", "add-bonus-in-place", "split-total-in-two"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sum aur even ki ginti",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: Kabir ne kitne numbers likhe.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: cash box ke badlaav, kram se.",
+      "output_format": "Ek line print karo jisme do integers hon: saare `n` numbers ka sum, phir unme se kitne even hain.",
+      "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `-10^9 ≤ a_i ≤ 10^9`",
+      "statement_rules": { "output_when_empty": "Kam se kam 1 number hamesha hota hai. Agar koi number even nahi hai, to ginti 0 print karo. Agar aaya hua paisa aur refunds barabar kat jaayen, to sum 0 print karo." },
+      "hints": [
+        "Function me sirf ek return hota hai. C++ me kya function apne jawab un variables me likh sakta hai jo main ke hain? Type ke baad kaunsa symbol ye karwata hai?",
+        "Ek loop kaafi hai: total me x jodo, aur agar x % 2 == 0 hai to evens me 1 jodo. Dono ko function ke andar 0 se shuru karo.",
+        "Even ki jaanch x % 2 == 0 se karo, odd ke liye x % 2 == 1 se kabhi nahi: C++ aur Java me -3 % 2 ka jawab -1 hai. total ko long long (C++) ya long (Java) me rakho."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "List par do baar chalo: pehla pass values jodta hai, doosra pass even values ki list banakar use ginta hai. Sahi hai, par list do baar padhta hai aur ek extra list rakhta hai." },
+        { "name": "optimal", "summary": "Ek pass: har value par total += x, aur jab x % 2 == 0 ho to evens += 1. Function dono jawab wapas deta hai: C++ me long long& total aur int& evens se, Java me long[] {total, evens} me, Python me pair ki tarah." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "14 - 3 + 0 + 7 - 8 + 5 = 15. Even numbers 14, 0 aur -8 hain, isliye ginti 3 hai. -3, 7 aur 5 odd hain." },
+            { "explanation": "1000000000 ki teen entries milkar 3000000000 banti hain, jo 32-bit int me nahi aata. Refund ke baad sum 2000000001 hai. Teeno 1000000000 even hain aur -999999999 odd hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "sum-even-dry-run",
+          "alt": "Pehla sample, value-dar-value: total 14, 11, 11, 18, 10, 15 banta hai, aur evens 14, 0 aur -8 par badhkar 1, 2 aur 3 hota hai.",
+          "data": {
+            "steps": { "add": { "caption": "{x} total me joda: ab total {total} hai." }, "even": { "caption": "{x} % 2 ka jawab 0 hai, to {x} even hai: evens ab {evens} hai." } },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": { "front": "Ek function, do jawab (sum aur even ginti): har bhasha dono kaise wapas deti hai, aur kaunse do jaal hain?", "back": "C++: void stats(const vector<long long>& a, long long& total, int& evens). Java: return new long[] {total, evens}. Ek pass, O(n). Jaal: & bhool jaana (caller ka 0 0 kabhi nahi badalta) aur odd ki jaanch x % 2 == 1 se karna (C++ aur Java me negative odd values par fail)." }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+- **2D prefix:** `P[i][j]` is the sum from `(1, 1)` to `(i, j)`. Build `P[i][j] = a[i][j] + P[i-1][j] + P[i][j-1] - P[i-1][j-1]`, in O(n·m).
+- **Rectangle query:** `P[r2][c2] - P[r1-1][c2] - P[r2][c1-1] + P[r1-1][c1-1]`, in O(1). The `+` puts back the corner that was removed twice.
+- **1D difference:** `d[l] += x`, `d[r+1] -= x`, then 1 prefix pass. Size `n + 2`. O(n + m) in total.
+- **2D difference:** 4 corners, `+x`, `-x`, `-x`, `+x`, then a 2D prefix. Size `(n+2) × (m+2)`.
+- **When:** fixed values and many reads: prefix. Many adds and 1 read at the end: difference. Adds first, then reads: both. Mixed: a Fenwick tree, later.
+- **Traps:** the missing corner (test away from the edges), `d[r]` for `d[r+1]` (test `l = r`), arrays 1 cell too small, 32-bit sums.
+- **C++ / Java:** an `(n+1) × (m+1)` table from index 1; a flat array for a big grid; `long long` / `long` for sums.

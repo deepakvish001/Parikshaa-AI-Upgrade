@@ -1,0 +1,6 @@
+- `&&` true only if both are true; `||` true if at least one is; `!` flips.
+- Order: `!`, then `&&`, then `||`. Use brackets when you mix them.
+- De Morgan: `!(A && B)` = `!A || !B`; `!(A || B)` = `!A && !B`.
+- Short-circuit: put the guard first (`count != 0 && ...`).
+- Range: `a <= x && x <= b`, never `a <= x <= b`. Outside: `x < a || x > b`.
+- Leap year: `(y % 4 == 0 && y % 100 != 0) || y % 400 == 0`.

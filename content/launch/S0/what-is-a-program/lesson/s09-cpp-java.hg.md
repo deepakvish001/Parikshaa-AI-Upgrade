@@ -1,0 +1,5 @@
+- **Anuvaad kaise hota hai.** C++: `g++` code ko seedhe machine code banata hai. Java: `javac` bytecode banata hai aur JVM use chalata hai.
+- **Niyam tootne par.** Dono me, ek syntax galti matlab program hi nahi: compile error, aur kuch nahi chalta.
+- **Naam ka niyam.** Hamare judge par Java ko `public class Main` chahiye. Class ka naam `Hello` rakha to wo nahi chalega. C++ me aisa niyam nahi; wo `int main()` se shuru hota hai.
+- **Input padhna.** C++ `cin >> a >> b;` se padhta hai. Is course me Java `In` dabbe ke `in.nextInt()` se padhta hai, jo bade input par Java ke `Scanner` se tez hai.
+- **Chhapna.** C++ `cout << x << "\n";` se chhaapta hai. Java `System.out.println(x);` se chhaapti hai, jo newline khud jod deta hai.

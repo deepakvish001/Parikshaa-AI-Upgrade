@@ -1,0 +1,234 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "second-highest-score",
+  "version": 1,
+  "title": "Second highest score",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["arrays"], "patterns": ["second-largest", "two-variables-one-pass", "multiple-test-cases"], "extra": ["negative-numbers", "duplicates", "no-answer"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Hyderabad quiz club story, statement, tests, solutions and editorial; tracking the two largest values in one walk is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 47 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of test cases.\n\nEach test case has two lines. The first has one integer `n`: the number of teams. The second has `n` integers `a_1 a_2 ... a_n`: the final scores, separated by single spaces.",
+  "output_format": "Print `t` lines. Line `k` is the largest score in test case `k` that is strictly smaller than the top score of that test case, or the word `NONE` if every score in that test case is the same.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^5`, and the sum of `n` over all test cases is at most `10^5`\n- `-10^9 ≤ a_i ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": -1000000000, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "ties": "Equal scores count as one value. If the top score appears several times, the answer is the largest score strictly below it, never the top score again.",
+    "no_answer": "If every score in a test case is the same (this includes n = 1), print NONE in capital letters for that test case.",
+    "output_when_empty": "Every test case has at least 1 team, so every test case prints exactly one line: a number or NONE."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-second-from-zero.cpp" }, "expect": "WA", "why": "Starts second at 0, so when every score is below 0 nothing beats it and it prints 0; it also prints 0 instead of NONE when all scores are equal." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-repeat-counts.java" }, "expect": "WA", "why": "Takes the new-largest path with x >= first, so a repeat of the top score pushes the top score into second and 75 75 60 prints 75." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-misses-middle.py" }, "expect": "WA", "why": "Updates second only when a new largest arrives, so a score between second and first that comes after the top score is never stored (90 50 80 prints NONE instead of 80)." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "nlo", "nhi", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "1\n7\n52 87 87 -14 70 91 66\n", "expected": "87\n", "explanation": "The top score is 91. The largest score strictly below it is 87; it appears twice, but equal scores count once. 70 was the runner-up for a while, until 91 arrived and pushed 87 down to second place." },
+        { "input": "3\n5\n-5 -9 -5 -7 -20\n3\n42 42 42\n1\n1000000000\n", "expected": "-7\nNONE\nNONE\n", "explanation": "Round 1: every score is negative; the top is -5 (twice) and the next distinct score is -7. Round 2: all three teams have 42, so there is no runner-up. Round 3: a single team, so again NONE." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n-1000000000\n", "note": "one team: NONE" },
+        { "input": "1\n2\n3 3\n", "note": "two equal teams: NONE" },
+        { "input": "1\n2\n4 9\n", "note": "two teams, the top score last" },
+        { "input": "1\n2\n9 4\n", "note": "two teams, the top score first" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n3\n1000000000 -1000000000 1000000000\n", "note": "the largest and smallest scores, top repeated" },
+        { "input": "1\n2\n-1000000000 -999999999\n", "note": "the answer is the smallest possible score" }
+      ],
+      "gen": "gen",
+      "args": [[101, 1, 70000, 70000, -1000000000, 1000000000], [102, 1, 70000, 70000, -1000000000, -1000000000, "same"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n4\n-1 -2 -3 -4\n", "note": "all negative: the answer -2 is below 0" },
+        { "input": "1\n5\n10 10 10 10 9\n", "note": "the top score repeats four times before the answer" },
+        { "input": "1\n4\n90 50 80 70\n", "note": "the answer comes after the top score and above the old second" },
+        { "input": "1\n3\n0 0 0\n", "note": "all zero: NONE, not 0" },
+        { "input": "1\n4\n5 1 5 1\n", "note": "two values in turns" },
+        { "input": "1\n3\n-7 0 -7\n", "note": "the top score is 0" },
+        { "input": "1\n6\n1 2 3 4 5 6\n", "note": "rising scores: every score is a new top" },
+        { "input": "1\n6\n6 5 4 3 2 1\n", "note": "falling scores: the top is first and never moves" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 3, 1, 6, -10, 10],
+        [2, 4, 1, 8, -10, -1, "allneg"],
+        [3, 3, 2, 6, 1, 3],
+        [4, 5, 1, 5, -1000000000, 1000000000],
+        [5, 3, 3, 7, 0, 50, "maxrep"],
+        [6, 4, 2, 6, -5, 5, "same"],
+        [7, 2, 5, 10, -100, 100],
+        [8, 5, 1, 4, -3, 3],
+        [9, 3, 4, 9, -1000000000, -1, "allneg"],
+        [10, 4, 2, 7, 1, 100, "maxrep"],
+        [11, 6, 1, 3, 1, 2],
+        [12, 4, 3, 8, -20, 20, "maxfirst"]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 10, 7000, 7000, -1000000000, 1000000000], [202, 10000, 1, 10, -1000, 1000], [203, 1, 100000, 100000, -99, 99], [204, 1, 70000, 70000, -1000000000, -1, "allneg"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 1000, 50, 50, -1000000000, -1, "allneg"], [302, 1000, 50, 50, -1000, 1000, "maxrep"], [303, 5000, 10, 10, -100, 100, "maxfirst"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1\n5\n2\n7 7\n1\n-3\n", "note": "every line is NONE" },
+        { "input": "1\n2\n-1000000000 1000000000\n", "note": "the answer is -1000000000, the longest number" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Keep two variables during one walk: first, the largest score so far, and second, the largest score strictly smaller than first. What should both be before the walk, if scores can be -10^9?",
+    "For each x: if x > first, the old first moves down (second = first) and first = x. Else if x < first and x > second, then second = x. If x == first, nothing changes.",
+    "Start both at LLONG_MIN (C++) or Long.MIN_VALUE (Java), never at 0. If second is still that value after the walk, every score was equal: return it so the program prints NONE."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n) per test case", "space": "O(1)", "summary": "Two walks: the first finds the top score, the second finds the largest score strictly below it, or reports that there is none. Correct and simple, but it reads the array twice." },
+    { "name": "optimal", "time": "O(n) per test case, O(sum of n) in total", "space": "O(1)", "summary": "One walk with first and second, both started at the smallest 64-bit value. A new largest pushes the old first down into second; a value strictly between second and first becomes second; a value equal to first changes nothing. If second never moved, print NONE." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "second-highest-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one step per score: 52 becomes first, 87 becomes first and pushes 52 to second, the second 87 changes nothing, -14 is too small, 70 becomes second, 91 becomes first and pushes 87 to second, and 66 is too small. The answer is 87.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "i", "x", "first", "second"],
+        "steps": {
+          "look": { "caption": "Box {i} holds x = {x}.", "focus": { "layer": "a", "at": "i" } },
+          "new-first": { "caption": "{x} is bigger than every score so far, so first = {first}, and the old first moves down into second.", "focus": { "layer": "a", "at": "i" } },
+          "new-second": { "caption": "{x} is below first ({first}) but above the old second, so second = {second}.", "focus": { "layer": "a", "at": "i" } },
+          "none": { "caption": "second never moved, so every score was {first}: there is no runner-up.", "focus": { "layer": "a", "at": "i" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (final scores)", "value": "a", "pointers": [{ "name": "i", "at": "i", "tone": "pen" }] },
+          { "id": "vars", "layer": "vars", "names": ["x", "first", "second"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Second largest DISTINCT value in one walk, values can be negative and can repeat: the start, the three cases, and how to spot \"none\"?",
+    "back": "first = second = LLONG_MIN. x > first: second = first, first = x. Else x < first && x > second: second = x. x == first: nothing. At the end, second == LLONG_MIN means all equal: NONE. O(n) time, O(1) extra. Traps: second = 0, x >= first, and forgetting the middle case."
+  },
+  "related": ["second-lowest-price", "top-two-sum", "hottest-day-index", "max-and-its-count"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Doosra sabse bada score",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: test cases ki ginti.\n\nHar test case me do lines hain. Pehli me ek integer `n`: teams ki ginti. Doosri me `n` integers `a_1 a_2 ... a_n`: final scores, single spaces ke saath.",
+      "output_format": "`t` lines print karo. Line `k` me test case `k` ka wo sabse bada score ho jo us test case ke top score se strictly chhota hai, ya shabd `NONE` agar us test case ka har score ek jaisa hai.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^5`, aur saare test cases ke `n` ka jod zyada se zyada `10^5`\n- `-10^9 ≤ a_i ≤ 10^9`",
+      "statement_rules": {
+        "ties": "Barabar scores ek hi value gine jaate hain. Agar top score kai baar aaye, to jawab usse strictly neeche wala sabse bada score hai, top score dobara kabhi nahi.",
+        "no_answer": "Agar kisi test case me har score ek jaisa hai (isme n = 1 bhi aata hai), to us test case ke liye capital letters me NONE print karo.",
+        "output_when_empty": "Har test case me kam se kam 1 team hoti hai, isliye har test case theek ek line print karta hai: ek number ya NONE."
+      },
+      "hints": [
+        "Ek walk ke dauraan do variables rakho: first, ab tak ka sabse bada score, aur second, first se strictly chhota sabse bada score. Agar scores -10^9 ho sakte hain, to walk se pehle dono kya hone chahiye?",
+        "Har x ke liye: agar x > first, to purana first neeche jaata hai (second = first) aur first = x. Warna agar x < first aur x > second, to second = x. Agar x == first, kuch nahi badalta.",
+        "Dono ko LLONG_MIN (C++) ya Long.MIN_VALUE (Java) se shuru karo, 0 se kabhi nahi. Agar walk ke baad bhi second wahi value hai, to har score barabar tha: wahi lautao taaki program NONE print kare."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Do walk: pehla top score dhoondhta hai, doosra usse strictly neeche ka sabse bada score dhoondhta hai, ya batata hai ki aisa koi nahi. Sahi aur aasan, par array do baar padhta hai." },
+        { "name": "optimal", "summary": "first aur second ke saath ek walk, dono sabse chhoti 64-bit value se shuru. Naya sabse bada purane first ko second me dhakel deta hai; second aur first ke strictly beech ki value second banti hai; first ke barabar value kuch nahi badalti. Agar second kabhi nahi hila, to NONE print karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Top score 91 hai. Usse strictly neeche ka sabse bada score 87 hai; ye do baar aata hai, par barabar scores ek baar gine jaate hain. 70 kuch der runner-up raha, jab tak 91 aakar 87 ko doosri jagah par nahi dhakel diya." },
+            { "explanation": "Round 1: har score negative hai; top -5 hai (do baar) aur agla alag score -7 hai. Round 2: teeno teams ke 42 hain, to koi runner-up nahi. Round 3: ek hi team, to phir NONE." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "second-highest-dry-run",
+          "alt": "Pehla sample, har score ka ek kadam: 52 first banta hai, 87 first banta hai aur 52 ko second me dhakelta hai, doosra 87 kuch nahi badalta, -14 bahut chhota hai, 70 second banta hai, 91 first banta hai aur 87 ko second me dhakelta hai, aur 66 bahut chhota hai. Jawab 87 hai.",
+          "data": {
+            "steps": {
+              "look": { "caption": "Box {i} me x = {x} hai." },
+              "new-first": { "caption": "{x} ab tak ke har score se bada hai, to first = {first}, aur purana first neeche second me chala jaata hai." },
+              "new-second": { "caption": "{x} first ({first}) se neeche par purane second se upar hai, to second = {second}." },
+              "none": { "caption": "second kabhi nahi hila, to har score {first} tha: koi runner-up nahi." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek walk me doosri sabse badi ALAG value, values negative ho sakti hain aur dohra sakti hain: shuruaat, teen cases, aur \"none\" kaise pehchano?",
+        "back": "first = second = LLONG_MIN. x > first: second = first, first = x. Warna x < first && x > second: second = x. x == first: kuch nahi. Aakhir me second == LLONG_MIN ka matlab sab barabar: NONE. O(n) time, O(1) extra. Jaal: second = 0, x >= first, aur beech wala case bhoolna."
+      }
+    }
+  }
+}

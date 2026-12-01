@@ -1,0 +1,8 @@
+- **Line by line gino:** har line ka kharch × wo kitni baar chalti hai. Jod wala loop 3n + 3 operations karta hai.
+- **Big-O shape rakhta hai:** constant factor hatao aur chhote terms hatao. 3n + 3 hai O(n); n² + 100n hai O(n²).
+- **Ek ke baad ek loops jud-te hain; loop ke andar loop guna hota hai.** Fixed size ka andar ka loop n ka factor nahi jodta.
+- **Doubling ya halving loops O(log n) hain; `i · i ≤ n` loops O(√n) hain; multiples wala loop O(n log n) hai.**
+- **Kram:** 1 < log n < √n < n < n log n < n² < 2^n < n!. 2^n sirf lagbhag 25 tak ke n ke liye, n! lagbhag 11 tak.
+- **Worst case** wahi hai jo Big-O aam taur par matlab rakhta hai, aur jo judge test karta hai.
+- **Space:** sirf extra memory, input nahi gina jaata. Recursion stack gina jaata hai. 10^6 `int` 4 MB hai.
+- **Chhupe kharch:** `substr`, by value bheja vector, `s = s + c`, `String +=`, `ArrayList.remove(0)` O(n) hain; `map`/`TreeMap` O(log n) hain; `ArrayList<Integer>` me boxing dheema hai.

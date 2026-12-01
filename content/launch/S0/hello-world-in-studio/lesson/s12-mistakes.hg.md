@@ -1,0 +1,6 @@
+- **"Screen par sahi dikhta hai, to sahi hai."** Judge characters milaata hai, shakal nahi. `Hello,Meera!` aur `Hello, Meera!` ek jaise dikhte hain aur alag hain.
+- **Variable ka naam chhapna.** `cout << "name";` shabd `name` chhaapta hai. Value chhapne ke liye `name` bina quotes likho.
+- **Input ki lines delete karna.** `cin >> name;` ke bina variable khaali hai, isliye har test par output galat.
+- **`;` ya `}` bhoolna.** Ek nishaan chhoota aur kuch nahi chalta (Compile Error). Editor ke auto-brackets madad karte hain, par har statement ka ant check karo.
+- **Java class ka naam badalna.** `public class Hello` hamare judge par nahi chalta. `Main` rakho.
+- **"Submit hi test hai."** Run test hai. Submit aakhri jawab hai. Pehle samples aur apne ek input par Run karo.

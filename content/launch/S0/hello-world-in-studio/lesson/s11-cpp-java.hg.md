@@ -1,0 +1,5 @@
+- **Shuruaat:** C++ `int main()` se shuru hota hai. Java `public class Main` ke andar `public static void main(String[] args)` se.
+- **Auzaar:** C++ ko `cin` aur `cout` ke liye `#include <iostream>` chahiye, aur chhote naamon ke liye `using namespace std;`. Java ka `System.out` hamesha maujood hai; hamari `In` class padhne ka kaam karti hai.
+- **Chhapna:** C++ tukde `<<` se jodta hai aur newline ke liye `"\n"` chahiye. Java text `+` se jodti hai aur `println` newline jodta hai; `print` nahi.
+- **Semicolon:** dono har statement `;` par khatam karte hain.
+- **Ek public class:** Java file me sirf ek `public` class ho sakti hai, aur hamare judge par wo `Main` hai.

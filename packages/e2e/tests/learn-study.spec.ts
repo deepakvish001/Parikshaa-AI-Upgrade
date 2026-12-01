@@ -36,7 +36,7 @@ test("the sheet and a lesson on a laptop: standing from the API, done, quiz and 
   const [sorting, searching] = day.lessons;
 
   // The sheet: the plan's track, its first unfinished module open, the learner's standing in words.
-  await page.goto(`/practice/${site}/sheet?learn_v2=1`);
+  await page.goto(`/practice/${site}/sheet?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: day.track.title })).toBeVisible();
   await expect(page.getByRole("progressbar", { name: "Sheet ki pragati" })).toHaveAttribute("aria-valuetext", "5 me se 2 ho gaye");
   await expect(page.getByRole("button", { name: /Sorting/ })).toHaveAttribute("aria-expanded", "true");
@@ -91,11 +91,11 @@ test("the sheet and a lesson on a laptop: standing from the API, done, quiz and 
 test("on a phone, on paper: the sheet and a lesson fit and pass axe; signed out the lesson still reads", async ({ page, request }) => {
   const { site, day } = await seeded(page, request, "light");
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`/practice/${site}/sheet?learn_v2=1`);
+  await page.goto(`/practice/${site}/sheet?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: day.track.title })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(await seriousOrCritical(page)).toEqual([]);
-  await page.goto(`/practice/${site}/lessons/${day.lessons[1]!.slug}?learn_v2=1`);
+  await page.goto(`/practice/${site}/lessons/${day.lessons[1]!.slug}?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("region", { name: "Khud jaancho" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(await seriousOrCritical(page)).toEqual([]);

@@ -1,0 +1,4 @@
+- **`1 < x < 5`** compiles in C++ and is almost always true; in Java it is a compile error. Write `1 < x && x < 5` in both.
+- **Numbers as conditions:** C++ treats any non-zero number as true, so `if (player)` works when `player` is 1 or 0. Java needs a real boolean: `if (player == 1)`.
+- **`&` and `|`:** in Java they also work on booleans, but they **do not short-circuit**: both sides are always checked, so `count != 0 & total / count > 50` still divides by zero. In C++ they are bit operations (S4). Always use `&&` and `||` for conditions.
+- **`and`, `or`, `not`:** C++ also accepts these words, but this course uses the symbols, which work in both languages.

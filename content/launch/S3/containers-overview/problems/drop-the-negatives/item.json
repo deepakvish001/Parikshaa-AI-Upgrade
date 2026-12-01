@@ -1,0 +1,220 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "drop-the-negatives",
+  "version": 1,
+  "title": "Drop the negatives",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays"], "patterns": ["two-pointers", "filtering"], "extra": ["erase-remove", "remove-if", "iterator", "concurrent-modification"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own shop-ledger story, statement, tests, solutions and editorial; erase-remove and filtering a list are common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 5 }],
+  "statement": "Gupta ji runs a sweet shop in Agra and writes every sale of the day in a ledger, in order. When a customer returns a box, he writes the refund as a negative amount. An entry of 0 is a free sample, and it counts as a sale. For the tax file, his daughter Nidhi needs the ledger without the refunds.\n\n**Print the entries that are not negative, in their original order, or `NONE` if none is left; then print how many entries were removed.**",
+  "input_format": "The first line has one integer `n`, the number of entries.\n\nThe second line has `n` integers `a_1, a_2, …, a_n`: the entries in order.",
+  "output_format": "Print 2 lines. The first line has the entries that are not negative, in order, separated by single spaces, or the word `NONE` if every entry is negative. The second line has one integer: how many entries were removed.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `−10^6 ≤ a_i ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": -1000000, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "If every entry is negative, nothing is left: the first line is `NONE`.",
+    "multiple_answers": "Exactly one answer: the order of the kept entries never changes, and 0 is always kept.",
+    "output_when_empty": "The output always has 2 lines; the first line is `NONE` when no entry is kept, never an empty line."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-foreach-remove.java" }, "expect": "RE", "why": "Calls list.remove inside a for-each over the same ArrayList; the hidden iterator sees the change on its next step and throws ConcurrentModificationException." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-index-skip.cpp" }, "expect": "WA", "why": "Erases a[i] and then does i++; the next number has slid into position i and is never checked, so on 4 -1 -2 9 -6 the -2 stays." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n12 -3 0 7 -8 5\n", "expected": "12 0 7 5\n2\n", "explanation": "-3 and -8 are refunds and go. 12, 0, 7 and 5 stay in the same order; 0 is a free sample, not a refund. 2 entries were removed." },
+        { "input": "5\n4 -1 -2 9 -6\n", "expected": "4 9\n3\n", "explanation": "-1 and -2 are next to each other, and both must go, as must -6. Only 4 and 9 are left, and 3 entries were removed." },
+        { "input": "3\n-5 -5 -5\n", "expected": "NONE\n3\n", "explanation": "Every entry is a refund, so nothing is left: the first line is NONE and all 3 entries were removed." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "one entry of 0, kept" },
+        { "input": "1\n-1\n", "note": "one refund, nothing left" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n-1000000 1000000\n", "note": "smallest and largest entry" },
+        { "input": "3\n1000000 -1000000 0\n", "note": "the extremes and 0" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, "random"], [102, 100000, "allneg"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n-1 -2 -3 7\n", "note": "a run of refunds at the start" },
+        { "input": "4\n7 -1 -2 -3\n", "note": "a run of refunds at the end" },
+        { "input": "5\n0 0 0 0 0\n", "note": "only zeros: nothing is removed" },
+        { "input": "4\n1 2 3 4\n", "note": "no refund at all" },
+        { "input": "6\n-1 1 -1 1 -1 1\n", "note": "refunds and sales take turns" },
+        { "input": "3\n5 -2 8\n", "note": "the only refund is second to last" },
+        { "input": "2\n-7 -7\n", "note": "2 equal refunds next to each other" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "random"], [2, 8, "runs"], [3, 10, "small"], [4, 6, "allneg"], [5, 12, "alternate"], [6, 9, "nonneg"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, "runs"], [202, 100000, "small"], [203, 100000, "alternate"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, "runs"], [302, 99999, "allneg"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1000000\n", "note": "one kept entry with 7 digits" },
+        { "input": "3\n-1000000 -999999 -1\n", "note": "NONE after removing every entry" }
+      ],
+      "gen": "gen",
+      "args": [[401, 100000, "nonneg"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Whether an entry stays depends only on that entry. So one walk is enough to decide; the hard part is changing the list safely.",
+    "Do not delete one by one. Move every kept entry forward in one pass: remove_if followed by erase in C++, removeIf in Java, or build a new list.",
+    "If you erase a[i] and then do i++, the next entry slides into place i and is skipped. In Java, list.remove inside a for-each throws ConcurrentModificationException."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n²)", "space": "O(n)", "summary": "Find the first negative entry, delete it, and search again from the start until no negative is left." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1) extra", "summary": "One compacting pass: C++ a.erase(remove_if(...), a.end()), Java removeIf, or append the kept entries to a new list; the count is n minus what is left." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "drop-negatives-dry-run",
+      "kind": "dry-run",
+      "alt": "The second sample, 4 -1 -2 9 -6: 4 is kept, -1 and -2 are both dropped although they are neighbours, 9 is kept, -6 is dropped, and 4 9 and 3 are printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-2" },
+        "watch": ["x", "kept", "removed", "out"],
+        "steps": {
+          "keep": { "caption": "{x} is not negative, so it goes to the end of kept. kept has {len(kept)} entries.", "focus": { "layer": "kept", "at": "len(kept) - 1" } },
+          "drop": { "caption": "{x} is a refund, so it is not copied. removed = {removed}.", "focus": { "layer": "vars", "at": "removed" } },
+          "answer": { "caption": "Every entry is checked: {len(kept)} kept, {removed} removed.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["x", "removed"] },
+          { "id": "kept", "layer": "array", "label": "kept", "value": "kept" },
+          { "id": "out", "layer": "array", "label": "printed lines", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Remove every negative from a list, keep the order, count the removed, print NONE if nothing is left. Which tool in C++ and Java, and which 2 loops break?",
+    "back": "One compacting pass: C++ a.erase(remove_if(a.begin(), a.end(), isNeg), a.end()); Java list.removeIf(x -> x < 0), or Iterator.remove; or build a new list. erase(i) then i++ skips the next entry (WA); list.remove inside a Java for-each throws ConcurrentModificationException (RE)."
+  },
+  "related": ["erase-while-walking", "collapse-adjacent-repeats"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Negatives hatao",
+      "statement": "Agra me Gupta ji ki mithai ki dukaan hai, aur wo din ki har bikri ek ledger me order se likhte hain. Jab koi customer dabba wapas karta hai, to wo refund ko negative amount ki tarah likhte hain. 0 ki entry ek free sample hai, aur wo bikri gini jaati hai. Tax file ke liye unki beti Nidhi ko refunds ke bina ledger chahiye.\n\n**Jo entries negative nahi hain unhe unke asli order me print karo, ya kuch na bache to `NONE`; phir print karo ki kitni entries hatayi gayi.**",
+      "input_format": "Pehli line me ek integer `n`, entries ki ginti.\n\nDoosri line me `n` integers `a_1, a_2, …, a_n`: order se entries.",
+      "output_format": "2 lines print karo. Pehli line me wo entries jo negative nahi hain, order se, ek-ek space se alag, ya shabd `NONE` agar har entry negative hai. Doosri line me ek integer: kitni entries hatayi gayi.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `−10^6 ≤ a_i ≤ 10^6`",
+      "statement_rules": {
+        "no_answer": "Agar har entry negative hai, to kuch nahi bachta: pehli line `NONE` hai.",
+        "multiple_answers": "Theek ek jawab: rakhi gayi entries ka order kabhi nahi badalta, aur 0 hamesha rakha jaata hai.",
+        "output_when_empty": "Output me hamesha 2 lines hain; jab koi entry na bache to pehli line `NONE` hai, kabhi khaali line nahi."
+      },
+      "hints": [
+        "Koi entry rahegi ya nahi, ye sirf us entry par nirbhar hai. To faisle ke liye ek walk kaafi hai; mushkil hissa list ko safely badalna hai.",
+        "Ek-ek karke delete mat karo. Har rakhi jaane wali entry ko ek pass me aage khiskao: C++ me remove_if ke baad erase, Java me removeIf, ya nayi list banao.",
+        "Agar a[i] erase karke i++ karo, to agli entry jagah i par khisak aati hai aur skip ho jaati hai. Java me for-each ke andar list.remove ConcurrentModificationException phenkta hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Pehli negative entry dhoondho, use delete karo, aur shuru se phir dhoondho jab tak koi negative na bache." },
+        { "name": "optimal", "summary": "Ek compacting pass: C++ a.erase(remove_if(...), a.end()), Java removeIf, ya rakhi entries nayi list me jodo; ginti hai n minus jo bacha." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "-3 aur -8 refunds hain aur hat jaate hain. 12, 0, 7 aur 5 usi order me rehte hain; 0 free sample hai, refund nahi. 2 entries hatayi gayi." },
+            { "explanation": "-1 aur -2 paas-paas hain, aur dono ko jaana hai, -6 ko bhi. Sirf 4 aur 9 bachte hain, aur 3 entries hatayi gayi." },
+            { "explanation": "Har entry refund hai, to kuch nahi bachta: pehli line NONE hai aur saari 3 entries hatayi gayi." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "drop-negatives-dry-run",
+          "alt": "Doosra sample, 4 -1 -2 9 -6: 4 rakha jaata hai, -1 aur -2 padosi hone ke baawajood dono hat jaate hain, 9 rakha jaata hai, -6 hat jaata hai, aur 4 9 aur 3 print hote hain.",
+          "data": {
+            "steps": {
+              "keep": { "caption": "{x} negative nahi hai, to kept ke end me jaata hai. kept me {len(kept)} entries hain." },
+              "drop": { "caption": "{x} refund hai, to copy nahi hota. removed = {removed}." },
+              "answer": { "caption": "Har entry check ho gayi: {len(kept)} rakhi, {removed} hatayi." }
+            },
+            "end": { "caption": "Print hua {join($out)}." },
+            "view": [{ "id": "kept", "label": "kept" }, { "id": "out", "label": "print hui lines" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "List se har negative hatao, order rakho, hate hue gino, kuch na bache to NONE print karo. C++ aur Java me kaunsa auzaar, aur kaunse 2 loops tootte hain?",
+        "back": "Ek compacting pass: C++ a.erase(remove_if(a.begin(), a.end(), isNeg), a.end()); Java list.removeIf(x -> x < 0), ya Iterator.remove; ya nayi list banao. erase(i) ke baad i++ agli entry skip karta hai (WA); Java for-each ke andar list.remove ConcurrentModificationException phenkta hai (RE)."
+      }
+    }
+  }
+}

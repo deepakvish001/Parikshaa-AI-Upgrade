@@ -1,0 +1,210 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "keep-above-average",
+  "version": 1,
+  "title": "Keep above average",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "vectors"], "patterns": ["dynamic-array", "filter-into-list", "compare-without-division"], "extra": ["negative-numbers", "rounding", "overflow", "empty-list"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own chai stall story, statement, tests, solutions and editorial; comparing values with an average is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 116 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of days.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the result of each day, in order.",
+  "output_format": "Print two lines. Line 1 has `k`, the number of values strictly above the average. Line 2 has those `k` values in the order of the input, separated by single spaces (an empty line when `k = 0`).",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `-10^9 ≤ a_i ≤ 10^9`\n- `x` is above the average when `x · n > total`, where `total = a_1 + ... + a_n` (both sides fit in 64 bits)",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": -1000000000, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "ties": "A value exactly equal to the average is not above it and is not printed. Equal values above the average are all printed.",
+    "output_when_empty": "If no value is strictly above the average (for example, all values are equal), print 0 on line 1 and an empty line 2."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-divides-first.cpp" }, "expect": "WA", "why": "Computes avg = total / n with integer division first; C++ rounds toward 0, so for -1 0 0 the average -1/3 becomes 0 and the two 0 values, which are above -1/3, are dropped." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-greater-or-equal.py" }, "expect": "WA", "why": "Uses >= instead of >, so a value exactly equal to the average (7 in the first sample) is kept too." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-total.java" }, "expect": "WA", "why": "Keeps the total in an int; with values up to 10^9 the total passes 2^31 - 1 and wraps, so the comparison uses a wrong total." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5\n12 -4 7 30 -10\n", "expected": "2\n12 30\n", "explanation": "The total is 35 over 5 days, so the average is 7. Only 12 and 30 are strictly above 7. The day with exactly 7 is equal to the average, so it does not count." },
+        { "input": "3\n-1 0 0\n", "expected": "2\n0 0\n", "explanation": "The total is -1 over 3 days, so the average is -1/3, a little below 0. Both 0 values are above it: 0 · 3 = 0 > -1. Rounding the average to 0 first would wrongly drop them." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5\n", "note": "one day: it equals the average, nothing is above" },
+        { "input": "2\n-3 4\n", "note": "two days, average 1/2" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1000000000 1000000000 -1000000000\n", "note": "extreme values, average 10^9 / 3" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, -1000, 1000], [102, 60000, 900000000, 1000000000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n6 6 6 6\n", "note": "all equal: nothing above the average" },
+        { "input": "4\n-5 -5 -5 -6\n", "note": "all negative, average -21/4" },
+        { "input": "5\n1 2 3 4 5\n", "note": "the middle value equals the average" },
+        { "input": "3\n-2 -1 -1\n", "note": "negative average -4/3: rounding toward 0 gives -1 and loses the two -1 values" },
+        { "input": "3\n0 0 1\n", "note": "average 1/3" },
+        { "input": "6\n-7 3 -7 3 -7 3\n", "note": "average -2: every 3 is above it" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, -10, 10], [2, 8, -100, 100, "pairs"], [3, 6, -5, 2], [4, 10, -1000000000, 1000000000], [5, 7, -50, 50, "same"], [6, 9, -20, 20, "pairs"], [7, 6, -3, 1]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, -10000, 10000], [202, 60000, -1000000000, 1000000000], [203, 90000, -1000, 1000, "pairs"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, -5, 2], [302, 60000, 0, 1000000000, "pairs"], [303, 100000, -9, 0]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n-1000000000 -1000000000 -1000000000\n", "note": "all equal extremes: 0 and an empty line" },
+        { "input": "4\n1000000000 1000000000 1000000000 -1000000000\n", "note": "three printed values, each the biggest" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "You need the total before you can judge any day, so the list must be walked twice: once to add up, once to choose.",
+    "x > total / n is the same as x · n > total, because n is positive. Multiplying keeps everything in whole numbers, so nothing is rounded.",
+    "Keep total in a long long / long (it can reach 10^14) and use strict >. Push_back / add each x with x · n > total into a new list and return it."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(n)", "summary": "Compute the exact average as a fraction (or a real number) and compare each value with it. Correct with exact fractions, but a double can round, and dividing first invites the integer-division trap." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "One pass adds up the total in 64 bits. A second pass keeps x when x · n > total, adding it to a new list. No division, so no rounding, and equal-to-average values fail the strict test." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "above-average-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample after the total is known (35 over 5 days): i walks v from box 0 to box 4. 12 and 30 pass x · 5 > 35 and are added to above; -4, 7 and -10 do not.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["v", "n", "total", "i", "x", "above"],
+        "steps": {
+          "keep": { "caption": "Box {i} holds {x}: {x} × {n} = {x * n} > {total}, so it is above the average and goes into above.", "focus": { "layer": "above", "at": "len(above) - 1" }, "compare": [{ "layer": "v", "at": "i" }] },
+          "skip": { "caption": "Box {i} holds {x}: {x} × {n} = {x * n} is not more than {total}, so it is skipped.", "focus": { "layer": "v", "at": "i" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the count, then the days above the average." },
+        "view": [
+          { "id": "v", "layer": "array", "label": "v (results)", "value": "v", "pointers": [{ "name": "i", "at": "i", "tone": "pen" }] },
+          { "id": "above", "layer": "array", "label": "above (the new list)", "value": "above" },
+          { "id": "vars", "layer": "vars", "names": ["n", "total", "i", "x"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Keep the values strictly above the average of a list with negative numbers: how do you compare without rounding, and which three traps?",
+    "back": "total in long long; keep x when x * n > total (no division). O(n) time, O(n) extra. Traps: avg = total / n first (C++ and Java round toward 0, wrong for negative totals), >= instead of >, and an int total that overflows."
+  },
+  "related": ["collect-the-evens", "split-by-sign", "new-record-highs"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Average se upar rakho",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: dino ki ginti.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: har din ka nateeja, kram me.",
+      "output_format": "Do lines print karo. Line 1 me `k`, yaani average se strictly upar wali values ki ginti. Line 2 me wo `k` values input ke kram me, single spaces ke saath (`k = 0` ho to khaali line).",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `-10^9 ≤ a_i ≤ 10^9`\n- `x` average se upar hai jab `x · n > total`, jahan `total = a_1 + ... + a_n` (dono taraf 64 bits me aate hain)",
+      "statement_rules": {
+        "ties": "Average ke theek barabar value usse upar nahi hai aur print nahi hoti. Average se upar ki barabar values sab print hoti hain.",
+        "output_when_empty": "Agar koi value average se strictly upar na ho (jaise saari values barabar hon), to line 1 par 0 aur line 2 khaali print karo."
+      },
+      "hints": [
+        "Kisi bhi din ko parakhne se pehle total chahiye, isliye list par do baar chalna padega: ek baar jodne ke liye, ek baar chunne ke liye.",
+        "x > total / n aur x · n > total ek hi baat hai, kyunki n positive hai. Guna karne se sab poore numbers me rehta hai, to kuch round nahi hota.",
+        "total ko long long / long me rakho (ye 10^14 tak ja sakta hai) aur strict > lo. Har x jiska x · n > total ho, use nayi list me push_back / add karo aur list lautao."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Theek average ko fraction (ya real number) ki tarah nikaalo aur har value ki usse tulna karo. Exact fractions ke saath sahi hai, par double round kar sakta hai, aur pehle bhaag dena integer division ke jaal ko bulata hai." },
+        { "name": "optimal", "summary": "Ek pass 64 bits me total jodta hai. Doosra pass x ko tab rakhta hai jab x · n > total, use nayi list me jodkar. Koi bhaag nahi, to koi rounding nahi, aur average ke barabar values strict test me fail hoti hain." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "5 dino ka total 35 hai, to average 7 hai. Sirf 12 aur 30 strictly 7 se upar hain. Theek 7 wala din average ke barabar hai, isliye nahi ginta." },
+            { "explanation": "3 dino ka total -1 hai, to average -1/3 hai, 0 se thoda neeche. Dono 0 values usse upar hain: 0 · 3 = 0 > -1. Pehle average ko 0 par round karne se ye galti se chhoot jaati." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "above-average-dry-run",
+          "alt": "Total pata hone ke baad pehla sample (5 dino me 35): i v par box 0 se box 4 tak chalta hai. 12 aur 30 x · 5 > 35 paar karte hain aur above me judte hain; -4, 7 aur -10 nahi.",
+          "data": {
+            "steps": {
+              "keep": { "caption": "Box {i} me {x} hai: {x} × {n} = {x * n} > {total}, to ye average se upar hai aur above me jaata hai." },
+              "skip": { "caption": "Box {i} me {x} hai: {x} × {n} = {x * n} {total} se zyada nahi, to ye chhoot jaata hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: pehle ginti, phir average se upar wale din." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Negative numbers wali list me average se strictly upar wali values rakho: bina rounding ke tulna kaise karoge, aur kaunse teen jaal?",
+        "back": "total long long me; x ko rakho jab x * n > total (koi bhaag nahi). O(n) time, O(n) extra. Jaal: pehle avg = total / n (C++ aur Java 0 ki taraf round karte hain, negative total par galat), > ki jagah >=, aur int total jo overflow ho jaata hai."
+      }
+    }
+  }
+}

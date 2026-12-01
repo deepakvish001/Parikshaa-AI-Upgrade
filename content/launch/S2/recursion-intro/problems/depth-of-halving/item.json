@@ -1,0 +1,584 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "depth-of-halving",
+  "version": 1,
+  "title": "Depth of halving",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "recursion"
+    ],
+    "patterns": [
+      "base-case",
+      "depth-tracking"
+    ],
+    "extra": [
+      "long-long",
+      "log-depth",
+      "off-by-one"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own calculator-game story, statement, tests, solutions and editorial; halving and subtracting one is a basic number rule, the words, the frame-count twist and the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "A first taste of recursion, and the foundations revised",
+      "position": 18
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of starting numbers.\n\nEach of the next `t` lines has one integer `n`.",
+  "output_format": "Print `t` lines. Line `q` has two integers separated by a space: `f(n)` for the `q`-th number, and the number of frames on the call stack at the deepest point of `steps(n, 1)`.",
+  "constraints": "- `1 ≤ t ≤ 2·10^4`\n- `1 ≤ n ≤ 10^18`: use 64-bit integers (`BigInt` in JavaScript).\n- `f(n) ≤ 117` for every allowed `n`, so the recursion is at most 118 calls deep, safe for every language.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "n",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000000000,
+      "note": "f(n) ≤ 117, so at most 118 frames"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "For n = 1 there are no steps but the first call is still on the stack: print 0 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-halves.py"
+      },
+      "expect": "WA",
+      "why": "Halves every number, odd ones too, so integer division hides the − 1 steps: 7 goes 7, 3, 1 and prints 2 3 instead of 4 5."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-frames-from-zero.cpp"
+      },
+      "expect": "WA",
+      "why": "Gives the first call level 0, so the deepest frame number equals f(n) and it prints f(n) as the frame count (4 4 for 7, 0 0 for 1) instead of f(n) + 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-n.java"
+      },
+      "expect": "RE",
+      "why": "Reads n as an int, so any n above 2147483647 (10^18 in the samples) makes Integer.parseInt throw and the program crashes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "lo",
+        "hi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n7\n1\n",
+          "expected": "4 5\n0 1\n",
+          "explanation": "7 → 6 → 3 → 2 → 1 is 4 steps, and at the deepest point the stack holds 5 frames: steps(7), steps(6), steps(3), steps(2) and steps(1). For 1 there is no step, but the call itself is 1 frame."
+        },
+        {
+          "input": "2\n1000000000000000000\n1024\n",
+          "expected": "82 83\n10 11\n",
+          "explanation": "10^18 needs 64-bit numbers but only 82 steps, because every two steps at least halve it. 1024 = 2^10 only halves: 10 steps and 11 frames."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n",
+          "note": "no step, one frame"
+        },
+        {
+          "input": "1\n2\n",
+          "note": "one halving"
+        },
+        {
+          "input": "1\n3\n",
+          "note": "one − 1, then one halving"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1000000000000000000\n999999999999999999\n",
+          "note": "the largest n and one below it"
+        },
+        {
+          "input": "1\n864691128455135231\n",
+          "note": "the deepest case: 117 steps, 118 frames"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          20000,
+          100000000000000000,
+          1000000000000000000
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1\n2\n4\n8\n16\n",
+          "note": "powers of two: only halving"
+        },
+        {
+          "input": "3\n576460752303423488\n2147483648\n2147483647\n",
+          "note": "2^59, 2^31 and 2^31 − 1"
+        },
+        {
+          "input": "4\n3\n5\n7\n15\n",
+          "note": "small odd numbers, 15 = 1111 in binary"
+        },
+        {
+          "input": "3\n1\n1\n1\n",
+          "note": "only the base case"
+        },
+        {
+          "input": "3\n6\n9\n1000000\n",
+          "note": "mixed small values"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          1,
+          20
+        ],
+        [
+          2,
+          8,
+          1,
+          100
+        ],
+        [
+          3,
+          6,
+          1,
+          1000,
+          "ones"
+        ],
+        [
+          4,
+          10,
+          1,
+          1000000,
+          "pow2"
+        ],
+        [
+          5,
+          7,
+          1,
+          9,
+          "small"
+        ],
+        [
+          6,
+          9,
+          1,
+          10000
+        ],
+        [
+          7,
+          5,
+          2147483648,
+          4294967296
+        ],
+        [
+          8,
+          10,
+          1,
+          1000000000000000000,
+          "small"
+        ],
+        [
+          9,
+          6,
+          1,
+          1000000000000000000,
+          "ones"
+        ],
+        [
+          10,
+          8,
+          1,
+          1000000000000000000
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          20000,
+          1,
+          1000000000000000000
+        ],
+        [
+          202,
+          20000,
+          1,
+          1000000000000000000,
+          "ones"
+        ],
+        [
+          203,
+          20000,
+          1,
+          1000000000000000000,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n7\n1\n3000000000\n",
+          "note": "always-halve gives 2 for 7; level from 0 prints 0 for 1; 3·10^9 does not fit in int"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          20000,
+          1,
+          1000000000000000000,
+          "ones"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n864691128455135231\n1\n",
+          "note": "the biggest answer 117 118 and the smallest 0 1"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Follow 7 by hand: 7 → 6 → 3 → 2 → 1. How many arrows, and how many numbers? Which one is the depth of the recursion?",
+    "steps(n, level) returns 0 at n == 1 and records level there (the base case is the deepest frame); otherwise it returns 1 + steps(n / 2 or n − 1, level + 1). Start main with level 1. Why is this shallow even for 10^18?",
+    "After an odd step the number is even, so every two steps at least halve n: at most about 2 · 60 frames. Use long long / long (BigInt in JavaScript) for n, and print f(n) and the deepest level, which is f(n) + 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(log n) per number",
+      "space": "O(1)",
+      "summary": "A while loop: while n != 1, halve if even, else subtract 1, and count; the frames are count + 1. Correct and fast, but it does not use recursion or show the stack."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log n) per number",
+      "space": "O(log n) stack",
+      "summary": "steps(n, level): if n == 1, record level as the deepest frame and return 0; else return 1 + steps(n / 2 or n − 1, level + 1), starting at level 1. Each pair of steps at least halves n, so f(n) = (bits − 1) + (ones − 1) ≤ 117 and the depth f(n) + 1 ≤ 118."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "halving-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: steps(7) at frame 1 goes to 6 at frame 2, 3 at frame 3, 2 at frame 4 and 1 at frame 5, the base case, which records 5 as the deepest frame. The counts come back as 1, 2, 3 and 4. Then steps(1) alone is one frame with 0 steps.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "level",
+          "rest",
+          "deepest"
+        ],
+        "steps": {
+          "base": {
+            "caption": "steps(1) is the base case at frame {level}: 0 steps left, and the deepest frame is {deepest}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'level'"
+            }
+          },
+          "half": {
+            "caption": "{n} is even: steps({n // 2}) at frame {level + 1} came back with {rest}, so steps({n}) returns 1 + {rest}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'rest'"
+            }
+          },
+          "minus": {
+            "caption": "{n} is odd: steps({n - 1}) at frame {level + 1} came back with {rest}, so steps({n}) returns 1 + {rest}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'rest'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "n",
+              "level",
+              "rest",
+              "deepest"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "f(1) = 0, f(n) = 1 + f(n / 2) (even) or 1 + f(n − 1) (odd), n ≤ 10^18: how deep is the recursion, and how do you count its frames?",
+    "back": "Each odd step is followed by a halving, so f(n) = (bits − 1) + (ones − 1) ≤ 117: O(log n). The calls form one chain, so the depth is f(n) + 1 frames; record level at the base case with the first call at level 1. Traps: halving odd numbers, levels from 0 (prints f(n)), int n."
+  },
+  "related": [
+    "collatz-steps-recursive",
+    "power-of-two-check",
+    "ackermann-small"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aadha karne ki gehraai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: shuruaati numbers ki ginti.\n\nAgli `t` lines me har line par ek integer `n`.",
+      "output_format": "`t` lines print karo. Line `q` me space se alag do integers: `q`-ve number ka `f(n)`, aur `steps(n, 1)` ki sabse gehri jagah par call stack ke frames ki ginti.",
+      "constraints": "- `1 ≤ t ≤ 2·10^4`\n- `1 ≤ n ≤ 10^18`: 64-bit integers lo (JavaScript me `BigInt`).\n- Har allowed `n` ke liye `f(n) ≤ 117`, to recursion zyada se zyada 118 calls gehri hai, har language ke liye surakshit.",
+      "statement_rules": {
+        "output_when_empty": "n = 1 ke liye koi step nahi par pehli call phir bhi stack par hai: 0 1 print karo."
+      },
+      "hints": [
+        "7 ko haath se chalao: 7 → 6 → 3 → 2 → 1. Kitne arrows, aur kitne numbers? Inme se recursion ki gehraai kaunsa hai?",
+        "steps(n, level), n == 1 par 0 lautata hai aur wahan level likhta hai (base case sabse gehra frame hai); warna 1 + steps(n / 2 ya n − 1, level + 1) lautata hai. main me level 1 se shuru karo. Ye 10^18 ke liye bhi uthla kyun hai?",
+        "Odd step ke baad number even hota hai, to har do steps n ko kam se kam aadha karte hain: zyada se zyada lagbhag 2 · 60 frames. n ke liye long long / long (JavaScript me BigInt) lo, aur f(n) aur sabse gehra level print karo, jo f(n) + 1 hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek while loop: jab tak n != 1, even ho to aadha karo, warna 1 ghatao, aur gino; frames count + 1 hain. Sahi aur tez, par recursion use nahi karta aur stack nahi dikhata."
+        },
+        {
+          "name": "optimal",
+          "summary": "steps(n, level): agar n == 1, level ko sabse gehra frame likho aur 0 lautao; warna 1 + steps(n / 2 ya n − 1, level + 1) lautao, level 1 se shuru karke. Har do steps n ko kam se kam aadha karte hain, to f(n) = (bits − 1) + (ones − 1) ≤ 117 aur gehraai f(n) + 1 ≤ 118."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "7 → 6 → 3 → 2 → 1 me 4 steps hain, aur sabse gehri jagah par stack me 5 frames hain: steps(7), steps(6), steps(3), steps(2) aur steps(1). 1 ke liye koi step nahi, par khud call 1 frame hai."
+            },
+            {
+              "explanation": "10^18 ko 64-bit numbers chahiye par sirf 82 steps, kyunki har do steps use kam se kam aadha karte hain. 1024 = 2^10 sirf aadha hota hai: 10 steps aur 11 frames."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "halving-dry-run",
+          "alt": "Pehla sample: frame 1 par steps(7), frame 2 par 6, frame 3 par 3, frame 4 par 2 aur frame 5 par 1 tak jaata hai, jo base case hai aur sabse gehra frame 5 likhta hai. Ginti 1, 2, 3 aur 4 ban kar wapas aati hai. Phir akela steps(1) 0 steps ke saath ek frame hai.",
+          "data": {
+            "steps": {
+              "base": {
+                "caption": "steps(1) frame {level} par base case hai: 0 steps bache, aur sabse gehra frame {deepest} hai."
+              },
+              "half": {
+                "caption": "{n} even hai: frame {level + 1} par steps({n // 2}) {rest} lekar wapas aaya, to steps({n}) 1 + {rest} lautata hai."
+              },
+              "minus": {
+                "caption": "{n} odd hai: frame {level + 1} par steps({n - 1}) {rest} lekar wapas aaya, to steps({n}) 1 + {rest} lautata hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "f(1) = 0, f(n) = 1 + f(n / 2) (even) ya 1 + f(n − 1) (odd), n ≤ 10^18: recursion kitni gehri hai, aur uske frames kaise gino?",
+        "back": "Har odd step ke baad aadha hota hai, to f(n) = (bits − 1) + (ones − 1) ≤ 117: O(log n). Calls ek chain hain, to gehraai f(n) + 1 frames; base case par level likho, pehli call level 1 par. Jaal: odd numbers ko aadha karna, levels 0 se (f(n) print hota hai), int n."
+      }
+    }
+  }
+}

@@ -1,0 +1,1 @@
+Ek integer `n` (1 ≤ n ≤ 10^6) padho aur print karo ki harmonic loop me andar ka step kitni baar chalta hai: 1 se `n` tak har `i` ke liye, andar ka loop `j = i, 2i, 3i, …` par chalta hai jab tak `j ≤ n`. `n = 6` ka jawab 14 hai. Ek integer print karo.

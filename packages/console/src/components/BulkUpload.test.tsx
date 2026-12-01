@@ -251,6 +251,25 @@ describe("the bulk upload", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("names the launch plan's gates in a reviewer's words (PLAN D16)", async () => {
+    const problems = [
+      { gate: "language", message: "translations.hi-Latn.statement missing" },
+      { gate: "visual", message: "visual walk: the dry run differs between two runs" },
+      { gate: "media", message: "media[opt-b]: media/next-figure-b.png not found" },
+      { gate: "time-limit", message: "reference (cpp) slowest test is over 25% of its time limit" },
+      { gate: "mutation", message: "12/40 mutants survive" },
+    ];
+    const failing = upload([{ ...mcq, status: "failed", current: null, problems }]);
+    show(stub([failing]));
+    await userEvent.upload(screen.getByLabelText("Content bundle (JSON or ZIP)"), bundle());
+    await userEvent.click(screen.getByRole("button", { name: "Upload and check" }));
+    const report = await screen.findByRole("region", { name: "Report: Launch batch 1" });
+    const list = within(report).getByRole("list", { name: "What failed in Two piles of mangoes" });
+    for (const [word, p] of [["Language", problems[0]], ["Dry-run visual", problems[1]], ["Pictures", problems[2]], ["Time limit", problems[3]], ["Mutation test", problems[4]]] as const) {
+      expect(list).toHaveTextContent(`${word}: ${p!.message}`);
+    }
+  });
+
   it("lets a reader open the reports, but not upload or publish", async () => {
     const client = stub([done]);
     await client.uploadContent("launch.json", "e30=");

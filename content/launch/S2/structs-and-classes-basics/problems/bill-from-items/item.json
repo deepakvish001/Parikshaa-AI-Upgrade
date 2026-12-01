@@ -1,0 +1,211 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "bill-from-items",
+  "version": 1,
+  "title": "Bill from items",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["structs-and-classes", "arrays"], "patterns": ["record-type", "sum-of-field", "index-of-best"], "extra": ["overflow", "64-bit", "ties"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own wholesale shop story, statement, tests, solutions and editorial; adding up a bill is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 33 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of lines in the bill.\n\nEach of the next `n` lines has a name and two integers `price qty`, separated by single spaces: one line of the bill.",
+  "output_format": "Print two lines. Line 1 is the total of the bill. Line 2 is the name of the item whose line cost (`price · qty`) is the biggest.",
+  "constraints": "- `1 ≤ n ≤ 2·10^4`\n- `1 ≤ price ≤ 10^9`\n- `1 ≤ qty ≤ 1000`\n- Each name has 1 to 20 English letters (`A`–`Z`, `a`–`z`) and no spaces.",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 20000 },
+    { "name": "price", "type": "int", "min": 1, "max": 1000000000 },
+    { "name": "qty", "type": "int", "min": 1, "max": 1000 },
+    { "name": "name", "type": "string", "min": 1, "max": 20 }
+  ],
+  "statement_rules": {
+    "ties": "If two or more lines share the biggest line cost, print the name of the one that comes first in the input.",
+    "output_when_empty": "The bill always has at least 1 line, so the total is at least 1 and there is always a biggest line. With 1 line, that line is the biggest."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-line-cost.java" }, "expect": "WA", "why": "Stores price and qty as int and computes int cost = price * qty, so a line like 10^9 · 3 wraps around in 32 bits before it reaches the long total." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-biggest-price.py" }, "expect": "WA", "why": "Picks the item with the biggest price instead of the biggest price · qty, so an expensive item bought once beats a cheap item bought many times." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "qlo", "qhi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "4\nRice 60 5\nPen 10 12\nNotebook 45 8\nBag 350 1\n", "expected": "1130\nNotebook\n", "explanation": "The line costs are 60 · 5 = 300, 10 · 12 = 120, 45 · 8 = 360 and 350 · 1 = 350, so the total is 1130. The bag has the biggest price, but the notebooks have the biggest line cost, 360." },
+        { "input": "3\nSteel 1000000000 1000\nCement 2500 1000\nBricks 999999999 1000\n", "expected": "2000002499000\nSteel\n", "explanation": "The steel line alone costs 10^12, far more than a 32-bit int can hold, so the line cost and the total need 64-bit numbers. Steel has the biggest line cost." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nPen 10 1\n", "note": "one line with qty 1" },
+        { "input": "2\nChalk 20 6\nDuster 40 3\n", "note": "two lines with the same cost: the first one wins" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\nA 1000000000 1000\nB 1 1\n", "note": "the biggest and the smallest possible line" }
+      ],
+      "gen": "gen",
+      "args": [[101, 20000, 1, 1000000000, 1, 1000], [102, 20000, 1000000000, 1000000000, 1000, 1000, "same"], [103, 20000, 1, 1000000000, 1, 1000, "long"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\nChalk 20 6\nDuster 40 3\nGlue 30 4\n", "note": "every line costs 120: the first one wins" },
+        { "input": "2\nWatch 5000 1\nSoap 30 200\n", "note": "the biggest price is not the biggest line cost" },
+        { "input": "1\nTV 1000000000 1000\n", "note": "one line of 10^12" },
+        { "input": "3\nX 5 1\nY 9 1\nZ 9 1\n", "note": "every qty is 1 and the top price is shared" },
+        { "input": "3\nWire 1000000000 3\nMug 999999999 3\nBucket 7 2\n", "note": "line costs just past 2^31 - 1 wrap to negative in int" },
+        { "input": "4\nLadoo 25 40\nBarfi 40 25\nJalebi 1000 1\nSamosa 10 100\n", "note": "four different lines that all cost 1000" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 1, 100, 1, 10], [2, 8, 1, 1000, 1, 1000, "ties"], [3, 6, 1, 1000, 1, 100, "trap"], [4, 10, 1, 1000000000, 1, 1000], [5, 7, 1, 1000000000, 1, 1000, "trap"], [6, 9, 1, 50, 1, 5]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 20000, 1, 1000000000, 1, 1000], [202, 20000, 1, 1000, 1, 1000, "ties"], [203, 19999, 1, 1000000, 1, 1000, "trap"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 20000, 1000000, 1000000000, 100, 1000], [302, 20000, 1, 1000000000, 1, 1000, "trap"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nA 1 1\n", "note": "the smallest possible total" },
+        { "input": "3\nAbcdefghijklmnopqrst 1000000000 1000\nB 1000000000 1000\nC 1000000000 1000\n", "note": "a 13-digit total and the longest name" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Two small jobs: add up every line, and find the line that costs the most. One function each. What is the cost of one line?",
+    "One line costs price · qty, up to 10^9 · 1000 = 10^12. Which type holds that? Make price long long (C++) or long (Java), so the product is 64-bit too.",
+    "billTotal adds bill[i].price * bill[i].qty for every i into a 64-bit total. biggestLineIndex keeps best = 0 and moves it only when the cost of line i is strictly bigger than the cost of line best."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(n)", "summary": "Build a separate list of all line costs, add it up, then find the first position of its largest value. Correct, but it copies every cost into a second list." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1) extra", "summary": "billTotal walks the records once and adds price · qty into a 64-bit total. biggestLineIndex walks once with best = 0 and moves only when a line cost is strictly bigger, so the first line stays on a tie." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "bill-items-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: billTotal adds 300, 120, 360 and 350 to reach 1130, then biggestLineIndex compares line costs and moves best from Rice to Notebook at 360, and stays there when the bag costs 350.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["i", "line", "total", "cost", "best_cost", "best"],
+        "steps": {
+          "add": { "caption": "Line {i} costs {line}, so the total becomes {total}.", "focus": { "layer": "vars", "at": "'total'" } },
+          "check": { "caption": "Line {i} costs {cost}. The biggest so far is line {best} at {best_cost}.", "focus": { "layer": "vars", "at": "'cost'" } },
+          "move": { "caption": "{cost} is strictly bigger, so best moves to line {best}.", "focus": { "layer": "vars", "at": "'best'" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "line", "total", "cost", "best_cost", "best"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A bill of records (name, price, qty): total and the biggest line. Which type, which product, and which two traps?",
+    "back": "Line cost = price · qty, up to 10^12, so price is long long / long and the total is 64-bit. billTotal adds every line; biggestLineIndex keeps best = 0 and moves on strictly bigger cost. O(n) time, O(1) extra. Traps: int * int overflows before it reaches the long total, and comparing price instead of price · qty."
+  },
+  "related": ["cheapest-in-the-cart", "total-runs-of-team", "update-stock-records"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Items se bill",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: bill me lines ki ginti.\n\nAgli `n` lines me har line par ek naam aur do integers `price qty`, beech me single spaces: bill ki ek line.",
+      "output_format": "Do lines print karo. Line 1 me bill ka total. Line 2 me us item ka naam jiski line cost (`price · qty`) sabse badi hai.",
+      "constraints": "- `1 ≤ n ≤ 2·10^4`\n- `1 ≤ price ≤ 10^9`\n- `1 ≤ qty ≤ 1000`\n- Har naam me 1 se 20 English letters (`A`–`Z`, `a`–`z`) hain, koi space nahi.",
+      "statement_rules": {
+        "ties": "Agar do ya zyada lines ki sabse badi line cost barabar ho, to jo input me pehle aati hai uska naam print karo.",
+        "output_when_empty": "Bill me hamesha kam se kam 1 line hoti hai, isliye total kam se kam 1 hai aur sabse badi line hamesha hoti hai. 1 line ho to wahi sabse badi hai."
+      },
+      "hints": [
+        "Do chhote kaam: har line jodo, aur sabse mehengi line dhoondho. Har kaam ke liye ek function. Ek line ki cost kya hai?",
+        "Ek line ki cost price · qty hai, 10^9 · 1000 = 10^12 tak. Ye kis type me aayega? price ko long long (C++) ya long (Java) rakho, taaki guna bhi 64-bit me ho.",
+        "billTotal har i ke liye bill[i].price * bill[i].qty ko 64-bit total me jodta hai. biggestLineIndex best = 0 rakhta hai aur use tabhi badalta hai jab line i ki cost line best ki cost se strictly badi ho."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Saari line costs ki ek alag list banao, use jodo, phir uski sabse badi value ki pehli jagah dhoondho. Sahi hai, par har cost ko ek doosri list me copy karta hai." },
+        { "name": "optimal", "summary": "billTotal records ko ek baar chalta hai aur price · qty ko 64-bit total me jodta hai. biggestLineIndex best = 0 ke saath ek baar chalta hai aur tabhi badalta hai jab line cost strictly badi ho, isliye tie par pehli line rukti hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Line costs 60 · 5 = 300, 10 · 12 = 120, 45 · 8 = 360 aur 350 · 1 = 350 hain, isliye total 1130 hai. Bag ki price sabse badi hai, par notebooks ki line cost sabse badi hai, 360." },
+            { "explanation": "Akele steel wali line 10^12 ki hai, jo 32-bit int me aane se bahut zyada hai, isliye line cost aur total ko 64-bit numbers chahiye. Steel ki line cost sabse badi hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "bill-items-dry-run",
+          "alt": "Pehla sample: billTotal 300, 120, 360 aur 350 jod kar 1130 tak pahunchta hai, phir biggestLineIndex line costs ki tulna karta hai aur best ko Rice se Notebook par 360 ke saath le jaata hai, aur bag ke 350 par wahin rukta hai.",
+          "data": {
+            "steps": {
+              "add": { "caption": "Line {i} ki cost {line} hai, isliye total ab {total} hai." },
+              "check": { "caption": "Line {i} ki cost {cost} hai. Ab tak sabse badi line {best} hai, {best_cost} ki." },
+              "move": { "caption": "{cost} strictly bada hai, isliye best ab line {best} hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Records (name, price, qty) ka bill: total aur sabse badi line. Kaunsa type, kaunsa guna, aur kaunse do jaal?",
+        "back": "Line cost = price · qty, 10^12 tak, isliye price long long / long aur total 64-bit. billTotal har line jodta hai; biggestLineIndex best = 0 rakhta hai aur strictly badi cost par badalta hai. O(n) time, O(1) extra. Jaal: int * int long total tak pahunchne se pehle overflow ho jaata hai, aur price · qty ki jagah sirf price ki tulna."
+      }
+    }
+  }
+}

@@ -1,0 +1,222 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "reset-per-case-tally",
+  "version": 1,
+  "title": "Wing by wing election count",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["counting", "arrays", "multiple-test-cases"],
+    "patterns": ["count-array-with-undo"],
+    "extra": ["reset-between-cases", "sum-of-n-constraint", "tie-smallest-id", "address-sanitizer", "glibcxx-debug", "gdb-watch"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Pune housing society election story, statement, tests, solutions and editorial; counting with an array is common knowledge, the words, examples and tool sessions are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Fast I/O and language traps", "position": 2 }],
+  "statement": "Mr. Kulkarni counts the votes for the head of the cultural committee in a big housing society in Pune. The society has `t` wings, and every wing holds its own election. A candidate is written on the slip as a member number from 1 to 10^6. Some members own flats in 2 or more wings, so the same number can stand in several wings, but every wing is a separate count.\n\n**For every wing, print the member number with the most votes in that wing and how many votes it got; if 2 or more members share the top count, print the smallest member number.**",
+  "input_format": "The first line has 1 integer `t`: the number of wings.\n\nThen every wing takes 2 lines. The first has 1 integer `n`: the number of votes in that wing. The second has `n` integers: the member numbers on the slips.",
+  "output_format": "Print `t` lines, 1 per wing, in the order of the input. Each line has 2 integers: the winner's member number and the winner's number of votes in that wing.",
+  "constraints": "- `1 ≤ t ≤ 10^5`\n- `1 ≤ n` in every wing\n- the sum of `n` over all wings is at most 2 · 10^5\n- `1 ≤ member number ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 100000 },
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "sum_n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "id", "type": "int", "min": 1, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every wing has at least 1 vote, so every wing has a winner.",
+    "multiple_answers": "A tie is broken by the smallest member number, so every line has exactly 1 correct answer.",
+    "output_when_empty": "There is always at least 1 wing, so the output has at least 1 line."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-no-reset.cpp" }, "expect": "WA", "why": "Never cleans the counting array between wings, so the votes of an earlier wing still count. On sample 1 member 3 had 2 votes in wing 1, and wing 3 prints 3 4 instead of 3 2." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-sized-by-first.cpp" }, "expect": "WA", "why": "Makes the counting array once, as big as the largest number of wing 1. A later wing with a bigger number writes far past the end: silent on sample 1 (member 42 lands in someone else's bytes), a crash on sample 2 (member 1000000), which the judge reports as a wrong answer." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-best-not-reset.cpp" }, "expect": "WA", "why": "Cleans the counts, but declares best_id and best_cnt once, before the loop over wings. A wing whose top count is lower than an earlier wing's never beats the old best: on sample 3 it prints 6 3 for all 3 wings." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-clear-all.cpp" }, "expect": "TLE", "why": "Correct, but memsets all 10^6 + 1 counters at the start of every wing: 10^5 wings make 10^11 slots written for only 2 · 10^5 votes (about 18 s measured)." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "total", "maxid", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n5\n3 1 3 2 1\n1\n42\n4\n5 3 5 3\n", "expected": "1 2\n42 1\n3 2\n", "explanation": "Wing 1: members 1 and 3 both have 2 votes, so the smaller number 1 wins with 2. Wing 2: member 42 has the only vote. Wing 3: members 3 and 5 both have 2 votes, so 3 wins with 2; the 2 votes of member 3 in wing 1 do not count here." },
+        { "input": "2\n3\n1 2 2\n3\n1000000 999999 1000000\n", "expected": "2 2\n1000000 2\n", "explanation": "Wing 1 uses only small numbers and member 2 wins with 2 votes. Wing 2 uses the largest number, 1000000, which wins with 2 votes." },
+        { "input": "3\n4\n6 6 6 1\n2\n8 9\n3\n9 9 8\n", "expected": "6 3\n8 1\n9 2\n", "explanation": "Wing 1: member 6 has 3 votes. Wing 2: members 8 and 9 have 1 vote each, so 8 wins with 1. Wing 3: member 9 has 2 votes. Each wing's top count is lower than wing 1's, and that must not matter." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n1\n", "note": "1 wing, 1 vote, the smallest number" },
+        { "input": "1\n1\n1000000\n", "note": "1 wing, 1 vote, the largest number" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n1\n1000000\n1\n1\n", "note": "the largest number, then the smallest" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 200000, 9, "even"], [102, 1, 120000, 1000000, "random"], [103, 1, 200000, 99, "ties"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n3\n5 5 5\n3\n5 5 5\n", "note": "the same wing twice" },
+        { "input": "1\n6\n9 8 7 7 8 9\n", "note": "a 3-way tie: the smallest number wins" },
+        { "input": "3\n2\n4 4\n1\n4\n1\n3\n", "note": "the top count goes down from wing to wing" },
+        { "input": "2\n4\n1000000 1 1000000 1\n2\n999999 1000000\n", "note": "ties between the smallest and the largest numbers" },
+        { "input": "1\n5\n2 3 3 2 2\n", "note": "the leader changes while counting" },
+        { "input": "4\n1\n7\n1\n7\n1\n7\n1\n7\n", "note": "4 wings with the same single vote" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 10, 5, "random"], [2, 4, 12, 3, "ties"], [3, 5, 20, 6, "repeat"], [4, 3, 15, 1000000, "grow"], [5, 6, 30, 10, "random"], [6, 8, 40, 4, "ties"], [7, 10, 50, 20, "repeat"], [8, 5, 40, 1000000, "grow"], [9, 12, 60, 8, "even"], [10, 15, 80, 1000000, "random"], [11, 20, 100, 6, "ties"], [12, 25, 120, 30, "repeat"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 2000, 100000, 1000000, "random"], [202, 1, 100000, 1000000, "ties"], [203, 50000, 200000, 99, "repeat"], [204, 1000, 100000, 1000000, "grow"], [205, 20000, 200000, 1000, "ties"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, 200000, 9, "even"], [302, 100000, 200000, 50, "random"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1\n1\n1\n1\n1\n1\n", "note": "every line is 1 1" }
+      ],
+      "gen": "gen",
+      "args": [[401, 100000, 100000, 99999, "even"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "A counting array over all member numbers is fine for 1 wing. What is still inside it when the next wing starts?",
+    "Cleaning all 10^6 + 1 counters for each of 10^5 wings is 10^11 writes. Which counters did this wing actually touch?",
+    "Keep the wing's votes in a list; after printing, set only those counters back to 0. Declare the best number and the best count inside the wing loop. Run all 3 samples with -fsanitize=address,undefined before you submit."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(t · 10^6 + sum of n)", "space": "O(10^6)", "summary": "Clean the whole counting array before every wing. Correct, but 10^5 wings make about 10^11 writes." },
+    { "name": "optimal", "time": "O(sum of n)", "space": "O(10^6)", "summary": "1 counting array for the whole run. Count the wing's votes and keep the best as you go, then set back to 0 only the counters of this wing's votes." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "tally-dry-run",
+      "kind": "dry-run",
+      "alt": "2 wings. Wing 1 has the votes 4, 2, 4: member 4 wins with 2, and the counters of 4 and 2 go back to 0. Wing 2 has the votes 7 and 2: both have 1 vote, so member 2 wins with 1, not with 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "2\n3\n4 2 4\n2\n7 2\n" },
+        "watch": ["v", "c", "best_id", "best_cnt", "out"],
+        "steps": {
+          "count": { "caption": "A vote for member {v}: member {v} now has {c} votes in this wing.", "focus": { "layer": "vars", "at": "c" } },
+          "answer": { "caption": "Wing done: member {best_id} wins with {best_cnt} votes.", "focus": { "layer": "printed", "at": "len(out) - 1" } },
+          "clear": { "caption": "Clean up: the counter of member {v} goes back to 0 before the next wing.", "focus": { "layer": "vars", "at": "v" } }
+        },
+        "end": { "caption": "Printed {len(out)} lines, 1 for each wing." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["v", "c", "best_id", "best_cnt"] },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Many test cases, a sum-of-n limit, and a counting array over ids up to 10^6. How do you start every case clean without a TLE?",
+    "back": "1 array for the whole run; after each case set back to 0 only the counters of that case's ids (keep them in a list). Every per-case variable (best id, best count) is declared inside the case loop. memset of 10^6 per case is 10^11 writes for 10^5 cases. Size the array by the constraint, never by the first case."
+  },
+  "related": ["shelf-position-lookup", "first-broken-entry"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wing-ba-wing election ki ginti",
+      "statement": "Kulkarni ji Pune ki ek badi housing society me cultural committee ke head ke votes ginte hain. Society me `t` wings hain, aur har wing apna election alag karti hai. Slip par candidate 1 se 10^6 tak ke member number ki tarah likha jaata hai. Kuch members ke flats 2 ya zyada wings me hain, isliye ek hi number kai wings me khada ho sakta hai, par har wing ki ginti alag hai.\n\n**Har wing ke liye us wing me sabse zyada votes wala member number aur use mile votes print karo; agar 2 ya zyada members top count share karein, to sabse chhota member number print karo.**",
+      "input_format": "Pehli line me 1 integer `t`: wings ki ginti.\n\nPhir har wing 2 lines leti hai. Pehli me 1 integer `n`: us wing ke votes ki ginti. Doosri me `n` integers: slips par likhe member numbers.",
+      "output_format": "`t` lines print karo, har wing ki 1, input ke order me. Har line me 2 integers: winner ka member number aur us wing me winner ke votes.",
+      "constraints": "- `1 ≤ t ≤ 10^5`\n- har wing me `1 ≤ n`\n- saari wings ke `n` ka jod zyada se zyada 2 · 10^5 hai\n- `1 ≤ member number ≤ 10^6`",
+      "statement_rules": {
+        "no_answer": "Har wing me kam se kam 1 vote hai, isliye har wing ka ek winner hai.",
+        "multiple_answers": "Tie sabse chhote member number se tootta hai, isliye har line ka theek 1 sahi jawab hai.",
+        "output_when_empty": "Hamesha kam se kam 1 wing hai, isliye output me kam se kam 1 line hai."
+      },
+      "hints": [
+        "Saare member numbers par ek counting array 1 wing ke liye theek hai. Agli wing shuru hone par usme kya bacha hota hai?",
+        "10^5 wings me se har ek ke liye saare 10^6 + 1 counters saaf karna 10^11 writes hai. Is wing ne asal me kaunse counters chhue?",
+        "Wing ke votes ek list me rakho; print ke baad sirf unhi counters ko 0 par wapas karo. Best number aur best count wing loop ke andar declare karo. Submit se pehle saare 3 samples -fsanitize=address,undefined ke saath chalao."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har wing se pehle poora counting array saaf karo. Sahi hai, par 10^5 wings lagbhag 10^11 writes banati hain." },
+        { "name": "optimal", "summary": "Poore run ke liye 1 counting array. Wing ke votes gino aur saath-saath best rakho, phir sirf is wing ke votes ke counters 0 par wapas karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Wing 1: members 1 aur 3 dono ke 2 votes hain, isliye chhota number 1 2 ke saath jeetta hai. Wing 2: member 42 ka akela vote hai. Wing 3: members 3 aur 5 dono ke 2 votes hain, isliye 3 2 ke saath jeetta hai; wing 1 me member 3 ke 2 votes yahan nahi ginte." },
+            { "explanation": "Wing 1 sirf chhote numbers use karti hai aur member 2 2 votes ke saath jeetta hai. Wing 2 sabse bada number 1000000 use karti hai, jo 2 votes ke saath jeetta hai." },
+            { "explanation": "Wing 1: member 6 ke 3 votes hain. Wing 2: members 8 aur 9 me se har ek ka 1 vote hai, isliye 8 1 ke saath jeetta hai. Wing 3: member 9 ke 2 votes hain. Har wing ka top count wing 1 se kam hai, aur isse fark nahi padna chahiye." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "tally-dry-run",
+          "alt": "2 wings. Wing 1 me votes 4, 2, 4 hain: member 4 2 ke saath jeetta hai, aur 4 aur 2 ke counters 0 par wapas jaate hain. Wing 2 me votes 7 aur 2 hain: dono ka 1 vote hai, isliye member 2 1 ke saath jeetta hai, 2 ke saath nahi.",
+          "data": {
+            "steps": {
+              "count": { "caption": "Member {v} ke liye ek vote: is wing me member {v} ke ab {c} votes hain." },
+              "answer": { "caption": "Wing poori: member {best_id} {best_cnt} votes ke saath jeetta hai." },
+              "clear": { "caption": "Safai: agli wing se pehle member {v} ka counter 0 par wapas jaata hai." }
+            },
+            "end": { "caption": "{len(out)} lines print huin, har wing ki 1." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut saare test cases, sum-of-n limit, aur 10^6 tak ke ids par ek counting array. TLE ke bina har case saaf kaise shuru karo?",
+        "back": "Poore run ke liye 1 array; har case ke baad sirf us case ke ids ke counters 0 par wapas karo (unhe ek list me rakho). Har per-case variable (best id, best count) case loop ke andar declare hota hai. Har case me 10^6 ka memset 10^5 cases ke liye 10^11 writes hai. Array ka size constraint se tay karo, pehle case se kabhi nahi."
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+- **Operations se shuru karo.** Kram chahiye? Sirf sabse achha, ya koi bhi value hatani hai? Values repeat hoti hain?
+- **Costs:** `vector` index se O(1); hash O(1) average, kram nahi; `set` aur `map` O(log n), sorted; heap O(log n), sirf top; `stack`, `queue`, `deque` kinaron par O(1).
+- **C++ jaal:** `m[key]` insert karta hai; `ms.erase(x)` saari copies hatata hai; `priority_queue` max-heap hai; `size()` unsigned hai; member `lower_bound` lo.
+- **Java jaal:** `Integer ==` sirf −128 se 127 tak; `floorKey` `null` ho sakta hai; `PriorityQueue` min-heap hai; `ArrayDeque` `null` nahi leta; `remove(int)` `remove(Object)` nahi hai; `b - a` nahi, `Integer.compare`.
+- **Checkpoint:** 6 problems, 30 minute, lakshya 4; sab padho, aasaan pehle, 7 minute ke baad aage badho.

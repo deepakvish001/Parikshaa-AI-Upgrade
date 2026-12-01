@@ -145,6 +145,19 @@ describe("a bulk upload", () => {
     expect(items[2]?.problems[0]?.message).toBe("datasets: no empty dataset");
   });
 
+  it("refuses a second item at a position another item of the bundle holds in the same module", async () => {
+    // A module is published in position order, so two items at one position would interleave their chapters.
+    const res = await send(owner, bundleJson([lessonItem(), lessonItem({ slug: "os-a-second-look", title: "A second look at processes" }), dsaItem({ placement: [{ track: "os-basics", module: "Processes", position: 1 }] })]));
+    expect(res.statusCode).toBe(201);
+    const items = res.json().items as { slug: string; status: string; problems: { gate: string; message: string }[] }[];
+    expect(items.map((i) => [i.slug, i.status === "failed"])).toEqual([
+      ["os-what-a-process-is", false],
+      ["os-a-second-look", true],
+      [dsaItem().slug, false],
+    ]);
+    expect(items[1]?.problems).toEqual([{ gate: "rules", message: 'placement: position 0 of module "Processes" (track os-basics) is item 1\'s (os-what-a-process-is); give each item its own position' }]);
+  });
+
   it("refuses a bundle that is not one, too big, or with a broken manifest, and a slug the site uses already", async () => {
     expect((await send(owner, "not json at all")).statusCode).toBe(422);
     const big = await call("POST", owner, "/practice-admin/content/uploads", { name: "big.zip", file: Buffer.alloc(20 * 1024 * 1024 + 1).toString("base64") });
@@ -163,5 +176,13 @@ describe("a bulk upload", () => {
     const u = await upload([mcqItem()]);
     const res = await call("POST", owner, "/practice-admin/content/publish", { upload: u.id, items: [{ namespace: "problem", slug: "not-here" }] });
     expect(res.json()).toEqual({ published: [], refused: [{ namespace: "problem", slug: "not-here", message: "This upload has no such item" }] });
+  });
+
+  it("gives a console upload every gate: it cannot ask for produce-only gates", async () => {
+    const asked = await call("POST", owner, "/practice-admin/content/uploads", { name: "b.json", file: Buffer.from(bundleJson([mcqItem()])).toString("base64"), gates: "produce" });
+    expect(asked.statusCode).toBe(400);
+    const u = await upload([mcqItem()]);
+    expect(u).toMatchObject({ source: "console", gates: "full" });
+    expect((await call("GET", owner, "/practice-admin/content/uploads")).json().uploads[0]).toMatchObject({ source: "console", gates: "full" });
   });
 });

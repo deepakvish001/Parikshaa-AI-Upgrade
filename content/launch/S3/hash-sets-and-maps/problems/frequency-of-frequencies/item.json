@@ -1,0 +1,586 @@
+{
+ "schema": "parikshaa.content/dsa-problem@1",
+ "slug": "frequency-of-frequencies",
+ "version": 1,
+ "title": "Library issue counts",
+ "text_language": "en",
+ "tier": "public",
+ "difficulty": "easy",
+ "level": "L1",
+ "tags": {
+  "topics": [
+   "hashing",
+   "counting"
+  ],
+  "patterns": [
+   "two-level-count"
+  ],
+  "extra": [
+   "frequency-map",
+   "ordered-map",
+   "treemap",
+   "hash-iteration-order",
+   "sorted-output"
+  ]
+ },
+ "authoring": {
+  "author": "Parikshaa content team",
+  "generated_with": "ai+human",
+  "originality": "Written for Parikshaa: our own Chennai library story, statement, tests, solutions and editorial; counting values and then counting the counts is common knowledge, the words and examples are ours.",
+  "review": {
+   "state": "self-checked"
+  }
+ },
+ "placement": [
+  {
+   "track": "dsa-cp",
+   "module": "STL and Collections: ready-made tools",
+   "position": 213
+  }
+ ],
+ "statement": "Meera runs a small lending library in Chennai. Her register lists the book id of every issue this month, `n` issues in all. Popular books show up many times, and some books only once.\n\nFor her report she wants a table: for each number of issues `c`, how many different books were issued exactly `c` times. She only wants rows for numbers that really occur, from the smallest `c` to the largest. **For every count `c` that occurs, print `c` and the number of different ids that appear exactly `c` times, sorted by `c`.**",
+ "input_format": "The first line has 1 integer `n`: the number of issues.\n\nThe second line has `n` integers: the book ids, in the order they were issued.",
+ "output_format": "Print 1 line for every count `c` that occurs, in increasing order of `c`. Each line has 2 integers `c m`: exactly `m` different ids appear exactly `c` times.",
+ "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ id ≤ 10^6`",
+ "constraints_structured": [
+  {
+   "name": "n",
+   "type": "int",
+   "min": 1,
+   "max": 100000
+  },
+  {
+   "name": "id",
+   "type": "int",
+   "min": 1,
+   "max": 1000000
+  }
+ ],
+ "statement_rules": {
+  "no_answer": "There is always at least 1 id, so at least 1 count occurs and there is always at least 1 line.",
+  "multiple_answers": "The counts and the number of ids for each count are fixed by the input, and the order is by c, so the output is unique.",
+  "output_when_empty": "The output always has at least 1 line."
+ },
+ "languages": [
+  "c",
+  "cpp",
+  "java",
+  "python",
+  "javascript"
+ ],
+ "starters": {
+  "python": {
+   "$file": "starters/starter.py"
+  },
+  "cpp": {
+   "$file": "starters/starter.cpp"
+  },
+  "java": {
+   "$file": "starters/starter.java"
+  },
+  "c": {
+   "$file": "starters/starter.c"
+  },
+  "javascript": {
+   "$file": "starters/starter.js"
+  }
+ },
+ "solutions": [
+  {
+   "role": "reference",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/reference.py"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/reference.cpp"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/reference.java"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "c",
+   "src": {
+    "$file": "solutions/reference.c"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "javascript",
+   "src": {
+    "$file": "solutions/reference.js"
+   }
+  },
+  {
+   "role": "brute",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/brute.py"
+   }
+  },
+  {
+   "role": "wrong",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/wrong-hash-order.java"
+   },
+   "expect": "WA",
+   "why": "Counts correctly but prints the second level from a HashMap in its own iteration order, which follows buckets, not c: with counts 16, 2 and 1 it prints 16 first."
+  },
+  {
+   "role": "wrong",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/wrong-count-copies.py"
+   },
+   "expect": "WA",
+   "why": "Builds the second level by walking the books instead of the different ids, so an id with count c adds c and each line shows c · m instead of m."
+  }
+ ],
+ "generators": [
+  {
+   "name": "gen",
+   "lang": "python",
+   "src": {
+    "$file": "gen.py"
+   },
+   "params": [
+    "seed",
+    "n",
+    "mode"
+   ]
+  }
+ ],
+ "validator": {
+  "lang": "python",
+  "src": {
+   "$file": "validator.py"
+  }
+ },
+ "test_plan": [
+  {
+   "group": "samples",
+   "hidden": false,
+   "tests": [
+    {
+     "input": "9\n7 3 7 5 3 7 8 5 1\n",
+     "expected": "1 2\n2 2\n3 1\n",
+     "explanation": "7 comes 3 times, 3 and 5 come 2 times each, 8 and 1 come once each. So count 1 has 2 ids, count 2 has 2 ids and count 3 has 1 id."
+    },
+    {
+     "input": "19\n4 4 4 4 4 9 3 4 4 4 4 4 4 4 4 4 9 4 4\n",
+     "expected": "1 1\n2 1\n16 1\n",
+     "explanation": "4 comes 16 times, 9 comes 2 times and 3 comes once, so the counts are 1, 2 and 16 with 1 id each. They must be printed as 1, 2, 16, whatever order a hash map keeps them in."
+    },
+    {
+     "input": "5\n1000000 1 1000000 1 500\n",
+     "expected": "1 1\n2 2\n",
+     "explanation": "10^6 and 1 come 2 times each and 500 comes once. Check: 1 · 1 + 2 · 2 = 5, the number of issues."
+    }
+   ]
+  },
+  {
+   "group": "minimal",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1\n1\n",
+     "note": "1 issue"
+    },
+    {
+     "input": "2\n5 5\n",
+     "note": "2 issues of 1 book"
+    }
+   ]
+  },
+  {
+   "group": "boundary",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1\n1000000\n",
+     "note": "the largest id"
+    },
+    {
+     "input": "3\n1 1000000 1\n",
+     "note": "smallest and largest id"
+    }
+   ],
+   "gen": "gen",
+   "args": [
+    [
+     101,
+     100000,
+     "same"
+    ],
+    [
+     102,
+     100000,
+     "random"
+    ]
+   ]
+  },
+  {
+   "group": "edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "6\n4 4 4 4 4 4\n",
+     "note": "every id the same: 1 line"
+    },
+    {
+     "input": "6\n1 2 3 4 5 6\n",
+     "note": "every id different: 1 line"
+    },
+    {
+     "input": "10\n1 2 2 3 3 3 4 4 4 4\n",
+     "note": "id t comes t times"
+    },
+    {
+     "input": "35\n8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 2 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 2 2\n",
+     "note": "counts 32 and 3: a HashMap of 16 buckets prints 32 first"
+    },
+    {
+     "input": "12\n9 9 7 7 5 5 3 3 1 1 6 6\n",
+     "note": "every id 2 times"
+    },
+    {
+     "input": "7\n100 200 100 300 200 100 400\n",
+     "note": "counts 3, 2, 1, 1"
+    },
+    {
+     "input": "8\n5 6 5 6 5 6 5 6\n",
+     "note": "2 ids, same count 4"
+    }
+   ]
+  },
+  {
+   "group": "random_small",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     1,
+     5,
+     "small"
+    ],
+    [
+     2,
+     8,
+     "small"
+    ],
+    [
+     3,
+     10,
+     "pool"
+    ],
+    [
+     4,
+     12,
+     "stairs"
+    ],
+    [
+     5,
+     15,
+     "skew"
+    ],
+    [
+     6,
+     20,
+     "small"
+    ],
+    [
+     7,
+     25,
+     "pool"
+    ],
+    [
+     8,
+     30,
+     "stairs"
+    ],
+    [
+     9,
+     35,
+     "skew"
+    ],
+    [
+     10,
+     40,
+     "small"
+    ]
+   ]
+  },
+  {
+   "group": "random_large",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     201,
+     100000,
+     "random"
+    ],
+    [
+     202,
+     100000,
+     "pool"
+    ],
+    [
+     203,
+     100000,
+     "stairs"
+    ],
+    [
+     204,
+     100000,
+     "skew"
+    ]
+   ]
+  },
+  {
+   "group": "anti",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     301,
+     100000,
+     "skew"
+    ],
+    [
+     302,
+     50000,
+     "pool"
+    ]
+   ]
+  },
+  {
+   "group": "output_edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "15\n5 4 5 3 5 4 2 5 3 4 1 5 2 4 3\n",
+     "note": "5 lines, 1 per count from 1 to 5"
+    },
+    {
+     "input": "4\n7 7 7 7\n",
+     "note": "a single line"
+    }
+   ]
+  }
+ ],
+ "checker": {
+  "kind": "exact"
+ },
+ "limits": {
+  "time_ms": {
+   "c": 1000,
+   "cpp": 1000,
+   "java": 2000,
+   "python": 3000,
+   "javascript": 3000
+  },
+  "memory_mb": 256
+ },
+ "hints": [
+  "Start with a simpler table: for each id, how many times was it issued? Which container builds that in 1 pass?",
+  "Now look at that table, not at the register. Each different id has 1 count. How do you turn \"id → count\" into \"count → how many ids\"?",
+  "Count ids with a hash map, then walk the map once per id and add 1 to fof[count]. Print fof by increasing count: use an ordered map (std::map, TreeMap), sort the keys, or use an array indexed 1..n."
+ ],
+ "approaches": [
+  {
+   "name": "brute",
+   "time": "O(n^2)",
+   "space": "O(n)",
+   "summary": "Count each position's id by hand, then for each c from 1 to n collect the ids with that count in a list without repeats. Correct, but about 10^10 steps."
+  },
+  {
+   "name": "optimal",
+   "time": "O(n) on average",
+   "space": "O(n)",
+   "summary": "Hash map id → count, then 1 step per different id to build count → number of ids, printed in increasing order of count (ordered map, sort or array 1..n)."
+  }
+ ],
+ "editorial": {
+  "$file": "editorial.md"
+ },
+ "editorial_length": {
+  "form": "standard",
+  "target_words": 2500
+ },
+ "visuals": [
+  {
+   "id": "fof-dry-run",
+   "kind": "dry-run",
+   "alt": "The 9 ids 7, 3, 7, 5, 3, 7, 8, 5, 1 are counted into a map id → count: 7 → 3, 3 → 2, 5 → 2, 8 → 1, 1 → 1. Each of the 5 ids then adds 1 to a second map count → ids, and the counts 1, 2, 3 are printed in order with 2, 2 and 1 ids.",
+   "data": {
+    "schema": "parikshaa.visual/trace@1",
+    "input": {
+     "test": "samples-1"
+    },
+    "watch": [
+     "n",
+     "c",
+     "cnt",
+     "fof",
+     "out"
+    ],
+    "steps": {
+     "tally": {
+      "caption": "A different id with count {c} adds 1 to the line for count {c}.",
+      "focus": {
+       "layer": "cnt",
+       "at": "c"
+      }
+     },
+     "emit": {
+      "caption": "Count {c}: {fof[c]} different ids, so the line is {c} {fof[c]}.",
+      "focus": {
+       "layer": "fof",
+       "at": "c"
+      }
+     }
+    },
+    "end": {
+     "caption": "Printed {len(out)} lines, from the smallest count to the largest."
+    },
+    "view": [
+     {
+      "id": "cnt",
+      "layer": "map",
+      "label": "level 1, cnt: id → count",
+      "value": "cnt"
+     },
+     {
+      "id": "fof",
+      "layer": "map",
+      "label": "level 2, fof: count → ids",
+      "value": "fof",
+      "sort": "key"
+     },
+     {
+      "id": "vars",
+      "layer": "vars",
+      "names": [
+       "c"
+      ]
+     },
+     {
+      "id": "printed",
+      "layer": "output"
+     }
+    ],
+    "frames": {
+     "min": 5,
+     "max": 12,
+     "sample": "spread"
+    },
+    "code_sync": [
+     "cpp",
+     "java",
+     "python"
+    ]
+   }
+  }
+ ],
+ "revision_card": {
+  "front": "How many different values appear exactly c times, for every c, sorted: the 2 levels, the print order and the 2 traps?",
+  "back": "Level 1: hash map value → count. Level 2: walk level 1 once per value and add 1 to fof[count]. Print fof in increasing count: C++ map, Java TreeMap, sorted keys, or an array 1..n. O(n) on average. Traps: walking every element in level 2 (gives c · m), printing a HashMap / unordered_map in its own order."
+ },
+ "related": [
+  "vote-tally-winner",
+  "first-unique-letter"
+ ],
+ "translations": {
+  "hi-Latn": {
+   "title": "Library ke issue counts",
+   "statement": "Meera Chennai me ek chhoti lending library chalati hai. Uske register me is mahine ke har issue ki book id likhi hai, kul `n` issues. Popular books kai baar dikhti hain, aur kuch books sirf ek baar.\n\nApni report ke liye use ek table chahiye: issues ki har ginti `c` ke liye, kitni alag books theek `c` baar issue hui. Use sirf un gintiyon ki rows chahiye jo sach me aati hain, sabse chhote `c` se sabse bade tak. **Har count `c` jo aata hai, uske liye `c` aur un alag ids ki ginti print karo jo theek `c` baar aati hain, `c` ke hisaab se sorted.**",
+   "input_format": "Pehli line me 1 integer `n`: issues ki ginti.\n\nDoosri line me `n` integers: book ids, usi order me jisme wo issue hui.",
+   "output_format": "Har count `c` jo aata hai uske liye 1 line print karo, `c` ke badhte order me. Har line me 2 integers `c m`: theek `m` alag ids theek `c` baar aati hain.",
+   "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ id ≤ 10^6`",
+   "statement_rules": {
+    "no_answer": "Hamesha kam se kam 1 id hai, isliye kam se kam 1 count aata hai aur hamesha kam se kam 1 line hai.",
+    "multiple_answers": "Counts aur har count ki ids ki ginti input se tay hain, aur order c se hai, isliye output unique hai.",
+    "output_when_empty": "Output me hamesha kam se kam 1 line hai."
+   },
+   "hints": [
+    "Ek aasaan table se shuru karo: har id kitni baar issue hui? Kaunsa container ise 1 pass me banata hai?",
+    "Ab us table ko dekho, register ko nahi. Har alag id ka 1 count hai. \"id → count\" ko \"count → kitni ids\" me kaise badloge?",
+    "Hash map se ids gino, phir map par har id ke liye ek baar ghoomo aur fof[count] me 1 jodo. fof ko badhte count me print karo: ordered map (std::map, TreeMap) use karo, keys sort karo, ya 1..n index wala array use karo."
+   ],
+   "approaches": [
+    {
+     "name": "brute",
+     "summary": "Har position ki id haath se gino, phir 1 se n tak har c ke liye us count wali ids bina repeats wali list me jamaa karo. Sahi hai, par lagbhag 10^10 steps."
+    },
+    {
+     "name": "optimal",
+     "summary": "Hash map id → count, phir har alag id par 1 step se count → ids ki ginti banao, count ke badhte order me print (ordered map, sort ya array 1..n)."
+    }
+   ],
+   "editorial": {
+    "$file": "editorial.hg.md"
+   },
+   "test_plan": [
+    {
+     "group": "samples",
+     "tests": [
+      {
+       "explanation": "7 3 baar aati hai, 3 aur 5 dono 2 baar, 8 aur 1 ek-ek baar. To count 1 ki 2 ids hain, count 2 ki 2 ids aur count 3 ki 1 id."
+      },
+      {
+       "explanation": "4 16 baar aati hai, 9 2 baar aur 3 ek baar, to counts 1, 2 aur 16 hain, har ek ki 1 id. Inhe 1, 2, 16 hi print karna hai, hash map inhe kisi bhi order me rakhe."
+      },
+      {
+       "explanation": "10^6 aur 1 dono 2 baar aati hain aur 500 ek baar. Check: 1 · 1 + 2 · 2 = 5, issues ki ginti."
+      }
+     ]
+    }
+   ],
+   "visuals": [
+    {
+     "id": "fof-dry-run",
+     "alt": "9 ids 7, 3, 7, 5, 3, 7, 8, 5, 1 ek map id → count me gini jaati hain: 7 → 3, 3 → 2, 5 → 2, 8 → 1, 1 → 1. Phir 5 ids me se har ek doosre map count → ids me 1 jodti hai, aur counts 1, 2, 3 order me 2, 2 aur 1 ids ke saath print hote hain.",
+     "data": {
+      "steps": {
+       "tally": {
+        "caption": "Count {c} wali ek alag id count {c} ki line me 1 jodti hai."
+       },
+       "emit": {
+        "caption": "Count {c}: {fof[c]} alag ids, to line hai {c} {fof[c]}."
+       }
+      },
+      "end": {
+       "caption": "{len(out)} lines print hui, sabse chhote count se sabse bade tak."
+      },
+      "view": [
+       {
+        "id": "cnt",
+        "label": "level 1, cnt: id → count"
+       },
+       {
+        "id": "fof",
+        "label": "level 2, fof: count → ids"
+       }
+      ]
+     }
+    }
+   ],
+   "revision_card": {
+    "front": "Har c ke liye kitni alag values theek c baar aati hain, sorted: 2 levels, print order aur 2 jaal?",
+    "back": "Level 1: hash map value → count. Level 2: level 1 par har value ke liye ek baar ghoomo aur fof[count] me 1 jodo. fof ko badhte count me print karo: C++ map, Java TreeMap, sorted keys, ya array 1..n. Average O(n). Jaal: level 2 me har element par ghoomna (c · m deta hai), HashMap / unordered_map ko uske apne order me print karna."
+   }
+  }
+ }
+}

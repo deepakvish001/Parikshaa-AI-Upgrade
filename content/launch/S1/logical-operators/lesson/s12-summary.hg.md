@@ -1,0 +1,6 @@
+- `&&` tabhi true jab dono true; `||` true jab kam se kam ek; `!` ulta karta hai.
+- Kram: `!`, phir `&&`, phir `||`. Milaate waqt brackets lagao.
+- De Morgan: `!(A && B)` = `!A || !B`; `!(A || B)` = `!A && !B`.
+- Short-circuit: guard pehle rakho (`count != 0 && ...`).
+- Range: `a <= x && x <= b`, kabhi `a <= x <= b` nahi. Bahar: `x < a || x > b`.
+- Leap year: `(y % 4 == 0 && y % 100 != 0) || y % 400 == 0`.

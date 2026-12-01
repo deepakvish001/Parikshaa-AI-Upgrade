@@ -8,17 +8,20 @@ import {
   type ContentNamespace,
   type ContentStore,
   type ContentType,
+  type GateMode,
   type GateProblem,
   type PracticeStore,
   type PrepStore,
   type ProblemDraft,
   type UploadDetail,
   type UploadItemDraft,
+  type UploadSource,
   type UploadSummary,
 } from "@parikshaa/store";
-import { BundleRefused, contentHash, contentTypeOf, readBundle, schemaProblems } from "./content-bundle.js";
+import { BundleRefused, contentHash, type Bundle, contentTypeOf, manifestLanguages, readBundle, schemaProblems } from "./content-bundle.js";
 import { runGates, type Built, type Run } from "./content-gates.js";
-import { project, projectionProblems, type ProblemProjection, type Projection } from "./content-publish.js";
+import { childSlug, project, projectionProblems, type ProblemProjection, type Projection } from "./content-publish.js";
+import { CURRICULA } from "./content/curricula.js";
 import { DUPLICATE_AT, mainText, ruleProblems, shingles, TextIndex } from "./content-rules.js";
 import type { Placement } from "./content/types.js";
 import { PracticeError } from "./practice.js";
@@ -101,8 +104,13 @@ export class ContentUploads {
 
   // --- taking an upload in --------------------------------------------------------------------
 
-  /** Read a bundle, check what can be checked at once, record it, and start the runner's gates. */
-  async upload(actor: ContentActor, file: { readonly name: string; readonly bytes: Uint8Array }): Promise<UploadDetail> {
+  /**
+   * Read a bundle, check what can be checked at once, record it, and start the
+   * runner's gates. A console upload gets every gate: produce-only gates are
+   * refused here (they are for the repository's content import alone).
+   */
+  async upload(actor: ContentActor, file: { readonly name: string; readonly bytes: Uint8Array }, options: { readonly gates?: GateMode } = {}): Promise<UploadDetail> {
+    if ((options.gates ?? "full") !== "full") throw new PracticeError("invalid", "Produce-only gates are for the repository's content import only: an upload from the console goes through every gate");
     let bundle;
     try {
       bundle = readBundle(file.bytes);
@@ -110,10 +118,27 @@ export class ContentUploads {
       if (error instanceof BundleRefused) throw new PracticeError(error.code === "too_large" ? "too_large" : "invalid", error.message);
       throw error;
     }
+    return this.#intake(actor, bundle, { name: file.name, bytes: file.bytes.length }, { source: "console", gates: "full" });
+  }
+
+  /**
+   * Repository content (content-import-cli.ts): a stage folder read as a
+   * bundle (content-import.ts), through the same intake as an upload: gates 1
+   * and 2, the duplicate check, the version rule. `gates: produce` gives its
+   * items only the producing runner gates, recorded in each item's report and
+   * on the upload (source repo).
+   */
+  async importBundle(actor: ContentActor, bundle: Bundle, file: { readonly name: string; readonly bytes: number }, options: { readonly gates: GateMode }): Promise<UploadDetail> {
+    return this.#intake(actor, bundle, file, { source: "repo", gates: options.gates });
+  }
+
+  async #intake(actor: ContentActor, bundle: Bundle, file: { readonly name: string; readonly bytes: number }, origin: { readonly source: UploadSource; readonly gates: GateMode }): Promise<UploadDetail> {
+    if (origin.gates === "produce" && origin.source !== "repo") throw new PracticeError("invalid", "Produce-only gates are for the repository's content import only");
     const manifest = isObject(bundle.manifest) ? bundle.manifest : null;
     const problems: GateProblem[] = [...bundle.problems];
     if (manifest === null) problems.push({ gate: "manifest", message: "The bundle has no manifest: give bundle_id, version, title, author, created_on, licence and originality" });
     if (bundle.items.length === 0) problems.push({ gate: "manifest", message: "The bundle has no items" });
+    const languages = manifestLanguages(manifest);
     const tracks = new Set(Array.isArray(manifest?.tracks) ? manifest.tracks.flatMap((t) => (isObject(t) && typeof t.slug === "string" ? [t.slug] : [])) : []);
 
     // Gates 1 and 2, item by item.
@@ -136,7 +161,7 @@ export class ContentUploads {
       else {
         for (const m of schemaProblems(type, b.item)) errors.push({ gate: "schema", message: m });
         if (errors.length === 0) {
-          const rules = ruleProblems(type, b.item);
+          const rules = ruleProblems(type, b.item, { assets: bundle.assets, file: b.file, languages });
           errors.push(...rules.errors.map((message) => ({ gate: "rules", message })));
           warnings.push(...rules.warnings);
           for (const p of (it.placement as Placement[] | undefined) ?? []) if (!tracks.has(p.track)) errors.push({ gate: "rules", message: `placement: the track ${p.track} is not declared in the manifest's tracks` });
@@ -162,6 +187,22 @@ export class ContentUploads {
       const same = titles.get(title);
       if (same !== undefined && d.title !== "") fail(d, "duplicate", `the same title as item ${same + 1} (${drafts[same]!.slug})`);
       else titles.set(title, i);
+    });
+
+    // One item per place in a module: publishing orders a module by position, so two at one position interleave chapters.
+    const places = new Map<string, number>();
+    drafts.forEach((d, i) => {
+      if (d.status === "failed" || !isObject(d.item)) return;
+      for (const p of (d.item.placement as Placement[] | undefined) ?? []) {
+        if (typeof p.position !== "number") continue;
+        const place = `${p.track}\u0000${p.module}\u0000${p.position}`;
+        const first = places.get(place);
+        if (first !== undefined) {
+          fail(d, "rules", `placement: position ${p.position} of module "${p.module}" (track ${p.track}) is item ${first + 1}'s (${drafts[first]!.slug}); give each item its own position`);
+          return;
+        }
+        places.set(place, i);
+      }
     });
 
     // Gate 11: text against the rest of the bundle and what the site has.
@@ -206,14 +247,18 @@ export class ContentUploads {
         bundleVersion: typeof manifest?.version === "number" && Number.isInteger(manifest.version) && manifest.version >= 1 ? manifest.version : 1,
         title: typeof manifest?.title === "string" && manifest.title.trim() !== "" ? manifest.title.trim().slice(0, 200) : file.name.slice(0, 200) || "Upload",
         fileName: file.name.slice(0, 200) || "upload",
-        bytes: file.bytes.length,
+        bytes: file.bytes,
         manifest: manifest ?? {},
         problems,
         createdBy: { id: actor.id, name: actor.name },
         items: drafts.map(({ text: _, ...d }) => d),
+        source: origin.source,
+        gates: origin.gates,
       },
       this.#at(),
     );
+    // An earlier import of this bundle that was cut off: its waiting items are this upload's to check now.
+    if (origin.source === "repo") await this.#store.supersedeWaiting(actor.orgId, id, this.#at());
     this.kick(actor.orgId);
     return (await this.#store.upload(actor.orgId, id))!;
   }
@@ -262,7 +307,7 @@ export class ContentUploads {
       const type = claim.type as ContentType;
       let result: { problems: GateProblem[]; warnings: string[]; built: Built };
       try {
-        result = await runGates(type, claim.item, this.#run);
+        result = await runGates(type, claim.item, this.#run, { mode: claim.gates });
       } catch (error) {
         if (error instanceof RunnerUnavailable) {
           // The runner is down or full: the item waits for the next look at the upload.
@@ -309,7 +354,7 @@ export class ContentUploads {
         : only.map((k) => upload.items.find((i) => i.namespace === k.namespace && i.slug === k.slug) ?? { ...k, status: "missing" as const, version: 0, hash: "" });
     const published: { namespace: ContentNamespace; slug: string; version: number }[] = [];
     const refused: { namespace: ContentNamespace; slug: string; message: string }[] = [];
-    const site = new SiteWriter(actor.orgId, this.#practice, this.#prep);
+    const site = new SiteWriter(actor.orgId, this.#practice, this.#prep, this.#store);
     for (const want of wanted) {
       const refuse = (message: string) => refused.push({ namespace: want.namespace, slug: want.slug, message });
       if (want.status !== "passed") {
@@ -349,23 +394,57 @@ function fail(d: { status: string; problems: readonly GateProblem[]; item: unkno
   Object.assign(d, { status: "failed", item: null, problems: [...d.problems, { gate, message }] });
 }
 
+type Entry = { problemId: string } | { lessonId: string };
+const entryKey = (e: Entry) => ("problemId" in e ? `p:${e.problemId}` : `l:${e.lessonId}`);
+
+/**
+ * A list in the order of its keys, where it has them: an element without one
+ * stays right after the one before it (a problem staff added in the console
+ * keeps its place). Stable, so equal keys keep their order.
+ */
+export function orderByKeys<T>(list: readonly T[], keyOf: (x: T) => number | undefined): T[] {
+  let last = Number.NEGATIVE_INFINITY;
+  const keyed = list.map((x, i) => {
+    const own = keyOf(x);
+    if (own !== undefined) last = own;
+    return { x, key: last, i };
+  });
+  return keyed.sort((a, b) => a.key - b.key || a.i - b.i).map((k) => k.x);
+}
+
 /**
  * Writes projections to the practice site for one publish: problems and
  * lessons as they are published, then each track touched, once, at the end.
+ *
+ * A track's modules and their items are put in order then, whatever order
+ * the items were published in: each module's items by their placement's
+ * position (a lesson's hands-on tasks right after it), and, for a curriculum
+ * track (content/curricula.ts: dsa-cp), its modules in the curriculum's
+ * order. Stage bundles each list only their own modules of such a track, so
+ * publishing one never drops another's modules: it adds its own, and the
+ * curriculum says where each goes (by its title in the curriculum, which a
+ * manifest gives as the module's translated title, or by the chapters its
+ * lessons are).
  */
 class SiteWriter {
   readonly #orgId: OrgId;
   readonly #practice: PracticeStore;
   readonly #prep: PrepStore;
+  readonly #content: ContentStore;
   #problems: Map<string, { id: string; position: number }> | null = null;
   #next = 0;
-  #tracks: Map<string, { id: string | null; slug: string; title: string; description: string; position: number; published: boolean; modules: { title: string; items: ({ problemId: string } | { lessonId: string })[] }[] }> | null = null;
+  #tracks: Map<string, { id: string | null; slug: string; title: string; description: string; position: number; published: boolean; modules: { title: string; items: Entry[] }[] }> | null = null;
   readonly #touched = new Set<string>();
+  /** Per curriculum track: a module's title in a manifest, to its place in the curriculum. */
+  readonly #ranks = new Map<string, Map<string, number>>();
+  /** Each track's module titles as the site had them before this publish (a new track: none). */
+  readonly #stored = new Map<string, readonly string[]>();
 
-  constructor(orgId: OrgId, practice: PracticeStore, prep: PrepStore) {
+  constructor(orgId: OrgId, practice: PracticeStore, prep: PrepStore, content: ContentStore) {
     this.#orgId = orgId;
     this.#practice = practice;
     this.#prep = prep;
+    this.#content = content;
   }
 
   async #problemsBySlug() {
@@ -439,8 +518,9 @@ class SiteWriter {
           },
         ]),
       );
+      for (const t of tracks) this.#stored.set(t.slug, t.modules.map((m) => m.title));
     }
-    const declared = isObject(manifest) && Array.isArray(manifest.tracks) ? (manifest.tracks as { slug: string; title: string; description: string; modules: string[] }[]) : [];
+    const declared = isObject(manifest) && Array.isArray(manifest.tracks) ? (manifest.tracks as { slug: string; title: string; description: string; modules: string[]; translations?: Record<string, { modules?: string[] }> }[]) : [];
     const same = (a: { problemId: string } | { lessonId: string }, b: { problemId: string } | { lessonId: string }) =>
       "problemId" in a ? "problemId" in b && a.problemId === b.problemId : "lessonId" in b && a.lessonId === b.lessonId;
     for (const p of placement) {
@@ -451,10 +531,11 @@ class SiteWriter {
         track = { id: null, slug: spec.slug, title: spec.title, description: spec.description, position: this.#tracks.size, published: NEW_TRACK_PUBLISHED, modules: [] };
         this.#tracks.set(p.track, track);
       }
-      // The manifest's modules, in its order, before any it does not name.
+      // The manifest's modules, in its order, before any it does not name (a curriculum track is ordered again at the end).
       for (const [i, title] of (spec?.modules ?? []).entries()) {
         if (!track.modules.some((m) => m.title === title)) track.modules.splice(Math.min(i, track.modules.length), 0, { title, items: [] });
       }
+      if (spec !== undefined) this.#learnRanks(spec);
       let module = track.modules.find((m) => m.title === p.module);
       if (module === undefined) {
         module = { title: p.module, items: [] };
@@ -467,7 +548,75 @@ class SiteWriter {
     }
   }
 
+  /** A curriculum track's module titles in this manifest, by their translated titles (the curriculum's own). */
+  #learnRanks(spec: { slug: string; modules: string[]; translations?: Record<string, { modules?: string[] }> }) {
+    const curriculum = CURRICULA[spec.slug];
+    if (curriculum === undefined) return;
+    const order = curriculum.stages.flatMap((s) => s.modules.map((m) => m.title));
+    const ranks = this.#ranks.get(spec.slug) ?? new Map<string, number>();
+    this.#ranks.set(spec.slug, ranks);
+    for (const [i, title] of spec.modules.entries()) {
+      const names = [title, ...Object.values(spec.translations ?? {}).map((t) => t.modules?.[i])];
+      const at = names.map((n) => (n === undefined ? -1 : order.indexOf(n))).find((x) => x >= 0);
+      if (at !== undefined) ranks.set(title, at);
+    }
+  }
+
+  /** Each touched track's modules and items in order (see the class), from where every published item says it goes. */
+  async #order() {
+    const placed = await this.#content.placements(this.#orgId);
+    // An entry's position in each module it is placed in: "track\0module" to key.
+    const keys = new Map<string, Map<string, number>>();
+    const lessonSlug = new Map<string, string>();
+    const set = (entry: string, track: string, module: string, key: number) => {
+      const at = keys.get(entry) ?? new Map<string, number>();
+      keys.set(entry, at);
+      at.set(`${track}\u0000${module}`, key);
+    };
+    for (const p of placed) {
+      if (p.lessonId !== null) lessonSlug.set(p.lessonId, p.slug);
+      for (const where of p.placement) {
+        if (typeof where?.position !== "number") continue;
+        if (p.problemId !== null) set(`p:${p.problemId}`, where.track, where.module, where.position);
+        if (p.lessonId !== null) {
+          set(`l:${p.lessonId}`, where.track, where.module, where.position);
+          p.handsOn.forEach((id, i) => {
+            const child = p.children[childSlug(p.slug, id)];
+            if (child !== undefined) set(`p:${child}`, where.track, where.module, where.position + (i + 1) / 1000);
+          });
+        }
+      }
+    }
+    for (const slug of this.#touched) {
+      const t = this.#tracks!.get(slug)!;
+      for (const m of t.modules) m.items = orderByKeys(m.items, (e) => keys.get(entryKey(e))?.get(`${slug}\u0000${m.title}`));
+      const curriculum = CURRICULA[slug];
+      if (curriculum === undefined) continue;
+      const ranks = this.#ranks.get(slug) ?? new Map<string, number>();
+      const chapters = new Map(curriculum.stages.flatMap((s) => s.modules).flatMap((m, i) => m.chapters.map((c) => [c, i] as const)));
+      const rankOf = (m: { title: string; items: Entry[] }) => {
+        const own = ranks.get(m.title);
+        if (own !== undefined) return own;
+        const byLesson = m.items.flatMap((e) => ("lessonId" in e ? [chapters.get(lessonSlug.get(e.lessonId) ?? "")] : [])).filter((x): x is number => x !== undefined);
+        return byLesson.length === 0 ? undefined : Math.min(...byLesson);
+      };
+      // A module with no place of its own (none in this publish's manifest, no lesson: an empty one, or problems
+      // only) keeps its place after the module it followed on the site before this publish, not after the last
+      // module this publish's manifest put in front.
+      const before = new Map<string, number>();
+      let last = Number.NEGATIVE_INFINITY;
+      for (const title of this.#stored.get(slug) ?? []) {
+        const m = t.modules.find((x) => x.title === title);
+        if (m === undefined) continue;
+        last = rankOf(m) ?? last;
+        before.set(title, last);
+      }
+      t.modules = orderByKeys(t.modules, (m) => before.get(m.title) ?? rankOf(m));
+    }
+  }
+
   async saveTracks() {
+    if (this.#touched.size > 0) await this.#order();
     for (const slug of this.#touched) {
       const t = this.#tracks!.get(slug)!;
       try {

@@ -1,0 +1,5 @@
+- else-if seedhi upar se jaanchti hai aur sirf pehla sach block chalati hai.
+- Paayon ka kram: "kam se kam" niyam sabse oonchi seema se neeche; "zyada se zyada" niyam sabse neeche se upar.
+- Har band ki ek value aur har seema aur uska padosi test karo.
+- Ek value ko bilkul options se milaane ke liye `switch`; har case ke baad `break`; baaki ke liye `default`. Java strings maanti hai, C++ nahi.
+- Chhote do-raaste chunaav ke liye ternary `c ? x : y`; lambe expression me uske aas-paas brackets.

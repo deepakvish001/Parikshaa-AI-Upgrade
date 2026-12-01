@@ -1,0 +1,4 @@
+- **Lambe C++ messages:** `g++` ek galti ke liye kai lines chhaap sakta hai. **Pehli** line dekho jo `error:` kehti hai. Chhoota `;` aksar agli line par dikhta hai.
+- **Java exceptions:** Java runtime error ki kism aur line batati hai, jaise `ArithmeticException: / by zero` aur `at Main.main(Main.java:5)`. C++ aksar bas ruk jaata hai, jaise `Floating point exception` ke saath, aur line nahi deta.
+- **C++ ki chup galtiyan:** kuch C++ galtiyan program nahi rokti; chup-chaap galat value de deti hain. Isliye hum warnings on rakhte hain aur padhte hain.
+- **Debug output:** C++ `cerr` use karta hai, Java `System.err`. Dono error stream me jaate hain, judge wale output me nahi.

@@ -1,0 +1,225 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "erase-while-walking",
+  "version": 1,
+  "title": "Erase while walking",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["arrays", "iterators"], "patterns": ["filter-in-place", "two-pointers"], "extra": ["erase-remove", "removeif", "concurrent-modification", "reference-loop", "vector", "arraylist"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own maths club card game, statement, tests, solutions and editorial; removing items from a list in one pass is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 14 }],
+  "statement": "At the maths club of a school in Madurai, Selvi lays `n` number cards in a row and calls out a number `d`. In round 1, every card whose number is divisible by `d` is taken out of the row, and the other cards close up the gaps without changing their order. In round 2, every card left in the row whose number is even is replaced by a card with twice that number, in the same place.\n\n**Print how many cards round 1 took out, the row after round 1, and the row after round 2.**",
+  "input_format": "The first line has 2 integers `n` and `d`.\n\nThe second line has `n` integers `a_1, a_2, …, a_n`: the cards from left to right.",
+  "output_format": "Print 3 lines. Line 1 is the number of cards taken out in round 1. Line 2 is the row after round 1, and line 3 is the row after round 2, each as numbers separated by single spaces. If the row is empty, print `EMPTY` instead.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ d ≤ 10^6`\n- `1 ≤ a_i ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "d", "type": "int", "min": 1, "max": 1000000 },
+    { "name": "a_i", "type": "int", "min": 1, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every row has an answer.",
+    "multiple_answers": "The cards keep their order, so each line has exactly one answer.",
+    "output_when_empty": "If round 1 takes out every card, lines 2 and 3 are `EMPTY`. Line 1 is always printed, even when it is 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-foreach-remove.java" }, "expect": "RE", "why": "Calls list.remove(x) inside a for-each loop over the same list; the loop's hidden iterator sees the change and throws ConcurrentModificationException." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-index-erase.cpp" }, "expect": "WA", "why": "Erases v[i] and then still does i++, so the item that slid into position i is never checked: in 9 6 the 6 survives." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-copy-double.cpp" }, "expect": "WA", "why": "Round 2 loops with int x, a copy of each item, so x *= 2 never reaches the vector and line 3 repeats line 2." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-remove-search.py" }, "expect": "TLE", "why": "list.remove(x) searches from the front each time: with 50000 kept cards in front of 50000 removable ones that is about 2.5 · 10^9 steps." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "d", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8 3\n4 9 6 7 12 10 5 2\n", "expected": "3\n4 7 10 5 2\n8 7 20 5 4\n", "explanation": "9, 6 and 12 are divisible by 3, so 3 cards go and 4 7 10 5 2 is left. In round 2 the even cards 4, 10 and 2 become 8, 20 and 4; the odd cards 7 and 5 stay." },
+        { "input": "5 5\n10 15 3 20 25\n", "expected": "4\n3\n3\n", "explanation": "4 of the 5 cards are multiples of 5, and they come in pairs next to each other: 10 15 and 20 25. Only 3 is left, and it is odd, so round 2 changes nothing." },
+        { "input": "4 1\n7 2 9 4\n", "expected": "4\nEMPTY\nEMPTY\n", "explanation": "Every number is divisible by 1, so round 1 takes out all 4 cards. The empty row is printed as EMPTY, both after round 1 and after round 2." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 2\n4\n", "note": "1 card, taken out" },
+        { "input": "1 3\n4\n", "note": "1 card, kept and doubled" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1000000\n1000000\n", "note": "the largest d and value, taken out" },
+        { "input": "2 1000000\n999999 1000000\n", "note": "values just below and at d" },
+        { "input": "1 1\n1\n", "note": "the smallest d and value" },
+        { "input": "2 3\n1000000 1\n", "note": "the largest value is kept and doubled to 2 * 10^6" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 0, "tiny"], [102, 100000, 1000000, "tiny"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "6 2\n2 4 6 8 10 12\n", "note": "d = 2 takes out every even card" },
+        { "input": "5 2\n1 3 5 7 9\n", "note": "nothing is taken out and nothing is doubled" },
+        { "input": "5 4\n4 8 12 1 16\n", "note": "3 removable cards in a row at the front, and 1 at the end" },
+        { "input": "5 3\n1 2 4 5 3\n", "note": "only the last card is taken out" },
+        { "input": "4 7\n1 2 7 3\n", "note": "only the second-to-last card is taken out" },
+        { "input": "6 5\n5 5 5 5 5 5\n", "note": "every card is the same and is taken out" },
+        { "input": "5 1000000\n1 2 3 4 5\n", "note": "d is larger than every card" },
+        { "input": "7 3\n3 1 3 1 3 1 3\n", "note": "removable and kept cards in turn" },
+        { "input": "3 7\n1000000 500000 3\n", "note": "doubling gives the largest value 2 * 10^6" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 0, "small"], [2, 8, 0, "small"], [3, 10, 3, "runs"], [4, 12, 0, "small"], [5, 15, 2, "runs"], [6, 20, 0, "small"], [7, 9, 5, "all"], [8, 30, 4, "runs"], [9, 25, 0, "small"], [10, 40, 0, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 0, "tiny"], [202, 50000, 0, "big"], [203, 100000, 3, "runs"], [204, 100000, 7, "all"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, 7, "back"], [302, 100000, 2, "back"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3 1\n1 1 1\n", "note": "every card taken out: EMPTY twice" },
+        { "input": "4 9\n2 4 6 8\n", "note": "0 taken out, every card doubled" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Try removing items one by one with an index loop on 9 6 and d = 3. After 9 is erased, which item sits at the index you check next?",
+    "Do the removal in 1 pass: in C++ use erase(remove_if(...), end()), in Java use list.removeIf(...). Both move every kept item forward once, so the whole pass is O(n).",
+    "For round 2 the loop must reach the real items: for (int& x : v) in C++, list.set(i, ...) in Java. A loop variable without & (C++) or a for-each variable (Java) is only a copy."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(1) extra", "summary": "Walk with an index and erase each multiple of d on the spot, moving the index on only when the item is kept. Correct, but every erase shifts the rest of the list: about n^2 / 2 moves when the multiples come first." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1) extra", "summary": "Remove in place in 1 pass with erase-remove (C++) or removeIf (Java), which move each kept item forward once. Then walk the list by reference (C++ int&) or by index with set (Java) and double the even items." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "erase-dry-run",
+      "kind": "dry-run",
+      "alt": "Cards 3 8 6 12 5 10 with d = 4. Round 1 takes out 8 and 12 in 1 pass, leaving 3 6 5 10, and 2 is printed. Round 2 doubles 6 and 10 in place, so the row becomes 3 12 5 20.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "6 4\n3 8 6 12 5 10\n" },
+        "watch": ["d", "removed", "i", "a", "out"],
+        "steps": {
+          "filter": { "caption": "Round 1 takes out every multiple of {d} in 1 pass: {len(a)} cards are left, in their old order.", "focus": { "layer": "a", "at": "0" } },
+          "emit": { "caption": "Line {len(out)}: {out[-1]}.", "focus": { "layer": "out", "at": "len(out) - 1" } },
+          "double": { "caption": "a[{i}] is even, so it is doubled in place: a[{i}] = {a[i]}.", "focus": { "layer": "a", "at": "i" } }
+        },
+        "end": { "caption": "Printed {len(out)} lines: the count, the row after round 1, the row after round 2." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "the row a", "value": "a" },
+          { "id": "vars", "layer": "vars", "names": ["d", "removed", "i"] },
+          { "id": "out", "layer": "array", "label": "lines so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Remove every multiple of d from a list of n ≤ 10^5 numbers, then double every even item in place: the C++ idiom, the Java call, and the 3 traps?",
+    "back": "C++: v.erase(remove_if(v.begin(), v.end(), pred), v.end()); Java: list.removeIf(pred). Both O(n). Then for (int& x : v) / list.set(i, ...). Traps: list.remove inside for-each (ConcurrentModificationException), erase(i) then i++ (skips the next item), and a copy loop variable (changes nothing)."
+  },
+  "related": ["drop-the-negatives", "collapse-adjacent-repeats"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chalte chalte hatao",
+      "statement": "Madurai ke ek school ke maths club me Selvi `n` number cards ek line me rakhti hai aur ek number `d` bolti hai. Round 1 me har wo card jiska number `d` se divisible hai line se nikal diya jaata hai, aur baaki cards apna order badle bina khaali jagah bhar dete hain. Round 2 me line me bache har us card ko jiska number even hai, usi jagah par us number ke double wale card se badal diya jaata hai.\n\n**Print karo ki round 1 ne kitne cards nikale, round 1 ke baad ki line, aur round 2 ke baad ki line.**",
+      "input_format": "Pehli line me 2 integers `n` aur `d`.\n\nDoosri line me `n` integers `a_1, a_2, …, a_n`: cards left se right.",
+      "output_format": "3 lines print karo. Line 1 me round 1 me nikale gaye cards ki ginti. Line 2 me round 1 ke baad ki line, aur line 3 me round 2 ke baad ki line, dono ek ek space se alag numbers ke roop me. Agar line khaali ho, to uski jagah `EMPTY` print karo.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ d ≤ 10^6`\n- `1 ≤ a_i ≤ 10^6`",
+      "statement_rules": {
+        "no_answer": "Har line ka jawab hai.",
+        "multiple_answers": "Cards apna order rakhte hain, isliye har line ka theek ek jawab hai.",
+        "output_when_empty": "Agar round 1 har card nikaal de, to line 2 aur 3 `EMPTY` hain. Line 1 hamesha print hoti hai, 0 ho tab bhi."
+      },
+      "hints": [
+        "9 6 aur d = 3 par index loop se ek ek karke hatane ki koshish karo. 9 erase hone ke baad, jo index tum agla check karte ho us par kaunsa item baitha hai?",
+        "Hatana 1 pass me karo: C++ me erase(remove_if(...), end()), Java me list.removeIf(...). Dono har bache item ko ek baar aage khiskate hain, isliye poora pass O(n) hai.",
+        "Round 2 me loop asli items tak pahunchna chahiye: C++ me for (int& x : v), Java me list.set(i, ...). & ke bina loop variable (C++) ya for-each variable (Java) sirf copy hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Index ke saath chalo aur d ka har multiple wahin erase karo, index tabhi aage badhao jab item rakha jaaye. Sahi hai, par har erase baaki list khiskata hai: jab multiples pehle aate hain tab lagbhag n^2 / 2 moves." },
+        { "name": "optimal", "summary": "Usi jagah 1 pass me hatao, erase-remove (C++) ya removeIf (Java) se, jo har bache item ko ek baar aage khiskate hain. Phir list ko reference se (C++ int&) ya index aur set se (Java) chalo aur even items double karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "9, 6 aur 12 3 se divisible hain, to 3 cards jaate hain aur 4 7 10 5 2 bachta hai. Round 2 me even cards 4, 10 aur 2 ban jaate hain 8, 20 aur 4; odd cards 7 aur 5 waise hi rehte hain." },
+            { "explanation": "5 me se 4 cards 5 ke multiples hain, aur wo jodon me paas paas aate hain: 10 15 aur 20 25. Sirf 3 bachta hai, aur wo odd hai, to round 2 kuch nahi badalta." },
+            { "explanation": "Har number 1 se divisible hai, to round 1 saare 4 cards nikaal deta hai. Khaali line EMPTY ke roop me print hoti hai, round 1 ke baad bhi aur round 2 ke baad bhi." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "erase-dry-run",
+          "alt": "Cards 3 8 6 12 5 10 aur d = 4. Round 1 1 pass me 8 aur 12 nikaalta hai, 3 6 5 10 bachta hai, aur 2 print hota hai. Round 2 6 aur 10 ko usi jagah double karta hai, to line ban jaati hai 3 12 5 20.",
+          "data": {
+            "steps": {
+              "filter": { "caption": "Round 1 {d} ka har multiple 1 pass me nikaalta hai: {len(a)} cards bache, apne purane order me." },
+              "emit": { "caption": "Line {len(out)}: {out[-1]}." },
+              "double": { "caption": "a[{i}] even hai, isliye usi jagah double hota hai: a[{i}] = {a[i]}." }
+            },
+            "end": { "caption": "{len(out)} lines print hui: ginti, round 1 ke baad ki line, round 2 ke baad ki line." },
+            "view": [{ "id": "a", "label": "line a" }, { "id": "out", "label": "ab tak ki lines" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n ≤ 10^5 numbers ki list se d ke saare multiples hatao, phir har even item usi jagah double karo: C++ idiom, Java call, aur 3 jaal?",
+        "back": "C++: v.erase(remove_if(v.begin(), v.end(), pred), v.end()); Java: list.removeIf(pred). Dono O(n). Phir for (int& x : v) / list.set(i, ...). Jaal: for-each ke andar list.remove (ConcurrentModificationException), erase(i) ke baad i++ (agla item chhoot jaata hai), aur copy wala loop variable (kuch nahi badalta)."
+      }
+    }
+  }
+}

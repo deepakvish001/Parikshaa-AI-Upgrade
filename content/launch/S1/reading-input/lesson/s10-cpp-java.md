@@ -1,0 +1,5 @@
+- **Numbers and words:** C++ `cin >> x` for any type; Java picks the method by type: `nextInt`, `nextLong`, `nextDouble`, `next`.
+- **Lines:** C++ `getline(cin, s)`; Java `in.nextLine()`.
+- **Line after a number:** in C++, `cin >> x` leaves the newline behind, so use `getline(cin >> ws, s)`. Java's `In.nextLine()` skips to the next line for you.
+- **Speed:** C++ reads faster with `ios::sync_with_stdio(false); cin.tie(nullptr);` at the top of `main` (S3 explains it). Java must not use `Scanner` on big inputs; `In` uses `BufferedReader`.
+- **Reading past the end:** C++ leaves the variable unchanged and goes on quietly; Java's `In` returns nothing, and the program stops with an exception. Both mean your reads do not match the input.

@@ -1,0 +1,698 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "k-teams-with-skill-window",
+  "version": 1,
+  "title": "K teams with a skill window",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "recursion",
+      "backtracking",
+      "combinatorics"
+    ],
+    "patterns": [
+      "combinations",
+      "pruning"
+    ],
+    "extra": [
+      "start-index",
+      "prefix-sums",
+      "bounds",
+      "count-not-list",
+      "sorting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school cricket-selection story, statement, tests, solutions and editorial; counting k-combinations with a sum window by pruned backtracking is a classic public idea, the words, the examples and the tests are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 211
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has four integers `n`, `k`, `L` and `R`: the number of players, the team size, and the lowest and highest allowed team total.\n\nThe second line has `n` integers `s_1 … s_n`: the skill points of the players.",
+  "output_format": "Print one integer: the number of teams of exactly `k` players whose skill total is at least `L` and at most `R`.",
+  "constraints": "- `1 ≤ k ≤ min(8, n)`, `1 ≤ n ≤ 40`\n- `1 ≤ s_i ≤ 10^6`\n- `1 ≤ L ≤ R ≤ 8 · 10^6`\n- The search described in the statement (with the \"too strong\" and \"too weak\" checks) makes at most 300000 calls on every test. So the answer is at most 300000 too, but `C(40, 8) ≈ 7.7 · 10^7` teams exist.\n- The recursion is at most `k + 1 ≤ 9` calls deep.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8,
+      "note": "k ≤ n; recursion depth at most k + 1"
+    },
+    {
+      "name": "s_i",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "skills can repeat"
+    },
+    {
+      "name": "L, R",
+      "type": "int",
+      "min": 1,
+      "max": 8000000,
+      "note": "L ≤ R; a team total is at most 8 · 10^6"
+    },
+    {
+      "name": "calls",
+      "type": "int",
+      "min": 1,
+      "max": 300000,
+      "note": "calls of the pruned search"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no team of k players has a total in [L, R], print 0.",
+    "ties": "Players are different people even when their skills are equal: two teams are different if they differ in at least one player. A total equal to L or to R is allowed."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-prune.py"
+      },
+      "expect": "TLE",
+      "why": "Builds every one of the C(n, k) teams and checks the total at the end: correct, but C(40, 8) ≈ 7.7 · 10^7 teams is far too many for Python."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-prune-direction.py"
+      },
+      "expect": "WA",
+      "why": "Its only prune uses the bound in the wrong direction: it stops when even the strongest players left would pass R, although cheaper players could still fit, so good teams are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-off-by-one.cpp"
+      },
+      "expect": "WA",
+      "why": "Loops while i < n − need instead of i <= n − need, so the last player who could still start the rest of the team is never tried, and teams using the strongest players are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-sort.java"
+      },
+      "expect": "WA",
+      "why": "Forgets to sort, so \"the next players\" are not the weakest left and \"the last players\" are not the strongest; the checks then cut branches that still hold good teams."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "k",
+        "mode",
+        "width"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 2 100 120\n10 30 80 40 50\n",
+          "expected": "2\n",
+          "explanation": "Sorted, the skills are 10 30 40 50 80. Pairs with a total from 100 to 120: 30 + 80 = 110 and 40 + 80 = 120. The pair 50 + 80 = 130 is too strong and 10 + 80 = 90 is too weak."
+        },
+        {
+          "input": "6 3 150 210\n50 60 70 80 90 100\n",
+          "expected": "7\n",
+          "explanation": "Of the C(6, 3) = 20 teams of three, the totals run from 180 to 270. The 7 teams with a total of at most 210 are counted, like 50 + 60 + 70 = 180 and 50 + 60 + 100 = 210; 50 + 70 + 100 = 220 is too strong."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 5 5\n5\n",
+          "note": "one player, exactly on the window"
+        },
+        {
+          "input": "1 1 1 4\n5\n",
+          "note": "one player, too strong: 0"
+        },
+        {
+          "input": "2 2 3 3\n1 2\n",
+          "note": "the only team of two, total exactly L = R"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "40 8 843229 1792913\n536454 264007 274189 67973 193893 912364 40134 746207 359060 262890 542807 846379 365715 476123 217503 562372 15055 907595 447574 205511 512819 293204 674976 250119 77122 112481 581957 461877 825364 793837 514592 919384 253552 75666 838829 520778 896584 58661 808246 912198\n",
+          "note": "n = 40, k = 8: 254384 teams and 294037 calls of the pruned search, close to the limit"
+        },
+        {
+          "input": "8 8 8000000 8000000\n1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000\n",
+          "note": "k = n = 8, skills 10^6, R = 8 · 10^6: one team"
+        },
+        {
+          "input": "40 1 1 1000000\n1000000 999993 999986 999979 999972 999965 999958 999951 999944 999937 999930 999923 999916 999909 999902 999895 999888 999881 999874 999867 999860 999853 999846 999839 999832 999825 999818 999811 999804 999797 999790 999783 999776 999769 999762 999755 999748 999741 999734 999727\n",
+          "note": "k = 1, every single player fits: 40"
+        },
+        {
+          "input": "40 8 1 7\n1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n",
+          "note": "40 players of skill 1, k = 8, R = 7: nobody fits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 2 10 10\n5 5 5 5 5 5\n",
+          "note": "all equal: every pair fits, C(6, 2) = 15 (players are different people)"
+        },
+        {
+          "input": "5 3 1 8000000\n7 3 9 1 5\n",
+          "note": "the window holds every team: C(5, 3) = 10"
+        },
+        {
+          "input": "5 2 18 30\n2 4 6 8 10\n",
+          "note": "only the strongest pair fits: it uses the last player"
+        },
+        {
+          "input": "6 3 6 6\n1 2 3 4 5 6\n",
+          "note": "only the weakest team fits"
+        },
+        {
+          "input": "7 3 15 15\n9 1 8 2 7 3 6\n",
+          "note": "unsorted input, exact total"
+        },
+        {
+          "input": "4 4 10 10\n1 2 3 4\n",
+          "note": "k = n: the one team of everybody"
+        },
+        {
+          "input": "6 2 100 200\n1 2 3 4 5 6\n",
+          "note": "every team is too weak: 0"
+        },
+        {
+          "input": "8 4 20 22\n3 3 5 5 5 7 7 9\n",
+          "note": "repeated skills and a narrow window"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          2,
+          "random",
+          300000
+        ],
+        [
+          2,
+          6,
+          3,
+          "small"
+        ],
+        [
+          3,
+          8,
+          3,
+          "tight"
+        ],
+        [
+          4,
+          10,
+          4,
+          "random",
+          30000
+        ],
+        [
+          5,
+          12,
+          5,
+          "small"
+        ],
+        [
+          6,
+          12,
+          4,
+          "edge"
+        ],
+        [
+          7,
+          14,
+          3,
+          "none"
+        ],
+        [
+          8,
+          15,
+          5,
+          "random",
+          1000
+        ],
+        [
+          9,
+          16,
+          6,
+          "small"
+        ],
+        [
+          10,
+          18,
+          6,
+          "random"
+        ],
+        [
+          11,
+          18,
+          2,
+          "edge",
+          0
+        ],
+        [
+          12,
+          20,
+          4,
+          "tight"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          40,
+          8,
+          "random"
+        ],
+        [
+          202,
+          40,
+          6,
+          "small"
+        ],
+        [
+          203,
+          35,
+          7,
+          "random",
+          30000
+        ],
+        [
+          204,
+          40,
+          5,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          40,
+          8,
+          "tight"
+        ],
+        [
+          302,
+          40,
+          8,
+          "none"
+        ],
+        [
+          303,
+          40,
+          8,
+          "small"
+        ],
+        [
+          304,
+          40,
+          7,
+          "random",
+          10000
+        ],
+        [
+          305,
+          40,
+          8,
+          "edge",
+          1000
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "16 8 1 8000000\n15 25 35 45 55 65 75 85 95 105 115 125 135 145 155 165\n",
+          "note": "every team fits: C(16, 8) = 12870"
+        },
+        {
+          "input": "10 5 1 1\n1 1 1 1 1 1 1 1 1 1\n",
+          "note": "no team: 0"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the combination search with a start index: pick the next player from a[start..], recurse with i + 1. Now sort the skills. If you still need m players, what is the smallest total you can still reach, and what is the largest?",
+    "Three checks. Too few players left (n − start < need): stop. Even the strongest `need` players left keep you below L: stop the whole call. Even the weakest `need` players from i on push you above R: break the loop, because a later i only gets stronger.",
+    "With prefix sums pre[], the weakest completion from i is pre[i + need] − pre[i] and the strongest is pre[n] − pre[n − need]. The loop runs i = start … n − need. Base case need == 0: count 1 if L ≤ total ≤ R."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(C(n, k) · k)",
+      "space": "O(k) stack",
+      "summary": "Enumerate every team of exactly k players (a combination search or itertools.combinations) and count the ones whose total is in [L, R]. Correct, but C(40, 8) ≈ 7.7 · 10^7 teams."
+    },
+    {
+      "name": "optimal",
+      "time": "O(calls) ≤ 300000 here, plus O(n log n) for the sort",
+      "space": "O(n) for the prefix sums, O(k) stack",
+      "summary": "Sort, build prefix sums. count(start, need, total): need == 0 → in window? Stop if fewer than need players are left, or if even the strongest need players left stay below L. Loop i from start to n − need: break as soon as the weakest need players from i would pass R; else recurse with i + 1."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "skill-window-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, sorted to 10 30 40 50 80, k = 2, window 100 to 120. Starting with 10, even 10 + 80 = 90 is too weak, so that call stops at once. With 30, the teams 30 + 40, 30 + 50 and 30 + 80 are checked at the end: only 110 fits. With 40, 40 + 50 is weak and 40 + 80 = 120 fits. With 50, the weakest partner gives 130, too strong: break. Two teams.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "start",
+          "need",
+          "total",
+          "i"
+        ],
+        "steps": {
+          "done": {
+            "caption": "The team is full with total {total}. It counts only if {low} ≤ {total} ≤ {high}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'total'"
+            }
+          },
+          "weak": {
+            "caption": "Total so far {total}, {need} more to pick from index {start}: even the {need} strongest players left cannot reach {low}. Stop this whole call.",
+            "focus": {
+              "layer": "a",
+              "at": "start"
+            }
+          },
+          "dear": {
+            "caption": "Picking from index {i}: even the {need} weakest players from here push the total above {high}. Every later i is stronger, so break the loop.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "a (sorted skills)",
+            "value": "a",
+            "pointers": [
+              {
+                "name": "start",
+                "at": "start",
+                "tone": "pen"
+              },
+              {
+                "name": "i",
+                "at": "i",
+                "tone": "red",
+                "steps": [
+                  "dear"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "start",
+              "need",
+              "total",
+              "i"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count teams of exactly k ≤ 8 of n ≤ 40 players with total in [L, R]. Which three checks make the combination search fast, and why does each need the sort?",
+    "back": "Sort, prefix sums. count(start, need, total): need == 0 → L ≤ total ≤ R. Stop if n − start < need. Stop if total + (strongest need left) < L. Loop i = start..n−need: break if total + (weakest need from i) > R; else recurse (i + 1). Sorted order makes 'next need' the weakest and 'last need' the strongest. Traps: no pruning (C(40, 8) ≈ 7.7·10^7, TLE), a bound in the wrong direction, i < n − need, no sort."
+  },
+  "related": [
+    "team-picks-k-of-n",
+    "unique-order-totals",
+    "friendly-seating-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Skill window waali k-teams",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me chaar integers `n`, `k`, `L` aur `R`: khiladiyon ki ginti, team ka size, aur team ke total ki sabse kam aur sabse zyada allowed value.\n\nDoosri line me `n` integers `s_1 … s_n`: khiladiyon ke skill points.",
+      "output_format": "Ek integer print karo: theek `k` khiladiyon ki un teams ki ginti jinka skill total kam se kam `L` aur zyada se zyada `R` ho.",
+      "constraints": "- `1 ≤ k ≤ min(8, n)`, `1 ≤ n ≤ 40`\n- `1 ≤ s_i ≤ 10^6`\n- `1 ≤ L ≤ R ≤ 8 · 10^6`\n- Statement me batayi search (\"bahut tagda\" aur \"bahut kamzor\" checks ke saath) har test par zyada se zyada 300000 calls karti hai. To jawab bhi zyada se zyada 300000 hai, par `C(40, 8) ≈ 7.7 · 10^7` teams maujood hain.\n- Recursion zyada se zyada `k + 1 ≤ 9` calls gehri hai.",
+      "statement_rules": {
+        "output_when_empty": "Agar k khiladiyon ki kisi team ka total [L, R] me nahi, to 0 print karo.",
+        "ties": "Khiladi alag log hain chahe unke skill barabar hon: do teams alag hain agar kam se kam ek khiladi me farak ho. L ya R ke barabar total allowed hai."
+      },
+      "hints": [
+        "Start index ke saath combination search likho: agla khiladi a[start..] se chuno, i + 1 ke saath recurse karo. Ab skills sort karo. Agar abhi m khiladi chahiye, to sabse chhota total kya hai jo tum abhi bhi pa sakte ho, aur sabse bada kya?",
+        "Teen checks. Bahut kam khiladi bache (n − start < need): ruko. Bache hue sabse tagde `need` khiladi bhi tumhe L se neeche rakhte hain: poori call roko. i se sabse kamzor `need` khiladi bhi tumhe R ke upar le jaate hain: loop break karo, kyunki baad ka i sirf tagda hota hai.",
+        "Prefix sums pre[] ke saath i se sabse kamzor completion pre[i + need] − pre[i] hai aur sabse tagda pre[n] − pre[n − need]. Loop i = start … n − need chalta hai. Base case need == 0: agar L ≤ total ≤ R to 1 gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Theek k khiladiyon ki har team banao (combination search ya itertools.combinations) aur un teams ko gino jinka total [L, R] me ho. Sahi hai, par C(40, 8) ≈ 7.7 · 10^7 teams."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sort karo, prefix sums banao. count(start, need, total): need == 0 → window me? Ruko agar need se kam khiladi bache, ya agar bache hue sabse tagde need khiladi bhi L se neeche rahein. i ko start se n − need tak loop karo: jaise hi i se sabse kamzor need khiladi R paar karein, break; warna i + 1 ke saath recurse."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sort karne par skills 10 30 40 50 80 hain. 100 se 120 total waale jode: 30 + 80 = 110 aur 40 + 80 = 120. Joda 50 + 80 = 130 bahut tagda hai aur 10 + 80 = 90 bahut kamzor."
+            },
+            {
+              "explanation": "Teen ki C(6, 3) = 20 teams me totals 180 se 270 tak hain. Zyada se zyada 210 total waali 7 teams gini jaati hain, jaise 50 + 60 + 70 = 180 aur 50 + 60 + 100 = 210; 50 + 70 + 100 = 220 bahut tagda hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "skill-window-dry-run",
+          "alt": "Pehla sample, sort hokar 10 30 40 50 80, k = 2, window 100 se 120. 10 se shuru karne par 10 + 80 = 90 bhi bahut kamzor hai, to wo call turant rukti hai. 30 ke saath teams 30 + 40, 30 + 50 aur 30 + 80 aakhir me check hoti hain: sirf 110 fit hota hai. 40 ke saath 40 + 50 kamzor hai aur 40 + 80 = 120 fit hota hai. 50 ke saath sabse kamzor saathi 130 deta hai, bahut tagda: break. Do teams.",
+          "data": {
+            "steps": {
+              "done": {
+                "caption": "Team {total} total ke saath bhar gayi. Ye tabhi ginti hai jab {low} ≤ {total} ≤ {high}."
+              },
+              "weak": {
+                "caption": "Ab tak total {total}, index {start} se {need} aur chunne hain: bache hue {need} sabse tagde khiladi bhi {low} tak nahi pahunch sakte. Poori call roko."
+              },
+              "dear": {
+                "caption": "Index {i} se chunte hue: yahan se {need} sabse kamzor khiladi bhi total ko {high} ke upar le jaate hain. Baad ka har i tagda hai, to loop break karo."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            },
+            "view": [
+              {
+                "id": "a",
+                "label": "a (sorted skills)"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n ≤ 40 khiladiyon me se theek k ≤ 8 ki wo teams gino jinka total [L, R] me ho. Kaunse teen checks combination search ko tez banate hain, aur har ek ko sort kyun chahiye?",
+        "back": "Sort, prefix sums. count(start, need, total): need == 0 → L ≤ total ≤ R. Ruko agar n − start < need. Ruko agar total + (bache sabse tagde need) < L. Loop i = start..n−need: break agar total + (i se sabse kamzor need) > R; warna recurse (i + 1). Sorted kram 'agle need' ko sabse kamzor aur 'aakhri need' ko sabse tagda banata hai. Jaal: pruning nahi (C(40, 8) ≈ 7.7·10^7, TLE), galat disha ki seema, i < n − need, sort nahi."
+      }
+    }
+  }
+}

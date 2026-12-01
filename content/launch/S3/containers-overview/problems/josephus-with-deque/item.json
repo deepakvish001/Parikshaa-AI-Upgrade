@@ -1,0 +1,217 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "josephus-with-deque",
+  "version": 1,
+  "title": "The unniyappam circle",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["queue", "simulation"], "patterns": ["rotate-a-deque", "circle-simulation"], "extra": ["deque", "arraydeque", "pop-front", "push-back", "container-choice", "josephus"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own birthday party story, statement, tests, solutions and editorial; the counting-out circle is a well-known old puzzle, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 8 }],
+  "statement": "At Meera's birthday party in Kochi, `n` children sit in a circle, numbered 1 to `n` going clockwise. Leela aunty walks around the circle with a plate of unniyappam. She starts at child 1 and counts 1, 2, 3, … going clockwise. The child on whom she says `k` gets an unniyappam and leaves the circle. Then she starts again from 1 at the next child still sitting, and goes on until every child has left.\n\n**Print the numbers of the children in the order they leave the circle.**",
+  "input_format": "One line with two integers `n` and `k`: the number of children and the count at which a child leaves.",
+  "output_format": "Print one line with `n` numbers separated by spaces: the children in the order they leave.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ k ≤ 10`\n- `k` may be larger than the number of children still sitting: the count simply goes round the circle again",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "k", "type": "int", "min": 1, "max": 10 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every child leaves at some point, so there is always a full order.",
+    "multiple_answers": "The counting is fixed, so the order is unique.",
+    "output_when_empty": "There is at least 1 child, so the line printed is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-erase-front.cpp" }, "expect": "TLE", "why": "Keeps the circle in a vector and moves the front child to the back with push_back and erase(begin()). Each erase(begin()) shifts all the other children: O(n). With about n · k counts that is about 5 · 10^10 moves for n = 10^5 and k = 10, about 4 seconds." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-remove-front.java" }, "expect": "TLE", "why": "The same idea in Java: an ArrayList with add(remove(0)). remove(0) shifts every other child 1 slot left, O(n) per count, about 4 seconds for n = 10^5 and k = 10." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-count-k.cpp" }, "expect": "WA", "why": "Moves k children to the back instead of k − 1, so the child on count k is skipped and the child on count k + 1 leaves. For n = 7, k = 3 it prints 4 first instead of 3." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "k"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "7 3\n", "expected": "3 6 2 7 5 1 4\n", "explanation": "The counts 1, 2, 3 land on children 1, 2, 3, so child 3 leaves. Counting restarts at child 4: 4, 5, 6, and child 6 leaves. Then 7, 1, 2 and child 2 leaves, and so on round the circle." },
+        { "input": "5 1\n", "expected": "1 2 3 4 5\n", "explanation": "With k = 1 the very first child counted leaves every time, so the children leave in their own order." },
+        { "input": "4 6\n", "expected": "2 1 4 3\n", "explanation": "k = 6 is more than 4 children, so the count goes round: 1, 2, 3, 4, 1, 2, and child 2 leaves. From child 3 the count 3, 4, 1, 3, 4, 1 ends on child 1." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n", "note": "1 child, k = 1" },
+        { "input": "1 10\n", "note": "1 child, the count goes round 10 times on the same child" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2 10\n", "note": "2 children, the largest k" },
+        { "input": "100000 1\n", "note": "the largest n, the smallest k: no child is ever moved" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 10]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2 2\n", "note": "the second child leaves first" },
+        { "input": "3 10\n", "note": "k much larger than n" },
+        { "input": "10 10\n", "note": "k equal to n: the last child leaves first" },
+        { "input": "6 2\n", "note": "every second child" },
+        { "input": "9 9\n", "note": "k equal to n again" },
+        { "input": "8 4\n", "note": "k divides n" },
+        { "input": "10 3\n", "note": "a longer circle, k = 3" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 0, 0], [2, 0, 0], [3, 0, 0], [4, 0, 0], [5, 0, 0], [6, 0, 0], [7, 0, 0], [8, 0, 0], [9, 0, 0], [10, 0, 0]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 99999, 7], [202, 100000, 3], [203, 87654, 0]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, 10], [302, 100000, 9]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1 5\n", "note": "the output is a single number" },
+        { "input": "10 1\n", "note": "the output is 1 to 10 in order, the 2-digit number last" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Keep the circle as a line whose front is the child who will be counted next. Counting a child who stays means: take them from the front and put them at the back.",
+    "So you need 2 fast operations: remove from the front, and add at the back. A deque in C++ (pop_front, push_back) or an ArrayDeque in Java (pollFirst, addLast) does both in O(1).",
+    "For each child who leaves, move k − 1 children to the back, then remove the front child. That is about n · k ≤ 10^6 steps. A vector with erase(begin()) or an ArrayList with remove(0) shifts the whole circle at every step and is far too slow."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "Keep a sitting flag for every child and walk round the circle, counting only children still sitting. Correct, but each removal may walk past many children who have already left." },
+    { "name": "optimal", "time": "O(n · k)", "space": "O(n)", "summary": "Put children 1 to n in a deque (C++) or ArrayDeque (Java). For each removal move k − 1 children from the front to the back, then pop the front child and print it. Each move is O(1), so the total is about n · k ≤ 10^6 steps." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "unniyappam-dry-run",
+      "kind": "dry-run",
+      "alt": "4 children and k = 2. Each round moves 1 child from the front of the deque to the back and then removes the new front child. The children leave in the order 2 4 3 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "4 2\n" },
+        "watch": ["child", "circle", "out", "k"],
+        "steps": {
+          "pass": { "caption": "Child {child} is counted and stays: front to back. Next to be counted: child {circle[0]}.", "focus": { "layer": "circle", "at": "len(circle) - 1" } },
+          "leave": { "caption": "Child {child} is on count {k} and leaves. {len(circle)} children are still sitting.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "The children left in the order {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["child", "k"] },
+          { "id": "circle", "layer": "array", "label": "the circle, front first", "value": "circle" },
+          { "id": "out", "layer": "array", "label": "left so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n ≤ 10^5 children in a circle, every k-th (k ≤ 10) leaves, print the order. Which container, which 2 operations, what cost, and which 2 traps?",
+    "back": "A deque (C++) or ArrayDeque (Java), front = next to be counted. Per removal: k − 1 times pop_front + push_back, then pop_front and print. O(n · k). Traps: erase(begin()) or remove(0) on a vector or ArrayList is O(n) per count; moving k children instead of k − 1."
+  },
+  "related": ["rotate-the-queue", "two-ended-line"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Unniyappam wala circle",
+      "statement": "Kochi me Meera ki birthday party me `n` bachche ek circle me baithe hain, clockwise 1 se `n` tak number wale. Leela aunty unniyappam ki plate lekar circle ke chaaron taraf chalti hain. Wo child 1 se shuru karti hain aur clockwise 1, 2, 3, … ginti hain. Jis bachche par wo `k` bolti hain use ek unniyappam milta hai aur wo circle se chala jaata hai. Phir wo agle baithe hue bachche se dobara 1 se shuru karti hain, aur tab tak chalti hain jab tak har bachcha chala na jaaye.\n\n**Bachchon ke numbers us order me print karo jisme wo circle chhodte hain.**",
+      "input_format": "Ek line me do integers `n` aur `k`: bachchon ki ginti aur wo ginti jis par bachcha jaata hai.",
+      "output_format": "Ek line print karo jisme `n` numbers spaces se alag hon: bachche us order me jisme wo jaate hain.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ k ≤ 10`\n- `k` abhi baithe bachchon ki ginti se bada ho sakta hai: ginti bas circle me dobara ghoom jaati hai",
+      "statement_rules": {
+        "no_answer": "Har bachcha kabhi na kabhi jaata hai, isliye hamesha poora order milta hai.",
+        "multiple_answers": "Ginti fixed hai, isliye order unique hai.",
+        "output_when_empty": "Kam se kam 1 bachcha hai, isliye print hone wali line kabhi khaali nahi."
+      },
+      "hints": [
+        "Circle ko ek line ki tarah rakho jiska front wo bachcha hai jise agla gina jaayega. Jo bachcha gina gaya aur ruka, uska matlab: use front se uthao aur back par rakho.",
+        "To tumhe 2 tez operations chahiye: front se hatana, aur back par jodna. C++ ka deque (pop_front, push_back) ya Java ka ArrayDeque (pollFirst, addLast) dono O(1) me karta hai.",
+        "Jaane wale har bachche ke liye k − 1 bachchon ko back par bhejo, phir front wala bachcha hatao. Ye lagbhag n · k ≤ 10^6 kadam hain. erase(begin()) wala vector ya remove(0) wali ArrayList har kadam par poora circle khiskati hai aur bahut dheemi hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har bachche ke liye ek baitha-hai flag rakho aur circle me ghoomo, sirf baithe bachche gino. Sahi hai, par har removal un kai bachchon ke paas se guzar sakta hai jo pehle hi ja chuke hain." },
+        { "name": "optimal", "summary": "Bachche 1 se n tak deque (C++) ya ArrayDeque (Java) me daalo. Har removal ke liye k − 1 bachchon ko front se back par bhejo, phir front bachcha pop karke print karo. Har move O(1) hai, to kul lagbhag n · k ≤ 10^6 kadam." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Ginti 1, 2, 3 bachche 1, 2, 3 par padti hai, to bachcha 3 jaata hai. Ginti bachche 4 se dobara shuru: 4, 5, 6, aur bachcha 6 jaata hai. Phir 7, 1, 2 aur bachcha 2 jaata hai, aur aise hi circle me aage." },
+            { "explanation": "k = 1 ke saath har baar pehla gina gaya bachcha hi jaata hai, to bachche apne hi order me jaate hain." },
+            { "explanation": "k = 6 4 bachchon se zyada hai, to ginti ghoom jaati hai: 1, 2, 3, 4, 1, 2, aur bachcha 2 jaata hai. Bachche 3 se ginti 3, 4, 1, 3, 4, 1 bachche 1 par khatam hoti hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "unniyappam-dry-run",
+          "alt": "4 bachche aur k = 2. Har round deque ke front se 1 bachcha back par bhejta hai aur phir naya front bachcha hatata hai. Bachche 2 4 3 1 ke order me jaate hain.",
+          "data": {
+            "steps": {
+              "pass": { "caption": "Bachcha {child} gina gaya aur ruka: front se back. Agla gina jaane wala: bachcha {circle[0]}." },
+              "leave": { "caption": "Bachcha {child} ginti {k} par hai aur jaata hai. Abhi {len(circle)} bachche baithe hain." }
+            },
+            "end": { "caption": "Bachche {join($out)} ke order me gaye." },
+            "view": [{ "id": "circle", "label": "circle, front pehle" }, { "id": "out", "label": "ab tak gaye" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Circle me n ≤ 10^5 bachche, har k-th (k ≤ 10) jaata hai, order print karo. Kaunsa container, kaunse 2 operations, kitna kharcha, aur kaunse 2 jaal?",
+        "back": "Deque (C++) ya ArrayDeque (Java), front = agla gina jaane wala. Har removal: k − 1 baar pop_front + push_back, phir pop_front aur print. O(n · k). Jaal: vector ya ArrayList par erase(begin()) ya remove(0) har ginti par O(n) hai; k − 1 ki jagah k bachche bhejna."
+      }
+    }
+  }
+}

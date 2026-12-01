@@ -1,0 +1,6 @@
+- **Digit loop:** while `n > 0`, `d = n % 10`, use `d`, `n /= 10`. Digits come out right to left; `n` ends at 0.
+- **Count, sum, biggest, product:** change only the start value and the line that uses `d`.
+- **Reverse:** `rev = rev * 10 + n % 10` in 64 bits. **Palindrome:** copy, reverse, compare.
+- **Armstrong:** count digits, then add each digit to the power k, on a copy. **Perfect:** add divisors 1 to n − 1.
+- **Base b:** `% b` gives digits last-first; print from the biggest place `p` down, with `'A' + d - 10` for hex. Back: `value = value * b + digit`.
+- **Edges:** n = 0, overflow of the reverse, negative remainders.

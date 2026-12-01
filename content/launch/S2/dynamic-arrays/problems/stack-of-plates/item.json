@@ -1,0 +1,211 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "stack-of-plates",
+  "version": 1,
+  "title": "Stack of plates",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "vectors", "stack"], "patterns": ["dynamic-array", "stack-on-a-list", "pass-by-reference"], "extra": ["empty-stack", "simulation"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own hostel mess story, statement, tests, solutions and editorial; a stack kept at the end of a list is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 117 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `q`: the number of operations.\n\nEach of the next `q` lines has one operation: `push x`, `pop`, `top` or `size`.",
+  "output_format": "For every `pop`, `top` and `size`, in order, print one line: the plate number taken or on top (or `EMPTY` if the stack is empty), or the number of plates for `size`.",
+  "constraints": "- `1 ≤ q ≤ 5·10^4`\n- `1 ≤ x ≤ 10^9`\n- at least one operation is `pop`, `top` or `size`",
+  "constraints_structured": [
+    { "name": "q", "type": "int", "min": 1, "max": 50000 },
+    { "name": "x", "type": "int", "min": 1, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "ties": "Plates with the same number are separate plates; each push adds one plate.",
+    "output_when_empty": "pop and top on an empty stack print EMPTY and change nothing; size on an empty stack prints 0. There is always at least one line to print."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-pop-empty.java" }, "expect": "RE", "why": "popPlate has no empty check, so on an empty stack it calls s.remove(-1) and Java throws IndexOutOfBoundsException." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-pop-empty.cpp" }, "expect": "FAIL", "why": "popPlate calls back() and pop_back() without an empty check; on an empty vector that is undefined behaviour (a crash, garbage, or a broken size)." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-top-first.py" }, "expect": "WA", "why": "topPlate reads s[0], the first plate pushed (the bottom), instead of s[-1], the last plate pushed." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "q", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "9\npush 5\npush 12\ntop\npush 7\nsize\npop\npop\ntop\npop\n", "expected": "12\n3\n7\n12\n5\n5\n", "explanation": "After 5 and 12 the top is 12. Plate 7 makes 3 plates. The pops take 7, then 12, the newest first. Now the top is 5, and the last pop takes 5." },
+        { "input": "7\npop\npush 9\ntop\npop\npop\ntop\nsize\n", "expected": "EMPTY\n9\n9\nEMPTY\nEMPTY\n0\n", "explanation": "The first pop meets an empty stack, so it prints EMPTY. Plate 9 is pushed, seen by top and taken by pop. After that the stack is empty again: pop and top print EMPTY and size prints 0." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nsize\n", "note": "one operation: size of the empty stack" },
+        { "input": "1\npop\n", "note": "one operation: pop on the empty stack" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\npush 1000000000\ntop\npop\n", "note": "the biggest plate number" }
+      ],
+      "gen": "gen",
+      "args": [[101, 50000, 1000000000, "pushheavy"], [102, 50000, 1000000000, "emptyheavy"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\ntop\npush 3\npush 3\nsize\n", "note": "top on empty, then two plates with the same number" },
+        { "input": "5\npush 1\npush 2\npush 3\ntop\nsize\n", "note": "top is the last pushed, not the first" },
+        { "input": "6\npush 4\npop\npop\npush 6\ntop\nsize\n", "note": "pop on a stack that just became empty" },
+        { "input": "5\npush 8\npush 2\npop\ntop\nsize\n", "note": "after a pop the top is the plate below" },
+        { "input": "3\npop\ntop\nsize\n", "note": "every question on an empty stack" },
+        { "input": "4\npush 1\nsize\npush 1000000000\nsize\n", "note": "only push and size" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 6, 10], [2, 10, 100, "emptyfirst"], [3, 8, 9, "emptyheavy"], [4, 12, 1000000000], [5, 9, 5, "pushheavy"], [6, 11, 50, "emptyfirst"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 50000, 1000000000], [202, 50000, 1000, "pushheavy"], [203, 40000, 1000000000, "emptyfirst"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 50000, 1000000000, "emptyheavy"], [302, 30000, 100, "emptyfirst"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\npop\npop\ntop\npop\n", "note": "every line is EMPTY" },
+        { "input": "5\npush 1000000000\npush 1000000000\npop\npop\nsize\n", "note": "the biggest numbers, then 0" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "A stack only ever changes at one end. Which end of a vector / ArrayList can you add to and remove from in O(1)?",
+    "Let the top be the END of the list. push is push_back / add; top is back() / get(size - 1); pop reads the last value and then pop_back() / remove(size - 1).",
+    "Before pop or top, check if the list is empty and return EMPTY. back() on an empty vector is undefined behaviour, and remove(-1) throws in Java."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(q^2)", "space": "O(q)", "summary": "Keep the top at the FRONT of the list: insert at index 0 and remove from index 0. Correct, but every push and pop shifts all the plates, so a tall stack is slow." },
+    { "name": "optimal", "time": "O(q)", "space": "O(q)", "summary": "Keep the top at the END: push_back / add, back() / get(size - 1), pop_back() / remove(size - 1), all O(1). popPlate and topPlate check for an empty list first and return EMPTY." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "stack-of-plates-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: plates 5 and 12 are pushed, top shows 12, plate 7 is pushed, then three pops take 7, 12 and 5, with one more top showing 5 in between. The top of the stack is always the end of the list.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["s", "x"],
+        "steps": {
+          "push": { "caption": "push {x}: plate {x} goes to the end of the list, and the size of the stack is now {len(s)}.", "focus": { "layer": "s", "at": "len(s) - 1" } },
+          "pop": { "caption": "pop: plate {x} was the last value, so it is taken, and the size of the stack is now {len(s)}.", "focus": { "layer": "vars", "at": "'x'" } },
+          "top": { "caption": "top: the last value of the list is {x}, so plate {x} is on top. Nothing is taken.", "focus": { "layer": "s", "at": "len(s) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: one line for each top, size and pop." },
+        "view": [
+          { "id": "s", "layer": "stack", "label": "s (top = end of the list)", "value": "s" },
+          { "id": "vars", "layer": "vars", "names": ["x"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Build a stack on a vector / ArrayList: which end is the top, what are push, pop and top, and which two traps?",
+    "back": "Top = END. push: push_back(x) / add(x). top: back() / get(size - 1). pop: read the last value, then pop_back() / remove(size - 1). All O(1). Traps: no empty check before pop or top (C++ undefined behaviour, Java exception), and reading index 0, which is the bottom."
+  },
+  "related": ["read-until-zero", "join-two-lists", "jagged-shelves"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Plates ka stack",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `q`: operations ki ginti.\n\nAgli `q` lines me har line par ek operation: `push x`, `pop`, `top` ya `size`.",
+      "output_format": "Har `pop`, `top` aur `size` ke liye, kram se, ek line print karo: uthayi gayi ya upar wali plate ka number (stack khaali ho to `EMPTY`), ya `size` ke liye plates ki ginti.",
+      "constraints": "- `1 ≤ q ≤ 5·10^4`\n- `1 ≤ x ≤ 10^9`\n- kam se kam ek operation `pop`, `top` ya `size` hai",
+      "statement_rules": {
+        "ties": "Ek hi number wali plates alag-alag plates hain; har push ek plate jodta hai.",
+        "output_when_empty": "Khaali stack par pop aur top EMPTY print karte hain aur kuch nahi badalte; khaali stack par size 0 print karta hai. Print karne ke liye hamesha kam se kam ek line hoti hai."
+      },
+      "hints": [
+        "Stack hamesha ek hi sire par badalta hai. vector / ArrayList ke kis sire par O(1) me jod aur hata sakte ho?",
+        "Top ko list ka ANT maano. push hai push_back / add; top hai back() / get(size - 1); pop aakhri value padhta hai aur phir pop_back() / remove(size - 1).",
+        "pop ya top se pehle check karo ki list khaali to nahi, aur EMPTY lautao. Khaali vector par back() undefined behaviour hai, aur Java me remove(-1) exception deta hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Top ko list ke AAGE rakho: index 0 par daalo aur index 0 se hatao. Sahi hai, par har push aur pop saari plates ko khiskata hai, to ooncha stack dheema hai." },
+        { "name": "optimal", "summary": "Top ko ANT par rakho: push_back / add, back() / get(size - 1), pop_back() / remove(size - 1), sab O(1). popPlate aur topPlate pehle khaali list check karte hain aur EMPTY lautate hain." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "5 aur 12 ke baad top 12 hai. Plate 7 se 3 plates ho jaati hain. Pops pehle 7, phir 12 uthate hain, sabse nayi pehle. Ab top 5 hai, aur aakhri pop 5 uthata hai." },
+            { "explanation": "Pehla pop khaali stack se milta hai, isliye EMPTY print karta hai. Plate 9 push hoti hai, top use dikhata hai aur pop use uthata hai. Uske baad stack phir khaali hai: pop aur top EMPTY print karte hain aur size 0." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "stack-of-plates-dry-run",
+          "alt": "Pehla sample: plates 5 aur 12 push hoti hain, top 12 dikhata hai, plate 7 push hoti hai, phir teen pops 7, 12 aur 5 uthate hain, beech me ek aur top 5 dikhata hai. Stack ka top hamesha list ka ant hai.",
+          "data": {
+            "steps": {
+              "push": { "caption": "push {x}: plate {x} list ke ant me jaati hai, aur ab stack ka size {len(s)} hai." },
+              "pop": { "caption": "pop: plate {x} aakhri value thi, isliye uthayi gayi, aur ab stack ka size {len(s)} hai." },
+              "top": { "caption": "top: list ki aakhri value {x} hai, to plate {x} upar hai. Kuch uthaya nahi gaya." }
+            },
+            "end": { "caption": "Print hua {join($out)}: har top, size aur pop ke liye ek line." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "vector / ArrayList par stack banao: kaunsa sira top hai, push, pop aur top kya hain, aur kaunse do jaal?",
+        "back": "Top = ANT. push: push_back(x) / add(x). top: back() / get(size - 1). pop: aakhri value padho, phir pop_back() / remove(size - 1). Sab O(1). Jaal: pop ya top se pehle empty check nahi (C++ me undefined behaviour, Java me exception), aur index 0 padhna, jo neeche wali plate hai."
+      }
+    }
+  }
+}

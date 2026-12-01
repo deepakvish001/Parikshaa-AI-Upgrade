@@ -1,0 +1,218 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "same-number-check",
+  "version": 1,
+  "title": "Same number check",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["math"], "patterns": ["comparison"], "extra": ["autoboxing", "integer-cache", "wrapper-classes", "templates", "float-precision"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own shop-ledger story, statement, tests, solutions and editorial; the Integer cache and float precision are common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Your own data types: classes, objects and generics", "position": 102 }],
+  "statement": "Meera runs a small stationery shop in Indore. She writes every payment in her notebook, and her UPI app keeps its own list of the same payments. A refund is written as a negative amount. At night she checks the two lists line by line.\n\n**For each line, print `YES` if the notebook amount `a` equals the app amount `b`, and `NO` otherwise.**",
+  "input_format": "The first line has one integer `n`, the number of lines to check.\n\nEach of the next `n` lines has two integers `a` and `b`, separated by a space.",
+  "output_format": "Print `n` lines. Line `i` is `YES` if `a` equals `b` on line `i`, else `NO`.",
+  "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `-10^9 ≤ a, b ≤ 10^9`, written without a plus sign or leading zeros",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 40000 },
+    { "name": "a", "type": "int", "min": -1000000000, "max": 1000000000, "note": "b the same" }
+  ],
+  "statement_rules": {
+    "no_answer": "Every line has an answer.",
+    "multiple_answers": "Each line has exactly one answer, YES or NO in capital letters.",
+    "output_when_empty": "There is always at least 1 line, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-integer-list.java" }, "expect": "WA", "why": "Stores the values in ArrayList<Integer> and compares with ==, which compares references; only -128..127 share a cached object, so 128 128 prints NO." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-is-compare.py" }, "expect": "WA", "why": "Uses is instead of ==; CPython shares objects only for -5..256, so -129 -129 prints NO." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-float-template.cpp" }, "expect": "WA", "why": "Right template, wrong type: a float keeps 24 bits, so 16777217 16777216 and 1000000000 999999999 print YES." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5\n100 100\n128 128\n-129 -129\n1000000000 999999999\n-7 7\n", "expected": "YES\nYES\nYES\nNO\nNO\n", "explanation": "The first 3 lines are equal pairs: 100 is inside −128..127, while 128 and −129 are just outside it. 1000000000 and 999999999 differ by 1. −7 and 7 have the same digits but different signs." },
+        { "input": "3\n16777217 16777216\n-1000000000 -1000000000\n0 0\n", "expected": "NO\nYES\nYES\n", "explanation": "16777217 and 16777216 = 2^24 differ by 1, but a float cannot tell them apart. The smallest amount equals itself, and so does 0." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0 0\n", "note": "one line, equal" },
+        { "input": "1\n0 1\n", "note": "one line, different" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n-1000000000 -1000000000\n", "note": "smallest value, equal" },
+        { "input": "1\n1000000000 1000000000\n", "note": "largest value, equal" },
+        { "input": "1\n-1000000000 1000000000\n", "note": "smallest against largest" }
+      ],
+      "gen": "gen",
+      "args": [[101, 40000, "mix"], [102, 40000, "big"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n127 127\n-128 -128\n128 128\n-129 -129\n", "note": "both sides of the Java Integer cache" },
+        { "input": "3\n256 256\n257 257\n-5 -5\n", "note": "the edge of the CPython small-int cache" },
+        { "input": "2\n16777216 16777217\n33554432 33554433\n", "note": "neighbours a float cannot separate" },
+        { "input": "3\n0 0\n0 1\n-1 0\n", "note": "around zero" },
+        { "input": "2\n1000000000 -1000000000\n-1000000000 1000000000\n", "note": "same digits, opposite signs, extremes" },
+        { "input": "3\n999999999 999999999\n999999999 1000000000\n1 1\n", "note": "top of the range" },
+        { "input": "2\n5 -5\n-5 5\n", "note": "comparing absolute values is wrong" },
+        { "input": "3\n123456789 123456789\n123456789 123456798\n2147 2147\n", "note": "swapped last digits" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "mix"], [2, 8, "cache"], [3, 10, "float"], [4, 6, "sign"], [5, 10, "big"], [6, 10, "mix"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 40000, "mix"], [202, 40000, "sign"], [203, 40000, "float"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 40000, "cache"], [302, 40000, "float"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n7 7\n", "note": "only YES" },
+        { "input": "1\n7 8\n", "note": "only NO" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "The rule is a single comparison. Spend your thought on the type: does every value fit, exactly, in the type you picked?",
+    "In Java, == on two Integer objects compares references, not numbers. Try 127 127 and 128 128 in your head. In Python, think about is against ==.",
+    "Read into int (|value| ≤ 10^9 fits) and compare with ==. In Java keep primitives, or use equals() if you must store Integer."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(1)", "summary": "Subtract the two values and check for 0. Correct, but the subtraction adds nothing to a plain comparison." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1)", "summary": "Read into int and compare with == (a small C++ template same<int>); in Java use primitives on purpose, or equals() on Integer." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "same-dry-run",
+      "kind": "dry-run",
+      "alt": "Five lines. 100 100, 128 128 and -129 -129 are equal and give YES. 1000000000 999999999 and -7 7 give NO.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["i", "a", "b", "out"],
+        "steps": {
+          "read": { "caption": "Line {i + 1}: a = {a}, b = {b}.", "focus": { "layer": "vars", "at": "b" } },
+          "yes": { "caption": "{a} == {b} as numbers, so YES.", "focus": { "layer": "out", "at": "len(out) - 1" } },
+          "no": { "caption": "{a} and {b} are different numbers, so NO.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: one line per pair." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "a", "b"] },
+          { "id": "out", "layer": "array", "label": "answers so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Java: Integer a = 128, b = 128; what is a == b, and why? Name 2 other ways to get \"are these equal?\" wrong.",
+    "back": "false: == on objects compares references, and only -128..127 share a cached Integer. Use int, or a.equals(b). Also wrong: Python is (shares only -5..256) and float for whole numbers (exact only up to 2^24)."
+  },
+  "related": ["bigger-of-two-any", "generic-pair-ranking"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Same number hai kya",
+      "statement": "Meera Indore me ek chhoti stationery ki dukaan chalati hai. Wo har payment apni notebook me likhti hai, aur uska UPI app unhi payments ki apni list rakhta hai. Refund negative amount ke roop me likha jaata hai. Raat ko wo dono lists line by line jaanchti hai.\n\n**Har line ke liye `YES` print karo agar notebook ki amount `a` app ki amount `b` ke barabar hai, warna `NO`.**",
+      "input_format": "Pehli line me ek integer `n`, jaanchne wali lines ki ginti.\n\nAgli `n` lines me har line me do integers `a` aur `b`, space se alag.",
+      "output_format": "`n` lines print karo. Line `i` me `YES` agar line `i` par `a` aur `b` barabar hain, warna `NO`.",
+      "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `-10^9 ≤ a, b ≤ 10^9`, bina plus sign ya leading zeros ke likhe",
+      "statement_rules": {
+        "no_answer": "Har line ka jawab hai.",
+        "multiple_answers": "Har line ka theek ek jawab hai, YES ya NO capital letters me.",
+        "output_when_empty": "Kam se kam 1 line hamesha hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "Rule ek hi comparison hai. Socho type par: kya har value tumhare chune type me poori tarah, theek-theek aati hai?",
+        "Java me do Integer objects par == references compare karta hai, numbers nahi. Man me 127 127 aur 128 128 try karo. Python me is aur == ke baare me socho.",
+        "int me padho (|value| ≤ 10^9 aata hai) aur == se compare karo. Java me primitives rakho, ya agar Integer rakhna hi pade to equals() lo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Dono values ghatao aur 0 check karo. Sahi hai, par ghatana seedhe comparison me kuch nahi jodta." },
+        { "name": "optimal", "summary": "int me padho aur == se compare karo (chhota C++ template same<int>); Java me jaan-boojh kar primitives lo, ya Integer par equals()." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Pehli 3 lines barabar pairs hain: 100 range −128..127 ke andar hai, jabki 128 aur −129 uske theek bahar. 1000000000 aur 999999999 me 1 ka farak hai. −7 aur 7 ke digits same hain par sign alag." },
+            { "explanation": "16777217 aur 16777216 = 2^24 me 1 ka farak hai, par float inme farak nahi kar paata. Sabse chhoti amount khud ke barabar hai, aur 0 bhi." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "same-dry-run",
+          "alt": "Paanch lines. 100 100, 128 128 aur -129 -129 barabar hain aur YES dete hain. 1000000000 999999999 aur -7 7 NO dete hain.",
+          "data": {
+            "steps": {
+              "read": { "caption": "Line {i + 1}: a = {a}, b = {b}." },
+              "yes": { "caption": "Numbers ki tarah {a} == {b}, isliye YES." },
+              "no": { "caption": "{a} aur {b} alag numbers hain, isliye NO." }
+            },
+            "end": { "caption": "Print hua {join($out)}: har pair ki ek line." },
+            "view": [{ "id": "out", "label": "ab tak ke jawab" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Java: Integer a = 128, b = 128; a == b kya hai, aur kyun? \"Kya ye barabar hain?\" galat karne ke 2 aur tareeke batao.",
+        "back": "false: objects par == references compare karta hai, aur sirf -128..127 ek cached Integer share karte hain. int lo, ya a.equals(b). Ye bhi galat: Python is (sirf -5..256 share karta hai) aur poore numbers ke liye float (sirf 2^24 tak exact)."
+      }
+    }
+  }
+}

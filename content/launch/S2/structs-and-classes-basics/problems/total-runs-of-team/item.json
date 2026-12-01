@@ -1,0 +1,214 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "total-runs-of-team",
+  "version": 1,
+  "title": "Total runs of team",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["structs-and-classes", "arrays"], "patterns": ["record-type", "filter-and-sum", "index-of-best"], "extra": ["64-bit", "ties"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school sports day story, statement, tests, solutions and editorial; adding a field over the records that match a condition is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 36 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of players.\n\nEach of the next `n` lines has a name, a team letter (`A` or `B`) and an integer `runs`, separated by single spaces: one player, in the scorer's order.",
+  "output_format": "Print two lines. Line 1: the total runs of team `A` and the total runs of team `B`, separated by one space. Line 2: the name of the top scorer of the winning team, or `TIE` if the two totals are equal.",
+  "constraints": "- `1 ≤ n ≤ 2·10^4`\n- `0 ≤ runs ≤ 10^9`\n- The team is the capital letter `A` or `B`. A team may have no players at all.\n- Each name has 1 to 20 English letters (`A`–`Z`, `a`–`z`) and no spaces.\n- A total can reach 2·10^13, so it needs a 64-bit integer.",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 20000 },
+    { "name": "runs", "type": "int", "min": 0, "max": 1000000000 },
+    { "name": "name", "type": "string", "min": 1, "max": 20 }
+  ],
+  "statement_rules": {
+    "ties": "If the two totals are equal, print TIE on line 2 instead of a name. If two or more players of the winning team share the most runs, print the one who comes first in the input.",
+    "no_answer": "When the totals are equal there is no winning team, so line 2 is the word TIE.",
+    "output_when_empty": "A team with no players has total 0. Line 1 is always printed. When the totals differ, the winning team has more than 0 runs, so it has at least 1 player and a top scorer."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-totals.java" }, "expect": "WA", "why": "Keeps each total in an int, so three players with 10^9 runs already pass 2^31 - 1 and the total wraps around to a negative number." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-forgets-tie.py" }, "expect": "WA", "why": "Never checks for equal totals: with sa == sb it treats team B as the winner and prints a name where the answer is TIE." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-any-team-top.cpp" }, "expect": "WA", "why": "Finds the winning team but never compares players[i].team with it, so it prints the top scorer of the whole match, who may play for the losing team." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5\nKabir A 45\nRohit B 60\nDev A 45\nSameer B 12\nArnav A 20\n", "expected": "110 72\nKabir\n", "explanation": "Team A has 45 + 45 + 20 = 110 runs and team B has 60 + 12 = 72, so A wins. In team A, Kabir and Dev both have 45; Kabir comes first. Rohit has 60, more than anyone, but he plays for the losing team." },
+        { "input": "6\nIra B 1000000000\nJai A 1000000000\nKuber A 1000000000\nLata B 1000000000\nMoksh A 1000000000\nNeha B 1000000000\n", "expected": "3000000000 3000000000\nTIE\n", "explanation": "Each team has 3 players with 10^9 runs, so each total is 3000000000, more than an int can hold. The totals are equal, so line 2 is TIE." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nOm A 0\n", "note": "one player with 0 runs: both totals are 0, a TIE" },
+        { "input": "1\nPia B 7\n", "note": "one player: team A has nobody, team B wins" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "4\nA A 1000000000\nB A 1000000000\nC A 1000000000\nD B 1000000000\n", "note": "team A passes 2^31 - 1; an int total wraps and seems to lose" }
+      ],
+      "gen": "gen",
+      "args": [[101, 20000, 0, 1000000000], [102, 20000, 0, 0], [103, 20000, 1000000000, 1000000000, "onlya"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\nAsha B 5\nBela B 9\nChand B 9\n", "note": "team A has no players; tie for top in B" },
+        { "input": "4\nP A 0\nQ B 0\nR A 0\nS B 0\n", "note": "every player has 0 runs: TIE" },
+        { "input": "4\nAmit A 50\nBabu B 90\nChintu A 45\nDinu B 4\n", "note": "A wins by 1 run; the top scorer of the match is in B" },
+        { "input": "5\nEshan B 10\nFiroz A 30\nGopi B 40\nHari A 5\nIqbal B 40\n", "note": "B wins; its top runs are shared, the first one is printed" },
+        { "input": "2\nJeet A 7\nKaran B 7\n", "note": "one player each with equal runs: TIE" },
+        { "input": "4\nLalit B 1\nMani A 2\nNaveen B 3\nOm A 4\n", "note": "the top scorer of the winning team is the last player" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 0, 10], [2, 8, 0, 100, "tie"], [3, 10, 0, 100, "losertop"], [4, 7, 0, 20, "toptie"], [5, 6, 0, 9, "onlya"], [6, 9, 0, 1000000000]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 20000, 0, 1000000000], [202, 20000, 0, 1000, "toptie"], [203, 19999, 0, 1000000000, "tie"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 20000, 0, 1000000000, "losertop"], [302, 20000, 900000000, 1000000000, "tie"], [303, 20000, 999000000, 1000000000, "long"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\nAbcdefghijklmnopqrst A 1000000000\nB B 999999999\n", "note": "the longest name wins by 1 run" }
+      ],
+      "gen": "gen",
+      "args": [[401, 20000, 1000000000, 1000000000, "tie"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Split the work in two: first the two totals, then the name. Which one function can give the total of team A and also the total of team B?",
+    "teamTotal(players, t) walks over every player and adds p.runs only when p.team == t. The total can reach 2·10^13, so keep it in long long (C++) or long (Java).",
+    "In winnerLine, return TIE first when totalA == totalB. Otherwise set win to the winning letter and keep the index best = -1; move it to i only when players[i].team == win and (best == -1 or players[i].runs > players[best].runs)."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n log n)", "space": "O(n)", "summary": "Copy the players of each team into two new lists, add each list, then sort the winning team by runs from big to small and take the first. Correct (a stable sort keeps the first on a tie), but it copies the records and sorts when one pass is enough." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1) extra", "summary": "teamTotal adds p.runs for the players with p.team == t into a 64-bit total; it is called once for A and once for B. winnerLine returns TIE on equal totals, else one more pass keeps the index of the best player of the winning team, moving only on strict >." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "team-runs-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: teamTotal adds 45, 45 and 20 for team A (110), then 60 and 12 for team B (72). winnerLine looks only at team A, best becomes index 0 (Kabir) and stays there when Dev ties, and 110 72 and Kabir are printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["t", "r", "total", "win", "i", "best", "sa", "sb", "line"],
+        "steps": {
+          "add": { "caption": "A player of team {t} made {r} runs, so total becomes {total}.", "focus": { "layer": "vars", "at": "'total'" } },
+          "move": { "caption": "players[{i}] plays for team {win} and has {r} runs, more than anyone before, so best = {best}.", "focus": { "layer": "vars", "at": "'best'" } },
+          "print": { "caption": "The totals are {sa} and {sb}, and winnerLine gave {line}.", "focus": { "layer": "vars", "at": "'line'" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["t", "r", "total", "win", "i", "best", "sa", "sb", "line"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Total of one team from a list of player records, then the top scorer of the winning team: which two passes, and which three traps?",
+    "back": "teamTotal: total = 0 (64-bit); add p.runs when p.team == t. winnerLine: equal totals give TIE; else best = -1, move to i when players[i].team == win and runs are strictly bigger. O(n). Traps: an int total (wraps past 2^31 - 1), forgetting TIE, and not checking the team in the second pass."
+  },
+  "related": ["class-topper-record", "bill-from-items", "best-average-player"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Team ke kul runs",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: players ki ginti.\n\nAgli `n` lines me har line par ek naam, ek team letter (`A` ya `B`) aur ek integer `runs`, beech me ek-ek space: ek player, scorer ke kram me.",
+      "output_format": "Do lines print karo. Line 1: team `A` ke kul runs aur team `B` ke kul runs, beech me ek space. Line 2: jeetne wali team ke top scorer ka naam, ya `TIE` agar dono totals barabar hon.",
+      "constraints": "- `1 ≤ n ≤ 2·10^4`\n- `0 ≤ runs ≤ 10^9`\n- Team capital letter `A` ya `B` hai. Kisi team me ek bhi player na ho, ye bhi ho sakta hai.\n- Har naam me 1 se 20 English letters (`A`–`Z`, `a`–`z`) hain, koi space nahi.\n- Ek total 2·10^13 tak pahunch sakta hai, isliye use 64-bit integer chahiye.",
+      "statement_rules": {
+        "ties": "Agar dono totals barabar hon, to line 2 par naam ki jagah TIE print karo. Agar jeetne wali team ke do ya zyada players ke sabse zyada runs barabar hon, to jo input me pehle aata hai use print karo.",
+        "no_answer": "Totals barabar hon to koi team nahi jeetti, isliye line 2 par shabd TIE aata hai.",
+        "output_when_empty": "Jis team me koi player nahi, uska total 0 hai. Line 1 hamesha print hoti hai. Jab totals alag hon, to jeetne wali team ke 0 se zyada runs hain, isliye usme kam se kam 1 player hai aur ek top scorer bhi."
+      },
+      "hints": [
+        "Kaam ko do hisson me todo: pehle do totals, phir naam. Kaunsa ek function team A ka total bhi de sakta hai aur team B ka bhi?",
+        "teamTotal(players, t) har player par chalta hai aur p.runs tabhi jodta hai jab p.team == t ho. Total 2·10^13 tak ja sakta hai, isliye use long long (C++) ya long (Java) me rakho.",
+        "winnerLine me pehle totalA == totalB hone par TIE lautao. Warna win me jeetne wala letter rakho aur index best = -1 rakho; use i par tabhi le jao jab players[i].team == win ho aur (best == -1 ho ya players[i].runs > players[best].runs ho)."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har team ke players ko do nayi lists me copy karo, har list ko jodo, phir jeetne wali team ko runs ke hisaab se bade se chhote sort karke pehla lo. Sahi hai (stable sort tie par pehle wale ko rakhta hai), par jab ek pass kaafi hai tab bhi records copy karta hai aur sort karta hai." },
+        { "name": "optimal", "summary": "teamTotal un players ke p.runs ko jinka p.team == t hai, ek 64-bit total me jodta hai; ise ek baar A ke liye aur ek baar B ke liye bulate hain. winnerLine barabar totals par TIE lautata hai, warna ek aur pass jeetne wali team ke best player ka index rakhta hai, aur sirf strict > par badalta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Team A ke 45 + 45 + 20 = 110 runs hain aur team B ke 60 + 12 = 72, isliye A jeetti hai. Team A me Kabir aur Dev dono ke 45 hain; Kabir pehle aata hai. Rohit ke 60 runs sabse zyada hain, par wo haarne wali team me hai." },
+            { "explanation": "Har team me 3 players hain jinke 10^9 runs hain, isliye har total 3000000000 hai, jo int me nahi samaata. Totals barabar hain, isliye line 2 TIE hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "team-runs-dry-run",
+          "alt": "Pehla sample: teamTotal team A ke liye 45, 45 aur 20 jodta hai (110), phir team B ke liye 60 aur 12 (72). winnerLine sirf team A ko dekhta hai, best index 0 (Kabir) banta hai aur Dev ke tie par wahi rehta hai, aur 110 72 aur Kabir print hote hain.",
+          "data": {
+            "steps": {
+              "add": { "caption": "Team {t} ke ek player ne {r} runs banaye, isliye total ab {total} hai." },
+              "move": { "caption": "players[{i}] team {win} me hai aur uske {r} runs pehle walon se zyada hain, isliye best = {best}." },
+              "print": { "caption": "Totals {sa} aur {sb} hain, aur winnerLine ne {line} diya." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Player records ki list se ek team ka total, phir jeetne wali team ka top scorer: kaunse do pass, aur kaunse teen jaal?",
+        "back": "teamTotal: total = 0 (64-bit); p.team == t ho to p.runs jodo. winnerLine: barabar totals par TIE; warna best = -1, i par tab jao jab players[i].team == win ho aur runs strictly zyada hon. O(n). Jaal: int total (2^31 - 1 ke paar ulat jaata hai), TIE bhoolna, aur doosre pass me team check na karna."
+      }
+    }
+  }
+}

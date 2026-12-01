@@ -1,0 +1,227 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "generic-pair-ranking",
+  "version": 1,
+  "title": "Generic pair ranking",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["sorting", "strings"], "patterns": ["custom-comparator", "multi-key-sort"], "extra": ["generics", "templates", "autoboxing", "integer-cache", "comparator-overflow", "tie-break"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own colony-league story, statement, tests, solutions and editorial; sorting with a comparator is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Your own data types: classes, objects and generics", "position": 103 }],
+  "statement": "Rohan runs a weekend fantasy cricket league for the families of his housing colony in Jaipur. After each round he has a list of entries: a team name and its points. Bonus multipliers can make points very large, and penalties can make them negative. Two entries can even carry the same team name.\n\nThe notice board needs the ranking. **Print all entries sorted by points from highest to lowest; entries with equal points go in dictionary order of their names.**",
+  "input_format": "The first line has one integer `n`, the number of entries.\n\nEach of the next `n` lines has a name and an integer `score`, separated by a space.",
+  "output_format": "Print `n` lines, one entry per line as `name score`, in the ranking order.",
+  "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- each name has 1 to 10 lowercase letters `a`–`z`\n- `-2^31 ≤ score ≤ 2^31 − 1`, that is `-2147483648 ≤ score ≤ 2147483647`, written without a plus sign or leading zeros",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 40000 },
+    { "name": "name", "type": "string", "min": 1, "max": 10, "note": "length; lowercase letters a-z only" },
+    { "name": "score", "type": "int", "min": -2147483648, "max": 2147483647, "note": "fits in int; the difference of two scores does not" }
+  ],
+  "statement_rules": {
+    "no_answer": "Every input has a ranking.",
+    "multiple_answers": "The ranking is unique: entries that tie on both points and name print the same line.",
+    "output_when_empty": "There is always at least 1 entry, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-integer-tie.java" }, "expect": "WA", "why": "Checks ties with x.second == y.second on Integer fields; equal scores outside -128..127 are different objects, so ties like 300 are never broken by name and stay in input order." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-subtract.java" }, "expect": "WA", "why": "Comparator returns y.second - x.second in int; for 2147483647 and -2147483648 the gap wraps to 1 and the order flips (on big tests TimSort may also throw)." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-no-tiebreak.cpp" }, "expect": "WA", "why": "Sorts by score only, so entries with equal scores are not put in name order (ravi anu dev stays ravi anu dev)." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5\nravi 300\nanu 300\nkabir -20\nzoya 2147483647\ndev 300\n", "expected": "zoya 2147483647\nanu 300\ndev 300\nravi 300\nkabir -20\n", "explanation": "zoya has the most points. ravi, anu and dev tie at 300, so they go by name: anu, dev, ravi. kabir, with −20, is last." },
+        { "input": "4\nmeena -2147483648\nom 2147483647\nlata 5\njai 5\n", "expected": "om 2147483647\njai 5\nlata 5\nmeena -2147483648\n", "explanation": "om and meena hold the two ends of the int range; the gap between them is 2^32 − 1, too big for an int. jai and lata tie at 5, so jai goes first." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\na 0\n", "note": "one entry" },
+        { "input": "2\nb 1\na 1\n", "note": "two entries, a tie" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\na -2147483648\n", "note": "smallest score, shortest name" },
+        { "input": "1\nzzzzzzzzzz 2147483647\n", "note": "largest score, longest name" },
+        { "input": "2\nzzzzzzzzzz -2147483648\naaaaaaaaaa 2147483647\n", "note": "both ends, reversed" }
+      ],
+      "gen": "gen",
+      "args": [[101, 40000, "random"], [102, 40000, "ties"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\nzed 128\nyam 128\nxen 128\nwok 128\n", "note": "tie just above the Integer cache, names reversed" },
+        { "input": "4\nzed 127\nyam 127\nxen 127\nwok 127\n", "note": "tie inside the Integer cache, names reversed" },
+        { "input": "3\nb -129\na -129\nc -128\n", "note": "tie just below the cache" },
+        { "input": "3\na 5\na 5\na 4\n", "note": "the same entry twice" },
+        { "input": "2\nab 1\na 1\n", "note": "one name is the start of the other" },
+        { "input": "3\nx 2147483647\ny -2147483648\nz 0\n", "note": "both ends of int and 0" },
+        { "input": "4\nd 4\nc 3\nb 2\na 1\n", "note": "already ranked" },
+        { "input": "4\na 1\nb 2\nc 3\nd 4\n", "note": "ranked in reverse" },
+        { "input": "5\nq 0\np 0\no 0\nn 0\nm 0\n", "note": "all zero, names reversed" },
+        { "input": "3\nmm -1\nm -1\nmmm -1\n", "note": "prefix names on a negative tie" },
+        { "input": "3\nhigh 2000000000\nlow -2000000000\nmid 1\n", "note": "a gap of 4 * 10^9" },
+        { "input": "2\nzzzzzzzzzz 0\naaaaaaaaaa 0\n", "note": "longest names on a tie" },
+        { "input": "4\nbob 1000\namy 1000\nbob 999\namy 1001\n", "note": "same names with different scores" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 1, "random"], [2, 3, "random"], [3, 5, "ties"], [4, 6, "small"], [5, 8, "extreme"], [6, 10, "dupnames"], [7, 12, "ties"], [8, 15, "random"], [9, 20, "small"], [10, 25, "extreme"], [11, 30, "dupnames"], [12, 40, "ties"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 40000, "random"], [202, 40000, "small"], [203, 40000, "dupnames"], [204, 40000, "extreme"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        { "input": "6\nf -2147483648\ne 2147483647\nd -2147483647\nc 2147483646\nb 0\na -1\n", "note": "gaps past 2^31 break a subtracting comparator" }
+      ],
+      "gen": "gen",
+      "args": [[301, 40000, "ties"], [302, 40000, "extreme"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nabcdefghij -2147483648\n", "note": "the longest possible line" },
+        { "input": "3\naaaaaaaaaa -2147483648\naaaaaaaaaa -2147483648\naaaaaaaaaa -2147483648\n", "note": "identical entries" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Write one function: does entry x come before entry y? Look at the points first, and at the names only when the points are equal.",
+    "Every score fits in an int, but the difference of two scores can need 33 bits. Compare scores with < and >, never by subtracting. In Java, an Integer is an object: what does == compare?",
+    "Store the entries in a Pair<A, B> (a C++ template or a Java generic class) and sort with the comparator: if the scores differ, the higher one goes first; else the smaller name goes first. In Java use Integer.compare(y.second, x.second)."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "Selection sort: n times, scan the entries left and take the one that ranks first. About 8 · 10^8 compares for the largest n: too slow." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "Library sort with one comparator over Pair<name, score>: higher score first, then smaller name. Compare scores, never subtract them; in Java use Integer.compare, never == on Integer." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "ranking-dry-run",
+      "kind": "dry-run",
+      "alt": "Five entries are read as pairs: ravi 300, anu 300, kabir -20, zoya 2147483647, dev 300. One sort puts zoya first, then anu, dev and ravi at 300 in name order, then kabir.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["i", "name", "score", "out"],
+        "steps": {
+          "read": { "caption": "Entry {i + 1}: the pair ({name}, {score}) is stored.", "focus": { "layer": "vars", "at": "score" } },
+          "sorted": { "caption": "One sort with the rule: higher score first, equal scores by name.", "focus": { "layer": "vars", "at": "score" } },
+          "emit": { "caption": "Rank {len(out)}: {out[-1]}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "All {len(out)} entries printed in ranking order." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "name", "score"] },
+          { "id": "out", "layer": "array", "label": "lines printed so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sort (name, score) pairs: score high to low, ties by name. Scores fill the whole int range. Which comparator, and which 2 Java comparators look right but are wrong?",
+    "back": "if (x.score != y.score) return x.score > y.score; return x.name < y.name; (Java: Integer.compare(y.second, x.second), then name compareTo). Wrong: x.second == y.second on Integer (fails for ties outside -128..127) and y.second - x.second (the gap overflows int)."
+  },
+  "related": ["bigger-of-two-any", "same-number-check"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Generic pair ki ranking",
+      "statement": "Rohan Jaipur ki apni housing colony ke parivaron ke liye weekend fantasy cricket league chalata hai. Har round ke baad uske paas entries ki list hoti hai: ek team ka naam aur uske points. Bonus multipliers se points bahut bade ho sakte hain, aur penalties se negative. Do entries ka team naam same bhi ho sakta hai.\n\nNotice board ko ranking chahiye. **Saari entries points ke hisaab se sabse zyada se sabse kam tak sort karke print karo; barabar points wali entries apne naam ke dictionary order me jaati hain.**",
+      "input_format": "Pehli line me ek integer `n`, entries ki ginti.\n\nAgli `n` lines me har line me ek naam aur ek integer `score`, space se alag.",
+      "output_format": "`n` lines print karo, har line me ek entry `name score` ke roop me, ranking ke order me.",
+      "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- har naam me 1 se 10 lowercase letters `a`–`z`\n- `-2^31 ≤ score ≤ 2^31 − 1`, yani `-2147483648 ≤ score ≤ 2147483647`, bina plus sign ya leading zeros ke likha",
+      "statement_rules": {
+        "no_answer": "Har input ki ranking hai.",
+        "multiple_answers": "Ranking ek hi hai: jo entries points aur naam dono par barabar hain wo same line print karti hain.",
+        "output_when_empty": "Kam se kam 1 entry hamesha hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "Ek function likho: kya entry x, entry y se pehle aati hai? Pehle points dekho, aur naam sirf tab jab points barabar hon.",
+        "Har score int me aata hai, par do scores ke farak ko 33 bits chahiye ho sakti hain. Scores ko < aur > se compare karo, ghata kar kabhi nahi. Java me Integer ek object hai: == kya compare karta hai?",
+        "Entries ko Pair<A, B> (C++ template ya Java generic class) me rakho aur comparator se sort karo: scores alag hon to bada pehle; warna chhota naam pehle. Java me Integer.compare(y.second, x.second) lo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Selection sort: n baar bachi entries scan karo aur jo sabse pehle rank kare use lo. Sabse bade n par lagbhag 8 · 10^8 compares: bahut dheema." },
+        { "name": "optimal", "summary": "Pair<name, score> par ek comparator ke saath library sort: bada score pehle, phir chhota naam. Scores compare karo, kabhi ghatao mat; Java me Integer.compare lo, Integer par == kabhi nahi." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "zoya ke sabse zyada points hain. ravi, anu aur dev 300 par barabar hain, to naam se jaate hain: anu, dev, ravi. kabir, −20 ke saath, aakhri hai." },
+            { "explanation": "om aur meena int range ke do sire hain; unke beech ka farak 2^32 − 1 hai, jo int ke liye bahut bada hai. jai aur lata 5 par barabar hain, to jai pehle." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "ranking-dry-run",
+          "alt": "Paanch entries pairs ki tarah padhi jaati hain: ravi 300, anu 300, kabir -20, zoya 2147483647, dev 300. Ek sort zoya ko pehle rakhta hai, phir 300 wale anu, dev aur ravi naam ke order me, phir kabir.",
+          "data": {
+            "steps": {
+              "read": { "caption": "Entry {i + 1}: pair ({name}, {score}) rakha gaya." },
+              "sorted": { "caption": "Rule ke saath ek sort: bada score pehle, barabar score par naam se." },
+              "emit": { "caption": "Rank {len(out)}: {out[-1]}." }
+            },
+            "end": { "caption": "Saari {len(out)} entries ranking order me print huin." },
+            "view": [{ "id": "out", "label": "ab tak print hui lines" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "(name, score) pairs sort karo: score bade se chhote, tie par naam se. Scores poori int range bharte hain. Kaunsa comparator, aur kaunse 2 Java comparators sahi dikhte hain par galat hain?",
+        "back": "if (x.score != y.score) return x.score > y.score; return x.name < y.name; (Java: Integer.compare(y.second, x.second), phir naam compareTo). Galat: Integer par x.second == y.second (-128..127 ke bahar ki ties par fail) aur y.second - x.second (farak int ko overflow karta hai)."
+      }
+    }
+  }
+}

@@ -1,0 +1,225 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "event-schedule-sort",
+  "version": 1,
+  "title": "Festival control room schedule",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["sorting", "comparators"], "patterns": ["multi-key-sort", "custom-comparator"], "extra": ["lambda", "strict-weak-ordering", "integer-overflow", "long-long", "intervals"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own college festival control room story, statement, tests, solutions and editorial; sorting by several keys with a comparator is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 105 }],
+  "statement": "An inter-college festival in Pune runs a control room. Every task on the plan has a start time, an end time and a short name. Times are in milliseconds from the opening gong, so setup work done before the gong has negative times. Every task has a different name.\n\nThe big screen lists the tasks like this: the earlier start first; for the same start, the shorter task first (its length is end − start); for the same start and the same length, the name that comes first in dictionary order first. **Print the task names in the order of the screen.**",
+  "input_format": "The first line has one integer `n`, the number of tasks.\n\nEach of the next `n` lines has 2 integers `s` and `e` and a word `name`: the start time, the end time and the task's name.",
+  "output_format": "Print `n` lines: the task names from the top of the screen to the bottom.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^4`\n- `−2 · 10^9 ≤ s ≤ e ≤ 2 · 10^9`\n- every `name` has 1 to 8 lowercase English letters, and no 2 tasks have the same name",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 20000 },
+    { "name": "s", "type": "int", "min": -2000000000, "max": 2000000000 },
+    { "name": "e", "type": "int", "min": -2000000000, "max": 2000000000 },
+    { "name": "length", "type": "int64", "min": 0, "max": 4000000000 },
+    { "name": "name_length", "type": "int", "min": 1, "max": 8 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every set of tasks can be listed.",
+    "multiple_answers": "The names are all different, so the 3 rules decide every pair of tasks and the order is unique.",
+    "output_when_empty": "There is always at least 1 task, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-length-first.py" }, "expect": "WA", "why": "Sorts by (length, start, name), so a short task that starts late is listed before a long task that starts early." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-no-name.cpp" }, "expect": "WA", "why": "The comparator stops after start and length, so tasks that tie on both stay in input order instead of name order." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-subtract.java" }, "expect": "WA", "why": "The comparator returns start[a] - start[b] in int; with starts near -2*10^9 and 2*10^9 the difference overflows and gets the wrong sign." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5\n900 1500 quiz\n0 600 tabla\n900 1200 rangoli\n-300 0 setup\n900 1200 dance\n", "expected": "setup\ntabla\ndance\nrangoli\nquiz\n", "explanation": "setup starts at -300, before the gong, and tabla at 0. 3 tasks start at 900: dance and rangoli last 300 each and quiz lasts 600, so quiz is last of the 3. dance and rangoli tie on start and length, so the name puts dance first." },
+        { "input": "3\n100 900 drama\n50 1000 band\n100 200 mime\n", "expected": "band\nmime\ndrama\n", "explanation": "band is the longest task, 950, but it starts first, at 50, so it is on top: the start is checked first. mime and drama both start at 100, and mime is shorter, 100 against 800." },
+        { "input": "2\n2000000000 2000000000 close\n-2000000000 2000000000 guard\n", "expected": "guard\nclose\n", "explanation": "guard starts at -2000000000 and close at 2000000000, so guard is first. The gap between the 2 starts and guard's length are both 4000000000, which does not fit in a 32-bit int." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0 0 a\n", "note": "1 task of length 0" },
+        { "input": "2\n5 5 b\n5 5 a\n", "note": "2 tasks that tie on start and length" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n2000000000 2000000000 zzzzzzzz\n-2000000000 -2000000000 a\n", "note": "the largest and the smallest time, the longest and the shortest name" },
+        { "input": "1\n-2000000000 2000000000 whole\n", "note": "the longest possible task, length 4*10^9" }
+      ],
+      "gen": "gen",
+      "args": [[101, 20000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n10 50 a\n10 40 b\n10 30 c\n10 20 d\n", "note": "same start: length order is the reverse of name order" },
+        { "input": "3\n7 7 x\n7 7 w\n7 8 a\n", "note": "tasks of length 0 tie, a longer task with an earlier name" },
+        { "input": "3\n0 100 p\n50 100 q\n-50 100 r\n", "note": "same end, different starts" },
+        { "input": "3\n30 40 c\n10 20 b\n20 30 a\n", "note": "same length, different starts" },
+        { "input": "4\n-10 -5 k\n-10 -9 j\n-20 0 m\n-10 -5 h\n", "note": "only negative times" },
+        { "input": "3\n1 2 ab\n1 2 a\n1 2 abc\n", "note": "full ties, names that are prefixes of each other" },
+        { "input": "2\n0 1000000 long\n1 1 blip\n", "note": "a long task that starts early against a short one that starts late" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "small"], [3, 10, "ties"], [4, 12, "small"], [5, 15, "hard"], [6, 20, "small"], [7, 9, "wide"], [8, 30, "small"], [9, 25, "ties"], [10, 40, "random"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 20000, "random"], [202, 20000, "ties"], [203, 20000, "wide"], [204, 20000, "hard"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n-2000000000 -1999999999 a\n2000000000 2000000000 b\n0 0 c\n", "note": "start differences of 4*10^9 overflow an int subtraction" }
+      ],
+      "gen": "gen",
+      "args": [[301, 15000, "wide"], [302, 15000, "hard"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5 9 abcdefgh\n", "note": "1 task with the longest name" },
+        { "input": "3\n4 4 c\n4 4 b\n4 4 a\n", "note": "the output is the input turned around" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Order 2 tasks by hand: which value do you look at first, and when do you look at the next one? Is the length given, or do you have to work it out?",
+    "Write a comparator that checks start, then length, then name, and moves on only when the values are equal. How big can end - start get, and does it fit in an int?",
+    "In C++ pass sort a lambda that uses < at every level and keeps end - start in a long long. In Java use Integer.compare and Long.compare, never a subtraction."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "Pick the task that goes first among those left by comparing start, length and name, print it, remove it, and repeat. Correct, but about 2 · 10^8 comparisons for 2 · 10^4 tasks." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "Keep each task as 1 object and call the library sort with a 3-level comparator: start, then length computed in 64 bits, then name, comparing and never subtracting." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "schedule-dry-run",
+      "kind": "dry-run",
+      "alt": "5 tasks are read as the keys (900, 600, quiz), (0, 600, tabla), (900, 300, rangoli), (-300, 300, setup) and (900, 300, dance). After sorting, setup and tabla come first by start, then dance and rangoli (length 300, by name), then quiz (length 600).",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["start", "end", "name", "length", "rows", "out"],
+        "steps": {
+          "read": { "caption": "Task {name}: starts at {start}, ends at {end}, stored as the key ({start}, {end - start}, {name}).", "focus": { "layer": "rows", "at": "len(rows) - 1" } },
+          "sort": { "caption": "Sort the {len(rows)} keys: earlier start first, then shorter length, then name.", "focus": { "layer": "rows", "at": "0" } },
+          "emit": { "caption": "Line {len(out)} of the screen: {name}, start {start}, length {length}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {len(out)} names from the top of the screen to the bottom." },
+        "view": [
+          { "id": "rows", "layer": "array", "label": "keys (start, length, name)", "value": "rows" },
+          { "id": "vars", "layer": "vars", "names": ["start", "end", "name"] },
+          { "id": "out", "layer": "array", "label": "screen so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sort n tasks by start, then shorter length (end − start), then name, with times from −2 · 10^9 to 2 · 10^9: the comparator in C++ and Java, and the 3 traps?",
+    "back": "C++: sort with a lambda that returns a.start < b.start, then compares (long long)a.end - a.start, then a.name < b.name, using < at every level. Java: Integer.compare, then Long.compare on the long length, then name.compareTo. O(n log n). Traps: length before start, no name level, and a subtracting comparator that overflows."
+  },
+  "related": ["interval-end-order", "stable-roll-call"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Festival control room ka schedule",
+      "statement": "Pune me ek inter-college festival ka control room chalta hai. Plan ke har task ka ek start time, ek end time aur ek chhota naam hai. Times opening gong se milliseconds me hain, isliye gong se pehle hone wale setup kaam ke times negative hain. Har task ka naam alag hai.\n\nBada screen tasks ko aise dikhata hai: jiska start pehle wo pehle; start same ho to chhota task pehle (uski length end − start hai); start aur length dono same hon to jiska naam dictionary order me pehle aaye wo pehle. **Screen ke order me task names print karo.**",
+      "input_format": "Pehli line me ek integer `n`, tasks ki ginti.\n\nAgli `n` lines me har line me 2 integers `s` aur `e` aur ek word `name`: start time, end time aur task ka naam.",
+      "output_format": "`n` lines print karo: screen ke upar se neeche tak task names.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^4`\n- `−2 · 10^9 ≤ s ≤ e ≤ 2 · 10^9`\n- har `name` me 1 se 8 lowercase English letters hain, aur kisi 2 tasks ka naam same nahi",
+      "statement_rules": {
+        "no_answer": "Tasks ka har set list kiya ja sakta hai.",
+        "multiple_answers": "Saare naam alag hain, isliye 3 rules har jodi ka faisla karte hain aur order unique hai.",
+        "output_when_empty": "Kam se kam 1 task hamesha hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "2 tasks ko haath se order karo: pehle kaunsi value dekhte ho, aur agli kab dekhte ho? Kya length di gayi hai, ya use khud nikalna hai?",
+        "Ek comparator likho jo start, phir length, phir naam check kare, aur aage sirf tab badhe jab values barabar hon. end - start kitna bada ho sakta hai, aur kya wo int me aata hai?",
+        "C++ me sort ko ek lambda do jo har level par < use kare aur end - start ko long long me rakhe. Java me Integer.compare aur Long.compare use karo, kabhi subtraction nahi."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Start, length aur naam compare karke bache hue tasks me jo pehle jaaye wo chuno, print karo, hatao, aur dohraao. Sahi hai, par 2 · 10^4 tasks ke liye lagbhag 2 · 10^8 comparisons." },
+        { "name": "optimal", "summary": "Har task ko 1 object rakho aur library sort ko 3 level wala comparator do: start, phir 64 bits me nikali length, phir naam, compare karke, kabhi subtract karke nahi." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "setup -300 par shuru hota hai, gong se pehle, aur tabla 0 par. 3 tasks 900 par shuru hote hain: dance aur rangoli har ek 300 chalte hain aur quiz 600, to in 3 me quiz aakhri hai. dance aur rangoli start aur length par barabar hain, to naam dance ko pehle rakhta hai." },
+            { "explanation": "band sabse lamba task hai, 950, par wo sabse pehle shuru hota hai, 50 par, to wo upar hai: start pehle check hota hai. mime aur drama dono 100 par shuru hote hain, aur mime chhota hai, 100 banaam 800." },
+            { "explanation": "guard -2000000000 par shuru hota hai aur close 2000000000 par, to guard pehla hai. 2 starts ka gap aur guard ki length dono 4000000000 hain, jo 32-bit int me fit nahi hota." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "schedule-dry-run",
+          "alt": "5 tasks keys (900, 600, quiz), (0, 600, tabla), (900, 300, rangoli), (-300, 300, setup) aur (900, 300, dance) ke roop me padhe jaate hain. Sort ke baad setup aur tabla start ki wajah se pehle aate hain, phir dance aur rangoli (length 300, naam se), phir quiz (length 600).",
+          "data": {
+            "steps": {
+              "read": { "caption": "Task {name}: {start} par shuru, {end} par khatam, key ({start}, {end - start}, {name}) ke roop me rakha." },
+              "sort": { "caption": "{len(rows)} keys sort karo: pehle wala start pehle, phir chhoti length, phir naam." },
+              "emit": { "caption": "Screen ki line {len(out)}: {name}, start {start}, length {length}." }
+            },
+            "end": { "caption": "Screen ke upar se neeche tak {len(out)} naam print hue." },
+            "view": [{ "id": "rows", "label": "keys (start, length, name)" }, { "id": "out", "label": "ab tak screen" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n tasks ko start, phir chhoti length (end − start), phir naam se sort karo, times −2 · 10^9 se 2 · 10^9 tak: C++ aur Java me comparator, aur 3 jaal?",
+        "back": "C++: sort ke saath lambda jo a.start < b.start return kare, phir (long long)a.end - a.start compare kare, phir a.name < b.name, har level par <. Java: Integer.compare, phir long length par Long.compare, phir name.compareTo. O(n log n). Jaal: start se pehle length, naam level gayab, aur subtract karne wala comparator jo overflow kare."
+      }
+    }
+  }
+}

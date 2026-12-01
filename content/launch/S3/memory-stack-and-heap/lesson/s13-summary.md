@@ -1,0 +1,6 @@
+- **Stack:** parameters, locals and the return address, 1 frame per open call. Small (about 1 MB to 8 MB), fast, freed on return.
+- **Heap:** `vector` elements, anything made with `new`, every Java array and object. Up to the memory limit.
+- **Memory = count × bytes, 1 MB = 2^20 = 1048576 bytes:** `int` 4, `long long` / `long` 8. 10^6 `int` ≈ 3.8 MB, 10^6 `long long` ≈ 7.6 MB, 10^4 × 10^4 `int` ≈ 382 MB (too much for 256 MB). Dividing by 10^6 is a quick estimate, about 5% high. Keep a margin.
+- **Depth fills the stack, not the number of calls.** At about 100 bytes per frame, 8 MB holds about 8 · 10^4 frames; depth 10^6 needs about 95 MB.
+- **Big array:** global, `vector` or `new`, never a big local.
+- **Java:** `int[]` is 4 bytes per value, `Integer` about 20; the default thread stack is small (more in S5).

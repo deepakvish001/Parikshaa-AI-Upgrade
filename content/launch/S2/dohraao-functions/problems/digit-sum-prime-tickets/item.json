@@ -1,0 +1,208 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "digit-sum-prime-tickets",
+  "version": 1,
+  "title": "Digit sum prime tickets",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["functions", "number-theory"], "patterns": ["digit-extraction", "primality-test", "function-composition"], "extra": ["long-long", "one-is-not-prime"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own bus conductor story, statement, tests, solutions and editorial; digit sums and prime tests are basic ideas, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Functions: build your own tools", "position": 33 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of tickets.\n\nEach of the next `t` lines has one integer `n`: a ticket number.",
+  "output_format": "Print `t` lines. Line `k` is `LUCKY` if the digit sum of ticket `k` is prime, and `PLAIN` otherwise.",
+  "constraints": "- `1 ≤ t ≤ 3·10^4`\n- `1 ≤ n ≤ 10^18`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 30000 },
+    { "name": "n", "type": "int64", "min": 1, "max": 1000000000000000000 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one ticket, and every ticket gets exactly one word. A digit sum of 1 is not prime, so it prints PLAIN."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-one-is-prime.py" }, "expect": "WA", "why": "isPrime has no 'x < 2' check, so 1 counts as prime and tickets like 10 or 10^18 (digit sum 1) print LUCKY." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-digit-sum.cpp" }, "expect": "WA", "why": "digitSum takes an int, so a ticket above 2147483647 is cut to 32 bits and the digit sum of a different number is tested." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-square-is-prime.java" }, "expect": "WA", "why": "The prime loop uses d * d < x, so it never tries the divisor of a square and calls digit sums 4, 9, 25, 49 and 121 prime." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "minlen", "maxlen", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "4\n2003\n10\n121\n98\n", "expected": "LUCKY\nPLAIN\nPLAIN\nLUCKY\n", "explanation": "2003 has digit sum 2 + 0 + 0 + 3 = 5, which is prime. 10 has digit sum 1, and 1 is not prime. 121 has digit sum 4 = 2 × 2, not prime. 98 has digit sum 17, which is prime." },
+        { "input": "4\n1000000000000000000\n499999999999999999\n2\n999999999999999999\n", "expected": "PLAIN\nLUCKY\nLUCKY\nPLAIN\n", "explanation": "10^18 is the biggest ticket and its digit sum is 1. 499999999999999999 has digit sum 4 + 17 × 9 = 157, which is prime. 2 is the smallest prime. Eighteen nines give 162 = 2 × 81, not prime." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n", "note": "smallest ticket, digit sum 1" },
+        { "input": "1\n2\n", "note": "smallest ticket with a prime digit sum" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1000000000000000000\n999999999999999999\n999999999999999998\n", "note": "the largest tickets: digit sums 1, 162 and 161" }
+      ],
+      "gen": "gen",
+      "args": [[101, 30000, 18, 18], [102, 30000, 1, 18, "lucky"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n1\n10\n100\n1000000000\n1000000000000000000\n", "note": "digit sum 1 every time: all PLAIN" },
+        { "input": "5\n4\n9\n997\n499999\n49999999999999\n", "note": "digit sums 4, 9, 25, 49 and 121: squares of primes, all PLAIN" },
+        { "input": "6\n2147483648\n2147483647\n4294967297\n4294967296\n9223372036\n3000000000\n", "note": "tickets just above and around 2^31 and 2^32" },
+        { "input": "9\n1\n2\n3\n4\n5\n6\n7\n8\n9\n", "note": "every single-digit ticket" },
+        { "input": "4\n11\n101\n111\n100000000000000002\n", "note": "digit sums 2, 2, 3 and 3: the smallest primes, with many zeros" },
+        { "input": "3\n2003\n20030\n200300000000000000\n", "note": "the same digits with zeros added: the answer does not change" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 1, 3], [2, 8, 1, 6, "lucky"], [3, 6, 1, 4, "squares"], [4, 10, 1, 18], [5, 7, 1, 19, "pow10"], [6, 9, 10, 18, "mixed"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 30000, 1, 18], [202, 30000, 10, 18, "mixed"], [203, 30000, 1, 18, "lucky"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 30000, 1, 18, "squares"], [302, 30000, 1, 19, "pow10"], [303, 30000, 11, 18, "lucky"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n2\n3\n5\n7\n11\n", "note": "every answer is LUCKY" },
+        { "input": "3\n999999999999999999\n1000000000000000000\n799999999999999999\n", "note": "every answer is PLAIN, on the biggest tickets" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "There are two separate jobs here: add the digits, then decide if a number is prime. Write one function for each job.",
+    "digitSum: take the last digit with n % 10, drop it with n / 10, and repeat while n > 0. isPrime: try every d with d * d <= x.",
+    "Answer with isPrime(digitSum(n)). Two traps: 1 is not prime (check x < 2 first), and n needs 64 bits, also as the parameter of digitSum."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(t · s)", "space": "O(1) extra", "summary": "Read each ticket as text and add its characters as digits to get s. Then test every d from 2 to s - 1 as a divisor. Correct, and s is at most 162, but it does not build the two reusable tools." },
+    { "name": "optimal", "time": "O(t · digits)", "space": "O(1) extra", "summary": "digitSum(n) adds n % 10 and divides by 10 until n is 0. isPrime(x) returns false below 2 and tries d while d * d <= x. Print LUCKY when isPrime(digitSum(n)) is true." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "prime-tickets-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, ticket by ticket: digitSum gives 5, 1, 4 and 17, isPrime says yes, no, no and yes, and LUCKY, PLAIN, PLAIN, LUCKY are printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["n", "s", "lucky", "verdict", "out"],
+        "steps": {
+          "sum": { "caption": "digitSum({n}) returned {s}.", "focus": { "layer": "vars", "at": "'s'" } },
+          "check": { "caption": "isPrime({s}) returned {lucky}.", "focus": { "layer": "vars", "at": "'lucky'" } },
+          "print": { "caption": "The digit sum {s} gives {verdict}, and {verdict} is printed.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["n", "s", "lucky", "verdict"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Is the digit sum of n (up to 10^18) prime? Which two functions, and which three traps?",
+    "back": "digitSum(n): add n % 10, then n /= 10, while n > 0. isPrime(x): false if x < 2, else try d while d * d <= x. Answer isPrime(digitSum(n)), O(digits) per number. Traps: 1 is not prime, d * d < x misses squares, n and the digitSum parameter need 64 bits."
+  },
+  "related": ["strong-number-helpers", "digital-root-repeat", "twin-prime-check", "ticket-digit-sum"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Digit sum prime wale tickets",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: tickets ki ginti.\n\nAgli `t` lines me har line par ek integer `n`: ek ticket number.",
+      "output_format": "`t` lines print karo. Line `k` me `LUCKY` agar ticket `k` ka digit sum prime hai, warna `PLAIN`.",
+      "constraints": "- `1 ≤ t ≤ 3·10^4`\n- `1 ≤ n ≤ 10^18`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek ticket hamesha hota hai, aur har ticket ko theek ek shabd milta hai. Digit sum 1 prime nahi hai, isliye wo PLAIN print karta hai."
+      },
+      "hints": [
+        "Yahan do alag kaam hain: digits jodna, phir tay karna ki number prime hai ya nahi. Har kaam ke liye ek function likho.",
+        "digitSum: n % 10 se aakhri digit lo, n / 10 se use hatao, aur jab tak n > 0 hai dohrao. isPrime: har wo d try karo jisme d * d <= x ho.",
+        "Jawab isPrime(digitSum(n)) se do. Do jaal: 1 prime nahi hai (pehle x < 2 check karo), aur n ko 64 bits chahiye, digitSum ke parameter me bhi."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har ticket ko text ki tarah padho aur uske characters ko digits ki tarah jodkar s nikaalo. Phir 2 se s - 1 tak har d ko divisor ki tarah test karo. Sahi hai, aur s zyada se zyada 162 hai, par isse do dobara use hone wale tools nahi bante." },
+        { "name": "optimal", "summary": "digitSum(n) n % 10 jodta hai aur n ko 10 se bhaag deta hai jab tak n 0 na ho. isPrime(x) 2 se neeche false lautata hai aur d tab tak try karta hai jab tak d * d <= x. Jab isPrime(digitSum(n)) true ho, LUCKY print karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "2003 ka digit sum 2 + 0 + 0 + 3 = 5 hai, jo prime hai. 10 ka digit sum 1 hai, aur 1 prime nahi hai. 121 ka digit sum 4 = 2 × 2 hai, prime nahi. 98 ka digit sum 17 hai, jo prime hai." },
+            { "explanation": "10^18 sabse bada ticket hai aur uska digit sum 1 hai. 499999999999999999 ka digit sum 4 + 17 × 9 = 157 hai, jo prime hai. 2 sabse chhota prime hai. Atharah nau se 162 = 2 × 81 banta hai, prime nahi." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "prime-tickets-dry-run",
+          "alt": "Pehla sample, ticket-dar-ticket: digitSum 5, 1, 4 aur 17 deta hai, isPrime haan, nahi, nahi aur haan kehta hai, aur LUCKY, PLAIN, PLAIN, LUCKY print hote hain.",
+          "data": {
+            "steps": {
+              "sum": { "caption": "digitSum({n}) ne {s} lautaya." },
+              "check": { "caption": "isPrime({s}) ne {lucky} lautaya." },
+              "print": { "caption": "Digit sum {s} se {verdict} milta hai, aur {verdict} print hota hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kya n (10^18 tak) ka digit sum prime hai? Kaunse do functions, aur kaunse teen jaal?",
+        "back": "digitSum(n): jab tak n > 0, n % 10 jodo, phir n /= 10. isPrime(x): x < 2 ho to false, warna d try karo jab tak d * d <= x. Jawab isPrime(digitSum(n)), har number O(digits). Jaal: 1 prime nahi hai, d * d < x squares chhod deta hai, n aur digitSum ke parameter ko 64 bits chahiye."
+      }
+    }
+  }
+}

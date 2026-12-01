@@ -1,0 +1,1172 @@
+{
+  "schema": "parikshaa.content/lesson@1",
+  "slug": "prefix-sums",
+  "version": 1,
+  "title": "Prefix sums: a range sum in O(1)",
+  "tier": "public",
+  "text_language": "en",
+  "course": "dsa",
+  "difficulty": "medium",
+  "tags": {
+    "topics": [
+      "arrays",
+      "prefix-sum"
+    ],
+    "patterns": [
+      "prefix-sum",
+      "range-query",
+      "running-total",
+      "equilibrium"
+    ],
+    "extra": [
+      "prefix-xor",
+      "prefix-count",
+      "off-by-one",
+      "overflow",
+      "long-long",
+      "c++",
+      "java"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own lesson text, tables, stories (tea stall, monsoon rain, canteen card, auto-rickshaw rides), programs, dry run, quiz and hands-on task on prefix sums, the range formula and its off-by-one, the prefix family, balance and equilibrium, and 64-bit overflow; every output was checked by compiling and running with g++ -std=c++17 and OpenJDK.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Array techniques",
+      "position": 0
+    }
+  ],
+  "est_minutes": 25,
+  "prerequisites": [
+    "constraints-to-algorithm",
+    "array-traversal-patterns"
+  ],
+  "outcomes": [
+    "can build a prefix sum array and answer any range sum in O(1)",
+    "can handle the off-by-one between 1-based and 0-based prefixes",
+    "can use prefix sums for counts, averages, balance and equilibrium questions",
+    "knows the idea of prefix XOR, min and max, and why a prefix max cannot answer any range",
+    "keeps the prefix in 64 bits so that the sums do not overflow"
+  ],
+  "sections": [
+    {
+      "kind": "why",
+      "heading": "Why it matters: where it is used",
+      "body": {
+        "$file": "s01-why.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "A loop per query: why it is slow",
+      "body": {
+        "$file": "s02-slow.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "The prefix array: pre[i] = pre[i-1] + a[i]",
+      "body": {
+        "$file": "s03-prefix.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "The range sum formula and off-by-one",
+      "body": {
+        "$file": "s04-formula.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // cups of tea sold on days 1..8; a[0] is not used\n    vector<long long> a = {0, 12, 9, 15, 7, 20, 11, 8, 14};\n    int n = 8;\n    vector<long long> pre(n + 1, 0);              // pre[0] = 0: the sum of no days\n    for (int i = 1; i <= n; i++) pre[i] = pre[i - 1] + a[i];\n\n    cout << \"pre:\";\n    for (int i = 0; i <= n; i++) cout << \" \" << pre[i];\n    cout << \"\\n\";\n\n    vector<pair<int, int>> asks = {{3, 5}, {1, 8}, {6, 6}};\n    for (auto [l, r] : asks) {\n        long long right = pre[r] - pre[l - 1];   // keeps day l\n        long long wrong = pre[r] - pre[l];       // drops day l: the off-by-one\n        cout << \"days \" << l << \"..\" << r << \": right \" << right << \", wrong \" << wrong << \"\\n\";\n    }\n\n    // the same data 0-based: b[0..7], days 3..5 are indexes 2..4\n    vector<long long> b = {12, 9, 15, 7, 20, 11, 8, 14};\n    vector<long long> p(b.size() + 1, 0);         // p[i] = sum of the first i values\n    for (int i = 0; i < (int)b.size(); i++) p[i + 1] = p[i] + b[i];\n    int L = 2, R = 4;\n    cout << \"0-based index \" << L << \"..\" << R << \": \" << p[R + 1] - p[L] << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "pre: 0 12 21 36 43 63 74 82 96\ndays 3..5: right 42, wrong 27\ndays 1..8: right 96, wrong 84\ndays 6..6: right 11, wrong 0\n0-based index 2..4: 42\n",
+          "caption": "Worked example 1: the right and the wrong range formula, 1-based and 0-based (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        // cups of tea sold on days 1..8; a[0] is not used\n        long[] a = {0, 12, 9, 15, 7, 20, 11, 8, 14};\n        int n = 8;\n        long[] pre = new long[n + 1];                 // pre[0] = 0: the sum of no days\n        for (int i = 1; i <= n; i++) pre[i] = pre[i - 1] + a[i];\n\n        StringBuilder sb = new StringBuilder(\"pre:\");\n        for (int i = 0; i <= n; i++) sb.append(\" \").append(pre[i]);\n        System.out.println(sb);\n\n        int[][] asks = {{3, 5}, {1, 8}, {6, 6}};\n        for (int[] q : asks) {\n            int l = q[0], r = q[1];\n            long right = pre[r] - pre[l - 1];         // keeps day l\n            long wrong = pre[r] - pre[l];             // drops day l: the off-by-one\n            System.out.println(\"days \" + l + \"..\" + r + \": right \" + right + \", wrong \" + wrong);\n        }\n\n        // the same data 0-based: b[0..7], days 3..5 are indexes 2..4\n        long[] b = {12, 9, 15, 7, 20, 11, 8, 14};\n        long[] p = new long[b.length + 1];            // p[i] = sum of the first i values\n        for (int i = 0; i < b.length; i++) p[i + 1] = p[i] + b[i];\n        int L = 2, R = 4;\n        System.out.println(\"0-based index \" + L + \"..\" + R + \": \" + (p[R + 1] - p[L]));\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "pre: 0 12 21 36 43 63 74 82 96\ndays 3..5: right 42, wrong 27\ndays 1..8: right 96, wrong 84\ndays 6..6: right 11, wrong 0\n0-based index 2..4: 42\n",
+          "caption": "Worked example 1: the right and the wrong range formula, 1-based and 0-based (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "The prefix family: count, XOR, max",
+      "body": {
+        "$file": "s05-family.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // rain in mm on days 1..10 (index 0 not used)\n    vector<int> rain = {0, 0, 12, 0, 5, 0, 0, 30, 2, 0, 8};\n    int n = 10;\n\n    // 1. prefix count: rainy[i] = rainy days among days 1..i\n    vector<int> rainy(n + 1, 0);\n    for (int i = 1; i <= n; i++) rainy[i] = rainy[i - 1] + (rain[i] > 0 ? 1 : 0);\n    cout << \"rainy days 2..7: \" << rainy[7] - rainy[1] << \"\\n\";\n    cout << \"rainy days 1..10: \" << rainy[10] - rainy[0] << \"\\n\";\n\n    // 2. prefix XOR: px[i] = x[1] ^ ... ^ x[i]; XOR undoes itself\n    vector<int> x = {0, 5, 3, 6, 2, 7};\n    vector<int> px(6, 0);\n    for (int i = 1; i <= 5; i++) px[i] = px[i - 1] ^ x[i];\n    cout << \"xor 2..4: \" << (px[4] ^ px[1]) << \"\\n\";\n    cout << \"xor 1..5: \" << (px[5] ^ px[0]) << \"\\n\";\n\n    // 3. prefix max: best[i] = most rain in days 1..i (no subtraction trick here)\n    vector<int> best(n + 1, 0);\n    for (int i = 1; i <= n; i++) best[i] = max(best[i - 1], rain[i]);\n    cout << \"most rain up to day r:\";\n    for (int i = 1; i <= n; i++) cout << \" \" << best[i];\n    cout << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "rainy days 2..7: 3\nrainy days 1..10: 5\nxor 2..4: 7\nxor 1..5: 5\nmost rain up to day r: 0 12 12 12 12 12 30 30 30 30\n",
+          "caption": "Worked example 2: prefix count, prefix XOR and prefix max on the monsoon rain (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        // rain in mm on days 1..10 (index 0 not used)\n        int[] rain = {0, 0, 12, 0, 5, 0, 0, 30, 2, 0, 8};\n        int n = 10;\n\n        // 1. prefix count: rainy[i] = rainy days among days 1..i\n        int[] rainy = new int[n + 1];\n        for (int i = 1; i <= n; i++) rainy[i] = rainy[i - 1] + (rain[i] > 0 ? 1 : 0);\n        System.out.println(\"rainy days 2..7: \" + (rainy[7] - rainy[1]));\n        System.out.println(\"rainy days 1..10: \" + (rainy[10] - rainy[0]));\n\n        // 2. prefix XOR: px[i] = x[1] ^ ... ^ x[i]; XOR undoes itself\n        int[] x = {0, 5, 3, 6, 2, 7};\n        int[] px = new int[6];\n        for (int i = 1; i <= 5; i++) px[i] = px[i - 1] ^ x[i];\n        System.out.println(\"xor 2..4: \" + (px[4] ^ px[1]));\n        System.out.println(\"xor 1..5: \" + (px[5] ^ px[0]));\n\n        // 3. prefix max: best[i] = most rain in days 1..i (no subtraction trick here)\n        int[] best = new int[n + 1];\n        for (int i = 1; i <= n; i++) best[i] = Math.max(best[i - 1], rain[i]);\n        StringBuilder sb = new StringBuilder(\"most rain up to day r:\");\n        for (int i = 1; i <= n; i++) sb.append(\" \").append(best[i]);\n        System.out.println(sb);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "rainy days 2..7: 3\nrainy days 1..10: 5\nxor 2..4: 7\nxor 1..5: 5\nmost rain up to day r: 0 12 12 12 12 12 30 30 30 30\n",
+          "caption": "Worked example 2: prefix count, prefix XOR and prefix max on the monsoon rain (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Balance and equilibrium problems",
+      "body": {
+        "$file": "s06-balance.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 1. equilibrium: a box where the weight on the left equals the weight on the right\n    vector<long long> w = {2, 7, 1, 6, 3, 5, 2};\n    long long total = 0;\n    for (long long x : w) total += x;\n    long long left = 0;                           // sum of w[0..i-1]\n    for (int i = 0; i < (int)w.size(); i++) {\n        long long right = total - left - w[i];    // sum of w[i+1..n-1]\n        if (left == right) {\n            cout << \"equilibrium: box \" << i + 1 << \" (left \" << left << \", right \" << right << \")\\n\";\n            break;\n        }\n        left += w[i];\n    }\n\n    // 2. balance: money in (+) and out (-) of a canteen card, day by day\n    vector<long long> t = {50, -20, -40, 30, -25, 10};\n    long long bal = 0, lowest = 0;\n    int firstNeg = -1;\n    cout << \"balances:\";\n    for (int d = 0; d < (int)t.size(); d++) {\n        bal += t[d];                              // the running prefix sum\n        cout << \" \" << bal;\n        if (bal < 0 && firstNeg == -1) firstNeg = d + 1;\n        lowest = min(lowest, bal);\n    }\n    cout << \"\\n\";\n    cout << \"first below zero: day \" << firstNeg << \"\\n\";\n    cout << \"start with at least: \" << -lowest << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "equilibrium: box 4 (left 10, right 10)\nbalances: 50 30 -10 20 -5 5\nfirst below zero: day 3\nstart with at least: 10\n",
+          "caption": "Worked example 3: the equilibrium box and the canteen card balance (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        // 1. equilibrium: a box where the weight on the left equals the weight on the right\n        long[] w = {2, 7, 1, 6, 3, 5, 2};\n        long total = 0;\n        for (long x : w) total += x;\n        long left = 0;                                // sum of w[0..i-1]\n        for (int i = 0; i < w.length; i++) {\n            long right = total - left - w[i];         // sum of w[i+1..n-1]\n            if (left == right) {\n                System.out.println(\"equilibrium: box \" + (i + 1) + \" (left \" + left + \", right \" + right + \")\");\n                break;\n            }\n            left += w[i];\n        }\n\n        // 2. balance: money in (+) and out (-) of a canteen card, day by day\n        long[] t = {50, -20, -40, 30, -25, 10};\n        long bal = 0, lowest = 0;\n        int firstNeg = -1;\n        StringBuilder sb = new StringBuilder(\"balances:\");\n        for (int d = 0; d < t.length; d++) {\n            bal += t[d];                              // the running prefix sum\n            sb.append(\" \").append(bal);\n            if (bal < 0 && firstNeg == -1) firstNeg = d + 1;\n            lowest = Math.min(lowest, bal);\n        }\n        System.out.println(sb);\n        System.out.println(\"first below zero: day \" + firstNeg);\n        System.out.println(\"start with at least: \" + (-lowest));\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "equilibrium: box 4 (left 10, right 10)\nbalances: 50 30 -10 20 -5 5\nfirst below zero: day 3\nstart with at least: 10\n",
+          "caption": "Worked example 3: the equilibrium box and the canteen card balance (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "heading": "Worked examples (C++ and Java)",
+      "body": {
+        "$file": "s07-worked.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\n// A plain int overflow is undefined behaviour in C++. To show what a 32-bit\n// register holds, we add through unsigned, which wraps the same way everywhere.\nint wrapAdd(int x, int y) { return (int)((unsigned)x + (unsigned)y); }\nint wrapSub(int x, int y) { return (int)((unsigned)x - (unsigned)y); }\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, q;\n    cin >> n >> q;\n    vector<long long> a(n + 1);\n    for (int i = 1; i <= n; i++) cin >> a[i];\n\n    vector<int> bad(n + 1, 0);                    // the bug: a 32-bit prefix\n    vector<long long> pre(n + 1, 0);              // the fix: a 64-bit prefix\n    for (int i = 1; i <= n; i++) {\n        bad[i] = wrapAdd(bad[i - 1], (int)a[i]);\n        pre[i] = pre[i - 1] + a[i];\n    }\n\n    string s32 = \"32-bit:\", s64 = \"64-bit:\";\n    while (q--) {\n        int l, r;\n        cin >> l >> r;\n        s32 += \" \" + to_string(wrapSub(bad[r], bad[l - 1]));\n        s64 += \" \" + to_string(pre[r] - pre[l - 1]);\n    }\n    cout << s32 << \"\\n\" << s64 << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "stdin": "5 3\n1000000000 999999999 1000000000 7 1000000000\n1 3\n2 5\n4 4\n",
+          "expected_output": "32-bit: -1294967297 -1294967290 7\n64-bit: 2999999999 3000000006 7\n",
+          "caption": "Worked example 4: a 32-bit prefix overflows, a 64-bit prefix is right (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        StringTokenizer st = new StringTokenizer(br.readLine());\n        int n = Integer.parseInt(st.nextToken()), q = Integer.parseInt(st.nextToken());\n        long[] a = new long[n + 1];\n        st = new StringTokenizer(br.readLine());\n        for (int i = 1; i <= n; i++) a[i] = Long.parseLong(st.nextToken());\n\n        int[] bad = new int[n + 1];                   // the bug: a 32-bit prefix (Java int wraps)\n        long[] pre = new long[n + 1];                 // the fix: a 64-bit prefix\n        for (int i = 1; i <= n; i++) {\n            bad[i] = bad[i - 1] + (int) a[i];\n            pre[i] = pre[i - 1] + a[i];\n        }\n\n        StringBuilder s32 = new StringBuilder(\"32-bit:\"), s64 = new StringBuilder(\"64-bit:\");\n        for (int k = 0; k < q; k++) {\n            st = new StringTokenizer(br.readLine());\n            int l = Integer.parseInt(st.nextToken()), r = Integer.parseInt(st.nextToken());\n            s32.append(\" \").append(bad[r] - bad[l - 1]);\n            s64.append(\" \").append(pre[r] - pre[l - 1]);\n        }\n        System.out.println(s32);\n        System.out.println(s64);\n    }\n}\n",
+          "runnable": true,
+          "stdin": "5 3\n1000000000 999999999 1000000000 7 1000000000\n1 3\n2 5\n4 4\n",
+          "expected_output": "32-bit: -1294967297 -1294967290 7\n64-bit: 2999999999 3000000006 7\n",
+          "caption": "Worked example 4: a 32-bit prefix overflows, a 64-bit prefix is right (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "heading": "Dry run: filling the prefix, frame by frame",
+      "body": {
+        "$file": "s08-dryrun.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // auto-rickshaw rides in hours 1..5; a[0] is not used\n    vector<long long> a = {0, 4, 2, 7, 1, 5};\n    int n = 5;\n    vector<long long> pre(n + 1, 0);\n    for (int i = 1; i <= n; i++) {\n        pre[i] = pre[i - 1] + a[i];\n        cout << \"pre[\" << i << \"] = \" << pre[i] << \"\\n\";\n    }\n    cout << \"sum(2, 4) = pre[4] - pre[1] = \" << pre[4] - pre[1] << \"\\n\";\n    cout << \"sum(1, 5) = pre[5] - pre[0] = \" << pre[5] - pre[0] << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "pre[1] = 4\npre[2] = 6\npre[3] = 13\npre[4] = 14\npre[5] = 19\nsum(2, 4) = pre[4] - pre[1] = 10\nsum(1, 5) = pre[5] - pre[0] = 19\n",
+          "caption": "The dry-run program: fill pre for 5 hours, then answer 2 queries (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        // auto-rickshaw rides in hours 1..5; a[0] is not used\n        long[] a = {0, 4, 2, 7, 1, 5};\n        int n = 5;\n        long[] pre = new long[n + 1];\n        for (int i = 1; i <= n; i++) {\n            pre[i] = pre[i - 1] + a[i];\n            System.out.println(\"pre[\" + i + \"] = \" + pre[i]);\n        }\n        System.out.println(\"sum(2, 4) = pre[4] - pre[1] = \" + (pre[4] - pre[1]));\n        System.out.println(\"sum(1, 5) = pre[5] - pre[0] = \" + (pre[5] - pre[0]));\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "pre[1] = 4\npre[2] = 6\npre[3] = 13\npre[4] = 14\npre[5] = 19\nsum(2, 4) = pre[4] - pre[1] = 10\nsum(1, 5) = pre[5] - pre[0] = 19\n",
+          "caption": "The dry-run program: fill pre for 5 hours, then answer 2 queries (Java)"
+        }
+      ],
+      "visual": {
+        "id": "prefix-fill-dry-run",
+        "kind": "dry-run",
+        "alt": "A prefix array for the rides 4, 2, 7, 1, 5 fills from left to right: pre is 0, 4, 6, 13, 14, 19, each cell the one before it plus a[i]. Then query (2, 4) reads pre[4] - pre[1] = 10 and query (1, 5) reads pre[5] - pre[0] = 19, without touching a.",
+        "data": {
+          "schema": "parikshaa.visual/frames@1",
+          "layers": [
+            {
+              "id": "vars",
+              "layer": "vars",
+              "label": "variables"
+            },
+            {
+              "id": "a",
+              "layer": "array",
+              "label": "a (rides per hour, index 0 not used)"
+            },
+            {
+              "id": "pre",
+              "layer": "array",
+              "label": "pre (- is not filled yet)"
+            },
+            {
+              "id": "out",
+              "layer": "output",
+              "label": "printed"
+            }
+          ],
+          "frames": [
+            {
+              "step": "start",
+              "caption": "pre[0] = 0 is the sum of no rides. The other cells are still empty.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "i",
+                      "v": "-"
+                    },
+                    {
+                      "name": "a[i]",
+                      "v": "-"
+                    },
+                    {
+                      "name": "pre[i]",
+                      "v": 0
+                    }
+                  ]
+                },
+                "a": {
+                  "cells": [
+                    "-",
+                    4,
+                    2,
+                    7,
+                    1,
+                    5
+                  ]
+                },
+                "pre": {
+                  "cells": [
+                    0,
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-"
+                  ],
+                  "active": 0
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "i = 1",
+              "caption": "i = 1: pre[1] = pre[0] + a[1] = 0 + 4 = 4.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "i",
+                      "v": 1
+                    },
+                    {
+                      "name": "a[i]",
+                      "v": 4
+                    },
+                    {
+                      "name": "pre[i]",
+                      "v": 4
+                    }
+                  ]
+                },
+                "a": {
+                  "cells": [
+                    "-",
+                    4,
+                    2,
+                    7,
+                    1,
+                    5
+                  ],
+                  "active": 1
+                },
+                "pre": {
+                  "cells": [
+                    0,
+                    4,
+                    "-",
+                    "-",
+                    "-",
+                    "-"
+                  ],
+                  "active": 1
+                },
+                "out": {
+                  "lines": [
+                    "pre[1] = 4"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "i = 2",
+              "caption": "i = 2: pre[2] = pre[1] + a[2] = 4 + 2 = 6. Only the cell to the left is read.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "i",
+                      "v": 2
+                    },
+                    {
+                      "name": "a[i]",
+                      "v": 2
+                    },
+                    {
+                      "name": "pre[i]",
+                      "v": 6
+                    }
+                  ]
+                },
+                "a": {
+                  "cells": [
+                    "-",
+                    4,
+                    2,
+                    7,
+                    1,
+                    5
+                  ],
+                  "active": 2
+                },
+                "pre": {
+                  "cells": [
+                    0,
+                    4,
+                    6,
+                    "-",
+                    "-",
+                    "-"
+                  ],
+                  "active": 2
+                },
+                "out": {
+                  "lines": [
+                    "pre[1] = 4",
+                    "pre[2] = 6"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "i = 3",
+              "caption": "i = 3: pre[3] = 6 + 7 = 13.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "i",
+                      "v": 3
+                    },
+                    {
+                      "name": "a[i]",
+                      "v": 7
+                    },
+                    {
+                      "name": "pre[i]",
+                      "v": 13
+                    }
+                  ]
+                },
+                "a": {
+                  "cells": [
+                    "-",
+                    4,
+                    2,
+                    7,
+                    1,
+                    5
+                  ],
+                  "active": 3
+                },
+                "pre": {
+                  "cells": [
+                    0,
+                    4,
+                    6,
+                    13,
+                    "-",
+                    "-"
+                  ],
+                  "active": 3
+                },
+                "out": {
+                  "lines": [
+                    "pre[1] = 4",
+                    "pre[2] = 6",
+                    "pre[3] = 13"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "i = 4",
+              "caption": "i = 4: pre[4] = 13 + 1 = 14.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "i",
+                      "v": 4
+                    },
+                    {
+                      "name": "a[i]",
+                      "v": 1
+                    },
+                    {
+                      "name": "pre[i]",
+                      "v": 14
+                    }
+                  ]
+                },
+                "a": {
+                  "cells": [
+                    "-",
+                    4,
+                    2,
+                    7,
+                    1,
+                    5
+                  ],
+                  "active": 4
+                },
+                "pre": {
+                  "cells": [
+                    0,
+                    4,
+                    6,
+                    13,
+                    14,
+                    "-"
+                  ],
+                  "active": 4
+                },
+                "out": {
+                  "lines": [
+                    "pre[1] = 4",
+                    "pre[2] = 6",
+                    "pre[3] = 13",
+                    "pre[4] = 14"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "i = 5",
+              "caption": "i = 5: pre[5] = 14 + 5 = 19, the total of all 5 hours. The build is done: 5 additions.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "i",
+                      "v": 5
+                    },
+                    {
+                      "name": "a[i]",
+                      "v": 5
+                    },
+                    {
+                      "name": "pre[i]",
+                      "v": 19
+                    }
+                  ]
+                },
+                "a": {
+                  "cells": [
+                    "-",
+                    4,
+                    2,
+                    7,
+                    1,
+                    5
+                  ],
+                  "active": 5
+                },
+                "pre": {
+                  "cells": [
+                    0,
+                    4,
+                    6,
+                    13,
+                    14,
+                    19
+                  ],
+                  "active": 5
+                },
+                "out": {
+                  "lines": [
+                    "pre[1] = 4",
+                    "pre[2] = 6",
+                    "pre[3] = 13",
+                    "pre[4] = 14",
+                    "pre[5] = 19"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "query 2..4",
+              "caption": "Query (2, 4): pre[4] - pre[1] = 14 - 4 = 10. The array a is not read at all.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "i",
+                      "v": "-"
+                    },
+                    {
+                      "name": "a[i]",
+                      "v": "-"
+                    },
+                    {
+                      "name": "pre[i]",
+                      "v": "-"
+                    }
+                  ]
+                },
+                "a": {
+                  "cells": [
+                    "-",
+                    4,
+                    2,
+                    7,
+                    1,
+                    5
+                  ]
+                },
+                "pre": {
+                  "cells": [
+                    0,
+                    4,
+                    6,
+                    13,
+                    14,
+                    19
+                  ],
+                  "active": 4
+                },
+                "out": {
+                  "lines": [
+                    "pre[1] = 4",
+                    "pre[2] = 6",
+                    "pre[3] = 13",
+                    "pre[4] = 14",
+                    "pre[5] = 19",
+                    "sum(2, 4) = pre[4] - pre[1] = 10"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "query 1..5",
+              "caption": "Query (1, 5): pre[5] - pre[0] = 19 - 0 = 19. pre[0] saves a special case for l = 1.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "i",
+                      "v": "-"
+                    },
+                    {
+                      "name": "a[i]",
+                      "v": "-"
+                    },
+                    {
+                      "name": "pre[i]",
+                      "v": "-"
+                    }
+                  ]
+                },
+                "a": {
+                  "cells": [
+                    "-",
+                    4,
+                    2,
+                    7,
+                    1,
+                    5
+                  ]
+                },
+                "pre": {
+                  "cells": [
+                    0,
+                    4,
+                    6,
+                    13,
+                    14,
+                    19
+                  ],
+                  "active": 5
+                },
+                "out": {
+                  "lines": [
+                    "pre[1] = 4",
+                    "pre[2] = 6",
+                    "pre[3] = 13",
+                    "pre[4] = 14",
+                    "pre[5] = 19",
+                    "sum(2, 4) = pre[4] - pre[1] = 10",
+                    "sum(1, 5) = pre[5] - pre[0] = 19"
+                  ]
+                }
+              }
+            }
+          ],
+          "check": {
+            "code": "7/0"
+          }
+        }
+      }
+    },
+    {
+      "kind": "note",
+      "heading": "C++ and Java: what differs",
+      "body": {
+        "$file": "s09-cpp-java.md"
+      }
+    },
+    {
+      "kind": "misconception",
+      "heading": "Common mistakes and misconceptions",
+      "body": {
+        "$file": "s10-mistakes.md"
+      }
+    },
+    {
+      "kind": "interview",
+      "heading": "How it shows up in interviews and contests",
+      "body": {
+        "$file": "s11-interview.md"
+      },
+      "qa": [
+        {
+          "q": "How do you answer q range-sum queries on an array that does not change?",
+          "a": "Build pre of size n + 1 with pre[0] = 0 and pre[i] = pre[i-1] + a[i], in O(n). Each query (l, r) is pre[r] - pre[l-1], in O(1). That is O(n + q) time in total instead of O(n·q), with O(n) extra memory. Keep pre in 64 bits."
+        },
+        {
+          "q": "Why is pre 1 longer than the array?",
+          "a": "pre[0] = 0 stands for the sum of no elements. Then a range that starts at index 1 uses the same formula, pre[r] - pre[0], with no special case. In 0-based code the same pre gives pre[R+1] - pre[L]."
+        },
+        {
+          "q": "Can you get the XOR of a range the same way? And the max of a range?",
+          "a": "XOR, yes: px[r] ^ px[l-1], because x ^ x = 0 cancels the shared part 1..l-1. Max, no: max cannot be undone, so 2 prefix maxima say nothing about a[l..r]. A sparse table or a segment tree answers range max."
+        },
+        {
+          "q": "Find an index where the sum on its left equals the sum on its right, with O(1) extra memory.",
+          "a": "Compute total once. Walk from left to right with left = 0. At each i, right = total - left - a[i]; if left == right, return i; else add a[i] to left. O(n) time, O(1) extra memory, and no pre array."
+        },
+        {
+          "q": "What if the values change between queries?",
+          "a": "A plain prefix array then costs O(n) per update, because every pre[i] after the change moves. With many updates, use a Fenwick tree or a segment tree: O(log n) for each update and each query."
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "heading": "Summary and revision card",
+      "body": {
+        "$file": "s12-summary.md"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "1-based `a = [5, 2, 8, 6, 3]`, so `pre = [0, 5, 7, 15, 21, 24]`. Which expression gives `a[2] + a[3] + a[4]`?",
+      "options": [
+        "`pre[5] - pre[2]`",
+        "`pre[3] - pre[1]`",
+        "`pre[4] - pre[1]`",
+        "`pre[4] - pre[2]`"
+      ],
+      "correct": 2,
+      "explanation": "`pre[4] - pre[1]` = 21 - 5 = 16 = 2 + 8 + 6. `pre[4] - pre[2]` = 21 - 7 = 14 drops `a[2]`: the off-by-one. `pre[5] - pre[2]` = 24 - 7 = 17 is `a[3..5]`, shifted 1 to the right. `pre[3] - pre[1]` = 15 - 5 = 10 is `a[2..3]` and misses `a[4]`."
+    },
+    {
+      "stem": "A program answers each query with `pre[r] - pre[l]`. What does it print for every query where `l = r`?",
+      "options": [
+        "`2 * a[l]`",
+        "`pre[l]`",
+        "`a[l]`",
+        "0"
+      ],
+      "correct": 3,
+      "explanation": "With `l = r` it computes `pre[l] - pre[l]`, which is always 0. The right answer is `a[l]`, which `pre[l] - pre[l-1]` gives. `pre[l]` would be the sum of the whole start `a[1..l]`, and nothing here adds `a[l]` twice. That is why a test with `l = r` exposes this bug at once."
+    },
+    {
+      "stem": "0-based `b[0..n-1]` and `pre[0] = 0`, `pre[i+1] = pre[i] + b[i]`. Which expression is the sum of `b[L..R]`, both ends included?",
+      "options": [
+        "`pre[R] - pre[L-1]`",
+        "`pre[R+1] - pre[L+1]`",
+        "`pre[R+1] - pre[L]`",
+        "`pre[R] - pre[L]`"
+      ],
+      "correct": 2,
+      "explanation": "`pre[i]` is the sum of `b[0..i-1]`, so `pre[R+1]` covers `b[0..R]` and `pre[L]` covers `b[0..L-1]`; the difference is `b[L..R]`. `pre[R] - pre[L-1]` is the 1-based formula used on 0-based data: it gives `b[L-1..R-1]` and breaks at `L = 0`. `pre[R] - pre[L]` misses `b[R]`. `pre[R+1] - pre[L+1]` misses `b[L]`."
+    },
+    {
+      "stem": "`n = 2 · 10^5` and `q = 2 · 10^5`, and every query asks for the whole array. A loop per query does about how many additions, and does it pass a 1 second limit?",
+      "options": [
+        "About 2 · 10^5: fast",
+        "About 4 · 10^5: fast",
+        "About 4 · 10^10: fine in 1 second",
+        "About 4 · 10^10: far too slow"
+      ],
+      "correct": 3,
+      "explanation": "Each query adds `n` values, so the total is `n · q` = 4 · 10^10, and a judge does about 10^8 simple steps per second: hundreds of seconds. 4 · 10^5 is the prefix method (`n + q`), not the loop. 2 · 10^5 is only the build. 4 · 10^10 steps never fit in 1 second."
+    },
+    {
+      "stem": "With a prefix array, what is the total time for an array of `n` values and `q` range-sum queries?",
+      "options": [
+        "O(n · q)",
+        "O(n + q)",
+        "O(q log n)",
+        "O(n²)"
+      ],
+      "correct": 1,
+      "explanation": "The build is 1 pass, O(n), and each query is 1 subtraction, O(1), so the total is O(n + q). O(n · q) is the loop per query. O(q log n) is what a Fenwick tree costs; a fixed array does not need it. O(n²) would mean comparing pairs, which the method never does."
+    },
+    {
+      "stem": "`n = 10^5` and every `a[i] = 10^9`. Which type should the prefix array use?",
+      "options": [
+        "`short`, to save memory",
+        "`long long` in C++, `long` in Java",
+        "`int`, because each value fits",
+        "`unsigned int`, to get 1 more bit"
+      ],
+      "correct": 1,
+      "explanation": "The total is 10^5 · 10^9 = 10^14, far above the `int` limit 2^31 - 1, about 2.1 · 10^9; a 64-bit type holds up to about 9.2 · 10^18. `int` overflows after 3 values, even though each value fits. `unsigned int` only reaches about 4.3 · 10^9 and cannot hold negative sums. `short` stops at 32767."
+    },
+    {
+      "stem": "C++: `vector<int> a` holds 10^5 values of 10^9. `long long total = accumulate(a.begin(), a.end(), 0);` What is wrong?",
+      "options": [
+        "The sum is done in `int`, because the start value `0` is an `int`; write `0LL`",
+        "Nothing: `total` is `long long`",
+        "It adds only the first value",
+        "`accumulate` cannot add more than 2^16 values"
+      ],
+      "correct": 0,
+      "explanation": "`accumulate` keeps its running total in the type of its start value. `0` is an `int`, so the sum overflows long before it is stored in `total`; `0LL` makes it 64-bit. The type of `total` only matters after the call, so \"nothing\" is wrong. There is no limit of 2^16 values, and it does add every value."
+    },
+    {
+      "stem": "1-based `x = [6, 3, 5, 1]`, so `px = [0, 6, 5, 0, 1]` with `px[i] = px[i-1] ^ x[i]`. What is `x[2] ^ x[3] ^ x[4]`?",
+      "options": [
+        "-5",
+        "7",
+        "1",
+        "4"
+      ],
+      "correct": 1,
+      "explanation": "`px[4] ^ px[1]` = 1 ^ 6 = 7, and directly 3 ^ 5 = 6, then 6 ^ 1 = 7. -5 comes from `px[4] - px[1]`: a minus does not undo an XOR. 1 is `px[4]` alone, which also XORs in `x[1]`. 4 is `px[4] ^ px[2]`, the off-by-one that drops `x[2]`."
+    },
+    {
+      "stem": "Weights in a row: 3, 1, 4, 2, 2. At which position (1-based) is the sum on the left equal to the sum on the right? The position itself is on neither side.",
+      "options": [
+        "3",
+        "2",
+        "4",
+        "None"
+      ],
+      "correct": 0,
+      "explanation": "The total is 12. At position 3 (weight 4): left 3 + 1 = 4, right 2 + 2 = 4, equal. At position 2: left 3, right 4 + 2 + 2 = 8. At position 4: left 3 + 1 + 4 = 8, right 2. So there is an answer, and it is 3; walking with `right = total - left - a[i]` finds it in 1 pass."
+    },
+    {
+      "stem": "`best[i] = max(best[i-1], a[i])` with `best[0]` below every value. Which question does `best` answer in O(1)?",
+      "options": [
+        "The largest value in `a[1..r]`",
+        "The sum of `a[l..r]`",
+        "The largest value in any `a[l..r]`, as `best[r] - best[l-1]`",
+        "The largest value after 1 value changes"
+      ],
+      "correct": 0,
+      "explanation": "`best[r]` is the max of the start `a[1..r]`, so ranges that start at 1 work. Max cannot be undone, so `best[r] - best[l-1]` is not the max of `a[l..r]`: for `a = [9, 1, 2]`, `a[2..3]` has max 2 but `best[3] - best[1]` = 9 - 9 = 0. `best` holds no sums. After a change every later `best[i]` may move, so it must be rebuilt."
+    }
+  ],
+  "hands_on": [
+    {
+      "id": "range-sum-queries-cpp",
+      "title": "Range sum queries with a 64-bit prefix (C++)",
+      "task": {
+        "$file": "handson-task.md"
+      },
+      "lang": "cpp",
+      "starter": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, q;\n    cin >> n >> q;\n    // TODO: make a prefix array pre of size n + 1 with pre[0] = 0\n    //       (think about the type: can a sum pass 2^31?)\n    for (int i = 1; i <= n; i++) {\n        long long x;\n        cin >> x;\n        // TODO: pre[i] = pre[i - 1] + x\n    }\n    string out;\n    while (q--) {\n        int l, r;\n        cin >> l >> r;\n        long long answer = 0;                     // TODO: the sum of a[l..r] in O(1)\n        out += to_string(answer);\n        out += '\\n';\n    }\n    cout << out;\n    return 0;\n}\n",
+      "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, q;\n    cin >> n >> q;\n    vector<long long> pre(n + 1, 0);              // 64-bit: a sum can pass 2^31\n    for (int i = 1; i <= n; i++) {\n        long long x;\n        cin >> x;\n        pre[i] = pre[i - 1] + x;\n    }\n    string out;\n    while (q--) {\n        int l, r;\n        cin >> l >> r;\n        out += to_string(pre[r] - pre[l - 1]);   // l - 1 keeps day l in the sum\n        out += '\\n';\n    }\n    cout << out;\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "visible-1",
+          "input": "8 3\n12 9 15 7 20 11 8 14\n3 5\n1 8\n6 6\n",
+          "expected": "42\n96\n11\n",
+          "hidden": false
+        },
+        {
+          "id": "visible-2",
+          "input": "5 4\n-3 8 -2 0 6\n1 1\n2 4\n1 5\n5 5\n",
+          "expected": "-3\n6\n9\n6\n",
+          "hidden": false
+        },
+        {
+          "id": "hidden-overflow",
+          "input": "4 3\n1000000000 1000000000 1000000000 1000000000\n1 4\n2 4\n3 3\n",
+          "expected": "4000000000\n3000000000\n1000000000\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-negative-big",
+          "input": "3 2\n-1000000000 -1000000000 -1000000000\n1 3\n1 2\n",
+          "expected": "-3000000000\n-2000000000\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-single",
+          "input": "1 2\n42\n1 1\n1 1\n",
+          "expected": "42\n42\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-random-2000",
+          "input": "2000 2000\n633694207 -701191022 254261718 -877495046 -286403359 885551522 -250041438 -356955454 -805997049 558333016 425589016 801756544 579583982 411263030 872145922 372270609 726861835 450489982 -636187434 -329869200 898967950 -996749525 422704780 -557303729 -788103867 932920652 597563244 393988146 828511078 -495838688 -264711083 351462462 945672698 -189167887 -431058168 -841133984 742557806 797995698 244988620 106183625 226830503 337702811 -945077603 -844796698 -568200681 -150427553 680698239 -297190598 -566081943 -599734954 -859081183 842522891 -538593761 -570306916 -257806574 699299001 -800981996 -445178323 890281305 874352153 665077280 738980908 720487486 262819281 510288835 823263601 -332102456 -409864732 214129672 -720465689 -854541281 341022478 893445027 432994395 -412787489 -36462383 155287645 -305099798 798842493 -730776683 -390127002 -909578662 904803303 575779873 -214005816 -884814375 180059600 -5529296 189399991 -564710517 -107720789 524849070 -609107145 883320377 91497362 -678669207 548330136 438535221 -778413948 798497488 -104472644 -502212419 -832232560 -991557570 508761743 696862286 -864300583 560721249 653523811 -138737010 24472614 336804149 358905032 -681658474 -434690808 -545467900 305243852 -8752712 -281763340 770801531 366569324 -579723792 -861271239 113348862 -383123657 899893264 624417425 -569042137 -606569855 -885862298 771637277 612638825 -492406141 -711737816 -213705282 -478780514 -222381702 -955862113 -72281193 888690060 -414073588 972993068 -944698281 494157682 -403707680 744927006 -482891490 55165666 -70774753 346242488 407558150 -29907730 634819854 -71767992 471506782 -22001709 71714893 370963496 -215236516 35887806 -131723788 -824857265 913054052 51327414 207606443 -340872320 443507152 -87672032 717813094 450987970 -99662686 191488375 -173546175 -307273141 924150223 -79990038 213661465 -991148853 -47061968 230650697 -285417370 -372636728 690202155 59664816 175812184 85047755 -320582071 -804400476 26539307 777342481 -230496338 968747631 140794370 -667779055 -259317433 661293183 -572565773 -6108065 304541774 -245428189 -571891495 -928864181 -333190995 -299960216 573884496 140762299 -330407449 -715833691 -419184091 313303080 270561081 566264495 763362339 651283774 758785835 -829974934 -589808740 -537187002 449691768 -551848686 934379709 48756791 -866805751 -588204476 -310356258 -860508863 85825213 -18431086 -573987273 -951518505 -603209455 -508857326 -912465388 352768637 221737911 41509967 -575574462 -74605298 8106103 213612814 -110318476 513367208 858055511 536065637 -458145998 63333250 739755437 -106192442 994441501 -499940903 164643942 -160641865 293364727 -931358942 775175194 -477665893 683998372 202482727 -139976093 -282760318 149718372 -329058647 199349733 798511022 71522745 367980666 972929325 -963696125 -83801033 -608273991 217917291 -315001373 -168280456 767540002 660798612 -227514975 994972606 -793010038 -383245348 -614458273 511660373 -640804052 -569043325 124911053 855210878 -904858017 -587052355 386587619 -356100955 -955503582 -212862116 749832710 -87923238 -749109470 -904642182 814235966 71563277 -181400727 263522558 385242618 -274777297 300466067 85068354 -274714849 -411540071 845260097 232151655 -983294498 802579789 687556524 -375454671 126737691 -128803403 40625219 651983710 422860289 -809690079 807051072 -480618266 -677460390 -258560970 -982614616 493978077 -187121242 -428404781 38102103 93606149 591152761 -645815569 364334520 389035600 -554908206 -362212650 -659267396 -418453004 718932077 -861774203 718812271 -374712216 453665282 -590246976 -522230076 -423516377 407604635 -580518052 -516886640 12758589 941504671 526187763 733893594 -886568352 -627456602 -713237456 -726157940 -926934862 -891792000 -31168367 374056733 -4545740 6046473 538084306 729518946 -619086277 193107982 -807439292 749376284 -14144217 -669315336 -306534400 917916100 -973286203 491747139 -447085305 -879973313 615103620 -394688901 -380369174 -667842130 -517723302 810939923 818660179 -823301315 -351963418 429432613 -193483957 -143040250 755643048 134304933 252245002 37922226 -272309116 332756563 542741861 -938529727 237799286 880923580 983519505 -765678567 441593394 -903024626 -485357901 -529410479 -962695660 -92850457 827986354 358573617 -612108319 -974567545 -330181757 -513029657 -994544254 -194221947 -945988026 -757637282 130226059 -721093686 -337193460 -943243734 -243965684 180791303 -327701056 416357049 920944832 -781124186 226188785 -850810980 -730399363 342859144 252444693 498814739 881081736 94346348 280146659 -332747931 -957587263 -351832638 234790144 907678932 71137299 23178718 -138362824 -631968488 419944746 -218006948 696832489 162752246 492674810 531738409 -46390149 -789104252 -316560674 668184967 393913773 -848317326 77157908 -447148974 769261341 -863584431 241432035 -507353952 326844313 -186418963 942950294 -906894100 436048137 762930185 -325881060 -175479886 593912319 -362786347 372600781 682080226 694693093 -22387767 578443849 200084054 645165121 444909167 -756249752 -509306404 -285114852 -273316401 -301172038 556012891 -268678256 -69434706 34706329 -229864405 183120164 499383456 -299368363 -93615776 601740182 226255869 -471627747 -952733398 681198429 -857756916 726195778 -670128259 -37026823 -484312156 419175971 -400514106 622414592 118411391 806055451 767950425 -882170307 -663242043 -926112862 -218456081 -987599696 409281205 913472029 767905020 -94660026 -459500866 -781244228 970485245 -760206144 -545432308 -957481406 937005338 -349816584 741785064 221128395 633060454 -729536945 299647336 397244262 -439309493 -986426180 -185749677 241885477 956660607 -537575365 214356167 157892164 487490742 22626702 -784511546 -87145416 -32499478 -589392630 820511895 332160078 -174381473 33653634 332676165 918550205 -440724080 -71057121 125648264 256813992 595719746 -976793450 -405400349 800274853 -308602459 47775163 175447257 -334175558 92714733 -850686545 -875673118 885789074 93388992 175845084 -5314497 -229077579 -328231217 5910071 -504484998 -381832159 571464821 -502396933 -288248751 698348611 -541614063 -887933027 583166852 929785891 -842804713 -703932834 923344276 739155236 -939618955 937327506 -533008696 964154860 -460962084 -104046831 862542208 805460379 -590804322 893238768 -615841446 -952114741 568944 635467885 -566928606 145739945 -451168375 802163432 -207177928 -782449987 274591092 589863304 -967502459 -480579327 -366533753 678034575 999659036 186829894 343388186 -908037745 -461415186 696805426 640122944 277251087 288718862 -794393114 274733586 -474307984 258303086 821404569 200726916 361561151 645539031 428527866 729064328 103057559 -463138809 505471072 -434568781 -473105968 -361421364 -106423012 783215017 564489144 990248723 294841900 -407889461 -820934164 -200262916 -569188063 -449649927 568703875 939565085 -556779046 281724331 433461074 -204655054 -972530878 24620316 846062023 -207657297 -458159299 -517814229 -934206225 798934721 522355102 -578537494 519725252 -390742823 -902245797 83154127 -685193895 -448537951 45901311 -907948639 -821948060 -340553118 647088655 -466029108 -416234103 60725185 932042548 -112028615 -186601593 447359597 -971715684 -728768035 -56111025 820062583 -103358139 -603757837 -618726140 234634958 360718816 587034224 -660793905 -174737837 -431687107 -252662207 94564143 553508212 620809528 201882593 455166907 319941743 -379232736 351051134 147689776 434375391 -382690777 636356819 -54111299 -987950929 747752042 -609410599 -229161662 -211887582 940756535 752966669 -44405963 -669116480 752978177 -133448176 549607949 -212857794 967009156 511157692 540191019 774169813 -401618990 534552022 -86163242 -528549421 449688047 -731189378 -324708450 -98740433 -145673510 896750480 531328004 758246501 386181492 478043940 -898256067 107073526 209661822 592005419 608463477 219228211 -182973730 165038122 -609462638 -78486714 -369597328 -142263755 474582069 -882601017 -880416854 -711203435 -708990526 82421041 -561579561 -507932655 486965736 -427857726 -763756307 139121650 -782402507 -237711135 -759863164 14113988 823947470 -402000058 -672211100 -501986268 -109562737 609688574 -199521372 14703152 -228785126 463971777 50089490 797041750 -996988064 -328757912 190171605 -844462404 -819764038 -216173601 -790811776 781175457 738856188 -379290927 -787763193 -975271361 -47193861 716381761 880535481 -120145067 -226200531 -825346660 -654018626 62467767 965868888 401732480 -331269360 935419692 -815360497 428190338 406509529 -483134083 38983597 638081513 -475299248 -172754357 -505668187 -953410096 53682633 -585901011 -702258482 -917680907 -420953228 -758895850 101419315 -890114071 -368922972 -919534792 -72767794 -741028682 -323103253 -690066273 -597597510 -202520740 -134288596 -258406496 -755346547 204874531 -124685132 443240172 -841194548 298250410 -263942487 -78170260 878971471 -575665123 -68341265 465675222 216015610 942056209 408838323 -913287147 653122398 -207290143 55573878 497394215 -383115606 843545664 914037005 -792415251 877812246 -670790069 46953346 -569188784 818819035 926038211 32405588 -31321747 -425098058 -323083451 -790807580 -902713208 709781138 -453442113 694383258 711245360 548829854 -345008220 845505863 -496531421 -537309049 290542972 639620189 -888480788 208978470 313966255 111801608 -480231868 711936609 -758192115 -810553439 -322654028 340606544 148946503 -450838265 -253139975 -482769474 205322068 -12561141 -346372021 -697179283 450161466 93859291 761273370 -993898722 421161590 861558206 -223434286 780970230 -476252972 914877625 -681650810 -86727113 -893530971 -836325310 302368715 76680524 500200056 -941530116 586442798 -821807973 -243192505 -935752649 742942858 -160282702 -499307699 694482882 -827530631 -857276806 -46020719 969415128 -894299108 439709616 -901760119 486862867 815839251 -734400973 -680485203 565871862 991102457 926994144 -561731923 -837533991 116651296 -785726695 267898349 828063522 -883178992 -209831036 24051954 -448235338 -95944340 941058695 -280276572 -609706549 -387710363 225323064 -530395813 520863355 917941314 -892478185 -878135682 234832832 799095639 581878042 714187589 478754379 189550862 -480918649 69108144 -860207863 -369080355 327169669 -838912454 352406502 214299585 -600630566 575234330 109310955 542507896 372244204 -808149869 615292342 890415152 -903832307 -170739101 667611898 616742460 -296327202 663202674 -174693655 -544446269 -187755641 239846345 219983187 -380597965 536716266 -377222581 -779688661 -969584013 -838336305 712958822 -467545664 227170039 -337870639 764022738 606521807 -56029384 -365569158 -729507438 690783066 785089893 890439057 -203268289 257210301 59903444 -841696554 992799578 846284893 827578438 163576119 -577497159 -422283141 -551290470 627580596 615982857 775540532 -127787478 6971245 -83788185 -62747473 -332444610 862880450 -481079642 -893790747 -143315047 -548464149 751118885 296014008 -419743525 688801267 172465341 -721668980 -605178697 -435104869 -739323581 -185641410 -682956253 -888204647 849386989 -239324162 385381068 -585427167 -215877699 -48435823 -657963503 -212932068 -48686026 -63078658 733068242 943653201 16481908 -329918072 284815959 -612575248 -932793802 919545754 -685556421 -966301359 875968998 616110381 -461523932 -968239365 767465716 -969649364 -716464341 390291202 359208883 724485459 -845555285 487732806 -881445999 654356492 -554372854 825517893 400450255 894335031 147251260 -904866092 -925484341 -112020064 488119945 -373315980 745058968 -621870253 567657630 593464418 -501375285 -662956581 -584640633 -191432438 -720959819 -163023859 41007733 574169003 -777156880 286685350 424531114 251040261 -829037049 -144808644 516756508 860267093 -156689330 -641323581 473327450 833966839 819808075 166152448 268529399 417930258 -15703376 -268329575 742863930 686577291 -627473977 436505137 890023338 -537867670 686430265 385624999 -757388146 672887790 -991006155 -490161468 -858687039 827308251 -694695052 929155592 -495338120 -621037638 893201866 20168925 -603999254 -515572690 273760994 446015829 -333900796 611966447 893685604 494729998 758454349 868386402 -759154758 895724212 -739443141 -962103894 726530040 -330301481 362060407 784597724 803494673 273942733 55767403 -682807063 -751972376 319558609 -760336174 -87574533 285001950 -691445651 51103966 -827187607 -776480104 507105257 387556577 396241054 -290292942 126168371 130878323 -384884178 -486431885 37968949 596484358 633291155 -310337019 -507861946 -165315024 580931571 675543380 -812393626 99273565 140493631 -310469932 484905912 -312968764 72531924 216521896 -839436318 627332019 96012755 -183626120 560799352 862400781 -826687087 839322861 298499200 723014295 992370584 438503668 176489596 -628662978 857382110 414301227 9330180 936376611 -57886221 99362494 348651112 -834588235 794426128 -426354920 32271885 -271027279 979185002 373403871 -139243020 -880499628 391785079 -85672423 -701223267 824354836 700379454 -166176972 414164576 -469932577 -75340171 -427566304 -889053370 175795728 517079960 -197713711 368964345 -282479241 456848295 -48399355 -301451856 183495945 -82696913 759776623 -333630620 615402398 -220316073 397455736 -305586076 -826916037 -704217160 -349579176 -725901534 -138826168 -99656 -86858435 -454083315 435665444 -251597306 -733857021 -300301975 867740572 788200194 -658276011 578670468 -502466885 998538821 -709887578 -681228949 -802908117 458075837 -219139265 808065317 -635179370 -801975978 142367168 368330630 821789111 984009102 36680515 964119844 431507099 -971198743 -460987621 -490575460 -735698674 -979660010 -918974459 -694067339 491098448 -626425445 423882996 860453587 444425393 -475085919 -23873017 -931691634 -614260731 444976281 47366056 -342641137 -752448201 37648121 534653373 -72460209 -567914837 -893681219 -280591204 -968353123 -499812674 -773162774 -544874919 -328445309 -158918780 -747028501 216911458 -281914408 922831492 363590367 310126010 154238251 -783548260 -744159821 12018399 653398790 684727514 919943611 -153061894 190301776 -620905145 -866517011 -190250179 621072585 -511137133 638057683 960248311 549202992 -107569258 -423010857 610163779 120015614 -661008520 451581504 -861902951 -607461882 -564406714 851702509 -475953027 -348847441 -414895285 779178155 -556733369 -399876623 -944880043 -351817263 -702752554 -85222005 75763727 -391292189 123007881 -225107823 905803362 280499573 308472827 -852915333 -301202822 -70088743 -307030541 148012425 945999747 -629376039 -976210852 -955834561 -810942598 -363895921 700195458 150821990 39258298 -578587862 547795291 537855902 641591204 31572631 143773766 494684838 -272213979 -171050876 575313642 -489799888 -847337584 4853272 212468142 134493566 297433260 -499569666 561791394 -247726491 -669989540 -172887504 -217690212 -594757295 876320269 -530120641 939012176 483477301 -263033 611334095 -445069852 -205596108 74391672 304642957 -431333347 659449335 149151041 -950566526 634817365 508792987 314682642 108592710 -422873101 -201626533 354127735 518906067 -185931316 204245456 -665518140 -970205178 -889055600 -138342596 361903423 226563909 -30868974 -810346597 582257015 -214398211 368403160 -446184447 255187198 -90669392 -79499969 993238596 340581873 -434814554 -210011503 -961140511 673943967 26246145 -333431834 771072209 -982375798 105976603 247752860 -180287879 688454102 782012441 -261132569 -40928432 -941992154 138321990 65448006 823398083 -444688272 956208368 -595456832 317597113 656950101 36175764 -32990074 -56652905 -994181440 -291972528 515392705 -452347568 -23157949 778180719 554431312 -726067886 -691275008 -201049971 540606512 838767262 -329487476 228036196 221560050 92951354 -566866100 60321968 585261237 302438073 -958877769 -381736081 -644717736 523219692 -699577519 559176195 -487085031 489969624 305815477 -173280642 -654639844 991860926 981330040 -864739153 562017519 382049725 -178543128 758532029 715095827 -92227891 -90387084 -70954249 -308008201 -247524946 631776774 98275556 -547340074 -775044887 76456070 -137394018 -26441464 -621854172 415581042 135004908 930216995 -725400965 -136311777 -42045483 963200051 -531744081 -660016429 -866639352 771096062 -341342554 -375275836 -72335915 -540510951 983152142 -921066225 578940840 -728554862 143885548 929187056 155267515 719479159 -680742491 331469398 356655116 -272524391 -353165610 324269907 -194399059 -1687125 342281145 -327860359 318698526 -371461143 -35730617 -682411819 578562090 707316023 -425292847 -754150297 -969322792 43809109 -349335759 192878435 353053999 -560791146 839364305 -516480708 -607052505 -587080120 625691135 469434540 -34290404 -98785110 -664144181 -983247156 41039026 -113413999 -236205628 727312179 -444085589 -831541340 -826137294 233143062 218355859 321691207 -860288963 -841183683 524458249 -597823640 -617852671 -345403157 187363016 592901678 73641084 -14625835 166262029 -140909818 -703525292 963604953 -142838391 480908391 -338140553 572104046 612276022 -265428029 722646680 370982965 858644473 783613101 -747250139 -297460713 73329992 202967008 -774164491 825110028 997745932 978991104 255217258 32139584 943199167 -196735462 554764238 998894061 168429715 -39674189 -822886913 -877152098 486714361 -892724364 906929015 924010232 -541021366 -655999899 960077309 -409199618 -474721449 -906293863 173360754 -965120197 550311900 -636619 59172448 12933493 293847913 -916546376 -690014037 -804267499 926390956 790656400 -672838204 755662199 -675486591 -322386824 -986096318 211845524 -419604544 -39011907 392697413 -389136797 -454036135 -529832428 -806229366 -501169731 -780326156 -987773450 771917274 813646918 -923542035 -90511684 608687607 782722785 -682456739 196076591 814878395 475037857 767969415 190715919 382247984 -390192750 -852860063 667190311 -40963162 810017785 -71245984 864091695 793683655 56052893 514232548 517323507 -642857418 332512317 418275132 -758770076 424631866 946618296 -44902250 -621480132 347508821 -724256336 151652041 68288300 -712741647 -184435339 -825762865 -340911465 -335478575 28295509 702925973 134038163 630509912 465855473 -901008369 -211009692 -682110094 562914443 -542240853 902219956 153971917 -824281988 -235654912 -613411336 -720873856 -624546564 -180043645 381644584 -881861687 965585080 -552638806 -228584800 -218145396 -639938404 -657211984 -697558292 995021527 -446555556 -272150313 -306732671 875491646 -661856660 400696158 -632593961 121565908 -380070440 749626596 -388242185 -791895758 666122560 574353931 791643172 -697054260 -444291437 782915236 382668634 269044494 -962516493 -864263135 -881159191 825292190 -75257079 292393856 -75923085 526277777 825663978 -101783699 -339130971 -429416014 -848707503 770377825 602464919 -264105901 -211530040 -467774673 -804699593 607573728 965404221 -471314369 -592995489 320613576 -956505606 757981731 405361538 568398907 -372397434 614058715 381395011 400520833 -532174167 768400181 441684885 297119047 -44848674 919436980 -388015356 -574741711 196384384 -808420464 267964262 -557815013 -31811977 -969547185 -994604720 -252649989 -825179124 98227172 339915721 146234766 -69766467 773799400 -114339830 -809896947 -754173180 309506585 705330041 -178941018 -901750619 760250601 427505361 -524279083 872404401 663015629 -756189188 -949345424 -288707928 728812685 -195385287 -307585135 -696700013 -192036457 288990735 683501775 -932148737 628104036 -651387746 -715655012 -387256739 832315442 201688956 -766509748 995392564 -896187944 265885689 -862070904 -720331164 810983065 -504529263 -223004537 463772603 950009079 11392795 345960195 295057452 -521575463 587452293 183291141 -309438821 418128131 -5532372 453796437 726178812 707680672 -126699667 268767270 -567551755 -126081912 -754129807 184943914 975407567 -465446945 -986714303 204963258 315664106 396827060 81949801 -414042909 248720312 975975583 639303837 351862862 -395984100 -607622930 252014304 534501254 -428715774 -327668746 -465251424 21717013 -185616960 611114223 -81837241 335754324 -626811727 -877963212 -594399926 -920107397 -241015765 -151509789 151621224 -375142138 -685490864 345615271 -482345667 -625656864 602737359 -767290760 -730772360 519452584 300992216 192187316 59187409 666311049 672897127 -103455964 305717918 307993044 -879918911 -534881147 508172698 744599214 764248414 450514235 -835869620 -803400784 -743694974 -115890180 385133416 -714988585 25177733 895858239 711830344 553397422 7332168 -437019140 16132998 -23369956 945840653 -778852027 381476759 -579863793 276441281 -168447292 381692628 -365952526 -354517530 303429397 378562090 102506591 659844397 27293904 168597613 -565295519 711652431 546786316 573178218 -925164290 903684365 171568785 399220470 -919410582 -524088504 468772137 -211828573 -146279584 -365304365 447678044 425824915 -722643083 -864304388 -270000876 594844937 -690583562 367759921 566012126 290070768 -383283282 -122055317 -572089818 -840754370 -452815719 -483195559 976981743 373212211 531133701 907494983 -158124609 -560454265 -927033733 350548923 445855457 736445838 -139880 -734877590 360688808 -393715058 -642299427 -637091092\n1 2000\n2000 2000\n1 1\n1170 1946\n1000 1361\n551 1524\n265 1155\n1002 1159\n41 1961\n1795 1833\n1637 1778\n1389 1513\n1427 1873\n33 1366\n1280 1481\n862 1463\n818 1791\n1848 1991\n991 1934\n543 1881\n1492 1499\n1490 1552\n343 1833\n194 1299\n1419 1455\n973 1086\n1582 1935\n1066 1150\n356 1310\n1980 1981\n1964 1987\n1329 1401\n782 952\n1920 1949\n1600 1992\n857 1905\n277 309\n1801 1944\n1477 1759\n1018 1956\n771 1249\n238 1567\n1512 1792\n757 1545\n1673 1932\n1863 1974\n1812 1877\n1817 1929\n575 961\n736 872\n236 495\n102 1019\n602 1449\n1051 1539\n619 653\n1701 1729\n316 1108\n818 1950\n177 1400\n348 1239\n1346 1445\n1777 1909\n1774 1868\n213 1165\n1540 1724\n515 757\n1656 1980\n1526 1586\n1852 1961\n779 1685\n1013 1081\n474 689\n1563 1610\n991 1061\n114 485\n1537 1840\n676 1704\n730 1656\n236 654\n93 795\n651 1673\n1145 1352\n632 1570\n240 1994\n1493 1985\n684 833\n894 1535\n453 1857\n876 1588\n147 1013\n915 1356\n103 1273\n1471 1567\n994 1820\n585 1415\n1892 1934\n351 471\n512 722\n1380 1670\n143 874\n630 1029\n1209 1346\n1935 1945\n1457 1829\n1462 1571\n1990 1991\n121 477\n313 1578\n1533 1780\n441 502\n1861 1861\n1701 1713\n1957 1980\n517 993\n1866 1906\n607 1235\n575 1676\n1687 1710\n1637 1969\n340 1355\n746 1342\n149 847\n1419 1492\n93 1608\n779 817\n530 613\n254 1064\n193 1731\n498 1951\n1542 1811\n332 1584\n1195 1789\n551 1317\n1719 1739\n1244 1322\n1692 1713\n1337 1541\n1813 1936\n1706 1769\n1161 1475\n688 1786\n1480 1733\n1658 1848\n49 1218\n1174 1938\n1418 1446\n244 1824\n745 1438\n777 827\n1156 1561\n694 1872\n1007 1156\n650 1590\n609 893\n1795 1893\n1443 1644\n1555 1715\n1966 1968\n570 1705\n528 1014\n285 1402\n107 1095\n399 1283\n565 739\n1764 1844\n1746 1800\n134 182\n835 1131\n414 1139\n50 639\n1128 1445\n707 915\n1737 1970\n1555 1748\n1008 1509\n610 912\n314 728\n1315 1586\n1657 1875\n518 612\n603 1130\n1870 1968\n179 1544\n166 1336\n1317 1897\n1137 1923\n537 1511\n434 1443\n1628 1720\n1665 1989\n1855 1909\n1956 1985\n159 1919\n3 1062\n1503 1680\n1231 1624\n32 1739\n51 351\n1101 1111\n1415 1693\n1931 1968\n841 1809\n999 1908\n152 1973\n1425 1669\n98 516\n462 1619\n804 1321\n378 1817\n804 1090\n1494 1584\n1561 1994\n67 965\n1495 2000\n127 1039\n206 807\n25 873\n520 546\n1873 1924\n457 1259\n893 1594\n1273 1302\n1951 1951\n1768 1910\n672 1732\n65 670\n43 1121\n33 1238\n458 825\n1887 1948\n95 915\n1898 1979\n1994 1995\n1087 1403\n1079 1885\n1412 1960\n916 1163\n811 1160\n1545 1950\n917 1906\n405 647\n606 1883\n253 1910\n60 1108\n1827 1950\n566 657\n670 765\n674 1626\n1188 1245\n1164 1318\n1055 1887\n1806 1928\n1451 1841\n378 1607\n920 1067\n51 1179\n158 785\n735 895\n31 168\n1994 1994\n1518 1830\n26 1285\n990 1439\n1839 1978\n85 1213\n355 1943\n424 574\n262 1802\n1756 1944\n510 972\n408 1065\n1518 1882\n1173 1929\n1269 1985\n332 982\n32 555\n984 1581\n1516 1927\n1022 1154\n169 201\n1882 1978\n1638 1728\n1770 1964\n1171 1860\n143 1315\n1607 1982\n528 1787\n447 547\n1637 1689\n926 1705\n848 1337\n18 1986\n97 577\n17 45\n1085 1094\n1563 1843\n1812 1986\n1274 1875\n1599 1881\n1168 1292\n1026 1803\n1116 1874\n557 805\n1767 1963\n326 636\n1280 1819\n1014 1845\n742 1168\n736 1287\n419 631\n759 1292\n907 1660\n837 1451\n1165 1688\n1250 1918\n1160 1319\n904 1276\n1415 1477\n189 1788\n185 1030\n274 919\n1510 1823\n1538 1631\n1876 1978\n1936 1981\n380 1066\n1340 1474\n1797 1987\n310 638\n199 1502\n158 1631\n1412 1508\n1167 1619\n1960 1967\n407 1822\n1266 1448\n1266 1642\n1830 1901\n1832 1940\n1025 1574\n1599 1971\n1457 1596\n472 1434\n40 1513\n1431 1588\n1117 1122\n119 1850\n1066 1867\n570 785\n182 1570\n444 1475\n1724 1822\n393 1930\n311 1811\n737 1069\n264 969\n1604 1831\n339 725\n1566 1757\n76 140\n1232 1292\n1333 1576\n66 826\n809 833\n1231 1918\n1601 1857\n1844 1902\n769 1864\n180 1767\n1299 1516\n880 1235\n1954 1983\n1198 1689\n1562 1828\n1810 1864\n328 1425\n97 1196\n544 1205\n1976 1992\n897 1803\n334 658\n1801 1938\n1937 1942\n954 1277\n358 1292\n497 1711\n1124 1989\n1707 1874\n1899 1976\n25 201\n530 1364\n1195 1971\n1226 1638\n864 1010\n1235 1515\n63 1148\n1161 1493\n1117 1747\n1051 1333\n884 1881\n1258 1745\n945 1686\n1813 1916\n1320 1785\n576 1090\n381 1313\n817 833\n1967 1971\n1644 1755\n1517 1907\n1279 1325\n1936 1966\n72 1434\n1286 1720\n184 596\n1968 1985\n807 1708\n99 866\n512 823\n345 833\n294 414\n725 1795\n848 1984\n219 290\n206 1083\n1933 1973\n157 453\n299 1640\n1499 1773\n1670 1954\n1129 1671\n718 1894\n1709 1983\n1437 1478\n95 950\n589 671\n875 1529\n653 1484\n540 1084\n241 1324\n1312 1746\n512 1115\n1722 1771\n1982 2000\n68 552\n1447 1477\n612 990\n369 1311\n1665 1781\n586 932\n346 1251\n767 1393\n1949 1989\n140 167\n1595 1822\n647 1259\n331 459\n774 1616\n259 1178\n1848 1852\n169 1339\n909 1903\n410 1003\n521 1765\n820 1844\n1239 1524\n361 1968\n945 1588\n668 982\n1539 1617\n892 1854\n1325 1873\n1365 1972\n377 1599\n298 963\n1959 1976\n1616 1901\n1150 1391\n1249 1548\n1973 1983\n1712 1817\n538 777\n1165 1665\n1666 1895\n328 1385\n1699 1767\n1389 1782\n644 926\n1014 1844\n445 1833\n86 1421\n1680 1885\n1077 1660\n1855 1857\n1795 1808\n1459 1987\n108 1110\n1460 1988\n1967 1970\n729 884\n709 1821\n842 1950\n1434 1654\n1436 1471\n263 1924\n1921 1928\n604 781\n323 547\n1155 1285\n324 652\n200 1117\n813 1967\n1926 1985\n581 1501\n995 1419\n350 1590\n622 1714\n1483 1864\n957 1677\n1589 1651\n907 1523\n1042 1197\n1399 1965\n1000 1296\n113 958\n1182 1892\n1850 1976\n1491 1603\n1474 1944\n1154 1738\n907 1303\n1953 1956\n1540 1912\n1087 1346\n481 946\n1204 1701\n1139 1450\n701 1728\n1481 1677\n1138 1526\n1353 1382\n1176 1805\n1031 1727\n1184 1990\n840 942\n1952 1984\n205 556\n1721 1862\n704 1684\n1766 1871\n751 1956\n1082 1283\n409 1109\n505 975\n641 1003\n1540 1577\n1528 1563\n1369 1495\n1194 1996\n1870 1978\n685 1501\n1944 1987\n106 1660\n1829 1976\n93 1800\n1304 1750\n1863 1974\n625 1086\n774 1812\n503 1990\n362 1193\n1773 1832\n1584 1985\n802 1918\n633 1949\n480 1765\n216 522\n1968 1999\n537 1564\n1797 1834\n1360 1784\n1856 1901\n1159 1765\n1856 1998\n247 981\n1300 1477\n1362 1777\n210 1724\n185 1982\n627 1715\n149 559\n788 1470\n1953 1988\n1524 1545\n139 485\n1457 1696\n367 1034\n374 1516\n452 1365\n1409 1491\n278 1368\n35 519\n180 693\n33 1383\n321 338\n1122 1779\n1539 1704\n249 1631\n783 1086\n1309 1927\n543 1668\n1259 1987\n1210 1785\n719 1397\n1840 1855\n1741 1955\n720 1318\n1155 1446\n1795 1960\n1684 1758\n190 1057\n252 980\n1848 1880\n1486 1754\n437 500\n817 1232\n1744 1958\n305 1082\n773 1955\n1660 1911\n360 1843\n1095 1295\n1670 1957\n1895 1995\n1542 1599\n981 1540\n571 1914\n294 818\n1614 1778\n1367 1813\n1027 1261\n1291 1949\n1792 1867\n980 995\n602 1813\n698 1426\n65 165\n1882 1907\n1664 1929\n1417 1527\n547 1751\n1476 1896\n1202 1347\n1892 1910\n107 252\n1915 1952\n673 854\n1648 1818\n1373 1723\n450 1665\n463 911\n610 875\n648 787\n820 1224\n394 469\n1632 1764\n1256 1913\n430 1903\n493 1437\n1690 1719\n109 195\n1464 1791\n901 913\n1455 1590\n341 1411\n997 1772\n1740 1943\n1442 1495\n1394 1411\n275 1351\n1794 1865\n1953 1958\n716 1069\n981 1289\n560 1452\n1516 1766\n1759 1786\n1031 1278\n1002 1463\n1877 1919\n270 743\n1028 1967\n577 1377\n987 1717\n159 1756\n1368 1886\n619 1096\n612 1260\n943 1158\n1276 1771\n467 667\n911 1528\n469 626\n1830 1864\n65 746\n1840 1944\n59 454\n1676 1701\n1756 1939\n1436 1938\n374 618\n820 1182\n1586 1933\n1852 1897\n1023 1367\n1118 1167\n296 768\n1265 1655\n289 1800\n515 959\n1217 1532\n9 1724\n1943 1976\n1471 1738\n1291 2000\n804 1427\n1485 1940\n1171 1607\n731 1730\n474 1485\n1128 1995\n1691 1772\n1956 1984\n233 1053\n1780 1913\n1521 1818\n1658 1862\n1136 1532\n342 867\n649 1097\n1418 1971\n928 1465\n128 1903\n414 1517\n234 1607\n1056 1118\n1480 1867\n922 1475\n1949 1967\n1801 1849\n823 1064\n727 1550\n1758 1872\n1252 1635\n1479 1794\n1317 1380\n1635 1660\n108 1873\n432 496\n1776 1949\n781 889\n482 565\n1849 1948\n1733 1857\n1400 1500\n293 1091\n994 1818\n1288 1497\n736 1753\n484 1666\n861 1450\n673 1331\n1019 1420\n1292 1454\n190 1159\n715 1276\n1384 1958\n43 1460\n1970 1990\n629 1781\n701 1394\n148 649\n1546 1880\n267 670\n1614 1858\n181 1944\n939 1854\n29 212\n426 1395\n1486 1824\n756 1232\n1879 1901\n1792 1973\n1059 1243\n1677 1842\n284 877\n1394 1979\n1087 1434\n1108 1868\n36 1520\n1638 1875\n1601 1905\n825 1121\n1798 1959\n863 1086\n483 1402\n902 1924\n140 765\n1153 1666\n600 1105\n1561 1600\n1882 1936\n334 1064\n1267 1777\n1649 1828\n717 1161\n1946 1956\n1197 1836\n1251 1622\n589 905\n1182 1241\n639 889\n813 1594\n496 1097\n932 1935\n723 1062\n1811 1827\n338 1365\n51 1712\n972 1346\n704 868\n895 1255\n644 760\n1967 1997\n1153 1479\n791 876\n1744 1990\n1320 1553\n1695 1847\n969 1040\n726 1753\n1023 1829\n1685 2000\n414 1911\n359 1786\n1454 1866\n925 1505\n826 1391\n230 1372\n1932 1964\n1623 1929\n744 948\n1168 1644\n1703 1935\n297 657\n1556 1822\n694 899\n360 1364\n711 1470\n925 1972\n797 1511\n1460 1969\n1608 1850\n244 262\n986 1619\n1232 1257\n282 1818\n610 743\n1625 1656\n1913 1960\n1919 1983\n1968 1974\n1141 1281\n582 1353\n391 1054\n142 450\n129 1384\n701 1394\n138 1946\n1075 1296\n477 1107\n1641 1911\n1805 1922\n1930 1949\n341 367\n929 1220\n1225 1916\n495 1365\n89 438\n1443 1832\n1524 1708\n1646 1759\n943 1621\n1125 1724\n947 1125\n1049 1217\n591 1196\n825 1029\n517 1364\n1175 1429\n113 1381\n399 1207\n324 1287\n107 1465\n1551 1777\n180 1053\n771 1420\n1033 1236\n813 1532\n1156 1949\n940 1459\n1482 1854\n74 1881\n1355 1975\n432 1275\n498 645\n500 1438\n1141 1918\n853 1753\n916 1305\n113 866\n298 1239\n1815 1950\n714 1428\n1588 1978\n377 400\n546 657\n610 1257\n1204 1889\n1411 1914\n1285 1409\n1847 1921\n908 1697\n253 1530\n148 1425\n486 1682\n1000 1614\n1326 1378\n1783 1876\n1991 1996\n1025 1035\n1392 1922\n1565 1958\n1939 1990\n101 145\n1062 1967\n1514 1778\n415 1522\n502 1204\n696 1112\n856 1118\n1308 1743\n1469 1564\n1282 1313\n1883 1957\n32 1488\n1086 1320\n587 1341\n507 513\n187 1512\n1644 1962\n1777 1959\n610 1977\n883 931\n1738 1749\n854 993\n1307 1462\n1961 1974\n931 1102\n538 1313\n1973 1989\n1555 1759\n213 990\n1884 1904\n533 669\n188 1021\n771 1878\n291 1164\n1799 1913\n445 747\n560 1329\n1523 1620\n1935 1982\n259 1735\n537 1824\n1752 1937\n1779 1930\n1576 1580\n1428 1923\n1810 1811\n548 1454\n1755 1902\n846 1971\n105 1825\n516 1355\n1199 1820\n73 1524\n1704 1828\n180 588\n443 1831\n1099 1571\n1413 1999\n1248 1806\n1197 1627\n953 1529\n1428 1703\n1783 1947\n576 621\n1571 1990\n1874 1967\n217 1508\n1307 1330\n1134 1904\n1000 1479\n934 1354\n1390 1964\n292 1643\n1791 1950\n630 1148\n1141 1229\n1425 1576\n1608 1976\n956 1574\n723 1292\n34 1937\n1869 1876\n53 700\n191 532\n894 1570\n76 1693\n781 980\n1985 1998\n676 899\n329 1215\n1748 1893\n914 1422\n1904 1932\n1756 1930\n83 1732\n1500 1785\n1508 1670\n174 1236\n860 925\n1161 1889\n1250 1252\n1453 1799\n980 1835\n1360 1646\n745 1479\n1242 1780\n1535 1853\n1932 1952\n932 1138\n1804 1820\n1879 1918\n936 1582\n1207 1579\n980 1763\n200 930\n525 1776\n1070 1856\n489 1450\n190 1688\n638 715\n1602 1845\n93 213\n1541 1728\n406 515\n1412 1845\n235 657\n1570 1637\n928 1400\n277 1487\n724 1782\n1421 1878\n801 1159\n1240 1840\n1934 1988\n1368 1538\n255 1606\n194 505\n1687 1962\n1776 1856\n89 1036\n67 1365\n1586 1953\n1171 1583\n276 289\n1160 1266\n1556 1815\n768 1015\n176 605\n6 1253\n1153 1977\n1808 1862\n1383 1692\n832 1524\n782 1969\n236 1849\n168 1143\n349 1447\n697 1932\n1332 1508\n1241 1466\n1951 1994\n63 292\n1779 1865\n1087 1311\n244 1056\n683 1085\n1093 1288\n178 272\n80 1660\n812 1231\n334 1764\n1698 1992\n516 668\n1388 1629\n1705 1873\n988 1956\n448 1861\n968 1938\n276 937\n461 780\n1536 1786\n12 573\n1042 1246\n1016 1113\n1128 1957\n6 1329\n1311 1693\n1595 1766\n1929 1970\n812 1820\n292 543\n438 700\n672 1013\n234 1033\n552 849\n678 1925\n1806 1923\n1357 1980\n1940 1985\n337 628\n1026 1843\n1756 1932\n1010 1271\n1196 1920\n100 1944\n1105 1676\n265 982\n83 1808\n1262 1281\n976 1075\n1235 1252\n412 1801\n952 1368\n898 924\n297 881\n493 1494\n599 1326\n1709 1891\n684 1832\n647 1821\n1019 1422\n1222 1293\n984 1474\n1245 1379\n6 996\n77 753\n256 1322\n53 1548\n1222 1908\n186 1132\n693 1383\n1898 1985\n886 1359\n1214 1985\n1905 1933\n1315 1786\n1258 1323\n272 493\n870 1459\n1657 1679\n990 1062\n1116 1898\n748 874\n1467 1812\n530 1951\n1177 1289\n993 1145\n1208 1260\n496 1126\n1577 1720\n1821 1889\n1468 1641\n573 747\n134 1454\n1223 1315\n1696 1965\n1372 1499\n1487 1874\n1333 1462\n861 891\n1456 1698\n1995 1996\n887 1627\n743 1556\n290 1179\n1478 1996\n1723 1982\n387 956\n1162 1654\n1686 1936\n1647 1990\n1257 1473\n1486 1762\n29 1113\n366 1314\n1123 1167\n1454 1555\n593 1913\n1777 1882\n1960 1979\n135 214\n1337 1602\n1864 2000\n1023 1422\n1830 1843\n695 906\n1888 1963\n1650 1834\n98 599\n495 783\n1944 1947\n1091 1342\n1601 1678\n5 1527\n869 1602\n800 848\n627 1508\n1051 1807\n613 1361\n1611 1830\n1875 1933\n1786 1930\n216 707\n1755 1951\n497 836\n1046 1157\n875 971\n794 1221\n1631 1894\n1089 1454\n1373 1449\n1430 1974\n1608 1892\n1282 1533\n1363 1625\n1009 1354\n952 1050\n1626 1806\n1035 1454\n1256 1956\n1921 1957\n1027 1967\n22 248\n759 1985\n871 1073\n1017 1217\n1064 1807\n841 1291\n1611 1692\n1460 1761\n63 263\n291 801\n304 614\n1634 1944\n1553 1770\n539 960\n1950 1993\n284 1578\n787 1105\n1141 1790\n1359 1490\n589 634\n1895 1985\n416 1604\n15 212\n1455 1747\n1199 1199\n768 968\n1342 1601\n531 946\n911 1290\n500 1147\n301 1867\n1184 1984\n1018 1158\n1136 1774\n959 1131\n84 1297\n426 517\n1640 1899\n1235 1811\n1072 1593\n397 1642\n746 1292\n1533 1549\n404 1644\n1208 1312\n1002 1516\n248 713\n1112 1554\n1740 1840\n750 1300\n1016 1995\n1341 1361\n775 998\n162 1676\n895 1056\n839 1964\n1294 1745\n310 1810\n965 1858\n791 1792\n675 1594\n1912 1987\n16 467\n1950 1997\n1013 1922\n574 969\n1891 1949\n1292 1476\n552 636\n1107 1853\n933 1194\n1869 1994\n501 1407\n17 828\n1184 1277\n566 1348\n765 1848\n1983 1992\n1074 1223\n1737 1840\n1985 1986\n855 1368\n763 942\n1747 1855\n367 1342\n1410 1784\n1758 1891\n307 411\n297 616\n1066 1143\n191 1905\n1715 1845\n1589 1636\n470 1784\n411 909\n854 928\n1915 1962\n625 669\n794 1856\n1529 1655\n328 1157\n1091 1387\n484 590\n399 670\n1871 1883\n43 267\n1091 1375\n645 664\n456 1778\n439 1712\n153 1048\n1973 1988\n429 1634\n664 1980\n894 1799\n755 1394\n75 558\n1166 1975\n1629 1837\n429 1736\n1055 1632\n861 1265\n398 1639\n68 1025\n1953 1971\n686 1607\n1210 1948\n1969 1994\n1584 1956\n1211 1962\n527 1872\n45 695\n1809 1850\n481 1264\n1629 1847\n442 739\n637 693\n1367 1391\n64 409\n889 1898\n333 1940\n1602 1908\n1845 1981\n383 1577\n886 1133\n856 1525\n1256 1592\n1406 1746\n1843 1997\n1147 1620\n599 1479\n731 1464\n839 2000\n1086 1880\n1623 1730\n1512 1775\n715 776\n865 1226\n1124 1463\n654 756\n229 800\n841 988\n277 1513\n1733 1750\n1050 1433\n1581 1926\n1251 1313\n1505 1649\n1898 1948\n1956 1970\n1322 1702\n1427 1558\n222 501\n694 1862\n1857 1934\n1132 1743\n1520 1579\n1395 1588\n1388 1537\n1053 1761\n571 1007\n773 1264\n318 1396\n699 1438\n904 1817\n77 1652\n1776 1960\n1781 1864\n509 1337\n1598 1889\n1328 1860\n165 859\n567 1200\n608 1033\n53 1156\n1634 1637\n1320 1636\n328 1766\n1827 1928\n520 1372\n1937 1954\n1879 1953\n372 1068\n145 170\n1980 1983\n1288 1914\n1304 1806\n1542 1918\n1483 1799\n646 1203\n1741 1745\n2 1552\n122 126\n727 1352\n1678 1825\n62 1706\n1908 1969\n1611 1986\n1715 1931\n1828 1912\n1290 1499\n727 1428\n137 449\n1951 1977\n1377 1764\n1687 1868\n36 668\n288 952\n1575 1836\n203 1447\n849 1235\n1385 1990\n331 1355\n906 1816\n1725 1890\n1666 1829\n793 1651\n269 1668\n1755 1951\n495 1144\n1843 1961\n305 1216\n1108 1179\n1973 1979\n719 1435\n1551 1667\n795 1057\n410 413\n142 1801\n1279 1778\n736 1444\n1869 1898\n1104 1847\n91 917\n1036 1375\n1732 1890\n95 296\n166 756\n652 1716\n1754 1880\n653 1131\n1368 1606\n1547 1674\n1928 1961\n978 1908\n1699 1770\n1871 1941\n991 1260\n501 1015\n1190 1746\n483 1548\n622 752\n394 1447\n1252 1641\n603 1228\n1472 1861\n598 792\n274 651\n1545 1875\n1984 1993\n1750 1903\n1665 1777\n1721 1913\n1856 1910\n956 1092\n1979 1996\n894 1489\n975 1145\n996 1997\n102 644\n86 468\n1314 1354\n892 1104\n654 1382\n848 1515\n652 1743\n1318 1978\n304 334\n1690 1808\n420 992\n715 1449\n676 794\n976 976\n548 1383\n977 1780\n1628 1984\n1245 1363\n1956 1976\n850 1024\n1780 1938\n1009 1546\n1244 1406\n904 1845\n973 1028\n1874 1968\n1282 1340\n247 365\n1535 1944\n208 1228\n1457 1960\n698 1064\n1127 1390\n1432 1565\n284 1441\n653 1127\n1437 1762\n579 1220\n1383 1635\n761 1999\n894 1825\n1854 1927\n79 1547\n35 1182\n1755 1804\n1038 1845\n1867 1909\n246 1836\n1624 1999\n492 1144\n52 512\n413 1580\n204 1964\n432 759\n1973 1990\n1692 1854\n161 1933\n738 1079\n1855 1864\n945 1246\n853 1340\n137 798\n1430 1444\n109 593\n823 1079\n1373 1421\n1542 1958\n1881 1886\n895 1536\n18 1959\n1748 1867\n1995 1996\n523 1595\n270 1860\n89 357\n203 494\n1981 1988\n283 1673\n1484 1928\n978 1037\n1417 1564\n250 665\n829 1870\n185 423\n744 1460\n1908 2000\n1438 1500\n1712 1907\n183 1275\n290 1789\n427 823\n1458 1666\n1295 1860\n745 1544\n1271 1845\n1074 1376\n505 1856\n1209 1437\n1131 1576\n1958 1979\n884 1807\n403 1794\n1758 1802\n931 1589\n1078 1646\n1331 1341\n480 1337\n1828 1973\n1683 1863\n1136 1417\n38 128\n475 1469\n344 1798\n1172 1788\n987 1507\n330 1392\n126 1169\n229 1981\n884 1045\n946 1017\n674 1923\n1925 1961\n1023 1839\n1908 1928\n473 1142\n891 1226\n173 1877\n1861 1904\n849 906\n1020 1268\n440 1091\n843 1770\n1290 1859\n1080 1583\n1560 1713\n444 970\n916 1063\n1693 1983\n895 1894\n1655 1667\n1125 1922\n1001 1694\n1150 1282\n915 1703\n1911 1946\n979 1588\n1551 1640\n27 603\n935 1002\n1323 1746\n305 1863\n1542 1860\n371 1274\n361 1590\n1538 1786\n783 1156\n1726 1886\n1907 1963\n774 1595\n494 995\n848 1740\n454 1475\n776 1196\n219 379\n695 1180\n1607 1935\n1696 1805\n635 1528\n931 1202\n244 470\n905 1372\n1683 1789\n1138 1260\n1401 1600\n1522 1552\n409 1938\n721 1410\n1066 1856\n183 228\n1040 1665\n853 1094\n431 890\n1616 1843\n1695 1910\n187 724\n1000 1897\n462 914\n290 1940\n1683 1710\n762 1341\n1830 1998\n1187 1475\n379 828\n1181 1913\n847 1902\n331 1275\n1808 1887\n35 1288\n1035 1812\n537 1489\n1463 1907\n1633 1891\n772 1006\n1383 1697\n70 1515\n1980 1990\n1748 1829\n875 1604\n1193 1977\n618 1846\n348 1901\n756 1747\n637 1256\n890 1162\n1552 1664\n1517 1858\n348 785\n1880 1988\n888 994\n286 1957\n918 1462\n1449 1749\n591 1272\n1235 1420\n1677 1812\n1640 1748\n538 1545\n1973 1997\n916 1582\n464 1476\n1523 1615\n1363 1539\n1509 1546\n165 1316\n669 1135\n881 975\n605 1035\n603 1944\n727 1602\n163 800\n415 785\n345 772\n1941 1985\n73 1088\n1542 1815\n551 1055\n1375 1661\n353 1547\n1993 2000\n196 261\n1771 1840\n1414 1659\n34 1355\n937 1740\n708 1817\n210 1669\n1401 1679\n1636 1954\n281 1103\n1714 1762\n778 1175\n802 1296\n972 1944\n1478 1834\n818 1819\n1073 1738\n814 1522\n1544 1954\n993 1600\n1272 1386\n1497 1813\n872 1899\n1133 1448\n1318 1501\n1230 1523\n1240 1560\n1900 1990\n1580 1737\n489 1850\n1203 1583\n1614 1794\n1007 1301\n377 1030\n1385 1713\n488 1372\n381 780\n445 1752\n950 1069\n1813 1971\n710 890\n1400 1883\n815 1530\n1635 1897\n352 1783\n1950 1958\n1383 1750\n304 836\n751 1571\n1505 1532\n1520 1598\n1721 1893\n1709 1803\n1972 1983\n86 1465\n996 1640\n887 1220\n285 1629\n1777 1952\n1324 1743\n1578 1766\n655 1732\n1206 1975\n1083 1347\n762 982\n1173 1659\n1341 1527\n82 293\n1189 1471\n713 1265\n1196 1626\n1262 1726\n1741 1838\n565 690\n290 596\n1587 1598\n282 383\n205 1627\n1750 1834\n1480 1573\n926 1842\n892 1017\n1379 1409\n1594 1775\n1308 1380\n1489 1669\n252 557\n246 527\n1298 1660\n501 1474\n394 1178\n566 1735\n746 1715\n852 1661\n1188 1872\n1681 1998\n560 1412\n1864 1945\n661 1345\n37 997\n1638 1768\n1860 1945\n1992 1999\n1748 1958\n1374 1887\n860 1357\n1660 1699\n1024 1045\n337 354\n1703 1865\n153 556\n1210 1386\n1890 1909\n1589 1903\n154 1473\n1136 1449\n1282 1819\n333 1175\n66 196\n863 1399\n1746 1804\n1744 1851\n882 1972\n1910 1973\n295 1369\n547 1185\n1070 1428\n1774 1838\n209 1680\n769 1910\n659 1536\n1210 1603\n1510 1886\n1297 1593\n495 1420\n1715 1769\n368 1198\n1479 1874\n1162 1592\n694 1363\n1704 1929\n1046 1359\n1308 1908\n1936 1995\n1118 1638\n916 1111\n1753 1842\n1333 1493\n729 1438\n1216 1541\n1758 1927\n868 1915\n128 1649\n1931 1932\n263 1336\n301 1267\n1544 2000\n1977 1986\n1119 1924\n631 1382\n424 929\n542 1191\n166 330\n1861 1904\n1048 1164\n1236 1956\n631 830\n141 475\n1735 2000\n1961 1993\n633 1165\n1334 1785\n1583 1708\n1914 1970\n235 991\n87 341\n1015 1120\n978 1854\n1185 1608\n1705 1824\n916 1251\n824 1056\n594 1397\n1043 1464\n1829 1837\n1375 1797\n407 1256\n1149 1826\n995 1421\n668 1397\n1910 1954\n391 1824\n1659 1829\n1768 1798\n515 1042\n75 472\n",
+          "expected": "-44524296854\n-637091092\n633694207\n-16308818197\n-4672346198\n-21453144857\n-27917693510\n5642014207\n-46571579809\n-4680823754\n-9707431552\n2264650465\n-8342165529\n-36943989955\n-11319572737\n-10608165747\n-20537097682\n980745156\n-16785474681\n-28119654733\n-1599628625\n492629692\n-40797915706\n-31320498497\n-1285107578\n-1815964323\n-6118237372\n4710866192\n-22644415910\n-694145135\n-1606936497\n-5128339251\n-15318134013\n14611134\n-3440324531\n-20318818973\n-2461074773\n-5104926246\n-4791392472\n-17378713129\n-6386194285\n-33841707988\n-8000718611\n-24203988231\n-5854992942\n376834803\n175430335\n-2207390183\n-15162399527\n-13235267580\n-9333198081\n-31213390104\n-23187422962\n-5368851177\n4975474023\n-5176969410\n-32731190175\n-24384011592\n-40930961182\n-16714332539\n-5741119749\n-5074976377\n-591993511\n-28948281693\n-2185496739\n2677336544\n-6941288133\n-4610186324\n4482871288\n-24346272256\n-3279062605\n-4192464133\n-5630084583\n-1672264944\n-16180892141\n-10075190873\n-21351869595\n-25861120894\n-7233972265\n-20803563350\n-32066331273\n-2943458326\n-26010833387\n-40398711549\n-9879758035\n-12982642603\n-8785094663\n-31212293789\n-16063588958\n-29672617228\n-7425362530\n-28329378678\n-2131165985\n-16323052144\n-20246080950\n-2520945478\n-10801066924\n458086648\n-5178279432\n-25572505871\n-13373239620\n-6841067436\n193069073\n-7102296057\n475981865\n-1487487998\n-13911688645\n-36058967701\n-6853705423\n1296814968\n418128131\n-2491297965\n-389545404\n-15235050561\n-3991427775\n-8967995116\n-25921022121\n1276562182\n-9402838246\n-29666999767\n-22241113894\n-26557838593\n288280845\n-43964283148\n-4952055173\n-809610971\n-30604248552\n-44713830295\n-32334294394\n-7519047203\n-36581267644\n-14010759203\n-19968165816\n-4337745110\n-9922421559\n-683278900\n-3233724013\n-1248260003\n-5717769519\n-10975789844\n-27093733305\n-4544204362\n-9928185496\n-25032680677\n-17258159234\n-18045975\n-41077565229\n-28001020873\n-10028450756\n-7800354590\n-26595171212\n3560540512\n-28729775261\n-12429325537\n-2114665200\n514532043\n-1496822308\n-723412522\n-22141488223\n-14136532982\n-37094121828\n-34626387452\n-15266737400\n3824523817\n-1798932170\n2231336589\n787203113\n-1150839668\n-16202993620\n-13659017845\n-8562100395\n-13415769704\n-1520442266\n-7782935895\n-4012805248\n-13475568909\n-9312579790\n-7194553047\n-7606592248\n-2567399531\n-14662938570\n-570654603\n-38697781708\n-34947132403\n-10785304490\n-15751183061\n-19654423565\n-21636302056\n-2745230535\n-5187927725\n-1900639563\n-1049766696\n-47399491625\n-29807491793\n-3168168456\n-14638145564\n-44108801464\n-5363577551\n364433845\n141047985\n2529894673\n-15216253441\n-16189813102\n-45488702385\n-6483123435\n-16482432635\n-24107618229\n-14157933600\n-35380516301\n-13001693802\n-2328158030\n-7791917229\n-34026803456\n-9201659951\n-29272570882\n-19120950764\n-25806887900\n116696676\n-1843563043\n-9445333595\n-15066848131\n-1851646281\n102506591\n-5801916143\n-26443702293\n-16935038272\n-33690101988\n-25112132180\n-10456997402\n-3332071510\n-31208936807\n-322192423\n736305958\n-6062382804\n-9892140217\n-6291020957\n1205053680\n-8232664695\n-9206037873\n-19552597231\n-1274198566\n-27736400350\n-47503461884\n-33546821562\n-1744948614\n3914465022\n-1434042610\n-20303845993\n6066874215\n-6963245615\n-10419897996\n-4553933201\n-8096947098\n-32487101274\n-1354470650\n-30224827955\n-19251957713\n-14853153938\n-426103486\n736445838\n-10288313544\n-23431591718\n-8501563313\n1359331494\n-26618283058\n-39240732642\n607216\n-40072280830\n-2887045220\n-17921738123\n-22732020873\n-8278826317\n-18304772775\n-21259560949\n-27829300919\n-15263756932\n-9797271175\n-11578292999\n-16428186\n583431626\n-1190113438\n-5561566625\n-1880966304\n-15673113865\n-33331486996\n-4606948244\n-27959069293\n865646370\n-4571456641\n-5922288690\n-5606824502\n-47045956943\n-18097810347\n1117203343\n-1044631054\n-11094410121\n-1626080427\n-19059919156\n-816134898\n882461161\n-14998641264\n-13388347180\n-5853705118\n-106719744\n-8162274698\n-18323808243\n-16528224881\n-17871762071\n-12050808492\n4599369866\n-14932882566\n-12178438399\n-8499148651\n-11191359198\n-24274741848\n-8304613450\n1082042372\n830382306\n-44864159224\n-29445871115\n-28863712458\n-9726872646\n1617468629\n414980515\n125849905\n-21084763583\n-5273239761\n-4529568980\n-10094737866\n-40093466423\n-36256881951\n1439953406\n-12131547627\n141638514\n-34765953114\n-13190216071\n-12285722453\n-1983439071\n-206706512\n-12043904471\n-2000047262\n-5891627750\n-22913827049\n-37685931974\n-2964372156\n935864551\n-49027820990\n-10571798697\n-3687201049\n-40151088100\n-20949405274\n-6352433910\n-38114520652\n-42706915726\n-20816565715\n-29416710923\n-1874745591\n-8223255111\n-4920385950\n-4051115517\n-5818950909\n-5167296395\n-29556581919\n-10614352034\n-24111794169\n-3849258013\n378246083\n-28047548648\n-45369297393\n-7378858515\n1358565353\n-1940250786\n-10604872266\n-8905842853\n633951364\n-32280344559\n-30930793127\n-10217255776\n-136592296\n-14008211381\n-7679135068\n-5326599163\n104209287\n4923702965\n-18933787797\n-25157534129\n-14632798530\n-8396949479\n-200592109\n1626368705\n-20648697730\n-15849163583\n-13109737438\n-4292084588\n-12253369551\n-29945063603\n-10651753401\n-12069530581\n-2396937822\n-17940094197\n-18221082619\n-9277684657\n-2176134683\n-9282998452\n-16052331413\n-22706648030\n-8652066878\n-360724073\n-6360173515\n-13649490810\n-7803816294\n1570203469\n-39644482674\n-14466226938\n-16872609074\n-2097857885\n-19024958452\n-29091073795\n-9846877242\n-24191801823\n-12407549661\n-28090050761\n-19973927782\n-3802393586\n-32142147324\n2236260137\n-15521034266\n-32111761181\n-5727754009\n-2154987980\n-13399143583\n-28818341725\n-9250827226\n2026658494\n-33516125102\n2186404461\n-9988443769\n-25320642434\n-16146810872\n-29554770507\n-12183591770\n-16986945102\n-4343445378\n-1148139638\n-17799705992\n990394431\n-13315626245\n-23165468528\n-3864342173\n-12922258092\n-16380041727\n-22322126507\n1678888063\n3157608900\n-1919635227\n-13985415736\n-12733869959\n-22494863838\n-28777844907\n-173109296\n-32814586217\n-20022797388\n-19173373768\n-29458318195\n-23024340876\n-12745463331\n-36239453021\n-10290246424\n-17292354203\n-1966017460\n-19412664188\n-10512649510\n-9674942559\n-33138205932\n-26533325972\n-1860254233\n-7226337759\n-9577912293\n-14062380199\n-1512895192\n-5920465938\n-1560211566\n-11886610475\n-3066711474\n-33872382615\n-5961877492\n-7161979917\n-20988088047\n-15632036937\n-29404563072\n-38909145207\n-2018810428\n-6044038993\n119442184\n-3766729540\n-8611357674\n-34375378459\n-7662934259\n361919010\n-14488920102\n-29779625387\n-16951547353\n270260405\n2522570258\n-43923878416\n-450311964\n-1600868101\n-11411649008\n4251312497\n-8300666567\n-33782834981\n-25636528560\n-1316380989\n-20850399243\n-6804619989\n-35824581231\n-24187594186\n-7258559725\n-11595886687\n2771977440\n-9521300876\n85182170\n-6868915486\n5202303464\n-34917834079\n-15425856315\n1744994395\n-7271894905\n-8628887431\n-14701955387\n-1605350537\n342248429\n-11697656639\n543628861\n-18150419212\n-8734689088\n-7780734012\n-24435796515\n-5003355828\n-3797123449\n-4498958407\n-13867065877\n-13285141395\n-15970260425\n-1160961195\n-1736308044\n-13528061017\n-7018181189\n-23812679966\n-959903008\n-34972194522\n9118690860\n-22175719987\n-16405161852\n-18778167689\n-1363156433\n-357658348\n-752381902\n-16551994047\n-425995801\n-19973355460\n698734250\n-40239801408\n-142585544\n-43177245231\n-15043859190\n376834803\n-18592588012\n-27403303299\n-30677330298\n-20994035764\n-1558048499\n-6442551745\n-27207633399\n-34769362645\n-31371510483\n-18461752478\n-1809122526\n-22029270925\n-4644103392\n-8457462290\n-410647319\n-17126139981\n611298881\n-27621190251\n-8405338958\n-7210010296\n-38309828368\n-48877011358\n-23110138710\n-12929189304\n-16579484278\n392670197\n64287729\n-11732642721\n451828652\n-20199849770\n-25867685910\n-19662775576\n1648379246\n-37345793407\n-17801760545\n-19208976314\n-39720136116\n-1951179079\n-13994271670\n556964603\n-33312030332\n-16030058449\n-17372155370\n-26636604142\n-20585520872\n-19219895647\n-22371277189\n517510089\n-2270427744\n-19816036590\n-9261600046\n-2321740783\n-2799276436\n-32123515824\n-28010065479\n2905867045\n-6076816799\n3054939040\n-1731410174\n-735419441\n-29260517436\n-28392625511\n-9223037951\n-38283496341\n5050639747\n-1461844752\n-1286203452\n-5561238099\n-8057003056\n-33307920142\n-19874890158\n-5223425125\n-8579698396\n1816290554\n-18587372549\n-1506891830\n19214600\n-29161760842\n-17953929620\n-1399449148\n-4829636212\n-8413255377\n802012998\n-29264422104\n-6479900836\n-4608992092\n-5299118269\n-3387537869\n3004987386\n-11758670507\n-7333246970\n-2346548225\n-25355383766\n-12369515741\n-10304887569\n-7418779617\n-598196263\n-6271038064\n-8633761282\n-23360655140\n-29439202936\n-24766404472\n410771843\n797965042\n-5056217459\n-834203294\n-2645367662\n-33260288830\n-12904711771\n-3561138334\n1047404503\n532659861\n-33163567380\n-1885185447\n1462212963\n-17463966528\n2788202571\n-24492667300\n-8637401431\n-1178633008\n426119057\n-4892042666\n-1514249427\n-10132740001\n-17242955695\n-23746313664\n-9257555681\n-44738331385\n-7123208901\n-17671227056\n-8750188591\n4173460562\n-18011463791\n1717852929\n-8155179404\n865825427\n254565858\n-11659146796\n679827127\n-14095538862\n6470030509\n-3132088093\n-7614144058\n-7061303757\n-6130812775\n-7317072101\n3267520230\n-8402516305\n2448124731\n-12149646738\n-12740271327\n-39273618545\n-16712939736\n-12339517235\n-35802393762\n235653973\n-7682018778\n-19213985902\n-16443356124\n-8732082303\n-11999799146\n-28719312770\n-22832501827\n-16011787122\n-5624799143\n-2026748439\n-28726327576\n-4128216083\n-8699774783\n-7426219198\n-6045817891\n-22264716758\n-21171458198\n-7073246429\n-6360141652\n-48783007466\n-20362672260\n-37896009971\n1118151685\n-6760529917\n-7823865161\n2123029662\n-6310844156\n-7619664715\n-24410713270\n-998292165\n-13663205372\n-5301795074\n-4601611478\n-2455430717\n-45125080105\n1907755183\n-3081384944\n-11151686055\n-1822946546\n1509676255\n-5672588257\n467667619\n-30475777885\n-15242360507\n-12263840726\n-30276262553\n-26838750578\n-11005066174\n-16981759068\n-8147682278\n-9684905339\n-27904449640\n-9678268917\n-5625494145\n-41634802644\n-1086969543\n-29905626051\n-21085545360\n-10928553876\n-7926774921\n-14063502203\n-6418393196\n-48262175077\n-16911539988\n-672664642\n-21145450574\n-7648027339\n-10921637154\n-2347584188\n-3754625488\n7416940254\n-4296224135\n-24654807305\n-7124335792\n-4799342609\n-9344060192\n-37812933542\n-9579816637\n-4596783828\n-4388665141\n-4397132501\n-7609941747\n-24981110283\n-17245268723\n-13466119715\n-12578012302\n-18481853664\n-5548519828\n-2386059592\n-28299068866\n-18503019515\n-8222217731\n-12380921474\n1447813476\n-16979308142\n-15485905821\n-10071712766\n5776493730\n-14235582314\n-23667934653\n-20534252647\n-14888192083\n-17789694966\n-400634972\n-30638897046\n-39593590207\n-1058035877\n-11658617667\n2859798526\n-3924254118\n-919387625\n-8678416043\n-7305671943\n-2523541081\n-1540227375\n-10571514335\n2721193823\n-30834496095\n-16940097282\n-6847830015\n-34486311803\n-35058748220\n-5510830111\n-6540141241\n-11332631859\n-34254099171\n3499523643\n-10324419774\n-21158271075\n-9016048636\n-9137091202\n-7795991926\n-8442944582\n-10960840180\n-27271908501\n-20003127116\n-15346386216\n-15868237939\n-7294543590\n-5456231456\n1217238058\n-10569759664\n-2904886968\n-44155893693\n4350082212\n-360477992\n4697095149\n-449439626\n-753904816\n6449282378\n-16086849764\n-22995433069\n-14164951271\n-38751063991\n-21085545360\n-44977067216\n6303189144\n-21958260958\n-13075109865\n-5099876871\n1460732189\n-3669789250\n7233840960\n-23350609416\n-22862232271\n-18342945331\n-7556762216\n-1196796327\n-4955028291\n-7483650556\n-9501569667\n1232960379\n7405643724\n-12906950113\n-994899377\n-21823111741\n-8073575799\n-41384621157\n-16760382872\n-22036278715\n-38161892365\n-7792124038\n-34203592314\n-20201636756\n4442451509\n-17432064815\n-17591654795\n-6573006553\n-8891271018\n-46496495100\n-12037055590\n-9393590068\n2127841426\n-24351273509\n-15585481858\n-15807949989\n-674513217\n-28458790401\n-19746242057\n-1932166031\n-20241178447\n-3190887379\n701216531\n4884589972\n-10092994071\n-16082177955\n-10942337489\n-13621134483\n-1198707608\n-10525088372\n-33351743531\n-34727539269\n-26476441613\n-6680017861\n-4202738354\n-606410436\n-129200985\n-628645265\n-10103730018\n-6716047043\n832881995\n-4220631254\n-13135888430\n-9935298473\n-21014799351\n-12364695758\n-15872487698\n-5140554293\n-14000377690\n-853130853\n-8356752717\n-1398424154\n-37984936934\n-1697471637\n-15854574977\n-2103575113\n-37215009852\n-6298578687\n-1191893153\n-30082577736\n-5333492266\n-255116058\n-1417230887\n-8953088005\n-1515950667\n-3290324021\n-17455461303\n634607278\n-5888044912\n-30228914252\n-5058415651\n1011813682\n-30559676679\n-28359916801\n-25274774846\n-7610340613\n7351141042\n-18343034473\n-3410483372\n-161507043\n-40625384707\n-29131759746\n-1789785732\n-2672979411\n-1311032311\n-10688775497\n486150487\n-23143957451\n-4005442613\n-15762638111\n-43869781999\n-19458709814\n-16473798712\n-38300957422\n-8994819051\n-18490473340\n-28313888804\n-2962856343\n-8936581006\n-21342564873\n-6789942690\n-3994013549\n-631859814\n-2054960596\n2023354396\n-7214460529\n-146124967\n-37887504426\n-3560142040\n-17113602173\n-4805322638\n-2953139264\n-7388041485\n-33606859403\n-3446393077\n-15074214005\n8692489283\n-1721574433\n-3206707798\n-7304212722\n-13427986201\n-48928439592\n-651394122\n-16943937227\n-17175468671\n-10342807899\n-40344353806\n-13843615658\n1908016529\n-12442386453\n-20167149917\n222364772\n-8170158477\n-1172719677\n-4166439316\n-42400307225\n-6732611129\n-7987144482\n-26005724142\n-4410268157\n-17064758888\n-735046377\n-2742333223\n-14632673630\n-892049847\n-26854435214\n-20209598934\n-10244395425\n2931500436\n562839546\n-3529647371\n-2301019332\n-8850193647\n-13586703467\n-13629198444\n-34039647151\n-27678016389\n-13016163212\n-24375036262\n-40915598439\n-3190412241\n-4327069589\n-865936570\n-3458917182\n-4804937774\n-9369256346\n-7114082893\n2173534748\n-8024447330\n-36022245987\n-30673350286\n-8158280045\n-6103410001\n-24068877010\n2403134661\n-1552795550\n-39641853677\n-17243176960\n-2883111539\n-2744849207\n-30290417462\n-39457646701\n-5279313733\n-9785084627\n-2202744809\n1089349414\n-8810672353\n-12031550476\n-17623223908\n-20407675866\n-16848646196\n-1272975837\n756419508\n-7735357538\n-27662798087\n-43422218712\n-32056491656\n-33162209958\n-29932665863\n-3728922638\n-13725352503\n1042258796\n-4029374847\n979135929\n1422427119\n-28641218545\n-16635683562\n6586421102\n-4104604714\n-42899895877\n-3425528615\n-40432479330\n-9348150287\n1548080691\n2079353521\n-7190294835\n-15636947697\n-30284992744\n-15353914640\n-29260193967\n719145658\n-6953678198\n-12484582503\n6637636320\n-4489322493\n-15402520305\n-28916246764\n-6635319572\n-1448449639\n3672640868\n-26948080199\n-12236296004\n444495932\n-15899615216\n-24319247362\n-14004332183\n-28587503082\n-3385730472\n-9973794708\n-237010070\n-9592294500\n-19804885511\n-4856250168\n3829238917\n-17509413086\n-48177664273\n-7750958049\n-29865775276\n-46751198397\n770566071\n-1197798208\n-13424222\n-28709779422\n-4783700189\n-1434244848\n-22576872773\n-24155483142\n-20156673385\n-6115558986\n-29380808287\n-33301888001\n-8461962669\n-5714103848\n-6963109468\n-15531303698\n-28043190127\n-12851230748\n-31597064279\n-36471884397\n-24909912774\n-33725482347\n-21458517108\n-1816121463\n-11033248089\n-23028413494\n408629426\n-10177032454\n-8036544597\n-12151657261\n-9888542565\n-3995128198\n-2365212401\n-13423894192\n-16737199021\n-7546488172\n-30583422996\n2299311616\n-721991397\n-26123652\n-16040054915\n-546299742\n2125955864\n668593331\n6091730221\n-38812313318\n-11363398819\n-6658174007\n-660791774\n-9107260723\n-4962342596\n37142107\n799787810\n-735017470\n-9750402593\n-25548238892\n-27852550881\n-8964947245\n-8386249023\n-20417989285\n-10480968232\n-4965348051\n-8220564741\n-12465884501\n-8491472951\n-34147934947\n-24917402164\n1930190438\n2350856516\n-32575619666\n558517073\n-462290331\n1962338631\n-8784235736\n-1769270436\n-8731952511\n-2210063930\n-9654724927\n-1330118578\n-8889969116\n-17770546359\n-4132340067\n123734091\n747100345\n316341555\n-32775971629\n-14685708463\n-8051291294\n-21269918305\n-12989222300\n-19964755604\n-3449646895\n-1848562315\n-3303737203\n-18445777687\n-3306826122\n-14797969789\n3981393172\n-5433447830\n-2613404147\n-8873037499\n-5373655680\n-2168135249\n-7810717450\n-1771972130\n-12554735400\n359145186\n-3456880172\n316710402\n-7879757122\n-10069061229\n-19954231916\n2924477868\n-17305703168\n-3455247456\n-33595543844\n-5807275824\n4459708856\n-12980404164\n1442167238\n3578652147\n-6942119692\n-3126243735\n-16385706356\n-12275412355\n-10162801984\n-6914536948\n-16381540269\n684375048\n-36587274873\n-15076847381\n-11437922513\n245099117\n4664435032\n-2985142078\n-27492809172\n1687034723\n-5642042944\n560799352\n-14935313864\n-10260254789\n-16236686528\n137523193\n-15550238871\n-40700610803\n-18040504189\n679932963\n-12724391056\n2257044078\n-29781004789\n2311826168\n-11044511714\n-21509480497\n-8764497489\n-28484203575\n-18557609120\n442664650\n-27054908684\n-7090744830\n-2564813387\n-14087461294\n-2104880915\n-4351780919\n-19092013855\n-16450039073\n-4901655435\n-14912278035\n-42606868003\n-3924563950\n-15084314434\n-14680593233\n-42165593968\n-16205642847\n-24202412790\n-26072606835\n3042529541\n-15149585847\n1046492224\n-17794570656\n-15598320749\n-2341507423\n-9020735268\n2017327833\n-11955775956\n1354611645\n-730211529\n-23101411707\n-27653124524\n2610399221\n-18592094364\n-33495353013\n557747676\n10881900750\n-4711529668\n1350193954\n-9413983486\n-16938534981\n-2403312734\n-23776411986\n-8053176334\n-1066239906\n-10478876747\n-11095509425\n2176698946\n-49430107994\n-8338479435\n6281827047\n-29840468977\n-14861244454\n-3162029915\n5016509679\n535343782\n-25748950471\n-2259765716\n-24035853710\n-4413555914\n-2269103233\n-6094348304\n2509414143\n-2967546983\n-5947678911\n-2054948065\n-29052627780\n-23096277688\n-30177281518\n792731887\n-19120195352\n-33194111991\n-13259935644\n-26983000644\n-18171494780\n-17533274311\n-10560155477\n-24745827170\n-4103158417\n2492335586\n-27677508150\n-30612746147\n464242698\n-25060949223\n-21751463474\n-33475014\n-4681132618\n-18709899933\n-28508667596\n-19679535278\n-2643309209\n-12502696134\n-12543940919\n5787863754\n-5453840297\n-1822274823\n-13839914066\n-18126003579\n-42013372639\n-5268311029\n121927614\n-27838363062\n-5125445717\n-9952502984\n-17575833860\n-5044981475\n875776369\n-9751882519\n-22423792618\n-25286132721\n-17419864072\n-12318347454\n-3459862447\n-8612635500\n-396466738\n2314874682\n-6726563737\n-1446923205\n-19476467191\n124524963\n-34668789882\n-2939877633\n-6729454447\n-6270620977\n-10994186065\n-1010312520\n-1841293240\n1556289783\n-3264791159\n-377010210\n-15928705099\n-28337482743\n-494256779\n-12528254667\n-2928691451\n-3529490211\n-400676210\n-11990261615\n-16359888078\n-8388959024\n-35371807320\n-20482800165\n-18059433074\n-42278612679\n-499738828\n-1301522692\n-20713964506\n-205542513\n-12123367223\n-27573103239\n-11716335353\n-13000665059\n-28628242739\n397193517\n-206324692\n-40434422103\n-3468352713\n-20335959488\n933796047\n-810208172\n-23111008500\n3241668991\n-1987715224\n-23085780000\n-15377043616\n-9562686399\n-4015058435\n-16054267699\n35448160\n-34366069142\n-810876562\n-22415194848\n-904783359\n-37722139702\n3942542016\n-4773577054\n-9632477520\n-3289614313\n-10545597449\n-24758299462\n-14151755555\n930321844\n-5071903268\n-3884514495\n-15255121586\n-29949114477\n-6895308984\n-39391253163\n4536060873\n-8055206989\n-31071547494\n-18926475603\n-5055203444\n-4495080219\n-18337717486\n-41685966185\n-3306826122\n-18425344774\n2582499046\n-20891656003\n4878595671\n474820032\n-23259843239\n-5420915807\n-11205183821\n-2647783884\n-40340279936\n-17940650577\n-23967331897\n-1207568498\n-12886141413\n-30752960469\n-10567355480\n-2180456028\n-5879912785\n-13477082928\n-25737337962\n-1183159074\n-19090517691\n-5864130855\n-7383817039\n3354361936\n-17458417525\n-5577128184\n-1145079620\n4565437654\n-14142953599\n-14859007304\n-22609366900\n3914010598\n-29882448021\n-13860060163\n-7764912678\n-9424443704\n-6386068082\n-10325051845\n-8400625776\n1456418852\n-3528603031\n-4161306160\n-9630303552\n-2977372118\n-562842708\n-913151286\n-8699593955\n748623707\n-14800451661\n-13311345775\n-18437719759\n-943239864\n-6890284239\n-27700014630\n-7741542455\n-31337048027\n-9977185130\n-1633466401\n-5596698190\n-12729823906\n-21476503111\n-3706021693\n542507896\n-23123737136\n-12477984021\n-11707511733\n-13703611670\n-28637268\n743596703\n-2222831960\n-5409701012\n-14601321640\n-19612186926\n3708191357\n-511429332\n-7198414096\n-5707567795\n-9724725397\n-23586569508\n-6134919978\n-14005136155\n-7374551717\n500835589\n-36656679149\n-17524849712\n-6805284828\n-7294052030\n2690037674\n-32237296269\n-15492572937\n-285272330\n-39340891464\n-31412134341\n390743574\n-19339122123\n-4654938373\n-43109262213\n-9108427104\n-17690964499\n-14603587920\n-26542983854\n-45048341602\n2529297200\n74153013\n-8695612809\n-48075083167\n-21377468150\n2173317805\n8577450398\n-4290455658\n-19105778385\n428769388\n-17103215468\n-8553224423\n-322253171\n-6636956180\n1215549556\n-9365692567\n-45462949783\n152227243\n-735017470\n-27398005860\n-45598018996\n-11125957590\n-13531943091\n439967172\n-42110542979\n-11311004891\n2821946038\n-309795647\n-10834591025\n-17490104479\n-18170428378\n-27487018502\n1413954719\n1302439768\n-9017198589\n-26975096907\n-40782679003\n-7474182545\n-3919060707\n-17905596322\n-26748949338\n-21766543845\n-5629165132\n-31174460827\n-12626526699\n-8103620040\n-814276403\n-18767325854\n-31600111306\n1338801025\n-9555664594\n-4514644883\n239493764\n-20675314184\n-703314768\n-5086504345\n-7391479696\n-554351386\n-22466345961\n-34909883578\n-13626982568\n-6803639252\n-34384349888\n-29940147973\n-44874101239\n-5972242583\n3758474105\n-30377993405\n2165605767\n-19030399123\n695726063\n-16981454352\n3572835397\n-46800062837\n-1554445699\n1391479353\n3119208993\n-16840412727\n-13503672702\n-18920643300\n-7158830393\n-2187297935\n-15389919259\n-2609002578\n-9219227596\n-15870710439\n-3934453978\n-17819519028\n-5032866917\n2988436756\n-8612496938\n3352934492\n-10189451800\n464464347\n-15372141011\n252937325\n-10662893732\n-42112580165\n-8963817334\n-18380478939\n-32130716712\n-6506066447\n-11282298917\n-4132413842\n3647935997\n-25884230349\n-17485326037\n-15676751599\n-22525439945\n-12222523992\n-11822013715\n-11881432916\n-3892043779\n-5626791237\n-24114611443\n3793432006\n-12346410163\n-8324622287\n-2785601272\n6239685150\n-4464689590\n-158566819\n-35065713789\n-22397376523\n-12953847130\n-2412288778\n-12183978955\n-4812526571\n-9786307184\n-7452962618\n-12414633680\n-15528086505\n-12746572882\n-11676685409\n-43321646056\n1082947664\n-18644004639\n-961492871\n-8980696862\n-17007913575\n-18893434353\n-18527397906\n-22251018953\n1601306884\n-28219254095\n-16626192549\n-21675765135\n-10498863448\n-7516658510\n-15272946165\n1895905594\n-38648956741\n-400667019\n-952086890\n-16291418079\n-15856381605\n-31107423661\n-40289090040\n-32088702217\n-13181616431\n-973335744\n-3277652268\n-11206510171\n-12157961724\n-30788970\n-2765488978\n-43657715044\n-8857582674\n-5437246603\n-10363347667\n-13093820316\n-2815671439\n-8881581747\n-21071001166\n305640836\n-11150743472\n-22053420139\n-3440265196\n-152890802\n146726158\n-34890163861\n-16949199458\n-4988581292\n-12140996649\n-30816104864\n-30915347041\n-20329790395\n-3550273990\n-11840432522\n-1182850723\n-34810062662\n-7739251047\n-17624342943\n-2363116507\n-30828877934\n-865132944\n-3608945431\n-4114060161\n-2445105000\n-36882138146\n-13199859037\n-29528157573\n-42214746660\n-3333469640\n-9043997363\n-33612361015\n-6334613348\n-12174500009\n-7398289032\n-14603825085\n-9139196781\n-23180020080\n-9940580111\n-16653026717\n-7318608312\n-12802920574\n-11543167836\n-5973620820\n-19302644724\n-6634953424\n-2482855438\n-14279787214\n-13992850352\n791647881\n-4265092741\n-33947662109\n-12426143477\n-1917418864\n3493630479\n-17705137896\n-1162359391\n-22103333584\n-5500295276\n-27205228517\n-2171632553\n-46112775\n-11607547129\n-5018662578\n-14781226022\n-7936009100\n-38808276377\n2603126041\n-5143093386\n-26193757240\n-27586526794\n-387771506\n-6779610295\n-4918320136\n-4268333068\n-2377199580\n-39361219561\n-5188275269\n2290222096\n-33212855843\n-1728941826\n-9923377520\n-5879306640\n-29698575329\n-20229209794\n-852597163\n-17091166715\n-10037443884\n-4082764233\n-5077651485\n-7044467970\n-8753582429\n-6717374909\n-14393949368\n-2802313612\n-3281112590\n-12600729776\n-2010776337\n-10211937496\n-36005045301\n-2424359203\n-1733818065\n-15059244943\n-246307642\n1991856466\n-1304632868\n-9617366317\n-6120564331\n-12775746712\n-12211200963\n-11993212044\n-22665598219\n-21245944411\n-26681630770\n-28469612704\n-11707969723\n-14632858950\n-4617698928\n-23400278963\n-1107309052\n-19289157014\n-33394045394\n-7072104536\n-550355677\n122507071\n36769114\n-6375021674\n-8924635407\n2445934966\n-4572988097\n-3028878085\n-6956251015\n-13000388513\n-12402476290\n-5011880320\n-5615675091\n-37731782267\n-7670476070\n-20129606456\n-25841808673\n-219891809\n-12017000000\n1101253397\n-5068201869\n-19562543086\n2675971985\n-33190114014\n-13819315871\n-3506080872\n-2503402718\n-40855247232\n-32852278376\n-25664715694\n-18461988871\n-8042510395\n-15100722377\n-23421830592\n-4251987573\n-21308564958\n-9226171044\n-15327151109\n-19516352804\n-11341008592\n-4829300765\n-18776753885\n1025004626\n-4946026841\n-5477139928\n-2251181845\n-4200873638\n-26405322143\n-13958087259\n-4030611377\n-20475755428\n-38788794522\n-689810852\n-32037681316\n-21935424759\n-9282026260\n-647917217\n-14450505256\n-25921006167\n-14688589180\n-14215000116\n-4337100289\n-1554445699\n2628978150\n-20858300638\n-15650963526\n-12001385118\n-5332938278\n-1897271068\n-16860976447\n-10325982531\n2078283669\n4251060576\n-25350621388\n-6726909814\n-1511786441\n-16325068722\n-12098266150\n-6939335804\n6492764105\n-6854395022\n-22063478604\n-7676716877\n5553602\n-2886859937\n-15335944804\n-15768506711\n-6381344637\n-24451094718\n3541926068\n-34761790169\n-6178422983\n2821056586\n-14043806575\n-17716037299\n",
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "revision_card": {
+    "front": "Prefix sums: how to build pre, the range formula in 1-based and 0-based style, the 2 traps, the prefix family, and the limits?",
+    "back": "pre[0] = 0, pre[i] = pre[i-1] + a[i], size n + 1, O(n) once. sum(l, r) = pre[r] - pre[l-1] (1-based); pre[R+1] - pre[L] (0-based). O(1) per query, O(n + q) in total instead of O(n·q). Traps: pre[r] - pre[l] drops a[l] (test l = r); an int prefix overflows (3 values of 10^9 pass 2^31 - 1): use long long / long. Family: count (add 1 or 0), XOR (px[r] ^ px[l-1]), average (divide by r - l + 1); prefix max only for ranges from 1. Balance: the running total; equilibrium: right = total - left - a[i]. No updates (Fenwick tree), no range max (sparse table)."
+  },
+  "next": [
+    "prefix-2d-and-difference-arrays"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Prefix sums: range ka jod O(1) me",
+      "outcomes": [
+        "prefix sum array bana kar koi bhi range sum O(1) me nikaal sakta hai",
+        "1-based aur 0-based prefix ke beech ka off-by-one sambhaal sakta hai",
+        "prefix sums se count, average, balance aur equilibrium ke sawaal hal kar sakta hai",
+        "prefix XOR, min aur max ka idea jaanta hai, aur ye bhi ki prefix max kisi bhi range ka jawab kyun nahi de sakta",
+        "prefix ko 64 bits me rakhta hai taaki jod overflow na ho"
+      ],
+      "sections": [
+        {
+          "heading": "Kyun zaroori: kahan kaam aata hai",
+          "body": {
+            "$file": "s01-why.hg.md"
+          }
+        },
+        {
+          "heading": "Har query par loop: dheema kyun",
+          "body": {
+            "$file": "s02-slow.hg.md"
+          }
+        },
+        {
+          "heading": "Prefix array: pre[i] = pre[i-1] + a[i]",
+          "body": {
+            "$file": "s03-prefix.hg.md"
+          }
+        },
+        {
+          "heading": "Range sum formula aur off-by-one",
+          "body": {
+            "$file": "s04-formula.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 1: sahi aur galat range formula, 1-based aur 0-based (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 1: sahi aur galat range formula, 1-based aur 0-based (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Prefix ki family: count, XOR, max",
+          "body": {
+            "$file": "s05-family.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 2: monsoon ki baarish par prefix count, prefix XOR aur prefix max (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 2: monsoon ki baarish par prefix count, prefix XOR aur prefix max (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Balance aur equilibrium ke sawaal",
+          "body": {
+            "$file": "s06-balance.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 3: equilibrium wala box aur canteen card ka balance (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 3: equilibrium wala box aur canteen card ka balance (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Hal kiye udaharan (C++ aur Java)",
+          "body": {
+            "$file": "s07-worked.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 4: 32-bit prefix overflow hota hai, 64-bit prefix sahi hai (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 4: 32-bit prefix overflow hota hai, 64-bit prefix sahi hai (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Dry run: prefix bharna frames me",
+          "body": {
+            "$file": "s08-dryrun.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Dry-run program: 5 ghanton ka pre bharo, phir 2 queries ka jawab do (C++)"
+            },
+            {
+              "caption": "Dry-run program: 5 ghanton ka pre bharo, phir 2 queries ka jawab do (Java)"
+            }
+          ],
+          "visual": {
+            "alt": "Rides 4, 2, 7, 1, 5 ka prefix array left se right bharta hai: pre 0, 4, 6, 13, 14, 19 hai, har cell apne pehle wale plus a[i]. Phir query (2, 4) pre[4] - pre[1] = 10 padhti hai aur query (1, 5) pre[5] - pre[0] = 19 padhti hai, a ko chhooe bina.",
+            "data": {
+              "layers": [
+                {
+                  "id": "vars",
+                  "label": "variables"
+                },
+                {
+                  "id": "a",
+                  "label": "a (har ghante ki rides, index 0 use nahi hota)"
+                },
+                {
+                  "id": "pre",
+                  "label": "pre (- abhi bhara nahi)"
+                },
+                {
+                  "id": "out",
+                  "label": "chhapa hua"
+                }
+              ],
+              "frames": [
+                {
+                  "caption": "pre[0] = 0 kisi ride ka jod nahi, khaali jod hai. Baaki cells abhi khaali hain."
+                },
+                {
+                  "caption": "i = 1: pre[1] = pre[0] + a[1] = 0 + 4 = 4."
+                },
+                {
+                  "caption": "i = 2: pre[2] = pre[1] + a[2] = 4 + 2 = 6. Sirf left wala cell padha jaata hai."
+                },
+                {
+                  "caption": "i = 3: pre[3] = 6 + 7 = 13."
+                },
+                {
+                  "caption": "i = 4: pre[4] = 13 + 1 = 14."
+                },
+                {
+                  "caption": "i = 5: pre[5] = 14 + 5 = 19, saare 5 ghanton ka jod. Banana poora hua: 5 jod."
+                },
+                {
+                  "caption": "Query (2, 4): pre[4] - pre[1] = 14 - 4 = 10. Array a ko padha hi nahi gaya."
+                },
+                {
+                  "caption": "Query (1, 5): pre[5] - pre[0] = 19 - 0 = 19. pre[0] l = 1 ke liye special case bacha leta hai."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "heading": "C++ aur Java: kya alag hai",
+          "body": {
+            "$file": "s09-cpp-java.hg.md"
+          }
+        },
+        {
+          "heading": "Aam galtiyan aur galat-fehmiyan",
+          "body": {
+            "$file": "s10-mistakes.hg.md"
+          }
+        },
+        {
+          "heading": "Interview aur contest me kaise aata hai",
+          "body": {
+            "$file": "s11-interview.hg.md"
+          },
+          "qa": [
+            {
+              "q": "Na badalne wale array par q range-sum queries ka jawab kaise doge?",
+              "a": "n + 1 size ka pre banao, pre[0] = 0 aur pre[i] = pre[i-1] + a[i], O(n) me. Har query (l, r) pre[r] - pre[l-1] hai, O(1) me. Kul O(n + q) time, O(n·q) ki jagah, O(n) extra memory ke saath. pre ko 64 bits me rakho."
+            },
+            {
+              "q": "pre array se 1 lamba kyun hai?",
+              "a": "pre[0] = 0 kisi element ka jod nahi, yaani khaali jod hai. Tab index 1 se shuru hone wali range bhi wahi formula, pre[r] - pre[0], use karti hai, koi special case nahi. 0-based code me wahi pre pre[R+1] - pre[L] deta hai."
+            },
+            {
+              "q": "Kya range ka XOR isi tarah mil sakta hai? Aur range ka max?",
+              "a": "XOR, haan: px[r] ^ px[l-1], kyunki x ^ x = 0 saajha hissa 1..l-1 kaat deta hai. Max, nahi: max undo nahi hota, to 2 prefix maxima a[l..r] ke baare me kuch nahi batate. Range max ka jawab sparse table ya segment tree deta hai."
+            },
+            {
+              "q": "Aisa index dhoondho jahan uske left ka jod right ke jod ke barabar ho, O(1) extra memory me.",
+              "a": "total ek baar nikaalo. left = 0 ke saath left se right chalo. Har i par right = total - left - a[i]; agar left == right, to i lautao; nahi to a[i] ko left me jodo. O(n) time, O(1) extra memory, aur koi pre array nahi."
+            },
+            {
+              "q": "Agar queries ke beech values badal jaayein to?",
+              "a": "Tab saada prefix array har update par O(n) leta hai, kyunki badlaav ke baad ka har pre[i] badalta hai. Bahut updates ho to Fenwick tree ya segment tree use karo: har update aur har query O(log n)."
+            }
+          ]
+        },
+        {
+          "heading": "Saar aur revision card",
+          "body": {
+            "$file": "s12-summary.hg.md"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "stem": "1-based `a = [5, 2, 8, 6, 3]`, to `pre = [0, 5, 7, 15, 21, 24]`. Kaunsa expression `a[2] + a[3] + a[4]` deta hai?",
+          "options": [
+            "`pre[5] - pre[2]`",
+            "`pre[3] - pre[1]`",
+            "`pre[4] - pre[1]`",
+            "`pre[4] - pre[2]`"
+          ],
+          "explanation": "`pre[4] - pre[1]` = 21 - 5 = 16 = 2 + 8 + 6. `pre[4] - pre[2]` = 21 - 7 = 14 `a[2]` ko chhod deta hai: off-by-one. `pre[5] - pre[2]` = 24 - 7 = 17 `a[3..5]` hai, 1 right khisaka hua. `pre[3] - pre[1]` = 15 - 5 = 10 `a[2..3]` hai aur `a[4]` chhoot jaata hai."
+        },
+        {
+          "stem": "Ek program har query ka jawab `pre[r] - pre[l]` se deta hai. Jahan `l = r` ho, us har query par wo kya print karta hai?",
+          "options": [
+            "`2 * a[l]`",
+            "`pre[l]`",
+            "`a[l]`",
+            "0"
+          ],
+          "explanation": "`l = r` par ye `pre[l] - pre[l]` nikaalta hai, jo hamesha 0 hai. Sahi jawab `a[l]` hai, jo `pre[l] - pre[l-1]` deta hai. `pre[l]` poore shuruaati hisse `a[1..l]` ka jod hota, aur yahan kuch bhi `a[l]` ko do baar nahi jodta. Isi liye `l = r` wala test is bug ko turant pakadta hai."
+        },
+        {
+          "stem": "0-based `b[0..n-1]` aur `pre[0] = 0`, `pre[i+1] = pre[i] + b[i]`. Kaunsa expression `b[L..R]` ka jod hai, dono sire shaamil?",
+          "options": [
+            "`pre[R] - pre[L-1]`",
+            "`pre[R+1] - pre[L+1]`",
+            "`pre[R+1] - pre[L]`",
+            "`pre[R] - pre[L]`"
+          ],
+          "explanation": "`pre[i]` `b[0..i-1]` ka jod hai, to `pre[R+1]` `b[0..R]` ko dhakta hai aur `pre[L]` `b[0..L-1]` ko; antar `b[L..R]` hai. `pre[R] - pre[L-1]` 0-based data par 1-based formula hai: ye `b[L-1..R-1]` deta hai aur `L = 0` par toot-ta hai. `pre[R] - pre[L]` `b[R]` chhod deta hai. `pre[R+1] - pre[L+1]` `b[L]` chhod deta hai."
+        },
+        {
+          "stem": "`n = 2 · 10^5` aur `q = 2 · 10^5`, aur har query poora array maangti hai. Har query par loop lagbhag kitne jod karta hai, aur kya wo 1 second ki limit pass karta hai?",
+          "options": [
+            "Lagbhag 2 · 10^5: tez",
+            "Lagbhag 4 · 10^5: tez",
+            "Lagbhag 4 · 10^10: 1 second me theek",
+            "Lagbhag 4 · 10^10: bahut zyada dheema"
+          ],
+          "explanation": "Har query `n` values jodti hai, to kul `n · q` = 4 · 10^10, aur judge har second lagbhag 10^8 simple steps karta hai: saikdon seconds. 4 · 10^5 prefix tareeka (`n + q`) hai, loop nahi. 2 · 10^5 sirf banana hai. 4 · 10^10 steps 1 second me kabhi nahi aate."
+        },
+        {
+          "stem": "Prefix array ke saath, `n` values ke array aur `q` range-sum queries ka kul time kya hai?",
+          "options": [
+            "O(n · q)",
+            "O(n + q)",
+            "O(q log n)",
+            "O(n²)"
+          ],
+          "explanation": "Banana 1 pass hai, O(n), aur har query 1 ghataav hai, O(1), to kul O(n + q). O(n · q) har query par loop hai. O(q log n) Fenwick tree ki keemat hai; sthir array ko uski zaroorat nahi. O(n²) ka matlab jodiyon ki tulna hota, jo ye tareeka kabhi nahi karta."
+        },
+        {
+          "stem": "`n = 10^5` aur har `a[i] = 10^9`. Prefix array kaunsa type use kare?",
+          "options": [
+            "`short`, memory bachaane ke liye",
+            "C++ me `long long`, Java me `long`",
+            "`int`, kyunki har value aa jaati hai",
+            "`unsigned int`, 1 bit zyada paane ke liye"
+          ],
+          "explanation": "Total 10^5 · 10^9 = 10^14 hai, `int` ki limit 2^31 - 1, lagbhag 2.1 · 10^9, se bahut upar; 64-bit type lagbhag 9.2 · 10^18 tak rakhta hai. `int` 3 values ke baad overflow hota hai, chahe har value aa jaaye. `unsigned int` sirf lagbhag 4.3 · 10^9 tak jaata hai aur negative jod nahi rakh sakta. `short` 32767 par ruk jaata hai."
+        },
+        {
+          "stem": "C++: `vector<int> a` me 10^9 ki 10^5 values hain. `long long total = accumulate(a.begin(), a.end(), 0);` Isme galat kya hai?",
+          "options": [
+            "Jod `int` me hota hai, kyunki shuru ki value `0` ek `int` hai; `0LL` likho",
+            "Kuch nahi: `total` `long long` hai",
+            "Ye sirf pehli value jodta hai",
+            "`accumulate` 2^16 se zyada values nahi jod sakta"
+          ],
+          "explanation": "`accumulate` apna chalta jod shuru ki value ke type me rakhta hai. `0` ek `int` hai, to `total` me store hone se bahut pehle jod overflow ho jaata hai; `0LL` use 64-bit banata hai. `total` ka type call ke baad hi maayne rakhta hai, to \"kuch nahi\" galat hai. 2^16 values ki koi limit nahi, aur ye har value jodta hai."
+        },
+        {
+          "stem": "1-based `x = [6, 3, 5, 1]`, to `px[i] = px[i-1] ^ x[i]` ke saath `px = [0, 6, 5, 0, 1]`. `x[2] ^ x[3] ^ x[4]` kya hai?",
+          "options": [
+            "-5",
+            "7",
+            "1",
+            "4"
+          ],
+          "explanation": "`px[4] ^ px[1]` = 1 ^ 6 = 7, aur seedhe 3 ^ 5 = 6, phir 6 ^ 1 = 7. -5 `px[4] - px[1]` se aata hai: minus XOR ko undo nahi karta. 1 akela `px[4]` hai, jisme `x[1]` bhi XOR hua hai. 4 `px[4] ^ px[2]` hai, wahi off-by-one jo `x[2]` chhod deta hai."
+        },
+        {
+          "stem": "Ek line me wazan: 3, 1, 4, 2, 2. Kis position (1-based) par left ka jod right ke jod ke barabar hai? Position khud kisi side me nahi.",
+          "options": [
+            "3",
+            "2",
+            "4",
+            "Koi nahi"
+          ],
+          "explanation": "Total 12 hai. Position 3 (wazan 4) par: left 3 + 1 = 4, right 2 + 2 = 4, barabar. Position 2 par: left 3, right 4 + 2 + 2 = 8. Position 4 par: left 3 + 1 + 4 = 8, right 2. To jawab hai, aur wo 3 hai; `right = total - left - a[i]` ke saath chalna ise 1 pass me dhoondh leta hai."
+        },
+        {
+          "stem": "`best[i] = max(best[i-1], a[i])`, jahan `best[0]` har value se chhota hai. `best` kis sawaal ka jawab O(1) me deta hai?",
+          "options": [
+            "`a[1..r]` me sabse badi value",
+            "`a[l..r]` ka jod",
+            "Kisi bhi `a[l..r]` me sabse badi value, `best[r] - best[l-1]` se",
+            "1 value badalne ke baad sabse badi value"
+          ],
+          "explanation": "`best[r]` shuruaati hisse `a[1..r]` ka max hai, to 1 se shuru hone wali ranges chalti hain. Max undo nahi hota, to `best[r] - best[l-1]` `a[l..r]` ka max nahi hai: `a = [9, 1, 2]` me `a[2..3]` ka max 2 hai par `best[3] - best[1]` = 9 - 9 = 0. `best` me koi jod nahi. Badlaav ke baad aage ka har `best[i]` badal sakta hai, to use dobara banana padta hai."
+        }
+      ],
+      "hands_on": [
+        {
+          "id": "range-sum-queries-cpp",
+          "title": "64-bit prefix se range sum queries (C++)",
+          "task": {
+            "$file": "handson-task.hg.md"
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Prefix sums: pre kaise banta hai, 1-based aur 0-based style me range formula, 2 jaal, prefix ki family, aur seemaayein?",
+        "back": "pre[0] = 0, pre[i] = pre[i-1] + a[i], size n + 1, ek baar O(n). sum(l, r) = pre[r] - pre[l-1] (1-based); pre[R+1] - pre[L] (0-based). Har query O(1), kul O(n + q), O(n·q) ki jagah. Jaal: pre[r] - pre[l] a[l] chhod deta hai (l = r se test karo); int prefix overflow hota hai (10^9 ki 3 values 2^31 - 1 paar karti hain): long long / long use karo. Family: count (1 ya 0 jodo), XOR (px[r] ^ px[l-1]), average (r - l + 1 se bhaag do); prefix max sirf 1 se shuru hone wali ranges ke liye. Balance: chalta jod; equilibrium: right = total - left - a[i]. Updates nahi (Fenwick tree), range max nahi (sparse table)."
+      }
+    }
+  }
+}

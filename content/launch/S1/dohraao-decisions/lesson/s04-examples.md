@@ -1,0 +1,5 @@
+**Example 1: the biggest of three.** Default-then-override, twice: `big = a`, then let `b` and then `c` replace it if they are bigger. For `17 42 42` the answer is 42. Equal values are the edge: with `>` the first 42 is kept, which is still the right value. Test also `5 5 5` and `9 1 1`.
+
+**Example 2: what kind of triangle.** The decision table above gives the ladder. First the guard: three sides make a triangle only if each pair adds up to more than the third (`1 2 3` does not). Then the most specific case first: all equal, then two equal, then all different. For `5 5 8` the answer is `Isosceles`. Put the "two equal" rung first and `4 4 4` would wrongly print `Isosceles`.
+
+**Example 3: a courier charge.** Up to 500 g costs 40 rupees. Above that, every started block of 250 g extra costs 15 more. For 1100 g: 600 g extra is 3 started blocks (ceil with integers: `(600 + 249) / 250`), so 40 + 45 = 85. The slider follows it. Edges to test: 500 (just 40), 501 (one started block: 55), 750 (exactly one block: 55) and 751 (two: 70).

@@ -1,0 +1,625 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "count-target-split-search",
+  "version": 1,
+  "title": "Ledger groups that hit the gap",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "recursion",
+      "backtracking"
+    ],
+    "patterns": [
+      "pick-or-skip",
+      "meet-in-the-middle"
+    ],
+    "extra": [
+      "subset-sum-count",
+      "sorting",
+      "binary-search",
+      "long-long"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own sweet-shop ledger story, statement, tests, solutions and editorial; splitting a subset search into two halves is a classic public idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 108
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`: the number of ledger entries and the gap in rupees.\n\nThe second line has `n` integers `a[0], a[1], ..., a[n-1]`: the entries.",
+  "output_format": "Print one integer: the number of subsets of the entries (the empty subset included) whose sum is exactly `k`.",
+  "constraints": "- `1 ≤ n ≤ 40`\n- `-10^9 ≤ a[i] ≤ 10^9`\n- `-4 · 10^10 ≤ k ≤ 4 · 10^10`\n- The answer is at most `2^40 = 1099511627776` and a sum can reach `4 · 10^10`: both need 64-bit integers.\n- The recursion over one half is at most 21 calls deep, safe for every language.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "a[i]",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": -40000000000,
+      "max": 40000000000,
+      "note": "sums and the answer (up to 2^40) need 64 bits"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The empty subset has sum 0, so it is counted when k = 0; if no subset has sum k, print 0.",
+    "multiple_answers": "Subsets are told apart by which entries they choose, so equal numbers at different places make different subsets."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-full-tree.cpp"
+      },
+      "expect": "TLE",
+      "why": "Runs the plain pick/not-pick count over all n entries; it is correct, but for n = 40 the tree has 2^40 ≈ 1.1 · 10^12 leaves."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-match-only.py"
+      },
+      "expect": "WA",
+      "why": "Uses a binary search only to ask whether k - s is among the right sums and adds 1, so when several right subsets share that sum (zeros, equal entries) all but one are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-empty-half.java"
+      },
+      "expect": "WA",
+      "why": "Starts the masks of each half at 1 to skip the empty subset, so every group that lies wholly inside one half (and the empty group) is never counted."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "lo",
+        "hi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2\n2 -1 3\n",
+          "expected": "2\n",
+          "explanation": "The 8 subsets have sums 0, 2, -1, 3, 1, 5, 2, 4. Two of them hit 2: {2} and {-1, 3}. Split as left [2] and right [-1, 3]: left sum 2 needs 0 on the right (the empty right part), left sum 0 needs 2 on the right ({-1, 3})."
+        },
+        {
+          "input": "6 0\n1000000000 -1000000000 0 7 -7 0\n",
+          "expected": "16\n",
+          "explanation": "A subset with sum 0 takes both or neither of 1000000000 and -1000000000 (2 ways), both or neither of 7 and -7 (2 ways), and any of the two zeros (4 ways): 2 · 2 · 4 = 16. The empty subset is one of them."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n5\n",
+          "note": "only the empty subset has sum 0"
+        },
+        {
+          "input": "1 5\n5\n",
+          "note": "the single entry alone"
+        },
+        {
+          "input": "1 0\n0\n",
+          "note": "the empty subset and {0}: 2"
+        },
+        {
+          "input": "2 1\n1 1\n",
+          "note": "two equal entries make two different subsets"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "40 20000000000\n1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000\n",
+          "note": "n = 40, all 10^9: choose any 20 of 40, C(40, 20) = 137846528820"
+        },
+        {
+          "input": "40 -40000000000\n-1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000 -1000000000\n",
+          "note": "the smallest k: only the whole ledger"
+        },
+        {
+          "input": "40 1000000000\n1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000\n",
+          "note": "n = 40, k = 10^9: one entry each, 40"
+        },
+        {
+          "input": "40 410\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40\n",
+          "note": "1..40, k = half of the total 820"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 0\n0 0 0 0 0 0 0 0 0 0\n",
+          "note": "all zeros: every one of the 1024 subsets"
+        },
+        {
+          "input": "5 1\n2 4 6 8 10\n",
+          "note": "all even, k odd: 0"
+        },
+        {
+          "input": "8 0\n5 -5 5 -5 5 -5 5 -5\n",
+          "note": "equal values with both signs: C(8, 4) = 70"
+        },
+        {
+          "input": "2 0\n1000000000 -1000000000\n",
+          "note": "the extreme values cancel: the empty subset and both"
+        },
+        {
+          "input": "16 16000000000\n1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000\n",
+          "note": "sum 1.6 · 10^10 passes 2^31"
+        },
+        {
+          "input": "15 15\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15\n",
+          "note": "odd n: halves of 7 and 8"
+        },
+        {
+          "input": "16 -7\n3 -1 -4 1 5 -9 2 -6 5 3 -5 8 -9 7 -9 3\n",
+          "note": "negative k, mixed signs"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          -10,
+          10
+        ],
+        [
+          2,
+          10,
+          -20,
+          20
+        ],
+        [
+          3,
+          12,
+          -5,
+          5,
+          "few"
+        ],
+        [
+          4,
+          14,
+          -100,
+          100,
+          "zero"
+        ],
+        [
+          5,
+          16,
+          -3,
+          3,
+          "few"
+        ],
+        [
+          6,
+          9,
+          -50,
+          50,
+          "miss"
+        ],
+        [
+          7,
+          16,
+          -9,
+          9,
+          "pairs"
+        ],
+        [
+          8,
+          13,
+          -1000000000,
+          1000000000
+        ],
+        [
+          9,
+          16,
+          0,
+          4,
+          "hit"
+        ],
+        [
+          10,
+          11,
+          -30,
+          30,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          40,
+          -1000000000,
+          1000000000
+        ],
+        [
+          202,
+          39,
+          -1000000000,
+          1000000000
+        ],
+        [
+          203,
+          40,
+          -1000,
+          1000,
+          "any"
+        ],
+        [
+          204,
+          37,
+          -20,
+          20,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          40,
+          0,
+          0,
+          "zero"
+        ],
+        [
+          302,
+          40,
+          1,
+          1,
+          "mid"
+        ],
+        [
+          303,
+          40,
+          -2,
+          2,
+          "few"
+        ],
+        [
+          304,
+          40,
+          0,
+          1000000000,
+          "pairs"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "16 0\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n",
+          "note": "the biggest answer the brute force can check: 65536"
+        },
+        {
+          "input": "12 7\n2 -4 6 8 -10 12 14 -16 18 20 22 -24\n",
+          "note": "the answer 0"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Try n = 3 by hand: list all 8 subsets and their sums. Now imagine n = 40. How many subsets is that, and how many are only 20 entries?",
+    "Cut the entries into a left half and a right half. Every subset is a left part plus a right part. If the left part adds up to s, what must the right part add up to? Collect all 2^20 sums of each half with a pick/not-pick recursion.",
+    "Sort the right sums. For each left sum s, count the right sums equal to k - s with lower bound and upper bound (equal_range), not a yes/no binary search. Keep the empty subset of each half (sum 0) and use 64-bit numbers: the answer can be 2^40."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n)",
+      "space": "O(n)",
+      "summary": "Try every subset (a bitmask or the full pick/not-pick tree) and count the ones with sum k. Correct, but 2^40 ≈ 1.1 · 10^12 subsets for n = 40: only small n."
+    },
+    {
+      "name": "optimal",
+      "time": "O(2^(n/2) · n)",
+      "space": "O(2^(n/2))",
+      "summary": "Meet in the middle: a pick/not-pick recursion lists the 2^(n/2) sums of each half (the empty part too). Sort the right sums; for each left sum s add the size of the block of right sums equal to k - s (lower and upper bound). About 10^6 sums per half for n = 40, and a 64-bit answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "split-search-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, entries 2, -1, 3 and k = 2. The left half [2] gives the leaf sums 2 and 0; the right half [-1, 3] gives 2, -1, 3 and 0. Then left sum 2 needs 0 and finds it once, left sum 0 needs 2 and finds it once: the total is 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "s",
+          "need",
+          "found",
+          "total"
+        ],
+        "steps": {
+          "leaf": {
+            "caption": "A leaf at i = {i}: every entry of this half is picked or skipped, and this subset adds up to {s}. Store it.",
+            "focus": {
+              "layer": "vars",
+              "at": "'s'"
+            }
+          },
+          "match": {
+            "caption": "Left sum {s} needs {need} from the right half. The right sums hold {need} exactly {found} times, so total = {total}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'total'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "s",
+              "need",
+              "found",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the subsets of n ≤ 40 numbers with sum exactly k: why not the plain tree, what replaces it, and the traps?",
+    "back": "2^40 leaves is too many. Meet in the middle: pick/not-pick lists the 2^20 sums of each half (empty part included); sort the right sums; for each left sum s add the count of k - s (upper bound - lower bound). O(2^(n/2) · n). Traps: a yes/no binary search (adds 1, not the block size), dropping the empty half-subset, 32-bit sums or answer (up to 2^40)."
+  },
+  "related": [
+    "thali-picks-all",
+    "truck-load-split-search",
+    "first-bill-to-target",
+    "closest-equal-teams"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Farak bharne wale ledger groups",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k`: ledger entries ki ginti aur rupayon me farak.\n\nDoosri line me `n` integers `a[0], a[1], ..., a[n-1]`: entries.",
+      "output_format": "Ek integer print karo: entries ke un subsets ki ginti (khaali subset bhi) jinka sum theek `k` hai.",
+      "constraints": "- `1 ≤ n ≤ 40`\n- `-10^9 ≤ a[i] ≤ 10^9`\n- `-4 · 10^10 ≤ k ≤ 4 · 10^10`\n- Jawab zyada se zyada `2^40 = 1099511627776` hai aur ek sum `4 · 10^10` tak ja sakta hai: dono ke liye 64-bit integers chahiye.\n- Ek half par recursion zyada se zyada 21 calls gehri hai, har language ke liye surakshit.",
+      "statement_rules": {
+        "output_when_empty": "Khaali subset ka sum 0 hai, isliye k = 0 par wo gina jaata hai; agar kisi subset ka sum k nahi, to 0 print karo.",
+        "multiple_answers": "Subsets is se pehchaane jaate hain ki wo kaunsi entries chunte hain, isliye alag jagah ke barabar numbers alag subsets banate hain."
+      },
+      "hints": [
+        "n = 3 haath se aazmao: saare 8 subsets aur unke sums likho. Ab n = 40 socho. Wo kitne subsets hain, aur sirf 20 entries ke kitne?",
+        "Entries ko left half aur right half me kaato. Har subset ek left hissa plus ek right hissa hai. Agar left hissa s jodta hai, to right hisse ko kitna jodna chahiye? Pick/not-pick recursion se har half ke saare 2^20 sums ikattha karo.",
+        "Right sums ko sort karo. Har left sum s ke liye k - s ke barabar right sums ko lower bound aur upper bound (equal_range) se gino, haan/na wale binary search se nahi. Har half ka khaali subset (sum 0) rakho aur 64-bit numbers lo: jawab 2^40 ho sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har subset aazmao (bitmask ya poora pick/not-pick tree) aur jinka sum k hai unhe gino. Sahi hai, par n = 40 ke liye 2^40 ≈ 1.1 · 10^12 subsets: sirf chhote n."
+        },
+        {
+          "name": "optimal",
+          "summary": "Meet in the middle: pick/not-pick recursion har half ke 2^(n/2) sums likhti hai (khaali hissa bhi). Right sums sort karo; har left sum s ke liye k - s ke barabar right sums ke block ka size jodo (lower aur upper bound). n = 40 par har half me lagbhag 10^6 sums, aur 64-bit jawab."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "8 subsets ke sums 0, 2, -1, 3, 1, 5, 2, 4 hain. Unme se do 2 tak pahunchte hain: {2} aur {-1, 3}. Left [2] aur right [-1, 3] me todo: left sum 2 ko right se 0 chahiye (khaali right hissa), left sum 0 ko right se 2 chahiye ({-1, 3})."
+            },
+            {
+              "explanation": "Sum 0 wala subset 1000000000 aur -1000000000 dono leta hai ya dono me se koi nahi (2 tareeke), 7 aur -7 dono ya koi nahi (2 tareeke), aur do zeros me se koi bhi (4 tareeke): 2 · 2 · 4 = 16. Khaali subset bhi inme se ek hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "split-search-dry-run",
+          "alt": "Pehla sample, entries 2, -1, 3 aur k = 2. Left half [2] se leaf sums 2 aur 0 milte hain; right half [-1, 3] se 2, -1, 3 aur 0. Phir left sum 2 ko 0 chahiye aur wo ek baar milta hai, left sum 0 ko 2 chahiye aur wo ek baar milta hai: total 2 hai.",
+          "data": {
+            "steps": {
+              "leaf": {
+                "caption": "i = {i} par ek leaf: is half ki har entry pick ya skip ho chuki, aur ye subset {s} jodta hai. Ise rakh lo."
+              },
+              "match": {
+                "caption": "Left sum {s} ko right half se {need} chahiye. Right sums me {need} theek {found} baar hai, to total = {total}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n ≤ 40 numbers ke wo subsets gino jinka sum theek k hai: seedha tree kyun nahi, uski jagah kya, aur jaal?",
+        "back": "2^40 leaves bahut zyada hain. Meet in the middle: pick/not-pick har half ke 2^20 sums likhta hai (khaali hissa bhi); right sums sort karo; har left sum s ke liye k - s ki ginti jodo (upper bound - lower bound). O(2^(n/2) · n). Jaal: haan/na binary search (block size ki jagah 1 jodta hai), khaali half-subset chhodna, 32-bit sums ya jawab (2^40 tak)."
+      }
+    }
+  }
+}

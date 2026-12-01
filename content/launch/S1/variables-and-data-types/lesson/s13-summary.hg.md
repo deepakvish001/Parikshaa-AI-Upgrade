@@ -1,0 +1,6 @@
+- Variable ek naam wala dabba hai, type ke saath, ek waqt me ek value. `=` matlab "ban jaata hai".
+- Types: `int` (2^31 − 1 = 2147483647 tak, lagbhag 2·10^9), `long long` / `long` (lagbhag 9·10^18), `double`, `char` (ek character, single quotes), `bool` / `boolean`, `string` / `String`.
+- Type **jawab ki sabse badi value** se chuno, sirf input se nahi.
+- Bade numbers: `10^9` aur `2·10^9` int me aate hain; `3·10^9` aur `10^18` ko long long / long chahiye. Java ko bade literals par `L` chahiye.
+- Naam: letters, digits, `_`, pehle digit nahi, space nahi, case matter karta hai; batao andar kya hai.
+- Swap ko teesra dabba chahiye: `temp = a; a = b; b = temp;`.

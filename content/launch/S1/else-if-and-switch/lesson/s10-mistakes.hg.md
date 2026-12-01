@@ -1,0 +1,7 @@
+- **Galat kram me paaye:** `>= 90` se pehle `>= 50` oonche grades ko pahunch se bahar kar deta hai.
+- **Seedhi ki jagah alag `if`:** teen seedhe `if` ke saath 95 marks A, B aur C teeno chhaap sakte hain. Seedhi pehle sach paaye par ruk jaati hai.
+- **Check dohraana:** `else if (marks >= 75 && marks < 90)` chalta hai par `< 90` pehle se pata hai. Chhoti seedhi me galti ki jagah kam.
+- Switch me **`break` bhoolna**.
+- **Range ke liye switch.** `case marks >= 90:` allowed nahi. Seedhi use karo.
+- Jab har input ko kuch chhapna ho tab **aakhri `else` nahi**: kuch inputs kuch bhi nahi chhapte.
+- **Ternary ke andar ternary** jise koi padh na sake.

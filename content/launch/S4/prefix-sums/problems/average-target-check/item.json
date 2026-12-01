@@ -1,0 +1,222 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "average-target-check",
+  "version": 1,
+  "title": "Target litres at the dairy",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": { "topics": ["prefix-sums", "arrays"], "patterns": ["range-sum-query", "compare-without-division"], "extra": ["average", "64-bit", "overflow", "float-precision", "off-by-one"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own dairy plant story, statement, numbers, tests, solutions and editorial; range sums with a prefix array are common knowledge, the examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 10 }],
+  "statement": "A district dairy plant writes down the milk it collects each day, in millilitres. Day `i` has the reading `a[i]`, for days `1` to `n`.\n\nThe plant pays a bonus to the villages for a stretch of days when the collection was good. The officer asks `q` questions. Each question gives a first day `l`, a last day `r` and a target `k`. **For each question, print YES if the average reading over days `l` to `r` (both included) is at least `k`, and NO otherwise.**\n\nThe average is the total of the readings divided by the number of days, `r - l + 1`. It does not have to be a whole number. An average exactly equal to `k` counts as YES.",
+  "input_format": "The first line has 2 integers `n` and `q`.\n\nThe second line has the `n` readings `a[1]`, `a[2]`, ..., `a[n]`.\n\nEach of the next `q` lines has 3 integers `l`, `r` and `k`.",
+  "output_format": "Print `q` lines. Line `j` is `YES` or `NO`, the answer to question `j`.",
+  "constraints": "- `1 ≤ n, q ≤ 2 · 10^4`\n- `0 ≤ a[i] ≤ 10^9`\n- `1 ≤ l ≤ r ≤ n`\n- `0 ≤ k ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 20000 },
+    { "name": "q", "type": "int", "min": 1, "max": 20000 },
+    { "name": "a[i]", "type": "int", "min": 0, "max": 1000000000 },
+    { "name": "l", "type": "int", "min": 1, "max": 20000, "note": "l ≤ r" },
+    { "name": "r", "type": "int", "min": 1, "max": 20000, "note": "r ≤ n" },
+    { "name": "k", "type": "int64", "min": 0, "max": 1000000000, "note": "k times the length can reach 2 · 10^13" }
+  ],
+  "statement_rules": {
+    "ties": "An average exactly equal to k is at least k, so the answer is YES.",
+    "no_answer": "Every question has an answer: YES or NO.",
+    "output_when_empty": "There is always at least 1 question and every range has at least 1 day, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-product.java" }, "expect": "WA", "why": "Reads k and the length as int, so k * len overflows: for k = 10^9 and 3 days it wraps to a negative number and the answer turns into YES." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-float-average.cpp" }, "expect": "WA", "why": "Compares a float average with k; a float keeps about 7 digits, so an average of 999999999.67 rounds to 10^9 and passes a target of 10^9." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-length-off-by-one.py" }, "expect": "WA", "why": "Counts the days from l to r as r - l instead of r - l + 1, so the needed total is too small by k and ranges just under the target get YES." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "q", "mode", "maxv"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5 4\n520 480 610 390 500\n1 3 537\n2 4 493\n1 5 500\n4 4 391\n", "expected": "NO\nYES\nYES\nNO\n", "explanation": "Days 1 to 3 total 1610, but 3 days at 537 need 1611, so NO. Days 2 to 4 total 1480 and need 1479, so YES. Days 1 to 5 total exactly 5 · 500 = 2500, and an equal average is YES. Day 4 alone is 390, below 391." },
+        { "input": "3 3\n1000000000 1000000000 999999999\n1 3 1000000000\n1 2 1000000000\n2 3 999999999\n", "expected": "NO\nYES\nYES\n", "explanation": "Days 1 to 3 total 2999999999, 1 short of 3 · 10^9, so NO. Days 1 and 2 total exactly 2 · 10^9. Days 2 and 3 total 1999999999, more than 2 · 999999999 = 1999999998." },
+        { "input": "4 3\n0 0 7 0\n1 4 0\n1 2 1\n3 3 7\n", "expected": "YES\nNO\nYES\n", "explanation": "A target of 0 is always met, since no reading is negative. Days 1 and 2 collected nothing, so they miss a target of 1. Day 3 alone is exactly 7." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n0\n1 1 0\n", "note": "1 day, reading 0, target 0: YES" },
+        { "input": "1 1\n5\n1 1 6\n", "note": "1 day, just under the target: NO" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2 2\n1000000000 1000000000\n1 2 1000000000\n1 1 1000000000\n", "note": "the largest reading and the largest target, met exactly" }
+      ],
+      "gen": "gen",
+      "args": [[101, 20000, 20000, "big", 0], [102, 20000, 20000, "wide", 1000000000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3 2\n4 4 4\n1 3 4\n1 3 5\n", "note": "all equal: the average equals k, then misses k + 1" },
+        { "input": "4 2\n10 0 0 1\n1 4 3\n1 4 2\n", "note": "the average is 2.75: a target of 3 fails, 2 passes" },
+        { "input": "5 3\n9 1 9 1 9\n2 2 1\n2 4 4\n1 5 6\n", "note": "single day equal to k; 11 over 3 days misses 4; 29 over 5 days misses 6" },
+        { "input": "3 1\n1000000000 1000000000 999999999\n1 3 1000000000\n", "note": "k * 3 is 3 * 10^9, more than an int holds" },
+        { "input": "2 1\n1000000000 999999999\n1 2 1000000000\n", "note": "average 999999999.5: a float rounds it up to 10^9" },
+        { "input": "6 2\n0 0 0 0 0 0\n1 6 0\n1 6 1\n", "note": "all readings 0: only a target of 0 is met" },
+        { "input": "4 2\n3 3 3 2\n1 4 3\n1 3 3\n", "note": "11 over 4 days: 1 short of 12" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 5, "random", 10], [2, 5, 8, "near", 20], [3, 8, 10, "random", 100], [4, 10, 12, "single", 50], [5, 12, 15, "zeros", 5], [6, 20, 20, "near", 1000], [7, 30, 25, "wide", 1000000000], [8, 40, 40, "big", 0], [9, 60, 50, "random", 1000000000], [10, 100, 80, "near", 1000000000]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 20000, 20000, "random", 1000000000], [202, 20000, 20000, "near", 1000000000], [203, 20000, 20000, "near", 1000], [204, 20000, 20000, "zeros", 5]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 20000, 20000, "big", 0], [302, 20000, 20000, "single", 1000000000]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3 3\n5 6 7\n1 3 0\n2 3 6\n1 1 5\n", "note": "every answer is YES" },
+        { "input": "3 3\n5 6 7\n1 3 7\n2 2 7\n1 2 6\n", "note": "every answer is NO" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "The average is total / length, and it may not be a whole number. Can you decide \"average ≥ k\" without dividing at all?",
+    "The length r - l + 1 is positive, so average ≥ k is the same as total ≥ k · (r - l + 1). Get the total of days l..r in O(1) as pre[r] - pre[l - 1].",
+    "Both the total and k · (r - l + 1) can reach 2 · 10^13. Keep pre, k and the product in long long (C++) or long (Java), and multiply in 64-bit, not in int."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · q)", "space": "O(n)", "summary": "For each question add up days l..r one by one, then compare the total with k · length. Correct, but up to 2 · 10^4 · 2 · 10^4 = 4 · 10^8 additions when every range is long." },
+    { "name": "optimal", "time": "O(n + q)", "space": "O(n)", "summary": "Build pre[i] = pre[i - 1] + a[i] once. Each question takes total = pre[r] - pre[l - 1] and answers YES when total ≥ k · (r - l + 1), all in 64-bit integers, with no division." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "average-dry-run",
+      "kind": "dry-run",
+      "alt": "Readings 520 480 610 390 500. The prefix array fills to 0 520 1000 1610 2000 2500. Then 4 questions: days 1 to 3 total 1610 against a need of 1611 is NO; days 2 to 4 total 1480 against 1479 is YES; days 1 to 5 total 2500 against 2500 is YES; day 4 alone, 390 against 391, is NO.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "i", "pre", "l", "r", "k", "total", "need", "out"],
+        "steps": {
+          "pre": { "caption": "pre[{i}] = pre[{i - 1}] + {a[i - 1]} = {pre[i]}.", "focus": { "layer": "pre", "at": "i" } },
+          "ask": { "caption": "Days {l} to {r}: total pre[{r}] - pre[{l - 1}] = {total}; need {k} · {r - l + 1} = {need}. Answer {out[-1]}." }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "l", "r", "k", "total", "need"] },
+          { "id": "a", "layer": "array", "label": "readings a", "value": "a" },
+          { "id": "pre", "layer": "array", "label": "prefix pre", "value": "pre" },
+          { "id": "out", "layer": "array", "label": "answers so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Is the average of a[l..r] at least k? How do you answer each question in O(1), exactly, with no rounding?",
+    "back": "pre[i] = pre[i - 1] + a[i]; total = pre[r] - pre[l - 1]; YES if total ≥ k · (r - l + 1). Multiply instead of divide, all in 64-bit. O(n + q). Traps: length r - l, k · len in int, float average, > instead of ≥."
+  },
+  "related": ["rainfall-range-totals", "over-runs-zero-based", "best-k-day-stretch"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dairy ke target litre",
+      "statement": "Ek zila dairy plant har din ikattha kiya doodh millilitre me likhta hai. Din `i` ki reading `a[i]` hai, din `1` se `n` tak.\n\nPlant gaon walon ko un dinon ke stretch par bonus deta hai jab collection achha raha. Officer `q` sawaal poochta hai. Har sawaal ek pehla din `l`, ek aakhri din `r` aur ek target `k` deta hai. **Har sawaal ke liye YES print karo agar din `l` se `r` tak (dono shaamil) ki average reading kam se kam `k` hai, warna NO.**\n\nAverage readings ka total divided by dinon ki ginti, `r - l + 1`, hai. Ye poora number ho, zaroori nahi. Agar average theek `k` ke barabar hai to wo YES ginta hai.",
+      "input_format": "Pehli line me 2 integers `n` aur `q` hain.\n\nDoosri line me `n` readings `a[1]`, `a[2]`, ..., `a[n]` hain.\n\nAgli `q` lines me se har ek me 3 integers `l`, `r` aur `k` hain.",
+      "output_format": "`q` lines print karo. Line `j` `YES` ya `NO` hai, sawaal `j` ka jawab.",
+      "constraints": "- `1 ≤ n, q ≤ 2 · 10^4`\n- `0 ≤ a[i] ≤ 10^9`\n- `1 ≤ l ≤ r ≤ n`\n- `0 ≤ k ≤ 10^9`",
+      "statement_rules": {
+        "ties": "Average theek k ke barabar ho to wo kam se kam k hai, isliye jawab YES hai.",
+        "no_answer": "Har sawaal ka jawab hai: YES ya NO.",
+        "output_when_empty": "Hamesha kam se kam 1 sawaal hai aur har range me kam se kam 1 din hai, isliye output kabhi khaali nahi hota."
+      },
+      "hints": [
+        "Average total / length hai, aur ye poora number na ho. Kya tum \"average ≥ k\" bina divide kiye tay kar sakte ho?",
+        "Length r - l + 1 positive hai, to average ≥ k wahi hai jo total ≥ k · (r - l + 1). Din l..r ka total O(1) me pre[r] - pre[l - 1] se nikaalo.",
+        "Total aur k · (r - l + 1) dono 2 · 10^13 tak ja sakte hain. pre, k aur product ko long long (C++) ya long (Java) me rakho, aur multiply 64-bit me karo, int me nahi."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har sawaal ke liye din l..r ek-ek karke jodo, phir total ko k · length se compare karo. Sahi hai, par jab har range lambi ho to 2 · 10^4 · 2 · 10^4 = 4 · 10^8 tak additions." },
+        { "name": "optimal", "summary": "Ek baar pre[i] = pre[i - 1] + a[i] banao. Har sawaal total = pre[r] - pre[l - 1] leta hai aur YES deta hai jab total ≥ k · (r - l + 1), sab 64-bit integers me, bina division ke." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Din 1 se 3 ka total 1610 hai, par 537 ke 3 din ko 1611 chahiye, isliye NO. Din 2 se 4 ka total 1480 hai aur chahiye 1479, isliye YES. Din 1 se 5 ka total theek 5 · 500 = 2500 hai, aur barabar average YES hai. Din 4 akela 390 hai, 391 se kam." },
+            { "explanation": "Din 1 se 3 ka total 2999999999 hai, 3 · 10^9 se 1 kam, isliye NO. Din 1 aur 2 ka total theek 2 · 10^9 hai. Din 2 aur 3 ka total 1999999999 hai, 2 · 999999999 = 1999999998 se zyada." },
+            { "explanation": "Target 0 hamesha poora hota hai, kyunki koi reading negative nahi. Din 1 aur 2 me kuch nahi aaya, isliye wo target 1 se chook jaate hain. Din 3 akela theek 7 hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "average-dry-run",
+          "alt": "Readings 520 480 610 390 500. Prefix array 0 520 1000 1610 2000 2500 tak bharta hai. Phir 4 sawaal: din 1 se 3 ka total 1610, chahiye 1611, to NO; din 2 se 4 ka total 1480, chahiye 1479, to YES; din 1 se 5 ka total 2500, chahiye 2500, to YES; din 4 akela, 390 vs 391, to NO.",
+          "data": {
+            "steps": {
+              "pre": { "caption": "pre[{i}] = pre[{i - 1}] + {a[i - 1]} = {pre[i]} hua." },
+              "ask": { "caption": "Din {l} se {r}: total pre[{r}] - pre[{l - 1}] = {total}; chahiye {k} · {r - l + 1} = {need}. Jawab {out[-1]}." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "a", "label": "readings a" }, { "id": "pre", "label": "prefix pre" }, { "id": "out", "label": "ab tak ke jawab" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kya a[l..r] ka average kam se kam k hai? Har sawaal ka jawab O(1) me, bilkul sahi, bina rounding ke kaise doge?",
+        "back": "pre[i] = pre[i - 1] + a[i]; total = pre[r] - pre[l - 1]; YES agar total ≥ k · (r - l + 1). Divide ki jagah multiply, sab 64-bit me. O(n + q). Jaal: length r - l, k · len int me, float average, ≥ ki jagah >."
+      }
+    }
+  }
+}

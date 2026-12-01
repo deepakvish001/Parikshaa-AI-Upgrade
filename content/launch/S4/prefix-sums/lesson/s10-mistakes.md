@@ -1,0 +1,10 @@
+- **`pre[r] - pre[l]`.** It drops `a[l]`. The right formula is `pre[r] - pre[l-1]` (1-based) or `pre[R+1] - pre[L]` (0-based). Test with `l = r`: the answer must be `a[l]`, not 0.
+- **Size `n` instead of `n + 1`.** Then `pre[n]` is out of bounds. In C++ that is a silent wrong value or a crash. In Java it is an `ArrayIndexOutOfBoundsException`.
+- **Mixing 0-based and 1-based.** You read into `a[0..n-1]` but write the formula for `a[1..n]`. Decide once, and write a comment at the top.
+- **A 32-bit prefix.** "Each value fits in an `int`, so the sum fits too." This is false. 3 values of 10^9 already pass 2^31 - 1. Use `long long` / `long` for the prefix and for the answer.
+- **An `int` total inside a library call.** `accumulate` with a start of `0`, and `partial_sum` on a `vector<int>`, both add in `int`.
+- **Building the prefix inside the query loop.** Then each query costs O(n) again, and you are back to O(n·q). Build it once, before the queries.
+- **"A prefix max answers range max."** It does not. Max cannot be undone, so `best[r]` and `best[l-1]` say nothing about `a[l..r]`.
+- **Values that change.** A prefix array is for data that stays fixed. If 1 value changes, every `pre[i]` after it changes too: O(n) per update. For many updates you need a Fenwick tree, in a later stage.
+- **An average with the wrong length.** The length of `a[l..r]` is `r - l + 1`.
+- **"Prefix sums break on negative values."** They do not. The formula works for negative values too. Only the check "pre never goes down" stops being true.

@@ -1,0 +1,5 @@
+- **"Computer samajh jaayega mera matlab kya hai."** Nahi samjhega. Wo bilkul wahi karta hai jo aapne likha. `a + b` ki jagah `a - b` likha, to wo har baar ghataayega, bina chetavni ke.
+- **"Compile aur run ek hi cheez hain."** Ye do kadam hain. Compile niyam jaanchta aur anuvaad karta hai; run input ke saath kaam karta hai. Program theek se compile hokar bhi galat jawab chhaap sakta hai.
+- **"Judge mera code padhta hai."** Wo sirf aapka output expected output se milaata hai. Perfect idea par output me ek extra space bhi ho to Wrong Answer hai.
+- **"Pseudocode samay ki barbaadi hai."** 3 line ka pseudocode ek minute leta hai aur bahut se fail submissions bachata hai, kyunki syntax se ladne se pehle kadmon ka kram theek ho jaata hai.
+- **"Mujhe 'Enter a number' jaisa message chhapna chahiye."** Judge par koi type nahi kar raha. Jo bhi extra text chhapoge wo expected output se milaya jaayega aur galat banega. Sirf wahi chhapo jo Output section maangta hai.

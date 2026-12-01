@@ -1,0 +1,202 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "safe-cells",
+  "version": 1,
+  "title": "Paani Bomb safe squares",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "2d-arrays", "strings"], "patterns": ["four-neighbours", "bounds-check", "char-grid"], "extra": ["edge-cells", "new-grid"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school fun fair story, statement, tests, solutions and editorial; counting marked neighbours in a grid of characters is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 103 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has two integers `n m`: the number of rows and columns of the ground.\n\nEach of the next `n` lines has a string of `m` characters, each `.` (safe) or `*` (balloon): one row of the sheet.",
+  "output_format": "Print `n` lines of `m` characters: the sheet where every `.` is replaced by the number of `*` among its 4 neighbours (a digit from `0` to `4`), and every `*` stays `*`.",
+  "constraints": "- `1 ≤ n, m ≤ 500`\n- `n · m ≤ 10^5`\n- every character is `.` or `*`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 500 },
+    { "name": "m", "type": "int", "min": 1, "max": 500 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The grid always has at least 1 square, so there is always at least one line to print. A safe square with no balloon around it gets 0, and a grid with only balloons is printed unchanged."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-eight-neighbours.cpp" }, "expect": "WA", "why": "Looks at all 8 squares around, the corners too, so a balloon that touches a safe square only at a corner is counted." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-no-far-edge-check.java" }, "expect": "RE", "why": "The bounds check tests only nr >= 0 and nc >= 0, so a safe square in the last row or the last column reads g[n] or g[r][m] and Java throws ArrayIndexOutOfBoundsException." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "m", "percent", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3 4\n.*..\n..*.\n*...\n", "expected": "1*20\n12*1\n*110\n", "explanation": "Counting rows and columns from 1, the square in row 1, column 3 has a balloon on its left and one below it, so it gets 2. The top-right corner gets 0: the balloon at row 2, column 3 touches it only at a corner, and corners do not count. Every balloon square stays *." },
+        { "input": "1 5\n..*.*\n", "expected": "01*2*\n", "explanation": "One row, so each square has only a left and a right neighbour. The fourth square sits between two balloons and gets 2. The first square has no balloon next to it and gets 0." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n.\n", "note": "one safe square with no neighbours: 0" },
+        { "input": "1 1\n*\n", "note": "one balloon: printed as it is" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 500, 200, 30], [102, 200, 500, 50, "check"], [103, 1, 500, 40], [104, 500, 1, 40]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3 3\n...\n.*.\n...\n", "note": "one balloon in the centre: the corners get 0" },
+        { "input": "3 3\n*.*\n...\n*.*\n", "note": "balloons only in the corners: the centre gets 0, not 4" },
+        { "input": "3 3\n.*.\n*.*\n.*.\n", "note": "the centre is surrounded and gets 4" },
+        { "input": "2 2\n..\n..\n", "note": "no balloons at all: every square gets 0" },
+        { "input": "2 3\n***\n***\n", "note": "only balloons: nothing changes" },
+        { "input": "4 1\n.\n*\n.\n.\n", "note": "a single column: safe squares at the bottom edge" },
+        { "input": "1 4\n*..*\n", "note": "a single row: safe squares next to the right edge" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 3, 30], [2, 4, 5, 40], [3, 5, 2, 20], [4, 6, 6, 50], [5, 4, 4, 25, "grid"], [6, 7, 3, 60], [7, 2, 8, 35], [8, 5, 5, 0, "check"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 300, 300, 30], [202, 500, 200, 10], [203, 200, 500, 70]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 400, 250, 0, "grid"], [302, 300, 300, 5], [303, 316, 316, 0, "check"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3 5\n.*.*.\n*.*.*\n.*.*.\n", "note": "the biggest digit 4 in the middle row" },
+        { "input": "2 2\n**\n**\n", "note": "no digits at all in the output" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Take one safe square (r, c). Which 4 squares are its neighbours, written with r - 1, r + 1, c - 1 and c + 1? Do the corner squares count?",
+    "Use dr = {-1, 1, 0, 0} and dc = {0, 0, -1, 1}. For k from 0 to 3, look at (r + dr[k], c + dc[k]) and add 1 when it holds '*'.",
+    "Before you read g[nr][nc], check all four sides: nr < 0, nr >= n, nc < 0, nc >= m. Write the count as the character '0' + mines into a copy of the grid, not into g."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O((n · m)^2)", "space": "O(n · m)", "summary": "For every safe square, walk the whole grid and count the balloons whose row and column differences add up to exactly 1. Correct, but each square walks all n · m squares again." },
+    { "name": "optimal", "time": "O(n · m)", "space": "O(n · m)", "summary": "Copy the grid. For every safe square, try the 4 directions with dr and dc, skip a neighbour outside the grid, count the '*' ones, and write the count as a digit into the copy." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "safe-cells-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, safe square by safe square: for each one the 4 neighbours inside the grid are checked, the balloons are counted, and the digit is written into the new row.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["g", "r", "c", "mines", "row"],
+        "steps": {
+          "mark": { "caption": "Square ({r}, {c}) is safe. Its neighbours inside the grid hide {mines} balloons, so it gets the digit {mines}.", "focus": { "layer": "row", "at": "c" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "row", "layer": "array", "label": "row (the new row being written)", "value": "row", "pointers": [{ "name": "c", "at": "c", "tone": "pen" }] },
+          { "id": "vars", "layer": "vars", "names": ["r", "c", "mines"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "In a grid of '.' and '*', replace every '.' by the number of '*' among its 4 neighbours: which loop, which check, and which two traps?",
+    "back": "For each '.', for k in 0..3: nr = r + dr[k], nc = c + dc[k]; skip if nr < 0, nr >= n, nc < 0 or nc >= m; count '*'; write '0' + count into a copy. O(n · m). Traps: using 8 neighbours (corners count) and checking only the top and left edges (Java crashes on the last row or column)."
+  },
+  "related": ["local-peaks", "neighbour-sum-grid", "count-hash-cells"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Paani Bomb ke safe squares",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me do integers `n m`: ground ki rows aur columns ki ginti.\n\nAgli `n` lines me har line par `m` characters ki ek string, har character `.` (safe) ya `*` (gubbara): sheet ki ek row.",
+      "output_format": "`m` characters wali `n` lines print karo: wo sheet jisme har `.` ki jagah uske 4 neighbours me `*` ki ginti ho (`0` se `4` tak ka ek digit), aur har `*` waisa hi `*` rahe.",
+      "constraints": "- `1 ≤ n, m ≤ 500`\n- `n · m ≤ 10^5`\n- har character `.` ya `*` hai",
+      "statement_rules": {
+        "output_when_empty": "Grid me hamesha kam se kam 1 square hota hai, isliye print karne ko kam se kam ek line hamesha hoti hai. Jis safe square ke aas-paas koi gubbara nahi, use 0 milta hai, aur sirf gubbaron wala grid bina badle print hota hai."
+      },
+      "hints": [
+        "Ek safe square (r, c) lo. Uske 4 neighbours kaunse hain, r - 1, r + 1, c - 1 aur c + 1 se likho? Kya kone wale squares ginte hain?",
+        "dr = {-1, 1, 0, 0} aur dc = {0, 0, -1, 1} lo. k ke liye 0 se 3 tak, (r + dr[k], c + dc[k]) dekho aur agar wahan '*' ho to 1 jodo.",
+        "g[nr][nc] padhne se pehle chaaron taraf jaancho: nr < 0, nr >= n, nc < 0, nc >= m. Ginti ko character '0' + mines ki tarah grid ki ek copy me likho, g me nahi."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har safe square ke liye poora grid chalo aur wo gubbare gino jinki row aur column ka farak jodkar theek 1 ho. Sahi hai, par har square phir se saare n · m squares chalta hai." },
+        { "name": "optimal", "summary": "Grid copy karo. Har safe square ke liye dr aur dc se 4 dishayein aazmao, grid ke bahar wala neighbour skip karo, '*' wale gino, aur ginti ko digit bana kar copy me likho." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Rows aur columns 1 se ginkar, row 1, column 3 wale square ke left me ek gubbara hai aur neeche ek, isliye use 2 milta hai. Upar-right corner ko 0 milta hai: row 2, column 3 ka gubbara use sirf kone se chhoota hai, aur kone nahi ginte. Har gubbare wala square * hi rehta hai." },
+            { "explanation": "Ek hi row hai, isliye har square ka sirf ek left aur ek right neighbour hai. Chautha square do gubbaron ke beech hai aur use 2 milta hai. Pehle square ke bagal me koi gubbara nahi, use 0 milta hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "safe-cells-dry-run",
+          "alt": "Pehla sample, ek-ek safe square karke: har ek ke grid ke andar wale 4 neighbours jaanche jaate hain, gubbare gine jaate hain, aur digit nayi row me likha jaata hai.",
+          "data": {
+            "steps": {
+              "mark": { "caption": "Square ({r}, {c}) safe hai. Grid ke andar uske neighbours ke neeche {mines} gubbare hain, isliye use digit {mines} milta hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "'.' aur '*' ke grid me har '.' ki jagah uske 4 neighbours me '*' ki ginti likho: kaunsa loop, kaunsi jaanch, aur kaunse do jaal?",
+        "back": "Har '.' ke liye, k 0..3 tak: nr = r + dr[k], nc = c + dc[k]; agar nr < 0, nr >= n, nc < 0 ya nc >= m to skip; '*' gino; '0' + count ek copy me likho. O(n · m). Jaal: 8 neighbours lena (kone gin jaate hain) aur sirf upar aur left kinara jaanchna (Java aakhri row ya column par crash hota hai)."
+      }
+    }
+  }
+}

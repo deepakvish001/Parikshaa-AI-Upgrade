@@ -1,0 +1,274 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "two-type-stacks",
+  "version": 1,
+  "title": "Two stacks, one class",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {"topics": ["stack", "generics"], "patterns": ["simulation", "generic-container"], "extra": ["template", "boxing", "null-unboxing", "lifo"]},
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kirana billing story, statement, tests, solutions and editorial; stacks and generic classes are common knowledge, the words and examples are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Your own data types: classes, objects and generics", "position": 104}],
+  "statement": "Kabir is writing an undo helper for the billing app of his family's kirana shop in Indore. The helper keeps 2 separate stacks: one of amounts in rupees (a refund is a negative amount) and one of item names. In each stack the item pushed last is the first one popped, and the 2 stacks never mix.\n\nThere are `q` operations. `pushn x` pushes the amount `x`, and `pushw s` pushes the name `s`. `popn` removes the top amount and prints it, and `popw` removes the top name and prints it; if that stack is empty, they print `EMPTY` and change nothing. `sizes` prints how many amounts and how many names the stacks hold now. **Run the operations in order and print one line for every `popn`, `popw` and `sizes`.**",
+  "input_format": "The first line has one integer `q`, the number of operations.\n\nEach of the next `q` lines has one operation: `pushn x`, `pushw s`, `popn`, `popw` or `sizes`.",
+  "output_format": "For every `popn` and `popw`, print the item it removes, or `EMPTY`. For every `sizes`, print 2 integers separated by a space: the number of amounts, then the number of names. Print nothing for `pushn` and `pushw`.",
+  "constraints": "- `1 ≤ q ≤ 10^5`\n- `−10^9 ≤ x ≤ 10^9`\n- `s` has 1 to 10 lowercase English letters\n- At least 1 operation is `popn`, `popw` or `sizes`",
+  "constraints_structured": [
+    {"name": "q", "type": "int", "min": 1, "max": 100000},
+    {"name": "x", "type": "int", "min": -1000000000, "max": 1000000000},
+    {"name": "len(s)", "type": "int", "min": 1, "max": 10}
+  ],
+  "statement_rules": {
+    "no_answer": "Every operation can be run. A pop on an empty stack prints EMPTY instead of failing.",
+    "multiple_answers": "Each printing operation has exactly 1 correct line.",
+    "output_when_empty": "At least 1 operation prints a line, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-null-unbox.java"},
+      "expect": "RE",
+      "why": "pop() returns null for an empty stack, and int x = nums.pop() unboxes that null: NullPointerException on the first popn that finds no amount."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-one-stack.py"},
+      "expect": "WA",
+      "why": "Keeps amounts and names on 1 shared stack, so popn can print a name and popw an amount whenever the kinds are interleaved."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-shift-stack.py"},
+      "expect": "TLE",
+      "why": "Keeps the top at index 0 and shifts every item on each push and pop: about 2.5 · 10^9 moves for 5 · 10^4 pushes followed by 5 · 10^4 pops."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "q", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\npushn 120\npushw chai\npushn -35\npushw biscuit\npopw\npopn\nsizes\npopn\npopn\n",
+          "expected": "biscuit\n-35\n1 1\n120\nEMPTY\n",
+          "explanation": "The name stack is chai, biscuit and the amount stack is 120, -35. popw takes biscuit and popn takes -35, the last of each kind. Then 1 amount and 1 name are left. The next popn takes 120, and the one after it finds the amount stack empty."
+        },
+        {
+          "input": "6\npopw\npopn\npushw sugar\npushw rice\npopw\nsizes\n",
+          "expected": "EMPTY\nEMPTY\nrice\n0 1\n",
+          "explanation": "Both stacks start empty, so the first 2 pops print EMPTY and change nothing. rice was pushed after sugar, so popw takes rice. 0 amounts and 1 name are left."
+        },
+        {
+          "input": "6\npushw popn\npushn 1000000000\npushn -1000000000\npopw\npopn\nsizes\n",
+          "expected": "popn\n-1000000000\n1 0\n",
+          "explanation": "The first line pushes a name that happens to be the word popn: after pushw, the word is always a name. Amounts can be as large as 10^9 and as small as −10^9; both fit in a 32-bit int."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [{"input": "1\nsizes\n", "note": "1 operation, both stacks empty"}, {"input": "2\npushn -7\npopn\n", "note": "push 1 amount and pop it"}]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {"input": "3\npushn -1000000000\npushn 1000000000\nsizes\n", "note": "smallest and largest x"},
+        {"input": "4\npushw abcdefghij\npushw z\npopw\npopw\n", "note": "names of length 10 and 1"}
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, "short"], [102, 100000, "empty"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "4\npopn\npopw\npopn\nsizes\n", "note": "every pop finds an empty stack"},
+        {"input": "5\npushn 1\npushw a\npushn 2\npopw\npopn\n", "note": "kinds interleaved: a shared stack pops the wrong kind"},
+        {"input": "4\npushn -1\npushw b\npopn\npopn\n", "note": "the amount stack runs out while a name is still there"},
+        {"input": "6\npushn 0\npushn 0\npushn 0\npopn\npopn\nsizes\n", "note": "the same amount 3 times, and 0"},
+        {"input": "7\npushw empty\npopw\npopw\npushw sizes\nsizes\npopw\nsizes\n", "note": "names that look like the output EMPTY and like an operation"},
+        {"input": "8\npushn 127\npushn 128\npushn -128\npushn -129\npopn\npopn\npopn\npopn\n", "note": "values around the Integer cache border"},
+        {"input": "6\npushn 5\npopn\npushn 6\npopn\npopn\nsizes\n", "note": "push and pop in turn, then 1 pop too many"},
+        {"input": "5\npushw zzzzzzzzzz\npushw aaaaaaaaaa\nsizes\npopw\npopw\n", "note": "2 names of the largest length"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 5, "random"],
+        [2, 8, "mixed"],
+        [3, 10, "empty"],
+        [4, 12, "random"],
+        [5, 15, "mixed"],
+        [6, 20, "random"],
+        [7, 25, "empty"],
+        [8, 30, "mixed"],
+        [9, 35, "random"],
+        [10, 40, "deep"]
+      ]
+    },
+    {"group": "random_large", "hidden": true, "gen": "gen", "args": [[201, 100000, "short"], [202, 50000, "random"], [203, 80000, "mixed"]]},
+    {"group": "anti", "hidden": true, "gen": "gen", "args": [[301, 100000, "deep"], [302, 100000, "deepw"], [303, 80000, "mixed"]]},
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {"input": "3\npushn -1000000000\npopn\nsizes\n", "note": "the longest printed amount, then 0 0"},
+        {"input": "3\npopw\npopw\npopw\n", "note": "every line is EMPTY"}
+      ]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "Both stacks do the same 4 things: push, pop, check if empty, tell the size. Only the type of the items differs. Write that logic once.",
+    "In C++, write template<typename T> class Stack around a vector<T>; in Java, write class Stack<T> around an ArrayList<T>. Push and pop at the end of the list, so each one is O(1).",
+    "Check isEmpty() before every pop and print EMPTY yourself. In Java, never let a Stack<Integer> hand you null and then store it in an int: unboxing null throws a NullPointerException."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Keep each stack as a plain list, but build a new list on every push or pop (or keep the top at index 0 and shift). Correct, but a pop can cost up to q steps: about 2.5 · 10^9 for the large tests."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "One generic Stack<T> (C++ template, Java generic class) over a growing array, used as Stack<int>/Stack<Integer> for amounts and Stack<string>/Stack<String> for names. Push and pop at the end in O(1); check empty before popping."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "two-stacks-dry-run",
+      "kind": "dry-run",
+      "alt": "7 operations: 250 and -40 go on the amount stack and atta on the name stack. popn prints -40, popw prints atta, the next popw finds no name and prints EMPTY, and sizes prints 1 0.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"stdin": "7\npushn 250\npushw atta\npushn -40\npopn\npopw\npopw\nsizes\n"},
+        "watch": ["x", "s", "nums", "words", "out"],
+        "steps": {
+          "pushn": {"caption": "Push {x} on the amount stack. It holds {len(nums.items)} amounts now.", "focus": {"layer": "nums", "at": "len(nums.items) - 1"}},
+          "pushw": {"caption": "Push {s} on the name stack. It holds {len(words.items)} names now.", "focus": {"layer": "words", "at": "len(words.items) - 1"}},
+          "popn": {"caption": "popn prints {out[-1]}. The amount stack keeps {len(nums.items)} amounts.", "focus": {"layer": "out", "at": "len(out) - 1"}},
+          "popw": {"caption": "popw prints {out[-1]}. The name stack keeps {len(words.items)} names.", "focus": {"layer": "out", "at": "len(out) - 1"}},
+          "sizes": {"caption": "sizes prints {out[-1]}: amounts first, then names.", "focus": {"layer": "out", "at": "len(out) - 1"}}
+        },
+        "end": {"caption": "Printed {join($out)}: one line for each popn, popw and sizes."},
+        "view": [
+          {"id": "vars", "layer": "vars", "names": ["x", "s"]},
+          {"id": "nums", "layer": "stack", "label": "amount stack", "value": "nums.items"},
+          {"id": "words", "layer": "stack", "label": "name stack", "value": "words.items"},
+          {"id": "out", "layer": "array", "label": "lines so far", "value": "out"},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "2 stacks, amounts and names, same push/pop/empty/size logic. How do you write it once in C++ and Java, and what is the Java trap with an empty Stack<Integer>?",
+    "back": "C++: template<typename T> class Stack over vector<T>, used as Stack<int> and Stack<string>. Java: class Stack<T> over ArrayList<T>, used as Stack<Integer> and Stack<String> (generics need objects, so ints are boxed). Push and pop at the end: O(1). Check isEmpty() first; int x = pop() on a null result throws NullPointerException."
+  },
+  "related": ["bigger-of-two-any", "same-number-check"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do stack, ek class",
+      "statement": "Kabir apne parivaar ki Indore wali kirana dukaan ke billing app ke liye ek undo helper likh raha hai. Helper 2 alag stack rakhta hai: ek rupaye me amounts ka (refund ek negative amount hai) aur ek item ke naamon ka. Har stack me jo item sabse aakhir me push hua, wahi sabse pehle pop hota hai, aur 2 stack kabhi aapas me nahi milte.\n\nKul `q` operations hain. `pushn x` amount `x` push karta hai, aur `pushw s` naam `s` push karta hai. `popn` upar wala amount hata kar print karta hai, aur `popw` upar wala naam hata kar print karta hai; agar wo stack khaali hai to ye `EMPTY` print karte hain aur kuch nahi badalte. `sizes` print karta hai ki abhi stacks me kitne amounts aur kitne naam hain. **Operations ko kram se chalao aur har `popn`, `popw` aur `sizes` ke liye ek line print karo.**",
+      "input_format": "Pehli line me ek integer `q`, operations ki ginti.\n\nAgli `q` lines me har line me ek operation: `pushn x`, `pushw s`, `popn`, `popw` ya `sizes`.",
+      "output_format": "Har `popn` aur `popw` ke liye wo item print karo jo hata, ya `EMPTY`. Har `sizes` ke liye space se alag 2 integers print karo: pehle amounts ki ginti, phir naamon ki. `pushn` aur `pushw` ke liye kuch print mat karo.",
+      "constraints": "- `1 ≤ q ≤ 10^5`\n- `−10^9 ≤ x ≤ 10^9`\n- `s` me 1 se 10 chhote English akshar hain\n- Kam se kam 1 operation `popn`, `popw` ya `sizes` hai",
+      "statement_rules": {
+        "no_answer": "Har operation chal sakta hai. Khaali stack par pop fail nahi hota, EMPTY print karta hai.",
+        "multiple_answers": "Har print karne wale operation ki theek 1 sahi line hai.",
+        "output_when_empty": "Kam se kam 1 operation line print karta hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "Dono stack wahi 4 kaam karte hain: push, pop, khaali hai ya nahi, aur size. Sirf items ka type alag hai. Wo logic ek hi baar likho.",
+        "C++ me vector<T> ke upar template<typename T> class Stack likho; Java me ArrayList<T> ke upar class Stack<T> likho. Push aur pop list ke end par karo, taaki har ek O(1) ho.",
+        "Har pop se pehle isEmpty() check karo aur EMPTY khud print karo. Java me Stack<Integer> se null lekar use int me kabhi mat rakho: null ka unboxing NullPointerException deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har stack ko simple list rakho, par har push ya pop par nayi list banao (ya top ko index 0 par rakh kar shift karo). Sahi hai, par ek pop q steps tak le sakta hai: bade tests me lagbhag 2.5 · 10^9."
+        },
+        {
+          "name": "optimal",
+          "summary": "Badhte array ke upar ek generic Stack<T> (C++ template, Java generic class), amounts ke liye Stack<int>/Stack<Integer> aur naamon ke liye Stack<string>/Stack<String>. Push aur pop end par O(1) me; pop se pehle empty check karo."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Naam wala stack chai, biscuit hai aur amount wala stack 120, -35. popw biscuit leta hai aur popn -35, dono apne kind ka aakhri item. Phir 1 amount aur 1 naam bachte hain. Agla popn 120 leta hai, aur uske baad wala amount stack khaali paata hai."
+            },
+            {
+              "explanation": "Dono stack khaali shuru hote hain, isliye pehle 2 pop EMPTY print karte hain aur kuch nahi badalte. rice sugar ke baad push hua, isliye popw rice leta hai. 0 amounts aur 1 naam bachta hai."
+            },
+            {
+              "explanation": "Pehli line ek naam push karti hai jo sanyog se popn shabd hai: pushw ke baad wala shabd hamesha naam hai. Amounts 10^9 jitne bade aur −10^9 jitne chhote ho sakte hain; dono 32-bit int me aate hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "two-stacks-dry-run",
+          "alt": "7 operations: 250 aur -40 amount stack par jaate hain aur atta naam stack par. popn -40 print karta hai, popw atta, agla popw koi naam nahi paata aur EMPTY print karta hai, aur sizes 1 0 print karta hai.",
+          "data": {
+            "steps": {
+              "pushn": {"caption": "{x} ko amount stack par push karo. Ab usme {len(nums.items)} amounts hain."},
+              "pushw": {"caption": "{s} ko naam stack par push karo. Ab usme {len(words.items)} naam hain."},
+              "popn": {"caption": "popn ne {out[-1]} print kiya. Amount stack me {len(nums.items)} amounts bache."},
+              "popw": {"caption": "popw ne {out[-1]} print kiya. Naam stack me {len(words.items)} naam bache."},
+              "sizes": {"caption": "sizes ne {out[-1]} print kiya: pehle amounts, phir naam."}
+            },
+            "end": {"caption": "Print hua {join($out)}: har popn, popw aur sizes ki ek line."},
+            "view": [{"id": "nums", "label": "amount stack"}, {"id": "words", "label": "naam stack"}, {"id": "out", "label": "ab tak ki lines"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "2 stack, amounts aur naam, wahi push/pop/empty/size logic. C++ aur Java me ise ek baar kaise likhoge, aur khaali Stack<Integer> ke saath Java ka jaal kya hai?",
+        "back": "C++: vector<T> ke upar template<typename T> class Stack, Stack<int> aur Stack<string> ke roop me. Java: ArrayList<T> ke upar class Stack<T>, Stack<Integer> aur Stack<String> ke roop me (generics ko object chahiye, isliye int box hote hain). Push aur pop end par: O(1). Pehle isEmpty() check karo; null result par int x = pop() NullPointerException deta hai."
+      }
+    }
+  }
+}

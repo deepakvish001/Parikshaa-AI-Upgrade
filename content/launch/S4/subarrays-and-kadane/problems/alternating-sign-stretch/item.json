@@ -1,0 +1,654 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "alternating-sign-stretch",
+  "version": 1,
+  "title": "Plus-minus cards on the night train",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "arrays",
+      "kadane",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "max-subarray-sum",
+      "two-state-kadane",
+      "alternating-signs"
+    ],
+    "extra": [
+      "state-machine",
+      "parity",
+      "all-negative",
+      "64-bit",
+      "impossible-state"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own night train and plus-minus card game story, statement, tests, solutions and editorial; Kadane with 2 states is common knowledge, the cards, numbers and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Array techniques",
+      "position": 214
+    }
+  ],
+  "statement": "On the night train from Guwahati to Delhi, Kabir and his cousins play a card game called Plus-Minus. `n` cards lie face up in a row. Card `i` shows an integer `a[i]`. A negative number is a debt card.\n\nA player picks **1 block of consecutive cards**, from card `l` to card `r` with `l ≤ r`. The block has at least 1 card. Its score starts with a plus, and then the signs take turns:\n\n`score = a[l] - a[l + 1] + a[l + 2] - a[l + 3] + ...` up to card `r`.\n\nThe sign of a card depends on its place inside the block, not on its place in the row: the first card of the block always gets `+`, the second `-`, the third `+`, and so on. **Print the largest score that a block can have.**",
+  "input_format": "The first line has 1 integer `n`, the number of cards.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, the numbers on the cards.",
+  "output_format": "Print 1 integer: the largest score of a block. It can be 0 or negative.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `-10^9 ≤ a[i] ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "a[i]",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000,
+      "note": "a score can reach 2 · 10^14 in size, so it needs 64 bits"
+    }
+  ],
+  "statement_rules": {
+    "no_answer": "There is at least 1 card, and 1 card alone is a block, so every test has an answer.",
+    "multiple_answers": "Many blocks can give the same largest score. Print only the score, which is unique.",
+    "ties": "If 2 blocks give the same score, it does not matter which one is used: the printed number is the same.",
+    "output_when_empty": "An empty block is not allowed. If every block has a negative score, print the largest of those negative scores. If the best score is 0, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-even-start.py"
+      },
+      "expect": "WA",
+      "why": "Tries only blocks that start at an even index (cards 1, 3, 5, ... of the row), so a best block that starts at card 2, 4, ... is never scored."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-both-signs.py"
+      },
+      "expect": "WA",
+      "why": "Runs plain Kadane on b[i] = (-1)^i · a[i] and on -b with no rule on where a block starts, so it prints the largest |score|: for the single card -7 it prints 7."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-start-zero.cpp"
+      },
+      "expect": "WA",
+      "why": "Starts the best score at 0, as if an empty block were allowed; when every block scores below 0 it prints 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-single.java"
+      },
+      "expect": "WA",
+      "why": "Forgets blocks of 1 card, so it misses a single big card (5 20 4 gives 20) and has no real answer when n = 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-every-start.cpp"
+      },
+      "expect": "TLE",
+      "why": "Tries every start and walks to the right with the signed score: about 2 · 10^10 steps for 2 · 10^5 cards."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "mode",
+        "V"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\n4 -3 2 6 -5 1 -2 3\n",
+          "expected": "17\n",
+          "explanation": "The block of cards 4 to 8 scores 6 - (-5) + 1 - (-2) + 3 = 17. The debt cards -5 and -2 get a minus sign, so they add 5 and 2."
+        },
+        {
+          "input": "3\n-9 -5 -4\n",
+          "expected": "-1\n",
+          "explanation": "Every block scores below 0. The best is cards 2 to 3: -5 - (-4) = -1. An empty block is not allowed, so the answer is not 0."
+        },
+        {
+          "input": "3\n5 20 4\n",
+          "expected": "20\n",
+          "explanation": "Card 2 alone scores 20. Cards 2 to 3 give 20 - 4 = 16 and cards 1 to 3 give 5 - 20 + 4 = -11, so the single card wins."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n-7\n",
+          "note": "1 debt card: the answer is -7, not 7 and not 0"
+        },
+        {
+          "input": "1\n0\n",
+          "note": "1 card with 0"
+        },
+        {
+          "input": "2\n3 8\n",
+          "note": "2 cards: card 2 alone (8) beats 3 - 8"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          200000,
+          "rand",
+          99
+        ],
+        [
+          102,
+          70000,
+          "rand",
+          1000000000
+        ],
+        [
+          103,
+          70000,
+          "alt",
+          1000000000
+        ],
+        [
+          104,
+          70000,
+          "altodd",
+          1000000000
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n-5 3\n",
+          "note": "the block -5 3 scores -8, not 8: the first card always gets a plus"
+        },
+        {
+          "input": "4\n1 100 1 100\n",
+          "note": "the best block starts at card 2, an odd index: 100 - 1 + 100 = 199"
+        },
+        {
+          "input": "5\n-1 -2 -3 -4 -5\n",
+          "note": "every card is a debt, yet -1 - (-2) + (-3) - (-4) = 2"
+        },
+        {
+          "input": "3\n-3 -2 -1\n",
+          "note": "rising debts: every block scores below 0 (answer -1)"
+        },
+        {
+          "input": "6\n7 7 7 7 7 7\n",
+          "note": "equal cards: odd blocks score 7, even blocks 0"
+        },
+        {
+          "input": "4\n0 0 0 0\n",
+          "note": "every block scores 0"
+        },
+        {
+          "input": "3\n1000000000 -1000000000 1000000000\n",
+          "note": "the answer 3 · 10^9 is over 2^31 - 1"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          50,
+          "lone",
+          100
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "rand",
+          9
+        ],
+        [
+          2,
+          3,
+          "rand",
+          9
+        ],
+        [
+          3,
+          5,
+          "neg",
+          9
+        ],
+        [
+          4,
+          8,
+          "incneg",
+          20
+        ],
+        [
+          5,
+          10,
+          "rand",
+          20
+        ],
+        [
+          6,
+          15,
+          "altodd",
+          9
+        ],
+        [
+          7,
+          20,
+          "rand",
+          1000000000
+        ],
+        [
+          8,
+          40,
+          "pos",
+          50
+        ],
+        [
+          9,
+          100,
+          "lone",
+          200
+        ],
+        [
+          10,
+          300,
+          "rand",
+          99
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          200000,
+          "rand",
+          99
+        ],
+        [
+          202,
+          200000,
+          "pos",
+          99
+        ],
+        [
+          203,
+          200000,
+          "neg",
+          99
+        ],
+        [
+          204,
+          100000,
+          "incneg",
+          100000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          200000,
+          "altodd",
+          99
+        ],
+        [
+          302,
+          200000,
+          "rand",
+          9
+        ],
+        [
+          303,
+          100000,
+          "lone",
+          100000
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n-1000000000\n",
+          "note": "the most negative answer"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          2000,
+          "alt",
+          1000000000
+        ],
+        [
+          402,
+          2000,
+          "altodd",
+          1000000000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Kadane asks: what is the best block that ends at card i? Here that is not enough, because the sign of card i depends on where the block started. Ask a second question too: what if card i gets a minus?",
+    "Keep 2 numbers for every card: plus = the best score of a block that ends at card i with a + on card i, and minus = the same with a - on card i. A + card starts a new block or follows a - card. A - card must follow a + card.",
+    "plus(i) = a[i] + max(minus(i - 1), 0) and minus(i) = plus(i - 1) - a[i]. On card 1 only plus exists: plus = a[1], and minus is impossible (use LLONG_MIN, so max(minus, 0) is 0). The answer is the largest plus or minus seen, started at a[1], not at 0. Use 64-bit numbers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Try every start l and walk r to the right, adding a[r] with signs +, -, +, ... and keeping the largest score. Correct, but about 2 · 10^10 steps for 2 · 10^5 cards."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Kadane with 2 states: plus = best block ending here with a + on this card, minus = best block ending here with a -. plus = a[i] + max(minus, 0), minus = old plus - a[i]; the answer is the largest of all of them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "plus-minus-dry-run",
+      "kind": "dry-run",
+      "alt": "The cards are 4, -3, 2, 6, -5, 1, -2, 3. For each card the code keeps plus, the best block ending there with a + on it, and minus, the best block ending there with a -. From index 1 on, plus goes -3, 9, 6, -2, 12, -2, 17 and minus goes 7, -5, 3, 11, -3, 14, -5. The largest value seen is 17 at the last card: the block 6, -5, 1, -2, 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "i",
+          "plus",
+          "minus",
+          "best"
+        ],
+        "steps": {
+          "card": {
+            "caption": "Card at index {i} (value {a[i]}): with a + on it the best block scores plus = {plus}; with a - on it, minus = {minus}. Best so far: {best}.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "plus",
+              "minus",
+              "best"
+            ]
+          },
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "a[i]: the number on the card at index i",
+            "value": "a"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Pick 1 block l..r (at least 1 card); its score is a[l] - a[l + 1] + a[l + 2] - ... with signs set inside the block. How do you find the largest score in O(n)?",
+    "back": "Kadane with 2 states per card: plus = a[i] + max(minus, 0) (start fresh or follow a - card), minus = old plus - a[i] (must follow a + card). Card 1: plus = a[1], minus impossible (LLONG_MIN). Answer = max of every plus and minus, started at a[1]. O(n), O(1), 64-bit. Traps: only even starts, Kadane on b and -b with free starts (= max |score|), best = 0, no 1-card blocks, O(n^2)."
+  },
+  "related": [
+    "two-disjoint-best-stretches",
+    "best-stretch-one-deletion",
+    "worst-loss-stretch"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Raat ki train me plus-minus cards",
+      "statement": "Guwahati se Delhi ki raat ki train me Kabir aur uske cousins Plus-Minus naam ka card game khelte hain. `n` cards ek row me seedhe rakhe hain. Card `i` par ek integer `a[i]` likha hai. Negative number ek karz wala card hai.\n\nKhiladi **lagataar cards ka 1 block** chunta hai, card `l` se card `r` tak, `l ≤ r` ke saath. Block me kam se kam 1 card hai. Uska score plus se shuru hota hai, aur phir sign baari-baari badalte hain:\n\n`score = a[l] - a[l + 1] + a[l + 2] - a[l + 3] + ...` card `r` tak.\n\nCard ka sign block ke andar uski jagah par tika hai, row me uski jagah par nahi: block ke pehle card ko hamesha `+` milta hai, doosre ko `-`, teesre ko `+`, aur aise hi aage. **Ek block ka jo sabse bada score ho sakta hai, wo print karo.**",
+      "input_format": "Pehli line me 1 integer `n`, cards ki ginti.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, cards par likhe numbers.",
+      "output_format": "1 integer print karo: ek block ka sabse bada score. Ye 0 ya negative ho sakta hai.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `-10^9 ≤ a[i] ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Kam se kam 1 card hai, aur akela 1 card bhi ek block hai, isliye har test ka jawab hai.",
+        "multiple_answers": "Kai blocks ek hi sabse bada score de sakte hain. Sirf score print karo, jo unique hai.",
+        "ties": "Agar 2 blocks ek hi score dein, to farak nahi padta kaunsa liya jaaye: print hone wala number wahi hai.",
+        "output_when_empty": "Khaali block allowed nahi. Agar har block ka score negative hai, to un negative scores me se sabse bada print karo. Agar sabse achha score 0 hai, to 0 print karo."
+      },
+      "hints": [
+        "Kadane poochhta hai: card i par khatam hone wala sabse achha block kaunsa hai? Yahan itna kaafi nahi, kyunki card i ka sign is par tika hai ki block kahan shuru hua. Ek doosra sawaal bhi poochho: agar card i ko minus mile to?",
+        "Har card ke liye 2 numbers rakho: plus = card i par khatam hone wale block ka sabse achha score jab card i par + ho, aur minus = wahi jab card i par - ho. + wala card naya block shuru karta hai ya - wale card ke baad aata hai. - wala card + wale card ke baad hi aa sakta hai.",
+        "plus(i) = a[i] + max(minus(i - 1), 0) aur minus(i) = plus(i - 1) - a[i]. Card 1 par sirf plus hota hai: plus = a[1], aur minus namumkin hai (LLONG_MIN use karo, taaki max(minus, 0) 0 ho). Jawab dekhe gaye sabse bade plus ya minus hai, jo a[1] se shuru ho, 0 se nahi. 64-bit numbers use karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har start l aazmao aur r ko right chalao, a[r] ko +, -, +, ... signs ke saath jodte hue aur sabse bada score rakhte hue. Sahi hai, par 2 · 10^5 cards ke liye lagbhag 2 · 10^10 steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "2 states wala Kadane: plus = yahan khatam hone wala sabse achha block jab is card par + ho, minus = jab is par - ho. plus = a[i] + max(minus, 0), minus = purana plus - a[i]; jawab in sab me sabse bada hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Cards 4 se 8 ka block 6 - (-5) + 1 - (-2) + 3 = 17 score karta hai. Karz wale cards -5 aur -2 ko minus sign milta hai, to wo 5 aur 2 jodte hain."
+            },
+            {
+              "explanation": "Har block 0 se neeche score karta hai. Sabse achha cards 2 se 3 hai: -5 - (-4) = -1. Khaali block allowed nahi, isliye jawab 0 nahi hai."
+            },
+            {
+              "explanation": "Card 2 akela 20 score karta hai. Cards 2 se 3 20 - 4 = 16 dete hain aur cards 1 se 3 5 - 20 + 4 = -11, to akela card jeetta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "plus-minus-dry-run",
+          "alt": "Cards 4, -3, 2, 6, -5, 1, -2, 3 hain. Har card ke liye code plus rakhta hai, wahan khatam hone wala sabse achha block jab us par + ho, aur minus, jab us par - ho. Index 1 se aage, plus -3, 9, 6, -2, 12, -2, 17 chalta hai aur minus 7, -5, 3, 11, -3, 14, -5. Dekha gaya sabse bada value aakhri card par 17 hai: block 6, -5, 1, -2, 3.",
+          "data": {
+            "steps": {
+              "card": {
+                "caption": "Index {i} wala card (value {a[i]}): us par + ke saath sabse achha block plus = {plus} score karta hai; us par - ke saath, minus = {minus}. Ab tak sabse achha: {best}."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua."
+            },
+            "view": [
+              {
+                "id": "a",
+                "label": "a[i]: index i wale card ka number"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "1 block l..r chuno (kam se kam 1 card); uska score a[l] - a[l + 1] + a[l + 2] - ... hai, signs block ke andar tay. O(n) me sabse bada score kaise nikaaloge?",
+        "back": "Har card par 2 states wala Kadane: plus = a[i] + max(minus, 0) (naya shuru karo ya - card ke baad aao), minus = purana plus - a[i] (+ card ke baad hi). Card 1: plus = a[1], minus namumkin (LLONG_MIN). Jawab = har plus aur minus ka max, a[1] se shuru. O(n), O(1), 64-bit. Jaal: sirf even starts, b aur -b par azaad starts wala Kadane (= max |score|), best = 0, 1-card blocks bhoolna, O(n^2)."
+      }
+    }
+  }
+}

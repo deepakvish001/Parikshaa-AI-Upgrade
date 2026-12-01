@@ -1,0 +1,220 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "min-max-pair-sum",
+  "version": 1,
+  "title": "Pairing jobs on machines",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["sorting", "greedy"], "patterns": ["pair-smallest-with-largest"], "extra": ["exchange-argument", "two-ends", "overflow", "long-long", "comparator"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Bengaluru server room story, statement, tests, solutions and editorial; pairing the smallest with the largest after sorting is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 114 }],
+  "statement": "A start-up in Bengaluru has `n` test machines and `2n` jobs to run overnight. Each job has a running time in microseconds. Every machine runs exactly 2 jobs, one after the other, so it finishes after the sum of their 2 times. All machines start at the same moment.\n\nThe team can only go home when the last machine has finished. **Split the `2n` jobs into `n` pairs so that the largest pair sum is as small as possible, and print that value.**",
+  "input_format": "The first line has one integer `n`, the number of machines.\n\nThe second line has `2n` integers: the running times of the jobs.",
+  "output_format": "Print 1 integer: the smallest possible finishing time of the last machine, that is, the smallest possible value of the largest pair sum.",
+  "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `1 ≤ time ≤ 2 · 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 40000 },
+    { "name": "time", "type": "int", "min": 1, "max": 2000000000 },
+    { "name": "answer", "type": "int64", "min": 2, "max": 4000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "2n jobs can always be split into n pairs, so there is always an answer.",
+    "multiple_answers": "Many pairings can reach the best value, but the value itself is 1 number, and only the value is printed.",
+    "output_when_empty": "The output is always exactly 1 number."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-neighbours.cpp" }, "expect": "WA", "why": "Pairs neighbours after sorting, a[0] with a[1], a[2] with a[3], …, which puts the 2 longest jobs on 1 machine." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-sum.java" }, "expect": "WA", "why": "Pairs correctly but adds 2 ints; a sum above 2^31 − 1 wraps to a negative number and the maximum comes out wrong." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-zip-halves.py" }, "expect": "WA", "why": "Pairs the short half with the long half in the same order, a[i] with a[n + i], so the longest job gets the longest short job." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n4 9 1 7 3 6\n", "expected": "10\n", "explanation": "Sorted, the times are 1, 3, 4, 6, 7, 9. Pair the shortest with the longest: 1 + 9, 3 + 7 and 4 + 6, all 10. Pairing neighbours instead gives 1 + 3, 4 + 6 and 7 + 9, and the last machine needs 16." },
+        { "input": "2\n1500000000 2000000000 1000000000 1700000000\n", "expected": "3200000000\n", "explanation": "Sorted: 1000000000, 1500000000, 1700000000, 2000000000. The pairs are 1000000000 + 2000000000 = 3 · 10^9 and 1500000000 + 1700000000 = 3.2 · 10^9. Both sums are more than a 32-bit int can hold." },
+        { "input": "4\n5 5 5 5 1 1 1 1\n", "expected": "6\n", "explanation": "Each machine gets 1 short job and 1 long job, so every machine finishes at 6. Putting 2 long jobs together would take 10." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1 1\n", "note": "1 machine, the smallest times" },
+        { "input": "1\n7 3\n", "note": "1 machine: the only pair" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n2000000000 2000000000\n", "note": "the largest possible answer, 4 · 10^9" },
+        { "input": "2\n1 1 1 1\n", "note": "every time at its smallest" }
+      ],
+      "gen": "gen",
+      "args": [[101, 40000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1 2 3 4 5 6\n", "note": "already sorted: every pair sums to 7" },
+        { "input": "3\n6 5 4 3 2 1\n", "note": "sorted from long to short" },
+        { "input": "3\n1 1 1 1 1 1000\n", "note": "1 very long job: the answer is fixed by it" },
+        { "input": "3\n1000 1000 1 1 1 1\n", "note": "2 long jobs must go to different machines" },
+        { "input": "2\n1 2 3 4\n", "note": "pairing the halves in the same order gives 6, the best is 5" },
+        { "input": "3\n2000000000 2000000000 2000000000 2000000000 2000000000 2000000000\n", "note": "every sum is 4 · 10^9" },
+        { "input": "4\n10 1 9 2 8 3 7 4\n", "note": "short and long jobs mixed" },
+        { "input": "5\n1 100 1 100 1 100 1 100 1 100\n", "note": "2 kinds of jobs, 5 of each" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 1, "small"], [2, 2, "small"], [3, 3, "small"], [4, 4, "random"], [5, 5, "small"], [6, 6, "small"], [7, 6, "big"], [8, 5, "dup"], [9, 6, "twohump"], [10, 6, "tiny"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 40000, "random"], [202, 40000, "dup"], [203, 40000, "tiny"], [204, 30000, "random"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 40000, "big"], [302, 40000, "twohump"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1 2000000000\n", "note": "the answer just above 2 · 10^9" },
+        { "input": "2\n3 3 3 3\n", "note": "every pairing gives the same answer" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Think about the longest job first. It has to share a machine with somebody. Who is the least harmful partner for it?",
+    "Pair the longest job with the shortest one, take both away, and look at what is left: it is the same problem with 1 machine fewer. After sorting, that is a[0] with a[2n − 1], a[1] with a[2n − 2], and so on.",
+    "Sort small to big, then answer = the largest a[i] + a[2n − 1 − i] for i from 0 to n − 1. The sum can reach 4 · 10^9: in C++ (long long)a[i] + a[…], in Java (long) a[i] + a[…], with the cast before the plus."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O((2n − 1) · (2n − 3) · … · 1)", "space": "O(n)", "summary": "Try every way to split the jobs into pairs and keep the pairing whose largest sum is smallest. Correct, but 10395 pairings already for 12 jobs, and the count grows faster than any power." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "Sort; pair a[i] with a[2n − 1 − i]. An exchange argument shows the longest job is best paired with the shortest; repeat on the rest. Keep the sums in a 64-bit type." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "pairs-dry-run",
+      "kind": "dry-run",
+      "alt": "The 8 times 9, 2, 8, 10, 1, 7, 4 and 9 are sorted into 1, 2, 4, 7, 8, 9, 9, 10. The pairs from the 2 ends are 1 + 10 = 11, 2 + 9 = 11, 4 + 9 = 13 and 7 + 8 = 15, so the last machine finishes at 15.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "4\n9 2 8 10 1 7 4 9\n" },
+        "watch": ["a", "i", "s", "best", "out"],
+        "steps": {
+          "sort": { "caption": "Sort the {len(a)} times from short to long: the shortest is {a[0]}, the longest {a[len(a) - 1]}.", "focus": { "layer": "a", "at": "0" } },
+          "pair": { "caption": "Machine {i + 1}: {a[i]} + {a[len(a) - 1 - i]} = {s}. Largest so far: {best}.", "focus": { "layer": "a", "at": "i" } },
+          "better": { "caption": "{s} is the new largest pair sum: best = {best}.", "focus": { "layer": "a", "at": "i" } }
+        },
+        "end": { "caption": "The last machine finishes at {best}." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "times, sorted", "value": "a" },
+          { "id": "vars", "layer": "vars", "names": ["i", "s", "best"] },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Split 2n numbers into n pairs so the largest pair sum is smallest: the pairing, why it is right, and the 3 traps?",
+    "back": "Sort; pair a[i] with a[2n − 1 − i]; answer = the largest of those sums (64-bit). Exchange: if the largest x is paired with y and the smallest m with z, then (x, m) and (y, z) never make the maximum bigger; repeat on the rest. O(n log n). Traps: pairing neighbours, pairing the halves in the same order, and an int sum (4 · 10^9 wraps)."
+  },
+  "related": ["closest-gap-pairs", "kth-after-sort"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Machines par jobs ki jodiyan",
+      "statement": "Bengaluru ke ek start-up ke paas `n` test machines aur raat bhar chalane ke liye `2n` jobs hain. Har job ka running time microseconds me hai. Har machine theek 2 jobs chalati hai, ek ke baad ek, to wo unke 2 times ke sum ke baad khatam hoti hai. Saari machines ek hi pal me shuru hoti hain.\n\nTeam ghar tabhi ja sakti hai jab aakhri machine khatam ho jaaye. **`2n` jobs ko `n` jodiyon me aise baanto ki sabse bada jodi sum jitna ho sake chhota ho, aur wo value print karo.**",
+      "input_format": "Pehli line me ek integer `n`, machines ki ginti.\n\nDoosri line me `2n` integers: jobs ke running times.",
+      "output_format": "1 integer print karo: aakhri machine ka sabse chhota mumkin finishing time, yaani sabse bade jodi sum ki sabse chhoti mumkin value.",
+      "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `1 ≤ time ≤ 2 · 10^9`",
+      "statement_rules": {
+        "no_answer": "2n jobs ko hamesha n jodiyon me baanta ja sakta hai, isliye jawab hamesha hai.",
+        "multiple_answers": "Kai baantwaare best value tak pahunch sakte hain, par value khud 1 number hai, aur sirf value print hoti hai.",
+        "output_when_empty": "Output hamesha theek 1 number hai."
+      },
+      "hints": [
+        "Pehle sabse lambe job ke baare me socho. Use kisi ke saath machine share karni hi hai. Uske liye sabse kam nuksaan wala saathi kaun hai?",
+        "Sabse lambe job ko sabse chhote ke saath jodo, dono hatao, aur jo bacha use dekho: ye wahi samasya hai, 1 machine kam ke saath. Sort ke baad ye a[0] ke saath a[2n − 1], a[1] ke saath a[2n − 2], aur aise hi aage hai.",
+        "Chhote se bade sort karo, phir answer = i ke 0 se n − 1 tak sabse bada a[i] + a[2n − 1 − i]. Sum 4 · 10^9 tak ja sakta hai: C++ me (long long)a[i] + a[…], Java me (long) a[i] + a[…], cast plus se pehle."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Jobs ko jodiyon me baantne ka har tareeka try karo aur wo baantwaara rakho jiska sabse bada sum sabse chhota ho. Sahi hai, par 12 jobs ke liye hi 10395 baantwaare, aur ginti kisi bhi power se tez badhti hai." },
+        { "name": "optimal", "summary": "Sort karo; a[i] ko a[2n − 1 − i] ke saath jodo. Exchange argument dikhata hai ki sabse lamba job sabse chhote ke saath best hai; baaki par dohraao. Sums 64-bit type me rakho." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Sorted times hain 1, 3, 4, 6, 7, 9. Sabse chhote ko sabse lambe ke saath jodo: 1 + 9, 3 + 7 aur 4 + 6, sab 10. Iski jagah neighbours jodne se 1 + 3, 4 + 6 aur 7 + 9 milte hain, aur aakhri machine ko 16 chahiye." },
+            { "explanation": "Sorted: 1000000000, 1500000000, 1700000000, 2000000000. Jodiyan hain 1000000000 + 2000000000 = 3 · 10^9 aur 1500000000 + 1700000000 = 3.2 · 10^9. Dono sums 32-bit int ki kshamta se zyada hain." },
+            { "explanation": "Har machine ko 1 chhota job aur 1 lamba job milta hai, to har machine 6 par khatam hoti hai. 2 lambe jobs saath rakhne me 10 lagta." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "pairs-dry-run",
+          "alt": "8 times 9, 2, 8, 10, 1, 7, 4 aur 9 sort hokar 1, 2, 4, 7, 8, 9, 9, 10 bante hain. 2 siron se jodiyan hain 1 + 10 = 11, 2 + 9 = 11, 4 + 9 = 13 aur 7 + 8 = 15, to aakhri machine 15 par khatam hoti hai.",
+          "data": {
+            "steps": {
+              "sort": { "caption": "{len(a)} times ko chhote se lambe sort karo: sabse chhota {a[0]}, sabse lamba {a[len(a) - 1]}." },
+              "pair": { "caption": "Machine {i + 1}: {a[i]} + {a[len(a) - 1 - i]} = {s}. Ab tak sabse bada: {best}." },
+              "better": { "caption": "{s} naya sabse bada jodi sum hai: best = {best}." }
+            },
+            "end": { "caption": "Aakhri machine {best} par khatam hoti hai." },
+            "view": [{ "id": "a", "label": "times, sorted" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "2n numbers ko n jodiyon me aise baanto ki sabse bada jodi sum sabse chhota ho: jodna kaise, ye sahi kyun, aur 3 jaal?",
+        "back": "Sort karo; a[i] ko a[2n − 1 − i] ke saath jodo; answer = un sums me sabse bada (64-bit). Exchange: agar sabse bada x y ke saath juda hai aur sabse chhota m z ke saath, to (x, m) aur (y, z) maximum ko kabhi bada nahi karte; baaki par dohraao. O(n log n). Jaal: neighbours jodna, halves ko same order me jodna, aur int sum (4 · 10^9 ghoom jaata hai)."
+      }
+    }
+  }
+}

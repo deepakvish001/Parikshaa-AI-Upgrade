@@ -1,0 +1,224 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ticket-range-sums",
+  "version": 1,
+  "title": "Sums on a ticket strip",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["math", "arithmetic-progression"], "patterns": ["formula", "queries"], "extra": ["64-bit", "overflow", "integer-division", "complexity-math"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own mela ticket strip story, statement, tests, solutions and editorial; the sum of consecutive whole numbers is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 8 }],
+  "statement": "Pinky runs a game stall at the Diwali mela in Hajipur. She has a very long ticket strip with every whole number printed on it in order, from far below zero to far above it, so the strip goes …, −2, −1, 0, 1, 2, … A player cuts out one piece, from number `l` to number `r`, and scores the total of all the numbers on that piece: a negative number takes points away.\n\nPinky has `q` pieces to score. **For each piece, print l + (l + 1) + … + r.**\n\nA piece can hold 2 · 10^9 + 1 numbers, and the total can be very large: count the steps and check the size before you code.",
+  "input_format": "The first line has one integer `q`, the number of pieces.\n\nEach of the next `q` lines has two integers `l` and `r`: the first and the last number on the piece.",
+  "output_format": "Print `q` lines. Line `i` is the total l + (l + 1) + … + r of piece `i`.",
+  "constraints": "- `1 ≤ q ≤ 10^5`\n- `−10^9 ≤ l ≤ r ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "q", "type": "int", "min": 1, "max": 100000 },
+    { "name": "l", "type": "int", "min": -1000000000, "max": 1000000000 },
+    { "name": "r", "type": "int", "min": -1000000000, "max": 1000000000 },
+    { "name": "answer", "type": "int64", "min": -500000000500000000, "max": 500000000500000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every piece has a total.",
+    "multiple_answers": "Each piece has exactly one total.",
+    "output_when_empty": "There is always at least 1 piece, and l ≤ r means no piece is empty, so the output is never empty. A total of 0 is printed as 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-loop.py" }, "expect": "TLE", "why": "Adds the numbers one by one: up to 2 · 10^9 + 1 additions per piece, and the wide tests have tens of thousands of such pieces." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int.cpp" }, "expect": "WA", "why": "Does all the arithmetic in 32-bit int: l + r can reach 2 · 10^9 and the product about 10^18, so the result wraps around." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-divide-first.java" }, "expect": "WA", "why": "Computes (l + r) / 2 * (r - l + 1): when l + r is odd the half is cut off (toward zero in Java, so -5 / 2 = -2) and the total comes out wrong." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "q", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "brute": false,
+      "tests": [
+        { "input": "3\n1 5\n-3 4\n7 7\n", "expected": "15\n4\n7\n", "explanation": "1 + 2 + 3 + 4 + 5 = 15. From −3 to 4 the pairs (−3, 3), (−2, 2), (−1, 1) cancel and 0 adds nothing, so only 4 is left. A piece from 7 to 7 holds just the number 7." },
+        { "input": "2\n-1000000000 1000000000\n1 1000000000\n", "expected": "0\n500000000500000000\n", "explanation": "The widest piece holds 2 · 10^9 + 1 numbers, and every number cancels its negative, so the total is 0. From 1 to 10^9 the total is (1 + 10^9) · 10^9 / 2 = 500000000500000000, far above what a 32-bit int can hold." },
+        { "input": "3\n-4 -1\n-5 0\n2 3\n", "expected": "-10\n-15\n5\n", "explanation": "−4 − 3 − 2 − 1 = −10 and −5 − 4 − 3 − 2 − 1 + 0 = −15. In all 3 pieces l + r is odd (−5, −5 and 5), so halving l + r before multiplying would lose a half." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0 0\n", "note": "one piece, the single number 0" },
+        { "input": "1\n-7 -7\n", "note": "one piece, a single negative number" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n-1000000000 -1000000000\n", "note": "smallest l and r" },
+        { "input": "1\n1000000000 1000000000\n", "note": "largest l and r; l + r = 2 · 10^9 is past int" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, "tiny"], [102, 40000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n-4 -1\n-3 -2\n-2 -1\n-9 -4\n", "note": "only negative numbers, odd l + r (truncation toward zero differs from floor)" },
+        { "input": "4\n1 2\n2 3\n3 4\n10 11\n", "note": "two numbers each, odd l + r" },
+        { "input": "3\n-7 7\n-100 100\n-1 1\n", "note": "symmetric pieces, total 0" },
+        { "input": "2\n-5 6\n-6 5\n", "note": "almost symmetric: 6 and -6" },
+        { "input": "3\n0 0\n-1 0\n0 1\n", "note": "pieces touching zero" },
+        { "input": "2\n999999990 1000000000\n-1000000000 -999999990\n", "note": "narrow pieces of huge numbers: the total passes int" },
+        { "input": "2\n1 65536\n-65536 -1\n", "note": "the product 65537 · 65536 passes int" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "small"], [3, 10, "small"], [4, 10, "small"], [5, 7, "small"], [6, 10, "small"], [7, 10, "small"], [8, 9, "small"], [9, 10, "small"], [10, 6, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 40000, "random"], [202, 40000, "high"], [203, 40000, "odd"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 40000, "wide"], [302, 40000, "high"], [303, 40000, "odd"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        { "input": "3\n0 1000000000\n-1000000000 0\n-1000000000 999999999\n", "note": "the largest total, the smallest total, and -10^9" },
+        { "input": "1\n-1000000000 1000000000\n", "note": "the widest piece, total 0" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Write the numbers of a small piece, like 1 to 5, in a row, and under them write the same numbers backwards. What does each column add up to?",
+    "Every column adds up to l + r and there are r − l + 1 columns. The two rows together are twice the total. How big can the product (l + r) · (r − l + 1) get, and which type holds it?",
+    "Use total = (l + r) · (r − l + 1) / 2 in a 64-bit type. Multiply first and divide last: one of the two factors is always even, but dividing l + r by 2 first loses a half when l + r is odd."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(r − l + 1) per piece", "space": "O(1)", "summary": "Add every number from l to r in a loop. Correct, but one piece can hold 2 · 10^9 + 1 numbers, so it is far too slow." },
+    { "name": "optimal", "time": "O(1) per piece", "space": "O(1)", "summary": "Pair the first number with the last: every pair adds up to l + r and there are r − l + 1 numbers, so the total is (l + r) · (r − l + 1) / 2. Multiply first in 64-bit, then divide by 2; the product is always even." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "strip-dry-run",
+      "kind": "dry-run",
+      "alt": "Two pieces, -2 to 3 and 4 to 9. The first has count 6 and pair sum 1, so the total is 3. The second has count 6 and pair sum 13, so the total is 39.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "2\n-2 3\n4 9\n" },
+        "watch": ["l", "r", "count", "pair", "total", "out"],
+        "steps": {
+          "count": { "caption": "Piece {l} to {r}: count = r − l + 1 = {count} numbers.", "focus": { "layer": "vars", "at": "count" } },
+          "pair": { "caption": "First plus last: pair = {l} + {r} = {pair}. Every column of the two rows adds up to this.", "focus": { "layer": "vars", "at": "pair" } },
+          "total": { "caption": "Multiply first, then halve: {pair} · {count} / 2 = {total}.", "focus": { "layer": "vars", "at": "total" } },
+          "answer": { "caption": "The total of {l} to {r} is {out[-1]}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: one total per piece." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["l", "r", "count", "pair", "total"] },
+          { "id": "out", "layer": "array", "label": "totals so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Total of l, l + 1, …, r for −10^9 ≤ l ≤ r ≤ 10^9: the formula, why the division is exact, the type, and the trap?",
+    "back": "(l + r) · (r − l + 1) / 2. The 2 factors add up to 2r + 1, which is odd, so one of them is even. The product reaches about 10^18: use long long / long and multiply first. (l + r) / 2 · (r − l + 1) is wrong when l + r is odd."
+  },
+  "related": ["stair-sum-queries", "divisor-multiples-sum"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ticket strip ke jod",
+      "statement": "Pinky Hajipur ke Diwali mele me ek game stall chalati hai. Uske paas ek bahut lambi ticket strip hai jis par har whole number kram se chhapa hai, zero se bahut neeche se lekar bahut upar tak, to strip aise chalti hai …, −2, −1, 0, 1, 2, … Player ek tukda kaatta hai, number `l` se number `r` tak, aur use us tukde ke saare numbers ka total milta hai: negative number points ghata deta hai.\n\nPinky ke paas score karne ke liye `q` tukde hain. **Har tukde ke liye l + (l + 1) + … + r print karo.**\n\nEk tukde me 2 · 10^9 + 1 numbers ho sakte hain, aur total bahut bada ho sakta hai: code se pehle kadam gino aur size jaancho.",
+      "input_format": "Pehli line me ek integer `q`, tukdon ki ginti.\n\nAgli `q` lines me har line me do integers `l` aur `r`: tukde ka pehla aur aakhri number.",
+      "output_format": "`q` lines print karo. Line `i` me tukde `i` ka total l + (l + 1) + … + r.",
+      "constraints": "- `1 ≤ q ≤ 10^5`\n- `−10^9 ≤ l ≤ r ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Har tukde ka total hai.",
+        "multiple_answers": "Har tukde ka theek ek total hai.",
+        "output_when_empty": "Kam se kam 1 tukda hamesha hai, aur l ≤ r ka matlab koi tukda khaali nahi, isliye output kabhi khaali nahi. Total 0 ho to 0 print hota hai."
+      },
+      "hints": [
+        "Ek chhote tukde, jaise 1 se 5, ke numbers ek row me likho, aur unke neeche wahi numbers ulte likho. Har column ka jod kya hai?",
+        "Har column ka jod l + r hai aur kul r − l + 1 columns hain. Dono rows milkar total ka dugna hain. Product (l + r) · (r − l + 1) kitna bada ho sakta hai, aur kaunsa type use rakhega?",
+        "64-bit type me total = (l + r) · (r − l + 1) / 2 lo. Pehle guna, bhaag aakhir me: do factors me se ek hamesha even hai, par l + r ko pehle 2 se bhaag dene par l + r odd hone par ek aadha kho jaata hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Loop me l se r tak har number jodo. Sahi hai, par ek tukde me 2 · 10^9 + 1 numbers ho sakte hain, isliye bahut dheema." },
+        { "name": "optimal", "summary": "Pehle number ko aakhri ke saath jodo: har joda l + r deta hai aur kul r − l + 1 numbers hain, to total (l + r) · (r − l + 1) / 2. 64-bit me pehle guna, phir 2 se bhaag; product hamesha even hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "1 + 2 + 3 + 4 + 5 = 15. −3 se 4 tak jode (−3, 3), (−2, 2), (−1, 1) cancel hote hain aur 0 kuch nahi jodta, to sirf 4 bachta hai. 7 se 7 wale tukde me sirf number 7 hai." },
+            { "explanation": "Sabse chaude tukde me 2 · 10^9 + 1 numbers hain, aur har number apne negative ko cancel karta hai, to total 0. 1 se 10^9 tak total (1 + 10^9) · 10^9 / 2 = 500000000500000000, jo 32-bit int ki seema se bahut upar hai." },
+            { "explanation": "−4 − 3 − 2 − 1 = −10 aur −5 − 4 − 3 − 2 − 1 + 0 = −15. Teeno, yani 3 tukdon me l + r odd hai (−5, −5 aur 5), isliye guna se pehle l + r ko aadha karne par ek aadha kho jaata." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "strip-dry-run",
+          "alt": "Do tukde, -2 se 3 aur 4 se 9. Pehle me count 6 aur pair sum 1, to total 3. Doosre me count 6 aur pair sum 13, to total 39.",
+          "data": {
+            "steps": {
+              "count": { "caption": "Tukda {l} se {r}: count = r − l + 1 = {count} numbers." },
+              "pair": { "caption": "Pehla plus aakhri: pair = {l} + {r} = {pair}. Dono rows ka har column yahi deta hai." },
+              "total": { "caption": "Pehle guna, phir aadha: {pair} · {count} / 2 = {total}." },
+              "answer": { "caption": "{l} se {r} tak ka total {out[-1]} hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: har tukde ka ek total." },
+            "view": [{ "id": "out", "label": "ab tak ke totals" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "−10^9 ≤ l ≤ r ≤ 10^9 ke liye l, l + 1, …, r ka total: formula, bhaag exact kyun, type, aur jaal?",
+        "back": "(l + r) · (r − l + 1) / 2. Dono, yani 2 factors ka jod 2r + 1 hai, jo odd hai, isliye inme se ek even hai. Product lagbhag 10^18 tak jaata hai: long long / long lo aur pehle guna karo. l + r odd ho to (l + r) / 2 · (r − l + 1) galat hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+- **Class = data + kaam**; object usse bani 1 cheez hai, aur `this` wo object hai jis par method chalta hai.
+- **Constructor** har field bharta hai: C++ `: x(x), y(y)`, Java `this.x = x;`. **Static**: class ki 1 copy.
+- **Encapsulation:** private data, public methods jo niyamon ki raksha karte hain.
+- **C++ `struct` vs `class`:** sirf default access alag hai; `{a, b}` saada data bharta hai. Java: `record` (Java 16+), ya `Main` ke andar `static class`.
+- **Tulna:** strict `operator<` ya lambda; `Integer.compare` ke saath `compareTo` ya `Comparator`. Har barabari todo.
+- **Copy vs reference:** C++ `b = a` copy karta hai, Java `b = a` alias banata hai. Bade C++ objects `const T&` ki tarah bhejo.

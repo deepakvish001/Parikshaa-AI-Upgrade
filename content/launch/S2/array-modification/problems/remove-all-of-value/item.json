@@ -1,0 +1,212 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "remove-all-of-value",
+  "version": 1,
+  "title": "Remove all of a value",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays"], "patterns": ["read-write-index", "in-place-update", "compaction"], "extra": ["skipped-element", "new-length"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own tiffin route story, statement, tests, solutions and editorial; removing a value with a read index and a write index is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 68 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has two integers `n` and `x`: the number of boxes on the route and the cancelled house number.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the house numbers, in the order of the route.",
+  "output_format": "Print two lines. Line 1 has one integer `m`: how many house numbers are left. Line 2 has those `m` house numbers in their old order, separated by single spaces (an empty line if `m` is 0).",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ x ≤ 10^6`\n- `1 ≤ a_i ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "x", "type": "int", "min": 1, "max": 1000000 },
+    { "name": "a_i", "type": "int", "min": 1, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "ties": "Every copy of x is removed, however many there are. Other values that repeat are all kept, in their old order.",
+    "no_answer": "If x is not on the route, nothing is removed: print n and the route unchanged.",
+    "output_when_empty": "If every value is x, print 0 on line 1 and an empty line 2."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-shift-and-skip.cpp" }, "expect": "WA", "why": "Deletes each x by shifting the rest left inside a for loop that still does i++, so the value that slides into box i is never checked and the second of two x in a row stays." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-old-length.java" }, "expect": "WA", "why": "Compacts the array correctly but returns a.length, the old length, so the stale values behind the write index are printed too." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-remove-while-looping.py" }, "expect": "WA", "why": "Calls a.remove(v) inside for v in a, so the loop jumps over the value right after each removed x and the second of two x in a row stays." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "pct", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "9 4\n4 12 4 4 7 30 4 9 15\n", "expected": "5\n12 7 30 9 15\n", "explanation": "House 4 appears 4 times, twice in a row in the middle. All 4 copies go, and the other 5 houses keep their order: 12, 7, 30, 9, 15." },
+        { "input": "5 7\n7 7 7 7 7\n", "expected": "0\n\n", "explanation": "Every box is house 7, so nothing is left. Line 1 is 0 and line 2 is empty." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 5\n5\n", "note": "one box, and it is x: nothing is left" },
+        { "input": "1 5\n3\n", "note": "one box, and it is not x: it stays" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1000000\n1000000\n", "note": "the biggest x, removed from a route of one box" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 1, 1000000, 0, "none"], [102, 100000, 1, 1000000, 0, "all"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "6 2\n2 2 5 2 2 8\n", "note": "two x in a row at the start and again in the middle" },
+        { "input": "5 9\n1 2 3 4 5\n", "note": "x is not on the route: nothing changes" },
+        { "input": "4 3\n1 3 3 3\n", "note": "a run of three x at the end" },
+        { "input": "4 6\n6 1 6 1\n", "note": "x and another value take turns, never two x in a row" },
+        { "input": "3 1000000\n1 1000000 1\n", "note": "smallest and biggest values, x in the middle" },
+        { "input": "7 5\n5 8 5 5 5 8 5\n", "note": "x at both ends and a run of three in between" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 8, 1, 5, 40], [2, 10, 1, 3, 30], [3, 6, 1, 10, 50, "runs"], [4, 9, 1, 1000000, 30], [5, 5, 1, 9, 0, "none"], [6, 7, 1, 4, 60], [7, 10, 1, 20, 50, "runs"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 1, 1000000, 30], [202, 100000, 1, 10, 50, "runs"], [203, 50000, 1, 100, 10]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 1000, 1, 1000000, 50, "runs"], [302, 100000, 1, 1000000, 90]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3 8\n8 8 8\n", "note": "every value removed: 0 and an empty second line" },
+        { "input": "5 1\n1000000 1000000 1000000 1000000 1000000\n", "note": "nothing removed and every printed value is the biggest" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "You want the kept values packed at the front of a, in their old order. Where does the first kept value go? The second?",
+    "Use two indexes. read visits every box from 0 to n - 1. write starts at 0 and says where the next kept value goes.",
+    "If a[read] != x, do a[write] = a[read] and then write++. Do nothing for an x. After the loop, write is the new length: return it."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(n) extra", "summary": "Walk the route and put every value that is not x into a second list, then copy that list back to the front of a and return its size. Correct, but it uses a second page, which Sunil does not want." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1) extra", "summary": "A read index visits every box and a write index marks the next free box at the front. Each kept value is copied once to a[write] and write moves on; an x is just skipped. At the end write is the new length." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "remove-all-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: read walks over 4 12 4 4 7 30 4 9 15 and skips every 4; write starts at 0 and gets 12, 7, 30, 9 and 15 one after another, so the new length is 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "x", "read", "write"],
+        "steps": {
+          "keep": { "caption": "a[{read}] = {a[read]} is not {x}, so it is copied to box {write}. The next kept value will go to box {write + 1}.", "focus": { "layer": "a", "at": "write" }, "compare": [{ "layer": "a", "at": "read" }] },
+          "done": { "caption": "read has visited every box. write = {write}, so the new length is {write}.", "focus": { "layer": "a", "at": "write - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (the route, changed in place)", "value": "a", "pointers": [{ "name": "read", "at": "read", "tone": "pen", "steps": ["keep"] }, { "name": "write", "at": "write", "tone": "tick" }] },
+          { "id": "vars", "layer": "vars", "names": ["x", "read", "write"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Remove every copy of x from an array in place, keeping the order: which two indexes, what happens in the loop, and what do you return?",
+    "back": "write = 0; for read in 0..n-1: if a[read] != x { a[write] = a[read]; write++; }. Return write, the new length. O(n) time, O(1) extra. Traps: shifting inside a loop that also does i++ (skips the next value), and returning the old length."
+  },
+  "related": ["move-zeros-to-end", "remove-sorted-duplicates", "delete-at-position"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek value ko poori tarah hatao",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me do integers `n` aur `x`: route par boxes ki ginti aur cancel hua house number.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: house numbers, route ke kram me.",
+      "output_format": "Do lines print karo. Line 1 me ek integer `m`: kitne house numbers bache. Line 2 me wo `m` house numbers unke purane kram me, single spaces ke saath (agar `m` 0 hai to khaali line).",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ x ≤ 10^6`\n- `1 ≤ a_i ≤ 10^6`",
+      "statement_rules": {
+        "ties": "x ki har copy hatti hai, chahe kitni bhi ho. Baaki dohrayi hui values sab rehti hain, apne purane kram me.",
+        "no_answer": "Agar x route par nahi hai, to kuch nahi hatta: n aur route jaisa ka taisa print karo.",
+        "output_when_empty": "Agar har value x hai, to line 1 par 0 print karo aur line 2 khaali."
+      },
+      "hints": [
+        "Tumhe bachi hui values a ke aage, purane kram me, ek saath chahiye. Pehli bachi value kahan jaayegi? Doosri?",
+        "Do indexes lo. read box 0 se n - 1 tak har box dekhta hai. write 0 se shuru hota hai aur batata hai ki agli bachi value kahan jaayegi.",
+        "Agar a[read] != x hai, to a[write] = a[read] karo aur phir write++. x ke liye kuch mat karo. Loop ke baad write hi nayi lambai hai: use return karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Route par chalo aur har wo value jo x nahi hai ek doosri list me daalo, phir us list ko a ke aage wapas copy karo aur uska size return karo. Sahi hai, par isme doosra page lagta hai, jo Sunil nahi chahta." },
+        { "name": "optimal", "summary": "Ek read index har box dekhta hai aur ek write index aage ka agla khaali box batata hai. Har bachi value ek baar a[write] me copy hoti hai aur write aage badhta hai; x ko bas chhod diya jaata hai. Aakhir me write hi nayi lambai hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "House 4 route par 4 baar hai, beech me do baar lagaatar. Saari 4 copies hatti hain, aur baaki 5 ghar apna kram rakhte hain: 12, 7, 30, 9, 15." },
+            { "explanation": "Har box house 7 hai, isliye kuch nahi bachta. Line 1 par 0 hai aur line 2 khaali hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "remove-all-dry-run",
+          "alt": "Pehla sample: read 4 12 4 4 7 30 4 9 15 par chalta hai aur har 4 ko chhodta hai; write 0 se shuru hota hai aur use ek ke baad ek 12, 7, 30, 9 aur 15 milte hain, to nayi lambai 5 hai.",
+          "data": {
+            "steps": {
+              "keep": { "caption": "a[{read}] = {a[read]} {x} nahi hai, isliye ye box {write} me copy hota hai. Agli bachi value box {write + 1} me jaayegi." },
+              "done": { "caption": "read ne har box dekh liya. write = {write}, isliye nayi lambai {write} hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Array se x ki har copy in place hatao, kram bachaate hue: kaunse do indexes, loop me kya hota hai, aur return kya karte ho?",
+        "back": "write = 0; for read in 0..n-1: if a[read] != x { a[write] = a[read]; write++; }. write return karo, yahi nayi lambai hai. O(n) time, O(1) extra. Jaal: aise loop me shift karna jo i++ bhi karta hai (agli value chhoot jaati hai), aur purani lambai return karna."
+      }
+    }
+  }
+}

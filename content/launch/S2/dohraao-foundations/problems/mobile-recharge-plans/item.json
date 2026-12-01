@@ -1,0 +1,666 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "mobile-recharge-plans",
+  "version": 1,
+  "title": "Mobile recharge plans",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "functions",
+      "revision"
+    ],
+    "patterns": [
+      "ceil-division",
+      "running-minimum-with-filter"
+    ],
+    "extra": [
+      "64-bit-product",
+      "sentinel",
+      "none-case"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own mobile-shop story, statement, tests, solutions and editorial; rounding a division up and taking a minimum are basic ideas, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "A first taste of recursion, and the foundations revised",
+      "position": 51
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `k` and `t`: the number of plans and the number of customers.\n\nEach of the next `k` lines has two integers `price days`: one plan.\n\nEach of the next `t` lines has two integers `budget need`: one customer.",
+  "output_format": "Print `t` lines. Line `j` is the cheapest total cost of a plan that fits the budget of customer `j`, or `NONE`.",
+  "constraints": "- `1 ≤ k ≤ 50`\n- `1 ≤ t ≤ 2·10^4`\n- `1 ≤ price, days ≤ 10^9`\n- `1 ≤ budget, need ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "price, days",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "budget, need",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "ties": "A total exactly equal to the budget fits. If several plans give the same cheapest total, that total is printed once.",
+    "no_answer": "If every plan costs more than the budget, print NONE.",
+    "output_when_empty": "Every customer gets exactly one line: a cost of at least 1, or NONE."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-floor.py"
+      },
+      "expect": "WA",
+      "why": "Uses need // days, rounded down, so 30 days with a 28-day plan buys only one recharge, and a need shorter than a plan costs 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-product.java"
+      },
+      "expect": "WA",
+      "why": "Computes the cost in int, so 10^9 recharges at 10^9 rupees wrap around to a negative number that beats every real cost."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-best-ratio.cpp"
+      },
+      "expect": "WA",
+      "why": "Always picks the plan with the most days per rupee and prints its cost without checking the budget, but rounding up can make another plan cheaper."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "k",
+        "t",
+        "pmax",
+        "dmax",
+        "nmax",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2\n149 28\n399 84\n19 1\n400 30\n100 5\n",
+          "expected": "298\n95\n",
+          "explanation": "Customer 1 needs 30 days: the 28-day plan twice costs 298, the 84-day plan once costs 399, and the 1-day plan 30 times costs 570, over the budget of 400. The cheapest that fits is 298. Customer 2 needs 5 days with 100 rupees: 149 and 399 are over the budget, and 5 times 19 is 95."
+        },
+        {
+          "input": "2 3\n1000000000 1\n5 7\n1000000000 1000000000\n4 8\n10 1\n",
+          "expected": "714285715\nNONE\n5\n",
+          "explanation": "For the first customer the 1-day plan costs 10^9 * 10^9 = 10^18, far over the budget, while the 7-day plan needs 142857143 recharges, 714285715 rupees. The second customer needs 8 days: two 7-day recharges cost 10, over the budget of 4, so NONE. The third needs 1 day: one 7-day recharge for 5 rupees."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n10 1\n10 1\n",
+          "note": "one plan, the cost equals the budget"
+        },
+        {
+          "input": "1 1\n10 1\n9 1\n",
+          "note": "one plan, one rupee short: NONE"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1000000000 1000000000\n1000000000 1000000000\n",
+          "note": "every value at 10^9, one recharge fits exactly"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          50,
+          20000,
+          1000000000,
+          1000000000,
+          1000000000,
+          "big"
+        ],
+        [
+          102,
+          50,
+          20000,
+          1000000000,
+          1,
+          1000000000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n149 28\n298 56\n298 57\n",
+          "note": "a need covered exactly, then one day more"
+        },
+        {
+          "input": "2 1\n500 30\n20 1\n1000 3\n",
+          "note": "the best days per rupee is not the cheapest total"
+        },
+        {
+          "input": "1 1\n5 7\n1000000000 1000000000\n",
+          "note": "a huge need with a short plan"
+        },
+        {
+          "input": "3 1\n10 10\n10 10\n10 10\n10 10\n",
+          "note": "identical plans"
+        },
+        {
+          "input": "2 2\n7 3\n4 2\n7 3\n8 4\n",
+          "note": "costs exactly equal to the budget"
+        },
+        {
+          "input": "1 1\n1 1000000000\n1 1\n",
+          "note": "a need far shorter than the plan: still one recharge"
+        },
+        {
+          "input": "2 1\n1000000000 1\n1000000000 1\n1000000000 1000000000\n",
+          "note": "a cost of 10^18 that must not wrap around"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          5,
+          100,
+          30,
+          60
+        ],
+        [
+          2,
+          5,
+          6,
+          50,
+          10,
+          40,
+          "tight"
+        ],
+        [
+          3,
+          2,
+          5,
+          20,
+          5,
+          30,
+          "none"
+        ],
+        [
+          4,
+          4,
+          6,
+          500,
+          30,
+          10,
+          "ratio"
+        ],
+        [
+          5,
+          1,
+          5,
+          100,
+          10,
+          50
+        ],
+        [
+          6,
+          6,
+          8,
+          1000,
+          100,
+          100,
+          "tight"
+        ],
+        [
+          7,
+          3,
+          4,
+          10,
+          3,
+          20
+        ],
+        [
+          8,
+          5,
+          5,
+          300,
+          28,
+          90,
+          "ratio"
+        ],
+        [
+          9,
+          2,
+          6,
+          100,
+          7,
+          100,
+          "tight"
+        ],
+        [
+          10,
+          4,
+          4,
+          60,
+          9,
+          99
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          50,
+          20000,
+          1000000000,
+          1000000000,
+          1000000000
+        ],
+        [
+          202,
+          50,
+          20000,
+          1000,
+          365,
+          1000000,
+          "tight"
+        ],
+        [
+          203,
+          10,
+          20000,
+          1000000,
+          100,
+          1000000000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          50,
+          20000,
+          1000000000,
+          1000,
+          1000000000,
+          "big"
+        ],
+        [
+          302,
+          20,
+          20000,
+          500,
+          30,
+          10,
+          "ratio"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n1 1\n1000000000 1000000000\n1 1\n1000000000 1000000000\n1000000000 999999999\n",
+          "note": "the smallest answer 1 and answers of exactly 10^9"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          50,
+          1000,
+          1000000000,
+          1000000000,
+          1000000000,
+          "none"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Forget the budget for a moment. For one plan and one customer, how many recharges are needed? Try a 28-day plan for 30 days, and for 56 days.",
+    "The number of recharges is need / days rounded up: (need + days - 1) / days with whole numbers. The cost is that times the price. How big can the cost get, and which type holds it?",
+    "With at most 50 plans, try every plan for every customer. Keep best = -1, and replace it when cost <= budget and (best == -1 or cost < best). Print NONE if best stays -1. Use 64-bit everywhere: a cost can be 10^18."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(t · k · need / days)",
+      "space": "O(k)",
+      "summary": "For every customer and plan, buy recharges one at a time until the days are covered. Correct, but a need of 10^9 with a 1-day plan loops 10^9 times."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k · t)",
+      "space": "O(k)",
+      "summary": "For each customer try all k plans: recharges = (need + days - 1) / days, cost = recharges * price in 64-bit, and keep the cheapest cost <= budget (-1 means none yet, printed as NONE). At most 10^6 formulas."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "mobile-recharge-plans-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: customer 1 tries the three plans for 30 days, costs 298, 399 and 570 against a budget of 400, and keeps 298; customer 2 tries them for 5 days, costs 149, 399 and 95 against a budget of 100, and keeps 95.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "p",
+          "prices",
+          "days",
+          "need",
+          "budget",
+          "times",
+          "cost",
+          "best"
+        ],
+        "steps": {
+          "try": {
+            "caption": "Plan {p + 1}: price {prices[p]}, days {days[p]}. Recharges for {need} days: {times}, so the cost is {cost} against a budget of {budget}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'cost'"
+            }
+          },
+          "better": {
+            "caption": "{cost} fits the budget and beats every plan so far, so best = {best}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'best'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "prices",
+            "layer": "array",
+            "label": "plan prices",
+            "value": "prices",
+            "pointers": [
+              {
+                "name": "p",
+                "at": "p",
+                "tone": "pen"
+              }
+            ]
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "p",
+              "need",
+              "budget",
+              "times",
+              "cost",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "k plans (price, days), customers (budget, need), one plan repeated to cover at least need days: the cheapest total within budget? Which formula, and which three traps?",
+    "back": "times = (need + days - 1) / days (round up with whole numbers), cost = times * price in 64-bit (up to 10^18); try all k plans, keep the cheapest cost <= budget, -1 -> NONE. O(k * t). Traps: floor division, int overflow (negative costs win), choosing the best days-per-rupee plan."
+  },
+  "related": [
+    "bus-pass-validity",
+    "kirana-ledger",
+    "binary-gift-boxes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mobile recharge plans",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `k` aur `t`: plans ki ginti aur customers ki ginti.\n\nAgli `k` lines me har line par do integers `price days`: ek plan.\n\nAgli `t` lines me har line par do integers `budget need`: ek customer.",
+      "output_format": "`t` lines print karo. Line `j` me customer `j` ke budget me fit hone wale plan ki sabse sasti kul keemat ho, ya `NONE`.",
+      "constraints": "- `1 ≤ k ≤ 50`\n- `1 ≤ t ≤ 2·10^4`\n- `1 ≤ price, days ≤ 10^9`\n- `1 ≤ budget, need ≤ 10^9`",
+      "statement_rules": {
+        "ties": "Budget ke theek barabar total fit hota hai. Agar kai plans ka sabse sasta total same ho, to wo total ek baar print hota hai.",
+        "no_answer": "Agar har plan budget se zyada ka ho, to NONE print karo.",
+        "output_when_empty": "Har customer ko theek ek line milti hai: kam se kam 1 ki keemat, ya NONE."
+      },
+      "hints": [
+        "Ek pal ke liye budget bhool jao. Ek plan aur ek customer ke liye kitne recharges chahiye? 30 din ke liye 28 din ka plan aazmao, aur 56 din ke liye.",
+        "Recharges ki ginti need / days upar round karke hai: poore numbers se (need + days - 1) / days. Keemat uska keemat se guna hai. Keemat kitni badi ho sakti hai, aur kaunsa type use rakhta hai?",
+        "Zyada se zyada 50 plans ke saath har customer ke liye har plan aazmao. best = -1 rakho, aur use badlo jab cost <= budget aur (best == -1 ya cost < best). Agar best -1 hi rahe to NONE print karo. Har jagah 64-bit use karo: keemat 10^18 ho sakti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har customer aur plan ke liye ek-ek recharge kharido jab tak din dhak na jaayein. Sahi hai, par 1 din ke plan ke saath 10^9 ki zaroorat 10^9 baar loop chalati hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har customer ke liye saare k plans aazmao: recharges = (need + days - 1) / days, cost = recharges * price 64-bit me, aur budget se zyada na hone wali sabse sasti cost rakho (-1 matlab abhi koi nahi, NONE print hota hai). Zyada se zyada 10^6 formulas."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Customer 1 ko 30 din chahiye: 28 din ka plan do baar 298 ka, 84 din ka plan ek baar 399 ka, aur 1 din ka plan 30 baar 570 ka, jo 400 ke budget se zyada hai. Fit hone wala sabse sasta 298 hai. Customer 2 ko 100 rupees me 5 din chahiye: 149 aur 399 budget se zyada hain, aur 5 baar 19 matlab 95."
+            },
+            {
+              "explanation": "Pehle customer ke liye 1 din ka plan 10^9 * 10^9 = 10^18 ka hai, budget se bahut zyada, jabki 7 din ke plan ko 142857143 recharges chahiye, 714285715 rupees. Doosre customer ko 8 din chahiye: 7 din ke do recharges 10 ke hain, 4 ke budget se zyada, isliye NONE. Teesre ko 1 din chahiye: 5 rupees ka 7 din ka ek recharge."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "mobile-recharge-plans-dry-run",
+          "alt": "Pehla sample: customer 1 30 din ke liye teeno plans aazmata hai, 400 ke budget ke saamne keematein 298, 399 aur 570, aur 298 rakhta hai; customer 2 5 din ke liye unhe aazmata hai, 100 ke budget ke saamne keematein 149, 399 aur 95, aur 95 rakhta hai.",
+          "data": {
+            "steps": {
+              "try": {
+                "caption": "Plan {p + 1}: keemat {prices[p]}, din {days[p]}. {need} din ke liye recharges: {times}, isliye {budget} ke budget ke saamne keemat {cost} hai."
+              },
+              "better": {
+                "caption": "{cost} budget me fit hai aur ab tak ke har plan se sasta hai, isliye best = {best}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "k plans (price, days), customers (budget, need), kam se kam need din ke liye ek plan dohraaya: budget me sabse sasta total? Kaunsa formula, aur kaunse teen jaal?",
+        "back": "times = (need + days - 1) / days (poore numbers se upar round), cost = times * price 64-bit me (10^18 tak); saare k plans aazmao, budget se zyada na hone wali sabse sasti cost rakho, -1 -> NONE. O(k * t). Jaal: floor division, int overflow (negative keemat jeet-ti hai), har rupee ke best days wala plan chunna."
+      }
+    }
+  }
+}

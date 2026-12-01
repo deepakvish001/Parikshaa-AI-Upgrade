@@ -1,0 +1,7 @@
+- **"a se b tak b − a numbers hain."** Dono sire shamil hon to b − a + 1.
+- **Jahan `<=` chahiye tha wahan `<`** (ya ulta). Pehli aur aakhri value jaancho.
+- **"Ab tak ka best" 0 se shuru karna.** Jab har value negative ho tab fail hota hai. Pehli value se shuru karo.
+- **Dimaag me trace karna.** Table likho. Dimaag rows chhod deta hai.
+- **Bade input se trace.** n = 1, 2, 3 use karo: khatam karne layak chhota, pattern dikhane layak bada.
+- **Galat kram me update:** Udaharan 1 me `a = b; b = a + b;` naya `a` use karta hai aur sequence tod deta hai. Isiliye `c` hai.
+- **Normal output par likhne wali debug lines hatana bhoolna.**

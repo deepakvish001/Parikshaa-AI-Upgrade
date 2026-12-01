@@ -1,0 +1,7 @@
+- **"`=` means equals."** It means "becomes". `x = x + 1` is a normal line of code.
+- **"The input fits in `int`, so everything does."** The answer may not. Check the largest result, like a product or a big total.
+- **"`7 / 2` is 3.5."** Not in `int`. Both numbers are whole, so the result is whole: 3.
+- **Writing the type again:** `int marks = 50;` and later `int marks = 60;` in the same block is an error. The second time, write `marks = 60;`.
+- **`'A'` and `"A"` are the same.** One is a char, one is a string. Single quotes hold exactly one character.
+- **Using a box before giving it a value.** C++ gives garbage; Java will not compile.
+- **The 2-step swap.** It loses one value. Use `temp`.

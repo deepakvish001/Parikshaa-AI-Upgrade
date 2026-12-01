@@ -1,0 +1,6 @@
+- Judge text bilkul milaata hai. Hamara sirf line ke aakhir ke space aur bilkul aakhir ki newlines maaf karta hai; aise chhapo jaise kuch maaf nahi.
+- Space ek character hai. Line me values ke beech bilkul ek rakho jab tak statement kuch aur na dikhaaye; aakhri value ke baad separator nahi.
+- Har line ke baad ek newline: C++ me `"\n"`, Java me `println`. Khaali lines sirf maangne par.
+- Escape sequences: `\n` newline, `\t` tab, `\"` quote, `\\` backslash.
+- Java: `a + b` numbers jodta hai; dono chhapne ke liye `a + " " + b`.
+- C++: `endl` ki jagah `"\n"` behtar.

@@ -1,0 +1,6 @@
+- Count known: `for`. Count unknown: `while`. At least once: `do-while`.
+- Digits: `% 10`, `/ 10`, `while (n > 0)`; keep a copy of n.
+- `break` leaves only its own loop; use a flag for "found it".
+- T cases: reset every total and flag inside the case loop.
+- Patterns: rows outside, columns inside, a newline after each row.
+- Trace a small input: first pass, last pass, count. Use `long long` or `long` for big totals.

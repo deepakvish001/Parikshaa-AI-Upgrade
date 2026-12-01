@@ -1,0 +1,6 @@
+- `for (start; condition; change) { body }` ek `while` hai jiske teeno hisse ek line par hain.
+- Round: `i = a; i <= b` `b − a + 1` baar chalta hai; `i = a; i < b` `b − a` baar.
+- Neeche `i--` aur `>=` se; steps `i += k` se. Shart me `!=` ki jagah `<`/`<=` behtar.
+- Series: jod 0 se, guna 1 se, 64-bit; badalne wala term apne variable me rakho.
+- Loop + if + counter ya accumulator values chunta aur jodta hai.
+- Pata ginti ke liye `for`, "kuch hone tak" ke liye `while`.

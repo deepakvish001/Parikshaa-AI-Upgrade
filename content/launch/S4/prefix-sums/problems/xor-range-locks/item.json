@@ -1,0 +1,222 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "xor-range-locks",
+  "version": 1,
+  "title": "Master keys of the cloakroom",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": { "topics": ["prefix-sums", "bit-manipulation"], "patterns": ["prefix-xor", "range-query"], "extra": ["xor", "self-inverse", "off-by-one", "1-based-index"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own railway cloakroom story, statement, tests, solutions and editorial; prefix XOR is common knowledge, the codes and questions are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 5 }],
+  "statement": "The cloakroom at Lucknow railway station has `n` lockers in a row, numbered from 1 to `n`. Locker `i` has a lock with the code `a[i]`, a whole number from 0 to 2^30 − 1.\n\nThe guard can open a block of lockers, from locker `l` to locker `r`, with one master key. The code of that master key is the **bitwise XOR** of the codes `a[l], a[l + 1], ..., a[r]`. (XOR is the operator `^` in C++, Java, Python and JavaScript. A bit of `x ^ y` is 1 exactly when the 2 bits differ.)\n\nThe guard asks `q` questions. **For each question `l r`, print the code of the master key for lockers `l` to `r`.** A block of 1 locker has the master key `a[l]` itself.",
+  "input_format": "The first line has 2 integers `n` and `q`.\n\nThe second line has `n` integers `a[1], a[2], ..., a[n]`, the lock codes.\n\nEach of the next `q` lines has 2 integers `l` and `r`, one question.",
+  "output_format": "Print `q` lines. Line `k` has 1 integer: `a[l] ^ a[l + 1] ^ ... ^ a[r]` for question `k`.",
+  "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `1 ≤ q ≤ 3 · 10^4`\n- `0 ≤ a[i] < 2^30` (so `a[i] ≤ 1073741823`)\n- `1 ≤ l ≤ r ≤ n`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 40000 },
+    { "name": "q", "type": "int", "min": 1, "max": 30000 },
+    { "name": "a[i]", "type": "int", "min": 0, "max": 1073741823 },
+    { "name": "l", "type": "int", "min": 1, "max": 40000, "note": "l ≤ r" },
+    { "name": "r", "type": "int", "min": 1, "max": 40000, "note": "r ≤ n" }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A key code can be 0, for example when the same code appears 2 times in the block; print 0 then. There is always at least 1 question.",
+    "no_answer": "Every block has at least 1 locker, because 1 ≤ l ≤ r ≤ n, so every question has an answer."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-subtracts.py" }, "expect": "WA", "why": "Builds the prefix XOR but answers with px[r] - px[l - 1], the range-sum formula; subtraction does not undo XOR, only XOR does." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-no-zero-slot.cpp" }, "expect": "WA", "why": "Starts the prefix with px[0] = a[0] and no empty slot, then answers px[r - 1] ^ px[l - 1], which also cancels locker l, so its code is lost." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-uses-or.java" }, "expect": "WA", "why": "Uses OR instead of XOR; OR never turns a bit back to 0, so the lockers before l cannot be cancelled and it prints the OR of lockers 1..r." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "q", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5 3\n5 3 6 2 7\n1 3\n2 4\n3 5\n", "expected": "0\n7\n3\n", "explanation": "5 ^ 3 = 6, and 6 ^ 6 = 0, so lockers 1 to 3 give 0. Lockers 2 to 4 give 3 ^ 6 ^ 2 = 5 ^ 2 = 7. Lockers 3 to 5 give 6 ^ 2 ^ 7 = 4 ^ 7 = 3." },
+        { "input": "4 3\n12 10 12 7\n1 1\n1 3\n2 4\n", "expected": "12\n10\n1\n", "explanation": "A block of 1 locker is just its code, 12. In lockers 1 to 3 the 2 codes 12 cancel, because x ^ x = 0, so 10 is left. Lockers 2 to 4 give 10 ^ 12 ^ 7 = 6 ^ 7 = 1." },
+        { "input": "3 2\n1073741823 536870912 1\n1 3\n2 2\n", "expected": "536870910\n536870912\n", "explanation": "1073741823 has all 30 bits set. XOR with 536870912 (bit 29) clears that bit and gives 536870911, and XOR with 1 clears bit 0: 536870910. An OR of the same 3 codes would stay 1073741823." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n0\n1 1\n", "note": "1 locker with code 0" },
+        { "input": "1 1\n9\n1 1\n", "note": "1 locker, the key is its own code" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2 3\n1073741823 1073741823\n1 1\n2 2\n1 2\n", "note": "the largest code, alone and cancelled" }
+      ],
+      "gen": "gen",
+      "args": [[101, 40000, 30000, "ends"], [102, 40000, 30000, "top"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4 3\n0 0 0 0\n1 4\n2 3\n4 4\n", "note": "every code is 0" },
+        { "input": "6 3\n8 8 8 8 8 8\n1 6\n1 5\n2 4\n", "note": "the same code: even blocks give 0, odd blocks give the code" },
+        { "input": "5 4\n1 2 4 8 16\n1 5\n2 3\n4 5\n3 3\n", "note": "powers of 2: XOR equals OR equals the sum" },
+        { "input": "4 2\n7 7 5 5\n1 2\n1 4\n", "note": "neighbouring pairs cancel to 0" },
+        { "input": "5 3\n6 1 3 9 4\n1 1\n5 5\n1 5\n", "note": "the first locker alone, the last alone, and all" },
+        { "input": "3 3\n2 3 1\n2 3\n1 3\n1 2\n", "note": "px[r] - px[l - 1] is negative here" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 4, "small"], [2, 5, 6, "random"], [3, 8, 8, "pow"], [4, 10, 10, "pairs"], [5, 12, 15, "small"], [6, 20, 20, "point"], [7, 30, 25, "ends"], [8, 50, 40, "random"], [9, 80, 60, "wide"], [10, 200, 150, "top"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 40000, 30000, "random"], [202, 40000, 30000, "small"], [203, 40000, 30000, "pow"], [204, 40000, 30000, "point"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 40000, 30000, "wide"], [302, 40000, 30000, "pairs"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4 2\n123456789 123456789 987654321 987654321\n1 4\n2 3\n", "note": "the first key is 0" },
+        { "input": "3 1\n536870911 536870912 0\n1 3\n", "note": "the key is 2^30 - 1, the largest possible" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "For a range sum you use pre[r] - pre[l - 1]. Which operation undoes XOR, the way subtraction undoes addition?",
+    "x ^ x = 0 and x ^ 0 = x. So if px[i] is the XOR of the first i codes, then px[r] ^ px[l - 1] cancels lockers 1..l-1 and leaves exactly lockers l..r.",
+    "Make px with n + 1 slots: px[0] = 0, and px[i] = px[i - 1] ^ a[i]. Then every question is px[r] ^ px[l - 1], also when l = 1."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · q)", "space": "O(n)", "summary": "For each question XOR the codes from l to r one by one. Correct, but up to 4 · 10^4 · 3 · 10^4 = 1.2 · 10^9 steps." },
+    { "name": "optimal", "time": "O(n + q)", "space": "O(n)", "summary": "Build the prefix XOR px[i] of the first i codes once; each question is px[r] ^ px[l - 1], because XOR is its own inverse." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "prefix-xor-dry-run",
+      "kind": "dry-run",
+      "alt": "The codes are 5 3 6 2 7. The prefix XOR px is 0 5 6 0 2 5. The question 1 3 is 0 ^ 0 = 0, the question 2 4 is 2 ^ 5 = 7, and the question 3 5 is 5 ^ 6 = 3. The output is 0, 7, 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "i", "px", "l", "r", "ans", "out"],
+        "steps": {
+          "build": { "caption": "Locker {i} has code {a[i - 1]}: px[{i}] = {px[i - 1]} ^ {a[i - 1]} = {px[i]}.", "focus": { "layer": "px", "at": "i" } },
+          "answer": { "caption": "Lockers {l} to {r}: px[{r}] ^ px[{l - 1}] = {px[r]} ^ {px[l - 1]} = {ans}.", "focus": { "layer": "px", "at": "r" }, "compare": [{ "layer": "px", "at": "l - 1" }] }
+        },
+        "end": { "caption": "Printed {join($out)}, one key per question." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "l", "r", "ans"] },
+          { "id": "a", "layer": "array", "label": "codes a (0-based in code)", "value": "a" },
+          { "id": "px", "layer": "array", "label": "px (XOR of the first i codes)", "value": "px" },
+          { "id": "answers", "layer": "array", "label": "keys so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "XOR of a[l..r] for many questions: what do you build, what is each answer, and why does it work?",
+    "back": "px[0] = 0, px[i] = px[i - 1] ^ a[i]. Answer px[r] ^ px[l - 1], because x ^ x = 0 cancels lockers 1..l-1. O(n + q). Traps: subtraction or OR in place of XOR; no px[0] slot; XOR of codes below 2^30 stays below 2^30, so int is enough."
+  },
+  "related": ["rainfall-range-totals", "vowel-count-queries", "even-readings-in-range"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cloakroom ki master keys",
+      "statement": "Lucknow railway station ke cloakroom me `n` lockers ek line me hain, 1 se `n` tak numbered. Locker `i` par ek taala hai jiska code `a[i]` hai, 0 se 2^30 − 1 tak ka ek poora number.\n\nGuard lockers ka ek block, locker `l` se locker `r` tak, ek master key se khol sakta hai. Us master key ka code codes `a[l], a[l + 1], ..., a[r]` ka **bitwise XOR** hai. (XOR C++, Java, Python aur JavaScript me operator `^` hai. `x ^ y` ka ek bit tabhi 1 hai jab 2 bits alag hon.)\n\nGuard `q` sawaal poochhta hai. **Har sawaal `l r` ke liye lockers `l` se `r` ki master key ka code print karo.** 1 locker ke block ki master key khud `a[l]` hai.",
+      "input_format": "Pehli line me 2 integers `n` aur `q`.\n\nDoosri line me `n` integers `a[1], a[2], ..., a[n]`, taalon ke codes.\n\nAgli `q` lines me se har ek me 2 integers `l` aur `r`, ek sawaal.",
+      "output_format": "`q` lines print karo. Line `k` me 1 integer: sawaal `k` ke liye `a[l] ^ a[l + 1] ^ ... ^ a[r]`.",
+      "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `1 ≤ q ≤ 3 · 10^4`\n- `0 ≤ a[i] < 2^30` (yaani `a[i] ≤ 1073741823`)\n- `1 ≤ l ≤ r ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Key ka code 0 ho sakta hai, jaise jab block me ek hi code 2 baar aaye; tab 0 print karo. Hamesha kam se kam 1 sawaal hai.",
+        "no_answer": "Har block me kam se kam 1 locker hai, kyunki 1 ≤ l ≤ r ≤ n, to har sawaal ka jawab hai."
+      },
+      "hints": [
+        "Range sum ke liye tum pre[r] - pre[l - 1] use karte ho. Kaunsa operation XOR ko undo karta hai, jaise ghatav jod ko undo karta hai?",
+        "x ^ x = 0 aur x ^ 0 = x. To agar px[i] pehle i codes ka XOR hai, to px[r] ^ px[l - 1] lockers 1..l-1 ko cancel karta hai aur theek lockers l..r bachata hai.",
+        "px ko n + 1 slots ke saath banao: px[0] = 0, aur px[i] = px[i - 1] ^ a[i]. Tab har sawaal px[r] ^ px[l - 1] hai, l = 1 par bhi."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har sawaal ke liye l se r tak codes ko ek ek karke XOR karo. Sahi hai, par 4 · 10^4 · 3 · 10^4 = 1.2 · 10^9 steps tak." },
+        { "name": "optimal", "summary": "Ek baar pehle i codes ka prefix XOR px[i] banao; har sawaal px[r] ^ px[l - 1] hai, kyunki XOR khud apna ulta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "5 ^ 3 = 6, aur 6 ^ 6 = 0, to lockers 1 se 3 ka jawab 0. Lockers 2 se 4: 3 ^ 6 ^ 2 = 5 ^ 2 = 7. Lockers 3 se 5: 6 ^ 2 ^ 7 = 4 ^ 7 = 3." },
+            { "explanation": "1 locker ka block bas uska code hai, 12. Lockers 1 se 3 me 2 codes 12 cancel hote hain, kyunki x ^ x = 0, to 10 bachta hai. Lockers 2 se 4: 10 ^ 12 ^ 7 = 6 ^ 7 = 1." },
+            { "explanation": "1073741823 me saare 30 bits set hain. 536870912 (bit 29) se XOR wo bit hatata hai aur 536870911 deta hai, aur 1 se XOR bit 0 hatata hai: 536870910. Inhi 3 codes ka OR 1073741823 hi rehta." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "prefix-xor-dry-run",
+          "alt": "Codes 5 3 6 2 7 hain. Prefix XOR px 0 5 6 0 2 5 hai. Sawaal 1 3 ka jawab 0 ^ 0 = 0, sawaal 2 4 ka 2 ^ 5 = 7, aur sawaal 3 5 ka 5 ^ 6 = 3. Output 0, 7, 3 hai.",
+          "data": {
+            "steps": {
+              "build": { "caption": "Locker {i} ka code {a[i - 1]}: px[{i}] = {px[i - 1]} ^ {a[i - 1]} = {px[i]}." },
+              "answer": { "caption": "Lockers {l} se {r}: px[{r}] ^ px[{l - 1}] = {px[r]} ^ {px[l - 1]} = {ans}." }
+            },
+            "end": { "caption": "{join($out)} print hua, har sawaal ki ek key." },
+            "view": [
+              { "id": "a", "label": "codes a (code me 0-based)" },
+              { "id": "px", "label": "px (pehle i codes ka XOR)" },
+              { "id": "answers", "label": "ab tak ki keys" }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut saare sawaalon ke liye a[l..r] ka XOR: kya banate ho, har jawab kya hai, aur ye kaam kyun karta hai?",
+        "back": "px[0] = 0, px[i] = px[i - 1] ^ a[i]. Jawab px[r] ^ px[l - 1], kyunki x ^ x = 0 lockers 1..l-1 ko cancel karta hai. O(n + q). Jaal: XOR ki jagah ghatav ya OR; px[0] slot na hona; 2^30 se chhote codes ka XOR 2^30 se chhota rehta hai, to int kaafi hai."
+      }
+    }
+  }
+}

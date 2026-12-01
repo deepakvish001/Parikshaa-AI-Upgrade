@@ -6,6 +6,7 @@ import {
   CalendarCheck,
   CalendarRange,
   Database,
+  GraduationCap,
   Hammer,
   House,
   Library,
@@ -18,6 +19,7 @@ import {
   Zap,
 } from "lucide-react";
 import { Bookmark, BookOpen, BriefcaseBusiness, Building2, CodeXml, ListChecks, MessagesSquare, Target, Users, type LearnIcon } from "./icons.tsx";
+import { LAUNCH_SCREENS } from "./launch.ts";
 
 /**
  * Learn v2's screens in the learner's side bar: the mock's registry
@@ -87,7 +89,23 @@ export const LEARN_SCREENS: readonly LearnScreen[] = [
   s({ id: "community", group: "mine", icon: Users, title: ["Community", "Community", "समुदाय"], desc: ["Discussions and study groups", "Charcha aur groups", "चर्चा और समूह"] }),
 ];
 
-export const screenById = (id: string): LearnScreen | undefined => LEARN_SCREENS.find((screen) => screen.id === id);
+/**
+ * The launch course (DSA + competitive programming, launch.ts): the mock's
+ * `course` screen (a child of Courses, not in the side bar of the full app),
+ * in the side bar while launch mode is on. Its address is /practice/<site>/course.
+ */
+export const COURSE_SCREEN: LearnScreen = {
+  id: "course",
+  group: "learn",
+  icon: GraduationCap,
+  title: ["DSA + CP course", "DSA + CP course", "DSA + CP कोर्स"],
+  desc: ["Stages, chapters, lessons and problems", "Stages, chapters, lessons aur problems", "चरण, अध्याय, पाठ और प्रश्न"],
+};
+
+export const screenById = (id: string): LearnScreen | undefined => (id === COURSE_SCREEN.id ? COURSE_SCREEN : LEARN_SCREENS.find((screen) => screen.id === id));
+
+/** The screens the side bar, the phone's "Aur" sheet and Ctrl+K offer: in launch mode only the launch screens (launch.ts), else every one in LEARN_SCREENS. */
+export const navScreens = (launch: boolean): readonly LearnScreen[] => (launch ? LAUNCH_SCREENS.flatMap((id) => screenById(id) ?? []) : LEARN_SCREENS);
 
 /** A lesson (K2-4): not in the side bar, it opens from the sheet, Aaj or a note; it belongs to Seekho. */
 export const LESSON_SCREEN: LearnScreen = {

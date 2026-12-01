@@ -1,0 +1,208 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sum-numbers-in-line",
+  "version": 1,
+  "title": "Sum the numbers in a line",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["strings"], "patterns": ["read-full-lines", "split-line-into-words", "string-to-number"], "extra": ["int64", "mixed-words-and-numbers", "full-line-input"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own hostel diary story, statement, tests, solutions and editorial; adding the numbers among words is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Strings and characters", "position": 56 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of diary lines.\n\nEach of the next `t` lines is one whole line of words separated by single spaces. A word is made of small letters and digits.",
+  "output_format": "Print `t` lines. Line `k` is the sum of the words of line `k` that are numbers (every character a digit), or `0` if it has none.",
+  "constraints": "- `1 ≤ t ≤ 1000`\n- every line has 1 to `10^4` words, separated by single spaces, with no space at the start or the end\n- every word has 1 to 13 characters, each a small letter (`a`-`z`) or a digit (`0`-`9`)\n- a word of only digits has no leading zeros (except `0` itself) and is at most `10^12`\n- the whole input has at most `8·10^5` characters",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 1000 },
+    { "name": "words per line", "type": "int", "min": 1, "max": 10000, "note": "single spaces, read as a whole line" },
+    { "name": "word length", "type": "int", "min": 1, "max": 13, "note": "small letters and digits" },
+    { "name": "number", "type": "int64", "min": 0, "max": 1000000000000, "note": "a word whose every character is a digit" },
+    { "name": "input size", "type": "int", "min": 3, "max": 800000, "note": "characters in the whole input" }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A line with no numbers prints 0. Every line has at least one word, so there is always a line to print."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-digits-in-words.py" }, "expect": "WA", "why": "Adds every run of digits in the line, also the ones inside words, so b12 adds 12 even though b12 is not a number." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-total.cpp" }, "expect": "WA", "why": "Reads each number with stoll but keeps the sum in an int, so a sum above 2147483647 is cut down to 32 bits." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-parse-int.java" }, "expect": "RE", "why": "Converts each number with Integer.parseInt, which throws NumberFormatException for numbers above 2147483647 such as 10^12." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "kmax", "maxval", "pnum", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\npaid 250 for milk and 40 for room b12\nbus 21 took 45 min and 3 stops on the 2nd day\nno amount here\n", "expected": "290\n69\n0\n", "explanation": "Line 1: 250 + 40 = 290, and b12 is a room code with a letter in it, so it adds nothing. Line 2: 21 + 45 + 3 = 69, and 2nd is not a number. Line 3 has no numbers, so its sum is 0." },
+        { "input": "1\nfees 1000000000000 and 1000000000000 then 0 for x9y and 7\n", "expected": "2000000000007\n", "explanation": "Two numbers of 10^12, a 0 and a 7 add up to 2000000000007, far above what a 32-bit int can hold. x9y has digits inside but is a word." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "one word, the number 0" },
+        { "input": "1\nword\n", "note": "one word, no numbers" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1000000000000 999999999999 2147483648\n", "note": "the largest number and values past the int limit" }
+      ],
+      "gen": "gen",
+      "args": [[101, 3, 10000, 1000000000000, 100, "full"], [102, 1000, 10000, 1000000000000, 90, "big"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nb12 12b x9y\n", "note": "digits only inside words: the sum is 0" },
+        { "input": "2\n0 0 0\nzero 0\n", "note": "numbers that are 0" },
+        { "input": "1\n7\n", "note": "a line that is just one number" },
+        { "input": "1\na1 1a 1 a1a 11\n", "note": "digits at the start, middle and end of words, and two real numbers" },
+        { "input": "1\n2147483647 1\n", "note": "the sum is one past the int limit" },
+        { "input": "2\nnine 9\n9 nine\n", "note": "the number first and last" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 8, 100, 40], [2, 8, 10, 1000000000000, 50], [3, 6, 6, 9, 30, "tricky"], [4, 10, 12, 50, 70], [5, 7, 5, 1000, 0], [6, 9, 15, 1000000, 60, "big"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 1000, 2000, 1000000000000, 50], [202, 1000, 10000, 999, 40, "tricky"], [203, 10, 10000, 1000000000000, 60, "big"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 1000, 3000, 999, 30, "tricky"], [302, 1000, 5000, 1000000000000, 80, "big"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\nnone\n1000000000000 1000000000000 1000000000000\n", "note": "the smallest answer 0 and a 13-digit answer" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Work with whole words, not single digits. How do you get the words of one line? And in C++, what is left in the input right after cin >> t?",
+    "Write isNumber(w): loop over the characters and return false at the first one that is not a digit. Only words that pass get converted.",
+    "For each word w of the line (stringstream or StringTokenizer): if isNumber(w), total += stoll(w) or Long.parseLong(w). Keep total in a long long / long, starting at 0."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(total input length)", "space": "O(line length)", "summary": "Walk the line one character at a time, cut a word at every space and at the end, and for a word of only digits build its value with value * 10 + digit. Correct, but it rebuilds by hand what the split and the converter already do, and the last word is easy to forget." },
+    { "name": "optimal", "time": "O(total input length)", "space": "O(line length)", "summary": "Split the line into words with a stringstream or StringTokenizer. If every character of a word is a digit, convert it with stoll / Long.parseLong and add it to a 64-bit total; skip every other word." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "sum-numbers-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, word by word: in line 1 only 250 and 40 are added and b12 is skipped, total 290; in line 2 only 21, 45 and 3 are added, total 69; line 3 has no numbers and prints 0.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["line", "w", "total", "answer", "out"],
+        "steps": {
+          "add": { "caption": "{w} is all digits, so it is added: total = {total}.", "focus": { "layer": "vars", "at": "'total'" } },
+          "print": { "caption": "lineTotal returned {answer} for this line, and it is printed.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["line", "w", "total", "answer"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sum the numbers in a line of words like \"room b12 has 4 beds\": what counts as a number, and which two traps?",
+    "back": "Split the line into words (stringstream / StringTokenizer). A word is a number only if every character is a digit; then total += stoll(w) / Long.parseLong(w), with total a long long / long. O(input length). Traps: adding digits inside words like b12, and an int sum (or Integer.parseInt) past 2147483647."
+  },
+  "related": ["digits-to-number", "name-cards", "line-by-line-lengths"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Line ke numbers ka jod",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: diary ki lines ki ginti.\n\nAgli `t` lines me har line single spaces se alag words ki ek poori line hai. Word small letters aur digits se bana hai.",
+      "output_format": "`t` lines print karo. Line `k` me line `k` ke un words ka jod jo numbers hain (har character digit), ya `0` agar koi nahi.",
+      "constraints": "- `1 ≤ t ≤ 1000`\n- har line me 1 se `10^4` words hain, single spaces se alag, shuru ya aakhir me koi space nahi\n- har word me 1 se 13 characters hain, har ek small letter (`a`-`z`) ya digit (`0`-`9`)\n- sirf digits wale word me koi leading zero nahi (`0` ko chhodkar) aur wo zyada se zyada `10^12` hai\n- poore input me zyada se zyada `8·10^5` characters hain",
+      "statement_rules": {
+        "output_when_empty": "Bina numbers wali line 0 print karti hai. Har line me kam se kam ek word hai, to print karne ke liye hamesha ek line hoti hai."
+      },
+      "hints": [
+        "Poore words ke saath kaam karo, akele digits ke saath nahi. Ek line ke words kaise milte hain? Aur C++ me cin >> t ke theek baad input me kya bacha hota hai?",
+        "isNumber(w) likho: characters par loop chalao aur pehle aise character par false lautao jo digit nahi. Sirf paas hone wale words badle jaate hain.",
+        "Line ke har word w ke liye (stringstream ya StringTokenizer): agar isNumber(w), to total += stoll(w) ya Long.parseLong(w). total ko long long / long me rakho, 0 se shuru karke."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Line ko ek-ek character chalo, har space par aur aakhir me word kaato, aur sirf digits wale word ki value value * 10 + digit se banao. Sahi hai, par jo split aur converter pehle se karte hain wo haath se banata hai, aur aakhri word bhoolna aasan hai." },
+        { "name": "optimal", "summary": "Line ko stringstream ya StringTokenizer se words me todo. Agar word ka har character digit hai, to use stoll / Long.parseLong se badlo aur 64-bit total me jodo; baaki har word chhodo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Line 1: 250 + 40 = 290, aur b12 room code hai jisme letter hai, to wo kuch nahi jodta. Line 2: 21 + 45 + 3 = 69, aur 2nd number nahi hai. Line 3 me koi number nahi, to uska jod 0 hai." },
+            { "explanation": "10^12 ke do numbers, ek 0 aur ek 7 milkar 2000000000007 bante hain, jo 32-bit int ki had se bahut upar hai. x9y ke andar digits hain par wo word hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "sum-numbers-dry-run",
+          "alt": "Pehla sample, word-dar-word: line 1 me sirf 250 aur 40 jude aur b12 chhoot gaya, total 290; line 2 me sirf 21, 45 aur 3 jude, total 69; line 3 me koi number nahi aur 0 print hota hai.",
+          "data": {
+            "steps": {
+              "add": { "caption": "{w} poora digits hai, isliye juda: total = {total}." },
+              "print": { "caption": "lineTotal ne is line ke liye {answer} lautaya, aur wo print hua." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "\"room b12 has 4 beds\" jaisi words ki line me numbers ka jod: number kya ginta hai, aur kaunse do jaal?",
+        "back": "Line ko words me todo (stringstream / StringTokenizer). Word number tabhi hai jab har character digit ho; tab total += stoll(w) / Long.parseLong(w), aur total long long / long. O(input length). Jaal: b12 jaise words ke andar ke digits jodna, aur 2147483647 ke baad int jod (ya Integer.parseInt)."
+      }
+    }
+  }
+}

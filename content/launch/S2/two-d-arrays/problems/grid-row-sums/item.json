@@ -1,0 +1,206 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "grid-row-sums",
+  "version": 1,
+  "title": "Row sums of a grid",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "2d-arrays"], "patterns": ["row-traversal", "nested-loops"], "extra": ["reset-per-row", "negative-numbers"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own mela stall story, statement, tests, solutions and editorial; adding up the rows of a grid is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 96 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has two integers `n m`: the number of rows (stalls) and columns (hours).\n\nEach of the next `n` lines has `m` integers: the profit of one stall in each hour, from the first hour to the last.",
+  "output_format": "Print `n` lines. Line `r` (counting from 1) is the sum of the numbers in row `r` of the grid.",
+  "constraints": "- `1 ≤ n, m ≤ 500`\n- `n · m ≤ 10^5`\n- `-10^6 ≤ g[r][c] ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 500 },
+    { "name": "m", "type": "int", "min": 1, "max": 500 },
+    { "name": "g[r][c]", "type": "int", "min": -1000000, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The grid always has at least 1 row and 1 column, so there is always at least one line to print. A row can add up to 0 or to a negative number; print it as it is."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-running-total.cpp" }, "expect": "WA", "why": "total is set to 0 once, before the row loop, so each printed sum also holds every row above it: a running total instead of a row sum." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-swapped-sizes.java" }, "expect": "WA", "why": "Reads m before n, so the numbers are cut into m rows of n; the answer is right only when the grid is square." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "m", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "2 4\n3 -1 4 1\n5 9 -2 6\n", "expected": "7\n18\n", "explanation": "Stall 1 made 3, lost 1, then made 4 and 1: 3 - 1 + 4 + 1 = 7. Stall 2 starts again from 0: 5 + 9 - 2 + 6 = 18." },
+        { "input": "3 2\n-1000000 -1000000\n0 0\n1000000 -5\n", "expected": "-2000000\n0\n999995\n", "explanation": "The first stall lost 1000000 in both hours, so its total is -2000000. The second stall made nothing, so 0 is printed. The third made 1000000 and lost 5." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n7\n", "note": "one cell: the only row sum is that cell" },
+        { "input": "1 1\n-1000000\n", "note": "one cell with the smallest value" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 500, 200, -1000000, 1000000, "same"], [102, 180, 500, -1000000, -1000000, "same"], [103, 1, 500, -1000000, 1000000], [104, 500, 1, -1000000, 1000000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2 2\n1 2\n3 4\n", "note": "a square grid: swapping n and m changes nothing here" },
+        { "input": "1 5\n1 2 3 4 5\n", "note": "a single row" },
+        { "input": "5 1\n1\n2\n3\n4\n5\n", "note": "a single column: each row sum is one cell" },
+        { "input": "3 3\n0 0 0\n0 0 0\n0 0 0\n", "note": "every cell is 0" },
+        { "input": "2 3\n5 -5 0\n-3 3 0\n", "note": "rows that add up to 0" },
+        { "input": "3 2\n1 1\n1 1\n1 1\n", "note": "more rows than columns: reading m first cuts the grid wrongly" },
+        { "input": "2 3\n1000000 1000000 1000000\n-1000000 -1000000 -1000000\n", "note": "the biggest and the smallest values" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 4, -9, 9], [2, 4, 3, -100, 100], [3, 2, 6, -1000000, 1000000], [4, 6, 2, 0, 50], [5, 5, 5, -20, 20, "zerorows"], [6, 7, 3, -5, 5], [7, 1, 8, -1000, 1000]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 300, 300, -1000000, 1000000], [202, 500, 180, -1000000, 1000000], [203, 180, 500, -1000000, 1000000]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 500, 20, 1, 1000000], [302, 7, 3, -1000000, 1000000], [303, 400, 250, -1000, 1000, "zerorows"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3 1\n-1000000\n1000000\n0\n", "note": "the smallest, the biggest and 0 as row sums" },
+        { "input": "2 2\n-1000000 -1000000\n-1000000 -1000000\n", "note": "every printed sum is negative" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "A row sum looks only at one row. Which index stays fixed while you add up row r, and which one moves?",
+    "Use two loops: r from 0 to n - 1 outside, c from 0 to m - 1 inside, and add g[r][c] to total.",
+    "Where do you write total = 0? It must be inside the r loop, just before the c loop, so every row starts again from 0."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · n · m)", "space": "O(n · m)", "summary": "For every row r, walk the whole grid and add only the cells whose row is r. Correct, but each row walks all n · m cells again." },
+    { "name": "optimal", "time": "O(n · m)", "space": "O(n) extra", "summary": "Fix the row r, set total = 0, walk the columns c = 0..m - 1 and add g[r][c]; then store total in sums[r]. Each cell is added once." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "row-sums-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, cell by cell: total walks row 0 and becomes 7, which goes into sums[0]; then total starts again from 0, walks row 1 and becomes 18.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["g", "r", "c", "total", "sums"],
+        "steps": {
+          "add": { "caption": "Row {r}, column {c}: total grows by {g[r][c]} and is now {total}.", "focus": { "layer": "row", "at": "c" } },
+          "done": { "caption": "Row {r} is finished: sums[{r}] = {total}. A new row would set total back to 0.", "focus": { "layer": "sums", "at": "r" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "row", "layer": "array", "label": "g[r] (the row being added)", "value": "g[r]", "pointers": [{ "name": "c", "at": "c", "tone": "pen" }] },
+          { "id": "sums", "layer": "array", "label": "sums", "value": "sums", "pointers": [{ "name": "r", "at": "r", "tone": "tick" }] },
+          { "id": "vars", "layer": "vars", "names": ["r", "c", "total"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sum of each row of an n × m grid: which loop is outside, where does total = 0 go, and which two traps?",
+    "back": "for r in 0..n - 1 { total = 0; for c in 0..m - 1: total += g[r][c]; sums[r] = total }. O(n · m) time. Traps: total = 0 outside the r loop (a running total) and reading m before n (wrong unless square)."
+  },
+  "related": ["column-totals", "max-in-each-row", "row-with-most-ones"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Grid ke row sums",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me do integers `n m`: rows (stalls) aur columns (ghante) ki ginti.\n\nAgli `n` lines me har line par `m` integers: ek stall ka har ghante ka munafa, pehle ghante se aakhri tak.",
+      "output_format": "`n` lines print karo. Line `r` (1 se ginkar) grid ki row `r` ke numbers ka sum hai.",
+      "constraints": "- `1 ≤ n, m ≤ 500`\n- `n · m ≤ 10^5`\n- `-10^6 ≤ g[r][c] ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Grid me hamesha kam se kam 1 row aur 1 column hota hai, isliye print karne ko kam se kam ek line hamesha hoti hai. Kisi row ka sum 0 ya negative bhi ho sakta hai; use waise hi print karo."
+      },
+      "hints": [
+        "Row sum sirf ek row ko dekhta hai. Row r jodte waqt kaunsa index ruka rehta hai, aur kaunsa chalta hai?",
+        "Do loops lo: bahar r 0 se n - 1 tak, andar c 0 se m - 1 tak, aur g[r][c] ko total me jodo.",
+        "total = 0 kahan likhte ho? Ye r loop ke andar, c loop se theek pehle hona chahiye, taaki har row phir se 0 se shuru ho."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har row r ke liye poora grid chalo aur sirf wo cells jodo jinki row r hai. Sahi hai, par har row phir se saare n · m cells chalti hai." },
+        { "name": "optimal", "summary": "Row r ko fix karo, total = 0 rakho, columns c = 0..m - 1 chalo aur g[r][c] jodo; phir total ko sums[r] me rakho. Har cell ek hi baar judta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Stall 1 ne 3 kamaye, 1 khoya, phir 4 aur 1 kamaye: 3 - 1 + 4 + 1 = 7. Stall 2 phir se 0 se shuru hota hai: 5 + 9 - 2 + 6 = 18." },
+            { "explanation": "Pehle stall ne dono ghante 1000000 khoye, isliye uska total -2000000 hai. Doosre stall ne kuch nahi kamaya, to 0 print hota hai. Teesre ne 1000000 kamaye aur 5 khoye." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "row-sums-dry-run",
+          "alt": "Pehla sample, cell-cell karke: total row 0 par chalta hai aur 7 ban jaata hai, jo sums[0] me jaata hai; phir total 0 se dobara shuru hota hai, row 1 par chalta hai aur 18 ban jaata hai.",
+          "data": {
+            "steps": {
+              "add": { "caption": "Row {r}, column {c}: total me {g[r][c]} juda, ab total {total} hai." },
+              "done": { "caption": "Row {r} poori hui: sums[{r}] = {total}. Nayi row total ko phir se 0 kar degi." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n × m grid ki har row ka sum: kaunsa loop bahar, total = 0 kahan, aur kaunse do jaal?",
+        "back": "for r in 0..n - 1 { total = 0; for c in 0..m - 1: total += g[r][c]; sums[r] = total }. O(n · m) time. Jaal: total = 0 ko r loop ke bahar rakhna (running total ban jaata hai) aur n se pehle m padhna (square na ho to galat)."
+      }
+    }
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "stacked-cups-total",
+  "version": 1,
+  "title": "Stacked cups total",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["math", "formula"], "patterns": ["closed-form"], "extra": ["64-bit", "overflow", "triangular-numbers", "complexity-proof"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own tea stall cup story, statement, tests, solutions and editorial; sums of triangular numbers are common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 110 }],
+  "statement": "Raju's tea stall near the bus stand shows off with a pyramid of glass cups. Each layer is a flat triangle: layer `k` has `k` rows, and its rows hold 1, 2, ..., `k` cups. So layer 1 has 1 cup, layer 2 has 1 + 2 = 3 cups and layer 3 has 1 + 2 + 3 = 6 cups.\n\nFor the Dussehra fair Raju wants to build every layer from 1 to `n`. **Print the total number of cups in layers 1 to `n`.**\n\nThe fair is big, so `n` can be up to 2 · 10^6. Check how large the answer gets before you choose a type.",
+  "input_format": "One line with one integer `n`, the number of layers.",
+  "output_format": "Print one integer: the total number of cups in layers 1 to `n`.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 2000000 },
+    { "name": "answer", "type": "int64", "min": 1, "max": 1333335333334000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every n gives a pyramid, so there is always an answer.",
+    "multiple_answers": "The total is a single number, so there is exactly one answer.",
+    "output_when_empty": "The output is always exactly 1 number."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-double-loop.java" }, "expect": "TLE", "why": "Adds every row of every layer one by one: about n^2 / 2 steps, which is 2 · 10^12 for n = 2 · 10^6." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-product.cpp" }, "expect": "WA", "why": "Keeps n in an int, so n * (n + 1) * (n + 2) is computed in 32 bits and overflows from n = 1290, even though the result goes into a long long." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-divide-early.py" }, "expect": "WA", "why": "Divides n(n+1) by 6 before multiplying by n + 2. When n(n+1) is not a multiple of 6 the remainder is lost: n = 4 gives 18 instead of 20." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n", "expected": "10\n", "explanation": "The layers hold 1, 3 and 6 cups, so 1 + 3 + 6 = 10 cups in all." },
+        { "input": "10\n", "expected": "220\n", "explanation": "The layers hold 1, 3, 6, 10, 15, 21, 28, 36, 45 and 55 cups. Their sum is 220, which is also 10 · 11 · 12 / 6." },
+        { "input": "2000000\n", "expected": "1333335333334000000\n", "explanation": "The largest n. The product 2000000 · 2000001 · 2000002 = 8000012000004000000 still fits below 2^63 − 1, and dividing it by 6 gives 1333335333334000000. A 32-bit int is far too small." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n", "note": "smallest n: 1 cup" },
+        { "input": "2\n", "note": "2 layers: 1 + 3 = 4 cups" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1999999\n", "note": "1 below the largest n" }
+      ],
+      "gen": "gen",
+      "args": [[101, "top"], [102, "big"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n", "note": "n(n+1) = 20 is not a multiple of 6: dividing it first loses 2 cups" },
+        { "input": "7\n", "note": "n(n+1) = 56 is not a multiple of 3" },
+        { "input": "1289\n", "note": "the last n whose product fits in a 32-bit int" },
+        { "input": "1290\n", "note": "the first n whose product overflows a 32-bit int" },
+        { "input": "2344\n", "note": "the first n whose answer is above 2^31 − 1" },
+        { "input": "46341\n", "note": "n(n+1) alone passes the 32-bit range" },
+        { "input": "1000000\n", "note": "a round n where the factor 3 sits in n + 2" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, "small"], [2, "small"], [3, "small"], [4, "small"], [5, "mid"], [6, "mid"], [7, "mid"], [8, "any"], [9, "any"], [10, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, "big"], [202, "big"], [203, "top"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, "big"], [302, "top"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1999998\n", "note": "a near-largest answer where n itself is the multiple of 3" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Layer k holds 1 + 2 + ... + k cups. Write that sum without a loop. How many steps does adding up layers 1 to n then take?",
+    "Add up the first few totals: 1, 4, 10, 20, 35. Compare each with n(n+1)(n+2). What do you divide by?",
+    "The total is n(n+1)(n+2) / 6. Use a 64-bit type (long long, long, BigInt in JavaScript). To keep every step exact and small, divide the factor that is a multiple of 3 by 3 and an even factor by 2 before you multiply."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(1)", "summary": "Count every row of every layer with 2 nested loops. Correct, but about n^2 / 2 additions: 2 · 10^12 for n = 2 · 10^6." },
+    { "name": "better", "time": "O(n)", "space": "O(1)", "summary": "Keep the size of the current layer: it grows by k at layer k. Add it to a 64-bit total once per layer: 2 · 10^6 steps." },
+    { "name": "optimal", "time": "O(1)", "space": "O(1)", "summary": "The total is n(n+1)(n+2) / 6. Divide one factor by 3 and one by 2 first, then multiply in 64 bits." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "cups-dry-run",
+      "kind": "dry-run",
+      "alt": "n = 10. The 3 factors are 10, 11 and 12. 12 is the multiple of 3 and becomes 4. 10 is even and becomes 5. The product 5 · 11 · 4 = 220 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-2" },
+        "watch": ["n", "f", "j", "total", "out"],
+        "steps": {
+          "start": { "caption": "n = {n}. The 3 factors are {f[0]}, {f[1]} and {f[2]}.", "focus": { "layer": "f", "at": "0" } },
+          "three": { "caption": "{f[j] * 3} is the multiple of 3, so it becomes {f[j]}.", "focus": { "layer": "f", "at": "j" } },
+          "two": { "caption": "{f[j] * 2} is even, so it becomes {f[j]}.", "focus": { "layer": "f", "at": "j" } },
+          "product": { "caption": "{f[0]} · {f[1]} · {f[2]} = {total} cups.", "focus": { "layer": "vars", "at": "total" } },
+          "answer": { "caption": "{n} layers hold {out[-1]} cups.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "f", "layer": "array", "label": "the 3 factors", "value": "f" },
+          { "id": "vars", "layer": "vars", "names": ["n", "j", "total"] },
+          { "id": "out", "layer": "array", "label": "answer", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Layer k holds 1 + ... + k cups. Total for layers 1 to n, its size at n = 2 · 10^6, and the safe way to compute it?",
+    "back": "Total = n(n+1)(n+2) / 6, about 1.33 · 10^18 at n = 2 · 10^6: long long / long / BigInt. The product 8.000012 · 10^18 still fits below 2^63 − 1, but divide first anyway: one factor by 3, one by 2, then multiply. Never n(n+1) / 6 before the last factor."
+  },
+  "related": ["divisor-count-sqrt", "even-sum-pairs"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cups ke dher ka total",
+      "statement": "Bus stand ke paas Raju ki chai ki dukaan kaanch ke cups ka ek pyramid dikhati hai. Har layer ek chapta triangle hai: layer `k` me `k` rows hain, aur unki rows me 1, 2, ..., `k` cups hain. To layer 1 me 1 cup, layer 2 me 1 + 2 = 3 cups aur layer 3 me 1 + 2 + 3 = 6 cups hain.\n\nDussehra ke mele ke liye Raju 1 se `n` tak har layer banana chahta hai. **Layers 1 se `n` tak ke kul cups print karo.**\n\nMela bada hai, isliye `n` 2 · 10^6 tak ho sakta hai. Type chunne se pehle dekho jawab kitna bada hota hai.",
+      "input_format": "Ek line me ek integer `n`, layers ki ginti.",
+      "output_format": "Ek integer print karo: layers 1 se `n` tak ke kul cups.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^6`",
+      "statement_rules": {
+        "no_answer": "Har n ek pyramid deta hai, isliye jawab hamesha hai.",
+        "multiple_answers": "Total ek hi number hai, isliye theek ek jawab hai.",
+        "output_when_empty": "Output hamesha theek 1 number hai."
+      },
+      "hints": [
+        "Layer k me 1 + 2 + ... + k cups hain. Is sum ko bina loop ke likho. Tab layers 1 se n tak jodne me kitne steps lagte hain?",
+        "Pehle kuch totals jodo: 1, 4, 10, 20, 35. Har ek ko n(n+1)(n+2) se milao. Kisse divide karte ho?",
+        "Total hai n(n+1)(n+2) / 6. 64-bit type lo (long long, long, JavaScript me BigInt). Har step exact aur chhota rakhne ke liye, guna karne se pehle 3 ke multiple wale factor ko 3 se aur ek even factor ko 2 se divide karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "2 nested loops se har layer ki har row gino. Sahi hai, par lagbhag n^2 / 2 jod: n = 2 · 10^6 ke liye 2 · 10^12." },
+        { "name": "better", "summary": "Abhi wali layer ka size rakho: layer k par ye k badhta hai. Har layer par ise ek baar 64-bit total me jodo: 2 · 10^6 steps." },
+        { "name": "optimal", "summary": "Total hai n(n+1)(n+2) / 6. Pehle ek factor ko 3 se aur ek ko 2 se divide karo, phir 64 bits me guna karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Layers me 1, 3 aur 6 cups hain, to kul 1 + 3 + 6 = 10 cups." },
+            { "explanation": "Layers me 1, 3, 6, 10, 15, 21, 28, 36, 45 aur 55 cups hain. Inka sum 220 hai, jo 10 · 11 · 12 / 6 bhi hai." },
+            { "explanation": "Sabse bada n. Product 2000000 · 2000001 · 2000002 = 8000012000004000000 abhi bhi 2^63 − 1 se neeche aata hai, aur ise 6 se divide karne par 1333335333334000000 milta hai. 32-bit int bahut chhota hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "cups-dry-run",
+          "alt": "n = 10. 3 factors hain 10, 11 aur 12. 12, 3 ka multiple hai aur 4 ban jaata hai. 10 even hai aur 5 ban jaata hai. Product 5 · 11 · 4 = 220 print hota hai.",
+          "data": {
+            "steps": {
+              "start": { "caption": "n = {n}. 3 factors hain {f[0]}, {f[1]} aur {f[2]}." },
+              "three": { "caption": "{f[j] * 3}, 3 ka multiple hai, isliye ye {f[j]} ban jaata hai." },
+              "two": { "caption": "{f[j] * 2} even hai, isliye ye {f[j]} ban jaata hai." },
+              "product": { "caption": "{f[0]} · {f[1]} · {f[2]} = {total} cups." },
+              "answer": { "caption": "{n} layers me {out[-1]} cups hain." }
+            },
+            "end": { "caption": "Print hua {join($out)}." },
+            "view": [{ "id": "f", "label": "3 factors" }, { "id": "out", "label": "jawab" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Layer k me 1 + ... + k cups. Layers 1 se n tak ka total, n = 2 · 10^6 par uska size, aur use surakshit tareeke se kaise nikaalein?",
+        "back": "Total = n(n+1)(n+2) / 6, n = 2 · 10^6 par lagbhag 1.33 · 10^18: long long / long / BigInt. Product 8.000012 · 10^18 abhi bhi 2^63 − 1 se neeche aata hai, par phir bhi pehle divide karo: ek factor 3 se, ek 2 se, phir guna. Aakhri factor se pehle kabhi n(n+1) / 6 nahi."
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Check, CornerDownLeft, Ellipsis, House, LayoutGrid, Library, LogOut, MailWarning, Menu as MenuIcon, Moon, PanelLeftClose, PanelLeftOpen, Sun, Undo2, UserRound, X } from "lucide-react";
+import { Check, CornerDownLeft, Ellipsis, GraduationCap, House, LayoutGrid, Library, LogOut, MailWarning, Menu as MenuIcon, Moon, PanelLeftClose, PanelLeftOpen, Sun, Undo2, UserRound, X } from "lucide-react";
 import { LogoMark } from "@parikshaa/brand/react";
 import { Empty, PHONE_QUERY, useMedia } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
@@ -8,8 +8,10 @@ import { PreferencesProvider } from "../i18n.tsx";
 import { AajBody, AajRail } from "./Aaj.tsx";
 import { LearnProvider, ScreenLink, useLearn, type LearnState, type Notice, type SahayakAbout } from "./context.tsx";
 import { LearnDataProvider, Loading, useLearnData, useMe, useSignInOptions } from "./data.tsx";
+import { deviceStore } from "./flag.ts";
 import { Search, Sparkles, Target } from "./icons.tsx";
-import { LEARN_GROUPS, LEARN_SCREENS, screenById, screenOfRoute, SUB_ROUTE, tabOf, type LearnScreen } from "./screens.ts";
+import { LAUNCH_HOME, launchModeOn, launchRoute } from "./launch.ts";
+import { LEARN_GROUPS, LEARN_SCREENS, navScreens, screenById, screenOfRoute, SUB_ROUTE, tabOf, type LearnScreen } from "./screens.ts";
 import { A, D, fill, LEARN_LANGS, T, useLearnLang } from "./text.ts";
 import "./learn.css";
 
@@ -30,6 +32,9 @@ const Potd = lazy(() => import("./LearnPotd.tsx").then((m) => ({ default: m.Potd
 const Aptitude = lazy(() => import("./LearnAptitude.tsx").then((m) => ({ default: m.Aptitude })));
 // A problem's workspace (K2-5): a focus screen of its own; the code editor is a further chunk it loads.
 const Workspace = lazy(() => import("./LearnWorkspace.tsx").then((m) => ({ default: m.Workspace })));
+// The launch course and Aaj in launch mode (launch.ts): one chunk.
+const Course = lazy(() => import("./LearnCourse.tsx").then((m) => ({ default: m.Course })));
+const LaunchToday = lazy(() => import("./LearnCourse.tsx").then((m) => ({ default: m.LaunchToday })));
 // Sahayak's panel (K2-6): its own chunk, loaded when the pane first opens.
 const SahayakPanel = lazy(() => import("./LearnSahayak.tsx").then((m) => ({ default: m.SahayakPanel })));
 const LAZY: Readonly<Record<string, () => ReactNode>> = {
@@ -69,6 +74,11 @@ const LAZY: Readonly<Record<string, () => ReactNode>> = {
  * placeholder until their Kadam 2 slice. Signing in and up and onboarding
  * (K2-2) are pages of their own, without the side bar ("bare", as in the
  * mock). The side bar names the signed-in learner, or offers the way to sign in.
+ *
+ * In launch mode (launch.ts, on unless `?learn_full=1`) the side bar, the
+ * tabs, the "Aur" sheet and Ctrl+K offer only Aaj and the launch course; Aaj
+ * shows the course, and a hidden screen's address opens the course in its
+ * place. An address Learn does not have says so in either mode.
  */
 
 const THEME_KEY = "parikshaa.learn.theme";
@@ -116,11 +126,13 @@ export function routeOf(site: string, pathname: string): string | null {
   return screenById(rest) === undefined && !isBare(rest) ? null : rest;
 }
 
-export function LearnApp({ site }: { readonly site: string }) {
+/** `launch` decides launch mode for tests; left out, the switch and this device's `learn_full` choice do (launch.ts). */
+export function LearnApp({ site, launch }: { readonly site: string; readonly launch?: boolean }) {
+  const [inLaunch] = useState(() => launch ?? launchModeOn(window.location.search, deviceStore()));
   return (
     <PreferencesProvider>
       <LearnDataProvider site={site}>
-        <Shell site={site} />
+        <Shell site={site} launch={inLaunch} />
       </LearnDataProvider>
     </PreferencesProvider>
   );
@@ -136,12 +148,19 @@ function openingPath(site: string, arrived: ReturnType<typeof useLearnData>["arr
   return window.location.pathname;
 }
 
-function Shell({ site }: { readonly site: string }) {
+function Shell({ site, launch }: { readonly site: string; readonly launch: boolean }) {
   const { lang, setLang, t } = useLearnLang();
   const [theme, setTheme] = useLearnTheme();
   const { signedIn, arrived, client } = useLearnData();
   const [path, setPath] = useState(() => openingPath(site, arrived, signedIn));
-  const route = routeOf(site, path);
+  const asked = routeOf(site, path);
+  // Launch mode shows the course in place of a screen it hides, and the address says so (no step left behind).
+  const route = launch ? launchRoute(asked) : asked;
+  useEffect(() => {
+    if (route === asked || route === null) return;
+    window.history.replaceState(null, "", `/practice/${site}/${route}${window.location.search}`);
+    setPath(window.location.pathname);
+  }, [route, asked, site]);
   const [notice, setNotice] = useState<Notice | null>(() => (arrived.signinError !== null && !signedIn ? { tone: "error", text: t(D.googleFailed) } : null));
   // A confirmation link: followed once, and the outcome said.
   useEffect(() => {
@@ -226,7 +245,7 @@ function Shell({ site }: { readonly site: string }) {
   }, []);
 
   const state = useMemo<LearnState>(
-    () => ({ site, lang, setLang, t, theme, setTheme, href: (id) => `/practice/${site}/${id}`, go,
+    () => ({ site, lang, setLang, t, theme, setTheme, launch, href: (id) => `/practice/${site}/${id}`, go,
       openSahayak: (next?: SahayakAbout) => {
         setAbout(next ?? null);
         setAi(true);
@@ -234,10 +253,10 @@ function Shell({ site }: { readonly site: string }) {
       setHere,
       notify: setNotice,
     }),
-    [site, lang, setLang, t, theme, setTheme, go],
+    [site, lang, setLang, t, theme, setTheme, launch, go],
   );
-  // Aaj's rail is the learner's own week; signed out there is none.
-  const rail = route === "aaj" && signedIn ? <AajRail /> : null;
+  // Aaj's rail is the learner's own week; signed out there is none, and in launch mode Aaj is the course's, without one.
+  const rail = route === "aaj" && signedIn && !launch ? <AajRail /> : null;
   const noticeLine = <NoticeLine notice={notice} onDismiss={() => setNotice(null)} />;
 
   const focus = route === null ? null : FOCUS.exec(route);
@@ -258,7 +277,7 @@ function Shell({ site }: { readonly site: string }) {
           <main id="ln-main" ref={main} tabIndex={-1} className="ln-focus-main">
             {noticeLine}
             <Suspense fallback={<Loading shape="workspace" />}>
-              <Workspace key={focus[1]} slug={focus[1]!} more={<MoreMenu />} back={from ?? "practice"} ai={ai} setAi={setAi} />
+              <Workspace key={focus[1]} slug={focus[1]!} more={<MoreMenu />} back={from ?? (launch ? LAUNCH_HOME : "practice")} ai={ai} setAi={setAi} />
             </Suspense>
           </main>
         </div>
@@ -312,14 +331,14 @@ function Shell({ site }: { readonly site: string }) {
         >
           {t(T.skip)}
         </a>
-        {phone ? null : <SideNav route={place} mini={mini} narrow={narrow} setMini={setChosenMini} ai={ai} toggleAi={() => setAi((open) => !open)} openSearch={() => setSearch(true)} />}
+        {phone ? null : <SideNav route={place} launch={launch} mini={mini} narrow={narrow} setMini={setChosenMini} ai={ai} toggleAi={() => setAi((open) => !open)} openSearch={() => setSearch(true)} />}
         <div className="ln-col">
           <TopBar screen={screen} phone={phone} ai={ai} toggleAi={() => setAi((open) => !open)} openMore={() => setMore(true)} openSearch={() => setSearch(true)} />
           <main id="ln-main" ref={main} tabIndex={-1} className={`ln-main${rail === null ? "" : " ln-has-rail"}`}>
             <div className="ln-page" key={route ?? "none"}>
               {noticeLine}
               <VerifyBanner />
-              <Page route={route} path={path} />
+              <Page route={route} path={path} launch={launch} />
             </div>
             {rail === null ? null : (
               <aside className="ln-rail" aria-label={t(T.rail)}>
@@ -329,9 +348,9 @@ function Shell({ site }: { readonly site: string }) {
           </main>
         </div>
         {ai ? <SahayakPane phone={phone} about={about ?? here} onClose={() => setAi(false)} /> : null}
-        {phone ? <BottomTabs route={place} ai={ai} toggleAi={() => setAi((open) => !open)} more={more} openMore={() => setMore(true)} /> : null}
-        {more ? <MoreSheet route={place} onClose={() => setMore(false)} /> : null}
-        {search ? <SearchDialog onClose={() => setSearch(false)} /> : null}
+        {phone ? <BottomTabs route={place} launch={launch} ai={ai} toggleAi={() => setAi((open) => !open)} more={more} openMore={() => setMore(true)} /> : null}
+        {more ? <MoreSheet route={place} launch={launch} onClose={() => setMore(false)} /> : null}
+        {search ? <SearchDialog launch={launch} onClose={() => setSearch(false)} /> : null}
       </div>
     </LearnProvider>
   );
@@ -341,6 +360,7 @@ function Shell({ site }: { readonly site: string }) {
 
 function SideNav({
   route,
+  launch,
   mini,
   narrow,
   setMini,
@@ -349,6 +369,7 @@ function SideNav({
   openSearch,
 }: {
   readonly route: string | null;
+  readonly launch: boolean;
   readonly mini: boolean;
   readonly narrow: boolean;
   readonly setMini: (mini: boolean) => void;
@@ -390,6 +411,8 @@ function SideNav({
       <div className="ln-side-nav">
         {LEARN_GROUPS.map((group) => {
           const labelId = `${id}-${group.id}`;
+          const screens = navScreens(launch).filter((screen) => screen.group === group.id);
+          if (screens.length === 0) return null;
           return (
             <div className="ln-side-group" key={group.id}>
               {group.id === "today" ? null : mini ? (
@@ -405,7 +428,7 @@ function SideNav({
                 </div>
               )}
               <ul {...(group.id === "today" ? { "aria-label": t(group.name) } : { "aria-labelledby": labelId })}>
-                {LEARN_SCREENS.filter((screen) => screen.group === group.id).map((screen) => (
+                {screens.map((screen) => (
                   <li key={screen.id}>
                     <ScreenLink to={screen.id} className="ln-side-item" current={route === screen.id} {...(mini ? { title: t(screen.title) } : {})}>
                       <screen.icon aria-hidden="true" />
@@ -428,14 +451,14 @@ function SideNav({
             </kbd>
           )}
         </button>
-        <Account mini={mini} />
+        <Account mini={mini} launch={launch} />
       </div>
     </nav>
   );
 }
 
-/** The signed-in learner, a link to their profile; signed out, the way to sign in (Learn's own, K2-2). */
-function Account({ mini }: { readonly mini: boolean }) {
+/** The signed-in learner, a link to their profile (in launch mode, which has no profile, only their name); signed out, the way to sign in (Learn's own, K2-2). */
+function Account({ mini, launch }: { readonly mini: boolean; readonly launch: boolean }) {
   const { t } = useLearn();
   const { signedIn } = useLearnData();
   const me = useMe();
@@ -458,6 +481,13 @@ function Account({ mini }: { readonly mini: boolean }) {
     );
   }
   const name = me.data?.name ?? t(T.account);
+  if (launch) {
+    return (
+      <div className="ln-side-user" {...(mini ? { title: name } : {})}>
+        {inner(name, t(T.signedIn))}
+      </div>
+    );
+  }
   return (
     <ScreenLink to="profile" className="ln-side-user" {...(mini ? { title: name } : {})}>
       {inner(name, t(A.profile))}
@@ -704,9 +734,12 @@ function VerifyBanner() {
   );
 }
 
-function Page({ route, path }: { readonly route: string | null; readonly path: string }) {
+function Page({ route, path, launch }: { readonly route: string | null; readonly path: string; readonly launch: boolean }) {
   const { t } = useLearn();
-  if (route === "aaj") return <AajBody />;
+  if (route === "aaj" && !launch) return <AajBody />;
+  if (route === "aaj" || route === "course") {
+    return <Suspense fallback={<Loading />}>{route === "aaj" ? <LaunchToday /> : <Course />}</Suspense>;
+  }
   const sub = route === null ? null : SUB_ROUTE.exec(route);
   if (sub !== null) {
     return (
@@ -719,13 +752,16 @@ function Page({ route, path }: { readonly route: string | null; readonly path: s
   if (page !== undefined) return <Suspense fallback={<Loading />}>{page()}</Suspense>;
   const screen = route === null ? undefined : screenById(route);
   if (screen === undefined) {
+    // The address's query goes along: an unsubscribe link's token (`?off=`) is what that page needs.
+    const query = new URLSearchParams(window.location.search);
+    query.set("learn_v2", "0");
     return (
       <div className="ln-placeholder">
         <h1 className="ln-page-h1">{t(T.notHereTitle)}</h1>
         <Empty
           title={t(T.notHereBody)}
           action={
-            <a className="ln-btn ln-btn-pri" href={`${path}?learn_v2=0`}>
+            <a className="ln-btn ln-btn-pri" href={`${path}?${query.toString()}`}>
               {t(T.openOld)}
             </a>
           }
@@ -792,12 +828,14 @@ function SahayakPane({ phone, about, onClose }: { readonly phone: boolean; reado
 
 function BottomTabs({
   route,
+  launch,
   ai,
   toggleAi,
   more,
   openMore,
 }: {
   readonly route: string | null;
+  readonly launch: boolean;
   readonly ai: boolean;
   readonly toggleAi: () => void;
   readonly more: boolean;
@@ -811,15 +849,28 @@ function BottomTabs({
       <span>{label}</span>
     </ScreenLink>
   );
+  const sahayak = (
+    <button type="button" className={`ln-tab${ai ? " ln-on" : ""}`} onClick={toggleAi} aria-pressed={ai}>
+      <Sparkles aria-hidden="true" />
+      <span>{t(T.sahayak)}</span>
+    </button>
+  );
+  // Launch mode: Aaj, the course and Sahayak; the top bar's menu still opens the "Aur" sheet.
+  if (launch) {
+    return (
+      <nav className="ln-tabs ln-tabs-3" aria-label={t(T.phoneNav)}>
+        {item("aaj", tab === "aaj", <House aria-hidden="true" />, t(T.tabToday))}
+        {item("course", tab === "learn", <GraduationCap aria-hidden="true" />, t(T.tabCourse))}
+        {sahayak}
+      </nav>
+    );
+  }
   return (
     <nav className="ln-tabs" aria-label={t(T.phoneNav)}>
       {item("aaj", tab === "aaj", <House aria-hidden="true" />, t(T.tabToday))}
       {item("courses", tab === "learn", <Library aria-hidden="true" />, t(T.tabLearn))}
       {item("practice", tab === "practice", <Target aria-hidden="true" />, t(T.tabPractice))}
-      <button type="button" className={`ln-tab${ai ? " ln-on" : ""}`} onClick={toggleAi} aria-pressed={ai}>
-        <Sparkles aria-hidden="true" />
-        <span>{t(T.sahayak)}</span>
-      </button>
+      {sahayak}
       <button type="button" className={`ln-tab${more ? " ln-on" : ""}`} onClick={openMore} aria-haspopup="dialog" aria-expanded={more}>
         <LayoutGrid aria-hidden="true" />
         <span>{t(T.more)}</span>
@@ -828,8 +879,8 @@ function BottomTabs({
   );
 }
 
-/** "Aur" on a phone: every screen, by group. */
-function MoreSheet({ route, onClose }: { readonly route: string | null; readonly onClose: () => void }) {
+/** "Aur" on a phone: every screen (in launch mode, the launch screens), by group. */
+function MoreSheet({ route, launch, onClose }: { readonly route: string | null; readonly launch: boolean; readonly onClose: () => void }) {
   const { t } = useLearn();
   const id = useId();
   return (
@@ -841,43 +892,47 @@ function MoreSheet({ route, onClose }: { readonly route: string | null; readonly
           <X aria-hidden="true" />
         </button>
       </div>
-      {LEARN_GROUPS.map((group) => (
-        <section key={group.id} className="ln-sheet-group" aria-labelledby={`${id}-${group.id}`}>
-          <h2 className="ln-side-label" id={`${id}-${group.id}`}>
-            {t(group.name)}
-          </h2>
-          <ul className="ln-sheet-grid">
-            {LEARN_SCREENS.filter((screen) => screen.group === group.id).map((screen) => (
-              <li key={screen.id}>
-                <ScreenLink to={screen.id} className="ln-sheet-item" current={route === screen.id} onFollow={onClose}>
-                  <screen.icon aria-hidden="true" />
-                  <span>{t(screen.title)}</span>
-                </ScreenLink>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      {LEARN_GROUPS.map((group) => {
+        const screens = navScreens(launch).filter((screen) => screen.group === group.id);
+        if (screens.length === 0) return null;
+        return (
+          <section key={group.id} className="ln-sheet-group" aria-labelledby={`${id}-${group.id}`}>
+            <h2 className="ln-side-label" id={`${id}-${group.id}`}>
+              {t(group.name)}
+            </h2>
+            <ul className="ln-sheet-grid">
+              {screens.map((screen) => (
+                <li key={screen.id}>
+                  <ScreenLink to={screen.id} className="ln-sheet-item" current={route === screen.id} onFollow={onClose}>
+                    <screen.icon aria-hidden="true" />
+                    <span>{t(screen.title)}</span>
+                  </ScreenLink>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
     </Dialog>
   );
 }
 
 /* ---------------- search (Ctrl+K) ---------------- */
 
-/** The screens whose name (in any of the three languages), description or address has the words typed. */
-export function findScreens(query: string, t: (tri: LearnScreen["title"]) => string): readonly LearnScreen[] {
+/** The screens (of `among`, every one by default) whose name (in any of the three languages), description or address has the words typed. */
+export function findScreens(query: string, t: (tri: LearnScreen["title"]) => string, among: readonly LearnScreen[] = LEARN_SCREENS): readonly LearnScreen[] {
   const q = query.trim().toLowerCase();
-  if (q === "") return LEARN_SCREENS;
-  return LEARN_SCREENS.filter((screen) => [...screen.title, t(screen.desc), screen.id].some((text) => text.toLowerCase().includes(q)));
+  if (q === "") return among;
+  return among.filter((screen) => [...screen.title, t(screen.desc), screen.id].some((text) => text.toLowerCase().includes(q)));
 }
 
-function SearchDialog({ onClose }: { readonly onClose: () => void }) {
+function SearchDialog({ launch, onClose }: { readonly launch: boolean; readonly onClose: () => void }) {
   const { t, go } = useLearn();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
-  const items = findScreens(query, t);
+  const items = findScreens(query, t, navScreens(launch));
   const chosen = items[Math.min(active, items.length - 1)];
   const choose = (screen: LearnScreen) => {
     onClose();

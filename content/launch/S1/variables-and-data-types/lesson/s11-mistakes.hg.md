@@ -1,0 +1,7 @@
+- **"`=` matlab barabar."** Iska matlab "ban jaata hai". `x = x + 1` code ki aam line hai.
+- **"Input `int` me aata hai, to sab aayega."** Jawab shayad na aaye. Sabse bada nateeja check karo, jaise guna ya bada total.
+- **"`7 / 2` 3.5 hai."** `int` me nahi. Dono numbers poore hain, isliye nateeja poora: 3.
+- **Type dobara likhna:** usi block me `int marks = 50;` aur baad me `int marks = 60;` error hai. Doosri baar `marks = 60;` likho.
+- **`'A'` aur `"A"` ek hi hain.** Ek char hai, ek string. Single quotes bilkul ek character rakhte hain.
+- **Value dene se pehle dabba use karna.** C++ kachra deta hai; Java compile nahi hoti.
+- **2-kadam swap.** Ye ek value kho deta hai. `temp` use karo.

@@ -1,0 +1,8 @@
+- **n = 0 bhoolna.** 0 me ek digit hai, aur kisi bhi base me wo `0` hai.
+- **Loop ke baad `n` use karna.** Tab tak wo 0 hai. Pehle copy karo.
+- **`rev` ko `int` me rakhna.** 9071 ke liye theek, 1000000009 ke liye galat.
+- **Ulte ka kadam gadbad karna.** Pehle khisakao (`rev * 10`), phir digit jodo.
+- **Zero bache rahne ki ummeed.** Number ki tarah 1200 ka ulta 21 hai.
+- **Remainders usi kram me chhapna jisme nikle:** 13 `1101` nahi, `1011` chhapega.
+- **Armstrong ke liye `pow`.** 124.99999 jaisa `double` `int` me 124 ban jaata hai. Loop me guna karo.
+- **Hex digits ko numbers ki tarah chhapna:** 250 `FA` nahi, `1510` dikhega.

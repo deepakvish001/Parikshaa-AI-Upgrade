@@ -1,0 +1,219 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "weighted-job-order",
+  "version": 1,
+  "title": "Tailor's order book",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": { "topics": ["sorting", "greedy", "math"], "patterns": ["exchange-argument", "custom-comparator", "cross-multiplication"], "extra": ["ratio", "overflow", "floating-point", "modulo", "lambda"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own tailor shop story, statement, tests, solutions and editorial; ordering jobs by time over weight is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 119 }],
+  "statement": "A tailor in Jaipur has `n` orders for the wedding season and 1 sewing machine. Order `i` takes `t` minutes of machine time, and its customer pays a penalty of `w` rupees for every minute the order is not ready, counted from the moment the tailor starts work. The tailor sews the orders one after another, with no breaks. If order `i` is finished at minute `C`, its penalty is `w · C`.\n\nThe tailor may sew the orders in any order. **Find the smallest possible total penalty over all orders, and print it modulo 10^9 + 7.**",
+  "input_format": "The first line has one integer `n`, the number of orders.\n\nLine `i + 1` (for `i` from 1 to `n`) has 2 integers `t` and `w`: the minutes order `i` takes and its penalty per minute.",
+  "output_format": "Print 1 integer: the smallest total penalty, modulo 10^9 + 7.",
+  "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `1 ≤ t ≤ 10^9`\n- `1 ≤ w ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 40000 },
+    { "name": "t", "type": "int", "min": 1, "max": 1000000000 },
+    { "name": "w", "type": "int", "min": 1, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every set of orders can be sewn, so there is always an answer.",
+    "multiple_answers": "Several orders may reach the smallest total, but the total itself is 1 number, so the output is unique.",
+    "output_when_empty": "The output is always 1 number; it can be 0 after taking it modulo 10^9 + 7."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-double.cpp" }, "expect": "WA", "why": "Compares t / w as doubles. Ratios such as 999999999 / 999999998 and 999999998 / 999999997 differ only in the 18th digit, become the same double, and can stay in the wrong order." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-time-only.py" }, "expect": "WA", "why": "Sorts by t only, the shortest order first, and ignores the penalties." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-product.java" }, "expect": "WA", "why": "Keeps t and w in int, so a.t * b.w overflows 32 bits before Long.compare sees it and the order comes out wrong." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n3 1\n1 2\n2 2\n", "expected": "14\n", "explanation": "Sew order 2 first (finished at minute 1, penalty 2 · 1 = 2), then order 3 (minute 3, penalty 2 · 3 = 6), then order 1 (minute 6, penalty 1 · 6 = 6). The total is 14, and no other order of sewing is cheaper." },
+        { "input": "2\n4 1\n4 5\n", "expected": "28\n", "explanation": "Both orders take 4 minutes. Sewing the order with penalty 5 first gives 5 · 4 + 1 · 8 = 28; the other way gives 1 · 4 + 5 · 8 = 44." },
+        { "input": "2\n999999998 999999997\n999999999 999999998\n", "expected": "242\n", "explanation": "Order 2 should go first: 999999999 · 999999997 is smaller than 999999998 · 999999998, by exactly 1. Then the total is 2999999988000000011, which is 242 modulo 10^9 + 7. The other way the total is 1 more, 243." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1 1\n", "note": "1 order, the smallest values" },
+        { "input": "2\n2 1\n1 2\n", "note": "2 orders where the second must go first" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1000000000 1000000000\n", "note": "1 order with the largest t and w" },
+        { "input": "2\n1000000000 1\n1 1000000000\n", "note": "the most extreme ratios" }
+      ],
+      "gen": "gen",
+      "args": [[101, 40000, "big"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n5 5\n2 2\n7 7\n", "note": "every ratio is 1: every order costs the same" },
+        { "input": "4\n1 1000000000\n1000000000 1\n1 1\n1000000000 1000000000\n", "note": "extreme values mixed" },
+        { "input": "4\n1 1\n2 1\n3 1\n4 1\n", "note": "equal penalties: the shortest first" },
+        { "input": "4\n5 4\n5 3\n5 2\n5 1\n", "note": "equal times: the biggest penalty first" },
+        { "input": "3\n1 1\n1 1\n1 1\n", "note": "3 identical orders" },
+        { "input": "4\n999999997 999999996\n999999998 999999997\n999999999 999999998\n1000000000 999999999\n", "note": "4 ratios equal as doubles, in reverse order" },
+        { "input": "3\n6 4\n3 2\n9 6\n", "note": "equal ratios 3 / 2 with different sizes" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, "small"], [2, 5, "small"], [3, 8, "small"], [4, 10, "near"], [5, 12, "big"], [6, 14, "small"], [7, 9, "spread"], [8, 11, "random"], [9, 13, "equal"], [10, 14, "near"], [11, 12, "spread"], [12, 14, "big"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 40000, "random"], [202, 40000, "spread"], [203, 40000, "equal"], [204, 40000, "small"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 40000, "near"], [302, 40000, "big"], [303, 30000, "near"], [304, 40000, "spread"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n7 3\n", "note": "1 order, a small answer" },
+        { "input": "2\n1000000000 1000000000\n1000000000 1000000000\n", "note": "the true total, 3 · 10^18, needs the modulo" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Take 2 orders that are next to each other in the plan. If you swap them, which penalties change, and by how much?",
+    "Order a should come before order b exactly when t_a · w_b < t_b · w_a, that is, when t / w is smaller. Sorting by this rule gives the best plan.",
+    "Compare with the 2 products, never with doubles: t_a · w_b can be 10^18, which fits in long long or long but not in int, and 2 different ratios can be the same double."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(2^n · n)", "space": "O(2^n)", "summary": "A DP over subsets tries every order: best[mask] is the cheapest way to sew the orders in mask first. Plainly correct, but only for about 14 orders or fewer." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "An exchange argument shows the best plan sews orders by t / w from small to big. Sort with the comparator t_a · w_b < t_b · w_a in 64 bits, then add up w · C modulo 10^9 + 7." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "jobs-dry-run",
+      "kind": "dry-run",
+      "alt": "4 orders (2, 1), (3, 3), (1, 4) and (4, 2) are read and sorted by t / w: (1, 4), (3, 3), (2, 1), (4, 2). They finish at minutes 1, 4, 6 and 10 with penalties 4, 12, 6 and 20, for a total of 42.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "4\n2 1\n3 3\n1 4\n4 2\n" },
+        "watch": ["t", "w", "clock", "total", "jobs", "out"],
+        "steps": {
+          "read": { "caption": "Order {len(jobs)}: {t} minutes, penalty {w} per minute.", "focus": { "layer": "jobs", "at": "len(jobs) - 1" } },
+          "sort": { "caption": "Sort the {len(jobs)} orders by t / w from small to big, comparing t_a · w_b with t_b · w_a.", "focus": { "layer": "jobs", "at": "0" } },
+          "run": { "caption": "Sew ({t}, {w}): ready at minute {clock}, penalty {w * clock}; total so far {total}.", "focus": { "layer": "jobs", "at": "0" } }
+        },
+        "end": { "caption": "The smallest total is {total}; printed {out[0]} after the modulo." },
+        "view": [
+          { "id": "jobs", "layer": "array", "label": "orders (t, w)", "value": "jobs" },
+          { "id": "vars", "layer": "vars", "names": ["t", "w", "clock", "total"] },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Minimise the sum of w · finish time for jobs on 1 machine: the order, the proof, the comparator, and the 3 traps?",
+    "back": "Sort by t / w ascending. Proof: swapping neighbours a, b changes the cost by t_a · w_b − t_b · w_a, so any inversion can be removed without loss. Comparator: a.t * b.w < b.t * a.w in long long / long. O(n log n). Traps: doubles (near ties), int products (overflow), sorting by t only."
+  },
+  "related": ["exact-ratio-standings", "interval-end-order"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Darzi ki order book",
+      "statement": "Jaipur ke ek darzi ke paas shaadi ke season ke `n` orders hain aur 1 silai machine. Order `i` me `t` minute machine ka time lagta hai, aur uska customer har us minute ke liye `w` rupaye penalty leta hai jab tak order taiyar na ho, darzi ke kaam shuru karne ke pal se gin kar. Darzi orders ek ke baad ek silta hai, bina break ke. Agar order `i` minute `C` par khatam ho, to uski penalty `w · C` hai.\n\nDarzi orders kisi bhi order me sil sakta hai. **Saare orders ki sabse kam possible total penalty nikalo, aur use 10^9 + 7 modulo print karo.**",
+      "input_format": "Pehli line me ek integer `n`, orders ki ginti.\n\nLine `i + 1` (`i` 1 se `n` tak) me 2 integers `t` aur `w`: order `i` ke minute aur uski per minute penalty.",
+      "output_format": "1 integer print karo: sabse kam total penalty, 10^9 + 7 modulo.",
+      "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `1 ≤ t ≤ 10^9`\n- `1 ≤ w ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Orders ka har set sila ja sakta hai, isliye jawab hamesha hai.",
+        "multiple_answers": "Kai orders sabse kam total tak pahunch sakte hain, par total khud 1 number hai, isliye output unique hai.",
+        "output_when_empty": "Output hamesha 1 number hai; 10^9 + 7 modulo lene ke baad wo 0 ho sakta hai."
+      },
+      "hints": [
+        "Plan me paas paas ke 2 orders lo. Agar unhe badal do, to kaunsi penalties badalti hain, aur kitni?",
+        "Order a order b se theek tab pehle aana chahiye jab t_a · w_b < t_b · w_a, yaani jab t / w chhota ho. Is rule se sort karna best plan deta hai.",
+        "2 products se compare karo, doubles se kabhi nahi: t_a · w_b 10^18 ho sakta hai, jo long long ya long me aata hai par int me nahi, aur 2 alag ratios ek hi double ho sakte hain."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Subsets par DP har order try karta hai: best[mask] mask wale orders pehle silne ka sabse sasta tareeka hai. Saaf taur par sahi, par sirf lagbhag 14 ya kam orders ke liye." },
+        { "name": "optimal", "summary": "Exchange argument dikhata hai ki best plan orders ko t / w ke hisaab se chhote se bade silta hai. 64 bits me comparator t_a · w_b < t_b · w_a se sort karo, phir w · C ko 10^9 + 7 modulo jodo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Pehle order 2 silo (minute 1 par taiyar, penalty 2 · 1 = 2), phir order 3 (minute 3, penalty 2 · 3 = 6), phir order 1 (minute 6, penalty 1 · 6 = 6). Total 14 hai, aur silne ka koi aur order sasta nahi." },
+            { "explanation": "Dono orders 4 minute lete hain. Penalty 5 wala order pehle silne se 5 · 4 + 1 · 8 = 28 milta hai; ulta karne se 1 · 4 + 5 · 8 = 44." },
+            { "explanation": "Order 2 pehle jaana chahiye: 999999999 · 999999997 999999998 · 999999998 se chhota hai, theek 1 se. Tab total 2999999988000000011 hai, jo 10^9 + 7 modulo 242 hai. Ulte order me total 1 zyada hai, 243." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "jobs-dry-run",
+          "alt": "4 orders (2, 1), (3, 3), (1, 4) aur (4, 2) padhe jaate hain aur t / w se sort hote hain: (1, 4), (3, 3), (2, 1), (4, 2). Wo minutes 1, 4, 6 aur 10 par khatam hote hain, penalties 4, 12, 6 aur 20, total 42.",
+          "data": {
+            "steps": {
+              "read": { "caption": "Order {len(jobs)}: {t} minute, har minute penalty {w}." },
+              "sort": { "caption": "{len(jobs)} orders ko t / w se chhote se bade sort karo, t_a · w_b ko t_b · w_a se compare karke." },
+              "run": { "caption": "({t}, {w}) silo: minute {clock} par taiyar, penalty {w * clock}; ab tak total {total}." }
+            },
+            "end": { "caption": "Sabse kam total {total} hai; modulo ke baad {out[0]} print hua." },
+            "view": [{ "id": "jobs", "label": "orders (t, w)" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "1 machine par jobs ke liye w · finish time ka jod kam se kam karo: order, proof, comparator, aur 3 jaal?",
+        "back": "t / w ascending se sort karo. Proof: padosi a, b ko badalne se cost t_a · w_b − t_b · w_a badalti hai, to har inversion bina nuksaan hataya ja sakta hai. Comparator: long long / long me a.t * b.w < b.t * a.w. O(n log n). Jaal: doubles (near ties), int products (overflow), sirf t se sort."
+      }
+    }
+  }
+}

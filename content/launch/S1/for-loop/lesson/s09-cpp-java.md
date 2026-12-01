@@ -1,0 +1,5 @@
+- **Same syntax:** `for (int i = 0; i < n; i++)` is identical in both.
+- **Scope:** a variable declared in the `for` line exists only inside the loop, in both languages.
+- **for-each:** Java and C++ both have a short form for going over a collection (`for (int x : a)`), which you will use with arrays in S2.
+- **Output speed:** in C++, `cout` with `"\n"` inside a loop is fine. In Java, printing thousands of lines one by one with `println` is slow; build them in a `StringBuilder` and print once, as Examples 1 and 2 do.
+- **Overflow inside loops:** products and series grow fast. Use `long long` / `long`, and cast before multiplying (`1LL * i * i`, `(long) i * i`).

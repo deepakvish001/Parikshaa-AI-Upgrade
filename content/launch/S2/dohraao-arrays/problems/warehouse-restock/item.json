@@ -1,0 +1,215 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "warehouse-restock",
+  "version": 1,
+  "title": "Warehouse restock",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "frequency-arrays"], "patterns": ["count-array", "reset-per-test"], "extra": ["multiple-test-cases", "strict-comparison"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own warehouse story, statement, tests, solutions and editorial; adding up values per small id is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 141 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of warehouse checks.\n\nEach check starts with a line with two integers `n` and `r`: the number of stock records and the restock threshold.\n\nEach of the next `n` lines has two integers `id` and `qty`: one stock record, the item number and how many boxes of it were counted.",
+  "output_format": "For each check, print one line. If some items have a total below `r`, print their ids in increasing order, separated by single spaces. Otherwise print `OK`.",
+  "constraints": "- `1 ≤ t ≤ 1000`\n- `1 ≤ n`, and the sum of `n` over all checks is at most `2·10^5`\n- `1 ≤ r ≤ 10^9`\n- `1 ≤ id ≤ 1000`\n- `1 ≤ qty ≤ 1000`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 1000 },
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "r", "type": "int", "min": 1, "max": 1000000000 },
+    { "name": "id", "type": "int", "min": 1, "max": 1000 },
+    { "name": "qty", "type": "int", "min": 1, "max": 1000 }
+  ],
+  "statement_rules": {
+    "ties": "An item whose total is exactly r is not below r, so it is not printed.",
+    "no_answer": "If no item that appears in the check has a total below r, print OK.",
+    "output_when_empty": "Every check has at least 1 record, so its line is never empty: it is either a list of ids or OK. Items that do not appear in a check are never printed."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-no-reset.cpp" }, "expect": "WA", "why": "The global totals are never reset between checks, so the second check also adds the quantities and the ids of the first one." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-ids-never-seen.py" }, "expect": "WA", "why": "Checks every id from 1 to 1000, so ids that never appear (total 0) are printed as low too." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-at-threshold.java" }, "expect": "WA", "why": "Uses total <= r, so an item whose total is exactly r is reported, but only totals below r count." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "n", "idlo", "idhi", "qhi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "2\n5 50\n7 30\n3 80\n7 15\n12 20\n3 5\n3 100\n3 40\n12 70\n5 90\n", "expected": "7 12\n3 5 12\n", "explanation": "In the first check, item 7 has 30 + 15 = 45 boxes, item 3 has 80 + 5 = 85 and item 12 has 20. Only 45 and 20 are below 50, so we print 7 12. The second check starts from zero again: 40, 70 and 90 are all below 100, so we print 3 5 12 in increasing id order." },
+        { "input": "2\n3 10\n1000 6\n1 25\n1000 4\n1 2\n500 1\n", "expected": "OK\n500\n", "explanation": "In the first check, item 1000 has 6 + 4 = 10 boxes, which is equal to 10 and not below it, and item 1 has 25. Nothing is low, so we print OK. In the second check, item 500 has 1 box, which is below 2." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1 1\n1 1\n", "note": "one record, total equals r: OK" },
+        { "input": "1\n1 2\n1 1\n", "note": "one record, total below r" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1 1000000000\n1000 1000\n", "note": "largest id, largest qty, largest r" }
+      ],
+      "gen": "gen",
+      "args": [[101, 10, 8000, 1, 1000, 1000], [102, 1000, 80, 1, 1000, 1000, "vary"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n4 10\n5 3\n5 3\n5 3\n5 1\n", "note": "one id repeated four times reaches exactly r" },
+        { "input": "2\n1 5\n9 4\n1 5\n9 4\n", "note": "the same check twice: without a reset the second total is 8" },
+        { "input": "2\n2 10\n4 3\n6 20\n1 10\n6 20\n", "note": "id 4 appears only in the first check and must not come back in the second" },
+        { "input": "1\n2 5\n1000 1\n1 1\n", "note": "ids given in decreasing order must be printed in increasing order" },
+        { "input": "1\n3 7\n2 3\n2 4\n8 6\n", "note": "one total equals r, the other is below" },
+        { "input": "3\n2 100\n1 50\n1 50\n1 101\n1 100\n2 1\n10 1\n20 1\n", "note": "three checks: OK, one id, OK" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 5, 1, 10, 10], [2, 4, 8, 1, 6, 5], [3, 2, 10, 1, 1000, 1000], [4, 5, 6, 1, 3, 10, "edge"], [5, 3, 7, 1, 20, 50, "vary"], [6, 2, 5, 1, 8, 9, "allok"], [7, 3, 6, 1, 8, 9, "alllow"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 10, 8000, 1, 1000, 1000], [202, 1000, 70, 1, 50, 1000, "vary"], [203, 5, 15000, 1, 30, 1000]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 1000, 60, 1, 5, 20], [302, 20, 3000, 1, 1000, 1000, "edge"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1 1\n7 1\n1 1\n7 1\n1 1\n7 1\n", "note": "every line is OK" }
+      ],
+      "gen": "gen",
+      "args": [[401, 2, 6000, 1, 1000, 1000, "alllow"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "An id is a small number from 1 to 1000. What if every id had its own box where its boxes are added up?",
+    "Keep total[id] and seen[id] for ids 1..1000. Add each record to its box. Then walk id = 1 to 1000: print the ids that were seen and whose total is below r.",
+    "Every check must start from zero. While you walk the ids for printing, set total[id] = 0 and seen[id] = false, so the next check finds clean boxes. Print OK when nothing was printed."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(1000 · n) per check", "space": "O(n)", "summary": "For every id from 1 to 1000, walk all the records of the check again, add up the matching ones and remember whether the id appeared. Correct, but it reads every record a thousand times." },
+    { "name": "optimal", "time": "O(n + 1000) per check", "space": "O(1000)", "summary": "One box per id: total[id] += qty and seen[id] = true for each record. Then walk the ids in increasing order, print the seen ids below r, and reset each box to zero for the next check." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "warehouse-restock-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one step per record: the boxes of items 7, 3 and 12 fill up to 45, 85 and 20, the first check prints 7 12, then the boxes start from zero and the second check prints 3 5 12.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["ids", "qty", "k", "item_id", "total", "r", "line", "out"],
+        "steps": {
+          "add": { "caption": "Record {k}: item {item_id} gets {qty[k]} more boxes, so its total is now {total[item_id]}.", "focus": { "layer": "vars", "at": "'item_id'" } },
+          "print": { "caption": "This check is done. The line is {line}, and every used box is back to 0.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "ids", "layer": "array", "label": "ids of this check", "value": "ids", "pointers": [{ "name": "k", "at": "k", "tone": "pen", "steps": ["add"] }] },
+          { "id": "vars", "layer": "vars", "names": ["k", "item_id", "r", "line"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Many checks, each with records 'id qty' (id 1..1000): which ids have a total below r? Which tool, and which two traps?",
+    "back": "A count array total[id] += qty plus seen[id]; walk id = 1..1000 to print in order, and reset each used box to 0 for the next check. O(n + 1000) per check. Traps: no reset between checks, and printing ids that never appeared (their total 0 is below r)."
+  },
+  "related": ["people-per-hour", "merge-attendance", "odd-one-out-id", "mode-per-test"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Godown ka restock",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: godown ki checks ki ginti.\n\nHar check ek line se shuru hota hai jisme do integers `n` aur `r` hain: stock records ki ginti aur restock ki seema.\n\nAgli `n` lines me se har ek me do integers `id` aur `qty` hain: ek stock record, item ka number aur uske kitne dabbe gine gaye.",
+      "output_format": "Har check ke liye ek line print karo. Agar kuch items ka total `r` se kam hai, to unke ids badhte kram me, single spaces ke saath, print karo. Warna `OK` print karo.",
+      "constraints": "- `1 ≤ t ≤ 1000`\n- `1 ≤ n`, aur saari checks ke `n` ka jod zyada se zyada `2·10^5` hai\n- `1 ≤ r ≤ 10^9`\n- `1 ≤ id ≤ 1000`\n- `1 ≤ qty ≤ 1000`",
+      "statement_rules": {
+        "ties": "Jis item ka total theek r hai, wo r se kam nahi hai, isliye wo print nahi hota.",
+        "no_answer": "Agar check me aaye kisi bhi item ka total r se kam nahi hai, to OK print karo.",
+        "output_when_empty": "Har check me kam se kam 1 record hota hai, isliye uski line kabhi khaali nahi hoti: ya to ids ki list hoti hai ya OK. Jo items check me nahi aaye, wo kabhi print nahi hote."
+      },
+      "hints": [
+        "Id ek chhota number hai, 1 se 1000 tak. Agar har id ka apna ek box ho jisme uske dabbe jude, to?",
+        "Ids 1..1000 ke liye total[id] aur seen[id] rakho. Har record ko uske box me jodo. Phir id = 1 se 1000 tak chalo: wo ids print karo jo dikhe aur jinka total r se kam hai.",
+        "Har check zero se shuru honi chahiye. Print ke liye ids par chalte waqt total[id] = 0 aur seen[id] = false kar do, taaki agli check ko saaf boxes milein. Kuch print na hua ho to OK print karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "1 se 1000 tak har id ke liye check ke saare records dobara padho, milte hue records jodo aur yaad rakho ki id aayi ya nahi. Sahi hai, par ye har record ko hazaar baar padhta hai." },
+        { "name": "optimal", "summary": "Har id ka ek box: har record par total[id] += qty aur seen[id] = true. Phir ids par badhte kram me chalo, r se kam wale dikhe ids print karo, aur agli check ke liye har box ko zero kar do." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Pehli check me item 7 ke 30 + 15 = 45 dabbe hain, item 3 ke 80 + 5 = 85 aur item 12 ke 20. Sirf 45 aur 20 hi 50 se kam hain, isliye 7 12 print hota hai. Doosri check phir zero se shuru hoti hai: 40, 70 aur 90 teeno 100 se kam hain, isliye id ke badhte kram me 3 5 12 print hota hai." },
+            { "explanation": "Pehli check me item 1000 ke 6 + 4 = 10 dabbe hain, jo 10 ke barabar hai, kam nahi, aur item 1 ke 25. Kuch kam nahi hai, isliye OK print hota hai. Doosri check me item 500 ka 1 dabba hai, jo 2 se kam hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "warehouse-restock-dry-run",
+          "alt": "Pehla sample, har record ka ek kadam: items 7, 3 aur 12 ke box 45, 85 aur 20 tak bharte hain, pehli check 7 12 print karti hai, phir boxes zero se shuru hote hain aur doosri check 3 5 12 print karti hai.",
+          "data": {
+            "steps": {
+              "add": { "caption": "Record {k}: item {item_id} ko {qty[k]} dabbe aur mile, to ab uska total {total[item_id]} hai." },
+              "print": { "caption": "Ye check poori hui. Line {line} hai, aur har use hua box wapas 0 hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kai checks, har ek me records 'id qty' (id 1..1000): kin ids ka total r se kam hai? Kaunsa auzaar, aur kaunse do jaal?",
+        "back": "Count array total[id] += qty aur seen[id]; kram me print ke liye id = 1..1000 par chalo, aur agli check ke liye har use hua box 0 karo. Har check O(n + 1000). Jaal: checks ke beech reset nahi, aur kabhi na aaye ids print karna (unka total 0 bhi r se kam hai)."
+      }
+    }
+  }
+}

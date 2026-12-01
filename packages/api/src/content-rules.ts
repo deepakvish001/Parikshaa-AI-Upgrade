@@ -1,14 +1,22 @@
 import type { ContentType } from "@parikshaa/store";
 import type { ContentFile, DesignItem, DsaItem, LessonItem, McqItem, ProjectItem, SqlItem } from "./content/types.js";
+import { mediaRefProblems } from "./content-media-refs.js";
+import { textProblems } from "./content-text.js";
+import { editorialVisualMarkers, visualProblems } from "./content-visual-rules.js";
 
 /**
  * Gate 2 of a content upload (docs/content/CONTENT-FORMAT.md §11): what an
- * item means, once its schema has passed. The same rules as the offline
- * validator, `scripts/content-validate.mjs`, so an item that passes there
- * passes here: slugs, difficulty and level, test groups and totals, a
- * reference in every language, the editorial's headings and markers, MCQ keys,
- * rubric weights. And gate 11, duplicates: within the bundle and against what
- * the site has already.
+ * item means, once its schema has passed: slugs, difficulty and level, test
+ * groups and totals, a reference in every language, the editorial's headings
+ * and markers, MCQ keys, rubric weights. And gate 11, duplicates: within the
+ * bundle and against what the site has already.
+ *
+ * The offline validator, `scripts/content-validate.mjs`, runs these same
+ * functions from `packages/api/dist/` (plan P02a, D15), so an item that passes
+ * there passes here. The rules on visuals are in `content-visual-rules.ts`, on
+ * pictures in `content-media-refs.ts`, on each language's text in
+ * `content-text.ts`: `ruleProblems()` calls them, and a new rule is written
+ * once, in the module it belongs to.
  *
  * Every message is for the author: it says what is wrong and, where it can,
  * what to do.
@@ -17,6 +25,20 @@ import type { ContentFile, DesignItem, DsaItem, LessonItem, McqItem, ProjectItem
 export interface RuleReport {
   readonly errors: string[];
   readonly warnings: string[];
+}
+
+/** What gate 2 may read besides the item itself. */
+export interface RuleContext {
+  /**
+   * The bundle's other files (pictures, Markdown, code) by their path below
+   * its root, as `readBundle()` gives them; empty for a single-file bundle.
+   * The picture rules read them (F3 §3.3, plan P05).
+   */
+  readonly assets?: ReadonlyMap<string, Uint8Array>;
+  /** Where the item sits in the bundle (`dsa/two-sum/item.json`), for paths relative to it. */
+  readonly file?: string;
+  /** The bundle manifest's `languages` (v1.1): every Learn item has them all, base and translations (content-text.ts). */
+  readonly languages?: readonly string[];
 }
 
 const LANGS = ["c", "cpp", "java", "python", "javascript"] as const;
@@ -31,14 +53,6 @@ const APTITUDE_HEADINGS: Record<string, readonly string[]> = { en: ["Understand"
 const MIN_TESTS: Record<string, number> = { L0: 15, L1: 20, L2: 30, L3: 40, L4: 50 };
 const LEVEL_DIFFICULTY: Record<string, string> = { L0: "easy", L1: "easy", L2: "medium", L3: "hard", L4: "hard" };
 const BRUTE_GROUPS = ["samples", "minimal", "edge", "random_small", "output_edge"];
-
-/**
- * Whether an MCQ with pictures (`images`) may pass. The upload cannot store
- * pictures from a bundle yet (CONTENT-FORMAT §12), so by default it fails, and
- * says why, rather than publish a question without the picture it needs.
- * Waiting on the owner (17 Nov 2026): true lets it pass with a warning.
- */
-export const MCQ_IMAGES_PASS = false;
 
 const stripCode = (md: string) => md.replace(/```[\s\S]*?```/g, " ");
 export const countWords = (md: string) =>
@@ -55,7 +69,8 @@ const same = (a: readonly string[], b: readonly string[]) => a.length === b.leng
 /** Whether the brute solution is held to a test group (CONTENT-FORMAT §4). */
 export const bruteHeldTo = (group: { readonly group: string; readonly brute?: boolean }) => group.brute ?? BRUTE_GROUPS.includes(group.group);
 
-function checkEditorial(md: string, length: { form: string; target_words: number } | undefined, lang: string, r: RuleReport, options: { needCodeTabs?: boolean; visuals?: readonly { id: string }[] } = {}) {
+/** An editorial's headings, callouts, markers and length, in the language `lang` (the translations' too, content-text.ts). */
+export function checkEditorial(md: string, length: { form: string; target_words: number } | undefined, lang: string, r: RuleReport, options: { needCodeTabs?: boolean; visuals?: readonly { id: string }[] } = {}) {
   const want = EDITORIAL_HEADINGS[lang] ?? EDITORIAL_HEADINGS.en!;
   const h2 = headings(md, 2);
   if (!same(h2, want)) r.errors.push(`editorial: ## headings must be exactly ${want.map((h) => `"${h}"`).join(", ")} in order; found ${h2.map((h) => `"${h}"`).join(", ") || "none"}`);
@@ -65,7 +80,7 @@ function checkEditorial(md: string, length: { form: string; target_words: number
   const why = (md.match(/Why this example\?|Kyun ye example\?/g) ?? []).length;
   if (why < (long ? 3 : 1)) r.errors.push(`editorial: "Why this example?" appears ${why} times, need at least ${long ? 3 : 1}`);
   if ((options.needCodeTabs ?? true) && !md.includes("[[code-tabs]]")) r.errors.push("editorial: [[code-tabs]] missing (where the reference code goes)");
-  for (const [, id] of md.matchAll(/\[\[visual:([a-z0-9-]+)\]\]/g)) if (!(options.visuals ?? []).some((v) => v.id === id)) r.errors.push(`editorial: [[visual:${id}]] has no visual with that id`);
+  editorialVisualMarkers(md, options.visuals ?? [], r);
   const words = countWords(md);
   if (length !== undefined) {
     if (words < 0.85 * length.target_words) r.errors.push(`editorial: ${words} words, below 85% of the target ${length.target_words}`);
@@ -127,8 +142,6 @@ function dsa(item: DsaItem, r: RuleReport) {
   checkEditorial(item.editorial, item.editorial_length, item.text_language, r, { visuals: item.visuals ?? [] });
   const step2 = item.editorial.split(/^## /m)[3] ?? "";
   for (const h of ["Brute force", "Optimal"]) if (!headings(`## ${step2}`, 3).some((x) => x.startsWith(h))) r.errors.push(`editorial: "### ${h}" missing in step 2`);
-  if (!(item.visuals ?? []).some((v) => v.kind === "dry-run")) r.errors.push("visuals: at least one dry-run visual");
-  if (!item.editorial.includes("[[visual:")) r.errors.push("editorial: no [[visual:...]] marker");
 }
 
 function sql(item: SqlItem, r: RuleReport) {
@@ -157,10 +170,6 @@ function mcq(item: McqItem, r: RuleReport) {
     if (!same(h3, want)) r.errors.push(`explanation: ### headings must be ${want.join(", ")}; found ${h3.join(", ") || "none"}`);
   }
   if ((item.section === "aptitude-quant" || item.variants !== undefined) && item.solver === undefined) r.errors.push("solver: required for quant items and for items with variants");
-  if ((item.images ?? []).length > 0) {
-    if (MCQ_IMAGES_PASS) r.warnings.push("images: the pictures are not uploaded with the bundle yet; add them in the console after publishing");
-    else r.errors.push("images: pictures in an upload are not taken yet (the platform does not store them from a bundle); write the question without one, or add it in the console after publishing");
-  }
 }
 
 function lesson(item: LessonItem, r: RuleReport) {
@@ -180,7 +189,6 @@ function lesson(item: LessonItem, r: RuleReport) {
   }
   for (const h of item.hands_on ?? []) if (!h.tests.some((t) => t.hidden) || !h.tests.some((t) => !t.hidden)) r.errors.push(`hands_on ${h.id}: needs visible and hidden tests`);
   if (new Set((item.hands_on ?? []).map((h) => h.id)).size !== (item.hands_on ?? []).length) r.errors.push("hands_on: ids repeat");
-  for (const s of item.sections) if (s.visual !== undefined && s.visual.alt.length < 15) r.errors.push("sections: a visual needs alt text");
 }
 
 function rubric(items: readonly { weight: number; checked_by: string }[], r: RuleReport) {
@@ -235,8 +243,12 @@ function design(item: DesignItem, r: RuleReport) {
   for (const [i, q] of item.concept_checks.entries()) if (q.correct >= q.options.length) r.errors.push(`concept_checks[${i}]: correct is past the last option`);
 }
 
-/** Gate 2 for one item whose schema passed. */
-export function ruleProblems(type: ContentType, item: unknown): RuleReport {
+/**
+ * Gate 2 for one item whose schema passed: the rules every item meets, its
+ * type's own, then the visual, picture and language rules (in that order, so a
+ * report reads the same online and offline).
+ */
+export function ruleProblems(type: ContentType, item: unknown, context: RuleContext = {}): RuleReport {
   const r: RuleReport = { errors: [], warnings: [] };
   checkCommon(item as Record<string, unknown>, r);
   if (type === "dsa-problem") dsa(item as DsaItem, r);
@@ -245,6 +257,9 @@ export function ruleProblems(type: ContentType, item: unknown): RuleReport {
   else if (type === "lesson") lesson(item as LessonItem, r);
   else if (type === "project") project(item as ProjectItem, r);
   else design(item as DesignItem, r);
+  visualProblems(type, item, r, context);
+  mediaRefProblems(type, item, r, context);
+  textProblems(type, item, r, context);
   return r;
 }
 

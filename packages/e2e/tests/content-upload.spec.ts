@@ -143,7 +143,7 @@ test("a bundle uploaded in the console is checked on the runner, published by a 
   ]);
 
   // And Learn itself, signed out: the lesson reads.
-  await page.goto(`/practice/${site.slug}/lessons/os-what-a-process-is?learn_v2=1`);
+  await page.goto(`/practice/${site.slug}/lessons/os-what-a-process-is?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: "What a process is" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Why it matters" })).toBeVisible();
 });

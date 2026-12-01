@@ -1,0 +1,1 @@
+Ek integer `n` (1 ≤ n ≤ 10^9) padho aur print karo ki `for (i = 0; i < n; i++) for (j = i; j < n; j++) count++;` me sabse andar ka statement kitni baar chalta hai. `n = 4` ka jawab 10 hai. Jawab 10^18 ke paas ho sakta hai, to 64-bit integers lo, aur loops mat chalao: gino. Ek integer print karo.

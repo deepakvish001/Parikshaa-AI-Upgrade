@@ -1,0 +1,580 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "binary-gift-boxes",
+  "version": 1,
+  "title": "Binary gift boxes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "recursion",
+      "revision"
+    ],
+    "patterns": [
+      "recursion-on-levels",
+      "merge-equal-calls"
+    ],
+    "extra": [
+      "64-bit",
+      "halving",
+      "distinct-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own sweet-shop story, statement, tests, solutions and editorial; halving a number into floor and ceiling parts is a basic idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "A first taste of recursion, and the foundations revised",
+      "position": 49
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of hampers.\n\nEach of the next `t` lines has one integer `n`: the number of sweets in the first box of that hamper.",
+  "output_format": "Print `t` lines. Line `k` is the number of different box sizes that appear while hamper `k` is split down to boxes of 1.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^18`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "n",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000000000
+    }
+  ],
+  "statement_rules": {
+    "ties": "Boxes of the same size count as one size, even when they appear on different levels of the splitting.",
+    "output_when_empty": "The first box of n always counts, so every answer is at least 1; for n = 1 nothing splits and the answer is 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-both-halves.py"
+      },
+      "expect": "TLE",
+      "why": "Recurses on both halves of every single box without merging equal sizes, so a box of 10^18 needs about 2 * 10^18 calls."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counts-per-level.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the number of sizes of every level without checking the level above, so for n = 3 size 1 is counted on two levels and the answer is 4 instead of 3."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-sizes.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the sizes in int, so any n above 2^31 - 1 is cut to its low 32 bits and the answer is for a different number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "lo",
+        "hi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n5\n1\n10\n",
+          "expected": "4\n1\n5\n",
+          "explanation": "5 splits into 2 and 3, the 3 into 1 and 2, and every 2 into two 1s: the sizes are 5, 3, 2 and 1, so 4. A box of 1 never splits, so n = 1 gives 1. 10 gives 10, then 5 and 5, then 2 and 3, then 1 and 2, then 1: the sizes are 10, 5, 3, 2 and 1, so 5."
+        },
+        {
+          "input": "3\n2\n3\n1000000000000000000\n",
+          "expected": "2\n3\n101\n",
+          "explanation": "2 gives sizes 2 and 1. 3 gives 3, then 1 and 2, then 1 again: size 1 appears on two levels but counts once, so 3. For 10^18 there are about 60 levels with at most two sizes each, and 101 different sizes in all."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n",
+          "note": "nothing splits: one size"
+        },
+        {
+          "input": "1\n2\n",
+          "note": "one split into two boxes of 1"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000000000000000\n",
+          "note": "the largest n"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          10000,
+          1,
+          1000000000000000000,
+          "spread"
+        ],
+        [
+          102,
+          10000,
+          999999999999000000,
+          1000000000000000000
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n",
+          "note": "size 1 appears on two levels"
+        },
+        {
+          "input": "1\n5\n",
+          "note": "size 2 appears on two levels"
+        },
+        {
+          "input": "4\n4\n7\n8\n9\n",
+          "note": "around a power of two"
+        },
+        {
+          "input": "3\n2147483647\n2147483648\n4294967296\n",
+          "note": "the int limit and just above it"
+        },
+        {
+          "input": "2\n576460752303423488\n576460752303423487\n",
+          "note": "2^59 and 2^59 - 1"
+        },
+        {
+          "input": "3\n6\n12\n13\n",
+          "note": "even sizes that halve evenly and an odd neighbour"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          10,
+          1,
+          20
+        ],
+        [
+          2,
+          10,
+          1,
+          1000
+        ],
+        [
+          3,
+          8,
+          1,
+          100000,
+          "spread"
+        ],
+        [
+          4,
+          10,
+          1,
+          1000000000000000000,
+          "pow"
+        ],
+        [
+          5,
+          6,
+          2000000000,
+          5000000000,
+          "int-edge"
+        ],
+        [
+          6,
+          10,
+          1,
+          10
+        ],
+        [
+          7,
+          5,
+          1,
+          1000000000000000000
+        ],
+        [
+          8,
+          10,
+          1,
+          1000000000000000000,
+          "spread"
+        ],
+        [
+          9,
+          10,
+          100,
+          200
+        ],
+        [
+          10,
+          3,
+          1,
+          3
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          10000,
+          1,
+          1000000000000000000
+        ],
+        [
+          202,
+          10000,
+          1,
+          1000000000000000000,
+          "pow"
+        ],
+        [
+          203,
+          10000,
+          1,
+          1000000000000000000,
+          "spread"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          10000,
+          1,
+          1000000000000000000,
+          "int-edge"
+        ],
+        [
+          302,
+          10000,
+          1,
+          100
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1\n999999999999999999\n1000000000000000000\n",
+          "note": "the smallest answer 1 and the biggest answers near 10^18"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the levels for n = 13: 13, then 6 7, then 3 3 3 4, then 1 2 1 2 1 2 2 2. What do you notice about the sizes on one level?",
+    "Every level has at most two sizes, lo and lo + 1, and sizes never grow from one level to the next. So one call per level is enough, carrying lo and hi. How do you know a size is new?",
+    "count(lo, hi, last): count hi if hi < last, then lo if lo < last, updating last. Stop when hi == 1. Otherwise small = lo if lo > 1 else hi, and recurse on small / 2 .. (hi + 1) / 2. Start with count(n, n, n + 1), all in 64-bit."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) calls",
+      "space": "O(log n) stack",
+      "summary": "Recurse on both halves of every box and collect the sizes in a list. Correct for small n, but about 2n calls, hopeless for n = 10^18."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log n) per test",
+      "space": "O(log n) stack",
+      "summary": "Every level has at most two sizes lo and lo + 1, and sizes never grow, so recurse once per level with (lo, hi, last): a size is new exactly when it is below the last size counted. About 60 calls for 10^18, all in 64-bit."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "binary-gift-boxes-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one call per level: 5 gives the levels 5, then 2..3, then 1..2 where 2 is not new, then 1..1, so 4 sizes; 1 stops at once with 1 size; 10 gives 10, 5, 2..3, 1..2 and 1..1, so 5 sizes.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "lo",
+          "hi",
+          "last",
+          "new",
+          "small"
+        ],
+        "steps": {
+          "level": {
+            "caption": "Level with sizes from {lo} to {hi}. New sizes on it: {new}, and the last size counted is {last}. The smallest box that still splits is {small}, so the next level runs from {small // 2} to {(hi + 1) // 2}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'new'"
+            }
+          },
+          "base": {
+            "caption": "Every box on this level has size 1, so nothing splits any more. New sizes here: {new}. The calls now return and add up their counts.",
+            "focus": {
+              "layer": "vars",
+              "at": "'new'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "lo",
+              "hi",
+              "last",
+              "new",
+              "small"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A box of n (up to 10^18) splits into floor(n/2) and ceil(n/2) until all boxes are 1: how many different sizes appear? Which idea, and which three traps?",
+    "back": "Each level has at most two sizes lo, lo + 1, and sizes never grow, so recurse once per level with (lo, hi, last); a size is new iff it is below last. Next level: small / 2 .. (hi + 1) / 2 with small = lo > 1 ? lo : hi; stop at hi == 1. O(log n). Traps: recursing on every box (2^60 calls), adding per-level counts (1 or 2 counted twice), int sizes."
+  },
+  "related": [
+    "digital-root-tickets",
+    "temple-bell-pattern",
+    "mobile-recharge-plans"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aadhe-aadhe gift boxes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: hampers ki ginti.\n\nAgli `t` lines me har line par ek integer `n`: us hamper ke pehle box me mithaiyon ki ginti.",
+      "output_format": "`t` lines print karo. Line `k` me un alag box sizes ki ginti ho jo hamper `k` ko 1 ke boxes tak baantte hue aate hain.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^18`",
+      "statement_rules": {
+        "ties": "Ek size ke boxes ek hi size gine jaate hain, tab bhi jab wo baantne ke alag levels par aayein.",
+        "output_when_empty": "n ka pehla box hamesha ginta hai, isliye har jawab kam se kam 1 hai; n = 1 ke liye kuch nahi bant-ta aur jawab 1 hai."
+      },
+      "hints": [
+        "n = 13 ke levels likho: 13, phir 6 7, phir 3 3 3 4, phir 1 2 1 2 1 2 2 2. Ek level ke sizes ke baare me kya dikhta hai?",
+        "Har level par zyada se zyada do sizes hain, lo aur lo + 1, aur sizes ek level se agle tak kabhi nahi badhte. To har level ki ek call kaafi hai, lo aur hi le kar. Kaise pata chale ki size naya hai?",
+        "count(lo, hi, last): agar hi < last to hi gino, phir agar lo < last to lo, last update karte hue. hi == 1 par ruko. Warna small = lo agar lo > 1 warna hi, aur small / 2 .. (hi + 1) / 2 par recurse karo. count(n, n, n + 1) se shuru karo, sab 64-bit me."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har box ke dono aadhon par recursion karo aur sizes ek list me jodo. Chhote n ke liye sahi, par lagbhag 2n calls, n = 10^18 ke liye bekaar."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har level par zyada se zyada do sizes lo aur lo + 1 hain, aur sizes kabhi nahi badhte, isliye har level par ek baar (lo, hi, last) ke saath recurse karo: size naya tabhi hai jab wo aakhri gine size se neeche ho. 10^18 ke liye lagbhag 60 calls, sab 64-bit me."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "5 bant kar 2 aur 3 banta hai, 3 bant kar 1 aur 2, aur har 2 do 1 me: sizes 5, 3, 2 aur 1 hain, to 4. 1 ka box kabhi nahi bant-ta, isliye n = 1 se 1. 10 se 10, phir 5 aur 5, phir 2 aur 3, phir 1 aur 2, phir 1: sizes 10, 5, 3, 2 aur 1 hain, to 5."
+            },
+            {
+              "explanation": "2 se sizes 2 aur 1. 3 se 3, phir 1 aur 2, phir dobara 1: size 1 do levels par aata hai par ek baar ginta hai, to 3. 10^18 ke liye lagbhag 60 levels hain, har ek me zyada se zyada do sizes, aur kul 101 alag sizes."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "binary-gift-boxes-dry-run",
+          "alt": "Pehla sample, har level ki ek call: 5 se levels 5, phir 2..3, phir 1..2 jahan 2 naya nahi, phir 1..1, to 4 sizes; 1 turant 1 size ke saath rukta hai; 10 se 10, 5, 2..3, 1..2 aur 1..1, to 5 sizes.",
+          "data": {
+            "steps": {
+              "level": {
+                "caption": "Sizes {lo} se {hi} wala level. Ispar naye sizes: {new}, aur aakhri gina size {last} hai. Abhi bhi bantne wala sabse chhota box {small} hai, isliye agla level {small // 2} se {(hi + 1) // 2} tak hai."
+              },
+              "base": {
+                "caption": "Is level ka har box size 1 ka hai, isliye ab kuch nahi bant-ta. Yahan naye sizes: {new}. Ab calls wapas lautti hain aur apni gintiyan jodti hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n (10^18 tak) ka box floor(n/2) aur ceil(n/2) me bant-ta hai jab tak saare boxes 1 na hon: kitne alag sizes aate hain? Kaunsa idea, aur kaunse teen jaal?",
+        "back": "Har level par zyada se zyada do sizes lo, lo + 1, aur sizes kabhi nahi badhte, isliye har level par ek baar (lo, hi, last) ke saath recurse karo; size naya tabhi jab wo last se neeche ho. Agla level: small / 2 .. (hi + 1) / 2, small = lo > 1 ? lo : hi; hi == 1 par ruko. O(log n). Jaal: har box par recursion (2^60 calls), har level ki ginti jodna (1 ya 2 do baar), int sizes."
+      }
+    }
+  }
+}

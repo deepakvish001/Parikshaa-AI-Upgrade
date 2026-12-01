@@ -1,0 +1,7 @@
+- **Library sort:** C++ `sort(first, last)` on `[first, last)`, ascending by `<`, introsort, O(n log n) worst case, not stable.
+- **Descending:** C++ `greater<int>()` or `rbegin` / `rend`. Java: `Collections.reverseOrder()` on objects, or sort an `int[]` and reverse.
+- **Lambdas:** C++ `[](int a, int b) { return a < b; }`, `[&]` captures by reference, `[t]` copies; returns `bool`, "a before b". Java `(a, b) -> Integer.compare(a, b)`; returns negative, 0 or positive; only effectively final locals.
+- **Several keys:** compare key 1; only on a tie key 2; and so on. C++ pairs and tuples already do it; Java `comparingInt(...).reversed().thenComparing(...)`, with `.reversed()` flipping the chain so far.
+- **Stable:** `stable_sort`; every Java object sort. Needed when input order matters or when sorting in passes.
+- **Traps:** `<=` breaks strict weak ordering (C++ undefined behaviour); `a - b` overflows (use `Integer.compare`); an inconsistent comparator makes Java throw "Comparison method violates its general contract!".
+- **Java primitives:** `Arrays.sort(int[])` is a dual-pivot quicksort; Java 8 and 11 can be pushed to O(n²). Shuffle first, sort `Integer[]` / `List`, or encode into `long[]`.

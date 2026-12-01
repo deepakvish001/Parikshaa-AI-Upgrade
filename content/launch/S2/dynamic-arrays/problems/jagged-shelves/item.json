@@ -1,0 +1,225 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "jagged-shelves",
+  "version": 1,
+  "title": "Shelves of different lengths",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["arrays", "vectors"],
+    "patterns": ["dynamic-array", "list-of-lists", "jagged-array", "index-check"],
+    "extra": ["out-of-bounds", "off-by-one", "empty-list"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own medical store shelves story, statement, tests, solutions and editorial; storing rows of different lengths and answering position queries is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 124 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of shelves.\n\nEach of the next `n` lines describes one shelf: first `k_i`, the number of items on shelf `i`, then the `k_i` item codes from left to right. An empty shelf is the line `0`.\n\nThe next line has one integer `q`: the number of questions. Each of the next `q` lines has two integers `s p`: give the `p`-th item from the left on shelf `s`.",
+  "output_format": "Print `q` lines. Line `j` is the answer to question `j`: the item code, or `OUT` if shelf `s` has fewer than `p` items.",
+  "constraints": "- `1 ≤ n ≤ 10^4`\n- `0 ≤ k_i`, and `k_1 + k_2 + ... + k_n ≤ 5·10^4`\n- `1 ≤` each item code `≤ 10^6`\n- `1 ≤ q ≤ 2·10^4`\n- `1 ≤ s ≤ n`, `1 ≤ p ≤ 10^5`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 10000 },
+    { "name": "k_i", "type": "int", "min": 0, "max": 50000 },
+    { "name": "k_1 + ... + k_n", "type": "int", "min": 0, "max": 50000 },
+    { "name": "item code", "type": "int", "min": 1, "max": 1000000 },
+    { "name": "q", "type": "int", "min": 1, "max": 20000 },
+    { "name": "s", "type": "int", "min": 1, "max": 10000 },
+    { "name": "p", "type": "int", "min": 1, "max": 100000 }
+  ],
+  "statement_rules": {
+    "no_answer": "If shelf s has fewer than p items (an empty shelf has none), print OUT for that question.",
+    "output_when_empty": "There is always at least 1 question, so the output has at least 1 line, even when every shelf is empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-fixed-width.cpp" }, "expect": "FAIL", "why": "Stores the shelves in a fixed grid of width 1000, so a shelf with more items writes past the end of its row (undefined behaviour) and its later items are overwritten by the next shelves." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-checks-n.java" }, "expect": "RE", "why": "Checks p <= n (the number of shelves) instead of p <= k_s, so asking a short shelf for an item it does not have calls get out of range and throws IndexOutOfBoundsException." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-zero-based.py" }, "expect": "WA", "why": "Reads shelf[p] instead of shelf[p - 1], so every answer is the item one place to the right and a shelf's last item is reported as OUT." }
+  ],
+  "generators": [{ "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "total", "q", "lo", "hi", "mode"] }],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n4 12 7 30 5\n0\n2 99 41\n5\n1 3\n2 1\n3 2\n1 5\n3 1\n", "expected": "30\nOUT\n41\nOUT\n99\n", "explanation": "Shelf 1 has 4 items, so its 3rd item is 30 and it has no 5th item. Shelf 2 is empty, so even item 1 is OUT. Shelf 3 has 2 items: 99 first, 41 second." },
+        { "input": "2\n1 1000000\n6 1 2 3 4 5 6\n4\n2 6\n2 3\n1 2\n1 1\n", "expected": "6\n3\nOUT\n1000000\n", "explanation": "Shelf 2 is longer than shelf 1, so it has a 6th item, 6, even though there are only 2 shelves. Shelf 1 has just one item, 1000000, so its 2nd item is OUT." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [{ "input": "1\n0\n1\n1 1\n", "note": "one empty shelf" }, { "input": "1\n1 5\n1\n1 1\n", "note": "one shelf, one item" }]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [{ "input": "1\n1 1000000\n2\n1 1\n1 100000\n", "note": "the biggest item and the biggest p" }],
+      "gen": "gen",
+      "args": [[101, 10000, 50000, 20000, 1, 1000000], [102, 2, 50000, 20000, 1, 1000000, "wide"], [103, 10000, 0, 20000, 1, 1000000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n3 4 5 6\n1 9\n3\n1 3\n1 4\n2 1\n", "note": "p = k and p = k + 1" },
+        { "input": "5\n1 7\n0\n0\n0\n0\n3\n1 1\n1 2\n1 5\n", "note": "p is at most n but bigger than the shelf" },
+        { "input": "1\n5 10 20 30 40 50\n2\n1 5\n1 2\n", "note": "p is bigger than n but the item exists" },
+        { "input": "3\n0\n0\n0\n2\n2 1\n3 100000\n", "note": "every shelf empty" },
+        { "input": "2\n3 8 8 8\n2 8 8\n3\n1 3\n2 2\n2 3\n", "note": "equal items everywhere" },
+        { "input": "1\n4 1 2 3 4\n4\n1 1\n1 2\n1 3\n1 4\n", "note": "every item of one shelf, in order" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 3, 8, 6, 1, 20],
+        [2, 4, 10, 8, 1, 100, "edge"],
+        [3, 5, 6, 7, 1, 9, "empty"],
+        [4, 2, 12, 10, 1, 1000000],
+        [5, 6, 15, 9, 1, 50, "edge"],
+        [6, 1, 7, 8, 1, 10],
+        [7, 7, 20, 10, 1, 5, "empty"],
+        [8, 3, 3, 6, 1, 1000000, "edge"],
+        [9, 5, 25, 12, 1, 30],
+        [10, 8, 16, 10, 1, 99, "edge"],
+        [11, 4, 0, 5, 1, 10]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 10000, 50000, 20000, 1, 1000000], [202, 100, 50000, 20000, 1, 1000000, "edge"], [203, 5000, 40000, 20000, 1, 1000000, "empty"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 3, 50000, 20000, 1, 1000000, "wide"], [302, 10000, 10000, 20000, 1, 1000000, "edge"], [303, 40, 30000, 20000, 1, 1000000, "wide"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [{ "input": "2\n2 1000000 999999\n1 1\n3\n1 1\n1 2\n2 1\n", "note": "the biggest items and the smallest" }],
+      "gen": "gen",
+      "args": [[401, 10, 50, 20000, 1, 1000000, "edge"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "The shelves have different lengths, and one shelf can hold most of the 5·10^4 items. Would one grid with the same width for every row work, or waste a lot, or overflow?",
+    "Keep a list of lists: vector<vector<long long>> shelves (Java: ArrayList<ArrayList<Long>>). Read each shelf into its own list with push_back / add, then push that list into shelves.",
+    "For a question s p, take shelf = shelves[s - 1]. If p > shelf.size(), the answer is OUT; otherwise it is shelf[p - 1]. Compare p with the size of THIS shelf, not with n."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · total)",
+      "space": "O(total)",
+      "summary": "Keep every item as a (shelf, position, item) triple in one flat list, and answer each question by walking the whole list. Correct, but each question can cost 5·10^4 steps."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total + q)",
+      "space": "O(total + n)",
+      "summary": "A jagged array: one list per shelf, each exactly as long as its shelf. A question is two checks: take shelves[s - 1], print OUT if p > its size, else its box p - 1."
+    }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "jagged-shelves-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: three shelves of lengths 4, 0 and 2 are built and pushed. Then five questions: shelf 1 item 3 is 30, the empty shelf 2 gives OUT, shelf 3 item 2 is 41, shelf 1 item 5 is OUT, and shelf 3 item 1 is 99.",
+      "data": { "schema": "parikshaa.visual/trace@1", "input": { "test": "samples-1" }, "watch": ["shelves", "shelf", "k", "s", "p"], "steps": { "shelf": { "caption": "Shelf {len(shelves)} is read with {len(shelf)} items and pushed into shelves. Each shelf keeps its own length.", "focus": { "layer": "vars", "at": "'k'" } }, "found": { "caption": "Question {s} {p}: shelf {s} has {len(shelf)} items and {p} is not more than {len(shelf)}, so the answer is box {p - 1}: {shelf[p - 1]}.", "focus": { "layer": "shelf", "at": "p - 1" } }, "out": { "caption": "Question {s} {p}: shelf {s} has only {len(shelf)} items, so there is no item {p}. The answer is OUT.", "focus": { "layer": "vars", "at": "'p'" } } }, "end": { "caption": "Printed {join($out)}: one answer per question." }, "view": [{ "id": "shelf", "layer": "array", "label": "shelf (the one being read or asked)", "value": "shelf" }, { "id": "vars", "layer": "vars", "names": ["k", "s", "p"] }, { "id": "out", "layer": "output" }], "frames": { "min": 5, "max": 12, "sample": "spread" }, "code_sync": ["cpp", "java", "python"] }
+    }
+  ],
+  "revision_card": {
+    "front": "Rows of different lengths (some empty) and questions 'p-th item of row s': which structure, which check, and which three traps?",
+    "back": "vector<vector<long long>> (Java ArrayList<ArrayList<Long>>), one list per row, push_back each row. Answer: p > rows[s - 1].size() ? OUT : rows[s - 1][p - 1]. O(total + q). Traps: one fixed width for all rows, checking p <= n instead of the row's size, and reading box p instead of p - 1."
+  },
+  "related": ["group-by-remainder", "sums-of-lines", "split-by-sign"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Alag lambai ki shelves",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: shelves ki ginti.\n\nAgli `n` lines me har line ek shelf batati hai: pehle `k_i`, shelf `i` par items ki ginti, phir `k_i` item codes left se right. Khaali shelf ki line `0` hai.\n\nAgli line me ek integer `q`: sawaalon ki ginti. Agli `q` lines me har line me do integers `s p`: shelf `s` par left se `p`-th item batao.",
+      "output_format": "`q` lines print karo. Line `j` sawaal `j` ka jawab hai: item code, ya `OUT` agar shelf `s` par `p` se kam items hain.",
+      "constraints": "- `1 ≤ n ≤ 10^4`\n- `0 ≤ k_i`, aur `k_1 + k_2 + ... + k_n ≤ 5·10^4`\n- `1 ≤` har item code `≤ 10^6`\n- `1 ≤ q ≤ 2·10^4`\n- `1 ≤ s ≤ n`, `1 ≤ p ≤ 10^5`",
+      "statement_rules": {
+        "no_answer": "Agar shelf s par p se kam items hon (khaali shelf par ek bhi nahi), to us sawaal ke liye OUT print karo.",
+        "output_when_empty": "Hamesha kam se kam 1 sawaal hota hai, isliye output me kam se kam 1 line hoti hai, tab bhi jab har shelf khaali ho."
+      },
+      "hints": [
+        "Shelves ki lambai alag-alag hai, aur ek shelf 5·10^4 me se zyaadatar items rakh sakti hai. Kya har row ke liye ek jaisi width wala ek grid chalega, ya bahut jagah barbaad karega, ya overflow hoga?",
+        "Lists ki list rakho: vector<vector<long long>> shelves (Java: ArrayList<ArrayList<Long>>). Har shelf ko push_back / add se apni list me padho, phir us list ko shelves me push karo.",
+        "Sawaal s p ke liye shelf = shelves[s - 1] lo. Agar p > shelf.size(), to jawab OUT hai; warna shelf[p - 1]. p ko ISI shelf ke size se milao, n se nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har item ko ek flat list me (shelf, position, item) triple ki tarah rakho, aur har sawaal ka jawab poori list par chal kar do. Sahi hai, par har sawaal 5·10^4 kadam le sakta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek jagged array: har shelf ki ek list, theek utni lambi jitni shelf. Sawaal do checks hai: shelves[s - 1] lo, agar p uske size se bada ho to OUT print karo, warna uska box p - 1."
+        }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Shelf 1 par 4 items hain, isliye uska 3rd item 30 hai aur uska koi 5th item nahi. Shelf 2 khaali hai, isliye item 1 bhi OUT hai. Shelf 3 par 2 items hain: pehle 99, doosra 41." },
+            { "explanation": "Shelf 2, shelf 1 se lambi hai, isliye uska 6th item 6 hai, chahe shelves sirf 2 hon. Shelf 1 par bas ek item 1000000 hai, isliye uska 2nd item OUT hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "jagged-shelves-dry-run",
+          "alt": "Pehla sample: 4, 0 aur 2 lambai ki teen shelves bankar push hoti hain. Phir paanch sawaal: shelf 1 ka item 3 30 hai, khaali shelf 2 OUT deti hai, shelf 3 ka item 2 41 hai, shelf 1 ka item 5 OUT hai, aur shelf 3 ka item 1 99 hai.",
+          "data": {
+            "steps": {
+              "shelf": { "caption": "Shelf {len(shelves)} {len(shelf)} items ke saath padhi gayi aur shelves me push hui. Har shelf apni lambai rakhti hai." },
+              "found": {
+                "caption": "Sawaal {s} {p}: shelf {s} par {len(shelf)} items hain aur {p}, {len(shelf)} se zyada nahi, isliye jawab box {p - 1} hai: {shelf[p - 1]}."
+              },
+              "out": { "caption": "Sawaal {s} {p}: shelf {s} par sirf {len(shelf)} items hain, isliye item {p} hai hi nahi. Jawab OUT hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: har sawaal ka ek jawab." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Alag lambai ki rows (kuch khaali) aur sawaal 'row s ka p-th item': kaunsa structure, kaunsa check, aur kaunse teen jaal?",
+        "back": "vector<vector<long long>> (Java ArrayList<ArrayList<Long>>), har row ki ek list, har row ko push_back karo. Jawab: p > rows[s - 1].size() ? OUT : rows[s - 1][p - 1]. O(total + q). Jaal: saari rows ke liye ek fixed width, row ke size ki jagah p <= n jaanchna, aur p - 1 ki jagah box p padhna."
+      }
+    }
+  }
+}

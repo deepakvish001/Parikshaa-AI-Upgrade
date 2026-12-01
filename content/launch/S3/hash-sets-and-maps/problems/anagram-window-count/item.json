@@ -1,0 +1,222 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "anagram-window-count",
+  "version": 1,
+  "title": "Jumbles in the puzzle strip",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": { "topics": ["hashing", "strings", "sliding-window"], "patterns": ["fixed-window", "count-array", "matched-counter"], "extra": ["anagram", "frequency-count", "off-by-one", "weak-hash"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own newspaper puzzle story, statement, tests, solutions and editorial; counting anagram windows with letter counts is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 217 }],
+  "statement": "A Bengali newspaper in Kolkata prints a weekend puzzle: a long strip of letters `s` and a word `p`. Readers win a prize for every place where `|p|` consecutive letters of the strip are a jumble of the word, that is, the same letters as `p`, each the same number of times, in any order. The puzzle editor wants to know how many such places there are before the strip goes to print, and where the first one is.\n\n**Count the windows of `s` of length `|p|` whose letters are a rearrangement of `p`, and print the position where the first such window starts.**",
+  "input_format": "The first line has the strip `s`.\n\nThe second line has the word `p`.\n\nBoth contain only lowercase English letters.",
+  "output_format": "Print 2 integers separated by a space: the number of windows that are jumbles of `p`, and the start position of the first one (positions are numbered from 1). If there is no such window, print `0 -1`.",
+  "constraints": "- `1 ≤ |s| ≤ 2 · 10^5`\n- `1 ≤ |p| ≤ 2 · 10^5`\n- `s` and `p` contain only the letters `a` to `z`",
+  "constraints_structured": [
+    { "name": "|s|", "type": "int", "min": 1, "max": 200000 },
+    { "name": "|p|", "type": "int", "min": 1, "max": 200000 }
+  ],
+  "statement_rules": {
+    "case": "Only lowercase letters appear, so there is no question of upper and lower case.",
+    "no_answer": "If no window is a jumble of p, for example when p is longer than s, print 0 -1.",
+    "multiple_answers": "The count is 1 number and the first start is fixed, so the output is unique.",
+    "output_when_empty": "The output is always 2 numbers: a count of at least 1 with a start from 1, or 0 -1."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-sort-window.cpp" }, "expect": "TLE", "why": "Copies and sorts every window: (n - m + 1) sorts of m letters, about 10^5 * 10^5 * 17 steps when m = n / 2." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-no-drop.java" }, "expect": "WA", "why": "Adds each new letter but never removes the letter that leaves on the left, so after the first window the counts are those of a whole prefix." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-long-window.cpp" }, "expect": "WA", "why": "Removes the left letter only when r > m instead of r >= m, so from the second window on the window holds m + 1 letters and never matches." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-letter-sum.py" }, "expect": "WA", "why": "Compares the sum of the letter codes instead of the letter counts: a weak hash, since ad and bc have the same sum." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "m", "mode", "k"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "rtaarttar\ntar\n", "expected": "3 1\n", "explanation": "The 7 windows of length 3 are rta, taa, aar, art, rtt, tta and tar. 3 of them, rta (position 1), art (position 4) and tar (position 7), have exactly 1 t, 1 a and 1 r. The first starts at position 1." },
+        { "input": "adbcda\nbc\n", "expected": "1 3\n", "explanation": "The windows of length 2 are ad, db, bc, cd and da. Only bc, at position 3, has the letters b and c. Note that ad and da have the same sum of letter codes as bc, but they are not jumbles of it." },
+        { "input": "ab\nabc\n", "expected": "0 -1\n", "explanation": "The word has 3 letters but the strip has only 2, so there is no window of length 3 at all." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "a\na\n", "note": "1 letter, a match" },
+        { "input": "a\nb\n", "note": "1 letter, no match" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "z\nzz\n", "note": "p longer than s by 1" }
+      ],
+      "gen": "gen",
+      "args": [[101, 200000, 1, "random", 26], [102, 200000, 200000, "whole"], [103, 200000, 200000, "same"], [104, 1, 200000, "long"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "aaaa\naa\n", "note": "overlapping windows of 1 repeated letter" },
+        { "input": "abab\nab\n", "note": "every window matches" },
+        { "input": "abcabc\nabcabc\n", "note": "p is the whole strip" },
+        { "input": "zzzyzz\nyz\n", "note": "the first match is not at the start" },
+        { "input": "acac\nbb\n", "note": "every window has the letter sum of bb, none matches" },
+        { "input": "baab\nab\n", "note": "matches at the 2 ends only" },
+        { "input": "xyzzyx\nzyx\n", "note": "letters near the end of the alphabet" },
+        { "input": "kolkata\nlak\n", "note": "a match in the middle of a real word" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 20, 3, "random"], [2, 30, 4, "planted", 3], [3, 10, 3, "same"], [4, 12, 4, "cycle"], [5, 14, 4, "sumtrap"], [6, 8, 0, "whole"], [7, 3, 5, "long"], [8, 25, 2, "random", 2], [9, 40, 5, "planted", 4], [10, 30, 6, "sumtrap"], [11, 40, 1, "random", 3], [12, 35, 7, "cycle", 3]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, 3, "random"], [202, 200000, 26, "planted"], [203, 200000, 5000, "planted", 4], [204, 200000, 40, "random", 2]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, 100000, "planted"], [302, 200000, 50000, "same"], [303, 200000, 1000, "cycle"], [304, 200000, 1000, "sumtrap"], [305, 200000, 20000, "planted", 2]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "abc\nd\n", "note": "the answer is 0 -1 with p shorter than s" },
+        { "input": "qqqqq\nq\n", "note": "every single letter matches: 5 1" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "2 words are jumbles of each other exactly when every letter appears the same number of times in both. So compare letter counts, not the letters in order.",
+    "Next to each other, 2 windows differ by only 2 letters: 1 comes in on the right, 1 goes out on the left. Keep the 26 counts of the current window and update just those 2.",
+    "Keep a counter of how many of the 26 letters have the right count. Each update changes 1 letter's count, so the counter changes by at most 1. The window is a jumble exactly when the counter is 26."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(|s| · |p|)", "space": "O(1)", "summary": "For every start, count the letters of the window from scratch and compare the 26 counts with those of p. Plainly correct, but 10^10 steps when |p| = |s| / 2 = 10^5." },
+    { "name": "optimal", "time": "O(|s| + |p|)", "space": "O(1)", "summary": "Slide a window of length |p|: add the new letter, remove the one that leaves, and keep a counter of letters whose count equals their count in p. A window matches when the counter is 26." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "jumble-dry-run",
+      "kind": "dry-run",
+      "alt": "The strip cbabca and the word abc. A window of 3 letters slides along the strip, adding 1 letter on the right and removing 1 on the left. The counter of letters with the right count reaches 26 for the windows cba, abc and bca, at positions 1, 3 and 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "cbabca\nabc\n" },
+        "watch": ["m", "r", "c", "d", "match", "count", "first", "have", "need", "out"],
+        "steps": {
+          "add": { "caption": "Letter {r + 1} comes in. Letters with the right count: {match} of 26.", "focus": { "layer": "have", "at": "c" } },
+          "drop": { "caption": "Letter {r - m + 1} leaves on the left. Letters with the right count: {match} of 26.", "focus": { "layer": "have", "at": "d" } },
+          "hit": { "caption": "All 26 counts are right: the window ending at letter {r + 1} is a jumble. Windows so far: {count}.", "focus": { "layer": "have", "at": "c" } }
+        },
+        "end": { "caption": "Printed {out[0]}: {count} windows, the first at position {first}." },
+        "view": [
+          { "id": "have", "layer": "array", "label": "have: counts in the window (a to z)", "value": "have" },
+          { "id": "need", "layer": "array", "label": "need: counts in the word (a to z)", "value": "need" },
+          { "id": "vars", "layer": "vars", "names": ["r", "match", "count", "first"] },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count windows of s of length |p| that are anagrams of p: the method, the counter trick, and 3 bugs to avoid?",
+    "back": "Fixed window with 26 counts (an array is a perfect map for letters). On each step add s[r], and when r >= m remove s[r - m]. Keep match = the number of letters whose count equals need; before a change, if it was equal, match -= 1; after, if equal, match += 1. A window matches when match == 26. O(|s| + |p|). Bugs: forgetting to remove the left letter, removing at r > m (window too long), comparing letter sums (a weak hash)."
+  },
+  "related": ["anagram-groups-count", "distinct-in-windows"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Puzzle strip me jumbles",
+      "statement": "Kolkata ka ek Bangla akhbaar weekend par ek puzzle chhaapta hai: letters ki ek lambi strip `s` aur ek word `p`. Readers har us jagah ke liye inaam jeette hain jahan strip ke `|p|` lagataar letters word ka jumble hon, yaani `p` jaise hi letters, har ek utni hi baar, kisi bhi order me. Strip print hone se pehle puzzle editor jaanna chahta hai ki aisi kitni jagah hain, aur pehli kahan hai.\n\n**`s` ki `|p|` length wali un windows ko gino jinke letters `p` ka rearrangement hain, aur wo position print karo jahan pehli aisi window shuru hoti hai.**",
+      "input_format": "Pehli line me strip `s` hai.\n\nDoosri line me word `p` hai.\n\nDono me sirf lowercase English letters hain.",
+      "output_format": "Space se alag 2 integers print karo: `p` ke jumble wali windows ki ginti, aur pehli wali ki start position (positions 1 se gini jaati hain). Agar aisi koi window nahi hai, to `0 -1` print karo.",
+      "constraints": "- `1 ≤ |s| ≤ 2 · 10^5`\n- `1 ≤ |p| ≤ 2 · 10^5`\n- `s` aur `p` me sirf letters `a` se `z` tak hain",
+      "statement_rules": {
+        "case": "Sirf lowercase letters aate hain, isliye upper aur lower case ka sawaal hi nahi.",
+        "no_answer": "Agar koi window p ka jumble nahi hai, jaise jab p s se lamba ho, to 0 -1 print karo.",
+        "multiple_answers": "Ginti 1 number hai aur pehla start tay hai, isliye output unique hai.",
+        "output_when_empty": "Output hamesha 2 numbers hai: kam se kam 1 ki ginti 1 se shuru hone wale start ke saath, ya 0 -1."
+      },
+      "hints": [
+        "2 words theek tab ek doosre ke jumble hain jab har letter dono me utni hi baar aaye. To letter counts compare karo, order me letters nahi.",
+        "Paas paas ki 2 windows sirf 2 letters me alag hoti hain: 1 right par aata hai, 1 left se jaata hai. Current window ke 26 counts rakho aur sirf un 2 ko update karo.",
+        "Ek counter rakho ki 26 me se kitne letters ka count sahi hai. Har update 1 letter ka count badalta hai, to counter zyada se zyada 1 badalta hai. Window theek tab jumble hai jab counter 26 ho."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har start ke liye window ke letters shuru se gino aur 26 counts ko p ke counts se compare karo. Saaf taur par sahi, par jab |p| = |s| / 2 = 10^5 ho to 10^10 steps." },
+        { "name": "optimal", "summary": "|p| length ki window slide karo: naya letter jodo, jaane wala hatao, aur un letters ka counter rakho jinka count p me unke count ke barabar hai. Counter 26 hone par window match karti hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Length 3 ki 7 windows rta, taa, aar, art, rtt, tta aur tar hain. Inme se 3, rta (position 1), art (position 4) aur tar (position 7), me theek 1 t, 1 a aur 1 r hai. Pehli position 1 par shuru hoti hai." },
+            { "explanation": "Length 2 ki windows ad, db, bc, cd aur da hain. Sirf bc, position 3 par, me letters b aur c hain. Dhyaan do ki ad aur da ke letter codes ka sum bc jitna hi hai, par wo uske jumble nahi hain." },
+            { "explanation": "Word me 3 letters hain par strip me sirf 2, isliye length 3 ki koi window hai hi nahi." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "jumble-dry-run",
+          "alt": "Strip cbabca aur word abc. 3 letters ki ek window strip par slide karti hai, right par 1 letter jodti hai aur left se 1 hatati hai. Sahi count wale letters ka counter windows cba, abc aur bca ke liye 26 tak pahunchta hai, positions 1, 3 aur 4 par.",
+          "data": {
+            "steps": {
+              "add": { "caption": "Letter {r + 1} andar aata hai. Sahi count wale letters: 26 me se {match}." },
+              "drop": { "caption": "Letter {r - m + 1} left se bahar jaata hai. Sahi count wale letters: 26 me se {match}." },
+              "hit": { "caption": "Saare 26 counts sahi hain: letter {r + 1} par khatam hone wali window ek jumble hai. Ab tak windows: {count}." }
+            },
+            "end": { "caption": "{out[0]} print hua: {count} windows, pehli position {first} par." },
+            "view": [{ "id": "have", "label": "have: window me counts (a se z)" }, { "id": "need", "label": "need: word me counts (a se z)" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "s ki |p| length wali windows gino jo p ke anagrams hain: tareeka, counter wali trick, aur bachne layak 3 bugs?",
+        "back": "26 counts ke saath fixed window (letters ke liye array ek perfect map hai). Har step par s[r] jodo, aur jab r >= m ho to s[r - m] hatao. match = un letters ki ginti jinka count need ke barabar hai; badlaav se pehle, agar barabar tha, match -= 1; baad me, agar barabar, match += 1. match == 26 par window match karti hai. O(|s| + |p|). Bugs: left letter hatana bhoolna, r > m par hatana (window bahut lambi), letter sums compare karna (kamzor hash)."
+      }
+    }
+  }
+}

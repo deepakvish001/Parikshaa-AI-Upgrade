@@ -1,0 +1,1 @@
+In an interview, the question "what is the time and space complexity?" follows almost every solution you write. Say both, and say why: name the loops and how many times each runs. In contests, nobody asks, but the constraints quietly tell you which complexity the problem wants, which is the topic of the next chapter.

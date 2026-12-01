@@ -1,0 +1,260 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "above-class-average",
+  "version": 1,
+  "title": "Above the class average",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": ["arrays", "records"],
+    "patterns": ["two-pass", "sum-then-filter", "cross-multiply"],
+    "extra": ["64-bit-sum", "negative-numbers", "strict-comparison"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own coaching-centre quiz story, statement, tests, solutions and editorial; comparing each value with the average is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 153 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of students.\n\nEach of the next `n` lines has a name and an integer, separated by one space: a student's name and score.",
+  "output_format": "Print one line: the names of the students whose score is strictly above the class average, in input order, separated by single spaces. If there is no such student, print `NONE`.",
+  "constraints": "- `1 ≤ n ≤ 2·10^4`\n- `-10^6 ≤` score `≤ 10^6`\n- a name has 1 to 10 English letters; two students may have the same name",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 20000 },
+    { "name": "score", "type": "int", "min": -1000000, "max": 1000000 },
+    { "name": "name length", "type": "int", "min": 1, "max": 10 }
+  ],
+  "statement_rules": {
+    "ties": "A score exactly equal to the class average is not above it.",
+    "no_answer": "If no score is above the average (every score is the same), print NONE.",
+    "output_when_empty": "There is always at least 1 student. The output is never empty: it is a line of names or NONE."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": { "$file": "solutions/wrong-int-average.cpp" },
+      "expect": "WA",
+      "why": "Computes the average as total / n in whole numbers; C++ rounds -4 / 3 toward zero to -1, so a score of -1, which is above -1.33, is left out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": { "$file": "solutions/wrong-greater-equal.py" },
+      "expect": "WA",
+      "why": "Uses >= instead of >, so a student exactly on the average is printed too."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": { "$file": "solutions/wrong-int-total.java" },
+      "expect": "WA",
+      "why": "Keeps the total and marks * n in int, which overflow once they pass about 2.1 * 10^9, so big classes get wrong answers."
+    }
+  ],
+  "generators": [{ "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode"] }],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nRiya 72\nKabir 58\nMeera 90\nDev 64\nAnu 71\n",
+          "expected": "Riya Meera\n",
+          "explanation": "The total is 355, so the average is 355 / 5 = 71. Riya (72) and Meera (90) are above it. Anu (71) is exactly on the average, so she is not printed."
+        },
+        {
+          "input": "3\nSam -2\nTara -1\nUma -1\n",
+          "expected": "Tara Uma\n",
+          "explanation": "The total is -4, so the average is -4 / 3, about -1.33. Tara and Uma, with -1, are above it; Sam, with -2, is below it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nOm 5\n", "note": "one student is never above the average" },
+        { "input": "2\nA 1\nB 2\n", "note": "two students, the second is above" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [{ "input": "3\nX -1000000\nY 1000000\nZ 1000000\n", "note": "smallest and largest scores" }],
+      "gen": "gen",
+      "args": [[101, 20000, -1000000, 1000000], [102, 20000, 1000000, 1000000, "equal"], [103, 20000, 999000, 1000000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\nA -3\nB -2\nC -2\nD -2\n", "note": "negative total with a fraction average, -2.25" },
+        { "input": "4\nAa 10\nBb 20\nCc 20\nDd 10\n", "note": "a whole-number average, nobody on it" },
+        { "input": "3\nP 0\nQ 0\nR 1\n", "note": "zeros below a small average" },
+        { "input": "2\nOm 50\nGita 50\n", "note": "every score equal: NONE" },
+        { "input": "5\nA 1\nB 1\nC 1\nD 1\nE 6\n", "note": "one high score pulls the average up" },
+        { "input": "3\nAbcdefghij 7\nZ 8\nAbcdefghij 9\n", "note": "two students with the same 10-letter name, one above" },
+        { "input": "4\nK -5\nL 0\nM 0\nN 5\n", "note": "average 0, two students exactly on it" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 6, -10, 10], [2, 8, -5, -1], [3, 7, 0, 100, "onavg"], [4, 5, -3, 3], [5, 9, -1000, 1000, "extreme"], [6, 10, 1, 5, "onavg"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 20000, -1000000, 1000000], [202, 20000, -100, 100, "onavg"], [203, 15000, 0, 1000000]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 20000, -5, -1], [302, 20000, -1000, 1000, "onavg"], [303, 20000, 500000, 1000000]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [{ "input": "3\nAnu -7\nBen -7\nCia -7\n", "note": "every score equal and negative: NONE" }],
+      "gen": "gen",
+      "args": [[401, 20000, -1000000, 1000000, "extreme"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "You cannot judge any student before you know the total. So how many walks over the students do you need?",
+    "The average total / n can be a fraction. Is marks > total / n the same as marks * n > total when n is positive?",
+    "Pass 1: total in a 64-bit variable. Pass 2: keep the name when marks[i] * n > total, strictly. Print the names, or NONE if there are none."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Work out the average as a decimal number and compare every score with it. It passes with these limits, but decimal numbers round, and the habit breaks with bigger values."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "First pass: total in 64 bits. Second pass: a student is above the average exactly when marks[i] * n > total. Whole numbers only, strict >, names in input order, NONE when the list is empty."
+    }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "above-average-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: the first pass adds the 5 scores into total, which becomes 355; the second pass compares each score times 5 with 355, and Riya and Meera are kept while Anu, at exactly 355, is not.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["names", "marks", "n", "i", "total", "above"],
+        "steps": {
+          "add": { "caption": "Pass 1: add {marks[i]}, so total is now {total}.", "focus": { "layer": "vars", "at": "'total'" } },
+          "check": {
+            "caption": "Pass 2: {names[i]} has {marks[i]}, and {marks[i]} · {n} = {marks[i] * n}. Is that bigger than total = {total}?",
+            "focus": { "layer": "marks", "at": "i" }
+          }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "marks", "layer": "array", "label": "marks", "value": "marks", "pointers": [{ "name": "i", "at": "i", "tone": "pen" }] },
+          { "id": "vars", "layer": "vars", "names": ["i", "n", "total"] },
+          { "id": "above", "layer": "array", "label": "names kept so far", "value": "above" },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Print everyone strictly above the average of n values that can be negative: how many passes, which comparison, and which three traps?",
+    "back": "Pass 1: total (64-bit). Pass 2: keep i when marks[i] * n > total. O(n). Traps: >= (keeps those on the average), an integer average (C++/Java round toward 0 on negatives), an int total or product."
+  },
+  "related": ["top-scorer-per-house", "people-per-hour", "warehouse-restock"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Class average se upar",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: students ki ginti.\n\nAgli `n` lines me se har ek me ek naam aur ek integer hai, ek space se alag: student ka naam aur score.",
+      "output_format": "Ek line print karo: un students ke naam jinka score class average se strictly zyada hai, input ke kram me, single spaces ke saath. Agar aisa koi student nahi hai, to `NONE` print karo.",
+      "constraints": "- `1 ≤ n ≤ 2·10^4`\n- `-10^6 ≤` score `≤ 10^6`\n- naam me 1 se 10 English letters hain; do students ka naam ek jaisa ho sakta hai",
+      "statement_rules": {
+        "ties": "Jo score class average ke theek barabar hai, wo usse upar nahi hai.",
+        "no_answer": "Agar koi score average se upar nahi hai (har score ek jaisa hai), to NONE print karo.",
+        "output_when_empty": "Hamesha kam se kam 1 student hota hai. Output kabhi khaali nahi hota: ya naamon ki line, ya NONE."
+      },
+      "hints": [
+        "Total jaane bina tum kisi student ko nahi jaanch sakte. To students par kitne walk chahiye?",
+        "Average total / n fraction ho sakta hai. Jab n positive ho, kya marks > total / n wahi hai jo marks * n > total?",
+        "Pass 1: total ek 64-bit variable me. Pass 2: naam tab rakho jab marks[i] * n > total ho, strictly. Naam print karo, ya koi na ho to NONE."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Average ko decimal number ki tarah nikalo aur har score ko usse compare karo. In limits ke saath ye paas hota hai, par decimal numbers round hote hain, aur ye aadat bade values par toot-ti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehla pass: 64 bits me total. Doosra pass: student average se upar theek tab hai jab marks[i] * n > total ho. Sirf poore numbers, strict >, input ke kram me naam, aur list khaali ho to NONE."
+        }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Total 355 hai, to average 355 / 5 = 71 hai. Riya (72) aur Meera (90) usse upar hain. Anu (71) theek average par hai, isliye wo print nahi hoti."
+            },
+            { "explanation": "Total -4 hai, to average -4 / 3 hai, lagbhag -1.33. -1 wale Tara aur Uma usse upar hain; -2 wala Sam usse neeche hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "above-average-dry-run",
+          "alt": "Pehla sample: pehla pass 5 scores ko total me jodta hai, jo 355 banta hai; doosra pass har score guna 5 ko 355 se compare karta hai, aur Riya aur Meera rakhi jaati hain jabki theek 355 wali Anu nahi.",
+          "data": {
+            "steps": {
+              "add": { "caption": "Pass 1: {marks[i]} jodo, to total ab {total} hai." },
+              "check": { "caption": "Pass 2: {names[i]} ke paas {marks[i]} hai, aur {marks[i]} · {n} = {marks[i] * n}. Kya ye total = {total} se bada hai?" }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n values ke average se strictly upar sabko print karo, jo values negative ho sakti hain: kitne pass, kaunsa comparison, aur kaunse teen jaal?",
+        "back": "Pass 1: total (64-bit). Pass 2: i rakho jab marks[i] * n > total. O(n). Jaal: >= (average par baithe logon ko rakhta hai), integer average (C++/Java negative par 0 ki taraf round karte hain), int total ya product."
+      }
+    }
+  }
+}

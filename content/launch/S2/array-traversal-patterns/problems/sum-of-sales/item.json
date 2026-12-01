@@ -1,0 +1,204 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sum-of-sales",
+  "version": 1,
+  "title": "Sum of sales",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays"], "patterns": ["array-sum", "single-pass"], "extra": ["overflow", "off-by-one"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Surat cloth shop story, statement, tests, solutions and editorial; adding up an array is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 42 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of days.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the sales of each day in rupees, separated by single spaces.",
+  "output_format": "Print one integer: `a_1 + a_2 + ... + a_n`, the total sales of all the days.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ a_i ≤ 10^9`\n- The total can be as large as `10^14`, so it needs a 64-bit integer.",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": 0, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least 1 day. If every day sold 0 rupees, the total is 0 and you print 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-total.java" }, "expect": "WA", "why": "Keeps the total in an int, so once the sum passes 2147483647 it wraps around and prints a wrong, often negative, number." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-starts-at-one.py" }, "expect": "WA", "why": "Starts the loop at index 1, so day 1 (box 0) is never added and the total is short by a[0]." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n4500 0 12000 7800 300 25000\n", "expected": "49600\n", "explanation": "4500 + 0 + 12000 + 7800 + 300 + 25000 = 49600. Day 2 sold nothing, and 0 adds nothing to the total." },
+        { "input": "5\n1000000000 1000000000 1000000000 999999999 7\n", "expected": "4000000006\n", "explanation": "Three days of 1000000000, one of 999999999 and one of 7 make 4000000006. That is bigger than 2147483647, the largest 32-bit int, so the total needs 64 bits." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "one day, nothing sold" },
+        { "input": "1\n1000000000\n", "note": "one day with the biggest sale: a loop from index 1 prints 0" },
+        { "input": "2\n5 9\n", "note": "two small days" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1000000000 1000000000 1000000000\n", "note": "three biggest days already pass the int limit" }
+      ],
+      "gen": "gen",
+      "args": [[101, 80000, 1000000000, 1000000000], [102, 100000, 0, 999999]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n0 0 0 0\n", "note": "every day sold nothing" },
+        { "input": "3\n1000000000 1000000000 147483647\n", "note": "total is exactly 2147483647, the last value an int can hold" },
+        { "input": "5\n7 0 0 0 0\n", "note": "only day 1 sold anything" },
+        { "input": "2\n1000000000 0\n", "note": "the big sale is on day 1" },
+        { "input": "5\n1 2 3 4 5\n", "note": "small growing sales" },
+        { "input": "3\n0 0 1000000000\n", "note": "the big sale is on the last day" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 0, 100], [2, 8, 0, 1000000000], [3, 10, 0, 50], [4, 6, 0, 1000000000, "bigfirst"], [5, 7, 0, 9, "zeros"], [6, 4, 0, 1000000000, "same"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 80000, 0, 1000000000], [202, 100000, 0, 9999], [203, 100000, 0, 99999, "zeros"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 80000, 900000000, 1000000000], [302, 50000, 0, 1000, "bigfirst"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1000000000 1000000000 147483648\n", "note": "total is exactly 2147483648, one more than an int can hold" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Keep one variable for the total. What should it be before you have looked at any day?",
+    "Start total at 0 and walk i from 0 to n - 1, adding a[i] each time. Index 0 is day 1, so the loop must start there.",
+    "In C++ write long long total = 0; in Java long total = 0. With int, three days of 1000000000 already go past 2147483647."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(1)", "summary": "Read the days one by one and keep a running total on the side, as the shopkeeper would on paper. It is already as fast as it can be; the only thing to get right is the size of the total." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1)", "summary": "One loop over the array with a 64-bit total that starts at 0: total += a[i] for every i from 0 to n - 1. Every day is looked at once." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "sum-of-sales-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one step per day: i walks the array from box 0 to box 5 and the total grows 4500, 4500, 16500, 24300, 24600, 49600.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "i", "total"],
+        "steps": {
+          "add": { "caption": "Day {i + 1} adds {a[i]}, so the total is now {total}.", "focus": { "layer": "a", "at": "i" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (sales per day)", "value": "a", "pointers": [{ "name": "i", "at": "i", "tone": "pen" }] },
+          { "id": "vars", "layer": "vars", "names": ["i", "total"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sum of an array whose values go up to 10^9 and n up to 10^5: how do you start, where does the loop start, and what type holds the total?",
+    "back": "total = 0, then total += a[i] for i from 0 to n - 1. O(n) time, O(1) extra. Use long long (C++) or long (Java): the sum can reach 10^14. Traps: an int total, and a loop that starts at 1."
+  },
+  "related": ["count-passing-marks", "sum-at-even-positions", "coldest-and-hottest"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sales ka total",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: dinon ki ginti.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: har din ki sales rupees me, single spaces ke saath.",
+      "output_format": "Ek integer print karo: `a_1 + a_2 + ... + a_n`, saare dinon ki total sales.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ a_i ≤ 10^9`\n- Total `10^14` tak ja sakta hai, isliye 64-bit integer chahiye.",
+      "statement_rules": {
+        "output_when_empty": "Hamesha kam se kam 1 din hota hai. Agar har din 0 rupees ki sales hui, to total 0 hai aur 0 print karo."
+      },
+      "hints": [
+        "Total ke liye ek variable rakho. Kisi bhi din ko dekhne se pehle uski value kya honi chahiye?",
+        "total ko 0 se shuru karo aur i ko 0 se n - 1 tak chalao, har baar a[i] jodo. Index 0 hi day 1 hai, isliye loop wahin se shuru hona chahiye.",
+        "C++ me long long total = 0 likho; Java me long total = 0. int ke saath teen din ke 1000000000 hi 2147483647 ke paar chale jaate hain."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Din ek-ek karke padho aur saath me running total rakho, jaise dukaandaar kaagaz par karta. Ye pehle se hi utna tez hai jitna ho sakta hai; sahi sirf total ka size karna hai." },
+        { "name": "optimal", "summary": "Array par ek loop aur 64-bit total jo 0 se shuru ho: har i ke liye 0 se n - 1 tak total += a[i]. Har din ek baar dekha jaata hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "4500 + 0 + 12000 + 7800 + 300 + 25000 = 49600. Day 2 par kuch nahi bika, aur 0 total me kuch nahi jodta." },
+            { "explanation": "Teen din 1000000000 ke, ek din 999999999 ka aur ek din 7 ka milkar 4000000006 bante hain. Ye 2147483647 se bada hai, jo sabse bada 32-bit int hai, isliye total ko 64 bits chahiye." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "sum-of-sales-dry-run",
+          "alt": "Pehla sample, har din ka ek kadam: i array par box 0 se box 5 tak chalta hai aur total 4500, 4500, 16500, 24300, 24600, 49600 banta jaata hai.",
+          "data": {
+            "steps": {
+              "add": { "caption": "Day {i + 1} me {a[i]} judta hai, to ab total {total} hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Aise array ka sum jisme values 10^9 tak aur n 10^5 tak ho: shuru kaise karoge, loop kahan se shuru hoga, aur total kis type me rahega?",
+        "back": "total = 0, phir i ke liye 0 se n - 1 tak total += a[i]. O(n) time, O(1) extra. long long (C++) ya long (Java) lo: sum 10^14 tak ja sakta hai. Jaal: int total, aur 1 se shuru hone wala loop."
+      }
+    }
+  }
+}

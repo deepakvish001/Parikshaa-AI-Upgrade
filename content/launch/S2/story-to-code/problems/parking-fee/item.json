@@ -1,0 +1,575 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "parking-fee",
+  "version": 1,
+  "title": "Parking fee",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "arrays",
+      "implementation",
+      "strings"
+    ],
+    "patterns": [
+      "time-to-minutes",
+      "ceiling-division",
+      "helper-function"
+    ],
+    "extra": [
+      "off-by-one",
+      "rounding-up",
+      "story-to-code"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own station parking story with our own rates, statement, tests, solutions and editorial; turning clock times into minutes and rounding up are basic ideas, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Arrays: one name, many boxes",
+      "position": 133
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the number of cars.\n\nThe second line has `n` times `HH:MM`: the entry time of each car, in order.\n\nThe third line has `n` times `HH:MM`: the exit time of each car, in the same order.",
+  "output_format": "Print one line with `n` integers: the fee of each car, in the same order, separated by single spaces.",
+  "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- every time is written with two digits for the hour (`00` to `23`) and two for the minute (`00` to `59`)\n- all times are on the same day, and each car's exit time is not earlier than its entry time",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least 1 car. A car that leaves in the same minute it came in still pays 20, so no fee is ever 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-floor-halves.py"
+      },
+      "expect": "WA",
+      "why": "Counts only full half hours with (stay - 60) // 30, so a stay of 61 minutes pays 20 instead of 30; every started half hour must count."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-hundreds-clock.cpp"
+      },
+      "expect": "WA",
+      "why": "Turns HH:MM into h * 100 + m, as if an hour had 100 minutes, so a stay from 11:50 to 12:20 looks like 70 minutes instead of 30."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-zero-free.java"
+      },
+      "expect": "WA",
+      "why": "Lets a car with a stay of 0 minutes go free, but the first 20 is paid even for 0 minutes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "maxstay",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n09:00 10:15 11:50 14:00 18:05 07:30\n09:40 11:15 12:20 15:31 21:35 07:30\n",
+          "expected": "20 20 20 40 70 20\n",
+          "explanation": "The stays are 40, 60, 30, 91, 210 and 0 minutes. Up to 60 minutes the fee is 20, even for 0 minutes. 91 minutes are 31 minutes past the first hour: 2 started half hours, so 20 + 20 = 40. 210 minutes are 150 past the first hour: 5 half hours, so 20 + 50 = 70."
+        },
+        {
+          "input": "3\n00:00 08:59 13:45\n23:59 10:00 14:15\n",
+          "expected": "480 30 20\n",
+          "explanation": "The first car stays 1439 minutes: 1379 past the first hour, which starts 46 half hours, so 20 + 460 = 480. The second stays 61 minutes: 1 minute starts a half hour, so 30. The third stays 30 minutes, inside the first hour."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n00:00\n00:00\n",
+          "note": "one car, 0 minutes: still 20"
+        },
+        {
+          "input": "1\n12:00\n13:01\n",
+          "note": "one car, one minute past the first hour"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n00:00\n23:59\n",
+          "note": "the longest stay of the day: 480"
+        },
+        {
+          "input": "2\n23:59 00:00\n23:59 00:01\n",
+          "note": "the last minute and the first minute of the day"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          50000,
+          1439
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n10:00 10:00 10:00 10:00 10:00 10:00\n11:00 11:01 11:30 11:31 12:00 12:01\n",
+          "note": "stays 60, 61, 90, 91, 120, 121: both sides of each half hour mark"
+        },
+        {
+          "input": "3\n09:50 09:50 09:50\n10:10 11:10 11:50\n",
+          "note": "stays that cross the hour mark on the clock"
+        },
+        {
+          "input": "1\n06:15\n06:15\n",
+          "note": "0 minutes"
+        },
+        {
+          "input": "2\n00:00 22:59\n01:00 23:59\n",
+          "note": "exactly one hour, at both ends of the day"
+        },
+        {
+          "input": "4\n08:00 08:00 08:00 08:00\n08:59 09:29 09:59 10:29\n",
+          "note": "one minute before each new half hour"
+        },
+        {
+          "input": "2\n17:45 17:45\n17:45 17:46\n",
+          "note": "0 and 1 minute"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          200
+        ],
+        [
+          2,
+          8,
+          600
+        ],
+        [
+          3,
+          6,
+          1439
+        ],
+        [
+          4,
+          10,
+          130,
+          "edges"
+        ],
+        [
+          5,
+          7,
+          90,
+          "cross"
+        ],
+        [
+          6,
+          10,
+          61
+        ],
+        [
+          7,
+          5,
+          1439,
+          "edges"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          50000,
+          1439
+        ],
+        [
+          202,
+          50000,
+          180,
+          "edges"
+        ],
+        [
+          203,
+          50000,
+          120,
+          "cross"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n10:00 10:00 10:00 10:00 10:00\n11:01 11:29 11:31 11:59 12:01\n",
+          "note": "started but not full half hours: rounding down pays too little"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          50000,
+          200,
+          "cross"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n00:00 00:00 00:00\n23:59 23:59 23:59\n",
+          "note": "every fee is the biggest possible, 480"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First turn each time into minutes after midnight. How many minutes is 09:50? Is it 950?",
+    "09:50 is 9 * 60 + 50 = 590 minutes. The stay is the exit minutes minus the entry minutes. Up to 60 minutes the fee is 20.",
+    "Past 60, the extra minutes start (extra + 29) / 30 half hours, with whole-number division. The fee is 20 + 10 times that. Check: 61 minutes give 30, 90 give 30, 91 give 40."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · 1440)",
+      "space": "O(1)",
+      "summary": "Walk each stay one minute at a time and add 10 at minutes 61, 91, 121 and so on, where a new half hour starts. Correct, but up to 1440 steps per car for what one formula gives."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Turn both times into minutes with h * 60 + m, take the stay, and charge 20 if it is at most 60, else 20 + 10 * ceil((stay - 60) / 30), written as (stay - 60 + 29) / 30."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 1000
+  },
+  "visuals": [
+    {
+      "id": "parking-fee-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one car per step: each stay in minutes is worked out from the two clock times, and the fees 20, 20, 20, 40, 70 and 20 fill the array fees.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "enter",
+          "leave",
+          "fees",
+          "i",
+          "stay"
+        ],
+        "steps": {
+          "fee": {
+            "caption": "Car {i + 1}: from {enter[i]} to {leave[i]} is {stay} minutes, so its fee is {fees[i]}.",
+            "focus": {
+              "layer": "fees",
+              "at": "i"
+            },
+            "compare": [
+              {
+                "layer": "enter",
+                "at": "i"
+              },
+              {
+                "layer": "leave",
+                "at": "i"
+              }
+            ]
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "enter",
+            "layer": "array",
+            "label": "enter",
+            "value": "enter",
+            "pointers": [
+              {
+                "name": "i",
+                "at": "i",
+                "tone": "pen"
+              }
+            ]
+          },
+          {
+            "id": "leave",
+            "layer": "array",
+            "label": "leave",
+            "value": "leave",
+            "pointers": [
+              {
+                "name": "i",
+                "at": "i",
+                "tone": "pen"
+              }
+            ]
+          },
+          {
+            "id": "fees",
+            "layer": "array",
+            "label": "fees",
+            "value": "fees",
+            "pointers": [
+              {
+                "name": "i",
+                "at": "i",
+                "tone": "tick"
+              }
+            ]
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "stay"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Fee 20 for the first hour, then 10 per started half hour, times as HH:MM: what are the two steps, and which three traps wait?",
+    "back": "minutes = h * 60 + m; stay = out - in; fee = 20 if stay <= 60 else 20 + 10 * ((stay - 60 + 29) / 30). O(1) per car. Traps: h * 100 + m, rounding the half hours down, and a free 0-minute stay."
+  },
+  "related": [
+    "electricity-slab-bill",
+    "library-late-fine",
+    "auto-fare-and-waiting"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Parking ki fees",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: cars ki ginti.\n\nDoosri line me `n` times `HH:MM`: har car ke aane ka time, kram se.\n\nTeesri line me `n` times `HH:MM`: har car ke jaane ka time, usi kram me.",
+      "output_format": "Ek line me `n` integers print karo: har car ki fees, usi kram me, single spaces ke saath.",
+      "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- har time me ghante ke do digits (`00` se `23`) aur minute ke do digits (`00` se `59`) hain\n- saare time ek hi din ke hain, aur har car ka jaane ka time uske aane ke time se pehle nahi hai",
+      "statement_rules": {
+        "output_when_empty": "Hamesha kam se kam 1 car hoti hai. Jo car usi minute chali jaaye jisme aayi thi, wo bhi 20 deti hai, isliye koi fees kabhi 0 nahi hoti."
+      },
+      "hints": [
+        "Pehle har time ko aadhi raat ke baad ke minutes me badlo. 09:50 kitne minute hai? Kya ye 950 hai?",
+        "09:50 9 * 60 + 50 = 590 minute hai. Stay jaane ke minutes minus aane ke minutes hai. 60 minute tak fees 20 hai.",
+        "60 ke baad, extra minutes (extra + 29) / 30 aadhe ghante shuru karte hain, poore number wale division ke saath. Fees 20 + 10 guna wo hai. Jaancho: 61 minute se 30, 90 se 30, 91 se 40."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har stay par ek-ek minute chalo aur minute 61, 91, 121 aadi par 10 jodo, jahan naya aadha ghanta shuru hota hai. Sahi, par har car ke liye 1440 tak kadam, us kaam ke liye jo ek formula deta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono times ko h * 60 + m se minutes me badlo, stay nikaalo, aur agar wo 60 tak hai to 20 lo, warna 20 + 10 * ceil((stay - 60) / 30), jise (stay - 60 + 29) / 30 likhte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Stays hain 40, 60, 30, 91, 210 aur 0 minute. 60 minute tak fees 20 hai, 0 minute par bhi. 91 minute pehle ghante se 31 minute upar hain: 2 shuru hue aadhe ghante, to 20 + 20 = 40. 210 minute pehle ghante se 150 upar hain: 5 aadhe ghante, to 20 + 50 = 70."
+            },
+            {
+              "explanation": "Pehli car 1439 minute rukti hai: pehle ghante se 1379 upar, jo 46 aadhe ghante shuru karte hain, to 20 + 460 = 480. Doosri 61 minute rukti hai: 1 minute ek aadha ghanta shuru karta hai, to 30. Teesri 30 minute rukti hai, pehle ghante ke andar."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "parking-fee-dry-run",
+          "alt": "Pehla sample, har kadam ek car: dono ghadi ke times se minutes me stay nikaali jaati hai, aur fees 20, 20, 20, 40, 70 aur 20 array fees me bharti hain.",
+          "data": {
+            "steps": {
+              "fee": {
+                "caption": "Car {i + 1}: {enter[i]} se {leave[i]} tak {stay} minute hai, isliye iski fees {fees[i]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Pehle ghante ke 20, phir har shuru hue aadhe ghante ke 10, times HH:MM me: do kadam kya hain, aur kaunse teen jaal hain?",
+        "back": "minutes = h * 60 + m; stay = out - in; fees = 20 agar stay <= 60, warna 20 + 10 * ((stay - 60 + 29) / 30). Har car O(1). Jaal: h * 100 + m, aadhe ghanton ko neeche round karna, aur 0 minute ki free stay."
+      }
+    }
+  }
+}

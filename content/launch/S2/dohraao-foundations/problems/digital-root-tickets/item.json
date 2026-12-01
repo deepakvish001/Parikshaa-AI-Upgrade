@@ -1,0 +1,209 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "digital-root-tickets",
+  "version": 1,
+  "title": "Digital root tickets",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["recursion", "strings"], "patterns": ["digit-sum", "big-number-as-string"], "extra": ["zero-case", "overflow", "multiple-test-cases"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own fair ticket story, statement, tests, solutions and editorial; repeated digit sums are a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "A first taste of recursion, and the foundations revised", "position": 39 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of tickets.\n\nEach of the next `t` lines has one ticket number: a string of digits with no leading zeros, or the single digit `0`.",
+  "output_format": "Print `t` lines. Line `k` is the lucky digit of ticket `k`: the one digit left after adding the digits again and again.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- every ticket has 1 to 10^5 digits\n- the total number of digits over all tickets is at most `5·10^5`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "ticket", "type": "string", "note": "1 to 10^5 digits, no leading zeros except the ticket 0; total length at most 5·10^5" }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every ticket has at least one digit, so every line has an answer from 0 to 9. The ticket 0 has the lucky digit 0; every other ticket has a lucky digit from 1 to 9."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-long-long.cpp" }, "expect": "WA", "why": "Reads the ticket into a long long, so a ticket longer than about 19 digits makes the read fail and that ticket and every later one print the wrong digit." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-nine-for-zero.py" }, "expect": "WA", "why": "Uses the shortcut 1 + (sum - 1) % 9, which in Python gives 9 for the ticket 0 instead of 0." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-one-pass.java" }, "expect": "WA", "why": "Adds the digits only once, so when the digit sum has two or more digits it prints the sum, not one digit." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "len", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n48795\n0\n999999999999999999999\n", "expected": "6\n0\n9\n", "explanation": "48795 gives 4 + 8 + 7 + 9 + 5 = 33 and then 3 + 3 = 6. The ticket 0 is already one digit. The last ticket has 21 nines: 189, then 18, then 9." },
+        { "input": "3\n5\n1000000000000000000000000001\n3456\n", "expected": "5\n2\n9\n", "explanation": "5 is one digit. The long ticket has two 1s and zeros, so its digit sum is 2. 3456 gives 18, then 9." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "the ticket 0" },
+        { "input": "1\n7\n", "note": "one digit, not zero" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n9223372036854775808\n", "note": "one more than the largest long long" }
+      ],
+      "gen": "gen",
+      "args": [[101, 5, 100000, "fixed"], [102, 10000, 50]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n10\n19\n", "note": "two-digit tickets: one and two rounds" },
+        { "input": "1\n9999999999999999999\n", "note": "19 nines, just past long long" },
+        { "input": "1\n9223372036854775807\n", "note": "the largest long long itself" },
+        { "input": "3\n0\n0\n0\n", "note": "three zero tickets" },
+        { "input": "2\n99999999999\n18\n", "note": "digit sums 99 and 9: a second round is needed" },
+        { "input": "1\n1999999999999999999999\n", "note": "three rounds: 190, 10, 1" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 6, 20], [2, 6, 30, "zero"], [3, 5, 25, "nines"], [4, 8, 18, "small"], [5, 6, 40, "mixed"], [6, 5, 10, "fixed"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 10000, 50], [202, 50, 10000, "mixed"], [203, 1, 100000, "nines"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 10000, 40, "zero"], [302, 2, 100000, "fixed"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n1\n12\n123\n1234\n", "note": "answers 1, 3, 6 and 1" }
+      ],
+      "gen": "gen",
+      "args": [[401, 9, 30, "nines"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "A ticket can have 10^5 digits, so it does not fit in any integer type. What can you do with it as a string, one character at a time?",
+    "Add ch - '0' over the whole string. The sum is at most 900000, a normal number. Now 'add the digits, and repeat on the result' is defined by a smaller case: recursion.",
+    "digital_root(n): if n < 10 return n; else return digital_root(digit_sum(n)). The base case also handles the ticket 0, which must print 0, not 9."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(L) per ticket", "space": "O(L)", "summary": "Keep the ticket as text; while it has more than one character, replace it by the text of its digit sum. Correct and fast, but it builds strings that are not needed." },
+    { "name": "optimal", "time": "O(L) per ticket", "space": "O(L)", "summary": "One pass over the characters gives the digit sum (at most 900000). Then a recursion digital_root(n) = n if n < 10, else digital_root(digit_sum(n)), with digit_sum itself recursive, finishes in a few calls." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "digital-root-tickets-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: 48795 sums to 33 and one recursive step gives 6; 0 sums to 0 and is printed at once; 21 nines sum to 189, then 18, then 9.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["ticket", "total", "n", "s", "answer", "out"],
+        "steps": {
+          "sum": { "caption": "Ticket {ticket}: adding its digit characters gives {total}.", "focus": { "layer": "vars", "at": "'total'" } },
+          "again": { "caption": "{n} has more than one digit, so we add its digits: {s}, and call digital_root({s}).", "focus": { "layer": "vars", "at": "'s'" } },
+          "print": { "caption": "One digit is left: the lucky digit {answer} is printed.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["ticket", "total", "n", "s", "answer"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A number with up to 10^5 digits: add its digits until one digit is left. Which two tools, and which three traps?",
+    "back": "Read it as a string and add ch - '0' (sum at most 900000); then digital_root(n) = n if n < 10 else digital_root(digit_sum(n)). O(length). Traps: reading into long long, the 9-rule giving 9 for 0, and adding the digits only once."
+  },
+  "related": ["ration-card-queue", "binary-gift-boxes", "village-well-depths"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tickets ka digital root",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: tickets ki ginti.\n\nAgli `t` lines me se har ek me ek ticket number: digits ki ek string jisme aage zero nahi, ya akela digit `0`.",
+      "output_format": "`t` lines print karo. Line `k` me ticket `k` ka lucky digit: digits ko baar-baar jodne ke baad bacha ek digit.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- har ticket me 1 se 10^5 digits hain\n- saare tickets ke digits ki kul ginti zyada se zyada `5·10^5` hai",
+      "statement_rules": {
+        "output_when_empty": "Har ticket me kam se kam ek digit hai, isliye har line ka jawab 0 se 9 tak hai. Ticket 0 ka lucky digit 0 hai; baaki har ticket ka lucky digit 1 se 9 tak hai."
+      },
+      "hints": [
+        "Ticket me 10^5 digits ho sakte hain, isliye wo kisi integer type me nahi aata. String ki tarah, ek-ek character karke, tum uske saath kya kar sakte ho?",
+        "Poori string par ch - '0' jodo. Jod zyada se zyada 900000 hai, ek normal number. Ab 'digits jodo, aur result par dohraao' ek chhote case se define hai: recursion.",
+        "digital_root(n): agar n < 10 to n lautao; warna digital_root(digit_sum(n)) lautao. Base case ticket 0 ko bhi sambhalta hai, jise 0 print karna hai, 9 nahi."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Ticket ko text me rakho; jab tak usme ek se zyada character ho, use uske digit sum ke text se badlo. Sahi aur tez, par ye aisi strings banata hai jinki zaroorat nahi." },
+        { "name": "optimal", "summary": "Characters par ek pass digit sum deta hai (zyada se zyada 900000). Phir recursion digital_root(n) = n agar n < 10, warna digital_root(digit_sum(n)), jisme digit_sum khud recursive hai, kuch hi calls me khatam hoti hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "48795 se 4 + 8 + 7 + 9 + 5 = 33 aur phir 3 + 3 = 6. Ticket 0 pehle se ek digit hai. Aakhri ticket me 21 nines hain: 189, phir 18, phir 9." },
+            { "explanation": "5 ek digit hai. Lambe ticket me do 1 aur zero hain, to uska digit sum 2 hai. 3456 se 18, phir 9." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "digital-root-tickets-dry-run",
+          "alt": "Pehla sample: 48795 ka jod 33 hai aur ek recursive kadam 6 deta hai; 0 ka jod 0 hai aur turant print hota hai; 21 nines ka jod 189, phir 18, phir 9.",
+          "data": {
+            "steps": {
+              "sum": { "caption": "Ticket {ticket}: uske digit characters jodne se {total} milta hai." },
+              "again": { "caption": "{n} me ek se zyada digit hai, to uske digits jodte hain: {s}, aur digital_root({s}) bulate hain." },
+              "print": { "caption": "Ek digit bacha: lucky digit {answer} print hua." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "10^5 tak digits wala number: uske digits jodo jab tak ek digit na bache. Kaunse do auzaar, aur kaunse teen jaal?",
+        "back": "Ise string ki tarah padho aur ch - '0' jodo (jod zyada se zyada 900000); phir digital_root(n) = n agar n < 10 warna digital_root(digit_sum(n)). O(lambai). Jaal: long long me padhna, 9 ka niyam jo 0 ke liye 9 deta hai, aur digits sirf ek baar jodna."
+      }
+    }
+  }
+}

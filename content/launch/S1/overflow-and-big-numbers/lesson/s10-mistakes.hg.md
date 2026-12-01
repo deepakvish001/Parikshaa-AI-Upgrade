@@ -1,0 +1,6 @@
+- **"Inputs int me aate hain, to jawab bhi aayega."** Guna aur lambe jod tezi se badhte hain. Nateeja check karo.
+- **"`long long x = a * b;` safe hai."** Guna pehle `int` me hota hai. Guna se pehle ek taraf cast karo.
+- **"Negative output matlab mera logic galat."** Aksar iska matlab overflow hai. Logic dobara likhne se pehle types check karo.
+- **"Overflow program crash karega."** Kabhi nahi karta; chup-chaap galat number deta hai.
+- **"Bade numbers ke liye double use karo."** `double` sirf lagbhag 15 se 16 sahi digits rakhta hai, isliye bade poore numbers ke aakhri digits kho jaate hain. 64-bit integers use karo.
+- **C me `%lld` bhoolna** aur `long long` ko `%d` se chhapna.

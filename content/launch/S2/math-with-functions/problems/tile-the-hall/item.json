@@ -1,0 +1,207 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "tile-the-hall",
+  "version": 1,
+  "title": "Tile the hall",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["functions", "math"], "patterns": ["helper-function", "euclid-gcd", "64-bit-arithmetic", "solve-per-test"], "extra": ["overflow", "divide-before-multiply", "coprime"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own hostel dining-hall story, statement, tests, solutions and editorial; Euclid's gcd is a standard idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Functions: build your own tools", "position": 17 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of halls.\n\nEach of the next `t` lines has two integers `a b`: the sides of a hall floor in centimetres.",
+  "output_format": "Print `t` lines. Line `k` has two integers separated by a space: the side of the biggest square tile for hall `k`, and the number of tiles needed.",
+  "constraints": "- `1 ≤ t ≤ 2·10^4`\n- `1 ≤ a, b ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 20000 },
+    { "name": "a, b", "type": "int", "min": 1, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one hall, and a tile of side 1 always fits, so every hall has an answer.",
+    "multiple_answers": "Only one answer is right: the biggest side that divides both a and b, and the count for that side."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-try-every-side.cpp" }, "expect": "TLE", "why": "Finds the gcd by trying every side down from min(a, b), so two big coprime sides cost about a billion tries for one hall." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-product.java" }, "expect": "WA", "why": "Keeps a and b in int and writes a * b / (g * g), so a * b overflows in int before it reaches the long count (and when g * g wraps to 0 it even crashes)." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-divide-once.py" }, "expect": "WA", "why": "Divides the floor area a * b by the side instead of by the tile area side * side, so the count is too big whenever the side is more than 1." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n12 18\n7 5\n6 6\n", "expected": "6 6\n1 35\n6 1\n", "explanation": "gcd(12, 18) = 6, and (12 / 6) · (18 / 6) = 2 · 3 = 6 tiles. 7 and 5 are coprime, so the tile side is 1 and 35 tiles are needed. A 6 by 6 floor takes one tile of side 6." },
+        { "input": "3\n1000000000 999999999\n1000000000 750000000\n1 1000000000\n", "expected": "1 999999999000000000\n250000000 12\n1 1000000000\n", "explanation": "Neighbours are coprime, so the count is the whole area, 999999999000000000: too big for int. gcd(1000000000, 750000000) = 250000000, and 4 · 3 = 12 tiles. A floor 1 cm wide needs 1000000000 tiles of side 1." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1 1\n", "note": "the smallest hall" },
+        { "input": "1\n2 4\n", "note": "one side divides the other" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n1000000000 1000000000\n1000000000 1\n1 1000000000\n999999999 1000000000\n", "note": "the biggest sides, the biggest side with 1, and the biggest count" }
+      ],
+      "gen": "gen",
+      "args": [[101, 20000, 999000000, 1000000000, "near"], [102, 20000, 1, 1000000000, "equal"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n18 12\n12 18\n", "note": "the same hall with the sides swapped" },
+        { "input": "3\n1024 768\n65536 4096\n536870912 1000000000\n", "note": "powers of 2 and a big common power of 2" },
+        { "input": "3\n999999937 999999929\n999999937 999999937\n999999937 1\n", "note": "big primes: coprime, equal, and with 1" },
+        { "input": "3\n832040 514229\n701408733 433494437\n89 55\n", "note": "neighbouring Fibonacci numbers: coprime, and the most Euclid steps" },
+        { "input": "3\n600000000 900000000\n999999000 999999\n100000 100000\n", "note": "big common factors; a * b overflows int" },
+        { "input": "2\n46341 46341\n65536 65537\n", "note": "a * b just past the int limit" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 1, 20], [2, 8, 1, 100], [3, 10, 1, 1000, "common"], [4, 10, 1, 1000, "coprime"], [5, 6, 1, 50, "multiple"], [6, 10, 1, 1000000000]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 20000, 1, 1000000000], [202, 20000, 1, 1000000000, "common"], [203, 20000, 1, 1000000000, "multiple"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 20000, 900000000, 1000000000, "coprime"], [302, 20000, 100000, 1000000000, "common"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n999999999 1000000000\n1000000000 1000000000\n1 1\n", "note": "the biggest count, the biggest side, and the smallest answer" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "A square tile of side s covers an a by b floor with no cut only if s divides a and s divides b. Which number is the biggest such s?",
+    "The biggest number that divides both is the gcd. Euclid's rule finds it fast: gcd(a, b) = gcd(b, a % b), and gcd(a, 0) = a.",
+    "side = gcdOf(a, b). Along one wall there are a / side tiles, along the other b / side, so count = (a / side) * (b / side). Divide first and keep count in a 64-bit integer."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(t · min(a, b))", "space": "O(1) extra", "summary": "Try every side from min(a, b) down to 1 and stop at the first one that divides both. Correct, but two big coprime sides need about a billion tries." },
+    { "name": "optimal", "time": "O(t · log(min(a, b)))", "space": "O(1) extra", "summary": "gcdOf(a, b) uses Euclid: replace (a, b) by (b, a % b) until b is 0. The side is the gcd and the count is (a / side) * (b / side), divided first so nothing overflows." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "tile-hall-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, hall by hall: Euclid turns (12, 18) into (18, 12), (12, 6) and (6, 0), so the side is 6 and 6 tiles are printed; (7, 5) becomes (5, 2), (2, 1) and (1, 0); (6, 6) becomes (6, 0) at once.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "b", "side", "count", "out"],
+        "steps": {
+          "step": { "caption": "One Euclid step: the pair is now ({a}, {b}).", "focus": { "layer": "vars", "at": "'b'" } },
+          "print": { "caption": "Hall {a} by {b}: the side is {side}, and {a // side} · {b // side} = {count} tiles. Print {side} {count}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["a", "b", "side", "count"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Biggest square tile for an a by b floor, and how many tiles: which function, which formula, and which trap?",
+    "back": "side = gcdOf(a, b) with Euclid: (a, b) -> (b, a % b) until b = 0. count = (a / side) * (b / side), in 64 bits. O(log min(a, b)) per hall. Traps: a * b computed in int overflows; trying every side down from min(a, b) is too slow for coprime sides."
+  },
+  "related": ["gcd-of-rods", "simplify-recipe-ratio", "buses-meet-again", "coprime-ticket-pair"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hall me tiles",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: halls ki ginti.\n\nAgli `t` lines me har line par do integers `a b`: hall ke floor ki sides, centimetre me.",
+      "output_format": "`t` lines print karo. Line `k` me space se alag do integers: hall `k` ki sabse badi square tile ki side, aur kitni tiles lagengi.",
+      "constraints": "- `1 ≤ t ≤ 2·10^4`\n- `1 ≤ a, b ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek hall hamesha hota hai, aur side 1 ki tile hamesha fit hoti hai, isliye har hall ka jawab hai.",
+        "multiple_answers": "Sirf ek jawab sahi hai: sabse badi side jo a aur b dono ko divide kare, aur us side ke liye ginti."
+      },
+      "hints": [
+        "Side s wali square tile a by b floor ko bina kaate tabhi dhakti hai jab s, a ko bhi divide kare aur b ko bhi. Aisi sabse badi s kaunsi hai?",
+        "Dono ko divide karne wala sabse bada number gcd hai. Euclid ka niyam use tez dhoondhta hai: gcd(a, b) = gcd(b, a % b), aur gcd(a, 0) = a.",
+        "side = gcdOf(a, b). Ek deewar ke saath a / side tiles, doosri ke saath b / side, to count = (a / side) * (b / side). Pehle divide karo aur count ko 64-bit integer me rakho."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "min(a, b) se 1 tak har side try karo aur pehli side par ruko jo dono ko divide kare. Sahi hai, par do badi coprime sides ke liye lagbhag ek arab koshishein chahiye." },
+        { "name": "optimal", "summary": "gcdOf(a, b) Euclid use karta hai: (a, b) ko (b, a % b) se badlo jab tak b 0 na ho. Side gcd hai aur ginti (a / side) * (b / side), pehle divide karke, taaki kuch overflow na ho." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "gcd(12, 18) = 6, aur (12 / 6) · (18 / 6) = 2 · 3 = 6 tiles. 7 aur 5 coprime hain, to tile ki side 1 hai aur 35 tiles lagti hain. 6 by 6 floor par side 6 ki ek tile lagti hai." },
+            { "explanation": "Padosi numbers coprime hote hain, to ginti poora area hai, 999999999000000000: int ke liye bahut bada. gcd(1000000000, 750000000) = 250000000, aur 4 · 3 = 12 tiles. 1 cm chaude floor ko side 1 ki 1000000000 tiles chahiye." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "tile-hall-dry-run",
+          "alt": "Pehla sample, hall-dar-hall: Euclid (12, 18) ko (18, 12), (12, 6) aur (6, 0) banata hai, to side 6 hai aur 6 tiles print hoti hain; (7, 5) banta hai (5, 2), (2, 1) aur (1, 0); (6, 6) turant (6, 0) ban jaata hai.",
+          "data": {
+            "steps": {
+              "step": { "caption": "Ek Euclid step: jodi ab ({a}, {b}) hai." },
+              "print": { "caption": "Hall {a} by {b}: side {side} hai, aur {a // side} · {b // side} = {count} tiles. {side} {count} print hua." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "a by b floor ke liye sabse badi square tile, aur kitni tiles: kaunsa function, kaunsa formula, aur kaunsa jaal?",
+        "back": "side = gcdOf(a, b), Euclid se: (a, b) -> (b, a % b) jab tak b = 0. count = (a / side) * (b / side), 64 bits me. Har hall O(log min(a, b)). Jaal: a * b ko int me nikaalna overflow karta hai; min(a, b) se neeche har side try karna coprime sides ke liye bahut dheema hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,654 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "bead-necklace-count",
+  "version": 1,
+  "title": "Bead necklace count",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "recursion",
+      "divide-and-conquer"
+    ],
+    "patterns": [
+      "leap-of-faith",
+      "recursion-tree",
+      "halving",
+      "call-count"
+    ],
+    "extra": [
+      "long-long",
+      "mirror-index",
+      "self-similar-string",
+      "64-bit-shift"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Navratri fair story, statement, tests, solutions and editorial; strings built from a copy, a middle letter and a flipped copy are a classic public idea, the words, the method as taught here and the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of questions.\n\nEach of the next `t` lines has two integers `k` and `p`: the round and how many beads from the start to look at.",
+  "output_format": "Print `t` lines. Line `i` is the number of `R` beads among the first `p` beads of `N(k)` for the `i`-th question.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ k ≤ 60`\n- `1 ≤ p ≤ 2^k − 1` (up to `1152921504606846975`): use 64-bit integers and 64-bit shifts.\n- The answer is at most `p`; the biggest is `576460752303423487`, for all of `N(60)`.\n- `redPrefix` goes from round `k` to round `k − 1` on every call, so the recursion is at most 60 calls deep, safe in every language.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 1152921504606846975,
+      "note": "p ≤ 2^k − 1; use 64-bit integers (BigInt in JavaScript) and 64-bit shifts; recursion depth at most 60"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "p is at least 1 and the first bead is always R, so every answer is at least 1; there is no empty question."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-swap.py"
+      },
+      "expect": "WA",
+      "why": "Treats flip as a plain reverse and forgets that R and G swap, so it counts the R of the last q beads of N(k − 1) where it should count their G (for k = 2, p = 3 it prints 2 instead of 1)."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-shift.java"
+      },
+      "expect": "WA",
+      "why": "Computes the middle as 1 << (k − 1), an int shift; Java shifts an int by (k − 1) % 32, so from k = 32 on the middle bead is in the wrong place and the counts are wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-mirror-index.cpp"
+      },
+      "expect": "WA",
+      "why": "Off by one in the mirror: after q beads of the flipped half it recurses on the first 2^k − p beads of N(k − 1) instead of 2^k − 1 − p, one bead too many (for k = 2, p = 2 it prints 2 instead of 1)."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-count-middle.py"
+      },
+      "expect": "WA",
+      "why": "Counts the middle bead 2^(k − 1) as R, but the rule puts a G there on every level, so every answer past a middle is too big by one per level."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-three-calls.py"
+      },
+      "expect": "TLE",
+      "why": "Writes R(N(k − 1)) + q − (R(N(k − 1)) − redPrefix(k − 1, back)) as it stands and gets R(N(k − 1)) from two more recursive calls; each full count again makes two, so one question with k = 60 needs about 2^60 calls."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "klo",
+        "khi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n3 5\n4 11\n3 2\n",
+          "expected": "2\n4\n1\n",
+          "explanation": "N(3) = RGGGRRG: the first 5 beads RGGGR have 2 R. N(4) = RGGGRRG G RGGRRRG: the first 11 beads have R at 1, 5, 6 and 9, so 4. The first 2 beads of N(3) are RG: 1."
+        },
+        {
+          "input": "3\n1 1\n5 16\n20 1048575\n",
+          "expected": "1\n7\n524287\n",
+          "explanation": "N(1) is one R: 1. Bead 16 of N(5) is its middle G, so the first 16 beads are N(4) and a G: 7 R. All 1048575 beads of N(20) hold 524287 R, one less than half."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n",
+          "note": "the smallest necklace"
+        },
+        {
+          "input": "1\n2 2\n",
+          "note": "up to the first middle bead, which is G"
+        },
+        {
+          "input": "2\n2 1\n2 3\n",
+          "note": "both ends of N(2)"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n60 1152921504606846975\n",
+          "note": "all of N(60): the biggest answer"
+        },
+        {
+          "input": "2\n60 1\n60 576460752303423488\n",
+          "note": "the first bead and the middle bead of N(60)"
+        },
+        {
+          "input": "3\n60 1152921504606846974\n59 576460752303423487\n1 1\n",
+          "note": "all but the last bead of N(60), all of N(59), and N(1)"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 1\n2 3\n3 7\n4 15\n5 31\n6 63\n",
+          "note": "whole necklaces: 1, then 2^(k − 1) − 1 R"
+        },
+        {
+          "input": "5\n2 2\n3 4\n4 8\n5 16\n6 32\n",
+          "note": "up to the middle bead of each round"
+        },
+        {
+          "input": "5\n2 3\n3 5\n4 9\n5 17\n6 33\n",
+          "note": "one bead past the middle: the first bead of the flipped half"
+        },
+        {
+          "input": "5\n3 3\n4 7\n5 15\n6 31\n7 63\n",
+          "note": "one bead before the middle"
+        },
+        {
+          "input": "5\n20 1\n20 2\n20 3\n20 4\n20 5\n",
+          "note": "a short start of a long necklace"
+        },
+        {
+          "input": "4\n20 524287\n20 524288\n20 524289\n20 1048574\n",
+          "note": "around the middle of N(20) and its second last bead"
+        },
+        {
+          "input": "3\n1 1\n1 1\n1 1\n",
+          "note": "the same smallest question three times"
+        },
+        {
+          "input": "6\n18 1\n18 2\n18 131072\n18 131073\n18 262142\n18 262143\n",
+          "note": "the special beads of N(18)"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          1,
+          4
+        ],
+        [
+          2,
+          10,
+          1,
+          6
+        ],
+        [
+          3,
+          20,
+          1,
+          10,
+          "mix"
+        ],
+        [
+          4,
+          30,
+          1,
+          12,
+          "edges"
+        ],
+        [
+          5,
+          15,
+          1,
+          14,
+          "mid"
+        ],
+        [
+          6,
+          15,
+          1,
+          16,
+          "pow"
+        ],
+        [
+          7,
+          20,
+          10,
+          18
+        ],
+        [
+          8,
+          10,
+          2,
+          8,
+          "full"
+        ],
+        [
+          9,
+          25,
+          1,
+          18,
+          "mix"
+        ],
+        [
+          10,
+          8,
+          16,
+          18,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          10000,
+          1,
+          60
+        ],
+        [
+          202,
+          10000,
+          40,
+          60
+        ],
+        [
+          203,
+          10000,
+          1,
+          60,
+          "mix"
+        ],
+        [
+          204,
+          10000,
+          55,
+          60,
+          "edges"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n32 2147483648\n33 4294967295\n41 1099511627777\n",
+          "note": "middles at 2^31, 2^32 and 2^40: an int shift goes wrong"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          10000,
+          32,
+          60,
+          "mid"
+        ],
+        [
+          302,
+          10000,
+          30,
+          60,
+          "pow"
+        ],
+        [
+          303,
+          10000,
+          50,
+          60,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        {
+          "input": "3\n60 1152921504606846975\n60 1\n60 4\n",
+          "note": "the biggest answer 576460752303423487 and the smallest answer 1, twice"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write N(3) and N(4) and mark the middle bead 2^(k − 1). Where do the first p beads of N(k) lie when p is before the middle, and when it is after?",
+    "Before the middle, the answer for N(k) is the answer for N(k − 1) with the same p. After it, you see all of N(k − 1), a G, and the first q = p − 2^(k − 1) beads of the flip: those are the last q beads of N(k − 1), with R and G swapped.",
+    "R in those q beads = q − (R in the last q beads of N(k − 1)) = q − R(N(k − 1)) + redPrefix(k − 1, 2^k − 1 − p). The R(N(k − 1)) cancel: the answer is q + redPrefix(k − 1, 2^k − 1 − p). Base: redPrefix(1, p) = p. Use 1LL << k."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^k)",
+      "space": "O(2^k)",
+      "summary": "Build N(k) as a string from the rule and count the R in its first p beads. Correct, but N(k) has 2^k − 1 beads: fine for k ≤ 20, impossible for k = 60."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k) per question",
+      "space": "O(k) stack",
+      "summary": "redPrefix(k, p): p for k = 1; redPrefix(k − 1, p) if p < 2^(k − 1); else (p − 2^(k − 1)) + redPrefix(k − 1, 2^k − 1 − p), because the flipped half turns R into G and the counts of N(k − 1) cancel. One call per round, at most 60."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "necklace-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For k = 3, p = 5 the calls go to (2, 2) and (1, 1); the base gives 1, the middle of N(2) adds 0, and the 1 bead past the middle of N(3) adds 1: answer 2. For k = 4, p = 11 the calls go to (3, 4), (2, 3) and (1, 0); on the way back they add 1, 0 and 3: answer 4. For k = 3, p = 2 the question stays before the middle of N(3), goes to (2, 2) and (1, 1), and the answer is 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "k",
+          "p",
+          "mid",
+          "q",
+          "back",
+          "sub",
+          "res"
+        ],
+        "steps": {
+          "base": {
+            "caption": "redPrefix(1, {p}) is the base case: N(1) is one R, so the first {p} beads hold {res} R.",
+            "focus": {
+              "layer": "vars",
+              "at": "'res'"
+            }
+          },
+          "left": {
+            "caption": "In N({k}), p = {p} is before the middle bead {mid}: the beads lie in the copy of N({k - 1}), and the count {res} is the same.",
+            "focus": {
+              "layer": "vars",
+              "at": "'res'"
+            }
+          },
+          "right": {
+            "caption": "In N({k}), p = {p} passes the middle {mid}: {q} beads of the flip, so the answer is {q} + redPrefix({k - 1}, {back}) = {q} + {sub} = {res}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'res'"
+            },
+            "compare": [
+              {
+                "layer": "vars",
+                "at": "'sub'"
+              }
+            ]
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "k",
+              "p",
+              "mid",
+              "q",
+              "back",
+              "sub",
+              "res"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "N(1) = R, N(k) = N(k − 1) + G + flip(N(k − 1)), flip = reverse and swap R and G. How many R among the first p beads of N(k), k up to 60?",
+    "back": "mid = 2^(k − 1). p < mid: redPrefix(k − 1, p). p ≥ mid: (p − mid) + redPrefix(k − 1, 2^k − 1 − p), since the flipped part's R are the G of the mirrored beads and R(N(k − 1)) cancels. Base redPrefix(1, p) = p. O(k) time and depth. Traps: forgetting the swap, int shift 1 << 40, mirror index 2^k − p, counting the middle G, two extra calls per level (2^k time)."
+  },
+  "related": [
+    "ruler-mark-at",
+    "kth-call-in-tree",
+    "merge-work-total"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Motiyon ke haar ki ginti",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: sawaalon ki ginti.\n\nAgli `t` lines me har line par do integers `k` aur `p`: round, aur shuruaat se kitne moti dekhne hain.",
+      "output_format": "`t` lines print karo. Line `i` me `i`-ve sawaal ke liye `N(k)` ke pehle `p` motiyon me `R` motiyon ki ginti.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ k ≤ 60`\n- `1 ≤ p ≤ 2^k − 1` (`1152921504606846975` tak): 64-bit integers aur 64-bit shifts lo.\n- Jawab zyada se zyada `p` hai; sabse bada `576460752303423487` hai, poore `N(60)` ke liye.\n- `redPrefix` har call me round `k` se round `k − 1` par jaata hai, to recursion zyada se zyada 60 calls gehri hai, har language me surakshit.",
+      "statement_rules": {
+        "output_when_empty": "p kam se kam 1 hai aur pehla moti hamesha R hai, to har jawab kam se kam 1 hai; koi khaali sawaal nahi hai."
+      },
+      "hints": [
+        "N(3) aur N(4) likho aur beech ke moti 2^(k − 1) par nishaan lagao. Jab p beech se pehle ho, aur jab baad me ho, tab N(k) ke pehle p moti kahan hote hain?",
+        "Beech se pehle, N(k) ka jawab same p ke saath N(k − 1) ka jawab hai. Uske baad tum poora N(k − 1), ek G, aur flip ke pehle q = p − 2^(k − 1) moti dekhte ho: wo N(k − 1) ke aakhri q moti hain, R aur G badle hue.",
+        "Un q motiyon me R = q − (N(k − 1) ke aakhri q motiyon me R) = q − R(N(k − 1)) + redPrefix(k − 1, 2^k − 1 − p). R(N(k − 1)) kat jaate hain: jawab q + redPrefix(k − 1, 2^k − 1 − p) hai. Base: redPrefix(1, p) = p. 1LL << k use karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Niyam se N(k) ko string ki tarah banao aur uske pehle p motiyon ke R gino. Sahi hai, par N(k) me 2^k − 1 moti hain: k ≤ 20 ke liye theek, k = 60 ke liye namumkin."
+        },
+        {
+          "name": "optimal",
+          "summary": "redPrefix(k, p): k = 1 ke liye p; agar p < 2^(k − 1) to redPrefix(k − 1, p); warna (p − 2^(k − 1)) + redPrefix(k − 1, 2^k − 1 − p), kyunki flip wala aadha R ko G bana deta hai aur N(k − 1) ki ginti kat jaati hai. Har round ek call, zyada se zyada 60."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "N(3) = RGGGRRG: pehle 5 moti RGGGR me 2 R. N(4) = RGGGRRG G RGGRRRG: pehle 11 motiyon me R 1, 5, 6 aur 9 par hain, to 4. N(3) ke pehle 2 moti RG hain: 1."
+            },
+            {
+              "explanation": "N(1) ek R hai: 1. N(5) ka moti 16 uska beech wala G hai, to pehle 16 moti N(4) aur ek G hain: 7 R. N(20) ke saare 1048575 motiyon me 524287 R hain, aadhe se ek kam."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "necklace-dry-run",
+          "alt": "Pehla sample. k = 3, p = 5 ke liye calls (2, 2) aur (1, 1) tak jaati hain; base 1 deta hai, N(2) ka beech 0 jodta hai, aur N(3) ke beech ke baad ka 1 moti 1 jodta hai: jawab 2. k = 4, p = 11 ke liye calls (3, 4), (2, 3) aur (1, 0) tak jaati hain; wapas aate hue wo 1, 0 aur 3 jodti hain: jawab 4. k = 3, p = 2 ke liye sawaal N(3) ke beech se pehle rehta hai, (2, 2) aur (1, 1) tak jaata hai, aur jawab 1 hai.",
+          "data": {
+            "steps": {
+              "base": {
+                "caption": "redPrefix(1, {p}) base case hai: N(1) ek R hai, to pehle {p} motiyon me {res} R."
+              },
+              "left": {
+                "caption": "N({k}) me p = {p} beech ke moti {mid} se pehle hai: moti N({k - 1}) ki copy me hain, aur ginti {res} wahi hai."
+              },
+              "right": {
+                "caption": "N({k}) me p = {p} beech {mid} ke paar hai: flip ke {q} moti, to jawab {q} + redPrefix({k - 1}, {back}) = {q} + {sub} = {res}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "N(1) = R, N(k) = N(k − 1) + G + flip(N(k − 1)), flip = ulta karo aur R, G badlo. N(k) ke pehle p motiyon me kitne R, k 60 tak?",
+        "back": "mid = 2^(k − 1). p < mid: redPrefix(k − 1, p). p ≥ mid: (p − mid) + redPrefix(k − 1, 2^k − 1 − p), kyunki flip wale hisse ke R mirror motiyon ke G hain aur R(N(k − 1)) kat jaata hai. Base redPrefix(1, p) = p. O(k) time aur depth. Jaal: swap bhoolna, int shift 1 << 40, mirror index 2^k − p, beech ke G ko ginna, har level par do extra calls (2^k time)."
+      }
+    }
+  }
+}

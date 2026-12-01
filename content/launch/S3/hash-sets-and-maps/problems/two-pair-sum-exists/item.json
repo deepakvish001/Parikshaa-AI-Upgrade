@@ -1,0 +1,223 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "two-pair-sum-exists",
+  "version": 1,
+  "title": "Twin totals in the ledger",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": { "topics": ["hashing", "arrays"], "patterns": ["pair-sum-map", "first-occurrence", "early-exit"], "extra": ["unordered-map", "hashmap", "overflow", "special-checker", "disjoint-pairs"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own cooperative bank story, statement, tests, solutions, checker and editorial; finding 2 pairs with equal sums by a map of pair sums is common knowledge, the words, the proof and the examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 216 }],
+  "statement": "An auditor at a cooperative bank in Nashik checks a ledger of `n` entries. Each entry is a whole number of rupees: positive for money that came in, negative for money that went out. A known trick for hiding a fake entry is to make 2 separate pairs of entries cancel out to the same total, so the auditor looks for such \"twin totals\". The 2 pairs must not share an entry.\n\n**Find 4 different entries `i`, `j`, `k`, `l` with `a_i + a_j = a_k + a_l`, or say that none exist.**",
+  "input_format": "The first line has one integer `n`, the number of entries.\n\nThe second line has `n` integers `a_1, a_2, ..., a_n`: the entries in rupees.",
+  "output_format": "If such entries exist, print `YES` on the first line, and on the second line 4 integers `i j k l` with `i < j`, `k < l`, all 4 different, and `a_i + a_j = a_k + a_l`. If there are several answers, print any of them.\n\nIf no such entries exist, print `NO`.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `-2 · 10^9 ≤ a_i ≤ 2 · 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 1000 },
+    { "name": "a_i", "type": "int", "min": -2000000000, "max": 2000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "If no 2 pairs without a common entry have the same total, print NO. This is always the case when n < 4.",
+    "multiple_answers": "Any valid answer is accepted: a checker tests that the 4 indices are different, that i < j and k < l, and that the 2 totals are equal.",
+    "output_when_empty": "The output is never empty: it is YES with 4 indices, or NO."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-shared-index.cpp" }, "expect": "WA", "why": "Reports the first 2 pairs with the same total even when they share an entry: with x, y, y the pairs (x, y) and (x, y') use x twice." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-four-loops.cpp" }, "expect": "TLE", "why": "4 nested loops over i < j and k < l: when the answer is NO it checks about 10^11 pairs of pairs for n = 1000." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-sum.java" }, "expect": "WA", "why": "Adds 2 entries in int. Totals near 4 * 10^9 wrap around 32 bits, so 2 pairs whose real totals differ by 2^32 look equal and a false YES is printed." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode", "v"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n3 9 4 8 1 7\n", "expected": "YES\n1 2 3 4\n", "explanation": "3 + 9 = 12 and 4 + 8 = 12, with 4 different entries. Other answers exist too, for example entries 1, 4 and 3, 6 (3 + 8 = 4 + 7 = 11), and any valid answer is accepted." },
+        { "input": "5\n1 5 5 9 2\n", "expected": "YES\n2 3 1 4\n", "explanation": "Entries 1, 2 and entries 1, 3 both total 6, but they share entry 1, so they do not count. Entries 2, 3 (5 + 5) and entries 1, 4 (1 + 9) both total 10 and share nothing." },
+        { "input": "4\n1 2 4 8\n", "expected": "NO\n", "explanation": "The 6 pair totals are 3, 5, 9, 6, 10 and 12. They are all different, so no 2 pairs match." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5\n", "note": "1 entry: no pair at all" },
+        { "input": "4\n7 7 7 7\n", "note": "the smallest YES: 4 equal entries" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n2000000000 2000000000 -2000000000 -2000000000\n", "note": "the largest and smallest entries; totals 4 * 10^9 and -4 * 10^9 pass 32 bits" },
+        { "input": "4\n2000000000 1999999999 -2000000000 -1999999999\n", "note": "the only match has total 0" },
+        { "input": "2\n3 3\n", "note": "2 entries: only 1 pair" }
+      ],
+      "gen": "gen",
+      "args": [[101, 1000, "sidon"], [102, 1000, "random"], [103, 1000, "same", 1]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n5 5 5\n", "note": "3 equal entries: every 2 pairs share an entry, NO" },
+        { "input": "5\n0 0 0 1 2\n", "note": "many equal totals, all sharing an entry: NO" },
+        { "input": "5\n10 20 10 20 30\n", "note": "the first match shares an entry, a later one does not" },
+        { "input": "6\n1 2 3 6 12 24\n", "note": "all 15 totals different: NO" },
+        { "input": "4\n-2000000000 2000000000 -1 1\n", "note": "2 pairs that cancel to 0" },
+        { "input": "5\n4 1 4 1 4\n", "note": "only 2 values, many overlapping pairs" },
+        { "input": "6\n-1986153290 -1000000000 1931681838 1940708047 1563575879 1000000000\n", "note": "2 totals that differ by exactly 2^32: equal as 32-bit ints, NO" },
+        { "input": "8\n5 1 5 1 5 1 5 1\n", "note": "repeated values, YES" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 8, "small"], [2, 6, "trap"], [3, 6, "wrap"], [4, 10, "same", 2], [5, 12, "sidon"], [6, 9, "late"], [7, 5, "random", 3], [8, 20, "random"], [9, 25, "sidon"], [10, 15, "trap"], [11, 10, "wrap"], [12, 25, "late"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 1000, "random"], [202, 1000, "same", 50], [203, 1000, "small", 1000], [204, 1000, "late"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 1000, "sidon"], [302, 1000, "wrap"], [303, 1000, "wrap"], [304, 1000, "trap"], [305, 1000, "late"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n1 1 2 2\n", "note": "the only answer pairs entries 1, 3 with 2, 4" },
+        { "input": "3\n1 2 3\n", "note": "fewer than 4 entries: NO" }
+      ]
+    }
+  ],
+  "checker": { "kind": "custom", "source": { "$file": "checker.py" } },
+  "limits": { "time_ms": { "c": 2000, "cpp": 2000, "java": 4000, "python": 6000, "javascript": 6000 }, "memory_mb": 256 },
+  "hints": [
+    "There are only about n^2 / 2 pairs, about 5 · 10^5 for n = 1000. Walk through all pairs once and remember each total you have seen.",
+    "Keep a map from a pair total to the first pair that had it. When a later pair has the same total and shares no entry with the stored pair, you are done. If they share an entry, just go on: you never need to store a second pair for the same total.",
+    "Why is 1 stored pair per total enough? If pairs (k, x) and (l, y) both match the stored pair (k, l), then a_x = a_l and a_y = a_k, so the pair (x, y) has the same total and shares nothing with (k, l). Add the entries in 64 bits: 2 · 10^9 + 2 · 10^9 does not fit in an int."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^4)", "space": "O(1)", "summary": "Try every pair (i, j) against every pair (k, l), check that the 4 indices differ and the totals are equal. Plainly correct, but about 10^11 checks for n = 1000 when the answer is NO." },
+    { "name": "optimal", "time": "O(n^2) on average", "space": "O(n^2)", "summary": "Walk all pairs once with a map from total to its first pair. Stop at the first pair whose total is stored and that shares no index with the stored pair. 1 stored pair per total never misses an answer; add in 64 bits." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "twin-dry-run",
+      "kind": "dry-run",
+      "alt": "The entries 1 5 5 9 2. The pair of entries 1 and 2 stores the total 6. The pair 1 and 3 also totals 6 but shares entry 1, so the scan goes on. The pair 2 and 3 stores the total 10. The pair 1 and 4 also totals 10 and shares nothing with 2 and 3: the answer is YES 2 3 1 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-2" },
+        "watch": ["a", "i", "j", "s", "k", "l", "first", "out"],
+        "steps": {
+          "store": { "caption": "Pair ({i + 1}, {j + 1}): total {s} is new. Store it with this pair.", "focus": { "layer": "a", "at": "j" } },
+          "clash": { "caption": "Pair ({i + 1}, {j + 1}): total {s} was stored with pair ({k + 1}, {l + 1}). Do they share an entry?", "focus": { "layer": "a", "at": "i" } },
+          "found": { "caption": "No shared entry: {a[k]} + {a[l]} = {a[i]} + {a[j]} = {s}. Answer found.", "focus": { "layer": "a", "at": "j" } },
+          "none": { "caption": "Every pair was checked and no 2 pairs without a shared entry match.", "focus": { "layer": "a", "at": "0" } }
+        },
+        "end": { "caption": "Printed {join(out)}." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "entries (index from 0)", "value": "a", "pointers": [{ "name": "i", "at": "i", "tone": "pen" }, { "name": "j", "at": "j", "tone": "tick" }] },
+          { "id": "first", "layer": "map", "label": "total -> first pair", "value": "first" },
+          { "id": "vars", "layer": "vars", "names": ["i", "j", "s", "k", "l"] },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Find 2 pairs with no shared index and equal sums among n ≤ 1000 values: the method, why 1 stored pair per sum is enough, and the type trap?",
+    "back": "Walk all pairs (i < j) with a map sum -> first pair; at a stored sum, answer if the 2 pairs are disjoint, else go on. If every later pair with that sum touches the stored (k, l), 2 disjoint ones (k, x) and (l, y) would give a_x + a_y = the same sum with (x, y) disjoint from (k, l), so it is found anyway. O(n^2) on average. Sums of 2 values up to 2 * 10^9 need 64 bits."
+  },
+  "related": ["pair-sum-count", "subarray-sum-count"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ledger me jude totals",
+      "statement": "Nashik ke ek cooperative bank ka auditor `n` entries ka ek ledger check karta hai. Har entry rupayon ka ek poora number hai: aane wale paise ke liye positive, jaane wale paise ke liye negative. Nakli entry chhupane ki ek jaani maani trick hai ki entries ke 2 alag pairs ko same total par kaat diya jaaye, isliye auditor aise \"jude totals\" dhoondhta hai. 2 pairs koi entry share nahi kar sakte.\n\n**4 alag entries `i`, `j`, `k`, `l` dhoondho jinme `a_i + a_j = a_k + a_l`, ya batao ki aisi koi nahi hai.**",
+      "input_format": "Pehli line me ek integer `n`, entries ki ginti.\n\nDoosri line me `n` integers `a_1, a_2, ..., a_n`: rupayon me entries.",
+      "output_format": "Agar aisi entries hain, to pehli line par `YES` print karo, aur doosri line par 4 integers `i j k l` jinme `i < j`, `k < l`, saare 4 alag, aur `a_i + a_j = a_k + a_l`. Agar kai jawab hon, to unme se koi bhi print karo.\n\nAgar aisi entries nahi hain, to `NO` print karo.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `-2 · 10^9 ≤ a_i ≤ 2 · 10^9`",
+      "statement_rules": {
+        "no_answer": "Agar bina common entry ke 2 pairs ka total same nahi hai, to NO print karo. Jab n < 4 ho, tab hamesha yahi hota hai.",
+        "multiple_answers": "Koi bhi sahi jawab maana jaata hai: ek checker test karta hai ki 4 indices alag hain, ki i < j aur k < l, aur ki 2 totals barabar hain.",
+        "output_when_empty": "Output kabhi khaali nahi hota: ya to 4 indices ke saath YES, ya NO."
+      },
+      "hints": [
+        "Sirf lagbhag n^2 / 2 pairs hain, n = 1000 ke liye lagbhag 5 · 10^5. Saare pairs par ek baar chalo aur har dekha hua total yaad rakho.",
+        "Pair total se us pehle pair tak ka ek map rakho jisme wo total tha. Jab baad ke kisi pair ka total same ho aur wo store kiye pair ke saath koi entry share na kare, to kaam ho gaya. Agar wo entry share karte hain, to bas aage badho: same total ke liye doosra pair store karne ki kabhi zaroorat nahi.",
+        "Har total ke liye 1 store kiya pair kaafi kyun hai? Agar pairs (k, x) aur (l, y) dono store kiye pair (k, l) se match karte hain, to a_x = a_l aur a_y = a_k, isliye pair (x, y) ka total same hai aur wo (k, l) ke saath kuch share nahi karta. Entries ko 64 bits me jodo: 2 · 10^9 + 2 · 10^9 int me nahi aata."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har pair (i, j) ko har pair (k, l) ke against try karo, check karo ki 4 indices alag hain aur totals barabar. Saaf taur par sahi, par jab jawab NO ho to n = 1000 ke liye lagbhag 10^11 checks." },
+        { "name": "optimal", "summary": "Total se uske pehle pair tak ke map ke saath saare pairs par ek baar chalo. Us pehle pair par ruko jiska total stored ho aur jo stored pair ke saath koi index share na kare. Har total ke liye 1 stored pair kabhi jawab nahi chhodta; 64 bits me jodo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "3 + 9 = 12 aur 4 + 8 = 12, 4 alag entries ke saath. Aur jawab bhi hain, jaise entries 1, 4 aur 3, 6 (3 + 8 = 4 + 7 = 11), aur koi bhi sahi jawab maana jaata hai." },
+            { "explanation": "Entries 1, 2 aur entries 1, 3 dono ka total 6 hai, par wo entry 1 share karte hain, isliye wo nahi gine jaate. Entries 2, 3 (5 + 5) aur entries 1, 4 (1 + 9) dono ka total 10 hai aur wo kuch share nahi karte." },
+            { "explanation": "6 pair totals 3, 5, 9, 6, 10 aur 12 hain. Sab alag hain, isliye koi 2 pairs match nahi karte." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "twin-dry-run",
+          "alt": "Entries 1 5 5 9 2. Entries 1 aur 2 ka pair total 6 store karta hai. Pair 1 aur 3 ka total bhi 6 hai par wo entry 1 share karta hai, isliye scan aage chalta hai. Pair 2 aur 3 total 10 store karta hai. Pair 1 aur 4 ka total bhi 10 hai aur wo 2 aur 3 ke saath kuch share nahi karta: jawab YES 2 3 1 4 hai.",
+          "data": {
+            "steps": {
+              "store": { "caption": "Pair ({i + 1}, {j + 1}): total {s} naya hai. Ise is pair ke saath store karo." },
+              "clash": { "caption": "Pair ({i + 1}, {j + 1}): total {s} pair ({k + 1}, {l + 1}) ke saath stored tha. Kya ye koi entry share karte hain?" },
+              "found": { "caption": "Koi shared entry nahi: {a[k]} + {a[l]} = {a[i]} + {a[j]} = {s}. Jawab mil gaya." },
+              "none": { "caption": "Har pair check ho gaya aur bina shared entry ke koi 2 pairs match nahi karte." }
+            },
+            "end": { "caption": "{join(out)} print hua." },
+            "view": [{ "id": "a", "label": "entries (index 0 se)" }, { "id": "first", "label": "total -> pehla pair" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n ≤ 1000 values me bina shared index ke barabar sum wale 2 pairs dhoondho: tareeka, har sum ke liye 1 stored pair kaafi kyun hai, aur type ka jaal?",
+        "back": "Map sum -> pehla pair ke saath saare pairs (i < j) par chalo; stored sum par, agar 2 pairs disjoint hain to jawab, warna aage badho. Agar us sum wala har baad ka pair stored (k, l) ko chhoota hai, to 2 disjoint (k, x) aur (l, y) a_x + a_y = wahi sum denge aur (x, y) (k, l) se disjoint hoga, to wo waise bhi mil jaata hai. Average O(n^2). 2 * 10^9 tak ki 2 values ke sums ko 64 bits chahiye."
+      }
+    }
+  }
+}

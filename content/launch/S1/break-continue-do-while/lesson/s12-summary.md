@@ -1,0 +1,4 @@
+- **`break`** ends the loop at once and goes to the line after it. It leaves only the loop it is in.
+- **`continue`** skips the rest of this round; the loop goes on. In a `while` loop, keep the update before it.
+- **`do-while`** runs the body first and checks after, so the body runs at least once. Do not forget the `;` after `while (...)`.
+- **Flag:** set it before the loop, change it (and usually `break`) when you find the thing, decide after the loop.

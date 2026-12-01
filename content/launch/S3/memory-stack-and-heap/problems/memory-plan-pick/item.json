@@ -1,0 +1,284 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "memory-plan-pick",
+  "version": 1,
+  "title": "Pick a plan for the flags",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["math", "memory", "bit-manipulation"],
+    "patterns": ["formula", "queries", "case-analysis"],
+    "extra": ["64-bit", "ceiling-division", "bitset", "memory-limit", "complexity-math"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own water-meter story, statement, tests, solutions and editorial; int, byte and bit layouts and ceiling division are common knowledge, the words and examples are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 306}],
+  "statement": "Sunita writes software for the water board of a large city. Every month she must mark which of `n` water meters have been read: one yes/no flag per meter. Her servers have different amounts of memory, `M` MB each, where 1 MB is 2^20 bytes. She has three plans for the flags:\n\n- **INT**: an array of `int`, 4 bytes per flag. The simplest code.\n- **BYTE**: an array of bytes, 1 byte per flag.\n- **BIT**: a bit array, 8 flags in each byte, so it needs ceil(n / 8) bytes.\n\nShe always takes the simplest plan that fits: INT if it fits, else BYTE if it fits, else BIT if it fits. A plan fits if it needs at most M · 2^20 bytes. **For each question, print the plan she takes, or NONE if no plan fits.**",
+  "input_format": "The first line has one integer `t`, the number of questions.\n\nEach of the next `t` lines has two integers `n` and `M`.",
+  "output_format": "Print `t` lines. Line `i` is `INT`, `BYTE`, `BIT` or `NONE` for question `i`.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^10`\n- `1 ≤ M ≤ 1024`",
+  "constraints_structured": [
+    {"name": "t", "type": "int", "min": 1, "max": 10000},
+    {"name": "n", "type": "int64", "min": 1, "max": 10000000000},
+    {"name": "M", "type": "int", "min": 1, "max": 1024},
+    {"name": "int_bytes", "type": "int64", "min": 4, "max": 40000000000}
+  ],
+  "statement_rules": {
+    "no_answer": "If no plan fits, print NONE.",
+    "multiple_answers": "Each question has exactly one answer: the first plan in the order INT, BYTE, BIT that fits.",
+    "output_when_empty": "There is always at least 1 question, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-floor-bits.py"},
+      "expect": "WA",
+      "why": "Uses n // 8 bytes for the bit array instead of ceil(n / 8); for n = 8L + 1 … 8L + 7 it says BIT although the last flags need one more byte."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-int-bytes.cpp"},
+      "expect": "WA",
+      "why": "Stores the byte counts in int: 4n reaches 4 · 10^10 and is cut to 32 bits, so for n = 2^30 it becomes 0 and INT is chosen for a 4 GB plan."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-strict-less.java"},
+      "expect": "WA",
+      "why": "Compares with < instead of <=, so a plan that needs exactly M MB is rejected."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "t", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n1000000 256\n100000000 256\n1000000000 256\n10000000000 256\n",
+          "expected": "INT\nBYTE\nBIT\nNONE\n",
+          "explanation": "The limit is 268435456 bytes. 10^6 int flags need 4 · 10^6 bytes: INT. 10^8 flags need 4 · 10^8 bytes as int but 10^8 as bytes: BYTE. 10^9 flags need 125000000 bytes as bits: BIT. 10^10 flags need 1250000000 bytes even as bits: NONE."
+        },
+        {
+          "input": "3\n67108864 256\n268435456 256\n2147483649 256\n",
+          "expected": "INT\nBYTE\nNONE\n",
+          "explanation": "67108864 int flags need exactly 268435456 bytes, and equal fits: INT. 268435456 byte flags also need exactly the limit: BYTE. 2147483649 flags as bits need ceil(2147483649 / 8) = 268435457 bytes, one too many: NONE."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n1 1\n", "note": "smallest n and M"},
+        {"input": "1\n10000000000 1\n", "note": "largest n, smallest M"}
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n10000000000 1024\n", "note": "largest n and M: still NONE"},
+        {"input": "1\n1 1024\n", "note": "smallest n, largest M"}
+      ],
+      "gen": "gen",
+      "args": [[101, 10000, "random"], [102, 10000, "big"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "2\n262144 1\n262145 1\n", "note": "the INT border for M = 1"},
+        {"input": "2\n1048576 1\n1048577 1\n", "note": "the BYTE border for M = 1"},
+        {"input": "3\n8388608 1\n8388609 1\n8388615 1\n", "note": "the BIT border: floor and ceil disagree past it"},
+        {"input": "2\n1073741824 1\n1073741825 1024\n", "note": "4n = 2^32 and 2^32 + 4: tiny when cut to 32 bits"},
+        {"input": "2\n1073741824 1024\n268435456 1024\n", "note": "exactly the BYTE and INT borders for M = 1024"},
+        {"input": "2\n8589934592 1024\n8589934593 1024\n", "note": "the largest n that fits at all, and one more"},
+        {"input": "1\n4294967296 256\n", "note": "n = 2^32: 4n cut to 32 bits is 0"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 5, "small"],
+        [2, 8, "random"],
+        [3, 10, "edge"],
+        [4, 6, "bitedge"],
+        [5, 10, "random"],
+        [6, 10, "big"],
+        [7, 7, "edge"],
+        [8, 9, "bitedge"],
+        [9, 10, "random"],
+        [10, 10, "edge"]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 10000, "random"], [202, 10000, "edge"], [203, 10000, "small"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 10000, "bitedge"], [302, 10000, "big"], [303, 10000, "edge"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [{"input": "4\n1 1\n1048576 1\n8388608 1\n10000000000 1\n", "note": "all four answers in one test"}]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "Write down how many bytes each plan needs for n flags. Which of the three numbers is the smallest?",
+    "A bit array of n flags needs ceil(n / 8) bytes: the last partial byte still costs a whole byte. How do you round up with whole-number division?",
+    "Let L = M · 2^20. Try INT (4n ≤ L), then BYTE (n ≤ L), then BIT ((n + 7) / 8 ≤ L). Keep n, L and every byte count in a 64-bit type."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) per question",
+      "space": "O(1)",
+      "summary": "Compute each plan's size in MB as an exact fraction and compare it with M, in the order INT, BYTE, BIT."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per question",
+      "space": "O(1)",
+      "summary": "Whole numbers only: L = M · 2^20, then 4n ≤ L, n ≤ L and (n + 7) / 8 ≤ L, all in 64-bit. Equivalently, compare n with L / 4, L and 8L."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "flag-plan-dry-run",
+      "kind": "dry-run",
+      "alt": "Four questions with M = 256 and a limit of 268435456 bytes. For 10^6 flags INT fits; for 10^8 only BYTE fits; for 10^9 only BIT fits; for 10^10 nothing fits.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["n", "m", "limit", "int_bytes", "byte_bytes", "bit_bytes", "plan", "out"],
+        "steps": {
+          "limit": {
+            "caption": "{n} flags, {m} MB: the limit is {limit} bytes.",
+            "focus": {"layer": "vars", "at": "limit"}
+          },
+          "sizes": {
+            "caption": "INT needs {int_bytes}, BYTE needs {byte_bytes}, BIT needs {bit_bytes} bytes.",
+            "focus": {"layer": "vars", "at": "bit_bytes"}
+          },
+          "plan": {"caption": "The first plan that fits: {plan}.", "focus": {"layer": "out", "at": "len(out) - 1"}}
+        },
+        "end": {"caption": "Printed {join($out)}: one plan per question."},
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": ["n", "m", "limit", "int_bytes", "byte_bytes", "bit_bytes", "plan"]
+          },
+          {"id": "out", "layer": "array", "label": "plans so far", "value": "out"},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n flags, M MB. Bytes for INT, BYTE and BIT, the order to try them, and the two traps?",
+    "back": "L = M · 2^20. INT: 4n, BYTE: n, BIT: ceil(n / 8) = (n + 7) / 8 bytes; take the first with size ≤ L, else NONE. Same as n ≤ L / 4, n ≤ L, n ≤ 8L. Traps: n / 8 rounds down, and an int byte count cuts 4n to 32 bits."
+  },
+  "related": ["grid-memory-check", "max-elements-in-limit"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Flags ke liye plan chuno",
+      "statement": "Sunita ek bade shehar ke water board ke liye software likhti hai. Har mahine use mark karna hota hai ki `n` water meters me se kaunse padhe gaye: har meter ka ek haan/na flag. Uske servers ki memory alag-alag hai, har ek `M` MB, jahan 1 MB 2^20 bytes hai. Flags ke liye uske paas teen plan hain:\n\n- **INT**: `int` ka array, har flag 4 bytes. Sabse aasan code.\n- **BYTE**: bytes ka array, har flag 1 byte.\n- **BIT**: bit array, har byte me 8 flags, to ise ceil(n / 8) bytes chahiye.\n\nWo hamesha sabse aasan plan leti hai jo fit ho: INT agar fit ho, warna BYTE agar fit ho, warna BIT agar fit ho. Plan fit hai agar use zyada se zyada M · 2^20 bytes chahiye. **Har sawaal ke liye wo plan print karo jo wo leti hai, ya NONE agar koi plan fit na ho.**",
+      "input_format": "Pehli line me ek integer `t`, sawaalon ki ginti.\n\nAgli `t` lines me har line me do integers `n` aur `M`.",
+      "output_format": "`t` lines print karo. Line `i` me sawaal `i` ke liye `INT`, `BYTE`, `BIT` ya `NONE`.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^10`\n- `1 ≤ M ≤ 1024`",
+      "statement_rules": {
+        "no_answer": "Agar koi plan fit na ho, NONE print karo.",
+        "multiple_answers": "Har sawaal ka theek ek jawab hai: order INT, BYTE, BIT me pehla plan jo fit ho.",
+        "output_when_empty": "Kam se kam 1 sawaal hamesha hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "n flags ke liye har plan ko kitne bytes chahiye, likho. Teeno me sabse chhota number kaunsa hai?",
+        "n flags ke bit array ko ceil(n / 8) bytes chahiye: aakhri adhoora byte bhi poore byte ki keemat leta hai. Whole-number division se upar round kaise karoge?",
+        "L = M · 2^20 lo. Pehle INT (4n ≤ L), phir BYTE (n ≤ L), phir BIT ((n + 7) / 8 ≤ L) try karo. n, L aur har byte count 64-bit type me rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har plan ka size MB me exact fraction se nikaalo aur M se tulna karo, order INT, BYTE, BIT me."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sirf whole numbers: L = M · 2^20, phir 4n ≤ L, n ≤ L aur (n + 7) / 8 ≤ L, sab 64-bit me. Ya phir n ki tulna L / 4, L aur 8L se."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Limit 268435456 bytes hai. 10^6 int flags ko 4 · 10^6 bytes chahiye: INT. 10^8 flags ko int me 4 · 10^8 bytes par bytes me 10^8 chahiye: BYTE. 10^9 flags ko bits me 125000000 bytes chahiye: BIT. 10^10 flags ko bits me bhi 1250000000 bytes chahiye: NONE."
+            },
+            {
+              "explanation": "67108864 int flags ko theek 268435456 bytes chahiye, aur barabar fit hai: INT. 268435456 byte flags ko bhi theek limit chahiye: BYTE. 2147483649 flags ko bits me ceil(2147483649 / 8) = 268435457 bytes chahiye, ek zyada: NONE."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "flag-plan-dry-run",
+          "alt": "M = 256 aur 268435456 bytes ki limit wale chaar sawaal. 10^6 flags par INT fit hai; 10^8 par sirf BYTE; 10^9 par sirf BIT; 10^10 par kuch nahi.",
+          "data": {
+            "steps": {
+              "limit": {"caption": "{n} flags, {m} MB: limit {limit} bytes hai."},
+              "sizes": {"caption": "INT ko {int_bytes}, BYTE ko {byte_bytes}, BIT ko {bit_bytes} bytes chahiye."},
+              "plan": {"caption": "Pehla plan jo fit hai: {plan}."}
+            },
+            "end": {"caption": "Print hua {join($out)}: har sawaal ka ek plan."},
+            "view": [{"id": "out", "label": "ab tak ke plans"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n flags, M MB. INT, BYTE aur BIT ke bytes, try karne ka order, aur do jaal?",
+        "back": "L = M · 2^20. INT: 4n, BYTE: n, BIT: ceil(n / 8) = (n + 7) / 8 bytes; pehla lo jiska size ≤ L, warna NONE. Ye wahi hai jo n ≤ L / 4, n ≤ L, n ≤ 8L. Jaal: n / 8 neeche round karta hai, aur int byte count 4n ko 32 bits me kaat deta hai."
+      }
+    }
+  }
+}

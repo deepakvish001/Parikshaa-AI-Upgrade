@@ -1,0 +1,279 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "primitive-memory-sum",
+  "version": 1,
+  "title": "Stalls across the lane",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["arrays", "math"],
+    "patterns": ["two-pointers", "generated-input"],
+    "extra": ["memory-limit", "boxing", "primitive-array", "modular-arithmetic", "64-bit"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own fair story, generator formula, statement, tests, solutions and editorial; linear congruential formulas and sums mod a prime are common knowledge, the words and examples are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Your own data types: classes, objects and generics", "position": 106}],
+  "statement": "At the Pushkar fair, `n` stalls stand in 1 long lane, numbered 1 to `n`. So that nobody picks their own lucky number, the organisers make it with a fixed formula: `a_1 = (A · s + C) mod (10^9 + 1)`, and `a_i = (A · a_(i−1) + C) mod (10^9 + 1)` for every `i ≥ 2`. So every `a_i` is between 0 and 10^9. Stall `i` faces stall `n + 1 − i` across the lane; when `n` is odd, the middle stall faces itself.\n\nThe prize for stall `i` is `a_i · a_(n+1−i)`. **Print the sum of the prizes of all `n` stalls, modulo 10^9 + 7.** The memory limit is 64 MB, so think about how many bytes each stored value costs.",
+  "input_format": "The only line has 4 integers `n`, `s`, `A` and `C`.",
+  "output_format": "Print 1 integer: the sum of `a_i · a_(n+1−i)` for `i` from 1 to `n`, modulo 10^9 + 7.",
+  "constraints": "- `1 ≤ n ≤ 5 · 10^6`\n- `0 ≤ s ≤ 10^9`\n- `1 ≤ A ≤ 10^6`\n- `0 ≤ C ≤ 10^9`\n- Memory limit: 64 MB",
+  "constraints_structured": [
+    {"name": "n", "type": "int", "min": 1, "max": 5000000},
+    {"name": "s", "type": "int", "min": 0, "max": 1000000000},
+    {"name": "A", "type": "int", "min": 1, "max": 1000000},
+    {"name": "C", "type": "int", "min": 0, "max": 1000000000},
+    {"name": "A·x + C", "type": "int64", "min": 0, "max": 1000001000000000},
+    {"name": "a_i · a_j", "type": "int64", "min": 0, "max": 1000000000000000000}
+  ],
+  "statement_rules": {
+    "no_answer": "Every input has an answer.",
+    "multiple_answers": "The sum mod 10^9 + 7 is 1 exact number.",
+    "output_when_empty": "The output is always exactly 1 line."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-boxed-list.java"},
+      "expect": "MLE",
+      "why": "Stores the values in an ArrayList<Integer>: 5 · 10^6 boxed Integers plus references and the spare room of the list need over 100 MB, so the JVM runs out of its 64 MB heap (OutOfMemoryError)."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-int-product.cpp"},
+      "expect": "WA",
+      "why": "a[i] * a[n-1-i] multiplies 2 ints in 32 bits: from 46341 · 46341 = 2147488281 on, the product overflows before it reaches the long long total."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-mod-at-end.java"},
+      "expect": "WA",
+      "why": "Adds the full products in a long and takes the mod only at the end: 10 products of 10^18 already pass 2^63 − 1, so the sum wraps around."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "n", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 7 3 2\n",
+          "expected": "227477\n",
+          "explanation": "The values are 23, 71, 215, 647 and 1943. The prizes are 23 · 1943, 71 · 647, 215 · 215, 647 · 71 and 1943 · 23, which add up to 2 · 44689 + 2 · 45937 + 46225 = 227477. That is below 10^9 + 7, so the mod changes nothing."
+        },
+        {
+          "input": "4 999999999 1000000 1000000000\n",
+          "expected": "109838308\n",
+          "explanation": "The values are 998000000, 999002000, 999000998 and 997000999. Every prize is close to 10^18: far past a 32-bit int, but still inside a 64-bit integer. Their sum mod 10^9 + 7 is 109838308."
+        },
+        {
+          "input": "10 1000000000 1 0\n",
+          "expected": "490\n",
+          "explanation": "With A = 1 and C = 0 every value is 10^9, so every prize is 10^18. The 10 prizes add up to 10^19, which is past 2^63 − 1. Taken one by one, 10^18 mod (10^9 + 7) = 49, and 10 · 49 = 490."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [{"input": "1 0 1 0\n", "note": "1 stall, value 0"}, {"input": "1 1000000000 1 0\n", "note": "1 stall faces itself: 10^18 mod (10^9 + 7) = 49"}]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {"input": "5000000 1000000000 1000000 1000000000\n", "note": "every variable at its largest"},
+        {"input": "5000000 0 1 0\n", "note": "largest n with s = 0 and C = 0: every value is 0"}
+      ],
+      "gen": "gen",
+      "args": [[101, 5000000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "2 5 1 0\n", "note": "2 equal values: 2 · 25"},
+        {"input": "3 0 1 0\n", "note": "all values 0"},
+        {"input": "8 46340 1 0\n", "note": "46340 · 46340 still fits in a 32-bit int"},
+        {"input": "8 46341 1 0\n", "note": "46341 · 46341 is the first square past 2^31 − 1"},
+        {"input": "11 1000000000 1 0\n", "note": "odd n with the largest values: the middle stall counts once"},
+        {"input": "6 1000000000 1000000 1000000000\n", "note": "largest s, A and C with a small n"},
+        {"input": "7 123456789 1 1\n", "note": "A = 1, C = 1: the values climb by 1"},
+        {"input": "3 1 1 999999999\n", "note": "the formula wraps past 10^9 + 1 on the second value"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 1, "random"],
+        [2, 2, "small"],
+        [3, 3, "random"],
+        [4, 9, "flat"],
+        [5, 16, "random"],
+        [6, 25, "small"],
+        [7, 100, "max"],
+        [8, 333, "random"],
+        [9, 1000, "flat"],
+        [10, 2000, "random"]
+      ]
+    },
+    {"group": "random_large", "hidden": true, "gen": "gen", "args": [[201, 5000000, "random"], [202, 4999999, "random"], [203, 4000000, "small"]]},
+    {"group": "anti", "hidden": true, "gen": "gen", "args": [[301, 5000000, "max"], [302, 5000000, "flat"]]},
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {"input": "2 1000000000 1 1\n", "note": "the values are 0 and 1: the answer is 0"},
+        {"input": "7 3 1 1000000000\n", "note": "the answer is 999999998, close to 10^9 + 7"}
+      ]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 64},
+  "hints": [
+    "a_n is made last, but stall 1 needs it. So you must keep the values. How many bytes does 1 value need, and how many bytes do 5 · 10^6 of them need?",
+    "Every value is at most 10^9, so a 4-byte int holds it: 5 · 10^6 · 4 bytes = 20 MB. In Java use int[], not ArrayList<Integer>: each Integer is a separate object of about 16 bytes plus a reference. In C++ size the vector once: vector<int> a(n).",
+    "Do the arithmetic in 64 bits: A · x reaches 10^15 and a_i · a_j reaches 10^18. Take each prize mod 10^9 + 7 before you add it, so the sum never passes 2^63 − 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n) objects: over 100 MB",
+      "summary": "Keep the values in a Python list or an ArrayList<Integer> and add all n products with big integers or one mod at the end. The time is fine, but every value is a separate object, so 5 · 10^6 of them do not fit in 64 MB."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n) plain ints: 20 MB",
+      "summary": "Store the values as 4-byte ints (int[] in Java, vector<int> sized once in C++, array('i') in Python), then walk i from the front and j from the back, adding 2 · a_i · a_j mod 10^9 + 7 per pair and the middle square once."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "lane-pairs-dry-run",
+      "kind": "dry-run",
+      "alt": "n = 5, s = 7, A = 3, C = 2. The formula makes the values 23, 71, 215, 647 and 1943. The pairs 23 and 1943, then 71 and 647, each count 2 times, and the middle 215 counts once: the total is 227477.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["n", "i", "j", "x", "a", "total"],
+        "steps": {
+          "gen": {"caption": "a[{i}] = {x}: the next value of the formula, kept as a 4-byte int.", "focus": {"layer": "a", "at": "i"}},
+          "pair": {
+            "caption": "a[{i}] · a[{j}] is the prize of 2 stalls that face each other: total = {total}.",
+            "focus": {"layer": "a", "at": "i"},
+            "compare": [{"layer": "a", "at": "j"}]
+          },
+          "middle": {"caption": "n = {n} is odd: the middle stall faces itself, so its square counts once. total = {total}.", "focus": {"layer": "a", "at": "n // 2"}}
+        },
+        "end": {"caption": "Printed {join($out)}: the sum of all 5 prizes, mod 10^9 + 7."},
+        "view": [
+          {"id": "a", "layer": "array", "label": "stored values", "value": "a"},
+          {"id": "vars", "layer": "vars", "names": ["i", "j", "x", "total"]},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Store 5 · 10^6 values (each ≤ 10^9) under 64 MB and sum a_i · a_(n+1−i) mod 10^9 + 7. Which type stores them, and where do the overflows hide?",
+    "back": "4-byte ints: int[] in Java, vector<int> a(n) in C++ (20 MB). ArrayList<Integer> boxes each value: over 100 MB, MLE. vector<long long> grown with push_back peaks near 96 MB. Multiply in 64 bits (1LL / (long)) and mod each product before adding; walk i from the front and j from the back."
+  },
+  "related": ["two-type-stacks", "top-frequency-value"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gali ke aar-paar stall",
+      "statement": "Pushkar ke mele me `n` stall 1 lambi gali me khade hain, 1 se `n` tak number wale. Taaki koi apna lucky number khud na chune, organisers use ek fixed formula se banate hain: `a_1 = (A · s + C) mod (10^9 + 1)`, aur har `i ≥ 2` ke liye `a_i = (A · a_(i−1) + C) mod (10^9 + 1)`. To har `a_i` 0 aur 10^9 ke beech hai. Stall `i` gali ke us paar stall `n + 1 − i` ke saamne hai; jab `n` odd ho, to beech wala stall apne hi saamne hai.\n\nStall `i` ka inaam `a_i · a_(n+1−i)` hai. **Saare `n` stalls ke inaamon ka jod 10^9 + 7 ke modulo me print karo.** Memory limit 64 MB hai, isliye socho ki har store ki gayi value kitne bytes leti hai.",
+      "input_format": "Akeli line me 4 integers `n`, `s`, `A` aur `C`.",
+      "output_format": "1 integer print karo: `i` = 1 se `n` tak `a_i · a_(n+1−i)` ka jod, 10^9 + 7 ke modulo me.",
+      "constraints": "- `1 ≤ n ≤ 5 · 10^6`\n- `0 ≤ s ≤ 10^9`\n- `1 ≤ A ≤ 10^6`\n- `0 ≤ C ≤ 10^9`\n- Memory ki limit: 64 MB",
+      "statement_rules": {
+        "no_answer": "Har input ka jawab hai.",
+        "multiple_answers": "10^9 + 7 ke modulo me jod 1 pakka number hai.",
+        "output_when_empty": "Output hamesha theek 1 line hai."
+      },
+      "hints": [
+        "a_n sabse aakhir me banta hai, par stall 1 ko wahi chahiye. To values rakhni padengi. 1 value ko kitne bytes chahiye, aur 5 · 10^6 values ko kitne?",
+        "Har value zyada se zyada 10^9 hai, isliye 4-byte int use rakh leta hai: 5 · 10^6 · 4 bytes = 20 MB. Java me ArrayList<Integer> nahi, int[] lo: har Integer lagbhag 16 bytes ka alag object hai, plus ek reference. C++ me vector ka size ek hi baar do: vector<int> a(n).",
+        "Hisaab 64 bit me karo: A · x 10^15 tak aur a_i · a_j 10^18 tak jaata hai. Har inaam ko jodne se pehle 10^9 + 7 ka mod lo, taaki jod kabhi 2^63 − 1 se aage na jaaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Values ko Python list ya ArrayList<Integer> me rakho aur saare n products big integers se ya aakhir me ek mod ke saath jodo. Time theek hai, par har value alag object hai, isliye 5 · 10^6 values 64 MB me nahi samaati."
+        },
+        {
+          "name": "optimal",
+          "summary": "Values ko 4-byte ints me rakho (Java me int[], C++ me ek baar size diya vector<int>, Python me array('i')), phir i ko aage se aur j ko peeche se chalao, har pair ke liye 2 · a_i · a_j mod 10^9 + 7 jodo aur beech ka square ek baar."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Values 23, 71, 215, 647 aur 1943 hain. Inaam 23 · 1943, 71 · 647, 215 · 215, 647 · 71 aur 1943 · 23 hain, jinka jod 2 · 44689 + 2 · 45937 + 46225 = 227477 hai. Ye 10^9 + 7 se neeche hai, isliye mod kuch nahi badalta."
+            },
+            {
+              "explanation": "Values 998000000, 999002000, 999000998 aur 997000999 hain. Har inaam 10^18 ke kareeb hai: 32-bit int se bahut aage, par 64-bit integer ke andar. Inka jod mod 10^9 + 7 109838308 hai."
+            },
+            {
+              "explanation": "A = 1 aur C = 0 ke saath har value 10^9 hai, isliye har inaam 10^18 hai. 10 inaamon ka jod 10^19 hai, jo 2^63 − 1 se aage hai. Ek-ek karke, 10^18 mod (10^9 + 7) = 49, aur 10 · 49 = 490."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "lane-pairs-dry-run",
+          "alt": "n = 5, s = 7, A = 3, C = 2. Formula values 23, 71, 215, 647 aur 1943 banata hai. Pair 23 aur 1943, phir 71 aur 647, har ek 2 baar ginta hai, aur beech wala 215 ek baar: total 227477 hai.",
+          "data": {
+            "steps": {
+              "gen": {"caption": "a[{i}] = {x}: formula ki agli value, 4-byte int ki tarah rakhi."},
+              "pair": {"caption": "a[{i}] · a[{j}] aamne-saamne ke 2 stalls ka inaam hai: total = {total}."},
+              "middle": {"caption": "n = {n} odd hai: beech wala stall apne hi saamne hai, isliye uska square ek baar ginta hai. total = {total}."}
+            },
+            "end": {"caption": "Print hua {join($out)}: saare 5 inaamon ka jod, mod 10^9 + 7."},
+            "view": [{"id": "a", "label": "rakhi gayi values"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "5 · 10^6 values (har ek ≤ 10^9) 64 MB me rakho aur a_i · a_(n+1−i) ka jod mod 10^9 + 7 nikaalo. Kaunsa type unhe rakhta hai, aur overflow kahan chhupe hain?",
+        "back": "4-byte ints: Java me int[], C++ me vector<int> a(n) (20 MB). ArrayList<Integer> har value box karta hai: 100 MB se zyada, MLE. push_back se badhaya vector<long long> lagbhag 96 MB tak jaata hai. 64 bit me guna karo (1LL / (long)) aur jodne se pehle har product ka mod lo; i ko aage se aur j ko peeche se chalao."
+      }
+    }
+  }
+}

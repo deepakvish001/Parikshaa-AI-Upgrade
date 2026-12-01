@@ -1,0 +1,154 @@
+#!/usr/bin/env bash
+# scripts/content-import.sh (GitHub's runner) and scripts/content-import-vm.sh
+# (the API's machine), against a fake ssh, git, sudo and docker: what reaches
+# the machine, what runs there, and what is refused before anything does.
+# The fake ssh runs the command it is given in bash, with ~/parikshaa this
+# repository, so both scripts run as they would; nothing is installed, built
+# or contacted. Each check is a condition in single quotes, evaluated by
+# `check`: the variables it names are read there, not where it is written.
+# shellcheck disable=SC2016,SC2034
+set -euo pipefail
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+failures=0
+pass() { printf 'ok   %s\n' "$1"; }
+fail() { printf 'FAIL %s\n' "$1"; failures=$((failures + 1)); }
+check() { if eval "$2"; then pass "$1"; else fail "$1"; fi; }
+
+SHA=0123456789abcdef0123456789abcdef01234567
+fake="$work/bin"
+mkdir -p "$fake" "$work/home"
+ln -s "$REPO" "$work/home/parikshaa"
+# What the machine's scripts see as the repository: ~/parikshaa.
+VM="$work/home/parikshaa"
+
+# ssh: keeps its arguments and its input, then runs the command (its last argument) with that input.
+cat >"$fake/ssh" <<'EOF'
+#!/usr/bin/env bash
+printf '%s\n' "$@" >"$WORK/ssh.args"
+cat >"$WORK/ssh.stdin"
+bash -c "${!#}" <"$WORK/ssh.stdin"
+EOF
+# git: rev-parse answers FAKE_HEAD; every call is kept, and whether the fetch had its header in the environment.
+cat >"$fake/git" <<'EOF'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >>"$WORK/git.log"
+[[ "$*" != *fetch* ]] || { [[ "${GIT_CONFIG_VALUE_0:-}" == "AUTHORIZATION: basic "* ]] && echo header >>"$WORK/git.env"; }
+[[ "$*" != *"rev-parse HEAD"* ]] || echo "$FAKE_HEAD"
+EOF
+cat >"$fake/sudo" <<'EOF'
+#!/usr/bin/env bash
+exec "$@"
+EOF
+# docker: every call kept; `run` exits FAKE_RUN_EXIT.
+cat >"$fake/docker" <<'EOF'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >>"$WORK/docker.log"
+[[ " $* " != *" run "* ]] || exit "${FAKE_RUN_EXIT:-0}"
+EOF
+chmod +x "$fake"/*
+
+printf "DATABASE_URL='postgresql://app:pw@db.example.in:6543/postgres'\nRUNNER_TOKEN='x'\n" >"$work/split.env"
+printf "DATABASE_URL=''\n" >"$work/one.env"
+
+# One run of the workflow's step: the settings as the workflow gives them, then whatever the call adds.
+import() {
+  rm -f "$work"/ssh.* "$work"/git.* "$work"/docker.log
+  env -i PATH="$fake:$PATH" HOME="$work/home" WORK="$work" FAKE_HEAD="$SHA" ENV_FILE="$work/split.env" \
+    SHA="$SHA" FETCH_TOKEN=tok-123 STAGES="S0 S1" PUBLISH=true GATES=produce ORG=parikshaa SITE=demo \
+    VM_SSH_KEY=key-abc VM_HOST=api.staging.example.in VM_USER=ubuntu VM_KNOWN_HOSTS='api.staging.example.in ssh-ed25519 AAAA' \
+    "$@" "$REPO/scripts/content-import.sh" >"$work/out.log" 2>&1
+}
+
+# --- the import, as the workflow runs it ---------------------------------------
+import
+check "it succeeds when the CLI does" '[[ $? == 0 ]]'
+check "the token goes over SSH's input" '[[ "$(cat "$work/ssh.stdin")" == tok-123 ]]'
+check "and never on a command line" '! grep -q tok-123 "$work/ssh.args" "$work/git.log"'
+check "git fetch gets it in its environment" '[[ -s "$work/git.env" ]]'
+check "the machine checks the commit out" 'grep -qx "checkout --quiet --detach $SHA" "$work/git.log"'
+check "the key is kept for the job's user alone" '[[ "$(stat -c %a "$work/home/.ssh/id_deploy")" == 600 ]]'
+check "the login is the environment's" 'grep -qx "ubuntu@api.staging.example.in" "$work/ssh.args"'
+check "the image is built at the commit, with Supabase's compose file" \
+  'grep -q "^compose --project-directory $VM --env-file $work/split.env -f $VM/docker-compose.yml -f $VM/deploy/vm/external-db.yml build --quiet api$" "$work/docker.log"'
+run_line="$(grep " run " "$work/docker.log" || true)"
+check "the CLI runs in a one-off API container, the content read-only" '[[ "$run_line" == *"run --rm --no-deps -T -v $VM/content/launch:/content:ro -e IMPORT_COMMIT=$SHA api node packages/api/dist/content-import-cli.js"* ]]'
+check "with the inputs, each stage a folder of content/launch" '[[ "$run_line" == *"--org parikshaa --site demo --gates produce --publish /content/S0 /content/S1" ]]'
+check "the build comes before the run" '[[ "$(grep -n " build " "$work/docker.log" | cut -d: -f1)" -lt "$(grep -n " run " "$work/docker.log" | cut -d: -f1)" ]]'
+
+import PUBLISH=false GATES=full ENV_FILE="$work/one.env"
+run_line="$(grep " run " "$work/docker.log" || true)"
+check "without publish, full gates" '[[ "$run_line" == *"--gates full /content/S0 /content/S1" && "$run_line" != *--publish* ]]'
+check "with the database on the machine, only docker-compose.yml" '! grep -q external-db.yml "$work/docker.log"'
+
+# --- a failed item fails the job -----------------------------------------------
+if import FAKE_RUN_EXIT=1; then fail "an item that failed fails the job"; else pass "an item that failed fails the job"; fi
+
+# --- refused before anything reaches the machine -------------------------------
+refused() {
+  local what="$1"
+  shift
+  if import "$@"; then fail "refused: $what"; else
+    check "refused: $what" '[[ ! -e "$work/ssh.args" ]]'
+  fi
+}
+refused "a stage that is not S<number>" STAGES='S0 S1;reboot'
+refused "a stage with a path in it" STAGES='../../etc'
+refused "no stage" STAGES=' '
+refused "an organisation that is not a slug" ORG="parikshaa'; reboot; '"
+refused "a site that is not a slug" SITE='Demo Site'
+refused "gates other than produce or full" GATES=none
+refused "publish other than true or false" PUBLISH=yes
+refused "a short commit" SHA=0123abc
+refused "a missing secret" VM_SSH_KEY=
+check "and says which" 'grep -q "Not imported: set VM_SSH_KEY" "$work/out.log"'
+
+# --- refused on the machine ------------------------------------------------------
+if import FAKE_HEAD=fedcba9876543210fedcba9876543210fedcba98; then fail "a checkout at another commit is refused"; else
+  check "a checkout at another commit is refused" 'grep -q "is at fedcba98" "$work/out.log" && ! grep -qs " run " "$work/docker.log"'
+fi
+if import STAGES="S0 S99"; then fail "a stage the commit does not have is refused"; else
+  check "a stage the commit does not have is refused" 'grep -q "content/launch/S99 has no manifest.json" "$work/out.log" && [[ ! -e "$work/docker.log" ]]'
+fi
+
+# --- the first job: no deploy of the machine running or waiting -----------------
+# gh: keeps its arguments, answers FAKE_RUNS (deploy-api.yml's runs, as GitHub's API gives them) through its --jq
+# filter with jq, and exits FAKE_GH_EXIT.
+cat >"$fake/gh" <<'EOF'
+#!/usr/bin/env bash
+printf '%s\n' "$@" >"$WORK/gh.args"
+[[ "${FAKE_GH_EXIT:-0}" == 0 ]] || exit "$FAKE_GH_EXIT"
+filter=""
+while (($# > 0)); do
+  if [[ "$1" == --jq ]]; then filter="$2"; shift 2; else shift; fi
+done
+printf '%s' "$FAKE_RUNS" | jq -r "$filter"
+EOF
+chmod +x "$fake/gh"
+runs() { printf '{"total_count":%d,"workflow_runs":[%s]}' "$#" "$(printf '{"status":"%s"},' "$@" | sed 's/,$//')"; }
+precheck() {
+  rm -f "$work/gh.args"
+  env -i PATH="$fake:$PATH" WORK="$work" GH_TOKEN=gh-token REPO=parikshaa/parikshaa-ai FAKE_RUNS="$(runs completed completed)" \
+    "$@" "$REPO/scripts/content-import-precheck.sh" >"$work/out.log" 2>&1
+}
+if precheck; then
+  check "the import goes ahead when every deploy has finished" 'grep -q "goes ahead" "$work/out.log"'
+else fail "the import goes ahead when every deploy has finished"; fi
+check "it reads deploy-api.yml's runs of this repository" 'grep -qx "repos/parikshaa/parikshaa-ai/actions/workflows/deploy-api.yml/runs?per_page=50" "$work/gh.args"'
+for status in queued waiting pending in_progress requested; do
+  if precheck FAKE_RUNS="$(runs "$status" completed)"; then fail "a deploy that is $status stops the import"; else
+    check "a deploy that is $status stops the import" 'grep -q "a deploy of the API (deploy-api.yml) is running or waiting" "$work/out.log"'
+  fi
+done
+if precheck FAKE_GH_EXIT=1; then fail "the runs that cannot be read stop the import"; else pass "the runs that cannot be read stop the import"; fi
+if precheck REPO='x; reboot'; then fail "a repository that is not owner/name is refused"; else
+  check "a repository that is not owner/name is refused" '[[ ! -e "$work/gh.args" ]]'
+fi
+
+if ((failures > 0)); then
+  printf '\n%d failed\n' "$failures"
+  exit 1
+fi
+printf '\nall passed\n'

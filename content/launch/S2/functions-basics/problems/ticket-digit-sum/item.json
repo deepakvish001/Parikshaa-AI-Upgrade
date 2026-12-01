@@ -1,0 +1,207 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ticket-digit-sum",
+  "version": 1,
+  "title": "Ticket digit sum",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["functions", "math"], "patterns": ["helper-function", "digit-loop"], "extra": ["long-long", "overflow", "ties"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own mela raffle story, statement, tests, solutions and editorial; adding the digits of a number with % and / is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Functions: build your own tools", "position": 9 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of pairs.\n\nEach of the next `t` lines has two integers `a b`: the numbers on the first and the second ticket of that pair.",
+  "output_format": "Print `t` lines. Line `k` is `FIRST`, `SECOND` or `EQUAL` for pair `k`.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ a, b ≤ 10^18`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "a, b", "type": "int", "min": 1, "max": 1000000000000000000 }
+  ],
+  "statement_rules": {
+    "ties": "If the two digit sums are the same, print EQUAL, even when the two numbers are different.",
+    "output_when_empty": "There is always at least one pair, and every ticket is at least 1, so every digit sum is at least 1 and every line has an answer."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-stops-early.py" }, "expect": "WA", "why": "Loops while n > 9, so it stops with one digit left and never adds the first digit (ticket 5 gets sum 0)." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-param.cpp" }, "expect": "WA", "why": "Reads long long but declares digitSum(int n), so a ticket above 2147483647 is cut to 32 bits on the way in and the wrong digits are added." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-parse-int.java" }, "expect": "RE", "why": "Reads the tickets with Integer.parseInt into int, which throws NumberFormatException as soon as a ticket is above 2147483647." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n42 15\n1000 9\n381 29\n", "expected": "EQUAL\nSECOND\nFIRST\n", "explanation": "4 + 2 = 6 and 1 + 5 = 6, so EQUAL. 1000 has digit sum 1 and 9 has 9, so the smaller number wins: SECOND. 3 + 8 + 1 = 12 beats 2 + 9 = 11: FIRST." },
+        { "input": "4\n1000000000000000000 1\n999999999999999999 989999999999999999\n7 61\n19 2147483648\n", "expected": "EQUAL\nFIRST\nEQUAL\nSECOND\n", "explanation": "10^18 has digit sum 1, the same as 1. Eighteen 9s give 162, and the second ticket gives 161. 7 and 6 + 1 are both 7. 19 gives 10, while 2147483648 (too big for an int) gives 47." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1 1\n", "note": "one pair, smallest tickets" },
+        { "input": "1\n9 1\n", "note": "one-digit tickets (while n > 9 gives 0 for both)" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1000000000000000000 1000000000000000000\n999999999999999999 1000000000000000000\n1 999999999999999999\n", "note": "the largest ticket and the largest digit sum" }
+      ],
+      "gen": "gen",
+      "args": [[101, 10000, 18, 19, "nines"], [102, 10000, 18, 18]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n5 14\n9 18\n10 1\n", "note": "one digit against two digits with the same sum" },
+        { "input": "2\n2147483647 2147483648\n4294967296 4294967295\n", "note": "around 2^31 and 2^32 (int parameter breaks)" },
+        { "input": "2\n100 99\n1 100\n", "note": "zeros add nothing; the bigger number loses" },
+        { "input": "3\n123456789 987654321\n111111111111111111 18\n81 9\n", "note": "same digits in another order, eighteen ones" },
+        { "input": "2\n8 9\n9 8\n", "note": "one-digit tickets that differ by one" },
+        { "input": "1\n500000000000000000 5\n", "note": "a big ticket that is mostly zeros" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 1, 3], [2, 8, 1, 6, "equal"], [3, 6, 1, 2, "lead"], [4, 10, 1, 9], [5, 7, 10, 18], [6, 9, 1, 18, "equal"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 10000, 1, 19], [202, 10000, 10, 18, "equal"], [203, 10000, 15, 18, "nines"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 10000, 1, 18, "lead"], [302, 10000, 10, 18]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n999999999999999999 1\n1 999999999999999999\n999999999999999999 999999999999999999\n", "note": "the biggest digit sum 162 against the smallest 1, all three words" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "First solve one ticket. How do you get the last digit of n, and how do you remove it? You did this in S1.",
+    "Put that loop in digitSum(n): add n % 10 to a total, then n = n / 10, and repeat while n > 0. Call it for a and for b, then compare the two results.",
+    "A ticket can be 10^18, far above what an int holds. Make the parameter long long (C, C++) or long (Java), read with nextLong, and use BigInt in JavaScript. The sum itself is at most 162."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(t · d)", "space": "O(1) extra", "summary": "Write the S1 digit-sum loop twice inside main, once for a and once for b, then compare. Correct, but the two copies must be kept the same by hand." },
+    { "name": "optimal", "time": "O(t · d)", "space": "O(1) extra", "summary": "digitSum(n) adds n % 10 and drops the last digit with n / 10 while n > 0. Call it for both tickets (d ≤ 19 digits each) and print FIRST, SECOND or EQUAL. The parameter must be 64-bit." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "ticket-sum-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, pair by pair: digitSum gives 6 and 6, then 1 and 9, then 12 and 11, and EQUAL, SECOND and FIRST are printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "b", "sa", "sb", "verdict", "out"],
+        "steps": {
+          "sums": { "caption": "digitSum({a}) returned {sa} and digitSum({b}) returned {sb}.", "focus": { "layer": "vars", "at": "'sb'" } },
+          "print": { "caption": "{sa} against {sb}, so {verdict} is printed.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["a", "b", "sa", "sb", "verdict"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Compare two numbers up to 10^18 by digit sum: what does digitSum look like, and which two traps?",
+    "back": "digitSum(n): total = 0; while n > 0: total += n % 10; n /= 10; return total. O(digits) per call, at most 19. Traps: while n > 9 (misses the first digit) and an int parameter or int read (10^18 does not fit; the sum, at most 162, does)."
+  },
+  "related": ["mirror-number-check", "top-of-three-scores", "bacteria-doubling"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ticket ka digit sum",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: jodon ki ginti.\n\nAgli `t` lines me har line par do integers `a b`: us jode ke pehle aur doosre ticket ke numbers.",
+      "output_format": "`t` lines print karo. Line `k` me jode `k` ke liye `FIRST`, `SECOND` ya `EQUAL`.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ a, b ≤ 10^18`",
+      "statement_rules": {
+        "ties": "Agar dono digit sums barabar hon, to EQUAL print karo, chahe dono numbers alag hon.",
+        "output_when_empty": "Kam se kam ek joda hamesha hota hai, aur har ticket kam se kam 1 hai, isliye har digit sum kam se kam 1 hai aur har line ka jawab hota hai."
+      },
+      "hints": [
+        "Pehle ek ticket hal karo. n ka aakhri digit kaise milta hai, aur use kaise hatate ho? Ye tumne S1 me kiya tha.",
+        "Wo loop digitSum(n) me daalo: n % 10 ko total me jodo, phir n = n / 10, aur ye tab tak karo jab tak n > 0. Ise a aur b ke liye bulao, phir dono results compare karo.",
+        "Ticket 10^18 tak ho sakta hai, jo int ki had se bahut upar hai. Parameter ko long long (C, C++) ya long (Java) rakho, nextLong se padho, aur JavaScript me BigInt lo. Sum khud zyada se zyada 162 hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "S1 wala digit-sum loop main ke andar do baar likho, ek a ke liye aur ek b ke liye, phir compare karo. Sahi hai, par dono copies ko haath se ek jaisa rakhna padta hai." },
+        { "name": "optimal", "summary": "digitSum(n) jab tak n > 0 hai, n % 10 jodta hai aur n / 10 se aakhri digit hata deta hai. Dono tickets ke liye ise bulao (har ek me d ≤ 19 digits) aur FIRST, SECOND ya EQUAL print karo. Parameter 64-bit hona chahiye." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "4 + 2 = 6 aur 1 + 5 = 6, to EQUAL. 1000 ka digit sum 1 hai aur 9 ka 9, to chhota number jeetta hai: SECOND. 3 + 8 + 1 = 12, 2 + 9 = 11 ko harata hai: FIRST." },
+            { "explanation": "10^18 ka digit sum 1 hai, 1 ke barabar. Atharah 9s se 162 milta hai, aur doosre ticket se 161. 7 aur 6 + 1 dono 7 hain. 19 se 10 milta hai, jabki 2147483648 (int ke liye bahut bada) se 47." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "ticket-sum-dry-run",
+          "alt": "Pehla sample, joda-dar-joda: digitSum pehle 6 aur 6, phir 1 aur 9, phir 12 aur 11 deta hai, aur EQUAL, SECOND aur FIRST print hote hain.",
+          "data": {
+            "steps": {
+              "sums": { "caption": "digitSum({a}) ne {sa} lautaya aur digitSum({b}) ne {sb} lautaya." },
+              "print": { "caption": "{sa} ke saamne {sb}, isliye {verdict} print hua." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "10^18 tak ke do numbers ko digit sum se compare karna: digitSum kaisa dikhta hai, aur kaunse do jaal?",
+        "back": "digitSum(n): total = 0; while n > 0: total += n % 10; n /= 10; return total. Har call O(digits), zyada se zyada 19. Jaal: while n > 9 (pehla digit chhoot jaata hai) aur int parameter ya int me padhna (10^18 fit nahi hota; sum, zyada se zyada 162, ho jaata hai)."
+      }
+    }
+  }
+}

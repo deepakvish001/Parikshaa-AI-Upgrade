@@ -67,6 +67,7 @@ import {
   Bug,
   FlaskConical,
   FileSearch,
+  FileStack,
   type LucideIcon,
 } from "lucide-react";
 
@@ -129,6 +130,7 @@ export const SCREENS: ScreenDef[] = [
   s({ id: "roadmap", group: "learn", layout: "shell", nav: true, icon: Route, title: ["Roadmaps", "Roadmaps", "रोडमैप"], desc: ["Role roadmap you can follow", "Role ka roadmap", "भूमिका का रोडमैप"] }),
   s({ id: "course", group: "learn", layout: "shell", parent: "courses", icon: GraduationCap, title: ["Course", "Course", "कोर्स"], desc: ["Syllabus, progress, project", "Syllabus, pragati, project", "पाठ्यक्रम"] }),
   s({ id: "lesson", group: "learn", layout: "shell", parent: "course", icon: BookOpen, title: ["Lesson", "Lesson", "पाठ"], desc: ["Read, try, quiz, notes in the margin", "Padho, chalao, quiz", "पढ़ो, चलाओ, क्विज़"] }),
+  s({ id: "checkpoint", group: "learn", layout: "focus", parent: "course", icon: Timer, title: ["Stage checkpoint", "Stage checkpoint", "चरण जाँच"], desc: ["Timed set, result and the repair path", "Timed set, nateeja aur repair ka raasta", "समयबद्ध सेट, परिणाम, सुधार"] }),
 
   s({ id: "ai-track", group: "learn", layout: "shell", nav: true, icon: Bot, title: ["Working with AI", "AI ke saath kaam", "AI के साथ काम"], desc: ["Skill track: context, plan, diff, tests, when not to use AI", "Skill track: context, plan, diff, tests, kab AI na lein", "कौशल ट्रैक"] }),
 
@@ -178,6 +180,8 @@ export const SCREENS: ScreenDef[] = [
   s({ id: "admin-login", group: "a-entry", layout: "admin-bare", icon: ShieldCheck, title: ["Staff sign-in", "Staff sign-in", "स्टाफ़ साइन इन"], desc: ["SSO or email, then 2FA", "SSO ya email, phir 2FA", "SSO, फिर 2FA"] }),
   s({ id: "admin", group: "a-home", layout: "admin", nav: true, mod: "dashboard", icon: LayoutDashboard, title: ["Dashboard", "Dashboard", "डैशबोर्ड"], desc: ["Today's numbers and what needs you", "Aaj ke number, kya dekhna hai", "आज के आँकड़े"] }),
   s({ id: "adm-review", group: "a-home", layout: "admin", nav: true, mod: "review", badge: "14", icon: ListTodo, title: ["Review queue", "Review queue", "समीक्षा"], desc: ["Approve, send back, reject", "Approve, wapas, reject", "स्वीकृति"] }),
+  s({ id: "adm-content", group: "a-content", layout: "admin", nav: true, mod: "content", icon: FileStack, title: ["Content", "Content", "सामग्री"], desc: ["Items, bulk upload, media, approvals", "Items, bulk upload, media, approvals", "आइटम, अपलोड, मीडिया"] }),
+  s({ id: "adm-content-item", group: "a-content", layout: "admin", parent: "adm-content", mod: "content", icon: FileStack, title: ["Content item", "Content item", "सामग्री आइटम"], desc: ["Overview, edit in two languages, preview, tests, versions", "Overview, do bhasha me edit, preview, tests, versions", "सारांश, संपादन, संस्करण"] }),
   s({ id: "adm-problems", group: "a-content", layout: "admin", nav: true, mod: "content", icon: FileCode2, title: ["Problems", "Problems", "प्रश्न"], desc: ["Every coding problem", "Saare coding problems", "सभी प्रश्न"] }),
   s({ id: "adm-problem", group: "a-content", layout: "admin", parent: "adm-problems", mod: "content", icon: FileCode2, title: ["Problem editor", "Problem editor", "प्रश्न संपादक"], desc: ["Statement, tests, solutions, checks", "Statement, tests, checks", "कथन, टेस्ट"] }),
   s({ id: "adm-aptitude", group: "a-content", layout: "admin", nav: true, mod: "content", icon: Calculator, title: ["Aptitude & quiz", "Aptitude aur quiz", "एप्टीट्यूड"], desc: ["Items, sets, mock builder", "Items, sets, mock builder", "आइटम, मॉक"] }),
@@ -209,7 +213,7 @@ export const byId = (id: string) => SCREENS.find((x) => x.id === id);
 export const FLOWS: { name: Tri; ids: string[] }[] = [
   { name: ["First visit", "Pehli baar", "पहली बार"], ids: ["landing", "login", "onboarding", "aaj"] },
   { name: ["Daily loop", "Roz ka loop", "रोज़ का चक्र"], ids: ["aaj", "plan", "problem", "editorial", "revision", "daily"] },
-  { name: ["Learn", "Seekho", "सीखो"], ids: ["courses", "roadmap", "course", "lesson"] },
+  { name: ["Learn", "Seekho", "सीखो"], ids: ["courses", "roadmap", "course", "lesson", "checkpoint"] },
   { name: ["Practice", "Abhyas", "अभ्यास"], ids: ["practice", "sheet", "problem", "sql", "potd"] },
   { name: ["Aptitude", "Aptitude", "एप्टीट्यूड"], ids: ["aptitude", "apt-set", "apt-mock", "apt-result"] },
   { name: ["Contests", "Contests", "प्रतियोगिता"], ids: ["contests", "contest-brief", "contest-live", "contest-result"] },
@@ -218,4 +222,5 @@ export const FLOWS: { name: Tri; ids: string[] }[] = [
   { name: ["Career", "Career", "करियर"], ids: ["pramaan", "certificate", "profile", "interview", "jobs"] },
   { name: ["Working with AI", "AI ke saath kaam", "AI के साथ काम"], ids: ["ai-track", "ai-drill", "ticket-lab", "interview", "ai-report", "profile"] },
   { name: ["Mine", "Mera", "मेरा"], ids: ["lists", "notes", "sahayak", "community", "plus", "settings"] },
+  { name: ["Learn launch (content)", "Learn launch (content)", "लर्न लॉन्च"], ids: ["problem", "editorial", "lesson", "apt-set", "checkpoint", "adm-content", "adm-content-item"] },
 ];

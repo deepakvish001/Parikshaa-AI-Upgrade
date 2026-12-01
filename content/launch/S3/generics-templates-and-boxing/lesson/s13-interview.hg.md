@@ -1,0 +1,1 @@
+Interviews me ye topic jhatpat jaanch ki tarah aata hai: 2 `Integer` values ke saath "ye kya print karega?", "`List<int>` kyun nahi likh sakte?", ya "templates aur generics me kya farq hai?". Niyam 1 line me do aur use chhote udaharan se pakka karo. Contests me koi nahi poochhta; `==` ka bug ya boxed hot loop bas hidden test par Wrong Answer ya Time Limit Exceeded de deta hai.

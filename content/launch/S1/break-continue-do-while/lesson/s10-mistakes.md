@@ -1,0 +1,6 @@
+- **"`break` leaves all the loops."** It leaves only the loop it is written in.
+- **"`break` leaves the `if`."** An `if` is not a loop. A `break` inside an `if` inside a loop ends the loop.
+- **Mixing up `break` and `continue`.** `break` ends the loop; `continue` ends only this round. Say it aloud before you type it.
+- **`continue` in a `while` loop before the update.** The update is skipped, the variable never changes, and the loop never ends (TLE).
+- **Deciding inside the loop.** "Not divisible by 2, so prime" is wrong. Set a flag, and decide after the loop.
+- **No semicolon after `while (condition)` in a `do-while`.** It is a compile error.

@@ -1,0 +1,7 @@
+- **"`/` round karta hai."** Ye kaatta hai: `199 / 100` 1 hai, 2 nahi.
+- **"`%` percent ka nishaan hai."** Code me ye remainder hai. Percentage `value * p / 100` hai.
+- **Guna se pehle bhaag:** 100 se kam daam ke liye `price / 100 * 30` 0 deta hai. Pehle guna karo.
+- **Precedence bhoolna:** `a + b / 2` average nahi hai; `(a + b) / 2` likho.
+- **Bade expression ke andar `i++`** aur nayi value ki ummeed.
+- **Negative baayein number ke saath `%`** C++ aur Java me negative remainder deta hai.
+- **Java `"Total " + a + b`** jodne ki jagah digits chipka deta hai.

@@ -458,12 +458,12 @@ export function CodeReadScreen() {
         <ul className="cr-outline">
           {OUTLINE.map((o) => (
             <li key={o.line}>
-              <button className={`cr-fn ${o.inner ? "inner" : ""}`} onClick={() => jump(o.line)} aria-label={`${o.name}, ${t("line", "line", "लाइन")} ${o.line}`}>
+              <button className={`cr-fn ${o.inner ? "inner" : ""}`} onClick={() => jump(o.line)} aria-label={`${o.kind === "class" ? "class " : ""}${o.name}${o.kind === "def" ? "()" : ""} L${o.line}: ${t("go to line", "line par jao", "लाइन पर जाएँ")} ${o.line}`}>
                 <code>
                   {o.kind === "class" ? "class " : ""}
                   {o.name}
                   {o.kind === "def" ? "()" : ""}
-                </code>
+                </code>{" "}
                 <span className="tiny faint num">L{o.line}</span>
               </button>
             </li>

@@ -1,0 +1,219 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "largest-concatenation",
+  "version": 1,
+  "title": "Biggest number from the cards",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["sorting", "strings", "greedy"], "patterns": ["custom-comparator", "exchange-argument"], "extra": ["concatenation", "strict-weak-ordering", "big-number-as-string", "lambda", "cmp-to-key"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Mathura sports day card story, statement, tests, solutions and editorial; ordering pieces by comparing both joins is common knowledge, the words, examples and proof sketch are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 108 }],
+  "statement": "On sports day at a school in Mathura, `n` children stand on the stage, each holding a card with a number on it. They will stand in 1 row, and the cards read from left to right make one long number. The children may stand in any order.\n\nThe class wants the long number to be as big as possible. No card has a number with extra zeros in front, but a card can show just 0. **Print the biggest number the row can show.** If the row only shows zeros, print 0.",
+  "input_format": "The first line has one integer `n`, the number of cards.\n\nThe second line has `n` integers `a_1, a_2, …, a_n`: the numbers on the cards, written without leading zeros.",
+  "output_format": "Print 1 line: the biggest number the row can show, without leading zeros.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- every `a_i` has at least 1 digit, and all the `a_i` together have at most `5 · 10^5` digits\n- every `a_i` is 0 or starts with a digit from 1 to 9",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "total_digits", "type": "int", "min": 1, "max": 500000 },
+    { "name": "digits_of_a_i", "type": "int", "min": 1, "max": 500000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every set of cards makes some number.",
+    "multiple_answers": "Several orders can give the biggest number, but the number itself is unique, and that is what is printed.",
+    "output_when_empty": "There is always at least 1 card, so the output is never empty; if every card shows 0, the output is 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-string-desc.py" }, "expect": "WA", "why": "Sorts the numbers as plain strings from big to small; 30 > 3 as text, so it builds 303 instead of 330." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-all-zeros.cpp" }, "expect": "WA", "why": "The order is right, but when every card is 0 it prints 000 instead of 0." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-value-desc.java" }, "expect": "WA", "why": "Puts the biggest values first, so 10 comes before 9 and it builds 109 instead of 910." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5\n7 76 709 8 7\n", "expected": "87776709\n", "explanation": "8 goes first. Then the 2 cards with 7: 7 before 76, because 776 is bigger than 767. Then 76 before 709, because 76709 is bigger than 70976." },
+        { "input": "3\n4 42 45\n", "expected": "45442\n", "explanation": "45 goes first. 4 goes before 42, because 442 is bigger than 424. Sorting the cards as text from big to small would give 45 42 4, which makes the smaller 45424." },
+        { "input": "3\n0 0 0\n", "expected": "0\n", "explanation": "Every order shows 000, which is the number 0, so the output is 0." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "1 card showing 0" },
+        { "input": "2\n10 2\n", "note": "2 cards: the shorter one goes first" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n9\n", "note": "1 card with 1 digit" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, "fives"], [102, 10, "long"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n3 30\n", "note": "a prefix that must go first" },
+        { "input": "2\n9 10\n", "note": "the smaller value must go first" },
+        { "input": "2\n12 1212\n", "note": "a tie: both orders give the same number" },
+        { "input": "4\n0 0 1 0\n", "note": "zeros go last behind 1 card that is not 0" },
+        { "input": "3\n121 12 1\n", "note": "numbers that are prefixes of each other" },
+        { "input": "4\n989 98 9 8\n", "note": "989 must go before 98" },
+        { "input": "3\n10 100 1000\n", "note": "the shortest goes first" },
+        { "input": "5\n5 50 500 5000 0\n", "note": "a chain of 5 followed by zeros" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 7, "small"], [3, 10, "prefix"], [4, 12, "small"], [5, 15, "random"], [6, 20, "zeros"], [7, 9, "zeros"], [8, 30, "small"], [9, 25, "prefix"], [10, 40, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, "random"], [202, 100000, "prefix"], [203, 1000, "long"], [204, 100000, "zeros"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[302, 50000, "zeros"], [303, 50000, "prefix"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n0 0\n", "note": "2 zeros print 1 zero" },
+        { "input": "3\n0 0 7\n", "note": "the answer ends in zeros" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Take just 2 cards, like 3 and 30. Write both orders. Which one is bigger, and does the bigger number, or the longer one, win?",
+    "For any 2 cards a and b, a should go first exactly when a written before b beats b written before a. Both results have the same length, so you can compare them as strings.",
+    "Keep the numbers as strings and sort with the rule a + b > b + a (C++ lambda, Java Comparator, Python cmp_to_key). Join them, and print 0 if the result starts with 0."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n! · L)", "space": "O(L)", "summary": "Try every order of the cards, join, and keep the biggest string. Correct, but n! orders: 3,628,800 already for 10 cards." },
+    { "name": "optimal", "time": "O(L log n)", "space": "O(L)", "summary": "Sort the strings with the rule a before b when a + b > b + a, a strict weak ordering because it compares the repeating decimals 0.aaa… and 0.bbb…; join, and print 0 if the result starts with 0." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "concat-dry-run",
+      "kind": "dry-run",
+      "alt": "The cards 7, 76, 709, 8 and 7 are read into a list. The sort with the rule a + b > b + a puts them as 8, 7, 7, 76, 709, and joining gives 87776709.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["s", "nums", "answer"],
+        "steps": {
+          "read": { "caption": "Read the card {s}; the list now has {len(nums)} cards.", "focus": { "layer": "nums", "at": "len(nums) - 1" } },
+          "sort": { "caption": "Sort the {len(nums)} cards with the rule a + b > b + a: {nums[0]} is now first.", "focus": { "layer": "nums", "at": "0" } },
+          "join": { "caption": "Join the {len(nums)} cards from left to right: {answer}." }
+        },
+        "end": { "caption": "The answer {answer} does not start with 0, so it is printed as it is." },
+        "view": [
+          { "id": "nums", "layer": "array", "label": "cards", "value": "nums" },
+          { "id": "vars", "layer": "vars", "names": ["s", "answer"] },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Join n numbers in the order that gives the biggest number: the comparator, why it is a valid order, and the 3 traps?",
+    "back": "Keep them as strings; a before b when a + b > b + a. It is a strict weak ordering because it is the same as comparing the repeating decimals 0.aaa… > 0.bbb…. O(L log n). Join and print 0 if the result starts with 0. Traps: plain string sort (303 for 3, 30), sorting by value (109 for 9, 10), and printing 000."
+  },
+  "related": ["custom-alphabet-order", "sort-by-absolute"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cards se sabse bada number",
+      "statement": "Mathura ke ek school me sports day par `n` bachche stage par khade hain, har ek ke haath me ek card hai jis par ek number hai. Wo 1 row me khade honge, aur baayein se daayein padhe gaye cards ek lamba number banate hain. Bachche kisi bhi order me khade ho sakte hain.\n\nClass chahti hai ki lamba number jitna ho sake utna bada ho. Kisi card ke number ke aage extra zeros nahi hain, par koi card sirf 0 dikha sakta hai. **Row jo sabse bada number dikha sakti hai wo print karo.** Agar row sirf zeros dikhaye, to 0 print karo.",
+      "input_format": "Pehli line me ek integer `n`, cards ki ginti.\n\nDoosri line me `n` integers `a_1, a_2, …, a_n`: cards par likhe numbers, bina leading zeros ke.",
+      "output_format": "1 line print karo: row jo sabse bada number dikha sakti hai, bina leading zeros ke.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- har `a_i` me kam se kam 1 digit hai, aur saare `a_i` milakar zyada se zyada `5 · 10^5` digits hain\n- har `a_i` ya to 0 hai ya 1 se 9 tak ke kisi digit se shuru hota hai",
+      "statement_rules": {
+        "no_answer": "Cards ka har set koi na koi number banata hai.",
+        "multiple_answers": "Kai orders sabse bada number de sakte hain, par number khud unique hai, aur wahi print hota hai.",
+        "output_when_empty": "Kam se kam 1 card hamesha hai, isliye output kabhi khaali nahi; agar har card 0 dikhaye, to output 0 hai."
+      },
+      "hints": [
+        "Sirf 2 cards lo, jaise 3 aur 30. Dono order likho. Kaunsa bada hai, aur kya bada number jeetta hai, ya lamba wala?",
+        "Kinhi bhi 2 cards a aur b ke liye, a ko theek tab pehle jaana chahiye jab b se pehle likha a, a se pehle likhe b ko hara de. Dono results ki length same hai, to tum unhe strings ki tarah compare kar sakte ho.",
+        "Numbers ko strings rakho aur rule a + b > b + a se sort karo (C++ lambda, Java Comparator, Python cmp_to_key). Unhe jodo, aur agar result 0 se shuru ho to 0 print karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Cards ka har order try karo, jodo, aur sabse badi string rakho. Sahi hai, par n! orders: 10 cards ke liye hi 3,628,800." },
+        { "name": "optimal", "summary": "Strings ko rule a pehle b se jab a + b > b + a se sort karo, ek strict weak ordering kyunki ye dohraate decimals 0.aaa… aur 0.bbb… compare karta hai; jodo, aur agar result 0 se shuru ho to 0 print karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "8 pehle jaata hai. Phir 7 wale 2 cards: 7 pehle 76 se, kyunki 776 767 se bada hai. Phir 76 pehle 709 se, kyunki 76709 70976 se bada hai." },
+            { "explanation": "45 pehle jaata hai. 4 42 se pehle jaata hai, kyunki 442 424 se bada hai. Cards ko text ki tarah bade se chhota sort karne par 45 42 4 milta, jo chhota 45424 banata hai." },
+            { "explanation": "Har order 000 dikhata hai, jo number 0 hai, to output 0 hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "concat-dry-run",
+          "alt": "Cards 7, 76, 709, 8 aur 7 ek list me padhe jaate hain. Rule a + b > b + a wala sort unhe 8, 7, 7, 76, 709 ki tarah rakhta hai, aur jodne par 87776709 milta hai.",
+          "data": {
+            "steps": {
+              "read": { "caption": "Card {s} padha; list me ab {len(nums)} cards hain." },
+              "sort": { "caption": "{len(nums)} cards ko rule a + b > b + a se sort karo: ab {nums[0]} pehla hai." },
+              "join": { "caption": "{len(nums)} cards ko baayein se daayein jodo: {answer}." }
+            },
+            "end": { "caption": "Jawab {answer} 0 se shuru nahi hota, to jaisa hai waisa print hota hai." },
+            "view": [{ "id": "nums", "label": "cards" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n numbers ko us order me jodo jo sabse bada number de: comparator, ye valid order kyun hai, aur 3 jaal?",
+        "back": "Unhe strings rakho; a pehle b se jab a + b > b + a. Ye strict weak ordering hai kyunki ye dohraate decimals 0.aaa… > 0.bbb… compare karne jaisa hi hai. O(L log n). Jodo aur agar result 0 se shuru ho to 0 print karo. Jaal: plain string sort (3, 30 ke liye 303), value se sort (9, 10 ke liye 109), aur 000 print karna."
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+- C++ `int main()` se shuru hota hai; Java `public class Main` ke andar `main` se. `{ }` ke andar ka code upar se neeche chalta hai.
+- Har statement `;` par khatam. Har `{` ko apna `}` chahiye.
+- C++ `cout << ... << "\n";` se chhaapta hai, Java `System.out.println(...)` se.
+- Starter input pehle hi variables me padh leta hai. Variables use karo, sample ki values kabhi nahi, aur padhne wali lines delete mat karo.
+- Pehle Run (samples aur apna ek input), phir Submit.
+- Verdicts: **AC** sab sahi, **WA** kuch output alag, **CE** niyam toota, **RE** crash, **TLE** bahut dheema.

@@ -1,0 +1,5 @@
+- **Start from the operations.** Is order needed? Only the best, or remove any value? Do values repeat?
+- **Costs:** `vector` O(1) by index; hash O(1) average, no order; `set` and `map` O(log n), sorted; heap O(log n), only the top; `stack`, `queue`, `deque` O(1) at the ends.
+- **C++ traps:** `m[key]` inserts; `ms.erase(x)` removes all copies; `priority_queue` is a max-heap; `size()` is unsigned; use the member `lower_bound`.
+- **Java traps:** `Integer ==` only from −128 to 127; `floorKey` can be `null`; `PriorityQueue` is a min-heap; `ArrayDeque` rejects `null`; `remove(int)` is not `remove(Object)`; `Integer.compare`, not `b - a`.
+- **Checkpoint:** 6 problems, 30 minutes, aim for 4; read all, easy first, move on after 7 minutes.

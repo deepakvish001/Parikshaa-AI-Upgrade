@@ -1,0 +1,683 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "circular-track-sums",
+  "version": 1,
+  "title": "Ticket money on the ring track",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "prefix-sums",
+      "arrays",
+      "math"
+    ],
+    "patterns": [
+      "prefix-sum-range-query",
+      "circular-array",
+      "full-cycles-plus-remainder"
+    ],
+    "extra": [
+      "modulo",
+      "wrap-around",
+      "64-bit",
+      "long-long",
+      "range-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own mela toy-train story, statement, numbers, tests, solutions and editorial; prefix sums on a circular array are common knowledge, the setting and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Array techniques",
+      "position": 13
+    }
+  ],
+  "statement": "At the Sonepur mela, a toy train runs clockwise on a ring track. Beside the track stand `n` stalls, numbered 1 to `n` in clockwise order. After stall `n` comes stall 1 again.\n\nEvery time the train stops at stall `i`, the stall owner pays `v[i]` rupees for the children he sends on the ride. The owner pays again on every visit, so a stall can pay many times.\n\nThe ticket office has `q` questions. In each one, the train starts at stall `s` and makes `k` stops: the first stop is stall `s`, and each next stop is the next stall clockwise. `k` can be much bigger than `n`, so the train can go around the ring many times. If `k = 0`, the train does not stop at all. **For each question, print the total money the train collects in its `k` stops.**",
+  "input_format": "The first line has 2 integers `n` and `q`.\n\nThe second line has `n` integers `v[1], v[2], ..., v[n]`, the money of each stall.\n\nEach of the next `q` lines has 2 integers `s` and `k`: the starting stall and the number of stops.",
+  "output_format": "Print `q` lines. Line `j` has 1 integer: the total money for question `j`.",
+  "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `1 ≤ q ≤ 3 · 10^4`\n- `0 ≤ v[i] ≤ 10^4`\n- `1 ≤ s ≤ n`\n- `0 ≤ k ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "v[i]",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "1 ≤ s ≤ n"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "no_answer": "Every question has exactly 1 total, so there is always an answer.",
+    "output_when_empty": "If k = 0 the train makes no stop and the total is 0: print 0 on that line. The output always has q lines."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-laps.py"
+      },
+      "expect": "WA",
+      "why": "Uses only k % n stops and forgets the full laps, so any question with k ≥ n loses laps · total."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-laps.java"
+      },
+      "expect": "WA",
+      "why": "Computes laps * total as int * int, which wraps above 2^31 - 1 before it reaches the long (for example 10^9 laps of 10^4 rupees)."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-zero-rest.cpp"
+      },
+      "expect": "WA",
+      "why": "Finds the last stall with (s + rem - 1) % n and treats e < s as a wrap, so when rem = 0 (k a multiple of n, or k = 0) it adds a whole extra lap."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-walk.cpp"
+      },
+      "expect": "TLE",
+      "why": "Walks all k stops one by one: up to 10^9 steps for one question and about 3 · 10^13 for 3 · 10^4 questions."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "q",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 3\n4 0 7 2 5\n2 3\n4 4\n3 12\n",
+          "expected": "9\n11\n45\n",
+          "explanation": "The stalls pay 4, 0, 7, 2 and 5, so 1 full lap brings 18. From stall 2 with 3 stops: 0 + 7 + 2 = 9. From stall 4 with 4 stops the train passes stall 5 and goes on to stalls 1 and 2: 2 + 5 + 4 + 0 = 11. From stall 3 with 12 stops: 2 full laps bring 36, and the last 2 stops are stalls 3 and 4, 7 + 2 = 9, so 45."
+        },
+        {
+          "input": "1 2\n10000\n1 1000000000\n1 0\n",
+          "expected": "10000000000000\n0\n",
+          "explanation": "There is 1 stall, so every stop is at stall 1. 10^9 stops of 10000 rupees make 10^13, far above 2^31 - 1. With 0 stops the total is 0."
+        },
+        {
+          "input": "4 2\n3 1 4 1\n3 8\n4 6\n",
+          "expected": "18\n13\n",
+          "explanation": "1 lap brings 3 + 1 + 4 + 1 = 9. 8 stops are exactly 2 laps, with no partial lap, so 18. 6 stops from stall 4 are 1 lap and then stalls 4 and 1: 9 + 1 + 3 = 13."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n0\n1 0\n",
+          "note": "1 stall paying 0, no stops"
+        },
+        {
+          "input": "1 1\n7\n1 1\n",
+          "note": "1 stall, 1 stop"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n10000 0\n1 1000000000\n2 999999999\n",
+          "note": "the largest k on 2 stalls, even and odd"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          50000,
+          30000,
+          "max"
+        ],
+        [
+          102,
+          50000,
+          1,
+          "random"
+        ],
+        [
+          103,
+          1,
+          30000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 1\n1 2 3 4 5\n2 4\n",
+          "note": "the partial lap ends exactly at stall n"
+        },
+        {
+          "input": "5 1\n1 2 3 4 5\n5 3\n",
+          "note": "starts at stall n and wraps at once"
+        },
+        {
+          "input": "4 2\n0 0 0 0\n2 7\n3 1000000000\n",
+          "note": "every value is 0"
+        },
+        {
+          "input": "3 3\n5 6 7\n1 3\n2 3\n3 3\n",
+          "note": "k = n from every start"
+        },
+        {
+          "input": "4 2\n10 20 30 40\n1 3\n2 8\n",
+          "note": "k = n - 1 from stall 1, and a multiple of n from stall 2"
+        },
+        {
+          "input": "6 3\n9 1 8 2 7 3\n4 1\n4 5\n4 7\n",
+          "note": "k = 1, k = n - 1 and k = n + 1 from the middle"
+        },
+        {
+          "input": "2 3\n3 4\n1 1\n2 1\n2 2\n",
+          "note": "2 stalls"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          5,
+          "small"
+        ],
+        [
+          2,
+          8,
+          10,
+          "small"
+        ],
+        [
+          3,
+          6,
+          8,
+          "wrap"
+        ],
+        [
+          4,
+          7,
+          6,
+          "exact"
+        ],
+        [
+          5,
+          10,
+          10,
+          "edges"
+        ],
+        [
+          6,
+          1,
+          5,
+          "small"
+        ],
+        [
+          7,
+          12,
+          15,
+          "zeros"
+        ],
+        [
+          8,
+          20,
+          20,
+          "small"
+        ],
+        [
+          9,
+          30,
+          25,
+          "random"
+        ],
+        [
+          10,
+          50,
+          40,
+          "wrap"
+        ],
+        [
+          11,
+          3,
+          10,
+          "int"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          50000,
+          30000,
+          "random"
+        ],
+        [
+          202,
+          50000,
+          30000,
+          "wrap"
+        ],
+        [
+          203,
+          40000,
+          30000,
+          "exact"
+        ],
+        [
+          204,
+          50000,
+          30000,
+          "zeros"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          3,
+          30000,
+          "int"
+        ],
+        [
+          302,
+          50000,
+          30000,
+          "edges"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n0 0 0\n2 999999999\n1 0\n",
+          "note": "every answer is 0"
+        },
+        {
+          "input": "1 3\n10000\n1 1000000000\n1 999999999\n1 1\n",
+          "note": "the largest answer, 10^13"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          5,
+          30000,
+          "max"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "k can be 10^9, so you cannot walk the stops one by one. If the train goes around the whole ring once, how much money does it collect, whatever stall it starts from?",
+    "Split k into full laps and a rest: laps = k / n and rem = k % n. The full laps bring laps · total. The rest is rem stops in a row from stall s, which is a range sum on a prefix array.",
+    "Let e = s + rem - 1 be the last stall of the rest. If e ≤ n the rest is pre[e] - pre[s - 1]. If e > n it wraps: pre[n] - pre[s - 1] + pre[e - n]. Keep laps · total in 64 bits."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) per question",
+      "space": "O(n)",
+      "summary": "Walk the k stops one by one and add each stall's money. Correct, but one question can take 10^9 steps and 3 · 10^4 questions about 3 · 10^13."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "Build pre[i] = v[1] + ... + v[i] once. For each question, laps = k / n full laps give laps · pre[n], and the rem = k % n stops left give 1 range sum, split in 2 parts when it wraps past stall n."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "ring-track-dry-run",
+      "kind": "dry-run",
+      "alt": "The stalls pay 4 0 7 2 5. The prefix array is 0 4 4 11 13 18, so a lap brings 18. Question (2, 3) has 0 laps and 3 stops, 13 - 4 = 9. Question (4, 4) wraps: 18 - 11 + 4 = 11. Question (3, 12) has 2 laps and 2 stops: 2 · 18 + 9 = 45. The output is 9, 11, 45.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "pre",
+          "s",
+          "k",
+          "laps",
+          "rem",
+          "e",
+          "part",
+          "total",
+          "out"
+        ],
+        "steps": {
+          "pre": {
+            "caption": "Stall {i}: pre[{i}] = {pre[i - 1]} + {pre[i] - pre[i - 1]} = {pre[i]}.",
+            "focus": {
+              "layer": "pre",
+              "at": "i"
+            }
+          },
+          "split": {
+            "caption": "Question s = {s}, k = {k}: {k} = {laps} · {len(pre) - 1} + {rem}, so {laps} full laps and {rem} more stops.",
+            "focus": {
+              "layer": "pre",
+              "at": "s - 1"
+            }
+          },
+          "answer": {
+            "caption": "The rest ends at e = {e}, part = {part}. Answer {laps} · {total} + {part} = {out[-1]}.",
+            "focus": {
+              "layer": "out",
+              "at": "len(out) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}, one line per question."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "s",
+              "k",
+              "laps",
+              "rem",
+              "e",
+              "part",
+              "total"
+            ]
+          },
+          {
+            "id": "pre",
+            "layer": "array",
+            "label": "pre (money from stalls 1..i)",
+            "value": "pre"
+          },
+          {
+            "id": "out",
+            "layer": "array",
+            "label": "answers so far",
+            "value": "out"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Ring of n stalls, start at s, k stops (k up to 10^9): how do you get the total in O(1) per question, and which 2 traps wait?",
+    "back": "pre[i] = pre[i - 1] + v[i]; laps = k / n, rem = k % n; e = s + rem - 1; part = e ≤ n ? pre[e] - pre[s - 1] : pre[n] - pre[s - 1] + pre[e - n]; answer = laps · pre[n] + part in 64 bits. O(n + q). Traps: forgetting the laps, rem = 0 read as a wrap, int overflow in laps · total, walking k steps."
+  },
+  "related": [
+    "rainfall-range-totals",
+    "over-runs-zero-based",
+    "stock-days-queries"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ring track par ticket ke paise",
+      "statement": "Sonepur mele me ek toy train ring track par clockwise chalti hai. Track ke kinare `n` stalls hain, clockwise order me 1 se `n` tak numbered. Stall `n` ke baad phir stall 1 aata hai.\n\nHar baar jab train stall `i` par rukti hai, stall ka maalik apne bheje bachchon ke ride ke liye `v[i]` rupaye deta hai. Maalik har visit par dobara deta hai, to ek stall kai baar paise de sakta hai.\n\nTicket office ke `q` sawaal hain. Har sawaal me train stall `s` se shuru hoti hai aur `k` stops karti hai: pehla stop stall `s` hai, aur har agla stop clockwise agla stall. `k` `n` se bahut bada ho sakta hai, to train ring ke kai chakkar laga sakti hai. Agar `k = 0` hai, to train kahin nahi rukti. **Har sawaal ke liye print karo ki train apne `k` stops me kul kitne paise ikattha karti hai.**",
+      "input_format": "Pehli line me 2 integers `n` aur `q`.\n\nDoosri line me `n` integers `v[1], v[2], ..., v[n]`, har stall ke paise.\n\nAgli `q` lines me se har ek me 2 integers `s` aur `k`: shuru ka stall aur stops ki ginti.",
+      "output_format": "`q` lines print karo. Line `j` me 1 integer: sawaal `j` ke kul paise.",
+      "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `1 ≤ q ≤ 3 · 10^4`\n- `0 ≤ v[i] ≤ 10^4`\n- `1 ≤ s ≤ n`\n- `0 ≤ k ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Har sawaal ka theek 1 total hai, isliye jawab hamesha hai.",
+        "output_when_empty": "Agar k = 0 hai to train koi stop nahi karti aur total 0 hai: us line par 0 print karo. Output me hamesha q lines hain."
+      },
+      "hints": [
+        "k 10^9 ho sakta hai, to stops ek-ek karke nahi chal sakte. Agar train poore ring ka ek chakkar lagaye, to wo kitne paise ikattha karti hai, chahe kisi bhi stall se shuru kare?",
+        "k ko poore laps aur bache hue hisse me todo: laps = k / n aur rem = k % n. Poore laps laps · total laate hain. Bacha hissa stall s se lagaatar rem stops hai, jo prefix array par ek range sum hai.",
+        "Maano e = s + rem - 1 bache hisse ka aakhri stall hai. Agar e ≤ n to hissa pre[e] - pre[s - 1] hai. Agar e > n to ye wrap hota hai: pre[n] - pre[s - 1] + pre[e - n]. laps · total ko 64 bits me rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "k stops ek-ek karke chalo aur har stall ke paise jodo. Sahi hai, par ek sawaal 10^9 steps le sakta hai aur 3 · 10^4 sawaal lagbhag 3 · 10^13."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar pre[i] = v[1] + ... + v[i] banao. Har sawaal me laps = k / n poore laps laps · pre[n] dete hain, aur bache rem = k % n stops 1 range sum dete hain, jo stall n ke paar wrap ho to 2 hisson me bant-ta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Stalls 4, 0, 7, 2 aur 5 dete hain, to 1 poora lap 18 laata hai. Stall 2 se 3 stops: 0 + 7 + 2 = 9. Stall 4 se 4 stops me train stall 5 paar karke stalls 1 aur 2 tak jaati hai: 2 + 5 + 4 + 0 = 11. Stall 3 se 12 stops: 2 poore laps 36 laate hain, aur aakhri 2 stops stalls 3 aur 4 hain, 7 + 2 = 9, to 45."
+            },
+            {
+              "explanation": "Sirf 1 stall hai, to har stop stall 1 par hai. 10000 rupaye ke 10^9 stops 10^13 banate hain, jo 2^31 - 1 se bahut upar hai. 0 stops par total 0 hai."
+            },
+            {
+              "explanation": "1 lap 3 + 1 + 4 + 1 = 9 laata hai. 8 stops theek 2 laps hain, koi adhoora lap nahi, to 18. Stall 4 se 6 stops 1 lap aur phir stalls 4 aur 1 hain: 9 + 1 + 3 = 13."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "ring-track-dry-run",
+          "alt": "Stalls 4 0 7 2 5 dete hain. Prefix array 0 4 4 11 13 18 hai, to ek lap 18 laata hai. Sawaal (2, 3) me 0 laps aur 3 stops, 13 - 4 = 9. Sawaal (4, 4) wrap hota hai: 18 - 11 + 4 = 11. Sawaal (3, 12) me 2 laps aur 2 stops: 2 · 18 + 9 = 45. Output 9, 11, 45 hai.",
+          "data": {
+            "steps": {
+              "pre": {
+                "caption": "Stall {i} jodo: pre[{i}] = {pre[i - 1]} + {pre[i] - pre[i - 1]} = {pre[i]}."
+              },
+              "split": {
+                "caption": "Sawaal s = {s}, k = {k}: {k} = {laps} · {len(pre) - 1} + {rem}, yaani {laps} poore laps aur {rem} aur stops."
+              },
+              "answer": {
+                "caption": "Bacha hissa e = {e} par khatam, part = {part}. Jawab {laps} · {total} + {part} = {out[-1]}."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua, har sawaal ki ek line."
+            },
+            "view": [
+              {
+                "id": "pre",
+                "label": "pre (stalls 1..i ke paise)"
+              },
+              {
+                "id": "out",
+                "label": "ab tak ke jawab"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n stalls ka ring, s se shuru, k stops (k 10^9 tak): har sawaal ka total O(1) me kaise, aur kaunse 2 jaal intezaar me hain?",
+        "back": "pre[i] = pre[i - 1] + v[i]; laps = k / n, rem = k % n; e = s + rem - 1; part = e ≤ n ? pre[e] - pre[s - 1] : pre[n] - pre[s - 1] + pre[e - n]; jawab = laps · pre[n] + part, 64 bits me. O(n + q). Jaal: laps bhoolna, rem = 0 ko wrap samajhna, laps · total me int overflow, k steps chalna."
+      }
+    }
+  }
+}

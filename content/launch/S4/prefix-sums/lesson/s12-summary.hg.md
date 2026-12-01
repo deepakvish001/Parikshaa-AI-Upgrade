@@ -1,0 +1,8 @@
+- **Problem:** na badalne wale array par bahut saare range sums. Har query par loop O(n·q) hai: 10^5 · 10^5 par bahut dheema.
+- **Banao:** `pre[0] = 0` aur `pre[i] = pre[i-1] + a[i]`. Size `n + 1`. O(n), ek baar.
+- **Query:** `pre[r] - pre[l-1]` (1-based), ya `pre[R+1] - pre[L]` (0-based). Har ek O(1), kul O(n + q).
+- **Off-by-one test:** length 1 ki range ko `a[l]` dena chahiye; poore array ko `pre[n]`.
+- **Overflow:** prefix aur jawab `long long` / `long` me rakho. 10^9 ki 3 values hi `int` paar kar deti hain.
+- **Family:** count (1 ya 0 jodo), average (`r - l + 1` se bhaag do), XOR (`px[r] ^ px[l-1]`). Prefix max sirf 1 se shuru hone wali ranges ke liye chalta hai.
+- **Balance aur equilibrium:** chalta jod hi prefix sum hai; `right = total - left - a[i]`.
+- **Seemaayein:** updates nahi (aage Fenwick tree), range max nahi (aage sparse table).

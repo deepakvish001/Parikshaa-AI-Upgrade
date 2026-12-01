@@ -1,0 +1,691 @@
+{
+ "schema": "parikshaa.content/dsa-problem@1",
+ "slug": "merge-bookings-online",
+ "version": 1,
+ "title": "The telescope booking log",
+ "text_language": "en",
+ "tier": "public",
+ "difficulty": "medium",
+ "level": "L2",
+ "tags": {
+  "topics": [
+   "ordered-map",
+   "intervals"
+  ],
+  "patterns": [
+   "merge-intervals-online",
+   "erase-while-iterating"
+  ],
+  "extra": [
+   "std-map-upper-bound",
+   "treemap-floor-entry",
+   "iterator-erase",
+   "amortised-analysis",
+   "long-long-total",
+   "touching-intervals"
+  ]
+ },
+ "authoring": {
+  "author": "Parikshaa content team",
+  "generated_with": "ai+human",
+  "originality": "Written for Parikshaa: our own Hanle observatory booking log, statement, tests, solutions and editorial; merging intervals in a sorted map is common knowledge, the words and examples are ours.",
+  "review": {
+   "state": "self-checked"
+  }
+ },
+ "placement": [
+  {
+   "track": "dsa-cp",
+   "module": "STL and Collections: ready-made tools",
+   "position": 316
+  }
+ ],
+ "statement": "The observatory at Hanle keeps a booking log for its big telescope. Time is counted in whole seconds from a fixed reference moment, so seconds before that moment are negative. A booking `l r` holds every second from `l` to `r`, both included, and bookings arrive 1 at a time. Bookings that share a second, or that sit right next to each other (one ends at second `r` and the other starts at second `r + 1`), join into 1 busy block, because the telescope is then busy with no free second between them. After every booking the night manager, Tsering, wants to see how the log looks.\n\n**After each booking, print the number of busy blocks and the total number of booked seconds, where a second that several bookings hold counts once.**",
+ "input_format": "The first line has 1 integer `n`, the number of bookings.\n\nEach of the next `n` lines has 2 integers `l` and `r`: a booking of the seconds `l, l + 1, ..., r`.",
+ "output_format": "Print `n` lines. Line `i` has 2 integers: the number of busy blocks after the first `i` bookings, and the number of different seconds they hold. The second number can be larger than 2^31 − 1.",
+ "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `−2 · 10^9 ≤ l ≤ r ≤ 2 · 10^9`",
+ "constraints_structured": [
+  {
+   "name": "n",
+   "type": "int",
+   "min": 1,
+   "max": 40000
+  },
+  {
+   "name": "l",
+   "type": "int",
+   "min": -2000000000,
+   "max": 2000000000
+  },
+  {
+   "name": "r",
+   "type": "int",
+   "min": -2000000000,
+   "max": 2000000000
+  }
+ ],
+ "statement_rules": {
+  "no_answer": "Every booking holds at least 1 second, so after each booking there is at least 1 block.",
+  "multiple_answers": "The 2 numbers on each line are counts, so the output is unique.",
+  "output_when_empty": "There is exactly 1 line per booking and n ≥ 1, so the output is never empty."
+ },
+ "languages": [
+  "c",
+  "cpp",
+  "java",
+  "python",
+  "javascript"
+ ],
+ "starters": {
+  "python": {
+   "$file": "starters/starter.py"
+  },
+  "cpp": {
+   "$file": "starters/starter.cpp"
+  },
+  "java": {
+   "$file": "starters/starter.java"
+  },
+  "c": {
+   "$file": "starters/starter.c"
+  },
+  "javascript": {
+   "$file": "starters/starter.js"
+  }
+ },
+ "solutions": [
+  {
+   "role": "reference",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/reference.py"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/reference.cpp"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/reference.java"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "c",
+   "src": {
+    "$file": "solutions/reference.c"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "javascript",
+   "src": {
+    "$file": "solutions/reference.js"
+   }
+  },
+  {
+   "role": "brute",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/brute.py"
+   }
+  },
+  {
+   "role": "wrong",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/wrong-no-step-back.cpp"
+   },
+   "expect": "WA",
+   "why": "Starts the walk at upper_bound(l) and never looks at the block just before it. With 10 to 20 booked, the booking 15 to 25 becomes a 2nd block and 15 to 20 is counted twice."
+  },
+  {
+   "role": "wrong",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/wrong-overlap-only.cpp"
+   },
+   "expect": "WA",
+   "why": "Joins bookings only when they share a second. Touching bookings such as 1 to 3 and 4 to 4 stay 2 blocks, so the block count is too big."
+  },
+  {
+   "role": "wrong",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/wrong-int-total.java"
+   },
+   "expect": "WA",
+   "why": "Keeps the total and each block length in int. The block −2 · 10^9 to 2 · 10^9 has 4000000001 seconds, which wraps around to −294967295."
+  },
+  {
+   "role": "wrong",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/wrong-rescan.py"
+   },
+   "expect": "TLE",
+   "why": "Walks over every block for every booking. With 4 · 10^4 bookings that never join that is about 8 · 10^8 block visits (over 12 s measured)."
+  }
+ ],
+ "generators": [
+  {
+   "name": "gen",
+   "lang": "python",
+   "src": {
+    "$file": "gen.py"
+   },
+   "params": [
+    "seed",
+    "n",
+    "mode"
+   ]
+  }
+ ],
+ "validator": {
+  "lang": "python",
+  "src": {
+   "$file": "validator.py"
+  }
+ },
+ "test_plan": [
+  {
+   "group": "samples",
+   "hidden": false,
+   "tests": [
+    {
+     "input": "5\n1 3\n10 12\n5 8\n4 4\n9 9\n",
+     "expected": "1 3\n2 6\n3 10\n2 11\n1 12\n",
+     "explanation": "1 to 3, 5 to 8 and 10 to 12 have free seconds 4 and 9 between them, so they are 3 blocks with 10 seconds. The booking 4 4 touches 1 to 3 on its left and 5 to 8 on its right, so all 3 join into 1 to 8. The booking 9 9 then joins 1 to 8 and 10 to 12 into 1 block of 12 seconds."
+    },
+    {
+     "input": "3\n-2000000000 0\n1 2000000000\n-5 5\n",
+     "expected": "1 2000000001\n1 4000000001\n1 4000000001\n",
+     "explanation": "−2000000000 to 0 has 2000000001 seconds. 1 to 2000000000 starts right after it ends, so they join into 1 block of 4000000001 seconds, more than a 32-bit int holds. −5 to 5 is already inside that block and changes nothing."
+    },
+    {
+     "input": "4\n10 20\n30 40\n15 25\n5 50\n",
+     "expected": "1 11\n2 22\n2 27\n1 46\n",
+     "explanation": "15 to 25 starts inside the earlier block 10 to 20, so they join into 10 to 25 with 16 seconds, plus 11 seconds of 30 to 40. Then 5 to 50 swallows both blocks: 1 block of 46 seconds."
+    }
+   ]
+  },
+  {
+   "group": "minimal",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1\n0 0\n",
+     "note": "1 booking of 1 second"
+    },
+    {
+     "input": "2\n5 5\n5 5\n",
+     "note": "the same second twice"
+    }
+   ]
+  },
+  {
+   "group": "boundary",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1\n-2000000000 2000000000\n",
+     "note": "the whole range: 4000000001 seconds"
+    },
+    {
+     "input": "2\n-2000000000 -2000000000\n2000000000 2000000000\n",
+     "note": "the 2 extreme seconds, far apart"
+    },
+    {
+     "input": "2\n2000000000 2000000000\n-2000000000 1999999999\n",
+     "note": "a long booking that touches the last second"
+    }
+   ],
+   "gen": "gen",
+   "args": [
+    [
+     101,
+     40000,
+     "wide"
+    ],
+    [
+     102,
+     40000,
+     "random"
+    ],
+    [
+     103,
+     40000,
+     "desc"
+    ]
+   ]
+  },
+  {
+   "group": "edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "3\n1 100\n20 30\n100 100\n",
+     "note": "bookings inside an existing block"
+    },
+    {
+     "input": "3\n1 5\n7 9\n6 6\n",
+     "note": "a gap of exactly 1 free second, then it is filled"
+    },
+    {
+     "input": "2\n10 20\n5 9\n",
+     "note": "touching on the left"
+    },
+    {
+     "input": "2\n10 20\n10 15\n",
+     "note": "a booking that starts at the same second as a block"
+    },
+    {
+     "input": "5\n1 1\n3 3\n5 5\n7 7\n0 8\n",
+     "note": "1 booking swallows 4 blocks"
+    },
+    {
+     "input": "3\n4 9\n4 9\n4 9\n",
+     "note": "the same booking 3 times"
+    },
+    {
+     "input": "2\n-10 -6\n-5 -1\n",
+     "note": "negative seconds that touch"
+    },
+    {
+     "input": "2\n-10 -7\n-5 -1\n",
+     "note": "the block before ends 2 seconds early: no join"
+    },
+    {
+     "input": "3\n-2000000000 -1\n1 2000000000\n0 0\n",
+     "note": "2 huge blocks joined by 1 second"
+    },
+    {
+     "input": "4\n30 40\n10 20\n21 29\n41 41\n",
+     "note": "filling the gap between 2 blocks exactly"
+    }
+   ]
+  },
+  {
+   "group": "random_small",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     1,
+     10,
+     "small"
+    ],
+    [
+     2,
+     30,
+     "small"
+    ],
+    [
+     3,
+     40,
+     "touch"
+    ],
+    [
+     4,
+     40,
+     "back"
+    ],
+    [
+     5,
+     30,
+     "random"
+    ],
+    [
+     6,
+     20,
+     "disjoint"
+    ],
+    [
+     7,
+     20,
+     "desc"
+    ],
+    [
+     8,
+     20,
+     "wide"
+    ],
+    [
+     9,
+     50,
+     "sweep"
+    ],
+    [
+     10,
+     60,
+     "small"
+    ],
+    [
+     11,
+     80,
+     "touch"
+    ],
+    [
+     12,
+     100,
+     "back"
+    ]
+   ]
+  },
+  {
+   "group": "random_large",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     201,
+     40000,
+     "random"
+    ],
+    [
+     202,
+     40000,
+     "sweep"
+    ],
+    [
+     203,
+     40000,
+     "back"
+    ],
+    [
+     204,
+     40000,
+     "touch"
+    ]
+   ]
+  },
+  {
+   "group": "anti",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     301,
+     40000,
+     "disjoint"
+    ],
+    [
+     302,
+     40000,
+     "desc"
+    ],
+    [
+     303,
+     40000,
+     "wide"
+    ],
+    [
+     304,
+     30000,
+     "wide"
+    ]
+   ]
+  },
+  {
+   "group": "output_edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1\n7 7\n",
+     "note": "the smallest answer: 1 block of 1 second"
+    },
+    {
+     "input": "1\n-2000000000 147483647\n",
+     "note": "exactly 2^31 seconds: 1 more than an int holds"
+    }
+   ]
+  }
+ ],
+ "checker": {
+  "kind": "exact"
+ },
+ "limits": {
+  "time_ms": {
+   "c": 1000,
+   "cpp": 1000,
+   "java": 2000,
+   "python": 3000,
+   "javascript": 3000
+  },
+  "memory_mb": 256
+ },
+ "hints": [
+  "Keep the busy blocks themselves, not the bookings: they never overlap and never touch, so sorted by start their ends are sorted too. Which blocks can a new booking l r join?",
+  "A block s f joins the booking exactly when s ≤ r + 1 and f ≥ l − 1, and those blocks sit next to each other in sorted order. In a map from start to end, upper_bound(l) is the first block that starts after l. Only the 1 block just before it can still reach l.",
+  "Walk forward from there while the block starts at most r + 1, grow l and r, subtract the block's length and erase it with it = erase(it) (in Java, it.remove() on an iterator of tailMap). Each block is erased at most once. Keep the total in long long or long: it can be 4 · 10^9 + 1."
+ ],
+ "approaches": [
+  {
+   "name": "brute",
+   "time": "O(n^2 log n)",
+   "space": "O(n)",
+   "summary": "After each booking, sort all bookings so far and sweep them left to right, joining a booking to the current block when it starts at most 1 second after the block ends. Plainly correct, far too slow for 4 · 10^4 bookings."
+  },
+  {
+   "name": "better",
+   "time": "O(n^2)",
+   "space": "O(n)",
+   "summary": "Keep the blocks in a list and, for each booking, walk over every block, merging the ones that join it. Still up to 8 · 10^8 block visits when the blocks never join."
+  },
+  {
+   "name": "optimal",
+   "time": "O(n log n)",
+   "space": "O(n)",
+   "summary": "A sorted map from block start to end. Find upper_bound(l), step back 1 block if it reaches l − 1, then erase every block that starts at most r + 1 with it = erase(it), growing l and r. Insert the merged block and keep a running 64-bit total. Each block is inserted once and erased at most once."
+  }
+ ],
+ "editorial": {
+  "$file": "editorial.md"
+ },
+ "editorial_length": {
+  "form": "standard",
+  "target_words": 3500
+ },
+ "visuals": [
+  {
+   "id": "merge-blocks-dry-run",
+   "kind": "dry-run",
+   "alt": "The first sample on 2 sorted lists, the block starts and the block ends. 1 to 3, 10 to 12 and 5 to 8 go in as 3 blocks. The booking 4 4 steps back to the block 1 to 3, then swallows 1 to 3 and 5 to 8 and leaves the block 1 to 8. The booking 9 9 steps back to 1 to 8 and swallows it and 10 to 12. The last line is 1 block of 12 seconds.",
+   "data": {
+    "schema": "parikshaa.visual/trace@1",
+    "input": {
+     "test": "samples-1"
+    },
+    "watch": [
+     "t",
+     "l",
+     "r",
+     "i",
+     "j",
+     "starts",
+     "ends",
+     "total",
+     "out"
+    ],
+    "steps": {
+     "back": {
+      "caption": "Booking {t + 1}: the block before, {starts[i]} to {ends[i]}, reaches second {l - 1} or later, so the walk starts 1 block earlier, at position {i}.",
+      "focus": {
+       "layer": "starts",
+       "at": "i"
+      }
+     },
+     "eat": {
+      "caption": "The block {starts[j - 1]} to {ends[j - 1]} joins. The new block is now {l} to {r}, and the total without the joined blocks is {total}.",
+      "focus": {
+       "layer": "starts",
+       "at": "j - 1"
+      }
+     },
+     "put": {
+      "caption": "Booking {t + 1} done: {len(starts)} blocks and {total} booked seconds. Printed {out[-1]}.",
+      "focus": {
+       "layer": "starts",
+       "at": "i"
+      }
+     }
+    },
+    "end": {
+     "caption": "Printed {len(out)} lines, 1 per booking."
+    },
+    "view": [
+     {
+      "id": "starts",
+      "layer": "array",
+      "label": "block starts, sorted",
+      "value": "starts",
+      "pointers": [
+       {
+        "name": "i",
+        "at": "i",
+        "tone": "pen"
+       },
+       {
+        "name": "j",
+        "at": "j",
+        "tone": "pen"
+       }
+      ]
+     },
+     {
+      "id": "ends",
+      "layer": "array",
+      "label": "block ends",
+      "value": "ends"
+     },
+     {
+      "id": "vars",
+      "layer": "vars",
+      "names": [
+       "t",
+       "l",
+       "r",
+       "total"
+      ]
+     },
+     {
+      "id": "printed",
+      "layer": "output"
+     }
+    ],
+    "frames": {
+     "min": 5,
+     "max": 12,
+     "sample": "spread"
+    },
+    "code_sync": [
+     "cpp",
+     "java",
+     "python"
+    ]
+   }
+  }
+ ],
+ "revision_card": {
+  "front": "Intervals arrive online and touching ones (r + 1 = l) merge: what do you store, how do you find the blocks a new interval joins, how do you erase them, and the 3 traps?",
+  "back": "A map from block start to end. it = upper_bound(l); step back 1 if prev(it)->second >= l - 1; while it->first <= r + 1: grow l and r, subtract the length, it = erase(it). Insert the merged block. Each block is erased at most once: O(n log n). Traps: forgetting the block before, joining only on overlap (r + 1 = l touches too), a 32-bit total (it can reach 4 · 10^9 + 1). Java: floorEntry, then it.remove() on tailMap's iterator."
+ },
+ "related": [
+  "booking-conflict-check",
+  "timeline-map-events"
+ ],
+ "translations": {
+  "hi-Latn": {
+   "title": "Telescope ki booking diary",
+   "statement": "Hanle ki observatory apne bade telescope ki ek booking diary rakhti hai. Samay ek tay reference pal se poore seconds me gina jaata hai, isliye us pal se pehle ke seconds negative hain. Ek booking `l r` `l` se `r` tak ka har second rakhti hai, dono shaamil, aur bookings 1 ek karke aati hain. Jo bookings ek second share karti hain, ya bilkul saath baithti hain (ek second `r` par khatam hoti hai aur doosri second `r + 1` par shuru), wo 1 busy block me jud jaati hain, kyunki tab telescope beech me bina kisi khaali second ke busy hai. Har booking ke baad night manager Tsering dekhna chahte hain ki diary kaisi dikhti hai.\n\n**Har booking ke baad busy blocks ki ginti aur booked seconds ki kul ginti print karo, jahan kai bookings ka rakha hua second ek hi baar gina jaata hai.**",
+   "input_format": "Pehli line me 1 integer `n`, bookings ki ginti.\n\nAgli `n` lines me se har ek me 2 integers `l` aur `r`: seconds `l, l + 1, ..., r` ki ek booking.",
+   "output_format": "`n` lines print karo. Line `i` me 2 integers: pehli `i` bookings ke baad busy blocks ki ginti, aur unke rakhe hue alag seconds ki ginti. Doosra number 2^31 − 1 se bada ho sakta hai.",
+   "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `−2 · 10^9 ≤ l ≤ r ≤ 2 · 10^9`",
+   "statement_rules": {
+    "no_answer": "Har booking kam se kam 1 second rakhti hai, isliye har booking ke baad kam se kam 1 block hai.",
+    "multiple_answers": "Har line ke 2 numbers ginti hain, isliye output unique hai.",
+    "output_when_empty": "Har booking ki theek 1 line hai aur n ≥ 1, isliye output kabhi khaali nahi."
+   },
+   "hints": [
+    "Bookings nahi, busy blocks khud rakho: wo kabhi overlap nahi karte aur kabhi touch nahi karte, isliye start se sorted hone par unke ends bhi sorted hain. Nayi booking l r kin blocks se jud sakti hai?",
+    "Ek block s f booking se theek tab judta hai jab s ≤ r + 1 aur f ≥ l − 1, aur aise blocks sorted order me ek ke baad ek baithte hain. Start se end ke map me upper_bound(l) wo pehla block hai jo l ke baad shuru hota hai. Sirf usse theek pehle wala 1 block abhi bhi l tak pahunch sakta hai.",
+    "Wahan se aage chalo jab tak block r + 1 ya usse pehle shuru hota hai, l aur r badhao, block ki length ghatao aur use it = erase(it) se mitao (Java me tailMap ke iterator par it.remove()). Har block zyada se zyada ek baar mitta hai. Total ko long long ya long me rakho: wo 4 · 10^9 + 1 ho sakta hai."
+   ],
+   "approaches": [
+    {
+     "name": "brute",
+     "summary": "Har booking ke baad ab tak ki saari bookings sort karo aur left se right sweep karo, booking ko current block se jodo jab wo block ke end ke zyada se zyada 1 second baad shuru ho. Saaf taur par sahi, par 4 · 10^4 bookings ke liye bahut dheema."
+    },
+    {
+     "name": "better",
+     "summary": "Blocks ko ek list me rakho aur har booking ke liye har block par chalo, jo judte hain unhe merge karo. Jab blocks kabhi nahi judte tab bhi 8 · 10^8 tak block visits."
+    },
+    {
+     "name": "optimal",
+     "summary": "Block start se end ka ek sorted map. upper_bound(l) dhoondho, agar pichhla block l − 1 tak pahunchta hai to 1 block peeche jao, phir r + 1 ya usse pehle shuru hone wala har block it = erase(it) se mitao, l aur r badhate hue. Merged block daalo aur ek running 64-bit total rakho. Har block ek baar daala aur zyada se zyada ek baar mitaya jaata hai."
+    }
+   ],
+   "editorial": {
+    "$file": "editorial.hg.md"
+   },
+   "test_plan": [
+    {
+     "group": "samples",
+     "tests": [
+      {
+       "explanation": "1 se 3, 5 se 8 aur 10 se 12 ke beech khaali seconds 4 aur 9 hain, isliye ye 10 seconds wale 3 blocks hain. Booking 4 4 apne left par 1 se 3 ko aur right par 5 se 8 ko touch karti hai, isliye saare 3 1 se 8 me jud jaate hain. Phir booking 9 9 1 se 8 aur 10 se 12 ko 12 seconds ke 1 block me jod deti hai."
+      },
+      {
+       "explanation": "−2000000000 se 0 me 2000000001 seconds hain. 1 se 2000000000 uske khatam hote hi shuru hota hai, isliye dono 4000000001 seconds ke 1 block me jud jaate hain, jo 32-bit int ki capacity se zyada hai. −5 se 5 pehle se us block ke andar hai aur kuch nahi badalta."
+      },
+      {
+       "explanation": "15 se 25 pehle ke block 10 se 20 ke andar shuru hota hai, isliye dono 16 seconds wale 10 se 25 me jud jaate hain, saath me 30 se 40 ke 11 seconds. Phir 5 se 50 dono blocks nigal leta hai: 46 seconds ka 1 block."
+      }
+     ]
+    }
+   ],
+   "visuals": [
+    {
+     "id": "merge-blocks-dry-run",
+     "alt": "Pehla sample 2 sorted lists par, block starts aur block ends. 1 se 3, 10 se 12 aur 5 se 8 3 blocks ki tarah andar jaate hain. Booking 4 4 block 1 se 3 par peeche jaati hai, phir 1 se 3 aur 5 se 8 ko nigal kar block 1 se 8 chhodti hai. Booking 9 9 1 se 8 par peeche jaati hai aur use aur 10 se 12 ko nigal leti hai. Aakhri line 12 seconds ka 1 block hai.",
+     "data": {
+      "steps": {
+       "back": {
+        "caption": "Booking {t + 1}: pichhla block, {starts[i]} se {ends[i]}, second {l - 1} ya usse aage tak pahunchta hai, isliye walk 1 block pehle, position {i} se shuru hoti hai."
+       },
+       "eat": {
+        "caption": "Block {starts[j - 1]} se {ends[j - 1]} judta hai. Naya block ab {l} se {r} hai, aur jude hue blocks ke bina total {total} hai."
+       },
+       "put": {
+        "caption": "Booking {t + 1} poori: {len(starts)} blocks aur {total} booked seconds. {out[-1]} print hua."
+       }
+      },
+      "end": {
+       "caption": "{len(out)} lines print hui, har booking ki 1."
+      },
+      "view": [
+       {
+        "id": "starts",
+        "label": "block starts, sorted"
+       },
+       {
+        "id": "ends",
+        "label": "block ends"
+       }
+      ]
+     }
+    }
+   ],
+   "revision_card": {
+    "front": "Intervals online aate hain aur touch karne wale (r + 1 = l) merge hote hain: kya rakhte ho, nayi interval kin blocks se judti hai ye kaise dhoondhte ho, unhe kaise mitaate ho, aur 3 jaal?",
+    "back": "Block start se end ka ek map. it = upper_bound(l); agar prev(it)->second >= l - 1 to 1 peeche jao; jab tak it->first <= r + 1: l aur r badhao, length ghatao, it = erase(it). Merged block daalo. Har block zyada se zyada ek baar mitta hai: O(n log n). Jaal: pichhla block bhoolna, sirf overlap par jodna (r + 1 = l bhi touch hai), 32-bit total (wo 4 · 10^9 + 1 tak ja sakta hai). Java: floorEntry, phir tailMap ke iterator par it.remove()."
+   }
+  }
+ }
+}

@@ -1,0 +1,10 @@
+- **`pre[r] - pre[l]`.** Ye `a[l]` ko chhod deta hai. Sahi formula `pre[r] - pre[l-1]` (1-based) ya `pre[R+1] - pre[L]` (0-based) hai. `l = r` se test karo: jawab `a[l]` hona chahiye, 0 nahi.
+- **`n + 1` ki jagah size `n`.** Tab `pre[n]` bounds ke bahar hai. C++ me ye chupchaap galat value ya crash hai. Java me ye `ArrayIndexOutOfBoundsException` hai.
+- **0-based aur 1-based ko milana.** Tum `a[0..n-1]` me padhte ho par formula `a[1..n]` ke liye likhte ho. Ek baar tay karo, aur upar comment likho.
+- **32-bit prefix.** "Har value `int` me aati hai, to jod bhi aayega." Ye galat hai. 10^9 ki 3 values hi 2^31 - 1 paar kar deti hain. Prefix aur jawab dono ke liye `long long` / `long` use karo.
+- **Library call ke andar `int` total.** `0` se shuru hone wala `accumulate`, aur `vector<int>` par `partial_sum`, dono `int` me jodte hain.
+- **Query loop ke andar prefix banana.** Tab har query phir O(n) ki ho jaati hai, aur tum wapas O(n·q) par ho. Ise ek baar, queries se pehle banao.
+- **"Prefix max range max ka jawab deta hai."** Nahi deta. Max undo nahi hota, to `best[r]` aur `best[l-1]` `a[l..r]` ke baare me kuch nahi batate.
+- **Badalti values.** Prefix array sthir data ke liye hai. Agar 1 value badle, to uske baad ka har `pre[i]` bhi badalta hai: har update par O(n). Bahut saare updates ke liye Fenwick tree chahiye, aage ke stage me.
+- **Galat length ke saath average.** `a[l..r]` ki length `r - l + 1` hai.
+- **"Negative values par prefix sums toot jaate hain."** Nahi toot-te. Formula negative values par bhi chalta hai. Sirf "pre kabhi neeche nahi jaata" wali jaanch sach nahi rehti.

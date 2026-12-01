@@ -1,0 +1,223 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "is-it-a-rotation",
+  "version": 1,
+  "title": "Is it a rotation?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["arrays"], "patterns": ["rotation", "modulo-index", "try-every-shift", "helper-function"], "extra": ["smallest-answer", "repeated-values", "no-answer"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own giant wheel story, statement, tests, solutions and editorial; checking whether one array is a rotation of another by trying every shift is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 77 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of rides.\n\nEach ride takes three lines. The first has one integer `n`: the number of cabins. The second has `n` integers `a_1 ... a_n`: the stickers before the ride, starting from the cabin at the gate. The third has `n` integers `b_1 ... b_n`: the stickers after the ride, also starting from the cabin at the gate.",
+  "output_format": "Print `t` lines. For each ride, print `YES k` with the smallest `k ≥ 0` such that `b` is `a` rotated left by `k`, or `NO` if there is no such `k`.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 2000`\n- the sum of `n^2` over all rides is at most `4·10^6`\n- `1 ≤ a_i, b_i ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "n", "type": "int", "min": 1, "max": 2000 },
+    { "name": "a_i, b_i", "type": "int", "min": 1, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "multiple_answers": "When stickers repeat, several k can work (for 5 8 5 8 and 8 5 8 5 both k = 1 and k = 3 do). Print the smallest one.",
+    "no_answer": "If no k from 0 to n - 1 works, print NO.",
+    "output_when_empty": "Every ride has at least 1 cabin, so every ride prints exactly one line. If a and b are equal, the answer is YES 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-only-k01.py" }, "expect": "WA", "why": "Tries only k = 0 and k = 1, as if the wheel could turn at most one cabin, so every bigger turn is answered NO." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-largest-k.cpp" }, "expect": "WA", "why": "Keeps looping after a match and remembers the last k that works, so with repeating stickers it prints the largest k instead of the smallest." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-first-only.java" }, "expect": "WA", "why": "Compares only b[0] with a[k] and answers the first k where they are equal, so a b that only starts like a turn gets YES, and repeats give a wrong k." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "2\n6\n4 7 4 9 2 7\n4 9 2 7 4 7\n4\n1 2 3 4\n1 3 2 4\n", "expected": "YES 2\nNO\n", "explanation": "Ride 1: turning 4 7 4 9 2 7 left by 2 gives 4 9 2 7 4 7, and k = 0 and k = 1 do not work, so YES 2. Ride 2: 2 and 3 have changed places, which no turn can do, so NO." },
+        { "input": "3\n4\n5 8 5 8\n8 5 8 5\n3\n6 6 6\n6 6 6\n1\n9\n9\n", "expected": "YES 1\nYES 0\nYES 0\n", "explanation": "Ride 1: both k = 1 and k = 3 work; the smallest is 1. Ride 2: every k works because all stickers are 6, so the answer is 0. Ride 3: one cabin, no turn needed." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n5\n5\n", "note": "one cabin, same sticker" },
+        { "input": "1\n1\n5\n6\n", "note": "one cabin, different sticker" },
+        { "input": "1\n2\n1 2\n2 1\n", "note": "two cabins, one turn" },
+        { "input": "1\n2\n1 2\n1 3\n", "note": "two cabins, a changed sticker" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n3\n1000000 1 1000000\n1000000 1000000 1\n", "note": "biggest stickers, k = 2" }
+      ],
+      "gen": "gen",
+      "args": [[101, 1, 2000, 1, 1000000, "yes"], [102, 1, 2000, 1, 1000000, "equal"], [103, 1, 2000, 1, 1000000, "slow"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5\n1 2 3 4 5\n5 1 2 3 4\n", "note": "the largest possible k = n - 1" },
+        { "input": "1\n5\n1 2 3 4 5\n1 2 3 4 5\n", "note": "no turn: k = 0" },
+        { "input": "1\n4\n1 2 3 4\n4 3 2 1\n", "note": "reversed, not turned: NO" },
+        { "input": "1\n6\n2 2 2 2 2 3\n2 2 2 2 3 2\n", "note": "one odd sticker among equal ones" },
+        { "input": "1\n6\n1 2 1 2 1 2\n2 1 2 1 2 1\n", "note": "k = 1, 3 and 5 all work: the smallest is 1" },
+        { "input": "1\n4\n7 7 8 8\n7 8 8 7\n", "note": "b[0] equals a[0] but k = 0 is wrong" },
+        { "input": "1\n3\n1 2 3\n1 2 4\n", "note": "starts like a[0], but the last sticker changed: NO" },
+        { "input": "2\n3\n4 4 4\n4 4 4\n3\n4 4 4\n4 4 5\n", "note": "all equal, then one sticker different" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 6, 1, 5, "mix"], [2, 4, 5, 1, 3, "mix"], [3, 2, 8, 1, 9, "yes"], [4, 3, 7, 1, 4, "no"], [5, 2, 6, 1, 3, "period"], [6, 5, 4, 1, 2, "mix"], [7, 3, 8, 1, 100, "yes"], [8, 4, 6, 1, 2, "period"], [9, 2, 9, 1, 10, "no"], [10, 6, 5, 1, 6, "mixsmall"], [11, 3, 10, 1, 1000000, "mix"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 1, 2000, 1, 1000000, "mix"], [202, 100, 200, 1, 3, "mix"], [203, 5000, 20, 1, 4, "mixsmall"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5\n3 1 3 1 2\n3 1 2 3 1\n", "note": "k = 2: trying only 0 and 1 says NO, and the first box alone says 0" }
+      ],
+      "gen": "gen",
+      "args": [[301, 4, 1000, 1, 2, "period"], [302, 1, 2000, 1, 1000000, "slow"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n1000000\n1000000\n", "note": "the shortest YES" }
+      ],
+      "gen": "gen",
+      "args": [[401, 10000, 1, 1, 2, "mix"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "If b is a turned by k, then b[0] is a[k], b[1] is a[k + 1], and so on, wrapping around at the end. How many different k are there to try?",
+    "Write matchesAt(a, b, k) that checks b[i] == a[(i + k) % n] for every i and stops at the first box that differs. Then try k = 0, 1, ..., n - 1.",
+    "Return the first k that matches, so it is the smallest; if none of the n values works, the answer is NO. Checking only b[0], or only k = 0 and 1, is not enough: every box and every k must be checked."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n²)", "space": "O(n)", "summary": "For each k, build the rotated array a[k:] + a[:k] as a new list and compare it with b. Correct, but it builds a whole new array for every k." },
+    { "name": "optimal", "time": "O(n²)", "space": "O(1) extra", "summary": "For k = 0, 1, ..., n - 1, compare b[i] with a[(i + k) % n] box by box and stop at the first difference; the first k that survives is the smallest answer. No new arrays, and the sum of n² is at most 4·10^6." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "rotation-check-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: in ride 1, k = 0 and k = 1 fail at a box, and k = 2 matches every box, so YES 2; in ride 2, all four k fail, so NO.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "b", "n", "k", "i"],
+        "steps": {
+          "miss": { "caption": "k = {k}: b[{i}] = {b[i]} but a[({i} + {k}) % {n}] = {a[(i + k) % n]}, so this k fails.", "focus": { "layer": "b", "at": "i" }, "compare": [{ "layer": "a", "at": "(i + k) % n" }] },
+          "match": { "caption": "k = {k}: all {n} boxes match, so b is a turned left by {k}.", "focus": { "layer": "vars", "at": "'k'" } },
+          "none": { "caption": "No k from 0 to {n - 1} works, so this ride prints NO.", "focus": { "layer": "vars", "at": "'n'" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (before the ride)", "value": "a" },
+          { "id": "b", "layer": "array", "label": "b (after the ride)", "value": "b", "pointers": [{ "name": "i", "at": "i", "tone": "pen", "steps": ["miss"] }] },
+          { "id": "vars", "layer": "vars", "names": ["n", "k", "i"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Is b a rotation of a, and by which smallest left shift k? The check, the loop, and the three traps?",
+    "back": "matchesAt: b[i] == a[(i + k) % n] for all i, stop at the first difference. Try k = 0..n - 1 and return the first match, else NO. O(n²) time, O(1) extra. Traps: trying only a few k, returning the last match instead of the first, and checking only b[0]."
+  },
+  "related": ["rotate-left-by-k", "rotate-right-by-k", "rotate-huge-k"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya ye rotation hai?",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: rides ki ginti.\n\nHar ride teen lines leti hai. Pehli me ek integer `n`: cabins ki ginti. Doosri me `n` integers `a_1 ... a_n`: ride se pehle ke stickers, gate wale cabin se shuru karke. Teesri me `n` integers `b_1 ... b_n`: ride ke baad ke stickers, wo bhi gate wale cabin se shuru karke.",
+      "output_format": "`t` lines print karo. Har ride ke liye `YES k` print karo, jahan `k ≥ 0` sabse chhota aisa number hai ki `b` = `a` ko `k` se left rotate kiya hua, ya `NO` agar aisa koi `k` nahi.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 2000`\n- saari rides par `n^2` ka jod zyada se zyada `4·10^6` hai\n- `1 ≤ a_i, b_i ≤ 10^6`",
+      "statement_rules": {
+        "multiple_answers": "Jab stickers repeat hote hain, to kai k chal sakte hain (5 8 5 8 aur 8 5 8 5 ke liye k = 1 aur k = 3 dono). Sabse chhota print karo.",
+        "no_answer": "Agar 0 se n - 1 tak koi k nahi chalta, to NO print karo.",
+        "output_when_empty": "Har ride me kam se kam 1 cabin hota hai, isliye har ride theek ek line print karti hai. Agar a aur b barabar hain, to jawab YES 0 hai."
+      },
+      "hints": [
+        "Agar b = a ko k se ghumaya hua hai, to b[0] a[k] hai, b[1] a[k + 1] hai, aur aise hi, aakhir par ghoom kar. Aazmaane ke liye kitne alag k hain?",
+        "matchesAt(a, b, k) likho jo har i ke liye b[i] == a[(i + k) % n] jaanche aur pehle alag box par ruk jaaye. Phir k = 0, 1, ..., n - 1 aazmao.",
+        "Pehla k lautao jo match kare, to wo sabse chhota hai; agar n me se koi value nahi chalti, to jawab NO hai. Sirf b[0], ya sirf k = 0 aur 1, jaanchna kaafi nahi: har box aur har k jaanchna hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har k ke liye ghumaya hua array a[k:] + a[:k] nayi list ki tarah banao aur b se milao. Sahi hai, par har k ke liye ek poora naya array banata hai." },
+        { "name": "optimal", "summary": "k = 0, 1, ..., n - 1 ke liye b[i] ko a[(i + k) % n] se box-dar-box milao aur pehle fark par ruko; jo pehla k bach jaaye wahi sabse chhota jawab hai. Koi naya array nahi, aur n² ka jod zyada se zyada 4·10^6 hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Ride 1: 4 7 4 9 2 7 ko 2 se left ghumaane par 4 9 2 7 4 7 milta hai, aur k = 0 aur k = 1 nahi chalte, isliye YES 2. Ride 2: 2 aur 3 ne jagah badli hai, jo koi ghumaav nahi kar sakta, isliye NO." },
+            { "explanation": "Ride 1: k = 1 aur k = 3 dono chalte hain; sabse chhota 1 hai. Ride 2: saare stickers 6 hain isliye har k chalta hai, to jawab 0 hai. Ride 3: ek cabin, koi ghumaav nahi chahiye." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "rotation-check-dry-run",
+          "alt": "Pehla sample: ride 1 me k = 0 aur k = 1 kisi box par fail hote hain, aur k = 2 har box se match karta hai, isliye YES 2; ride 2 me chaaron k fail hote hain, isliye NO.",
+          "data": {
+            "steps": {
+              "miss": { "caption": "k = {k}: b[{i}] = {b[i]} par a[({i} + {k}) % {n}] = {a[(i + k) % n]}, isliye ye k fail." },
+              "match": { "caption": "k = {k}: saare {n} boxes match, yaani b = a ko {k} se left ghumaya hua." },
+              "none": { "caption": "0 se {n - 1} tak koi k nahi chalta, isliye ye ride NO print karti hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kya b, a ka rotation hai, aur sabse chhote kis left shift k se? Jaanch, loop, aur teen jaal?",
+        "back": "matchesAt: har i ke liye b[i] == a[(i + k) % n], pehle fark par ruko. k = 0..n - 1 aazmao aur pehla match lautao, warna NO. O(n²) time, O(1) extra. Jaal: sirf kuch k aazmaana, pehle ki jagah aakhri match lautana, aur sirf b[0] jaanchna."
+      }
+    }
+  }
+}

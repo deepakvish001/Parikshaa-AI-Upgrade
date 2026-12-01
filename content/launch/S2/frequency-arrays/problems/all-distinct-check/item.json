@@ -1,0 +1,208 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "all-distinct-check",
+  "version": 1,
+  "title": "All distinct check",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays"], "patterns": ["frequency-array", "reset-used-boxes", "multiple-test-cases"], "extra": ["duplicates", "state-between-tests"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own quiz club story, statement, tests, solutions and editorial; checking for duplicates with a count array is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 83 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of rounds.\n\nEach round takes two lines. The first has one integer `n`: how many questions the round uses. The second has `n` integers: the question numbers.",
+  "output_format": "Print `t` lines. Line `k` is `YES` if all question numbers of round `k` are different, and `NO` otherwise.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 2000` in each round\n- the sum of `n` over all rounds is at most `10^5`\n- every question number is between `1` and `1000`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "n", "type": "int", "min": 1, "max": 2000 },
+    { "name": "sum of n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "question number", "type": "int", "min": 1, "max": 1000 }
+  ],
+  "statement_rules": {
+    "ties": "A number that appears two times and a number that appears more times both make the round NO; there is no difference between them.",
+    "output_when_empty": "Every round has at least 1 question. A round with 1 question is always YES."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-no-reset.cpp" }, "expect": "WA", "why": "Never sets the count array back to 0, so counts from earlier rounds stay and a later round that reuses a question looks like it has a repeat." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-more-than-two.java" }, "expect": "WA", "why": "Marks a round bad only when a count goes past 2, so a question used exactly twice is missed and the round is called YES." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "nmax", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n4\n5 12 7 1\n3\n9 9 4\n2\n5 12\n", "expected": "YES\nNO\nYES\n", "explanation": "Round 1 has four different questions. Round 2 uses question 9 twice. Round 3 uses 5 and 12 again, but they were used in round 1, a different round, so round 3 is still YES." },
+        { "input": "2\n1\n1000\n5\n3 3 3 8 1\n", "expected": "YES\nNO\n", "explanation": "A round with one question is always fine. In round 2, question 3 is used three times, which is also a repeat." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n1\n", "note": "one round, one question" },
+        { "input": "1\n2\n6 6\n", "note": "one round, the same question twice" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 1, 1000, "distinct"], [102, 1, 2000], [103, 10000, 10, "mix"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n3\n1 2 3\n3\n1 2 3\n", "note": "the same round twice: both are YES" },
+        { "input": "1\n4\n1000 1 1000 1\n", "note": "the smallest and the biggest questions, each twice" },
+        { "input": "1\n2\n1 1000\n", "note": "the smallest and the biggest question once each" },
+        { "input": "3\n2\n4 4\n1\n4\n2\n4 5\n", "note": "a NO round, then rounds that reuse its question" },
+        { "input": "1\n5\n2 7 2 9 7\n", "note": "two questions twice each, none three times" },
+        { "input": "1\n6\n8 8 8 8 8 8\n", "note": "one question six times" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 5, "mix"], [2, 4, 6, "pairs"], [3, 5, 5, "reuse"], [4, 3, 8], [5, 6, 4, "mix"], [6, 4, 10, "distinct"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 10000, 10, "mix"], [202, 100, 1000, "mix"], [203, 50, 2000]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 5000, 20, "reuse"], [302, 1000, 100, "pairs"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n2\n3 3\n", "note": "a single NO" }
+      ],
+      "gen": "gen",
+      "args": [[401, 10000, 10, "reuse"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Question numbers are at most 1000. In one round, count each number with a count array. When is the round NO?",
+    "The round is NO as soon as some box reaches 2. But the same count array is used for the next round: what is still in its boxes when the next round starts?",
+    "After counting a round, walk the same round again and set cnt[x] = 0 for each of its values. That costs n steps, not 1001, so 10^4 rounds stay fast."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2) per round", "space": "O(1) extra", "summary": "Compare every pair of positions in the round. Correct, but a round of 2000 values makes about 2·10^6 pair checks." },
+    { "name": "optimal", "time": "O(n) per round, O(sum of n) in all", "space": "O(1000)", "summary": "One global count array. For each value, cnt[x]++; if a box reaches 2, the round is NO. Then set back to 0 only the boxes of this round's values, so the next round starts clean." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "all-distinct-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, round by round: round 1 fills four boxes with 1, round 2 makes box 9 reach 2, and round 3 counts 5 and 12 from 0 again because the used boxes were reset after each round.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "i", "x", "times", "ok"],
+        "steps": {
+          "count": { "caption": "a[{i}] = {x}, so cnt[{x}] is now {times} in this round.", "focus": { "layer": "a", "at": "i" } },
+          "done": { "caption": "Round over. Every box of its {len(a)} values is back to 0, so the next round starts clean.", "focus": { "layer": "vars", "at": "'ok'" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (this round)", "value": "a", "pointers": [{ "name": "i", "at": "i", "tone": "pen", "steps": ["count"] }] },
+          { "id": "vars", "layer": "vars", "names": ["x", "times", "ok"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Many test cases, each asks 'are all values different?' with small values: what marks a repeat, and what must happen between tests?",
+    "back": "cnt[x]++; a box reaching 2 means a repeat. After each test, set cnt[x] = 0 for that test's own values: O(n) per test, not O(MAXV). Traps: never resetting (old counts leak) and checking cnt > 2 (misses a value seen exactly twice)."
+  },
+  "related": ["first-repeated-roll", "how-many-unique", "mode-per-test"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sab alag hain kya",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: rounds ki ginti.\n\nHar round do lines leta hai. Pehli me ek integer `n`: round kitne sawaal use karta hai. Doosri me `n` integers: question numbers.",
+      "output_format": "`t` lines print karo. Line `k` me `YES` agar round `k` ke saare question numbers alag hain, warna `NO`.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- har round me `1 ≤ n ≤ 2000`\n- saare rounds ke `n` ka jod zyada se zyada `10^5` hai\n- har question number `1` aur `1000` ke beech hai",
+      "statement_rules": {
+        "ties": "Do baar aane wala number aur zyada baar aane wala number, dono round ko NO banate hain; dono me koi farak nahi.",
+        "output_when_empty": "Har round me kam se kam 1 sawaal hota hai. 1 sawaal wala round hamesha YES hai."
+      },
+      "hints": [
+        "Question numbers zyada se zyada 1000 hain. Ek round me har number ko count array se gino. Round NO kab hai?",
+        "Jaise hi koi box 2 tak pahunche, round NO hai. Par wahi count array agle round me bhi use hota hai: agla round shuru hone par uske boxes me kya bacha hai?",
+        "Ek round gin lene ke baad, usi round par phir chalo aur uski har value ke liye cnt[x] = 0 karo. Iska kharcha n kadam hai, 1001 nahi, isliye 10^4 rounds bhi tez rehte hain."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Round ki har jodi positions ki tulna karo. Sahi hai, par 2000 values wala round lagbhag 2·10^6 jodi checks karta hai." },
+        { "name": "optimal", "summary": "Ek global count array. Har value ke liye cnt[x]++; agar koi box 2 tak pahunche, round NO hai. Phir sirf is round ki values ke boxes wapas 0 karo, taaki agla round saaf shuru ho." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Round 1 me chaar alag sawaal hain. Round 2 sawaal 9 do baar use karta hai. Round 3 phir se 5 aur 12 use karta hai, par wo round 1 me use hue the, jo alag round hai, isliye round 3 phir bhi YES hai." },
+            { "explanation": "Ek sawaal wala round hamesha theek hai. Round 2 me sawaal 3 teen baar use hua, jo bhi ek dohraav hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "all-distinct-dry-run",
+          "alt": "Pehla sample, round-dar-round: round 1 chaar boxes me 1 bharta hai, round 2 box 9 ko 2 tak pahunchata hai, aur round 3 5 aur 12 ko phir 0 se ginta hai kyunki har round ke baad use hue boxes reset hue.",
+          "data": {
+            "steps": {
+              "count": { "caption": "a[{i}] = {x}, isliye is round me cnt[{x}] ab {times} hai." },
+              "done": { "caption": "Round khatam. Iski {len(a)} values ke saare boxes wapas 0 hain, isliye agla round saaf shuru hota hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kai test cases, har ek poochhta hai 'kya saari values alag hain?' chhoti values ke saath: dohraav kaise pakdein, aur tests ke beech kya hona chahiye?",
+        "back": "cnt[x]++; koi box 2 tak pahunche to dohraav. Har test ke baad us test ki apni values ke liye cnt[x] = 0 karo: har test O(n), O(MAXV) nahi. Jaal: kabhi reset na karna (purani ginti leak hoti hai) aur cnt > 2 jaanchna (theek do baar aayi value chhoot jaati hai)."
+      }
+    }
+  }
+}

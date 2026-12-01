@@ -1,0 +1,10 @@
+- **`best = 0` at the start.** An all-negative array then prints 0. Start from `LLONG_MIN` / `Long.MIN_VALUE`, or from `a[0]`.
+- **Resetting to 0 instead of to `x`.** `cur = max(0, cur + x)` is the same bug in another form.
+- **Checking `best` only on a fresh start.** `best` must be checked after every element, on extend and on fresh.
+- **`int` sums.** 3 values of 10^9 already pass 2^31 - 1. Use `long long` / `long`.
+- **The wrong start index.** Set `start = i` only when you start fresh. Copy `bestL = start` only when `best` improves. If you copy it at every step, you mix 2 runs.
+- **A tie rule nobody asked for.** `>=` and `cur <= 0` change which block you print. Test `2 -2 5` and `4 -4 1 3`.
+- **Kadane on a subsequence problem.** If gaps are allowed, the best sum is every positive number added up.
+- **"Kadane skips negative numbers."** It does not. It drops a run only when the run's total is negative. Arjun's best run keeps a day with a loss of 600.
+- **Circular without the guard.** On an all-negative ring, `total - worstBlock` is 0. Return the plain answer instead.
+- **Product without `lo`.** If you track only the biggest product, you miss 2 negatives that multiply to a big positive.

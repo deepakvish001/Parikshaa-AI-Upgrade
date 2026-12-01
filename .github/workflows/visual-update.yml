@@ -1,0 +1,112 @@
+name: Visual update
+
+# New images for the visual checks (packages/e2e/visual), drawn on the same
+# runner that compares them in ci.yml's e2e-ops job, so they match there
+# without a round trip through someone's laptop (plan P00b, VF36).
+#
+# Two ways to start it:
+#
+#   - Put the label "visual-update" on a pull request. It draws every image
+#     from the commit CI's e2e-ops compares there: the pull request's branch
+#     merged with its base. To draw again, take the label off and put it back.
+#     This works before the file is on the default branch (main), since a pull
+#     request runs its own copy.
+#   - Actions → Visual update → Run workflow → pick the branch → (optionally a
+#     --grep pattern, e.g. "learn-aptitude") → Run. GitHub offers this only
+#     once this file is on main; from then on it runs any branch's own copy.
+#
+# It runs `npm run visual:update -w @parikshaa/e2e` on that commit and uploads
+# visual/__screenshots__ as the artifact "visual-screenshots", with the run's
+# summary naming each image that changed or is new. It commits nothing: the
+# session downloads the artifact, looks at every changed image, and commits
+# the ones that are meant, with the change that caused them.
+
+on:
+  workflow_dispatch:
+    inputs:
+      grep:
+        description: Only the screens whose test title matches this pattern (Playwright --grep); empty for all
+        required: false
+        default: ""
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+# A run for any other label stops at once (the job's `if`), in a group of its
+# own, so it cannot cancel a drawing in progress.
+concurrency:
+  group: visual-update-${{ github.ref }}-${{ github.event.label.name || github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  update:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'visual-update'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          # A throwaway database on the runner: no password to keep, and none in the repository.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      # Nothing here pushes, so no token is left in .git.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/e2e-setup
+        with:
+          browsers: chromium
+
+      # The pattern reaches the shell only as an environment variable, never as
+      # code; a labelled pull request has no inputs and draws every image. Only
+      # flags follow the script's own --update-snapshots, whose optional mode
+      # would otherwise swallow the next word.
+      - name: Draw the images
+        env:
+          GREP: ${{ inputs.grep || '' }}
+        run: |
+          args=()
+          if [ -n "$GREP" ]; then args+=(--grep "$GREP"); fi
+          npm run visual:update -w @parikshaa/e2e -- "${args[@]}"
+
+      - name: What changed
+        if: always()
+        run: |
+          {
+            echo "### Visual update on \`${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}\`"
+            echo
+            changed="$(git status --porcelain --untracked-files=all -- packages/e2e/visual/__screenshots__)"
+            if [ -z "$changed" ]; then
+              echo "No image changed."
+            else
+              echo "Download the artifact **visual-screenshots**, look at each of these, and commit the ones that are meant:"
+              echo
+              echo '```'
+              echo "$changed"
+              echo '```'
+            fi
+          } >>"$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: visual-screenshots
+          path: packages/e2e/visual/__screenshots__
+          if-no-files-found: error
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: visual-update-report
+          path: |
+            packages/e2e/visual-report
+            packages/e2e/test-results
+          retention-days: 7

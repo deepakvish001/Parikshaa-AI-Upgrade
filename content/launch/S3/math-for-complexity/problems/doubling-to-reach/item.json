@@ -1,0 +1,219 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "doubling-to-reach",
+  "version": 1,
+  "title": "The sapling that doubles",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["math", "powers-of-two"], "patterns": ["simulation", "queries"], "extra": ["64-bit", "floating-point-trap", "bit-length", "complexity-math"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school garden sapling story, statement, tests, solutions and editorial; repeated doubling is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 9 }],
+  "statement": "The eco club of a school in Nagpur looks after a magic sapling in its garden. The sapling is `a` cm tall today, and every year its height doubles: after 1 year it is 2a cm, after 2 years 4a cm, and so on.\n\nThe club asks `t` questions. Each question gives a starting height `a` and a target height `b`. **For each question, print the smallest number of years `k` (k ≥ 0) after which the sapling is at least `b` cm tall, that is, the smallest k with a · 2^k ≥ b.**\n\nIf the sapling is already `b` cm or taller, the answer is 0. The heights can reach 10^18, so choose your types with care and keep every number whole.",
+  "input_format": "The first line has one integer `t`, the number of questions.\n\nEach of the next `t` lines has two integers `a` and `b`: the height today and the target height.",
+  "output_format": "Print `t` lines. Line `i` is the smallest `k ≥ 0` with a · 2^k ≥ b for question `i`.",
+  "constraints": "- `1 ≤ t ≤ 10^5`\n- `1 ≤ a, b ≤ 10^18`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a", "type": "int64", "min": 1, "max": 1000000000000000000 },
+    { "name": "b", "type": "int64", "min": 1, "max": 1000000000000000000 },
+    { "name": "answer", "type": "int", "min": 0, "max": 60 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every question has an answer, because a ≥ 1 keeps growing; the answer is at most 60.",
+    "multiple_answers": "Each question has exactly one answer: the smallest such k.",
+    "output_when_empty": "There is always at least 1 question, so the output is never empty. When a ≥ b the answer is 0, printed as 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-log2.cpp" }, "expect": "WA", "why": "Uses ceil(log2((double)b / a)). A double keeps only 53 bits, so for b = 2^59 + 1 it sees exactly 2^59 and prints 59 instead of 60; the same happens near every a · 2^k with large numbers." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-reach-past.java" }, "expect": "WA", "why": "Loops while a <= b, so when the height lands exactly on b (a = b, or b = a · 2^k) it doubles once more and prints 1 year too many." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-halve-target.py" }, "expect": "WA", "why": "Halves b with floor division until b ≤ a. The lost remainder makes it stop early: for a = 3, b = 7 it prints 1, but 3 · 2 = 6 < 7, so the answer is 2." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "4\n3 20\n5 5\n10 4\n1 64\n", "expected": "3\n0\n0\n6\n", "explanation": "3 → 6 → 12 → 24: after 3 years the sapling first reaches 20. A sapling of 5 cm already meets a target of 5 cm, and one of 10 cm already passes 4 cm: 0 years each. 1 → 2 → … → 64 lands exactly on the target after 6 years." },
+        { "input": "3\n1 1000000000000000000\n7 7000\n1 576460752303423489\n", "expected": "60\n10\n60\n", "explanation": "2^59 is below 10^18 and 2^60 is above it, so the first answer is 60. 7 · 2^9 = 3584 is short of 7000 and 7 · 2^10 = 7168 is enough: 10 years. The last target is 2^59 + 1, so 59 years leave it 1 cm short and the answer is 60; a double sees 2^59 + 1 as 2^59 and gets 59." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1 1\n", "note": "smallest a and b, answer 0" },
+        { "input": "1\n1 2\n", "note": "one doubling" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1000000000000000000 1000000000000000000\n", "note": "largest a and b, equal" },
+        { "input": "1\n1 1000000000000000000\n", "note": "smallest a, largest b: the largest answer 60" },
+        { "input": "1\n1000000000000000000 1\n", "note": "largest a, smallest b" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, "tiny"], [102, 20000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n2 4\n2 3\n2 5\n", "note": "exactly a · 2, just below, just above" },
+        { "input": "4\n1 1\n1 2\n1 3\n1 4\n", "note": "a = 1 and tiny targets" },
+        { "input": "3\n1 576460752303423488\n1 576460752303423489\n1 576460752303423487\n", "note": "2^59, 2^59 + 1, 2^59 − 1: breaks log2 in double" },
+        { "input": "3\n3 3377699720527872\n3 3377699720527873\n3 3377699720527871\n", "note": "3 · 2^50 and its neighbours" },
+        { "input": "2\n123456789012345679 493827156049382717\n123456789012345679 493827156049382716\n", "note": "a above 2^53: 4a + 1 and 4a" },
+        { "input": "2\n999999999999999999 1000000000000000000\n500000000000000000 1000000000000000000\n", "note": "huge a, 1 doubling; the second lands exactly on 10^18" },
+        { "input": "3\n5 3\n1000000000000000000 999999999999999999\n3 7\n", "note": "a > b gives 0; 3 7 breaks floor halving" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "small"], [3, 10, "small"], [4, 10, "small"], [5, 7, "small"], [6, 10, "exact"], [7, 10, "near"], [8, 9, "random"], [9, 10, "small"], [10, 6, "far"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 20000, "random"], [202, 20000, "big"], [203, 20000, "far"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 20000, "near"], [302, 20000, "exact"], [303, 20000, "near"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1 1000000000000000000\n2 2\n1000000000000000000 1\n", "note": "the largest answer 60 and the answer 0 twice" },
+        { "input": "3\n1 576460752303423489\n1 999999999999999999\n1 1000000000000000000\n", "note": "every answer is 60" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Write the heights year by year for a = 3: 3, 6, 12, 24, … When do you stop? What if a is already at least b?",
+    "How many doublings take 1 up to 10^18? Use 2^10 ≈ 10^3. If that number is small, a plain loop is fast enough. Can the doubled value overflow a 64-bit type while a < b?",
+    "Loop while a < b: double a and add 1 to k, in long long / long. Use a < b, not a <= b, and never log2 with double: near a · 2^k the rounding gives the wrong year."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(K^2) per question, K ≤ 60", "space": "O(1)", "summary": "Try k = 0, 1, 2, … and compute a · 2^k from scratch each time until it reaches b. Correct, but it rebuilds the power every time, and in C++ or Java it must stop in time to avoid overflow." },
+    { "name": "optimal", "time": "O(log(b / a)) per question, at most 60 rounds", "space": "O(1)", "summary": "Keep the height and double it while it is below b, counting the years. Since a < b ≤ 10^18 before each doubling, 2a < 2 · 10^18 fits in 64 bits. An O(1) way: k is the bit length of ⌈b / a⌉ − 1." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "sapling-dry-run",
+      "kind": "dry-run",
+      "alt": "Two questions. A sapling of 3 cm with target 20 doubles to 6, 12 and 24, so the answer is 3. A sapling of 6 cm with target 6 is already there, so the answer is 0.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "2\n3 20\n6 6\n" },
+        "watch": ["a", "b", "k", "out"],
+        "steps": {
+          "start": { "caption": "New question: height a = {a} cm, target b = {b} cm, k = {k} years so far.", "focus": { "layer": "vars", "at": "a" } },
+          "grow": { "caption": "Still below {b}, so the sapling grows. Year {k}: height doubles to {a} cm.", "focus": { "layer": "vars", "at": "a" } },
+          "answer": { "caption": "From {a} cm, the target {b} cm takes {out[-1]} years.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: one answer per question." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["a", "b", "k"] },
+          { "id": "out", "layer": "array", "label": "answers so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Smallest k ≥ 0 with a · 2^k ≥ b for 1 ≤ a, b ≤ 10^18: the loop, how many rounds, why no overflow, and the 2 traps?",
+    "back": "while (a < b) { a *= 2; k++; } in long long / long. At most 60 rounds, since 2^60 > 10^18. Before each doubling a < b ≤ 10^18, so 2a < 2 · 10^18 fits. Traps: ceil(log2(b / a)) in double (wrong near a · 2^k) and a <= b (1 year too many when b = a · 2^k)."
+  },
+  "related": ["halving-steps", "knockout-rounds"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Double hota paudha",
+      "statement": "Nagpur ke ek school ka eco club apne bageeche me ek jaadui paudhe ki dekhbhaal karta hai. Paudha aaj `a` cm lamba hai, aur har saal uski lambai double hoti hai: 1 saal baad 2a cm, 2 saal baad 4a cm, aur aise hi aage.\n\nClub `t` sawaal poochhta hai. Har sawaal ek shuruaati lambai `a` aur ek target lambai `b` deta hai. **Har sawaal ke liye sabse kam saal `k` (k ≥ 0) print karo jiske baad paudha kam se kam `b` cm lamba ho, yani sabse chhota k jiske liye a · 2^k ≥ b.**\n\nAgar paudha pehle se `b` cm ya usse lamba hai, to jawab 0 hai. Lambai 10^18 tak ja sakti hai, isliye type dhyan se chuno aur har number whole rakho.",
+      "input_format": "Pehli line me ek integer `t`, sawaalon ki ginti.\n\nAgli `t` lines me har line me do integers `a` aur `b`: aaj ki lambai aur target lambai.",
+      "output_format": "`t` lines print karo. Line `i` me sawaal `i` ke liye sabse chhota `k ≥ 0` jiske liye a · 2^k ≥ b.",
+      "constraints": "- `1 ≤ t ≤ 10^5`\n- `1 ≤ a, b ≤ 10^18`",
+      "statement_rules": {
+        "no_answer": "Har sawaal ka jawab hai, kyunki a ≥ 1 badhta rehta hai; jawab zyada se zyada 60 hai.",
+        "multiple_answers": "Har sawaal ka theek ek jawab hai: aisa sabse chhota k.",
+        "output_when_empty": "Kam se kam 1 sawaal hamesha hai, isliye output kabhi khaali nahi. Jab a ≥ b ho to jawab 0 hai, aur 0 hi print hota hai."
+      },
+      "hints": [
+        "a = 3 ke liye saal dar saal lambai likho: 3, 6, 12, 24, … Kab rukoge? Agar a pehle se kam se kam b ho to?",
+        "1 ko 10^18 tak le jaane me kitni doubling lagti hain? 2^10 ≈ 10^3 use karo. Agar wo number chhota hai, to saada loop kaafi tez hai. Kya a < b rehte hue doubled value 64-bit type me overflow ho sakti hai?",
+        "Jab tak a < b, loop chalao: a ko double karo aur k me 1 jodo, long long / long me. a < b lo, a <= b nahi, aur double ke saath log2 kabhi nahi: a · 2^k ke paas rounding galat saal deti hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "k = 0, 1, 2, … try karo aur har baar a · 2^k shuru se nikalo jab tak wo b tak na pahunche. Sahi hai, par har baar power dobara banata hai, aur C++ ya Java me overflow se bachne ke liye time par rukna padta hai." },
+        { "name": "optimal", "summary": "Lambai rakho aur jab tak wo b se neeche ho, use double karo aur saal gino. Har doubling se pehle a < b ≤ 10^18, to 2a < 2 · 10^18 64 bits me aata hai. O(1) tareeka: k, ⌈b / a⌉ − 1 ki bit length hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "3 → 6 → 12 → 24: 3 saal baad paudha pehli baar 20 tak pahunchta hai. 5 cm ka paudha 5 cm ka target pehle se poora karta hai, aur 10 cm ka paudha 4 cm se pehle se upar hai: dono me 0 saal. 1 → 2 → … → 64 theek 6 saal baad target par aata hai." },
+            { "explanation": "2^59 10^18 se neeche hai aur 2^60 usse upar, to pehla jawab 60 hai. 7 · 2^9 = 3584 7000 se kam hai aur 7 · 2^10 = 7168 kaafi hai: 10 saal. Aakhri target 2^59 + 1 hai, to 59 saal baad 1 cm kam rehta hai aur jawab 60 hai; double 2^59 + 1 ko 2^59 dekhta hai aur 59 deta hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "sapling-dry-run",
+          "alt": "Do sawaal. 3 cm ka paudha, target 20, double hokar 6, 12 aur 24 hota hai, to jawab 3. 6 cm ka paudha, target 6, pehle se wahan hai, to jawab 0.",
+          "data": {
+            "steps": {
+              "start": { "caption": "Naya sawaal: lambai a = {a} cm, target b = {b} cm, ab tak k = {k} saal." },
+              "grow": { "caption": "Abhi bhi {b} se neeche, to paudha badhta hai. Saal {k}: lambai double hokar {a} cm." },
+              "answer": { "caption": "{a} cm se target {b} cm tak {out[-1]} saal lagte hain." }
+            },
+            "end": { "caption": "Print hua {join($out)}: har sawaal ka ek jawab." },
+            "view": [{ "id": "out", "label": "ab tak ke jawab" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "1 ≤ a, b ≤ 10^18 ke liye sabse chhota k ≥ 0 jiske liye a · 2^k ≥ b: loop, kitne round, overflow kyun nahi, aur 2 jaal?",
+        "back": "long long / long me while (a < b) { a *= 2; k++; }. Zyada se zyada 60 round, kyunki 2^60 > 10^18. Har doubling se pehle a < b ≤ 10^18, to 2a < 2 · 10^18 aata hai. Jaal: double me ceil(log2(b / a)) (a · 2^k ke paas galat) aur a <= b (b = a · 2^k par 1 saal zyada)."
+      }
+    }
+  }
+}

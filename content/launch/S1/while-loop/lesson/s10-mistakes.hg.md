@@ -1,0 +1,8 @@
+- **Badlaav bhoolna** (`i++`), isliye loop kabhi khatam nahi hota.
+- **Galat disha me badalna:** jab `i` ko `n` ki taraf badhna tha tab `i--`.
+- **Galat shuruaat:** 1 se shuru hone wala jod, ya 0 se shuru hone wala guna.
+- **`<` banaam `<=`:** 1 se n chahiye tha aur `while (i < n)` ek round pehle ruk jaata hai. Iske baad wala doosra chapter poora isi par hai.
+- **Loop ke andar accumulator shuru karna:** `while (...) { int sum = 0; ... }` use har round reset karta hai.
+- Digit loops me **n = 0 bhoolna**.
+- Digit loop ke baad bina copy kiye **n use karna**.
+- **`while (...)` ke turant baad `;`:** `while (i <= n);` khaali statement par hamesha ghoomta rehta hai.

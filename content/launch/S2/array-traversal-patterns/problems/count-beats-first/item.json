@@ -1,0 +1,212 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "count-beats-first",
+  "version": 1,
+  "title": "Count who beats the first",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays"], "patterns": ["counting", "single-pass"], "extra": ["strict-comparison", "off-by-one"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Lucknow college fest story, statement, tests, solutions and editorial; counting values that pass a test is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 54 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of players, Kabir included.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the scores in the order the players played. `a_1` is Kabir's score.",
+  "output_format": "Print one integer: how many of `a_2, ..., a_n` are strictly bigger than `a_1`.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ a_i ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": 0, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "ties": "A later score equal to the first score is a tie and is not counted. Only strictly bigger scores count.",
+    "output_when_empty": "There is always at least 1 score. If Kabir is the only player, there are no later scores and the answer is 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-counts-first.py" }, "expect": "WA", "why": "Starts the loop at box 0 and tests a[i] >= first, so Kabir's own score always counts and every tie counts as a win." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-compares-previous.cpp" }, "expect": "WA", "why": "Compares each score with the score just before it, a[i - 1], so it counts rises between neighbours instead of players who beat the first score." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "7\n42 38 51 42 60 45 39\n", "expected": "3\n", "explanation": "Kabir scored 42. Later, 51, 60 and 45 are bigger than 42, so 3 players beat him. The second 42 is only a tie, and 38 and 39 are smaller." },
+        { "input": "5\n900 900 1000000000 0 900\n", "expected": "1\n", "explanation": "Only 1000000000 is bigger than 900. The two later scores of 900 tie with Kabir and do not count, and 0 is smaller." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5\n", "note": "Kabir plays alone: the loop must not run" },
+        { "input": "2\n3 4\n", "note": "one later player, and he wins" },
+        { "input": "2\n4 4\n", "note": "one later player with a tie: >= prints 2" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1000000000\n", "note": "one player with the biggest score" },
+        { "input": "3\n0 1000000000 0\n", "note": "smallest first score and the biggest later score" }
+      ],
+      "gen": "gen",
+      "args": [[101, 75000, 0, 1000000000], [102, 75000, 1000000000, 1000000000, "same"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n7 7 7 7\n", "note": "every score equal: all ties, answer 0" },
+        { "input": "5\n10 9 8 7 6\n", "note": "falling scores: nobody wins" },
+        { "input": "5\n1 2 3 4 5\n", "note": "rising scores: every later player wins" },
+        { "input": "6\n50 10 20 30 40 49\n", "note": "four rises but no winner: comparing with a[i - 1] prints 4" },
+        { "input": "6\n0 0 5 0 5 0\n", "note": "first score 0 with later zeros" },
+        { "input": "3\n1000000000 999999999 1000000000\n", "note": "a tie at the biggest score" },
+        { "input": "5\n20 30 25 22 21\n", "note": "every later player wins while the scores fall: comparing with a[i - 1] prints 1" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 0, 10], [2, 8, 0, 100], [3, 10, 0, 1000000000], [4, 6, 0, 20, "ties"], [5, 9, 0, 50, "firstbig"], [6, 7, 0, 30, "dips"], [7, 10, 0, 5]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 75000, 0, 1000000000], [202, 100000, 0, 10, "ties"], [203, 74999, 0, 1000000000, "firstbig"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 75000, 0, 1000000000, "dips"], [302, 100000, 0, 1000, "ties"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n0 1 1 1 1\n", "note": "the biggest answer, n - 1: every later player wins" }
+      ],
+      "gen": "gen",
+      "args": [[401, 75000, 0, 1000000000, "firstsmall"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "The score to beat is always Kabir's, in box 0. Does it ever change while you walk the list?",
+    "Save first = a[0] and start count at 0. Walk i from 1 to n - 1 and add 1 to count when a[i] is bigger than first.",
+    "Use a strict a[i] > first, because a tie does not beat Kabir. Compare with first every time, never with a[i - 1], and start at i = 1 so Kabir is not counted."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(n)", "summary": "Build a list of every later score that is bigger than the first score, then print the length of that list. Correct, but it stores all the winners only to count them." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1)", "summary": "Keep first = a[0] and a counter at 0. Walk i from 1 to n - 1 and add 1 when a[i] > first. Each score is compared once, and only two variables are kept." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "count-beats-first-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one step per later player: i walks from box 1 to box 6, each score is compared with first = 42, and the count grows at 51, 60 and 45 to end at 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "first", "i", "count"],
+        "steps": {
+          "look": { "caption": "Box {i} holds {a[i]}. We compare it with first = {first}. The count so far is {count}.", "focus": { "layer": "a", "at": "i" }, "compare": [{ "layer": "a", "at": "0" }] },
+          "beat": { "caption": "{a[i]} is bigger than {first}, so the count grows to {count}.", "focus": { "layer": "a", "at": "i" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (scores in playing order)", "value": "a", "pointers": [{ "name": "i", "at": "i", "tone": "pen" }] },
+          { "id": "vars", "layer": "vars", "names": ["first", "i", "count"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the values after a[0] that are strictly bigger than a[0]: where does the loop start, what do you compare against, and which operator?",
+    "back": "first = a[0], count = 0, then for i from 1 to n - 1: if a[i] > first, count++. O(n) time, O(1) extra. Traps: >= counts ties and a[0] itself, and a[i] > a[i - 1] counts rises instead."
+  },
+  "related": ["count-passing-marks", "hottest-day-index", "count-in-range"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pehle wale ko kaun harata hai",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: players ki ginti, Kabir ko milakar.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: scores usi kram me jisme players ne khela. `a_1` Kabir ka score hai.",
+      "output_format": "Ek integer print karo: `a_2, ..., a_n` me se kitne `a_1` se strictly bade hain.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ a_i ≤ 10^9`",
+      "statement_rules": {
+        "ties": "Baad ka jo score pehle score ke barabar hai wo tie hai aur nahi ginta. Sirf strictly bade scores ginte hain.",
+        "output_when_empty": "Hamesha kam se kam 1 score hota hai. Agar Kabir akela player hai, to baad me koi score nahi aur jawab 0 hai."
+      },
+      "hints": [
+        "Beat karne wala score hamesha Kabir ka hai, box 0 me. Kya list par chalte hue ye kabhi badalta hai?",
+        "first = a[0] save karo aur count ko 0 se shuru karo. i ko 1 se n - 1 tak chalao aur jab a[i], first se bada ho to count me 1 jodo.",
+        "Strict a[i] > first lo, kyunki tie se Kabir nahi haarta. Har baar first se compare karo, kabhi a[i - 1] se nahi, aur i = 1 se shuru karo taaki Kabir na gine."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Baad ke har us score ki list banao jo pehle score se bada hai, phir us list ki length print karo. Sahi hai, par ye saare jeetne walon ko sirf ginne ke liye store karta hai." },
+        { "name": "optimal", "summary": "first = a[0] aur ek counter 0 par rakho. i ko 1 se n - 1 tak chalao aur jab a[i] > first ho to 1 jodo. Har score ek baar compare hota hai, aur sirf do variables rehte hain." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Kabir ne 42 banaye. Baad me 51, 60 aur 45, 42 se bade hain, isliye 3 players ne use beat kiya. Doosra 42 sirf tie hai, aur 38 aur 39 chhote hain." },
+            { "explanation": "Sirf 1000000000, 900 se bada hai. Baad ke do 900 wale scores Kabir se tie hain aur nahi ginte, aur 0 chhota hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "count-beats-first-dry-run",
+          "alt": "Pehla sample, baad ke har player ka ek kadam: i box 1 se box 6 tak chalta hai, har score first = 42 se compare hota hai, aur count 51, 60 aur 45 par badhkar 3 par khatam hota hai.",
+          "data": {
+            "steps": {
+              "look": { "caption": "Box {i} me {a[i]} hai. Hum ise first = {first} se compare karte hain. Ab tak count {count} hai." },
+              "beat": { "caption": "{a[i]}, {first} se bada hai, isliye count badhkar {count} ho jaata hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "a[0] ke baad ki un values ko gino jo a[0] se strictly badi hain: loop kahan se shuru hoga, compare kisse karoge, aur kaunsa operator?",
+        "back": "first = a[0], count = 0, phir i ke liye 1 se n - 1 tak: agar a[i] > first, to count++. O(n) time, O(1) extra. Jaal: >= tie aur khud a[0] ko gin leta hai, aur a[i] > a[i - 1] rises ginta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+- **Forgetting the change** (`i++`), so the loop never ends.
+- **Changing in the wrong direction:** `i--` when `i` should grow towards `n`.
+- **The wrong start:** a sum that starts at 1, or a product that starts at 0.
+- **`<` against `<=`:** `while (i < n)` stops one round early when you wanted 1 to n. The next-but-one chapter is all about this.
+- **Starting the accumulator inside the loop:** `while (...) { int sum = 0; ... }` resets it every round.
+- **Forgetting n = 0** in digit loops.
+- **Using n after a digit loop** without having copied it first.
+- **A `;` right after `while (...)`:** `while (i <= n);` loops forever on an empty statement.

@@ -1,0 +1,220 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "vowel-count-queries",
+  "version": 1,
+  "title": "Gold letters on the signboard",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": { "topics": ["prefix-sums", "strings"], "patterns": ["prefix-count", "range-query"], "extra": ["vowels", "off-by-one", "1-based-index", "precompute"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own sweet shop signboard story, statement, tests, solutions and editorial; counting with a prefix array is common knowledge, the boards and questions are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 4 }],
+  "statement": "A sweet shop in Jaipur is getting a long new signboard. The painter writes a string `s` of `n` lowercase letters on it. The letters are numbered from 1 to `n`, left to right.\n\nThe vowels `a`, `e`, `i`, `o` and `u` are painted in gold leaf, which costs more. Every other letter is painted black, and that includes `y`.\n\nThe owner asks `q` questions. Each question names a stretch of the board, from letter `l` to letter `r`, both included. **For each question, print how many gold letters (vowels) are in `s[l..r]`.**",
+  "input_format": "The first line has 2 integers `n` and `q`.\n\nThe second line has the string `s`: exactly `n` lowercase letters, with no spaces.\n\nEach of the next `q` lines has 2 integers `l` and `r`, one question.",
+  "output_format": "Print `q` lines. Line `k` has 1 integer: the number of vowels from letter `l` to letter `r` of question `k`. A stretch with no vowels prints `0`.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 5 · 10^4`\n- `s` has exactly `n` letters, each from `a` to `z`\n- `1 ≤ l ≤ r ≤ n`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "q", "type": "int", "min": 1, "max": 50000 },
+    { "name": "s", "type": "string", "min": 1, "max": 100000, "note": "exactly n lowercase letters a-z" },
+    { "name": "l", "type": "int", "min": 1, "max": 100000, "note": "l ≤ r" },
+    { "name": "r", "type": "int", "min": 1, "max": 100000, "note": "r ≤ n" }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A stretch with no vowels prints 0. The input always has at least 1 question, so the output always has q lines.",
+    "no_answer": "Every question has an answer, because 1 ≤ l ≤ r ≤ n always holds."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-counts-y.py" }, "expect": "WA", "why": "Counts y as a vowel, but on this board y is painted black, so every stretch with a y gets too big an answer." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-shifted-index.cpp" }, "expect": "WA", "why": "Builds the 1-based prefix from s[i] instead of s[i - 1], so every prefix skips the first letter and is shifted by one position." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-rescan.java" }, "expect": "TLE", "why": "Walks the whole stretch again for every question: about 5 · 10^9 letter checks when 5 · 10^4 questions each cover almost all 10^5 letters." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "q", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6 3\njalebi\n1 6\n2 4\n5 5\n", "expected": "3\n2\n0\n", "explanation": "The vowels of jalebi are letter 2 (a), letter 4 (e) and letter 6 (i). The whole board has 3. Letters 2 to 4 are a, l, e, so 2. Letter 5 alone is b, so 0." },
+        { "input": "5 3\npyaaz\n1 5\n1 2\n2 2\n", "expected": "2\n0\n0\n", "explanation": "Only the 2 letters a are gold. Letters 1 to 2 are p and y, and y is painted black, so the answer is 0. Letter 2 alone is y, again 0." },
+        { "input": "11 2\nuttarakhand\n1 11\n6 11\n", "expected": "4\n2\n", "explanation": "The vowels are at letters 1, 4, 6 and 9 (u, a, a, a), so the whole board has 4. Letters 6 to 11 are a, k, h, a, n, d, so 2. The u at letter 1 is s[0] in a 0-based string; it must be counted." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\na\n1 1\n", "note": "1 letter, a vowel" },
+        { "input": "1 1\nb\n1 1\n", "note": "1 letter, not a vowel" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2 2\nab\n1 1\n2 2\n", "note": "the first and the last letter alone" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 50000, "ends"], [102, 100000, 50000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4 2\nyyyy\n1 4\n2 3\n", "note": "only y, which is not a vowel" },
+        { "input": "5 3\naeiou\n1 1\n5 5\n1 5\n", "note": "all 5 vowels, single letters at both ends" },
+        { "input": "7 2\nrhythms\n1 7\n3 5\n", "note": "a real word with y and no vowel" },
+        { "input": "8 3\nqueueing\n1 8\n2 6\n7 8\n", "note": "many vowels in a row" },
+        { "input": "10 4\nbbbbabbbbb\n5 5\n1 4\n6 10\n1 10\n", "note": "1 vowel in the middle; stretches just before and just after it" },
+        { "input": "3 3\nabc\n1 3\n1 3\n1 3\n", "note": "the same question 3 times" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 4, "random"], [2, 5, 6, "yheavy"], [3, 8, 8, "vowels"], [4, 10, 10, "random"], [5, 12, 15, "ends"], [6, 20, 20, "point"], [7, 30, 25, "yheavy"], [8, 50, 40, "random"], [9, 80, 60, "wide"], [10, 200, 150, "vowels"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 50000, "random"], [202, 100000, 50000, "vowels"], [203, 100000, 50000, "yheavy"], [204, 100000, 50000, "point"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, 50000, "wide"], [302, 100000, 50000, "wide"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "6 2\nbcdfgh\n1 6\n3 3\n", "note": "every answer is 0" },
+        { "input": "6 1\naeioua\n1 6\n", "note": "the answer equals n, the largest possible" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Counting the vowels of every stretch from scratch walks up to 10^5 letters per question. What could you compute once, before the questions, so that each answer costs O(1)?",
+    "Let pre[i] be the number of vowels among the first i letters, with pre[0] = 0. Then the vowels in letters l..r are pre[r] - pre[l - 1].",
+    "Build it with pre[i] = pre[i - 1] + (1 if letter i is a vowel). Letter i is s[i - 1] in a 0-based string, and only a, e, i, o, u count, never y."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · q)", "space": "O(n)", "summary": "For each question walk letters l..r and count the vowels. Correct, but up to 10^5 · 5 · 10^4 = 5 · 10^9 letter checks." },
+    { "name": "optimal", "time": "O(n + q)", "space": "O(n)", "summary": "Build a prefix count pre[i] of vowels among the first i letters once, then answer each question as pre[r] - pre[l - 1] in O(1)." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "vowel-prefix-dry-run",
+      "kind": "dry-run",
+      "alt": "The board is jalebi. The prefix counts are 0 0 1 1 2 2 3. The question 1 6 is 3 - 0 = 3, the question 2 4 is 2 - 0 = 2, and the question 5 5 is 2 - 2 = 0. The output is 3, 2, 0.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["s", "i", "pre", "l", "r", "ans", "out"],
+        "steps": {
+          "build": { "caption": "Letter {i} is {s[i - 1]}, so pre[{i}] = {pre[i]}.", "focus": { "layer": "pre", "at": "i" } },
+          "answer": { "caption": "Letters {l} to {r}: pre[{r}] - pre[{l - 1}] = {pre[r]} - {pre[l - 1]} = {ans}.", "focus": { "layer": "pre", "at": "r" }, "compare": [{ "layer": "pre", "at": "l - 1" }] }
+        },
+        "end": { "caption": "Printed {join($out)}, one answer per question." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["s", "i", "l", "r", "ans"] },
+          { "id": "pre", "layer": "array", "label": "pre (vowels among the first i letters)", "value": "pre" },
+          { "id": "answers", "layer": "array", "label": "answers so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the vowels in s[l..r] for many questions, with l and r 1-based: what do you build, what is each answer, and which index traps wait?",
+    "back": "pre[0] = 0, pre[i] = pre[i - 1] + (s[i - 1] is a, e, i, o or u). Answer pre[r] - pre[l - 1]. O(n + q). Traps: letter i is s[i - 1] in a 0-based string; y is not a vowel; rescanning each stretch is O(n · q)."
+  },
+  "related": ["rainfall-range-totals", "over-runs-zero-based", "even-readings-in-range"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Signboard ke sunehre akshar",
+      "statement": "Jaipur ki ek mithai ki dukaan par ek lamba naya signboard lag raha hai. Painter us par `n` lowercase letters ki ek string `s` likhta hai. Letters ko baayen se daayen 1 se `n` tak number diya gaya hai.\n\nVowels `a`, `e`, `i`, `o` aur `u` sone ke patte (gold leaf) se rangte hain, jo mehenga hai. Baaki har letter kaale rang me rangta hai, aur isme `y` bhi aata hai.\n\nMalik `q` sawaal poochhta hai. Har sawaal board ka ek hissa batata hai, letter `l` se letter `r` tak, dono shaamil. **Har sawaal ke liye print karo ki `s[l..r]` me kitne sunehre letters (vowels) hain.**",
+      "input_format": "Pehli line me 2 integers `n` aur `q`.\n\nDoosri line me string `s`: theek `n` lowercase letters, bina spaces ke.\n\nAgli `q` lines me se har ek me 2 integers `l` aur `r`, ek sawaal.",
+      "output_format": "`q` lines print karo. Line `k` me 1 integer: sawaal `k` ke letter `l` se letter `r` tak vowels ki ginti. Jis hisse me koi vowel nahi, wo `0` print karta hai.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 5 · 10^4`\n- `s` me theek `n` letters hain, har ek `a` se `z` tak\n- `1 ≤ l ≤ r ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Jis hisse me koi vowel nahi, wo 0 print karta hai. Input me hamesha kam se kam 1 sawaal hai, isliye output me hamesha q lines hain.",
+        "no_answer": "Har sawaal ka jawab hai, kyunki 1 ≤ l ≤ r ≤ n hamesha sach hai."
+      },
+      "hints": [
+        "Har hisse ke vowels shuru se ginna har sawaal par 10^5 letters tak chalta hai. Sawaalon se pehle ek baar kya nikaal sakte ho, taaki har jawab O(1) me mile?",
+        "Maano pre[i] pehle i letters me vowels ki ginti hai, aur pre[0] = 0. Tab letters l..r me vowels pre[r] - pre[l - 1] hain.",
+        "Ise pre[i] = pre[i - 1] + (1 agar letter i vowel hai) se banao. 0-based string me letter i s[i - 1] hai, aur sirf a, e, i, o, u ginte hain, y kabhi nahi."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har sawaal ke liye letters l..r par chalo aur vowels gino. Sahi hai, par 10^5 · 5 · 10^4 = 5 · 10^9 letter checks tak." },
+        { "name": "optimal", "summary": "Ek baar prefix count pre[i] banao, pehle i letters me vowels, phir har sawaal ka jawab pre[r] - pre[l - 1] se O(1) me do." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "jalebi ke vowels letter 2 (a), letter 4 (e) aur letter 6 (i) hain. Poore board par 3. Letters 2 se 4 a, l, e hain, to 2. Akela letter 5 b hai, to 0." },
+            { "explanation": "Sirf 2 letters a sunehre hain. Letters 1 se 2 p aur y hain, aur y kaala rangta hai, to jawab 0. Akela letter 2 y hai, phir se 0." },
+            { "explanation": "Vowels letters 1, 4, 6 aur 9 par hain (u, a, a, a), to poore board par 4. Letters 6 se 11 a, k, h, a, n, d hain, to 2. Letter 1 wala u 0-based string me s[0] hai; use ginna zaroori hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "vowel-prefix-dry-run",
+          "alt": "Board jalebi hai. Prefix counts 0 0 1 1 2 2 3 hain. Sawaal 1 6 ka jawab 3 - 0 = 3, sawaal 2 4 ka 2 - 0 = 2, aur sawaal 5 5 ka 2 - 2 = 0. Output 3, 2, 0 hai.",
+          "data": {
+            "steps": {
+              "build": { "caption": "Letter {i} hai {s[i - 1]}, to pre[{i}] = {pre[i]}." },
+              "answer": { "caption": "Letters {l} se {r}: pre[{r}] - pre[{l - 1}] = {pre[r]} - {pre[l - 1]} = {ans}." }
+            },
+            "end": { "caption": "{join($out)} print hua, har sawaal ka ek jawab." },
+            "view": [
+              { "id": "pre", "label": "pre (pehle i letters me vowels)" },
+              { "id": "answers", "label": "ab tak ke jawab" }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut saare sawaalon ke liye s[l..r] me vowels gino, l aur r 1-based: kya banate ho, har jawab kya hai, aur index ke kaunse jaal hain?",
+        "back": "pre[0] = 0, pre[i] = pre[i - 1] + (s[i - 1] a, e, i, o ya u hai). Jawab pre[r] - pre[l - 1]. O(n + q). Jaal: 0-based string me letter i s[i - 1] hai; y vowel nahi hai; har hissa dobara scan karna O(n · q) hai."
+      }
+    }
+  }
+}

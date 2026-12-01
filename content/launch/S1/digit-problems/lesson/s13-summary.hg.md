@@ -1,0 +1,6 @@
+- **Digit loop:** jab tak `n > 0`, `d = n % 10`, `d` use karo, `n /= 10`. Digits daayein se baayein nikalte hain; `n` 0 par khatam.
+- **Ginti, jod, sabse bada, guna:** sirf shuruaati value aur `d` wali line badlo.
+- **Ulta:** 64 bits me `rev = rev * 10 + n % 10`. **Palindrome:** copy, ulta, milao.
+- **Armstrong:** digits gino, phir copy par har digit ki power k jodo. **Perfect:** 1 se n − 1 tak divisors jodo.
+- **Base b:** `% b` digits aakhri-pehle deta hai; sabse badi jagah `p` se neeche chhaapo, hex ke liye `'A' + d - 10`. Wapas: `value = value * b + digit`.
+- **Edges:** n = 0, ulte ka overflow, negative remainders.

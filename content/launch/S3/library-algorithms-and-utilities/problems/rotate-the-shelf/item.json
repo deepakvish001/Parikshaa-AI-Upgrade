@@ -1,0 +1,227 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "rotate-the-shelf",
+  "version": 1,
+  "title": "The turning shelf of the Shillong library",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["arrays", "simulation"],
+    "patterns": ["rotation-mod-size"],
+    "extra": ["std-rotate", "std-reverse", "collections-rotate", "collections-reverse-sublist", "half-open-range", "three-reversals"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Shillong lending library story, statement, tests, solutions and editorial; rotating and reversing an array are common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 510 }],
+  "statement": "Ibansara looks after the display shelf of a small lending library in Shillong. The shelf holds `n` books in a row, each with its own id. Every evening she follows a card of `q` instructions to change the display. `rotl k` means: `k` times, take the leftmost book and put it at the right end. `rotr k` means: `k` times, take the rightmost book and put it at the left end. The card was written in a hurry, so `k` can be far bigger than `n`. `rev l r` means: reverse the order of the books at positions `l` to `r` (positions start at 1).\n\n**Carry out all `q` instructions in order and print the ids on the shelf from left to right.**",
+  "input_format": "The first line has 2 integers `n` and `q`: the number of books and the number of instructions.\n\nThe second line has `n` different integers: the book ids from left to right.\n\nEach of the next `q` lines is 1 instruction: `rotl k`, `rotr k` or `rev l r`.",
+  "output_format": "Print 1 line with the `n` book ids from left to right after all the instructions, separated by single spaces.",
+  "constraints": "- `1 ≤ n ≤ 2000`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ id ≤ 10^9`, all ids different\n- `1 ≤ k ≤ 10^9`\n- `1 ≤ l ≤ r ≤ n`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 2000 },
+    { "name": "q", "type": "int", "min": 1, "max": 2000 },
+    { "name": "id", "type": "int", "min": 1, "max": 1000000000, "note": "all different" },
+    { "name": "k", "type": "int", "min": 1, "max": 1000000000 },
+    { "name": "l", "type": "int", "min": 1, "max": 2000 },
+    { "name": "r", "type": "int", "min": 1, "max": 2000, "note": "l <= r <= n" }
+  ],
+  "statement_rules": {
+    "no_answer": "Every instruction is valid, so there is always a final shelf to print.",
+    "multiple_answers": "The final shelf is fixed by the instructions, so there is exactly 1 correct line.",
+    "output_when_empty": "The shelf always has at least 1 book, so the line has at least 1 id."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-direction.cpp" }, "expect": "WA", "why": "Swaps the 2 directions of std::rotate (begin + k for rotr, begin + n - k for rotl), so every rotation turns the wrong way: sample 3 prints 10 50 40 20 30 instead of 50 40 30 10 20." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-rotate-sign.java" }, "expect": "WA", "why": "Calls Collections.rotate(list, k) for rotl too, but a positive distance is a right rotation, so every rotl goes the wrong way: sample 1 prints 66 11 22 33 55 44." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-rev-end.cpp" }, "expect": "WA", "why": "Ends the reversal at begin + r - 1, so position r is left out of every rev: on sample 1, rev 2 5 reverses only positions 2 to 4 and it prints 44 55 66 33 22 11." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-step-by-step.cpp" }, "expect": "TLE", "why": "Turns the shelf 1 step at a time, k times, without k % n: a k near 10^9 is about 10^9 rotate calls of up to 2000 moves each." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "q", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6 6\n11 22 33 44 55 66\nrotl 2\nrev 2 5\nrotr 8\nrev 1 6\nrotl 6\nrotr 1\n", "expected": "44 55 66 11 33 22\n", "explanation": "rotl 2 gives 33 44 55 66 11 22. rev 2 5 gives 33 11 66 55 44 22. rotr 8 is rotr 2 on 6 books: 44 22 33 11 66 55. rev 1 6 gives 55 66 11 33 22 44. rotl 6 is a full turn and changes nothing. rotr 1 gives 44 55 66 11 33 22." },
+        { "input": "1 3\n7\nrotl 1000000000\nrotr 5\nrev 1 1\n", "expected": "7\n", "explanation": "With 1 book every instruction leaves the shelf as it is, even a rotation by 1000000000." },
+        { "input": "5 2\n10 20 30 40 50\nrotl 7\nrev 1 3\n", "expected": "50 40 30 10 20\n", "explanation": "rotl 7 on 5 books is rotl 2: 30 40 50 10 20. Then rev 1 3 turns 30 40 50 into 50 40 30." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n5\nrotl 1\n", "note": "1 book, 1 rotation" },
+        { "input": "1 1\n5\nrev 1 1\n", "note": "1 book, 1 reversal" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2 2\n1 1000000000\nrotr 1000000000\nrotl 1\n", "note": "the largest k and the largest id" },
+        { "input": "3 1\n9 8 7\nrev 1 3\n", "note": "a reversal from position 1 to position n" }
+      ],
+      "gen": "gen",
+      "args": [[101, 2000, 2000, "random"], [102, 2000, 1, "random"], [103, 1, 2000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4 3\n1 2 3 4\nrotl 4\nrotr 8\nrotl 1000000000\n", "note": "every k is a multiple of n: nothing moves" },
+        { "input": "5 1\n1 2 3 4 5\nrotr 6\n", "note": "k = n + 1" },
+        { "input": "5 2\n1 2 3 4 5\nrev 2 3\nrev 4 4\n", "note": "reversals of length 2 and 1" },
+        { "input": "5 2\n1 2 3 4 5\nrotl 2\nrotr 2\n", "note": "a rotation and its undo" },
+        { "input": "6 3\n6 5 4 3 2 1\nrev 1 6\nrotl 1\nrev 1 5\n", "note": "a full reversal, a rotation and a reversal of all but the last" },
+        { "input": "3 2\n10 20 30\nrotl 4\nrotr 2\n", "note": "k just above n, then k just below n" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 4, "small"], [2, 5, 6, "small"], [3, 6, 10, "small"], [4, 8, 8, "small"], [5, 4, 15, "small"], [6, 7, 12, "small"], [7, 8, 20, "small"], [8, 2, 25, "small"], [9, 8, 30, "small"], [10, 5, 40, "small"], [11, 8, 40, "small"], [12, 6, 50, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 2000, 2000, "random"], [202, 2000, 2000, "rotate"], [203, 2000, 2000, "reverse"], [204, 1999, 2000, "random"], [205, 2000, 2000, "random"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 2000, 2000, "anti"], [302, 1000, 50, "anti"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2 1\n4 3\nrotl 1\n", "note": "2 books swap places" },
+        { "input": "1 1\n1000000000\nrotr 7\n", "note": "the output is 1 id of 10 digits" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Turning a shelf of n books by n places changes nothing. What does that tell you about a huge k?",
+    "A left rotation by s puts the books from position s + 1 to n in front of the first s books. A right rotation by s is a left rotation by n - s. Which library call does this in 1 step?",
+    "C++: rotate(b, b + s, e) is a left rotation (the element at middle becomes first), and reverse(b + l - 1, b + r) reverses positions l..r. Java: Collections.rotate(list, d) moves index i to i + d, so rotl is a negative d; reverse a part with Collections.reverse(list.subList(l - 1, r))."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(q · k · n)", "space": "O(n)", "summary": "Move 1 book at a time, k times, and reverse by swapping. Correct, but a single k of 10^9 is already 10^9 steps of O(n)." },
+    { "name": "optimal", "time": "O(q · n)", "space": "O(n)", "summary": "Reduce s = k % n, then 1 std::rotate or Collections.rotate per rotation (mind the direction) and 1 std::reverse or Collections.reverse on a subList per rev; at most about 4 · 10^6 moves." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "shelf-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1. The shelf 11 22 33 44 55 66 goes through rotl 2, rev 2 5, rotr 8, rev 1 6, rotl 6 and rotr 1 and ends as 44 55 66 11 33 22.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["k", "l", "r", "shelf"],
+        "steps": {
+          "rotl": { "caption": "rotl: after % n, k = {k}, so the first {k} books move to the right end: {shelf}.", "focus": { "layer": "shelf", "at": "0" } },
+          "rotr": { "caption": "rotr: after % n, k = {k}, so the last {k} books move to the left end: {shelf}.", "focus": { "layer": "shelf", "at": "0" } },
+          "rev": { "caption": "rev {l} {r}: positions {l} to {r} are reversed: {shelf}.", "focus": { "layer": "shelf", "at": "l - 1" } }
+        },
+        "end": { "caption": "The final shelf has {len(shelf)} books and is printed on 1 line." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["k", "l", "r"] },
+          { "id": "shelf", "layer": "array", "label": "the shelf, left to right", "value": "shelf" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Rotate a whole array left or right by k (k may be far bigger than n) and reverse ranges l..r. Which calls, which direction, which bounds?",
+    "back": "s = k % n first. C++: rotate(b, b + s, e) is a left rotation (middle becomes first); right is rotate(b, b + (n - s) % n, e); reverse(b + l - 1, b + r). Java: Collections.rotate(list, d) moves index i to i + d, so left is -s, right is +s; Collections.reverse(list.subList(l - 1, r)). O(n) per operation."
+  },
+  "related": ["dedupe-sorted-list", "permutation-filter-count"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shillong library ki ghoomti shelf",
+      "statement": "Ibansara Shillong ki ek chhoti lending library ki display shelf sambhalti hai. Shelf par `n` books ek line me hain, har ek ki apni id. Har shaam wo display badalne ke liye `q` instructions wala ek card follow karti hai. `rotl k` ka matlab: `k` baar, sabse left ki book uthao aur right end par rakho. `rotr k` ka matlab: `k` baar, sabse right ki book uthao aur left end par rakho. Card jaldi me likha gaya tha, isliye `k` `n` se bahut bada ho sakta hai. `rev l r` ka matlab: positions `l` se `r` tak ki books ka order ulta karo (positions 1 se shuru hoti hain).\n\n**Saare `q` instructions order me karo aur shelf ki ids left se right print karo.**",
+      "input_format": "Pehli line me 2 integers `n` aur `q`: books ki ginti aur instructions ki ginti.\n\nDoosri line me `n` alag integers: book ids left se right.\n\nAgli `q` lines me se har ek 1 instruction hai: `rotl k`, `rotr k` ya `rev l r`.",
+      "output_format": "Saare instructions ke baad `n` book ids left se right 1 line me print karo, ek-ek space se alag.",
+      "constraints": "- `1 ≤ n ≤ 2000`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ id ≤ 10^9`, saari ids alag\n- `1 ≤ k ≤ 10^9`\n- `1 ≤ l ≤ r ≤ n`",
+      "statement_rules": {
+        "no_answer": "Har instruction valid hai, isliye print karne ke liye hamesha ek aakhri shelf hai.",
+        "multiple_answers": "Aakhri shelf instructions se tay hai, isliye theek 1 sahi line hai.",
+        "output_when_empty": "Shelf par hamesha kam se kam 1 book hai, isliye line me kam se kam 1 id hai."
+      },
+      "hints": [
+        "n books ki shelf ko n jagah ghumane se kuch nahi badalta. Isse bade k ke baare me kya pata chalta hai?",
+        "s se left rotation position s + 1 se n tak ki books ko pehli s books ke aage rakhta hai. s se right rotation n - s se left rotation hai. Kaunsi library call ye 1 step me karti hai?",
+        "C++: rotate(b, b + s, e) left rotation hai (middle wala element pehla banta hai), aur reverse(b + l - 1, b + r) positions l..r ulta karta hai. Java: Collections.rotate(list, d) index i ko i + d par le jaata hai, isliye rotl negative d hai; hissa Collections.reverse(list.subList(l - 1, r)) se ulta karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "1 book karke, k baar hilao, aur swap karke ulta karo. Sahi hai, par 10^9 ka ek hi k O(n) ke 10^9 steps hai." },
+        { "name": "optimal", "summary": "s = k % n chhota karo, phir har rotation par 1 std::rotate ya Collections.rotate (disha ka dhyaan rakho) aur har rev par subList par 1 std::reverse ya Collections.reverse; zyada se zyada lagbhag 4 · 10^6 moves." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "rotl 2 deta hai 33 44 55 66 11 22. rev 2 5 deta hai 33 11 66 55 44 22. 6 books par rotr 8 rotr 2 hai: 44 22 33 11 66 55. rev 1 6 deta hai 55 66 11 33 22 44. rotl 6 poora chakkar hai aur kuch nahi badalta. rotr 1 deta hai 44 55 66 11 33 22." },
+            { "explanation": "1 book ke saath har instruction shelf ko waisa hi chhodta hai, 1000000000 ka rotation bhi." },
+            { "explanation": "5 books par rotl 7 rotl 2 hai: 30 40 50 10 20. Phir rev 1 3 30 40 50 ko 50 40 30 bana deta hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "shelf-dry-run",
+          "alt": "Sample 1. Shelf 11 22 33 44 55 66 rotl 2, rev 2 5, rotr 8, rev 1 6, rotl 6 aur rotr 1 se guzar kar 44 55 66 11 33 22 ban jaati hai.",
+          "data": {
+            "steps": {
+              "rotl": { "caption": "rotl: % n ke baad k = {k}, isliye pehli {k} books right end par jaati hain: {shelf}." },
+              "rotr": { "caption": "rotr: % n ke baad k = {k}, isliye aakhri {k} books left end par aati hain: {shelf}." },
+              "rev": { "caption": "rev {l} {r}: positions {l} se {r} ulti ho gayi: {shelf}." }
+            },
+            "end": { "caption": "Aakhri shelf me {len(shelf)} books hain aur wo 1 line me print hoti hai." },
+            "view": [
+              { "id": "shelf", "label": "shelf, left se right" }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Poore array ko k se left ya right ghumao (k n se bahut bada ho sakta hai) aur ranges l..r ulti karo. Kaunsi calls, kaunsi disha, kaunse bounds?",
+        "back": "Pehle s = k % n. C++: rotate(b, b + s, e) left rotation hai (middle pehla banta hai); right rotate(b, b + (n - s) % n, e) hai; reverse(b + l - 1, b + r). Java: Collections.rotate(list, d) index i ko i + d par le jaata hai, isliye left -s hai, right +s; Collections.reverse(list.subList(l - 1, r)). Har operation O(n)."
+      }
+    }
+  }
+}

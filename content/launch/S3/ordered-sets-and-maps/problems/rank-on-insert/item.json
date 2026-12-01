@@ -1,0 +1,593 @@
+{
+ "schema": "parikshaa.content/dsa-problem@1",
+ "slug": "rank-on-insert",
+ "version": 1,
+ "title": "Players you have beaten",
+ "text_language": "en",
+ "tier": "public",
+ "difficulty": "easy",
+ "level": "L1",
+ "tags": {
+  "topics": [
+   "ordered-set",
+   "order-statistics"
+  ],
+  "patterns": [
+   "rank-of-new-element"
+  ],
+  "extra": [
+   "gnu-pbds-tree",
+   "order-of-key",
+   "fenwick-tree",
+   "offline-compression",
+   "headset-size-cost",
+   "std-distance-cost"
+  ]
+ },
+ "authoring": {
+  "author": "Parikshaa content team",
+  "generated_with": "ai+human",
+  "originality": "Written for Parikshaa: our own Bhopal gaming qualifier story, statement, tests, solutions and editorial; order statistics trees and Fenwick trees over sorted places are common knowledge, the words and examples are ours.",
+  "review": {
+   "state": "self-checked"
+  }
+ },
+ "placement": [
+  {
+   "track": "dsa-cp",
+   "module": "STL and Collections: ready-made tools",
+   "position": 313
+  }
+ ],
+ "statement": "At a mobile gaming qualifier in Bhopal, players finish their final round one after another, and each one gets a score. The scoring adds tiny time bonuses, so no 2 players ever have the same score. The moment a player finishes, the host Nikhil reads out how many of the players who finished earlier have a lower score, so the crowd knows how many people that player has beaten so far.\n\n**Given the `n` scores in the order the players finish, print for each score how many of the earlier scores are smaller than it.**",
+ "input_format": "The first line has 1 integer `n`, the number of players.\n\nThe second line has `n` different integers `v_1, v_2, …, v_n`, the scores in the order the players finish.",
+ "output_format": "Print 1 line with `n` integers separated by spaces: the `i`-th one is the number of `j < i` with `v_j < v_i`.",
+ "constraints": "- `1 ≤ n ≤ 8 · 10^4`\n- `1 ≤ v_i ≤ 10^9`\n- all `v_i` are different",
+ "constraints_structured": [
+  {
+   "name": "n",
+   "type": "int",
+   "min": 1,
+   "max": 80000
+  },
+  {
+   "name": "v_i",
+   "type": "int",
+   "min": 1,
+   "max": 1000000000
+  }
+ ],
+ "statement_rules": {
+  "no_answer": "Every score has an answer; the 1st one is always 0.",
+  "multiple_answers": "Each answer is a fixed count, so there is exactly 1 correct output.",
+  "output_when_empty": "n is at least 1, so the line always has at least 1 number."
+ },
+ "languages": [
+  "c",
+  "cpp",
+  "java",
+  "python",
+  "javascript"
+ ],
+ "starters": {
+  "python": {
+   "$file": "starters/starter.py"
+  },
+  "cpp": {
+   "$file": "starters/starter.cpp"
+  },
+  "java": {
+   "$file": "starters/starter.java"
+  },
+  "c": {
+   "$file": "starters/starter.c"
+  },
+  "javascript": {
+   "$file": "starters/starter.js"
+  }
+ },
+ "solutions": [
+  {
+   "role": "reference",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/reference.py"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/reference.cpp"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/reference.java"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "c",
+   "src": {
+    "$file": "solutions/reference.c"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "javascript",
+   "src": {
+    "$file": "solutions/reference.js"
+   }
+  },
+  {
+   "role": "brute",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/brute.py"
+   }
+  },
+  {
+   "role": "wrong",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/wrong-headset.java"
+   },
+   "expect": "TLE",
+   "why": "Prints seen.headSet(v).size() from a TreeSet. size() on a headSet view walks every element in it, so on rising scores the k-th line walks k - 1 elements: about 3.2 · 10^9 steps (still running after 10 s measured)."
+  },
+  {
+   "role": "wrong",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/wrong-distance.cpp"
+   },
+   "expect": "TLE",
+   "why": "Prints distance(seen.begin(), seen.lower_bound(v)) on a std::set. lower_bound is O(log n), but distance steps 1 node at a time: O(k) per line, about 3.2 · 10^9 steps on rising scores (still running after 10 s measured)."
+  },
+  {
+   "role": "wrong",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/wrong-final-rank.py"
+   },
+   "expect": "WA",
+   "why": "Sorts all the scores and prints each score's position in the full sorted list, which also counts smaller scores that arrive later: for 40 10 70 it prints 1 0 2 instead of 0 0 2."
+  }
+ ],
+ "generators": [
+  {
+   "name": "gen",
+   "lang": "python",
+   "src": {
+    "$file": "gen.py"
+   },
+   "params": [
+    "seed",
+    "n",
+    "mode"
+   ]
+  }
+ ],
+ "validator": {
+  "lang": "python",
+  "src": {
+   "$file": "validator.py"
+  }
+ },
+ "test_plan": [
+  {
+   "group": "samples",
+   "hidden": false,
+   "tests": [
+    {
+     "input": "6\n40 10 70 20 60 30\n",
+     "expected": "0 0 2 1 3 2\n",
+     "explanation": "40 has nobody before it. 10 is below 40. 70 beats 40 and 10. 20 beats only 10. 60 beats 40, 10 and 20 but not 70. 30 beats 10 and 20."
+    },
+    {
+     "input": "5\n1 2 3 4 1000000000\n",
+     "expected": "0 1 2 3 4\n",
+     "explanation": "Every score is above all earlier ones, so the player at position i has beaten all i - 1 players before them."
+    },
+    {
+     "input": "4\n1000000000 999999999 5 1\n",
+     "expected": "0 0 0 0\n",
+     "explanation": "Every score is the lowest so far, so nobody has beaten anyone yet. The answer is a count, not a place, so it is 0, not 1."
+    }
+   ]
+  },
+  {
+   "group": "minimal",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1\n1\n",
+     "note": "1 player"
+    },
+    {
+     "input": "2\n5 3\n",
+     "note": "2 players, the 2nd lower"
+    }
+   ]
+  },
+  {
+   "group": "boundary",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "2\n1 1000000000\n",
+     "note": "the smallest and the largest score"
+    },
+    {
+     "input": "3\n1000000000 1 500000000\n",
+     "note": "the largest score first"
+    }
+   ],
+   "gen": "gen",
+   "args": [
+    [
+     101,
+     80000,
+     "random"
+    ],
+    [
+     102,
+     80000,
+     "near"
+    ]
+   ]
+  },
+  {
+   "group": "edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "5\n3 1 4 2 5\n",
+     "note": "a small mix"
+    },
+    {
+     "input": "6\n10 20 30 40 50 60\n",
+     "note": "rising: every answer is i - 1"
+    },
+    {
+     "input": "6\n60 50 40 30 20 10\n",
+     "note": "falling: every answer is 0"
+    },
+    {
+     "input": "7\n1 100 2 99 3 98 4\n",
+     "note": "zigzag towards the middle"
+    },
+    {
+     "input": "5\n500 400 600 450 550\n",
+     "note": "each new score lands between 2 earlier ones"
+    },
+    {
+     "input": "3\n2 3 1\n",
+     "note": "the lowest score comes last"
+    }
+   ]
+  },
+  {
+   "group": "random_small",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     1,
+     5,
+     "small"
+    ],
+    [
+     2,
+     8,
+     "small"
+    ],
+    [
+     3,
+     10,
+     "zigzag"
+    ],
+    [
+     4,
+     12,
+     "almost"
+    ],
+    [
+     5,
+     15,
+     "small"
+    ],
+    [
+     6,
+     20,
+     "random"
+    ],
+    [
+     7,
+     25,
+     "zigzag"
+    ],
+    [
+     8,
+     30,
+     "small"
+    ],
+    [
+     9,
+     40,
+     "almost"
+    ],
+    [
+     10,
+     45,
+     "random"
+    ],
+    [
+     11,
+     50,
+     "small"
+    ],
+    [
+     12,
+     60,
+     "near"
+    ]
+   ]
+  },
+  {
+   "group": "random_large",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     201,
+     80000,
+     "random"
+    ],
+    [
+     202,
+     80000,
+     "zigzag"
+    ],
+    [
+     203,
+     80000,
+     "almost"
+    ],
+    [
+     204,
+     80000,
+     "fall"
+    ]
+   ]
+  },
+  {
+   "group": "anti",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     301,
+     80000,
+     "rise"
+    ],
+    [
+     302,
+     80000,
+     "rise"
+    ]
+   ]
+  },
+  {
+   "group": "output_edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1\n1000000000\n",
+     "note": "a single number"
+    },
+    {
+     "input": "5\n5 4 3 2 1\n",
+     "note": "every answer is 0"
+    }
+   ]
+  }
+ ],
+ "checker": {
+  "kind": "exact"
+ },
+ "limits": {
+  "time_ms": {
+   "c": 1000,
+   "cpp": 1000,
+   "java": 2000,
+   "python": 3000,
+   "javascript": 3000
+  },
+  "memory_mb": 256
+ },
+ "hints": [
+  "Keep the earlier scores sorted. The answer is how many of them are to the left of where the new score would go. Can std::set or TreeSet count that fast, or only find the place?",
+  "In C++ a tree that also stores subtree sizes can count in O(log n): look at __gnu_pbds and order_of_key. In Java there is no such tree, but you may read every score before you answer.",
+  "Sort a copy to give each score a place from 1 to n. Then mark places in a Fenwick tree: the answer for a score at place p is the number of marked places from 1 to p - 1, counted before marking p."
+ ],
+ "approaches": [
+  {
+   "name": "brute",
+   "time": "O(n^2)",
+   "space": "O(n)",
+   "summary": "Compare each score with all earlier scores. Correct, but about 3.2 · 10^9 comparisons for 8 · 10^4 scores."
+  },
+  {
+   "name": "optimal",
+   "time": "O(n log n)",
+   "space": "O(n)",
+   "summary": "C++: a __gnu_pbds tree with tree_order_statistics_node_update; print order_of_key(v), then insert v. Java, Python, JavaScript, C: sort a copy for places 1..n and use a Fenwick tree; print prefix(p - 1), then mark p."
+  }
+ ],
+ "editorial": {
+  "$file": "editorial.md"
+ },
+ "editorial_length": {
+  "form": "standard",
+  "target_words": 2500
+ },
+ "visuals": [
+  {
+   "id": "rank-dry-run",
+   "kind": "dry-run",
+   "alt": "The 6 scores of the first sample run through a Fenwick tree. The sorted scores give the places 40 → 4, 10 → 1, 70 → 6, 20 → 2, 60 → 5 and 30 → 3. Each score first counts the marked places below its own place, then marks its place: the counts are 0, 0, 2, 1, 3 and 2.",
+   "data": {
+    "schema": "parikshaa.visual/trace@1",
+    "input": {
+     "test": "samples-1"
+    },
+    "watch": [
+     "i",
+     "v",
+     "p",
+     "tree",
+     "out"
+    ],
+    "steps": {
+     "count": {
+      "caption": "Score {v} has place {p} in sorted order. Places 1 to {p - 1} hold {out[-1]} marks, so {out[-1]} earlier scores are smaller.",
+      "focus": {
+       "layer": "printed",
+       "at": "len(out) - 1"
+      }
+     },
+     "add": {
+      "caption": "Place {p} gets a mark for score {v}. {i + 1} scores have arrived so far.",
+      "focus": {
+       "layer": "tree",
+       "at": "p"
+      }
+     }
+    },
+    "end": {
+     "caption": "Printed {len(out)} counts, 1 for every score."
+    },
+    "view": [
+     {
+      "id": "vars",
+      "layer": "vars",
+      "names": [
+       "i",
+       "v",
+       "p"
+      ]
+     },
+     {
+      "id": "tree",
+      "layer": "array",
+      "label": "tree: Fenwick tree over places 0..n",
+      "value": "tree"
+     },
+     {
+      "id": "printed",
+      "layer": "output"
+     }
+    ],
+    "frames": {
+     "min": 5,
+     "max": 12,
+     "sample": "spread"
+    },
+    "code_sync": [
+     "cpp",
+     "java",
+     "python"
+    ]
+   }
+  }
+ ],
+ "revision_card": {
+  "front": "For each new value, how many earlier values are smaller: why do std::set and TreeSet not do it fast, and what do C++ and Java use instead?",
+  "back": "set and TreeSet find the place in O(log n), but distance(begin, lower_bound(v)) and headSet(v).size() count in O(k). C++: __gnu_pbds tree with tree_order_statistics_node_update, order_of_key(v) before insert(v) (GCC extension). Java: read all, sort a copy for places 1..n, Fenwick tree: prefix(p - 1), then bump(p). O(n log n)."
+ },
+ "related": [
+  "count-in-range-map",
+  "running-median-sets"
+ ],
+ "translations": {
+  "hi-Latn": {
+   "title": "Jinhe tumne haraaya",
+   "statement": "Bhopal ke ek mobile gaming qualifier me players ek-ek karke apna final round khatam karte hain, aur har ek ko ek score milta hai. Scoring me chhote time bonus judte hain, isliye kabhi kinhi 2 players ka score same nahi hota. Jaise hi koi player khatam karta hai, host Nikhil batata hai ki pehle khatam karne wale players me se kitno ka score kam hai, taaki crowd jaane ki us player ne ab tak kitne logon ko haraaya.\n\n**Players ke khatam karne ke order me `n` scores diye hain; har score ke liye print karo ki pehle ke kitne scores usse chhote hain.**",
+   "input_format": "Pehli line me 1 integer `n`, players ki ginti.\n\nDoosri line me `n` alag integers `v_1, v_2, …, v_n`, players ke khatam karne ke order me scores.",
+   "output_format": "Spaces se alag `n` integers wali 1 line print karo: `i`-th integer un `j < i` ki ginti hai jinke liye `v_j < v_i`.",
+   "constraints": "- `1 ≤ n ≤ 8 · 10^4`\n- `1 ≤ v_i ≤ 10^9`\n- saare `v_i` alag hain",
+   "statement_rules": {
+    "no_answer": "Har score ka jawab hai; 1st hamesha 0 hai.",
+    "multiple_answers": "Har jawab ek tay ginti hai, isliye theek 1 sahi output hai.",
+    "output_when_empty": "n kam se kam 1 hai, isliye line me hamesha kam se kam 1 number hai."
+   },
+   "hints": [
+    "Pehle ke scores sorted rakho. Jawab ye hai ki unme se kitne us jagah ke left me hain jahan naya score jaayega. Kya std::set ya TreeSet ise tez gin sakte hain, ya sirf jagah dhoondh sakte hain?",
+    "C++ me jo tree subtree sizes bhi rakhe wo O(log n) me gin sakta hai: __gnu_pbds aur order_of_key dekho. Java me aisa tree nahi, par tum jawab dene se pehle har score padh sakte ho.",
+    "Ek copy sort karke har score ko 1 se n tak ek jagah do. Phir Fenwick tree me jagahon par nishaan lagao: jagah p wale score ka jawab 1 se p - 1 tak ki nishaan wali jagahon ki ginti hai, jo p par nishaan se pehle gini jaati hai."
+   ],
+   "approaches": [
+    {
+     "name": "brute",
+     "summary": "Har score ko pehle ke saare scores se compare karo. Sahi hai, par 8 · 10^4 scores ke liye lagbhag 3.2 · 10^9 comparisons."
+    },
+    {
+     "name": "optimal",
+     "summary": "C++: tree_order_statistics_node_update wala __gnu_pbds tree; order_of_key(v) print karo, phir v insert karo. Java, Python, JavaScript, C: jagahon 1..n ke liye ek copy sort karo aur Fenwick tree use karo; prefix(p - 1) print karo, phir p par nishaan lagao."
+    }
+   ],
+   "editorial": {
+    "$file": "editorial.hg.md"
+   },
+   "test_plan": [
+    {
+     "group": "samples",
+     "tests": [
+      {
+       "explanation": "40 se pehle koi nahi. 10 40 se neeche hai. 70 40 aur 10 ko haraata hai. 20 sirf 10 ko haraata hai. 60 40, 10 aur 20 ko haraata hai par 70 ko nahi. 30 10 aur 20 ko haraata hai."
+      },
+      {
+       "explanation": "Har score pehle ke sabhi scores se upar hai, to position i wale player ne apne se pehle ke saare i - 1 players ko haraaya hai."
+      },
+      {
+       "explanation": "Har score ab tak sabse kam hai, to abhi tak kisi ne kisi ko nahi haraaya. Jawab ginti hai, jagah nahi, isliye wo 0 hai, 1 nahi."
+      }
+     ]
+    }
+   ],
+   "visuals": [
+    {
+     "id": "rank-dry-run",
+     "alt": "Pehle sample ke 6 scores ek Fenwick tree se guzarte hain. Sorted scores jagahein dete hain 40 → 4, 10 → 1, 70 → 6, 20 → 2, 60 → 5 aur 30 → 3. Har score pehle apni jagah se neeche ki nishaan wali jagahein ginta hai, phir apni jagah par nishaan lagaata hai: ginti 0, 0, 2, 1, 3 aur 2 aati hai.",
+     "data": {
+      "steps": {
+       "count": {
+        "caption": "Score {v} ki sorted order me jagah {p} hai. Jagah 1 se {p - 1} tak {out[-1]} nishaan hain, to pehle ke {out[-1]} scores chhote hain."
+       },
+       "add": {
+        "caption": "Score {v} ke liye jagah {p} par nishaan lagta hai. Ab tak {i + 1} scores aa chuke hain."
+       }
+      },
+      "end": {
+       "caption": "{len(out)} counts print hue, har score ka 1."
+      },
+      "view": [
+       {
+        "id": "tree",
+        "label": "tree: jagahon 0..n par Fenwick tree"
+       }
+      ]
+     }
+    }
+   ],
+   "revision_card": {
+    "front": "Har nayi value ke liye pehle ki kitni values chhoti hain: std::set aur TreeSet ise tez kyun nahi karte, aur C++ aur Java uski jagah kya use karte hain?",
+    "back": "set aur TreeSet jagah O(log n) me dhoondhte hain, par distance(begin, lower_bound(v)) aur headSet(v).size() O(k) me ginte hain. C++: tree_order_statistics_node_update wala __gnu_pbds tree, insert(v) se pehle order_of_key(v) (GCC extension). Java: sab padho, jagahon 1..n ke liye copy sort karo, Fenwick tree: prefix(p - 1), phir bump(p). O(n log n)."
+   }
+  }
+ }
+}

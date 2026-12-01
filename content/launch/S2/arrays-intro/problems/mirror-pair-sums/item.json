@@ -1,0 +1,208 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "mirror-pair-sums",
+  "version": 1,
+  "title": "Fold the number strip",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays"], "patterns": ["two-ends", "mirror-index"], "extra": ["overflow", "odd-even-length", "off-by-one"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own paper strip story, statement, tests, solutions and editorial; adding each box to its mirror box is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 12 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of boxes on the strip.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the numbers in the boxes, from left to right.",
+  "output_format": "Print one line with `(n + 1) / 2` integers (division rounded down), separated by single spaces. Number `k` is `a_k + a_{n+1-k}`. When `n` is odd, the last number is the middle box added to itself.",
+  "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `0 ≤ a_i ≤ 2·10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 50000 },
+    { "name": "a_i", "type": "int", "min": 0, "max": 2000000000 }
+  ],
+  "statement_rules": {
+    "ties": "Equal sums are all printed, each in its own place.",
+    "output_when_empty": "There is always at least 1 box, so the line is never empty. With 1 box, that box is the middle: print it added to itself. For odd n the middle box always gives the last number, twice its value."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-misses-middle.cpp" }, "expect": "WA", "why": "Stops the loop at i < n / 2, which rounds down for odd n, so the middle box is never added and the last sum stays 0." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-overflow.java" }, "expect": "WA", "why": "Stores into a long array but adds two ints, so a sum above 2147483647 overflows before it is stored and prints a negative number." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-full-loop.py" }, "expect": "WA", "why": "Loops over all n boxes instead of the first half, so every pair is printed twice, once from each side, and the output has n numbers." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "11\n3 8 1 6 2 9 4 7 5 0 10\n", "expected": "13 8 6 13 6 18\n", "explanation": "Box 1 meets box 11: 3 + 10 = 13. Box 2 meets box 10: 8 + 0 = 8. Then 1 + 5 = 6, 6 + 7 = 13 and 2 + 4 = 6. There are 11 boxes, so box 6 is the middle: it folds onto itself and gives 9 + 9 = 18." },
+        { "input": "4\n2000000000 7 1 1500000000\n", "expected": "3500000000 8\n", "explanation": "An even strip has no middle box, so there are 4 / 2 = 2 sums. The first one is 2000000000 + 1500000000 = 3500000000, too big for a 32-bit int. The second is 7 + 1 = 8." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5\n", "note": "one box: it is the middle, 5 + 5 = 10" },
+        { "input": "2\n3 4\n", "note": "two boxes make one pair" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n2000000000\n", "note": "one box with the biggest value: 4000000000" }
+      ],
+      "gen": "gen",
+      "args": [[101, 50000, 0, 2000000000], [102, 49999, 2000000000, 2000000000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1 2 3\n", "note": "the smallest odd strip with a pair and a middle" },
+        { "input": "5\n0 0 7 0 0\n", "note": "only the middle is not zero, so only the last sum is not zero" },
+        { "input": "4\n1 2 3 4\n", "note": "even strip, both sums equal" },
+        { "input": "6\n10 20 30 40 50 60\n", "note": "even strip of growing numbers: every sum is 70" },
+        { "input": "3\n0 0 0\n", "note": "all zero" },
+        { "input": "7\n9 1 1 1 1 1 9\n", "note": "odd strip, the middle is 1 + 1 = 2" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 0, 10], [2, 8, 0, 100], [3, 9, 0, 9], [4, 10, 0, 2000000000], [5, 7, 0, 50, "same"], [6, 6, 1500000000, 2000000000], [7, 1, 0, 1000]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 50000, 0, 2000000000], [202, 49999, 0, 10], [203, 50000, 1000000000, 2000000000]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 49999, 1500000000, 2000000000], [302, 50000, 2000000000, 2000000000, "same"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n2000000000 2000000000 2000000000\n", "note": "the biggest possible sums, 4000000000, for a pair and for the middle" },
+        { "input": "1\n0\n", "note": "the shortest output, a single 0" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Box 0 meets the last box, n - 1. Box 1 meets box n - 2. Which box does box i meet? Write it with n and i.",
+    "Only the first half is needed: i goes from 0 to (n - 1) / 2, which is (n + 1) / 2 steps. Try n = 5: i is 0, 1 and 2, and at i = 2 the box meets itself.",
+    "Write r[i] = a[i] + a[n - 1 - i]. A sum can reach 4000000000, so make r a 64-bit array and turn a[i] into a long long / long before you add."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(n)", "summary": "Build the strip backwards in a second array, add the two arrays box by box, and print only the first (n + 1) / 2 sums. Correct, but it makes n sums when half of them repeat the other half." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n) for the answer", "summary": "One loop for i from 0 to (n + 1) / 2 - 1: r[i] = a[i] + a[n - 1 - i] in 64-bit. For odd n the last step has i = n - 1 - i, the middle box, added to itself." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "mirror-pair-sums-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one step per pair: i walks from the left end and its mirror n - 1 - i walks from the right end until both meet at the middle box 5; r becomes 13, 8, 6, 13, 6, 18.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "r", "n", "m", "i"],
+        "steps": {
+          "pair": { "caption": "Box {i} meets box {n - 1 - i}: {a[i]} + {a[n - 1 - i]} = {r[i]}.", "focus": { "layer": "r", "at": "i" }, "compare": [{ "layer": "a", "at": "i" }, { "layer": "a", "at": "n - 1 - i" }] }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (the strip)", "value": "a", "pointers": [{ "name": "i", "at": "i", "tone": "pen" }, { "name": "mirror", "at": "n - 1 - i", "tone": "tick" }] },
+          { "id": "r", "layer": "array", "label": "r (pair sums)", "value": "r", "pointers": [{ "name": "i", "at": "i", "tone": "pen" }] },
+          { "id": "vars", "layer": "vars", "names": ["n", "m", "i"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Add every box to its mirror box, middle included: how many steps, which index, and which two traps?",
+    "back": "m = (n + 1) / 2; for (i = 0; i < m; i++) r[i] = (long long)a[i] + a[n - 1 - i]. O(n). For odd n the last step is the middle, added to itself. Traps: i < n / 2 misses the middle, and int + int overflows before it reaches a long box."
+  },
+  "related": ["pair-up-from-ends", "reverse-the-queue", "swap-ends"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Number wali patti modo",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: patti par boxes ki ginti.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: boxes ke numbers, left se right.",
+      "output_format": "Ek line me `(n + 1) / 2` integers (bhaag neeche ki taraf round), single spaces ke saath print karo. Number `k` hai `a_k + a_{n+1-k}`. Jab `n` odd ho, aakhri number beech wala box khud me joda hua hota hai.",
+      "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `0 ≤ a_i ≤ 2·10^9`",
+      "statement_rules": {
+        "ties": "Barabar jod sab print hote hain, har ek apni jagah par.",
+        "output_when_empty": "Hamesha kam se kam 1 box hota hai, isliye line kabhi khaali nahi hoti. 1 box ho to wahi beech ka box hai: use khud me jod kar print karo. Odd n me beech ka box hamesha aakhri number deta hai, apni value ka do guna."
+      },
+      "hints": [
+        "Box 0 aakhri box n - 1 se milta hai. Box 1 box n - 2 se milta hai. Box i kis box se milta hai? Use n aur i se likho.",
+        "Sirf pehla aadha chahiye: i 0 se (n - 1) / 2 tak jaata hai, yaani (n + 1) / 2 kadam. n = 5 par aazmao: i 0, 1 aur 2 hai, aur i = 2 par box khud se milta hai.",
+        "r[i] = a[i] + a[n - 1 - i] likho. Jod 4000000000 tak ja sakta hai, isliye r ko 64-bit array banao aur jodne se pehle a[i] ko long long / long me badlo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Patti ko ulta karke ek doosre array me banao, dono arrays ko box-dar-box jodo, aur sirf pehle (n + 1) / 2 jod print karo. Sahi hai, par ye n jod banata hai jabki unme se aadhe baaki aadhe ko dohraate hain." },
+        { "name": "optimal", "summary": "Ek loop i ke liye 0 se (n + 1) / 2 - 1 tak: 64-bit me r[i] = a[i] + a[n - 1 - i]. Odd n me aakhri kadam par i = n - 1 - i hota hai, yaani beech ka box, jo khud me judta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Box 1 box 11 se milta hai: 3 + 10 = 13. Box 2 box 10 se milta hai: 8 + 0 = 8. Phir 1 + 5 = 6, 6 + 7 = 13 aur 2 + 4 = 6. 11 boxes hain, isliye box 6 beech me hai: wo khud par mudta hai aur 9 + 9 = 18 deta hai." },
+            { "explanation": "Even patti me beech ka box nahi hota, isliye 4 / 2 = 2 jod hain. Pehla 2000000000 + 1500000000 = 3500000000 hai, jo 32-bit int ke liye bahut bada hai. Doosra 7 + 1 = 8 hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "mirror-pair-sums-dry-run",
+          "alt": "Pehla sample, har jodi ka ek kadam: i left sire se chalta hai aur uska mirror n - 1 - i right sire se, jab tak dono beech ke box 5 par na mil jaayein; r 13, 8, 6, 13, 6, 18 ban jaata hai.",
+          "data": {
+            "steps": {
+              "pair": { "caption": "Box {i} box {n - 1 - i} se milta hai: {a[i]} + {a[n - 1 - i]} = {r[i]}." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har box ko uske mirror box se jodo, beech wala bhi: kitne kadam, kaunsa index, aur kaunse do jaal?",
+        "back": "m = (n + 1) / 2; for (i = 0; i < m; i++) r[i] = (long long)a[i] + a[n - 1 - i]. O(n). Odd n me aakhri kadam beech ka box hai, jo khud me judta hai. Jaal: i < n / 2 beech ko chhod deta hai, aur int + int long box tak pahunchne se pehle overflow ho jaata hai."
+      }
+    }
+  }
+}

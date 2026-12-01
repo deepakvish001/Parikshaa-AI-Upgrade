@@ -1,0 +1,7 @@
+- **"I must read line by line."** For numbers and words you do not: reads skip spaces and newlines. Only the order matters.
+- **Reading in a different order from the statement.** The values land in the wrong boxes. The program may even run and print a believable wrong answer.
+- **Reading a big value into `int`.** It is broken at the moment you read it. Use `long long` / `nextLong`.
+- **Reading a line with spaces as a word.** You get only the first word.
+- **`getline` right after `cin >> x`.** You get an empty line. Use `getline(cin >> ws, s)`.
+- **Printing "Enter the value:".** The judge's input is already there, and the prompt becomes part of your output.
+- **Using `Scanner` in Java.** It is too slow for large inputs. Use `In`.

@@ -1,0 +1,8 @@
+- **while:** repeat as long as a condition is true. Use it when the count is unknown. Something inside must change.
+- **for:** start, condition, step in one line. Use it when you know the count. `for (int i = 1; i <= n; i++)` runs n times.
+- **Tracing and off-by-one:** one table row per pass; check the first, the last and the count. `<` against `<=` is the usual bug.
+- **Digits:** `n % 10` gives the last digit, `n / 10` drops it, `while (n > 0)` walks all of them. Keep a copy if you need n later.
+- **break, continue, do-while:** `break` leaves the loop, `continue` skips to the next pass, `do-while` runs at least once.
+- **Nested loops:** the inner loop runs fully for each pass of the outer one. Rows outside, columns inside.
+- **Patterns:** find a formula for what row i prints, then end each row with a newline.
+- **Many test cases:** read T, loop T times, reset everything inside, print each answer.

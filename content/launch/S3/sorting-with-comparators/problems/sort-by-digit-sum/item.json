@@ -1,0 +1,221 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sort-by-digit-sum",
+  "version": 1,
+  "title": "Mela tickets by digit sum",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["sorting", "comparators"], "patterns": ["computed-key-sort", "multi-key-sort"], "extra": ["digit-sum", "precompute-key", "long-long", "pair", "lambda"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Jaipur Diwali mela ticket story, statement, tests, solutions and editorial; sorting by a computed key is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 106 }],
+  "statement": "A game stall at the Diwali mela in Jaipur prints a big number on every ticket. The stall owner calls the tickets by the weight of their number: the sum of its digits. The number 507 weighs 5 + 0 + 7 = 12.\n\nLighter tickets are called first. When 2 tickets weigh the same, the smaller number is called first. The same number can be on more than 1 ticket. **Print the ticket numbers in the order they are called.**",
+  "input_format": "The first line has one integer `n`, the number of tickets.\n\nThe second line has `n` integers `a_1, a_2, …, a_n`: the ticket numbers, written without leading zeros.",
+  "output_format": "Print the `n` ticket numbers on 1 line, separated by spaces, in the order they are called.",
+  "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `0 ≤ a_i ≤ 10^18`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 40000 },
+    { "name": "a_i", "type": "int64", "min": 0, "max": 1000000000000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every set of tickets can be ordered.",
+    "multiple_answers": "2 tickets that tie on weight and on number show the same number, so the printed line is unique.",
+    "output_when_empty": "There is always at least 1 ticket, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-input-order.py" }, "expect": "WA", "why": "Sorts by the digit sum only; the stable sort keeps equal sums in input order instead of from the smaller number to the bigger one." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-32bit.cpp" }, "expect": "WA", "why": "Reads each number into a 32-bit unsigned int, so values above 4294967295 wrap around and both the digit sum and the printed number are wrong." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-string-tie.java" }, "expect": "WA", "why": "Breaks ties by comparing the numbers as strings, so 109 is placed before 19." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n91 1000 23 5 110 14\n", "expected": "1000 110 5 14 23 91\n", "explanation": "The digit sums are 10, 1, 5, 5, 2 and 5. 1000 (sum 1) and 110 (sum 2) come first. 23, 5 and 14 all have sum 5, so they go from small to big: 5, 14, 23. 91 (sum 10) is last." },
+        { "input": "4\n19 100000000000000009 109 28\n", "expected": "19 28 109 100000000000000009\n", "explanation": "All 4 numbers have digit sum 10, so only their values decide: 19 < 28 < 109 < 100000000000000009. As text, 109 would wrongly come before 19." },
+        { "input": "3\n1000000000000000000 0 999999999999999999\n", "expected": "0 1000000000000000000 999999999999999999\n", "explanation": "0 has digit sum 0 and 1000000000000000000 has digit sum 1. 999999999999999999 is smaller but its digit sum is 162, the largest possible, so it is called last." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "1 ticket, the number 0" },
+        { "input": "2\n7 7\n", "note": "2 tickets with the same number" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n1000000000000000000 999999999999999999\n", "note": "the largest value and the largest digit sum" },
+        { "input": "1\n1000000000000000000\n", "note": "1 ticket with the largest value" }
+      ],
+      "gen": "gen",
+      "args": [[101, 40000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n10 1 100 1000\n", "note": "all with digit sum 1, different lengths" },
+        { "input": "5\n90 18 81 9 27\n", "note": "all with digit sum 9" },
+        { "input": "3\n4294967296 4294967295 1\n", "note": "2^32 and 2^32 - 1: the edge of 32 bits" },
+        { "input": "3\n2147483648 2147483647 3\n", "note": "2^31 and 2^31 - 1: the edge of a signed int" },
+        { "input": "4\n0 0 10 0\n", "note": "several zeros" },
+        { "input": "5\n5 14 23 32 41\n", "note": "already in order" },
+        { "input": "5\n50 41 32 23 14\n", "note": "in reverse order" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "small"], [3, 10, "ties"], [4, 12, "small"], [5, 15, "dup"], [6, 20, "small"], [7, 9, "random"], [8, 30, "ties"], [9, 25, "big"], [10, 40, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 40000, "random"], [202, 40000, "ties"], [203, 40000, "big"], [204, 40000, "dup"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 30000, "big"], [302, 30000, "ties"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n999999999999999999\n", "note": "1 ticket with the largest digit sum" },
+        { "input": "3\n100 10 1\n", "note": "the output is the input turned around" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Sort 5 tickets by hand: what do you work out for each number first, and what decides when 2 weights are equal? How big can a number get?",
+    "Work out the digit sum of each number once, with x % 10 and x /= 10, and keep it next to the number. Then the order is the pair (digit sum, number), both small first.",
+    "Store the numbers in long long (C++) or long (Java). Sort pairs (digit sum, value): pair's own order in C++, Integer.compare then Long.compare in Java."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2 · 19)", "space": "O(n)", "summary": "Selection sort that works out 2 digit sums in every comparison. Correct, but about 8 · 10^8 comparisons for 4 · 10^4 tickets." },
+    { "name": "better", "time": "O(n log n · 19)", "space": "O(n)", "summary": "Library sort with a comparator that works out both digit sums on every comparison. Fast enough here, about 2.3 · 10^7 digit steps, but it pays for the key about 2 · n log n times." },
+    { "name": "optimal", "time": "O(n · 19 + n log n)", "space": "O(n)", "summary": "Work out each digit sum once, store the pair (digit sum, value) with the value in 64 bits, and sort the pairs with the library sort." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "digit-sum-dry-run",
+      "kind": "dry-run",
+      "alt": "5 numbers are read as the pairs (10, 46), (3, 300), (7, 7), (1, 1000) and (7, 25). After sorting, the order is 1000, 300, 7, 25, 46: the 2 numbers with digit sum 7 are ordered by value.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "5\n46 300 7 1000 25\n" },
+        "watch": ["value", "key", "rows", "out"],
+        "steps": {
+          "read": { "caption": "Number {value}: digit sum {key}, stored as the pair ({key}, {value}).", "focus": { "layer": "rows", "at": "len(rows) - 1" } },
+          "sort": { "caption": "Sort the {len(rows)} pairs: smaller digit sum first, then the smaller number.", "focus": { "layer": "rows", "at": "0" } },
+          "emit": { "caption": "Call {len(out)}: ticket {value}, digit sum {key}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {len(out)} ticket numbers in the order they are called." },
+        "view": [
+          { "id": "rows", "layer": "array", "label": "pairs (digit sum, value)", "value": "rows" },
+          { "id": "vars", "layer": "vars", "names": ["value", "key"] },
+          { "id": "out", "layer": "array", "label": "called so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sort n numbers up to 10^18 by digit sum, then by value: the type, when to compute the key, and the 3 traps?",
+    "back": "Values in long long (C++) or long (Java). Work out each digit sum once and sort pairs (digit sum, value): pair's operator< in C++, Integer.compare then Long.compare in Java. O(n · 19 + n log n). Traps: 32-bit reading, ties left to input order, and ties compared as strings (109 before 19)."
+  },
+  "related": ["sort-words-by-length", "word-frequency-rank"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mela ke tickets digit sum se",
+      "statement": "Jaipur ke Diwali mele me ek game stall har ticket par ek bada number chhaapta hai. Stall wala tickets ko unke number ke wazan se bulata hai: uske digits ka sum. Number 507 ka wazan 5 + 0 + 7 = 12 hai.\n\nHalke tickets pehle bulaaye jaate hain. Jab 2 tickets ka wazan same ho, to chhota number pehle bulaya jaata hai. Ek hi number 1 se zyada tickets par ho sakta hai. **Ticket numbers usi order me print karo jisme wo bulaaye jaate hain.**",
+      "input_format": "Pehli line me ek integer `n`, tickets ki ginti.\n\nDoosri line me `n` integers `a_1, a_2, …, a_n`: ticket numbers, bina leading zeros ke likhe hue.",
+      "output_format": "`n` ticket numbers 1 line me print karo, spaces se alag, usi order me jisme wo bulaaye jaate hain.",
+      "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `0 ≤ a_i ≤ 10^18`",
+      "statement_rules": {
+        "no_answer": "Tickets ka har set order kiya ja sakta hai.",
+        "multiple_answers": "Jo 2 tickets wazan aur number dono par barabar hain un par same number hai, isliye print hui line unique hai.",
+        "output_when_empty": "Kam se kam 1 ticket hamesha hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "5 tickets haath se sort karo: har number ke liye pehle kya nikalte ho, aur jab 2 wazan barabar hon to kya faisla karta hai? Ek number kitna bada ho sakta hai?",
+        "Har number ka digit sum ek baar nikalo, x % 10 aur x /= 10 se, aur use number ke saath rakho. Tab order pair (digit sum, number) hai, dono chhota pehle.",
+        "Numbers ko long long (C++) ya long (Java) me rakho. Pairs (digit sum, value) sort karo: C++ me pair ka apna order, Java me Integer.compare phir Long.compare."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Selection sort jo har comparison me 2 digit sums nikalta hai. Sahi hai, par 4 · 10^4 tickets ke liye lagbhag 8 · 10^8 comparisons." },
+        { "name": "better", "summary": "Library sort ek comparator ke saath jo har comparison par dono digit sums nikalta hai. Yahan kaafi fast hai, lagbhag 2.3 · 10^7 digit steps, par key ki keemat lagbhag 2 · n log n baar chukata hai." },
+        { "name": "optimal", "summary": "Har digit sum ek baar nikalo, pair (digit sum, value) rakho jisme value 64 bits me ho, aur pairs ko library sort se sort karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Digit sums 10, 1, 5, 5, 2 aur 5 hain. 1000 (sum 1) aur 110 (sum 2) pehle aate hain. 23, 5 aur 14 sabka sum 5 hai, to wo chhote se bade jaate hain: 5, 14, 23. 91 (sum 10) aakhri hai." },
+            { "explanation": "Saare 4 numbers ka digit sum 10 hai, to sirf unki values faisla karti hain: 19 < 28 < 109 < 100000000000000009. Text ki tarah 109 galti se 19 se pehle aata." },
+            { "explanation": "0 ka digit sum 0 hai aur 1000000000000000000 ka digit sum 1. 999999999999999999 chhota hai par uska digit sum 162 hai, sabse bada mumkin, to wo aakhir me bulaya jaata hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "digit-sum-dry-run",
+          "alt": "5 numbers pairs (10, 46), (3, 300), (7, 7), (1, 1000) aur (7, 25) ke roop me padhe jaate hain. Sort ke baad order 1000, 300, 7, 25, 46 hai: digit sum 7 wale 2 numbers value se lagte hain.",
+          "data": {
+            "steps": {
+              "read": { "caption": "Number {value}: digit sum {key}, pair ({key}, {value}) ke roop me rakha." },
+              "sort": { "caption": "{len(rows)} pairs sort karo: chhota digit sum pehle, phir chhota number." },
+              "emit": { "caption": "Bulawa {len(out)}: ticket {value}, digit sum {key}." }
+            },
+            "end": { "caption": "{len(out)} ticket numbers usi order me print hue jisme wo bulaaye jaate hain." },
+            "view": [{ "id": "rows", "label": "pairs (digit sum, value)" }, { "id": "out", "label": "ab tak bulaaye" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "10^18 tak ke n numbers ko digit sum, phir value se sort karo: type, key kab nikalni hai, aur 3 jaal?",
+        "back": "Values long long (C++) ya long (Java) me. Har digit sum ek baar nikalo aur pairs (digit sum, value) sort karo: C++ me pair ka operator<, Java me Integer.compare phir Long.compare. O(n · 19 + n log n). Jaal: 32-bit padhai, ties input order par chhodna, aur ties ko strings ki tarah compare karna (109 pehle 19 se)."
+      }
+    }
+  }
+}

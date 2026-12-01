@@ -1,0 +1,222 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sums-of-lines",
+  "version": 1,
+  "title": "Sums of the ledger lines",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["arrays", "vectors", "input-output"],
+    "patterns": ["dynamic-array", "read-line-by-line", "running-maximum", "return-a-list"],
+    "extra": ["empty-line", "overflow", "ties", "negative-numbers"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kirana shop ledger story, statement, tests, solutions and editorial; reading lines of unknown length and summing them is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 123 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of days in the ledger.\n\nEach of the next `t` lines is one day. It holds between 0 and 10^4 integers, separated by single spaces. A line with 0 integers is empty.",
+  "output_format": "Print `t + 1` lines. Line `k` (for `k = 1..t`) has two integers: how many numbers day `k` has, and their sum. The last line has the number of the day with the largest sum (the first such day on a tie).",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- each line has between 0 and 10^4 integers, and all lines together have at most 6·10^4\n- `-10^9 ≤` each integer `≤ 10^9`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "numbers on one line", "type": "int", "min": 0, "max": 10000 },
+    { "name": "numbers in all lines", "type": "int", "min": 0, "max": 60000 },
+    { "name": "each number", "type": "int", "min": -1000000000, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "ties": "If two or more days share the largest sum, print the smallest of their day numbers.",
+    "output_when_empty": "An empty line is a day with 0 numbers and sum 0; print 0 0 for it. Its sum 0 can be the largest when the other sums are negative."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-word-by-word.cpp" }, "expect": "WA", "why": "Reads each day with cin >> word, which stops at the first space and skips newlines and empty lines, so the line boundaries are lost and every day looks like one number." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-no-eat.cpp" }, "expect": "WA", "why": "Calls getline right after cin >> t without eating the rest of the first line, so day 1 is read as empty, every later day is one line late, and the last day is lost." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-sum.java" }, "expect": "WA", "why": "Adds the numbers in an int, so a day like 10^9 10^9 10^9 (sum 3 * 10^9) wraps to a negative number." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-best-zero.py" }, "expect": "WA", "why": "Starts the best sum at 0 and the best day at 0, so when every day's sum is negative it prints 0, which is not a day number." }
+  ],
+  "generators": [{ "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "total", "lo", "hi", "mode"] }],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "4\n5 -2 10\n\n-7\n1000000000 1000000000 1000000000\n", "expected": "3 13\n0 0\n1 -7\n3 3000000000\n4\n", "explanation": "Day 1 has 3 numbers with sum 13. Day 2 is an empty line: 0 numbers, sum 0. Day 3 has only -7. Day 4 has three numbers of 10^9, so its sum 3000000000 needs 64 bits, and it is the largest." },
+        { "input": "3\n-5 -1\n-6\n-3 -3\n", "expected": "2 -6\n1 -6\n2 -6\n1\n", "explanation": "Every day has the sum -6, so all three tie for the largest. On a tie the first day wins, so the last answer is 1, even though every sum is negative." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [{ "input": "1\n5\n", "note": "one line, one number" }, { "input": "2\n\n-3\n", "note": "an empty first line beats a negative one" }]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [{ "input": "2\n1000000000 1000000000 1000000000\n-1000000000 -1000000000 -1000000000\n", "note": "sums of +3 and -3 times 10^9" }],
+      "gen": "gen",
+      "args": [[101, 1, 10000, 1000000000, 1000000000], [102, 10000, 60000, -1000000000, 1000000000], [103, 6, 60000, -1000000000, -1000000000, "neg"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n4\n-2\n4\n", "note": "one number per line, a tie for the largest" },
+        { "input": "4\n\n\n7 -7\n-1\n", "note": "two empty lines at the start" },
+        { "input": "4\n1\n2 3\n5\n4 1\n", "note": "the largest sum appears three times, first on line 2" },
+        { "input": "3\n-1\n\n-2 -3\n", "note": "all sums negative except an empty line, which wins with 0" },
+        { "input": "1\n1000000000 1000000000 1000000000 -1\n", "note": "a sum just under 3 * 10^9" },
+        { "input": "3\n-1000000000 -1000000000 -1000000000\n0\n-5\n", "note": "a negative sum below -2^31" },
+        { "input": "2\n0 0 0\n0\n", "note": "zeros: different counts, equal sums" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 4, 10, -10, 10],
+        [2, 5, 12, -100, 100, "empty"],
+        [3, 3, 9, -50, 50, "neg"],
+        [4, 6, 15, 1, 9],
+        [5, 5, 10, -5, 5, "tie"],
+        [6, 7, 7, -20, 20, "one"],
+        [7, 4, 12, 999999990, 1000000000, "big"],
+        [8, 6, 18, -1000000000, 1000000000],
+        [9, 8, 20, -3, 3, "tie"],
+        [10, 5, 5, -9, 9, "empty"],
+        [11, 3, 30, -1000000000, -1, "neg"]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 10000, 60000, -1000000000, 1000000000], [202, 6, 60000, 0, 1000000000, "big"], [203, 5000, 50000, -1000000000, -1, "neg"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 2000, 60000, 0, 1000000000, "big"], [302, 10000, 10000, -1000, 1000, "empty"], [303, 3000, 30000, -1000, 1000, "tie"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [{ "input": "2\n-1000000000\n1000000000\n", "note": "the smallest and the biggest single numbers" }],
+      "gen": "gen",
+      "args": [[401, 10000, 10000, -1000000000, 1000000000, "one"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "No line tells you how many numbers it has. How can you read exactly one line, and then pull the numbers out of it into a list that grows?",
+    "C++: after cin >> t, call getline once to eat the rest of line 1, then getline(cin, line) for each day and stringstream ss(line); while (ss >> x) push_back. Java: in.line() for each day, then a StringTokenizer.",
+    "Add the numbers in a long long / long, because 10^4 numbers of 10^9 make 10^13. For the best day, start at day 1 (best = 0 as an index) and move only when a sum is strictly bigger, so the first day wins a tie."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total + t)",
+      "space": "O(total)",
+      "summary": "Split the whole input into lines, turn every line into a list with the language's own split and sum, and find the first largest sum with max and index. Correct, but it hides the three ideas the problem is about: reading one line, a list of unknown size, and a 64-bit sum."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total + t)",
+      "space": "O(t + 10^4)",
+      "summary": "Eat the end of line 1, then for each day read one whole line, parseLine it into a new list, sumOf it in 64 bits, print the size and the sum, and keep the sums. bestLine walks the sums from day 1 and moves only on a strictly bigger sum."
+    }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "sums-of-lines-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, two steps per day: each line is read and split into nums, then summed. Day 2 is empty and gives 0 numbers. Day 4 sums to 3000000000, the largest, so the last line printed is 4.",
+      "data": { "schema": "parikshaa.visual/trace@1", "input": { "test": "samples-1" }, "watch": ["k", "nums", "total", "sums", "best"], "steps": { "parse": { "caption": "Day {k}: the whole line is read and split, and the size of nums is {len(nums)}.", "focus": { "layer": "vars", "at": "'k'" } }, "total": { "caption": "The sum of day {k} is {total}, so the line printed is {len(nums)} {total}.", "focus": { "layer": "vars", "at": "'total'" } }, "best": { "caption": "The largest sum is on day {best}: no earlier day has a sum as big.", "focus": { "layer": "sums", "at": "best - 1" } } }, "end": { "caption": "Printed {join($out)}: one line per day, then the best day." }, "view": [{ "id": "nums", "layer": "array", "label": "nums (this day's numbers)", "value": "nums" }, { "id": "sums", "layer": "array", "label": "sums (one per day so far)", "value": "sums" }, { "id": "vars", "layer": "vars", "names": ["k", "total", "best"] }, { "id": "out", "layer": "output" }], "frames": { "min": 5, "max": 12, "sample": "spread" }, "code_sync": ["cpp", "java", "python"] }
+    }
+  ],
+  "revision_card": {
+    "front": "Lines with an unknown number of integers (maybe none): how do you read them in C++ and Java, and which three traps wait?",
+    "back": "C++: cin >> t; getline once to eat the '\\n'; then getline(cin, line), stringstream ss(line), while (ss >> x) push_back. Java: readLine + StringTokenizer. Sum in long long / long. O(total + t). Traps: cin >> word loses line boundaries, a missing first getline makes day 1 empty, and an int sum overflows."
+  },
+  "related": ["read-until-zero", "jagged-shelves", "new-record-highs"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ledger ki lines ke jod",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: ledger me dinon ki ginti.\n\nAgli `t` lines me har line ek din hai. Isme 0 se 10^4 tak integers hain, single spaces ke saath. 0 integers wali line khaali hoti hai.",
+      "output_format": "`t + 1` lines print karo. Line `k` (`k = 1..t` ke liye) me do integers: din `k` me kitne numbers hain, aur unka jod. Aakhri line me sabse bade jod wale din ka number (tie par aisa pehla din).",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- har line me 0 se 10^4 tak integers, aur saari lines mila kar zyada se zyada 6·10^4\n- `-10^9 ≤` har integer `≤ 10^9`",
+      "statement_rules": {
+        "ties": "Agar do ya zyada dinon ka jod sabse bada aur barabar ho, to unme se sabse chhota din number print karo.",
+        "output_when_empty": "Khaali line 0 numbers aur jod 0 wala din hai; uske liye 0 0 print karo. Baaki jod negative hon to uska jod 0 sabse bada ho sakta hai."
+      },
+      "hints": [
+        "Koi line nahi batati ki usme kitne numbers hain. Theek ek line kaise padhoge, aur phir uske numbers ek badhti list me kaise nikaaloge?",
+        "C++: cin >> t ke baad line 1 ka bacha hissa khaane ke liye ek baar getline bulao, phir har din ke liye getline(cin, line) aur stringstream ss(line); while (ss >> x) push_back. Java: har din ke liye in.line(), phir ek StringTokenizer.",
+        "Numbers ko long long / long me jodo, kyunki 10^9 ke 10^4 numbers 10^13 banate hain. Best din ke liye din 1 se shuru karo (index ki tarah best = 0) aur sirf strictly bade jod par aage badho, taaki tie par pehla din jeete."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poore input ko lines me todo, har line ko bhasha ke apne split aur sum se list banao, aur max aur index se pehla sabse bada jod dhoondho. Sahi hai, par ye un teen ideas ko chhupa deta hai jinke baare me samasya hai: ek line padhna, anjaan size ki list, aur 64-bit jod."
+        },
+        {
+          "name": "optimal",
+          "summary": "Line 1 ka ant khaao, phir har din ke liye ek poori line padho, use parseLine se nayi list banao, sumOf se 64 bits me jodo, size aur jod print karo, aur jod rakhte jao. bestLine jodon par din 1 se chalta hai aur sirf strictly bade jod par aage badhta hai."
+        }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Din 1 me 3 numbers hain, jod 13. Din 2 ek khaali line hai: 0 numbers, jod 0. Din 3 me sirf -7 hai. Din 4 me 10^9 ke teen numbers hain, isliye uska jod 3000000000 ko 64 bits chahiye, aur wahi sabse bada hai." },
+            { "explanation": "Har din ka jod -6 hai, isliye teeno sabse bade ke liye barabar hain. Tie par pehla din jeetta hai, isliye aakhri jawab 1 hai, chahe har jod negative ho." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "sums-of-lines-dry-run",
+          "alt": "Pehla sample, har din ke do kadam: har line padhi aur todi jaati hai nums me, phir jodi jaati hai. Din 2 khaali hai aur 0 numbers deta hai. Din 4 ka jod 3000000000 hai, sabse bada, isliye aakhri print hui line 4 hai.",
+          "data": {
+            "steps": {
+              "parse": { "caption": "Din {k}: poori line padhi aur todi gayi, aur nums ka size {len(nums)} hai." },
+              "total": { "caption": "Din {k} ka jod {total} hai, isliye print hui line {len(nums)} {total} hai." },
+              "best": { "caption": "Sabse bada jod din {best} par hai: kisi pehle din ka jod itna bada nahi." }
+            },
+            "end": { "caption": "Print hua {join($out)}: har din ki ek line, phir best din." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Anjaan ginti ke integers wali lines (shayad ek bhi nahi): C++ aur Java me kaise padhoge, aur kaunse teen jaal hain?",
+        "back": "C++: cin >> t; '\\n' khaane ke liye ek baar getline; phir getline(cin, line), stringstream ss(line), while (ss >> x) push_back. Java: readLine + StringTokenizer. Jod long long / long me. O(total + t). Jaal: cin >> word line ki seemayein kho deta hai, pehla getline na ho to din 1 khaali aata hai, aur int jod overflow hota hai."
+      }
+    }
+  }
+}

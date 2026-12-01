@@ -1,0 +1,208 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "is-it-a-digit-word",
+  "version": 1,
+  "title": "Digits, letters or mixed?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["characters", "strings"], "patterns": ["classify-characters", "check-every-character"], "extra": ["uppercase-and-lowercase", "first-character-trap"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own library slip story, statement, tests, solutions and editorial; sorting words by the kind of their characters is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Strings and characters", "position": 6 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of slips.\n\nEach of the next `t` lines has one word `w`: what is written on that slip, made of letters and digits.",
+  "output_format": "Print `t` lines. Line `k` is `DIGITS` if every character of word `k` is a digit, `LETTERS` if every character is a letter (small or capital), and `MIXED` otherwise.",
+  "constraints": "- `1 ≤ t ≤ 2·10^4`\n- `1 ≤ |w| ≤ 30`\n- every character of `w` is a digit `0`-`9`, a capital letter `A`-`Z` or a small letter `a`-`z`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 20000 },
+    { "name": "|w|", "type": "int", "min": 1, "max": 30 }
+  ],
+  "statement_rules": {
+    "ties": "Capital and small letters are both letters, so a word like Pooja or ROHAN is LETTERS. A word with even one digit among letters is MIXED.",
+    "output_when_empty": "Every word has at least 1 character, so every slip gets exactly one of the three answers. A one-character word is DIGITS or LETTERS, never MIXED."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-first-char.cpp" }, "expect": "WA", "why": "Decides from the first character only, so R2D2 is called LETTERS and 4b is called DIGITS; it never prints MIXED." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-lowercase-only.py" }, "expect": "WA", "why": "Counts only 'a'..'z' as letters, so a name with a capital letter, such as Pooja, is called MIXED." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-last-char-wins.java" }, "expect": "WA", "why": "Sets the answer again for every character inside the loop, so only the last character decides and R2D2 becomes DIGITS." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "maxlen", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5\n4521\nPooja\nR2D2\nx\n007\n", "expected": "DIGITS\nLETTERS\nMIXED\nLETTERS\nDIGITS\n", "explanation": "4521 and 007 are all digits. Pooja is all letters, the capital P included. R2D2 has both kinds. The single letter x is LETTERS." },
+        { "input": "6\nZz\n0\na1\n1a\nROLLNO\n99999\n", "expected": "LETTERS\nDIGITS\nMIXED\nMIXED\nLETTERS\nDIGITS\n", "explanation": "Zz mixes cases but is still all letters. a1 and 1a are MIXED whichever kind comes first. ROLLNO is all capitals, so LETTERS." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5\n", "note": "one slip, one digit" },
+        { "input": "1\nQ\n", "note": "one slip, one capital letter" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n000000000000000000000000000000\nZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ\n9zzzzzzzzzzzzzzzzzzzzzzzzzzzz9\n", "note": "30-character words of each kind" }
+      ],
+      "gen": "gen",
+      "args": [[101, 20000, 30, "random"], [102, 20000, 30, "tricky"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\nA1\n1A\nAB1CD\n12a34\n", "note": "one character of the other kind at the end, the start and the middle" },
+        { "input": "3\nRohan\nMEERA\nkabir\n", "note": "names in every case pattern are all LETTERS" },
+        { "input": "3\n0\n9\n09\n", "note": "the two end digits" },
+        { "input": "4\na\nz\nA\nZ\n", "note": "the four end letters, one per slip" },
+        { "input": "2\nabc9\n9abc\n", "note": "the odd character at either end" },
+        { "input": "3\nB12\nB1B\n1B1\n", "note": "first and last characters agree but the word is MIXED" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 4, "random"], [2, 8, 6, "tricky"], [3, 6, 5, "upper"], [4, 10, 3, "random"], [5, 7, 8, "digits"], [6, 9, 10, "letters"], [7, 12, 6, "tricky"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 20000, 30, "random"], [202, 20000, 30, "upper"], [203, 15000, 12, "tricky"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 20000, 20, "tricky"], [302, 20000, 15, "upper"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\nA9\n9A\nb2\n", "note": "every answer is MIXED" },
+        { "input": "2\n1\nk\n", "note": "the two shortest answers from one-character words" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Write two tiny checks first: isDigitChar(c) for '0'..'9', and isLetterChar(c) for 'a'..'z' or 'A'..'Z'.",
+    "One character is not enough to decide. Walk the whole word and count the digits and the letters.",
+    "After the loop: if digits == length, return DIGITS; if letters == length, return LETTERS; else return MIXED. Decide only after the loop ends."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(52 · |w|) per word", "space": "O(|w|)", "summary": "Build a copy of the word with only its digits and another with only its letters, searching written-out lists for each character; compare each copy with the word. Correct, but it builds new strings and scans the lists." },
+    { "name": "optimal", "time": "O(|w|) per word", "space": "O(1) extra", "summary": "Count the digits and the letters in one pass with isDigitChar and isLetterChar. If the digits equal the length, DIGITS; if the letters do, LETTERS; otherwise MIXED." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "digit-word-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one slip at a time: kindOf counts the digits and the letters of 4521, Pooja, R2D2, x and 007, compares each count with the length, and prints DIGITS, LETTERS, MIXED, LETTERS, DIGITS.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["w", "digits", "letters", "n", "kind", "out"],
+        "steps": {
+          "count": { "caption": "{w} has {digits} digits and {letters} letters out of {n} characters.", "focus": { "layer": "vars", "at": "'n'" } },
+          "print": { "caption": "So {w} is {kind}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["w", "digits", "letters", "n", "kind"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Decide if a word is all digits, all letters or mixed: what do you count, when do you decide, and which three traps?",
+    "back": "Count digits ('0'..'9') and letters ('a'..'z' or 'A'..'Z') over the whole word; after the loop compare each count with the length. O(|w|). Traps: deciding from the first character, forgetting capital letters, and overwriting the answer inside the loop."
+  },
+  "related": ["digit-sum-of-text", "line-vowel-consonant-count", "upper-lower-count"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Digits, letters ya mixed?",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: slips ki ginti.\n\nAgli `t` lines me har line par ek word `w`: us slip par jo likha hai, letters aur digits se bana.",
+      "output_format": "`t` lines print karo. Line `k` `DIGITS` hai agar word `k` ka har character digit hai, `LETTERS` agar har character letter hai (small ya capital), aur warna `MIXED`.",
+      "constraints": "- `1 ≤ t ≤ 2·10^4`\n- `1 ≤ |w| ≤ 30`\n- `w` ka har character ek digit `0`-`9`, ek capital letter `A`-`Z` ya ek small letter `a`-`z` hai",
+      "statement_rules": {
+        "ties": "Capital aur small letters dono letters hain, to Pooja ya ROHAN jaisa word LETTERS hai. Letters ke beech ek bhi digit ho to word MIXED hai.",
+        "output_when_empty": "Har word me kam se kam 1 character hai, isliye har slip ko teeno me se theek ek jawab milta hai. Ek character wala word DIGITS ya LETTERS hai, kabhi MIXED nahi."
+      },
+      "hints": [
+        "Pehle do chhote checks likho: '0'..'9' ke liye isDigitChar(c), aur 'a'..'z' ya 'A'..'Z' ke liye isLetterChar(c).",
+        "Faisle ke liye ek character kaafi nahi. Poore word par chalo aur digits aur letters gino.",
+        "Loop ke baad: agar digits == length to DIGITS lautao; agar letters == length to LETTERS; warna MIXED. Faisla loop khatam hone ke baad hi karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Word ki ek copy sirf digits ke saath aur ek sirf letters ke saath banao, har character ke liye likhi hui lists me dhoondhkar; har copy ko word se milao. Sahi hai, par nayi strings banata hai aur lists scan karta hai." },
+        { "name": "optimal", "summary": "isDigitChar aur isLetterChar se ek pass me digits aur letters gino. Agar digits length ke barabar hain to DIGITS; agar letters hain to LETTERS; warna MIXED." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "4521 aur 007 poore digits hain. Pooja poora letters hai, capital P bhi. R2D2 me dono tarah ke hain. Akela letter x LETTERS hai." },
+            { "explanation": "Zz me case mile hain par phir bhi sab letters hain. a1 aur 1a MIXED hain, chahe koi bhi tarah pehle aaye. ROLLNO poora capitals hai, to LETTERS." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "digit-word-dry-run",
+          "alt": "Pehla sample, ek-ek slip: kindOf 4521, Pooja, R2D2, x aur 007 ke digits aur letters ginta hai, har ginti ko length se milata hai, aur DIGITS, LETTERS, MIXED, LETTERS, DIGITS print karta hai.",
+          "data": {
+            "steps": {
+              "count": { "caption": "{w} me {n} characters me se {digits} digits aur {letters} letters hain." },
+              "print": { "caption": "To {w} {kind} hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tay karo ki word poora digits hai, poora letters hai ya mixed: kya ginoge, kab faisla karoge, aur kaunse teen jaal?",
+        "back": "Poore word par digits ('0'..'9') aur letters ('a'..'z' ya 'A'..'Z') gino; loop ke baad har ginti ko length se milao. O(|w|). Jaal: pehle character se faisla karna, capital letters bhool jaana, aur loop ke andar jawab baar-baar badalna."
+      }
+    }
+  }
+}

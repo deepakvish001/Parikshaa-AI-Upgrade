@@ -1,0 +1,304 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fizz-count",
+  "version": 1,
+  "title": "Diyas on every third and fifth flat",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["math", "number-theory", "counting"],
+    "patterns": ["inclusion-exclusion"],
+    "extra": ["64-bit", "complexity", "fast-input"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Diwali society story, statement, tests, solutions and editorial; counting multiples and inclusion-exclusion are common knowledge, the words and examples are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 107}],
+  "statement": "Meena lives in a housing society in Nagpur where the flats are numbered 1, 2, 3 and so on. For Diwali, the society lights a diya at every flat whose number is a multiple of 3 or a multiple of 5. A flat whose number is a multiple of both still gets just 1 diya. The society committee has `t` questions, each about a different number of flats `n`.\n\n**For each question, print how many of the numbers 1, 2, ..., `n` are divisible by 3 or by 5.**\n\n`n` can be as large as 10^18: think about how long a loop up to `n` would take, and how you read such a number.",
+  "input_format": "The first line has one integer `t`, the number of questions.\n\nEach of the next `t` lines has one integer `n`.",
+  "output_format": "Print `t` lines. Line `i` is the count of numbers from 1 to `n` that are divisible by 3 or by 5, for question `i`.",
+  "constraints": "- `1 ≤ t ≤ 10^5`\n- `1 ≤ n ≤ 10^18`",
+  "constraints_structured": [
+    {"name": "t", "type": "int", "min": 1, "max": 100000},
+    {"name": "n", "type": "int64", "min": 1, "max": 1000000000000000000},
+    {"name": "answer", "type": "int64", "min": 0, "max": 466666666666666667}
+  ],
+  "statement_rules": {
+    "no_answer": "Every question has an answer; it is 0 when n is 1 or 2.",
+    "multiple_answers": "Each question has exactly one answer.",
+    "output_when_empty": "There is always at least 1 question, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-full-loop.cpp"},
+      "expect": "TLE",
+      "why": "Checks every number from 1 to n. The answers are right, but n = 10^18 means 10^18 steps for a single question."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-no-fifteen.cpp"},
+      "expect": "WA",
+      "why": "Prints n / 3 + n / 5 and forgets to subtract n / 15, so 15, 30, 45, ... are counted twice: 8 instead of 7 for n = 15."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-int-parse.java"},
+      "expect": "RE",
+      "why": "Reads n with Integer.parseInt, which throws NumberFormatException for any n above 2147483647."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-tokenizer.java"},
+      "expect": "WA",
+      "why": "Reads n with StreamTokenizer, which keeps it in a double: 999999999999999999 is read as a nearby different number and prints 466666666666666726 instead of 466666666666666666."
+    }
+  ],
+  "generators": [
+    {"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "t", "mode", "maxv"]}
+  ],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n15\n10\n",
+          "expected": "7\n5\n",
+          "explanation": "Up to 15 the marked numbers are 3, 5, 6, 9, 10, 12 and 15: 5 + 3 − 1 = 7, because 15 is a multiple of both and must be counted once. Up to 10 they are 3, 5, 6, 9 and 10: 3 + 2 − 0 = 5."
+        },
+        {
+          "input": "2\n1000000000000000000\n999999999999999999\n",
+          "expected": "466666666666666667\n466666666666666666\n",
+          "explanation": "For 10^18 the answer is 333333333333333333 + 200000000000000000 − 66666666666666666 = 466666666666666667. One less flat drops the count by 1, because 10^18 itself is a multiple of 5; only exact 64-bit reading can tell the two values apart."
+        },
+        {
+          "input": "3\n1\n3\n30\n",
+          "expected": "0\n1\n14\n",
+          "explanation": "Up to 1 nothing is marked. Up to 3 only 3 is marked. Up to 30 there are 10 + 6 − 2 = 14 marked numbers, twice the 7 of the first block of 15."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n1\n", "note": "smallest n, answer 0"},
+        {"input": "1\n2\n", "note": "still nothing marked"}
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n1000000000000000000\n", "note": "largest n"},
+        {"input": "2\n1\n1000000000000000000\n", "note": "smallest and largest n together"}
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, "small", 1000000], [102, 50000, "big"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "3\n14\n15\n16\n", "note": "where the overlap first appears"},
+        {"input": "3\n2147483647\n2147483648\n4294967296\n", "note": "the 32-bit border"},
+        {
+          "input": "2\n9007199254740993\n9007199254740992\n",
+          "note": "2^53 + 1 and 2^53, where a double starts to round"
+        },
+        {"input": "4\n29\n30\n31\n45\n", "note": "around the second and third multiples of 15"},
+        {
+          "input": "3\n999999999999999990\n999999999999999985\n999999999999999975\n",
+          "note": "multiples of 15 and 5 near 10^18"
+        },
+        {"input": "5\n3\n4\n5\n6\n7\n", "note": "the first marked numbers one by one"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 5, "small", 20],
+        [2, 10, "small", 100],
+        [3, 20, "small", 1000],
+        [4, 8, "small", 15],
+        [5, 30, "all"],
+        [6, 10, "digits"],
+        [7, 15, "small", 1000000],
+        [8, 12, "small", 45],
+        [9, 6, "digits"],
+        [10, 20, "small", 5]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 50000, "digits"], [202, 50000, "big"], [203, 100000, "small", 99999999]]
+    },
+    {"group": "anti", "hidden": true, "gen": "gen", "args": [[301, 50000, "big"], [302, 100000, "all"]]},
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [{"input": "3\n2\n1\n1000000000000000000\n", "note": "answers 0 and the largest answer"}]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "How many multiples of 3 are there from 1 to 10? From 1 to 100? Find a way to get this number with 1 operation instead of a loop.",
+    "Adding the multiples of 3 and the multiples of 5 counts some numbers twice. Which ones? Try n = 15.",
+    "The answer is n / 3 + n / 5 − n / 15 with integer division. Read n exactly as a 64-bit number: long long in C++, Long.parseLong in Java (not StreamTokenizer), BigInt in JavaScript."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per question",
+      "space": "O(1)",
+      "summary": "Check every number from 1 to n. For n = 10^18 that is 10^18 steps for one question."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per question",
+      "space": "O(1)",
+      "summary": "Count the multiples of 3 and of 5 by division and subtract the multiples of 15 counted twice: n / 3 + n / 5 − n / 15 in 64 bits."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "fizz-dry-run",
+      "kind": "dry-run",
+      "alt": "Two questions, n = 15 and n = 10. For 15 the counts are 5 multiples of 3, 3 multiples of 5 and 1 multiple of 15, so the answer is 7. For 10 they are 3, 2 and 0, so the answer is 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["n", "threes", "fives", "both", "out"],
+        "steps": {
+          "threes": {
+            "caption": "Up to n = {n} there are {threes} multiples of 3.",
+            "focus": {"layer": "vars", "at": "threes"}
+          },
+          "fives": {
+            "caption": "Up to n = {n} there are {fives} multiples of 5.",
+            "focus": {"layer": "vars", "at": "fives"}
+          },
+          "both": {
+            "caption": "{both} of them are multiples of 15 and were counted twice.",
+            "focus": {"layer": "vars", "at": "both"}
+          },
+          "answer": {
+            "caption": "Answer for n = {n}: {out[-1]} flats get a diya.",
+            "focus": {"layer": "out", "at": "len(out) - 1"}
+          }
+        },
+        "end": {"caption": "Printed {join($out)}: one line per question."},
+        "view": [
+          {"id": "vars", "layer": "vars", "names": ["n", "threes", "fives", "both"]},
+          {"id": "out", "layer": "array", "label": "answers so far", "value": "out"},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How many of 1..n are divisible by 3 or 5, for n up to 10^18 and 10^5 questions? Formula, cost, and the reading traps?",
+    "back": "n / 3 + n / 5 − n / 15 (inclusion–exclusion; the overlap is the multiples of 15), O(1) per question. Read n with long long / Long.parseLong / BigInt; Integer.parseInt crashes and StreamTokenizer or a JS Number rounds above 2^53."
+  },
+  "related": ["stacked-cups-total", "even-sum-pairs"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har teesre aur paanchve flat par diya",
+      "statement": "Meena Nagpur ki ek housing society me rehti hai jahan flats ke number 1, 2, 3 aur aage hain. Diwali par society har us flat par diya jalati hai jiska number 3 ka multiple ya 5 ka multiple hai. Jis flat ka number dono ka multiple hai, use bhi sirf 1 diya milta hai. Society committee ke paas `t` sawaal hain, har ek flats ki alag ginti `n` ke baare me.\n\n**Har sawaal ke liye print karo ki numbers 1, 2, ..., `n` me se kitne 3 ya 5 se divide hote hain.**\n\n`n` 10^18 jitna bada ho sakta hai: socho ki `n` tak ka loop kitna time lega, aur aisa number kaise padhoge.",
+      "input_format": "Pehli line me ek integer `t`, sawaalon ki ginti.\n\nAgli `t` lines me har line me ek integer `n`.",
+      "output_format": "`t` lines print karo. Line `i` me sawaal `i` ke liye 1 se `n` tak ke un numbers ki ginti jo 3 ya 5 se divide hote hain.",
+      "constraints": "- `1 ≤ t ≤ 10^5`\n- `1 ≤ n ≤ 10^18`",
+      "statement_rules": {
+        "no_answer": "Har sawaal ka jawab hai; n 1 ya 2 ho to jawab 0 hai.",
+        "multiple_answers": "Har sawaal ka theek ek jawab hai.",
+        "output_when_empty": "Kam se kam 1 sawaal hamesha hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "1 se 10 tak 3 ke kitne multiples hain? 1 se 100 tak? Ye number loop ki jagah 1 operation se nikalne ka tareeka dhoondho.",
+        "3 ke multiples aur 5 ke multiples jodne se kuch numbers do baar gine jaate hain. Kaunse? n = 15 try karo.",
+        "Jawab integer division ke saath n / 3 + n / 5 − n / 15 hai. n ko 64-bit number ki tarah exact padho: C++ me long long, Java me Long.parseLong (StreamTokenizer nahi), JavaScript me BigInt."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "1 se n tak har number check karo. n = 10^18 ke liye ye ek sawaal ke 10^18 steps hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "3 aur 5 ke multiples division se gino aur do baar gine gaye 15 ke multiples ghatao: 64 bits me n / 3 + n / 5 − n / 15."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "15 tak marked numbers 3, 5, 6, 9, 10, 12 aur 15 hain: 5 + 3 − 1 = 7, kyunki 15 dono ka multiple hai aur ek baar gina jaana chahiye. 10 tak wo 3, 5, 6, 9 aur 10 hain: 3 + 2 − 0 = 5."
+            },
+            {
+              "explanation": "10^18 ke liye jawab 333333333333333333 + 200000000000000000 − 66666666666666666 = 466666666666666667 hai. Ek flat kam hone se ginti 1 ghatti hai, kyunki 10^18 khud 5 ka multiple hai; sirf exact 64-bit padhna in do values ko alag pehchaan sakta hai."
+            },
+            {
+              "explanation": "1 tak kuch marked nahi. 3 tak sirf 3 marked hai. 30 tak 10 + 6 − 2 = 14 marked numbers hain, 15 ke pehle block ke 7 ka double."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "fizz-dry-run",
+          "alt": "Do sawaal, n = 15 aur n = 10. 15 ke liye gintiyan hain 3 ke 5 multiples, 5 ke 3 multiples aur 15 ka 1 multiple, to jawab 7 hai. 10 ke liye wo 3, 2 aur 0 hain, to jawab 5 hai.",
+          "data": {
+            "steps": {
+              "threes": {"caption": "n = {n} tak 3 ke {threes} multiples hain."},
+              "fives": {"caption": "n = {n} tak 5 ke {fives} multiples hain."},
+              "both": {"caption": "Unme se {both} 15 ke multiples hain aur do baar gine gaye."},
+              "answer": {"caption": "n = {n} ka jawab: {out[-1]} flats ko diya milta hai."}
+            },
+            "end": {"caption": "Print hua {join($out)}: har sawaal ki ek line."},
+            "view": [{"id": "out", "label": "ab tak ke jawab"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n 10^18 tak aur 10^5 sawaal: 1..n me se kitne 3 ya 5 se divide hote hain? Formula, keemat, aur padhne ke jaal?",
+        "back": "n / 3 + n / 5 − n / 15 (inclusion–exclusion; overlap 15 ke multiples hain), har sawaal O(1). n ko long long / Long.parseLong / BigInt se padho; Integer.parseInt crash karta hai aur StreamTokenizer ya JS Number 2^53 ke upar round karte hain."
+      }
+    }
+  }
+}

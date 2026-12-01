@@ -1,0 +1,218 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "interval-end-order",
+  "version": 1,
+  "title": "Listening window review",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["sorting", "intervals"], "patterns": ["custom-comparator", "multi-key-sort"], "extra": ["lambda", "comparator", "overflow", "long-compare", "tie-break"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own ground station story, statement, tests, solutions and editorial; sorting intervals by their end is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 115 }],
+  "statement": "A satellite ground station near Bengaluru listens to its satellites in `n` windows. Window `i` starts at second `l` and ends at second `r`. All times are counted from one fixed moment, so a time before that moment is negative.\n\nEvery night an engineer reviews the windows in this order: the window that ends earlier first; for the same end, the window that starts later (the shorter one) first; for 2 windows with the same start and the same end, the smaller window number first. **Print the window numbers in the review order.**",
+  "input_format": "The first line has one integer `n`, the number of windows.\n\nLine `i + 1` (for `i` from 1 to `n`) has 2 integers `l` and `r`: the start and the end of window `i`.",
+  "output_format": "Print `n` window numbers on one line, separated by spaces, in the review order.",
+  "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `−2 · 10^9 ≤ l ≤ r ≤ 2 · 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 40000 },
+    { "name": "l", "type": "int", "min": -2000000000, "max": 2000000000 },
+    { "name": "r", "type": "int", "min": -2000000000, "max": 2000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every set of windows has a review order.",
+    "multiple_answers": "The window numbers are all different, so the 3 rules decide every pair and the order is unique.",
+    "output_when_empty": "There is always at least 1 window, so the line is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-start-asc.cpp" }, "expect": "WA", "why": "For the same end the lambda puts the earlier start first, so the longer window is reviewed before the shorter one." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-subtract.java" }, "expect": "WA", "why": "The comparator returns (int) (a.r - b.r). A difference of more than 2^31 - 1 loses its top bits in the cast and changes sign, so a window that ends later can be put first." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5\n0 50\n-20 30\n10 50\n40 50\n-100 -60\n", "expected": "5 2 4 3 1\n", "explanation": "Window 5 ends first, at -60, then window 2 at 30. Windows 1, 3 and 4 all end at 50, so the start decides, the later start first: 40 (window 4), then 10 (window 3), then 0 (window 1)." },
+        { "input": "4\n-9 -7\n-7 -7\n5 6\n-7 -7\n", "expected": "2 4 1 3\n", "explanation": "Windows 1, 2 and 4 end at -7. Windows 2 and 4 both start at -7, later than window 1 at -9, and they are the same window, so the smaller number goes first: 2, then 4, then 1. Window 3 ends last." },
+        { "input": "3\n-2000000000 2000000000\n-2000000000 -1000000000\n1500000000 2000000000\n", "expected": "2 3 1\n", "explanation": "Window 2 ends at -1000000000, long before the others. Windows 1 and 3 end at 2000000000, and window 3 starts later, so it comes before window 1. The ends of windows 1 and 2 differ by 3000000000, which does not fit in an int." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0 0\n", "note": "1 window of length 0" },
+        { "input": "2\n5 5\n5 5\n", "note": "2 equal windows: only the number decides" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n2000000000 2000000000\n-2000000000 -2000000000\n", "note": "the largest and the smallest time, in reverse order" },
+        { "input": "1\n-2000000000 2000000000\n", "note": "the widest possible window" }
+      ],
+      "gen": "gen",
+      "args": [[101, 40000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n1 9\n3 9\n5 9\n7 9\n", "note": "the same end, starts in increasing order: the output is reversed" },
+        { "input": "3\n2 4\n2 4\n2 4\n", "note": "3 equal windows" },
+        { "input": "4\n-3 -3\n-1 -1\n-2 -2\n-4 -4\n", "note": "negative points only" },
+        { "input": "3\n-2000000000 -1000000000\n0 2000000000\n-2000000000 1500000000\n", "note": "ends 3 * 10^9 apart, in an order that a subtracting comparator gets wrong" },
+        { "input": "5\n0 10\n0 5\n0 10\n6 10\n0 5\n", "note": "2 ends, equal windows inside each" },
+        { "input": "4\n-10 0\n-5 -5\n-5 0\n0 0\n", "note": "windows that end at 0 with starts at 0, -5 and -10" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "small"], [3, 10, "dup"], [4, 12, "small"], [5, 15, "sameend"], [6, 20, "small"], [7, 9, "points"], [8, 30, "dup"], [9, 25, "extreme"], [10, 40, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 40000, "random"], [202, 40000, "sameend"], [203, 40000, "dup"], [204, 40000, "points"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 40000, "extreme"], [302, 30000, "extreme"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n7 7\n", "note": "1 number on the line" },
+        { "input": "4\n4 4\n3 3\n2 2\n1 1\n", "note": "the output is the input turned around" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Order 2 windows by hand. Which value do you look at first? When it is equal, which value next, and does the bigger or the smaller one win there?",
+    "The library sort only needs one question answered: must window a come before window b? Write that as a lambda that checks r, then l, then the number, with < and >.",
+    "Never return a.r - b.r from a Java comparator here: 2 · 10^9 - (-2 · 10^9) does not fit in an int. Use Long.compare, and swap its 2 sides for the start."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "Pick the window that must come first among those left, print its number, remove it and repeat. Correct, but about 8 · 10^8 comparisons for 4 · 10^4 windows." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "Sort the window numbers with 1 comparator: r small first, then l big first, then the number small first. Compare with < and > or Long.compare, never by subtracting." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "window-dry-run",
+      "kind": "dry-run",
+      "alt": "4 windows [-5, 10], [3, 10], [-8, 2] and [3, 10] become the keys (10, 5, 1), (10, -3, 2), (2, 8, 3) and (10, -3, 4). After sorting, window 3 comes first because it ends at 2, then windows 2 and 4, which start at 3, then window 1, which starts at -5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "4\n-5 10\n3 10\n-8 2\n3 10\n" },
+        "watch": ["l", "r", "i", "num", "rows", "out"],
+        "steps": {
+          "read": { "caption": "Window {i + 1} is [{l}, {r}]: stored as the key ({r}, {-l}, {i + 1}).", "focus": { "layer": "rows", "at": "len(rows) - 1" } },
+          "sort": { "caption": "Sort the {len(rows)} keys: the earlier end first, then the later start, then the smaller number.", "focus": { "layer": "rows", "at": "0" } },
+          "emit": { "caption": "Place {len(out)} in the review: window {num}, which ends at {r}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {len(out)} window numbers in the review order." },
+        "view": [
+          { "id": "rows", "layer": "array", "label": "keys (r, −l, number)", "value": "rows" },
+          { "id": "vars", "layer": "vars", "names": ["l", "r", "num"] },
+          { "id": "out", "layer": "array", "label": "review so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sort n windows [l, r] by end (small first), then start (big first), then number: the C++ lambda, the Java comparator, and the 2 traps?",
+    "back": "C++: if (r[a] != r[b]) return r[a] < r[b]; if (l[a] != l[b]) return l[a] > l[b]; return a < b. Java: Long.compare(r[a], r[b]), then Long.compare(l[b], l[a]), then the number. O(n log n). Traps: l in the wrong direction, and returning a difference that overflows an int."
+  },
+  "related": ["sort-heights-desc", "closest-gap-pairs"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Listening windows ka review",
+      "statement": "Bengaluru ke paas ek satellite ground station apne satellites ko `n` windows me sunta hai. Window `i` second `l` par shuru hoti hai aur second `r` par khatam. Saare time ek fixed pal se gine jaate hain, isliye us pal se pehle ka time negative hai.\n\nHar raat ek engineer windows ko is order me review karta hai: jo window pehle khatam ho wo pehle; end same ho to jo window baad me shuru ho (chhoti wali) wo pehle; jin 2 windows ka start aur end dono same hon, unme chhota window number pehle. **Review ke order me window numbers print karo.**",
+      "input_format": "Pehli line me ek integer `n`, windows ki ginti.\n\nLine `i + 1` (`i` 1 se `n` tak) me 2 integers `l` aur `r`: window `i` ka start aur end.",
+      "output_format": "`n` window numbers ek line me print karo, spaces se alag, review ke order me.",
+      "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `−2 · 10^9 ≤ l ≤ r ≤ 2 · 10^9`",
+      "statement_rules": {
+        "no_answer": "Windows ke har set ka ek review order hota hai.",
+        "multiple_answers": "Window numbers sab alag hain, isliye 3 rules har jodi ka faisla karte hain aur order unique hai.",
+        "output_when_empty": "Kam se kam 1 window hamesha hai, isliye line kabhi khaali nahi."
+      },
+      "hints": [
+        "2 windows ko haath se order karo. Pehle kaunsi value dekhte ho? Wo barabar ho to agli kaunsi, aur wahan bada jeetta hai ya chhota?",
+        "Library sort ko sirf ek sawaal ka jawab chahiye: kya window a ko window b se pehle aana chahiye? Ise ek lambda ki tarah likho jo r, phir l, phir number check kare, < aur > se.",
+        "Yahan Java comparator se kabhi a.r - b.r return mat karo: 2 · 10^9 - (-2 · 10^9) int me nahi aata. Long.compare use karo, aur start ke liye uske 2 sides badal do."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Bachi hui windows me jo sabse pehle aani chahiye use chuno, uska number print karo, hatao aur dohraao. Sahi hai, par 4 · 10^4 windows ke liye lagbhag 8 · 10^8 comparisons." },
+        { "name": "optimal", "summary": "Window numbers ko 1 comparator se sort karo: r chhota pehle, phir l bada pehle, phir number chhota pehle. < aur > ya Long.compare se compare karo, ghata kar kabhi nahi." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Window 5 sabse pehle khatam hoti hai, -60 par, phir window 2, 30 par. Windows 1, 3 aur 4 teeno 50 par khatam hoti hain, to start faisla karta hai, baad wala start pehle: 40 (window 4), phir 10 (window 3), phir 0 (window 1)." },
+            { "explanation": "Windows 1, 2 aur 4 -7 par khatam hoti hain. Windows 2 aur 4 dono -7 par shuru hoti hain, window 1 ke -9 se baad, aur dono ek hi window hain, to chhota number pehle: 2, phir 4, phir 1. Window 3 aakhir me khatam hoti hai." },
+            { "explanation": "Window 2 -1000000000 par khatam hoti hai, baaki se bahut pehle. Windows 1 aur 3 2000000000 par khatam hoti hain, aur window 3 baad me shuru hoti hai, to wo window 1 se pehle aati hai. Windows 1 aur 2 ke ends me 3000000000 ka fark hai, jo int me nahi aata." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "window-dry-run",
+          "alt": "4 windows [-5, 10], [3, 10], [-8, 2] aur [3, 10] keys (10, 5, 1), (10, -3, 2), (2, 8, 3) aur (10, -3, 4) ban jaati hain. Sort ke baad window 3 pehle aati hai kyunki wo 2 par khatam hoti hai, phir windows 2 aur 4, jo 3 par shuru hoti hain, phir window 1, jo -5 par shuru hoti hai.",
+          "data": {
+            "steps": {
+              "read": { "caption": "Window {i + 1} hai [{l}, {r}]: key ({r}, {-l}, {i + 1}) ke roop me rakhi." },
+              "sort": { "caption": "{len(rows)} keys sort karo: pehle khatam wali pehle, phir baad me shuru wali, phir chhota number." },
+              "emit": { "caption": "Review me jagah {len(out)}: window {num}, jo {r} par khatam hoti hai." }
+            },
+            "end": { "caption": "Review ke order me {len(out)} window numbers print hue." },
+            "view": [{ "id": "rows", "label": "keys (r, −l, number)" }, { "id": "out", "label": "ab tak review" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n windows [l, r] ko end (chhota pehle), phir start (bada pehle), phir number se sort karo: C++ lambda, Java comparator, aur 2 jaal?",
+        "back": "C++: if (r[a] != r[b]) return r[a] < r[b]; if (l[a] != l[b]) return l[a] > l[b]; return a < b. Java: Long.compare(r[a], r[b]), phir Long.compare(l[b], l[a]), phir number. O(n log n). Jaal: l galat disha me, aur aisa difference return karna jo int me overflow ho."
+      }
+    }
+  }
+}

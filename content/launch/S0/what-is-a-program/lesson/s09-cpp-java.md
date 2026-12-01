@@ -1,0 +1,5 @@
+- **How it is translated.** C++: `g++` turns your code straight into machine code. Java: `javac` makes bytecode and the JVM runs it.
+- **When a rule is broken.** In both, one syntax mistake means no program at all: a compile error, and nothing runs.
+- **The name rule.** Java on our judge needs `public class Main`. If you name the class `Hello`, it will not run. C++ has no such rule; it starts at `int main()`.
+- **Reading input.** C++ reads with `cin >> a >> b;`. Java in this course reads with `in.nextInt()` from the `In` box, which is faster than Java's `Scanner` on big inputs.
+- **Printing.** C++ prints with `cout << x << "\n";`. Java prints with `System.out.println(x);`, which adds the newline for you.

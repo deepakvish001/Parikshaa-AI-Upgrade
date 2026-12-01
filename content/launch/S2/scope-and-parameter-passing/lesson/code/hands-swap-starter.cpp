@@ -1,0 +1,19 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+// Swap the caller's two variables. Hint: the parameters need &.
+void swapValues(long long a, long long b) {
+    // TODO: your code here
+}
+
+int main() {
+    int t;
+    cin >> t;
+    while (t--) {
+        long long a, b;
+        cin >> a >> b;
+        swapValues(a, b);
+        cout << a << ' ' << b << '\n';
+    }
+    return 0;
+}

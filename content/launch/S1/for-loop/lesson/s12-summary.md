@@ -1,0 +1,6 @@
+- `for (start; condition; change) { body }` is a `while` with its three parts on one line.
+- Rounds: `i = a; i <= b` runs `b − a + 1` times; `i = a; i < b` runs `b − a` times.
+- Down with `i--` and `>=`; steps with `i += k`. Prefer `<`/`<=` to `!=` in conditions.
+- Series: sum from 0, product from 1, 64-bit; keep a changing term in its own variable.
+- Loop + if + counter or accumulator picks and totals values.
+- `for` for a known count, `while` for "until something happens".

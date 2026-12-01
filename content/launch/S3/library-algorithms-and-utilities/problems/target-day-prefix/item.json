@@ -1,0 +1,225 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "target-day-prefix",
+  "version": 1,
+  "title": "The target day of the saree shop",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["prefix-sums", "binary-search"],
+    "patterns": ["prefix-sum-then-lower-bound"],
+    "extra": ["std-partial-sum", "std-lower-bound", "arrays-parallelprefix", "long-long-sum", "first-of-equal", "zero-amounts"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Surat saree shop story, statement, tests, solutions and editorial; running totals and binary search are common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 509 }],
+  "statement": "Sunita runs a saree shop in Surat and writes down the sales of every day, in rupees, for `n` days in a row. On some days the shop is closed or sells nothing, so the amount is 0. Her accountant asks `q` questions of the same kind: the family set a target of `T` rupees, so on which day did the total sales since day 1 first reach it?\n\n**For every target `T`, print the first day `d` such that the sales of days 1 to `d` add up to at least `T`, or `NEVER` if even all `n` days together stay below `T`.**",
+  "input_format": "The first line has 2 integers `n` and `q`: the number of days and the number of targets.\n\nThe second line has `n` integers: the sales of day 1, day 2, ..., day `n`.\n\nEach of the next `q` lines has 1 integer `T`.",
+  "output_format": "Print `q` lines. Line `j` is the first day on which the running total reaches at least the `j`-th target, as a number from 1 to `n`, or `NEVER`.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ q ≤ 10^5`\n- `0 ≤ sales of a day ≤ 10^9`\n- `1 ≤ T ≤ 10^14`\n- the total of all days can reach 2 · 10^14, which needs a 64-bit integer",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "q", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a", "type": "int", "min": 0, "max": 1000000000 },
+    { "name": "T", "type": "int64", "min": 1, "max": 100000000000000 },
+    { "name": "total", "type": "int64", "min": 0, "max": 200000000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "If the total of all n days is below T, print the word NEVER for that target.",
+    "multiple_answers": "Every later day also reaches T, but only the first such day is correct, so every line has exactly 1 correct answer.",
+    "output_when_empty": "There is always at least 1 target, so the output has at least 1 line."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-prefix.cpp" }, "expect": "WA", "why": "Reads the amounts into vector<int>; partial_sum adds in the input's type, so the total wraps past 2147483647 even though the output vector is long long. On sample 2 the third total becomes -1294967296 and it prints NEVER 3 times." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-upper-bound.cpp" }, "expect": "WA", "why": "Uses upper_bound, the first total greater than T: when a total equals T exactly that day is skipped, so on sample 1 the targets 800 and 1000 print days 4 and 6 instead of 3 and 4." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-scan.cpp" }, "expect": "TLE", "why": "Adds the days up again from day 1 for every target: 8 · 10^4 targets close to the grand total of 2 · 10^5 days are about 1.5 · 10^10 additions (about 7 s measured)." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-binary-search.java" }, "expect": "WA", "why": "Uses Arrays.binarySearch on the totals, which may stop on any of several equal totals: after a day with 0 sales 2 days share a total, and on sample 1 the target 1000 prints day 5 instead of 4." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "q", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6 5\n300 0 500 200 0 400\n800\n1000\n1\n1401\n301\n", "expected": "3\n4\n1\nNEVER\n3\n", "explanation": "The running totals are 300, 300, 800, 1000, 1000, 1400. 800 is first reached on day 3 and 1000 on day 4 (day 5 also has 1000, but it is later). Day 1 reaches 1. The grand total 1400 is below 1401. 301 needs day 3." },
+        { "input": "3 3\n1000000000 1000000000 1000000000\n3000000000\n2147483648\n100000000000000\n", "expected": "3\n3\nNEVER\n", "explanation": "The totals are 1000000000, 2000000000 and 3000000000; the last one does not fit in a 32-bit int. Both 3000000000 and 2147483648 are first reached on day 3, and 100000000000000 is never reached." },
+        { "input": "4 3\n0 0 7 0\n7\n1\n8\n", "expected": "3\n3\nNEVER\n", "explanation": "Nothing is sold on days 1 and 2, so the totals are 0, 0, 7, 7. Targets 7 and 1 are both first reached on day 3, and 8 is never reached." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n0\n1\n", "note": "1 day with 0 sales: NEVER" },
+        { "input": "1 1\n1\n1\n", "note": "1 day, the total equals the target" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n1000000000\n100000000000000\n", "note": "the largest amount and the largest target" },
+        { "input": "2 2\n0 1000000000\n1000000000\n1\n", "note": "the smallest and the largest amount" }
+      ],
+      "gen": "gen",
+      "args": [[101, 200000, 10000, "small"], [102, 10000, 100000, "small"], [103, 40000, 30000, "big"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5 2\n0 0 0 0 0\n1\n100\n", "note": "every day sells 0: every target is NEVER" },
+        { "input": "4 2\n5 0 5 0\n10\n5\n", "note": "a target equals a total that is repeated by a 0 day after it" },
+        { "input": "3 3\n1000000000 0 0\n1\n999999999\n1000000000\n", "note": "day 1 already reaches every target" },
+        { "input": "3 2\n1 2 3\n6\n7\n", "note": "the grand total, and the grand total + 1" },
+        { "input": "7 3\n4 0 0 0 0 0 4\n4\n5\n8\n", "note": "a long run of equal totals: only the first day counts" },
+        { "input": "5 2\n1000000000 1000000000 1000000000 1000000000 1000000000\n4000000000\n5000000000\n", "note": "totals past 2^32" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 4, "small"], [2, 8, 6, "small"], [3, 10, 10, "zeros"], [4, 12, 8, "small"], [5, 15, 15, "zeros"], [6, 20, 12, "random"], [7, 25, 20, "small"], [8, 30, 25, "zeros"], [9, 35, 30, "big"], [10, 40, 40, "small"], [11, 50, 40, "zeros"], [12, 60, 50, "random"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 40000, 30000, "random"], [202, 40000, 30000, "zeros"], [203, 40000, 30000, "big"], [204, 200000, 10000, "small"], [205, 60000, 20000, "zeros"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, 80000, "anti"], [302, 200000, 80000, "anti"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2 3\n1 1\n3\n4\n100000000000000\n", "note": "every answer is NEVER" },
+        { "input": "3 3\n7 0 0\n1\n7\n3\n", "note": "every answer is day 1" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Write down the running total after each day. Can it ever go down?",
+    "The running totals never go down, so they are sorted. Which library call finds the first value that is at least T, and how big can these totals be?",
+    "Build the totals once with partial_sum (C++, with the input in long long) or Arrays.parallelPrefix on a long[] (Java). Each target is lower_bound, not upper_bound; in Java write the lower_bound loop, because Arrays.binarySearch may return any of several equal totals."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · q)", "space": "O(n)", "summary": "For every target, add the days up from day 1 and stop at the first day that reaches it. Correct, but about 1.5 · 10^10 additions on the anti tests." },
+    { "name": "optimal", "time": "O(n + q log n)", "space": "O(n)", "summary": "Running totals in a 64-bit type with partial_sum or Arrays.parallelPrefix; they are sorted because no amount is negative, so each target is 1 lower_bound, and the end means NEVER." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "sales-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1. The running totals grow 300, 300, 800, 1000, 1000, 1400. The targets 800, 1000, 1, 1401 and 301 find the days 3, 4, 1, NEVER and 3 with lower_bound.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["i", "run", "pre", "t", "out"],
+        "steps": {
+          "add": { "caption": "After day {i + 1} the running total is {run}.", "focus": { "layer": "pre", "at": "len(pre) - 1" } },
+          "ask": { "caption": "Target {t}: the first total that is at least {t} is at index {i}, so the answer is {out[-1]}.", "focus": { "layer": "printed", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {len(out)} lines, 1 for each target." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "run", "t"] },
+          { "id": "pre", "layer": "array", "label": "running total after each day", "value": "pre" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Daily amounts ≥ 0 and many targets T: the first day the running total reaches at least T. Which calls, which bound, which type?",
+    "back": "Totals once: partial_sum in C++ with the input in long long (it adds in the input's type), or Arrays.parallelPrefix on a long[] in Java. They are sorted, so each T is lower_bound (not upper_bound); in Java write the loop, because Arrays.binarySearch may return any equal total. end() means NEVER. O(n + q log n)."
+  },
+  "related": ["dedupe-sorted-list", "frequency-by-search"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Saree ki dukaan ka target wala din",
+      "statement": "Sunita Surat me saree ki dukaan chalati hai aur lagaataar `n` dinon tak har din ki sales rupayon me likhti hai. Kuch dinon dukaan band hoti hai ya kuch nahi bikta, isliye amount 0 hota hai. Uska accountant ek hi tarah ke `q` sawaal poochta hai: parivaar ne `T` rupaye ka target rakha, to din 1 se kul sales pehli baar kis din us tak pahunchi?\n\n**Har target `T` ke liye wo pehla din `d` print karo jisme din 1 se `d` tak ki sales ka jod kam se kam `T` ho, ya `NEVER` agar saare `n` din milkar bhi `T` se neeche rahein.**",
+      "input_format": "Pehli line me 2 integers `n` aur `q`: dinon ki ginti aur targets ki ginti.\n\nDoosri line me `n` integers: din 1, din 2, ..., din `n` ki sales.\n\nAgli `q` lines me se har ek me 1 integer `T`.",
+      "output_format": "`q` lines print karo. Line `j` wo pehla din hai jis din running total `j`-th target tak kam se kam pahunchta hai, 1 se `n` tak ke number ki tarah, ya `NEVER`.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ q ≤ 10^5`\n- `0 ≤ ek din ki sales ≤ 10^9`\n- `1 ≤ T ≤ 10^14`\n- saare dinon ka total 2 · 10^14 tak ja sakta hai, jiske liye 64-bit integer chahiye",
+      "statement_rules": {
+        "no_answer": "Agar saare n dinon ka total T se neeche hai, to us target ke liye shabd NEVER print karo.",
+        "multiple_answers": "Har baad wala din bhi T tak pahunchta hai, par sirf pehla aisa din sahi hai, isliye har line ka theek 1 sahi jawab hai.",
+        "output_when_empty": "Hamesha kam se kam 1 target hai, isliye output me kam se kam 1 line hai."
+      },
+      "hints": [
+        "Har din ke baad ka running total likho. Kya ye kabhi neeche ja sakta hai?",
+        "Running totals kabhi neeche nahi jaate, isliye wo sorted hain. Kaunsi library call pehli aisi value dhoondhti hai jo kam se kam T ho, aur ye totals kitne bade ho sakte hain?",
+        "Totals ek baar partial_sum (C++, input long long me) ya long[] par Arrays.parallelPrefix (Java) se banao. Har target lower_bound hai, upper_bound nahi; Java me lower_bound loop likho, kyunki Arrays.binarySearch kai barabar totals me se koi bhi de sakta hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har target ke liye din 1 se din jodo aur us tak pahunchne wale pehle din par ruko. Sahi hai, par anti tests par lagbhag 1.5 · 10^10 additions." },
+        { "name": "optimal", "summary": "partial_sum ya Arrays.parallelPrefix se 64-bit type me running totals; koi amount negative nahi, isliye wo sorted hain, to har target 1 lower_bound hai, aur end ka matlab NEVER." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Running totals 300, 300, 800, 1000, 1000, 1400 hain. 800 pehli baar din 3 par pahunchta hai aur 1000 din 4 par (din 5 me bhi 1000 hai, par wo baad me hai). Din 1 1 tak pahunchta hai. Grand total 1400 1401 se neeche hai. 301 ko din 3 chahiye." },
+            { "explanation": "Totals 1000000000, 2000000000 aur 3000000000 hain; aakhri wala 32-bit int me nahi aata. 3000000000 aur 2147483648 dono pehli baar din 3 par pahunchte hain, aur 100000000000000 kabhi nahi pahunchta." },
+            { "explanation": "Din 1 aur 2 par kuch nahi bikta, isliye totals 0, 0, 7, 7 hain. Targets 7 aur 1 dono pehli baar din 3 par pahunchte hain, aur 8 kabhi nahi pahunchta." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "sales-dry-run",
+          "alt": "Sample 1. Running totals 300, 300, 800, 1000, 1000, 1400 ki tarah badhte hain. Targets 800, 1000, 1, 1401 aur 301 lower_bound se din 3, 4, 1, NEVER aur 3 dhoondhte hain.",
+          "data": {
+            "steps": {
+              "add": { "caption": "Din {i + 1} ke baad running total {run} hai." },
+              "ask": { "caption": "Target {t}: pehla total jo kam se kam {t} hai index {i} par hai, isliye jawab {out[-1]} hai." }
+            },
+            "end": { "caption": "{len(out)} lines print huin, har target ki 1." },
+            "view": [
+              { "id": "pre", "label": "har din ke baad running total" }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Rozana amounts ≥ 0 aur bahut saare targets T: pehla din jab running total kam se kam T tak pahunche. Kaunsi calls, kaunsa bound, kaunsa type?",
+        "back": "Totals ek baar: C++ me partial_sum, input long long me (ye input ke type me jodta hai), ya Java me long[] par Arrays.parallelPrefix. Wo sorted hain, isliye har T lower_bound hai (upper_bound nahi); Java me loop likho, kyunki Arrays.binarySearch koi bhi barabar total de sakta hai. end() ka matlab NEVER. O(n + q log n)."
+      }
+    }
+  }
+}

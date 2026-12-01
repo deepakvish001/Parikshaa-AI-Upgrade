@@ -1,0 +1,213 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "split-by-sign",
+  "version": 1,
+  "title": "Split by sign",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "vectors"], "patterns": ["dynamic-array", "split-into-groups", "pass-by-reference"], "extra": ["zero-case", "empty-list"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kho-kho story, statement, tests, solutions and editorial; splitting values into two lists by sign is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 115 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `n`: the number of matches.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the margins, in the order of the matches.",
+  "output_format": "Print two lines. Line 1 has the positive margins in the order of the input, separated by single spaces, or the word `EMPTY` if there are none. Line 2 has the negative margins in the same way.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `-10^9 ≤ a_i ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a_i", "type": "int", "min": -1000000000, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "ties": "Equal margins are all kept, each in its own place in its list.",
+    "output_when_empty": "A list with no values prints the word EMPTY on its line. A margin of 0 (a draw) goes in neither list, so if every margin is 0 both lines are EMPTY."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-zero-is-positive.java" }, "expect": "WA", "why": "Tests x >= 0 for the wins, so every draw (0) is added to the positive list." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-forgets-empty.py" }, "expect": "WA", "why": "Joins the list without checking if it is empty, so an empty list prints an empty line instead of EMPTY." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-by-value.cpp" }, "expect": "WA", "why": "Takes pos and neg by value, so the function fills its own copies; the caller's lists stay empty and both lines print EMPTY." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "7\n3 -2 0 5 -8 0 1\n", "expected": "3 5 1\n-2 -8\n", "explanation": "The wins have margins 3, 5 and 1, in that order. The losses have margins -2 and -8. The two 0 margins are draws, so they appear in neither line." },
+        { "input": "3\n4 0 9\n", "expected": "4 9\nEMPTY\n", "explanation": "The team never lost, so the list of losses is empty and line 2 is the word EMPTY. The draw 0 is not a win, so line 1 is only 4 9." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "one draw: both lines EMPTY" },
+        { "input": "1\n-7\n", "note": "one loss: line 1 EMPTY" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1000000000 -1000000000 0\n", "note": "the extreme margins and a draw" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, -10000, 10000, "zeros"], [102, 60000, -1000000000, 1000000000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n0 0 0 0\n", "note": "every match a draw" },
+        { "input": "3\n5 1 2\n", "note": "only wins" },
+        { "input": "3\n-5 -1 -2\n", "note": "only losses" },
+        { "input": "5\n0 1 0 -1 0\n", "note": "draws around one win and one loss" },
+        { "input": "4\n6 6 -6 -6\n", "note": "repeated margins" },
+        { "input": "2\n1 -1\n", "note": "the smallest win and loss" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, -10, 10], [2, 8, -100, 100, "zeros"], [3, 6, -5, 5, "zeros"], [4, 10, -1000000000, 1000000000], [5, 7, -50, 50, "nonneg"], [6, 9, -20, 20, "nonpos"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, -1000, 1000], [202, 50000, -1000000000, 1000000000, "zeros"], [203, 90000, -10000, 10000, "nonneg"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, -3, 3, "zeros"], [302, 80000, -10000, 10000, "nonpos"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n-1000000000 -1000000000 -1000000000\n", "note": "line 1 EMPTY, every loss an extreme" },
+        { "input": "2\n1000000000 1000000000\n", "note": "line 2 EMPTY, every win an extreme" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "You learn the size of each list only at the end. Start both as empty dynamic lists and let them grow.",
+    "Walk through v once. If x > 0, add it to pos; else if x < 0, add it to neg; a 0 is a draw and is skipped. Use strict > and <, not >=.",
+    "In C++ write vector<long long>& pos with the &, or the function fills a copy. In lineOf, check for an empty list first and return EMPTY."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n)", "space": "O(n)", "summary": "Walk the list twice: once to collect the positive margins and once to collect the negative ones. Correct, but it reads every value two times and does not practise filling lists passed to a function." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "One pass: splitBySign adds x to pos when x > 0 and to neg when x < 0, skipping 0. Both lists are passed by reference, so the caller sees them filled. lineOf prints EMPTY for an empty list." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "split-by-sign-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one step per match: i walks v from box 0 to box 6. 3, 5 and 1 go to pos, -2 and -8 go to neg, and the two 0 margins are skipped.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["v", "i", "x", "pos", "neg"],
+        "steps": {
+          "win": { "caption": "Box {i} holds {x}, a win. It goes to the end of pos, and the size of pos is now {len(pos)}.", "focus": { "layer": "pos", "at": "len(pos) - 1" }, "compare": [{ "layer": "v", "at": "i" }] },
+          "loss": { "caption": "Box {i} holds {x}, a loss. It goes to the end of neg, and the size of neg is now {len(neg)}.", "focus": { "layer": "neg", "at": "len(neg) - 1" }, "compare": [{ "layer": "v", "at": "i" }] },
+          "draw": { "caption": "Box {i} holds {x}, a draw. It goes in neither list.", "focus": { "layer": "v", "at": "i" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the wins on line 1, the losses on line 2." },
+        "view": [
+          { "id": "v", "layer": "array", "label": "v (margins)", "value": "v", "pointers": [{ "name": "i", "at": "i", "tone": "pen" }] },
+          { "id": "pos", "layer": "array", "label": "pos (wins)", "value": "pos" },
+          { "id": "neg", "layer": "array", "label": "neg (losses)", "value": "neg" },
+          { "id": "vars", "layer": "vars", "names": ["i", "x"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Split a list into positives and negatives (zeros in neither) inside a function: how do the two lists get back to the caller, and which two traps?",
+    "back": "void splitBySign(const vector<long long>& v, vector<long long>& pos, vector<long long>& neg): x > 0 to pos, x < 0 to neg, 0 skipped. O(n) time. Traps: x >= 0 puts draws into pos, and pos / neg taken by value (no &) fill copies. Print EMPTY for an empty list."
+  },
+  "related": ["collect-the-evens", "group-by-remainder", "keep-above-average"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sign se baanto",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `n`: matches ki ginti.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: margins, matches ke kram me.",
+      "output_format": "Do lines print karo. Line 1 me positive margins input ke kram me, single spaces ke saath, ya agar ek bhi na ho to shabd `EMPTY`. Line 2 me negative margins isi tarah.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `-10^9 ≤ a_i ≤ 10^9`",
+      "statement_rules": {
+        "ties": "Barabar margins sab rakhe jaate hain, har ek apni list me apni jagah par.",
+        "output_when_empty": "Jis list me koi value na ho, uski line par shabd EMPTY print hota hai. 0 margin (draw) kisi list me nahi jaata, isliye agar har margin 0 ho to dono lines EMPTY hain."
+      },
+      "hints": [
+        "Har list ka size sirf aakhir me pata chalta hai. Dono ko khaali dynamic lists se shuru karo aur badhne do.",
+        "v par ek baar chalo. Agar x > 0, use pos me jodo; warna agar x < 0, use neg me jodo; 0 draw hai aur chhoot jaata hai. Strict > aur < lo, >= nahi.",
+        "C++ me & ke saath vector<long long>& pos likho, warna function ek copy bharta hai. lineOf me pehle khaali list check karo aur EMPTY lautao."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "List par do baar chalo: ek baar positive margins jamaa karne ke liye aur ek baar negative. Sahi hai, par har value do baar padhta hai aur function ko bheji gayi lists bharne ka abhyaas nahi karata." },
+        { "name": "optimal", "summary": "Ek pass: splitBySign x > 0 par x ko pos me aur x < 0 par neg me jodta hai, 0 ko chhodta hai. Dono lists reference se bheji jaati hain, isliye caller ko wo bhari hui milti hain. Khaali list ke liye lineOf EMPTY deta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Jeet ke margins 3, 5 aur 1 hain, isi kram me. Haar ke margins -2 aur -8 hain. Dono 0 margins draw hain, isliye kisi line me nahi aate." },
+            { "explanation": "Team kabhi nahi haari, isliye haar ki list khaali hai aur line 2 shabd EMPTY hai. Draw 0 jeet nahi hai, isliye line 1 sirf 4 9 hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "split-by-sign-dry-run",
+          "alt": "Pehla sample, har match ka ek kadam: i v par box 0 se box 6 tak chalta hai. 3, 5 aur 1 pos me jaate hain, -2 aur -8 neg me, aur dono 0 margins chhoot jaate hain.",
+          "data": {
+            "steps": {
+              "win": { "caption": "Box {i} me {x} hai, ek jeet. Ye pos ke ant me jaata hai, aur ab pos ka size {len(pos)} hai." },
+              "loss": { "caption": "Box {i} me {x} hai, ek haar. Ye neg ke ant me jaata hai, aur ab neg ka size {len(neg)} hai." },
+              "draw": { "caption": "Box {i} me {x} hai, ek draw. Ye kisi list me nahi jaata." }
+            },
+            "end": { "caption": "Print hua {join($out)}: line 1 par jeet, line 2 par haar." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Function ke andar ek list ko positives aur negatives me baanto (zero kisi me nahi): do lists caller tak kaise pahunchti hain, aur kaunse do jaal?",
+        "back": "void splitBySign(const vector<long long>& v, vector<long long>& pos, vector<long long>& neg): x > 0 pos me, x < 0 neg me, 0 chhodo. O(n) time. Jaal: x >= 0 draws ko pos me daal deta hai, aur pos / neg by value (bina &) copies bharte hain. Khaali list ke liye EMPTY print karo."
+      }
+    }
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "three-bus-depot",
+  "version": 1,
+  "title": "Three bus depot",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["functions", "number-theory"], "patterns": ["lcm", "gcd", "solve-per-test"], "extra": ["long-long", "overflow"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own bus depot story, statement, tests, solutions and editorial; the lcm of three numbers is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Functions: build your own tools", "position": 35 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of depots.\n\nEach of the next `t` lines has three integers `a b c`: the gaps in minutes of the three routes.",
+  "output_format": "Print `t` lines. Line `k` is the first minute after 0 when all three buses of depot `k` leave together again.",
+  "constraints": "- `1 ≤ t ≤ 2·10^4`\n- `1 ≤ a, b, c ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 20000 },
+    { "name": "a, b, c", "type": "int", "min": 1, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one depot, and every depot has an answer: a · b · c is always a common multiple, so the answer is at most that.",
+    "ties": "If two or three gaps are equal, they still count as separate routes; the answer is the same as with one copy of that gap."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-product-over-gcd.py" }, "expect": "WA", "why": "Stretches the two-number rule to a * b * c / gcd(a, b, c), so for 4 6 10 it prints 120 instead of 60: each pair shares its own factor." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-lcm.cpp" }, "expect": "WA", "why": "The right formula in int: lcmOf(a, b) alone can reach 10^12, so the value wraps past 2147483647 and the answer is garbage." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n4 6 10\n7 7 7\n5 3 9\n", "expected": "60\n7\n45\n", "explanation": "4 and 6 meet at 12, and 12 and 10 meet at 60. Three equal gaps of 7 meet every 7 minutes. 5 and 3 meet at 15, and 15 and 9 meet at 45." },
+        { "input": "3\n1000000 999999 999998\n1 1 1\n12 18 1000000\n", "expected": "499998500001000000\n1\n9000000\n", "explanation": "The first depot has huge gaps that share almost nothing, so the answer 499998500001000000 needs 64 bits. Gaps of 1 minute meet every minute. 12 and 18 meet at 36, and 36 and 1000000 meet at 9000000." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1 1 1\n", "note": "the smallest gaps" },
+        { "input": "1\n2 3 4\n", "note": "small gaps, answer 12" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1000000 1000000 1000000\n999999 1000000 999998\n1 1 1000000\n", "note": "the largest gaps" }
+      ],
+      "gen": "gen",
+      "args": [[101, 20000, 999000, 1000000, "coprime"], [102, 20000, 1, 1000000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1 1 1\n1 1 1000000\n1 1000000 1\n", "note": "gaps of 1 do not change the answer" },
+        { "input": "3\n6 6 4\n5 10 5\n9 9 9\n", "note": "two or three equal gaps" },
+        { "input": "3\n2 4 8\n3 9 27\n1000000 500000 250000\n", "note": "one gap is a multiple of the others" },
+        { "input": "3\n6 10 15\n4 6 10\n12 18 30\n", "note": "each pair shares a different factor: a * b * c / gcd is wrong here" },
+        { "input": "3\n2 3 5\n999983 999979 999961\n65536 65535 3\n", "note": "no common factor: the answer is the product, and 65536 * 65535 already passes 2^31" },
+        { "input": "2\n46341 46342 1\n92682 46341 2\n", "note": "lcm of the first two just above 2^31" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 1, 10], [2, 8, 1, 100, "shared"], [3, 6, 1, 30, "equal"], [4, 10, 1, 1000], [5, 7, 1, 1000000, "coprime"], [6, 9, 1, 1000, "mixed"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 20000, 1, 1000000], [202, 20000, 1, 1000000, "mixed"], [203, 20000, 500000, 1000000, "coprime"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 20000, 1, 1000, "shared"], [302, 20000, 50000, 1000000, "coprime"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n1 1 1\n1000000 999999 999997\n999999 999998 999997\n1000000 999999 999998\n", "note": "the smallest answer and answers close to 10^18" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "A bus of the first route leaves at every multiple of a. You want the smallest time above 0 that is a multiple of a, b and c. What is that called?",
+    "Write lcmOf(a, b) = a / gcdOf(a, b) * b. The three routes meet exactly at the multiples of lcmOf(lcmOf(a, b), c).",
+    "Do not use a * b * c / gcd(a, b, c): for 4 6 10 it gives 120, not 60. And make gcdOf, lcmOf and their parameters 64-bit: the answer can be close to 10^18."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(t · a · b · c / max)", "space": "O(1) extra", "summary": "Walk the departure times of the biggest gap and stop at the first one the other two gaps also divide. Correct, but up to about 10^12 steps for big gaps with no common factor." },
+    { "name": "optimal", "time": "O(t · log 10^12)", "space": "O(1) extra", "summary": "gcdOf with Euclid, lcmOf(a, b) = a / gcdOf(a, b) * b (divide first), and solve() prints lcmOf(lcmOf(a, b), c), all in 64-bit integers." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "three-buses-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, depot by depot: lcmOf of the first two gaps gives 12, 7 and 15, lcmOf with the third gap gives 60, 7 and 45, and each answer is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "b", "c", "ab", "answer", "out"],
+        "steps": {
+          "ab": { "caption": "lcmOf({a}, {b}) returned {ab}: the first two routes meet every {ab} minutes.", "focus": { "layer": "vars", "at": "'ab'" } },
+          "abc": { "caption": "lcmOf({ab}, {c}) returned {answer}.", "focus": { "layer": "vars", "at": "'answer'" } },
+          "print": { "caption": "solve prints {answer}.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["a", "b", "c", "ab", "answer"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Three gaps a, b, c up to 10^6: when do all three meet again? Which formula, and which two traps?",
+    "back": "lcmOf(lcmOf(a, b), c), with lcmOf(x, y) = x / gcdOf(x, y) * y (divide first). O(log) per test, inside solve(). Traps: a * b * c / gcd(a, b, c) is wrong (4 6 10 gives 120, not 60), and int overflows: the answer can be close to 10^18."
+  },
+  "related": ["gcd-and-lcm-together", "lowest-terms-fraction", "buses-meet-again", "lcm-one-to-n"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen buses ka depot",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: depots ki ginti.\n\nAgli `t` lines me har line par teen integers `a b c`: teeno routes ke gaps, minutes me.",
+      "output_format": "`t` lines print karo. Line `k` me 0 ke baad wo pehla minute jab depot `k` ki teeno buses phir saath nikalti hain.",
+      "constraints": "- `1 ≤ t ≤ 2·10^4`\n- `1 ≤ a, b, c ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek depot hamesha hota hai, aur har depot ka jawab hota hai: a · b · c hamesha ek common multiple hai, to jawab zyada se zyada utna hai.",
+        "ties": "Agar do ya teen gaps barabar hon, to bhi wo alag routes gine jaate hain; jawab wahi hai jo us gap ki ek copy ke saath hota."
+      },
+      "hints": [
+        "Pehle route ki bus a ke har multiple par nikalti hai. Tumhe 0 se upar wo sabse chhota time chahiye jo a, b aur c teeno ka multiple ho. Use kya kehte hain?",
+        "lcmOf(a, b) = a / gcdOf(a, b) * b likho. Teeno routes theek lcmOf(lcmOf(a, b), c) ke multiples par milte hain.",
+        "a * b * c / gcd(a, b, c) use mat karo: 4 6 10 ke liye ye 60 nahi, 120 deta hai. Aur gcdOf, lcmOf aur unke parameters 64-bit rakho: jawab 10^18 ke kareeb ho sakta hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Sabse bade gap ke nikalne ke times par chalo aur pehle us time par ruko jise baaki do gaps bhi baantte hon. Sahi hai, par bina common factor wale bade gaps ke liye lagbhag 10^12 kadam tak." },
+        { "name": "optimal", "summary": "Euclid se gcdOf, lcmOf(a, b) = a / gcdOf(a, b) * b (pehle divide), aur solve() lcmOf(lcmOf(a, b), c) print karta hai, sab 64-bit integers me." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "4 aur 6, 12 par milte hain, aur 12 aur 10, 60 par milte hain. 7 ke teen barabar gaps har 7 minute me milte hain. 5 aur 3, 15 par milte hain, aur 15 aur 9, 45 par milte hain." },
+            { "explanation": "Pehle depot ke gaps bahut bade hain aur lagbhag kuch share nahi karte, to jawab 499998500001000000 ko 64 bits chahiye. 1 minute ke gaps har minute milte hain. 12 aur 18, 36 par milte hain, aur 36 aur 1000000, 9000000 par milte hain." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "three-buses-dry-run",
+          "alt": "Pehla sample, depot-dar-depot: pehle do gaps ka lcmOf 12, 7 aur 15 deta hai, teesre gap ke saath lcmOf 60, 7 aur 45 deta hai, aur har jawab print hota hai.",
+          "data": {
+            "steps": {
+              "ab": { "caption": "lcmOf({a}, {b}) ne {ab} lautaya: pehle do routes har {ab} minute me milte hain." },
+              "abc": { "caption": "lcmOf({ab}, {c}) ne {answer} lautaya." },
+              "print": { "caption": "solve {answer} print karta hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "10^6 tak ke teen gaps a, b, c: teeno phir kab milenge? Kaunsa formula, aur kaunse do jaal?",
+        "back": "lcmOf(lcmOf(a, b), c), jahan lcmOf(x, y) = x / gcdOf(x, y) * y (pehle divide). Har test O(log), solve() ke andar. Jaal: a * b * c / gcd(a, b, c) galat hai (4 6 10 par 60 nahi, 120), aur int overflow hota hai: jawab 10^18 ke kareeb ho sakta hai."
+      }
+    }
+  }
+}

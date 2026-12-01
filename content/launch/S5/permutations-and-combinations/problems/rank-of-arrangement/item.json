@@ -1,0 +1,649 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "rank-of-arrangement",
+  "version": 1,
+  "title": "Rank of an arrangement",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "recursion",
+      "combinatorics"
+    ],
+    "patterns": [
+      "permutations",
+      "factorial-number-system"
+    ],
+    "extra": [
+      "dictionary-order",
+      "long-long",
+      "count-smaller",
+      "inverse-of-kth"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own railway-register story, statement, tests, solutions and editorial; ranking a permutation with factorial blocks is a classic public idea, the words, the examples and the tests are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 207
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of codes.\n\nEach of the next `t` lines has one code: a word of different lowercase letters.",
+  "output_format": "Print `t` lines. Line `q` is the position of the `q`-th code in the dictionary-order list of all arrangements of its letters, counting from 1.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ |w| ≤ 20`, and the letters of each word are all different.\n- The answer is at most `20! = 2432902008176640000`, so it needs a 64-bit integer (in JavaScript, a `BigInt`).\n- The recursion is at most `|w| + 1 ≤ 21` calls deep.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "|w|",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "different letters; recursion depth at most |w| + 1"
+    },
+    {
+      "name": "rank",
+      "type": "int",
+      "min": 1,
+      "max": 2432902008176640000,
+      "note": "the answer; 64-bit"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every code has a rank: the sorted word is 1, and a single letter is always 1.",
+    "ties": "The letters are all different, so no two arrangements are equal and each word has exactly one position."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-smaller.py"
+      },
+      "expect": "WA",
+      "why": "At each seat it counts every smaller letter of the whole word, not only the unused letters after the seat, so letters already placed are counted again and the rank is too big."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-zero-based.cpp"
+      },
+      "expect": "WA",
+      "why": "Returns 0 in the base case, so it counts the words before this one and prints a 0-based position: every answer is 1 too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-rank.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the factorials and the rank in int; from 13 letters on they pass 2147483647 and wrap around, so big ranks are wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-enumerate.cpp"
+      },
+      "expect": "TLE",
+      "why": "Starts from the sorted word and calls next_permutation until it reaches the code: correct, but the rank can be about 2.4 · 10^18."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "nlo",
+        "nhi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nbca\ncba\nz\n",
+          "expected": "4\n6\n1\n",
+          "explanation": "The arrangements of a, b, c in dictionary order are abc, acb, bac, bca, cab, cba. bca is 4th and cba is 6th, the last. A single letter is always 1st."
+        },
+        {
+          "input": "2\nhgfedcba\ndhfebagc\n",
+          "expected": "40320\n20000\n",
+          "explanation": "hgfedcba is the 8 letters in decreasing order, the last of 8! = 40320 arrangements. dhfebagc: 3 unused letters (a, b, c) are smaller than d, so 3 · 7! = 15120 words come before it from the first seat alone; adding the seats after it gives rank 20000."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na\n",
+          "note": "one letter"
+        },
+        {
+          "input": "1\nba\n",
+          "note": "two letters, the second word"
+        },
+        {
+          "input": "2\nab\nba\n",
+          "note": "both words of two letters"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nabcdefghijklmnopqrst\ntsrqponmlkjihgfedcba\nbacdefghijklmnopqrst\n",
+          "note": "n = 20: rank 1, rank 20! and rank 19! + 1"
+        },
+        {
+          "input": "3\nabcdefghijkml\nmlkjihgfedcba\nbacdefghijklm\n",
+          "note": "13 letters: ranks above 2^31"
+        },
+        {
+          "input": "1\ntabcdefghijklmnopqrs\n",
+          "note": "t followed by the other 19 letters sorted: rank 19 · 19! + 1"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          10000,
+          20,
+          20
+        ],
+        [
+          102,
+          10000,
+          1,
+          20,
+          "sorted"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nabcd\nadcb\nbacd\nbdca\ncabd\ndcba\n",
+          "note": "the borders of the blocks of 3! = 6 words"
+        },
+        {
+          "input": "3\nbac\ncab\nacb\n",
+          "note": "letters already placed must not be counted again"
+        },
+        {
+          "input": "4\nedcba\nabcde\nbacde\naebdc\n",
+          "note": "5 letters: last, first, 25th and a middle one"
+        },
+        {
+          "input": "3\nqwertyui\niqrtuwye\nywutrqie\n",
+          "note": "8 letters: random, sorted, reversed"
+        },
+        {
+          "input": "2\nzy\nyz\n",
+          "note": "two letters at the end of the alphabet"
+        },
+        {
+          "input": "4\nmz\nzm\nazm\nmaz\n",
+          "note": "short words with far-apart letters"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          1,
+          3
+        ],
+        [
+          2,
+          8,
+          2,
+          4
+        ],
+        [
+          3,
+          10,
+          3,
+          5
+        ],
+        [
+          4,
+          10,
+          1,
+          6,
+          "sorted"
+        ],
+        [
+          5,
+          10,
+          4,
+          6,
+          "near"
+        ],
+        [
+          6,
+          12,
+          5,
+          7
+        ],
+        [
+          7,
+          10,
+          6,
+          8,
+          "late"
+        ],
+        [
+          8,
+          10,
+          7,
+          8
+        ],
+        [
+          9,
+          12,
+          1,
+          8,
+          "near"
+        ],
+        [
+          10,
+          10,
+          8,
+          8
+        ],
+        [
+          11,
+          6,
+          2,
+          8,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          10000,
+          1,
+          20
+        ],
+        [
+          202,
+          10000,
+          13,
+          20,
+          "near"
+        ],
+        [
+          203,
+          10000,
+          15,
+          20
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ntsrqponmlkjihgfedcba\n",
+          "note": "one word with the largest rank: counting up never ends"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          10000,
+          13,
+          20,
+          "late"
+        ],
+        [
+          302,
+          5000,
+          9,
+          20
+        ],
+        [
+          303,
+          10000,
+          17,
+          20,
+          "sorted"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        {
+          "input": "2\ntsrqponmlkjihgfedcba\nabcdefghijklmnopqrst\n",
+          "note": "the largest rank 20! and the smallest rank 1"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          10000,
+          20,
+          20,
+          "late"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take bca. How many arrangements of a, b, c start with a letter smaller than b? They all come before bca. Then look at the rest, ca, the same way.",
+    "At seat i, every unused letter smaller than w[i] could have been put there instead, and each such choice starts a block of (n − 1 − i)! words that all come before w. The unused letters are exactly the ones after seat i.",
+    "rank(w) = (number of letters in w[1..] smaller than w[0]) · (len − 1)! + rank(w[1..]), with rank(\"\") = 1 (the +1 that makes the count start at 1). Use 64-bit numbers: 20! fits, int does not."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(rank · n) per code",
+      "space": "O(n)",
+      "summary": "Start from the sorted word and step with next permutation until it equals the code, counting the steps. Correct, but the rank can be 2.4 · 10^18, so it only works for tiny n."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n²) per code",
+      "space": "O(n) stack",
+      "summary": "rank(w): if w is empty, 1. Else count the letters after w[0] that are smaller than it; each starts a block of (len − 1)! words that come before w; add rank(w[1..]). It is the exact inverse of finding the k-th arrangement."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "rank-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For bca: one letter after b is smaller (a), so 1 · 2! = 2 words come before; in ca, one letter after c is smaller, 1 · 1! = 1; in a, none. The base case gives 1, and 2 + 1 + 0 + 1 = 4. For cba: 2 · 2! + 1 · 1! + 0 + 1 = 6. For z: 0 + 1 = 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "word",
+          "m",
+          "smaller",
+          "below"
+        ],
+        "steps": {
+          "count": {
+            "caption": "In {word}, {smaller} of the later letters are smaller than {word[0]}. Each could have been in this seat and starts a block of {m - 1}! words, so {below} words come before {word} from this seat.",
+            "focus": {
+              "layer": "word",
+              "at": "0"
+            }
+          },
+          "base": {
+            "caption": "The word is used up. This frame returns 1: the word itself is the 1st of its own (empty) list, which turns the count of words before into a position counted from 1.",
+            "focus": {
+              "layer": "vars",
+              "at": "'m'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "word",
+            "layer": "array",
+            "label": "word (the rest of the code)",
+            "value": "word"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "m",
+              "smaller",
+              "below"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Find the position (1-based) of a word of n ≤ 20 different letters among all its arrangements in dictionary order. What is the recursion and the three traps?",
+    "back": "rank(w) = (# letters in w[1..] smaller than w[0]) · (|w| − 1)! + rank(w[1..]); rank(\"\") = 1. O(n²). Traps: counting all smaller letters, not only the unused ones after the seat; base 0 (0-based answer); int rank or factorials (13! overflows; long / long long, BigInt in JS). Counting up with next_permutation is far too slow."
+  },
+  "related": [
+    "kth-arrangement-of-letters",
+    "distinct-arrangements-with-repeats",
+    "next-bigger-same-digits"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Arrangement ka rank",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: codes ki ginti.\n\nAgli `t` lines me har line par ek code: alag-alag lowercase letters ka ek word.",
+      "output_format": "`t` lines print karo. Line `q` me `q`-ve code ki position, uske letters ki saari arrangements ki dictionary-order list me, 1 se ginti karke.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ |w| ≤ 20`, aur har word ke saare letters alag hain.\n- Jawab zyada se zyada `20! = 2432902008176640000` hai, to use 64-bit integer chahiye (JavaScript me `BigInt`).\n- Recursion zyada se zyada `|w| + 1 ≤ 21` calls gehri hai.",
+      "statement_rules": {
+        "output_when_empty": "Har code ka rank hai: sorted word 1 hai, aur akela letter hamesha 1 hai.",
+        "ties": "Letters saare alag hain, to koi do arrangements barabar nahi aur har word ki theek ek position hai."
+      },
+      "hints": [
+        "bca lo. a, b, c ki kitni arrangements b se chhote letter se shuru hoti hain? Wo sab bca se pehle aati hain. Phir baaki, ca, ko aise hi dekho.",
+        "Seat i par, w[i] se chhota har unused letter wahan rakha ja sakta tha, aur aisa har choice (n − 1 − i)! words ka block shuru karta hai jo sab w se pehle aate hain. Unused letters theek seat i ke baad waale letters hain.",
+        "rank(w) = (w[1..] me w[0] se chhote letters ki ginti) · (len − 1)! + rank(w[1..]), aur rank(\"\") = 1 (wo +1 jo ginti ko 1 se shuru karta hai). 64-bit numbers lo: 20! fit hota hai, int nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sorted word se shuru karo aur next permutation se kadam chalo jab tak wo code ke barabar na ho, kadam ginte hue. Sahi hai, par rank 2.4 · 10^18 ho sakta hai, to ye sirf bahut chhote n par chalta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "rank(w): agar w khaali hai, to 1. Warna w[0] ke baad ke wo letters gino jo usse chhote hain; har ek (len − 1)! words ka block shuru karta hai jo w se pehle aate hain; rank(w[1..]) jodo. Ye k-vi arrangement dhoondhne ka bilkul ulta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "a, b, c ki arrangements dictionary order me abc, acb, bac, bca, cab, cba hain. bca 4th hai aur cba 6th, aakhri. Akela letter hamesha 1st hai."
+            },
+            {
+              "explanation": "hgfedcba 8 letters ghatte kram me hai, 8! = 40320 arrangements me aakhri. dhfebagc: 3 unused letters (a, b, c) d se chhote hain, to sirf pehli seat se 3 · 7! = 15120 words pehle aate hain; uske baad ki seats jodne par rank 20000 aata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "rank-dry-run",
+          "alt": "Pehla sample. bca ke liye: b ke baad ek letter chhota hai (a), to 1 · 2! = 2 words pehle aate hain; ca me, c ke baad ek letter chhota hai, 1 · 1! = 1; a me, koi nahi. Base case 1 deta hai, aur 2 + 1 + 0 + 1 = 4. cba ke liye: 2 · 2! + 1 · 1! + 0 + 1 = 6. z ke liye: 0 + 1 = 1.",
+          "data": {
+            "steps": {
+              "count": {
+                "caption": "{word} me, baad ke {smaller} letters {word[0]} se chhote hain. Har ek is seat me ho sakta tha aur {m - 1}! words ka block shuru karta hai, to is seat se {below} words {word} se pehle aate hain."
+              },
+              "base": {
+                "caption": "Word khatam ho gaya. Ye frame 1 lautata hai: word khud apni (khaali) list ka 1st hai, jo pehle aane waale words ki ginti ko 1 se gini position me badal deta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            },
+            "view": [
+              {
+                "id": "word",
+                "label": "word (code ka baaki hissa)"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n ≤ 20 alag letters ke word ki position (1-based) uski saari arrangements me dictionary order me dhoondho. Recursion kya hai aur teen jaal kaunse?",
+        "back": "rank(w) = (w[1..] me w[0] se chhote letters ki #) · (|w| − 1)! + rank(w[1..]); rank(\"\") = 1. O(n²). Jaal: saare chhote letters ginna, sirf seat ke baad ke unused nahi; base 0 (0-based jawab); int rank ya factorials (13! overflow; long / long long, JS me BigInt). next_permutation se upar ginna bahut dheema hai."
+      }
+    }
+  }
+}

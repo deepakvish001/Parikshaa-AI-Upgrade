@@ -9,7 +9,8 @@ import { ProblemScreen, SqlScreen } from "./problem";
 import { EditorialBody, EditorialRail } from "./editorial";
 import { PracticeBody, SheetBody, SheetRail } from "./practice";
 import { RevisionBody, RevisionRail, DailyBody } from "./revise";
-import { CoursesBody, RoadmapBody, CourseBody, CourseRail, LessonBody, LessonRail } from "./learn";
+import { CoursesBody, RoadmapBody, CourseBody, CourseRail } from "./learn";
+import { LessonBody, LessonRail } from "./lesson";
 import { AptitudeBody, AptSetBody, AptMockScreen, AptResultBody } from "./aptitude";
 import { PotdBody, ContestsBody, ContestBriefBody, ContestLiveScreen, ContestResultBody } from "./compete";
 import { BuildBody, ProjectBody, ProjectRail } from "./build";
@@ -24,7 +25,8 @@ import { AiTrackBody, AiTrackRail, AiReportBody, AiReportRail } from "./aitrack"
 import { AdmRuntime, AdmRecruiters } from "../admin/a-platform";
 import { ListsBody, NotesBody, SahayakPageBody, CommunityBody, PlusBody, SettingsBody } from "./mine";
 import { AdminLogin, AdminDashboard, ReviewQueue, Approvals } from "../admin/a-core";
-import { AdmProblems, AdmProblemEditor, AdmAptitude, AdmLessons, AdmRoadmaps, AdmCompanies, AdmFactory } from "../admin/a-content";
+import { AdmProblems, AdmProblemEditor, AdmAptitude, AdmLessons, AdmRoadmaps, AdmCompanies, AdmFactory, AdmContent, AdmContentItem } from "../admin/a-content";
+import { CheckpointScreen } from "./checkpoint";
 import { AdmLearners, AdmLearner, AdmSupport, AdmCommunity } from "../admin/a-people";
 import { AdmCommerce, AdmContests, AdmAI, AdmAnalytics, AdmNotify } from "../admin/a-business";
 import { AdmRoles, AdmStaff, AdmAudit, AdmSecurity, AdmSystem } from "../admin/a-security";
@@ -50,6 +52,7 @@ export const SCREEN_MAP: Record<string, ScreenImpl> = {
   roadmap: { Body: RoadmapBody },
   course: { Body: CourseBody, Rail: CourseRail },
   lesson: { Body: LessonBody, Rail: LessonRail },
+  checkpoint: { Body: CheckpointScreen },
   aptitude: { Body: AptitudeBody },
   "apt-set": { Body: AptSetBody },
   "apt-mock": { Body: AptMockScreen },
@@ -87,6 +90,8 @@ export const SCREEN_MAP: Record<string, ScreenImpl> = {
   admin: { Body: AdminDashboard },
   "adm-review": { Body: ReviewQueue },
   "adm-approvals": { Body: Approvals },
+  "adm-content": { Body: AdmContent },
+  "adm-content-item": { Body: AdmContentItem },
   "adm-problems": { Body: AdmProblems },
   "adm-problem": { Body: AdmProblemEditor },
   "adm-aptitude": { Body: AdmAptitude },

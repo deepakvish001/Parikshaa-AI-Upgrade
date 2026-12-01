@@ -131,10 +131,10 @@ export function StepPills<S extends string>({
           <button
             className={`tl-step ${i < at ? "done" : i === at ? "now" : ""}`}
             aria-current={i === at ? "step" : undefined}
-            aria-label={`${i + 1}. ${names[s]}${i < at ? ` (${t("done", "ho gaya", "पूरा")})` : ""}`}
+            aria-label={`${i < at ? "" : `${i + 1} `}${names[s]}${i < at ? ` (${t("done", "ho gaya", "पूरा")})` : ""}`}
             onClick={() => setStep(s)}
           >
-            <span className="tl-num">{i < at ? <CheckIcon /> : i + 1}</span>
+            <span className="tl-num">{i < at ? <CheckIcon /> : i + 1}</span>{" "}
             <span className="tl-name">{names[s]}</span>
           </button>
         </li>
@@ -812,13 +812,13 @@ export function AiDrillBody() {
                   key={n}
                   className={`dr-ln ${isPick ? (fixed ? "fixed" : "picked") : ""}`}
                   aria-pressed={isPick}
-                  aria-label={`${t("Line", "Line", "लाइन")} ${n}: ${shown.trim()}`}
+                  aria-label={`${t("Line", "Line", "लाइन")} ${n} ${shown.trim()}`}
                   onClick={() => {
                     setPicked(n);
                     if (step === "pick") setRaw("test");
                   }}
                 >
-                  <span className="dr-n">{n}</span>
+                  <span className="dr-n">{n}</span>{" "}
                   <code>{shown}</code>
                 </button>
               );

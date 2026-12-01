@@ -1,0 +1,210 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "mode-per-test",
+  "version": 1,
+  "title": "Mode per test",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "counting"], "patterns": ["count-array", "reset-used-boxes", "most-common-value"], "extra": ["multiple-test-cases", "ties", "time-limit"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own sweet shop story, statement, tests, solutions and editorial; finding the most common value with a count array is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 86 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of days.\n\nEach day takes two lines. The first has one integer `n`: the number of sales that day. The second has `n` integers: the sweet codes of those sales.",
+  "output_format": "Print `t` lines. Line `k` is the code sold most often on day `k`, the smallest such code on a tie.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n` for every day, and the sum of `n` over all days is at most `10^5`\n- `1 ≤ code ≤ 10^5`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "sum of n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "code", "type": "int", "min": 1, "max": 100000 }
+  ],
+  "statement_rules": {
+    "ties": "If two or more codes share the biggest count on a day, print the smallest of them.",
+    "output_when_empty": "Every day has at least 1 sale, so every day has an answer."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-no-reset.cpp" }, "expect": "WA", "why": "Never clears the count array, so counts from earlier days stay in the boxes and a code sold on an earlier day looks more popular today." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-full-reset.py" }, "expect": "TLE", "why": "Clears all 100001 boxes after every day; the answers are right, but 10^4 days make about 10^9 Python steps." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "2\n5\n6 2 6 9 2\n4\n9 2 9 5\n", "expected": "2\n9\n", "explanation": "Day 1: codes 6 and 2 are both sold twice, so the smaller code 2 is printed. Day 2: code 9 is sold twice and the others once, so 9 is printed. Counts left over from day 1 would make 2 look like the winner on day 2." },
+        { "input": "3\n1\n100000\n3\n7 7 7\n6\n1 2 3 3 2 1\n", "expected": "100000\n7\n1\n", "explanation": "One sale of the biggest code gives 100000. Three sales of code 7 give 7. On the last day codes 1, 2 and 3 are each sold twice, so the smallest, 1, is printed." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n1\n", "note": "one day, one sale of the smallest code" },
+        { "input": "1\n1\n100000\n", "note": "one day, one sale of the biggest code" },
+        { "input": "2\n1\n5\n1\n5\n", "note": "two days, the same single code" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n2\n100000 1\n", "note": "the two extreme codes tie: print 1" }
+      ],
+      "gen": "gen",
+      "args": [[101, 1, 100000, 1, 100000], [102, 10000, 10, 1, 100000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n4\n5 5 3 3\n", "note": "a tie with the bigger code first" },
+        { "input": "1\n5\n9 8 7 6 5\n", "note": "every code once: the smallest wins" },
+        { "input": "2\n3\n4 4 1\n3\n1 2 2\n", "note": "no reset turns day 2 into a tie of 1 and 2 and prints 1" },
+        { "input": "1\n6\n100000 100000 100000 1 1 1\n", "note": "extreme codes tie with 3 sales each" },
+        { "input": "3\n2\n7 7\n2\n8 8\n2\n9 9\n", "note": "a different code wins every day" },
+        { "input": "1\n7\n3 1 3 1 2 2 2\n", "note": "the winner is not the first code" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 5, 1, 10], [2, 4, 6, 1, 5], [3, 5, 8, 1, 100000], [4, 6, 5, 1, 8, "varied"], [5, 4, 6, 1, 20, "overlap"], [6, 3, 8, 1, 50, "ties"], [7, 5, 4, 1, 3], [8, 2, 10, 99990, 100000]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 1000, 100, 1, 100000], [202, 100, 1000, 1, 50, "overlap"], [203, 2000, 50, 1, 100000, "varied"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 10000, 10, 1, 100000], [302, 10000, 10, 1, 30, "overlap"], [303, 5000, 20, 1, 100000, "ties"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n1\n100000\n1\n1\n", "note": "the biggest and the smallest answers" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "One day alone is the most common value from the lesson: count with cnt[x]++, then find the biggest count. What is left in cnt when the next day starts?",
+    "You do not have to look at all 100001 boxes. The only boxes that can win, and the only boxes that are not 0, are the codes of this day. Walk a to pick the best, and walk a again to clean.",
+    "Count, then start with best = a[0] and take x when cnt[x] > best_count, or when the counts are equal and x < best. Before return, set cnt[x] = 0 for every x in a."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2) per day", "space": "O(1) extra", "summary": "For every code of the day, count it again over the whole day. Correct and needs no cleaning, but a day of 10^5 sales takes about 10^10 steps." },
+    { "name": "optimal", "time": "O(n) per day", "space": "O(100001)", "summary": "One shared count array. Count the day's codes, walk the day's codes to pick the biggest count (smaller code on a tie), then walk them again to set only those boxes back to 0." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "mode-per-test-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: on day 1 the best code changes from 6 to 2 on the tie, then boxes 6, 2, 6, 9 and 2 go back to 0. On day 2 code 9 stays the best, and boxes 9, 2, 9 and 5 go back to 0.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "i", "x", "best", "best_count"],
+        "steps": {
+          "better": { "caption": "Code {x} is sold {best_count} times, and it wins the comparison. The best code is now {best}.", "focus": { "layer": "a", "at": "i" } },
+          "reset": { "caption": "This day used box {x}, so box {x} goes back to 0 for the next day.", "focus": { "layer": "vars", "at": "'x'" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "a", "layer": "array", "label": "a (codes sold this day)", "value": "a", "pointers": [{ "name": "i", "at": "i", "tone": "pen", "steps": ["better"] }] },
+          { "id": "vars", "layer": "vars", "names": ["x", "best", "best_count"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Most common value in each of many test cases, with one shared count array: which three walks, and which two traps?",
+    "back": "Walk a: cnt[x]++. Walk a: take x if cnt[x] > best_count, or equal and x < best. Walk a: cnt[x] = 0. O(n) per test. Traps: no reset (counts leak into the next test) and clearing every box each test (too slow with many tests)."
+  },
+  "related": ["most-common-mark", "count-the-votes", "how-many-unique"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har test ka mode",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: dinon ki ginti.\n\nHar din do lines leta hai. Pehli me ek integer `n`: us din ki sales ki ginti. Doosri me `n` integers: un sales ke sweet codes.",
+      "output_format": "`t` lines print karo. Line `k` me din `k` par sabse zyada baar bika code, tie par aisa sabse chhota code.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n` har din ke liye, aur saare dinon ke `n` ka jod zyada se zyada `10^5` hai\n- `1 ≤ code ≤ 10^5`",
+      "statement_rules": {
+        "ties": "Agar ek din do ya zyada codes ka sabse bada count barabar ho, to unme se sabse chhota print karo.",
+        "output_when_empty": "Har din kam se kam 1 sale hoti hai, isliye har din ka jawab hota hai."
+      },
+      "hints": [
+        "Akela ek din lesson wala sabse aam value hai: cnt[x]++ se gino, phir sabse bada count dhoondho. Agla din shuru hone par cnt me kya bacha rehta hai?",
+        "Saare 100001 boxes dekhne ki zaroorat nahi. Jo boxes jeet sakte hain, aur jo boxes 0 nahi hain, wo sirf is din ke codes hain. Best chunne ke liye a par chalo, aur saaf karne ke liye a par dobara chalo.",
+        "Gino, phir best = a[0] se shuru karo aur x lo jab cnt[x] > best_count ho, ya counts barabar hon aur x < best. return se pehle a ke har x ke liye cnt[x] = 0 karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Din ke har code ko poore din me dobara gino. Sahi hai aur saaf karne ki zaroorat nahi, par 10^5 sales wale din me lagbhag 10^10 kadam lagte hain." },
+        { "name": "optimal", "summary": "Ek shared count array. Din ke codes gino, din ke codes par chalkar sabse bada count chuno (tie par chhota code), phir unhi par dobara chalkar sirf wahi boxes wapas 0 karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Din 1: codes 6 aur 2 dono do baar bike, isliye chhota code 2 print hota hai. Din 2: code 9 do baar bika aur baaki ek baar, isliye 9 print hota hai. Din 1 ke bache counts din 2 par 2 ko jeetne wala dikha dete." },
+            { "explanation": "Sabse bade code ki ek sale 100000 deti hai. Code 7 ki teen sales 7 deti hain. Aakhri din codes 1, 2 aur 3 har ek do baar bike, isliye sabse chhota, 1, print hota hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "mode-per-test-dry-run",
+          "alt": "Pehla sample: din 1 par tie par best code 6 se 2 ho jaata hai, phir boxes 6, 2, 6, 9 aur 2 wapas 0 hote hain. Din 2 par code 9 hi best rehta hai, aur boxes 9, 2, 9 aur 5 wapas 0 hote hain.",
+          "data": {
+            "steps": {
+              "better": { "caption": "Code {x} {best_count} baar bika, aur tulna jeet gaya. Ab best code {best} hai." },
+              "reset": { "caption": "Is din box {x} use hua, isliye box {x} agle din ke liye wapas 0 hota hai." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kai test cases me har ek ki sabse aam value, ek shared count array ke saath: kaunse teen walk, aur kaunse do jaal?",
+        "back": "a par walk: cnt[x]++. a par walk: x lo agar cnt[x] > best_count, ya barabar aur x < best. a par walk: cnt[x] = 0. Har test O(n). Jaal: reset nahi (counts agle test me rees jaate hain) aur har test me saare boxes saaf karna (kai tests ke saath bahut dheema)."
+      }
+    }
+  }
+}

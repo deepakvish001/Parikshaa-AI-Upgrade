@@ -1,0 +1,216 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sort-words-by-length",
+  "version": 1,
+  "title": "Short words first",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["sorting", "strings"], "patterns": ["custom-comparator", "multi-key-sort"], "extra": ["tie-break", "lambda", "then-comparing", "tuple-key"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own spelling-list story, statement, tests, solutions and editorial; sorting by length with a dictionary tie-break is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 102 }],
+  "statement": "Meena ma'am teaches class 3 at a school in Bhopal. Every Friday she makes a spelling list for her class, and she wants the easy words at the top. Her rule is simple: a shorter word is easier, and among words of the same length she follows the dictionary, so that children can find a word quickly. If a word is on her sheet 2 times, it stays 2 times.\n\n**Print the `n` words sorted by length, from the shortest; words of the same length go in dictionary order.**",
+  "input_format": "The first line has one integer `n`, the number of words.\n\nThe second line has `n` words `w_1, w_2, …, w_n`, separated by single spaces.",
+  "output_format": "Print one line with the `n` words in the required order, separated by single spaces.",
+  "constraints": "- `1 ≤ n ≤ 3 · 10^4`\n- every word has 1 to 15 letters, each from `a` to `z`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 30000 },
+    { "name": "|w_i|", "type": "int", "min": 1, "max": 15 }
+  ],
+  "statement_rules": {
+    "multiple_answers": "Exactly one answer: 2 words that tie on both length and dictionary order are the same word.",
+    "output_when_empty": "n is at least 1, so the line always has at least 1 word."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-length-only.cpp" }, "expect": "WA", "why": "The comparator looks only at the length, so std::sort may leave words of equal length in any order; on zoo ant bee cat dog it prints zoo first." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-word-first.java" }, "expect": "WA", "why": "The keys are in the wrong order: compareTo decides first, so this is plain dictionary order and apple comes before b." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\nmango kiwi fig apple pear plum\n", "expected": "fig kiwi pear plum apple mango\n", "explanation": "fig has 3 letters and comes first. kiwi, pear and plum have 4 letters each and go in dictionary order. apple and mango have 5 letters each, and apple comes first although mango was first in the input." },
+        { "input": "5\nzoo ant bee cat dog\n", "expected": "ant bee cat dog zoo\n", "explanation": "Every word has 3 letters, so the length decides nothing and the dictionary order decides everything: zoo moves from first to last." },
+        { "input": "5\nzebra ox apple b ox\n", "expected": "b ox ox apple zebra\n", "explanation": "b has 1 letter, so it comes before apple even though apple is first in the dictionary. ox is on the sheet 2 times and is printed 2 times." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\na\n", "note": "one word of 1 letter" },
+        { "input": "2\nb a\n", "note": "2 words of 1 letter, out of dictionary order" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\nzzzzzzzzzzzzzzz a\n", "note": "the longest word before the shortest" },
+        { "input": "3\nzzzzzzzzzzzzzzz aaaaaaaaaaaaaaa m\n", "note": "2 words of 15 letters and 1 of 1 letter" }
+      ],
+      "gen": "gen",
+      "args": [[101, 30000, "random"], [102, 30000, "long"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\nram ram ram ram\n", "note": "the same word 4 times" },
+        { "input": "4\na bb ccc dddd\n", "note": "already in the right order" },
+        { "input": "4\ndddd ccc bb a\n", "note": "lengths falling: the output is the input reversed" },
+        { "input": "4\ndcba dcab bacd abcd\n", "note": "one length, reverse dictionary order" },
+        { "input": "4\nabc ab abcd a\n", "note": "every word is a prefix of the next longer one" },
+        { "input": "5\nb a d c e\n", "note": "only single letters" },
+        { "input": "3\nzz a yy\n", "note": "a short word and a tie that the dictionary must break" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "random"], [2, 8, "short"], [3, 10, "samelen"], [4, 7, "reverse"], [5, 12, "dict"], [6, 9, "random"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 30000, "random"], [202, 30000, "short"], [203, 30000, "reverse"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 30000, "samelen"], [302, 30000, "dict"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        { "input": "1\nqwertyuiopasdfg\n", "note": "one word of 15 letters" },
+        { "input": "3\nzzzzzzzzzzzzzzz zzzzzzzzzzzzzzz zzzzzzzzzzzzzzz\n", "note": "the longest word 3 times" }
+      ],
+      "gen": "gen",
+      "args": [[401, 30000, "long"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "There are 2 keys. The length is the main one; the word itself is only used when 2 lengths are equal.",
+    "Write a comparator in 2 stages: if the lengths differ, the shorter word comes first; otherwise compare the words. In Python the key (len(s), s) does the same.",
+    "Comparing only the lengths leaves ties in any order, and comparing the words first never looks at the lengths. Both give a wrong answer."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n²)", "space": "O(n)", "summary": "Insertion sort with a test before(x, y): x is shorter, or the lengths are equal and x comes first in the dictionary." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "One library sort with a 2-stage comparator: C++ compares x.size() and y.size(), then x < y on a tie; Java Integer.compare on the lengths, then compareTo; Python the key (len(s), s)." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "sort-words-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, mango kiwi fig apple pear plum: the sort gives fig, then kiwi pear plum, then apple mango, and the loop prints them in that order.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["w", "x", "out"],
+        "steps": {
+          "sorted": { "caption": "After the sort by length, then by word: {join(w)}.", "focus": { "layer": "w", "at": "0" } },
+          "put": { "caption": "{x} has {len(x)} letters and is next, so it goes to the end of out. out has {len(out)} words.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "w", "layer": "array", "label": "w after the sort", "value": "w" },
+          { "id": "out", "layer": "array", "label": "printed so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sort words by length, ties in dictionary order. Write the comparator in C++ and Java, and name the 2 ways to get it wrong.",
+    "back": "C++ [](const string& x, const string& y) { if (x.size() != y.size()) return x.size() < y.size(); return x < y; }; Java (x, y) -> x.length() != y.length() ? Integer.compare(x.length(), y.length()) : x.compareTo(y); Python key (len(s), s). Length only leaves ties unordered (WA); word first is plain dictionary order (WA)."
+  },
+  "related": ["stable-roll-call", "custom-alphabet-order"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhote words pehle",
+      "statement": "Meena ma'am Bhopal ke ek school me class 3 ko padhati hain. Har Friday wo apni class ke liye ek spelling list banati hain, aur unhe aasaan words upar chahiye. Unka rule seedha hai: chhota word aasaan hai, aur ek hi length ke words me wo dictionary follow karti hain, taaki bachche word jaldi dhoondh sakein. Agar koi word unki sheet par 2 baar hai, to wo 2 baar hi rehta hai.\n\n**`n` words ko length se sort karke print karo, sabse chhote se; ek hi length ke words dictionary order me jaate hain.**",
+      "input_format": "Pehli line me ek integer `n`, words ki ginti.\n\nDoosri line me `n` words `w_1, w_2, …, w_n`, ek-ek space se alag.",
+      "output_format": "Ek line print karo jisme `n` words maange gaye order me hon, ek-ek space se alag.",
+      "constraints": "- `1 ≤ n ≤ 3 · 10^4`\n- har word me 1 se 15 letters hain, har ek `a` se `z` tak",
+      "statement_rules": {
+        "multiple_answers": "Theek ek jawab: jo 2 words length aur dictionary order dono par barabar hain wo ek hi word hain.",
+        "output_when_empty": "n kam se kam 1 hai, to line me hamesha kam se kam 1 word hota hai."
+      },
+      "hints": [
+        "2 keys hain. Length main key hai; word khud sirf tab use hota hai jab 2 lengths barabar hon.",
+        "Comparator 2 stages me likho: agar lengths alag hain to chhota word pehle; warna words compare karo. Python me key (len(s), s) yahi karti hai.",
+        "Sirf lengths compare karne se ties kisi bhi order me reh jaate hain, aur pehle words compare karne se lengths kabhi dekhi hi nahi jaati. Dono galat jawab dete hain."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Ek test before(x, y) ke saath insertion sort: x chhota hai, ya lengths barabar hain aur dictionary me x pehle aata hai." },
+        { "name": "optimal", "summary": "2-stage comparator ke saath ek library sort: C++ x.size() aur y.size() compare karta hai, tie par x < y; Java lengths par Integer.compare, phir compareTo; Python key (len(s), s)." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "fig me 3 letters hain aur wo pehle aata hai. kiwi, pear aur plum har ek me 4 letters hain aur wo dictionary order me jaate hain. apple aur mango har ek me 5 letters hain, aur apple pehle aata hai jabki input me mango pehle tha." },
+            { "explanation": "Har word me 3 letters hain, to length kuch tay nahi karti aur dictionary order sab tay karta hai: zoo pehle se aakhir me chala jaata hai." },
+            { "explanation": "b me 1 letter hai, to wo apple se pehle aata hai jabki dictionary me apple pehle hai. ox sheet par 2 baar hai aur 2 baar print hota hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "sort-words-dry-run",
+          "alt": "Pehla sample, mango kiwi fig apple pear plum: sort deta hai fig, phir kiwi pear plum, phir apple mango, aur loop unhe usi order me print karta hai.",
+          "data": {
+            "steps": {
+              "sorted": { "caption": "Pehle length, phir word se sort ke baad: {join(w)}." },
+              "put": { "caption": "{x} me {len(x)} letters hain aur wo agla hai, to out ke end me jaata hai. out me {len(out)} words hain." }
+            },
+            "end": { "caption": "Print hua {join($out)}." },
+            "view": [{ "id": "w", "label": "sort ke baad w" }, { "id": "out", "label": "ab tak print hua" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Words ko length se sort karo, ties dictionary order me. C++ aur Java me comparator likho, aur ise galat karne ke 2 tareeke batao.",
+        "back": "C++ [](const string& x, const string& y) { if (x.size() != y.size()) return x.size() < y.size(); return x < y; }; Java (x, y) -> x.length() != y.length() ? Integer.compare(x.length(), y.length()) : x.compareTo(y); Python key (len(s), s). Sirf length ties ko bina order chhodti hai (WA); pehle word seedha dictionary order hai (WA)."
+      }
+    }
+  }
+}

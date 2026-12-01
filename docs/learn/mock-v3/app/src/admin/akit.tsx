@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Lock, MoreHorizontal, Search, ChevronLeft, ChevronRight, ShieldAlert, Filter, X } from "lucide-react";
+import { Lock, MoreHorizontal, Search, ChevronLeft, ChevronRight, ShieldAlert, Filter, X, KeyRound } from "lucide-react";
 import { useT, useToast } from "../lib/core";
+import { useVariant } from "../lib/variant";
 import { useRole, ROLES, MATRIX, type Access } from "../lib/state";
 import { Menu, Modal, Check, Skel } from "../ui/kit";
 import { useTri } from "../ui/shell";
@@ -33,6 +34,7 @@ export function Gate({
   className = "btn",
   onClick,
   label,
+  twoStep,
 }: {
   mod: string;
   need?: "view" | "edit" | "full";
@@ -41,10 +43,23 @@ export function Gate({
   onClick?: () => void;
   /** Accessible name; required when the button shows only an icon. */
   label?: string;
+  /** Publish, review, delete and export also need two-step sign-in (F4-A2): without it the button names that. */
+  twoStep?: boolean;
 }) {
   const { can } = useRole();
   const tri = useTri();
   const t = useT();
+  const totp = useTotp();
+  if (can(mod, need) && twoStep && !totp) {
+    const why = t("Needs two-step sign-in", "Two-step sign-in chahiye", "दो-चरण साइन-इन चाहिए");
+    return (
+      <button className={`${className} gated two-step`} disabled aria-label={label ? `${label}. ${why}` : undefined} data-tip={`${why}: ${t("turn it on in Account settings", "Account settings me chalu karo", "खाता सेटिंग में चालू करें")}`}>
+        <KeyRound />
+        {children}
+        {!label && <span className="sr-only">. {why}</span>}
+      </button>
+    );
+  }
   if (can(mod, need)) {
     return (
       <button className={className} onClick={onClick} aria-label={label} data-tip={label}>
@@ -57,9 +72,14 @@ export function Gate({
     .map((r) => tri(r.name))
     .join(" / ");
   return (
-    <button className={`${className} gated`} disabled aria-label={`${label ? `${label}. ` : ""}${t("Needs", "Chahiye", "चाहिए")}: ${who}`} data-tip={`${t("Needs", "Chahiye", "चाहिए")}: ${who}`}>
+    <button className={`${className} gated`} disabled aria-label={label ? `${label}. ${t("Needs", "Chahiye", "चाहिए")}: ${who}` : undefined} data-tip={`${t("Needs", "Chahiye", "चाहिए")}: ${who}`}>
       <Lock />
       {children}
+      {!label && (
+        <span className="sr-only">
+          . {t("Needs", "Chahiye", "चाहिए")}: {who}
+        </span>
+      )}
     </button>
   );
 }
@@ -187,8 +207,8 @@ export function Pager({ total, shown }: { total: string; shown: string }) {
 }
 
 /** Selectable table rows with a bulk action bar. */
-export function useSelection(ids: string[]) {
-  const [sel, setSel] = useState<Record<string, boolean>>({});
+export function useSelection(ids: string[], initial: string[] = []) {
+  const [sel, setSel] = useState<Record<string, boolean>>(() => Object.fromEntries(initial.map((i) => [i, true])));
   const count = ids.filter((i) => sel[i]).length;
   const all = count === ids.length && ids.length > 0;
   return {
@@ -250,5 +270,109 @@ export function SkelRows({ rows = 6, cols }: { rows?: number; cols: number }) {
         </tr>
       ))}
     </>
+  );
+}
+
+/* ---------------- Learn launch (F4 §3.11, P01): two-step sign-in, reasons, bulk bar ---------------- */
+
+/** Mock switch pk43-v-totp: "off" shows the panel of a staff member who has not turned on two-step sign-in. */
+export function useTotp() {
+  const [v] = useVariant("totp", "on");
+  return v !== "off";
+}
+
+/** Asks for a reason before an action that changes what learners see (retire, unpublish, hide, request removal). */
+export function ReasonDialog({
+  open,
+  onClose,
+  title,
+  what,
+  who,
+  confirm,
+  danger,
+  min = 10,
+  done,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  /** What will happen, in one or two sentences. */
+  what: ReactNode;
+  /** Who it affects (learners, tracks, other staff). */
+  who: ReactNode;
+  confirm: string;
+  danger?: boolean;
+  /** Shortest reason accepted, in characters. */
+  min?: number;
+  /** Toast after confirming. */
+  done: string;
+}) {
+  const t = useT();
+  const toast = useToast();
+  const [why, setWhy] = useState("");
+  const short = why.trim().length < min;
+  const label = t("Reason (required, goes in the audit log)", "Wajah (zaroori, audit log me jaati)", "कारण (ज़रूरी, ऑडिट लॉग में)");
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={title}
+      footer={
+        <>
+          <button className="btn ghost" onClick={onClose}>
+            {t("Cancel", "Raho", "रद्द")}
+          </button>
+          <button
+            className={`btn ${danger ? "dang" : "pri"}`}
+            disabled={short}
+            aria-disabled={short}
+            onClick={() => {
+              onClose();
+              setWhy("");
+              toast(done);
+            }}
+          >
+            {confirm}
+          </button>
+        </>
+      }
+    >
+      <div className="col g12">
+        <div className="rd-grid">
+          <span className="eyebrow">{t("What happens", "Kya hoga", "क्या होगा")}</span>
+          <p className="small">{what}</p>
+          <span className="eyebrow">{t("Who it affects", "Kis par asar", "किस पर असर")}</span>
+          <p className="small">{who}</p>
+        </div>
+        <div className="field">
+          <label htmlFor="rd-why">{label}</label>
+          <textarea id="rd-why" className="textarea" value={why} onChange={(e) => setWhy(e.target.value)} placeholder={t("For example: the statement had a wrong constraint", "Jaise: statement me constraint galat tha", "जैसे: शर्त गलत थी")} />
+          <span className={`help ${short ? "" : "ok"}`}>{short ? t(`At least ${min} characters`, `Kam se kam ${min} akshar`, `कम से कम ${min} अक्षर`) : t("Thanks: this is saved with your name", "Theek: ye aapke naam ke saath save hoga", "ठीक: आपके नाम से सहेजा जाएगा")}</span>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+/** The bar over a list while rows are selected: how many, "select all that match", the actions, Clear. */
+export function BulkBar({ count, total, cap = 600, onAll, onClear, children }: { count: number; total: number; cap?: number; onAll?: () => void; onClear: () => void; children: ReactNode }) {
+  const t = useT();
+  if (!count) return null;
+  return (
+    <div className="bulkbar" role="region" aria-label={t("Bulk actions", "Ek saath kaam", "एक साथ कार्य")}>
+      <b>
+        {count} {t("selected", "chune", "चयनित")}
+      </b>
+      {onAll && count < total && (
+        <button className="bb-all" onClick={onAll}>
+          {t(`Select all ${total.toLocaleString("en-IN")} that match (up to ${cap})`, `Saare ${total.toLocaleString("en-IN")} chuno (${cap} tak)`, `सभी ${total} चुनें`)}
+        </button>
+      )}
+      <span className="grow" />
+      {children}
+      <button className="icon-btn sm" style={{ color: "inherit" }} onClick={onClear} aria-label={t("Clear selection", "Chunav hatao", "चयन हटाएँ")}>
+        <X />
+      </button>
+    </div>
   );
 }

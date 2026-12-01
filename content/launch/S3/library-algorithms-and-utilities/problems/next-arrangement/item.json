@@ -1,0 +1,224 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "next-arrangement",
+  "version": 1,
+  "title": "Tomorrow's puppet row",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["permutations", "arrays"],
+    "patterns": ["next-lexicographic-order"],
+    "extra": ["std-next-permutation", "pivot-and-suffix", "reverse-suffix", "duplicates", "wrap-around"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Jaipur puppet troupe story, statement, tests, solutions and editorial; the next arrangement in dictionary order is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 505 }],
+  "statement": "Ravi's family runs a puppet show in Jaipur. Before each show, `n` puppets stand in a row on a shelf, and each puppet carries a colour code, a number. Several puppets can share a code, and puppets with the same code look exactly alike, so 2 rows that read the same codes are the same arrangement. Every evening the row must be the next arrangement after the previous evening's, in dictionary order: compare 2 rows from the left, and the 1st place where they differ decides which comes first. After the very last arrangement, the family starts again from the smallest one.\n\n**Given tonight's row, print tomorrow's row; if tonight's row is the last arrangement, print the smallest arrangement and then the word `WRAPPED`.**",
+  "input_format": "The first line has 1 integer `n`: the number of puppets.\n\nThe second line has `n` integers: the colour codes of tonight's row, from left to right.",
+  "output_format": "Print the `n` codes of tomorrow's row on 1 line, separated by spaces. If tonight's row was the last arrangement, print the word `WRAPPED` on a 2nd line.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤` colour code `≤ 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "code", "type": "int", "min": 1, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "There is always a next row: after the last arrangement comes the smallest one, marked with WRAPPED.",
+    "multiple_answers": "Exactly 1 row is correct, because rows that read the same codes count as 1 arrangement.",
+    "output_when_empty": "There is always at least 1 puppet, so the 1st line always has at least 1 code."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-strict-pivot.java" }, "expect": "WA", "why": "Searches the pivot with a[i] > a[i + 1] instead of >=, so 2 equal codes at the end stop it: in sample 1 it picks the 2nd last code as the pivot, finds nothing bigger to swap, and prints tonight's row unchanged." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-walk-all.cpp" }, "expect": "TLE", "why": "Starts from the sorted row and calls next_permutation until it meets tonight's row: there can be n! arrangements before it, so even a row of 20 different codes never finishes." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-reverse-all.cpp" }, "expect": "WA", "why": "Swaps the right pair but then reverses the whole row instead of the suffix after the pivot: in sample 1 it prints 2 2 3 5 4 1 instead of 1 4 2 2 3 5." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n1 3 5 4 2 2\n", "expected": "1 4 2 2 3 5\n", "explanation": "From the right, 2, 2, 4, 5 never rise, so that part is already as large as it can be. The 3 before it must grow: the smallest code bigger than 3 on its right is 4. Swap them to get 1 4 5 3 2 2, then put the part after the 4 in rising order: 1 4 2 2 3 5." },
+        { "input": "4\n7 7 3 3\n", "expected": "3 3 7 7\nWRAPPED\n", "explanation": "The codes never rise from left to right, so 7 7 3 3 is the last arrangement of these 4 codes. Tomorrow starts again from the smallest one, 3 3 7 7, and the 2nd line says WRAPPED." },
+        { "input": "5\n2 1 3 3 1\n", "expected": "2 3 1 1 3\n", "explanation": "The part 3, 3, 1 at the end never rises, so the pivot is the 1 in place 2. The rightmost code bigger than 1 is the 2nd 3. After the swap the row is 2 3 3 1 1, and the part after place 2 becomes 1 1 3." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5\n", "note": "1 puppet: its only row is also the last" },
+        { "input": "2\n1 2\n", "note": "2 puppets in rising order" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1000000\n", "note": "the largest code, n = 1" },
+        { "input": "2\n1000000 1\n", "note": "the largest and the smallest code, the last arrangement" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, "random"], [102, 100000, "last"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n4 4\n", "note": "all codes equal: the only arrangement wraps to itself" },
+        { "input": "3\n1 2 3\n", "note": "the smallest arrangement" },
+        { "input": "3\n3 2 1\n", "note": "the last arrangement of 3 different codes" },
+        { "input": "4\n1 2 2 1\n", "note": "equal codes inside the falling suffix" },
+        { "input": "5\n1 5 4 3 2\n", "note": "the pivot is the 1st code" },
+        { "input": "6\n2 2 2 1 1 1\n", "note": "the last arrangement with many copies" },
+        { "input": "4\n5 1 1 1\n", "note": "a large code in front of copies: still the last" },
+        { "input": "5\n3 1 2 2 2\n", "note": "a long run of copies after the pivot" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, "small"], [2, 4, "small"], [3, 5, "dup"], [4, 5, "small"], [5, 6, "last"], [6, 6, "dup"], [7, 7, "small"], [8, 7, "nearlast"], [9, 8, "small"], [10, 8, "dup"], [11, 8, "tail"], [12, 8, "random"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, "random"], [202, 100000, "dup"], [203, 100000, "nearlast"], [204, 100000, "tail"], [205, 100000, "sorted"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, "anti"], [302, 60000, "nearlast"], [303, 20, "random"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n7\n", "note": "1 code, then WRAPPED" },
+        { "input": "3\n9 9 9\n", "note": "the same row again, then WRAPPED" },
+        { "input": "2\n1 1000000\n", "note": "2 codes swap places, no WRAPPED" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Read the row from the right. Is there a part at the end that is already the largest it can be on its own? What does it look like?",
+    "That part is the longest suffix that never rises. The code just before it, the pivot, must grow by the smallest possible step: swap it with the rightmost code bigger than it, then make the suffix as small as possible. If there is no pivot, the row was the last one.",
+    "C++: if next_permutation(a.begin(), a.end()) returns false, the row is now sorted, so print it and WRAPPED. Java has no such call: move i left from n - 2 while a[i] >= a[i + 1]; if i < 0 reverse the whole row; else swap a[i] with the rightmost a[j] > a[i] and reverse only a[i + 1..n - 1]."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n! · n log(n!))", "space": "O(n! · n)", "summary": "List every different arrangement, sort them in dictionary order, and take the one after tonight's row, or the 1st with WRAPPED. Correct, but hopeless beyond about 10 puppets." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1) extra", "summary": "Find the pivot just before the longest suffix that never rises, swap it with the rightmost bigger code, reverse the suffix. C++ next_permutation does exactly this and returns false on the last row; Java, Python, C and JavaScript write it by hand." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "puppet-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1. The row 1 3 5 4 2 2 is changed in place into 1 4 2 2 3 5, and then the 6 codes of the new row are written out from left to right.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["k", "a", "out"],
+        "steps": {
+          "turn": { "caption": "1 call turns the row of {len(a)} codes into the next arrangement, in place.", "focus": { "layer": "a", "at": "0" } },
+          "put": { "caption": "Place {k + 1} of tomorrow's row holds {a[k]}.", "focus": { "layer": "a", "at": "k" } }
+        },
+        "end": { "caption": "Printed tomorrow's row of {len(out)} codes." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["k"] },
+          { "id": "a", "layer": "array", "label": "the row after the call", "value": "a" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Next arrangement in dictionary order of a row with copies, or wrap to the smallest. The 3 steps, the C++ call, and the 2 classic slips?",
+    "back": "From the right, skip the suffix with a[i] >= a[i + 1] (>=, so copies are skipped too); no pivot → reverse all and wrap. Else swap a[i] with the rightmost a[j] > a[i], then reverse only the suffix. O(n). C++: next_permutation returns false and leaves the row sorted. Slips: > instead of >= with copies, and reversing the whole row."
+  },
+  "related": ["all-seating-orders", "permutation-filter-count"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kal ki kathputli row",
+      "statement": "Ravi ka parivaar Jaipur me kathputli show chalata hai. Har show se pehle `n` kathputliyan ek shelf par row me khadi hoti hain, aur har kathputli ek colour code rakhti hai, ek number. Kai kathputliyon ka code same ho sakta hai, aur same code wali kathputliyan bilkul ek jaisi dikhti hain, isliye jo 2 rows same codes padhti hain wo ek hi arrangement hain. Har shaam row pichhli shaam ke baad wala agla arrangement honi chahiye, dictionary order me: 2 rows ko baayen se compare karo, aur jis 1st jagah wo alag hoti hain wahi tay karti hai ki kaun pehle aata hai. Bilkul aakhri arrangement ke baad parivaar sabse chhote se phir shuru karta hai.\n\n**Aaj raat ki row di hai, kal ki row print karo; agar aaj ki row aakhri arrangement hai, to sabse chhota arrangement aur phir shabd `WRAPPED` print karo.**",
+      "input_format": "Pehli line me 1 integer `n`: kathputliyon ki ginti.\n\nDoosri line me `n` integers: aaj raat ki row ke colour codes, baayen se daayen.",
+      "output_format": "Kal ki row ke `n` codes 1 line par, spaces se alag, print karo. Agar aaj ki row aakhri arrangement thi, to 2nd line par shabd `WRAPPED` print karo.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤` colour code `≤ 10^6`",
+      "statement_rules": {
+        "no_answer": "Agli row hamesha hoti hai: aakhri arrangement ke baad sabse chhota aata hai, WRAPPED ke saath.",
+        "multiple_answers": "Theek 1 row sahi hai, kyunki same codes padhne wali rows 1 arrangement ginti hain.",
+        "output_when_empty": "Hamesha kam se kam 1 kathputli hai, isliye 1st line me hamesha kam se kam 1 code hai."
+      },
+      "hints": [
+        "Row ko daayen se padho. Kya end me koi hissa hai jo apne aap me pehle se sabse bada hai? Wo kaisa dikhta hai?",
+        "Wo hissa sabse lamba suffix hai jo kabhi nahi chadhta. Uske theek pehle ka code, pivot, sabse chhote mumkin step se badhna chahiye: use apne se bade sabse daayen wale code se swap karo, phir suffix ko jitna ho sake chhota banao. Agar pivot nahi hai, to row aakhri thi.",
+        "C++: agar next_permutation(a.begin(), a.end()) false lautata hai, to row ab sorted hai, to use aur WRAPPED print karo. Java me aisi call nahi hai: i ko n - 2 se baayen le jao jab tak a[i] >= a[i + 1]; agar i < 0 to poori row reverse karo; warna a[i] ko sabse daayen wale a[j] > a[i] se swap karo aur sirf a[i + 1..n - 1] reverse karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har alag arrangement ki list banao, dictionary order me sort karo, aur aaj ki row ke baad wala lo, ya WRAPPED ke saath 1st. Sahi hai, par lagbhag 10 kathputliyon ke baad bekaar." },
+        { "name": "optimal", "summary": "Kabhi na chadhne wale sabse lambe suffix ke theek pehle pivot dhoondho, use sabse daayen wale bade code se swap karo, suffix reverse karo. C++ next_permutation theek yahi karta hai aur aakhri row par false lautata hai; Java, Python, C aur JavaScript ise haath se likhte hain." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Daayen se 2, 2, 4, 5 kabhi nahi chadhte, to wo hissa pehle se jitna bada ho sakta hai utna hai. Usse pehle wala 3 badhna chahiye: uske daayen 3 se bada sabse chhota code 4 hai. Dono swap karke 1 4 5 3 2 2 milta hai, phir 4 ke baad wale hisse ko chadhte order me rakho: 1 4 2 2 3 5." },
+            { "explanation": "Codes baayen se daayen kabhi nahi chadhte, to 7 7 3 3 in 4 codes ka aakhri arrangement hai. Kal sabse chhote, 3 3 7 7, se phir shuru hota hai, aur 2nd line WRAPPED kehti hai." },
+            { "explanation": "End ka hissa 3, 3, 1 kabhi nahi chadhta, to pivot jagah 2 wala 1 hai. 1 se bada sabse daayen wala code 2nd 3 hai. Swap ke baad row 2 3 3 1 1 hai, aur jagah 2 ke baad ka hissa 1 1 3 ban jaata hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "puppet-dry-run",
+          "alt": "Sample 1. Row 1 3 5 4 2 2 apni jagah par 1 4 2 2 3 5 me badalti hai, aur phir nayi row ke 6 codes baayen se daayen likhe jaate hain.",
+          "data": {
+            "steps": {
+              "turn": { "caption": "1 call {len(a)} codes ki row ko apni jagah par agle arrangement me badal deti hai." },
+              "put": { "caption": "Kal ki row ki jagah {k + 1} par {a[k]} hai." }
+            },
+            "end": { "caption": "Kal ki {len(out)} codes wali row print hui." },
+            "view": [
+              { "id": "a", "label": "call ke baad ki row" }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Copies wali row ka dictionary order me agla arrangement, ya sabse chhote par wrap. 3 steps, C++ call, aur 2 mashhoor galtiyan?",
+        "back": "Daayen se a[i] >= a[i + 1] wala suffix chhodo (>=, taaki copies bhi chhooti); pivot nahi → sab reverse karo aur wrap. Warna a[i] ko sabse daayen wale a[j] > a[i] se swap karo, phir sirf suffix reverse karo. O(n). C++: next_permutation false lautata hai aur row sorted chhodta hai. Galtiyan: copies ke saath >= ki jagah >, aur poori row reverse karna."
+      }
+    }
+  }
+}

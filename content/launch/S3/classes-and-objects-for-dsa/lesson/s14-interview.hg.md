@@ -1,0 +1,1 @@
+Interviews me classes bade jawab ke andar auzaar ki tarah aati hain (`Node`, `Edge`, comparator, jahan barabari par nazar rehti hai) aur jhatpat jaanch ki tarah: struct ya class, copy ya reference, `equals` ya `==`. Chhote udaharan ke saath 1 line ka jawab lambi definition se behtar hai. Contests me koi nahi poochhta; barabari ka niyam gayab ho to bas Wrong Answer milta hai.

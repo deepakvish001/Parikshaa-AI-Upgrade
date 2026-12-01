@@ -1,0 +1,8 @@
+- **Problem:** many range sums on an array that does not change. A loop per query is O(n·q): too slow at 10^5 · 10^5.
+- **Build:** `pre[0] = 0` and `pre[i] = pre[i-1] + a[i]`. Size `n + 1`. O(n), once.
+- **Query:** `pre[r] - pre[l-1]` (1-based), or `pre[R+1] - pre[L]` (0-based). O(1) each, O(n + q) in total.
+- **Off-by-one test:** a range of length 1 must give `a[l]`; the whole array must give `pre[n]`.
+- **Overflow:** keep the prefix and the answer in `long long` / `long`. 3 values of 10^9 already pass an `int`.
+- **Family:** count (add 1 or 0), average (divide by `r - l + 1`), XOR (`px[r] ^ px[l-1]`). A prefix max works only for ranges that start at 1.
+- **Balance and equilibrium:** the running total is a prefix sum; `right = total - left - a[i]`.
+- **Limits:** no updates (use a Fenwick tree later), no range max (use a sparse table later).

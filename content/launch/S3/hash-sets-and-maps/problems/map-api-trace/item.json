@@ -1,0 +1,224 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "map-api-trace",
+  "version": 1,
+  "title": "Canteen stock register",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["hashing", "simulation", "implementation"], "patterns": ["map-operations", "lookup-without-insert"], "extra": ["unordered-map", "hashmap", "find", "getordefault", "merge", "null"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school canteen story, statement, tests, solutions and editorial; the 5 map operations are standard library knowledge, the commands and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 207 }],
+  "statement": "The canteen of a school in Nagpur keeps its stock on a tablet: each item name is linked to the number of packets in the store room. The staff type short commands into it during the day, and the tablet answers some of them.\n\nThere are 5 commands. `set k v` writes that item `k` now has `v` packets, and prints nothing. `get k` prints the packets of `k`, or `MISSING` if `k` is not on the register. `del k` removes `k` and prints `OK`, or prints `MISSING` if `k` is not there. `inc k` adds 1 packet to `k`, first putting `k` on the register with 0 packets if it is not there, and prints the new number. `size` prints how many items are on the register. **The register starts empty: print the tablet's answers to the `q` commands, in order.**",
+  "input_format": "The first line has one integer `q`, the number of commands.\n\nEach of the next `q` lines has 1 command: `set k v`, `get k`, `del k`, `inc k` or `size`.",
+  "output_format": "Print 1 line for every `get`, `del`, `inc` and `size` command, in the order of the commands. `set` prints nothing.",
+  "constraints": "- `1 ≤ q ≤ 4 · 10^4`\n- every item name `k` has 1 to 8 lowercase English letters\n- `1 ≤ v ≤ 10^9` in every `set`\n- at least 1 command is not `set`",
+  "constraints_structured": [
+    { "name": "q", "type": "int", "min": 1, "max": 40000 },
+    { "name": "key_length", "type": "int", "min": 1, "max": 8 },
+    { "name": "v", "type": "int", "min": 1, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every command has a defined answer, so there is always an output.",
+    "multiple_answers": "Each answer depends only on the commands before it, so the output is unique.",
+    "output_when_empty": "At least 1 command is not set, so the output has at least 1 line."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-get-inserts.cpp" }, "expect": "WA", "why": "get reads with store[k], which inserts a missing key with the value 0: the printed MISSING is right, but a later size counts that key and a later del prints OK." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-del-always-ok.py" }, "expect": "WA", "why": "del prints OK even when the key is not on the register." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-inc-null.java" }, "expect": "RE", "why": "inc computes store.get(k) + 1; for a missing key get returns null, and unboxing null throws a NullPointerException." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "q", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8\nset chai 12\nget chai\nget samosa\ninc samosa\ninc chai\nsize\ndel vada\nget samosa\n", "expected": "12\nMISSING\n1\n13\n2\nMISSING\n1\n", "explanation": "chai gets 12 packets. samosa is missing, so get prints MISSING, and inc puts it on with 0 and adds 1. inc chai gives 13. 2 items are on the register. vada was never there, so del prints MISSING. samosa now has 1 packet." },
+        { "input": "6\nget poha\nsize\ndel poha\nset poha 5\ndel poha\nsize\n", "expected": "MISSING\n0\nMISSING\nOK\n0\n", "explanation": "Asking for poha must not put it on the register: size is still 0 and del still prints MISSING. After set, del removes it and prints OK, and the register is empty again." },
+        { "input": "5\nset idli 3\nset idli 9\nget idli\ninc idli\nsize\n", "expected": "9\n10\n1\n", "explanation": "The second set replaces 3 with 9; it does not add a second idli. inc makes it 10, and there is 1 item." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nsize\n", "note": "1 command on an empty register" },
+        { "input": "2\nset a 1\nget a\n", "note": "the smallest key and value" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\nset abcdefgh 1000000000\ninc abcdefgh\nget abcdefgh\n", "note": "the longest key, the largest value plus 1" }
+      ],
+      "gen": "gen",
+      "args": [[101, 40000, "distinct"], [102, 40000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nget a\n", "note": "get on an empty register" },
+        { "input": "1\ninc a\n", "note": "inc on an empty register" },
+        { "input": "1\ndel a\n", "note": "del on an empty register" },
+        { "input": "4\nset a 7\ndel a\ninc a\nget a\n", "note": "inc after del starts again from 0" },
+        { "input": "4\nset b 2\ndel b\ndel b\nsize\n", "note": "del 2 times" },
+        { "input": "5\nset ab 1\nset abc 2\nget a\nget abc\nsize\n", "note": "keys that are prefixes of each other" },
+        { "input": "6\nget x\nget y\nget z\nsize\ndel x\nsize\n", "note": "3 lookups of missing keys, then size and del" },
+        { "input": "5\ninc k\ninc k\ninc k\nget k\nsize\n", "note": "inc creates the key once, then adds" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 12, "small"], [3, 20, "missing"], [4, 30, "incnew"], [5, 40, "churn"], [6, 60, "small"], [7, 80, "random"], [8, 100, "missing"], [9, 150, "bigval"], [10, 200, "random"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 40000, "random"], [202, 40000, "churn"], [203, 40000, "bigval"], [204, 40000, "incnew"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 40000, "missing"], [302, 39999, "incnew"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\nset a 5\nsize\n", "note": "only 1 output line" },
+        { "input": "4\ninc a\ninc b\ninc c\nsize\n", "note": "every command prints" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Each command is 1 map operation: set is put, get is a lookup, del is erase, inc is add 1, size is the number of keys. Which of them may add a key, and which must never add one?",
+    "get and del must only look. In C++ use find or count, and the return value of erase; in Java get and remove return null for a missing key.",
+    "Besides set, only inc may add a key. In C++ ++m[k] does exactly that; in Java use merge(k, 1, Integer::sum) or getOrDefault(k, 0) + 1, never get(k) + 1."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(q · d)", "space": "O(d)", "summary": "Keep the register as a list of (name, packets) pairs and search it from the start for every command. Correct, but up to about 8 · 10^8 steps when 4 · 10^4 commands touch different names." },
+    { "name": "optimal", "time": "O(q) on average", "space": "O(d)", "summary": "Keep the register in a hash map. Read with find or get so a lookup never adds a key, and let only set and inc add keys." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "register-dry-run",
+      "kind": "dry-run",
+      "alt": "7 commands on an empty register: set roti 4, get dal prints MISSING, inc dal prints 1, inc roti prints 5, del sabzi prints MISSING, del dal prints OK, and size prints 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "7\nset roti 4\nget dal\ninc dal\ninc roti\ndel sabzi\ndel dal\nsize\n" },
+        "watch": ["op", "k", "store", "out"],
+        "steps": {
+          "set": { "caption": "set: {k} now holds {store[k]} packets.", "focus": { "layer": "store", "at": "k" } },
+          "get": { "caption": "get {k}: printed {out[-1]}; the register still has {len(store)} items.", "focus": { "layer": "out", "at": "len(out) - 1" } },
+          "inc": { "caption": "inc {k}: now {store[k]} packets.", "focus": { "layer": "store", "at": "k" } },
+          "del": { "caption": "del {k}: printed {out[-1]}; {len(store)} items left.", "focus": { "layer": "out", "at": "len(out) - 1" } },
+          "size": { "caption": "size: {len(store)} items on the register.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {len(out)} lines; set printed nothing." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["op", "k"] },
+          { "id": "store", "layer": "array", "label": "register: name to packets", "value": "store" },
+          { "id": "out", "layer": "array", "label": "lines so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "5 map commands set, get, del, inc, size: which may add a key, and how do you look without adding in C++ and Java?",
+    "back": "Only set and inc add keys. C++: find / count to read, erase(k) returns 1 or 0, ++m[k] for inc. Java: get and remove return null when missing, merge(k, 1, Integer::sum) for inc. O(1) per command on average. Traps: m[k] in a lookup, OK for a missing del, get(k) + 1 on null."
+  },
+  "related": ["phonebook-lookup", "vote-tally-winner"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen ka stock register",
+      "statement": "Nagpur ke ek school ki canteen apna stock ek tablet par rakhti hai: har item ka naam store room me rakhe packets ki ginti se juda hai. Staff din bhar usme chhote commands type karta hai, aur tablet unme se kuch ka jawab deta hai.\n\n5 commands hain. `set k v` likhta hai ki item `k` ke paas ab `v` packets hain, aur kuch print nahi karta. `get k` `k` ke packets print karta hai, ya `MISSING` agar `k` register par nahi hai. `del k` `k` ko hata kar `OK` print karta hai, ya `MISSING` agar `k` wahan nahi hai. `inc k` `k` me 1 packet jodta hai, aur agar `k` nahi hai to pehle use 0 packets ke saath register par rakhta hai, phir nayi ginti print karta hai. `size` print karta hai ki register par kitne items hain. **Register khaali shuru hota hai: `q` commands ke tablet ke jawab order me print karo.**",
+      "input_format": "Pehli line me ek integer `q`, commands ki ginti.\n\nAgli `q` lines me har ek me 1 command hai: `set k v`, `get k`, `del k`, `inc k` ya `size`.",
+      "output_format": "Har `get`, `del`, `inc` aur `size` command ke liye 1 line print karo, commands ke order me. `set` kuch print nahi karta.",
+      "constraints": "- `1 ≤ q ≤ 4 · 10^4`\n- har item naam `k` me 1 se 8 lowercase English letters hain\n- har `set` me `1 ≤ v ≤ 10^9`\n- kam se kam 1 command `set` nahi hai",
+      "statement_rules": {
+        "no_answer": "Har command ka jawab tay hai, isliye output hamesha hai.",
+        "multiple_answers": "Har jawab sirf apne se pehle ke commands par depend karta hai, isliye output unique hai.",
+        "output_when_empty": "Kam se kam 1 command set nahi hai, isliye output me kam se kam 1 line hai."
+      },
+      "hints": [
+        "Har command 1 map operation hai: set put hai, get lookup hai, del erase hai, inc 1 jodna hai, size keys ki ginti hai. Inme se kaun key jod sakta hai, aur kaun kabhi nahi jodna chahiye?",
+        "get aur del ko sirf dekhna hai. C++ me find ya count, aur erase ki return value use karo; Java me get aur remove missing key ke liye null dete hain.",
+        "set ke alawa sirf inc key jod sakta hai. C++ me ++m[k] theek yahi karta hai; Java me merge(k, 1, Integer::sum) ya getOrDefault(k, 0) + 1 use karo, kabhi get(k) + 1 nahi."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Register ko (naam, packets) jodiyon ki list rakho aur har command par shuru se dhoondho. Sahi hai, par jab 4 · 10^4 commands alag naam chhuen to lagbhag 8 · 10^8 steps tak." },
+        { "name": "optimal", "summary": "Register hash map me rakho. find ya get se padho taaki lookup kabhi key na jode, aur sirf set aur inc ko keys jodne do." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "chai ko 12 packets milte hain. samosa missing hai, to get MISSING print karta hai, aur inc use 0 ke saath rakh kar 1 jodta hai. inc chai 13 deta hai. Register par 2 items hain. vada kabhi tha hi nahi, to del MISSING print karta hai. samosa ke paas ab 1 packet hai." },
+            { "explanation": "poha ke baare me poochna use register par nahi rakhna chahiye: size ab bhi 0 hai aur del ab bhi MISSING print karta hai. set ke baad del use hata kar OK print karta hai, aur register phir khaali hai." },
+            { "explanation": "Doosra set 3 ko 9 se badal deta hai; ye doosri idli nahi jodta. inc use 10 banata hai, aur 1 item hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "register-dry-run",
+          "alt": "Khaali register par 7 commands: set roti 4, get dal MISSING print karta hai, inc dal 1 print karta hai, inc roti 5 print karta hai, del sabzi MISSING print karta hai, del dal OK print karta hai, aur size 1 print karta hai.",
+          "data": {
+            "steps": {
+              "set": { "caption": "set: {k} ke paas ab {store[k]} packets." },
+              "get": { "caption": "get {k}: {out[-1]} print hua; register par ab bhi {len(store)} items." },
+              "inc": { "caption": "inc {k}: ab {store[k]} packets." },
+              "del": { "caption": "del {k}: {out[-1]} print hua; {len(store)} items bache." },
+              "size": { "caption": "size: register par {len(store)} items." }
+            },
+            "end": { "caption": "{len(out)} lines print hui; set ne kuch print nahi kiya." },
+            "view": [{ "id": "store", "label": "register: naam se packets" }, { "id": "out", "label": "ab tak lines" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "5 map commands set, get, del, inc, size: kaun key jod sakta hai, aur C++ aur Java me bina jode kaise dekhte hain?",
+        "back": "Sirf set aur inc keys jodte hain. C++: padhne ke liye find / count, erase(k) 1 ya 0 deta hai, inc ke liye ++m[k]. Java: missing par get aur remove null dete hain, inc ke liye merge(k, 1, Integer::sum). Average har command O(1). Jaal: lookup me m[k], missing del par OK, null par get(k) + 1."
+      }
+    }
+  }
+}

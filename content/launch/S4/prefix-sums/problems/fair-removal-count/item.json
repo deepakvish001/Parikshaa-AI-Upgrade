@@ -1,0 +1,223 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fair-removal-count",
+  "version": 1,
+  "title": "One box out, 2 fair tempos",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["prefix-sums", "arrays"], "patterns": ["prefix-sum-by-parity", "remove-one-element", "split-left-right"], "extra": ["odd-even-positions", "index-shift", "64-bit", "long-long", "balance"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own mithai-shop delivery story, statement, numbers, tests, solutions and editorial; prefix sums split by odd and even places are common knowledge, the setting and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 14 }],
+  "statement": "Before Diwali, a mithai shop in Indore packs `n` sweet boxes and puts them in a row on the counter, at places 1 to `n`. Box `i` weighs `w[i]` grams.\n\n2 tempos will carry them: tempo A takes the boxes at odd places (1, 3, 5, ...) and tempo B takes the boxes at even places (2, 4, 6, ...).\n\nFirst, the owner takes exactly 1 box out of the row, for the temple. The boxes after it slide 1 place to the left, so the row has places 1 to `n - 1` with no gap. A choice is **fair** if, after this, tempo A and tempo B carry the same total weight. If no box is left, both tempos carry 0, which is fair. **Count how many of the `n` boxes the owner can take out so that the loading is fair.**",
+  "input_format": "The first line has 1 integer `n`, the number of boxes.\n\nThe second line has `n` integers `w[1], w[2], ..., w[n]`, the weights in grams, in the order of the row.",
+  "output_format": "Print 1 integer: the number of places `i` such that taking box `i` out makes the loading fair.",
+  "constraints": "- `1 ≤ n ≤ 8 · 10^4`\n- `1 ≤ w[i] ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 80000 },
+    { "name": "w[i]", "type": "int", "min": 1, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "If no removal is fair, print 0.",
+    "multiple_answers": "Only the count is printed, so the output is unique.",
+    "output_when_empty": "With n = 1, taking the only box out leaves both tempos empty with 0 grams each, which is fair, so the answer is 1."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-no-swap.py" }, "expect": "WA", "why": "Takes box i away from its own side but keeps every later box on its old side, forgetting that the boxes after i move left and swap odd and even." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-swap-start.cpp" }, "expect": "WA", "why": "Starts the swapped part at box i instead of box i + 1 (uses even[n] - even[i - 1] and odd[n] - odd[i - 1]), so the removed box is still counted, on the wrong side." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-sums.java" }, "expect": "WA", "why": "Keeps the sums in int; they pass 2^31 - 1 and wrap, so 2 sides that differ by exactly 2^32 grams become the same int and the removal is counted as fair." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-rebuild.cpp" }, "expect": "TLE", "why": "Really removes each box and adds up the rest again: O(n) per box, about 6.4 · 10^9 steps for 8 · 10^4 boxes." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5\n3 4 6 8 5\n", "expected": "2\n", "explanation": "Taking box 2 out leaves 3 6 8 5: tempo A gets 3 + 8 = 11 and tempo B gets 6 + 5 = 11, fair. Taking box 4 out leaves 3 4 6 5: 3 + 6 = 9 and 4 + 5 = 9, fair. The other 3 choices are not fair, for example taking box 1 out leaves 4 6 8 5 with 12 against 11. So the answer is 2." },
+        { "input": "1\n5\n", "expected": "1\n", "explanation": "There is only 1 box. Taking it out leaves both tempos empty, 0 grams each, which is fair." },
+        { "input": "3\n7 7 7\n", "expected": "3\n", "explanation": "Whichever box is taken out, 2 boxes of 7 grams are left, 1 for each tempo. All 3 choices are fair." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n", "note": "1 box of 1 gram" },
+        { "input": "2\n4 4\n", "note": "2 boxes: 1 box is always left, on tempo A" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1000000000\n", "note": "1 box of the largest weight" }
+      ],
+      "gen": "gen",
+      "args": [[101, 79999, "max"], [102, 80000, "max"], [103, 80000, "plant"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "7\n2 1 5 7 6 7 4\n", "note": "only the first box is fair" },
+        { "input": "7\n9 7 2 5 5 4 7\n", "note": "only the last box is fair" },
+        { "input": "5\n1 2 1 2 1\n", "note": "2 weights taking turns, only the middle box is fair" },
+        { "input": "7\n5 5 5 5 5 5 5\n", "note": "all equal, n odd: every box is fair" },
+        { "input": "6\n9 9 9 9 9 9\n", "note": "all equal, n even: no box is fair" },
+        { "input": "5\n1 4 4 4 1\n", "note": "a run of equal weights: all 3 boxes of the run are fair" },
+        { "input": "7\n6 1 2 3 4 5 9\n", "note": "2 fair boxes far apart" },
+        { "input": "3\n1 1 2\n", "note": "3 boxes, the last is fair" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 6, "small"], [2, 10, "small"], [3, 15, "small"], [4, 8, "plant"], [5, 12, "plant"], [6, 20, "run"], [7, 30, "run"], [8, 25, "random"], [9, 40, "alt"], [10, 50, "plant"], [11, 60, "small"], [12, 13, "wrap32"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 80000, "random"], [202, 80000, "plant"], [203, 80000, "run"], [204, 79999, "alt"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 80000, "wrap32"], [302, 79999, "equal"], [303, 11, "wrap32"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n1 1 1 1\n", "note": "the answer is 0" },
+        { "input": "9\n6 6 6 6 6 6 6 6 6\n", "note": "the answer is n: every box is fair" },
+        { "input": "3\n1000000000 1000000000 1000000000\n", "note": "every box is fair with the largest weights" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Take box i out and look at the row. Which boxes keep their place, and what happens to the place of every box after i?",
+    "Boxes before i keep their places. Every box after i moves 1 place left, so an odd place becomes even and an even place becomes odd. Keep 2 prefix sums: odd[i] for the boxes at odd places among 1..i, and even[i] for the even places.",
+    "After taking box i out, tempo A carries odd[i - 1] + (even[n] - even[i]) and tempo B carries even[i - 1] + (odd[n] - odd[i]). Count the i where they are equal, with 64-bit sums."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "For each box, really remove it, renumber the rest and add up both tempos. Correct, but about 6.4 · 10^9 steps for 8 · 10^4 boxes." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "Build odd[i] and even[i], the prefix sums of the boxes at odd and at even places. Removing box i keeps the prefix 1..i - 1 as it is and swaps odd and even for the suffix i + 1..n, so each check is O(1)." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "fair-removal-dry-run",
+      "kind": "dry-run",
+      "alt": "The weights are 3 4 6 8 5. odd is 0 3 3 9 9 14 and even is 0 0 4 4 12 12. For each box, tempo A gets odd before it plus even after it, and tempo B gets even before it plus odd after it. Box 2 gives 11 and 11, box 4 gives 9 and 9; the other boxes are not fair. The answer is 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["i", "odd", "even", "new_odd", "new_even", "count", "fair"],
+        "steps": {
+          "pre": { "caption": "Box {i} weighs {odd[i] - odd[i - 1] + even[i] - even[i - 1]}: odd[{i}] = {odd[i]}, even[{i}] = {even[i]}.", "focus": { "layer": "odd", "at": "i" } },
+          "check": { "caption": "Take box {i} out: A = {odd[i - 1]} + {even[len(even) - 1] - even[i]} = {new_odd}, B = {even[i - 1]} + {odd[len(odd) - 1] - odd[i]} = {new_even}.", "focus": { "layer": "odd", "at": "i" } },
+          "fair": { "caption": "{new_odd} = {new_even}: taking box {i} out is fair. Count {count}.", "focus": { "layer": "fair", "at": "len(fair) - 1" } }
+        },
+        "end": { "caption": "Fair boxes {join(fair)}; printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "new_odd", "new_even", "count"] },
+          { "id": "odd", "layer": "array", "label": "odd (odd places among 1..i)", "value": "odd" },
+          { "id": "even", "layer": "array", "label": "even (even places among 1..i)", "value": "even" },
+          { "id": "fair", "layer": "array", "label": "fair boxes so far", "value": "fair" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n boxes in a row, take 1 out and the rest slide left: in O(n), for how many boxes are the odd-place and even-place totals equal? What changes for the boxes after the removed one?",
+    "back": "odd[i], even[i] = prefix sums of odd and even places. Removing i: A = odd[i - 1] + (even[n] - even[i]), B = even[i - 1] + (odd[n] - odd[i]), since every later box swaps parity. Count A = B. O(n), 64-bit. Traps: no swap, swap starting at i, int sums (equal mod 2^32), rebuilding the row each time."
+  },
+  "related": ["equal-weight-split-point", "even-readings-in-range", "split-zeros-ones-score"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek box bahar, 2 barabar tempo",
+      "statement": "Diwali se pehle Indore ki ek mithai ki dukaan `n` mithai ke boxes pack karti hai aur unhe counter par ek line me rakhti hai, jagah 1 se `n` tak. Box `i` ka wazan `w[i]` grams hai.\n\n2 tempo unhe le jaayenge: tempo A odd jagahon (1, 3, 5, ...) wale boxes leta hai aur tempo B even jagahon (2, 4, 6, ...) wale boxes.\n\nPehle maalik line se theek 1 box mandir ke liye nikaalta hai. Uske baad wale boxes 1 jagah left khisak jaate hain, to line me bina gap ke jagah 1 se `n - 1` tak hoti hai. Ek chunaav **fair** hai agar iske baad tempo A aur tempo B barabar kul wazan le jaayein. Agar koi box nahi bacha, to dono tempo 0 le jaate hain, jo fair hai. **Gino ki `n` boxes me se kitne aise hain jinhe nikaalne par loading fair hoti hai.**",
+      "input_format": "Pehli line me 1 integer `n`, boxes ki ginti.\n\nDoosri line me `n` integers `w[1], w[2], ..., w[n]`, grams me wazan, line ke order me.",
+      "output_format": "1 integer print karo: aisi jagahon `i` ki ginti jahan box `i` nikaalne par loading fair hoti hai.",
+      "constraints": "- `1 ≤ n ≤ 8 · 10^4`\n- `1 ≤ w[i] ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Agar koi nikaalna fair nahi hai, to 0 print karo.",
+        "multiple_answers": "Sirf ginti print hoti hai, isliye output unique hai.",
+        "output_when_empty": "n = 1 par akela box nikaalne se dono tempo 0 grams ke saath khaali rehte hain, jo fair hai, isliye jawab 1 hai."
+      },
+      "hints": [
+        "Box i nikaalo aur line dekho. Kaunse boxes apni jagah par rehte hain, aur i ke baad har box ki jagah ka kya hota hai?",
+        "i se pehle ke boxes apni jagah rakhte hain. i ke baad har box 1 jagah left jaata hai, to odd jagah even ban jaati hai aur even jagah odd. 2 prefix sums rakho: odd[i] 1..i me odd jagahon ke boxes ke liye, aur even[i] even jagahon ke liye.",
+        "Box i nikaalne ke baad tempo A odd[i - 1] + (even[n] - even[i]) le jaata hai aur tempo B even[i - 1] + (odd[n] - odd[i]). Wo i gino jahan ye barabar hain, 64-bit sums ke saath."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har box ke liye use sach me nikaalo, baaki ko dobara number karo aur dono tempo jodo. Sahi hai, par 8 · 10^4 boxes ke liye lagbhag 6.4 · 10^9 steps." },
+        { "name": "optimal", "summary": "odd[i] aur even[i] banao, odd aur even jagahon ke boxes ke prefix sums. Box i nikaalne se prefix 1..i - 1 waisa hi rehta hai aur suffix i + 1..n ke liye odd aur even swap hote hain, to har check O(1) hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Box 2 nikaalne se 3 6 8 5 bachta hai: tempo A ko 3 + 8 = 11 aur tempo B ko 6 + 5 = 11, fair. Box 4 nikaalne se 3 4 6 5 bachta hai: 3 + 6 = 9 aur 4 + 5 = 9, fair. Baaki 3 chunaav fair nahi, jaise box 1 nikaalne se 4 6 8 5 bachta hai, 12 ke saamne 11. To jawab 2 hai." },
+            { "explanation": "Sirf 1 box hai. Use nikaalne se dono tempo khaali, 0 grams har ek, jo fair hai." },
+            { "explanation": "Koi bhi box nikaalo, 7 grams ke 2 boxes bachte hain, har tempo ke liye 1. Saare 3 chunaav fair hain." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "fair-removal-dry-run",
+          "alt": "Wazan 3 4 6 8 5 hain. odd 0 3 3 9 9 14 hai aur even 0 0 4 4 12 12. Har box ke liye tempo A ko usse pehle ka odd plus uske baad ka even milta hai, aur tempo B ko usse pehle ka even plus uske baad ka odd. Box 2 se 11 aur 11, box 4 se 9 aur 9; baaki boxes fair nahi. Jawab 2 hai.",
+          "data": {
+            "steps": {
+              "pre": { "caption": "Box {i} ka wazan {odd[i] - odd[i - 1] + even[i] - even[i - 1]}: odd[{i}] = {odd[i]}, even[{i}] = {even[i]}." },
+              "check": { "caption": "Box {i} nikaalo: A = {odd[i - 1]} + {even[len(even) - 1] - even[i]} = {new_odd}, B = {even[i - 1]} + {odd[len(odd) - 1] - odd[i]} = {new_even}." },
+              "fair": { "caption": "{new_odd} = {new_even}: box {i} nikaalna fair hai. Ginti {count}." }
+            },
+            "end": { "caption": "Fair boxes {join(fair)}; {join($out)} print hua." },
+            "view": [{ "id": "odd", "label": "odd (1..i me odd jagahein)" }, { "id": "even", "label": "even (1..i me even jagahein)" }, { "id": "fair", "label": "ab tak ke fair boxes" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Line me n boxes, 1 nikaalo aur baaki left khisakte hain: O(n) me kitne boxes ke liye odd jagah aur even jagah ke total barabar hain? Nikaale gaye box ke baad wale boxes ke liye kya badalta hai?",
+        "back": "odd[i], even[i] = odd aur even jagahon ke prefix sums. i nikaalna: A = odd[i - 1] + (even[n] - even[i]), B = even[i - 1] + (odd[n] - odd[i]), kyunki har baad wala box parity badalta hai. A = B gino. O(n), 64-bit. Jaal: swap nahi, swap i se shuru, int sums (mod 2^32 barabar), har baar line dobara banana."
+      }
+    }
+  }
+}

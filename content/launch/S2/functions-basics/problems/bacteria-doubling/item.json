@@ -1,0 +1,209 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "bacteria-doubling",
+  "version": 1,
+  "title": "Bacteria doubling",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["functions", "math"], "patterns": ["helper-function", "power-loop"], "extra": ["long-long", "overflow", "no-floating-point"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own college lab story, statement, tests, solutions and editorial; computing a power with a multiplying loop is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Functions: build your own tools", "position": 10 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of dishes.\n\nEach of the next `t` lines has two integers `s h`: the starting number of cells and the number of hours.",
+  "output_format": "Print `t` lines. Line `k` is the number of cells in dish `k` after `h` hours, that is `s · 2^h`.",
+  "constraints": "- `1 ≤ t ≤ 2·10^4`\n- `1 ≤ s ≤ 10^18`\n- `0 ≤ h ≤ 59`\n- `s · 2^h ≤ 10^18`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 20000 },
+    { "name": "s", "type": "int", "min": 1, "max": 1000000000000000000 },
+    { "name": "h", "type": "int", "min": 0, "max": 59 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one dish. When h = 0 the dish has not changed, so print s itself.",
+    "no_answer": "Every answer exists and is at most 10^18: the input guarantees s · 2^h ≤ 10^18."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-one-short.py" }, "expect": "WA", "why": "Loops with range(1, exp), which runs exp - 1 times, so every dish with h >= 1 shows half the real count." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-one-extra.cpp" }, "expect": "WA", "why": "Loops with i <= exp, which runs exp + 1 times, so every answer is twice the real count, even for h = 0." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-power.cpp" }, "expect": "WA", "why": "power returns a 32-bit int, so 2^31 and above overflow and every dish with h >= 31 prints garbage." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-float-pow.java" }, "expect": "WA", "why": "Uses s * Math.pow(2, h) in a double, which keeps only about 16 digits, so a big s like 999999999999999999 is rounded." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "hmin", "hmax", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n5 3\n7 0\n1 4\n", "expected": "40\n7\n16\n", "explanation": "5 cells double 3 times: 10, 20, 40. After 0 hours 7 stays 7, because power(2, 0) is 1. 1 cell doubles 4 times: 2, 4, 8, 16." },
+        { "input": "5\n1 59\n1000000000000000000 0\n999999999999999999 0\n3814697265625 18\n1 31\n", "expected": "576460752303423488\n1000000000000000000\n999999999999999999\n1000000000000000000\n2147483648\n", "explanation": "2^59 is the biggest power of 2 allowed. With h = 0 the answer is s, even when s has 18 or 19 digits. 3814697265625 · 2^18 is exactly 10^18. 2^31 does not fit in a 32-bit int." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1 0\n", "note": "one dish, one cell, zero hours" },
+        { "input": "1\n1 1\n", "note": "one dish, one doubling" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n1 59\n1000000000000000000 0\n3814697265625 18\n1 30\n", "note": "largest h, largest s, an answer of exactly 10^18, and 2^30" }
+      ],
+      "gen": "gen",
+      "args": [[101, 20000, 0, 59, "max"], [102, 20000, 0, 6, "bigs"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1 31\n1 32\n3 31\n", "note": "the first powers past the 32-bit int" },
+        { "input": "3\n5 0\n123456789 0\n1 0\n", "note": "h = 0: the loop never runs, the answer is s" },
+        { "input": "3\n999999999999999999 0\n499999999999999999 1\n31249999999999999 5\n", "note": "big odd s that a double rounds" },
+        { "input": "2\n2 58\n4 57\n", "note": "different s and h with the same answer 2^59" },
+        { "input": "3\n1 10\n1 20\n1 40\n", "note": "plain powers of 2" },
+        { "input": "2\n7 3\n9 2\n", "note": "small answers (one-off loops give 28/112 and 18/72)" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 0, 10, "small"], [2, 8, 0, 5], [3, 6, 0, 59], [4, 10, 30, 40], [5, 7, 0, 3, "bigs"], [6, 9, 55, 59]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 20000, 0, 59], [202, 20000, 0, 59, "max"], [203, 20000, 25, 45]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 20000, 0, 6, "bigs"], [302, 20000, 31, 59, "max"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1 59\n1000000000000000000 0\n1 0\n", "note": "the biggest power of 2, the biggest answer and the smallest answer" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Doubling h times is the same as multiplying by 2 · 2 · ... · 2 (h copies of the number 2) once. So the answer is s times 2 to the power h.",
+    "In power(base, exp), start result at 1 and multiply it by base inside a loop. How many times must the loop run for power(2, 3) = 8? What should power(2, 0) be?",
+    "Loop from 0 while i < exp, so it runs exactly exp times. Keep result as long long (C, C++) or long (Java), use BigInt in JavaScript, and never use pow or double: the answer can be 10^18."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(t · h)", "space": "O(1) extra", "summary": "Follow each dish hour by hour in main: start with cells = s and double it h times. Correct and fast here, but the multiply-many-times idea is stuck inside this one problem." },
+    { "name": "optimal", "time": "O(t · h)", "space": "O(1) extra", "summary": "power(base, exp) starts result at 1 and multiplies by base exactly exp times with a 64-bit integer; the answer is s * power(2, h). h ≤ 59, so each call is tiny, and no floating point is involved." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "bacteria-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, dish by dish: power(2, 3) multiplies result to 2, 4 and 8 and 40 is printed; power(2, 0) does not loop and 7 is printed; power(2, 4) reaches 16 and 16 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["base", "exp", "result", "s", "h", "cells", "out"],
+        "steps": {
+          "multiply": { "caption": "Inside power({base}, {exp}): one more multiplication, result is now {result}.", "focus": { "layer": "vars", "at": "'result'" } },
+          "print": { "caption": "{s} cells after {h} hours: s * power(2, h) = {cells}, and {cells} is printed.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["base", "exp", "result", "s", "h", "cells"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "s cells doubling for h hours, answer up to 10^18: how do you write power(base, exp), and which three traps?",
+    "back": "power: result = 1; repeat exp times: result *= base; return result. Answer = s * power(2, h). O(h) per dish, h ≤ 59. Traps: loop runs exp - 1 or exp + 1 times, int instead of long long (h ≥ 31 breaks), and pow/double (big s loses digits; in JS use BigInt)."
+  },
+  "related": ["ticket-digit-sum", "square-plot-tiles", "auto-fare-meter"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bacteria ka double hona",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: dishes ki ginti.\n\nAgli `t` lines me har line par do integers `s h`: shuru ke cells ki ginti aur ghanton ki ginti.",
+      "output_format": "`t` lines print karo. Line `k` me dish `k` ke `h` ghante baad ke cells, yaani `s · 2^h`.",
+      "constraints": "- `1 ≤ t ≤ 2·10^4`\n- `1 ≤ s ≤ 10^18`\n- `0 ≤ h ≤ 59`\n- `s · 2^h ≤ 10^18`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek dish hamesha hoti hai. Jab h = 0 ho to dish nahi badli, isliye khud s print karo.",
+        "no_answer": "Har jawab hota hai aur zyada se zyada 10^18 hai: input waada karta hai ki s · 2^h ≤ 10^18."
+      },
+      "hints": [
+        "h baar double karna, ek baar 2 · 2 · ... · 2 (h baar 2) se guna karne jaisa hai. To jawab s guna 2 ki power h hai.",
+        "power(base, exp) me result ko 1 se shuru karo aur loop ke andar use base se guna karo. power(2, 3) = 8 ke liye loop kitni baar chalna chahiye? power(2, 0) kya hona chahiye?",
+        "0 se jab tak i < exp loop chalao, taaki wo theek exp baar chale. result ko long long (C, C++) ya long (Java) rakho, JavaScript me BigInt lo, aur pow ya double kabhi mat lo: jawab 10^18 tak ho sakta hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "main me har dish ko ghanta-dar-ghanta follow karo: cells = s se shuru karo aur use h baar double karo. Sahi hai aur yahan tez bhi, par kai baar guna karne wala idea isi ek samasya me fansa reh jaata hai." },
+        { "name": "optimal", "summary": "power(base, exp) result ko 1 se shuru karta hai aur 64-bit integer me theek exp baar base se guna karta hai; jawab s * power(2, h) hai. h ≤ 59 hai, to har call chhoti hai, aur floating point kahin nahi aata." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "5 cells 3 baar double hote hain: 10, 20, 40. 0 ghante baad 7, 7 hi rehta hai, kyunki power(2, 0) 1 hai. 1 cell 4 baar double hota hai: 2, 4, 8, 16." },
+            { "explanation": "2^59 sabse badi allowed power of 2 hai. h = 0 par jawab s hai, chahe s me 18 ya 19 digits hon. 3814697265625 · 2^18 theek 10^18 hai. 2^31 32-bit int me nahi aata." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "bacteria-dry-run",
+          "alt": "Pehla sample, dish-dar-dish: power(2, 3) result ko 2, 4 aur 8 tak guna karta hai aur 40 print hota hai; power(2, 0) loop nahi chalata aur 7 print hota hai; power(2, 4) 16 tak pahunchta hai aur 16 print hota hai.",
+          "data": {
+            "steps": {
+              "multiply": { "caption": "power({base}, {exp}) ke andar: ek aur guna, ab result {result} hai." },
+              "print": { "caption": "{h} ghante baad {s} cells: s * power(2, h) = {cells}, aur {cells} print hua." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "s cells jo h ghante tak double hote hain, jawab 10^18 tak: power(base, exp) kaise likhoge, aur kaunse teen jaal?",
+        "back": "power: result = 1; exp baar: result *= base; return result. Jawab = s * power(2, h). Har dish O(h), h ≤ 59. Jaal: loop exp - 1 ya exp + 1 baar chalna, long long ki jagah int (h ≥ 31 par tootta hai), aur pow/double (bada s digits kho deta hai; JS me BigInt lo)."
+      }
+    }
+  }
+}

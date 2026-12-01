@@ -1,0 +1,232 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "timeline-map-events",
+  "version": 1,
+  "title": "The night log of the water tank",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["ordered-map", "prefix-sums"],
+    "patterns": ["sweep-in-key-order"],
+    "extra": ["group-by-key", "std-map-upper-bound", "treemap-floorentry", "long-long-sum", "earliest-on-tie"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Nashik water tank log story, statement, tests, solutions and editorial; adding up changes in key order of a sorted map is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 309 }],
+  "statement": "Meera is the night engineer at the main water tank of a town near Nashik. Pumps and valves write into 1 shared log: each line says that at minute `t` the water in the tank changed by `d` litres (`d > 0` means water came in, `d < 0` means water went out). The pumps send their lines late and at different speeds, so the log is not in time order, and several lines can have the same minute; all the changes of 1 minute happen together. The level starts at 0 before the first minute of the log and never drops below 0.\n\n**Print the highest level just after a minute of the log and the earliest minute where it happens, then answer `q` questions: what was the level just after minute `x`?**",
+  "input_format": "The first line has 2 integers `n` and `q`: the number of log lines and the number of questions.\n\nEach of the next `n` lines has 2 integers `t` and `d`: at minute `t` the level changed by `d` litres.\n\nEach of the next `q` lines has 1 integer `x`.",
+  "output_format": "First print 1 line with 2 integers: the highest level just after a minute of the log, and the earliest such minute with that level.\n\nThen print `q` lines. Line `j` is the level just after minute `x`: the sum of `d` over all log lines with `t ≤ x`, or 0 if `x` is before the first minute of the log.",
+  "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `1 ≤ q ≤ 4 · 10^4`\n- `1 ≤ t ≤ 10^6`\n- `1 ≤ |d| ≤ 10^6`\n- `1 ≤ x ≤ 10^6`\n- taking the minutes in increasing order, with all lines of 1 minute together, the level is never below 0\n- the level can reach 4 · 10^10, which needs a 64-bit integer",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 40000 },
+    { "name": "q", "type": "int", "min": 1, "max": 40000 },
+    { "name": "t", "type": "int", "min": 1, "max": 1000000 },
+    { "name": "d", "type": "int", "min": -1000000, "max": 1000000, "note": "never 0" },
+    { "name": "x", "type": "int", "min": 1, "max": 1000000 },
+    { "name": "level", "type": "int64", "min": 0, "max": 40000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every question has an answer: before the first minute of the log the level is 0.",
+    "multiple_answers": "If the highest level happens just after several minutes, print the earliest of them; every other line has exactly 1 correct answer.",
+    "output_when_empty": "There is always at least 1 log line and 1 question, so the output has at least 2 lines."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-input-order.cpp" }, "expect": "WA", "why": "Adds the lines in input order, not in time order: on sample 1 the running total reaches 900 at the line 10 100, so it prints 900 10 instead of 900 30, and the level after minute 25 comes out as 800 instead of 700." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-sum.java" }, "expect": "WA", "why": "Keeps the level in int: once the tank holds more than 2147483647 litres (the tests go up to about 3 · 10^10) the sum wraps to a negative number, so the peak and many answers are wrong." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-rescan.cpp" }, "expect": "TLE", "why": "The peak is right, but every question walks the map from the first minute: 4 · 10^4 questions after the last of 4 · 10^4 minutes are 1.6 · 10^9 steps through the tree (over 20 s measured)." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "q", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6 4\n30 500\n10 200\n30 -300\n20 400\n10 100\n40 -600\n25\n5\n40\n30\n", "expected": "900 30\n700\n0\n300\n900\n", "explanation": "In time order: minute 10 adds 200 + 100 = 300, minute 20 adds 400 (level 700), minute 30 adds 500 - 300 = 200 (level 900), and minute 40 takes away 600 (level 300). The peak is 900 at minute 30. After minute 25 the last change was at minute 20, so the level is 700; minute 5 is before the log starts, so 0." },
+        { "input": "5 3\n5 700\n9 -700\n9 700\n12 -200\n12 200\n4\n9\n1000000\n", "expected": "700 5\n0\n700\n700\n", "explanation": "Minute 5 brings the level to 700. At minute 9 and at minute 12 the lines cancel out, so the level stays 700. The peak 700 is reached just after 5, 9 and 12, and the earliest of them is 5." },
+        { "input": "1 2\n1000000 1000000\n999999\n1000000\n", "expected": "1000000 1000000\n0\n1000000\n", "explanation": "There is 1 line, at the last possible minute. Just before it the level is still 0, and just after it the level is 1000000." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n1 1\n1\n", "note": "1 line, 1 question, all values 1" },
+        { "input": "1 1\n5 3\n4\n", "note": "the question comes before the only minute" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n1 1000000\n1000000\n", "note": "the smallest minute, the largest change and the largest x" },
+        { "input": "2 2\n1 1000000\n1000000 -1000000\n1\n1000000\n", "note": "the smallest and the largest minute, the largest + and - change" }
+      ],
+      "gen": "gen",
+      "args": [[101, 40000, 40000, "random"], [102, 40000, 40000, "grow"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2 2\n7 500\n7 -500\n6\n7\n", "note": "the lines of 1 minute cancel: the peak is 0, not 500" },
+        { "input": "2 3\n10 5\n20 5\n9\n15\n21\n", "note": "questions before, between and after the minutes" },
+        { "input": "4 2\n8 3\n2 3\n5 -3\n9 -3\n3\n8\n", "note": "the peak 3 happens at minutes 2 and 8: print 2" },
+        { "input": "4 2\n40 -100\n30 100\n20 -50\n10 200\n35\n40\n", "note": "the log is in reverse time order" },
+        { "input": "3 1\n1 -400\n1 900\n2 -500\n1\n", "note": "a minute starts with a negative line but adds up to 500" },
+        { "input": "3 3\n3 1\n1 1\n2 1\n3\n3\n1000000\n", "note": "the peak is at the last minute; the same question twice" },
+        { "input": "3 2\n100 1000000\n100 1000000\n100 1000000\n99\n100\n", "note": "3 lines of 10^6 at 1 minute" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 4, "small"], [2, 8, 6, "small"], [3, 10, 10, "tie"], [4, 12, 8, "sametime"], [5, 15, 15, "small"], [6, 20, 12, "sorted"], [7, 25, 20, "random"], [8, 30, 25, "tie"], [9, 35, 30, "sametime"], [10, 40, 40, "small"], [11, 50, 40, "grow"], [12, 60, 50, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 40000, 40000, "random"], [202, 40000, 40000, "sametime"], [203, 40000, 40000, "tie"], [204, 40000, 40000, "grow"], [205, 40000, 40000, "sorted"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 40000, 40000, "anti"], [302, 40000, 40000, "anti"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1 3\n500000 9\n1\n2\n499999\n", "note": "every answer to a question is 0" },
+        { "input": "2 1\n1 1000000\n2 -1000000\n2\n", "note": "the level goes back to 0 at the end" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Put the log lines in time order first. What do you do with 2 lines that have the same minute?",
+    "After sorting, the level just after a minute is the sum of all changes up to that minute. How big can that sum get with 4 · 10^4 lines of 10^6 litres?",
+    "Add each line into a sorted map minute → change, then walk the map in key order once and replace each value by the running total. A question x is the last key ≤ x: upper_bound(x) and 1 step back in C++, floorEntry(x) in Java."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · (n + q))", "space": "O(n)", "summary": "For every minute of the log and for every question, add up all the lines with a minute at or before it. Correct, but about 3.2 · 10^9 additions on the largest tests." },
+    { "name": "optimal", "time": "O((n + q) log n)", "space": "O(n)", "summary": "A sorted map minute → change (C++ map, Java TreeMap); 1 walk in key order turns it into minute → level and finds the earliest peak; each question is upper_bound(x) then 1 step back, or floorEntry(x). The level is a 64-bit integer." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "tank-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1 on a sorted map. The minutes 10, 20, 30 and 40 add up to 300, 400, 200 and -600, so the level goes 300, 700, 900, 300 and the peak 900 is at minute 30. The questions 25, 5, 40 and 30 print 700, 0, 300 and 900.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["t", "x", "cur", "best", "best_t", "change", "times", "level", "out"],
+        "steps": {
+          "step": { "caption": "Minute {t}: its lines add up to {change[t]}, so the level is now {cur}.", "focus": { "layer": "times", "at": "len(level)" } },
+          "peak": { "caption": "{best} is higher than every level before it, so the peak is now {best} at minute {best_t}.", "focus": { "layer": "level", "at": "len(level) - 1" } },
+          "ask": { "caption": "Question {x}: the last minute at or before {x} decides, and the level is {out[-1]}.", "focus": { "layer": "printed", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {len(out)} lines: the peak line and 1 line for each question." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["t", "cur", "best", "best_t", "x"] },
+          { "id": "change", "layer": "map", "label": "change: minute → litres", "value": "change", "sort": "key" },
+          { "id": "times", "layer": "array", "label": "minutes in sorted order", "value": "times" },
+          { "id": "level", "layer": "array", "label": "level just after each minute", "value": "level" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Unsorted events (time, change), several per time: the peak running total, its earliest time, and the total just after time x. Which container, which call, which type?",
+    "back": "A sorted map time → summed change (C++ map<int, long long>, Java TreeMap<Integer, Long>), walked once in key order to turn changes into running totals; keep the peak with a strict > for the earliest time. Total after x: prev(upper_bound(x)) or floorEntry(x), 0 when there is none. The total needs 64 bits. O((n + q) log n)."
+  },
+  "related": ["count-in-range-map", "merge-bookings-online"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Paani ki tanki ka raat wala log",
+      "statement": "Meera Nashik ke paas ek shehar ki main paani ki tanki par raat ki engineer hai. Pumps aur valves 1 saanjhe log me likhte hain: har line batati hai ki minute `t` par tanki ka paani `d` litre badla (`d > 0` matlab paani aaya, `d < 0` matlab paani gaya). Pumps apni lines der se aur alag-alag speed se bhejte hain, isliye log time order me nahi hai, aur kai lines ka minute same ho sakta hai; 1 minute ke saare badlaav ek saath hote hain. Level log ke pehle minute se pehle 0 hai aur kabhi 0 se neeche nahi jaata.\n\n**Log ke kisi minute ke theek baad ka sabse ooncha level aur wo sabse pehla minute print karo jahan ye hota hai, phir `q` sawaalon ka jawab do: minute `x` ke theek baad level kya tha?**",
+      "input_format": "Pehli line me 2 integers `n` aur `q`: log lines ki ginti aur sawaalon ki ginti.\n\nAgli `n` lines me se har ek me 2 integers `t` aur `d`: minute `t` par level `d` litre badla.\n\nAgli `q` lines me se har ek me 1 integer `x`.",
+      "output_format": "Pehle 1 line me 2 integers print karo: log ke kisi minute ke theek baad ka sabse ooncha level, aur us level wala sabse pehla minute.\n\nPhir `q` lines print karo. Line `j` minute `x` ke theek baad ka level hai: `t ≤ x` wali saari log lines ke `d` ka jod, ya 0 agar `x` log ke pehle minute se pehle hai.",
+      "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `1 ≤ q ≤ 4 · 10^4`\n- `1 ≤ t ≤ 10^6`\n- `1 ≤ |d| ≤ 10^6`\n- `1 ≤ x ≤ 10^6`\n- minutes ko badhte order me lene par, 1 minute ki saari lines ek saath, level kabhi 0 se neeche nahi hota\n- level 4 · 10^10 tak ja sakta hai, jiske liye 64-bit integer chahiye",
+      "statement_rules": {
+        "no_answer": "Har sawaal ka jawab hai: log ke pehle minute se pehle level 0 hai.",
+        "multiple_answers": "Agar sabse ooncha level kai minutes ke theek baad aata hai, to unme se sabse pehla print karo; baaki har line ka theek 1 sahi jawab hai.",
+        "output_when_empty": "Hamesha kam se kam 1 log line aur 1 sawaal hai, isliye output me kam se kam 2 lines hain."
+      },
+      "hints": [
+        "Pehle log lines ko time order me rakho. Same minute wali 2 lines ka kya karoge?",
+        "Sort karne ke baad, kisi minute ke theek baad ka level us minute tak ke saare badlaavon ka jod hai. 10^6 litre ki 4 · 10^4 lines ke saath ye jod kitna bada ho sakta hai?",
+        "Har line ko sorted map minute → change me jodo, phir map par key order me ek baar chalo aur har value ko running total se badlo. Sawaal x aakhri key ≤ x hai: C++ me upper_bound(x) aur 1 step peeche, Java me floorEntry(x)."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Log ke har minute aur har sawaal ke liye, us minute tak ya usse pehle ki saari lines jodo. Sahi hai, par sabse bade tests par lagbhag 3.2 · 10^9 additions." },
+        { "name": "optimal", "summary": "Sorted map minute → change (C++ map, Java TreeMap); key order me 1 walk ise minute → level bana deta hai aur sabse pehla peak dhoondhta hai; har sawaal upper_bound(x) phir 1 step peeche, ya floorEntry(x). Level 64-bit integer hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Time order me: minute 10 jodta hai 200 + 100 = 300, minute 20 jodta hai 400 (level 700), minute 30 jodta hai 500 - 300 = 200 (level 900), aur minute 40 600 nikaalta hai (level 300). Peak 900 minute 30 par hai. Minute 25 ke baad aakhri badlaav minute 20 par tha, isliye level 700 hai; minute 5 log shuru hone se pehle hai, isliye 0." },
+            { "explanation": "Minute 5 level ko 700 tak le jaata hai. Minute 9 aur minute 12 par lines ek doosre ko kaat deti hain, isliye level 700 hi rehta hai. Peak 700 minutes 5, 9 aur 12 ke theek baad aata hai, aur unme sabse pehla 5 hai." },
+            { "explanation": "Sirf 1 line hai, aakhri possible minute par. Uske theek pehle level abhi bhi 0 hai, aur uske theek baad level 1000000 hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "tank-dry-run",
+          "alt": "Sample 1 ek sorted map par. Minutes 10, 20, 30 aur 40 ka jod 300, 400, 200 aur -600 hai, isliye level 300, 700, 900, 300 chalta hai aur peak 900 minute 30 par hai. Sawaal 25, 5, 40 aur 30 700, 0, 300 aur 900 print karte hain.",
+          "data": {
+            "steps": {
+              "step": { "caption": "Minute {t}: iski lines ka jod {change[t]} hai, isliye level ab {cur} hai." },
+              "peak": { "caption": "{best} pehle ke har level se ooncha hai, isliye peak ab minute {best_t} par {best} hai." },
+              "ask": { "caption": "Sawaal {x}: {x} par ya usse pehle ka aakhri minute tay karta hai, aur level {out[-1]} hai." }
+            },
+            "end": { "caption": "{len(out)} lines print huin: peak wali line aur har sawaal ki 1 line." },
+            "view": [
+              { "id": "change", "label": "change: minute → litre" },
+              { "id": "times", "label": "sorted order me minutes" },
+              { "id": "level", "label": "har minute ke theek baad level" }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Bina sort kiye events (time, change), ek time par kai: sabse ooncha running total, uska sabse pehla time, aur time x ke theek baad ka total. Kaunsa container, kaunsi call, kaunsa type?",
+        "back": "Sorted map time → jode hue change (C++ map<int, long long>, Java TreeMap<Integer, Long>), key order me ek baar chalo aur changes ko running totals me badlo; sabse pehle time ke liye peak ko strict > se rakho. x ke baad ka total: prev(upper_bound(x)) ya floorEntry(x), na ho to 0. Total ko 64 bits chahiye. O((n + q) log n)."
+      }
+    }
+  }
+}

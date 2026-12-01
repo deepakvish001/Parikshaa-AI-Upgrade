@@ -1,0 +1,6 @@
+- Mile-jule types bade type me badalte hain: `7 / 2.0` 3.5 hai. Operation se **pehle** cast: `(double) a / b`.
+- `double` → `int` kaatta hai: `(int) 7.9` 7 hai.
+- Dashamlav fixed format se chhapo: `fixed << setprecision(2)` (C++), `printf("%.2f%n", x)` (Java).
+- Math auzaar: `abs`, `min`, `max`, `sqrt`, `pow`; `sqrt` aur `pow` double lautate hain. Poore numbers ki power ke liye guna.
+- Sirf integers: floor `a / b`, ceil `(a + b − 1) / b`, paas wala `(a + b / 2) / b` (positive values).
+- Doubles bilkul sahi nahi: kabhi `==` nahi, paise doubles me nahi, rounding ki jagah par 5 wali values se bacho.

@@ -40,6 +40,13 @@ export function LangProvider({ children }: { children: ReactNode }) {
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
     writeStore("pk3-lang", l);
+    // A new UI language clears the remembered reading language (lib/textlang.tsx), so content follows it again.
+    try {
+      localStorage.removeItem("parikshaa.learn.text");
+    } catch {
+      /* storage blocked */
+    }
+    window.dispatchEvent(new Event("pk-textlang"));
   }, []);
   useEffect(() => {
     document.documentElement.lang = lang === "hi" ? "hi" : "en-IN";

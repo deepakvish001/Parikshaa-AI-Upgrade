@@ -1,0 +1,5 @@
+- `== != < > <= >=` se **conditions**; `==` milaata hai, `=` value deta hai.
+- **if-else:** bilkul ek block chalta hai. Default-phir-badlo shakal: value rakho, zaroorat par `if` se badlo.
+- **`&&`, `||`, `!`:** dono, kam se kam ek, ulta. Range `a <= x && x <= b`. Short-circuit ki wajah se guard pehle. Ulta karne ke liye De Morgan.
+- **else-if seedhi:** pehla sach paaya jeetta hai; kram maayne rakhta hai. Bilkul values ke liye **switch**, `break` ke saath. Chhote chunaav ke liye **ternary**.
+- **Testing:** har condition ke dono taraf aur bilkul seema.

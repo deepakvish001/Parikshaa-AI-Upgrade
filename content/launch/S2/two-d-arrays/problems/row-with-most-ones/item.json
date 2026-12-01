@@ -1,0 +1,309 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "row-with-most-ones",
+  "version": 1,
+  "title": "Bench with the most working sockets",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["arrays", "2d-arrays"],
+    "patterns": ["row-traversal", "staircase-walk", "max-of-values"],
+    "extra": ["sorted-rows", "ties", "no-answer", "multiple-test-cases"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own computer lab story, statement, tests, solutions and editorial; finding the row with the most 1s in a grid of sorted rows is a well-known exercise, the words and examples are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 109}],
+  "statement": {"$file": "statement.md"},
+  "input_format": "The first line has one integer `t`: the number of labs.\n\nEach lab starts with a line of two integers `n m`: the number of benches and the number of sockets on each bench. Then `n` lines follow, each with `m` numbers `0` or `1`, separated by single spaces. In every line all the `0`s come before all the `1`s.",
+  "output_format": "Print `t` lines. Line `k` is the bench number (counting from 1) with the most `1`s in lab `k`, or `-1` if that lab has no `1` at all.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n, m ≤ 1000`\n- the sum of `n · m` over all labs is at most `3·10^5`\n- every cell is `0` or `1`, and in every row the `0`s come first",
+  "constraints_structured": [
+    {"name": "t", "type": "int", "min": 1, "max": 10000},
+    {"name": "n", "type": "int", "min": 1, "max": 1000},
+    {"name": "m", "type": "int", "min": 1, "max": 1000},
+    {"name": "sum of n · m", "type": "int", "min": 1, "max": 300000},
+    {"name": "g[i][j]", "type": "int", "min": 0, "max": 1}
+  ],
+  "statement_rules": {
+    "ties": "If two or more benches share the most 1s, print the smallest bench number among them.",
+    "no_answer": "If a lab has no 1 at all, print -1 for it.",
+    "output_when_empty": "Every lab has at least 1 bench with at least 1 socket, so every lab gets exactly one line: a bench number from 1 to n, or -1."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-last-on-tie.py"},
+      "expect": "WA",
+      "why": "Keeps a row when its count is >= the best so far, so on a tie the last bench with the most 1s is printed instead of the first."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-zero-not-minus-one.cpp"},
+      "expect": "WA",
+      "why": "Starts best at 0 and returns it unchanged when no row has a 1, so a lab of only 0s prints 0 instead of -1."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-zero-based.java"},
+      "expect": "WA",
+      "why": "Stores the 0-based index i instead of the bench number i + 1, so every answer except -1 is 1 too small."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {"$file": "gen.py"},
+      "params": ["seed", "t", "maxn", "maxm", "mode", "sizes"]
+    }
+  ],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 5\n0 0 0 1 1\n0 1 1 1 1\n0 0 1 1 1\n0 1 1 1 1\n",
+          "expected": "2\n",
+          "explanation": "The benches have 2, 4, 3 and 4 working sockets. Benches 2 and 4 share the most, 4, and bench 2 comes first, so 2 is printed."
+        },
+        {
+          "input": "3\n2 3\n0 0 0\n0 0 0\n1 1\n1\n3 2\n0 1\n1 1\n1 1\n",
+          "expected": "-1\n1\n2\n",
+          "explanation": "Lab 1 has no working socket at all, so -1. Lab 2 has one bench with one working socket, so bench 1. In lab 3 the benches have 1, 2 and 2 working sockets, and bench 2 is the first with 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n1 1\n0\n", "note": "one socket, dead: -1"},
+        {"input": "1\n1 1\n1\n", "note": "one socket, working: bench 1"}
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [101, 1, 1000, 300, "tie", "fixed"],
+        [102, 1, 300, 1000, "lastmax", "fixed"],
+        [103, 10000, 1, 30, "mix", "random"],
+        [104, 1, 1000, 1, "tie", "fixed"]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n1 4\n0 0 1 1\n", "note": "a single bench"},
+        {"input": "1\n3 3\n0 0 0\n0 0 0\n0 0 0\n", "note": "no working socket anywhere: -1"},
+        {"input": "1\n3 2\n1 1\n1 1\n1 1\n", "note": "every socket works: all benches tie, bench 1 wins"},
+        {"input": "1\n3 3\n0 0 1\n0 0 1\n1 1 1\n", "note": "the last bench is the only best one"},
+        {"input": "1\n4 3\n0 0 1\n0 0 0\n0 1 1\n0 1 1\n", "note": "a tie between the last two benches"},
+        {"input": "1\n4 1\n0\n1\n1\n0\n", "note": "a single column of sockets"},
+        {
+          "input": "4\n1 3\n0 0 0\n2 2\n0 0\n0 1\n1 5\n1 1 1 1 1\n2 3\n0 0 0\n0 0 0\n",
+          "note": "several labs, two of them with no 1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 5, 4, 5, "random"],
+        [2, 8, 5, 4, "tie"],
+        [3, 6, 3, 6, "zero"],
+        [4, 10, 6, 6, "mix"],
+        [5, 7, 5, 3, "lastmax"],
+        [6, 4, 2, 8, "tie"],
+        [7, 12, 3, 3, "mix"],
+        [8, 5, 7, 2, "random"],
+        [9, 3, 6, 6, "full"],
+        [10, 9, 4, 7, "mix"],
+        [11, 6, 8, 1, "tie"],
+        [12, 10, 1, 9, "mix"]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [201, 100, 60, 50, "mix", "random"],
+        [202, 1, 547, 548, "random", "fixed"],
+        [203, 300, 40, 25, "tie", "fixed"]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [301, 1000, 10, 30, "tie", "random"],
+        [302, 3000, 4, 6, "mix", "random"],
+        [303, 1, 1000, 300, "lastmax", "fixed"]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [{"input": "2\n2 2\n0 0\n0 0\n2 2\n1 1\n1 1\n", "note": "the two special answers: -1 and 1"}],
+      "gen": "gen",
+      "args": [[401, 1, 1000, 1, "lastmax", "fixed"]]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000}, "memory_mb": 256},
+  "hints": [
+    "Because every row is 0s then 1s, the number of 1s in a row is m minus the column of its first 1. Start with the simple way: count each row and keep the first row with the biggest count.",
+    "Watch the two special cases: a tie needs a strict > so the first bench stays, and a lab with no 1 must give -1, so start best at -1, not 0. Remember that benches are numbered from 1.",
+    "For a faster walk, keep a column j such that columns j to m - 1 are all 1 in the best row so far. A new row can only win if g[i][j - 1] is 1; then move j left while it is 1 and set best = i + 1. j only moves left, so the walk is O(n + m)."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m) per lab",
+      "space": "O(1) extra",
+      "summary": "Add up every row to get its number of 1s, and keep the first row whose count is strictly bigger than the best so far, starting from best = -1 and a best count of 0."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m) per lab after reading",
+      "space": "O(1) extra",
+      "summary": "Staircase walk: keep a column j where the best row so far has 1s from j to the end. For each row, if the cell just left of j is 1, move j left while the cells are 1 and make this row the best. j never moves right, so the walk takes at most n + m steps."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "most-ones-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample as a staircase walk: j starts past the last column, moves left twice on bench 1 and twice on bench 2, and never moves on benches 3 and 4, so best ends as bench 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["g", "n", "m", "i", "j", "best"],
+        "steps": {
+          "left": {
+            "caption": "Row {i}: g[{i}][{j}] is 1, so j moves left to {j}. Cells {j} to {m - 1} of this row are all 1.",
+            "focus": {"layer": "row", "at": "j"}
+          },
+          "best": {
+            "caption": "Row {i} has {m - j} ones, more than every row above it, so best = bench {best}.",
+            "focus": {"layer": "vars", "at": "'best'"}
+          }
+        },
+        "end": {"caption": "Printed {join($out)}: the same as the expected output."},
+        "view": [
+          {
+            "id": "row",
+            "layer": "array",
+            "label": "g[i] (the bench being looked at)",
+            "value": "g[i]",
+            "pointers": [{"name": "j", "at": "j", "tone": "pen"}]
+          },
+          {"id": "vars", "layer": "vars", "names": ["i", "j", "m", "best"]},
+          {"id": "out", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Rows of 0s then 1s: first row with the most 1s, or -1. What is the simple way, what is the staircase walk, and which three traps?",
+    "back": "Simple: count each row, keep the first with a strictly bigger count, start best = -1. O(n · m). Staircase: j = m; for each row, while g[i][j - 1] == 1 move j left, and if j moved set best = i + 1. O(n + m). Traps: >= picks the last tied row, best = 0 prints 0 instead of -1, and forgetting the + 1 in the bench number."
+  },
+  "related": ["max-in-each-row", "grid-row-sums", "grid-of-chars-count"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse zyada chalu sockets wali bench",
+      "statement": {"$file": "statement.hg.md"},
+      "input_format": "Pehli line me ek integer `t`: labs ki ginti.\n\nHar lab ek line se shuru hoti hai jisme do integers `n m` hain: benches ki ginti aur har bench par sockets ki ginti. Phir `n` lines aati hain, har line me `m` numbers `0` ya `1`, single spaces se alag. Har line me saare `0` saare `1` se pehle aate hain.",
+      "output_format": "`t` lines print karo. Line `k` me lab `k` ki wo bench number (1 se ginte hue) jisme sabse zyada `1` hain, ya `-1` agar us lab me ek bhi `1` nahi hai.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n, m ≤ 1000`\n- saari labs ka `n · m` jodkar zyada se zyada `3·10^5`\n- har cell `0` ya `1` hai, aur har row me `0` pehle aate hain",
+      "statement_rules": {
+        "ties": "Agar do ya zyada benches me sabse zyada 1 barabar hon, to unme sabse chhota bench number print karo.",
+        "no_answer": "Agar kisi lab me ek bhi 1 nahi hai, to uske liye -1 print karo.",
+        "output_when_empty": "Har lab me kam se kam 1 bench hai jisme kam se kam 1 socket hai, isliye har lab ki theek ek line hoti hai: 1 se n tak ka bench number, ya -1."
+      },
+      "hints": [
+        "Kyunki har row pehle 0s aur phir 1s hai, row me 1s ki ginti m minus uske pehle 1 ka column hai. Seedhe tareeke se shuru karo: har row gino aur sabse bade count wali pehli row rakho.",
+        "Do khaas cases dekho: tie par strict > chahiye taaki pehli bench bachi rahe, aur bina 1 wali lab ko -1 dena hai, isliye best ko -1 se shuru karo, 0 se nahi. Yaad rakho ki benches 1 se ginti hain.",
+        "Tez walk ke liye ek column j rakho jisme ab tak ki best row ke columns j se m - 1 tak sab 1 hain. Nayi row tabhi jeet sakti hai jab g[i][j - 1] 1 ho; tab jab tak 1 mile j ko baayein le jao aur best = i + 1 karo. j sirf baayein chalta hai, isliye walk O(n + m) hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har row ko jodkar uske 1s gino, aur pehli wo row rakho jiska count ab tak ke best se strictly bada ho, best = -1 aur best count 0 se shuru karke."
+        },
+        {
+          "name": "optimal",
+          "summary": "Staircase walk: ek column j rakho jahan ab tak ki best row me j se aakhir tak 1s hain. Har row ke liye, agar j ke theek baayein wala cell 1 hai, to jab tak cells 1 hain j ko baayein le jao aur is row ko best banao. j kabhi daayein nahi jaata, isliye walk zyada se zyada n + m kadam leta hai."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Benches me 2, 4, 3 aur 4 chalu sockets hain. Bench 2 aur 4 me sabse zyada, 4, barabar hain, aur bench 2 pehle aati hai, isliye 2 print hota hai."
+            },
+            {
+              "explanation": "Lab 1 me ek bhi chalu socket nahi, isliye -1. Lab 2 me ek bench hai jisme ek chalu socket hai, isliye bench 1. Lab 3 me benches me 1, 2 aur 2 chalu sockets hain, aur 2 wali pehli bench, bench 2 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "most-ones-dry-run",
+          "alt": "Pehla sample staircase walk ki tarah: j aakhri column ke baad se shuru hota hai, bench 1 par do baar aur bench 2 par do baar baayein jaata hai, aur bench 3 aur 4 par nahi hilta, isliye best aakhir me bench 2 hai.",
+          "data": {
+            "steps": {
+              "left": {
+                "caption": "Row {i}: g[{i}][{j}] 1 hai, to j baayein {j} par aata hai. Is row ke cells {j} se {m - 1} tak sab 1 hain."
+              },
+              "best": {"caption": "Row {i} me {m - j} ones hain, upar ki har row se zyada, isliye best = bench {best}."}
+            },
+            "end": {"caption": "Print hua {join($out)}: expected output jaisa hi."}
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "0s phir 1s wali rows: sabse zyada 1s wali pehli row, ya -1. Seedha tareeka kya hai, staircase walk kya hai, aur kaunse teen jaal?",
+        "back": "Seedha: har row gino, strictly bade count wali pehli rakho, best = -1 se shuru. O(n · m). Staircase: j = m; har row ke liye, jab tak g[i][j - 1] == 1 j ko baayein le jao, aur agar j hila to best = i + 1. O(n + m). Jaal: >= aakhri tied row chunta hai, best = 0 -1 ki jagah 0 print karta hai, aur bench number me + 1 bhoolna."
+      }
+    }
+  }
+}

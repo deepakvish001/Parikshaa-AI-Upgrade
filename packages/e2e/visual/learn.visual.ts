@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { BIG_COUNTRIES, istDay, seedLearnAptitude, seedLearnDay, seedLearnSql } from "../tests/learn-day.js";
+import { BIG_COUNTRIES, istDay, seedLearnAptitude, seedLearnDay, seedLearnLaunch, seedLearnSql } from "../tests/learn-day.js";
 
 /**
  * Learn v2 with the flag `learn_v2` on, held to its committed images (K1-4;
@@ -22,6 +22,9 @@ import { BIG_COUNTRIES, istDay, seedLearnAptitude, seedLearnDay, seedLearnSql } 
  * then masked. The page's clock is held at 7 pm in India today, so the
  * greeting is the evening's. The theme is Learn's own
  * (`parikshaa.learn.theme`, set before the page loads), not the browser's.
+ * All of these open the full app (`learn_full=1`), except the launch preview's
+ * (launch.ts, 30 Nov 2026): Aaj on the DSA + CP course and the course itself,
+ * at 1440 dark and light and the course at 390, on a site of their own.
  */
 
 const SITE = "visual-learn";
@@ -40,8 +43,15 @@ let sqlToken = "";
 const APT = "visual-learn-aptitude";
 let aptToken = "";
 const APT_SET = "/aptitude/aptitude-quant-percentages";
+// The launch preview (packages/web/src/learn/launch.ts): Aaj and the DSA + CP course in launch mode, on a site of their own.
+const LAUNCH = "visual-learn-launch";
+let launchSession = "";
 
 test.describe.configure({ mode: "serial" });
+
+test.beforeAll(async ({ request }) => {
+  ({ session: launchSession } = await seedLearnLaunch(request, { org: "e2e-learn-visual-launch", site: LAUNCH, learner: { name: "Asha Verma", email: "asha.launch@visual.test" } }));
+});
 
 test.beforeAll(async ({ request }) => {
   ({ token } = await seedLearnDay(request, { org: "e2e-learn-visual", site: SITE, learner: { name: "Asha Verma", email: "asha@students.learn-visual.test" } }));
@@ -90,7 +100,7 @@ async function open(page: Page, path: string, theme: "light" | "dark", signedIn 
     if (value !== "") localStorage.setItem(key!, value!);
     localStorage.setItem("parikshaa.learn.theme", t!);
   }, [`parikshaa.practice.${site}.session`, signedIn ? (site === MINE ? mineToken : site === SQL ? sqlToken : site === APT ? aptToken : token) : "", theme]);
-  await page.goto(`/practice/${site}${path}?learn_v2=1`);
+  await page.goto(`/practice/${site}${path}?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   if (path === "/revision") await expect(page.getByRole("article", { name: "Card 1 / 2" })).toBeVisible();
   if (path === "/lists") await expect(page.getByRole("region", { name: "Bookmarks" })).toContainText("Binary search");
@@ -319,6 +329,50 @@ for (const theme of ["dark", "light"] as const) {
     });
   });
 }
+
+/** Learn in launch mode (no `learn_full`), signed in as the launch site's learner, its course loaded. */
+async function openLaunch(page: Page, path: string, theme: "light" | "dark") {
+  await page.clock.setFixedTime(new Date(`${istDay()}T13:30:00Z`));
+  await page.addInitScript(([key, value, t]) => {
+    localStorage.setItem(key!, value!);
+    localStorage.setItem("parikshaa.learn.theme", t!);
+  }, [`parikshaa.practice.${LAUNCH}.session`, launchSession, theme]);
+  await page.goto(`/practice/${LAUNCH}${path}?learn_v2=1`);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByText("S0 · First program and first mistakes", { exact: false }).first()).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset["theme"])).toBe(theme);
+  await page.evaluate((selector) => {
+    for (const el of document.querySelectorAll(selector)) el.textContent = "1 Oct 2026";
+  }, DATED);
+  await page.evaluate(() => document.fonts.ready);
+  await page.mouse.move(0, 0);
+}
+
+for (const theme of ["dark", "light"] as const) {
+  test.describe(`learn · launch · 1440 · ${theme}`, () => {
+    test.use({ viewport: { width: 1440, height: 900 }, colorScheme: theme });
+
+    test("aaj on the course", async ({ page }) => {
+      await openLaunch(page, "", theme);
+      await expect(page).toHaveScreenshot(`learn-launch-aaj-1440-${theme}.png`, { fullPage: true, mask: masks(page) });
+    });
+
+    test("the course", async ({ page }) => {
+      await openLaunch(page, "/course", theme);
+      await expect(page).toHaveScreenshot(`learn-launch-course-1440-${theme}.png`, { fullPage: true, mask: masks(page) });
+    });
+  });
+}
+
+test.describe("learn · launch · 390 · dark", () => {
+  test.use({ viewport: { width: 390, height: 844 }, colorScheme: "dark" });
+
+  test("the course", async ({ page }) => {
+    await openLaunch(page, "/course", "dark");
+    await expect(page).toHaveScreenshot("learn-launch-course-390-dark.png", { fullPage: true, mask: masks(page) });
+  });
+});
 
 test.describe("learn · 1100 · dark", () => {
   test.use({ viewport: { width: 1100, height: 800 }, colorScheme: "dark" });

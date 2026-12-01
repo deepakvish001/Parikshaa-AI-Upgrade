@@ -1,0 +1,217 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "word-frequency-rank",
+  "version": 1,
+  "title": "Most used words",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["sorting", "strings", "counting"], "patterns": ["sort-then-count-runs", "custom-comparator"], "extra": ["frequency", "lambda", "pair", "tie-break", "dictionary-order"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own radio station story, statement, tests, solutions and editorial; counting words by sorting is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "STL and Collections: ready-made tools", "position": 118 }],
+  "statement": "A community radio station in Indore reads out its listeners' messages every evening. The host wants to know which words the listeners use most. She joins all the messages of one evening into a text of `n` words.\n\nFor every different word in the text, she wants the word and the number of times it appears. The word that appears most often comes first; words that appear the same number of times come in dictionary order. **Print every different word with its count in that order.**",
+  "input_format": "The first line has one integer `n`, the number of words.\n\nThe next lines have the `n` words, separated by spaces or line breaks.",
+  "output_format": "Print 1 line for every different word: the word, a space, and the number of times it appears, in the order described above.",
+  "constraints": "- `1 ≤ n ≤ 8 · 10^4`\n- every word has 1 to 10 lowercase English letters",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 80000 },
+    { "name": "word_length", "type": "int", "min": 1, "max": 10 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every text has at least 1 word, so there is always a list.",
+    "multiple_answers": "Different words are never equal in dictionary order, so the 2 rules decide every pair and the list is unique.",
+    "output_when_empty": "There is always at least 1 word, so the output has at least 1 line."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-first-seen.py" }, "expect": "WA", "why": "The counts are right, but words with the same count stay in order of first appearance instead of dictionary order." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-no-presort.cpp" }, "expect": "WA", "why": "Counts runs of equal words in the original text without sorting first, so a word that appears in 2 places is listed twice with smaller counts." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "10\nthe cat and the dog and the bird sat down\n", "expected": "the 3\nand 2\nbird 1\ncat 1\ndog 1\ndown 1\nsat 1\n", "explanation": "the appears 3 times and and appears 2 times. The other 5 words appear once each, so they come in dictionary order: bird, cat, dog, down, sat." },
+        { "input": "6\nmango apple mango apple kiwi kiwi\n", "expected": "apple 2\nkiwi 2\nmango 2\n", "explanation": "Every word appears 2 times, so only dictionary order decides. mango is the first word of the text, but it comes last." },
+        { "input": "5\nab a abc a ab\n", "expected": "a 2\nab 2\nabc 1\n", "explanation": "a and ab both appear 2 times; a is the start of ab, so a comes first. abc appears once and comes last." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nz\n", "note": "1 word of 1 letter" },
+        { "input": "2\nb a\n", "note": "2 different words, each once" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "3\naaaaaaaaaa zzzzzzzzzz aaaaaaaaaa\n", "note": "words of the largest length" }
+      ],
+      "gen": "gen",
+      "args": [[101, 80000, "random"], [102, 80000, "allsame"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\nx x x x\n", "note": "1 word, 4 times" },
+        { "input": "6\nb a b a b a\n", "note": "2 words taking turns: no 2 equal words are next to each other" },
+        { "input": "5\ne d c b a\n", "note": "every word once, in reverse dictionary order" },
+        { "input": "7\nrain rain sun rain sun sun fog\n", "note": "2 words tie at the top count" },
+        { "input": "6\nab ba ab ba aab aab\n", "note": "3 words tie, close in dictionary order" },
+        { "input": "8\nq q w w w e e e\n", "note": "the tie at the top is in reverse first-appearance order" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 10, "small"], [3, 15, "ties"], [4, 20, "small"], [5, 25, "alt"], [6, 30, "prefix"], [7, 40, "small"], [8, 50, "ties"], [9, 60, "random"], [10, 100, "alt"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 80000, "random"], [202, 80000, "ties"], [203, 80000, "distinct"], [204, 80000, "prefix"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 80000, "alt"], [302, 80000, "ties"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nabcdefghij\n", "note": "1 line with the longest word" },
+        { "input": "3\nc b a\n", "note": "3 lines, the reverse of the text" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Sort the words first. Where do all the copies of 1 word end up after that?",
+    "Walk the sorted words once. Every run of equal words gives 1 pair (word, length of the run).",
+    "Sort the pairs with a comparator: the bigger count first; for the same count, the smaller word first. In Java, Integer.compare(b.count, a.count) puts the bigger count first."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · d)", "space": "O(n)", "summary": "For every different word, count it by scanning the whole text, then pick the best pair again and again. Correct, but up to about 6.4 · 10^9 steps when all 8 · 10^4 words are different." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "Sort the words, turn each run of equal words into a pair (word, count), and sort the pairs by count high first, then word." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "frequency-dry-run",
+      "kind": "dry-run",
+      "alt": "The 7 words chai, paani, chai, doodh, paani, chai, lassi are sorted to chai, chai, chai, doodh, lassi, paani, paani. The runs give the pairs (chai, 3), (doodh, 1), (lassi, 1) and (paani, 2). Sorting the pairs gives chai 3, paani 2, doodh 1, lassi 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "7\nchai paani chai doodh paani chai lassi\n" },
+        "watch": ["k", "j", "words", "pairs", "out"],
+        "steps": {
+          "count": { "caption": "The run of {words[k]} covers sorted positions {k} to {j - 1}: count {j - k}.", "focus": { "layer": "words", "at": "k" } },
+          "sort": { "caption": "Sort the {len(pairs)} pairs: the bigger count first, then dictionary order.", "focus": { "layer": "pairs", "at": "0" } },
+          "emit": { "caption": "Line {len(out)}: {w} appears {c} times.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {len(out)} lines, 1 for each different word." },
+        "view": [
+          { "id": "words", "layer": "array", "label": "sorted words", "value": "words" },
+          { "id": "pairs", "layer": "array", "label": "pairs (word, count)", "value": "pairs" },
+          { "id": "vars", "layer": "vars", "names": ["k", "j"] },
+          { "id": "out", "layer": "array", "label": "lines so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "List every different word with its count, most frequent first, ties in dictionary order, without a map: the 3 steps and the comparator?",
+    "back": "Sort the words; each run of equal words is 1 pair (word, run length); sort the pairs with if (a.count != b.count) return a.count > b.count; return a.word < b.word. O(n log n). Traps: counting runs before sorting, and ties by first appearance."
+  },
+  "related": ["team-stable-groups", "kth-after-sort"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse zyada use hone wale words",
+      "statement": "Indore ka ek community radio station har shaam apne listeners ke messages padhta hai. Host jaanna chahti hai ki listeners kaunse words sabse zyada use karte hain. Wo ek shaam ke saare messages jod kar `n` words ka ek text banati hai.\n\nText ke har alag word ke liye use word chahiye aur wo kitni baar aata hai. Jo word sabse zyada baar aata hai wo pehle; jo words barabar baar aate hain wo dictionary order me. **Har alag word ko uske count ke saath usi order me print karo.**",
+      "input_format": "Pehli line me ek integer `n`, words ki ginti.\n\nAgli lines me `n` words hain, spaces ya line breaks se alag.",
+      "output_format": "Har alag word ke liye 1 line print karo: word, ek space, aur wo kitni baar aata hai, upar bataye order me.",
+      "constraints": "- `1 ≤ n ≤ 8 · 10^4`\n- har word me 1 se 10 lowercase English letters hain",
+      "statement_rules": {
+        "no_answer": "Har text me kam se kam 1 word hai, isliye list hamesha hai.",
+        "multiple_answers": "Alag words dictionary order me kabhi barabar nahi hote, isliye 2 rules har jodi ka faisla karte hain aur list unique hai.",
+        "output_when_empty": "Kam se kam 1 word hamesha hai, isliye output me kam se kam 1 line hai."
+      },
+      "hints": [
+        "Pehle words sort karo. Uske baad 1 word ki saari copies kahan pahunchti hain?",
+        "Sorted words par ek baar chalo. Barabar words ka har run 1 jodi (word, run ki length) deta hai.",
+        "Jodiyon ko comparator se sort karo: bada count pehle; same count ho to chhota word pehle. Java me Integer.compare(b.count, a.count) bada count pehle rakhta hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har alag word ko poora text scan karke gino, phir baar baar sabse achhi jodi chuno. Sahi hai, par jab saare 8 · 10^4 words alag hon to lagbhag 6.4 · 10^9 steps tak." },
+        { "name": "optimal", "summary": "Words sort karo, barabar words ke har run ko jodi (word, count) banao, aur jodiyon ko count zyada pehle, phir word se sort karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "the 3 baar aata hai aur and 2 baar. Baaki 5 words ek ek baar aate hain, to wo dictionary order me aate hain: bird, cat, dog, down, sat." },
+            { "explanation": "Har word 2 baar aata hai, to sirf dictionary order faisla karta hai. mango text ka pehla word hai, par wo aakhir me aata hai." },
+            { "explanation": "a aur ab dono 2 baar aate hain; a ab ki shuruaat hai, to a pehle aata hai. abc ek baar aata hai aur aakhir me aata hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "frequency-dry-run",
+          "alt": "7 words chai, paani, chai, doodh, paani, chai, lassi sort hokar chai, chai, chai, doodh, lassi, paani, paani bante hain. Runs jodiyan (chai, 3), (doodh, 1), (lassi, 1) aur (paani, 2) dete hain. Jodiyon ka sort deta hai chai 3, paani 2, doodh 1, lassi 1.",
+          "data": {
+            "steps": {
+              "count": { "caption": "{words[k]} ka run sorted positions {k} se {j - 1} tak hai: count {j - k}." },
+              "sort": { "caption": "{len(pairs)} jodiyan sort karo: bada count pehle, phir dictionary order." },
+              "emit": { "caption": "Line {len(out)}: {w} {c} baar aata hai." }
+            },
+            "end": { "caption": "{len(out)} lines print hui, har alag word ke liye 1." },
+            "view": [{ "id": "words", "label": "sorted words" }, { "id": "pairs", "label": "jodiyan (word, count)" }, { "id": "out", "label": "ab tak lines" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har alag word ko count ke saath list karo, sabse zyada pehle, ties dictionary order me, bina map ke: 3 steps aur comparator?",
+        "back": "Words sort karo; barabar words ka har run 1 jodi (word, run length) hai; jodiyon ko if (a.count != b.count) return a.count > b.count; return a.word < b.word se sort karo. O(n log n). Jaal: sort se pehle runs ginna, aur ties pehli appearance se."
+      }
+    }
+  }
+}

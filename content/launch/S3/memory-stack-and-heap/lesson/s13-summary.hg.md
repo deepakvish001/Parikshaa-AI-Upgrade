@@ -1,0 +1,6 @@
+- **Stack:** parameters, locals aur return address, har khuli call ka 1 frame. Chhota (lagbhag 1 MB se 8 MB), tez, return par free.
+- **Heap:** `vector` ke elements, `new` se bani har cheez, Java ka har array aur object. Memory limit tak.
+- **Memory = ginti × bytes, 1 MB = 2^20 = 1048576 bytes:** `int` 4, `long long` / `long` 8. 10^6 `int` ≈ 3.8 MB, 10^6 `long long` ≈ 7.6 MB, 10^4 × 10^4 `int` ≈ 382 MB (256 MB ke liye bahut zyada). 10^6 se bhaag dena jaldi ka andaaza hai, lagbhag 5% zyada. Margin rakho.
+- **Calls ki ginti nahi, depth stack bharti hai.** Lagbhag 100 bytes per frame par 8 MB me lagbhag 8 · 10^4 frames; depth 10^6 ko lagbhag 95 MB chahiye.
+- **Bada array:** global, `vector` ya `new`, kabhi bada local nahi.
+- **Java:** `int[]` me har value 4 bytes, `Integer` lagbhag 20; default thread stack chhota hai (aage S5 me).

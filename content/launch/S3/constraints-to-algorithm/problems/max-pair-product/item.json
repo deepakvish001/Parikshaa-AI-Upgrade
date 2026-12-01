@@ -1,0 +1,235 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "max-pair-product",
+  "version": 1,
+  "title": "Best product of two readings",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["arrays", "math"], "patterns": ["one-pass", "track-extremes"], "extra": ["64-bit", "negative-numbers", "constraints-to-complexity"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own sensor story, statement, tests, solutions and editorial; keeping the two largest and two smallest values is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "How fast, how much memory: complexity", "position": 205 }],
+  "statement": "Farhan is testing a sensor for his engineering project in Lucknow. It has given him `n` readings, and a reading can be negative. For his report he must pick 2 readings from 2 different positions and multiply them, and he wants that product to be as large as possible.\n\n**Print the largest value of a_i · a_j over two positions i < j.**\n\nThere can be 2 · 10^5 readings, and a product can be as large as 10^18 in size: check both your speed and your types.",
+  "input_format": "The first line has one integer `n`, the number of readings.\n\nThe second line has `n` integers `a_1, a_2, …, a_n`.",
+  "output_format": "Print one integer: the largest product of two readings at different positions.",
+  "constraints": "- `2 ≤ n ≤ 2 · 10^5`\n- `−10^9 ≤ a_i ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 2, "max": 200000 },
+    { "name": "a_i", "type": "int", "min": -1000000000, "max": 1000000000 },
+    { "name": "answer", "type": "int64", "min": -1000000000000000000, "max": 1000000000000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "n is at least 2, so there is always a pair and always an answer.",
+    "multiple_answers": "Many pairs may give the largest product; print the product, which is unique.",
+    "output_when_empty": "The output is always exactly one integer. It can be negative, but only when n = 2."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-double-loop.py" }, "expect": "TLE", "why": "Checks every pair: about n · n / 2 products, billions on the large tests, far beyond 10^8 per second." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-two-largest.java" }, "expect": "WA", "why": "Multiplies only the two largest values; two large negatives give a bigger product (−10 −9 1 2 prints 2, not 90)." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-product.cpp" }, "expect": "WA", "why": "Reads the values as int, so a[n − 1] * a[n − 2] is a 32-bit product and wraps before it is stored in long long." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "7\n4 -9 7 -6 1 5 -11\n", "expected": "99\n", "explanation": "The two largest readings give 7 · 5 = 35, but the two smallest give (−11) · (−9) = 99, which is bigger." },
+        { "input": "3\n1000000000 -3 999999999\n", "expected": "999999999000000000\n", "explanation": "10^9 · 999999999 = 999999999000000000, about 10^18. Every reading fits in a 32-bit int, but the product needs 64 bits." },
+        { "input": "2\n-5 3\n", "expected": "-15\n", "explanation": "With only 2 readings there is only one pair, so the answer is (−5) · 3 = −15. This is the only way the answer can be negative." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n0 0\n", "note": "smallest n, both zero" },
+        { "input": "2\n-1 -1\n", "note": "smallest n, both negative" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n-1000000000 -1000000000\n", "note": "smallest values: product 10^18" },
+        { "input": "2\n1000000000 1000000000\n", "note": "largest values: product 10^18" },
+        { "input": "3\n-1000000000 1000000000 1\n", "note": "both extremes and a small third value" }
+      ],
+      "gen": "gen",
+      "args": [[101, 200000, "tiny"], [102, 80000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n-10 -9 1 2\n", "note": "two negatives beat the two largest" },
+        { "input": "4\n-1000000000 -1000000000 1 2\n", "note": "the largest product from the bottom, 10^18" },
+        { "input": "3\n0 -5 -7\n", "note": "zero and two negatives" },
+        { "input": "3\n-1 -2 -3\n", "note": "all negative; a start value of 0 fails" },
+        { "input": "3\n0 0 0\n", "note": "all zero" },
+        { "input": "3\n-5 0 5\n", "note": "best product is 0" },
+        { "input": "4\n3 3 3 3\n", "note": "all equal" },
+        { "input": "5\n1 2 3 4 5\n", "note": "sorted up" },
+        { "input": "5\n-1 -2 -3 -4 -5\n", "note": "sorted down, all negative" },
+        { "input": "4\n65536 65536 -1 0\n", "note": "2^32: an int product wraps to 0" },
+        { "input": "4\n46341 46341 1 1\n", "note": "just past 2^31 - 1" },
+        { "input": "6\n7 -8 7 -8 1 0\n", "note": "repeats on both ends" },
+        { "input": "5\n-2 100 -3 99 -1\n", "note": "the two largest win" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 2, "small"], [2, 3, "small"], [3, 5, "small"], [4, 6, "small"], [5, 8, "small"], [6, 10, "small"], [7, 10, "small"], [8, 9, "small"], [9, 7, "small"], [10, 10, "negbig"], [11, 10, "big"], [12, 10, "random"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 80000, "random"], [202, 80000, "negbig"], [203, 200000, "tiny"], [204, 80000, "pos"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 80000, "negbig"], [302, 80000, "big"], [303, 200000, "tiny"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n-1000000000 1000000000\n", "note": "the smallest answer, -10^18" },
+        { "input": "2\n1000000000 -1000000000\n", "note": "the same pair in the other order" },
+        { "input": "3\n-1000000000 5 -1000000000\n", "note": "the largest answer, 10^18, from two negatives" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Count the pairs when n = 2 · 10^5 and compare with 10^8 steps per second. Then work out how big a product can be: does it fit in an int?",
+    "Try −10 −9 1 2. Which two numbers give the largest product? When can the two smallest values beat the two largest?",
+    "Keep the two largest and the two smallest values in one pass, starting from the first 2 readings. The answer is the larger of their 2 products, computed in 64 bits."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n²)", "space": "O(1)", "summary": "Try every pair and keep the largest product. Correct, but about 2 · 10^10 pairs when n = 2 · 10^5." },
+    { "name": "better", "time": "O(n log n)", "space": "O(1) besides the sort", "summary": "Sort; the answer is the larger of a[n − 1] · a[n − 2] and a[0] · a[1]." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1)", "summary": "In one pass keep the two largest and the two smallest values; the answer is max(hi1 · hi2, lo1 · lo2) in 64-bit." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "product-dry-run",
+      "kind": "dry-run",
+      "alt": "The readings 4 -9 7 -6 1 5 -11. The two largest end as 7 and 5, the two smallest as -11 and -9. The candidates are 35 and 99, and 99 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "x", "hi1", "hi2", "lo1", "lo2"],
+        "steps": {
+          "init": { "caption": "Start from the first 2 readings: hi1 = {hi1}, hi2 = {hi2}, lo1 = {lo1}, lo2 = {lo2}.", "focus": { "layer": "vars", "at": "hi1" } },
+          "top": { "caption": "x = {x} is the new largest: hi1 = {hi1}, and the old one moves down to hi2 = {hi2}.", "focus": { "layer": "vars", "at": "hi1" } },
+          "top2": { "caption": "x = {x} is the new second largest: hi2 = {hi2}.", "focus": { "layer": "vars", "at": "hi2" } },
+          "low": { "caption": "x = {x} is the new smallest: lo1 = {lo1}, and the old one moves up to lo2 = {lo2}.", "focus": { "layer": "vars", "at": "lo1" } },
+          "low2": { "caption": "x = {x} is the new second smallest: lo2 = {lo2}.", "focus": { "layer": "vars", "at": "lo2" } },
+          "answer": { "caption": "Candidates: {hi1} · {hi2} = {hi1 * hi2} and {lo1} · {lo2} = {lo1 * lo2}. The larger one is the answer.", "focus": { "layer": "vars", "at": "lo1" } }
+        },
+        "end": { "caption": "Only 4 values were kept, and one pass was enough." },
+        "view": [
+          { "id": "list", "layer": "array", "label": "readings", "value": "a" },
+          { "id": "vars", "layer": "vars", "names": ["x", "hi1", "hi2", "lo1", "lo2"] },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n ≤ 2 · 10^5 values in −10^9..10^9. Largest a_i · a_j over i < j: allowed complexity, method, type of the answer, and the main trap?",
+    "back": "O(n²) is 2 · 10^10, so one pass: keep the two largest and the two smallest, answer max(hi1 · hi2, lo1 · lo2). Products reach 10^18: long long / long and a 64-bit multiplication. Trap: two big negatives beat the two largest. Negative only when n = 2."
+  },
+  "related": ["closest-two-scores", "triple-sum-small"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do readings ka sabse achha product",
+      "statement": "Farhan Lucknow me apne engineering project ke liye ek sensor test kar raha hai. Usne use `n` readings di hain, aur koi reading negative bhi ho sakti hai. Report ke liye use 2 alag positions se 2 readings chun kar guna karni hain, aur wo chahta hai ki wo product jitna ho sake utna bada ho.\n\n**Do positions i < j par a_i · a_j ki sabse badi value print karo.**\n\n2 · 10^5 readings tak ho sakti hain, aur product size me 10^18 jitna bada ho sakta hai: apni speed aur apne types dono jaancho.",
+      "input_format": "Pehli line me ek integer `n`, readings ki ginti.\n\nDoosri line me `n` integers `a_1, a_2, …, a_n`.",
+      "output_format": "Ek integer print karo: alag positions ki do readings ka sabse bada product.",
+      "constraints": "- `2 ≤ n ≤ 2 · 10^5`\n- `−10^9 ≤ a_i ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "n kam se kam 2 hai, to pair hamesha hai aur jawab bhi hamesha hai.",
+        "multiple_answers": "Kai pairs sabse bada product de sakte hain; product print karo, jo ek hi hai.",
+        "output_when_empty": "Output hamesha theek ek integer hai. Ye negative ho sakta hai, par sirf jab n = 2."
+      },
+      "hints": [
+        "n = 2 · 10^5 par pairs gino aur har second 10^8 kadam se milao. Phir nikalo ki product kitna bada ho sakta hai: kya wo int me aata hai?",
+        "−10 −9 1 2 try karo. Kaunse do numbers sabse bada product dete hain? Do sabse chhoti values do sabse badi ko kab harati hain?",
+        "Ek pass me do sabse badi aur do sabse chhoti values rakho, pehli 2 readings se shuru karke. Jawab unke 2 products me se bada hai, 64 bit me nikala hua."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har pair try karo aur sabse bada product rakho. Sahi hai, par n = 2 · 10^5 par lagbhag 2 · 10^10 pairs." },
+        { "name": "better", "summary": "Sort karo; jawab a[n − 1] · a[n − 2] aur a[0] · a[1] me se bada hai." },
+        { "name": "optimal", "summary": "Ek pass me do sabse badi aur do sabse chhoti values rakho; jawab 64-bit me max(hi1 · hi2, lo1 · lo2) hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Do sabse badi readings 7 · 5 = 35 deti hain, par do sabse chhoti (−11) · (−9) = 99 deti hain, jo bada hai." },
+            { "explanation": "10^9 · 999999999 = 999999999000000000, lagbhag 10^18. Har reading 32-bit int me aati hai, par product ko 64 bit chahiye." },
+            { "explanation": "Sirf 2 readings hon to sirf ek pair hai, to jawab (−5) · 3 = −15. Jawab negative hone ka yahi ek tareeka hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "product-dry-run",
+          "alt": "Readings 4 -9 7 -6 1 5 -11. Do sabse badi aakhir me 7 aur 5 hain, do sabse chhoti -11 aur -9. Candidates 35 aur 99 hain, aur 99 print hota hai.",
+          "data": {
+            "steps": {
+              "init": { "caption": "Pehli 2 readings se shuru: hi1 = {hi1}, hi2 = {hi2}, lo1 = {lo1}, lo2 = {lo2}." },
+              "top": { "caption": "x = {x} nayi sabse badi hai: hi1 = {hi1}, aur purani neeche hi2 = {hi2} ban gayi." },
+              "top2": { "caption": "x = {x} nayi doosri sabse badi hai: hi2 = {hi2}." },
+              "low": { "caption": "x = {x} nayi sabse chhoti hai: lo1 = {lo1}, aur purani upar lo2 = {lo2} ban gayi." },
+              "low2": { "caption": "x = {x} nayi doosri sabse chhoti hai: lo2 = {lo2}." },
+              "answer": { "caption": "Candidates: {hi1} · {hi2} = {hi1 * hi2} aur {lo1} · {lo2} = {lo1 * lo2}. Bada wala jawab hai." }
+            },
+            "end": { "caption": "Sirf 4 values rakhi gayin, aur ek pass kaafi tha." },
+            "view": [{ "id": "list", "label": "readings" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "−10^9..10^9 me n ≤ 2 · 10^5 values. i < j par sabse bada a_i · a_j: allowed complexity, tareeka, jawab ka type, aur mukhya jaal?",
+        "back": "O(n²) 2 · 10^10 hai, to ek pass: do sabse badi aur do sabse chhoti rakho, jawab max(hi1 · hi2, lo1 · lo2). Products 10^18 tak: long long / long aur 64-bit guna. Jaal: do bade negatives do sabse badi values ko harate hain. Negative sirf jab n = 2."
+      }
+    }
+  }
+}

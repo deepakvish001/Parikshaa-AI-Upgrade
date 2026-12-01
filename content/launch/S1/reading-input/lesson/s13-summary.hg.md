@@ -1,0 +1,6 @@
+- Input ek stream hai jo shuru se aakhir tak padhi jaati hai; reads kabhi peeche nahi jaate.
+- Numbers aur shabd: `cin >> x` / `in.nextInt()`, `in.nextLong()`, `in.next()`. Reads spaces aur newlines chhodte hain, isliye sirf kram maayne rakhta hai.
+- Badi values seedhe `long long` / `long` me padho.
+- Spaces wali poori lines: `getline(cin, s)` / `in.nextLine()`. Number ke baad C++ me `getline(cin >> ws, s)` use karo.
+- Input section ko table me badlo: value, type, read; statement ka kram rakho.
+- Java: `In` dabba use karo, `Scanner` kabhi nahi.

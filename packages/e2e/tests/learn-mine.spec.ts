@@ -35,7 +35,7 @@ test("revision, lists and notes on a laptop: the learner's own, changed on the A
   await page.setViewportSize({ width: 1440, height: 900 });
 
   // Revision: two cards due today, one at a time; a grade is sent and the next card comes.
-  await page.goto(`/practice/${site}/revision?learn_v2=1`);
+  await page.goto(`/practice/${site}/revision?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: "Bhoolne se pehle 2 cards." })).toBeVisible();
   const first = page.getByRole("article", { name: "Card 1 / 2" });
   await expect(first.getByRole("heading", { level: 2 })).toHaveText(mine.cards[0]!.title);
@@ -60,7 +60,7 @@ test("revision, lists and notes on a laptop: the learner's own, changed on the A
   await expect(page.getByRole("heading", { level: 2, name: "Aaj revise karne ko kuch nahi" })).toBeVisible();
 
   // Lists: bookmarks first; the learner's own list; a problem taken out; a new list from saved problems.
-  await page.goto(`/practice/${site}/lists?learn_v2=1`);
+  await page.goto(`/practice/${site}/lists?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: "Aapki apni sheets." })).toBeVisible();
   await expect(page.getByRole("region", { name: "Bookmarks" }).getByRole("link", { name: mine.bookmarked.title })).toHaveAttribute("href", `/practice/${site}/problems/${mine.bookmarked.slug}`);
   expect(await seriousOrCritical(page)).toEqual([]);
@@ -80,7 +80,7 @@ test("revision, lists and notes on a laptop: the learner's own, changed on the A
   await expect(page.getByRole("region", { name: "Sunday revision" }).getByRole("link", { name: mine.bookmarked.title })).toBeVisible();
 
   // Notes: the newest opens, drawn from Markdown; written and saved; a topic note made and deleted.
-  await page.goto(`/practice/${site}/notes?learn_v2=1`);
+  await page.goto(`/practice/${site}/notes?learn_v2=1&learn_full=1`);
   const note = page.getByRole("article", { name: mine.note.title });
   await expect(note.locator("pre code")).toHaveText("int mid = lo + (hi - lo) / 2;");
   await expect(note.getByRole("link", { name: "Problem kholo" })).toHaveAttribute("href", `/practice/${site}/problems/${mine.note.slug}`);
@@ -106,7 +106,7 @@ test("revision, lists and notes on a laptop: the learner's own, changed on the A
 test("on a phone, on paper: Aaj's revision card leads to revision, and the three screens pass axe", async ({ page, request }) => {
   const { site, mine } = await seeded(page, request, "light");
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`/practice/${site}?learn_v2=1`);
+  await page.goto(`/practice/${site}?learn_v2=1&learn_full=1`);
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset["theme"])).toBe("light");
   const ahead = page.getByRole("region", { name: "Aage" });
   await expect(ahead).toContainText("2 revision cards baaki");
@@ -118,11 +118,11 @@ test("on a phone, on paper: Aaj's revision card leads to revision, and the three
   await expect(page.getByRole("group", { name: "Kitna yaad tha?" })).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
 
-  await page.goto(`/practice/${site}/lists?learn_v2=1`);
+  await page.goto(`/practice/${site}/lists?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("region", { name: "Bookmarks" })).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
 
-  await page.goto(`/practice/${site}/notes?learn_v2=1`);
+  await page.goto(`/practice/${site}/notes?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("article", { name: mine.note.title })).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
 });

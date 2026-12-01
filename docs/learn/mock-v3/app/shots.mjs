@@ -1,4 +1,4 @@
-// Screenshots of the built mock: [ROLE=finance] [SEL=".css"] [VAR="state=error"] node shots.mjs <outDir> <route[,route]> [w=1440,390] [theme=dark] [lang=en]
+// Screenshots of the built mock: [ROLE=finance] [SEL=".css"] [VAR="state=error"] [H=1600] node shots.mjs <outDir> <route[,route]> [w=1440,390] [theme=dark] [lang=en]
 import { chromium } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
@@ -8,7 +8,8 @@ const file = resolve(new URL(".", import.meta.url).pathname, "dist/preview.html"
 mkdirSync(outDir, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM || "/opt/pw-browsers/chromium" });
 for (const w of widthsArg.split(",").map(Number)) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: w < 600 ? 844 : 900 }, deviceScaleFactor: w < 600 ? 2 : 1, colorScheme: theme });
+  // H sets a taller viewport for focus screens and drawers, whose content scrolls inside a fixed-height box.
+  const ctx = await browser.newContext({ viewport: { width: w, height: Number(process.env.H) || (w < 600 ? 844 : 900) }, deviceScaleFactor: w < 600 ? 2 : 1, colorScheme: theme });
   await ctx.addInitScript(([th, lg, rl, vr]) => {
     localStorage.setItem("pk4-theme", th);
     localStorage.setItem("pk3-lang", lg);

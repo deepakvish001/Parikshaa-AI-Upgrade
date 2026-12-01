@@ -1,0 +1,196 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "before-and-after-change",
+  "version": 1,
+  "title": "Before and after the change",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": { "topics": ["arrays", "functions"], "patterns": ["in-place-update", "range-update", "two-return-values", "reference-parameters"], "extra": ["one-based-index", "off-by-one", "min-max-init", "overflow-64bit"] },
+  "authoring": { "author": "Parikshaa content team", "generated_with": "ai+human", "originality": "Written for Parikshaa: our own sports-day story, statement, tests, solutions and editorial; adding a value to a range and then reading the min and max is a basic idea, the words and examples are ours.", "review": { "state": "self-checked" } },
+  "placement": [
+    { "track": "dsa-cp", "module": "Arrays: one name, many boxes", "position": 29 }
+  ],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has two integers `n q`: the number of students and the number of changes.\n\nThe second line has `n` integers `a_1 a_2 ... a_n`: the starting points, from position 1 to position `n`.\n\nEach of the next `q` lines has three integers `l r x`: positions `l` to `r` (both included) get `x` points.",
+  "output_format": "Print two lines. Line 1: the `n` final points, separated by single spaces. Line 2: two integers, the smallest and the biggest final points.",
+  "constraints": "- `1 ≤ n ≤ 2000`\n- `0 ≤ q ≤ 2000`\n- `-10^9 ≤ a_i ≤ 10^9`\n- `1 ≤ l ≤ r ≤ n`\n- `-10^9 ≤ x ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 2000 },
+    { "name": "q", "type": "int", "min": 0, "max": 2000 },
+    { "name": "a_i", "type": "int", "min": -1000000000, "max": 1000000000 },
+    { "name": "x", "type": "int", "min": -1000000000, "max": 1000000000 }
+  ],
+  "statement_rules": { "output_when_empty": "There is always at least 1 student. With q = 0 nothing changes: print the starting points and their smallest and biggest value. With 1 student, the smallest and the biggest are the same number.", "ties": "If several students share the smallest or the biggest value, print that value once on line 2." },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": { "python": { "$file": "starters/starter.py" }, "cpp": { "$file": "starters/starter.cpp" }, "java": { "$file": "starters/starter.java" }, "c": { "$file": "starters/starter.c" }, "javascript": { "$file": "starters/starter.js" } },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-changes-copy.cpp" }, "expect": "WA", "why": "addRange takes vector<long long> a without &, so every change goes into a copy that is thrown away and main prints the starting points." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-excludes-r.java" }, "expect": "WA", "why": "The loop runs i < r - 1, so position r never gets the points, and a change with l == r does nothing." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-minmax-zero.py" }, "expect": "WA", "why": "Starts lo and hi at 0, so when every value is positive the smallest prints 0, and when every value is negative the biggest prints 0." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-values.cpp" }, "expect": "FAIL", "why": "Keeps the points in int; a few changes of 10^9 on one student pass 2^31 - 1 and the addition overflows (undefined behaviour)." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "q", "lo", "hi", "xlo", "xhi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5 2\n3 -1 4 0 2\n1 3 5\n2 5 -4\n", "expected": "8 0 5 -4 -2\n-4 8\n", "explanation": "After 1 3 5 the points are 8 4 9 0 2. After 2 5 -4, positions 2 to 5 lose 4 points: 8 0 5 -4 -2. Position 5 is included. The smallest is -4 and the biggest is 8." },
+        { "input": "3 3\n10 20 30\n1 3 1000000000\n2 3 1000000000\n3 3 1000000000\n", "expected": "1000000010 2000000020 3000000030\n1000000010 3000000030\n", "explanation": "Student 3 gets 1000000000 points three times and reaches 3000000030, more than 2^31 - 1. Every value is positive, so the smallest is 1000000010, not 0." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 0\n5\n", "note": "one student and no change" },
+        { "input": "1 1\n-7\n1 1 3\n", "note": "one student, one change with l == r" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2 2\n1000000000 -1000000000\n1 2 1000000000\n1 1 1000000000\n", "note": "extreme starting points and changes" }
+      ],
+      "gen": "gen",
+      "args": [[101, 2000, 2000, -1000000000, 1000000000, 1000000000, 1000000000, "full"], [102, 2000, 2000, -1000000000, 1000000000, -1000000000, 1000000000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4 2\n1 2 3 4\n4 4 10\n1 1 -10\n", "note": "changes of one position at each end of the row" },
+        { "input": "3 1\n5 6 7\n1 3 0\n", "note": "a change of 0 points" },
+        { "input": "3 0\n-1 -2 -3\n", "note": "no change and every value negative" },
+        { "input": "4 2\n1 1 1 1\n1 4 -1\n1 4 -1\n", "note": "the whole row twice: every value ends at -1" },
+        { "input": "5 3\n0 0 0 0 0\n1 5 2\n3 3 -2\n5 5 7\n", "note": "a change on the last position only" },
+        { "input": "2 2\n4 9\n2 2 -5\n1 2 1\n", "note": "the smallest and the biggest become equal" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 3, -10, 10, -5, 5], [2, 8, 4, 1, 100, 1, 50, "tail"], [3, 6, 5, -50, -1, -20, -1], [4, 10, 6, -1000000000, 1000000000, -1000000000, 1000000000], [5, 7, 7, 0, 9, -3, 3, "single"], [6, 9, 2, -5, 5, -5, 5, "full"], [7, 1, 3, -100, 100, -100, 100], [8, 12, 8, 1, 9, 1, 9, "wide"], [9, 4, 0, -20, 20, 0, 0], [10, 10, 10, -1000, 1000, -1000, 1000], [11, 3, 6, 5, 5, -1, 1, "single"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 2000, 2000, -1000000000, 1000000000, -1000000000, 1000000000], [202, 2000, 2000, 1, 100, 1, 100, "wide"], [203, 1999, 2000, -1000, 1000, -5, 5, "single"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 2000, 2000, 1, 1000, 1, 1000, "tail"], [302, 2000, 2000, -1000, -1, -1000, -1], [303, 2000, 2000, 999999990, 1000000000, 999999990, 1000000000, "full"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1 3\n1000000000\n1 1 1000000000\n1 1 1000000000\n1 1 1000000000\n", "note": "one student reaches 4000000000" },
+        { "input": "1 2\n-1000000000\n1 1 -1000000000\n1 1 -1000000000\n", "note": "one student falls to -3000000000" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "main uses the array after every addRange call, so addRange must change the caller's boxes. Which parameter type does that in C++? What does Java already share?",
+    "Positions are 1-based and r is included: the loop goes from index l - 1 up to and including index r - 1. A change with l == r touches exactly one student.",
+    "In minAndMax start lo and hi from a[0], not from 0: if every value is positive, 0 is not in the row. Keep the points in long long / long."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n·q)", "space": "O(n) extra", "summary": "For every change, build a whole new list, checking each of the n positions against l..r; at the end use the built-in min and max. Correct for n, q ≤ 2000, but it copies the row q times and never changes the caller's list." },
+    { "name": "optimal", "time": "O(n·q) worst case", "space": "O(1) extra", "summary": "addRange takes the caller's array (vector<long long>& in C++, long[] in Java) and adds x only to indexes l - 1 to r - 1. minAndMax walks the row once from lo = hi = a[0] and hands back both answers through references or a long[]." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "range-change-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: change 1 3 5 adds 5 to indexes 0, 1 and 2; change 2 5 -4 adds -4 to indexes 1 to 4; the row ends as 8 0 5 -4 -2 and minAndMax returns -4 and 8.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "l", "r", "x", "i", "lo", "hi"],
+        "steps": {
+          "add": { "caption": "Change {l} {r} {x}: index {i} (position {i + 1}) gets {x}, so a[{i}] = {a[i]}.", "focus": { "layer": "a", "at": "i" } },
+          "done": { "caption": "minAndMax walked the whole row: the smallest is {lo} and the biggest is {hi}.", "focus": { "layer": "vars", "at": "'lo'" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "a (the caller's points)",
+            "value": "a",
+            "pointers": [
+              { "name": "i", "at": "i", "tone": "pen", "steps": ["add"] }
+            ]
+          },
+          { "id": "vars", "layer": "vars", "names": ["l", "r", "x", "i", "lo", "hi"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": { "front": "q range changes 'add x to positions l..r', then the min and max: which two functions, which parameter types, and which three traps?", "back": "addRange(vector<long long>& a, l, r, x): for i = l-1..r-1, a[i] += x. minAndMax(const vector<long long>& a, long long& lo, long long& hi) from lo = hi = a[0]. O(n·q) is fine for n, q ≤ 2000; difference arrays come later. Traps: no & (a copy changes), i < r - 1 (r is left out), lo = hi = 0." },
+  "related": ["add-bonus-in-place", "min-and-max-together", "split-total-in-two"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Badlaav se pehle aur baad",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me do integers `n q`: students ki ginti aur badlaavon ki ginti.\n\nDoosri line me `n` integers `a_1 a_2 ... a_n`: shuruaati points, position 1 se position `n` tak.\n\nAgli `q` lines me har line par teen integers `l r x`: positions `l` se `r` tak (dono samet) ko `x` points milte hain.",
+      "output_format": "Do lines print karo. Line 1: `n` aakhri points, single spaces ke saath. Line 2: do integers, sabse chhote aur sabse bade aakhri points.",
+      "constraints": "- `1 ≤ n ≤ 2000`\n- `0 ≤ q ≤ 2000`\n- `-10^9 ≤ a_i ≤ 10^9`\n- `1 ≤ l ≤ r ≤ n`\n- `-10^9 ≤ x ≤ 10^9`",
+      "statement_rules": { "output_when_empty": "Kam se kam 1 student hamesha hota hai. q = 0 par kuch nahi badalta: shuruaati points aur unki sabse chhoti aur sabse badi value print karo. 1 student ho to sabse chhota aur sabse bada ek hi number hai.", "ties": "Agar kai students ki value sabse chhoti ya sabse badi ho, to line 2 par wo value ek baar print karo." },
+      "hints": [
+        "Har addRange call ke baad main array use karta hai, isliye addRange ko caller ke dabbe badalne hain. C++ me kaunsa parameter type ye karta hai? Java pehle se kya share karta hai?",
+        "Positions 1-based hain aur r shaamil hai: loop index l - 1 se index r - 1 tak, use mila kar, chalta hai. l == r wala badlaav theek ek student ko chhoota hai.",
+        "minAndMax me lo aur hi ko a[0] se shuru karo, 0 se nahi: agar har value positive hai, to 0 line me hai hi nahi. Points ko long long / long me rakho."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har badlaav ke liye ek poori nayi list banao, n positions me se har ek ko l..r se milakar; aakhir me built-in min aur max use karo. n, q ≤ 2000 ke liye sahi, par line ko q baar copy karta hai aur caller ki list kabhi nahi badalta." },
+        { "name": "optimal", "summary": "addRange caller ka array leta hai (C++ me vector<long long>&, Java me long[]) aur x sirf indexes l - 1 se r - 1 tak jodta hai. minAndMax lo = hi = a[0] se line par ek baar chalta hai aur dono jawab references ya long[] se wapas deta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "1 3 5 ke baad points 8 4 9 0 2 hain. 2 5 -4 ke baad positions 2 se 5 tak 4 points kat-te hain: 8 0 5 -4 -2. Position 5 shaamil hai. Sabse chhota -4 aur sabse bada 8 hai." },
+            { "explanation": "Student 3 ko teen baar 1000000000 points milte hain aur wo 3000000030 tak pahunchta hai, jo 2^31 - 1 se zyada hai. Har value positive hai, isliye sabse chhota 1000000010 hai, 0 nahi." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "range-change-dry-run",
+          "alt": "Pehla sample: badlaav 1 3 5 indexes 0, 1 aur 2 me 5 jodta hai; badlaav 2 5 -4 indexes 1 se 4 me -4 jodta hai; line 8 0 5 -4 -2 par khatam hoti hai aur minAndMax -4 aur 8 lautata hai.",
+          "data": {
+            "steps": { "add": { "caption": "Badlaav {l} {r} {x}: index {i} (position {i + 1}) ko {x} mila, to a[{i}] = {a[i]}." }, "done": { "caption": "minAndMax poori line par chala: sabse chhota {lo} aur sabse bada {hi} hai." } },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": { "front": "q range badlaav 'positions l..r me x jodo', phir min aur max: kaunse do functions, kaunse parameter types, aur kaunse teen jaal?", "back": "addRange(vector<long long>& a, l, r, x): i = l-1..r-1 ke liye a[i] += x. minAndMax(const vector<long long>& a, long long& lo, long long& hi), lo = hi = a[0] se. n, q ≤ 2000 ke liye O(n·q) theek hai; difference arrays baad me aate hain. Jaal: & nahi (copy badalti hai), i < r - 1 (r chhoot jaata hai), lo = hi = 0." }
+    }
+  }
+}

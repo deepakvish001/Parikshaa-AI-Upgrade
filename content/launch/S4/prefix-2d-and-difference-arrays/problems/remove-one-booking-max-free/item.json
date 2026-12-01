@@ -1,0 +1,223 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "remove-one-booking-max-free",
+  "version": 1,
+  "title": "One booking must go at the panchayat hall",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["difference-arrays", "prefix-sums", "arrays"], "patterns": ["coverage-count", "remove-one-interval", "difference-then-prefix"], "extra": ["intervals", "exactly-once-cover", "two-layers"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own panchayat hall booking story, statement, tests, solutions and editorial; counting coverage with a difference array and a prefix count of the days covered once is common knowledge, the hall, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 112 }],
+  "statement": "The panchayat of Wadgaon rents out its community hall during the wedding season. The season has `D` days, numbered 1 to `D`. There are `n` bookings. Booking `k` covers the days `l` to `r`, both included. Bookings can overlap: the hall is big enough for a morning event and an evening event on the same day.\n\nA day is **booked** if at least 1 booking covers it. A new rule from the district says the panchayat must cancel **exactly 1** booking this season. The panchayat wants the hall to stay booked on as many days as possible.\n\n**Choose the booking to cancel so that the most days stay booked, and print that number of days.**",
+  "input_format": "The first line has 2 integers `D` and `n`: the number of days in the season and the number of bookings.\n\nEach of the next `n` lines has 2 integers `l r`: a booking that covers the days `l` to `r`.",
+  "output_format": "Print 1 integer: the largest number of days that stay booked after exactly 1 booking is cancelled.",
+  "constraints": "- `1 ≤ D ≤ 10^6`\n- `1 ≤ n ≤ 5 · 10^4`\n- `1 ≤ l ≤ r ≤ D` in every booking\n- 2 bookings can be the same range",
+  "constraints_structured": [
+    { "name": "D", "type": "int", "min": 1, "max": 1000000 },
+    { "name": "n", "type": "int", "min": 1, "max": 50000 },
+    { "name": "l", "type": "int", "min": 1, "max": 1000000 },
+    { "name": "r", "type": "int", "min": 1, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "ties": "Several bookings can be equally good to cancel. Only the number of days is printed, so it does not matter which one is chosen.",
+    "no_answer": "There is always at least 1 booking to cancel, so there is always an answer.",
+    "output_when_empty": "If n = 1, cancelling the only booking leaves the hall empty on every day: print 0. Days that no booking covers are never booked and never count."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-whole-length.py" }, "expect": "WA", "why": "Thinks cancelling a booking frees all r - l + 1 of its days and subtracts the shortest booking, but days shared with another booking stay booked." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-all-days.java" }, "expect": "WA", "why": "Starts from all D days instead of the booked days, so it counts days with coverage 0, which no booking ever held." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-stop-at-r.cpp" }, "expect": "WA", "why": "Writes d[r] -= 1 instead of d[r + 1] -= 1, so every booking loses its last day in the coverage count." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-recount-each.cpp" }, "expect": "TLE", "why": "Tries every booking to cancel and rebuilds the coverage of the other bookings each time: O(n · (n + D)), about 5 · 10^10 steps for 5 · 10^4 bookings over 10^6 days." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "D", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8 3\n1 3\n2 5\n7 8\n", "expected": "6\n", "explanation": "The coverage of days 1 to 8 is 1, 2, 2, 1, 1, 0, 1, 1, so 7 days are booked. Booking 1 to 3 alone holds only day 1, booking 2 to 5 alone holds days 4 and 5, booking 7 to 8 alone holds days 7 and 8. Cancelling 1 to 3 loses just 1 day: 7 - 1 = 6. The shortest booking, 7 to 8, is not the best one to cancel." },
+        { "input": "6 3\n2 4\n2 4\n5 6\n", "expected": "5\n", "explanation": "Days 2 to 6 are booked, 5 days; day 1 never is. The 2 bookings 2 to 4 cover the same days, so cancelling 1 of them frees no day: 5 days stay booked." },
+        { "input": "7 1\n3 5\n", "expected": "0\n", "explanation": "There is only 1 booking, and it must be cancelled. No day stays booked, so the answer is 0." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n1 1\n", "note": "1 day, 1 booking: the answer is 0" },
+        { "input": "1 2\n1 1\n1 1\n", "note": "1 day, 2 equal bookings: the answer is 1" },
+        { "input": "2 2\n1 1\n2 2\n", "note": "2 days, each held by its own booking: 1 stays" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 1000000, 50000, "rand"], [102, 1000000, 2, "full"], [103, 1, 50000, "full"], [104, 1000000, 1, "rand"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "10 3\n1 4\n3 9\n9 10\n", "note": "the shortest booking is not the cheapest: 9" },
+        { "input": "9 3\n1 2\n4 5\n7 9\n", "note": "bookings that never overlap, with free days between: cancel the shortest, 5" },
+        { "input": "10 2\n1 10\n4 6\n", "note": "a booking inside another: cancelling the inner one frees nothing, 10" },
+        { "input": "10 2\n1 5\n6 10\n", "note": "2 bookings that touch at days 5 and 6: 5" },
+        { "input": "5 3\n1 5\n1 5\n1 5\n", "note": "every booking is the whole season: 5" },
+        { "input": "1000000 2\n1 1\n1000000 1000000\n", "note": "only the first and the last day are booked: 1" },
+        { "input": "6 4\n1 2\n2 3\n3 4\n4 5\n", "note": "a chain where each booking shares 1 day with the next: 4" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, 40, "chain"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 3, "rand"], [2, 10, 4, "short"], [3, 12, 5, "disjoint"], [4, 15, 6, "nested"], [5, 20, 6, "pairs"], [6, 30, 8, "cluster"], [7, 50, 10, "chain"], [8, 100, 20, "rand"], [9, 200, 30, "short"], [10, 500, 40, "wide"], [12, 400, 50, "disjoint"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[201, 1000000, 50000, "rand"], [202, 1000000, 50000, "short"], [203, 1000000, 50000, "chain"], [204, 1000000, 50000, "disjoint"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 1000000, 50000, "cluster"], [302, 1000000, 50000, "pairs"], [303, 1000000, 50000, "nested"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1000000 2\n1 1000000\n1 1000000\n", "note": "the largest answer: all 10^6 days stay booked" }
+      ],
+      "gen": "gen",
+      "args": [[401, 1000, 1, "full"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "First count, for every day, how many bookings cover it. A difference array does this for all n bookings in 1 pass.",
+    "Cancelling a booking frees only the days where it is the only booking, the days with coverage exactly 1 inside its range. Days with coverage 2 or more stay booked.",
+    "Build one[day] = number of days 1..day with coverage exactly 1. Booking (l, r) frees one[r] - one[l - 1] days. The answer is (days with coverage at least 1) minus the smallest such count."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · (n + D))", "space": "O(n + D)", "summary": "Try each booking as the one to cancel, rebuild the coverage of the others with a fresh difference array, and count the booked days. Correct, but about 5 · 10^10 steps for 5 · 10^4 bookings over 10^6 days." },
+    { "name": "optimal", "time": "O(n + D)", "space": "O(n + D)", "summary": "1 difference array gives the coverage of every day. 1 pass counts the booked days and builds a prefix count of the days with coverage exactly 1. Each booking frees one[r] - one[l - 1] days; subtract the smallest." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "hall-cancel-dry-run",
+      "kind": "dry-run",
+      "alt": "The bookings 1 to 3, 2 to 5 and 7 to 8 give the coverage 1, 2, 2, 1, 1, 0, 1, 1 over the 8 days, so 7 days are booked, and the prefix count of the days covered exactly once is 1, 1, 1, 2, 3, 3, 4, 5. Booking 1 to 3 frees 1 - 0 = 1 day, booking 2 to 5 frees 3 - 1 = 2 days and booking 7 to 8 frees 5 - 3 = 2 days. The fewest is 1, so 7 - 1 = 6 days stay booked.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["d", "c", "one", "day", "booked", "k", "l", "r", "lost", "least"],
+        "steps": {
+          "day": { "caption": "Day {day}: coverage c[{day}] = {c[day]}. Booked days so far: {booked}. Days held by only 1 booking so far: one[{day}] = {one[day]}.", "focus": { "layer": "one", "at": "day" } },
+          "booking": { "caption": "Cancel booking {l} to {r}: days freed: one[{r}] - one[{l - 1}] = {one[r]} - {one[l - 1]} = {lost}. Fewest so far: {least}.", "focus": { "layer": "one", "at": "r" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["day", "booked", "l", "r", "lost", "least"] },
+          { "id": "d", "layer": "array", "label": "d[day]: difference array of the bookings", "value": "d" },
+          { "id": "c", "layer": "array", "label": "c[day]: bookings that cover the day", "value": "c" },
+          { "id": "one", "layer": "array", "label": "one[day]: days 1..day covered exactly once", "value": "one" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "D days, n bookings [l, r]; cancel exactly 1 so that the most days stay covered by at least 1 booking. What do you build, what does each booking cost, and what is the answer?",
+    "back": "Difference array → coverage c[day]. Count booked = days with c ≥ 1, and one[day] = prefix count of days with c == 1. Cancelling (l, r) frees one[r] - one[l - 1]. Answer = booked - min over bookings. O(n + D). Traps: subtracting r - l + 1, starting from D instead of booked, d[r] instead of d[r + 1], recounting for each booking."
+  },
+  "related": ["meeting-room-peak", "festival-lights-on", "covered-by-exactly-k-carpets"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Panchayat hall ki ek booking jaani hai",
+      "statement": "Wadgaon ki panchayat shaadi ke season me apna community hall kiraye par deti hai. Season me `D` din hain, 1 se `D` tak numbered. `n` bookings hain. Booking `k` din `l` se `r` tak dhakti hai, dono shaamil. Bookings overlap kar sakti hain: hall itna bada hai ki ek hi din subah ka ek event aur shaam ka ek event ho sake.\n\nKoi din **booked** hai agar kam se kam 1 booking use dhakti hai. District ka ek naya niyam kehta hai ki panchayat ko is season **theek 1** booking cancel karni hai. Panchayat chahti hai ki hall zyada se zyada dinon par booked rahe.\n\n**Cancel karne ke liye wo booking chuno jisse sabse zyada din booked rahein, aur dinon ki wo ginti print karo.**",
+      "input_format": "Pehli line me 2 integers `D` aur `n`: season ke din aur bookings ki ginti.\n\nAgli `n` lines me se har ek me 2 integers `l r`: ek booking jo din `l` se `r` tak dhakti hai.",
+      "output_format": "1 integer print karo: theek 1 booking cancel hone ke baad booked rehne wale dinon ki sabse badi ginti.",
+      "constraints": "- `1 ≤ D ≤ 10^6`\n- `1 ≤ n ≤ 5 · 10^4`\n- `1 ≤ l ≤ r ≤ D` har booking me\n- 2 bookings ki range same ho sakti hai",
+      "statement_rules": {
+        "ties": "Kai bookings cancel karne ke liye barabar acchi ho sakti hain. Sirf dinon ki ginti print hoti hai, isliye fark nahi padta ki kaunsi chuni gayi.",
+        "no_answer": "Cancel karne ke liye hamesha kam se kam 1 booking hai, isliye jawab hamesha hai.",
+        "output_when_empty": "Agar n = 1 hai, to akeli booking cancel karne se hall har din khaali rehta hai: 0 print karo. Jin dinon ko koi booking nahi dhakti wo kabhi booked nahi hote aur kabhi nahi gine jaate."
+      },
+      "hints": [
+        "Pehle har din ke liye gino ki kitni bookings use dhakti hain. Difference array saari n bookings ke liye ye 1 pass me karta hai.",
+        "Booking cancel karne se sirf wo din khaali hote hain jahan wo akeli booking hai, uski range ke andar coverage theek 1 wale din. Coverage 2 ya zyada wale din booked rehte hain.",
+        "one[day] = din 1..day me coverage theek 1 wale dinon ki ginti banao. Booking (l, r) one[r] - one[l - 1] din khaali karti hai. Jawab hai (coverage kam se kam 1 wale din) minus aisi sabse chhoti ginti."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har booking ko cancel karke dekho, baaki bookings ka coverage naye difference array se dobara banao, aur booked din gino. Sahi hai, par 10^6 dinon par 5 · 10^4 bookings ke liye lagbhag 5 · 10^10 steps." },
+        { "name": "optimal", "summary": "1 difference array har din ka coverage deta hai. 1 pass booked din ginta hai aur coverage theek 1 wale dinon ka prefix count banata hai. Har booking one[r] - one[l - 1] din khaali karti hai; sabse chhoti ghatao." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Din 1 se 8 ka coverage 1, 2, 2, 1, 1, 0, 1, 1 hai, to 7 din booked hain. Booking 1 se 3 akeli sirf din 1 rakhti hai, booking 2 se 5 akeli din 4 aur 5, booking 7 se 8 akeli din 7 aur 8. 1 se 3 cancel karne se sirf 1 din jaata hai: 7 - 1 = 6. Sabse chhoti booking, 7 se 8, cancel karne ke liye sabse acchi nahi hai." },
+            { "explanation": "Din 2 se 6 booked hain, 5 din; din 1 kabhi nahi. 2 bookings 2 se 4 same din dhakti hain, to unme se 1 cancel karne se koi din khaali nahi hota: 5 din booked rehte hain." },
+            { "explanation": "Sirf 1 booking hai, aur use cancel karna hi hai. Koi din booked nahi rehta, to jawab 0 hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "hall-cancel-dry-run",
+          "alt": "Bookings 1 se 3, 2 se 5 aur 7 se 8 8 dinon par coverage 1, 2, 2, 1, 1, 0, 1, 1 deti hain, to 7 din booked hain, aur theek ek baar dhake dinon ka prefix count 1, 1, 1, 2, 3, 3, 4, 5 hai. Booking 1 se 3 1 - 0 = 1 din khaali karti hai, booking 2 se 5 3 - 1 = 2 din aur booking 7 se 8 5 - 3 = 2 din. Sabse kam 1 hai, to 7 - 1 = 6 din booked rehte hain.",
+          "data": {
+            "steps": {
+              "day": { "caption": "Din {day}: coverage c[{day}] = {c[day]}. Ab tak booked din: {booked}. Ab tak sirf 1 booking wale din: one[{day}] = {one[day]}." },
+              "booking": { "caption": "Booking {l} se {r} cancel: khaali din: one[{r}] - one[{l - 1}] = {one[r]} - {one[l - 1]} = {lost}. Ab tak sabse kam: {least}." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "d", "label": "d[day]: bookings ka difference array" }, { "id": "c", "label": "c[day]: din ko dhakne wali bookings" }, { "id": "one", "label": "one[day]: din 1..day jo theek ek baar dhake" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "D din, n bookings [l, r]; theek 1 cancel karo taaki sabse zyada din kam se kam 1 booking se dhake rahein. Kya banaoge, har booking ki keemat kya hai, aur jawab kya hai?",
+        "back": "Difference array → coverage c[day]. booked = c ≥ 1 wale din gino, aur one[day] = c == 1 wale dinon ka prefix count. (l, r) cancel karne se one[r] - one[l - 1] khaali hote hain. Jawab = booked - bookings par minimum. O(n + D). Jaal: r - l + 1 ghatana, booked ki jagah D se shuru karna, d[r + 1] ki jagah d[r], har booking ke liye dobara ginna."
+      }
+    }
+  }
+}

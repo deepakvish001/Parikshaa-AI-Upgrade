@@ -1,0 +1,1331 @@
+{
+  "schema": "parikshaa.content/lesson@1",
+  "slug": "backtracking-with-pruning",
+  "version": 1,
+  "title": "Backtracking with pruning: boards, grids and constraint puzzles",
+  "tier": "public",
+  "text_language": "en",
+  "course": "dsa",
+  "difficulty": "medium",
+  "tags": {
+    "topics": [
+      "recursion",
+      "backtracking"
+    ],
+    "patterns": [
+      "choose-explore-unchoose",
+      "n-queens",
+      "grid-word-search",
+      "visited-marking",
+      "pruning",
+      "bounds",
+      "most-constrained-first",
+      "bitmask-queens"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own lesson text, examples, programs, quiz, hands-on tasks and dry run for backtracking-with-pruning; no text from any site, book or course.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 300
+    }
+  ],
+  "est_minutes": 120,
+  "prerequisites": [
+    "permutations-and-combinations"
+  ],
+  "outcomes": [
+    "can write backtracking on a board or grid, such as N queens and grid paths",
+    "can cut the search space with pruning: early checks, bounds and a good order of choices",
+    "can mark and unmark visited cells correctly",
+    "can match the exponential worst case against the constraints and tell when backtracking is not enough"
+  ],
+  "sections": [
+    {
+      "kind": "why",
+      "heading": "Why this matters: where it is used",
+      "body": {
+        "$file": "s01.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "Constraint puzzles: a rule at every step",
+      "body": {
+        "$file": "s02.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": {
+            "$file": "code/neighbours-differ.cpp"
+          },
+          "runnable": true,
+          "expected_output": "RGR RGB RBR RBG GRG GRB GBR GBG BRG BRB BGR BGB\nrule at every step: 12 strings, 22 calls\nrule only at the end: 12 strings, 40 calls\n",
+          "caption": "Worked example 1: 3 houses, neighbours must differ (C++)"
+        },
+        {
+          "lang": "java",
+          "src": {
+            "$file": "code/neighbours-differ.java"
+          },
+          "runnable": true,
+          "expected_output": "RGR RGB RBR RBG GRG GRB GBR GBG BRG BRB BGR BGB\nrule at every step: 12 strings, 22 calls\nrule only at the end: 12 strings, 40 calls\n",
+          "caption": "Worked example 1: 3 houses, neighbours must differ (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Queens: row by row, column and diagonal sets",
+      "body": {
+        "$file": "s03.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": {
+            "$file": "code/queens.cpp"
+          },
+          "runnable": true,
+          "expected_output": ".Q..\n...Q\nQ...\n..Q.\n\n..Q.\nQ...\n...Q\n.Q..\n\nn = 1: 1 solutions\nn = 2: 0 solutions\nn = 3: 0 solutions\nn = 4: 2 solutions\nn = 5: 10 solutions\nn = 6: 4 solutions\nn = 7: 40 solutions\nn = 8: 92 solutions\n",
+          "caption": "Worked example 2: N queens with column and diagonal arrays (C++)"
+        },
+        {
+          "lang": "java",
+          "src": {
+            "$file": "code/queens.java"
+          },
+          "runnable": true,
+          "expected_output": ".Q..\n...Q\nQ...\n..Q.\n\n..Q.\nQ...\n...Q\n.Q..\n\nn = 1: 1 solutions\nn = 2: 0 solutions\nn = 3: 0 solutions\nn = 4: 2 solutions\nn = 5: 10 solutions\nn = 6: 4 solutions\nn = 7: 40 solutions\nn = 8: 92 solutions\n",
+          "caption": "Worked example 2: N queens with column and diagonal arrays (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "A path for a word in a grid",
+      "body": {
+        "$file": "s04.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": {
+            "$file": "code/word-search.cpp"
+          },
+          "runnable": true,
+          "expected_output": "CAT: yes (9 calls)\nTOTE: no (24 calls)\nCRAN: yes (9 calls)\nSEES: no (28 calls)\nCOAT: no (16 calls)\nNOTE: yes (19 calls)\ngrid after the search: CATS ROTE ANDS\n",
+          "caption": "Worked example 3: word search with visited marks (C++)"
+        },
+        {
+          "lang": "java",
+          "src": {
+            "$file": "code/word-search.java"
+          },
+          "runnable": true,
+          "expected_output": "CAT: yes (9 calls)\nTOTE: no (24 calls)\nCRAN: yes (9 calls)\nSEES: no (28 calls)\nCOAT: no (16 calls)\nNOTE: yes (19 calls)\ngrid after the search: CATS ROTE ANDS\n",
+          "caption": "Worked example 3: word search with visited marks (Java)"
+        },
+        {
+          "lang": "cpp",
+          "src": {
+            "$file": "code/maze-paths.cpp"
+          },
+          "runnable": true,
+          "expected_output": "7 paths\nDDRRR\nDDRRURD\nDDRRUURDD\nRRDDR\nRRDRD\nRRRDD\nRRRDLDR\n",
+          "caption": "Every path through a small maze (C++)"
+        },
+        {
+          "lang": "java",
+          "src": {
+            "$file": "code/maze-paths.java"
+          },
+          "runnable": true,
+          "expected_output": "7 paths\nDDRRR\nDDRRURD\nDDRRUURDD\nRRDDR\nRRDRD\nRRRDD\nRRRDLDR\n",
+          "caption": "Every path through a small maze (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Pruning: come back early",
+      "body": {
+        "$file": "s05.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": {
+            "$file": "code/prune-queens.cpp"
+          },
+          "runnable": true,
+          "expected_output": "n  solutions  calls(no pruning)  calls(pruning)\n4  2  341  17\n5  10  3906  54\n6  4  55987  153\n7  40  960800  552\n",
+          "caption": "Queens: calls without and with early checks (C++)"
+        },
+        {
+          "lang": "java",
+          "src": {
+            "$file": "code/prune-queens.java"
+          },
+          "runnable": true,
+          "expected_output": "n  solutions  calls(no pruning)  calls(pruning)\n4  2  341  17\n5  10  3906  54\n6  4  55987  153\n7  40  960800  552\n",
+          "caption": "Queens: calls without and with early checks (Java)"
+        },
+        {
+          "lang": "cpp",
+          "src": {
+            "$file": "code/sum-bounds.cpp"
+          },
+          "runnable": true,
+          "expected_output": "no pruning: 22 ways, 1023 calls\ntoo big: 22 ways, 505 calls\ntoo big + too small: 22 ways, 203 calls\n",
+          "caption": "Groups that add up to 20: calls with two bounds (C++)"
+        },
+        {
+          "lang": "java",
+          "src": {
+            "$file": "code/sum-bounds.java"
+          },
+          "runnable": true,
+          "expected_output": "no pruning: 22 ways, 1023 calls\ntoo big: 22 ways, 505 calls\ntoo big + too small: 22 ways, 203 calls\n",
+          "caption": "Groups that add up to 20: calls with two bounds (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Grid-filling puzzles (digit rules)",
+      "body": {
+        "$file": "s06.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": {
+            "$file": "code/magic-square.cpp"
+          },
+          "runnable": true,
+          "expected_output": "check only at the end: 8 squares, 986410 calls\ncheck each line when it is full: 8 squares, 2378 calls\nfirst square: 276 951 438\n",
+          "caption": "3 × 3 magic squares: check each line when it is full (C++)"
+        },
+        {
+          "lang": "java",
+          "src": {
+            "$file": "code/magic-square.java"
+          },
+          "runnable": true,
+          "expected_output": "check only at the end: 8 squares, 986410 calls\ncheck each line when it is full: 8 squares, 2378 calls\nfirst square: 276 951 438\n",
+          "caption": "3 × 3 magic squares: check each line when it is full (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "When backtracking is not enough: read the constraints (DP later, S7)",
+      "body": {
+        "$file": "s07.md"
+      }
+    },
+    {
+      "kind": "example",
+      "heading": "Worked examples (C++ and Java)",
+      "body": {
+        "$file": "s08.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": {
+            "$file": "code/mini-sudoku.cpp"
+          },
+          "runnable": true,
+          "expected_output": "first empty cell: 1 solution(s), 27 calls\nfewest choices first: 1 solution(s), 13 calls\n1 2 3 4\n3 4 1 2\n2 1 4 3\n4 3 2 1\n",
+          "caption": "Worked example 4: a 4 × 4 sudoku, two orders of cells (C++)"
+        },
+        {
+          "lang": "java",
+          "src": {
+            "$file": "code/mini-sudoku.java"
+          },
+          "runnable": true,
+          "expected_output": "first empty cell: 1 solution(s), 27 calls\nfewest choices first: 1 solution(s), 13 calls\n1 2 3 4\n3 4 1 2\n2 1 4 3\n4 3 2 1\n",
+          "caption": "Worked example 4: a 4 × 4 sudoku, two orders of cells (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Dry run: step by step (visual)",
+      "body": {
+        "$file": "s09.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": {
+            "$file": "code/queens-trace.cpp"
+          },
+          "runnable": true,
+          "expected_output": "row 0 -> col 0: [0, -, -, -]\nrow 1 -> col 2: [0, 2, -, -]\nrow 2: no safe column, go back\nrow 1 -> col 3: [0, 3, -, -]\nrow 2 -> col 1: [0, 3, 1, -]\nrow 3: no safe column, go back\nrow 2: no safe column, go back\nrow 1: no safe column, go back\nrow 0 -> col 1: [1, -, -, -]\nrow 1 -> col 3: [1, 3, -, -]\nrow 2 -> col 0: [1, 3, 0, -]\nrow 3 -> col 2: [1, 3, 0, 2]\nsolution: [1, 3, 0, 2]\ncalls = 9\n",
+          "caption": "The dry run program: 4 queens until the first board (C++)"
+        },
+        {
+          "lang": "java",
+          "src": {
+            "$file": "code/queens-trace.java"
+          },
+          "runnable": true,
+          "expected_output": "row 0 -> col 0: [0, -, -, -]\nrow 1 -> col 2: [0, 2, -, -]\nrow 2: no safe column, go back\nrow 1 -> col 3: [0, 3, -, -]\nrow 2 -> col 1: [0, 3, 1, -]\nrow 3: no safe column, go back\nrow 2: no safe column, go back\nrow 1: no safe column, go back\nrow 0 -> col 1: [1, -, -, -]\nrow 1 -> col 3: [1, 3, -, -]\nrow 2 -> col 0: [1, 3, 0, -]\nrow 3 -> col 2: [1, 3, 0, 2]\nsolution: [1, 3, 0, 2]\ncalls = 9\n",
+          "caption": "The dry run program: 4 queens until the first board (Java)"
+        }
+      ],
+      "visual": {
+        "id": "queens-four-backtrack",
+        "kind": "dry-run",
+        "alt": "The queen search for n = 4, one row at a time: the queens go to columns 0 and 2, row 2 has no safe column, row 1 moves to column 3, row 3 fails, then rows 2 and 1 fail too and row 0 moves to column 1, after which the board [1, 3, 0, 2] is found in 9 calls.",
+        "data": {
+          "schema": "parikshaa.visual/frames@1",
+          "layers": [
+            {
+              "id": "board",
+              "layer": "array",
+              "label": "colOf: the queen's column in rows 0 to 3"
+            },
+            {
+              "id": "vars",
+              "layer": "vars",
+              "label": "the row being filled and the columns taken"
+            },
+            {
+              "id": "out",
+              "layer": "output",
+              "label": "output"
+            }
+          ],
+          "frames": [
+            {
+              "step": "place",
+              "caption": "Row 0 tries column 0 first. Nothing attacks it, so the queen goes there. Column 0 and its two diagonals are now marked.",
+              "state": {
+                "board": {
+                  "cells": [
+                    0,
+                    "-",
+                    "-",
+                    "-"
+                  ],
+                  "active": 0
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "row",
+                      "v": 0
+                    },
+                    {
+                      "name": "columns taken",
+                      "v": "0"
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "row 0 -> col 0: [0, -, -, -]"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "place",
+              "caption": "Row 1: column 0 is taken and column 1 is on a diagonal of the first queen. Column 2 is safe, so the queen goes there.",
+              "state": {
+                "board": {
+                  "cells": [
+                    0,
+                    2,
+                    "-",
+                    "-"
+                  ],
+                  "active": 1
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "row",
+                      "v": 1
+                    },
+                    {
+                      "name": "columns taken",
+                      "v": "0, 2"
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "row 0 -> col 0: [0, -, -, -]",
+                    "row 1 -> col 2: [0, 2, -, -]"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "back",
+              "caption": "Row 2: columns 0 and 2 are taken, and columns 1 and 3 are on diagonals. No safe column: the call returns false and row 1 unmarks column 2.",
+              "state": {
+                "board": {
+                  "cells": [
+                    0,
+                    2,
+                    "-",
+                    "-"
+                  ]
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "row",
+                      "v": 2
+                    },
+                    {
+                      "name": "columns taken",
+                      "v": "0, 2"
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "row 0 -> col 0: [0, -, -, -]",
+                    "row 1 -> col 2: [0, 2, -, -]",
+                    "row 2: no safe column, go back"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "place",
+              "caption": "Row 1 tries its next choice, column 3. It is safe.",
+              "state": {
+                "board": {
+                  "cells": [
+                    0,
+                    3,
+                    "-",
+                    "-"
+                  ],
+                  "active": 1
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "row",
+                      "v": 1
+                    },
+                    {
+                      "name": "columns taken",
+                      "v": "0, 3"
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "row 0 -> col 0: [0, -, -, -]",
+                    "row 1 -> col 2: [0, 2, -, -]",
+                    "row 2: no safe column, go back",
+                    "row 1 -> col 3: [0, 3, -, -]"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "place",
+              "caption": "Row 2 now has a safe column: 1. Three queens are placed.",
+              "state": {
+                "board": {
+                  "cells": [
+                    0,
+                    3,
+                    1,
+                    "-"
+                  ],
+                  "active": 2
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "row",
+                      "v": 2
+                    },
+                    {
+                      "name": "columns taken",
+                      "v": "0, 1, 3"
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "row 0 -> col 0: [0, -, -, -]",
+                    "row 1 -> col 2: [0, 2, -, -]",
+                    "row 2: no safe column, go back",
+                    "row 1 -> col 3: [0, 3, -, -]",
+                    "row 2 -> col 1: [0, 3, 1, -]"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "back",
+              "caption": "Row 3: columns 0, 1 and 3 are taken and column 2 is on a diagonal of the queen in row 2. Dead end: go back.",
+              "state": {
+                "board": {
+                  "cells": [
+                    0,
+                    3,
+                    1,
+                    "-"
+                  ]
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "row",
+                      "v": 3
+                    },
+                    {
+                      "name": "columns taken",
+                      "v": "0, 1, 3"
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "row 0 -> col 0: [0, -, -, -]",
+                    "row 1 -> col 2: [0, 2, -, -]",
+                    "row 2: no safe column, go back",
+                    "row 1 -> col 3: [0, 3, -, -]",
+                    "row 2 -> col 1: [0, 3, 1, -]",
+                    "row 3: no safe column, go back"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "back",
+              "caption": "Row 2 unmarks column 1 and tries 2 and 3. Both are attacked. Row 2 fails too, so the search goes back again.",
+              "state": {
+                "board": {
+                  "cells": [
+                    0,
+                    3,
+                    "-",
+                    "-"
+                  ]
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "row",
+                      "v": 2
+                    },
+                    {
+                      "name": "columns taken",
+                      "v": "0, 3"
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "row 0 -> col 0: [0, -, -, -]",
+                    "row 1 -> col 2: [0, 2, -, -]",
+                    "row 2: no safe column, go back",
+                    "row 1 -> col 3: [0, 3, -, -]",
+                    "row 2 -> col 1: [0, 3, 1, -]",
+                    "row 3: no safe column, go back",
+                    "row 2: no safe column, go back"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "back",
+              "caption": "Row 1 has no columns left after 3. It fails as well. Every board with a queen at row 0, column 0 is dead.",
+              "state": {
+                "board": {
+                  "cells": [
+                    0,
+                    "-",
+                    "-",
+                    "-"
+                  ]
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "row",
+                      "v": 1
+                    },
+                    {
+                      "name": "columns taken",
+                      "v": "0"
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "row 0 -> col 0: [0, -, -, -]",
+                    "row 1 -> col 2: [0, 2, -, -]",
+                    "row 2: no safe column, go back",
+                    "row 1 -> col 3: [0, 3, -, -]",
+                    "row 2 -> col 1: [0, 3, 1, -]",
+                    "row 3: no safe column, go back",
+                    "row 2: no safe column, go back",
+                    "row 1: no safe column, go back"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "place",
+              "caption": "The long backtrack ends at row 0. It unmarks column 0 and moves its queen to column 1.",
+              "state": {
+                "board": {
+                  "cells": [
+                    1,
+                    "-",
+                    "-",
+                    "-"
+                  ],
+                  "active": 0
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "row",
+                      "v": 0
+                    },
+                    {
+                      "name": "columns taken",
+                      "v": "1"
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "row 0 -> col 0: [0, -, -, -]",
+                    "row 1 -> col 2: [0, 2, -, -]",
+                    "row 2: no safe column, go back",
+                    "row 1 -> col 3: [0, 3, -, -]",
+                    "row 2 -> col 1: [0, 3, 1, -]",
+                    "row 3: no safe column, go back",
+                    "row 2: no safe column, go back",
+                    "row 1: no safe column, go back",
+                    "row 0 -> col 1: [1, -, -, -]"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "place",
+              "caption": "Row 1: columns 0 and 2 are on diagonals and column 1 is taken. Column 3 is safe.",
+              "state": {
+                "board": {
+                  "cells": [
+                    1,
+                    3,
+                    "-",
+                    "-"
+                  ],
+                  "active": 1
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "row",
+                      "v": 1
+                    },
+                    {
+                      "name": "columns taken",
+                      "v": "1, 3"
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "row 0 -> col 0: [0, -, -, -]",
+                    "row 1 -> col 2: [0, 2, -, -]",
+                    "row 2: no safe column, go back",
+                    "row 1 -> col 3: [0, 3, -, -]",
+                    "row 2 -> col 1: [0, 3, 1, -]",
+                    "row 3: no safe column, go back",
+                    "row 2: no safe column, go back",
+                    "row 1: no safe column, go back",
+                    "row 0 -> col 1: [1, -, -, -]",
+                    "row 1 -> col 3: [1, 3, -, -]"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "place",
+              "caption": "Row 2: column 0 is safe at the first try.",
+              "state": {
+                "board": {
+                  "cells": [
+                    1,
+                    3,
+                    0,
+                    "-"
+                  ],
+                  "active": 2
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "row",
+                      "v": 2
+                    },
+                    {
+                      "name": "columns taken",
+                      "v": "0, 1, 3"
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "row 0 -> col 0: [0, -, -, -]",
+                    "row 1 -> col 2: [0, 2, -, -]",
+                    "row 2: no safe column, go back",
+                    "row 1 -> col 3: [0, 3, -, -]",
+                    "row 2 -> col 1: [0, 3, 1, -]",
+                    "row 3: no safe column, go back",
+                    "row 2: no safe column, go back",
+                    "row 1: no safe column, go back",
+                    "row 0 -> col 1: [1, -, -, -]",
+                    "row 1 -> col 3: [1, 3, -, -]",
+                    "row 2 -> col 0: [1, 3, 0, -]"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "done",
+              "caption": "Row 3: column 2 is safe, and all 4 rows have a queen. The search prints the board [1, 3, 0, 2] and stops after 9 calls.",
+              "state": {
+                "board": {
+                  "cells": [
+                    1,
+                    3,
+                    0,
+                    2
+                  ],
+                  "active": 3
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "row",
+                      "v": 3
+                    },
+                    {
+                      "name": "columns taken",
+                      "v": "0, 1, 2, 3"
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "row 0 -> col 0: [0, -, -, -]",
+                    "row 1 -> col 2: [0, 2, -, -]",
+                    "row 2: no safe column, go back",
+                    "row 1 -> col 3: [0, 3, -, -]",
+                    "row 2 -> col 1: [0, 3, 1, -]",
+                    "row 3: no safe column, go back",
+                    "row 2: no safe column, go back",
+                    "row 1: no safe column, go back",
+                    "row 0 -> col 1: [1, -, -, -]",
+                    "row 1 -> col 3: [1, 3, -, -]",
+                    "row 2 -> col 0: [1, 3, 0, -]",
+                    "row 3 -> col 2: [1, 3, 0, 2]",
+                    "solution: [1, 3, 0, 2]",
+                    "calls = 9"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "note",
+      "heading": "C++ and Java: what is different",
+      "body": {
+        "$file": "s10.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": {
+            "$file": "code/queens-bitmask.cpp"
+          },
+          "runnable": true,
+          "expected_output": "n = 1: 1\nn = 2: 0\nn = 3: 0\nn = 4: 2\nn = 5: 10\nn = 6: 4\nn = 7: 40\nn = 8: 92\nn = 9: 352\nn = 10: 724\nn = 11: 2680\nn = 12: 14200\nlowest bit of 12 is column 2\n",
+          "caption": "N queens with bitmasks, n = 1 to 12 (C++)"
+        },
+        {
+          "lang": "java",
+          "src": {
+            "$file": "code/queens-bitmask.java"
+          },
+          "runnable": true,
+          "expected_output": "n = 1: 1\nn = 2: 0\nn = 3: 0\nn = 4: 2\nn = 5: 10\nn = 6: 4\nn = 7: 40\nn = 8: 92\nn = 9: 352\nn = 10: 724\nn = 11: 2680\nn = 12: 14200\nlowest bit of 12 is column 2\n",
+          "caption": "N queens with bitmasks, n = 1 to 12 (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "misconception",
+      "heading": "Common mistakes and misunderstandings",
+      "body": {
+        "$file": "s11.md"
+      }
+    },
+    {
+      "kind": "interview",
+      "heading": "How interviews and contests ask this",
+      "body": {
+        "$file": "s12.md"
+      },
+      "qa": [
+        {
+          "q": "Count the ways to place n queens on an n × n board. How do you check a cell in O(1), and what is the cost?",
+          "a": "Place one queen per row. Keep three bool arrays: colUsed[c], d1[r + c] for one diagonal and d2[r − c + n − 1] for the other, sizes n, 2n − 1 and 2n − 1. A cell is safe when all three are false. Choose by setting them, recurse on r + 1, then clear them. The worst case is exponential, below n!, but the pruned tree is small: about 2057 calls for n = 8. With bitmasks, full & ~(cols | left | right) gives every safe column at once."
+        },
+        {
+          "q": "Find a word in a grid of letters, moving up, down, left or right, using each cell once. How do you mark cells, and what is the time?",
+          "a": "Try every start cell. In the search, test the bounds and the letter first. Then save the letter, write '#', try the 4 neighbours with the next index, and write the letter back before returning. The '#' never matches a letter, so a cell cannot be used twice. Stop at the first yes. From each start, the first step has 4 directions and every later step at most 3, because the cell you came from is marked. So the time is O(R · C · 4 · 3^(L − 1)) for a word of length L."
+        },
+        {
+          "q": "Your sudoku solver is too slow. What do you change?",
+          "a": "First, make every check O(1) with used arrays or bitmasks for each row, column and box, instead of scanning the grid. Second, pick the empty cell with the fewest allowed digits, not the first empty cell: forced cells cost nothing, and a cell with zero choices ends a dead branch at once. Third, stop as soon as one solution is found. On our 4 × 4 puzzle the order change alone cut the calls from 27 to 13."
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "heading": "Summary and revision card",
+      "body": {
+        "$file": "s13.md"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "On an n × n board, which index puts every cell of a down-right diagonal (same r − c) in one slot of an array of size 2n − 1?",
+      "options": [
+        "r − c",
+        "r + c",
+        "r − c + n − 1",
+        "r · n + c"
+      ],
+      "correct": 2,
+      "explanation": "r − c runs from −(n − 1) to n − 1. Adding n − 1 moves it to 0 .. 2n − 2, which fits an array of size 2n − 1."
+    },
+    {
+      "stem": "How many strings of length 4 over R, G, B have no two equal neighbours?",
+      "options": [
+        "81",
+        "48",
+        "24",
+        "12"
+      ],
+      "correct": 2,
+      "explanation": "3 choices for the first letter, then 2 for each of the other 3: 3 · 2^3 = 24."
+    },
+    {
+      "stem": "In the word search, you write '#' into a cell but forget to write the letter back. What happens?",
+      "options": [
+        "nothing, the answer is the same",
+        "the search never stops",
+        "later starts and later words can miss real answers",
+        "the program crashes"
+      ],
+      "correct": 2,
+      "explanation": "The '#' stays in the grid. Any later path that needs that cell fails the letter test, so true answers are lost."
+    },
+    {
+      "stem": "Positive numbers, take or leave each one, target 20. suffix[i] is the sum of a[i] to the end. Which test safely cuts a branch?",
+      "options": [
+        "sum + suffix[i] < 20",
+        "sum + suffix[i] > 20",
+        "sum < 20",
+        "suffix[i] < 20"
+      ],
+      "correct": 0,
+      "explanation": "Even taking every number left gives only sum + suffix[i]. If that is below 20, no group in this branch reaches 20."
+    },
+    {
+      "stem": "Why does \"fill the empty cell with the fewest allowed digits first\" make a sudoku search smaller?",
+      "options": [
+        "it finds more solutions",
+        "forced cells cost nothing and a cell with zero choices kills a dead branch at once",
+        "it checks fewer rules per cell",
+        "it removes the need to unmark"
+      ],
+      "correct": 1,
+      "explanation": "The answers do not change, only the tree. On the 4 × 4 puzzle the calls went from 27 to 13."
+    },
+    {
+      "stem": "In a Java path search, what does path.setLength(len) do after the recursive call?",
+      "options": [
+        "it makes a copy of the path",
+        "it cuts the path back to its length before the choice",
+        "it clears the whole path",
+        "it sets the maximum length"
+      ],
+      "correct": 1,
+      "explanation": "You saved len before appending. setLength(len) removes exactly the letters this choice added: the unchoose step, with no new String."
+    },
+    {
+      "stem": "Count the right-or-down paths from the top-left to the bottom-right of a 15 × 15 grid. What should you use?",
+      "options": [
+        "backtracking with visited marks",
+        "backtracking with bitmasks",
+        "one stored answer per cell (DP), because the count from a cell does not depend on how you got there",
+        "N queens pruning"
+      ],
+      "correct": 2,
+      "explanation": "There are about 4 · 10^7 paths but only 225 cells. The same situation repeats, so store one answer per cell."
+    }
+  ],
+  "hands_on": [
+    {
+      "id": "cpp-count-queens",
+      "title": "C++: count the N queens boards",
+      "task": "Write `long long countFrom(int r)` recursively. It returns how many ways there are to place queens in rows `r` to `n − 1`, given the queens already marked in `colUsed`, `d1` and `d2`. If `r == n`, return 1. Otherwise, for each column `c` that is not attacked, set the three marks, add `countFrom(r + 1)`, and clear the marks. The diagonal indices are `r + c` and `r − c + n − 1`. The input is one `n` with `1 ≤ n ≤ 10`; print the count.",
+      "lang": "cpp",
+      "starter": {
+        "$file": "code/hands-queens-starter.cpp"
+      },
+      "solution": {
+        "$file": "code/hands-queens-solution.cpp"
+      },
+      "tests": [
+        {
+          "id": "visible-1",
+          "input": "4\n",
+          "expected": "2\n",
+          "hidden": false
+        },
+        {
+          "id": "hidden-1",
+          "input": "1\n",
+          "expected": "1\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-2",
+          "input": "3\n",
+          "expected": "0\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-3",
+          "input": "6\n",
+          "expected": "4\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-4",
+          "input": "10\n",
+          "expected": "724\n",
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "java-word-in-grid",
+      "title": "Java: is the word in the grid?",
+      "task": "Write `static boolean found(int k, int r, int c)`: can `word` from index `k` on be read starting at cell `(r, c)`, moving up, down, left or right, with each cell used at most once? Return false when `(r, c)` is outside the grid or `g[r][c]` is not `word.charAt(k)`. Return true when `k` is the last index. Otherwise save the letter, write `'#'` into `g[r][c]`, try the 4 neighbours with `k + 1`, write the letter back, and return the result. The input is `R C`, then `R` rows of capital letters, then the word, with `1 ≤ R, C ≤ 6` and a word of length 1 to 12. Print `YES` or `NO`.",
+      "lang": "java",
+      "starter": {
+        "$file": "code/hands-word-starter.java"
+      },
+      "solution": {
+        "$file": "code/hands-word-solution.java"
+      },
+      "tests": [
+        {
+          "id": "visible-1",
+          "input": "3 4\nCATS\nROTE\nANDS\nNOTE\n",
+          "expected": "YES\n",
+          "hidden": false
+        },
+        {
+          "id": "hidden-1",
+          "input": "3 4\nCATS\nROTE\nANDS\nTOTE\n",
+          "expected": "NO\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-2",
+          "input": "1 1\nA\nA\n",
+          "expected": "YES\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-3",
+          "input": "2 2\nAB\nBA\nABAB\n",
+          "expected": "YES\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-4",
+          "input": "2 2\nAA\nAA\nAAAAA\n",
+          "expected": "NO\n",
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "revision_card": {
+    "front": "Backtracking with pruning: the template, N queens marks, grid marking, the three pruning tools and when it is not enough?",
+    "back": "For each choice: skip it if it breaks a rule, else choose, explore, unchoose. Queens: one per row, colUsed[c], d1[r + c], d2[r − c + n − 1]; 2 boards for n = 4, 92 for n = 8; C++ bitmask full & ~(cols | left | right). Grid: bounds, letter, mark '#', 4 neighbours, unmark; Java char[][] and StringBuilder.setLength. Pruning: check each rule as early as possible, bounds (too big, too small), most constrained cell first; 7 queens 960800 calls down to 552. Worst case stays exponential; counts with repeated situations need DP (S7)."
+  },
+  "next": [
+    "merge-sort-and-inversions"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Backtracking with pruning: board, grid aur constraint puzzles",
+      "outcomes": [
+        "board ya grid par backtracking likh sakte ho, jaise N queens aur grid paths",
+        "pruning se search space kaat sakte ho: jaldi checks, bounds aur choices ka achha order",
+        "visited cells sahi mark aur unmark kar sakte ho",
+        "exponential worst case ko constraints se mila kar bata sakte ho ki backtracking kab kaafi nahi"
+      ],
+      "sections": [
+        {
+          "heading": "Kyun zaroori: kahan kaam aata hai",
+          "body": {
+            "$file": "s01.hg.md"
+          }
+        },
+        {
+          "heading": "Constraint puzzle: har kadam par niyam",
+          "body": {
+            "$file": "s02.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 1: 3 ghar, padosi alag hon (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 1: 3 ghar, padosi alag hon (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Queens: row by row, column/diagonal sets",
+          "body": {
+            "$file": "s03.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 2: column aur diagonal arrays ke saath N queens (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 2: column aur diagonal arrays ke saath N queens (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Grid me shabd ka raasta",
+          "body": {
+            "$file": "s04.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 3: visited marks ke saath word search (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 3: visited marks ke saath word search (Java)"
+            },
+            {
+              "caption": "Chhote maze ke saare raaste (C++)"
+            },
+            {
+              "caption": "Chhote maze ke saare raaste (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Pruning: jaldi wapas aao",
+          "body": {
+            "$file": "s05.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Queens: jaldi checks ke bina aur saath calls (C++)"
+            },
+            {
+              "caption": "Queens: jaldi checks ke bina aur saath calls (Java)"
+            },
+            {
+              "caption": "20 sum wale groups: do bounds ke saath calls (C++)"
+            },
+            {
+              "caption": "20 sum wale groups: do bounds ke saath calls (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Grid bharne wale puzzles (digit niyam)",
+          "body": {
+            "$file": "s06.hg.md"
+          },
+          "code": [
+            {
+              "caption": "3 × 3 magic squares: har line bharte hi check karo (C++)"
+            },
+            {
+              "caption": "3 × 3 magic squares: har line bharte hi check karo (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Kab backtracking kaafi nahi: constraints se pehchaano (aage DP, S7)",
+          "body": {
+            "$file": "s07.hg.md"
+          }
+        },
+        {
+          "heading": "Hal kiye udaharan (C++ aur Java)",
+          "body": {
+            "$file": "s08.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 4: 4 × 4 sudoku, cells ke do order (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 4: 4 × 4 sudoku, cells ke do order (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Dry run: kadam-kadam (visual)",
+          "body": {
+            "$file": "s09.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Dry run ka program: pehle board tak 4 queens (C++)"
+            },
+            {
+              "caption": "Dry run ka program: pehle board tak 4 queens (Java)"
+            }
+          ],
+          "visual": {
+            "alt": "n = 4 ke liye queen search, ek baar me ek row: queens columns 0 aur 2 par jaati hain, row 2 me koi safe column nahi, row 1 column 3 par jaati hai, row 3 fail hoti hai, phir rows 2 aur 1 bhi fail hoti hain aur row 0 column 1 par jaati hai, jiske baad board [1, 3, 0, 2] 9 calls me milta hai.",
+            "data": {
+              "layers": [
+                {
+                  "id": "board",
+                  "label": "colOf: rows 0 se 3 me queen ka column"
+                },
+                {
+                  "id": "vars",
+                  "label": "bhari ja rahi row aur liye gaye columns"
+                },
+                {
+                  "id": "out",
+                  "label": "output"
+                }
+              ],
+              "frames": [
+                {
+                  "caption": "Row 0 pehle column 0 try karti hai. Us par koi attack nahi, to queen wahan jaati hai. Column 0 aur uske dono diagonals ab marked hain."
+                },
+                {
+                  "caption": "Row 1: column 0 liya hua hai aur column 1 pehli queen ke diagonal par hai. Column 2 safe hai, to queen wahan jaati hai."
+                },
+                {
+                  "caption": "Row 2: columns 0 aur 2 liye hue hain, aur columns 1 aur 3 diagonals par hain. Koi safe column nahi: call false lautati hai aur row 1 column 2 unmark karti hai."
+                },
+                {
+                  "caption": "Row 1 apni agli choice, column 3, try karti hai. Wo safe hai."
+                },
+                {
+                  "caption": "Row 2 me ab ek safe column hai: 1. Teen queens rakhi ja chuki hain."
+                },
+                {
+                  "caption": "Row 3: columns 0, 1 aur 3 liye hue hain aur column 2 row 2 ki queen ke diagonal par hai. Dead end: wapas jao."
+                },
+                {
+                  "caption": "Row 2 column 1 unmark karti hai aur 2 aur 3 try karti hai. Dono par attack hai. Row 2 bhi fail hoti hai, to search phir wapas jaati hai."
+                },
+                {
+                  "caption": "Row 1 ke paas 3 ke baad koi column nahi bacha. Wo bhi fail hoti hai. Row 0, column 0 par queen wala har board mara hua hai."
+                },
+                {
+                  "caption": "Lamba backtrack row 0 par khatam hota hai. Wo column 0 unmark karti hai aur apni queen column 1 par le jaati hai."
+                },
+                {
+                  "caption": "Row 1: columns 0 aur 2 diagonals par hain aur column 1 liya hua hai. Column 3 safe hai."
+                },
+                {
+                  "caption": "Row 2: column 0 pehli koshish me safe hai."
+                },
+                {
+                  "caption": "Row 3: column 2 safe hai, aur saari 4 rows me queen hai. Search board [1, 3, 0, 2] print karti hai aur 9 calls ke baad ruk jaati hai."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "heading": "C++ aur Java: kya alag hai",
+          "body": {
+            "$file": "s10.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Bitmasks ke saath N queens, n = 1 se 12 (C++)"
+            },
+            {
+              "caption": "Bitmasks ke saath N queens, n = 1 se 12 (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Aam galtiyan aur galat-fehmiyan",
+          "body": {
+            "$file": "s11.hg.md"
+          }
+        },
+        {
+          "heading": "Interview aur contest me kaise aata hai",
+          "body": {
+            "$file": "s12.hg.md"
+          },
+          "qa": [
+            {
+              "q": "n × n board par n queens rakhne ke tareeke gino. Ek cell O(1) me kaise check karoge, aur cost kya hai?",
+              "a": "Har row me ek queen rakho. Teen bool arrays rakho: colUsed[c], ek diagonal ke liye d1[r + c] aur doosre ke liye d2[r − c + n − 1], size n, 2n − 1 aur 2n − 1. Ek cell safe hai jab teeno false hon. Unhe set karke choose karo, r + 1 par recurse karo, phir unhe clear karo. Worst case exponential hai, n! se neeche, par prune kiya tree chhota hai: n = 8 ke liye lagbhag 2057 calls. Bitmasks ke saath full & ~(cols | left | right) saare safe columns ek saath deta hai."
+            },
+            {
+              "q": "Letters ke grid me ek shabd dhoondho, upar, neeche, baayein ya daayein chal kar, har cell ek baar use karke. Cells kaise mark karoge, aur time kya hai?",
+              "a": "Har start cell try karo. Search me pehle bounds aur letter test karo. Phir letter save karo, '#' likho, agle index ke saath 4 padosi try karo, aur lautne se pehle letter wapas likho. '#' kisi letter se match nahi hota, to ek cell do baar use nahi ho sakta. Pehle haan par ruk jao. Har start se pehle kadam ki 4 directions hain aur har baad wale kadam ki zyada se zyada 3, kyunki jis cell se aaye wo marked hai. To L length ke shabd ke liye time O(R · C · 4 · 3^(L − 1)) hai."
+            },
+            {
+              "q": "Tumhara sudoku solver bahut dheema hai. Kya badloge?",
+              "a": "Pehla, grid scan karne ki jagah har row, column aur box ke liye used arrays ya bitmasks se har check O(1) banao. Doosra, pehle khaali cell ki jagah wo khaali cell chuno jisme sabse kam allowed digits hon: tay cells me kuch kharch nahi, aur zero choice wala cell mari hui branch turant khatam karta hai. Teesra, ek solution milte hi ruk jao. Hamare 4 × 4 puzzle par sirf order badalne se calls 27 se 13 ho gayin."
+            }
+          ]
+        },
+        {
+          "heading": "Saar aur revision card",
+          "body": {
+            "$file": "s13.hg.md"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "stem": "n × n board par kaunsa index down-right diagonal (same r − c) ke har cell ko size 2n − 1 wale array ke ek slot me rakhta hai?",
+          "options": [
+            "r − c",
+            "r + c",
+            "r − c + n − 1",
+            "r · n + c"
+          ],
+          "explanation": "r − c −(n − 1) se n − 1 tak jaata hai. n − 1 jodne se ye 0 .. 2n − 2 par aa jaata hai, jo size 2n − 1 ke array me fit hota hai."
+        },
+        {
+          "stem": "R, G, B se bani length 4 ki kitni strings me koi do barabar padosi nahi?",
+          "options": [
+            "81",
+            "48",
+            "24",
+            "12"
+          ],
+          "explanation": "Pehle letter ke 3 choices, phir baaki 3 me se har ek ke 2: 3 · 2^3 = 24."
+        },
+        {
+          "stem": "Word search me tum cell me '#' likhte ho par letter wapas likhna bhool jaate ho. Kya hota hai?",
+          "options": [
+            "kuch nahi, answer wahi rehta hai",
+            "search kabhi nahi rukti",
+            "baad ke starts aur baad ke shabd asli answers chook sakte hain",
+            "program crash ho jaata hai"
+          ],
+          "explanation": "'#' grid me reh jaata hai. Us cell ki zaroorat wala har baad ka raasta letter test me fail hota hai, to sahi answers kho jaate hain."
+        },
+        {
+          "stem": "Positive numbers, har ek lo ya chhodo, target 20. suffix[i] a[i] se aakhir tak ka sum hai. Kaunsa test branch ko surakshit kaat-ta hai?",
+          "options": [
+            "sum + suffix[i] < 20",
+            "sum + suffix[i] > 20",
+            "sum < 20",
+            "suffix[i] < 20"
+          ],
+          "explanation": "Bacha har number lene par bhi sirf sum + suffix[i] milta hai. Agar wo 20 se kam hai, to is branch ka koi group 20 tak nahi pahunchta."
+        },
+        {
+          "stem": "\"Sabse kam allowed digits wala khaali cell pehle bharo\" sudoku search ko chhota kyun karta hai?",
+          "options": [
+            "ye zyada solutions dhoondhta hai",
+            "tay cells me kuch kharch nahi aur zero choice wala cell mari hui branch turant khatam karta hai",
+            "ye har cell par kam niyam check karta hai",
+            "isse unmark ki zaroorat khatam ho jaati hai"
+          ],
+          "explanation": "Answers nahi badalte, sirf tree. 4 × 4 puzzle par calls 27 se 13 ho gayin."
+        },
+        {
+          "stem": "Java path search me recursive call ke baad path.setLength(len) kya karta hai?",
+          "options": [
+            "path ki copy banata hai",
+            "path ko choice se pehle wali length tak wapas kaat-ta hai",
+            "poora path saaf karta hai",
+            "maximum length set karta hai"
+          ],
+          "explanation": "Tumne append se pehle len save kiya tha. setLength(len) theek wahi letters hatata hai jo is choice ne jode: unchoose step, bina nayi String ke."
+        },
+        {
+          "stem": "15 × 15 grid me top-left se bottom-right tak daayein-ya-neeche wale raaste gino. Kya use karna chahiye?",
+          "options": [
+            "visited marks ke saath backtracking",
+            "bitmasks ke saath backtracking",
+            "har cell ka ek stored answer (DP), kyunki ek cell se ginti is par nirbhar nahi ki tum wahan kaise pahunche",
+            "N queens pruning"
+          ],
+          "explanation": "Lagbhag 4 · 10^7 raaste hain par sirf 225 cells. Wahi situation dohraati hai, to har cell ka ek answer store karo."
+        }
+      ],
+      "hands_on": [
+        {
+          "id": "cpp-count-queens",
+          "title": "C++: N queens boards gino",
+          "task": "`long long countFrom(int r)` recursive likho. Ye lautata hai ki rows `r` se `n − 1` me queens rakhne ke kitne tareeke hain, jab pehle se rakhi queens `colUsed`, `d1` aur `d2` me marked hain. Agar `r == n`, to 1 lautao. Warna har us column `c` ke liye jis par attack nahi, teeno marks set karo, `countFrom(r + 1)` jodo, aur marks clear karo. Diagonal indices `r + c` aur `r − c + n − 1` hain. Input ek `n` hai jahan `1 ≤ n ≤ 10`; ginti print karo."
+        },
+        {
+          "id": "java-word-in-grid",
+          "title": "Java: kya shabd grid me hai?",
+          "task": "`static boolean found(int k, int r, int c)` likho: kya `word` ko index `k` se aage cell `(r, c)` se shuru karke padha ja sakta hai, upar, neeche, baayein ya daayein chal kar, har cell zyada se zyada ek baar use karke? Jab `(r, c)` grid ke bahar ho ya `g[r][c]` `word.charAt(k)` na ho, to false lautao. Jab `k` aakhri index ho, to true lautao. Warna letter save karo, `g[r][c]` me `'#'` likho, `k + 1` ke saath 4 padosi try karo, letter wapas likho, aur result lautao. Input `R C` hai, phir capital letters ki `R` rows, phir shabd, jahan `1 ≤ R, C ≤ 6` aur shabd ki length 1 se 12. `YES` ya `NO` print karo."
+        }
+      ],
+      "revision_card": {
+        "front": "Backtracking with pruning: template, N queens marks, grid marking, pruning ke teen tools aur ye kab kaafi nahi?",
+        "back": "Har choice ke liye: niyam toote to skip, warna choose, explore, unchoose. Queens: har row me ek, colUsed[c], d1[r + c], d2[r − c + n − 1]; n = 4 ke 2 boards, n = 8 ke 92; C++ bitmask full & ~(cols | left | right). Grid: bounds, letter, '#' mark, 4 padosi, unmark; Java char[][] aur StringBuilder.setLength. Pruning: har niyam jitni jaldi ho sake check karo, bounds (bahut bada, bahut chhota), sabse bandha cell pehle; 7 queens 960800 calls se 552 tak. Worst case exponential hi rehta hai; dohraati situations wali gintiyon ko DP chahiye (S7)."
+      }
+    }
+  }
+}

@@ -1,0 +1,91 @@
+# Content factory: DSA + CP curriculum, written in parallel lanes
+
+Owner (29 Nov 2026): the whole curriculum in [DSA-CP.md](DSA-CP.md) / `dsa-cp.json` is to be written and launched,
+all lanes at the same time. Every chapter in **simple English and Hinglish**; every problem with a **dry run**, many
+tests (basic, edge, corner, hard, long), pictures only when a problem truly needs one; all original. This file is the
+brief every content lane follows. The platform work that makes it publishable runs beside it
+([../../learn/launch/PLAN.md](../../learn/launch/PLAN.md)).
+
+## 1. Lanes
+
+| Lane | Stages (dsa-cp.json `levels[].id`) | Branch | Folder |
+|---|---|---|---|
+| C1 | S0, S1 | `claude/learn-v2-content-s0s1` | `content/launch/S0/`, `content/launch/S1/` |
+| C2 | S2 | `claude/learn-v2-content-s2` | `content/launch/S2/` |
+| C3 | S3 | `claude/learn-v2-content-s3` | `content/launch/S3/` |
+| later | S4–S12, one lane each or two stages per lane | `claude/learn-v2-content-s<n>` | `content/launch/S<n>/` |
+
+S0–S3 is `launch_v1` (68 chapters, 920 problems). A lane writes **only** inside its own folders. It never edits
+`docs/PREP-TRACKER.md`, `docs/LEARN-HANDOFF.md`, `docs/HANDOFF.md`, schemas, scripts or packages: what those need goes
+into the lane's `content/launch/<stage>/LOG.md`, and the coordinating session (`claude/learn-v2`) copies it over.
+
+## 2. Folder layout (one bundle per stage)
+
+```
+content/launch/S1/
+  manifest.json                     # bundle manifest (CONTENT-FORMAT §3), tracks for this stage, languages;
+                                    # the dsa-cp track's title and description describe the whole course
+                                    # (Learn shows them), never this stage or bundle
+  LOG.md                            # per chapter: status, counts, validator result, open issues
+  <chapter-slug>/
+    lesson/item.json                # lesson@1, base en, translations["hi-Latn"]
+    lesson/*.md, lesson/*.hg.md     # long text via $file
+    problems/<problem-slug>/item.json
+    problems/<problem-slug>/*.md, *.hg.md, generators, references
+```
+
+Track: slug `dsa-cp`, one module per curriculum module (title from `dsa-cp.json`, English base, Hinglish title in
+`tracks[].translations`), chapters in curriculum order, problems after their chapter's lesson (`placement.position`). Positions count across the whole module, never from 0 in each chapter: position = the chapter's index in its module (from 0, `dsa-cp.json` order) × 100 + n, the lesson at n = 0 and its problems at 1, 2, … Two items at one position in a module fail the validator and the upload.
+
+## 3. Format: CONTENT-FORMAT v1 plus the v1.1 additions as designed
+
+- Types and fields: [../CONTENT-FORMAT.md](../CONTENT-FORMAT.md) and `docs/content/schema/*.json`; quality:
+  [../INSTRUCTIONS.md](../INSTRUCTIONS.md), [../../learn/PROBLEM-STANDARD.md](../../learn/PROBLEM-STANDARD.md),
+  [../../learn/EDITORIAL-STYLE.md](../../learn/EDITORIAL-STYLE.md); prompts `docs/content/prompts/`.
+- **Two languages** exactly as [../../learn/launch/F1-bilingual.md](../../learn/launch/F1-bilingual.md) §3.2 defines
+  (it lands in the schemas in slice P02b): `text_language: "en"`, and `translations: {"hi-Latn": {...}}` mirroring
+  every learner-visible text key; long text as `x.md` + `x.hg.md`; code, tests, numbers and markers identical; numbers
+  as digits. English is **simple** (short sentences, everyday words, one idea per sentence); Hinglish is Roman Hindi
+  with technical terms in English, the way a good Indian teacher speaks.
+- **Dry runs** exactly as [../../learn/launch/F2-dryrun.md](../../learn/launch/F2-dryrun.md) §3.2: a `dry-run` visual
+  with `data.schema = "parikshaa.visual/trace@1"`, `# viz: <step>` markers in the Python reference and the same ids as
+  `// viz: <step>` in the C++ and Java references, captions in both languages, 5–12 frames (hard max 20). Every DSA
+  problem gets one in its editorial; lessons get one wherever a loop, recursion or data structure changes state.
+- **Pictures**: only when a problem cannot be understood without one (F3 design §3.2). In S0–S3 prefer text and dry
+  runs; if a picture is truly needed, write its exact description in `LOG.md` under "Pictures needed" instead of
+  drawing it, so the picture pipeline (P18–P23) can make it.
+- **Lessons**: the chapter's `reading.sections` from `dsa-cp.json`, in order, with `target_words` met in English
+  (Hinglish mirrors it); every code block in **C++ and Java** (both, same program); worked examples as the curriculum
+  says; the chapter's `quiz_mcq` count as the lesson quiz; one hands-on task where the chapter has one.
+- **Problems**: the chapter's `problems` counts per level, original stories and numbers, statements in both languages;
+  references in Python, C++, Java, C and JavaScript (all pass); one brute force; at least 2 wrong solutions with their
+  expected verdicts; a generator and an input validator; tests at least the PROBLEM-STANDARD minimum for the level
+  (L0 15, L1 20, L2 30, L3 40) in groups `samples`, `basic`, `edge`, `corner`, `hard`, `long` (inputs under 1 MiB until
+  slice P37 lands); editorial in both languages with the 5 headings, `[[code-tabs]]` and the `[[visual:<id>]]` dry run.
+  Editorial length (English): L0 1,000–1,500 words, L1 2,500, L2 3,500, L3 5,000 (INSTRUCTIONS §4, public standard);
+  depth, not filler.
+- **Originality**: our own stories, names, numbers and tests. Never copy or closely paraphrase Codeforces, LeetCode,
+  AtCoder, CSES, GeeksforGeeks, HackerRank, books or courses; no links to them.
+
+## 4. Checks before every push
+
+1. `npm ci && npm run build` once (the validator runs bundle code on the built runner).
+2. The validator does not know `translations` until P02b: check a copy with the `translations` key removed from every
+   item (`node scripts/content-validate.mjs <copy-folder>`): **every item PASS**.
+3. A parity check of your own (do not commit it): every `translations["hi-Latn"]` mirrors the item's text keys
+   (F1 §3.2 rules 1–5), fenced code byte-equal, the same digits, every `.hg.md` present.
+4. Viz markers: every `# viz:` id in the Python reference appears in the C++ and Java references and in the visual's
+   `steps`.
+
+## 5. Working rules
+
+- Commit after every chapter (`Content S<n>: <chapter-slug> (lesson + N problems)`), push to the lane branch.
+  Never force-push, never push to `main` or `claude/learn-v2`.
+- Write `LOG.md` as you go: chapter, problems done/target, validator result, anything a reviewer must look at.
+- Work in curriculum order inside the lane. Use subagents for parallel problems inside a chapter, but run the
+  validator one at a time (it compiles and runs code; parallel runs on a small machine fail falsely).
+- Usage: before each chapter read the newest `rate_limit_event` of your own session (`mcp__claude-code-remote__get_session`
+  for your id, then `mcp__claude-code-remote__list_events` with kinds `["rate_limit_event"]`). At five_hour ≥ 0.85:
+  push, then schedule your own resume at the reset time with `mcp__claude-code-remote__send_later` and stop. At
+  seven_day ≥ 0.90: push and stop.
+- No secrets, keys or paid AI calls. Never publish to 21st.dev.

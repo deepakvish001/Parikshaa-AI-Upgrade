@@ -1,150 +1,131 @@
 #!/usr/bin/env node
 /**
- * Content validator for bulk uploads (docs/content/CONTENT-FORMAT.md, tracker plan row 141).
+ * Content validator for bulk uploads (docs/content/CONTENT-FORMAT.md, tracker plan row 141; plan P02a).
  *
- *   node scripts/content-validate.mjs <bundle.json | folder | item.json>... [options]
+ *   node scripts/content-validate.mjs <folder | bundle.json | bundle.zip | item.json>... [options]
  *
- *   --no-run          schema and semantic gates only (no runner)
- *   --only a,b        only these types (dsa-problem, sql-problem, mcq, lesson, project, system-design)
- *   --mutate          also mutate each DSA item's Python reference and report how many mutants the tests kill
- *   --json            print the report as JSON
- *   --pack out.json   write a single-file bundle (every $file inlined) after the checks pass
- *   --runner-url URL  use a runner that is already up (token from RUNNER_TOKEN); otherwise one is started from
- *                     packages/runner/dist/main.js with RUNNER_ISOLATION=unsafe-none: a developer's tool only,
- *                     the code it runs is the content author's own.
+ *   --no-run           schema and rule gates only: nothing in the bundle runs
+ *   --only a,b         only these types (dsa-problem, sql-problem, mcq, lesson, project, system-design)
+ *   --mutate           also mutate each DSA item's Python reference and report how many mutants the tests kill
+ *   --json             print the report as JSON
+ *   --pack out.json    write a single-file bundle (every $file inlined) after the checks pass
+ *   --runner-url URL   run the bundle's code on a runner that is already up (its token in RUNNER_TOKEN)
+ *   --runner-image TAG run it in this Docker image of the runner instead of the one built from Dockerfile.runner
+ *   --unsafe-local     run it on this machine, without a sandbox: a runner from packages/runner/dist/main.js with
+ *                      RUNNER_ISOLATION=unsafe-none, and the local python3 for answer solvers. Only in a disposable
+ *                      container, on your own bundle (plan O39); it prints a warning.
+ *
+ * Gate 1 (the JSON Schemas, with ajv) and gate 2 (the rules) are the upload's own code, from packages/api/dist/
+ * (content-bundle.js, content-rules.js and the rule modules it calls), so an item that passes here passes the upload's
+ * first two gates (plan D15). Run "npm run build" first, and again after changing a rule.
+ *
+ * A bundle's code is untrusted (an AI may have written it), so it runs only in a sandbox unless --unsafe-local is
+ * given (plan D28, VS21): by default the runner image (Dockerfile.runner) in Docker, with no network, a read-only
+ * filesystem and no access to this machine's files; under gVisor when Docker has the runsc runtime, as in production.
+ * With no Docker, --runner-url or --unsafe-local, a bundle with code to run is refused, and the flags are named.
  *
  * Producing steps (generators' test inputs, the input validator, the Python reference's expected outputs, SQL
  * datasets and expected rows) run on the runner with fullOutput, which returns a test's whole output (up to the
  * runner's 1 MiB) instead of the few kilobytes a report keeps. Judging steps (every solution against every test) run
- * there too. Only MCQ and estimate solvers run with the local python3: their output is one short line, and an
- * MCQ-only bundle then needs no runner. Exit code 0 when every item passes, 1 when any fails, 2 on a usage or setup
- * error. No dependencies beyond Node and python3 (and gcc, g++, javac/java, node for the runner).
+ * there too, and so do MCQ and estimate solvers (with --unsafe-local, those use the local python3: their output is one
+ * short line). For each DSA reference the report gives its slowest test per language against its time limit: the
+ * offline preview of the time-limit rule (plan P35g). Exit code 0 when every item passes, 1 when any fails, 2 on a
+ * usage or setup error (no sandbox, no build).
  */
 import { spawn, spawnSync } from "node:child_process";
-import { randomBytes } from "node:crypto";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash, randomBytes } from "node:crypto";
+import { existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
-import { tmpdir } from "node:os";
+import { cpus, tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const SCHEMA_DIR = join(ROOT, "docs", "content", "schema");
+const API_DIST = join(ROOT, "packages", "api", "dist");
 const RUNNER_MAIN = join(ROOT, "packages", "runner", "dist", "main.js");
-const TYPES = ["dsa-problem", "sql-problem", "mcq", "lesson", "project", "system-design"];
 const MIB = 1024 * 1024;
-const LANGS = ["c", "cpp", "java", "python", "javascript"];
+
+/** A problem with the setup, not the content: exit code 2, the message as it is. */
+export class SetupError extends Error {}
 
 // ---------------------------------------------------------------------------------------------------------------
-// A small JSON Schema checker: the subset the schemas in docs/content/schema use. A schema using any other keyword
-// is refused, so the schemas cannot quietly say more than this checks.
+// Gates 1 and 2: the API's own code, from packages/api/dist/.
 
-const KEYWORDS = new Set([
-  "$schema", "$id", "$comment", "$defs", "$ref", "title", "description", "default", "examples",
-  "type", "properties", "required", "additionalProperties", "propertyNames", "items", "enum", "const",
-  "minLength", "maxLength", "pattern", "minimum", "maximum", "minItems", "maxItems", "uniqueItems", "oneOf", "anyOf", "allOf",
-]);
+let gates = null;
 
-export function loadSchemas(dir = SCHEMA_DIR) {
-  const schemas = {};
-  for (const name of readdirSync(dir).filter((f) => f.endsWith(".schema.json"))) {
-    schemas[name] = JSON.parse(readFileSync(join(dir, name), "utf8"));
-    checkKeywords(schemas[name], name);
+export async function loadGates() {
+  if (gates !== null) return gates;
+  const need = ["content-bundle.js", "content-rules.js"];
+  for (const f of need) if (!existsSync(join(API_DIST, f))) throw new SetupError(`${relative(ROOT, join(API_DIST, f))} is missing: run "npm run build" first`);
+  // Before the import: a build older than its sources may also lack a module the new code imports.
+  const stale = staleBuild();
+  let bundle, rules;
+  try {
+    [bundle, rules] = await Promise.all(need.map((f) => import(pathToFileURL(join(API_DIST, f)).href)));
+  } catch (e) {
+    if (e?.code === "ERR_MODULE_NOT_FOUND") throw new SetupError(`packages/api/dist is incomplete (${e.message.split("\n")[0]}): run "npm run build"`);
+    throw e;
   }
-  return schemas;
+  gates = { ...bundle, ...rules, stale };
+  return gates;
 }
 
-function checkKeywords(schema, where) {
-  if (typeof schema !== "object" || schema === null) return;
-  for (const [key, value] of Object.entries(schema)) {
-    if (key.startsWith("x-")) continue;
-    if (!KEYWORDS.has(key)) throw new Error(`${where}: schema keyword "${key}" is not supported by the validator`);
-    if (key === "properties" || key === "$defs") for (const [k, v] of Object.entries(value)) checkKeywords(v, `${where}/${key}/${k}`);
-    else if (key === "items" || key === "propertyNames" || (key === "additionalProperties" && typeof value === "object")) checkKeywords(value, `${where}/${key}`);
-    else if (key === "oneOf" || key === "anyOf" || key === "allOf") value.forEach((v, i) => checkKeywords(v, `${where}/${key}/${i}`));
-  }
-}
-
-const typeOf = (v) => (v === null ? "null" : Array.isArray(v) ? "array" : typeof v === "number" ? (Number.isInteger(v) ? "integer" : "number") : typeof v);
-const typeMatches = (v, t) => t === typeOf(v) || (t === "number" && typeof v === "number");
-
-export function validateSchema(value, schema, schemas, file, path = "", errors = []) {
-  if (schema.$ref !== undefined) {
-    const [refFile, pointer = ""] = schema.$ref.split("#");
-    const target = refFile === "" ? file : refFile;
-    let node = schemas[target];
-    if (node === undefined) throw new Error(`schema ${target} not found (from ${file})`);
-    for (const seg of pointer.split("/").slice(1)) node = node?.[seg];
-    if (node === undefined) throw new Error(`schema ref ${schema.$ref} not found (from ${file})`);
-    validateSchema(value, node, schemas, target, path, errors);
-  }
-  const at = path === "" ? "(item)" : path;
-  if (schema.type !== undefined) {
-    const types = Array.isArray(schema.type) ? schema.type : [schema.type];
-    if (!types.some((t) => typeMatches(value, t))) {
-      errors.push(`${at}: expected ${types.join(" or ")}, got ${typeOf(value)}`);
-      return errors;
-    }
-  }
-  if (schema.const !== undefined && JSON.stringify(value) !== JSON.stringify(schema.const)) errors.push(`${at}: must be ${JSON.stringify(schema.const)}`);
-  if (schema.enum !== undefined && !schema.enum.some((e) => JSON.stringify(e) === JSON.stringify(value))) errors.push(`${at}: must be one of ${schema.enum.map((e) => JSON.stringify(e)).join(", ")}`);
-  if (typeof value === "string") {
-    const length = [...value].length;
-    if (schema.minLength !== undefined && length < schema.minLength) errors.push(`${at}: shorter than ${schema.minLength} characters`);
-    if (schema.maxLength !== undefined && length > schema.maxLength) errors.push(`${at}: longer than ${schema.maxLength} characters`);
-    if (schema.pattern !== undefined && !new RegExp(schema.pattern, "u").test(value)) errors.push(`${at}: does not match ${schema.pattern}`);
-  }
-  if (typeof value === "number") {
-    if (schema.minimum !== undefined && value < schema.minimum) errors.push(`${at}: below ${schema.minimum}`);
-    if (schema.maximum !== undefined && value > schema.maximum) errors.push(`${at}: above ${schema.maximum}`);
-  }
-  if (Array.isArray(value)) {
-    if (schema.minItems !== undefined && value.length < schema.minItems) errors.push(`${at}: fewer than ${schema.minItems} items`);
-    if (schema.maxItems !== undefined && value.length > schema.maxItems) errors.push(`${at}: more than ${schema.maxItems} items`);
-    if (schema.uniqueItems === true && new Set(value.map((v) => JSON.stringify(v))).size !== value.length) errors.push(`${at}: items repeat`);
-    if (schema.items !== undefined) value.forEach((v, i) => validateSchema(v, schema.items, schemas, file, `${path}[${i}]`, errors));
-  }
-  if (typeOf(value) === "object") {
-    for (const key of schema.required ?? []) if (!(key in value)) errors.push(`${at}: missing "${key}"`);
-    const props = schema.properties ?? {};
-    for (const [key, v] of Object.entries(value)) {
-      const child = path === "" ? key : `${path}.${key}`;
-      if (schema.propertyNames !== undefined) validateSchema(key, schema.propertyNames, schemas, file, `${child} (name)`, errors);
-      if (props[key] !== undefined) validateSchema(v, props[key], schemas, file, child, errors);
-      else if (schema.additionalProperties === false) errors.push(`${at}: unknown field "${key}"`);
-      else if (typeof schema.additionalProperties === "object") validateSchema(v, schema.additionalProperties, schemas, file, child, errors);
-    }
-  }
-  for (const s of schema.allOf ?? []) validateSchema(value, s, schemas, file, path, errors);
-  for (const [key, need] of [["oneOf", 1], ["anyOf", 0]]) {
-    if (schema[key] === undefined) continue;
-    const tries = schema[key].map((s) => validateSchema(value, s, schemas, file, path, []));
-    const ok = tries.filter((t) => t.length === 0).length;
-    if ((need === 1 && ok !== 1) || (need === 0 && ok === 0)) {
-      const best = tries.reduce((a, b) => (b.length < a.length ? b : a));
-      errors.push(ok > 1 ? `${at}: matches more than one form` : `${at}: matches none of the allowed forms; closest: ${best.slice(0, 3).join("; ")}`);
-    }
-  }
-  return errors;
+/**
+ * A warning when a gate's source is newer than its build, so the checks would be the old ones: the content-*.ts
+ * modules, src/content/ (the schemas module and the types), and the JSON Schemas that src/content/schemas.ts is
+ * generated from (scripts/content-schemas.mjs).
+ */
+function staleBuild() {
+  const src = join(ROOT, "packages", "api", "src");
+  const newer = (from, built) => !existsSync(built) || statSync(from).mtimeMs > statSync(built).mtimeMs;
+  const code = (dir) => (existsSync(join(src, dir)) ? readdirSync(join(src, dir)) : []).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts")).map((f) => (dir === "" ? f : `${dir}/${f}`));
+  const sources = [...code("").filter((f) => f.startsWith("content-")), ...code("content")];
+  const stale = sources.filter((f) => newer(join(src, f), join(API_DIST, f.replace(/\.ts$/, ".js"))));
+  const schemaDir = join(ROOT, "docs", "content", "schema");
+  const schemas = (existsSync(schemaDir) ? readdirSync(schemaDir) : []).filter((f) => f.endsWith(".schema.json"));
+  const generated = join(API_DIST, "content", "schemas.js");
+  const staleSchemas = schemas.filter((f) => newer(join(schemaDir, f), generated) || newer(join(schemaDir, f), join(src, "content", "schemas.ts")));
+  const out = [];
+  if (stale.length > 0) out.push(`packages/api/dist is older than ${stale.join(", ")}: run "npm run build" so the gates are the current ones`);
+  if (staleSchemas.length > 0) out.push(`the built schemas are older than docs/content/schema/${staleSchemas.join(", ")}: run "node scripts/content-schemas.mjs && npm run build"`);
+  return out.length === 0 ? null : out.join("; ");
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Loading: a single-file bundle, a folder (with or without manifest.json), or one item file. In a folder, any
-// string may be {"$file": "relative/path"}, read relative to the JSON file that holds it.
+// Loading: a folder (with or without manifest.json), a single-file bundle, a ZIP, or one item file. In a folder, any
+// string may be {"$file": "relative/path"}, read relative to the JSON file that holds it. A folder's other files are
+// its assets, by their path below the folder, as readBundle() gives a ZIP's.
+
+const inside = (path, root) => path === root || path.startsWith(root + sep);
 
 function resolveFiles(value, baseDir, root, problems, where) {
   if (Array.isArray(value)) return value.map((v, i) => resolveFiles(v, baseDir, root, problems, `${where}[${i}]`));
   if (value !== null && typeof value === "object") {
     const keys = Object.keys(value);
-    if (keys.length === 1 && keys[0] === "$file") {
+    if (keys.length === 1 && keys[0] === "$file" && typeof value.$file === "string") {
+      const at = where || "(item)";
       const target = resolve(baseDir, value.$file);
-      if (!(target === root || target.startsWith(root + sep))) {
-        problems.push(`${where}: $file ${value.$file} is outside the bundle`);
+      if (!inside(target, root) || hiddenPath(relative(root, target))) {
+        problems.push(`${at}: $file ${value.$file} is outside the bundle`);
         return "";
       }
-      const text = readText(target);
+      // A link (the file itself, or a folder on its way) could point anywhere on this machine: the text it reads
+      // would go to the runner and into the report. A ZIP holds no links, so the upload never reads one.
+      let real;
+      try {
+        real = realpathSync(target);
+      } catch (e) {
+        if (e.code !== "ENOENT" && e.code !== "ENOTDIR") throw e;
+        problems.push(`${at}: $file ${value.$file} not found`);
+        return "";
+      }
+      if (lstatSync(target).isSymbolicLink() || !inside(real, realpathSync(root))) {
+        problems.push(`${at}: $file ${value.$file} is a symbolic link or leaves the bundle`);
+        return "";
+      }
+      const text = readText(real);
       if (typeof text !== "string") {
-        problems.push(`${where}: $file ${value.$file} ${text === null ? "is a folder" : "not found"}`);
+        problems.push(text === NOT_UTF8 ? `${at}: ${value.$file} is not UTF-8 text` : `${at}: $file ${value.$file} ${text === null ? "is a folder" : "not found"}`);
         return "";
       }
       return text;
@@ -154,85 +135,138 @@ function resolveFiles(value, baseDir, root, problems, where) {
   return value;
 }
 
-// Reads a file without checking for it first: a check and then a read races a change made in between.
-// undefined: no such file; null: a folder.
+const NOT_UTF8 = Symbol("not UTF-8");
+
+// Reads a file without checking for it first: a check and then a read races a change made in between. Decoded as
+// the upload decodes (content-bundle.ts text()): strict UTF-8, a BOM dropped. undefined: no such file; null: a
+// folder; NOT_UTF8: bytes that are not UTF-8 text.
 function readText(path) {
+  let bytes;
   try {
-    return readFileSync(path, "utf8");
+    bytes = readFileSync(path);
   } catch (e) {
     if (e.code === "ENOENT") return undefined;
     if (e.code === "EISDIR") return null;
     throw e;
   }
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes).replace(/^\uFEFF/, "");
+  } catch {
+    return NOT_UTF8;
+  }
 }
 
-function walk(dir) {
+/** The same files the upload skips in a ZIP: anything under a dot-name or __MACOSX (and node_modules here). */
+const hiddenPath = (path) => path.split(/[\\/]/).some((s) => s.startsWith(".") || s === "__MACOSX" || s === "node_modules");
+
+function walk(dir, root, problems, unsafeNameChar, shownName) {
   const out = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
-    if (entry.name === "node_modules" || entry.name.startsWith(".")) continue;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...walk(full));
-    else if (entry.name.endsWith(".json")) out.push(full);
+    const rel = relative(root, full).split(sep).join("/");
+    if (hiddenPath(entry.name)) continue;
+    if (unsafeNameChar(entry.name) !== null) {
+      problems.push(`${shownName(rel)}: the name has a control or text-direction character: rename it (the upload refuses the whole ZIP)`);
+      continue;
+    }
+    if (entry.isSymbolicLink()) problems.push(`${rel}: a symbolic link: put the file itself in the folder (a ZIP holds no links, and a $file through one is refused)`);
+    else if (entry.isDirectory()) out.push(...walk(full, root, problems, unsafeNameChar, shownName));
+    else if (entry.isFile()) out.push(full);
   }
   return out;
 }
 
-export function loadContent(paths) {
+export async function loadContent(paths) {
+  const { readBundle, BundleRefused, BUNDLE_LIMITS, unsafeNameChar, shownName } = await loadGates();
   const items = [];
   const manifests = [];
   const problems = [];
+  const notes = [];
+  const parse = (file, text) => {
+    const shown = relative(ROOT, file) || file;
+    try {
+      if (text === NOT_UTF8) throw new Error(`${shown} is not UTF-8 text`);
+      return { data: JSON.parse(text) };
+    } catch (e) {
+      problems.push(`${shown}: not JSON (${e.message})`);
+      return null;
+    }
+  };
+  // A ZIP or a single-file bundle: read exactly as the upload reads it.
+  const fromBundle = (p, full, bytes) => {
+    let bundle;
+    try {
+      bundle = readBundle(bytes);
+    } catch (e) {
+      if (!(e instanceof BundleRefused)) throw e;
+      problems.push(`${p}: ${e.message}`);
+      return;
+    }
+    for (const q of bundle.problems) problems.push(`${p}: ${q.message}`);
+    if (bundle.manifest !== null) manifests.push({ file: full, data: { schema: "parikshaa.content/bundle@1", manifest: bundle.manifest }, checked: true });
+    for (const b of bundle.items) items.push({ item: b.item, file: `${full}#${b.file}`, path: b.file, assets: bundle.assets, problems: b.problems.map((q) => q.message) });
+  };
   for (const p of paths) {
     const full = resolve(p);
-    const text = readText(full);
-    if (text === undefined) {
+    let stat;
+    try {
+      stat = statSync(full);
+    } catch {
       problems.push(`${p}: not found`);
       continue;
     }
-    if (text === null) {
+    if (stat.isDirectory()) {
       const manifestPath = join(full, "manifest.json");
-      const manifestText = readText(manifestPath);
-      if (typeof manifestText === "string") {
-        try {
-          manifests.push({ file: manifestPath, data: JSON.parse(manifestText) });
-        } catch (e) {
-          problems.push(`${relative(ROOT, manifestPath)}: not JSON (${e.message})`);
-        }
-      }
-      for (const file of walk(full)) {
-        if (file === manifestPath) continue;
-        let data;
-        try {
-          data = JSON.parse(readFileSync(file, "utf8"));
-        } catch (e) {
-          problems.push(`${relative(ROOT, file)}: not JSON (${e.message})`);
+      const assets = new Map();
+      // In the order the upload reads a ZIP: every path below the folder sorted as one list (so a-b/ comes before
+      // a/, and a slug used twice is blamed on the same item offline and online).
+      const files = walk(full, full, problems, unsafeNameChar, shownName)
+        .map((file) => ({ file, rel: relative(full, file).split(sep).join("/") }))
+        .sort((a, b) => (a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0));
+      // The upload's limits on a ZIP (BUNDLE_LIMITS), held to the folder as it would be zipped. A folder over them is
+      // still checked: it goes in through the repo import (content-import-cli, which reads the folder itself) or in
+      // parts, so this is a note, not an error.
+      const asZip = "the console takes it in parts (one ZIP per chapter folder), or the repo import (docs/STAGING.md) takes the folder as it is";
+      if (files.length > BUNDLE_LIMITS.entries) notes.push(`${p}: the folder has ${files.length} files; a ZIP may hold at most ${BUNDLE_LIMITS.entries}: ${asZip}`);
+      const bytes = files.reduce((n, f) => n + statSync(f.file).size, 0);
+      if (bytes > BUNDLE_LIMITS.inflatedBytes) notes.push(`${p}: the folder holds ${(bytes / MIB).toFixed(1)} MiB; a ZIP may hold at most ${(BUNDLE_LIMITS.inflatedBytes / MIB).toFixed(1)} MiB when unpacked: ${asZip}`);
+      let count = 0;
+      for (const { file, rel } of files) {
+        if (!file.endsWith(".json")) {
+          assets.set(rel, new Uint8Array(readFileSync(file)));
           continue;
         }
+        const doc = parse(file, readText(file));
+        if (doc === null) continue;
+        if (file === manifestPath) {
+          manifests.push({ file: manifestPath, data: doc.data });
+          continue;
+        }
+        const data = doc.data;
         if (typeof data?.schema !== "string" || !data.schema.startsWith("parikshaa.content/") || data.schema.startsWith("parikshaa.content/bundle")) continue;
+        count++;
         const local = [];
         const item = resolveFiles(data, dirname(file), full, local, "");
-        items.push({ item, file, problems: local });
+        items.push({ item, file, path: rel, assets, problems: local });
       }
-    } else {
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        problems.push(`${p}: not JSON (${e.message})`);
-        continue;
-      }
-      if (data?.schema === "parikshaa.content/bundle@1") {
-        manifests.push({ file: full, data });
-        for (const [i, item] of (data.items ?? []).entries()) items.push({ item, file: `${full}#items[${i}]`, problems: [] });
-      } else {
-        const local = [];
-        items.push({ item: resolveFiles(data, dirname(full), dirname(full), local, ""), file: full, problems: local });
-      }
+      if (count > BUNDLE_LIMITS.items) problems.push(`${p}: the bundle has ${count} items; at most ${BUNDLE_LIMITS.items} go in one upload`);
+      continue;
+    }
+    const bytes = new Uint8Array(readFileSync(full));
+    if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
+      fromBundle(p, full, bytes);
+      continue;
+    }
+    const doc = parse(full, readText(full));
+    if (doc === null) continue;
+    if (doc.data?.schema === "parikshaa.content/bundle@1") fromBundle(p, full, bytes);
+    else {
+      const local = [];
+      items.push({ item: resolveFiles(doc.data, dirname(full), dirname(full), local, ""), file: full, path: basename(full), assets: new Map(), problems: local });
     }
   }
-  return { items, manifests, problems };
+  return { items, manifests, problems, notes };
 }
-
-const typeName = (item) => /^parikshaa\.content\/([a-z-]+)@1$/.exec(item?.schema ?? "")?.[1] ?? null;
 
 // ---------------------------------------------------------------------------------------------------------------
 // Variants: sets[0] is the default. Every string gets {{name}} replaced, for the declared names only.
@@ -254,215 +288,13 @@ export function expandVariants(item) {
   });
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// Semantic gates.
-
-const PROBLEM_SITES = /(leetcode\.com|geeksforgeeks\.org|interviewbit\.com|hackerrank\.com|codeforces\.com|codechef\.com|hackerearth\.com|indiabix\.com|takeuforward\.org|naukri\.com\/code360|codingninjas\.com|spoj\.com|atcoder\.jp|algoexpert\.io|educative\.io|neetcode\.io)/i;
-const CLICHES = ["delve", "tapestry", "in today's fast-paced", "it's worth noting", "it is worth noting", "as an ai", "embark on", "unlock the power", "game-changer", "seamlessly", "in the realm of"];
-const EDITORIAL_HEADINGS = {
-  en: ["Problem", "Understand The Problem", "Coming Up With The Solution", "Writing The Solution", "Testing / Reflection"],
-  "hi-Latn": ["Samasya", "Samasya samjho", "Hal tak pahuncho", "Code likho", "Jaancho aur seekho"],
-};
-const APTITUDE_HEADINGS = { en: ["Understand", "Plan", "Solve", "Check"], "hi-Latn": ["Samjho", "Plan", "Hal", "Jaancho"] };
-const MIN_TESTS = { L0: 15, L1: 20, L2: 30, L3: 40, L4: 50 };
-const LEVEL_DIFFICULTY = { L0: "easy", L1: "easy", L2: "medium", L3: "hard", L4: "hard" };
-
-const stripCode = (md) => md.replace(/```[\s\S]*?```/g, " ");
-export const countWords = (md) => stripCode(md).split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;
-const headings = (md, level) => stripCode(md).split("\n").filter((l) => l.startsWith("#".repeat(level) + " ")).map((l) => l.slice(level + 1).trim());
-const allText = (item) => JSON.stringify(item);
-
-function checkEditorial(md, lengthSpec, lang, errors, warnings, { needCodeTabs = true, visuals = [] } = {}) {
-  const want = EDITORIAL_HEADINGS[lang] ?? EDITORIAL_HEADINGS.en;
-  const h2 = headings(md, 2);
-  if (JSON.stringify(h2) !== JSON.stringify(want)) errors.push(`editorial: ## headings must be exactly ${want.map((h) => `"${h}"`).join(", ")} in order; found ${h2.map((h) => `"${h}"`).join(", ") || "none"}`);
-  const long = lengthSpec?.form === "long";
-  const notes = (md.match(/^> \*\*Note:\*\*/gm) ?? []).length;
-  if (notes < (long ? 3 : 1)) errors.push(`editorial: ${notes} "> **Note:**" callouts, need at least ${long ? 3 : 1}`);
-  const why = (md.match(/Why this example\?|Kyun ye example\?/g) ?? []).length;
-  if (why < (long ? 3 : 1)) errors.push(`editorial: "Why this example?" appears ${why} times, need at least ${long ? 3 : 1}`);
-  if (needCodeTabs && !md.includes("[[code-tabs]]")) errors.push("editorial: [[code-tabs]] missing (where the reference code goes)");
-  for (const [, id] of md.matchAll(/\[\[visual:([a-z0-9-]+)\]\]/g)) if (!visuals.some((v) => v.id === id)) errors.push(`editorial: [[visual:${id}]] has no visual with that id`);
-  const words = countWords(md);
-  if (lengthSpec !== undefined) {
-    if (words < 0.85 * lengthSpec.target_words) errors.push(`editorial: ${words} words, below 85% of the target ${lengthSpec.target_words}`);
-    else if (words < lengthSpec.target_words) warnings.push(`editorial: ${words} words, under the target ${lengthSpec.target_words}`);
-  }
-  if (!/time complexity/i.test(md) && !/samay/i.test(md)) errors.push("editorial: no time complexity in Testing / Reflection");
-  return words;
-}
-
-function checkCommon(item, errors, warnings) {
-  const text = allText(item);
-  const site = PROBLEM_SITES.exec(text);
-  if (site !== null) errors.push(`links to another problem site (${site[1]}): use our own slugs in related`);
-  const lower = text.toLowerCase();
-  for (const c of CLICHES) if (lower.includes(c)) errors.push(`banned phrase "${c}" (EDITORIAL-STYLE section 6)`);
-  if (item.level !== undefined && item.difficulty !== undefined && LEVEL_DIFFICULTY[item.level] !== item.difficulty) errors.push(`level ${item.level} goes with difficulty ${LEVEL_DIFFICULTY[item.level]}, not ${item.difficulty}`);
-  if (item.variants !== undefined) {
-    const names = item.variants.params.map((p) => p.name);
-    item.variants.sets.forEach((set, i) => {
-      const keys = Object.keys(set).sort();
-      if (JSON.stringify(keys) !== JSON.stringify([...names].sort())) errors.push(`variants.sets[${i}] must give exactly ${names.join(", ")}`);
-    });
-    for (const n of names) if (!text.includes(`{{${n}}}`)) warnings.push(`variant parameter ${n} is never used as {{${n}}}`);
-  }
-}
-
-function semanticDsa(item, errors, warnings) {
-  for (const lang of item.languages) {
-    if (item.starters[lang] === undefined) errors.push(`starters: no ${lang} starter`);
-    if (!item.solutions.some((s) => s.role === "reference" && s.lang === lang)) errors.push(`solutions: no ${lang} reference`);
-    if (item.limits.time_ms[lang] === undefined) errors.push(`limits.time_ms: no ${lang}`);
-  }
-  if (!item.solutions.some((s) => s.role === "reference" && s.lang === "python")) errors.push("solutions: a Python reference is required (it makes the expected outputs)");
-  if (!item.solutions.some((s) => s.role === "brute")) errors.push("solutions: no brute");
-  const wrong = item.solutions.filter((s) => s.role === "wrong");
-  if (wrong.length < 2) errors.push(`solutions: ${wrong.length} wrong solutions, need at least 2`);
-  for (const w of wrong) if (w.expect === undefined || w.why === undefined) errors.push("solutions: every wrong solution needs expect and why");
-  if (item.hints.length < 3) errors.push(`hints: ${item.hints.length}, need 3`);
-  const names = new Set((item.generators ?? []).map((g) => g.name));
-  const count = {};
-  let total = 0;
-  for (const [i, g] of item.test_plan.entries()) {
-    const n = (g.tests?.length ?? 0) + (g.gen !== undefined ? (g.args?.length ?? 0) : 0);
-    if (n === 0) errors.push(`test_plan[${i}] (${g.group}): no tests`);
-    if (g.gen !== undefined && !names.has(g.gen)) errors.push(`test_plan[${i}]: generator ${g.gen} not defined`);
-    if (g.gen === undefined && g.args !== undefined) errors.push(`test_plan[${i}]: args without gen`);
-    if (g.group === "samples" && g.hidden) errors.push("test_plan: samples must have hidden false");
-    if (g.group !== "samples" && !g.hidden) warnings.push(`test_plan: group ${g.group} is visible`);
-    if (g.group === "samples") for (const t of g.tests ?? []) if (!t.explanation) errors.push("test_plan: every sample needs an explanation");
-    for (const t of g.tests ?? []) if (t.input.length > 2048) warnings.push(`test_plan: a literal ${g.group} test is over 2 KB; use a generator`);
-    count[g.group] = (count[g.group] ?? 0) + n;
-    total += n;
-  }
-  const need = { samples: 2, minimal: 2, boundary: 2, edge: 5, random_small: item.level === "L0" ? 5 : 10, random_large: 3, anti: 1 };
-  for (const [group, min] of Object.entries(need)) if ((count[group] ?? 0) < min) errors.push(`test_plan: ${count[group] ?? 0} ${group} tests, need at least ${min}`);
-  if (total < MIN_TESTS[item.level]) errors.push(`test_plan: ${total} tests in all, ${item.level} needs at least ${MIN_TESTS[item.level]}`);
-  for (const a of ["brute", "optimal"]) if (!item.approaches.some((x) => x.name === a)) errors.push(`approaches: no ${a}`);
-  checkEditorial(item.editorial, item.editorial_length, item.text_language, errors, warnings, { visuals: item.visuals ?? [] });
-  const step2 = item.editorial.split(/^## /m)[3] ?? "";
-  for (const h of ["Brute force", "Optimal"]) if (!headings("## " + step2, 3).some((x) => x.startsWith(h))) errors.push(`editorial: "### ${h}" missing in step 2`);
-  if (!(item.visuals ?? []).some((v) => v.kind === "dry-run")) errors.push("visuals: at least one dry-run visual");
-  if (!item.editorial.includes("[[visual:")) errors.push("editorial: no [[visual:...]] marker");
-}
-
-function semanticSql(item, errors, warnings) {
-  const purposes = new Set(item.datasets.map((d) => d.purpose));
-  for (const p of ["sample", "empty", "many-rows"]) if (!purposes.has(p)) errors.push(`datasets: no ${p} dataset`);
-  if (/\bNULL\b/i.test(item.schema_sql) || !/NOT NULL/i.test(item.schema_sql)) if (!purposes.has("null")) warnings.push("datasets: no null dataset (add one when a column can be NULL)");
-  if ((item.order_matters || /rank|top|highest|lowest|first|latest/i.test(item.stem)) && !purposes.has("ties")) errors.push("datasets: no ties dataset, and the order or ranking matters");
-  if (!item.datasets.some((d) => !d.hidden)) errors.push("datasets: none is shown (hidden false)");
-  if (!item.datasets.some((d) => d.hidden)) errors.push("datasets: none is hidden");
-  for (const d of item.datasets) if ((d.rows_sql === undefined) === (d.gen === undefined)) errors.push(`datasets ${d.id}: give rows_sql or gen, not both or neither`);
-  if (new Set(item.datasets.map((d) => d.id)).size !== item.datasets.length) errors.push("datasets: ids repeat");
-  if (/\b(RIGHT|FULL)\s+(OUTER\s+)?JOIN\b/i.test(item.reference)) errors.push("reference: RIGHT/FULL JOIN is not in older SQLite");
-  checkEditorial(item.editorial, item.editorial_length, item.text_language, errors, warnings);
-}
-
-function semanticMcq(item, errors, warnings) {
-  if (item.kind === "mcq") {
-    if (item.options === undefined || item.correct === undefined) errors.push("an mcq needs options and correct");
-    else if (item.correct >= item.options.length) errors.push("correct is past the last option");
-    for (const d of item.distractors ?? []) if (d.option === item.correct || d.option >= (item.options?.length ?? 0)) errors.push(`distractors: option ${d.option} is not a wrong option`);
-    if (item.options !== undefined && (item.distractors ?? []).length < item.options.length - 1) warnings.push("distractors: not every wrong option says which mistake leads to it");
-  } else if (item.answer === undefined) errors.push("a numeric question needs answer");
-  if (item.section.startsWith("aptitude-")) {
-    const want = APTITUDE_HEADINGS[item.text_language] ?? APTITUDE_HEADINGS.en;
-    const h3 = headings(item.explanation, 3);
-    if (JSON.stringify(h3) !== JSON.stringify(want)) errors.push(`explanation: ### headings must be ${want.join(", ")}; found ${h3.join(", ") || "none"}`);
-  }
-  if ((item.section === "aptitude-quant" || item.variants !== undefined) && item.solver === undefined) errors.push("solver: required for quant items and for items with variants");
-}
-
-function semanticLesson(item, errors, warnings) {
-  const kinds = new Set(item.sections.map((s) => s.kind));
-  for (const k of ["why", "concept", "misconception", "interview", "summary"]) if (!kinds.has(k)) errors.push(`sections: no ${k} section`);
-  if (item.sections[0].kind !== "why") errors.push("sections: the first section is the why");
-  for (const s of item.sections) if (s.kind === "interview" && (s.qa?.length ?? 0) < 2) errors.push("sections: the interview section needs 2+ qa pairs");
-  for (const [i, q] of item.quiz.entries()) if (q.correct >= q.options.length) errors.push(`quiz[${i}]: correct is past the last option`);
-  const words = countWords(item.sections.map((s) => s.body + " " + (s.qa ?? []).map((x) => x.q + " " + x.a).join(" ")).join("\n"));
-  if (words < 800) errors.push(`sections: ${words} words, a lesson needs at least 800 (1,200-2,500 is the aim)`);
-  else if (words < 1200) warnings.push(`sections: ${words} words, under the 1,200 aim`);
-  const runnable = item.sections.flatMap((s) => s.code ?? []).filter((c) => c.expected_output !== undefined);
-  for (const c of runnable) if (![...LANGS, "sql"].includes(c.lang)) errors.push(`code (${c.lang}): expected_output given but the runner has no ${c.lang}`);
-  if (item.course.startsWith("lang-")) {
-    if (runnable.length === 0) errors.push("a language lesson needs runnable examples with expected_output");
-    if ((item.hands_on ?? []).length === 0) errors.push("a language lesson needs a hands_on task");
-  }
-  for (const h of item.hands_on ?? []) if (!h.tests.some((t) => t.hidden) || !h.tests.some((t) => !t.hidden)) errors.push(`hands_on ${h.id}: needs visible and hidden tests`);
-  for (const s of item.sections) if (s.visual !== undefined && s.visual.alt.length < 15) errors.push("sections: a visual needs alt text");
-}
-
-function checkRubric(rubric, errors) {
-  const sum = rubric.reduce((n, r) => n + r.weight, 0);
-  if (sum !== 100) errors.push(`rubric: weights sum to ${sum}, not 100`);
-  const ai = rubric.filter((r) => r.checked_by === "ai-feedback").reduce((n, r) => n + r.weight, 0);
-  if (ai > 20) errors.push(`rubric: ai-feedback weighs ${ai}, at most 20`);
-}
-
-function checkFileSet(files, solutionFiles, order, language, where, errors) {
-  const paths = new Set(files.map((f) => f.path));
-  for (const f of solutionFiles) if (!paths.has(f.path)) errors.push(`${where}: solution file ${f.path} is not in files`);
-  for (const p of order) if (!paths.has(p)) errors.push(`${where}: bundle_order names ${p}, which is not in files`);
-  const code = { python: /\.py$/, javascript: /\.js$/, java: /\.java$/, c: /\.[ch]$/, cpp: /\.(cpp|cc|h|hpp)$/ }[language];
-  for (const f of files) if (code.test(f.path) && !order.includes(f.path)) errors.push(`${where}: ${f.path} is not in bundle_order`);
-  if ((language === "python" || language === "javascript") && files.some((f) => f.path.includes("/"))) errors.push(`${where}: ${language} project files must sit at the top level`);
-  if (language === "java") {
-    for (const f of [...files, ...solutionFiles]) {
-      if (/^\s*package\s/m.test(f.content)) errors.push(`${where}: ${f.path} has a package line`);
-      if (/^public\s+(?:final\s+|abstract\s+)*(?:class|interface|enum|record)\s+(?!Main\b)/m.test(f.content)) errors.push(`${where}: ${f.path}: only Main may be public`);
-    }
-  }
-}
-
-function semanticProject(item, errors) {
-  checkRubric(item.rubric, errors);
-  checkFileSet(item.files, item.solution_files, item.bundle_order, item.language, "files", errors);
-  const milestones = new Set(item.milestones.map((m) => m.id));
-  for (const t of item.tests) if (t.milestone !== undefined && !milestones.has(t.milestone)) errors.push(`tests ${t.id}: milestone ${t.milestone} does not exist`);
-  if (!item.tests.some((t) => t.hidden) || !item.tests.some((t) => !t.hidden)) errors.push("tests: needs visible and hidden tests");
-  if (new Set(item.tests.map((t) => t.id)).size !== item.tests.length) errors.push("tests: ids repeat");
-}
-
-function semanticDesign(item, errors) {
-  checkRubric(item.rubric, errors);
-  if (item.diagram === undefined) errors.push("diagram: required");
-  if (item.mode === "hld") {
-    if ((item.estimates ?? []).length < 3) errors.push("estimates: an HLD case needs at least 3");
-    if ((item.expected_components ?? []).length < 6) errors.push("expected_components: an HLD case needs at least 6");
-    if ((item.deep_dives ?? []).length < 2) errors.push("deep_dives: an HLD case needs at least 2");
-  } else {
-    if (item.kata === undefined) errors.push("kata: an LLD case needs one");
-    if ((item.entities ?? []).length < 3) errors.push("entities: an LLD case needs at least 3");
-    if ((item.patterns ?? []).length < 1) errors.push("patterns: an LLD case names at least one, with why");
-    for (const [i, impl] of (item.kata?.implementations ?? []).entries()) {
-      checkFileSet(impl.files, impl.solution_files, impl.bundle_order, impl.language, `kata.implementations[${i}]`, errors);
-      if (item.kata.change_request !== undefined && impl.change_files === undefined) errors.push(`kata.implementations[${i}]: change_files missing for the change request`);
-    }
-    const langs = (item.kata?.implementations ?? []).map((i) => i.language);
-    if (new Set(langs).size !== langs.length) errors.push("kata: one implementation per language");
-  }
-  for (const [i, q] of item.concept_checks.entries()) if (q.correct >= q.options.length) errors.push(`concept_checks[${i}]: correct is past the last option`);
-}
-
-const SEMANTIC = { "dsa-problem": semanticDsa, "sql-problem": semanticSql, mcq: semanticMcq, lesson: semanticLesson, project: semanticProject, "system-design": semanticDesign };
-
-// ---------------------------------------------------------------------------------------------------------------
-// Local python3, for MCQ and estimate solvers (one short line of output each).
-
-function python(source, stdin, { timeoutMs = 60_000 } = {}) {
-  const r = spawnSync("python3", ["-I", "-B", "-c", source], { input: stdin, encoding: "utf8", maxBuffer: 64 * MIB, timeout: timeoutMs, env: { PATH: process.env.PATH ?? "/usr/bin:/bin", LANG: "C.UTF-8" } });
-  if (r.error !== undefined) return { ok: false, stdout: "", stderr: String(r.error.message) };
-  return { ok: r.status === 0, stdout: r.stdout, stderr: r.stderr, status: r.status };
-}
-
 const norm = (s) => s.replace(/\r\n?/g, "\n").split("\n").map((l) => l.replace(/[ \t]+$/, "")).join("\n").replace(/\n+$/, "");
 const sameOutput = (a, b, unordered) => (unordered ? norm(a).split("\n").sort().join("\n") === norm(b).split("\n").sort().join("\n") : norm(a) === norm(b));
 const lastLine = (s) => String(s ?? "").trim().split("\n").pop();
 
 // ---------------------------------------------------------------------------------------------------------------
-// The runner: started locally from packages/runner/dist/main.js, or one already up.
+// The runner, over one of three transports: a runner already up (--runner-url), the runner image in Docker (the
+// default), or one started on this machine without a sandbox (--unsafe-local).
 
 const freePort = () =>
   new Promise((ok, fail) => {
@@ -475,19 +307,36 @@ const freePort = () =>
   });
 
 export class Runner {
-  constructor(url, token, child = null, workdir = null) {
-    this.url = url;
-    this.token = token;
-    this.child = child;
-    this.workdir = workdir;
+  /**
+   * @param send   posts one /run body, resolves to { status, text } (the HTTP status and the response body)
+   * @param stop   ends the runner, if this process started it
+   * @param where  what the code runs in, for the report's first line
+   */
+  constructor(send, stop = () => undefined, where = "on a runner") {
+    this.send = send;
+    this.stop = stop;
+    this.where = where;
     this.active = 0;
     this.queue = [];
     this.limit = 4;
   }
 
-  static async start(options = {}) {
-    if (options.url !== undefined) return new Runner(options.url.replace(/\/$/, ""), process.env.RUNNER_TOKEN ?? "");
-    if (!existsSync(RUNNER_MAIN)) throw new Error(`${relative(ROOT, RUNNER_MAIN)} is missing: run "npm run build" first`);
+  /** A runner that is already up. */
+  static http(url, token = process.env.RUNNER_TOKEN ?? "") {
+    const base = url.replace(/\/$/, "");
+    return new Runner(
+      async (body) => {
+        const res = await fetch(`${base}/run`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
+        return { status: res.status, text: await res.text() };
+      },
+      () => undefined,
+      `on the runner at ${base}`,
+    );
+  }
+
+  /** --unsafe-local: packages/runner/dist/main.js on this machine, with RUNNER_ISOLATION=unsafe-none. */
+  static async local() {
+    if (!existsSync(RUNNER_MAIN)) throw new SetupError(`${relative(ROOT, RUNNER_MAIN)} is missing: run "npm run build" first`);
     const token = randomBytes(24).toString("hex");
     const port = await freePort();
     const workdir = mkdtempSync(join(tmpdir(), "content-runner-"));
@@ -498,23 +347,25 @@ export class Runner {
     let log = "";
     child.stdout.on("data", (d) => (log += d));
     child.stderr.on("data", (d) => (log += d));
-    const runner = new Runner(`http://127.0.0.1:${port}`, token, child, workdir);
+    const url = `http://127.0.0.1:${port}`;
+    const stop = () => {
+      child.kill();
+      rmSync(workdir, { recursive: true, force: true });
+    };
     for (let i = 0; i < 150; i++) {
-      if (child.exitCode !== null) throw new Error(`the runner stopped: ${log}`);
+      if (child.exitCode !== null) throw new SetupError(`the runner stopped: ${log}`);
       try {
-        if ((await fetch(`${runner.url}/health`)).ok) return runner;
+        if ((await fetch(`${url}/health`)).ok) {
+          const runner = Runner.http(url, token);
+          return new Runner(runner.send, stop, "on this machine, without a sandbox (--unsafe-local)");
+        }
       } catch {
         /* not up yet */
       }
       await new Promise((r) => setTimeout(r, 100));
     }
-    runner.stop();
-    throw new Error(`the runner did not start: ${log}`);
-  }
-
-  stop() {
-    this.child?.kill();
-    if (this.workdir !== null) rmSync(this.workdir, { recursive: true, force: true });
+    stop();
+    throw new SetupError(`the runner did not start: ${log}`);
   }
 
   async #slot(fn) {
@@ -530,13 +381,13 @@ export class Runner {
 
   async #post(body) {
     for (let attempt = 0; ; attempt++) {
-      const res = await fetch(`${this.url}/run`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${this.token}` }, body: JSON.stringify(body) });
+      const res = await this.send(body);
       if (res.status === 503 && attempt < 20) {
         await new Promise((r) => setTimeout(r, 500));
         continue;
       }
-      if (!res.ok) throw new Error(`runner answered ${res.status}: ${await res.text()}`);
-      return res.json();
+      if (res.status < 200 || res.status >= 300) throw new Error(`runner answered ${res.status}: ${res.text.slice(0, 500)}`);
+      return JSON.parse(res.text);
     }
   }
 
@@ -575,9 +426,9 @@ export class Runner {
   }
 
   /**
-   * Runs a producing program (a generator, an input validator, the reference that makes the expected outputs) once
-   * per input and returns each run's whole standard output (RunRequest.fullOutput). ok: it exited 0, whatever it
-   * printed.
+   * Runs a producing program (a generator, an input validator, the reference that makes the expected outputs, an
+   * answer solver) once per input and returns each run's whole standard output (RunRequest.fullOutput). ok: it exited
+   * 0, whatever it printed.
    */
   async produce({ language, source, inputs, timeMs = 10_000, memoryMb = 512 }) {
     const tests = inputs.map((input, i) => ({ id: `p${i + 1}`, input, expected: "" }));
@@ -585,6 +436,199 @@ export class Runner {
     if (!r.compiled) return inputs.map(() => ({ ok: false, stdout: "", stderr: String(r.compileOutput) }));
     return r.tests.map((t) => ({ ok: t.status === "passed" || t.status === "wrong_answer", stdout: t.stdout, stderr: t.stderr || (verdict[t.status] ?? t.status), status: t.status }));
   }
+}
+
+// --- the default sandbox: the runner image in Docker ----------------------------------------------------------
+
+/**
+ * Runs inside the runner's container (`docker exec -i … node -e RELAY`) and carries /run requests from this process
+ * to the runner on the container's own loopback, one JSON line each way. The container has no network at all
+ * (`--network none`), so there is no port to publish and nothing the bundle's code could reach.
+ */
+export const RELAY = `
+const base = "http://127.0.0.1:" + (process.env.PORT || "4000");
+const auth = "Bearer " + process.env.RUNNER_TOKEN;
+const out = (o) => process.stdout.write(JSON.stringify(o) + "\\n");
+let inFlight = 0, ended = false;
+const done = () => { if (ended && inFlight === 0) process.exit(0); };
+(async () => {
+  for (let i = 0; i < 600; i++) {
+    try { if ((await fetch(base + "/health")).ok) return out({ ready: true }); } catch {}
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  out({ ready: false });
+  process.exit(1);
+})();
+async function handle(line) {
+  const { id, body } = JSON.parse(line);
+  inFlight++;
+  try {
+    const res = await fetch(base + "/run", { method: "POST", headers: { "content-type": "application/json", authorization: auth }, body: JSON.stringify(body) });
+    out({ id, status: res.status, text: await res.text() });
+  } catch (e) {
+    out({ id, status: 0, text: String(e && e.message || e) });
+  } finally {
+    inFlight--;
+    done();
+  }
+}
+let buf = "";
+process.stdin.setEncoding("utf8");
+process.stdin.on("data", (d) => {
+  buf += d;
+  for (let n = buf.indexOf("\\n"); n >= 0; n = buf.indexOf("\\n")) {
+    const line = buf.slice(0, n);
+    buf = buf.slice(n + 1);
+    if (line.trim() !== "") handle(line);
+  }
+});
+process.stdin.on("end", () => { ended = true; done(); });
+`;
+
+/** The runner's sources: a change to them means a new image tag, so a stale image is never used. */
+function runnerImageTag() {
+  const hash = createHash("sha256");
+  const files = [join(ROOT, "Dockerfile.runner"), join(ROOT, "packages", "runner", "package.json")];
+  const src = join(ROOT, "packages", "runner", "src");
+  for (const f of readdirSync(src).sort()) if (f.endsWith(".ts") && !f.endsWith(".test.ts")) files.push(join(src, f));
+  for (const f of files) hash.update(`${relative(ROOT, f)}\n`).update(readFileSync(f));
+  return `parikshaa-runner:${hash.digest("hex").slice(0, 12)}`;
+}
+
+const docker = (args, options = {}) => spawnSync("docker", args, { encoding: "utf8", timeout: 60_000, ...options });
+
+/** Whether Docker can run the runner image here, and with which runtime; why not, when it cannot. */
+export function dockerSandbox() {
+  const version = docker(["version", "--format", "{{.Server.Version}}"], { timeout: 20_000 });
+  if (version.error?.code === "ENOENT") return { ok: false, why: "Docker is not installed (no docker command)" };
+  if (version.error !== undefined || version.status !== 0) return { ok: false, why: `Docker is not running (${lastLine(version.stderr || version.error?.message) || "docker version failed"})` };
+  const info = docker(["info", "--format", "{{json .Runtimes}}"], { timeout: 20_000 });
+  let runtimes = [];
+  try {
+    runtimes = Object.keys(JSON.parse(info.stdout) ?? {});
+  } catch {
+    /* an older Docker: runc only */
+  }
+  return { ok: true, gvisor: runtimes.includes("runsc") };
+}
+
+/**
+ * Starts the runner image and a relay into it. Under gVisor (runsc) the container is set up as production runs it
+ * (docker-compose.yml's runner, RUNNER_ISOLATION=gvisor); without it, the container itself is the sandbox: an
+ * unprivileged user, every capability dropped, no new privileges, RUNNER_ISOLATION=unsafe-none inside. Either way it
+ * has no network, a read-only filesystem but for a /tmp in memory, and limits on memory and processes.
+ */
+async function dockerRunner(sandbox, image, log) {
+  const tag = image ?? runnerImageTag();
+  if (docker(["image", "inspect", tag], { stdio: "ignore" }).status !== 0) {
+    if (image !== undefined) throw new SetupError(`There is no Docker image ${tag}: build it (docker build -f Dockerfile.runner -t ${tag} .) or leave out --runner-image`);
+    log(`building the runner image ${tag} from Dockerfile.runner (the first time takes a few minutes)`);
+    const built = spawnSync("docker", ["build", "-f", join(ROOT, "Dockerfile.runner"), "-t", tag, ROOT], { stdio: ["ignore", 2, 2], timeout: 30 * 60_000 });
+    if (built.status !== 0) throw new SetupError(`docker build of the runner image failed (exit ${built.status ?? built.error?.message}): see above`);
+  }
+  const name = `parikshaa-content-${randomBytes(6).toString("hex")}`;
+  const token = randomBytes(24).toString("hex");
+  const args = ["run", "-d", "--rm", "--name", name, "--network", "none", "--read-only", "--tmpfs", "/tmp:rw,exec,nosuid,nodev,size=1g,mode=1777", "--memory", "4g", "--memory-swap", "4g", "--pids-limit", "1024", "--cpus", String(Math.min(4, cpus().length)), "-e", "RUNNER_TOKEN", "-e", "PORT=4000"];
+  if (sandbox.gvisor) args.push("--runtime", "runsc", "-e", "RUNNER_ISOLATION=gvisor");
+  else args.push("--user", "65534:65534", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "-e", "RUNNER_ISOLATION=unsafe-none");
+  args.push(tag);
+  // The token goes by name (-e RUNNER_TOKEN), from this environment: not on a command line others can list.
+  const env = { ...process.env, RUNNER_TOKEN: token };
+  const started = docker(args, { env });
+  if (started.status !== 0) throw new SetupError(`docker run of the runner image failed: ${lastLine(started.stderr) || started.error?.message}`);
+  const remove = () => docker(["rm", "-f", name], { stdio: "ignore", timeout: 30_000 });
+  // The container goes when this process does, also on Ctrl-C.
+  const interrupted = () => {
+    remove();
+    process.exit(130);
+  };
+  process.once("exit", remove);
+  process.once("SIGINT", interrupted);
+  process.once("SIGTERM", interrupted);
+  const relay = spawn("docker", ["exec", "-i", name, "node", "-e", RELAY], { stdio: ["pipe", "pipe", "pipe"], env });
+  const waiting = new Map();
+  let next = 1;
+  let stderr = "";
+  let buf = "";
+  let failed = null;
+  let markReady;
+  const ready = new Promise((ok, fail) => (markReady = { ok, fail }));
+  const fail = (why) => {
+    if (failed !== null) return;
+    const logs = docker(["logs", name], { timeout: 10_000 });
+    failed = new SetupError(`the runner container stopped: ${why}${stderr.trim() ? `\n${stderr.trim()}` : ""}${(logs.stdout + logs.stderr).trim() ? `\ncontainer log:\n${(logs.stdout + logs.stderr).trim()}` : ""}`);
+    markReady.fail(failed);
+    for (const w of waiting.values()) w.fail(failed);
+    waiting.clear();
+  };
+  relay.stderr.on("data", (d) => (stderr += d));
+  relay.on("error", (e) => fail(e.message));
+  relay.on("exit", (code) => fail(`relay exited with ${code}`));
+  relay.stdout.setEncoding("utf8");
+  relay.stdout.on("data", (d) => {
+    buf += d;
+    for (let n = buf.indexOf("\n"); n >= 0; n = buf.indexOf("\n")) {
+      const line = buf.slice(0, n);
+      buf = buf.slice(n + 1);
+      let msg;
+      try {
+        msg = JSON.parse(line);
+      } catch {
+        continue; // not the relay's: Docker's own words, already in its stderr if they matter
+      }
+      if (msg.ready === true) markReady.ok();
+      else if (msg.ready === false) fail("the runner did not answer its health check");
+      else {
+        waiting.get(msg.id)?.ok({ status: msg.status, text: msg.text });
+        waiting.delete(msg.id);
+      }
+    }
+  });
+  const stop = () => {
+    relay.removeAllListeners("exit");
+    relay.stdin.end();
+    relay.kill();
+    remove();
+    process.removeListener("exit", remove);
+    process.removeListener("SIGINT", interrupted);
+    process.removeListener("SIGTERM", interrupted);
+  };
+  try {
+    await ready;
+  } catch (e) {
+    stop();
+    throw e;
+  }
+  const send = (body) =>
+    new Promise((ok, reject) => {
+      if (failed !== null) return reject(failed);
+      const id = next++;
+      waiting.set(id, { ok, fail: reject });
+      relay.stdin.write(`${JSON.stringify({ id, body })}\n`);
+    });
+  return new Runner(send, stop, `in the runner image ${tag} in Docker, ${sandbox.gvisor ? "under gVisor" : "without gVisor (unprivileged, no capabilities)"}, with no network`);
+}
+
+/** How many items have code to run, and the runner to run it on: the sandbox unless --unsafe-local or --runner-url. */
+async function startRunner(options, count, log) {
+  if (options.runnerUrl !== undefined) return Runner.http(options.runnerUrl);
+  if (options.unsafeLocal) {
+    log("WARNING: --unsafe-local: the bundle's code runs on this machine without a sandbox, with your files and your network. Use it only in a disposable container, on your own bundle.");
+    return Runner.local();
+  }
+  const sandbox = dockerSandbox();
+  if (!sandbox.ok) {
+    throw new SetupError(
+      [
+        `${count} item${count === 1 ? " has" : "s have"} code to run (solutions, generators, solvers, lesson examples), and there is no sandbox to run it in: ${sandbox.why}.`,
+        "  Start Docker: the runner image (Dockerfile.runner) is built on first use and runs the code with no network; or",
+        "  --runner-url URL: a runner that is already up (its token in RUNNER_TOKEN); or",
+        "  --unsafe-local: run it on this machine without a sandbox, only in a disposable container, on your own bundle.",
+        "--no-run checks the schemas and rules without running anything.",
+      ].join("\n"),
+    );
+  }
+  return dockerRunner(sandbox, options.runnerImage, log);
 }
 
 const SANDBOX_FAILURE = /^unshare: /m;
@@ -598,6 +642,14 @@ const summarise = (r) => {
 };
 const allPassed = (r) => r.compiled && r.tests.every((t) => t.status === "passed");
 const runChecker = (c) => (c === undefined ? undefined : c.kind === "custom" ? { kind: "custom", source: c.source } : c);
+
+/** An answer or estimate solver (one short line of output): on the runner, or with --unsafe-local the local python3. */
+async function solve(runner, options, source, stdin) {
+  if (!options.unsafeLocal) return (await runner.produce({ language: "python", source, inputs: [stdin] }))[0];
+  const r = spawnSync("python3", ["-I", "-B", "-c", source], { input: stdin, encoding: "utf8", maxBuffer: 64 * MIB, timeout: 60_000, env: { PATH: process.env.PATH ?? "/usr/bin:/bin", LANG: "C.UTF-8" } });
+  if (r.error !== undefined) return { ok: false, stdout: "", stderr: String(r.error.message) };
+  return { ok: r.status === 0, stdout: r.stdout, stderr: r.stderr, status: r.status };
+}
 
 // ---------------------------------------------------------------------------------------------------------------
 // Joining a project's files into the runner's one source (CONTENT-FORMAT.md section 8).
@@ -753,13 +805,31 @@ function mutants(src) {
   return Array.from({ length: 60 }, (_, k) => out[Math.floor(k * step)]);
 }
 
+/**
+ * Gate 12 `visual` (F2 §3.4, plan P04), offline: runs once a DSA item's tests are built (gate 4a) and before any
+ * solution is judged, with the runner the rest uses. Nothing to check yet: P04 runs the trace harness here for each
+ * `trace@1` visual and checks steps 2-4 (no errors, the same output as the reference, the same doc twice).
+ */
+export async function visualGate(_context) {
+  // { item, set, tests, runner, report, tag }
+}
+
+/**
+ * The time-limit rule (plan P35g), previewed: a reference's slowest test against its language's limit. C and C++
+ * references may take at most a quarter of it, the others half, so a slower wrong approach still runs out of time.
+ */
+const TL_SHARE = { c: 0.25, cpp: 0.25 };
+const tlShare = (lang) => TL_SHARE[lang] ?? 0.5;
+
 async function runDsa(item, runner, report, options) {
+  const times = new Map();
   for (const { index, item: it } of expandVariants(item)) {
     const tag = item.variants === undefined ? "" : ` [set ${index}]`;
     const errors = [];
     const tests = await buildDsaTests(it, index, runner, errors);
     report.errors.push(...errors.map((e) => e + tag));
     if (errors.length > 0) continue;
+    await (options.visualGate ?? visualGate)({ item: it, set: index, tests, runner, report, tag });
     const judge = (t) => ({ id: t.id, input: t.input, expected: t.expected });
     const timeOf = (lang) => it.limits.time_ms[lang] ?? 2000;
     const jobs = it.solutions.map(async (s) => {
@@ -770,12 +840,12 @@ async function runDsa(item, runner, report, options) {
         else if (!wrongMatches(s.expect, r)) report.errors.push(`wrong solution (${s.lang}, ${s.why}) fails, but not with ${s.expect}: ${summarise(r)}${tag}`);
         else report.stats.wrongCaught = (report.stats.wrongCaught ?? 0) + 1;
       } else if (!allPassed(r)) report.errors.push(`${s.role} (${s.lang}) does not pass: ${summarise(r)}${tag}`);
-      else {
+      else if (s.role === "reference") {
         const slowest = Math.max(0, ...r.tests.map((t) => t.timeMs));
-        if (s.role === "reference") {
-          report.stats.refsPassed = (report.stats.refsPassed ?? 0) + 1;
-          if (slowest > timeOf(s.lang) * (s.lang === "cpp" || s.lang === "c" ? 0.25 : 0.5)) report.warnings.push(`reference (${s.lang}) slowest test ${slowest} ms is over ${s.lang === "cpp" || s.lang === "c" ? "25" : "50"}% of its time limit${tag}`);
-        }
+        report.stats.refsPassed = (report.stats.refsPassed ?? 0) + 1;
+        const seen = times.get(s.lang);
+        if (seen === undefined || slowest > seen.slowestMs) times.set(s.lang, { lang: s.lang, slowestMs: slowest, limitMs: timeOf(s.lang) });
+        if (slowest > timeOf(s.lang) * tlShare(s.lang)) report.warnings.push(`reference (${s.lang}) slowest test ${slowest} ms is over ${tlShare(s.lang) * 100}% of its time limit${tag}`);
       }
     });
     const starterJobs = Object.entries(it.starters).map(async ([lang, src]) => {
@@ -802,6 +872,8 @@ async function runDsa(item, runner, report, options) {
       if (ms.length > 0 && killed / ms.length < 0.95) report.warnings.push(`mutation: ${killed}/${ms.length} killed (goal 95%); survivors on lines ${[...new Set(survivors)].sort((a, b) => a - b).join(", ")}: check each is an equivalent mutant`);
     }
   }
+  // Each reference's slowest test, per language, against its limit (the largest over the variant sets).
+  report.times = [...times.values()].sort((a, b) => a.lang.localeCompare(b.lang)).map((t) => ({ ...t, share: t.limitMs > 0 ? t.slowestMs / t.limitMs : 0, within: t.slowestMs <= t.limitMs * tlShare(t.lang), allowed: tlShare(t.lang) }));
 }
 
 async function runSql(item, runner, report) {
@@ -858,13 +930,13 @@ async function runSql(item, runner, report) {
   }
 }
 
-function runMcq(item, report) {
+async function runMcq(item, runner, report, options) {
   if (item.solver === undefined) return;
   for (const { index, values, item: it } of expandVariants(item)) {
     const tag = item.variants === undefined ? "" : ` [set ${index}]`;
-    const out = python(it.solver, JSON.stringify(values ?? {}));
+    const out = await solve(runner, options, it.solver, JSON.stringify(values ?? {}));
     if (!out.ok) {
-      report.errors.push(`solver fails: ${out.stderr.trim().split("\n").pop()}${tag}`);
+      report.errors.push(`solver fails: ${lastLine(out.stderr)}${tag}`);
       continue;
     }
     let got;
@@ -886,9 +958,9 @@ function runMcq(item, report) {
       else report.stats.solver = "ok";
       continue;
     }
-    const options = it.options.map(fill);
-    if (new Set(options).size !== options.length) report.errors.push(`options repeat for this set: ${options.join(" | ")}${tag}`);
-    if (String(got.answer).trim() !== options[it.correct].trim()) report.errors.push(`solver says "${got.answer}", the key is "${options[it.correct]}"${tag}`);
+    const shownOptions = it.options.map(fill);
+    if (new Set(shownOptions).size !== shownOptions.length) report.errors.push(`options repeat for this set: ${shownOptions.join(" | ")}${tag}`);
+    if (String(got.answer).trim() !== shownOptions[it.correct].trim()) report.errors.push(`solver says "${got.answer}", the key is "${shownOptions[it.correct]}"${tag}`);
     report.stats.solver = "ok";
   }
 }
@@ -933,10 +1005,10 @@ async function runProject(item, runner, report) {
   report.stats.tests = item.tests.length;
 }
 
-async function runDesign(item, runner, report) {
+async function runDesign(item, runner, report, options) {
   for (const e of item.estimates ?? []) {
     if (e.solver === undefined) continue;
-    const out = python(e.solver, "{}");
+    const out = await solve(runner, options, e.solver, "{}");
     const got = Number(out.stdout.trim().split("\n").pop());
     if (!out.ok || !Number.isFinite(got)) report.errors.push(`estimate ${e.id}: solver failed`);
     else if (Math.abs(got - e.answer) > Math.abs(e.answer) * 1e-9 + 1e-9) report.errors.push(`estimate ${e.id}: solver says ${got}, answer is ${e.answer}`);
@@ -960,41 +1032,37 @@ async function runDesign(item, runner, report) {
   report.stats.tests = k.tests.length + change.length;
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-
-function similarity(a, b) {
-  const shingles = (s) => {
-    const w = s.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(Boolean);
-    const out = new Set();
-    for (let i = 0; i + 2 < w.length; i++) out.add(w.slice(i, i + 3).join(" "));
-    return out;
-  };
-  const A = shingles(a);
-  const B = shingles(b);
-  if (A.size === 0 || B.size === 0) return 0;
-  let common = 0;
-  for (const x of A) if (B.has(x)) common++;
-  return common / Math.min(A.size, B.size);
+/** Whether the item has anything to run once its gates 1 and 2 pass (an MCQ without a solver has not). */
+function hasCode(type, item) {
+  if (type === "mcq") return item.solver !== undefined;
+  if (type === "lesson") return (item.hands_on ?? []).length > 0 || item.sections.some((s) => (s.code ?? []).some((c) => c.expected_output !== undefined));
+  if (type === "system-design") return item.kata !== undefined || (item.estimates ?? []).some((e) => e.solver !== undefined);
+  return true;
 }
 
-const mainText = (item) => item.statement ?? item.stem ?? item.scenario ?? item.brief ?? (item.sections ?? []).map((s) => s.body).join("\n");
+// ---------------------------------------------------------------------------------------------------------------
 
 export async function validate(paths, options = {}) {
-  const schemas = loadSchemas();
-  const { items, manifests, problems } = loadContent(paths);
+  const g = await loadGates();
+  const log = options.log ?? ((line) => process.stderr.write(`${line}\n`));
+  if (g.stale !== null) log(`warning: ${g.stale}`);
+  const { items, manifests, problems, notes } = await loadContent(paths);
+  for (const n of notes) log(`warning: ${n}`);
   const reports = [];
   const global = [...problems];
   for (const m of manifests) {
-    const errs = validateSchema(m.data, schemas["bundle.schema.json"], schemas, "bundle.schema.json");
-    for (const e of errs) global.push(`${relative(ROOT, m.file)}: ${e}`);
+    if (m.checked) continue;
+    for (const p of g.manifestProblems(m.data)) global.push(`${relative(ROOT, m.file)}: ${p.message}`);
   }
-  const tracks = new Set(manifests.flatMap((m) => (m.data.manifest?.tracks ?? []).map((t) => t.slug)));
-  const seen = new Map();
-  for (const { item, file, problems: local } of items) {
-    const type = typeName(item);
-    const report = { slug: item?.slug ?? "(no slug)", type: type ?? "(unknown)", file: relative(ROOT, file.split("#")[0]) || file, errors: [...local], warnings: [], stats: {} };
+  const tracks = new Set(manifests.flatMap((m) => (Array.isArray(m.data?.manifest?.tracks) ? m.data.manifest.tracks : []).map((t) => t?.slug)));
+  // v1.1: the languages the manifest asks every item for (one bundle per run gives one manifest).
+  const languages = [...new Set(manifests.flatMap((m) => g.manifestLanguages(m.data?.manifest)))];
+  // Gates 1 and 2, item by item: the upload's own code (content-uploads.ts, upload()).
+  for (const { item, file, path, assets, problems: local } of items) {
+    const type = g.contentTypeOf(item);
+    const report = { slug: item?.slug ?? "(no slug)", type: type ?? "(unknown)", file: relative(ROOT, file.split("#")[0]) || file, path, errors: [...local], warnings: [], stats: {} };
     reports.push(report);
-    if (type === null || !TYPES.includes(type)) {
+    if (type === null) {
       report.errors.push(`schema "${item?.schema}" is not a content type`);
       continue;
     }
@@ -1002,41 +1070,71 @@ export async function validate(paths, options = {}) {
       report.skipped = true;
       continue;
     }
-    report.errors.push(...validateSchema(item, schemas[`${type}.schema.json`], schemas, `${type}.schema.json`));
+    report.errors.push(...g.schemaProblems(type, item));
     if (report.errors.length > 0) continue;
-    checkCommon(item, report.errors, report.warnings);
-    SEMANTIC[type](item, report.errors, report.warnings);
-    const space = type === "lesson" ? "lesson" : "problem";
-    const key = `${space}:${item.slug}`;
-    if (seen.has(key)) report.errors.push(`slug ${item.slug} is used twice (also ${seen.get(key)})`);
-    else seen.set(key, report.file);
-    for (const p of item.placement ?? []) if (tracks.size > 0 && !tracks.has(p.track)) report.warnings.push(`placement: track ${p.track} is not declared in the manifest`);
+    const rules = g.ruleProblems(type, item, { assets, file: path, languages });
+    report.errors.push(...rules.errors);
+    report.warnings.push(...rules.warnings);
+    if (manifests.length > 0) for (const p of item.placement ?? []) if (!tracks.has(p.track)) report.errors.push(`placement: the track ${p.track} is not declared in the manifest's tracks`);
   }
-  for (let i = 0; i < reports.length; i++) {
-    for (let j = i + 1; j < reports.length; j++) {
-      const a = items[i].item;
-      const b = items[j].item;
-      if (typeName(a) !== typeName(b) || reports[i].skipped || reports[j].skipped) continue;
-      if (String(a.title).toLowerCase() === String(b.title).toLowerCase()) reports[j].errors.push(`same title as ${reports[i].slug}`);
-      const ta = mainText(a);
-      const tb = mainText(b);
-      if (typeof ta === "string" && typeof tb === "string" && ta.length > 200 && similarity(ta, tb) > 0.5) reports[j].warnings.push(`text is very like ${reports[i].slug}: check it is not a duplicate`);
+  // A slug once per bundle, a title once per type, and gate 11 against the rest of the bundle, as the upload does.
+  const seen = new Map();
+  const titles = new Map();
+  const places = new Map();
+  const index = new g.TextIndex();
+  for (const [i, r] of reports.entries()) {
+    if (r.skipped || r.type === "(unknown)") continue;
+    const item = items[i].item;
+    const space = r.type === "lesson" ? "lesson" : "problem";
+    const key = `${space}:${r.slug}`;
+    if (seen.has(key)) r.errors.push(`the slug ${r.slug} is used twice in this bundle (also ${seen.get(key)})`);
+    else seen.set(key, r.path);
+    const title = `${r.type}:${String(item.title ?? "").toLowerCase()}`;
+    if (titles.has(title) && item.title) r.errors.push(`the same title as ${titles.get(title)}`);
+    else titles.set(title, r.slug);
+    // One item per place in a module, as the upload checks: publishing orders a module by position.
+    if (r.errors.length === 0) {
+      for (const p of item.placement ?? []) {
+        if (typeof p.position !== "number") continue;
+        const place = `${p.track}\u0000${p.module}\u0000${p.position}`;
+        if (places.has(place)) {
+          r.errors.push(`placement: position ${p.position} of module "${p.module}" (track ${p.track}) is ${places.get(place)}'s; give each item its own position`);
+          break;
+        }
+        places.set(place, r.slug);
+      }
     }
+    if (r.errors.length > 0) continue;
+    const doc = { label: `${r.slug} (${r.path})`, key, shingles: g.shingles(g.mainText(item)) };
+    const close = index.closest(doc);
+    if (close !== null) {
+      const share = `${Math.round(close.similarity * 100)}%`;
+      if (close.similarity >= g.DUPLICATE_AT) r.errors.push(`the text is ${share} the same as ${close.label}: a copy is not taken`);
+      else r.warnings.push(`the text is ${share} like ${close.label}: check it is not a duplicate`);
+    }
+    index.add(doc);
   }
-  const runnable = reports.filter((r) => !r.skipped && r.errors.length === 0);
+  // A bundle-level problem (a link, a file name, a limit, the manifest) stops every item at the upload, so nothing
+  // runs here either: a link's target must never reach the runner.
+  const runnable = global.length > 0 ? [] : reports.filter((r) => !r.skipped && r.errors.length === 0);
+  if (!options.noRun && global.length > 0 && reports.some((r) => !r.skipped && r.errors.length === 0)) log(`not running the bundle's code: the bundle has ${global.length} bundle errors, and the upload stops every item on one`);
   if (!options.noRun && runnable.length > 0) {
-    const needsRunner = runnable.some((r) => r.type !== "mcq");
-    const runner = needsRunner ? await Runner.start({ url: options.runnerUrl }) : null;
+    const withCode = runnable.filter((r) => hasCode(r.type, items[reports.indexOf(r)].item));
+    // With --unsafe-local an MCQ's solver runs on the local python3, so an MCQ-only bundle needs no runner.
+    const needsRunner = options.unsafeLocal ? withCode.some((r) => r.type !== "mcq" && !(r.type === "system-design" && items[reports.indexOf(r)].item.kata === undefined)) : withCode.length > 0;
+    if (options.unsafeLocal && !needsRunner && withCode.length > 0) log("WARNING: --unsafe-local: the answer solvers run on this machine's python3, without a sandbox.");
+    const runner = needsRunner ? await startRunner(options, withCode.length, log) : null;
+    if (runner !== null) log(`running the bundle's code ${runner.where}`);
     try {
       for (const report of runnable) {
         const item = items[reports.indexOf(report)].item;
         const started = Date.now();
         if (report.type === "dsa-problem") await runDsa(item, runner, report, options);
         else if (report.type === "sql-problem") await runSql(item, runner, report);
-        else if (report.type === "mcq") runMcq(item, report);
+        else if (report.type === "mcq") await runMcq(item, runner, report, options);
         else if (report.type === "lesson") await runLesson(item, runner, report);
         else if (report.type === "project") await runProject(item, runner, report);
-        else await runDesign(item, runner, report);
+        else await runDesign(item, runner, report, options);
         report.stats.seconds = Math.round((Date.now() - started) / 100) / 10;
         if (options.progress) options.progress(report);
       }
@@ -1054,6 +1152,7 @@ function format({ reports, global }) {
     if (r.skipped) continue;
     const stats = Object.entries(r.stats).map(([k, v]) => `${k} ${v}`).join(", ");
     lines.push(`${r.errors.length === 0 ? "PASS" : "FAIL"} ${r.type} ${r.slug}${stats ? ` (${stats})` : ""}`);
+    if ((r.times ?? []).length > 0) lines.push(`  time: ${r.times.map((t) => `${t.lang} ${t.slowestMs}/${t.limitMs} ms (${Math.round(t.share * 100)}% of ${Math.round(t.allowed * 100)}%${t.within ? "" : ", over"})`).join(", ")}`);
     for (const e of r.errors) lines.push(`  error: ${e}`);
     for (const w of r.warnings) lines.push(`  warning: ${w}`);
   }
@@ -1072,31 +1171,49 @@ function format({ reports, global }) {
 
 function pack(result, out) {
   const manifest = result.manifests[0]?.data?.manifest;
-  if (manifest === undefined) throw new Error("--pack needs a manifest.json in the folder");
+  if (manifest === undefined) throw new SetupError("--pack needs a manifest.json in the folder");
   writeFileSync(out, JSON.stringify({ schema: "parikshaa.content/bundle@1", manifest, items: result.items.map((i) => i.item) }, null, 2) + "\n");
 }
 
+const USAGE = "usage: node scripts/content-validate.mjs <folder | bundle.json | bundle.zip | item.json>... [--no-run] [--only types] [--mutate] [--json] [--pack out.json] [--runner-url URL | --runner-image TAG | --unsafe-local]";
+
 async function main(argv) {
-  const options = { noRun: false, mutate: false, json: false };
+  const options = { noRun: false, mutate: false, json: false, unsafeLocal: false };
   const paths = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === "--no-run") options.noRun = true;
-    else if (a === "--mutate") options.mutate = true;
-    else if (a === "--json") options.json = true;
-    else if (a === "--only") options.only = argv[++i].split(",");
-    else if (a === "--pack") options.pack = argv[++i];
-    else if (a === "--runner-url") options.runnerUrl = argv[++i];
-    else if (a === "--help" || a === "-h") {
-      process.stdout.write(readFileSync(fileURLToPath(import.meta.url), "utf8").split("*/")[0] + "*/\n");
-      return 0;
-    } else if (a.startsWith("--")) {
-      process.stderr.write(`unknown option ${a}\n`);
+    const value = () => {
+      const v = argv[++i];
+      if (v === undefined) throw new SetupError(`${a} needs a value\n${USAGE}`);
+      return v;
+    };
+    try {
+      if (a === "--no-run") options.noRun = true;
+      else if (a === "--mutate") options.mutate = true;
+      else if (a === "--json") options.json = true;
+      else if (a === "--unsafe-local") options.unsafeLocal = true;
+      else if (a === "--only") options.only = value().split(",");
+      else if (a === "--pack") options.pack = value();
+      else if (a === "--runner-url") options.runnerUrl = value();
+      else if (a === "--runner-image") options.runnerImage = value();
+      else if (a === "--help" || a === "-h") {
+        process.stdout.write(readFileSync(fileURLToPath(import.meta.url), "utf8").split("*/")[0] + "*/\n");
+        return 0;
+      } else if (a.startsWith("--")) {
+        process.stderr.write(`unknown option ${a}\n${USAGE}\n`);
+        return 2;
+      } else paths.push(a);
+    } catch (e) {
+      process.stderr.write(`${e.message}\n`);
       return 2;
-    } else paths.push(a);
+    }
   }
   if (paths.length === 0) {
-    process.stderr.write("usage: node scripts/content-validate.mjs <bundle.json | folder | item.json>... [--no-run] [--only types] [--mutate] [--json] [--pack out.json]\n");
+    process.stderr.write(`${USAGE}\n`);
+    return 2;
+  }
+  if ([options.runnerUrl !== undefined, options.runnerImage !== undefined, options.unsafeLocal].filter(Boolean).length > 1) {
+    process.stderr.write("give one of --runner-url, --runner-image and --unsafe-local\n");
     return 2;
   }
   if (!options.json) options.progress = (r) => process.stderr.write(`  checked ${r.type} ${r.slug} (${r.stats.seconds}s)\n`);
@@ -1104,7 +1221,7 @@ async function main(argv) {
   try {
     result = await validate(paths, options);
   } catch (e) {
-    process.stderr.write(`${e.message}\n`);
+    process.stderr.write(`${e instanceof SetupError ? e.message : (e.stack ?? e.message)}\n`);
     return 2;
   }
   process.stdout.write(options.json ? JSON.stringify({ global: result.global, items: result.reports }, null, 2) + "\n" : format(result) + "\n");

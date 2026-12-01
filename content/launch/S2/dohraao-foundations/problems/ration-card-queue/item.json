@@ -1,0 +1,213 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ration-card-queue",
+  "version": 1,
+  "title": "Ration card queue",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "frequency-arrays"], "patterns": ["count-array", "reset-per-test"], "extra": ["multiple-test-cases", "count-distinct"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own ration shop story, statement, tests, solutions and editorial; counting values in boxes is a basic idea, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "A first taste of recursion, and the foundations revised", "position": 35 }],
+  "statement": { "$file": "statement.md" },
+  "input_format": "The first line has one integer `t`: the number of days.\n\nEach day has two lines. The first has one integer `n`: how many people joined the queue. The second has `n` integers separated by single spaces: their card numbers, in queue order.",
+  "output_format": "Print `t` lines. Line `k` is the number of different card numbers that appear two or more times on day `k`.",
+  "constraints": "- `1 ≤ t ≤ 2·10^4`\n- `1 ≤ n`, and the sum of `n` over all days is at most `2·10^5`\n- `1 ≤ card number ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 20000 },
+    { "name": "n", "type": "int", "min": 1, "max": 200000, "note": "the sum of n over all days is at most 2·10^5" },
+    { "name": "card number", "type": "int", "min": 1, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "ties": "A card number that appears 2, 3 or more times is counted once.",
+    "no_answer": "If no card number appears twice on a day, print 0 for that day.",
+    "output_when_empty": "Every day has at least one card, so every day has a line, and the smallest answer is 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-no-reset.cpp" }, "expect": "WA", "why": "The global boxes are never cleaned between days, so a card seen once on an earlier day looks repeated on a later one." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-counts-extra-copies.py" }, "expect": "WA", "why": "Adds 1 whenever a box is 2 or more, so a card seen 3 times counts as 2 repeats instead of 1." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-clear-all-boxes.py" }, "expect": "TLE", "why": "Cleans all 10^6 + 1 boxes with a loop after every day, so 2·10^4 tiny days cost about 2·10^10 steps." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "n", "vmax", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n6\n4 7 4 9 7 4\n3\n1000000 1 1000000\n4\n9 9 9 9\n", "expected": "2\n1\n1\n", "explanation": "Day 1: card 4 comes 3 times and card 7 comes 2 times, card 9 once, so 2 card numbers repeat. Day 2: only card 1000000 repeats. Day 3: card 9 fills the list, and it still counts as 1." },
+        { "input": "2\n3\n5 8 1\n2\n8 5\n", "expected": "0\n0\n", "explanation": "On each day every card comes once, so both answers are 0. Cards 5 and 8 were also seen on day 1, but each day starts from zero." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n1\n", "note": "one day, one card" },
+        { "input": "1\n2\n6 6\n", "note": "one day, one pair" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n3\n1000000 1000000 1\n", "note": "the largest card number repeats" }
+      ],
+      "gen": "gen",
+      "args": [[101, 1, 95000, 1000000], [102, 20000, 10, 20]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5\n3 3 3 3 3\n", "note": "one card five times counts once" },
+        { "input": "2\n2\n4 9\n2\n9 4\n", "note": "the same two cards on two days: no repeats without leftovers" },
+        { "input": "1\n6\n1 2 1 2 1 2\n", "note": "two cards three times each" },
+        { "input": "1\n4\n10 20 30 40\n", "note": "all different" },
+        { "input": "3\n1\n7\n1\n7\n1\n7\n", "note": "three one-card days with the same card" },
+        { "input": "1\n7\n1000000 999999 1000000 1 999999 1 5\n", "note": "three pairs and a single, near both ends of the range" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 8, 10], [2, 4, 10, 5, "triple"], [3, 5, 6, 1000000], [4, 3, 9, 4, "vary"], [5, 4, 6, 12, "carry"], [6, 2, 10, 20, "distinct"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 1, 95000, 1000000], [202, 20, 10000, 1000, "triple"], [203, 2000, 100, 50, "vary"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 20000, 10, 99, "carry"], [302, 10, 20000, 30, "triple"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n6\n2 2 3 3 4 4\n", "note": "every card is in a pair" }
+      ],
+      "gen": "gen",
+      "args": [[401, 1, 3000, 1000000, "pairs"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Card numbers are whole numbers up to 10^6, and you must count how often each appears. What if every card number had its own box?",
+    "Add 1 to cnt[card] for each card. A card number is a repeat exactly when its box goes from 1 to 2: count it at that moment, and the third copy will not count again.",
+    "There can be 2·10^4 days, so do not clean all 10^6 boxes each day. Walk the day's cards again and set only their boxes back to 0."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2) per day", "space": "O(n)", "summary": "For each card, look back to see if it appeared before; if not, count its copies in the whole list and add 1 if there are two or more. Correct, but it compares every pair of cards." },
+    { "name": "optimal", "time": "O(n) per day", "space": "O(10^6)", "summary": "One global count array: cnt[card] += 1, and add 1 to the answer when cnt[card] becomes exactly 2. After the day, set the boxes of that day's cards back to 0, so the next day starts clean without touching all 10^6 boxes." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "ration-card-queue-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: on day 1 cards 4 and 7 reach a count of 2, so 2 is printed; on day 2 card 1000000 repeats, and on day 3 card 9 repeats, so both print 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["cards", "card", "repeated", "answer", "out"],
+        "steps": {
+          "repeat": { "caption": "Card {card} is now seen twice, so it joins the repeats: repeated = {repeated}.", "focus": { "layer": "vars", "at": "'repeated'" } },
+          "print": { "caption": "This day is done. Its answer is {answer}, and the boxes of its cards are back to 0.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the same as the expected output." },
+        "view": [
+          { "id": "cards", "layer": "array", "label": "cards of this day", "value": "cards" },
+          { "id": "vars", "layer": "vars", "names": ["card", "repeated", "answer"] },
+          { "id": "out", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Many days, each a list of card numbers up to 10^6: how many different numbers repeat? Which tool, and which three traps?",
+    "back": "A global count array; add 1 to the answer when cnt[card] becomes exactly 2; then reset only that day's boxes. O(n) per day. Traps: no reset between days, >= 2 counts extra copies, and a new 10^6 array per day is too slow."
+  },
+  "related": ["kirana-ledger", "digital-root-tickets", "monsoon-rain-days"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ration card ki line",
+      "statement": { "$file": "statement.hg.md" },
+      "input_format": "Pehli line me ek integer `t`: dinon ki ginti.\n\nHar din ki do lines hain. Pehli me ek integer `n`: line me kitne log lage. Doosri me `n` integers, single spaces ke saath: unke card numbers, line ke kram me.",
+      "output_format": "`t` lines print karo. Line `k` me din `k` par do ya zyada baar aane wale alag card numbers ki ginti.",
+      "constraints": "- `1 ≤ t ≤ 2·10^4`\n- `1 ≤ n`, aur saare dinon ke `n` ka jod zyada se zyada `2·10^5` hai\n- `1 ≤ card number ≤ 10^6`",
+      "statement_rules": {
+        "ties": "Jo card number 2, 3 ya zyada baar aaye, wo ek hi baar gina jaata hai.",
+        "no_answer": "Agar kisi din koi card number do baar nahi aaya, to us din ke liye 0 print karo.",
+        "output_when_empty": "Har din kam se kam ek card hota hai, isliye har din ki ek line hai, aur sabse chhota jawab 0 hai."
+      },
+      "hints": [
+        "Card numbers 10^6 tak ke poore numbers hain, aur ginna hai ki har ek kitni baar aaya. Agar har card number ka apna ek box ho, to?",
+        "Har card par cnt[card] me 1 jodo. Card number theek tab repeat hai jab uska box 1 se 2 banta hai: usi pal gino, aur teesri copy dobara nahi gini jaayegi.",
+        "2·10^4 din ho sakte hain, isliye har din saare 10^6 boxes saaf mat karo. Din ke cards dobara chalo aur sirf unke boxes wapas 0 karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har card ke liye peechhe dekho ki wo pehle aaya ya nahi; agar nahi, to poori list me uski copies gino aur do ya zyada hon to 1 jodo. Sahi hai, par ye cards ke har jode ko milata hai." },
+        { "name": "optimal", "summary": "Ek global count array: cnt[card] += 1, aur jab cnt[card] theek 2 bane tab jawab me 1 jodo. Din ke baad us din ke cards ke boxes wapas 0 karo, taaki agla din saare 10^6 boxes chhue bina saaf shuru ho." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Din 1: card 4 teen (3) baar aata hai aur card 7 do (2) baar, card 9 ek baar, to 2 card numbers dohraate hain. Din 2: sirf card 1000000 dohraata hai. Din 3: card 9 poori list bhar deta hai, aur wo phir bhi 1 gina jaata hai." },
+            { "explanation": "Har din har card ek baar aata hai, isliye dono jawab 0 hain. Cards 5 aur 8 din 1 par bhi dikhe the, par har din zero se shuru hota hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "ration-card-queue-dry-run",
+          "alt": "Pehla sample: din 1 par cards 4 aur 7 ki ginti 2 tak pahunchti hai, to 2 print hota hai; din 2 par card 1000000 dohraata hai, aur din 3 par card 9, to dono 1 print karte hain.",
+          "data": {
+            "steps": {
+              "repeat": { "caption": "Card {card} ab do baar dikha, to wo repeats me judta hai: repeated = {repeated}." },
+              "print": { "caption": "Ye din poora hua. Iska jawab {answer} hai, aur iske cards ke boxes wapas 0 hain." }
+            },
+            "end": { "caption": "Print hua {join($out)}: expected output jaisa hi." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kai din, har din 10^6 tak ke card numbers ki list: kitne alag numbers dohraate hain? Kaunsa auzaar, aur kaunse teen jaal?",
+        "back": "Ek global count array; jab cnt[card] theek 2 bane tab jawab me 1 jodo; phir sirf us din ke boxes reset karo. Har din O(n). Jaal: dinon ke beech reset nahi, >= 2 extra copies gin leta hai, aur har din naya 10^6 array bahut dheema hai."
+      }
+    }
+  }
+}

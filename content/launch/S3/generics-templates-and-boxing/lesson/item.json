@@ -1,0 +1,959 @@
+{
+  "schema": "parikshaa.content/lesson@1",
+  "slug": "generics-templates-and-boxing",
+  "version": 1,
+  "title": "Templates (C++), generics and wrapper classes (Java)",
+  "tier": "public",
+  "text_language": "en",
+  "course": "lang-cpp",
+  "difficulty": "easy",
+  "tags": {
+    "topics": [
+      "generics",
+      "templates"
+    ],
+    "patterns": [
+      "generic-container",
+      "boxing-cost",
+      "integer-cache-trap"
+    ],
+    "extra": [
+      "type-erasure",
+      "autoboxing",
+      "wrapper-classes",
+      "equals",
+      "null-unboxing",
+      "stl",
+      "c++",
+      "java"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own lesson text, tables, programs, dry run, quiz and task on templates, generics and boxing as DSA needs them; the language rules are common knowledge, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Your own data types: classes, objects and generics",
+      "position": 100
+    }
+  ],
+  "est_minutes": 17,
+  "prerequisites": [
+    "classes-and-objects-for-dsa",
+    "dynamic-arrays"
+  ],
+  "outcomes": [
+    "can explain what a generic function or class is and why it saves code",
+    "can write a C++ function or class template and read the key lines of a template error",
+    "can tell int from Integer in Java and spot the traps of autoboxing, null unboxing and its memory cost",
+    "can explain why `Integer == Integer` fails outside -128 to 127 and compare wrappers correctly"
+  ],
+  "sections": [
+    {
+      "kind": "why",
+      "heading": "Why it matters: where it is used",
+      "body": {
+        "$file": "s01-why.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "One code, many types",
+      "body": {
+        "$file": "s02-one-code.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "C++ templates",
+      "body": {
+        "$file": "s03-cpp-templates.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\ntemplate <typename T>\nT largerOf(T a, T b) {              // 1 function for any type that has <\n    return (a < b) ? b : a;\n}\n\ntemplate <typename A, typename B>\nstruct Pair {                        // 1 class for any 2 types\n    A first;\n    B second;\n    Pair(A f, B s) : first(f), second(s) {}\n    Pair<B, A> swapped() const { return Pair<B, A>(second, first); }\n};\n\nint main() {\n    cout << largerOf(3, 8) << \"\\n\";                             // T = int\n    cout << largerOf(2.5, 1.5) << \"\\n\";                         // T = double\n    cout << largerOf(string(\"kiwi\"), string(\"mango\")) << \"\\n\";  // T = string\n    Pair<string, int> p(\"Asha\", 91);\n    Pair<int, string> q = p.swapped();                          // types swap too\n    cout << p.first << \" \" << p.second << \"\\n\";\n    cout << q.first << \" \" << q.second << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "8\n2.5\nmango\nAsha 91\n91 Asha\n",
+          "caption": "Worked example 1: a generic largerOf and a generic Pair (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    // 1 method for any type that can compare itself with compareTo\n    static <T extends Comparable<T>> T largerOf(T a, T b) {\n        return (a.compareTo(b) < 0) ? b : a;\n    }\n\n    static class Pair<A, B> {        // 1 class for any 2 reference types\n        final A first;\n        final B second;\n        Pair(A first, B second) { this.first = first; this.second = second; }\n        Pair<B, A> swapped() { return new Pair<>(second, first); }\n    }\n\n    public static void main(String[] args) {\n        System.out.println(largerOf(3, 8));                     // T = Integer\n        System.out.println(largerOf(2.5, 1.5));                 // T = Double\n        System.out.println(largerOf(\"kiwi\", \"mango\"));          // T = String\n        Pair<String, Integer> p = new Pair<>(\"Asha\", 91);\n        Pair<Integer, String> q = p.swapped();                  // types swap too\n        System.out.println(p.first + \" \" + p.second);\n        System.out.println(q.first + \" \" + q.second);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "8\n2.5\nmango\nAsha 91\n91 Asha\n",
+          "caption": "Worked example 1: a generic largerOf and a generic Pair (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Java generics and type erasure",
+      "body": {
+        "$file": "s04-java-generics.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "Wrapper classes and autoboxing",
+      "body": {
+        "$file": "s05-wrappers.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "The == vs equals trap",
+      "body": {
+        "$file": "s06-equals-trap.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    vector<int> a = {1000, 1000, 7, 7, 1000, 300};\n    int same = 0;\n    for (size_t i = 1; i < a.size(); i++)\n        if (a[i] == a[i - 1]) same++;          // int == int compares values\n    cout << \"equal neighbours: \" << same << \"\\n\";\n\n    vector<string> words = {\"red\", \"blue\", \"red\", \"green\", \"red\", \"blue\"};\n    map<string, int> cnt;\n    for (const string& w : words) cnt[w]++;    // a missing key starts at 0\n    for (const auto& [w, c] : cnt) cout << w << \" \" << c << \"\\n\";\n\n    int pink = cnt.count(\"pink\") ? cnt.at(\"pink\") : 0;\n    cout << \"pink \" << pink << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "equal neighbours: 2\nblue 2\ngreen 1\nred 3\npink 0\n",
+          "caption": "Worked example 2: equal neighbours and a safe word count (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> a = new ArrayList<>(List.of(1000, 1000, 7, 7, 1000, 300));\n        int same = 0;\n        for (int i = 1; i < a.size(); i++)\n            if (a.get(i).equals(a.get(i - 1))) same++;   // equals compares values; == would not\n        System.out.println(\"equal neighbours: \" + same);\n\n        String[] words = {\"red\", \"blue\", \"red\", \"green\", \"red\", \"blue\"};\n        TreeMap<String, Integer> cnt = new TreeMap<>();\n        for (String w : words) cnt.put(w, cnt.getOrDefault(w, 0) + 1);\n        for (Map.Entry<String, Integer> e : cnt.entrySet())\n            System.out.println(e.getKey() + \" \" + e.getValue());\n\n        int pink = cnt.getOrDefault(\"pink\", 0);  // int pink = cnt.get(\"pink\"); throws NullPointerException\n        System.out.println(\"pink \" + pink);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "equal neighbours: 2\nblue 2\ngreen 1\nred 3\npink 0\n",
+          "caption": "Worked example 2: equal neighbours and a safe word count (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "The performance cost of boxing",
+      "body": {
+        "$file": "s07-boxing-cost.md"
+      }
+    },
+    {
+      "kind": "example",
+      "heading": "Worked examples (C++ and Java)",
+      "body": {
+        "$file": "s08-worked.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\ntemplate <typename T>\nclass MyStack {                      // a stack of any type, built on vector<T>\n    vector<T> items;\npublic:\n    void push(const T& x) { items.push_back(x); }\n    T pop() { T x = items.back(); items.pop_back(); return x; }\n    bool empty() const { return items.empty(); }\n    int size() const { return (int)items.size(); }\n};\n\nint main() {\n    MyStack<int> nums;\n    for (int i = 1; i <= 5; i++) nums.push(i * i);\n    cout << \"size \" << nums.size() << \":\";\n    while (!nums.empty()) cout << \" \" << nums.pop();\n    cout << \"\\n\";\n\n    MyStack<string> words;\n    stringstream in(\"one code many types\");\n    string w;\n    while (in >> w) words.push(w);\n    cout << \"size \" << words.size() << \":\";\n    while (!words.empty()) cout << \" \" << words.pop();\n    cout << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "size 5: 25 16 9 4 1\nsize 4: types many code one\n",
+          "caption": "Worked example 3: 1 generic stack for numbers and words (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "import java.util.*;\n\npublic class Main {\n    static class MyStack<T> {        // a stack of any type, built on ArrayList<T>\n        private final ArrayList<T> items = new ArrayList<>();\n        void push(T x) { items.add(x); }\n        T pop() { return items.remove(items.size() - 1); }\n        boolean empty() { return items.isEmpty(); }\n        int size() { return items.size(); }\n    }\n\n    public static void main(String[] args) {\n        MyStack<Integer> nums = new MyStack<>();\n        for (int i = 1; i <= 5; i++) nums.push(i * i);   // each int is boxed\n        StringBuilder sb = new StringBuilder(\"size \" + nums.size() + \":\");\n        while (!nums.empty()) sb.append(\" \").append(nums.pop());\n        System.out.println(sb);\n\n        MyStack<String> words = new MyStack<>();\n        for (String w : \"one code many types\".split(\" \")) words.push(w);\n        sb = new StringBuilder(\"size \" + words.size() + \":\");\n        while (!words.empty()) sb.append(\" \").append(words.pop());\n        System.out.println(sb);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "size 5: 25 16 9 4 1\nsize 4: types many code one\n",
+          "caption": "Worked example 3: 1 generic stack for numbers and words (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "heading": "Dry run: step by step",
+      "body": {
+        "$file": "s09-dryrun.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\ntemplate <typename T>\nT maxOf(const vector<T>& a) {\n    T best = a[0];\n    for (size_t i = 1; i < a.size(); i++)\n        if (best < a[i]) best = a[i];\n    return best;\n}\n\nint main() {\n    vector<int> nums = {4, 9, 2};\n    vector<string> fruits = {\"fig\", \"pear\", \"apple\"};\n    cout << \"max of ints: \" << maxOf(nums) << \"\\n\";        // T = int\n    cout << \"max of strings: \" << maxOf(fruits) << \"\\n\";   // T = string\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "max of ints: 9\nmax of strings: pear\n",
+          "caption": "maxOf on ints, then on strings (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "import java.util.*;\n\npublic class Main {\n    static <T extends Comparable<T>> T maxOf(List<T> a) {\n        T best = a.get(0);\n        for (int i = 1; i < a.size(); i++)\n            if (best.compareTo(a.get(i)) < 0) best = a.get(i);\n        return best;\n    }\n\n    public static void main(String[] args) {\n        List<Integer> nums = List.of(4, 9, 2);\n        List<String> fruits = List.of(\"fig\", \"pear\", \"apple\");\n        System.out.println(\"max of ints: \" + maxOf(nums));       // T = Integer\n        System.out.println(\"max of strings: \" + maxOf(fruits));  // T = String\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "max of ints: 9\nmax of strings: pear\n",
+          "caption": "maxOf on ints, then on strings (Java)"
+        }
+      ],
+      "visual": {
+        "id": "generic-maxof-dry-run",
+        "kind": "dry-run",
+        "alt": "maxOf runs 2 times. On the ints 4, 9, 2, best goes 4, then 9, and stays 9; the program prints max of ints: 9. On the strings fig, pear, apple, best goes fig, then pear, and stays pear; it prints max of strings: pear.",
+        "data": {
+          "schema": "parikshaa.visual/frames@1",
+          "layers": [
+            {
+              "id": "vars",
+              "layer": "vars",
+              "label": "variables"
+            },
+            {
+              "id": "out",
+              "layer": "output",
+              "label": "printed"
+            }
+          ],
+          "frames": [
+            {
+              "step": "maxOf(nums)",
+              "caption": "The 1st call: T is int, a is [4, 9, 2], and best starts at the first item, 4.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "T",
+                      "v": "int"
+                    },
+                    {
+                      "name": "a",
+                      "v": "[4, 9, 2]"
+                    },
+                    {
+                      "name": "best",
+                      "v": "4"
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "i = 1",
+              "caption": "a[1] = 9. Is 4 < 9? Yes, so best becomes 9.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "T",
+                      "v": "int"
+                    },
+                    {
+                      "name": "a",
+                      "v": "[4, 9, 2]"
+                    },
+                    {
+                      "name": "i",
+                      "v": "1"
+                    },
+                    {
+                      "name": "best",
+                      "v": "9"
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "i = 2",
+              "caption": "a[2] = 2. Is 9 < 2? No, so best stays 9.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "T",
+                      "v": "int"
+                    },
+                    {
+                      "name": "a",
+                      "v": "[4, 9, 2]"
+                    },
+                    {
+                      "name": "i",
+                      "v": "2"
+                    },
+                    {
+                      "name": "best",
+                      "v": "9"
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "return 9",
+              "caption": "The loop ends and the call returns 9. main prints the 1st line.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "T",
+                      "v": "int"
+                    },
+                    {
+                      "name": "best",
+                      "v": "9"
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "max of ints: 9"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "maxOf(fruits)",
+              "caption": "The 2nd call uses the same template with T = string. best starts at \"fig\".",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "T",
+                      "v": "string"
+                    },
+                    {
+                      "name": "a",
+                      "v": "[fig, pear, apple]"
+                    },
+                    {
+                      "name": "best",
+                      "v": "fig"
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "max of ints: 9"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "i = 1",
+              "caption": "Is \"fig\" < \"pear\"? Yes: f comes before p. best becomes \"pear\".",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "T",
+                      "v": "string"
+                    },
+                    {
+                      "name": "a",
+                      "v": "[fig, pear, apple]"
+                    },
+                    {
+                      "name": "i",
+                      "v": "1"
+                    },
+                    {
+                      "name": "best",
+                      "v": "pear"
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "max of ints: 9"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "i = 2",
+              "caption": "Is \"pear\" < \"apple\"? No: a comes before p, even though \"apple\" is longer. best stays \"pear\".",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "T",
+                      "v": "string"
+                    },
+                    {
+                      "name": "a",
+                      "v": "[fig, pear, apple]"
+                    },
+                    {
+                      "name": "i",
+                      "v": "2"
+                    },
+                    {
+                      "name": "best",
+                      "v": "pear"
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "max of ints: 9"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "return pear",
+              "caption": "The call returns \"pear\", and main prints the 2nd line. 1 template did both jobs.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "T",
+                      "v": "string"
+                    },
+                    {
+                      "name": "best",
+                      "v": "pear"
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "max of ints: 9",
+                    "max of strings: pear"
+                  ]
+                }
+              }
+            }
+          ],
+          "check": {
+            "code": "8/0"
+          }
+        }
+      }
+    },
+    {
+      "kind": "note",
+      "heading": "Try it yourself (hands-on)",
+      "body": {
+        "$file": "s10-handson.md"
+      }
+    },
+    {
+      "kind": "note",
+      "heading": "C++ and Java: what is different",
+      "body": {
+        "$file": "s11-cpp-java.md"
+      }
+    },
+    {
+      "kind": "misconception",
+      "heading": "Common mistakes and misconceptions",
+      "body": {
+        "$file": "s12-mistakes.md"
+      }
+    },
+    {
+      "kind": "interview",
+      "heading": "How it shows up in interviews and contests",
+      "body": {
+        "$file": "s13-interview.md"
+      },
+      "qa": [
+        {
+          "q": "Why is `Integer a = 1000, b = 1000; a == b` false, while the same code with 100 gives true?",
+          "a": "`==` compares references. Autoboxing uses `Integer.valueOf`, which caches -128 to 127, so both 100s are 1 object, while each 1000 is new. I use `equals` or `Integer.compare`."
+        },
+        {
+          "q": "What is type erasure, and what can you not do because of it?",
+          "a": "The compiler checks the generic types, then removes them: at run time `ArrayList<String>` is a plain `ArrayList` of `Object` references. So no `new T()`, no `new T[n]`, and no primitive like `int` as `T`."
+        },
+        {
+          "q": "How do C++ templates differ from Java generics?",
+          "a": "C++ makes 1 copy of the code per type at compile time, so `vector<int>` holds real `int` values at no run-time cost. Java keeps 1 copy for all types and erases them, so primitives need wrappers and boxing."
+        },
+        {
+          "q": "In a Java contest solution with n = 10^6, would you use `ArrayList<Integer>` or `int[]`?",
+          "a": "`int[]` when I know the size: 4 bytes per value instead of roughly 20, and no boxing in the loop. `ArrayList<Integer>` is for small or growing lists."
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "heading": "Summary and revision card",
+      "body": {
+        "$file": "s14-summary.md"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "Java: `Integer a = 127, b = 127, c = 1000, d = 1000;` What do `a == b` and `c == d` give?",
+      "options": [
+        "true and true",
+        "true and false",
+        "false and false",
+        "false and true"
+      ],
+      "correct": 1,
+      "explanation": "Autoboxing uses `Integer.valueOf`, which hands out cached objects for -128 to 127, so `a` and `b` are the same object. 1000 is outside the cache, so `c` and `d` are 2 objects and `==` is false. Both true would need value comparison, which `==` on 2 wrappers does not do, and nothing makes 127 false."
+    },
+    {
+      "stem": "Why does `List<int> a = new ArrayList<>();` not compile?",
+      "options": [
+        "`List` needs a size",
+        "Generic type arguments must be reference types, and `int` is a primitive",
+        "You must write `new ArrayList<int>()`",
+        "`int` is too small; use `long`"
+      ],
+      "correct": 1,
+      "explanation": "Java generics hold `Object` references after erasure, so `T` must be a class; `int` is a primitive, and `List<Integer>` is the fix. A `List` needs no size. Writing the type again inside `new` changes nothing, and `long` is a primitive too."
+    },
+    {
+      "stem": "`Map<String, Integer> m = new HashMap<>();` is empty. What does `int c = m.get(\"x\");` do?",
+      "options": [
+        "Sets c to 0",
+        "Sets c to -1",
+        "Throws a NullPointerException",
+        "Does not compile"
+      ],
+      "correct": 2,
+      "explanation": "`get` returns `null` for a missing key, and unboxing `null` into an `int` throws a NullPointerException. It compiles, because unboxing is allowed. 0 is what `getOrDefault(\"x\", 0)` would give, and -1 is never a default."
+    },
+    {
+      "stem": "C++: `template <typename T> T largerOf(T a, T b)`. What happens with `largerOf(3, 2.5)`?",
+      "options": [
+        "It returns 3",
+        "It returns 2.5",
+        "It does not compile: T cannot be deduced as both int and double",
+        "It converts 2.5 to 2 and returns 3"
+      ],
+      "correct": 2,
+      "explanation": "From 3 the compiler gets `T = int`, from 2.5 it gets `T = double`, and the 2 do not match, so deduction fails. No value is returned at all, and no silent conversion happens. `largerOf<double>(3, 2.5)` compiles and returns 3."
+    },
+    {
+      "stem": "Putting a `Point` with no `operator<` into a `set<Point>` gives about 50 lines of errors. Which lines tell you the problem fastest?",
+      "options": [
+        "The very first line, `In file included from ...`",
+        "The first line with `error:` and the line with your file name that says `required from here`",
+        "The last `note: candidate` line",
+        "None: template errors cannot be read, so rewrite the code"
+      ],
+      "correct": 1,
+      "explanation": "The first `error:` line says what is missing (`no match for 'operator<'`), and the `required from here` line shows your line of code. The include lines only show how files were pulled in. The `note` lines list what the compiler tried. The error is readable once you know where to look."
+    },
+    {
+      "stem": "Java: what does `new ArrayList<Integer>().getClass() == new ArrayList<String>().getClass()` give?",
+      "options": [
+        "true, because generic types are erased and both are plain `ArrayList`",
+        "false, because the type arguments differ",
+        "It does not compile",
+        "It depends on the values in the lists"
+      ],
+      "correct": 0,
+      "explanation": "After erasure there is 1 `ArrayList` class for every type argument, so both objects have the same class. The type arguments exist only at compile time, so they cannot make it false. The code compiles, and the lists are empty anyway."
+    },
+    {
+      "stem": "On a usual 64-bit JVM, about how much memory do 10^7 values take as `ArrayList<Integer>` compared with `int[]`?",
+      "options": [
+        "The same, about 38 MB each",
+        "About 191 MB against about 38 MB: roughly 20 bytes per value against 4",
+        "About 76 MB against 38 MB: just 2 times",
+        "Less for the list, because it grows only as needed"
+      ],
+      "correct": 1,
+      "explanation": "Each value costs a 4-byte reference plus a 16-byte `Integer` object, about 20 bytes, against 4 bytes in `int[]`: roughly 4 to 5 times. Equal memory would need no objects. 2 times counts only the references. Growing on demand leaves spare slots, so it never makes the list smaller than the array."
+    }
+  ],
+  "hands_on": [
+    {
+      "id": "pair-score-board-cpp",
+      "title": "A score board with your own Pair (C++)",
+      "task": {
+        "$file": "s10-handson-task.md"
+      },
+      "lang": "cpp",
+      "starter": "#include <bits/stdc++.h>\nusing namespace std;\n\ntemplate <typename A, typename B>\nstruct Pair {\n    A first;\n    B second;\n};\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    cin >> n;\n    vector<Pair<string, int>> rows(n);\n    for (auto& r : rows) cin >> r.first >> r.second;\n    // TODO: sort rows by score (high to low), then by name (A to Z)\n    for (const auto& r : rows) cout << r.first << \" \" << r.second << \"\\n\";\n    return 0;\n}\n",
+      "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\ntemplate <typename A, typename B>\nstruct Pair {\n    A first;\n    B second;\n};\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    cin >> n;\n    vector<Pair<string, int>> rows(n);\n    for (auto& r : rows) cin >> r.first >> r.second;\n    sort(rows.begin(), rows.end(), [](const Pair<string, int>& a, const Pair<string, int>& b) {\n        if (a.second != b.second) return a.second > b.second;   // higher score first\n        return a.first < b.first;                               // then name A to Z\n    });\n    for (const auto& r : rows) cout << r.first << \" \" << r.second << \"\\n\";\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "visible-1",
+          "input": "4\nravi 72\nasha 91\ndev 91\nmeera 85\n",
+          "expected": "asha 91\ndev 91\nmeera 85\nravi 72\n",
+          "hidden": false
+        },
+        {
+          "id": "visible-2",
+          "input": "3\nzoya 1000\narjun 1000\nkabir 5\n",
+          "expected": "arjun 1000\nzoya 1000\nkabir 5\n",
+          "hidden": false
+        },
+        {
+          "id": "hidden-1",
+          "input": "1\nsolo 0\n",
+          "expected": "solo 0\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-2",
+          "input": "5\ntara 127\nbina 127\nojas 128\namit 128\nneel 0\n",
+          "expected": "amit 128\nojas 128\nbina 127\ntara 127\nneel 0\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-3",
+          "input": "5\nx 1000000000\nb 0\na 1000000000\nc 0\nx 1000000000\n",
+          "expected": "a 1000000000\nx 1000000000\nx 1000000000\nb 0\nc 0\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-4",
+          "input": "200\ned 300\ndde 42\nc 5000\ndde 300\na 42\ncee 300\neda 5000\nb 300\nccd 42\nbd 300\ndde 300\naac 300\ndde 999999\ne 300\nacc 300\ndd 300\nacc 300\ne 5000\ne 300\nc 5000\ndde 999999\nddd 42\ncbd 999999\nac 5000\ndde 300\nde 42\nc 5000\naac 5000\nea 300\ndde 5000\nc 5000\ne 300\naa 300\ne 300\nd 5000\nba 300\ne 42\ne 300\neab 999999\ncee 5000\nde 5000\nde 300\nddd 5000\nbc 999999\nea 300\ndde 999999\ne 5000\nacc 5000\ned 999999\nac 42\nba 999999\naed 300\nccd 42\ncae 300\ne 300\ndde 42\nccd 5000\neab 300\naa 300\naa 300\nea 42\ncae 5000\neda 5000\ne 5000\naac 5000\nde 300\ne 300\nd 5000\nddd 5000\nee 5000\ncae 5000\naa 5000\ndde 300\naa 999999\neda 300\ne 300\nc 300\ned 42\nee 5000\ne 42\ncae 300\ne 300\ne 999999\nbc 999999\ne 300\nacc 42\neda 999999\nbc 42\ne 999999\nee 999999\neda 42\ned 300\nd 5000\nd 5000\nea 300\nede 5000\ncae 42\nd 999999\nde 5000\ndde 300\nee 5000\nea 5000\nd 300\nc 5000\nd 5000\nc 300\nd 300\neab 5000\nd 300\ned 999999\ne 5000\ned 999999\nacc 300\naed 5000\nde 300\nde 5000\na 42\nd 42\nb 999999\nd 5000\nee 5000\nede 42\na 300\nee 42\nee 5000\nd 5000\nbd 5000\ndde 300\ne 5000\nccd 999999\nede 42\nd 300\nacc 300\nd 300\ncbd 999999\ne 999999\nde 300\na 999999\ncbd 5000\nbd 5000\ne 300\nbd 42\nac 300\ncae 999999\neab 42\ne 42\ned 5000\nd 300\nac 300\neab 5000\ne 5000\nbd 5000\nde 300\ndde 300\ncae 999999\need 42\nc 5000\nee 42\naa 42\nde 300\nc 42\ndd 5000\nede 300\nc 300\naed 42\nb 300\ned 5000\nee 300\nb 5000\ned 42\ned 999999\ncee 42\ndde 5000\nccd 300\nbd 300\nddd 300\ne 999999\nbd 300\ncae 300\nde 5000\ne 42\nd 300\nd 300\ne 300\ndde 5000\nbc 300\naed 5000\ne 999999\nea 999999\nd 300\ncc 42\ne 5000\ned 5000\nde 300\ndde 42\nccd 300\nee 5000\ne 5000\ne 300\ne 300\n",
+          "expected": "a 999999\naa 999999\nb 999999\nba 999999\nbc 999999\nbc 999999\ncae 999999\ncae 999999\ncbd 999999\ncbd 999999\nccd 999999\nd 999999\ndde 999999\ndde 999999\ndde 999999\ne 999999\ne 999999\ne 999999\ne 999999\ne 999999\nea 999999\neab 999999\ned 999999\ned 999999\ned 999999\ned 999999\neda 999999\nee 999999\naa 5000\naac 5000\naac 5000\nac 5000\nacc 5000\naed 5000\naed 5000\nb 5000\nbd 5000\nbd 5000\nbd 5000\nc 5000\nc 5000\nc 5000\nc 5000\nc 5000\nc 5000\ncae 5000\ncae 5000\ncbd 5000\nccd 5000\ncee 5000\nd 5000\nd 5000\nd 5000\nd 5000\nd 5000\nd 5000\nd 5000\ndd 5000\nddd 5000\nddd 5000\ndde 5000\ndde 5000\ndde 5000\nde 5000\nde 5000\nde 5000\nde 5000\ne 5000\ne 5000\ne 5000\ne 5000\ne 5000\ne 5000\ne 5000\ne 5000\nea 5000\neab 5000\neab 5000\ned 5000\ned 5000\ned 5000\neda 5000\neda 5000\nede 5000\nee 5000\nee 5000\nee 5000\nee 5000\nee 5000\nee 5000\na 300\naa 300\naa 300\naa 300\naac 300\nac 300\nac 300\nacc 300\nacc 300\nacc 300\nacc 300\naed 300\nb 300\nb 300\nba 300\nbc 300\nbd 300\nbd 300\nbd 300\nc 300\nc 300\nc 300\ncae 300\ncae 300\ncae 300\nccd 300\nccd 300\ncee 300\nd 300\nd 300\nd 300\nd 300\nd 300\nd 300\nd 300\nd 300\nd 300\ndd 300\nddd 300\ndde 300\ndde 300\ndde 300\ndde 300\ndde 300\ndde 300\ndde 300\nde 300\nde 300\nde 300\nde 300\nde 300\nde 300\nde 300\ne 300\ne 300\ne 300\ne 300\ne 300\ne 300\ne 300\ne 300\ne 300\ne 300\ne 300\ne 300\ne 300\ne 300\nea 300\nea 300\nea 300\neab 300\ned 300\ned 300\neda 300\nede 300\nee 300\na 42\na 42\naa 42\nac 42\nacc 42\naed 42\nbc 42\nbd 42\nc 42\ncae 42\ncc 42\nccd 42\nccd 42\ncee 42\nd 42\nddd 42\ndde 42\ndde 42\ndde 42\nde 42\ne 42\ne 42\ne 42\ne 42\nea 42\neab 42\ned 42\ned 42\neda 42\nede 42\nede 42\nee 42\nee 42\need 42\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-5",
+          "input": "300\nt 695550836\nnlzyyrfx 554255202\nf 337876685\nefadqvwuy 2139640\ncljgre 643704380\nhedkpdxcmi 662450039\nudlpp 129856863\nqhlvoslcc 836494403\nzp 835329516\niyvhf 348968265\nqrkkxvp 432792426\nfgzohw 987564451\nyzlnzs 409769538\neoxs 705277978\nnik 897268148\nki 903210259\nieruihke 602691215\nij 616744877\nummarwkv 439869289\ndvypvu 903044491\nqgnlukbmx 185724570\ni 600137340\neksut 445197488\npkabyhud 709396035\nkaygz 490846708\nitulcrwgr 825641782\nd 167317996\nhogtvf 757541912\ncsnwq 731368850\nredainbfrx 551287242\npvvk 368892713\nktpipk 900827227\nbupea 516125120\niyogli 550071205\njgsbncx 775310181\nvryjptcqq 639768217\npkvklf 83824827\nzfyiqqmud 993752859\ngaohgnqqeq 226858309\nywper 728524388\nlumrtx 578847511\netrw 164398132\nezz 705429039\nbzvbizjfei 580163320\neoffwb 806765076\nven 688510228\nprajhqlrco 730567763\nekewqbp 8122527\nd 379058830\nwwikyafqgc 454021160\ngfhhvpg 399807473\nrnx 454383407\nlwgjuxor 651341162\ncgxgdycl 767517576\nwfdfgungna 587233095\nuuz 288548201\nxlmap 559438274\nilpedzer 239005712\nomtusb 999362781\nkyivcoolr 886859932\nqdijbcsbc 566546484\nsdmzuzso 658572535\nraekeadm 98632535\nria 49595627\nyt 559218782\nxk 770127026\njph 346017510\nwhmhqknb 525010491\ntfog 825479381\nsp 634100379\npqapgmx 36552154\nozejhqkiy 463544579\naltqfqdslz 232789374\ncrfomzdzdz 446586855\nahgbiyz 181459372\nilcifbgwu 862293961\ndorvblwoq 676972902\ng 698396784\nbjcfucig 7841344\ntubpi 76569923\nfruqsrhpb 581614724\nhrmoch 33762392\nn 414289591\ncovtffhfr 214064769\nykmiuufoc 20338834\ncxyesq 836401850\npwev 857810590\nfprdea 874461728\ncwpunvs 363579882\nlcxvsauih 124104665\nhjtvsvs 192886699\nxraak 988104605\nwos 104244803\nvpyf 652086906\nvpdceatqj 158520177\niaotjem 680240938\no 630567333\ndh 893296411\nozcmio 826056286\nxjioxtnp 318304060\nfdtrag 229057172\nwymhw 713707123\nfzdhme 645911675\nurmgtr 325214504\nrmwilohfq 324296478\nx 667000588\njfnv 623270574\nomu 533537902\nt 329775629\nz 640622570\nkrjnhwurq 306627619\nqllymqhanq 460917093\ntlzhrsm 382496945\nd 253537196\nfptm 507754226\nnqg 401573290\nr 90816336\ndg 426859864\not 372598845\nudnhkjadc 817936681\nveound 691109758\ngz 595341108\nktfdclhe 476054727\ndrznyeca 736321253\nncopbopl 802279499\nbn 194781924\nuciwrqh 455922591\nlf 11775531\nttz 330209810\nyznzd 746102653\nlycn 940800403\nsy 663371847\nkntsj 251187447\nqfqnibrtiq 494018869\nnxigw 830253857\noflqjijdth 2078495\nttkw 341691673\nvk 435944827\ntotmvdl 933484354\nyvosksm 384680703\ny 382490125\nxlzizpa 386728154\nobtawjr 584859734\nd 826403030\nnimjwi 2395470\ngbch 189563636\nw 394192546\nrodvtrqutb 310404816\ndnh 125141513\ndz 851246300\nsx 773835438\nbeorxay 827230124\nnlrvz 473721263\nbnje 287208241\nftmwbcosn 881895857\nouuezajy 838508174\nze 461442457\nixoq 667249801\ngkf 819226776\nadgom 82742047\nmcalsv 99550283\nrhgki 99678948\nrrdrc 740560407\norlz 841786197\nfeg 593021829\nvdmis 694411253\nlggyflpc 976531842\netjzzrbrlh 771799130\npubje 288026489\nmzwdgjdi 727854258\ncpkjjew 977481538\nc 312553477\ncgugraa 338407664\naukd 271678836\nqnvkrxth 45883523\nvswpvp 740839978\nbuuklgr 272739134\nuqlzmrycu 695435428\nn 500062678\nu 642525760\np 156455691\nmdwuldid 260868184\nhugigov 9615997\nbx 566421599\nlfmzuegw 646554160\nfjynj 453781896\nrngcmml 938608410\ntrxt 615095332\niykwhxzx 915999191\nrcgxif 85062457\nfhxyhjtn 500910902\nbixjwcub 296225663\nkwzcymqq 463309770\nncdwvi 127964034\nq 929465125\nhkz 619679743\nhitvia 729645400\nfsiyp 298974646\nqywxcyre 285500120\nmafmc 663711142\nmyrwax 600372172\nc 58757640\nw 46096833\nueaapb 826093662\ns 116209723\nybgyztep 215627940\nblob 214130749\nj 563989868\npowqwydnw 429277393\ndj 430256747\nlcca 199463244\nh 549445317\nbbja 676316233\naajf 418810951\nyocn 528866111\nkl 191432692\nhbcenobqwc 840041593\nytz 482383710\nakzptxfs 763065987\nfgtqcxggpb 901663994\npvd 549972817\ndlrdest 643232251\njp 993291342\nv 432299798\nkkirkbnm 246758866\ndmpnzq 157379883\nsogirx 97819646\nido 960100134\nmih 874417042\nmzeqzfs 26688409\nzfaqxwewxj 165723227\naxj 146067082\nfqhowaz 943825059\nuwlbmbudrq 631311671\noajdkdorb 880996296\nhh 804989802\nkfm 635123844\nxnxgup 564757805\nomw 35269291\nedwsmudfd 204428220\nlmbobafeg 583788336\nywsmtkg 279333412\nepjy 424590628\nkbcgxl 127967124\nx 755120876\nn 207963131\ncxwypcud 181515556\nhhulc 448544662\nrlbtru 436383781\naydkigdmc 44870912\nuaef 376680231\nf 116777284\nfalwdc 292518307\netuidzqgj 124547423\naqezgqmxuc 887060317\nlzex 122229400\nffg 753612958\nvwmgpzzro 521329720\nbjwaljf 307296730\nqwkjvei 150685836\nnicuwftz 964247136\njixuommb 296258900\nchthmxbv 388171245\najsmlo 11537979\nnbkniwhhgq 499944090\nfmrpodatyt 430869874\nijmtj 866141117\nh 493461921\nakn 579169641\nenmv 985861730\np 364029583\nqsmlcnx 324320534\nbprqfbvhs 462515406\nzfb 623544619\nonskhxwtp 94959121\naa 835808516\nqtzpnvaafy 546996511\nfap 18133704\nuz 455632492\netqijfpqeb 753721462\nxzeiigc 910093326\nyoinzmig 177819263\ndnwp 969456217\notfcjcwl 895891957\nyjjo 689702624\nvmoeulfcrs 617907667\nz 225504023\nfcex 463968034\nqnsffoc 236257150\ngydfsixpc 398805912\nv 136410924\nletfbpjfkm 344866912\nsqgpdpwm 233174959\nkenzb 760101057\nxikaccj 402441939\nyjnbsnlurj 353371295\na 492161750\nwqkdj 583387479\nad 222317499\nczzl 460068815\n",
+          "expected": "omtusb 999362781\nzfyiqqmud 993752859\njp 993291342\nxraak 988104605\nfgzohw 987564451\nenmv 985861730\ncpkjjew 977481538\nlggyflpc 976531842\ndnwp 969456217\nnicuwftz 964247136\nido 960100134\nfqhowaz 943825059\nlycn 940800403\nrngcmml 938608410\ntotmvdl 933484354\nq 929465125\niykwhxzx 915999191\nxzeiigc 910093326\nki 903210259\ndvypvu 903044491\nfgtqcxggpb 901663994\nktpipk 900827227\nnik 897268148\notfcjcwl 895891957\ndh 893296411\naqezgqmxuc 887060317\nkyivcoolr 886859932\nftmwbcosn 881895857\noajdkdorb 880996296\nfprdea 874461728\nmih 874417042\nijmtj 866141117\nilcifbgwu 862293961\npwev 857810590\ndz 851246300\norlz 841786197\nhbcenobqwc 840041593\nouuezajy 838508174\nqhlvoslcc 836494403\ncxyesq 836401850\naa 835808516\nzp 835329516\nnxigw 830253857\nbeorxay 827230124\nd 826403030\nueaapb 826093662\nozcmio 826056286\nitulcrwgr 825641782\ntfog 825479381\ngkf 819226776\nudnhkjadc 817936681\neoffwb 806765076\nhh 804989802\nncopbopl 802279499\njgsbncx 775310181\nsx 773835438\netjzzrbrlh 771799130\nxk 770127026\ncgxgdycl 767517576\nakzptxfs 763065987\nkenzb 760101057\nhogtvf 757541912\nx 755120876\netqijfpqeb 753721462\nffg 753612958\nyznzd 746102653\nvswpvp 740839978\nrrdrc 740560407\ndrznyeca 736321253\ncsnwq 731368850\nprajhqlrco 730567763\nhitvia 729645400\nywper 728524388\nmzwdgjdi 727854258\nwymhw 713707123\npkabyhud 709396035\nezz 705429039\neoxs 705277978\ng 698396784\nt 695550836\nuqlzmrycu 695435428\nvdmis 694411253\nveound 691109758\nyjjo 689702624\nven 688510228\niaotjem 680240938\ndorvblwoq 676972902\nbbja 676316233\nixoq 667249801\nx 667000588\nmafmc 663711142\nsy 663371847\nhedkpdxcmi 662450039\nsdmzuzso 658572535\nvpyf 652086906\nlwgjuxor 651341162\nlfmzuegw 646554160\nfzdhme 645911675\ncljgre 643704380\ndlrdest 643232251\nu 642525760\nz 640622570\nvryjptcqq 639768217\nkfm 635123844\nsp 634100379\nuwlbmbudrq 631311671\no 630567333\nzfb 623544619\njfnv 623270574\nhkz 619679743\nvmoeulfcrs 617907667\nij 616744877\ntrxt 615095332\nieruihke 602691215\nmyrwax 600372172\ni 600137340\ngz 595341108\nfeg 593021829\nwfdfgungna 587233095\nobtawjr 584859734\nlmbobafeg 583788336\nwqkdj 583387479\nfruqsrhpb 581614724\nbzvbizjfei 580163320\nakn 579169641\nlumrtx 578847511\nqdijbcsbc 566546484\nbx 566421599\nxnxgup 564757805\nj 563989868\nxlmap 559438274\nyt 559218782\nnlzyyrfx 554255202\nredainbfrx 551287242\niyogli 550071205\npvd 549972817\nh 549445317\nqtzpnvaafy 546996511\nomu 533537902\nyocn 528866111\nwhmhqknb 525010491\nvwmgpzzro 521329720\nbupea 516125120\nfptm 507754226\nfhxyhjtn 500910902\nn 500062678\nnbkniwhhgq 499944090\nqfqnibrtiq 494018869\nh 493461921\na 492161750\nkaygz 490846708\nytz 482383710\nktfdclhe 476054727\nnlrvz 473721263\nfcex 463968034\nozejhqkiy 463544579\nkwzcymqq 463309770\nbprqfbvhs 462515406\nze 461442457\nqllymqhanq 460917093\nczzl 460068815\nuciwrqh 455922591\nuz 455632492\nrnx 454383407\nwwikyafqgc 454021160\nfjynj 453781896\nhhulc 448544662\ncrfomzdzdz 446586855\neksut 445197488\nummarwkv 439869289\nrlbtru 436383781\nvk 435944827\nqrkkxvp 432792426\nv 432299798\nfmrpodatyt 430869874\ndj 430256747\npowqwydnw 429277393\ndg 426859864\nepjy 424590628\naajf 418810951\nn 414289591\nyzlnzs 409769538\nxikaccj 402441939\nnqg 401573290\ngfhhvpg 399807473\ngydfsixpc 398805912\nw 394192546\nchthmxbv 388171245\nxlzizpa 386728154\nyvosksm 384680703\ntlzhrsm 382496945\ny 382490125\nd 379058830\nuaef 376680231\not 372598845\npvvk 368892713\np 364029583\ncwpunvs 363579882\nyjnbsnlurj 353371295\niyvhf 348968265\njph 346017510\nletfbpjfkm 344866912\nttkw 341691673\ncgugraa 338407664\nf 337876685\nttz 330209810\nt 329775629\nurmgtr 325214504\nqsmlcnx 324320534\nrmwilohfq 324296478\nxjioxtnp 318304060\nc 312553477\nrodvtrqutb 310404816\nbjwaljf 307296730\nkrjnhwurq 306627619\nfsiyp 298974646\njixuommb 296258900\nbixjwcub 296225663\nfalwdc 292518307\nuuz 288548201\npubje 288026489\nbnje 287208241\nqywxcyre 285500120\nywsmtkg 279333412\nbuuklgr 272739134\naukd 271678836\nmdwuldid 260868184\nd 253537196\nkntsj 251187447\nkkirkbnm 246758866\nilpedzer 239005712\nqnsffoc 236257150\nsqgpdpwm 233174959\naltqfqdslz 232789374\nfdtrag 229057172\ngaohgnqqeq 226858309\nz 225504023\nad 222317499\nybgyztep 215627940\nblob 214130749\ncovtffhfr 214064769\nn 207963131\nedwsmudfd 204428220\nlcca 199463244\nbn 194781924\nhjtvsvs 192886699\nkl 191432692\ngbch 189563636\nqgnlukbmx 185724570\ncxwypcud 181515556\nahgbiyz 181459372\nyoinzmig 177819263\nd 167317996\nzfaqxwewxj 165723227\netrw 164398132\nvpdceatqj 158520177\ndmpnzq 157379883\np 156455691\nqwkjvei 150685836\naxj 146067082\nv 136410924\nudlpp 129856863\nkbcgxl 127967124\nncdwvi 127964034\ndnh 125141513\netuidzqgj 124547423\nlcxvsauih 124104665\nlzex 122229400\nf 116777284\ns 116209723\nwos 104244803\nrhgki 99678948\nmcalsv 99550283\nraekeadm 98632535\nsogirx 97819646\nonskhxwtp 94959121\nr 90816336\nrcgxif 85062457\npkvklf 83824827\nadgom 82742047\ntubpi 76569923\nc 58757640\nria 49595627\nw 46096833\nqnvkrxth 45883523\naydkigdmc 44870912\npqapgmx 36552154\nomw 35269291\nhrmoch 33762392\nmzeqzfs 26688409\nykmiuufoc 20338834\nfap 18133704\nlf 11775531\najsmlo 11537979\nhugigov 9615997\nekewqbp 8122527\nbjcfucig 7841344\nnimjwi 2395470\nefadqvwuy 2139640\noflqjijdth 2078495\n",
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "pair-score-board-java",
+      "title": "A score board with your own Pair (Java)",
+      "task": {
+        "$file": "s10-handson-task.md"
+      },
+      "lang": "java",
+      "starter": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    static class Pair<A, B> {\n        final A first;\n        final B second;\n        Pair(A first, B second) { this.first = first; this.second = second; }\n    }\n\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        int n = Integer.parseInt(br.readLine().trim());\n        List<Pair<String, Integer>> rows = new ArrayList<>();\n        for (int i = 0; i < n; i++) {\n            StringTokenizer st = new StringTokenizer(br.readLine());\n            rows.add(new Pair<>(st.nextToken(), Integer.parseInt(st.nextToken())));\n        }\n        // TODO: sort rows by score (high to low), then by name (A to Z)\n        StringBuilder sb = new StringBuilder();\n        for (Pair<String, Integer> r : rows) sb.append(r.first).append(' ').append(r.second).append('\\n');\n        System.out.print(sb);\n    }\n}\n",
+      "solution": "import java.io.*;\nimport java.util.*;\n\npublic class Main {\n    static class Pair<A, B> {\n        final A first;\n        final B second;\n        Pair(A first, B second) { this.first = first; this.second = second; }\n    }\n\n    public static void main(String[] args) throws IOException {\n        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        int n = Integer.parseInt(br.readLine().trim());\n        List<Pair<String, Integer>> rows = new ArrayList<>();\n        for (int i = 0; i < n; i++) {\n            StringTokenizer st = new StringTokenizer(br.readLine());\n            rows.add(new Pair<>(st.nextToken(), Integer.parseInt(st.nextToken())));\n        }\n        rows.sort((a, b) -> {\n            int c = Integer.compare(b.second, a.second);   // higher score first; never a.second == b.second\n            return c != 0 ? c : a.first.compareTo(b.first); // then name A to Z\n        });\n        StringBuilder sb = new StringBuilder();\n        for (Pair<String, Integer> r : rows) sb.append(r.first).append(' ').append(r.second).append('\\n');\n        System.out.print(sb);\n    }\n}\n",
+      "tests": [
+        {
+          "id": "visible-1",
+          "input": "4\nravi 72\nasha 91\ndev 91\nmeera 85\n",
+          "expected": "asha 91\ndev 91\nmeera 85\nravi 72\n",
+          "hidden": false
+        },
+        {
+          "id": "visible-2",
+          "input": "3\nzoya 1000\narjun 1000\nkabir 5\n",
+          "expected": "arjun 1000\nzoya 1000\nkabir 5\n",
+          "hidden": false
+        },
+        {
+          "id": "hidden-1",
+          "input": "1\nsolo 0\n",
+          "expected": "solo 0\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-2",
+          "input": "5\ntara 127\nbina 127\nojas 128\namit 128\nneel 0\n",
+          "expected": "amit 128\nojas 128\nbina 127\ntara 127\nneel 0\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-3",
+          "input": "5\nx 1000000000\nb 0\na 1000000000\nc 0\nx 1000000000\n",
+          "expected": "a 1000000000\nx 1000000000\nx 1000000000\nb 0\nc 0\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-4",
+          "input": "200\ned 300\ndde 42\nc 5000\ndde 300\na 42\ncee 300\neda 5000\nb 300\nccd 42\nbd 300\ndde 300\naac 300\ndde 999999\ne 300\nacc 300\ndd 300\nacc 300\ne 5000\ne 300\nc 5000\ndde 999999\nddd 42\ncbd 999999\nac 5000\ndde 300\nde 42\nc 5000\naac 5000\nea 300\ndde 5000\nc 5000\ne 300\naa 300\ne 300\nd 5000\nba 300\ne 42\ne 300\neab 999999\ncee 5000\nde 5000\nde 300\nddd 5000\nbc 999999\nea 300\ndde 999999\ne 5000\nacc 5000\ned 999999\nac 42\nba 999999\naed 300\nccd 42\ncae 300\ne 300\ndde 42\nccd 5000\neab 300\naa 300\naa 300\nea 42\ncae 5000\neda 5000\ne 5000\naac 5000\nde 300\ne 300\nd 5000\nddd 5000\nee 5000\ncae 5000\naa 5000\ndde 300\naa 999999\neda 300\ne 300\nc 300\ned 42\nee 5000\ne 42\ncae 300\ne 300\ne 999999\nbc 999999\ne 300\nacc 42\neda 999999\nbc 42\ne 999999\nee 999999\neda 42\ned 300\nd 5000\nd 5000\nea 300\nede 5000\ncae 42\nd 999999\nde 5000\ndde 300\nee 5000\nea 5000\nd 300\nc 5000\nd 5000\nc 300\nd 300\neab 5000\nd 300\ned 999999\ne 5000\ned 999999\nacc 300\naed 5000\nde 300\nde 5000\na 42\nd 42\nb 999999\nd 5000\nee 5000\nede 42\na 300\nee 42\nee 5000\nd 5000\nbd 5000\ndde 300\ne 5000\nccd 999999\nede 42\nd 300\nacc 300\nd 300\ncbd 999999\ne 999999\nde 300\na 999999\ncbd 5000\nbd 5000\ne 300\nbd 42\nac 300\ncae 999999\neab 42\ne 42\ned 5000\nd 300\nac 300\neab 5000\ne 5000\nbd 5000\nde 300\ndde 300\ncae 999999\need 42\nc 5000\nee 42\naa 42\nde 300\nc 42\ndd 5000\nede 300\nc 300\naed 42\nb 300\ned 5000\nee 300\nb 5000\ned 42\ned 999999\ncee 42\ndde 5000\nccd 300\nbd 300\nddd 300\ne 999999\nbd 300\ncae 300\nde 5000\ne 42\nd 300\nd 300\ne 300\ndde 5000\nbc 300\naed 5000\ne 999999\nea 999999\nd 300\ncc 42\ne 5000\ned 5000\nde 300\ndde 42\nccd 300\nee 5000\ne 5000\ne 300\ne 300\n",
+          "expected": "a 999999\naa 999999\nb 999999\nba 999999\nbc 999999\nbc 999999\ncae 999999\ncae 999999\ncbd 999999\ncbd 999999\nccd 999999\nd 999999\ndde 999999\ndde 999999\ndde 999999\ne 999999\ne 999999\ne 999999\ne 999999\ne 999999\nea 999999\neab 999999\ned 999999\ned 999999\ned 999999\ned 999999\neda 999999\nee 999999\naa 5000\naac 5000\naac 5000\nac 5000\nacc 5000\naed 5000\naed 5000\nb 5000\nbd 5000\nbd 5000\nbd 5000\nc 5000\nc 5000\nc 5000\nc 5000\nc 5000\nc 5000\ncae 5000\ncae 5000\ncbd 5000\nccd 5000\ncee 5000\nd 5000\nd 5000\nd 5000\nd 5000\nd 5000\nd 5000\nd 5000\ndd 5000\nddd 5000\nddd 5000\ndde 5000\ndde 5000\ndde 5000\nde 5000\nde 5000\nde 5000\nde 5000\ne 5000\ne 5000\ne 5000\ne 5000\ne 5000\ne 5000\ne 5000\ne 5000\nea 5000\neab 5000\neab 5000\ned 5000\ned 5000\ned 5000\neda 5000\neda 5000\nede 5000\nee 5000\nee 5000\nee 5000\nee 5000\nee 5000\nee 5000\na 300\naa 300\naa 300\naa 300\naac 300\nac 300\nac 300\nacc 300\nacc 300\nacc 300\nacc 300\naed 300\nb 300\nb 300\nba 300\nbc 300\nbd 300\nbd 300\nbd 300\nc 300\nc 300\nc 300\ncae 300\ncae 300\ncae 300\nccd 300\nccd 300\ncee 300\nd 300\nd 300\nd 300\nd 300\nd 300\nd 300\nd 300\nd 300\nd 300\ndd 300\nddd 300\ndde 300\ndde 300\ndde 300\ndde 300\ndde 300\ndde 300\ndde 300\nde 300\nde 300\nde 300\nde 300\nde 300\nde 300\nde 300\ne 300\ne 300\ne 300\ne 300\ne 300\ne 300\ne 300\ne 300\ne 300\ne 300\ne 300\ne 300\ne 300\ne 300\nea 300\nea 300\nea 300\neab 300\ned 300\ned 300\neda 300\nede 300\nee 300\na 42\na 42\naa 42\nac 42\nacc 42\naed 42\nbc 42\nbd 42\nc 42\ncae 42\ncc 42\nccd 42\nccd 42\ncee 42\nd 42\nddd 42\ndde 42\ndde 42\ndde 42\nde 42\ne 42\ne 42\ne 42\ne 42\nea 42\neab 42\ned 42\ned 42\neda 42\nede 42\nede 42\nee 42\nee 42\need 42\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-5",
+          "input": "300\nt 695550836\nnlzyyrfx 554255202\nf 337876685\nefadqvwuy 2139640\ncljgre 643704380\nhedkpdxcmi 662450039\nudlpp 129856863\nqhlvoslcc 836494403\nzp 835329516\niyvhf 348968265\nqrkkxvp 432792426\nfgzohw 987564451\nyzlnzs 409769538\neoxs 705277978\nnik 897268148\nki 903210259\nieruihke 602691215\nij 616744877\nummarwkv 439869289\ndvypvu 903044491\nqgnlukbmx 185724570\ni 600137340\neksut 445197488\npkabyhud 709396035\nkaygz 490846708\nitulcrwgr 825641782\nd 167317996\nhogtvf 757541912\ncsnwq 731368850\nredainbfrx 551287242\npvvk 368892713\nktpipk 900827227\nbupea 516125120\niyogli 550071205\njgsbncx 775310181\nvryjptcqq 639768217\npkvklf 83824827\nzfyiqqmud 993752859\ngaohgnqqeq 226858309\nywper 728524388\nlumrtx 578847511\netrw 164398132\nezz 705429039\nbzvbizjfei 580163320\neoffwb 806765076\nven 688510228\nprajhqlrco 730567763\nekewqbp 8122527\nd 379058830\nwwikyafqgc 454021160\ngfhhvpg 399807473\nrnx 454383407\nlwgjuxor 651341162\ncgxgdycl 767517576\nwfdfgungna 587233095\nuuz 288548201\nxlmap 559438274\nilpedzer 239005712\nomtusb 999362781\nkyivcoolr 886859932\nqdijbcsbc 566546484\nsdmzuzso 658572535\nraekeadm 98632535\nria 49595627\nyt 559218782\nxk 770127026\njph 346017510\nwhmhqknb 525010491\ntfog 825479381\nsp 634100379\npqapgmx 36552154\nozejhqkiy 463544579\naltqfqdslz 232789374\ncrfomzdzdz 446586855\nahgbiyz 181459372\nilcifbgwu 862293961\ndorvblwoq 676972902\ng 698396784\nbjcfucig 7841344\ntubpi 76569923\nfruqsrhpb 581614724\nhrmoch 33762392\nn 414289591\ncovtffhfr 214064769\nykmiuufoc 20338834\ncxyesq 836401850\npwev 857810590\nfprdea 874461728\ncwpunvs 363579882\nlcxvsauih 124104665\nhjtvsvs 192886699\nxraak 988104605\nwos 104244803\nvpyf 652086906\nvpdceatqj 158520177\niaotjem 680240938\no 630567333\ndh 893296411\nozcmio 826056286\nxjioxtnp 318304060\nfdtrag 229057172\nwymhw 713707123\nfzdhme 645911675\nurmgtr 325214504\nrmwilohfq 324296478\nx 667000588\njfnv 623270574\nomu 533537902\nt 329775629\nz 640622570\nkrjnhwurq 306627619\nqllymqhanq 460917093\ntlzhrsm 382496945\nd 253537196\nfptm 507754226\nnqg 401573290\nr 90816336\ndg 426859864\not 372598845\nudnhkjadc 817936681\nveound 691109758\ngz 595341108\nktfdclhe 476054727\ndrznyeca 736321253\nncopbopl 802279499\nbn 194781924\nuciwrqh 455922591\nlf 11775531\nttz 330209810\nyznzd 746102653\nlycn 940800403\nsy 663371847\nkntsj 251187447\nqfqnibrtiq 494018869\nnxigw 830253857\noflqjijdth 2078495\nttkw 341691673\nvk 435944827\ntotmvdl 933484354\nyvosksm 384680703\ny 382490125\nxlzizpa 386728154\nobtawjr 584859734\nd 826403030\nnimjwi 2395470\ngbch 189563636\nw 394192546\nrodvtrqutb 310404816\ndnh 125141513\ndz 851246300\nsx 773835438\nbeorxay 827230124\nnlrvz 473721263\nbnje 287208241\nftmwbcosn 881895857\nouuezajy 838508174\nze 461442457\nixoq 667249801\ngkf 819226776\nadgom 82742047\nmcalsv 99550283\nrhgki 99678948\nrrdrc 740560407\norlz 841786197\nfeg 593021829\nvdmis 694411253\nlggyflpc 976531842\netjzzrbrlh 771799130\npubje 288026489\nmzwdgjdi 727854258\ncpkjjew 977481538\nc 312553477\ncgugraa 338407664\naukd 271678836\nqnvkrxth 45883523\nvswpvp 740839978\nbuuklgr 272739134\nuqlzmrycu 695435428\nn 500062678\nu 642525760\np 156455691\nmdwuldid 260868184\nhugigov 9615997\nbx 566421599\nlfmzuegw 646554160\nfjynj 453781896\nrngcmml 938608410\ntrxt 615095332\niykwhxzx 915999191\nrcgxif 85062457\nfhxyhjtn 500910902\nbixjwcub 296225663\nkwzcymqq 463309770\nncdwvi 127964034\nq 929465125\nhkz 619679743\nhitvia 729645400\nfsiyp 298974646\nqywxcyre 285500120\nmafmc 663711142\nmyrwax 600372172\nc 58757640\nw 46096833\nueaapb 826093662\ns 116209723\nybgyztep 215627940\nblob 214130749\nj 563989868\npowqwydnw 429277393\ndj 430256747\nlcca 199463244\nh 549445317\nbbja 676316233\naajf 418810951\nyocn 528866111\nkl 191432692\nhbcenobqwc 840041593\nytz 482383710\nakzptxfs 763065987\nfgtqcxggpb 901663994\npvd 549972817\ndlrdest 643232251\njp 993291342\nv 432299798\nkkirkbnm 246758866\ndmpnzq 157379883\nsogirx 97819646\nido 960100134\nmih 874417042\nmzeqzfs 26688409\nzfaqxwewxj 165723227\naxj 146067082\nfqhowaz 943825059\nuwlbmbudrq 631311671\noajdkdorb 880996296\nhh 804989802\nkfm 635123844\nxnxgup 564757805\nomw 35269291\nedwsmudfd 204428220\nlmbobafeg 583788336\nywsmtkg 279333412\nepjy 424590628\nkbcgxl 127967124\nx 755120876\nn 207963131\ncxwypcud 181515556\nhhulc 448544662\nrlbtru 436383781\naydkigdmc 44870912\nuaef 376680231\nf 116777284\nfalwdc 292518307\netuidzqgj 124547423\naqezgqmxuc 887060317\nlzex 122229400\nffg 753612958\nvwmgpzzro 521329720\nbjwaljf 307296730\nqwkjvei 150685836\nnicuwftz 964247136\njixuommb 296258900\nchthmxbv 388171245\najsmlo 11537979\nnbkniwhhgq 499944090\nfmrpodatyt 430869874\nijmtj 866141117\nh 493461921\nakn 579169641\nenmv 985861730\np 364029583\nqsmlcnx 324320534\nbprqfbvhs 462515406\nzfb 623544619\nonskhxwtp 94959121\naa 835808516\nqtzpnvaafy 546996511\nfap 18133704\nuz 455632492\netqijfpqeb 753721462\nxzeiigc 910093326\nyoinzmig 177819263\ndnwp 969456217\notfcjcwl 895891957\nyjjo 689702624\nvmoeulfcrs 617907667\nz 225504023\nfcex 463968034\nqnsffoc 236257150\ngydfsixpc 398805912\nv 136410924\nletfbpjfkm 344866912\nsqgpdpwm 233174959\nkenzb 760101057\nxikaccj 402441939\nyjnbsnlurj 353371295\na 492161750\nwqkdj 583387479\nad 222317499\nczzl 460068815\n",
+          "expected": "omtusb 999362781\nzfyiqqmud 993752859\njp 993291342\nxraak 988104605\nfgzohw 987564451\nenmv 985861730\ncpkjjew 977481538\nlggyflpc 976531842\ndnwp 969456217\nnicuwftz 964247136\nido 960100134\nfqhowaz 943825059\nlycn 940800403\nrngcmml 938608410\ntotmvdl 933484354\nq 929465125\niykwhxzx 915999191\nxzeiigc 910093326\nki 903210259\ndvypvu 903044491\nfgtqcxggpb 901663994\nktpipk 900827227\nnik 897268148\notfcjcwl 895891957\ndh 893296411\naqezgqmxuc 887060317\nkyivcoolr 886859932\nftmwbcosn 881895857\noajdkdorb 880996296\nfprdea 874461728\nmih 874417042\nijmtj 866141117\nilcifbgwu 862293961\npwev 857810590\ndz 851246300\norlz 841786197\nhbcenobqwc 840041593\nouuezajy 838508174\nqhlvoslcc 836494403\ncxyesq 836401850\naa 835808516\nzp 835329516\nnxigw 830253857\nbeorxay 827230124\nd 826403030\nueaapb 826093662\nozcmio 826056286\nitulcrwgr 825641782\ntfog 825479381\ngkf 819226776\nudnhkjadc 817936681\neoffwb 806765076\nhh 804989802\nncopbopl 802279499\njgsbncx 775310181\nsx 773835438\netjzzrbrlh 771799130\nxk 770127026\ncgxgdycl 767517576\nakzptxfs 763065987\nkenzb 760101057\nhogtvf 757541912\nx 755120876\netqijfpqeb 753721462\nffg 753612958\nyznzd 746102653\nvswpvp 740839978\nrrdrc 740560407\ndrznyeca 736321253\ncsnwq 731368850\nprajhqlrco 730567763\nhitvia 729645400\nywper 728524388\nmzwdgjdi 727854258\nwymhw 713707123\npkabyhud 709396035\nezz 705429039\neoxs 705277978\ng 698396784\nt 695550836\nuqlzmrycu 695435428\nvdmis 694411253\nveound 691109758\nyjjo 689702624\nven 688510228\niaotjem 680240938\ndorvblwoq 676972902\nbbja 676316233\nixoq 667249801\nx 667000588\nmafmc 663711142\nsy 663371847\nhedkpdxcmi 662450039\nsdmzuzso 658572535\nvpyf 652086906\nlwgjuxor 651341162\nlfmzuegw 646554160\nfzdhme 645911675\ncljgre 643704380\ndlrdest 643232251\nu 642525760\nz 640622570\nvryjptcqq 639768217\nkfm 635123844\nsp 634100379\nuwlbmbudrq 631311671\no 630567333\nzfb 623544619\njfnv 623270574\nhkz 619679743\nvmoeulfcrs 617907667\nij 616744877\ntrxt 615095332\nieruihke 602691215\nmyrwax 600372172\ni 600137340\ngz 595341108\nfeg 593021829\nwfdfgungna 587233095\nobtawjr 584859734\nlmbobafeg 583788336\nwqkdj 583387479\nfruqsrhpb 581614724\nbzvbizjfei 580163320\nakn 579169641\nlumrtx 578847511\nqdijbcsbc 566546484\nbx 566421599\nxnxgup 564757805\nj 563989868\nxlmap 559438274\nyt 559218782\nnlzyyrfx 554255202\nredainbfrx 551287242\niyogli 550071205\npvd 549972817\nh 549445317\nqtzpnvaafy 546996511\nomu 533537902\nyocn 528866111\nwhmhqknb 525010491\nvwmgpzzro 521329720\nbupea 516125120\nfptm 507754226\nfhxyhjtn 500910902\nn 500062678\nnbkniwhhgq 499944090\nqfqnibrtiq 494018869\nh 493461921\na 492161750\nkaygz 490846708\nytz 482383710\nktfdclhe 476054727\nnlrvz 473721263\nfcex 463968034\nozejhqkiy 463544579\nkwzcymqq 463309770\nbprqfbvhs 462515406\nze 461442457\nqllymqhanq 460917093\nczzl 460068815\nuciwrqh 455922591\nuz 455632492\nrnx 454383407\nwwikyafqgc 454021160\nfjynj 453781896\nhhulc 448544662\ncrfomzdzdz 446586855\neksut 445197488\nummarwkv 439869289\nrlbtru 436383781\nvk 435944827\nqrkkxvp 432792426\nv 432299798\nfmrpodatyt 430869874\ndj 430256747\npowqwydnw 429277393\ndg 426859864\nepjy 424590628\naajf 418810951\nn 414289591\nyzlnzs 409769538\nxikaccj 402441939\nnqg 401573290\ngfhhvpg 399807473\ngydfsixpc 398805912\nw 394192546\nchthmxbv 388171245\nxlzizpa 386728154\nyvosksm 384680703\ntlzhrsm 382496945\ny 382490125\nd 379058830\nuaef 376680231\not 372598845\npvvk 368892713\np 364029583\ncwpunvs 363579882\nyjnbsnlurj 353371295\niyvhf 348968265\njph 346017510\nletfbpjfkm 344866912\nttkw 341691673\ncgugraa 338407664\nf 337876685\nttz 330209810\nt 329775629\nurmgtr 325214504\nqsmlcnx 324320534\nrmwilohfq 324296478\nxjioxtnp 318304060\nc 312553477\nrodvtrqutb 310404816\nbjwaljf 307296730\nkrjnhwurq 306627619\nfsiyp 298974646\njixuommb 296258900\nbixjwcub 296225663\nfalwdc 292518307\nuuz 288548201\npubje 288026489\nbnje 287208241\nqywxcyre 285500120\nywsmtkg 279333412\nbuuklgr 272739134\naukd 271678836\nmdwuldid 260868184\nd 253537196\nkntsj 251187447\nkkirkbnm 246758866\nilpedzer 239005712\nqnsffoc 236257150\nsqgpdpwm 233174959\naltqfqdslz 232789374\nfdtrag 229057172\ngaohgnqqeq 226858309\nz 225504023\nad 222317499\nybgyztep 215627940\nblob 214130749\ncovtffhfr 214064769\nn 207963131\nedwsmudfd 204428220\nlcca 199463244\nbn 194781924\nhjtvsvs 192886699\nkl 191432692\ngbch 189563636\nqgnlukbmx 185724570\ncxwypcud 181515556\nahgbiyz 181459372\nyoinzmig 177819263\nd 167317996\nzfaqxwewxj 165723227\netrw 164398132\nvpdceatqj 158520177\ndmpnzq 157379883\np 156455691\nqwkjvei 150685836\naxj 146067082\nv 136410924\nudlpp 129856863\nkbcgxl 127967124\nncdwvi 127964034\ndnh 125141513\netuidzqgj 124547423\nlcxvsauih 124104665\nlzex 122229400\nf 116777284\ns 116209723\nwos 104244803\nrhgki 99678948\nmcalsv 99550283\nraekeadm 98632535\nsogirx 97819646\nonskhxwtp 94959121\nr 90816336\nrcgxif 85062457\npkvklf 83824827\nadgom 82742047\ntubpi 76569923\nc 58757640\nria 49595627\nw 46096833\nqnvkrxth 45883523\naydkigdmc 44870912\npqapgmx 36552154\nomw 35269291\nhrmoch 33762392\nmzeqzfs 26688409\nykmiuufoc 20338834\nfap 18133704\nlf 11775531\najsmlo 11537979\nhugigov 9615997\nekewqbp 8122527\nbjcfucig 7841344\nnimjwi 2395470\nefadqvwuy 2139640\noflqjijdth 2078495\n",
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "revision_card": {
+    "front": "Templates and generics: how each works, why no List<int>, the Integer == trap, null unboxing, and the cost of boxing?",
+    "back": "C++ template<typename T>: 1 copy per type at compile time, no run-time cost; STL is templates; read the first error: line and your required from here line. Java generics: checked, then erased; type must be a class, so List<Integer>. Autoboxing calls valueOf, cache -128 to 127: Integer == fails at 1000, use equals or Integer.compare. Unboxing null throws a NullPointerException. ArrayList<Integer> is roughly 4 to 5 times the memory of int[]."
+  },
+  "next": [
+    "containers-overview"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Templates (C++), generics aur wrapper classes (Java)",
+      "outcomes": [
+        "samjha sakta hai ki generic function ya class kya hai aur ye code kyun bachata hai",
+        "C++ function ya class template likh sakta hai aur template error ki khaas lines padh sakta hai",
+        "Java me int aur Integer ka farq bata sakta hai aur autoboxing, null unboxing aur uske memory kharch ke jaal pehchaan sakta hai",
+        "samjha sakta hai ki `Integer == Integer` -128 se 127 ke bahar kyun fail hota hai aur wrappers ki sahi tulna kar sakta hai"
+      ],
+      "sections": [
+        {
+          "heading": "Kyun zaroori: kahan kaam aata hai",
+          "body": {
+            "$file": "s01-why.hg.md"
+          }
+        },
+        {
+          "heading": "Ek code, kai types",
+          "body": {
+            "$file": "s02-one-code.hg.md"
+          }
+        },
+        {
+          "heading": "C++ templates",
+          "body": {
+            "$file": "s03-cpp-templates.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 1: generic largerOf aur generic Pair (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 1: generic largerOf aur generic Pair (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Java generics aur type erasure",
+          "body": {
+            "$file": "s04-java-generics.hg.md"
+          }
+        },
+        {
+          "heading": "Wrapper classes aur autoboxing",
+          "body": {
+            "$file": "s05-wrappers.hg.md"
+          }
+        },
+        {
+          "heading": "== vs equals ka jaal",
+          "body": {
+            "$file": "s06-equals-trap.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 2: barabar padosi aur surakshit word count (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 2: barabar padosi aur surakshit word count (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Boxing ka performance kharch",
+          "body": {
+            "$file": "s07-boxing-cost.hg.md"
+          }
+        },
+        {
+          "heading": "Hal kiye udaharan (C++ aur Java)",
+          "body": {
+            "$file": "s08-worked.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 3: numbers aur words ke liye 1 generic stack (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 3: numbers aur words ke liye 1 generic stack (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Dry run: kadam-kadam (visual)",
+          "body": {
+            "$file": "s09-dryrun.hg.md"
+          },
+          "code": [
+            {
+              "caption": "maxOf pehle ints par, phir strings par (C++)"
+            },
+            {
+              "caption": "maxOf pehle ints par, phir strings par (Java)"
+            }
+          ],
+          "visual": {
+            "alt": "maxOf 2 baar chalta hai. Ints 4, 9, 2 par best pehle 4, phir 9 hota hai, aur 9 hi rehta hai; program max of ints: 9 print karta hai. Strings fig, pear, apple par best pehle fig, phir pear hota hai, aur pear hi rehta hai; ye max of strings: pear print karta hai.",
+            "data": {
+              "layers": [
+                {
+                  "id": "vars",
+                  "label": "variables"
+                },
+                {
+                  "id": "out",
+                  "label": "chhapa hua"
+                }
+              ],
+              "frames": [
+                {
+                  "caption": "1st call: T int hai, a [4, 9, 2] hai, aur best pehle item 4 se shuru hota hai."
+                },
+                {
+                  "caption": "a[1] = 9. Kya 4 < 9? Haan, to best 9 ban jaata hai."
+                },
+                {
+                  "caption": "a[2] = 2. Kya 9 < 2? Nahi, to best 9 hi rehta hai."
+                },
+                {
+                  "caption": "Loop khatam hota hai aur call 9 lautati hai. main 1st line print karta hai."
+                },
+                {
+                  "caption": "2nd call wahi template T = string ke saath use karti hai. best \"fig\" se shuru hota hai."
+                },
+                {
+                  "caption": "Kya \"fig\" < \"pear\"? Haan: f p se pehle aata hai. best \"pear\" ban jaata hai."
+                },
+                {
+                  "caption": "Kya \"pear\" < \"apple\"? Nahi: a p se pehle aata hai, bhale hi \"apple\" lamba hai. best \"pear\" hi rehta hai."
+                },
+                {
+                  "caption": "Call \"pear\" lautati hai, aur main 2nd line print karta hai. 1 template ne dono kaam kiye."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "heading": "Khud karo (hands-on)",
+          "body": {
+            "$file": "s10-handson.hg.md"
+          }
+        },
+        {
+          "heading": "C++ aur Java: kya alag hai",
+          "body": {
+            "$file": "s11-cpp-java.hg.md"
+          }
+        },
+        {
+          "heading": "Aam galtiyan aur galat-fehmiyan",
+          "body": {
+            "$file": "s12-mistakes.hg.md"
+          }
+        },
+        {
+          "heading": "Interview aur contest me kaise aata hai",
+          "body": {
+            "$file": "s13-interview.hg.md"
+          },
+          "qa": [
+            {
+              "q": "`Integer a = 1000, b = 1000; a == b` false kyun hai, jabki 100 ke saath yahi code true deta hai?",
+              "a": "`==` references ki tulna karta hai. Autoboxing `Integer.valueOf` use karta hai, jo -128 se 127 tak cache karta hai, to dono 100 1 object hain, jabki har 1000 naya hai. Main `equals` ya `Integer.compare` use karta hoon."
+            },
+            {
+              "q": "Type erasure kya hai, aur iski wajah se kya nahi kar sakte?",
+              "a": "Compiler generic types check karta hai, phir unhe hata deta hai: run time par `ArrayList<String>` `Object` references ki saadi `ArrayList` hai. Isliye `new T()` nahi, `new T[n]` nahi, aur `int` jaisa primitive `T` ki tarah nahi."
+            },
+            {
+              "q": "C++ templates Java generics se kaise alag hain?",
+              "a": "C++ compile time par har type ke liye code ki 1 copy banata hai, to `vector<int>` bina run-time kharch ke asli `int` values rakhta hai. Java saare types ke liye 1 copy rakhta hai aur unhe erase karta hai, to primitives ko wrappers aur boxing chahiye."
+            },
+            {
+              "q": "n = 10^6 wale Java contest solution me tum `ArrayList<Integer>` loge ya `int[]`?",
+              "a": "Size pata ho to `int[]`: har value ke lagbhag 20 ki jagah 4 bytes, aur loop me boxing nahi. `ArrayList<Integer>` chhoti ya badhti lists ke liye hai."
+            }
+          ]
+        },
+        {
+          "heading": "Saar aur revision card",
+          "body": {
+            "$file": "s14-summary.hg.md"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "stem": "Java: `Integer a = 127, b = 127, c = 1000, d = 1000;` `a == b` aur `c == d` kya dete hain?",
+          "options": [
+            "true aur true",
+            "true aur false",
+            "false aur false",
+            "false aur true"
+          ],
+          "explanation": "Autoboxing `Integer.valueOf` use karta hai, jo -128 se 127 tak cached objects deta hai, to `a` aur `b` ek hi object hain. 1000 cache ke bahar hai, to `c` aur `d` 2 objects hain aur `==` false hai. Dono true ke liye value ki tulna chahiye, jo 2 wrappers par `==` nahi karta, aur 127 ko false banane wala kuch nahi."
+        },
+        {
+          "stem": "`List<int> a = new ArrayList<>();` compile kyun nahi hota?",
+          "options": [
+            "`List` ko size chahiye",
+            "Generic type arguments reference types hone chahiye, aur `int` primitive hai",
+            "`new ArrayList<int>()` likhna padega",
+            "`int` bahut chhota hai; `long` lo"
+          ],
+          "explanation": "Erasure ke baad Java generics `Object` references rakhte hain, to `T` class hona chahiye; `int` primitive hai, aur ilaaj `List<Integer>` hai. `List` ko size nahi chahiye. `new` ke andar type dobara likhne se kuch nahi badalta, aur `long` bhi primitive hai."
+        },
+        {
+          "stem": "`Map<String, Integer> m = new HashMap<>();` khaali hai. `int c = m.get(\"x\");` kya karta hai?",
+          "options": [
+            "c ko 0 banata hai",
+            "c ko -1 banata hai",
+            "NullPointerException phenkta hai",
+            "Compile nahi hota"
+          ],
+          "explanation": "Gayab key ke liye `get` `null` lautata hai, aur `null` ko `int` me unbox karna NullPointerException phenkta hai. Ye compile hota hai, kyunki unboxing allowed hai. 0 `getOrDefault(\"x\", 0)` deta, aur -1 kabhi default nahi hota."
+        },
+        {
+          "stem": "C++: `template <typename T> T largerOf(T a, T b)`. `largerOf(3, 2.5)` se kya hota hai?",
+          "options": [
+            "3 lautata hai",
+            "2.5 lautata hai",
+            "Compile nahi hota: T ek saath int aur double deduce nahi ho sakta",
+            "2.5 ko 2 bana kar 3 lautata hai"
+          ],
+          "explanation": "3 se compiler ko `T = int` milta hai, 2.5 se `T = double`, aur 2 mel nahi khaate, to deduction fail hota hai. Koi value lauti hi nahi jaati, aur chupchaap koi conversion nahi hota. `largerOf<double>(3, 2.5)` compile hota hai aur 3 lautata hai."
+        },
+        {
+          "stem": "Bina `operator<` wala `Point` `set<Point>` me daalne par lagbhag 50 lines ki errors aati hain. Kaun si lines masla sabse jaldi batati hain?",
+          "options": [
+            "Bilkul pehli line, `In file included from ...`",
+            "`error:` wali pehli line aur tumhari file ke naam wali line jo `required from here` kehti hai",
+            "Aakhri `note: candidate` line",
+            "Koi nahi: template errors padhi nahi ja saktin, to code dobara likho"
+          ],
+          "explanation": "Pehli `error:` line batati hai ki kya gayab hai (`no match for 'operator<'`), aur `required from here` line tumhari code line dikhati hai. Include lines bas dikhati hain ki files kaise judin. `note` lines ginati hain ki compiler ne kya aazmaaya. Kahan dekhna hai ye pata ho to error padhi ja sakti hai."
+        },
+        {
+          "stem": "Java: `new ArrayList<Integer>().getClass() == new ArrayList<String>().getClass()` kya deta hai?",
+          "options": [
+            "true, kyunki generic types erase ho jaate hain aur dono saadi `ArrayList` hain",
+            "false, kyunki type arguments alag hain",
+            "Compile nahi hota",
+            "Lists ki values par nirbhar hai"
+          ],
+          "explanation": "Erasure ke baad har type argument ke liye 1 hi `ArrayList` class hai, to dono objects ki class ek hai. Type arguments sirf compile time par hote hain, to wo ise false nahi bana sakte. Code compile hota hai, aur lists waise bhi khaali hain."
+        },
+        {
+          "stem": "Aam 64-bit JVM par 10^7 values `ArrayList<Integer>` ki tarah `int[]` ke muqable lagbhag kitni memory leti hain?",
+          "options": [
+            "Utni hi, har ek lagbhag 38 MB",
+            "Lagbhag 38 MB ke muqable lagbhag 191 MB: har value ke 4 ke muqable lagbhag 20 bytes",
+            "38 MB ke muqable lagbhag 76 MB: bas 2 guna",
+            "List ke liye kam, kyunki wo zaroorat jitni hi badhti hai"
+          ],
+          "explanation": "Har value ka kharch 4-byte reference plus 16-byte `Integer` object hai, lagbhag 20 bytes, `int[]` ke 4 bytes ke muqable: mote taur par 4 se 5 guna. Barabar memory ke liye objects hone hi nahi chahiye. 2 guna sirf references ginta hai. Zaroorat par badhna khaali slots chhodta hai, to list kabhi array se chhoti nahi hoti."
+        }
+      ],
+      "hands_on": [
+        {
+          "id": "pair-score-board-cpp",
+          "title": "Apne Pair ke saath score board (C++)",
+          "task": {
+            "$file": "s10-handson-task.hg.md"
+          }
+        },
+        {
+          "id": "pair-score-board-java",
+          "title": "Apne Pair ke saath score board (Java)",
+          "task": {
+            "$file": "s10-handson-task.hg.md"
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Templates aur generics: har ek kaise kaam karta hai, List<int> kyun nahi, Integer == ka jaal, null unboxing, aur boxing ka kharch?",
+        "back": "C++ template<typename T>: compile time par har type ki 1 copy, run time par koi kharch nahi; STL templates hai; pehli error: line aur apni required from here line padho. Java generics: check, phir erase; type class hona chahiye, isliye List<Integer>. Autoboxing valueOf bulata hai, cache -128 se 127: Integer == 1000 par fail hota hai, equals ya Integer.compare lo. null ko unbox karna NullPointerException phenkta hai. ArrayList<Integer> int[] se mote taur par 4 se 5 guna memory leta hai."
+      }
+    }
+  }
+}

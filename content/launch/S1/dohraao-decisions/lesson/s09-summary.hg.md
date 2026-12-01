@@ -1,0 +1,5 @@
+- Pehle **decision table** banao: cases, conditions, udaharan. Coverage aur overlap jaancho.
+- Aam se pehle khaas cases; "kam se kam" seemayein oonchi se neeche.
+- "Sabse bada", "daam jab tak..." ke liye default-phir-badlo.
+- Guard pehle; range `&&` se; `switch` sirf bilkul values ke liye.
+- Har sira test karo: har seema, har taraf ek, barabar values, zero.
