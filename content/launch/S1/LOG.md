@@ -106,6 +106,13 @@
   - Runner limits are 1 MiB for input and for output. Some full-range tests therefore use n = 80,000–90,000 instead of 10^5. `running-total-print` and `arithmetic-steps-list` cap n at 50,000, because their full output at 10^5 went over 1 MiB (OLE).
   - `count-divisors-fast`: two wrong solutions expect TLE (loop to n; Java `int i` whose `i*i` wraps and never stops).
   - `alternating-sum-n`: the answer fits in `int`; 64-bit is used as a habit, so there is no overflow test.
+  - Renamed by the coordinator (1 Dec 2026, after the staging import refused it): the DSA starter pack, which the
+    staging demo site took in, has a problem at `best-streak-sum` ("Best streak"), and the import refuses a slug a
+    problem that was not uploaded has. This chapter's problem (Dimpy's juice stall, the results read in a loop) is now
+    `juice-stall-best-streak` (folder too), "Juice stall best streak" / "Juice stall ki sabse achhi streak";
+    `longest-rising-run` points to it in `related` and both editorials, and so do `best-single-trade`'s editorials.
+    `node scripts/content-launch-dupes.mjs` now also checks every stage against every starter pack's addresses.
+    Validator: S1 `--no-run` 304/304; full gates (`--unsafe-local`) on the renamed problem: PASS.
 
 - `while-loop`:
   - Two wrong solutions expect **TLE**: `gcd-by-remainder` (subtraction method) and `savings-target-days` (Java `int` money never reaches a target above 2^31 − 1). Please confirm the real runner reports time limits as TLE.

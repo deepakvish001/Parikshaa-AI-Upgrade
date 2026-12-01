@@ -201,12 +201,12 @@ Common mistakes:
 - Comparing with `<` instead of `≤`.
 - Printing 0-based indexes, or the pair in the wrong order.
 
-Related problems in this chapter: `distinct-in-windows` (a window of `k` with a map of counts) and `first-repeat-ticket` (the first repeat at any distance, with a set).
+Related problems in this chapter: `mithai-box-flavours` (a window of `k` with a map of counts) and `first-repeat-ticket` (the first repeat at any distance, with a set).
 
 Interview follow-ups:
 
 - **What if we want the smallest distance between 2 equal passes, over the whole list?** Use the same map, never stop early, and keep the minimum of `j − last[v]`.
-- **What if we must count all close pairs?** Then the nearest copy is not enough: every copy within `k` makes a pair. Slide a window of the last `k` scans with a map of counts (as in `distinct-in-windows`), and before adding scan `j`, add `count[pass[j]]` to the total.
+- **What if we must count all close pairs?** Then the nearest copy is not enough: every copy within `k` makes a pair. Slide a window of the last `k` scans with a map of counts (as in `mithai-box-flavours`), and before adding scan `j`, add `count[pass[j]]` to the total.
 - **What if we keep only a set of the last `k` passes?** That also works: before scan `j`, the set holds the passes of scans `j − k` to `j − 1`. If `pass[j]` is in it, there is a close repeat. Then add `pass[j]` and remove `pass[j − k]`. The set never needs counts, because if a pass were in the window 2 times, we would already have stopped.
 - **What if "close" also means the pass numbers differ by at most `t`, not only equal?** A hash map cannot answer "is there a value near `x`?". An ordered set (C++ `set`, Java `TreeSet`) of the last `k` values can, with `lower_bound`. That comes in a later chapter.
 - **What if the scans never end, like a live gate?** The same loop works on a stream: it reads 1 scan, checks, stores, and never needs the old scans again.

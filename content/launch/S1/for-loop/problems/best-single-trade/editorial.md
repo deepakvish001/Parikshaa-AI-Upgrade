@@ -131,7 +131,7 @@ After the loop `best` is 19, and 19 is printed.
 **Interesting observations.**
 
 - On day 4 the new low 18 does not improve `best` right away. It only helps later days, and here no later day sells high enough. The loop keeps both chances open.
-- The same "best ending today" thinking shows up again in `best-streak-sum`, where each day's best block is built from the day before.
+- The same "best ending today" thinking shows up again in `juice-stall-best-streak`, where each day's best block is built from the day before.
 
 **Common mistakes.**
 
