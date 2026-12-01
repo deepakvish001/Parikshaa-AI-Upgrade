@@ -335,6 +335,11 @@ hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
   tests; PR coordinator kholega), B `claude/learn-courses` (#120 ka fix), C `claude/learn-v2-gates` (`main` + P02c + P03 + runner-RE,
   docs P03 se milana, naye niyam par fail launch items theek, S3 ke 2 expect WA→RE). Session ruke to: in branches ka haal dekho,
   `Workflow({scriptPath, resumeFromRunId: "wf_2129f469-b70"})` isi session me hi chalta; naya session branches se aage badhe.
+- **#120 hara (17:13 UTC), ready for review, owner merge kare:** `d627a12e` (`LearnApp.tsx` `go()` ab sirf `?track=`/`?course=`
+  saath le jaata, `launch.ts` `placeQuery`; staff flags device par hi) aur `bf8275e4` (e2e `learn-sahayak.spec.ts`: lesson ki track
+  wali line aur note der se aakar button 40 px khiskaate; Firefox me click button par daba aur article par chhoota; test ab page
+  tikne ke baad click karta). Baaki: lesson page ka khiskna (`.ll-top` ki jagah pehle se rakhna) product ka kaam, lesson reader v2
+  ke saath; LearnApp chunk 11,237/11,264 B (agla shell badlaav budget maangega).
   Coordinator ka faisla: S3 `reading-cp-statements` ka Hinglish bhi banega (owner: har chapter English + Hinglish); contest ke
   namoona statements English me hi quote rahenge.
 
@@ -956,6 +961,7 @@ par ja sakta hai.
 
 ## 7. Log (naya upar)
 
+- 1 Dec 2026 shaam (`session_01MiRzQ6zqnZHks1BLDNVNCC`, session 7): #120 ka `e2e-browsers` hara (`d627a12e` back link ki query, `bf8275e4` Sahayak e2e ki race), PR ready for review. Workflow `wf_2129f469-b70` me import (`claude/import-worker-hol`, `dab59c53`) aur gates (`claude/learn-v2-gates`, `6766420a`) review/fix me. Lane C4 ki rate limit 8 Dec 01:00 UTC tak; S4 19/29 chapter, chapter 20 autosave me (`autosave/claude/learn-v2-content-s4--652230b5`).
 - 1 Dec 2026 shaam (`session_01MiRzQ8bF1sYH2WKdfvLHWh`): S2 import 240 min par kata (232/334, content ek-ek item); workflows poore: `claude/learn-courses` (fb3f1f6c), `claude/learn-v2-p02c` (05982e7c), `-p03` (862c44a9), `-runner-re` (b473cd18), `claude/launch-slugs-starter` (4c99e18b); owner ne #108, #112–#114, #116 `claude/learn-v2` me merge kiye; #115 draft.
 - 1 Dec 2026 din (`session_01MiRzQ8bF1sYH2WKdfvLHWh`): #100 merge (`5c9b59cf`); import 1 me runner "unshare failed" (888 problems), fix #111 merge (`88c83a3b`, CAP_SYS_ADMIN sirf runsc ke saath, per-run seccomp, /tmp exec, self-test, deploy check); import 2 chal raha. P06 (`2dfbe487`), P16 (`c77656d7`), P02b (`d39791be`) review + fix ke baad integrate (`905856bd`), `main` merge, tracker (`69cd4799`); owner ne #106 (S3) aur #110 (S4) seedhe `claude/learn-v2` me merge kiye; CodeQL fixes `9cd3d957`; `922ea629` par #109 (1,238 items).
 - 1 Dec 2026 (`session_01MiRzQ8bF1sYH2WKdfvLHWh`, coordinator): naya environment `Parikshaa-AI-Upgrade` (artifact hosts + staging). Run 46484159910 ke images me 390 par S1 ka title count par chadha mila (brand `button` ka `nowrap`): `learn-course.css`, `learn-sheet.css`, `learn-plan.css` me `white-space: normal` (`9149ea9e`; check 2,216, build:clients, budget, lint:css hare). Label dobara → run 46554946576 → 5 `learn-launch-*` images (`1d9bd9b7`), baaki 217 same. CI 12/12 hara; PR #100 ready for review. `claude/learn-v2-next`: S3/S4/S5 lanes merge, dupes 0 (1079), validator `--no-run` sab PASS, check hara. P06/P16 workflow branches par.
