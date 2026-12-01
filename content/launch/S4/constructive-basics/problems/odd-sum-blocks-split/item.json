@@ -1,0 +1,222 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "odd-sum-blocks-split",
+  "version": 1,
+  "title": "Odd total in every booklet",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": { "topics": ["constructive", "parity", "multiple-test-cases"], "patterns": ["parity-invariant", "direct-construction", "print-any"], "extra": ["print-any-checker", "contiguous-blocks", "negative-modulo", "yes-no-with-proof"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own ledger-booklet story, statement, tests, solutions, checker and editorial; splitting an array into blocks with odd sums by counting odd values is a common contest idea, the words, examples and tests are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Bits and the basics of maths", "position": 413 }],
+  "statement": "Munim Ramesh keeps the ledger of a cloth shop in Surat. The ledger has `n` pages in order, and page `i` holds 1 entry `a[i]`: a profit (positive), a loss (negative) or 0. For the yearly audit, the pages must be bound into **exactly `k` booklets**. Each booklet is a run of pages that follow each other, every page goes into exactly 1 booklet, the booklets keep the page order, and no booklet is empty.\n\nThe trust that owns the shop has an old rule: the total of the entries in every booklet must be an **odd** number. A negative total such as -7 is odd too; 0 is even.\n\nRamesh has `t` ledgers. **For each ledger, decide if it can be bound into exactly `k` booklets that all have odd totals. If it can, print YES and the last page of every booklet; otherwise print NO.**",
+  "input_format": "The first line has 1 integer `t`, the number of ledgers.\n\nEach ledger takes 2 lines. The first has 2 integers `n` and `k`: the number of pages and the number of booklets. The second has `n` integers `a[1] a[2] ... a[n]`, the entries.",
+  "output_format": "For each ledger: if a binding exists, print `YES` on 1 line, and on the next line `k` integers `r[1] r[2] ... r[k]` with `1 ≤ r[1] < r[2] < ... < r[k] = n`. Booklet `j` holds the pages from `r[j - 1] + 1` to `r[j]` (with `r[0] = 0`). Otherwise print `NO` on 1 line. `YES` and `NO` may be printed in any letter case.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ k ≤ n ≤ 10^5`\n- `-10^9 ≤ a[i] ≤ 10^9`\n- the total of `n` over all ledgers is at most `10^5`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "n", "type": "int", "min": 1, "max": 100000, "note": "the total of n over all ledgers is at most 10^5" },
+    { "name": "k", "type": "int", "min": 1, "max": 100000, "note": "k ≤ n" },
+    { "name": "a[i]", "type": "int", "min": -1000000000, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "If no binding into exactly k booklets with odd totals exists, print NO and nothing else for that ledger.",
+    "multiple_answers": "When a binding exists there are often many, and any of them is accepted. A checker tests that you printed exactly k right ends, that they increase, that the last one is n, and that every booklet has an odd total. Your ends do not have to match the sample output.",
+    "output_when_empty": "Every booklet must hold at least 1 page, so r[1] ≥ 1 and the ends strictly increase. A booklet whose entries are all 0 has total 0, which is even. For a ledger with the answer NO, print only the line NO."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-negative-mod.java" }, "expect": "WA", "why": "Tests oddness with x % 2 == 1, but in Java -3 % 2 is -1, so every negative odd entry is counted as even and the count of odd entries is wrong." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-no-parity-check.py" }, "expect": "WA", "why": "Only checks that there are at least k odd entries and forgets that c - k must be even, so it prints YES with a last booklet whose total is even." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-need-exact.py" }, "expect": "WA", "why": "Thinks every booklet must hold exactly 1 odd entry, so it prints NO when there are k + 2, k + 4, ... odd entries, although 3 odd entries also make an odd total." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-kth-odd-end.cpp" }, "expect": "WA", "why": "Ends the last booklet at the k-th odd entry instead of at page n, so the pages after it belong to no booklet." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-try-all-cuts.cpp" }, "expect": "TLE", "why": "Searches every set of cut points depth first; when the answer is NO with many odd entries it tries about (n / 2)^(k - 1) splits, over 10^9 for n = 10^5 and k = 3." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "nlo", "nhi", "vmode", "kmode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "2\n6 3\n3 2 5 4 7 8\n4 2\n1 2 3 5\n", "expected": "YES\n1 3 6\nNO\n", "explanation": "Ledger 1: the booklets 3 | 2 5 | 4 7 8 have the totals 3, 7 and 19, all odd, so the ends are 1, 3, 6. Ledger 2 has 3 odd entries and must make 2 booklets; each booklet needs an odd number of odd entries, and 2 odd numbers add up to an even number, never 3. So NO." },
+        { "input": "2\n5 1\n-3 4 -6 2 8\n5 3\n-1 -1 -1 -1 -1\n", "expected": "YES\n5\nYES\n1 2 5\n", "explanation": "Ledger 1: 1 booklet holds everything, and the total is 5, which is odd. Ledger 2: the booklets -1 | -1 | -1 -1 -1 have the totals -1, -1 and -3, all odd (a negative odd total counts). The ends 1 4 5 or 2 3 5 are accepted too." },
+        { "input": "3\n3 3\n2 4 6\n3 3\n1 1 1\n1 1\n0\n", "expected": "NO\nYES\n1 2 3\nNO\n", "explanation": "Ledger 1 has no odd entry, so every booklet total is even: NO. Ledger 2: 3 booklets of 1 page each, each with total 1. Ledger 3: the only booklet has total 0, which is even: NO." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1 1\n7\n", "note": "1 page, 1 booklet, odd: YES 1" },
+        { "input": "1\n1 1\n4\n", "note": "1 page, 1 booklet, even: NO" },
+        { "input": "1\n2 2\n1 -1\n", "note": "2 pages, 2 booklets, one of them negative" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 1, 100000, 100000, "allodd", "max"], [102, 1, 100000, 100000, "small", "trap"], [103, 10000, 10, 10, "small", "rand"], [104, 1, 60000, 60000, "big", "yes"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5 1\n2 4 6 8 10\n", "note": "no odd entry at all: NO even for k = 1" },
+        { "input": "1\n5 5\n1 3 5 7 9\n", "note": "k = n and every entry odd: every page is a booklet" },
+        { "input": "1\n4 2\n1 1 1 1\n", "note": "4 odd entries, 2 booklets: the last booklet takes 3 of them" },
+        { "input": "1\n4 3\n1 1 1 1\n", "note": "4 odd entries, 3 booklets: the parity is wrong, NO" },
+        { "input": "1\n6 2\n-1 -3 -5 -7 2 4\n", "note": "every odd entry is negative" },
+        { "input": "1\n3 1\n0 0 1\n", "note": "the only odd entry is on the last page" },
+        { "input": "1\n5 2\n2 2 2 2 1\n", "note": "1 odd entry, 2 booklets: too few, NO" },
+        { "input": "1\n5 3\n1000000000 -1000000000 999999999 -999999999 1\n", "note": "the extreme values, 3 odd entries" }
+      ],
+      "gen": "gen",
+      "args": [[11, 200, 1, 10, "small", "rand"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 1, 6, "small", "rand"], [2, 10, 3, 10, "small", "yes"], [3, 10, 3, 10, "small", "parity"], [4, 10, 2, 12, "neg", "yes"], [5, 10, 4, 12, "allodd", "rand"], [6, 8, 5, 14, "fewodd", "yes"], [7, 10, 2, 10, "pos", "few"], [8, 10, 2, 12, "big", "exact"], [9, 20, 1, 8, "small", "one"], [10, 6, 10, 15, "allodd", "parity"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 1, 100000, 100000, "small", "trap"], [202, 1, 100000, 100000, "allodd", "parity"], [203, 50, 2000, 2000, "neg", "yes"], [204, 1, 60000, 60000, "big", "parity"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 10, 10000, 10000, "allodd", "trap"], [302, 1, 100000, 100000, "neg", "exact"], [303, 500, 100, 200, "fewodd", "yes"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 1, 100000, 100000, "pos", "yes"], [402, 10000, 10, 10, "allodd", "max"]]
+    }
+  ],
+  "checker": { "kind": "custom", "source": { "$file": "checker.py" } },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "A total is odd exactly when it holds an odd number of odd entries; the even entries never change the parity. So only the odd entries matter. Count them: call the count c.",
+    "Each of the k booklets needs an odd number of odd entries, so at least 1: c ≥ k. And k odd numbers add up to a number with the same parity as k, so c and k must have the same parity. If either test fails, print NO.",
+    "When both tests pass, end booklets 1 to k - 1 right at the first k - 1 odd entries (1 odd entry each), and let the last booklet run to page n. It holds c - (k - 1) odd entries, which is odd because c - k is even."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(C(n - 1, k - 1) · n)", "space": "O(n)", "summary": "Try every set of k - 1 cut points and check each booklet total. Correct but exponential: with n = 10^5 and k = 3 there are about 5 · 10^9 sets of cuts." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "Count the odd entries c. The answer is YES exactly when c ≥ k and c - k is even; then the right ends are the positions of the first k - 1 odd entries, followed by n." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "odd-booklets-dry-run",
+      "kind": "dry-run",
+      "alt": "Ledger 1 has the entries 3 2 5 4 7 8. The odd entries are on pages 1, 3 and 5, so c = 3 and k = 3: YES with the ends 1, 3, 6. Ledger 2 has the entries 1 2 3 5 with odd entries on pages 1, 3 and 4, so c = 3 and k = 2: c - k is odd, so NO.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["n", "k", "i", "odd", "cnt", "ends"],
+        "steps": {
+          "odd": { "caption": "Page {i + 1} holds an odd entry. The odd pages so far: {join(odd)}.", "focus": { "layer": "odd", "at": "len(odd) - 1" } },
+          "yes": { "caption": "c = {cnt} odd entries and k = {k}: c ≥ k and c - k = {cnt - k} is even. YES, the ends are {join(ends)}." },
+          "no": { "caption": "c = {cnt} odd entries and k = {k}: either c < k or c - k = {cnt - k} is odd, so NO." }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["n", "k", "i", "cnt"] },
+          { "id": "odd", "layer": "array", "label": "odd: the pages with an odd entry", "value": "odd" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Split an array into exactly k contiguous non-empty blocks, each with an odd sum. When is it possible, and how do you print the right ends?",
+    "back": "Only odd values change parity. Let c = the number of odd values. Possible exactly when c ≥ k and c - k is even. Ends: the positions of the first k - 1 odd values, then n. O(n). Traps: x % 2 == 1 with negative x in C++/Java/JS, forgetting the parity test, ending the last block at an odd value instead of n."
+  },
+  "related": ["k-distinct-gaps-order", "spaced-ones-string", "runs-binary-string"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har booklet ka total odd",
+      "statement": "Munim Ramesh Surat ki ek kapde ki dukaan ka ledger rakhta hai. Ledger me `n` pages order me hain, aur page `i` par 1 entry `a[i]` hai: munafa (positive), nuksaan (negative) ya 0. Saalana audit ke liye pages ko **theek `k` booklets** me baandhna hai. Har booklet ek ke baad ek aane wale pages ki ek run hai, har page theek 1 booklet me jaata hai, booklets page order rakhti hain, aur koi booklet khaali nahi hoti.\n\nDukaan ke maalik trust ka ek purana rule hai: har booklet ki entries ka total **odd** number hona chahiye. -7 jaisa negative total bhi odd hai; 0 even hai.\n\nRamesh ke paas `t` ledgers hain. **Har ledger ke liye decide karo ki kya use theek `k` booklets me baandha ja sakta hai jinke sabke total odd hon. Agar haan, YES aur har booklet ka aakhri page print karo; warna NO print karo.**",
+      "input_format": "Pehli line me 1 integer `t`, ledgers ki ginti.\n\nHar ledger 2 lines leta hai. Pehli me 2 integers `n` aur `k`: pages ki ginti aur booklets ki ginti. Doosri me `n` integers `a[1] a[2] ... a[n]`, entries.",
+      "output_format": "Har ledger ke liye: agar baandhna sambhav hai, 1 line par `YES` print karo, aur agli line par `k` integers `r[1] r[2] ... r[k]` jahan `1 ≤ r[1] < r[2] < ... < r[k] = n`. Booklet `j` me pages `r[j - 1] + 1` se `r[j]` tak hain (`r[0] = 0` ke saath). Warna 1 line par `NO` print karo. `YES` aur `NO` kisi bhi letter case me print ho sakte hain.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ k ≤ n ≤ 10^5`\n- `-10^9 ≤ a[i] ≤ 10^9`\n- saare ledgers ke `n` ka total zyada se zyada `10^5` hai",
+      "statement_rules": {
+        "no_answer": "Agar theek k booklets me odd totals ke saath baandhna sambhav nahi, to us ledger ke liye NO print karo aur kuch nahi.",
+        "multiple_answers": "Jab baandhna sambhav ho to aksar bahut se tareeke hote hain, aur unme se koi bhi accept hota hai. Ek checker test karta hai ki tumne theek k right ends print kiye, ki wo badhte hain, ki aakhri n hai, aur ki har booklet ka total odd hai. Tumhare ends sample output se match hone zaroori nahi.",
+        "output_when_empty": "Har booklet me kam se kam 1 page hona chahiye, to r[1] ≥ 1 aur ends strictly badhte hain. Jis booklet ki saari entries 0 hon uska total 0 hai, jo even hai. Jis ledger ka jawab NO hai, uske liye sirf line NO print karo."
+      },
+      "hints": [
+        "Total tabhi odd hai jab usme odd entries ki ginti odd ho; even entries parity kabhi nahi badalti. To sirf odd entries maayne rakhti hain. Unhe gino: ginti ko c kaho.",
+        "k booklets me se har ek ko odd entries ki odd ginti chahiye, to kam se kam 1: c ≥ k. Aur k odd numbers ka jod k jaisi hi parity ka number hai, to c aur k ki parity ek honi chahiye. Agar koi bhi test fail ho, NO print karo.",
+        "Jab dono test pass hon, booklets 1 se k - 1 ko pehli k - 1 odd entries par hi khatam karo (har ek me 1 odd entry), aur aakhri booklet ko page n tak chalne do. Usme c - (k - 1) odd entries hain, jo odd hai kyunki c - k even hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "k - 1 cut points ka har set try karo aur har booklet ka total check karo. Sahi par exponential: n = 10^5 aur k = 3 ke saath cuts ke lagbhag 5 · 10^9 sets hain." },
+        { "name": "optimal", "summary": "Odd entries c gino. Jawab tabhi YES hai jab c ≥ k aur c - k even ho; tab right ends pehli k - 1 odd entries ki positions hain, aur phir n." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Ledger 1: booklets 3 | 2 5 | 4 7 8 ke total 3, 7 aur 19 hain, sab odd, to ends 1, 3, 6 hain. Ledger 2 me 3 odd entries hain aur 2 booklets banani hain; har booklet ko odd entries ki odd ginti chahiye, aur 2 odd numbers ka jod even hota hai, kabhi 3 nahi. To NO." },
+            { "explanation": "Ledger 1: 1 booklet sab kuch rakhti hai, aur total 5 hai, jo odd hai. Ledger 2: booklets -1 | -1 | -1 -1 -1 ke total -1, -1 aur -3 hain, sab odd (negative odd total bhi ginta hai). Ends 1 4 5 ya 2 3 5 bhi accept hote hain." },
+            { "explanation": "Ledger 1 me koi odd entry nahi, to har booklet ka total even hai: NO. Ledger 2: 3 booklets, har ek 1 page ki, har ek ka total 1. Ledger 3: ekmaatra booklet ka total 0 hai, jo even hai: NO." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "odd-booklets-dry-run",
+          "alt": "Ledger 1 ki entries 3 2 5 4 7 8 hain. Odd entries pages 1, 3 aur 5 par hain, to c = 3 aur k = 3: YES, ends 1, 3, 6 ke saath. Ledger 2 ki entries 1 2 3 5 hain, odd entries pages 1, 3 aur 4 par, to c = 3 aur k = 2: c - k odd hai, to NO.",
+          "data": {
+            "steps": {
+              "odd": { "caption": "Page {i + 1} par odd entry hai. Ab tak ke odd pages: {join(odd)}." },
+              "yes": { "caption": "c = {cnt} odd entries aur k = {k}: c ≥ k aur c - k = {cnt - k} even hai. YES, ends {join(ends)} hain." },
+              "no": { "caption": "c = {cnt} odd entries aur k = {k}: ya to c < k ya c - k = {cnt - k} odd hai, to NO." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "odd", "label": "odd: odd entry wale pages" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Array ko theek k contiguous non-empty blocks me todo, har ek ka sum odd. Ye kab sambhav hai, aur right ends kaise print karte ho?",
+        "back": "Sirf odd values parity badalti hain. c = odd values ki ginti. Tabhi sambhav jab c ≥ k aur c - k even ho. Ends: pehli k - 1 odd values ki positions, phir n. O(n). Jaal: C++/Java/JS me negative x ke saath x % 2 == 1, parity test bhoolna, aakhri block ko n ki jagah odd value par khatam karna."
+      }
+    }
+  }
+}
