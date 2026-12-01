@@ -312,29 +312,39 @@ export class IdentityStore {
 
   // --- sessions -------------------------------------------------------------
 
-  async createSession(userId: string, tokenHash: string, expiresAt: Date): Promise<void> {
-    await this.#sql.query(`INSERT INTO staff_sessions (token_hash, user_id, expires_at) VALUES ($1, $2, $3)`, [
+  /** `twoStep`: the sign-in that opens it checked a code from the account's second factor as well as the password (D32). */
+  async createSession(userId: string, tokenHash: string, expiresAt: Date, twoStep = false): Promise<void> {
+    await this.#sql.query(`INSERT INTO staff_sessions (token_hash, user_id, expires_at, two_step) VALUES ($1, $2, $3, $4)`, [
       tokenHash,
       userId,
       expiresAt.toISOString(),
+      twoStep,
     ]);
+  }
+
+  /** Count a live session as two-step from now on: it has just shown the password and a code (turning the factor on). */
+  async markSessionTwoStep(tokenHash: string): Promise<void> {
+    await this.#sql.query(`UPDATE staff_sessions SET two_step = true WHERE token_hash = $1 AND revoked_at IS NULL`, [tokenHash]);
   }
 
   /**
    * The user behind a live session: not revoked, not expired, not disabled.
    * `mustEnrol2fa` says the organisation requires owners to use a second
-   * factor and this owner has none yet; `totpEnabled` that this user has one,
-   * which publishing Learn content asks for (D32).
+   * factor and this owner has none yet; `totpEnabled` that this user has one;
+   * `twoStep` that this session was opened with it, which publishing Learn
+   * content asks for (D32). A factor turned off ends every session, so a
+   * two-step session always belongs to an account that has one.
    */
   async userForSession(
     tokenHash: string,
     now: Date,
-  ): Promise<(StaffUser & { readonly mustEnrol2fa: boolean; readonly emailUnverified: boolean; readonly totpEnabled: boolean }) | null> {
-    const rows = await this.#sql.query<UserRow & { must_enrol: boolean; unverified: boolean; totp: boolean }>(
+  ): Promise<(StaffUser & { readonly mustEnrol2fa: boolean; readonly emailUnverified: boolean; readonly totpEnabled: boolean; readonly twoStep: boolean }) | null> {
+    const rows = await this.#sql.query<UserRow & { must_enrol: boolean; unverified: boolean; totp: boolean; two_step: boolean }>(
       `SELECT u.id, u.org_id, u.email, u.name, u.role, u.password_hash, u.disabled_at,
               (u.role = 'owner' AND o.require_owner_2fa AND u.totp_enabled_at IS NULL) AS must_enrol,
               (u.email_verified_at IS NULL) AS unverified,
-              (u.totp_enabled_at IS NOT NULL) AS totp
+              (u.totp_enabled_at IS NOT NULL) AS totp,
+              (s.two_step AND u.totp_enabled_at IS NOT NULL) AS two_step
          FROM staff_sessions s
          JOIN staff_users u ON u.id = s.user_id
          JOIN organisations o ON o.id = u.org_id
@@ -348,7 +358,13 @@ export class IdentityStore {
     const row = rows[0];
     return row === undefined
       ? null
-      : { ...withoutSecret(toUser(row)), mustEnrol2fa: row.must_enrol === true, emailUnverified: row.unverified === true, totpEnabled: row.totp === true };
+      : {
+          ...withoutSecret(toUser(row)),
+          mustEnrol2fa: row.must_enrol === true,
+          emailUnverified: row.unverified === true,
+          totpEnabled: row.totp === true,
+          twoStep: row.two_step === true,
+        };
   }
 
   // --- an address shown to be theirs ---------------------------------------------

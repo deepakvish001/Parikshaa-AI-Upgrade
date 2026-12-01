@@ -637,17 +637,22 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
     "/practice-admin/contests",
     { schema: { tags: ADMIN, summary: "Contests", security: STAFF, response: { 200: z.object({ contests: z.array(staffContest).readonly() }), ...refusals } } },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:read");
+      const actor = await staff(request, reply, "content:read");
       if (actor === null) return;
       return reply.send({ contests: await practice.staffContests(actor.orgId) });
     },
   );
 
+  // A contest puts its problems in front of learners when it starts, hidden
+  // ones included (that is how a contest gets problems nobody has seen), and
+  // locks their editorials while it runs: publishing, as the problem of the
+  // day is, for up to 26 problems at once (VS6, D32). People only, with
+  // two-step sign-in.
   routes.post(
     "/practice-admin/contests",
     { schema: { tags: ADMIN, summary: "Schedule a contest", security: STAFF, body: contestBody, response: { 201: staffContest.omit({ state: true }), ...refusals } } },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:write");
+      const actor = await staff(request, reply, "content:publish");
       if (actor === null) return;
       const { slug, ...rest } = request.body;
       const contest = await practice.saveContest(actor.orgId, null, { ...rest, ...(slug === undefined ? {} : { slug }) });
@@ -660,7 +665,7 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
     "/practice-admin/contests/:id",
     { schema: { tags: ADMIN, summary: "Change a contest", security: STAFF, params: idParams, body: contestBody, response: { 200: staffContest.omit({ state: true }), ...refusals } } },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:write");
+      const actor = await staff(request, reply, "content:publish");
       if (actor === null) return;
       const { slug, ...rest } = request.body;
       const contest = await practice.saveContest(actor.orgId, request.params.id, { ...rest, ...(slug === undefined ? {} : { slug }) });

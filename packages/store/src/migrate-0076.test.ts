@@ -86,7 +86,47 @@ describe("migration 0076_content_roles", () => {
     for (const f of all.filter((f) => f >= "0076")) await copyFile(join(MIGRATIONS_DIR, f), join(dir, f));
     const { applied } = await migrate(sql, dir);
     expect(applied[0]).toBe("0076_content_roles.sql");
-    const indexes = await sql.query(`SELECT indexname FROM pg_indexes WHERE tablename = 'audit_log' AND indexname = 'audit_log_target_idx'`);
-    expect(indexes).toHaveLength(1);
+    const indexes = await sql.query<{ indisvalid: boolean }>(
+      `SELECT i.indisvalid FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid WHERE i.indrelid = 'audit_log'::regclass AND c.relname = 'audit_log_target_idx'`,
+    );
+    expect(indexes).toEqual([{ indisvalid: true }]);
+  });
+
+  it("refuses an index a stopped concurrent build left invalid, and applies nothing of 0076", async () => {
+    const all = (await readdir(MIGRATIONS_DIR)).filter((f) => f.endsWith(".sql")).sort();
+    const dir = await mkdtemp(join(tmpdir(), "parikshaa-0076-invalid-"));
+    for (const f of all.filter((f) => f < "0076")) await copyFile(join(MIGRATIONS_DIR, f), join(dir, f));
+    await migrate(sql, dir);
+    // What a cancelled CREATE INDEX CONCURRENTLY leaves behind: the name, marked invalid.
+    await sql.exec(`CREATE INDEX audit_log_target_idx ON audit_log (org_id, target, at DESC)`);
+    await sql.exec(`UPDATE pg_index SET indisvalid = false WHERE indexrelid = 'audit_log_target_idx'::regclass`);
+    for (const f of all.filter((f) => f >= "0076")) await copyFile(join(MIGRATIONS_DIR, f), join(dir, f));
+    await expect(migrate(sql, dir)).rejects.toThrow(/audit_log_target_idx is invalid/);
+    // One transaction: the roles, the column and the session flag are not there either.
+    const columns = await sql.query(`SELECT column_name FROM information_schema.columns WHERE table_name IN ('staff_users', 'staff_sessions') AND column_name IN ('created_by_id', 'two_step')`);
+    expect(columns).toEqual([]);
+
+    // Rebuilt by operations as OPERATIONS.md says, the deploy goes through.
+    await sql.exec(`DROP INDEX audit_log_target_idx`);
+    await sql.exec(`CREATE INDEX CONCURRENTLY audit_log_target_idx ON audit_log (org_id, target, at DESC)`);
+    expect((await migrate(sql, dir)).applied[0]).toBe("0076_content_roles.sql");
+  });
+
+  it("keeps whether a session was opened with both factors, false for those already open (D32)", async () => {
+    const all = (await readdir(MIGRATIONS_DIR)).filter((f) => f.endsWith(".sql")).sort();
+    const dir = await mkdtemp(join(tmpdir(), "parikshaa-0076-sessions-"));
+    for (const f of all.filter((f) => f < "0076")) await copyFile(join(MIGRATIONS_DIR, f), join(dir, f));
+    await migrate(sql, dir);
+    await sql.exec(`INSERT INTO organisations (id, name) VALUES ('org-a', 'A')`);
+    await staffRow("u-owner", "owner");
+    await sql.exec(`INSERT INTO staff_sessions (token_hash, user_id, expires_at) VALUES ('open-before', 'u-owner', now() + interval '1 hour')`);
+    for (const f of all.filter((f) => f >= "0076")) await copyFile(join(MIGRATIONS_DIR, f), join(dir, f));
+    await migrate(sql, dir);
+    await sql.exec(`INSERT INTO staff_sessions (token_hash, user_id, expires_at, two_step) VALUES ('with-a-code', 'u-owner', now() + interval '1 hour', true)`);
+    const rows = await sql.query<{ token_hash: string; two_step: boolean }>(`SELECT token_hash, two_step FROM staff_sessions ORDER BY token_hash`);
+    expect(rows).toEqual([
+      { token_hash: "open-before", two_step: false },
+      { token_hash: "with-a-code", two_step: true },
+    ]);
   });
 });

@@ -253,8 +253,19 @@ function Console({
     if (cameBySso && me.data !== undefined) remembered.setSsoOrg({ id: me.data.organisation.id, name: me.data.organisation.name });
   }, [cameBySso, me.data]);
   const can = (permission: string) => me.data?.permissions.includes(permission) ?? false;
-  // A Learn-content step (P06): given, waiting on two-step sign-in (D32), or not this role's.
-  const contentStep = (permission: string): Allowed => (can(permission) ? "yes" : (me.data?.waitingOnTwoFactor ?? []).includes(permission) ? "two-step" : "no");
+  // A Learn-content step (P06): given; waiting on a confirmed address, or on
+  // two-step sign-in (D32): turning it on, or signing in again with it when it
+  // is on but this session never used it; or not this role's.
+  const contentStep = (permission: string): Allowed =>
+    can(permission)
+      ? "yes"
+      : (me.data?.waitingOnEmail ?? []).includes(permission)
+        ? "email"
+        : (me.data?.waitingOnTwoFactor ?? []).includes(permission)
+          ? me.data?.twoStepOn === true
+            ? "sign-in-again"
+            : "two-step"
+          : "no";
 
   // A session that has ended — expired, revoked, the account disabled — shows
   // up as a 401 on whatever is asked next. Go back to signing in.

@@ -1088,7 +1088,33 @@ describe("administration", () => {
     expect(within(nav).queryByRole("button", { name: "Question bank" })).toBeNull();
     await userEvent.click(await within(nav).findByRole("button", { name: "Practice" }));
     const tabs = await screen.findByRole("tablist", { name: "Practice" });
-    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day"]);
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Contests"]);
+  });
+
+  /** An owner on the problem of the day, whose publishing waits on something `me` names. */
+  async function ownerOnPotd(me: Partial<WhoAmI>) {
+    const client = stubClient({
+      me: vi.fn(async () => ({ ...who("owner", ["content:read", "content:edit", "content:review"]), ...me })),
+      practiceProblems: vi.fn(async () => []),
+      potdSchedule: vi.fn(async () => ({ today: "2026-12-01", days: [] })),
+    });
+    renderApp(<App client={client} />);
+    const nav = await screen.findByRole("navigation", { name: "Account" });
+    await userEvent.click(await within(nav).findByRole("button", { name: "Practice" }));
+    await userEvent.click(await screen.findByRole("tab", { name: "Problem of the day" }));
+    return screen.findByRole("region", { name: "Problem of the day" });
+  }
+
+  it("names the unconfirmed address, not a role the owner has, where publishing waits on it (P06)", async () => {
+    const potd = await ownerOnPotd({ emailVerified: false, waitingOnEmail: ["content:publish", "content:delete", "content:export"], waitingOnTwoFactor: [] });
+    expect(within(potd).getByText("Needs a confirmed email address to set a day's problem.")).toBeInTheDocument();
+    expect(screen.queryByText(/Content reviewer or Owner/)).toBeNull();
+  });
+
+  it("asks an owner whose session never used its second factor to sign in again with it (D32)", async () => {
+    await ownerOnPotd({ twoStepOn: true, waitingOnTwoFactor: ["content:review", "content:publish", "content:delete", "content:export"], permissions: ["content:read", "content:edit"] });
+    expect(await screen.findByText("Publishing needs a sign-in with your code")).toBeInTheDocument();
+    expect(screen.getByText("Needs two-step sign-in to set a day's problem.")).toBeInTheDocument();
   });
 
   it("keeps the practice site from a recruiter, who runs hiring (VS6)", async () => {

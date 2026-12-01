@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, BookOpen, Plus, Route, Trash2 } from "lucide-react";
 import { ConsoleError, type ConsoleClient, type PlusProduct, type PrepLesson, type PrepTrack } from "../api.ts";
 import { EmptyState, SkeletonRows } from "./kit.tsx";
-import { Gate, NEEDS, showingNote, TWO_STEP, type Allowed, type ContentCan } from "./content-kit.tsx";
+import { CONFIRMED_EMAIL, Gate, NEEDS, showingNote, TWO_STEP, waitsOnTwoStep, type Allowed, type ContentCan } from "./content-kit.tsx";
 
 /**
  * Prep content (ROADMAP §16): the tracks a practice site's learners follow,
@@ -419,7 +419,10 @@ function LessonQuizForm({ client, lesson, onDone }: { client: ConsoleClient; les
         <strong>Quiz for {lesson.title}</strong>
         <span className="notice">{picked.length} of 10 at most</span>
       </div>
-      <p className="notice">Multiple-choice and number problems only: they are checked the moment a learner hands the quiz in. A wrong answer goes to the learner's revision.</p>
+      <p className="notice">
+        Multiple-choice and number problems only: they are checked the moment a learner hands the quiz in. A wrong answer goes to the learner's revision. A hidden
+        problem stays in the quiz but is not asked until it is shown to learners.
+      </p>
       {problems.isPending || current.isPending ? (
         <SkeletonRows rows={3} columns={2} />
       ) : askable.length === 0 ? (
@@ -430,7 +433,7 @@ function LessonQuizForm({ client, lesson, onDone }: { client: ConsoleClient; les
             <li key={p.id}>
               <label className="check">
                 <input type="checkbox" checked={picked.includes(p.id)} disabled={!picked.includes(p.id) && picked.length >= 10} onChange={() => toggle(p.id)} /> {p.title}
-                {p.published ? null : <span className="pill">Hidden</span>}
+                {p.published ? null : <span className="pill">Hidden: not asked yet</span>}
               </label>
             </li>
           ))}
@@ -480,7 +483,11 @@ export function ProblemOfTheDay({ client, can }: { client: ConsoleClient; can: C
       </p>
       {can.publish === "yes" ? null : (
         <p className="notice" id="potd-locked">
-          {can.publish === "two-step" ? `${TWO_STEP} to set a day's problem.` : `Setting a day's problem needs: ${NEEDS.publish}.`}
+          {waitsOnTwoStep(can.publish)
+            ? `${TWO_STEP} to set a day's problem.`
+            : can.publish === "email"
+              ? `${CONFIRMED_EMAIL} to set a day's problem.`
+              : `Setting a day's problem needs: ${NEEDS.publish}.`}
         </p>
       )}
       <table>

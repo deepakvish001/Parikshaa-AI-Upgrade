@@ -443,6 +443,13 @@ visual baselines from the `visual-update.yml` artifact (P00b). Each slice's PR s
 - Checks: `npm run check`, `build:clients`, `budget`, `openapi`.
 - Done when: only Owner and Content reviewer with two-step sign-in can publish, review, delete or export, and no
   Learn-content write remains on the shared exam permission.
+- Review fixes (1 Dec 2026): `POST/PUT /practice-admin/contests` → `content:publish` (a running contest shows its
+  problems, hidden ones included, as POTD does one), `GET` → `content:read`; a lesson's quiz asks only problems shown to
+  learners (`PrepService.#quiz`), so an editor's draft quiz or a problem taken down shows nothing; two-step is per
+  sign-in, not per account (`staff_sessions.two_step` in `0076`: a login with a code, or turning the factor on with the
+  password; SSO sessions and sessions opened before are one step); `/auth/me` adds `twoStepOn` and `waitingOnEmail`;
+  `0076` builds the index before the role tables' locks and refuses an invalid one (OPERATIONS.md "Before migration
+  0076", with the timing).
 
 **P16 · Content gate lane, heartbeats, intake caps** (VF12, VF23, VS15; LEARN-LAUNCH-PLAN §4d)
 - Why: gates run in the learners' `practice` lane today; a waiting run is turned away after `JUDGE_DEFAULTS.waitMs`

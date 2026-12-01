@@ -4,9 +4,23 @@ import type { FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { orgId, type OrgId } from "@parikshaa/core";
 import { pgliteExecutor, type ApiKeyRole, type IdentityStore, type StaffRole } from "@parikshaa/store";
-import { can, NEEDS_TWO_FACTOR, permissionsOf, refusalOf, TWO_FACTOR_MESSAGE, waitingOnTwoFactor, type Actor, type Permission } from "./staff-auth.js";
+import {
+  can,
+  digest,
+  hashPassword,
+  NEEDS_TWO_FACTOR,
+  permissionsOf,
+  refusalOf,
+  SIGN_IN_AGAIN_MESSAGE,
+  TWO_FACTOR_MESSAGE,
+  waitingOnEmail,
+  waitingOnTwoFactor,
+  type Actor,
+  type Permission,
+} from "./staff-auth.js";
 import { bundleJson, mcqItem } from "./testing/content-fixtures.js";
-import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
+import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, PASSWORD, signIn, wire } from "./testing/harness.js";
+import { stepAt, totpCode } from "./totp.js";
 
 /**
  * Learn content's own roles and two-step sign-in (docs/learn/launch/PLAN.md
@@ -16,6 +30,7 @@ import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wi
  */
 
 const ORG: OrgId = orgId("acme");
+const LEARNER_SECRET = "a learner's long enough secret";
 const CONTENT: readonly Permission[] = ["content:read", "content:edit", "content:review", "content:publish", "content:delete", "content:export"];
 const user = (role: StaffRole, extra: Partial<Extract<Actor, { kind: "user" }>> = {}): Actor => ({
   kind: "user",
@@ -25,6 +40,7 @@ const user = (role: StaffRole, extra: Partial<Extract<Actor, { kind: "user" }>> 
   name: role,
   email: `${role}@acme.test`,
   totpEnabled: true,
+  twoStep: true,
   ...extra,
 });
 const key = (role: ApiKeyRole): Actor => ({ kind: "api_key", id: `k-${role}`, orgId: ORG, role, name: "Pipeline" });
@@ -71,24 +87,38 @@ describe("content permissions (F4 §3.8)", () => {
   it("refuse publishing, review, delete and export without two-step sign-in, saying so (D32)", () => {
     expect([...NEEDS_TWO_FACTOR]).toEqual(["content:review", "content:publish", "content:delete", "content:export"]);
     for (const role of ["owner", "content_reviewer"] as const) {
-      const without = user(role, { totpEnabled: false });
+      const without = user(role, { totpEnabled: false, twoStep: false });
       expect(contentOf(without), role).toEqual(role === "owner" ? ["content:read", "content:edit"] : ["content:read"]);
       expect(waitingOnTwoFactor(without), role).toEqual(CONTENT.slice(2));
       expect(refusalOf(without, "content:publish")).toEqual({ error: "two_factor_required", message: TWO_FACTOR_MESSAGE });
     }
     // An absent flag reads as off: fail closed.
-    const { totpEnabled: _, ...unknown } = user("owner") as Extract<Actor, { kind: "user" }>;
+    const { twoStep: _, ...unknown } = user("owner") as Extract<Actor, { kind: "user" }>;
     expect(can(unknown, "content:publish")).toBe(false);
     expect(waitingOnTwoFactor(user("owner"))).toEqual([]);
   });
 
+  it("ask for a second factor of this sign-in, not of the account: set up but not used, it is refused and told to sign in again", () => {
+    const enrolled = user("content_reviewer", { totpEnabled: true, twoStep: false });
+    expect(can(enrolled, "content:publish")).toBe(false);
+    expect(refusalOf(enrolled, "content:publish")).toEqual({ error: "two_factor_required", message: SIGN_IN_AGAIN_MESSAGE });
+    expect(waitingOnTwoFactor(enrolled)).toEqual(CONTENT.slice(2));
+  });
+
   it("name the role, not the second factor, to someone whose role could never publish", () => {
-    expect(refusalOf(user("content_editor", { totpEnabled: false }), "content:publish")?.error).toBe("forbidden");
-    expect(waitingOnTwoFactor(user("content_editor", { totpEnabled: false }))).toEqual([]);
+    expect(refusalOf(user("content_editor", { totpEnabled: false, twoStep: false }), "content:publish")?.error).toBe("forbidden");
+    expect(waitingOnTwoFactor(user("content_editor", { totpEnabled: false, twoStep: false }))).toEqual([]);
   });
 
   it("wait, for publishing, deleting and exporting, until an owner's address is confirmed", () => {
-    expect(contentOf(user("owner", { emailUnverified: true }))).toEqual(["content:read", "content:edit", "content:review"]);
+    const unconfirmed = user("owner", { emailUnverified: true });
+    expect(contentOf(unconfirmed)).toEqual(["content:read", "content:edit", "content:review"]);
+    // Said as what it waits on, so a client names the address, not a role the owner already has.
+    expect(waitingOnEmail(unconfirmed).filter((p) => p.startsWith("content:"))).toEqual(["content:publish", "content:delete", "content:export"]);
+    expect(waitingOnTwoFactor(unconfirmed)).toEqual([]);
+    expect(waitingOnEmail(user("owner"))).toEqual([]);
+    // A role that never could is not waiting on anything.
+    expect(waitingOnEmail(user("content_editor", { emailUnverified: true }))).toEqual([]);
   });
 
   it("never let a key review, publish, delete or export, whatever its role", () => {
@@ -106,6 +136,7 @@ describe("the content routes and the older Learn writes", () => {
 
   const TRACK = { title: "Arrays", description: "", published: false, modules: [] };
   const LESSON = { title: "Two pointers", body: "Walk from both ends.", estMinutes: 10, published: false };
+  const CONTEST = { title: "Weekly 1", description: "", startsAt: "2026-12-01T10:00:00Z", endsAt: "2026-12-01T12:00:00Z", problemIds: ["p-1"] };
   type Write = readonly ["POST" | "PUT" | "PATCH", string, object | undefined];
   /** The older Learn-content writes (VS6, F4-A1), each with a body its schema accepts: people only. */
   const LEGACY: readonly Write[] = [
@@ -119,6 +150,9 @@ describe("the content routes and the older Learn writes", () => {
     ["PUT", "/practice-admin/potd/2026-12-01", { problemId: null }],
     // A starter pack's lessons, problems and track are shown at once.
     ["POST", "/practice-admin/starter-packs/sql-starter", undefined],
+    // A contest puts its problems in front of learners when it starts, a hidden one included.
+    ["POST", "/practice-admin/contests", CONTEST],
+    ["PUT", "/practice-admin/contests/c-1", CONTEST],
   ];
   /** Every Learn-content write route: the older ones and the bulk upload's. */
   const WRITES: readonly Write[] = [
@@ -127,7 +161,15 @@ describe("the content routes and the older Learn writes", () => {
     ["POST", "/practice-admin/content/publish", { upload: "no-such-upload" }],
   ];
   /** The older pages' reads: answer keys and solutions, for people (F4-A3). */
-  const LEGACY_READS = ["/practice-admin/problems", "/practice-admin/tracks", "/practice-admin/lessons", "/practice-admin/lessons/l-1/quiz", "/practice-admin/potd", "/practice-admin/starter-packs"];
+  const LEGACY_READS = [
+    "/practice-admin/problems",
+    "/practice-admin/tracks",
+    "/practice-admin/lessons",
+    "/practice-admin/lessons/l-1/quiz",
+    "/practice-admin/potd",
+    "/practice-admin/starter-packs",
+    "/practice-admin/contests",
+  ];
   const READS = [...LEGACY_READS, "/practice-admin/content/uploads"];
 
   beforeEach(async () => {
@@ -221,6 +263,8 @@ describe("the content routes and the older Learn writes", () => {
       ["POST", "/practice-admin/lessons", { ...LESSON, published: true }],
       ["POST", "/practice-admin/problems", { bankQuestionId: "q-1" }],
       ["PATCH", "/practice-admin/problems/p-1", { published: true }],
+      ["POST", "/practice-admin/contests", CONTEST],
+      ["PUT", "/practice-admin/contests/c-1", CONTEST],
     ];
     for (const [method, url, body] of refusals) {
       const res = await call(method, owner, url, body);
@@ -280,5 +324,125 @@ describe("the content routes and the older Learn writes", () => {
     const rows = await db.query<{ created_by_id: string | null }>(`SELECT created_by_id FROM staff_users WHERE email = 'new@acme.test'`);
     const owner = await identity.findUserByEmail("owner@acme.test");
     expect(rows.rows[0]?.created_by_id).toBe(owner?.id);
+  });
+
+  it("let only someone who may publish put a hidden problem in front of learners through a contest", async () => {
+    const owner = tokens["owner"]!;
+    expect((await call("PUT", owner, "/practice-admin/site", { slug: "acme-practice", title: "Acme Practice", welcome: "", open: true })).statusCode).toBe(200);
+    const q = await call("POST", owner, "/bank", { question: { kind: "mcq", stem: "Secret draft question?", maxScore: 1, rubric: [], options: ["a", "b"], correctIndex: 1 }, difficulty: "easy" });
+    expect(q.statusCode).toBe(201);
+    const made = await call("POST", owner, "/practice-admin/problems", { bankQuestionId: (q.json() as { id: string }).id, published: false, editorial: "The answer is b." });
+    expect(made.statusCode).toBe(201);
+    const hidden = made.json() as { id: string; slug: string };
+    const running = (slug: string) => ({
+      title: `Running ${slug}`,
+      slug,
+      description: "",
+      startsAt: new Date(Date.now() - 60_000).toISOString(),
+      endsAt: new Date(Date.now() + 3_600_000).toISOString(),
+      problemIds: [hidden.id],
+    });
+    for (const [i, who] of ["recruiter", "author", "content_editor", "viewer", "key:author", "key:recruiter", "key:content_editor"].entries()) {
+      const res = await call("POST", tokens[who]!, "/practice-admin/contests", running(`c-${i}`));
+      expect(res.statusCode, who).toBe(403);
+      expect(res.json().error, who).toBe("forbidden");
+      const shown = await app.inject({ method: "GET", url: `/practice/acme-practice/problems/${hidden.slug}?contest=c-${i}` });
+      expect(shown.statusCode, who).toBe(404);
+      expect(shown.payload, who).not.toContain("Secret draft question");
+    }
+    // A contest of problems nobody has seen yet is what a contest is for: someone who may publish sets one.
+    expect((await call("POST", owner, "/practice-admin/contests", running("weekly-1"))).statusCode).toBe(201);
+    expect((await app.inject({ method: "GET", url: `/practice/acme-practice/problems/${hidden.slug}?contest=weekly-1` })).statusCode).toBe(200);
+    // Changing it is the same step.
+    const id = ((await call("GET", owner, "/practice-admin/contests")).json() as { contests: { id: string }[] }).contests[0]!.id;
+    expect((await call("PUT", tokens["content_editor"]!, `/practice-admin/contests/${id}`, { ...running("weekly-1"), title: "Renamed" })).statusCode).toBe(403);
+  });
+
+  it("ask in a lesson's quiz only problems shown to learners, whoever set the quiz", async () => {
+    const owner = tokens["owner"]!;
+    const editor = tokens["content_editor"]!;
+    expect((await call("PUT", owner, "/practice-admin/site", { slug: "acme-practice", title: "Acme Practice", welcome: "", open: true })).statusCode).toBe(200);
+    const q = await call("POST", owner, "/bank", { question: { kind: "mcq", stem: "Secret draft question?", maxScore: 1, rubric: [], options: ["a", "b"], correctIndex: 1 }, difficulty: "easy" });
+    const made = await call("POST", owner, "/practice-admin/problems", { bankQuestionId: (q.json() as { id: string }).id, published: false, editorial: "The answer is b." });
+    const hidden = made.json() as { id: string; slug: string };
+    const lesson = (await call("POST", owner, "/practice-admin/lessons", { ...LESSON, title: "Arrays", published: true })).json() as { id: string; slug: string };
+    // An editor may draft a quiz with a problem not shown yet: drafting is theirs.
+    expect((await call("PUT", editor, `/practice-admin/lessons/${lesson.id}/quiz`, { problemIds: [hidden.id] })).statusCode).toBe(200);
+    const signedUp = await app.inject({ method: "POST", url: "/practice/acme-practice/signup", payload: { name: "Asha", email: "asha@example.com", password: LEARNER_SECRET } });
+    expect(signedUp.statusCode).toBe(201);
+    const learner = (signedUp.json() as { token: string }).token;
+    const view = () => app.inject({ method: "GET", url: `/practice/acme-practice/lessons/${lesson.slug}` });
+    const handIn = () => call("POST", learner, `/practice/acme-practice/lessons/${lesson.slug}/quiz`, { answers: { [hidden.slug]: "0" } });
+
+    // Not asked while it is hidden: neither its question nor, on handing in, its answer and editorial.
+    expect((await view()).payload).not.toContain("Secret draft question");
+    const refused = await handIn();
+    expect(refused.statusCode).toBe(422);
+    expect(refused.payload).not.toContain("The answer is b.");
+
+    // Shown by someone who may publish: asked.
+    expect((await call("PATCH", owner, `/practice-admin/problems/${hidden.id}`, { published: true })).statusCode).toBe(200);
+    expect((await view()).payload).toContain("Secret draft question");
+    expect((await handIn()).statusCode).toBe(200);
+
+    // Taken down again: out of the quiz at once, though the quiz still names it.
+    expect((await call("PATCH", owner, `/practice-admin/problems/${hidden.id}`, { published: false })).statusCode).toBe(200);
+    expect((await view()).payload).not.toContain("Secret draft question");
+    expect((await handIn()).payload).not.toContain("The answer is b.");
+    expect((await call("GET", editor, `/practice-admin/lessons/${lesson.id}/quiz`)).json()).toEqual({ problemIds: [hidden.id] });
+  });
+
+  it("count a second factor for the sign-in that used it, not for every session of the account (D32)", async () => {
+    const before = tokens["content_reviewer"]!;
+    const publish = (token: string) => call("POST", token, "/practice-admin/content/publish", { upload: "no-such-upload" });
+    // Turned on from another session, without the password: neither session has shown both factors.
+    const other = await signIn(app, "content_reviewer@acme.test");
+    const { secret } = (await call("POST", other, "/auth/2fa/setup")).json() as { secret: string };
+    const enabled = await call("POST", other, "/auth/2fa/enable", { code: totpCode(secret, stepAt(Date.now())) });
+    expect(enabled.statusCode).toBe(200);
+    const recovery = (enabled.json() as { recoveryCodes: string[] }).recoveryCodes;
+    for (const token of [before, other]) {
+      const res = await publish(token);
+      expect(res.statusCode).toBe(403);
+      expect(res.json()).toEqual({ error: "two_factor_required", message: SIGN_IN_AGAIN_MESSAGE });
+      expect((await call("GET", token, "/auth/me")).json().waitingOnTwoFactor).toContain("content:publish");
+    }
+    // A sign-in that gives a code counts; the sessions from before still do not.
+    const login = await app.inject({ method: "POST", url: "/auth/login", payload: { email: "content_reviewer@acme.test", password: PASSWORD, code: recovery[0] } });
+    expect(login.statusCode).toBe(200);
+    expect((await publish((login.json() as { token: string }).token)).statusCode).toBe(404);
+    expect((await publish(before)).statusCode).toBe(403);
+  });
+
+  it("count the session that turns two-step sign-in on only when it gives the password too", async () => {
+    const token = tokens["content_reviewer"]!;
+    const { secret } = (await call("POST", token, "/auth/2fa/setup")).json() as { secret: string };
+    const wrong = await call("POST", token, "/auth/2fa/enable", { code: totpCode(secret, stepAt(Date.now())), password: "not the right one at all" });
+    expect(wrong.statusCode).toBe(401);
+    expect((await call("GET", token, "/auth/2fa")).json()).toMatchObject({ enabled: false });
+    const right = await call("POST", token, "/auth/2fa/enable", { code: totpCode(secret, stepAt(Date.now())), password: PASSWORD });
+    expect(right.statusCode).toBe(200);
+    expect((await call("POST", token, "/practice-admin/content/publish", { upload: "no-such-upload" })).statusCode).toBe(404);
+  });
+
+  it("count a session opened without the second factor as one step, as a provider's sign-in opens one", async () => {
+    await enrolTotp(app, tokens["content_reviewer"]!);
+    const reviewer = await identity.findUserByEmail("content_reviewer@acme.test");
+    // What StaffAuth.startSession writes for single sign-on: no code was asked.
+    const token = "pks_a-session-from-the-organisations-provider";
+    await identity.createSession(reviewer!.id, digest(token), new Date(Date.now() + 3_600_000));
+    const res = await call("POST", token, "/practice-admin/content/publish", { upload: "no-such-upload" });
+    expect(res.statusCode).toBe(403);
+    expect(res.json()).toEqual({ error: "two_factor_required", message: SIGN_IN_AGAIN_MESSAGE });
+  });
+
+  it("tell an owner whose address is not confirmed what publishing waits on", async () => {
+    await identity.createUser({ orgId: ORG, email: "new-owner@acme.test", name: "New", role: "owner", passwordHash: await hashPassword(PASSWORD), emailVerified: false });
+    const token = await signIn(app, "new-owner@acme.test");
+    const me = (await call("GET", token, "/auth/me")).json() as { permissions: string[]; waitingOnEmail: string[]; waitingOnTwoFactor: string[] };
+    expect(me.permissions).not.toContain("content:publish");
+    expect(me.waitingOnEmail).toEqual(expect.arrayContaining(["content:publish", "content:delete", "content:export"]));
+    expect(me.waitingOnTwoFactor).not.toContain("content:publish");
+    expect((await call("POST", token, "/practice-admin/content/publish", { upload: "no-such-upload" })).json().error).toBe("email_unverified");
   });
 });

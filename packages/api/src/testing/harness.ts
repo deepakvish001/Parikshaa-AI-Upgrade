@@ -604,16 +604,17 @@ export async function signIn(app: FastifyInstance, email: string, password = PAS
 export const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
 
 /**
- * Turn on two-step sign-in for a signed-in member, as Account settings does:
- * publishing, reviewing, deleting and exporting Learn content need it (D32).
- * Returns the authenticator key, for later sign-ins. `now` is the server's
- * clock when the test sets one.
+ * Turn on two-step sign-in for a signed-in member, as Account settings does,
+ * with the password, so `token`'s session has shown both factors: publishing,
+ * reviewing, deleting and exporting Learn content need that (D32). Returns
+ * the authenticator key, for later sign-ins. `now` is the server's clock when
+ * the test sets one.
  */
-export async function enrolTotp(app: FastifyInstance, token: string, now = Date.now()): Promise<string> {
+export async function enrolTotp(app: FastifyInstance, token: string, now = Date.now(), password = PASSWORD): Promise<string> {
   const setup = await app.inject({ method: "POST", url: "/auth/2fa/setup", headers: bearer(token) });
   if (setup.statusCode !== 200) throw new Error(`2fa setup failed: ${setup.statusCode} ${setup.payload}`);
   const key = (setup.json() as { secret: string }).secret;
-  const enabled = await app.inject({ method: "POST", url: "/auth/2fa/enable", headers: bearer(token), payload: { code: totpCode(key, stepAt(now)) } });
+  const enabled = await app.inject({ method: "POST", url: "/auth/2fa/enable", headers: bearer(token), payload: { code: totpCode(key, stepAt(now)), password } });
   if (enabled.statusCode !== 200) throw new Error(`2fa enable failed: ${enabled.statusCode} ${enabled.payload}`);
   return key;
 }

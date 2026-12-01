@@ -38,11 +38,19 @@ export type Actor =
        */
       readonly emailUnverified?: boolean;
       /**
-       * Signs in with a second factor (an authenticator app). Publishing,
-       * reviewing, deleting and exporting Learn content need it (D32); absent
-       * reads as no.
+       * The account has a second factor (an authenticator app) set up. Only
+       * what a refusal says depends on it: `twoStep` is what is checked.
        */
       readonly totpEnabled?: boolean;
+      /**
+       * This session was opened with both factors: a sign-in that gave the
+       * password and a code, or the password and the first code when the
+       * factor was turned on. Publishing, reviewing, deleting and exporting
+       * Learn content need it (D32); absent reads as no. The account having
+       * a factor is not enough: a session opened before it was set up, or
+       * through the organisation's own provider, never showed one.
+       */
+      readonly twoStep?: boolean;
     }
   | {
       readonly kind: "api_key";
@@ -205,6 +213,8 @@ export interface Refusal {
 }
 
 export const TWO_FACTOR_MESSAGE = "Turn on two-step sign-in in Account settings to publish";
+/** For an account with a second factor whose session did not use it (D32). */
+export const SIGN_IN_AGAIN_MESSAGE = "Sign out and sign in again with a code from your authenticator app to publish";
 
 /**
  * The older problem, lesson and quiz pages change what learners see at once,
@@ -223,7 +233,9 @@ export function refusalOf(actor: Actor, permission: Permission): Refusal | null 
   if (actor.kind === "user" && actor.emailUnverified === true && UNTIL_VERIFIED.has(permission)) {
     return { error: "email_unverified", message: "Confirm your email address first: open the link we sent to it" };
   }
-  if (actor.kind === "user" && NEEDS_TWO_FACTOR.has(permission) && actor.totpEnabled !== true) return { error: "two_factor_required", message: TWO_FACTOR_MESSAGE };
+  if (actor.kind === "user" && NEEDS_TWO_FACTOR.has(permission) && actor.twoStep !== true) {
+    return { error: "two_factor_required", message: actor.totpEnabled === true ? SIGN_IN_AGAIN_MESSAGE : TWO_FACTOR_MESSAGE };
+  }
   return null;
 }
 
@@ -245,6 +257,13 @@ export const permissionsOf = (actor: Actor): readonly Permission[] => EVERYTHING
  */
 export const waitingOnTwoFactor = (actor: Actor): readonly Permission[] =>
   EVERYTHING.filter((p) => refusalOf(actor, p)?.error === "two_factor_required");
+
+/**
+ * What the actor's role gives them but waits on a confirmed address, so a
+ * client can name that, not a role the owner already has. A step waiting on
+ * both is listed here only: the address is asked first.
+ */
+export const waitingOnEmail = (actor: Actor): readonly Permission[] => EVERYTHING.filter((p) => refusalOf(actor, p)?.error === "email_unverified");
 
 export const MIN_PASSWORD_LENGTH = 12;
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
@@ -334,7 +353,8 @@ export class StaffAuth {
     }
 
     const { passwordHash: _, ...safe } = user;
-    return { ok: true, ...(await this.startSession(safe)) };
+    // Both factors were shown when the account has a second one: this session may publish (D32).
+    return { ok: true, ...(await this.startSession(safe, { twoStep: totp.secret !== null })) };
   }
 
   /** Whether `code` is a current authenticator code or an unused recovery code; spends either. */
@@ -354,12 +374,26 @@ export class StaffAuth {
     return totp.secret !== null && this.#secondFactor(userId, totp.secret, code);
   }
 
-  /** A fresh session for someone already proven to be `user`: by password, or by their organisation's provider. */
-  async startSession(user: StaffUser): Promise<LoginResult> {
+  /**
+   * A fresh session for someone already proven to be `user`: by password, or
+   * by their organisation's provider. `twoStep` only when a code from the
+   * account's second factor was checked too; a provider's sign-in shows none
+   * of ours, so it is one step, whatever the provider asked (D32).
+   */
+  async startSession(user: StaffUser, options: { readonly twoStep?: boolean } = {}): Promise<LoginResult> {
     const token = newSecret(SESSION_PREFIX);
     const expiresAt = new Date(this.#now() + SESSION_TTL_MS);
-    await this.#identity.createSession(user.id, digest(token), expiresAt);
+    await this.#identity.createSession(user.id, digest(token), expiresAt, options.twoStep === true);
     return { token, expiresAt: expiresAt.toISOString(), user };
+  }
+
+  /**
+   * Count a live session as two-step from now on. Only for one that has just
+   * shown the account's password and a code from its second factor, as a
+   * sign-in would (turning the factor on with both).
+   */
+  async markTwoStep(token: string): Promise<void> {
+    if (token.startsWith(SESSION_PREFIX)) await this.#identity.markSessionTwoStep(digest(token));
   }
 
   async logout(token: string): Promise<void> {
@@ -381,6 +415,7 @@ export class StaffAuth {
         ...(user.mustEnrol2fa ? { mustEnrol2fa: true } : {}),
         ...(user.emailUnverified ? { emailUnverified: true } : {}),
         ...(user.totpEnabled ? { totpEnabled: true } : {}),
+        ...(user.twoStep ? { twoStep: true } : {}),
       };
     }
     if (bearer.startsWith(API_KEY_PREFIX)) {

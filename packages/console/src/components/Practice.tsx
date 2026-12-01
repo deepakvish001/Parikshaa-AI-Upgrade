@@ -51,7 +51,7 @@ type Tab =
 
 export interface PracticeCan {
   readonly manage: boolean;
-  /** Change the site's other pages: contests, companies, the store, the discussion (`exam:write`). */
+  /** Change the site's other pages: companies, experiences, stories, the discussion (`exam:write`). Contests are Learn content's (P06). */
   readonly write: boolean;
   /** Read the site's other pages (`exam:read`): a content role has Learn content only (F4 §3.8). */
   readonly read: boolean;
@@ -67,7 +67,8 @@ export interface PracticeCan {
 const failure = (error: unknown, fallback: string) =>
   error instanceof ConsoleError ? (error.detail ?? (error.problems[0]?.message ?? fallback)) : fallback;
 
-const CONTENT_TABS: ReadonlySet<Tab> = new Set(["problems", "tracks", "lessons", "upload", "potd"]);
+// Contests too: scheduling one puts its problems in front of learners (P06).
+const CONTENT_TABS: ReadonlySet<Tab> = new Set(["problems", "tracks", "lessons", "upload", "potd", "contests"]);
 
 export function PracticePanel({ client, can }: { client: ConsoleClient; can: PracticeCan }) {
   const all: [Tab, string][] = [
@@ -147,7 +148,7 @@ export function PracticePanel({ client, can }: { client: ConsoleClient; can: Pra
       {tab === "experiences" ? <Experiences client={client} canWrite={can.write} /> : null}
       {tab === "stories" ? <Stories client={client} canWrite={can.write} /> : null}
       {tab === "store" ? <CoinStore client={client} canManage={can.manage} /> : null}
-      {tab === "contests" ? <Contests client={client} canWrite={can.write} /> : null}
+      {tab === "contests" ? <Contests client={client} can={can.content} /> : null}
       {tab === "learners" ? <Learners client={client} /> : null}
       {tab === "discussion" ? <Discussion client={client} canWrite={can.write} /> : null}
     </>
@@ -717,30 +718,35 @@ const localInput = (iso: string) => {
 
 const when = (iso: string) => new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
 
-function Contests({ client, canWrite }: { client: ConsoleClient; canWrite: boolean }) {
+/**
+ * Contests. Scheduling or changing one is publishing (P06): it puts its
+ * problems in front of learners when it starts, hidden ones included, so it
+ * takes `content:publish` and two-step sign-in, as the problem of the day does.
+ */
+function Contests({ client, can }: { client: ConsoleClient; can: ContentCan }) {
   const contests = useQuery({ queryKey: ["practice", "contests"], queryFn: () => client.practiceContests() });
   const problems = useQuery({ queryKey: ["practice", "problems"], queryFn: () => client.practiceProblems() });
   const [editing, setEditing] = useState<PracticeContest | "new" | null>(null);
   const titleOf = new Map((problems.data ?? []).map((p) => [p.id, p.title]));
   return (
     <>
-      {editing !== null ? (
+      {editing !== null && can.publish === "yes" ? (
         <ContestForm client={client} contest={editing === "new" ? null : editing} problems={problems.data ?? []} onDone={() => setEditing(null)} />
-      ) : canWrite ? (
+      ) : (
         <div className="row">
-          <button type="button" onClick={() => setEditing("new")} disabled={(problems.data ?? []).length === 0}>
+          <Gate allowed={can.publish} needs={NEEDS.publish} onClick={() => setEditing("new")} disabled={(problems.data ?? []).length === 0}>
             Schedule a contest
-          </button>
+          </Gate>
           {(problems.data ?? []).length === 0 ? <span className="notice">Publish a problem first.</span> : null}
         </div>
-      ) : null}
+      )}
       <section className="card" aria-label="Contests">
         <div className="bar">
           <strong>Contests</strong>
         </div>
         <p className="notice">
           A contest's problems are shown only once it starts, and are ranked the ICPC way: problems solved, then minutes to each solve plus 20 for every wrong try
-          before it. A problem hidden from the problem set can be set in a contest, to be seen there first.
+          before it. A problem hidden from the problem set can be set in a contest, to be seen there first: scheduling one is publishing.
         </p>
         {(contests.data ?? []).length === 0 ? (
           <EmptyState icon={Trophy} compact>
@@ -771,10 +777,10 @@ function Contests({ client, canWrite }: { client: ConsoleClient; canWrite: boole
                     <span className={`pill${c.state === "running" ? " live" : c.state === "upcoming" ? " brand" : ""}`}>{c.state}</span>
                   </td>
                   <td>
-                    {canWrite && c.state !== "ended" ? (
-                      <button type="button" className="secondary" onClick={() => setEditing(c)}>
+                    {c.state !== "ended" ? (
+                      <Gate allowed={can.publish} needs={NEEDS.publish} className="secondary" onClick={() => setEditing(c)} aria-label={`Change ${c.title}`}>
                         Change
-                      </button>
+                      </Gate>
                     ) : null}
                   </td>
                 </tr>

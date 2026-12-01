@@ -166,16 +166,20 @@ export function registerSecurityRoutes(routes: Routes, deps: SecurityRouteDeps):
       schema: {
         tags: ACCOUNT,
         summary: "Turn the second factor on with a first code",
-        description: "Returns ten one-time recovery codes. They are in this response and nowhere else.",
+        description:
+          "Returns ten one-time recovery codes. They are in this response and nowhere else. Given the password too, this session counts as signed in with both factors (publishing Learn content needs that); a wrong password turns nothing on.",
         security: SECURED,
-        body: S.twoFactorCode,
+        body: S.twoFactorEnable,
         response: { 200: S.recoveryCodes, ...refusals },
       },
     },
     async (request, reply) => {
       const user = await person(request, reply, null);
       if (user === null) return;
-      const codes = await security.enableTotp(user, request.body.code);
+      const header = request.headers.authorization;
+      const session = typeof header === "string" && header.startsWith("Bearer ") ? header.slice("Bearer ".length) : undefined;
+      const { code, password } = request.body;
+      const codes = await security.enableTotp(user, code, { ...(password === undefined ? {} : { password }), ...(session === undefined ? {} : { session }) });
       await service.recordAudit(user, "auth.2fa_enabled", user.id);
       return reply.send({ recoveryCodes: codes });
     },

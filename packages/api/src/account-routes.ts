@@ -12,7 +12,7 @@ import type { IdentityStore } from "@parikshaa/store";
 import * as S from "./schemas.js";
 import type { ExamService } from "./service.js";
 import type { Operators } from "./operator.js";
-import { hashPassword, permissionsOf, waitingOnTwoFactor, type Actor, type LoginThrottle, type Permission, type StaffAuth } from "./staff-auth.js";
+import { hashPassword, permissionsOf, waitingOnEmail, waitingOnTwoFactor, type Actor, type LoginThrottle, type Permission, type StaffAuth } from "./staff-auth.js";
 
 type Routes = FastifyInstance<
   RawServerDefault,
@@ -142,6 +142,8 @@ export function registerAccountRoutes(routes: Routes, deps: AccountRouteDeps): v
         operator: deps.operators?.is(actor) ?? false,
         permissions: permissionsOf(actor),
         waitingOnTwoFactor: waitingOnTwoFactor(actor),
+        twoStepOn: actor.kind === "user" && actor.totpEnabled === true,
+        waitingOnEmail: waitingOnEmail(actor),
         emailVerified: !(actor.kind === "user" && actor.emailUnverified === true),
         mustEnrol2fa: actor.kind === "user" && actor.mustEnrol2fa === true,
       });

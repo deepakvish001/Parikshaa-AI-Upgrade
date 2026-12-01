@@ -274,12 +274,20 @@ export class PrepService {
     };
   }
 
-  /** A lesson's quiz: its problems that can still be checked at once. */
+  /**
+   * A lesson's quiz: its problems shown to learners that can still be checked
+   * at once. A hidden one stays in the quiz's list but is not asked, so a quiz
+   * drafted with problems not shown yet (an editor's step) asks them once
+   * someone who may publish shows them, and a problem taken down leaves every
+   * quiz at once (VS6, D32). Read in the staff scope for the answer keys.
+   */
   async #quiz(site: PracticeSite, lessonId: string): Promise<readonly PracticeProblem[]> {
     const ids = await this.#store.lessonQuiz(practiceStaff(site.orgId), lessonId);
     if (ids.length === 0) return [];
     const byId = new Map((await this.#practice.problems(practiceStaff(site.orgId))).map((p) => [p.id, p]));
-    return ids.map((id) => byId.get(id)).filter((p): p is PracticeProblem => p !== undefined && (p.question.kind === "mcq" || p.question.kind === "numeric"));
+    return ids
+      .map((id) => byId.get(id))
+      .filter((p): p is PracticeProblem => p !== undefined && p.published && (p.question.kind === "mcq" || p.question.kind === "numeric"));
   }
 
   /**

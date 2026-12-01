@@ -206,6 +206,22 @@ describe("the practice panel", () => {
     expect(await screen.findByText("A. Stable sort")).toBeInTheDocument();
   });
 
+  it("leaves scheduling and changing a contest to someone who may publish (P06)", async () => {
+    const client = stub();
+    await client.saveContest(null, { title: "Weekly 1", description: "", startsAt: new Date(Date.now() + 3_600_000).toISOString(), endsAt: new Date(Date.now() + 7_200_000).toISOString(), problemIds: ["p1"] });
+    const { unmount } = show(client, editor);
+    await userEvent.click(screen.getByRole("tab", { name: "Contests" }));
+    expect(await screen.findByRole("button", { name: "Schedule a contest. Needs: Content reviewer or Owner" })).toBeDisabled();
+    expect(await screen.findByRole("button", { name: "Change Weekly 1. Needs: Content reviewer or Owner" })).toBeDisabled();
+    unmount();
+
+    // A reviewer whose second factor is not on yet: the key, and the page says why.
+    show(client, { ...editor, content: { read: true, edit: "no", publish: "two-step" } });
+    await userEvent.click(screen.getByRole("tab", { name: "Contests" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Publishing needs two-step sign-in");
+    expect(await screen.findByRole("button", { name: "Schedule a contest. Needs two-step sign-in" })).toBeDisabled();
+  });
+
   it("opens the bulk upload, where a writer may upload and anyone may read the reports", async () => {
     const client = stub();
     const { unmount } = show(client);
@@ -225,7 +241,7 @@ describe("the practice panel", () => {
     const client = stub();
     show(client, editor);
     const tabs = screen.getAllByRole("tab").map((t) => t.textContent);
-    expect(tabs).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day"]);
+    expect(tabs).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Contests"]);
     expect(screen.getByRole("tab", { name: "Problems" })).toHaveAttribute("aria-selected", "true");
     // No bank to copy from, and no site settings asked for.
     expect(await screen.findByText("Stable sort")).toBeInTheDocument();
@@ -251,8 +267,33 @@ describe("the practice panel", () => {
     const publish = await screen.findByRole("button", { name: "Publish. Needs two-step sign-in" });
     expect(publish).toBeDisabled();
     // Elsewhere on the site nothing waits on it.
-    await userEvent.click(screen.getByRole("tab", { name: "Contests" }));
+    await userEvent.click(screen.getByRole("tab", { name: "Companies" }));
     expect(screen.queryByText("Publishing needs two-step sign-in")).toBeNull();
+  });
+
+  it("asks someone with two-step sign-in on, signed in without its code, to sign in again with it (D32)", async () => {
+    const client = stub();
+    show(client, { ...all, content: { read: true, edit: "yes", publish: "sign-in-again" } });
+    await userEvent.click(screen.getByRole("tab", { name: "Problems" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Publishing needs a sign-in with your code");
+    expect(screen.getByRole("status")).toHaveTextContent("Sign out and sign in again with a code");
+    const publish = await screen.findByRole("button", { name: "Publish. Needs two-step sign-in" });
+    expect(publish).toBeDisabled();
+    expect(publish).toHaveAttribute("title", "Needs two-step sign-in: sign in again with a code from your authenticator app");
+  });
+
+  it("names the unconfirmed address, not a role, to an owner who has not confirmed it", async () => {
+    const client = stub();
+    show(client, { ...all, content: { read: true, edit: "yes", publish: "email" } });
+    await userEvent.click(screen.getByRole("tab", { name: "Problems" }));
+    const publish = await screen.findByRole("button", { name: "Publish. Needs a confirmed email address" });
+    expect(publish).toBeDisabled();
+    expect(screen.queryByText(/Content reviewer or Owner/)).toBeNull();
+    // Not a second-factor matter yet: the address comes first.
+    expect(screen.queryByText("Publishing needs two-step sign-in")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Edit Stable sort" }));
+    const shown = within(screen.getByRole("form", { name: "Edit Stable sort" })).getByRole("checkbox", { name: /Shown to learners/ });
+    expect(shown).toHaveAccessibleDescription("Needs a confirmed email address to change what learners see.");
   });
 
   it("lists learners, and moderates the discussion", async () => {

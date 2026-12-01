@@ -27,7 +27,7 @@ async function openSite(request: APIRequestContext): Promise<Site> {
   expect(login.status(), await login.text()).toBe(200);
   const token = (await login.json()).token as string;
   // Publishing lessons, tracks and problems needs two-step sign-in (P06, D32).
-  await turnOnTwoStep(request, token);
+  await turnOnTwoStep(request, token, owner.password);
   const staff = { authorization: `Bearer ${token}` };
   const slug = `prep-${unique()}`;
   const site = await request.put("/api/practice-admin/site", { headers: staff, data: { slug, title: "Prep College", welcome: "", open: true } });

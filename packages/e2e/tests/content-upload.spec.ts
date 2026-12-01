@@ -48,7 +48,7 @@ async function openSite(request: APIRequestContext): Promise<{ slug: string; ema
   const slug = `content-${unique()}`;
   const site = await request.put("/api/practice-admin/site", { headers: staff, data: { slug, title: "Content College", welcome: "", open: true } });
   expect(site.status(), await site.text()).toBe(200);
-  const { recoveryCodes } = await turnOnTwoStep(request, token);
+  const { recoveryCodes } = await turnOnTwoStep(request, token, owner.password);
   return { slug, email: owner.email, password: owner.password, recoveryCode: recoveryCodes[0]! };
 }
 

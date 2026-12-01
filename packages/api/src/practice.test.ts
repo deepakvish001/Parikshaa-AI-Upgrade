@@ -353,7 +353,7 @@ describe("contests", () => {
   });
 
   const schedule = async (title: string, startsInMinutes: number, problemIds: string[]) => {
-    const res = await call("POST", author, "/practice-admin/contests", {
+    const res = await call("POST", owner, "/practice-admin/contests", {
       title,
       description: "Two problems, one hour.",
       startsAt: new Date(Date.now() + startsInMinutes * 60_000).toISOString(),
@@ -413,7 +413,7 @@ describe("contests", () => {
   });
 
   it("are checked when scheduled", async () => {
-    const bad = await call("POST", author, "/practice-admin/contests", {
+    const bad = await call("POST", owner, "/practice-admin/contests", {
       title: "Backwards",
       description: "",
       startsAt: new Date(Date.now() + 60_000).toISOString(),
@@ -421,7 +421,7 @@ describe("contests", () => {
       problemIds: [mcq.id],
     });
     expect(bad.statusCode).toBe(422);
-    const foreign = await call("POST", author, "/practice-admin/contests", {
+    const foreign = await call("POST", owner, "/practice-admin/contests", {
       title: "Stranger",
       description: "",
       startsAt: new Date(Date.now()).toISOString(),
@@ -448,7 +448,7 @@ describe("the judge's queue", () => {
     ({ app } = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, runner: held, judge: { concurrency: 1, maxWaiting: 2 } }));
     await openSite();
     const sum = await publish("sum");
-    const res = await call("POST", author, "/practice-admin/contests", {
+    const res = await call("POST", owner, "/practice-admin/contests", {
       title: "Weekly 1",
       description: "",
       startsAt: new Date(Date.now() - 10 * 60_000).toISOString(),

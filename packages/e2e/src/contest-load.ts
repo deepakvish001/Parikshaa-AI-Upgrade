@@ -176,9 +176,10 @@ async function main() {
     const anonymous = new Api(server.base);
     const { token } = await anonymous.json<{ token: string }>("POST", "/auth/login", { email: OWNER_EMAIL, password: OWNER_PASSWORD });
     const owner = anonymous.as(token);
-    // Publishing a problem needs two-step sign-in (P06, D32); this run has the database to itself.
+    // Publishing a problem and scheduling the contest need a sign-in with two-step (P06, D32): turned on with
+    // the password too, this session counts as one. This run has the database to itself.
     const { secret } = await owner.json<{ secret: string }>("POST", "/auth/2fa/setup");
-    await owner.json("POST", "/auth/2fa/enable", { code: totpCode(secret, stepAt(Date.now())) });
+    await owner.json("POST", "/auth/2fa/enable", { code: totpCode(secret, stepAt(Date.now())), password: OWNER_PASSWORD });
     await owner.json("PUT", "/practice-admin/site", { slug: SITE, title: "Contest load", welcome: "", open: true });
     const slugs: string[] = [];
     const ids: string[] = [];

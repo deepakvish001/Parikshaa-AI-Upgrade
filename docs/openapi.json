@@ -118392,7 +118392,19 @@
                     },
                     "waitingOnTwoFactor": {
                       "readOnly": true,
-                      "description": "What this account's role gives it but waits on two-step sign-in: publishing, reviewing, deleting and exporting Learn content (D32). Empty once it is on.",
+                      "description": "What this account's role gives it but waits on two-step sign-in: publishing, reviewing, deleting and exporting Learn content (D32). Empty once this session was opened with a code from the account's authenticator app.",
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "twoStepOn": {
+                      "type": "boolean",
+                      "description": "The account has two-step sign-in set up. With `waitingOnTwoFactor` not empty, this session was opened without a code: signing in again with one opens those steps."
+                    },
+                    "waitingOnEmail": {
+                      "readOnly": true,
+                      "description": "What this account's role gives it but waits on a confirmed email address (the owner who signed up): inviting, adding staff, keys, Hire's reach, and publishing, deleting and exporting Learn content.",
                       "type": "array",
                       "items": {
                         "type": "string"
@@ -118417,6 +118429,8 @@
                     "operator",
                     "permissions",
                     "waitingOnTwoFactor",
+                    "twoStepOn",
+                    "waitingOnEmail",
                     "emailVerified",
                     "mustEnrol2fa"
                   ],
@@ -129815,7 +129829,7 @@
         "tags": [
           "Account"
         ],
-        "description": "Returns ten one-time recovery codes. They are in this response and nowhere else.",
+        "description": "Returns ten one-time recovery codes. They are in this response and nowhere else. Given the password too, this session counts as signed in with both factors (publishing Learn content needs that); a wrong password turns nothing on.",
         "requestBody": {
           "required": true,
           "content": {
@@ -129827,6 +129841,11 @@
                     "type": "string",
                     "minLength": 6,
                     "maxLength": 32
+                  },
+                  "password": {
+                    "description": "The account's password. With it, this session has shown both factors, as a sign-in with a code does, and may publish Learn content at once (D32). Without it, the factor is on but this session stays one step: publishing waits for a sign-in with a code.",
+                    "type": "string",
+                    "minLength": 1
                   }
                 },
                 "required": [

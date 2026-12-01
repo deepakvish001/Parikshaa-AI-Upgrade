@@ -25,17 +25,18 @@ export interface TwoStep {
 
 /**
  * Turn on two-step sign-in for the account behind `token`, as Account settings
- * does: publishing Learn content needs it, the owner's included (P06, D32).
- * The session that turned it on stays signed in and may publish at once. A
- * later sign-in asks for a code: a test types a recovery code, since the app's
- * code for these thirty seconds was just spent turning it on.
+ * does, with its password: publishing Learn content needs a sign-in that showed
+ * both factors, the owner's included (P06, D32). With the password, the session
+ * that turned it on counts as one and may publish at once. A later sign-in asks
+ * for a code: a test types a recovery code, since the app's code for these
+ * thirty seconds was just spent turning it on.
  */
-export async function turnOnTwoStep(request: APIRequestContext, token: string): Promise<TwoStep> {
+export async function turnOnTwoStep(request: APIRequestContext, token: string, password: string): Promise<TwoStep> {
   const headers = { authorization: `Bearer ${token}` };
   const setup = await request.post("/api/auth/2fa/setup", { headers });
   expect(setup.status(), await setup.text()).toBe(200);
   const { secret } = (await setup.json()) as { secret: string };
-  const enabled = await request.post("/api/auth/2fa/enable", { headers, data: { code: totpCode(secret, stepAt(Date.now())) } });
+  const enabled = await request.post("/api/auth/2fa/enable", { headers, data: { code: totpCode(secret, stepAt(Date.now())), password } });
   expect(enabled.status(), await enabled.text()).toBe(200);
   return { secret, recoveryCodes: ((await enabled.json()) as { recoveryCodes: string[] }).recoveryCodes };
 }
@@ -56,7 +57,7 @@ export async function publisher(
   const added = await request.post("/api/staff", { headers, data: { ...account, name: "Kavya Menon", role: "owner" } });
   expect(added.status(), await added.text()).toBe(201);
   const token = await ownerToken(request, account);
-  return { token, ...account, ...(await turnOnTwoStep(request, token)) };
+  return { token, ...account, ...(await turnOnTwoStep(request, token, account.password)) };
 }
 
 /** Sign in to the console as someone with two-step sign-in on, with one of their recovery codes. */
