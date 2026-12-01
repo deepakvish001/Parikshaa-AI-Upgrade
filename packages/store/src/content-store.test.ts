@@ -219,6 +219,43 @@ describe("uploads", () => {
     expect((await store.claimNext(A, 300_000, at()))?.slug).toBe("apt-one");
   });
 
+  it("puts off an item the runner did not take (0089): the items behind it are taken first, and it once its time has come", async () => {
+    const id = await store.createUpload(A, upload([item("apt-one"), item("apt-two"), item("apt-three")]), at());
+    const first = (await store.claimNext(A, 300_000, at()))!;
+    expect(first).toMatchObject({ slug: "apt-one", deferrals: 0 });
+    const until = new Date(clock + 60_000);
+    expect(await store.deferItem(A, first, until)).toBe(true);
+    // A put-off claim is no one's: deferring it again, or reporting on it, finds it gone.
+    expect(await store.deferItem(A, first, until)).toBe(false);
+    expect(await store.finishItem(A, first, { problems: [], warnings: [], draft: null }, at())).toBe("lost");
+    expect(await store.deferred(A, id, at())).toEqual({ count: 1, next: until });
+    // Not before its time: the next claims are the items behind it, then none.
+    expect((await store.claimNext(A, 300_000, at()))?.slug).toBe("apt-two");
+    expect((await store.claimNext(A, 300_000, at()))?.slug).toBe("apt-three");
+    expect(await store.claimNext(A, 300_000, at())).toBeNull();
+    expect(await store.claimable(A, 300_000, at())).toBe(false);
+    // Its time comes: it is taken again, the look counted, and it waits no longer.
+    clock = until.getTime();
+    expect(await store.claimable(A, 300_000, at())).toBe(true);
+    const again = (await store.claimNext(A, 300_000, at()))!;
+    expect(again).toMatchObject({ slug: "apt-one", deferrals: 1 });
+    expect(await store.deferred(A, id, at())).toEqual({ count: 0, next: null });
+    // Put back uncounted (the runner took nothing): no look more, and taken again at once.
+    await store.releaseItem(A, again);
+    expect(await store.claimNext(A, 300_000, at())).toMatchObject({ slug: "apt-one", deferrals: 1 });
+    // The upload is still checking while an item is put off, and counts it as waiting.
+    expect((await store.upload(A, id))!.state).toBe("checking");
+    expect((await store.intake(A, new Date(0))).waiting).toBe(3);
+  });
+
+  it("keeps a look's count and time on an item only as the runner's gates see them: 0089's columns and their check", async () => {
+    await store.createUpload(A, upload([item("apt-one")]), at());
+    await db.exec("RESET ROLE");
+    const [row] = await sql.query<{ deferrals: number; not_before: string | null }>(`SELECT deferrals, not_before FROM content_upload_items`);
+    expect(row).toEqual({ deferrals: 0, not_before: null });
+    await expect(sql.exec(`UPDATE content_upload_items SET deferrals = -1`)).rejects.toThrow(/content_upload_items_deferrals_check/);
+  });
+
   it("keeps a passed item as a draft, a failed one not at all, and closes the upload with its last item", async () => {
     const id = await store.createUpload(A, upload([item("apt-one"), item("apt-two")]), at());
     expect(await pass()).toBe("passed");

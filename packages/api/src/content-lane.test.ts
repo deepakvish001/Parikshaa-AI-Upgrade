@@ -6,7 +6,7 @@ import { orgId } from "@parikshaa/core";
 import { RunnerTimedOut, RunnerUnavailable, type RunRequest, type RunResult } from "@parikshaa/runner";
 import { ContentStore, PracticeStore, PrepStore, pgliteExecutor, type SqlExecutor, type UploadDraft, type UploadItemDraft } from "@parikshaa/store";
 import { contentHash, readBundle } from "./content-bundle.js";
-import { ContentUploads, INTAKE_LIMITS, RETRY, STALE_MS } from "./content-uploads.js";
+import { ContentUploads, DEFER, INTAKE_LIMITS, PROBE, RETRY, STALE_MS } from "./content-uploads.js";
 import { ContentLaneBusy } from "./judge-queue.js";
 import { PracticeError } from "./practice.js";
 import { bundleJson, dsaItem, fakeRunner, MANIFEST, mcqItem, storyMcq } from "./testing/content-fixtures.js";
@@ -249,6 +249,147 @@ describe("the content lane's worker", () => {
     back.kick(A);
     await back.idle(A);
     expect(await statuses(second)).toEqual(["passed"]);
+  });
+
+  /**
+   * A runner that takes every request but those of `mcq(n)`, which it answers as staging's runner answered on
+   * 1 Dec 2026 once a slot could not be cleaned: 500, every time (import run 46619167377, "ackermann-small").
+   */
+  const refusing = (n: number, fake = fakeRunner()) => {
+    const mine = (r: RunRequest) => r.tests.some((t) => t.input.includes(`"a":${10 + n},`) || t.input.includes(`"a":${20 + n},`));
+    let refused = 0;
+    return {
+      refused: () => refused,
+      requests: fake.requests,
+      run: async (request: RunRequest) => {
+        if (mine(request)) {
+          refused++;
+          throw new RunnerUnavailable("The code runner answered 500: Processes of uid 61001 survived cleanup; this slot must not be reused", 500);
+        }
+        return fake.run(request);
+      },
+    };
+  };
+
+  it("goes on to the items behind one the runner will not take, and puts that one off until its next look", async () => {
+    const slept: number[] = [];
+    const sleep = async (ms: number) => {
+      slept.push(ms);
+      clock += ms;
+    };
+    const runner = refusing(1);
+    const said: unknown[] = [];
+    const id = await store.createUpload(A, draft([1, 2, 3].map((n) => pending(mcq(n)))), at());
+    const worker = workerFor(runner.run, { sleep, inFlight: 1, onError: (error) => said.push(error) });
+    worker.kick(A);
+    await worker.idle(A);
+    // The items behind it are checked (staging's import stopped at the first: head-of-line).
+    expect(await statuses(id)).toEqual(["pending", "passed", "passed"]);
+    expect(runner.refused()).toBe(RETRY.attempts);
+    expect(said).toEqual([]);
+    // It waits, put off: nothing to take before its next look, by the server's sweep or anyone.
+    expect(await store.deferred(A, id, at())).toEqual({ count: 1, next: new Date(clock + DEFER.firstMs) });
+    expect(await store.claimable(A, STALE_MS, at())).toBe(false);
+    expect(await worker.resume([A])).toBe(0);
+    clock += DEFER.firstMs;
+    expect(await store.claimable(A, STALE_MS, at())).toBe(true);
+    // The runner takes it now: it passes, and the upload is done.
+    const back = workerFor(fakeRunner().run);
+    expect(await back.resume([A])).toBe(1);
+    await back.idle(A);
+    expect(await statuses(id)).toEqual(["passed", "passed", "passed"]);
+    expect((await store.upload(A, id))!.state).toBe("done");
+  });
+
+  it("fails an item the runner has still not taken at its last look, while it took other work, so the upload finishes", async () => {
+    const sleep = async (ms: number) => {
+      clock += ms;
+    };
+    const runner = refusing(1);
+    const id = await store.createUpload(A, draft([1, 2].map((n) => pending(mcq(n)))), at());
+    const worker = workerFor(runner.run, { sleep, inFlight: 1 });
+    const looks: number[] = [];
+    for (let look = 1; look <= DEFER.looks + 2 && (await store.upload(A, id))!.state === "checking"; look++) {
+      looks.push(look);
+      worker.kick(A);
+      await worker.idle(A);
+      const next = (await store.deferred(A, id, at())).next;
+      if (next !== null) clock = Math.max(clock, next.getTime());
+    }
+    expect(looks).toHaveLength(DEFER.looks);
+    expect(runner.refused()).toBe(DEFER.looks * RETRY.attempts);
+    const [first, second] = (await store.upload(A, id))!.items;
+    expect(second!.status).toBe("passed");
+    expect(first!.status).toBe("failed");
+    expect(first!.problems).toEqual([{ gate: "runner", message: expect.stringContaining(`The runner did not take this item at ${DEFER.looks} looks`) }]);
+    // What the runner said, so the report points at the runner's log.
+    expect(first!.problems[0]!.message).toContain("survived cleanup");
+    expect((await store.upload(A, id))!.state).toBe("done");
+  });
+
+  it("does not count a look at which the runner took nothing at all against the item: the runner is down, not the item", async () => {
+    const sleep = async (ms: number) => {
+      clock += ms;
+    };
+    const down = async (): Promise<RunResult> => {
+      throw new RunnerUnavailable("The code runner could not be reached: connect ECONNREFUSED");
+    };
+    const id = await store.createUpload(A, draft([1, 2].map((n) => pending(mcq(n)))), at());
+    const said: unknown[] = [];
+    const worker = workerFor(down, { sleep, inFlight: 1, onError: (error) => said.push(error) });
+    for (let look = 0; look < DEFER.looks + 2; look++) {
+      worker.kick(A);
+      await worker.idle(A);
+      clock += STALE_MS;
+    }
+    // Each look stops at the first item and says so; nothing is put off or failed for it.
+    expect(said).toHaveLength(DEFER.looks + 2);
+    expect(said[0]).toMatchObject({ message: expect.stringContaining("did not take a short check program either") });
+    expect(await statuses(id)).toEqual(["pending", "pending"]);
+    expect(await store.deferred(A, id, at())).toEqual({ count: 0, next: null });
+
+    // A lane with no room is never the item's fault: no check program is sent for it, and nothing is counted.
+    const fake = fakeRunner();
+    const busy = async (request: RunRequest): Promise<RunResult> => {
+      if (request.source === PROBE.source) return fake.run(request);
+      throw new ContentLaneBusy("waited_too_long");
+    };
+    const lane = workerFor(busy, { sleep, inFlight: 1 });
+    for (let look = 0; look < DEFER.looks + 1; look++) {
+      lane.kick(A);
+      await lane.idle(A);
+    }
+    expect(fake.requests).toHaveLength(0);
+    expect(await statuses(id)).toEqual(["pending", "pending"]);
+    expect(await store.deferred(A, id, at())).toEqual({ count: 0, next: null });
+
+    const back = workerFor(fakeRunner().run);
+    back.kick(A);
+    await back.idle(A);
+    expect(await statuses(id)).toEqual(["passed", "passed"]);
+  });
+
+  it("fails at once an item whose request the runner refuses as it is, without sending it again", async () => {
+    const slept: number[] = [];
+    const sleep = async (ms: number) => {
+      slept.push(ms);
+      clock += ms;
+    };
+    let sent = 0;
+    const refuses = async (): Promise<RunResult> => {
+      sent++;
+      throw new RunnerUnavailable("The code runner answered 400: invalid_request: tests: Too big: expected array to have <=100 items", 400);
+    };
+    const id = await store.createUpload(A, draft([pending(mcq(1))]), at());
+    const worker = workerFor(refuses, { sleep, inFlight: 1 });
+    worker.kick(A);
+    await worker.idle(A);
+    expect(sent).toBe(1);
+    expect(slept).toEqual([]);
+    const item = (await store.upload(A, id))!.items[0]!;
+    expect(item.status).toBe("failed");
+    expect(item.problems).toEqual([{ gate: "runner", message: expect.stringContaining("The runner refused one of this item's requests as it is") }]);
+    expect(item.problems[0]!.message).toContain("invalid_request");
   });
 
   it("sends a request the runner did not answer in time again once only, then fails the item with a runner problem", async () => {

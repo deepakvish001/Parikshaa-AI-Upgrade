@@ -478,6 +478,125 @@ describe("every stage, whatever the console's intake caps (P16)", () => {
       ["S1", ["not imported: the runner did not finish S0; run the import again later"]],
     ]);
   });
+
+  /** A story MCQ whose solver's inputs no other item's share, so a runner can tell its requests apart. */
+  const stuckMcq = () => ({
+    ...storyMcq(5),
+    slug: "apt-aaa-stuck",
+    title: "Adding up, the stuck story",
+    variants: { params: [{ name: "a", description: "first pile" }, { name: "b", description: "second pile" }], sets: [{ a: 77, b: 30 }, { a: 78, b: 40 }] },
+  });
+  const isStuck = (request: RunRequest) => request.tests.some((t) => t.input.includes('"a":77,') || t.input.includes('"a":78,'));
+
+  it("finishes the stage with a report when the runner never takes one of its items, though it takes the rest (run 46619167377)", { timeout: 120_000 }, async () => {
+    let clock = Date.parse("2026-12-01T10:00:00Z");
+    const now = () => clock;
+    // The stuck item first in the folder, as ackermann-small was the first item S2's import still had to check.
+    const s0 = stageFolder("S0", [0, 1]);
+    mkdirSync(join(s0, "apt-aaa-stuck"));
+    writeFileSync(join(s0, "apt-aaa-stuck", "item.json"), JSON.stringify(stuckMcq()));
+    const folders = [s0, stageFolder("S1", [2])];
+    const fake = fakeRunner();
+    let refused = 0;
+    const cli = new ContentUploads({
+      store: content,
+      practice,
+      prep,
+      now,
+      inFlight: 1,
+      sleep: async (ms) => void (clock += ms),
+      run: async (request) => {
+        if (isStuck(request)) {
+          refused++;
+          throw new RunnerUnavailable("The code runner answered 500: Processes of uid 61001 survived cleanup; this slot must not be reused", 500);
+        }
+        return fake.run(request);
+      },
+    });
+    let looks = 0;
+    const report = await importStages({
+      uploads: cli,
+      actor,
+      folders,
+      publish: true,
+      gates: "full",
+      wait: { ms: 15_000, tries: 4 },
+      sleep: async (ms) => {
+        if (++looks > 100) throw new Error("the import never stopped waiting");
+        clock += ms;
+      },
+    });
+    expect(refused).toBeGreaterThan(0);
+    // S0 is done: its other items were checked and published, the stuck one failed with the runner's words; S1 went on.
+    expect(report.stages.map((s) => [s.folder, s.problems, s.published])).toEqual([
+      ["S0", [], 2],
+      ["S1", [], 1],
+    ]);
+    const stuck = report.stages[0]!.items.find((i) => i.slug === "apt-aaa-stuck")!;
+    expect(stuck.status).toBe("failed");
+    expect(stuck.problems).toEqual([{ gate: "runner", message: expect.stringContaining("The runner did not take this item at") }]);
+    expect(report.ok).toBe(false);
+    expect(formatReport(report)).toContain("FAIL mcq apt-aaa-stuck v1");
+  });
+
+  it("stops waiting when the runner takes nothing, though another server's worker takes an item at every other look (run 46619167377)", { timeout: 120_000 }, async () => {
+    let clock = Date.parse("2026-12-01T10:00:00Z");
+    const now = () => clock;
+    const folders = [stageFolder("S0", [0, 1]), stageFolder("S1", [2])];
+    const down = async (): Promise<RunResult> => {
+      throw new RunnerUnavailable("The code runner answered 500: Processes of uid 61001 survived cleanup; this slot must not be reused", 500);
+    };
+    const tick = async (ms: number) => void (clock += ms);
+    const cli = new ContentUploads({ store: content, practice, prep, now, inFlight: 1, sleep: tick, run: down });
+    // The API server's worker, woken by its sweep: what it takes waits for the runner until the import's next look,
+    // and then finds the runner down too, and puts it back.
+    const held: { go: (() => void) | null; taking: boolean } = { go: null, taking: false };
+    const api = new ContentUploads({
+      store: content,
+      practice,
+      prep,
+      now,
+      inFlight: 1,
+      sleep: tick,
+      run: async () => {
+        if (held.taking) {
+          held.taking = false;
+          await new Promise<void>((r) => (held.go = r));
+        }
+        return down();
+      },
+    });
+    let looks = 0;
+    const report = await importStages({
+      uploads: cli,
+      actor,
+      folders,
+      publish: true,
+      gates: "full",
+      wait: { ms: 15_000, tries: 4 },
+      sleep: async (ms) => {
+        if (++looks > 40) throw new Error("the import never stopped waiting");
+        clock += ms;
+        const go = held.go;
+        if (go !== null) {
+          held.go = null;
+          go();
+          await api.idle(ORG);
+        } else {
+          held.taking = true;
+          api.kick(ORG);
+          for (let i = 0; i < 500 && held.go === null; i++) await new Promise((r) => setTimeout(r, 0));
+        }
+      },
+    });
+    held.go?.();
+    await api.idle(ORG);
+    expect(report.ok).toBe(false);
+    expect(report.stages.map((s) => [s.folder, s.problems])).toEqual([
+      ["S0", ["the runner did not take 2 items: they wait in the upload; run the import again later"]],
+      ["S1", ["not imported: the runner did not finish S0; run the import again later"]],
+    ]);
+  });
 });
 
 describe("the command line's runner (importRunner)", () => {

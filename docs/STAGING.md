@@ -151,10 +151,25 @@ Kya hota hai:
    minute, me ek bhi item aage na badhe) to import wahin rukta hai: wo stage `the runner did
    not take N items`, aur baaki stage `not imported: the runner did not finish S…` (job laal). Dobara chalaiye: wahi
    stage aage se, phir baaki. Isliye import ka ek hi stage ek waqt par runner ka intezaar karta hai.
-   Jab tak koi doosra worker (jaise API ka, jo Console → Content me us upload ka page khulne par jaagta hai) stage ka
-   koi item chala raha ho, ye 10 minute nahi gine jaate: import uska intezaar karta hai, chahe API ki lane me wo
-   der tak ruke. Log me `another server's worker is checking N of them` dikhta hai. Wo worker 5 minute chup rahe (API
-   beech me restart hua) to import khud wo item le leta hai.
+   Jab tak koi doosra worker (jaise API ka, jo Console → Content me us upload ka page khulne par, ya har 5 minute ke
+   sweep par, jaagta hai) stage ka koi item chala raha ho, wo look nahi gini jaati: import uska intezaar karta hai,
+   chahe API ki lane me wo der tak ruke. Log me `another server's worker is checking N of them` dikhta hai. Par aisi
+   look ginti ko phir se shuru bhi nahi karti (run 46619167377 me runner kuch nahi le raha tha, API ka worker har doosri
+   look par ek item pakad leta, aur har baar ginti zero hone se import 4 ghante tak rukta raha). Wo worker 5 minute
+   chup rahe (API beech me restart hua) to import khud wo item le leta hai.
+   **Ek item jo runner nahi leta** (har koshish par 500 jaisa jawab, par runner baaki kaam le raha hai): worker 6
+   koshish ke baad ek chhota check program (`print(1)`) bhejta hai. Wo bhi na chale to runner hi band hai: item bina
+   gine wapas, loop rukta hai (upar wala). Chal jaye to galti item ki hai: item 1 minute (phir 2) ke liye taala jaata
+   hai (`put off`, migration 0089), aur worker uske peeche wale items leta rehta hai (pehle ek item par poora stage
+   ruk jaata tha: head-of-line). Teesri look par bhi na le to item `FAIL`, gate `runner`, runner ke apne shabdon ke
+   saath; stage poora hota hai aur report aati hai. Log me `put off` dikhta hai; ye looks bhi nahi gini jaatin.
+   Runner ka 400/413 (request jaisi hai waisi nahi lega: bahut tests, bahut bada) item ko turant `FAIL` karta hai.
+   **Runner ka slot (1 Dec 2026 ki jad):** runner apne container me process 1 hai, jo orphan process ko reap nahi
+   karta. Time limit par roka gaya run apne PID namespace ka pehla process zombie chhod deta tha (slot ke uid ka), aur
+   us slot ki har agli run `Processes of uid … survived cleanup` (500) deti; free slot list LIFO thi, to ek-ek karke
+   aane wali requests (import ki) hamesha usi kharab slot par jaatin. Ab run ko uske namespace ke pehle process se
+   roka jaata hai (unshare use reap karta hai), slot baari-baari milte hain, aur jo slot saaf na ho wo seva se bahar
+   (`/health` me `unclean`; sab bahar hon to 503, runner restart kijiye).
 9. Console ki seemaayein (Learn PLAN P16: ek org ke 3,000 item intezaar me, ghante me 60 upload, usse upar 429 `busy`)
    import par nahi lagtin: ye route nahi, operator ka command hai, aur upar ke 7-8 ki wajah se khud ek stage ek baar
    me chalta hai. Saare stage (S0-S12, 3,600+ item, 13 upload) ek run me aa sakte hain. Import ke upload console ke

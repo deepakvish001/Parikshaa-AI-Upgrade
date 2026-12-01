@@ -144,9 +144,13 @@ export interface ImportOptions {
    * two and a half minutes (content-uploads.ts) before it lets the item go: so
    * about ten minutes without progress in all. A look at which another worker
    * is on one of the stage's items (the API's, woken by someone reading the
-   * upload in the console) is not counted: that worker is making progress,
-   * however long its lane makes it wait. One gone quiet stops counting after
-   * `STALE_MS`, and this worker takes its item back.
+   * upload in the console, or by its sweep) is not counted: that worker may be
+   * making progress, however long its lane makes it wait. Nor does it start
+   * the count again. One gone quiet stops counting after `STALE_MS`, and this
+   * worker takes its item back. When every item left is put off (the runner
+   * took other work but not them: DEFER in content-uploads.ts), the next look
+   * is when the first of them is due, and is not counted either: each has a
+   * last look, at which it fails with a runner problem.
    */
   readonly wait?: { readonly ms: number; readonly tries: number };
   /** For tests: no real sleeping. */
@@ -174,7 +178,13 @@ async function idleWithProgress(o: ImportOptions, id: string): Promise<void> {
 /**
  * Wait for the upload's runner gates, waking the worker again while the
  * runner is away. A look without progress counts towards the end of the wait
- * only when no other worker is on one of the upload's items (see `wait`).
+ * only when no other worker is on one of the upload's items and not every
+ * item left is put off (see `wait`). Neither of those looks ends the wait, nor
+ * starts the count again: on staging (run 46619167377) the API's worker,
+ * woken by its sweep, took an item at every other look while the runner took
+ * nothing, and each such look started the count again, so the import waited
+ * until its job's time ran out. An item put off is looked at again when its
+ * time comes, and fails at its last look (DEFER in content-uploads.ts).
  */
 async function checked(o: ImportOptions, id: string): Promise<UploadDetail> {
   const wait = o.wait ?? { ms: 15_000, tries: 4 };
@@ -187,12 +197,21 @@ async function checked(o: ImportOptions, id: string): Promise<UploadDetail> {
     if (d.state === "done") return d;
     const now = d.counts.pending + d.counts.checking;
     const elsewhere = await o.uploads.heldElsewhere(o.actor.orgId, id);
-    idle = now === left && elsewhere === 0 ? idle + 1 : 0;
+    const off = await o.uploads.deferred(o.actor.orgId, id);
+    const allOff = elsewhere === 0 && off.count >= now;
+    if (now !== left) idle = 0;
+    else if (elsewhere === 0 && !allOff) idle++;
     left = now;
     if (idle >= wait.tries) return d;
-    const why = elsewhere > 0 ? `another server's worker is checking ${elsewhere} of them` : "the runner is away or full";
-    o.log?.(`  ${now} items still wait for the runner (${why}); looking again in ${Math.round(wait.ms / 1000)} s`);
-    await sleep(wait.ms);
+    let pause = wait.ms;
+    let why = "the runner is away or full";
+    if (elsewhere > 0) why = `another server's worker is checking ${elsewhere} of them`;
+    else if (allOff) {
+      pause = Math.max(wait.ms, off.dueInMs ?? 0);
+      why = `the runner did not take ${now === 1 ? "it" : "them"} at the last look, though it took other work: put off`;
+    }
+    o.log?.(`  ${now} items still wait for the runner (${why}); looking again in ${Math.round(pause / 1000)} s`);
+    await sleep(pause);
   }
 }
 
