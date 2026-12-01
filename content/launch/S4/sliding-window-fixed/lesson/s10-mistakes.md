@@ -1,0 +1,9 @@
+- **Counting n - k windows.** There are n - k + 1. A loop `for s = 0; s < n - k` misses the last window, and with k = n it finds none.
+- **Removing the wrong value.** When `a[i]` comes in, `a[i - k]` goes out, not `a[i - k + 1]`. The 2nd one is still inside the window.
+- **Checking the window before it is full.** In the 1-loop shape, use the window only when `i >= k - 1`.
+- **Starting `best` at 0.** If all values are negative, the answer is negative. Start from the first window.
+- **Not erasing count-0 keys.** Then `map.size()` is too big, as in Worked example 2.
+- **`int` for the sum.** A window of large values overflows. Use `long long` or `long`.
+- **Rebuilding the table for each window.** Filling it from k values per window is O(nk) again.
+- **"Same letters means anagram."** `add` uses only letters of `dal`, but its counts differ. Compare counts.
+- **"The sliding window works for any k-window question."** It needs an update in O(1): sum, count and kinds update well. The maximum of a window does not, because when the max leaves, you do not know the next one. That needs a monotonic deque, in stage S5.
