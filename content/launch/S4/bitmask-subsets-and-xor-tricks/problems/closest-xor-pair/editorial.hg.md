@@ -253,7 +253,7 @@ Aam galtiyan:
 - `best` ko 0 se shuru karna, to wo kabhi nahi badalta.
 - `a[i - 1] ^ a[i] < best` bina parentheses ke likhna.
 
-Is chapter ki judi problems: `xor-pair-sum-total` (saari jodiyon par `a[i] ^ a[j]` ka jod, bit-ba-bit gina hua), `best-and-of-k-picks` (AND ke liye oonche bit se greedy) aur `stretches-with-xor-k` (map ke saath prefix XOR).
+Is chapter ki judi problems: `xor-pair-sum-total` (saari jodiyon par `a[i] ^ a[j]` ka jod, bit-ba-bit gina hua), `best-and-of-k-picks` (AND ke liye oonche bit se greedy) aur `stretches-with-even-xor-bits` (count map ke saath XOR ki prefix parity).
 
 Interview follow-ups:
 

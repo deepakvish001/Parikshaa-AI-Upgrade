@@ -254,7 +254,7 @@ Aam galtiyan:
 - Block ke liye `px[r] - px[l - 1]` use karna, sum aur XOR ke formulas mila dena.
 - 10^5 lines slow reader se padhna.
 
-Is chapter ki related problems: `xor-from-l-to-r` (numbers `l .. r` ka khud ka XOR, bina array ke, 10^18 tak), `stretches-with-xor-k` (diye XOR wale saare blocks gino, unhi prefix values aur ek map se), aur `xor-of-every-stretch` (saare blocks ke XORs ka XOR).
+Is chapter ki related problems: `xor-from-l-to-r` (numbers `l .. r` ka khud ka XOR, bina array ke, 10^18 tak), `stretches-with-even-xor-bits` (woh blocks gino jinke XOR me set bits ki ginti even ho, parity ki prefix values se), aur `xor-of-every-stretch` (saare blocks ke XORs ka XOR).
 
 Interview follow-ups:
 

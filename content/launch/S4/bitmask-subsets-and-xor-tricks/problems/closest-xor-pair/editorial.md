@@ -253,7 +253,7 @@ Common mistakes:
 - Starting `best` at 0, so it never changes.
 - Writing `a[i - 1] ^ a[i] < best` without parentheses.
 
-Related problems in this chapter: `xor-pair-sum-total` (the sum of `a[i] ^ a[j]` over all pairs, counted bit by bit), `best-and-of-k-picks` (a greedy from the top bit for AND) and `stretches-with-xor-k` (prefix XOR with a map).
+Related problems in this chapter: `xor-pair-sum-total` (the sum of `a[i] ^ a[j]` over all pairs, counted bit by bit), `best-and-of-k-picks` (a greedy from the top bit for AND) and `stretches-with-even-xor-bits` (prefix parities of the XOR with a count map).
 
 Interview follow-ups:
 

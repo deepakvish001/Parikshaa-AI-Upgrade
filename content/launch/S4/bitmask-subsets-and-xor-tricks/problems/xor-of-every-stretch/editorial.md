@@ -276,7 +276,7 @@ Common mistakes:
 - Computing `i * (n - i + 1)` in a 32-bit `int` in C++.
 - Forgetting to reset the seals between days.
 
-Related problems in this chapter: `range-xor-of-readings` (the prefix XOR `P[r] ^ P[l - 1]` used in the second view), `stretches-with-xor-k` (counting stretches by their checksum instead of combining them) and `xor-pair-sum-total` (pairs again, but the sum of their XORs, where exact counts per bit matter).
+Related problems in this chapter: `range-xor-of-readings` (the prefix XOR `P[r] ^ P[l - 1]` used in the second view), `stretches-with-even-xor-bits` (counting stretches by the parity of their XOR instead of combining them) and `xor-pair-sum-total` (pairs again, but the sum of their XORs, where exact counts per bit matter).
 
 Interview follow-ups:
 

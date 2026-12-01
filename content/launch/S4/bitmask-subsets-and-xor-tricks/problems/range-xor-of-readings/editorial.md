@@ -254,7 +254,7 @@ Common mistakes:
 - Using `px[r] - px[l - 1]` for the block, mixing the sum and XOR formulas.
 - Reading 10^5 lines with a slow reader.
 
-Related problems in this chapter: `xor-from-l-to-r` (a XOR of the numbers `l .. r` themselves, with no array, up to 10^18), `stretches-with-xor-k` (count all blocks with a given XOR, using the same prefix values and a map), and `xor-of-every-stretch` (the XOR of the XORs of all blocks).
+Related problems in this chapter: `xor-from-l-to-r` (a XOR of the numbers `l .. r` themselves, with no array, up to 10^18), `stretches-with-even-xor-bits` (count the blocks whose XOR has an even number of set bits, using prefix values of the parity), and `xor-of-every-stretch` (the XOR of the XORs of all blocks).
 
 Interview follow-ups:
 

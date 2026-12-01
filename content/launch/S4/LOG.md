@@ -2,22 +2,22 @@
 
 ## Status (top; updated whenever the lane stops)
 
-Resumed 1 Dec 2026 after the stop for the weekly limit (the limit allowed work again); chapters 20 and 21 finished and pushed.
+Resumed 1 Dec 2026 after the stop for the weekly limit (the limit allowed work again); chapters 20–22 finished and pushed.
 
 Started 30 Nov 2026, 01:21 UTC; paused 30 Nov 03:40 UTC on the coordinator's request; resumed 1 Dec 01:15 UTC after
 the seven-day reset (claude/learn-v2 merged in first; PR #105 with chapters 1–3 was merged on 30 Nov).
 
-- Chapters done: 21 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
+- Chapters done: 22 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
   array-in-place-tricks, sliding-window-fixed, sliding-window-variable, matrix-patterns, dohraao-array-techniques;
   hashing-patterns, prefix-sum-with-hashmap, hash-set-tricks, string-interview-patterns) — modules "Array techniques"
   and "Hashing patterns" complete; module "Sorting thinking, binary search and the basics of greedy" 1 of 7
   (elementary-sorts, counting-sort-and-sort-thinking, binary-search-basics, binary-search-boundaries, greedy-basics,
-  binary-search-on-answer, dohraao-hashing-and-search: 7 of 7, module complete); module "Bits and the basics of maths" 1 of 6 (bit-manipulation-basics); next: bitmask-subsets-and-xor-tricks
-- Problems done: 333 of 446 (validated and pushed; chapters 1–19 merged via PRs #105, #107, #110, #113, #114, #116, #118;
-  chapters 20–21 in PR #122)
+  binary-search-on-answer, dohraao-hashing-and-search: 7 of 7, module complete); module "Bits and the basics of maths" 2 of 6 (bit-manipulation-basics, bitmask-subsets-and-xor-tricks); next: number-theory-basics
+- Problems done: 348 of 446 (validated and pushed; chapters 1–19 merged via PRs #105, #107, #110, #113, #114, #116, #118;
+  chapters 20–22 in PR #122)
 - Validator: from chapter 4 the real folder is validated directly (`node scripts/content-validate.mjs <folder>
   --unsafe-local`; v1.1 accepts translations and `course: "dsa"`; this container has no Docker). All 47 earlier items
-  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; string-interview-patterns 17/17 PASS; elementary-sorts 13/13 PASS; counting-sort-and-sort-thinking 15/15 PASS; binary-search-basics 17/17 PASS; binary-search-boundaries 21/21 PASS; greedy-basics 19/19 PASS; binary-search-on-answer 24/24 PASS (no warnings); dohraao-hashing-and-search 13/13 PASS; bit-manipulation-basics 17/17 PASS; all 354 S4 items pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
+  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; string-interview-patterns 17/17 PASS; elementary-sorts 13/13 PASS; counting-sort-and-sort-thinking 15/15 PASS; binary-search-basics 17/17 PASS; binary-search-boundaries 21/21 PASS; greedy-basics 19/19 PASS; binary-search-on-answer 24/24 PASS (no warnings); dohraao-hashing-and-search 13/13 PASS; bit-manipulation-basics 17/17 PASS; bitmask-subsets-and-xor-tricks 16/16 PASS; all 370 S4 items pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
   `node scripts/content-launch-dupes.mjs`: 0 duplicates across S0–S5.
 - Notes for the owner and the coordinating session: see "Decisions" and "For the reviewer" below; open owner
   decisions: mandi-best-trade vs S1 best-single-trade; move-zeros-keep-order and remove-repeat-tokens vs their S2
@@ -93,6 +93,7 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 | 19 | binary-search-on-answer (module 3, index 5) | PASS (14 sections, 10 code blocks, 7-frame dry run, 7 quiz, 4 Q&A, hands-on 24 tests) | 23 / 23 (3 L1, 15 L2, 5 L3) | 24/24 PASS (direct, no warnings); 35–45 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 20 | dohraao-hashing-and-search (module 3, index 6) | PASS (10 code blocks) | 12 / 12 (4 L1, 8 L2) | 13/13 PASS (direct); 33–39 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 21 | bit-manipulation-basics (module 4, index 0) | PASS (13 sections, 12 code blocks, 7-frame dry run, 8 quiz, hands-on 22 tests) | 16 / 16 (2 L0, 10 L1, 4 L2) | 17/17 PASS (direct); 32–39 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 22 | bitmask-subsets-and-xor-tricks (module 4, index 1) | PASS (13 sections, 14 code blocks, 9-frame dry run, 7 quiz, 4 Q&A, hands-on 19 tests) | 15 / 15 (4 L1, 9 L2, 2 L3) | 16/16 PASS (direct); 32–43 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 
 ## Pictures needed
 
@@ -566,3 +567,23 @@ None so far (S4 uses text and dry runs).
   them; the text says so). 15's C reference takes 295 ms of 1 s (a validator warning: over 25% of the limit).
 - `constraints_structured` in 1, 2, 5 and 13 holds ±9223372036854775807 as JSON numbers (JS reads them rounded;
   the validator accepts them, as in earlier 10^18 items).
+
+### bitmask-subsets-and-xor-tricks (chapter 22; module 4, positions 100–115)
+
+- Problems (position: slug): 101 menu-mask-decoder (blank-file), 102 range-xor-of-readings, 103 xor-from-l-to-r, 104
+  submask-listing (L1); 105 tiffin-pack-best-taste, 106 xor-pair-sum-total, 107 stretches-with-even-xor-bits, 108
+  or-sum-of-stretches, 109 best-and-of-k-picks, 110 gray-code-seat-order, 111 panel-switch-fewest-presses, 112
+  xor-of-every-stretch, 113 closest-xor-pair (L2); 114 distinct-or-of-stretches, 115 shortest-stretch-or-at-least-k (L3).
+- No binary trie, SOS DP or bitmask DP (later stages; one-line forward pointers only). 105 uses the module's closed
+  binary-search template.
+- **Please confirm (overlaps and changes from the plan):** 107 was planned as "count stretches with XOR k", which is
+  already S4 prefix-sum-with-hashmap/xor-target-stretches; it became "stretches whose XOR has an even number of set
+  bits" with range queries. 102's plain task is S4 prefix-sums/xor-range-locks; the twist (also print the XOR of the
+  rest) is thin — keep, or swap for another task? 109 generalises best-and-pair (k = 2, with a count) to any k. The
+  lesson recaps prefix XOR from prefix-sums / prefix-sum-with-hashmap, and its hands-on task (count subsets with sum
+  divisible by k) is close in spirit to S5 budget-window-subsets.
+- Limits raised so the TLE brute is ≥ 3×: 106 n ≤ 1.5·10^5 (answer < 6.05·10^18, proved), 108 n ≤ 1.3·10^5 (the
+  largest n whose answer fits in signed 64-bit), 104 q ≤ 2·10^4. Largest tests use short numbers where the 900 KB cap
+  needs it (gen.py says so). 103's Java wrong expects RE (Integer.parseInt on 10^18).
+- Validator warnings: 105's and 115's C++ references take about 250 ms of 1 s (over 25%; the machine was busy with
+  other runs).

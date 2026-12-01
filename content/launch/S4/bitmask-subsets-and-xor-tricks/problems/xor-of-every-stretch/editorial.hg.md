@@ -276,7 +276,7 @@ Aam galtiyan:
 - C++ me `i * (n - i + 1)` 32-bit `int` me nikaalna.
 - Dinon ke beech seals reset karna bhoolna.
 
-Is chapter ke related problems: `range-xor-of-readings` (doosre nazariye me use hua prefix XOR `P[r] ^ P[l - 1]`), `stretches-with-xor-k` (stretches ko milaane ki jagah unke checksum se ginna) aur `xor-pair-sum-total` (phir pairs, par unke XORs ka jod, jahan har bit ki pakki gintiyan maayne rakhti hain).
+Is chapter ke related problems: `range-xor-of-readings` (doosre nazariye me use hua prefix XOR `P[r] ^ P[l - 1]`), `stretches-with-even-xor-bits` (stretches ko milaane ki jagah unke XOR ki parity se ginna) aur `xor-pair-sum-total` (phir pairs, par unke XORs ka jod, jahan har bit ki pakki gintiyan maayne rakhti hain).
 
 Interview follow-ups:
 
