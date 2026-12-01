@@ -622,6 +622,11 @@ None so far.
     subarray-or-subsequence, big-product-modulo and non-decreasing-fix keep their statement (input, output,
     constraints) in English in the Hinglish file too, with one italic Hinglish line on top saying so; titles, hints,
     sample explanations and editorials are fully Hinglish. Check the player and importer are fine with this.
+    Coordinator (1 Dec 2026, language gates P03): the gate fails such a copy as "not translated" (L8), so each of the
+    four now names its English fields in `translations["hi-Latn"].keep_base` (statement, input_format,
+    output_format, constraints; non-decreasing-fix also statement_rules.no_answer and output_when_empty), which L8
+    accepts for exactly those fields; Learn shows the English text there (CONTENT-FORMAT §2h). The validator prints
+    them as a note.
   - Custom checkers (any case or any valid answer): is-it-a-permutation and yes-in-any-case (YES/NO in any case;
     yes-in-any-case rejects anything that is not YES/NO and was tested with `yEs`/`no`), pairwise-distinct-blocks (any
     optimal split; it prints block lengths, not cut positions, to keep output under 1 MiB), any-valid-pair (any pair).
