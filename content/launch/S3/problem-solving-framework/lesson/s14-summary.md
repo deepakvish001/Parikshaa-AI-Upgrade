@@ -1,0 +1,6 @@
+- **Step 1, understand:** restate the input, output and constraints; work the sample by hand; read the limits to choose the complexity and the integer type.
+- **Step 2, plan:** tiny examples, edge cases, a brute force first, then an observation: what does the answer depend on, and what is computed again and again?
+- **Step 3, code:** pseudocode, then helper functions with clear names; keep the brute in the file.
+- **Step 4, check and learn:** samples, edge cases, a stress test against the brute on small random inputs, the largest input once; write down what you learnt.
+- **Interview:** think aloud, ask, explain trade-offs. **Contest:** speed and silent correctness.
+- **Limits:** about 10^8 steps per second; n ≤ 5000 allows O(n²), n ≤ 2 · 10^5 wants O(n log n) or O(n).

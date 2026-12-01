@@ -1,0 +1,3 @@
+Ye dry run dikhata hai ki stress test bug kaise pakadta hai. Neeche even-sum pairs ke tez version me ek jaan-boojh kar daala bug hai: ye number ko odd tabhi maanta hai jab `x % 2 == 1` ho. Negative odd number ke liye `x % 2` C++ aur Java dono me -1 hai, to -3 even gina jaata hai.
+
+Sample `3 8 5 2 7 4` me koi negative nahi, to buggy version use pass kar leta hai. Stress loop -3 se 3 tak ki values wale chhote random arrays banata hai, dono versions chalata hai, aur har test par 1 line chhapta hai. Test 1 dekho: usme ek -3 hai, phir bhi galat ginti kismat se sahi jawab deti hai. Test 6 me 2 negative odd numbers hain, aur jawab alag aate hain. Fix hai even ke liye `x % 2 == 0`, jaise kadam 3 me.

@@ -1,0 +1,8 @@
+- **Shakal:** n values, saath-saath k ka har block. **n - k + 1** windows hoti hain.
+- **Brute force:** har window shuru se jodo, (n - k + 1) · k kadam, O(nk).
+- **Slide:** `a[0 .. k-1]` build karo, phir `i` ke liye k se n - 1 tak, `sum += a[i] - a[i - k]`. Ab window `a[i - k + 1 .. i]` hai. O(n) time, O(1) space.
+- **Best aur worst:** pehli window se shuru karo, kabhi 0 se nahi. Sabse achha average sabse achha sum k se bhaag.
+- **Frequency:** `cnt[in]++` (0 se 1 matlab `kinds++`), `cnt[out]--` (1 se 0 matlab `kinds--`). Letters ke liye `int[26]`. Map ke saath count 0 par erase karo, warna `size()` galat.
+- **Anagram window:** window size = word ki lambai. `diff` = window count minus word count, aur `bad` = `diff != 0` wale letters. Match matlab `bad == 0`.
+- **Indexes:** jaane wali value `a[i - k]` hai. Window `i >= k - 1` par bhari hoti hai. Din 1-based hain: window `a[s ..]` din s + 1 par shuru hoti hai.
+- **Aazmaane wale tests:** k = 1, k = n, sab negative, ek tie, 2^31 - 1 paar karta sum, sirf aakhir me ek achhi window.

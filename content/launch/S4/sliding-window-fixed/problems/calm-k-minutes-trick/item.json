@@ -1,0 +1,703 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "calm-k-minutes-trick",
+  "version": 1,
+  "title": "Bholu's kadak chai minutes",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "arrays",
+      "sliding-window"
+    ],
+    "patterns": [
+      "fixed-length-window",
+      "base-plus-best-window"
+    ],
+    "extra": [
+      "64-bit",
+      "double-counting",
+      "greedy-trap"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own chai stall story with a sleepy owner and one strong cup, our own statement, numbers, tests, solutions and editorial; a fixed window over the rescued values is a common idea, the setting is ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Array techniques",
+      "position": 507
+    }
+  ],
+  "statement": "Bholu runs a chai stall next to the bus stand in Jhansi. His day has `n` minutes, numbered from 1 to `n`. In minute `i`, `c[i]` customers come to the stall.\n\nBholu did not sleep well, so in some minutes he is sleepy. The flag `t[i]` tells you: `t[i] = 1` means he is sleepy in minute `i`, he is slow and grumpy, and all `c[i]` customers of that minute leave unhappy. `t[i] = 0` means he is alert, and all `c[i]` customers leave happy.\n\nBholu keeps 1 cup of his strong kadak chai for emergencies. He can drink it **at most once** in the day. It keeps him alert for exactly `k` minutes in a row: if he drinks it at the start of minute `s`, then minutes `s, s + 1, ..., s + k - 1` are all alert, whatever `t` says. Those `k` minutes must lie inside the day, so `1 ≤ s ≤ n - k + 1`.\n\n**Print the largest number of happy customers Bholu can have in the day.**",
+  "input_format": "The first line has 2 integers `n` and `k`.\n\nThe second line has `n` integers `c[1] c[2] ... c[n]`, the customers in each minute.\n\nThe third line has `n` integers `t[1] t[2] ... t[n]`, each 0 or 1 (1 = sleepy).",
+  "output_format": "Print 1 integer: the largest number of happy customers.",
+  "constraints": "- `1 ≤ k ≤ n ≤ 2 · 10^5`\n- `0 ≤ c[i] ≤ 10^9`\n- `t[i]` is 0 or 1\n- The answer can be as large as `2 · 10^14`; use a 64-bit type.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 200000,
+      "note": "k ≤ n"
+    },
+    {
+      "name": "c[i]",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "t[i]",
+      "type": "int",
+      "min": 0,
+      "max": 1,
+      "note": "1 = sleepy, 0 = alert"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no minute is sleepy, or every customer count is 0, the chai changes nothing; print the number of happy customers anyway (it can be 0).",
+    "ties": "Only the number is printed, so it does not matter which window gives it.",
+    "no_answer": "There is always an answer: drinking the chai never makes anything worse, and k ≤ n."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-customers.py"
+      },
+      "expect": "WA",
+      "why": "Slides the window over all customers instead of only the sleepy minutes, so alert customers inside the window are counted twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-sleepy.py"
+      },
+      "expect": "WA",
+      "why": "Drinks the chai at the first sleepy minute without comparing the other windows, so a bigger rush of sleepy minutes later is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-total.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the counts in int, which wraps around once the happy customers pass 2^31 - 1, for example 3 minutes of 10^9."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-nk-loop.cpp"
+      },
+      "expect": "TLE",
+      "why": "Adds the k rescued counts of every window again from scratch, about 10^10 steps when n = 2 · 10^5 and k = 10^5."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "k",
+        "maxv",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8 3\n4 2 1 6 4 3 5 5\n0 1 1 0 1 1 0 1\n",
+          "expected": "23\n",
+          "explanation": "Alert minutes 1, 4 and 7 give 4 + 6 + 5 = 15 happy customers. The sleepy counts are 0 2 1 0 4 3 0 5 in the minutes. The 3-minute windows rescue 3, 3, 5, 7, 7 and 8. The best is minutes 6 to 8: 3 + 5 = 8. So 15 + 8 = 23."
+        },
+        {
+          "input": "5 2\n3 0 4 4 1\n1 1 1 1 1\n",
+          "expected": "8\n",
+          "explanation": "Bholu is sleepy all day, so without the chai nobody is happy. The 2-minute windows rescue 3, 4, 8 and 5. Drinking it at the start of minute 3 rescues 4 + 4 = 8."
+        },
+        {
+          "input": "4 2\n2 3 1 5\n0 0 0 0\n",
+          "expected": "11\n",
+          "explanation": "Bholu is alert all day, so all 2 + 3 + 1 + 5 = 11 customers are happy. The chai rescues nobody, and the answer is not 11 plus a window."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n7\n1\n",
+          "note": "1 sleepy minute, the chai rescues it"
+        },
+        {
+          "input": "1 1\n7\n0\n",
+          "note": "1 alert minute, nothing to rescue"
+        },
+        {
+          "input": "1 1\n0\n1\n",
+          "note": "nobody comes: answer 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1000000000 1000000000 1000000000\n1 1 1\n",
+          "note": "k = n, the answer 3 · 10^9 does not fit in an int"
+        },
+        {
+          "input": "4 1\n1000000000 1000000000 1000000000 1000000000\n0 0 1 0\n",
+          "note": "k = 1, base 3 · 10^9 plus 10^9"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          200000,
+          1,
+          9,
+          "random"
+        ],
+        [
+          102,
+          200000,
+          200000,
+          9,
+          "random"
+        ],
+        [
+          103,
+          60000,
+          60000,
+          1000000000,
+          "alltired"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 2\n9 9 1 1 1 7\n1 0 0 0 0 1\n",
+          "note": "two lone sleepy minutes at both ends: a window can rescue only 1"
+        },
+        {
+          "input": "6 2\n1 0 0 0 5 5\n1 0 0 0 1 1\n",
+          "note": "the first sleepy minute is not the best place: the last window wins"
+        },
+        {
+          "input": "5 3\n10 10 1 10 10\n0 0 1 0 0\n",
+          "note": "only 1 sleepy minute with few customers; a window over all customers would add 21"
+        },
+        {
+          "input": "5 5\n2 3 4 5 6\n0 1 0 1 0\n",
+          "note": "k = n: every sleepy minute is rescued, the answer is the sum of c"
+        },
+        {
+          "input": "7 3\n0 0 0 0 0 0 0\n1 1 0 1 0 1 1\n",
+          "note": "nobody comes at all: answer 0"
+        },
+        {
+          "input": "6 3\n5 5 5 5 5 5\n1 0 1 0 1 0\n",
+          "note": "every window rescues the same amount"
+        },
+        {
+          "input": "7 2\n3 8 2 2 2 2 8\n0 1 0 0 0 0 1\n",
+          "note": "the 2 sleepy minutes with 8 are too far apart for 1 window"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          2,
+          10,
+          "random"
+        ],
+        [
+          2,
+          8,
+          3,
+          10,
+          "alltired"
+        ],
+        [
+          3,
+          10,
+          10,
+          100,
+          "random"
+        ],
+        [
+          4,
+          12,
+          1,
+          5,
+          "sparse"
+        ],
+        [
+          5,
+          15,
+          4,
+          3,
+          "random"
+        ],
+        [
+          6,
+          20,
+          7,
+          1000000000,
+          "random"
+        ],
+        [
+          7,
+          30,
+          5,
+          100,
+          "latebest"
+        ],
+        [
+          8,
+          40,
+          9,
+          100,
+          "happybig"
+        ],
+        [
+          9,
+          60,
+          30,
+          2,
+          "random"
+        ],
+        [
+          10,
+          100,
+          50,
+          1000,
+          "noalert"
+        ],
+        [
+          11,
+          300,
+          150,
+          1000000000,
+          "random"
+        ],
+        [
+          12,
+          200,
+          20,
+          50,
+          "sparse"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          200000,
+          100000,
+          9,
+          "random"
+        ],
+        [
+          202,
+          200000,
+          50000,
+          9,
+          "sparse"
+        ],
+        [
+          203,
+          60000,
+          30000,
+          1000000000,
+          "random"
+        ],
+        [
+          204,
+          200000,
+          3,
+          9,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          200000,
+          100000,
+          9,
+          "latebest"
+        ],
+        [
+          302,
+          200000,
+          99999,
+          9,
+          "happybig"
+        ],
+        [
+          303,
+          60000,
+          20000,
+          1000000000,
+          "happybig"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n0 0 0 0\n1 1 1 1\n",
+          "note": "the smallest answer, 0"
+        },
+        {
+          "input": "5 2\n1000000000 1000000000 1000000000 1000000000 1000000000\n0 0 1 1 0\n",
+          "note": "every customer ends up happy: 5 · 10^9"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Split the customers in 2 kinds: those who are happy anyway (alert minutes), and those the chai could rescue (sleepy minutes). Does the chai change the first kind at all?",
+    "Make a new list g[i] = c[i] if t[i] = 1, else 0. The answer is (sum of c over alert minutes) + (the largest sum of k consecutive g values).",
+    "Find the largest window sum of g in O(n): start with g[1] + ... + g[k], then for each next minute add the g that comes in and subtract the g that goes out. Keep everything in 64-bit."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · k)",
+      "space": "O(n)",
+      "summary": "For every start minute, add the k rescued counts again from scratch and keep the largest. Correct, but about 10^10 steps when n = 2 · 10^5 and k = 10^5."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Count the happy customers of alert minutes once. Then slide a window of k minutes over the rescued counts c[i] · t[i]: 1 in, 1 out per step. The answer is the base plus the best window."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "chai-window-dry-run",
+      "kind": "dry-run",
+      "alt": "The customers are 4 2 1 6 4 3 5 5 and the sleepy flags are 0 1 1 0 1 1 0 1, with k = 3. The alert minutes give a base of 15. The window of rescued customers starts at 3, then slides: 3, 5, 7, 7, 8. The best is 8, so 15 + 8 = 23 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "k",
+          "c",
+          "t",
+          "base",
+          "i",
+          "win",
+          "best"
+        ],
+        "steps": {
+          "first": {
+            "caption": "Base: {base} customers are happy anyway. The first window, minutes 1 to {k}, rescues {win}. Best so far: {best}.",
+            "focus": {
+              "layer": "c",
+              "at": "k - 1"
+            }
+          },
+          "slide": {
+            "caption": "Minute {i + 1} comes in, minute {i - k + 1} goes out. The window, minutes {i - k + 2} to {i + 1}, rescues {win}.",
+            "focus": {
+              "layer": "c",
+              "at": "i"
+            }
+          },
+          "better": {
+            "caption": "{win} is more than the old best, so best = {best}.",
+            "focus": {
+              "layer": "t",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the base plus the best window."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "base",
+              "win",
+              "best"
+            ]
+          },
+          {
+            "id": "c",
+            "layer": "array",
+            "label": "customers in each minute",
+            "value": "c"
+          },
+          {
+            "id": "t",
+            "layer": "array",
+            "label": "sleepy flag (1 = sleepy)",
+            "value": "t"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A window of k minutes turns sleepy minutes into alert ones, at most once. Largest number of happy customers: what do you slide, and what do you add at the end?",
+    "back": "base = sum of c[i] where t[i] = 0. Slide a window of k over g[i] = c[i] · t[i] (only the rescued customers): win += g[i] - g[i - k]. Answer = base + best window. O(n), 64-bit. Traps: sliding over all c (double count), taking the first sleepy minute, O(n · k)."
+  },
+  "related": [
+    "max-points-ends-k-cards",
+    "vowel-rich-window",
+    "k-hour-rain-average"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bholu ki kadak chai wale minute",
+      "statement": "Bholu Jhansi ke bus stand ke paas ek chai stall chalata hai. Uske din me `n` minute hain, 1 se `n` tak gine hue. Minute `i` me `c[i]` customers stall par aate hain.\n\nBholu raat ko theek se soya nahi, to kuch minuton me use neend aati hai. Flag `t[i]` batata hai: `t[i] = 1` matlab minute `i` me wo neend me hai, dheema aur chidchida, aur us minute ke saare `c[i]` customers naraaz hokar jaate hain. `t[i] = 0` matlab wo chust hai, aur saare `c[i]` customers khush hokar jaate hain.\n\nBholu emergency ke liye apni kadak chai ka 1 cup rakhta hai. Wo use din me **zyada se zyada ek baar** pi sakta hai. Wo use theek `k` lagaatar minute tak chust rakhti hai: agar wo minute `s` ki shuruaat me pita hai, to minute `s, s + 1, ..., s + k - 1` sab chust hain, `t` kuch bhi kahe. Ye `k` minute din ke andar hone chahiye, to `1 ≤ s ≤ n - k + 1`.\n\n**Din me Bholu ke zyada se zyada kitne khush customers ho sakte hain, wo print karo.**",
+      "input_format": "Pehli line me 2 integers `n` aur `k`.\n\nDoosri line me `n` integers `c[1] c[2] ... c[n]`, har minute ke customers.\n\nTeesri line me `n` integers `t[1] t[2] ... t[n]`, har ek 0 ya 1 (1 = neend me).",
+      "output_format": "1 integer print karo: khush customers ki sabse badi sankhya.",
+      "constraints": "- `1 ≤ k ≤ n ≤ 2 · 10^5`\n- `0 ≤ c[i] ≤ 10^9`\n- `t[i]` 0 ya 1 hai\n- Jawab `2 · 10^14` tak ho sakta hai; 64-bit type use karo.",
+      "statement_rules": {
+        "output_when_empty": "Agar koi minute neend wala nahi hai, ya har customer count 0 hai, to chai kuch nahi badalti; khush customers ki sankhya phir bhi print karo (wo 0 ho sakti hai).",
+        "ties": "Sirf sankhya print hoti hai, to farak nahi padta ki kaunsi window use deti hai.",
+        "no_answer": "Jawab hamesha hai: chai peene se kuch bura nahi hota, aur k ≤ n."
+      },
+      "hints": [
+        "Customers ko 2 kism me baanto: jo waise bhi khush hain (chust minute), aur jinhe chai bacha sakti hai (neend wale minute). Kya chai pehli kism ko badalti bhi hai?",
+        "Ek nayi list banao g[i] = c[i] agar t[i] = 1, warna 0. Jawab hai (chust minuton ke c ka jod) + (k lagaatar g values ka sabse bada jod).",
+        "g ka sabse bada window sum O(n) me nikaalo: g[1] + ... + g[k] se shuru karo, phir har agle minute ke liye andar aane wala g jodo aur bahar jaane wala g ghatao. Sab kuch 64-bit me rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har shuruaati minute ke liye k bachaaye gaye counts phir se shuru se jodo aur sabse bada rakho. Sahi hai, par n = 2 · 10^5 aur k = 10^5 par lagbhag 10^10 kadam."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chust minuton ke khush customers ek baar gino. Phir bachaaye gaye counts c[i] · t[i] par k minute ki window slide karo: har kadam 1 andar, 1 bahar. Jawab base plus sabse acchi window hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chust minute 1, 4 aur 7 se 4 + 6 + 5 = 15 khush customers milte hain. Minuton me neend wale counts 0 2 1 0 4 3 0 5 hain. 3 minute ki windows 3, 3, 5, 7, 7 aur 8 bachaati hain. Sabse acchi minute 6 se 8 hai: 3 + 5 = 8. To 15 + 8 = 23."
+            },
+            {
+              "explanation": "Bholu poore din neend me hai, to chai ke bina koi khush nahi. 2 minute ki windows 3, 4, 8 aur 5 bachaati hain. Minute 3 ki shuruaat me peene se 4 + 4 = 8 bachte hain."
+            },
+            {
+              "explanation": "Bholu poore din chust hai, to saare 2 + 3 + 1 + 5 = 11 customers khush hain. Chai kisi ko nahi bachaati, aur jawab 11 plus koi window nahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "chai-window-dry-run",
+          "alt": "Customers 4 2 1 6 4 3 5 5 hain aur neend ke flags 0 1 1 0 1 1 0 1, k = 3 ke saath. Chust minute 15 ka base dete hain. Bachaaye gaye customers ki window 3 se shuru hoti hai, phir slide karti hai: 3, 5, 7, 7, 8. Sabse acchi 8 hai, to 15 + 8 = 23 print hota hai.",
+          "data": {
+            "steps": {
+              "first": {
+                "caption": "Base: {base} customers waise hi khush hain. Pehli window, minute 1 se {k}, {win} bachaati hai. Ab tak best: {best}."
+              },
+              "slide": {
+                "caption": "Minute {i + 1} andar aata hai, minute {i - k + 1} bahar jaata hai. Window, minute {i - k + 2} se {i + 1}, {win} bachaati hai."
+              },
+              "better": {
+                "caption": "{win} purane best se zyada hai, to best = {best}."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua: base plus sabse acchi window."
+            },
+            "view": [
+              {
+                "id": "c",
+                "label": "har minute ke customers"
+              },
+              {
+                "id": "t",
+                "label": "neend ka flag (1 = neend me)"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "k minute ki ek window neend wale minuton ko chust bana deti hai, zyada se zyada ek baar. Khush customers ki sabse badi sankhya: kya slide karte ho, aur aakhir me kya jodte ho?",
+        "back": "base = un c[i] ka jod jahan t[i] = 0. g[i] = c[i] · t[i] (sirf bachaaye gaye customers) par k ki window slide karo: win += g[i] - g[i - k]. Jawab = base + sabse acchi window. O(n), 64-bit. Jaal: saare c par slide (do baar ginti), pehla neend wala minute lena, O(n · k)."
+      }
+    }
+  }
+}

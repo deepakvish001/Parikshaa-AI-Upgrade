@@ -1,0 +1,7 @@
+- **"Meri samajh sample se milti hai, to main samajh gaya."** Sample sirf 1 case hai. List banao ki kya 0, negative, barabar ya maximum par ho sakta hai.
+- **"Brute force samay barbaad karta hai."** Uske bina, jab tez version kisi hidden test par fail ho, to milane ke liye aapke paas kuch nahi.
+- **"Mujhe pehle chaalaak idea dhoondhna hai."** Zyada tar observations haath se kiye chhote examples se aate hain.
+- **"Samples pass hain, to sahi hai."** Dry run ka daala hua bug sample pass kar gaya aur test 6 par fail hua.
+- **"Interview me chupchaap sochna chahiye."** Interviewer process ko grade karta hai, aur chuppi unhe grade karne ko kuch nahi deti.
+- **"Constraints sirf judge ke liye hain."** Ek line likhne se pehle hi ye target complexity aur integer type de deti hain.
+- **"Stress test ko bade inputs chahiye."** Chhote inputs brute ko tez aur fail hone wale case ko trace karne me aasaan rakhte hain. Bade inputs alag se test karo, time ke liye.

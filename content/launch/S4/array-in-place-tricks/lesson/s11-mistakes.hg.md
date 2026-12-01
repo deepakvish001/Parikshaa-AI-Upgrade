@@ -1,0 +1,10 @@
+- **Verify pass ke bina majority candidate par bharosa.** Loop hamesha kisi ko lautata hai. `PQRPQRP` 7 me se sirf 3 votes wala P lautata hai.
+- **Cyclic sort me swap test `i != j`.** Copy ho to dono values barabar hain, to swap kuch nahi badalta. Loop kabhi khatam nahi hota. `a[i] != a[j]` test karo.
+- **`high` ke saath swap ke baad `mid` badhana.** Aane wali value andekhi hai. Wo 0 ho sakti hai, jo phir beech me reh jaati hai.
+- **Marked value ko jaisi hai waisi padhna.** Sign marking ke baad `a[i]` negative ho sakta hai. `abs(a[i]) - 1` se index karo, warna array ke bahar padhoge.
+- **Wapas theek karna bhoolna.** Caller ko badla hua array milta hai, aur baad ka koi kadam marks ko data samajh sakta hai.
+- **Bade n ke liye `int` me offset marking.** Lagbhag n · n n ke 46340 se upar hote hi 2^31 - 1 paar kar jaata hai.
+- **Floyd tab use karna jab koi value 0 ya n se upar ho sakti hai.** Tab walk index 0 par wapas aa sakta hai, ya array se bahar ja sakta hai.
+- **"O(1) space matlab tez."** Aisa nahi hai. Ye tricks aksar hash set se thodi dheemi hoti hain. Judge bachaayi memory ka inaam nahi deta.
+- **"n/3 vote ko 3 candidates chahiye."** Zyada se zyada 2 values n/3 paar kar sakti hain, to 2 candidates kaafi hain.
+- **"Sign marking har dohraayi value ek baar report karti hai."** 3 baar dikhi value do baar report hoti hai. Ek baar report karne ke liye jawab ant me ikattha karo.

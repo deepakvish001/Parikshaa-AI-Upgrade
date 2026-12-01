@@ -1,0 +1,10 @@
+- **Using two pointers on unsorted data.** The rule "too small, so move `l`" means nothing there. Sort first, or use a hash map.
+- **`l <= r` instead of `l < r`.** An element then pairs with itself.
+- **Moving both pointers on every step.** Only one pointer moves, unless you just found a match.
+- **Sorting, then printing positions in the sorted array.** If the question wants the original positions, keep each index next to its value.
+- **Skipping duplicates in the wrong order.** `a[l] == a[l+1] && l < r` can read past the end. Put the bound first.
+- **Forgetting copies in counting.** When counting pairs with sum exactly `x`, a match may stand for many pairs. If `a[l] == a[r]`, there are c(c-1)/2 of them, where c = r - l + 1.
+- **"Two pointers checks only some pairs, so it can miss one."** It skips only pairs that cannot work.
+- **A sum window over negative numbers.** Removing an element may make the sum bigger. The window rule breaks.
+- **`int` for sums or counts.** Sums of 3 values, or a count of about n^2/2 pairs, can pass 2^31 - 1.
+- **`size_t` indexes.** `r--` from 0 does not give -1. It gives a huge number.

@@ -1,0 +1,321 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "purge-while-scanning",
+  "version": 1,
+  "title": "Riya's burst-photo cleanup",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["implementation", "arrays"],
+    "patterns": ["filter-into-new-list", "compare-with-last-kept"],
+    "extra": [
+      "concurrent-modification",
+      "iterator-invalidation",
+      "erase-returns-next",
+      "index-skip-after-erase",
+      "vector-erase-cost",
+      "remove-if"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Lucknow wedding-photo story, statement, tests, solutions and editorial; filtering a list in 1 pass is common knowledge, the words, examples and measurements are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [
+    {"track": "dsa-cp", "module": "Fast I/O and language traps", "position": 205}
+  ],
+  "statement": "Riya is a wedding photographer in Lucknow. Her camera shoots in bursts, so the album of a wedding has `n` photos in a row, and the camera gives each photo a sharpness score. At night she cleans the album in 1 pass, from the first photo to the last. A photo is deleted if its score is below `t` (it is blurry), or if its score is equal to the score of the photo just before it in the album as the album stands at that moment (it is a copy from the same burst). For example, with `t = 4` and the scores `6 2 6`, the 2 is deleted first; now the first 6 is just before the second 6, so the second 6 is deleted too.\n\n**Print how many photos are left after the pass, and their scores in order.**",
+  "input_format": "The first line has 2 integers `n` and `t`: the number of photos and the lowest sharp score.\n\nThe second line has `n` integers `a1, a2, ..., an`: the scores of the photos from first to last.",
+  "output_format": "Print 2 lines. On the first line print `k`, the number of photos left. On the second line print the `k` scores left, in their order, separated by 1 space; if no photo is left, print `NONE` instead.",
+  "constraints": "- `1 ≤ n ≤ 4 · 10^5`\n- `1 ≤ t ≤ 10^6`\n- `1 ≤ ai ≤ 10^6`\n- a photo with score exactly `t` is sharp",
+  "constraints_structured": [
+    {"name": "n", "type": "int", "min": 1, "max": 400000},
+    {"name": "t", "type": "int", "min": 1, "max": 1000000},
+    {"name": "a_i", "type": "int", "min": 1, "max": 1000000}
+  ],
+  "statement_rules": {
+    "no_answer": "There is always an answer: the pass is fully defined, and an empty album is printed as 0 and NONE.",
+    "multiple_answers": "The pass goes in 1 fixed order, so exactly 1 album is left and the output is unique.",
+    "output_when_empty": "If every photo is deleted, print 0 on the first line and NONE on the second line."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-foreach-remove.java"},
+      "expect": "RE",
+      "why": "Calls album.remove(i) inside a for-each loop over the same list. On the next step the hidden iterator sees the change and throws ConcurrentModificationException; on sample 1 that happens right after the 2 is removed."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-index-remove.java"},
+      "expect": "WA",
+      "why": "An index loop that removes album[i] and then still does i++. The photo that slid into position i is never checked: on sample 1 it prints 6 6 8 5 5 instead of 6 8 5."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-erase-then-step.cpp"},
+      "expect": "WA",
+      "why": "Calls v.erase(it) without it = v.erase(it) and then does ++it. The old iterator is invalid (undefined behaviour); with GCC it lands on the photo that slid into its place, and ++it skips that photo: sample 1 gives 6 6 8 5 5."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-erase-each.cpp"},
+      "expect": "TLE",
+      "why": "The right iterator rule, it = v.erase(it), but on a vector every erase shifts the rest of it. When all 400000 photos are deleted from the front that is about 8 · 10^10 moves: 6.2 s on our machine against a 1 s limit."
+    }
+  ],
+  "generators": [
+    {"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "n", "t", "mode"]}
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {"$file": "validator.py"}
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8 4\n6 2 6 8 8 5 3 5\n",
+          "expected": "3\n6 8 5\n",
+          "explanation": "The 2 is below 4 and goes. Now the first 6 is just before the second 6, so the second 6 goes too. The 8 stays, the next 8 is a copy and goes, the 5 stays, the 3 is below 4 and goes, and the last 5 now has the kept 5 just before it, so it goes."
+        },
+        {
+          "input": "4 10\n4 9 2 7\n",
+          "expected": "0\nNONE\n",
+          "explanation": "Every score is below 10, so every photo is deleted, and the second line is NONE."
+        },
+        {
+          "input": "6 3\n5 5 5 1 5 6\n",
+          "expected": "2\n5 6\n",
+          "explanation": "The 2nd and 3rd 5 are copies of the 1st. The 1 is below 3. The last 5 then stands right after the kept 5, so it is a copy too. Only 5 and 6 are left."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {"input": "1 1\n1\n", "note": "1 photo with score t: it stays"},
+        {"input": "1 2\n1\n", "note": "1 photo below t: the album becomes empty"}
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {"input": "1 1000000\n1000000\n", "note": "the largest t and score, equal: the photo stays"},
+        {
+          "input": "3 1000000\n999999 1000000 1000000\n",
+          "note": "1 below the largest t, then a copy of the largest score"
+        }
+      ],
+      "gen": "gen",
+      "args": [[101, 400000, 1, "small"], [102, 110000, 500000, "random"], [103, 400000, 7, "low"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "5 1\n4 4 4 4 4\n", "note": "all equal: only the first stays"},
+        {
+          "input": "5 2\n2 3 2 3 2\n",
+          "note": "nothing is removed: scores equal to t stay, equal photos that are not neighbours stay"
+        },
+        {
+          "input": "7 5\n8 1 8 2 8 3 9\n",
+          "note": "a low photo between 2 equal photos makes them neighbours: comparing with the original neighbour keeps every 8"
+        },
+        {
+          "input": "4 1\n2 7 7 7\n",
+          "note": "the first removal is the 2nd last photo: a Java for-each loop ends silently there and never checks the last 7"
+        },
+        {"input": "4 5\n3 6 6 3\n", "note": "the first photo is low, then a copy, then low again"},
+        {"input": "3 5\n5 4 5\n", "note": "score exactly t stays; the last 5 becomes a neighbour of the first"},
+        {"input": "6 10\n12 1 2 3 4 12\n", "note": "4 low photos in a row join 2 equal photos"},
+        {"input": "6 1\n1 2 1 2 1 2\n", "note": "equal scores that never touch: all stay"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 3, "small"], [2, 8, 2, "small"], [3, 10, 4, "small"], [4, 12, 1, "small"], [5, 15, 5, "small"], [6, 9, 30, "echo"], [7, 20, 6, "small"], [8, 25, 20, "runs"], [9, 30, 3, "small"], [10, 40, 50, "echo"], [11, 50, 2, "small"], [12, 60, 100, "keep"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, 500, "mixed"], [202, 300000, 3, "small"], [203, 200000, 40, "runs"], [204, 200000, 100, "echo"], [205, 100000, 300000, "random"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 400000, 10, "low"], [302, 300000, 2, "echo"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {"input": "3 7\n1 2 3\n", "note": "every photo goes: the second line is NONE"}
+      ],
+      "gen": "gen",
+      "args": [[401, 150000, 1, "keep"]]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {
+    "time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000},
+    "memory_mb": 256
+  },
+  "hints": [
+    "When you reach a photo, which photo is \"just before it in the album as it stands now\"? Look at what has already happened to the photos on its left.",
+    "Every photo on its left has already been kept or deleted for good. So the photo just before it is the last photo you kept. Build a new list of kept photos instead of deleting from the old one.",
+    "If you do delete in place: in Java never call list.remove inside a for-each loop, and in an index loop do not move on after a remove. In C++ write it = v.erase(it) with no ++it in that step, and remember that every vector erase shifts the whole tail."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Follow the statement on a real list: walk a position, delete the photo in place when it is low or equal to its left neighbour, and move on only after a keep. Correct, but each delete shifts the rest of the list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "1 pass that copies each photo that stays into a new list. A photo goes if it is below t or equal to the last kept photo, which is exactly its left neighbour in the album as it stands."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "burst-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1 with t = 4. The pass keeps 6, deletes 2 as low, deletes the second 6 as a copy of the kept 6, keeps 8, deletes the next 8, keeps 5, deletes 3 as low and deletes the last 5 as a copy. The album left is 6 8 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["i", "x", "t", "kept", "gone"],
+        "steps": {
+          "low": {
+            "caption": "Photo {i + 1} has score {x}, below t = {t}: it is deleted.",
+            "focus": {"layer": "vars", "at": "x"}
+          },
+          "repeat": {
+            "caption": "Photo {i + 1} has score {x}, equal to the photo just before it, the kept {kept[-1]}: it is a copy and is deleted.",
+            "focus": {"layer": "kept", "at": "len(kept) - 1"}
+          },
+          "keep": {
+            "caption": "Photo {i + 1} with score {x} stays. The album so far: {kept}.",
+            "focus": {"layer": "kept", "at": "len(kept) - 1"}
+          }
+        },
+        "end": {"caption": "{len(kept)} photos are left: {kept}."},
+        "view": [
+          {"id": "vars", "layer": "vars", "names": ["i", "x", "t", "gone"]},
+          {"id": "kept", "layer": "array", "label": "Album as it stands", "value": "kept"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "1 pass deletes items that are low, or equal to the item just before them in the list as it stands. What is \"the item just before\", and how do you delete safely in C++ and Java?",
+    "back": "The item just before is the last item kept, so copy the kept items into a new list and compare with its back: O(n). Deleting in place: Java never list.remove inside for-each (ConcurrentModificationException), use it.remove() or removeIf; C++ it = v.erase(it) with no ++it in that step, and an index loop must not i++ after an erase. A vector erase shifts the tail, so many erases are O(n^2): build a new vector or use remove_if."
+  },
+  "related": ["cascade-cleanup-stream", "lookup-without-insert"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Riya ki burst-photo safai",
+      "statement": "Riya Lucknow me wedding photographer hai. Uska camera bursts me photo kheenchta hai, isliye ek shaadi ke album me `n` photos ek row me hain, aur camera har photo ko ek sharpness score deta hai. Raat ko wo album ko 1 pass me saaf karti hai, pehli photo se aakhri tak. Ek photo delete hoti hai agar uska score `t` se kam hai (wo blurry hai), ya agar uska score album me usse theek pehle wali photo ke score ke barabar hai, album jaisa us pal hai (wo usi burst ki copy hai). Example: `t = 4` aur scores `6 2 6` ho to pehle 2 delete hota hai; ab pehla 6 doosre 6 ke theek pehle hai, isliye doosra 6 bhi delete hota hai.\n\n**Pass ke baad kitni photos bachti hain, aur unke scores order me print karo.**",
+      "input_format": "Pehli line me 2 integers `n` aur `t`: photos ki ginti aur sabse kam sharp score.\n\nDoosri line me `n` integers `a1, a2, ..., an`: pehli se aakhri tak photos ke scores.",
+      "output_format": "2 lines print karo. Pehli line me `k` print karo, bachi photos ki ginti. Doosri line me bache `k` scores unke order me, 1 space se alag; agar koi photo nahi bachi, to uski jagah `NONE` print karo.",
+      "constraints": "- `1 ≤ n ≤ 4 · 10^5`\n- `1 ≤ t ≤ 10^6`\n- `1 ≤ ai ≤ 10^6`\n- jis photo ka score theek `t` hai wo sharp hai",
+      "statement_rules": {
+        "no_answer": "Jawab hamesha hai: pass poori tarah tay hai, aur khaali album 0 aur NONE ki tarah print hota hai.",
+        "multiple_answers": "Pass 1 fixed order me chalta hai, isliye theek 1 album bachta hai aur output unique hai.",
+        "output_when_empty": "Agar har photo delete ho jaaye, to pehli line me 0 aur doosri line me NONE print karo."
+      },
+      "hints": [
+        "Jab tum ek photo par pahunchte ho, to \"album jaisa abhi hai usme theek pehle wali photo\" kaunsi hai? Dekho uske left ki photos ke saath pehle hi kya ho chuka hai.",
+        "Uske left ki har photo pakke taur par rakhi ja chuki hai ya delete ho chuki hai. To theek pehle wali photo wo aakhri photo hai jo tumne rakhi. Purani list se delete karne ki jagah rakhi gayi photos ki nayi list banao.",
+        "Agar tum in place delete karte ho: Java me for-each loop ke andar kabhi list.remove mat bulao, aur index loop me remove ke baad aage mat badho. C++ me it = v.erase(it) likho, us step me ++it ke bina, aur yaad rakho ki vector ka har erase poori tail ko khiskaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Statement ko ek asli list par follow karo: ek position chalao, photo low ho ya apne left padosi ke barabar ho to use wahin delete karo, aur aage sirf keep ke baad badho. Sahi hai, par har delete baaki list ko khiskaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "1 pass jo bachne wali har photo ko nayi list me copy karta hai. Photo jaati hai agar wo t se kam hai ya aakhri rakhi photo ke barabar hai, jo album jaisa hai usme theek uska left padosi hai."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2 4 se kam hai aur jaata hai. Ab pehla 6 doosre 6 ke theek pehle hai, isliye doosra 6 bhi jaata hai. 8 rehta hai, agla 8 copy hai aur jaata hai, 5 rehta hai, 3 4 se kam hai aur jaata hai, aur aakhri 5 ke theek pehle ab rakha hua 5 hai, isliye wo jaata hai."
+            },
+            {"explanation": "Har score 10 se kam hai, isliye har photo delete hoti hai, aur doosri line NONE hai."},
+            {
+              "explanation": "2nd aur 3rd 5 1st ki copies hain. 1 3 se kam hai. Phir aakhri 5 rakhe hue 5 ke theek baad khada hota hai, isliye wo bhi copy hai. Sirf 5 aur 6 bachte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "burst-dry-run",
+          "alt": "Sample 1, t = 4 ke saath. Pass 6 rakhta hai, 2 ko low hone se delete karta hai, doosre 6 ko rakhe hue 6 ki copy hone se delete karta hai, 8 rakhta hai, agla 8 delete karta hai, 5 rakhta hai, 3 ko low hone se delete karta hai aur aakhri 5 ko copy hone se delete karta hai. Bacha album 6 8 5 hai.",
+          "data": {
+            "steps": {
+              "low": {"caption": "Photo {i + 1} ka score {x} hai, t = {t} se kam: ye delete hoti hai."},
+              "repeat": {
+                "caption": "Photo {i + 1} ka score {x} hai, theek pehle wali photo, rakhe hue {kept[-1]}, ke barabar: ye copy hai aur delete hoti hai."
+              },
+              "keep": {"caption": "Photo {i + 1} score {x} ke saath rehti hai. Ab tak album: {kept}."}
+            },
+            "end": {"caption": "{len(kept)} photos bachi hain: {kept}."},
+            "view": [
+              {"id": "kept", "label": "Album jaisa abhi hai"}
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "1 pass un items ko delete karta hai jo low hain, ya list jaisi abhi hai usme apne theek pehle wale item ke barabar hain. \"Theek pehle wala item\" kya hai, aur C++ aur Java me safely delete kaise karte ho?",
+        "back": "Theek pehle wala item aakhri rakha gaya item hai, isliye rakhe items nayi list me copy karo aur uske back se compare karo: O(n). In place delete: Java me for-each ke andar kabhi list.remove nahi (ConcurrentModificationException), it.remove() ya removeIf use karo; C++ me it = v.erase(it), us step me ++it ke bina, aur index loop erase ke baad i++ na kare. Vector erase tail ko khiskaata hai, isliye bahut saare erases O(n^2) hain: naya vector banao ya remove_if use karo."
+      }
+    }
+  }
+}

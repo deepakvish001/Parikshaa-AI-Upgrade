@@ -2,27 +2,26 @@
 
 ## Status (top; updated whenever the lane stops)
 
-Started 30 Nov 2026, 01:21 UTC. **Stopped 30 Nov 03:40 UTC** on the coordinating session's pause request (weekly
-usage 0.84; the owner wants the rest of the budget until the seven-day reset spent on putting finished content live
-on staging). Exact stop point: chapters 1–3 done and pushed; nothing in progress, no uncommitted work; chapter 4
-`two-pointers` (L1 10, L2 10, L3 2; module "Array techniques", positions 300+) not started. Resume scheduled for
-1 Dec 2026, 01:15 UTC (seven-day reset + margin), starting with chapter 4.
+Started 30 Nov 2026, 01:21 UTC; paused 30 Nov 03:40 UTC on the coordinator's request; resumed 1 Dec 01:15 UTC after
+the seven-day reset (claude/learn-v2 merged in first; PR #105 with chapters 1–3 was merged on 30 Nov).
 
-- Chapters done: 3 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane)
-- Problems done: 44 of 446 (validated and pushed)
-- Validator (30 Nov 2026): prefix-sums 17/17, prefix-2d-and-difference-arrays 15/15, subarrays-and-kadane 15/15
-  PASS (the first two lessons re-validated after their quiz options were reshuffled); one timing warning in chapter 2
-  under machine load; parity 0 errors, 0 warnings; viz markers and trace stand-in 0 errors
-- Notes for the owner and the coordinating session: see "Decisions" and "For the reviewer" below; one owner decision
-  is open (mandi-best-trade vs S1 best-single-trade). The lane's check tools live in its session scratchpad; if a new
-  session takes over, rebuild them from "How this lane checks its work".
+- Chapters done: 6 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
+  array-in-place-tricks, sliding-window-fixed)
+- Problems done: 94 of 446 (validated and pushed)
+- Validator: from chapter 4 the real folder is validated directly (`node scripts/content-validate.mjs <folder>
+  --unsafe-local`; v1.1 accepts translations and `course: "dsa"`; this container has no Docker). All 47 earlier items
+  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; all 100 S4 items pass `--no-run`. Parity 0 errors, viz 0 errors;
+  `node scripts/content-launch-dupes.mjs`: 0 duplicates across S0–S5.
+- Notes for the owner and the coordinating session: see "Decisions" and "For the reviewer" below; open owner
+  decisions: mandi-best-trade vs S1 best-single-trade; move-zeros-keep-order and remove-repeat-tokens vs their S2
+  twins (chapter 4 notes).
 
 ## How this lane checks its work
 
 The same method as lane C2 (`content/launch/S2/LOG.md`), with tools rebuilt in this lane's scratchpad (C2's were
 never committed; FACTORY §4 says the parity check is not committed, so these are not either):
 
-- Validator: `npm ci && npm run build` once, then `node scripts/content-validate.mjs <copy>` on a copy made by the
+- Validator (chapters 1–3): `npm ci && npm run build` once, then `node scripts/content-validate.mjs <copy>` on a copy made by the
   lane's prep script: `translations` removed from every item, the manifest's `languages`, `text_language` and
   `tracks[].translations` removed (bundle schema v1 has no such keys yet), `*.hg.md`, LOG.md and AUTHORING.md left out,
   and lesson `course: "dsa"` changed to `"lang-cpp"` in the copy only (the v1 lesson schema has no `dsa` yet;
@@ -40,6 +39,9 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
   watched names; then a stand-in trace harness runs the Python reference on `samples-1` under `sys.settrace`, takes a
   snapshot after every marked line, counts the frames (aim 5–12) and fills every caption. Lessons (frames@1): 3–20
   frames, state keys are layers, and the output layer follows `check.code`'s expected output.
+- Validator (from chapter 4): the v1.1 validator takes the real items, so no copy is stripped; it runs with
+  `--unsafe-local` in this disposable container (no Docker here), one chapter at a time, and
+  `node scripts/content-launch-dupes.mjs` runs before every push (slugs and titles unique across all stages).
 - Writers are subagents, several problems in parallel; the mini-judge is light, the real validator runs one chapter
   at a time.
 
@@ -66,6 +68,9 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 | 2 | prefix-2d-and-difference-arrays | PASS (10 code blocks, 10-frame dry run, 7 quiz, 5 Q&A, hands-on 8 tests) | 14 / 14 (8 L1, 6 L2) | 15/15 PASS; 33–42 tests each; 3–5 wrong solutions caught each; parity 0; viz 0 | done |
 
 | 3 | subarrays-and-kadane | PASS (10 code blocks, 10-frame dry run, 6 quiz, 6 Q&A, hands-on 12 tests) | 14 / 14 (6 L1, 8 L2) | 15/15 PASS; 35–45 tests each; 3–5 wrong solutions caught each; parity 0; viz 0 | done |
+| 4 | two-pointers | PASS (12 code blocks, 7-frame dry run, 8 quiz, 4 Q&A, hands-on 11 tests) | 22 / 22 (10 L1, 10 L2, 2 L3) | 23/23 PASS (direct, v1.1); 35–42 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 5 | array-in-place-tricks | PASS (10 code blocks, 9-frame dry run, 7 quiz, 4 Q&A, hands-on 11 tests) | 14 / 14 (6 L1, 8 L2) | 15/15 PASS (direct); 33–44 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 6 | sliding-window-fixed | PASS (10 code blocks, 10-frame dry run, 6 quiz, 4 Q&A, hands-on 14 tests) | 14 / 14 (8 L1, 6 L2) | 15/15 PASS (direct); 38–42 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 
 ## Pictures needed
 
@@ -135,3 +140,64 @@ None so far (S4 uses text and dry runs).
   indexes while statements count from 1 (the editorials say so).
 - Lessons: quiz options in prefix-sums and prefix-2d-and-difference-arrays had the answer at option 0 almost always;
   shuffled (same order in both languages; no explanation names a position). Lesson writers now spread answers.
+
+### two-pointers (chapter 4)
+
+- Problems (position: slug): 301 budget-pair-count-sorted (blank-file), 302 closest-pair-to-target, 303
+  remove-repeat-tokens, 304 move-zeros-keep-order, 305 common-in-two-sorted, 306 is-subsequence-word, 307
+  reverse-vowels-only, 308 clean-palindrome-first-mismatch, 309 squares-of-sorted-signed, 310 boats-of-two (L1); 311
+  count-triplets-below, 312 three-sum-zero-unique, 313 four-sum-count-small, 314 container-max-water, 315
+  trapped-rainwater-two-ptr, 316 two-strings-backspace-compare, 317 pair-difference-count, 318
+  smallest-gap-two-lists, 319 remove-duplicates-at-most-twice, 320 stall-pairs-far-apart (L2); 321
+  count-pairs-in-range-sum, 322 three-shops-closest-prices (L3 stretch).
+- **Overlaps to decide:** remove-repeat-tokens is the task of S2 `remove-sorted-duplicates` (new story, slow/fast
+  framing); move-zeros-keep-order is S2 `move-zeros-to-end` plus a count of moved boxes. The planned
+  `palindrome-after-cleaning` slug already exists in S2 with the same task, so this chapter has
+  `clean-palindrome-first-mismatch` instead (prints the first mismatching pair's positions).
+- Limits changed for real reasons: count-triplets-below n ≤ 4000 (Python reference under half its limit);
+  four-sum-count-small n ≤ 1000 with an O(n^2) pair-sum-map reference (at n = 400 the O(n^4) brute does not TLE; the
+  editorial teaches the O(n^3) two-pointer method as "Better"); remove-duplicates-at-most-twice n ≤ 4·10^5 (TLE
+  margin); count-pairs-in-range-sum prices up to 2·10^9 (so a_i + a_j really overflows int).
+- TLE margins at the edge: two-strings-backspace-compare's erase brute is 4–5x only on its anti tests (1.3–1.5x on
+  random_large, still TLE); three-sum-zero-unique 3.4x on one test (4.9–23.6 s on the rest).
+- three-shops-closest-prices: the editorial proves the tie rule comes for free with the three-pointer walk; checked
+  against brute on 120,000 small inputs.
+- trapped-rainwater-two-ptr: the C reference is the prefix-max/suffix-max ("Better") version on purpose.
+- The lesson's dry run uses the frames shorthand `muted` and `done` for the first time; check when the gate that
+  normalises them lands.
+
+### array-in-place-tricks (chapter 5)
+
+- Problems (position: slug): 401 cyclic-sort-roll-calls (blank-file), 402 all-missing-badges, 403 all-twice-badges,
+  404 three-colour-flags, 405 majority-vote-candidate, 406 mark-visited-rooms (L1); 407 first-missing-positive-shelf,
+  408 majority-third-votes, 409 duplicate-by-cycle-walk, 410 two-lost-seat-numbers, 411 rebuild-by-index-offset, 412
+  count-values-in-place, 413 min-swaps-three-colours, 414 min-swaps-permutation-sort (L2).
+- A judge cannot see extra memory, so every in-place problem also passes with an ordinary extra array; each
+  editorial teaches the O(1)-space trick as the interview skill and says so plainly.
+- **Overlaps to decide:** cyclic-sort-roll-calls prints the cyclic-sort swap count, which equals n − cycles, the
+  same number min-swaps-permutation-sort asks for (different story, output and reasoning: A-rung warm-up vs proof).
+  count-values-in-place is S2 `count-the-votes`'s task, here taught with offset counting.
+- three-colour-flags counts a swap only when the two flags differ (counting every call would always be #0 + #2).
+- majority-third-votes: random tests never caught the "empty slot checked first" bug; a `trap` generator mode does.
+- two-lost-seat-numbers has a minimal test whose second line is empty (n = 2); the validator passes it.
+- min-swaps-permutation-sort states n ≤ 2·10^5 but its largest test is n = 1.4·10^5 (a full permutation of 2·10^5 is
+  about 1.3 MB; values must be exactly 1..n, so short numbers are not possible).
+- duplicate-by-cycle-walk has a wrong solution that loops forever (restarting phase 2 at a[0]): an expected TLE, not
+  a slow brute; the brute-force TLE is a separate C++ pair check.
+
+### sliding-window-fixed (chapter 6)
+
+- Problems (position: slug): 501 k-hour-rain-average (blank-file), 502 window-sums-printout, 503 vowel-rich-window,
+  504 min-recolor-k-run, 505 first-negative-each-window, 506 window-all-distinct-count, 507 calm-k-minutes-trick, 508
+  max-points-ends-k-cards (L1); 509 circular-group-ones-swaps, 510 window-sum-divisible-count, 511
+  min-diff-k-students, 512 two-windows-max-total, 513 exact-d-distinct-windows, 514 window-most-common-changes (L2).
+- k-hour-rain-average: the planned "integer division sum/k ≥ T" wrong cannot fail (for whole T it is the same test as
+  sum ≥ T·k), nor can a double average at these limits; a `>` vs `≥` wrong is used, and the editorial explains why.
+- max-points-ends-k-cards: the "forgets k = n" wrong is a Java RE (natural sliding code handles the empty window).
+- window-most-common-changes: the "never lowers maxf" wrong fails only because the reference adds before it removes
+  (the window briefly holds k+1); the editorial says so and links it to the "longest run after t changes" trick.
+- window-sum-divisible-count defines the remainder as 0..m−1, so the C++/Java negative `%` trap is real.
+- window-all-distinct-count states n ≤ 10^5; min-diff-k-students n ≤ 1.5·10^5 with heights 1000..2000 (stated
+  limits reached under 900 KB). min-diff-k-students' O(n·k) TLE is about 4.3x (the thinnest in the chapter).
+- The lesson's dry run uses two `vars` layers (variables and the count table); if the trace gate wants a `map`
+  layer for the table, change it there.

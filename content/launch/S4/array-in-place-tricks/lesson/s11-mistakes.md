@@ -1,0 +1,10 @@
+- **Trusting the majority candidate without a verify pass.** The loop always returns someone. `PQRPQRP` returns P with only 3 of 7 votes.
+- **`i != j` as the swap test in cyclic sort.** With a copy, both values are equal, so the swap changes nothing. The loop never ends. Test `a[i] != a[j]`.
+- **Moving `mid` after a swap with `high`.** The value that arrives is unseen. It may be a 0, which then stays in the middle.
+- **Reading a marked value as it is.** After sign marking, `a[i]` may be negative. Index with `abs(a[i]) - 1`, or you read outside the array.
+- **Forgetting to restore.** The caller gets back a changed array, and a later step may read the marks as data.
+- **Offset marking in `int` for a large n.** About n · n passes 2^31 - 1 once n is above 46340.
+- **Using Floyd when a value can be 0 or above n.** Then the walk can return to index 0, or leave the array.
+- **"O(1) space means faster."** It does not. These tricks are often a little slower than a hash set. A judge does not reward the memory you saved.
+- **"The n/3 vote needs 3 candidates."** At most 2 values can pass n/3, so 2 candidates are enough.
+- **"Sign marking reports each repeated value once."** A value seen 3 times is reported twice. To report it once, collect the answers at the end instead.

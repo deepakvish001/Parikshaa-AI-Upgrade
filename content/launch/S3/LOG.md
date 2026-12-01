@@ -2,22 +2,24 @@
 
 ## Status (update at every stop)
 
-- Chapters done: 15 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
+- Chapters done: 17 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
   memory-stack-and-heap, classes-and-objects-for-dsa, generics-templates-and-boxing, containers-overview,
   sorting-with-comparators, hash-sets-and-maps, ordered-sets-and-maps, stack-queue-deque-pq-apis,
-  library-algorithms-and-utilities, dohraao-containers, local-setup-and-debugger, fast-io-and-template).
-  Next: language-pitfalls.
-- STOPPED 30 Nov 2026 03:40 UTC at the coordinating session's request (the owner wants the remaining weekly budget
-  for putting finished content live on staging); usage then: seven-day 0.84, five-hour 0.88. Resume scheduled for
-  2026-12-01T01:15Z (after the seven-day reset). Exact stop point: chapter 16 language-pitfalls has only its lesson
-  written, in the lane's staging folder (not in the repo; passes s3check and the validator alone). Its 12 problems
-  (L1 8 at positions 201–208, L2 4 at 209–212) are not started. Chapters 17–23 are not started.
-- Problems done: 174 of 290 (validated)
-- Validator (29–30 Nov 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9, chapter 6 7/7, chapter 7 17/17,
-  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14, chapter 13 13/13, chapter 14 7/7, chapter 15 9/9 PASS
+  library-algorithms-and-utilities, dohraao-containers, local-setup-and-debugger, fast-io-and-template,
+  language-pitfalls, problem-solving-framework). Next: interview-basics-and-mock-rubric (in progress in the lane's
+  staging folder).
+- Resumed 1 Dec 2026 01:15 UTC after the seven-day reset (paused 30 Nov 03:40 UTC for the staging rollout). PR #102
+  is merged; this branch continues in draft PR #106.
+- Problems done: 200 of 290 (validated)
+- Validator (29 Nov – 1 Dec 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9, chapter 6 7/7, chapter 7 17/17,
+  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14, chapter 13 13/13, chapter 14 7/7, chapter 15 9/9, chapter 16 13/13, chapter 17 15/15 PASS
+  (chapter 16 on the v1.1 validator with `--unsafe-local`)
 - Owner/reviewer: see "For the reviewer" below
 
 ## For the coordinating session (things this lane may not edit)
+
+- The v1.1 validator's visual (dry-run) gate does not run traces (a problem agent found it an empty function), so
+  trace@1 captions and marker ids are still checked only by this lane's own tools and agents' tracers.
 
 - `docs/content/curriculum/dsa-cp.json`, chapter `language-pitfalls`, `cpp_notes` says `int(1e9) * 2` overflows. It
   does not: 2000000000 fits in an `int` (2147483647 is the top). The S3 lesson says it "just fits" and uses
@@ -29,8 +31,10 @@
   methods on BufferedReader + StringTokenizer; its `nextLine()` returns the rest of the current line when tokens are
   left on it, else the next whole line. The S1–S2 starter should match this, or the S3 lesson needs a small edit.
 
-- `lesson@1` has no course value for the DSA track. Lessons here use `course: "lang-cpp"` (they carry C++ and Java
-  side by side and runnable code). A `dsa` course value (or `dsa-cp`) in `lesson.schema.json` would be more honest.
+- Done 1 Dec 2026: content format v1.1 added `course: "dsa"`, so every S3 lesson now uses it (they used `lang-cpp`
+  before). All 189 committed S3 items pass the v1.1 validator's schema and rule checks (`--no-run`) after the change.
+- The v1.1 validator runs bundle code only in a sandbox; this lane's container has no Docker, so the lane runs it with
+  `--unsafe-local` (a disposable container, our own bundle).
 - `manifest.json` uses `languages` and `tracks[].translations` (F1 §3.2). The current bundle schema rejects both until
   P02b; the lane's check copy removes them.
 - The validator still requires `### Brute force` and `### Optimal` in every DSA editorial, including L0 (DSA-CP.md
@@ -492,3 +496,66 @@ None so far.
   - names-after-count's dry run uses a `map` layer whose values are lists; check the player draws it.
   - The lane checked the sibling descriptions in the editorials and fixed three (they called big-table-output a
     "fast printing" problem and many-cases-template a large-output one), in both languages.
+
+### 16. language-pitfalls: done (1 Dec 2026)
+
+- Lesson: 15 sections, 2,748 English words (about 25% over the 2,200 target), 10 programs in C++ and Java with
+  identical output (the C++ also clean under ASan, UBSan and `_GLIBCXX_DEBUG`), 4 worked examples (total area overflow,
+  weekday negative mod, dropping failing scores while iterating, integer square root vs double precision), frames@1
+  dry run (`it = v.erase(it)` removing scores below 40 from `35 72 18 90 40`, 7 frames), 8 quiz MCQs, 4 interview Q&A,
+  a printable 15-row trap checklist, hands-on "big residues" (8 tests). Undefined-behaviour results appear only as
+  labelled text, never as lesson code. Java fixes use `Math.floorMod`.
+- Problems 12/12 (L1 8, L2 4): product-limit-check, empty-safe-neighbours, clock-wrap-modulo, boxed-score-equals,
+  purge-while-scanning, epsilon-price-match, lookup-without-insert, abs-of-minimum (L1); cents-not-floats,
+  circular-shift-queries, safe-midpoint-search, cascade-cleanup-stream (L2, 37–49 tests).
+- Validator (v1.1, `--unsafe-local`): 13/13 PASS (3 timing warnings). Own parity + viz check: 0 errors, 0 warnings.
+  `content-launch-dupes`: 968 items, 0 duplicates.
+- For the reviewer:
+  - The curriculum's `int(1e9) * 2` overflow example is wrong (2000000000 fits); the lesson says so and uses `* 3`
+    (noted for the coordinating session above).
+  - safe-midpoint-search allows e ∈ {1, 2, 3} and N up to 2^63 − 1 (the brief said e ∈ {2, 3}): with e ∈ {2, 3} a
+    simulation showed the `(lo + hi) / 2` overflow never gives a wrong answer; with e = 1 and N > 2^62,
+    `lo + hi + 1` wraps and the loop never ends (the TLE wrong).
+  - cascade-cleanup-stream's recursion wrong is in Python (RecursionError): Java runs with `-Xss64m` on the runner and
+    C++ recursion on a 10^5 chain survived the 8 MB stack. The references use their own stack.
+  - Some wrongs read outside an array (circular-shift-queries' C++ negative mod) or crash (empty-safe-neighbours'
+    `size() - 1`); the runner reports them as WA, and editorials quote only what was printed "on our machine".
+  - lookup-without-insert's statement rules out 0 points, so the C++ "0 means unknown" idiom answers every lookup
+    right and only corrupts the final size/top-k line.
+  - clock-wrap-modulo's `unsigned long long` wrong is only wrong when m does not divide 2^64; tests avoid powers of 2
+    except one deliberate edge test.
+  - cents-not-floats says an epsilon version gets 22,442 of 50,000 answers wrong on random_large test 201 (measured;
+    that version is not shipped). The v1.1 validator counts editorial words differently from before (it warned
+    circular-shift-queries at 3,479 < 3,500; about 300 words were added in both languages).
+  - Two English editorials (in purge-while-scanning's agent batch) have a loose list (a blank line before a late
+    bullet); number parity with the Hinglish is exact.
+  - The lane checked the sibling descriptions and fixed three (cents-not-floats on epsilon-price-match,
+    purge-while-scanning on cascade-cleanup-stream, empty-safe-neighbours on safe-midpoint-search), in both languages.
+
+### 17. problem-solving-framework: done (1 Dec 2026)
+
+- First chapter of the module "Think, read and your first contest" (positions 0–14).
+- Lesson: 14 sections, 2,734 English words (24% over the 2,200 target), 6 programs in C++ and Java with identical
+  output, 4 original worked problems each taken from a brute force to a better method (even-sum pairs through all 4
+  steps; multiples of 3 or 5 up to 10^18; range sums with prefix sums; buy once, sell once), a full fixed-seed stress
+  test (1000 cases), frames@1 dry run (the stress loop catching a planted `x % 2 == 1` bug on a negative value,
+  7 frames), 7 quiz MCQs, 4 interview Q&A, hands-on "pairs with a sum divisible by 3" (8 tests). George Pólya is named;
+  the Hinglish title keeps the curriculum's spelling "Polya".
+- Problems 14/14 (L0 4, L1 10): handshake-count, smallest-missing-roll, alternate-sign-total, longest-flat-stretch
+  (L0); equalise-by-increments, fair-split-point, chocolate-break-count, best-trade-days, fewest-notes-change,
+  triangle-from-sticks, digit-root-steps, mirror-string-fix, second-best-score, window-of-k-sum (L1). Every editorial
+  walks Pólya's 4 steps by name, from a brute force through a stated observation, and shows a small stress test.
+- Validator (v1.1, `--unsafe-local`): 15/15 PASS, no warnings. Own parity + viz check: 0 errors, 0 warnings.
+  `content-launch-dupes`: 0 duplicates.
+- For the reviewer:
+  - `best-trade-days` was planned as `best-single-trade`, which S1 (`for-loop`) already uses; the S3 version adds a
+    tie rule (earliest buy, then earliest sell; no profit prints `0 0 0`). The lesson's 4th worked example (buy once,
+    sell once) covers the same idea at a simpler level.
+  - chocolate-break-count's twist: each box arrives already broken into k pieces; the fewest and the most breaks are
+    both S − k, and the brute computes the two separately so it does not assume they are equal.
+  - fewest-notes-change uses exactly 2000, 500, 200, 100, 50, 20, 10, 5, 2, 1; the editorial proves greedy with an
+    exchange table, checked by a DP for every amount up to 30000; it shows {1, 3, 4} where greedy fails.
+  - Some groups set `"brute": false` (samples or output_edge with values near 10^9–10^18 the O(n) brute cannot
+    handle); the brute still checks minimal, edge and random_small.
+  - digit-root-steps' C reference ran at 22–23% of its 1000 ms limit in agent runs (25% warns), even with `fread`.
+  - The lane fixed one sibling description (digit-root-steps on mirror-string-fix), in both languages.

@@ -1,0 +1,8 @@
+- **Shape:** n values, every block of k side by side. There are **n - k + 1** windows.
+- **Brute force:** add each window from scratch, (n - k + 1) · k steps, O(nk).
+- **Slide:** build `a[0 .. k-1]`, then for `i` from k to n - 1, `sum += a[i] - a[i - k]`. Now the window is `a[i - k + 1 .. i]`. O(n) time, O(1) space.
+- **Best and worst:** start from the first window, never from 0. The best average is the best sum divided by k.
+- **Frequency:** `cnt[in]++` (0 to 1 means `kinds++`), `cnt[out]--` (1 to 0 means `kinds--`). For letters use `int[26]`. With a map, erase at count 0, or `size()` is wrong.
+- **Anagram window:** window size = word length. `diff` = window count minus word count, and `bad` = letters with `diff != 0`. A match is `bad == 0`.
+- **Indexes:** the value that leaves is `a[i - k]`. The window is full when `i >= k - 1`. Days are 1-based: window `a[s ..]` starts on day s + 1.
+- **Tests to try:** k = 1, k = n, all negative, a tie, a sum that passes 2^31 - 1, the only good window at the very end.

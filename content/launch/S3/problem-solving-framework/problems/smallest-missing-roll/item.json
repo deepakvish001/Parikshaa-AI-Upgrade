@@ -1,0 +1,222 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "smallest-missing-roll",
+  "version": 1,
+  "title": "First missing roll number",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays", "counting"], "patterns": ["marker-array"], "extra": ["edge-cases", "duplicates", "problem-solving-steps"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own attendance-slip story, statement, tests, solutions and editorial; a marker array is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Think, read and your first contest", "position": 2 }],
+  "statement": "Mrs. Rastogi teaches a class in Lucknow. In the morning, each student who is present writes their roll number on a slip and drops it in a box. Some students drop 2 slips by mistake, so a roll number can appear more than once.\n\nA new student joins today and must get a roll number that nobody present is using. **Print the smallest positive roll number that is not written on any slip.**",
+  "input_format": "The first line has one integer `n`, the number of slips.\n\nThe second line has `n` integers, the roll numbers on the slips, in any order.",
+  "output_format": "Print one integer: the smallest positive roll number that appears on no slip.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤` each roll number `≤ 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "roll", "type": "int", "min": 1, "max": 1000000 },
+    { "name": "answer", "type": "int", "min": 1, "max": 100001 }
+  ],
+  "statement_rules": {
+    "no_answer": "There is always an answer: n slips cannot cover all of 1 to n + 1.",
+    "multiple_answers": "The answer is exactly one number.",
+    "output_when_empty": "There is always at least 1 slip, and the output is always 1 number."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-sorted-walk.cpp" }, "expect": "WA", "why": "Sorts the slips and stops at the first slip that is not the next expected number, so a repeated roll looks like a gap: for 2 2 3 1 1 it prints 2 instead of 4." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-stop-at-n.java" }, "expect": "WA", "why": "Looks for a gap only among 1..n and prints 0 when there is none, forgetting that the answer is n + 1 when every roll 1..n is present: the second sample prints 0 instead of 6." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-scan-each.py" }, "expect": "TLE", "why": "Checks each candidate with \"c in rolls\", a scan of the whole list, so it is O(n^2): about 5 · 10^9 comparisons when the slips are 10^5, 99999, ..., 1." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n4 2 7 1 2 5\n", "expected": "3\n", "explanation": "Rolls 1 and 2 are present (2 is on 2 slips), but 3 is on no slip. Rolls 4, 5 and 7 do not matter." },
+        { "input": "5\n3 1 2 5 4\n", "expected": "6\n", "explanation": "Every roll from 1 to 5 is present, so the answer is 6, which is on no slip at all." },
+        { "input": "4\n9 9 12 1000000\n", "expected": "1\n", "explanation": "Roll 1 itself is missing. Large rolls like 1000000 never change the answer." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n", "note": "1 slip with roll 1: answer 2" },
+        { "input": "1\n5\n", "note": "1 slip without roll 1: answer 1" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1000000\n", "note": "the largest roll on the only slip" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, "perm"], [102, 100000, "wide"], [103, 100000, "big"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n2 2 3 1 1\n", "note": "repeats hide the real answer 4" },
+        { "input": "3\n7 7 7\n", "note": "one roll 3 times, roll 1 missing" },
+        { "input": "3\n1 1 1\n", "note": "roll 1 three times: answer 2" },
+        { "input": "4\n1 2 3 5\n", "note": "gap just before the largest roll" },
+        { "input": "4\n4 3 2 1\n", "note": "all present in falling order: answer n + 1" },
+        { "input": "6\n2 3 4 5 6 7\n", "note": "everything but roll 1" },
+        { "input": "5\n1 2 2 3 6\n", "note": "roll n + 1 present, gap at 4" },
+        { "input": "2\n2 1\n", "note": "2 slips, both present: answer 3" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 8, "random"], [2, 10, "dup"], [3, 9, "gap"], [4, 12, "random"], [5, 7, "perm"], [6, 15, "dup"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, "random"], [202, 100000, "gap"], [203, 100000, "dup"], [204, 100000, "wide"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, "desc"], [302, 100000, "perm"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n2\n", "note": "the smallest answer, 1" }
+      ],
+      "gen": "gen",
+      "args": [[401, 100000, "desc"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Try the slips 1 2 3. Then try 2 2 3 1 1. Is the answer always inside the list?",
+    "n slips can cover at most n of the numbers 1, 2, ..., n + 1. So how large can the answer be, and which rolls can you ignore?",
+    "Keep an array seen of size n + 2. Mark seen[r] for every roll r ≤ n + 1, then walk c = 1, 2, 3, ... until seen[c] is false."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(1)", "summary": "Try c = 1, 2, 3, ... and scan all n slips for each candidate. Up to n + 1 candidates, so about 5 · 10^9 comparisons for 10^5 slips." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "The answer is at most n + 1. Mark every roll up to n + 1 in a boolean array of size n + 2, then walk from 1 to the first unmarked number." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "missing-roll-dry-run",
+      "kind": "dry-run",
+      "alt": "5 slips 3 1 9 1 2. Rolls 3, 1, 1 and 2 are marked, 9 is skipped because it is above 6. The walk passes 1, 2 and 3 and stops at 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "5\n3 1 9 1 2\n" },
+        "watch": ["n", "r", "c", "ans", "seen"],
+        "steps": {
+          "mark": { "caption": "Roll {r} is at most n + 1 = {n + 1}: seen[{r}] becomes true.", "focus": { "layer": "seen", "at": "r" } },
+          "start": { "caption": "Every slip is marked. The walk starts at c = {c}.", "focus": { "layer": "seen", "at": "c" } },
+          "step": { "caption": "seen[{c - 1}] is true, so roll {c - 1} is taken: try c = {c}.", "focus": { "layer": "seen", "at": "c" } },
+          "found": { "caption": "seen[{c}] is false: the smallest missing roll is {ans}.", "focus": { "layer": "seen", "at": "c" } }
+        },
+        "end": { "caption": "Printed the answer {ans}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["n", "r", "c", "ans"] },
+          { "id": "seen", "layer": "array", "label": "seen[0..n + 1]", "value": "seen" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n numbers, repeats allowed. Smallest positive number missing: the bound on the answer and the method?",
+    "back": "The answer is at most n + 1, because n numbers cannot cover all of 1..n + 1. Mark every value ≤ n + 1 in a boolean array of size n + 2, then walk from 1. O(n). Repeats are not gaps; all of 1..n present gives n + 1."
+  },
+  "related": ["handshake-count", "longest-flat-stretch"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pehla gayab roll number",
+      "statement": "Mrs. Rastogi Lucknow me ek class padhati hain. Subah, har maujood student apna roll number ek slip par likh kar box me daalta hai. Kuch students galti se 2 slips daal dete hain, isliye ek roll number ek se zyada baar aa sakta hai.\n\nAaj ek naya student aaya hai aur use aisa roll number milna chahiye jo koi maujood student use nahi kar raha. **Sabse chhota positive roll number print karo jo kisi slip par nahi likha hai.**",
+      "input_format": "Pehli line me ek integer `n`, slips ki ginti.\n\nDoosri line me `n` integers, slips par likhe roll numbers, kisi bhi order me.",
+      "output_format": "Ek integer print karo: sabse chhota positive roll number jo kisi slip par nahi hai.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤` har roll number `≤ 10^6`",
+      "statement_rules": {
+        "no_answer": "Jawab hamesha hai: n slips 1 se n + 1 tak sab ko cover nahi kar sakti.",
+        "multiple_answers": "Jawab theek ek number hai.",
+        "output_when_empty": "Kam se kam 1 slip hamesha hai, aur output hamesha 1 number hai."
+      },
+      "hints": [
+        "Slips 1 2 3 try karo. Phir 2 2 3 1 1 try karo. Kya jawab hamesha list ke andar hota hai?",
+        "n slips numbers 1, 2, ..., n + 1 me se zyada se zyada n ko cover kar sakti hain. To jawab kitna bada ho sakta hai, aur kaunse roll ignore kar sakte ho?",
+        "n + 2 size ka array seen rakho. Har roll r ≤ n + 1 ke liye seen[r] mark karo, phir c = 1, 2, 3, ... chalo jab tak seen[c] false na mile."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "c = 1, 2, 3, ... try karo aur har candidate ke liye saari n slips scan karo. n + 1 tak candidates, to 10^5 slips par lagbhag 5 · 10^9 comparisons." },
+        { "name": "optimal", "summary": "Jawab zyada se zyada n + 1 hai. n + 1 tak ke har roll ko n + 2 size ke boolean array me mark karo, phir 1 se pehle unmarked number tak chalo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Roll 1 aur 2 maujood hain (2 to 2 slips par hai), par 3 kisi slip par nahi. Roll 4, 5 aur 7 se farak nahi padta." },
+            { "explanation": "1 se 5 tak har roll maujood hai, isliye jawab 6 hai, jo kisi slip par hai hi nahi." },
+            { "explanation": "Roll 1 hi gayab hai. 1000000 jaise bade roll jawab kabhi nahi badalte." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "missing-roll-dry-run",
+          "alt": "5 slips 3 1 9 1 2. Roll 3, 1, 1 aur 2 mark hote hain, 9 skip hota hai kyunki wo 6 se upar hai. Walk 1, 2 aur 3 paar karke 4 par rukti hai.",
+          "data": {
+            "steps": {
+              "mark": { "caption": "Roll {r} n + 1 = {n + 1} se bada nahi: seen[{r}] true ho gaya." },
+              "start": { "caption": "Har slip mark ho gayi. Walk c = {c} se shuru." },
+              "step": { "caption": "seen[{c - 1}] true hai, yaani roll {c - 1} liya hua hai: c = {c} try karo." },
+              "found": { "caption": "seen[{c}] false hai: sabse chhota gayab roll {ans} hai." }
+            },
+            "end": { "caption": "Jawab {ans} print hua." },
+            "view": [{ "id": "seen", "label": "seen[0..n + 1]" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n numbers, repeat allowed. Sabse chhota gayab positive number: jawab ki seema aur tareeka?",
+        "back": "Jawab zyada se zyada n + 1 hai, kyunki n numbers 1..n + 1 sab ko cover nahi kar sakte. ≤ n + 1 wali har value ko n + 2 size ke boolean array me mark karo, phir 1 se chalo. O(n). Repeat gap nahi hai; 1..n sab maujood ho to jawab n + 1."
+      }
+    }
+  }
+}

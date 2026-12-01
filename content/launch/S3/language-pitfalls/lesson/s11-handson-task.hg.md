@@ -1,0 +1,1 @@
+1st line me `q` aur `m` hain (1 ≤ q ≤ 2 · 10^5, 1 ≤ m ≤ 10^18). 2nd line me `q` integers a_1, ..., a_q hain (-10^18 ≤ a_i ≤ 10^18). `q + 1` lines chhapo: har a_i ke liye wo number r_i jisme 0 ≤ r_i < m aur a_i - r_i m se divisible ho; phir yahi sum a_1 + ... + a_q ke liye. Input `5 7` aur `-15 -7 -1 0 15` ke liye `6`, `0`, `6`, `0`, `1` aur `6` chhapo.

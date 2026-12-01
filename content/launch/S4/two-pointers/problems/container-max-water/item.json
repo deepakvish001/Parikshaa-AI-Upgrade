@@ -1,0 +1,218 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "container-max-water",
+  "version": 1,
+  "title": "Two poles and a rain sheet",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": { "topics": ["two-pointers", "arrays", "greedy"], "patterns": ["opposite-ends", "drop-the-limiting-end"], "extra": ["exchange-argument", "64-bit", "overflow", "proof-no-pair-skipped"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own farm, bamboo pole and rain sheet story, statement, tests, solutions and editorial; the two-pointer idea of dropping the shorter end is common knowledge, the poles, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 314 }],
+  "statement": "Savita has a farm near Nashik. Along one edge of her field, `n` bamboo poles stand in a straight row, 1 metre apart. Pole `i` is `h[i]` metres tall. A pole of height 0 is a stump cut at the ground.\n\nBefore the monsoon she wants to catch rainwater. She picks 2 poles `l < r`. On each of them she hangs a plastic sheet from the top of the pole down to the ground, and she seals the ground between the 2 sheets. Seen from the side, this makes a tank `r - l` metres wide. The poles between `l` and `r` do not matter: the sheets hang only on poles `l` and `r`. Water rises until it reaches the top of the shorter sheet, so the side area of the water is `(r - l) · min(h[l], h[r])` square metres.\n\n**Print the largest side area of water Savita can get with 1 pair of poles.**",
+  "input_format": "The first line has 1 integer `n`, the number of poles.\n\nThe second line has `n` integers `h[1] h[2] ... h[n]`, the heights of the poles in order along the row.",
+  "output_format": "Print 1 integer: the largest value of `(r - l) · min(h[l], h[r])` over all pairs `1 ≤ l < r ≤ n`. It can be 0.",
+  "constraints": "- `2 ≤ n ≤ 2 · 10^5`\n- `0 ≤ h[i] ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 2, "max": 200000 },
+    { "name": "h[i]", "type": "int", "min": 0, "max": 1000000000, "note": "the poles are not sorted; heights can repeat" }
+  ],
+  "statement_rules": {
+    "no_answer": "There are always at least 2 poles, so at least 1 pair exists and there is always an answer.",
+    "ties": "Many pairs can give the same largest area. Only the area is printed, so it does not matter which pair gives it.",
+    "output_when_empty": "If every pair holds no water (for example, all poles but 1 are stumps of height 0), the largest area is 0: print 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-move-taller.py" }, "expect": "WA", "why": "Moves the finger at the taller pole; the shorter pole keeps limiting every area it is in, so the better pairs that drop it are never tried." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-ends-and-neighbours.cpp" }, "expect": "WA", "why": "Tries only the first and last pole and the pairs of neighbours, but the best pair is often 2 tall poles in the middle of the row." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-overflow.java" }, "expect": "WA", "why": "Computes (r - l) * min(h[l], h[r]) in int; areas reach about 2 · 10^14 and wrap around." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-all-pairs.cpp" }, "expect": "TLE", "why": "Tries every pair of poles: about 2 · 10^10 pairs for 2 · 10^5 poles." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n3 8 1 2 8 4\n", "expected": "24\n", "explanation": "Poles 2 and 5 are both 8 metres tall and 3 metres apart: 3 · 8 = 24. The widest pair, poles 1 and 6, gives only 5 · min(3, 4) = 15, because pole 1 is short." },
+        { "input": "4\n0 9 9 0\n", "expected": "9\n", "explanation": "Poles 1 and 4 are stumps, so every pair that uses one of them holds 0. Poles 2 and 3 are 1 metre apart and 9 metres tall: 1 · 9 = 9." },
+        { "input": "4\n1000000000 2 3 1000000000\n", "expected": "3000000000\n", "explanation": "The first and last poles are 10^9 metres tall and 3 metres apart: 3 · 10^9 = 3000000000. This is more than 2^31 - 1, so it needs a 64-bit type." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n5 3\n", "note": "2 poles: the only pair, 1 · 3 = 3" },
+        { "input": "2\n0 0\n", "note": "2 stumps: the answer is 0" },
+        { "input": "2\n1000000000 1000000000\n", "note": "2 poles at the largest height, 1 metre apart" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, "digit"], [102, 75000, "big"], [103, 75000, "equal"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n1 1 1 1 1\n", "note": "all poles equal: every step is a tie, the widest pair wins" },
+        { "input": "6\n0 0 7 7 0 0\n", "note": "stumps at both ends: the fingers must move past zeros" },
+        { "input": "5\n9 1 1 1 9\n", "note": "the first and last poles are the best pair" },
+        { "input": "6\n1 9 2 2 9 2\n", "note": "short poles at both ends hide 2 tall poles: moving the taller pole fails" },
+        { "input": "7\n1 2 3 4 5 6 7\n", "note": "heights only grow: the best pair is in the middle, not at the ends" },
+        { "input": "4\n3 0 0 3\n", "note": "the best pair has stumps between it" },
+        { "input": "3\n5 0 5\n", "note": "3 poles, the middle stump does not block the sheet" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, "trap"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "digit"], [2, 8, "small"], [3, 10, "big"], [4, 12, "inc"], [5, 20, "dec"], [6, 30, "mountain"], [7, 50, "spikes"], [8, 100, "small"], [9, 300, "valley"], [10, 500, "big"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, "digit"], [202, 200000, "spikes"], [203, 150000, "mountain"], [204, 75000, "big"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, "trap"], [302, 200000, "inc"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 200000, "endsbig"], [402, 200000, "zeros"], [403, 70000, "valley"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Start with the widest pair: pole 1 and pole n. Any other pair is narrower. When can a narrower pair still win?",
+    "Look at the shorter of the 2 poles. Every pair that keeps it and is narrower is limited by the same height, so it can never beat the area you just measured. You can drop that pole for good.",
+    "Put l = 1 and r = n. Measure (r - l) · min(h[l], h[r]), keep the best, then move the finger at the SHORTER pole inward (on a tie, either). Stop when l = r. Use 64-bit for the area: it reaches about 2 · 10^14."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(1)", "summary": "Try every pair l < r and keep the largest (r - l) · min(h[l], h[r]). Correct, but about 2 · 10^10 pairs for 2 · 10^5 poles." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1)", "summary": "2 fingers at the first and last pole. Measure the area, then move the finger at the shorter pole inward: every pair it could still form is narrower and no taller, so none of them can win. n - 1 steps in all, with a 64-bit area." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "rain-sheet-dry-run",
+      "kind": "dry-run",
+      "alt": "The heights are 3, 8, 1, 2, 8, 4. The fingers start at poles 1 and 6 with area 15, then poles 2 and 6 give 16, poles 2 and 5 give 24, poles 2 and 4 give 4 and poles 2 and 3 give 1. Each time the finger at the shorter pole moves, and the best stays 24.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["h", "l", "r", "area", "best"],
+        "steps": {
+          "area": { "caption": "Poles {l + 1} and {r + 1}: width {r - l}, shorter pole {min(h[l], h[r])}, area {area}. Best so far {best}.", "focus": { "layer": "h", "at": "l" } },
+          "move-left": { "caption": "Pole {l} was the shorter one, so every narrower pair with it holds less. Drop it: the left finger moves to pole {l + 1}.", "focus": { "layer": "h", "at": "l" } },
+          "move-right": { "caption": "Pole {r + 2} was not taller than pole {l + 1}, so every narrower pair with it holds no more. Drop it: the right finger moves to pole {r + 1}.", "focus": { "layer": "h", "at": "r" } }
+        },
+        "end": { "caption": "The fingers met. Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["l", "r", "area", "best"] },
+          { "id": "h", "layer": "array", "label": "h: pole heights (index 0 is pole 1)", "value": "h" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Heights h along a line; maximise (r - l) · min(h[l], h[r]). Where do the 2 fingers start, which one moves, why is no better pair skipped, and which type holds the area?",
+    "back": "Start at l = first, r = last. Measure, then move the finger at the SHORTER pole (tie: either): every pair it could still form is narrower and capped by the same height. O(n), O(1). 64-bit area (about 2 · 10^14). Traps: moving the taller pole, trying only the widest or neighbouring pairs, int overflow, O(n^2) over all pairs."
+  },
+  "related": ["trapped-rainwater-two-ptr", "budget-pair-count-sorted", "closest-pair-to-target", "boats-of-two"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do khambe aur baarish ki chadar",
+      "statement": "Savita ka Nashik ke paas ek khet hai. Khet ke ek kinaare par `n` baans ke khambe ek seedhi line me khade hain, 1 metre ki doori par. Khamba `i` `h[i]` metre ooncha hai. 0 oonchai ka khamba zameen par kata hua thoonth hai.\n\nMonsoon se pehle wo baarish ka paani jama karna chahti hai. Wo 2 khambe `l < r` chunti hai. Dono par wo khambe ke sire se zameen tak ek plastic ki chadar latkaati hai, aur 2 chadaron ke beech ki zameen seal kar deti hai. Side se dekho to ye `r - l` metre chauda ek tank banta hai. `l` aur `r` ke beech ke khambe koi farak nahi daalte: chadaren sirf khamba `l` aur `r` par latakti hain. Paani tab tak chadhta hai jab tak chhoti chadar ke sire tak na pahunch jaaye, to paani ka side area `(r - l) · min(h[l], h[r])` square metre hai.\n\n**Khambon ki 1 jodi se Savita ko paani ka sabse bada side area kitna mil sakta hai, wo print karo.**",
+      "input_format": "Pehli line me 1 integer `n`, khambon ki ginti.\n\nDoosri line me `n` integers `h[1] h[2] ... h[n]`, line ke kram me khambon ki oonchaiyan.",
+      "output_format": "1 integer print karo: saari jodiyon `1 ≤ l < r ≤ n` me `(r - l) · min(h[l], h[r])` ki sabse badi value. Ye 0 ho sakti hai.",
+      "constraints": "- `2 ≤ n ≤ 2 · 10^5`\n- `0 ≤ h[i] ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Hamesha kam se kam 2 khambe hain, to kam se kam 1 jodi hai aur jawab hamesha hai.",
+        "ties": "Kai jodiyan ek hi sabse bada area de sakti hain. Sirf area print hota hai, to farak nahi padta ki kaunsi jodi use deti hai.",
+        "output_when_empty": "Agar koi jodi paani nahi rokti (jaise, 1 ko chhodkar saare khambe 0 oonchai ke thoonth hain), to sabse bada area 0 hai: 0 print karo."
+      },
+      "hints": [
+        "Sabse chaudi jodi se shuru karo: khamba 1 aur khamba n. Har doosri jodi isse patli hai. Patli jodi kab jeet sakti hai?",
+        "2 khambon me chhote wale ko dekho. Har jodi jo use rakhti hai aur patli hai, usi oonchai se bandhi hai, to wo abhi naape gaye area ko kabhi nahi hara sakti. Us khambe ko hamesha ke liye chhod sakte ho.",
+        "l = 1 aur r = n rakho. (r - l) · min(h[l], h[r]) naapo, best rakho, phir CHHOTE khambe wali ungli ko andar khiskao (barabar ho to koi bhi). l = r hote hi ruko. Area ke liye 64-bit lo: ye lagbhag 2 · 10^14 tak jaata hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har jodi l < r aazmao aur sabse bada (r - l) · min(h[l], h[r]) rakho. Sahi hai, par 2 · 10^5 khambon ke liye lagbhag 2 · 10^10 jodiyan." },
+        { "name": "optimal", "summary": "2 ungliyan pehle aur aakhri khambe par. Area naapo, phir chhote khambe wali ungli andar khiskao: wo jo bhi jodi ab bana sakti hai wo patli hai aur oonchi nahi, to koi nahi jeet sakti. Kul n - 1 kadam, 64-bit area ke saath." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Khambe 2 aur 5 dono 8 metre oonche hain aur 3 metre door: 3 · 8 = 24. Sabse chaudi jodi, khambe 1 aur 6, sirf 5 · min(3, 4) = 15 deti hai, kyunki khamba 1 chhota hai." },
+            { "explanation": "Khambe 1 aur 4 thoonth hain, to unme se kisi ko bhi lene wali har jodi 0 rokti hai. Khambe 2 aur 3 1 metre door aur 9 metre oonche hain: 1 · 9 = 9." },
+            { "explanation": "Pehla aur aakhri khamba 10^9 metre ooncha hai aur dono 3 metre door: 3 · 10^9 = 3000000000. Ye 2^31 - 1 se zyada hai, to iske liye 64-bit type chahiye." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "rain-sheet-dry-run",
+          "alt": "Oonchaiyan 3, 8, 1, 2, 8, 4 hain. Ungliyan khambe 1 aur 6 par area 15 ke saath shuru hoti hain, phir khambe 2 aur 6 16 dete hain, khambe 2 aur 5 24, khambe 2 aur 4 4 aur khambe 2 aur 3 1. Har baar chhote khambe wali ungli khisakti hai, aur best 24 rehta hai.",
+          "data": {
+            "steps": {
+              "area": { "caption": "Khambe {l + 1} aur {r + 1}: chaudai {r - l}, chhota khamba {min(h[l], h[r])}, area {area}. Ab tak best {best}." },
+              "move-left": { "caption": "Khamba {l} chhota tha, to uske saath har patli jodi kam rokti hai. Use chhodo: baayin ungli khamba {l + 1} par aati hai." },
+              "move-right": { "caption": "Khamba {r + 2} khamba {l + 1} se ooncha nahi tha, to uske saath har patli jodi zyada nahi rokti. Use chhodo: daayin ungli khamba {r + 1} par aati hai." }
+            },
+            "end": { "caption": "Ungliyan mil gayin. {join($out)} print hua." },
+            "view": [{ "id": "h", "label": "h: khambon ki oonchai (index 0 khamba 1 hai)" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Line par oonchaiyan h; (r - l) · min(h[l], h[r]) ko sabse bada karo. 2 ungliyan kahan se shuru hoti hain, kaunsi khisakti hai, koi behtar jodi kyun nahi chhootti, aur area kis type me rakhoge?",
+        "back": "l = pehla, r = aakhri se shuru. Naapo, phir CHHOTE khambe wali ungli khiskao (barabar: koi bhi): wo jo bhi jodi ab bana sakti hai wo patli hai aur usi oonchai se bandhi hai. O(n), O(1). 64-bit area (lagbhag 2 · 10^14). Jaal: lambe khambe ko khiskana, sirf sabse chaudi ya padosi jodiyan aazmana, int overflow, saari jodiyon par O(n^2)."
+      }
+    }
+  }
+}
