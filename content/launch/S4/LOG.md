@@ -5,14 +5,15 @@
 Started 30 Nov 2026, 01:21 UTC; paused 30 Nov 03:40 UTC on the coordinator's request; resumed 1 Dec 01:15 UTC after
 the seven-day reset (claude/learn-v2 merged in first; PR #105 with chapters 1–3 was merged on 30 Nov).
 
-- Chapters done: 11 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
+- Chapters done: 12 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
   array-in-place-tricks, sliding-window-fixed, sliding-window-variable, matrix-patterns, dohraao-array-techniques;
-  hashing-patterns, prefix-sum-with-hashmap) — module "Array techniques" complete; module "Hashing patterns" 2 of 4;
-  next: hash-set-tricks
-- Problems done: 173 of 446 (validated and pushed)
+  hashing-patterns, prefix-sum-with-hashmap, hash-set-tricks) — module "Array techniques" complete; module "Hashing
+  patterns" 3 of 4; next: string-interview-patterns
+- Problems done: 186 of 446 (validated and pushed; chapters 1–11 merged via PRs #105, #107, #110; chapter 12 in a new
+  PR)
 - Validator: from chapter 4 the real folder is validated directly (`node scripts/content-validate.mjs <folder>
   --unsafe-local`; v1.1 accepts translations and `course: "dsa"`; this container has no Docker). All 47 earlier items
-  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; all 184 S4 items pass `--no-run`. Parity 0 errors, viz 0 errors;
+  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; all 198 S4 items pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
   `node scripts/content-launch-dupes.mjs`: 0 duplicates across S0–S5.
 - Notes for the owner and the coordinating session: see "Decisions" and "For the reviewer" below; open owner
   decisions: mandi-best-trade vs S1 best-single-trade; move-zeros-keep-order and remove-repeat-tokens vs their S2
@@ -78,6 +79,7 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 | 9 | dohraao-array-techniques | PASS (10 sections, 10 code blocks, 8-frame dry run, 6 quiz, 4 Q&A, hands-on 15 tests) | 12 / 12 (4 L1, 8 L2) | 13/13 PASS (direct, no warnings); 37–42 tests each; 4–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 10 | hashing-patterns (module 2, index 0) | PASS (12 sections, 12 code blocks, 9-frame dry run, 7 quiz, 4 Q&A, hands-on 14 tests) | 16 / 16 (10 L1, 6 L2) | 17/17 PASS (direct); 36–40 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 11 | prefix-sum-with-hashmap (module 2, index 1) | PASS (12 sections, 12 code blocks, 9-frame dry run, 6 quiz, hands-on 14 tests) | 15 / 15 (3 L1, 10 L2, 2 L3) | 16/16 PASS (direct, no warnings); 34–49 tests each; 4–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 12 | hash-set-tricks (module 2, index 2) | PASS (13 sections, 12 code blocks, 10-frame dry run, 6 quiz, 4 Q&A, hands-on 13 tests) | 13 / 13 (4 L1, 9 L2) | 14/14 PASS (direct); 37–42 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 
 ## Pictures needed
 
@@ -320,3 +322,27 @@ None so far (S4 uses text and dry runs).
 - Lesson: worked example 1 is the "count total k" idea of S3 subarray-sum-count (a comparison demo, other story and
   numbers). Section 9 says `seen.put(0, 1)` does not compile for a `HashMap<Long,Integer>` (true: 0 boxes to Integer;
   not run). Lesson item.json is 1.6 MB because the big hands-on tests are inline (hashing-patterns' is 2.3 MB).
+
+### hash-set-tricks (chapter 12; module "Hashing patterns", positions 200–213)
+
+- Problems (position: slug): 201 longest-consecutive-roll-numbers (blank-file), 202 distinct-cells-on-walk, 203
+  first-revisit-on-walk, 204 next-number-present-count (L1); 205 run-after-one-new-card, 206
+  most-stalls-in-one-line-of-sight, 207 distinct-directions-between-posts, 208 close-readings-nearby, 209
+  four-corner-plots, 210 digit-square-loop, 211 distinct-value-pairs-target, 212 repeated-tune-phrases, 213
+  in-two-of-three-registers (L2).
+- **Please confirm:** digit-square-loop uses the middle-square rule (next = x·x / 10^(w/2) mod 10^w), not the sum of
+  squared digits: S1 happy-number-steps already uses that story, and its chains are about 20 steps (no brute could
+  TLE). Same slug and idea (steps to a repeat, loop length, first-seen map).
+- Limits: longest-consecutive-roll-numbers and next-number-present-count n ≤ 10^5, most-stalls-in-one-line-of-sight
+  n ≤ 10^5 (900 KB cap); the longest tests use short numbers (gen.py says so).
+- TLE margins: a few big tests sit under 3x (distinct-value-pairs-target 1.8x on its full-size-number test,
+  repeated-tune-phrases anti-303 1.1x, four-corner-plots anti-2 1.9x — aimed at WA wrongs); every L2 has other big
+  tests at 3x or more. repeated-tune-phrases has a real `### Better` (a set of substring strings) that also passes.
+- distinct-directions-between-posts: C++ reference uses sort + unique (the lesson's "sort beats hash" case); the C and
+  C++ references take 403 / 298 ms (over a quarter of 1 s: timing warnings, not errors); Python about 1.0–1.3 s of 3 s.
+- No int-overflow wrong in close-readings-nearby and distinct-value-pairs-target (no value can pass 2^31 − 1 there or a
+  wrapped key cannot match); the editorials say so.
+- References in 202 and 204 keep an extra counter only so the dry run shows both branches.
+- Lesson: frames@1 dry-run frames are checked only by the lane's build script (no frames@1 check in the validator yet).
+  Worked example 3 Part B teaches problem 208's bucket idea (prints only YES/NO). Java worked example 2 uses a `record`
+  (Java 16+).
