@@ -5,12 +5,12 @@
 Started 30 Nov 2026, 01:21 UTC; paused 30 Nov 03:40 UTC on the coordinator's request; resumed 1 Dec 01:15 UTC after
 the seven-day reset (claude/learn-v2 merged in first; PR #105 with chapters 1–3 was merged on 30 Nov).
 
-- Chapters done: 5 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
-  array-in-place-tricks)
-- Problems done: 80 of 446 (validated and pushed)
+- Chapters done: 6 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
+  array-in-place-tricks, sliding-window-fixed)
+- Problems done: 94 of 446 (validated and pushed)
 - Validator: from chapter 4 the real folder is validated directly (`node scripts/content-validate.mjs <folder>
   --unsafe-local`; v1.1 accepts translations and `course: "dsa"`; this container has no Docker). All 47 earlier items
-  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; all 85 S4 items pass `--no-run`. Parity 0 errors, viz 0 errors;
+  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; all 100 S4 items pass `--no-run`. Parity 0 errors, viz 0 errors;
   `node scripts/content-launch-dupes.mjs`: 0 duplicates across S0–S5.
 - Notes for the owner and the coordinating session: see "Decisions" and "For the reviewer" below; open owner
   decisions: mandi-best-trade vs S1 best-single-trade; move-zeros-keep-order and remove-repeat-tokens vs their S2
@@ -70,6 +70,7 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 | 3 | subarrays-and-kadane | PASS (10 code blocks, 10-frame dry run, 6 quiz, 6 Q&A, hands-on 12 tests) | 14 / 14 (6 L1, 8 L2) | 15/15 PASS; 35–45 tests each; 3–5 wrong solutions caught each; parity 0; viz 0 | done |
 | 4 | two-pointers | PASS (12 code blocks, 7-frame dry run, 8 quiz, 4 Q&A, hands-on 11 tests) | 22 / 22 (10 L1, 10 L2, 2 L3) | 23/23 PASS (direct, v1.1); 35–42 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 5 | array-in-place-tricks | PASS (10 code blocks, 9-frame dry run, 7 quiz, 4 Q&A, hands-on 11 tests) | 14 / 14 (6 L1, 8 L2) | 15/15 PASS (direct); 33–44 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 6 | sliding-window-fixed | PASS (10 code blocks, 10-frame dry run, 6 quiz, 4 Q&A, hands-on 14 tests) | 14 / 14 (8 L1, 6 L2) | 15/15 PASS (direct); 38–42 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 
 ## Pictures needed
 
@@ -183,3 +184,20 @@ None so far (S4 uses text and dry runs).
   about 1.3 MB; values must be exactly 1..n, so short numbers are not possible).
 - duplicate-by-cycle-walk has a wrong solution that loops forever (restarting phase 2 at a[0]): an expected TLE, not
   a slow brute; the brute-force TLE is a separate C++ pair check.
+
+### sliding-window-fixed (chapter 6)
+
+- Problems (position: slug): 501 k-hour-rain-average (blank-file), 502 window-sums-printout, 503 vowel-rich-window,
+  504 min-recolor-k-run, 505 first-negative-each-window, 506 window-all-distinct-count, 507 calm-k-minutes-trick, 508
+  max-points-ends-k-cards (L1); 509 circular-group-ones-swaps, 510 window-sum-divisible-count, 511
+  min-diff-k-students, 512 two-windows-max-total, 513 exact-d-distinct-windows, 514 window-most-common-changes (L2).
+- k-hour-rain-average: the planned "integer division sum/k ≥ T" wrong cannot fail (for whole T it is the same test as
+  sum ≥ T·k), nor can a double average at these limits; a `>` vs `≥` wrong is used, and the editorial explains why.
+- max-points-ends-k-cards: the "forgets k = n" wrong is a Java RE (natural sliding code handles the empty window).
+- window-most-common-changes: the "never lowers maxf" wrong fails only because the reference adds before it removes
+  (the window briefly holds k+1); the editorial says so and links it to the "longest run after t changes" trick.
+- window-sum-divisible-count defines the remainder as 0..m−1, so the C++/Java negative `%` trap is real.
+- window-all-distinct-count states n ≤ 10^5; min-diff-k-students n ≤ 1.5·10^5 with heights 1000..2000 (stated
+  limits reached under 900 KB). min-diff-k-students' O(n·k) TLE is about 4.3x (the thinnest in the chapter).
+- The lesson's dry run uses two `vars` layers (variables and the count table); if the trace gate wants a `map`
+  layer for the table, change it there.
