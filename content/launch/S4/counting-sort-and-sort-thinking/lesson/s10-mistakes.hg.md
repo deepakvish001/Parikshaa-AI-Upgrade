@@ -1,0 +1,12 @@
+- **Count array 1 cell chhota.** 0 se MAXV tak ki values ko MAXV + 1 cells chahiye. Size MAXV ho to `cnt[MAXV]` array ke bahar hai.
+- **Negative values index ki tarah.** `cnt[-3]` array ke bahar padhta hai. Har value ko minimum se shift karo.
+- **Bahut badi range par counting sort.** 10^9 + 1 counters memory me nahi samaate. Counting sort chunne se pehle range jaancho.
+- **2 stable versions ko mila dena.** Start places ke saath records par baayen se daayen chalo aur `start[k]++` use karo. Doosra aam version end places (k tak aur k samet prefix sum) use karta hai aur `--end[k]` ke saath daayen se baayen chalta hai. End version ko baayen se daayen chalao, to barabar keys ulti nikalti hain: sort stable nahi rehta.
+- **Records par saada counting sort.** Counts se values dobara banane me unse jude naam kho jaate hain. Records ke liye stable version se indices rakho.
+- **Sort se pehle padosiyon ko compare karna.** Closest pair padosiyon ke beech sirf sort ke **baad** hota hai.
+- **Index kho dena.** Values sort karke phir har ek ki purani position dhoondhna O(n²) hai, aur values repeat hon to galat position chunta hai. (value, index) pairs sort karo.
+- **Java me bina cast ke `t[i] * n`.** Guna `long` banne se pehle hi `int` me overflow ho jaata hai. `(long) t[i] * n` likho.
+- **Bina wajah ka greedy niyam.** Padosi aur bahar se andar alag lakshyon ka jawab dete hain. Niyam ko exchange argument se saabit karo, ya chhote inputs par brute force se test karo, jaise hal kiya udaharan 3 karta hai.
+- **Galat-fehmi: "counting sort hamesha library sort se tez hai."** Sirf tab jab range K, n se bahut badi na ho. K = 10^7 aur n = 100 ke liye library kahin zyada tez hai.
+- **Galat-fehmi: "n = 10^6 ke liye O(n log n) bahut dheema hai."** Ye lagbhag 2 · 10^7 comparisons hai, 1 second ke andar aaram se.
+- **Galat-fehmi: "sabse bade gap ke liye sort chahiye."** Pigeonhole bucket tareeka ise O(n) me dhoondh leta hai.
