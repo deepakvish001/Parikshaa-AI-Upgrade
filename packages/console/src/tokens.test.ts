@@ -123,7 +123,8 @@ describe("design tokens", () => {
   }
 
   it("re-value in dark every colour Learn's names set outright", () => {
-    const literal = [...learnLight].filter(([, value]) => /^#/.test(value));
+    // Except a course's book cover (`--cover-*`, LearnCourse.tsx): a printed object, the same in both themes on purpose.
+    const literal = [...learnLight].filter(([name, value]) => /^#/.test(value) && !name.startsWith("--cover-"));
     expect(literal.filter(([name]) => !learnDarkAttr.has(name)).map(([name]) => name)).toEqual([]);
   });
 
