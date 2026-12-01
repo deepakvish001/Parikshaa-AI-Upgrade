@@ -57,11 +57,17 @@ export interface PublishedText {
   /**
    * Its languages, base and translations; null when the store no longer has
    * that version's item (a newer draft sits on it) and so cannot say. Until
-   * the languages are stored with each version (P09), null is read as "none
-   * known": a missing language is then judged by the text alone.
+   * the languages are stored with each version (P09), the kept draft's
+   * (`draft`) stand in for them.
    */
   readonly languages: readonly string[] | null;
-  /** Word 3-gram similarity (0–1) of its base text, as Learn shows it, to this item's. */
+  /** The newer draft kept over it, when there is one: its version and languages, base first. */
+  readonly draft?: { readonly version: number; readonly languages: readonly string[] };
+  /**
+   * How much of its base text, as Learn shows it, this item's keeps, word by
+   * word in order (0–1, content-text.ts `textKept`): one word changed in a
+   * short MCQ stem is still well over 0.8.
+   */
   readonly similarity: number;
 }
 

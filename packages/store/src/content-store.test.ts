@@ -331,10 +331,10 @@ describe("uploads", () => {
       ["problem:apt-two", { version: 1, languages: ["en", "hi-Latn"], text: "Live apt-two\nHow many?" }],
     ]);
     expect(await store.translatedTexts(A)).toEqual([{ namespace: "problem", slug: "apt-two", lang: "hi-Latn", text: "Do\nKitne hain?" }]);
-    // A newer draft on the live version: that version's item is not kept, so its languages are not known.
+    // A newer draft on the live version: that version's item is not kept, so its languages are not known; the draft's are.
     await store.createUpload(A, upload([item("apt-two", { version: 2, hash: HASH(2) })]), at());
     await pass(A, { item: { ...bilingual, translations: {} } });
-    expect((await store.publishedTexts(A, keys)).get("problem:apt-two")).toEqual({ version: 1, languages: null, text: "Live apt-two\nHow many?" });
+    expect((await store.publishedTexts(A, keys)).get("problem:apt-two")).toEqual({ version: 1, languages: null, draft: { version: 2, languages: ["en"] }, text: "Live apt-two\nHow many?" });
     // Another organisation's staff see none of it.
     expect((await store.publishedTexts(B, keys)).size).toBe(0);
     expect(await store.translatedTexts(B)).toEqual([]);

@@ -5,6 +5,7 @@ import { Unzip, UnzipInflate } from "fflate";
 import { CONTENT_TYPES, type ContentType, type GateProblem } from "@parikshaa/store";
 import { CURRICULA } from "./content/curricula.js";
 import { CONTENT_SCHEMAS } from "./content/schemas.js";
+import { linkProblems } from "./content-text.js";
 import type { ManifestTrack } from "./content/types.js";
 
 /**
@@ -407,9 +408,12 @@ export function manifestProblems(doc: unknown): GateProblem[] {
   const problem = (t: ManifestTrack, message: string) => out.push({ gate: "manifest", message: `manifest: tracks ${t.slug}: ${message}` });
   const checkpointIds = new Map<string, string>();
   for (const t of manifest.tracks ?? []) {
+    // L15: Learn's course page draws a track's description as Markdown, links and all.
+    for (const p of linkProblems(t.description)) problem(t, `description: ${p}`);
     for (const [lang, text] of Object.entries(t.translations ?? {})) {
       if (text === undefined) continue;
       if (lang === base) problem(t, `translations.${lang} is the tracks' own language (text_language ${base})`);
+      if (typeof text.description === "string") for (const p of linkProblems(text.description)) problem(t, `translations.${lang}.description: ${p}`);
       if (text.modules !== undefined && text.modules.length !== t.modules.length) {
         problem(t, `translations.${lang}.modules has ${text.modules.length} titles, the track has ${t.modules.length} modules (the same count, in the same order)`);
       }

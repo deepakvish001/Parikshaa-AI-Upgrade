@@ -1,6 +1,7 @@
 import { isTextLanguage, TEXT_LANGUAGES, type TextLanguage } from "@parikshaa/core";
 import type { ContentType } from "@parikshaa/store";
 import { CONTENT_SCHEMAS } from "./content/schemas.js";
+import { inlineLinks, renderedMarkdown, type RenderedLink } from "./content-markdown.js";
 import { checkAptitudeHeadings, checkEditorial, countWords, DUPLICATE_AT, jaccard, LESSON_MIN_WORDS, lessonWords, mainText, shingles, type RuleContext, type RuleReport, type TextIndex } from "./content-rules.js";
 
 /**
@@ -31,8 +32,9 @@ import { checkAptitudeHeadings, checkEditorial, countWords, DUPLICATE_AT, jaccar
  * - L5 the same tokens: numbers, inline `code` and web addresses; an error where
  *   they decide the answer (statement, formats, constraints, statement rules,
  *   hints, stem, options, quiz), a warning elsewhere.
- * - L6 about as long: a warning outside 75%–160% of the item's words, an error
- *   under 50% ("cut short"), for a field of 20 words or more.
+ * - L6 about as long: a warning outside 75%–160% of the item's words, for a
+ *   field of 20 words or more; an error under 50% ("cut short"), for a field of
+ *   8 words or more (a statement rule, a hint).
  * - L7 the length targets in each language: an editorial's, a lesson's 800.
  * - L8 not a copy: prose (the words outside code, 12 word 3-grams or more) at
  *   85% or more the same as the item's is "not translated", an error.
@@ -44,7 +46,8 @@ import { checkAptitudeHeadings, checkEditorial, countWords, DUPLICATE_AT, jaccar
  * - L14 the duplicate check in each language: `mainTexts()`, used by the
  *   upload (content-uploads.ts) and the validator.
  * - L15 every Markdown link in learner text, in every language, goes to a host
- *   in `LINK_HOSTS`.
+ *   in `LINK_HOSTS`, the host a browser goes to; the links are read as Learn's
+ *   renderer reads them (content-markdown.ts), a visual's data included.
  */
 
 /** The language codes, from `@parikshaa/core` (text-language.ts, plan D12): one list for the API, the web and the console. */
@@ -73,14 +76,20 @@ export const languageName = (lang: string): string => NAMES[lang] ?? lang;
 
 /** Top-level keys whose numbers, code and addresses decide an answer: a difference there is an error. */
 const STRICT = new Set(["statement", "input_format", "output_format", "constraints", "statement_rules", "hints", "stem", "options", "quiz"]);
-/** Top-level keys that are mostly notation, not prose. */
+/**
+ * Top-level keys that are mostly notation, not prose: left out of how a
+ * language reads (L10, L11). Not of L8: the words around their code are prose
+ * like any other, and a field that is all code has too few to compare.
+ */
 const NOTATION = new Set(["constraints", "input_format", "output_format"]);
 /** Keys a free-form array's elements (a visual's data) may be matched by. */
 const MATCH_KEYS = ["id", "group", "name", "option", "file", "media", "key", "term"];
-/** At or under this, F1-A2's "the base text changed by more than 20%". */
+/** Under this, F1-A2's "the base text changed by more than 20%" (`textKept`). */
 const CHANGED_BELOW = 0.8;
-/** L6: a field this long or longer is held to the length ratio. */
+/** L6: a field this long or longer is held to the 75%–160% range (a warning). */
 const LENGTH_MIN_WORDS = 20;
+/** L6: a field this long or longer is cut short under half the item's words (an error): a statement rule or a hint too. */
+const CUT_SHORT_MIN_WORDS = 8;
 const CUT_SHORT = 0.5;
 const LENGTH_RANGE = [0.75, 1.6] as const;
 /** L8: under this many word 3-grams, two texts are too short to call one a copy of the other. */
@@ -116,17 +125,67 @@ const isObject = (value: unknown): value is Record<string, unknown> => typeof va
 
 /** What a node of a type's `$defs/text` is, for the walk. */
 type TextNode =
-  /** Learner text (`common.schema.json#/$defs/text`). */
-  | { readonly kind: "text" }
+  /**
+   * Learner text (`common.schema.json#/$defs/text`). `optional`: a translation
+   * may leave it out, and the item's shows (a dry run's layer label, often a
+   * variable's name).
+   */
+  | { readonly kind: "text"; readonly optional?: true }
   /** A matching key or other value that is the same in every language (an id, a group, an option number). */
   | { readonly kind: "key" }
-  /** An object the schema leaves open (a visual's `data`): compared as it comes. */
+  /** An object the schema leaves open (a visual's `data` outside `VISUAL_TEXT`): compared as it comes. */
   | { readonly kind: "free" }
-  | { readonly kind: "object"; readonly props: ReadonlyMap<string, TextNode> }
+  /**
+   * `visual`: a visual's text (`text_visual`), whose `data` is read by the
+   * visual's kind (`VISUAL_TEXT`). `open`: keys it does not name are compared as
+   * they come (inside a visual's data).
+   */
+  | { readonly kind: "object"; readonly props: ReadonlyMap<string, TextNode>; readonly visual?: true; readonly open?: true }
   /** `match`: the keys the schema's `x-match` names, else null (by position). */
-  | { readonly kind: "array"; readonly items: TextNode; readonly match: readonly string[] | null };
+  | { readonly kind: "array"; readonly items: TextNode; readonly match: readonly string[] | null }
+  /** An object whose every key holds the same thing (a dry run's steps, by step id). */
+  | { readonly kind: "map"; readonly items: TextNode };
 
 const FREE: TextNode = { kind: "free" };
+const TEXT: TextNode = { kind: "text" };
+const LABEL: TextNode = { kind: "text", optional: true };
+const open = (props: Record<string, TextNode>): TextNode => ({ kind: "object", props: new Map(Object.entries(props)), open: true });
+const list = (items: TextNode, match: readonly string[] | null = null): TextNode => ({ kind: "array", items, match });
+
+/**
+ * The text keys of a visual's `data`, by its kind (F1 §3.2, F2 §3.2): what a
+ * translation's `data` holds, at the same paths, and what is read as text in
+ * every language (L3, L9–L11, L15). The rest of `data` is the same in every
+ * language; its strings are still read for links (L15), as Learn shows them
+ * (a dry run's steps and variables become a table in the published editorial).
+ * A dry run's text: a legacy frame's `note`, `frames@1`'s frame `caption` and
+ * layer `label` (layers by id), `trace@1`'s step and end `caption` and view
+ * `label` (views by id). A caption or a note is in every translation; a label
+ * (a layer's, a view's, a diagram's) is there when it says something other
+ * than the item's (F2 §3.2: `prefix` stays `prefix`).
+ */
+export const VISUAL_TEXT: Readonly<Record<string, TextNode>> = {
+  "dry-run": open({
+    frames: list(open({ note: TEXT, caption: TEXT })),
+    layers: list(open({ label: LABEL }), ["id"]),
+    steps: { kind: "map", items: open({ caption: TEXT }) },
+    end: open({ caption: TEXT }),
+    view: list(open({ label: LABEL }), ["id"]),
+  }),
+  table: open({ headers: list(TEXT), rows: list(list(TEXT)) }),
+  mermaid: open({ source: TEXT }),
+  timeline: open({ events: list(open({ label: TEXT })) }),
+  array: open({ labels: list(LABEL), caption: TEXT }),
+  grid: open({ labels: list(LABEL), caption: TEXT }),
+  tree: open({ labels: list(LABEL), caption: TEXT }),
+  graph: open({ labels: list(LABEL), caption: TEXT }),
+};
+
+/** The node a key of an object node is read with: a visual's data by the visual's kind. */
+function propNode(node: Extract<TextNode, { kind: "object" }>, key: string, base: unknown): TextNode {
+  if (node.visual === true && key === "data") return (isObject(base) && typeof base.kind === "string" ? VISUAL_TEXT[base.kind] : undefined) ?? open({});
+  return node.props.get(key) ?? FREE;
+}
 
 /** A schema's `x-match`: one key, or a list of keys. */
 const matchKeys = (value: unknown): readonly string[] | null =>
@@ -144,9 +203,12 @@ function textNode(file: string, schema: Record<string, unknown>, depth = 0): Tex
   if (depth > 24) return FREE;
   if (typeof schema.$ref === "string") {
     const ref = schema.$ref;
-    if (ref === "common.schema.json#/$defs/text" || (file === "common.schema.json" && ref === "#/$defs/text")) return { kind: "text" };
+    if (ref === "common.schema.json#/$defs/text" || (file === "common.schema.json" && ref === "#/$defs/text")) return TEXT;
     const target = refTarget(file, ref);
-    return target === null ? FREE : textNode(target.file, target.schema, depth + 1);
+    if (target === null) return FREE;
+    const node = textNode(target.file, target.schema, depth + 1);
+    // A visual's text: its data is read by its kind.
+    return target.file === "common.schema.json" && ref.endsWith("#/$defs/text_visual") && node.kind === "object" ? { ...node, visual: true } : node;
   }
   if (schema.type === "array") return { kind: "array", items: isObject(schema.items) ? textNode(file, schema.items, depth + 1) : FREE, match: matchKeys(schema["x-match"]) };
   if (isObject(schema.properties)) {
@@ -170,9 +232,10 @@ function textTree(type: ContentType): Extract<TextNode, { kind: "object" }> | nu
 
 /** Whether a value has learner text under a node: what a translation must then have too (L3). */
 function hasText(node: TextNode, value: unknown): boolean {
-  if (node.kind === "text") return typeof value === "string" && value.trim() !== "";
-  if (node.kind === "object") return isObject(value) && [...node.props].some(([k, child]) => hasText(child, value[k]));
+  if (node.kind === "text") return node.optional !== true && typeof value === "string" && value.trim() !== "";
+  if (node.kind === "object") return isObject(value) && [...node.props.keys()].some((k) => hasText(propNode(node, k, value), value[k]));
   if (node.kind === "array") return Array.isArray(value) && value.some((v) => hasText(node.items, v));
+  if (node.kind === "map") return isObject(value) && Object.values(value).some((v) => hasText(node.items, v));
   return false;
 }
 
@@ -197,31 +260,45 @@ const STRUCTURE: readonly [string, RegExp][] = [
 ];
 const countOf = (md: string, re: RegExp) => (outsideCode(md).match(re) ?? []).length;
 const DEVANAGARI = /[ऀ-ॿ]/;
-/** A Markdown link, outside code: `[label](target)`, as the brand's renderer reads one. */
-const LINK = /\[([^\]\n]+)\]\(([^)\s]+)\)/g;
 const words = (md: string) =>
   proseOf(md)
     .toLowerCase()
     .split(/[^a-z]+/)
     .filter(Boolean);
 
-/** L15: what is wrong with a link's target, or null when it goes to an allowed host. */
-function linkProblem(target: string): string | null {
-  const web = /^(?:https?:)?\/\/([^/?#:\s]+)/i.exec(target);
-  if (web !== null) {
-    const host = web[1]!.toLowerCase();
-    return LINK_HOSTS.includes(host) ? null : `link to ${host} is not on the allowed list (${LINK_HOSTS.join(", ")})`;
+/**
+ * L15: what is wrong with a link Learn draws, or null when it goes to an
+ * allowed host. The host is the one a browser goes to (`new URL`), so a name
+ * or password before it (`https://en.cppreference.com:x@example.org/`) is
+ * refused, as is a target the page shows as text only (not http or https).
+ */
+function linkProblem(link: RenderedLink): string | null {
+  const target = link.href.slice(0, 80);
+  const onTheList = `a link is a web address on ${LINK_HOSTS.join(", ")}`;
+  if (!link.drawn) return `link to "${target}" is not on the allowed list: ${onTheList}`;
+  let url: URL;
+  try {
+    url = new URL(link.href);
+  } catch {
+    return `link to "${target}" is not a web address: ${onTheList}`;
   }
-  return `link to "${target.slice(0, 80)}" is not on the allowed list: a link is a web address on ${LINK_HOSTS.join(", ")}`;
+  const host = url.hostname.toLowerCase();
+  if (url.username !== "" || url.password !== "") return `link to ${host} has a name or password before its host ("${target}"): ${onTheList}, written plainly`;
+  return LINK_HOSTS.includes(host) ? null : `link to ${host} is not on the allowed list (${LINK_HOSTS.join(", ")})`;
 }
 
 // --- one translation against the item --------------------------------------------------------------
 
-/** A piece of learner text: where it is, its top-level key, and (in a translation) the item's text it mirrors. */
+/**
+ * A piece of learner text: where it is, its top-level key, and the text.
+ * `data`: a string in a visual's data outside `VISUAL_TEXT` (a dry run's step
+ * name or variable), read for links only (L15).
+ */
 interface Leaf {
   readonly at: string;
   readonly top: string;
   readonly text: string;
+  readonly data?: true;
 }
 
 interface Walk {
@@ -248,23 +325,30 @@ function compareText(base: string, text: string, at: string, top: string, w: Wal
   }
   const wb = countWords(base);
   const wt = countWords(text);
-  if (wb >= LENGTH_MIN_WORDS && text.trim() !== "") {
+  if (wb >= CUT_SHORT_MIN_WORDS && text.trim() !== "") {
     const ratio = wt / wb;
     if (ratio < CUT_SHORT) errors.push(`${at}: ${wt} words, the item has ${wb}: it looks cut short`);
-    else if (ratio < LENGTH_RANGE[0] || ratio > LENGTH_RANGE[1]) warnings.push(`${at}: ${wt} words against the item's ${wb} (${Math.round(ratio * 100)}%): check it says the same, no less and no more`);
+    else if (wb >= LENGTH_MIN_WORDS && (ratio < LENGTH_RANGE[0] || ratio > LENGTH_RANGE[1])) warnings.push(`${at}: ${wt} words against the item's ${wb} (${Math.round(ratio * 100)}%): check it says the same, no less and no more`);
   }
   if (w.lang === "hi-Latn" && DEVANAGARI.test(text)) errors.push(`${at}: Hinglish is written in Latin script, not Devanagari`);
-  // L8 on the words around the code: a hint or an option that is all code, and notation, are rightly the same in both.
+  // L8 on the words around the code: a hint, an option or a format line that is all code is rightly the same in both.
   const a = shingles(proseOf(base));
   const b = shingles(proseOf(text));
-  if (!NOTATION.has(top) && a.size >= COPY_MIN_SHINGLES && b.size >= COPY_MIN_SHINGLES && jaccard(a, b) >= COPY_AT) errors.push(`${at}: not translated: ${Math.round(jaccard(a, b) * 100)}% the same words as the item's text`);
+  if (a.size >= COPY_MIN_SHINGLES && b.size >= COPY_MIN_SHINGLES && jaccard(a, b) >= COPY_AT) errors.push(`${at}: not translated: ${Math.round(jaccard(a, b) * 100)}% the same words as the item's text`);
 }
 
-/** A value under an open node (a visual's data), as it comes: text compared as text, arrays by an id-like key or by position. */
+/**
+ * A value under an open node (a visual's data outside `VISUAL_TEXT`), as it
+ * comes: the same as the item's, text compared as text and read for links,
+ * arrays by an id-like key or by position.
+ */
 function compareFree(base: unknown, text: unknown, at: string, top: string, w: Walk): void {
   if (typeof text === "string") {
     if (typeof base !== "string") w.report.errors.push(`${at}: the item has no text here`);
-    else compareText(base, text, at, top, w);
+    else {
+      compareText(base, text, at, top, w);
+      w.leaves.push({ at, top, text, data: true });
+    }
   } else if (Array.isArray(text)) {
     if (!Array.isArray(base)) {
       w.report.errors.push(`${at}: the item has no list here`);
@@ -306,7 +390,11 @@ function walk(node: TextNode, base: unknown, text: unknown, at: string, top: str
     return;
   }
   if (node.kind === "text") {
-    if (typeof text !== "string") return;
+    if (typeof text !== "string") {
+      // Not text in the item either (a table's number cell): the same value in every language.
+      if (text !== base) errors.push(`${at}: only text is translated; this differs from the item's value`);
+      return;
+    }
     if (typeof base !== "string") errors.push(`${at}: the item has no text here`);
     else {
       compareText(base, text, at, top, w);
@@ -314,21 +402,29 @@ function walk(node: TextNode, base: unknown, text: unknown, at: string, top: str
     }
     return;
   }
-  if (node.kind === "object") {
-    if (!isObject(text)) return;
+  if (node.kind === "object" || node.kind === "map") {
+    // Inside a visual's data the schema says nothing of the shape: a value of another shape is compared as it comes.
+    if (!isObject(text)) {
+      if (node.kind === "object" && node.open === true) compareFree(base, text, at, top, w);
+      return;
+    }
     if (!isObject(base)) {
       errors.push(`${at}: the item has nothing here`);
       return;
     }
     const root = top === "";
+    const child = (k: string) => (node.kind === "map" ? node.items : propNode(node, k, base));
     for (const [k, v] of Object.entries(text)) {
       if (!(k in base)) errors.push(`${at}.${k}: the item has no ${k}`);
-      else walk(node.props.get(k) ?? FREE, base[k], v, `${at}.${k}`, root ? k : top, w);
+      else walk(child(k), base[k], v, `${at}.${k}`, root ? k : top, w);
     }
-    for (const [k, child] of node.props) if (!(k in text) && hasText(child, base[k])) errors.push(`${at}.${k} missing`);
+    for (const k of node.kind === "map" ? Object.keys(base) : node.props.keys()) if (!(k in text) && hasText(child(k), base[k])) errors.push(`${at}.${k} missing`);
     return;
   }
-  if (!Array.isArray(text)) return;
+  if (!Array.isArray(text)) {
+    compareFree(base, text, at, top, w);
+    return;
+  }
   if (!Array.isArray(base)) {
     errors.push(`${at}: the item has no list here`);
     return;
@@ -364,27 +460,70 @@ function walk(node: TextNode, base: unknown, text: unknown, at: string, top: str
   }
 }
 
+/** Every string under a value, and each object's keys (a dry run's variable names head its table), as data leaves. */
+function dataLeaves(value: unknown, at: string, top: string, out: Leaf[], depth = 0): void {
+  if (depth > 32) return;
+  if (typeof value === "string") out.push({ at, top, text: value, data: true });
+  else if (Array.isArray(value)) value.forEach((v, i) => dataLeaves(v, `${at}[${i}]`, top, out, depth + 1));
+  else if (isObject(value)) {
+    for (const [k, v] of Object.entries(value)) {
+      out.push({ at: `${at}.${k}`, top, text: k, data: true });
+      dataLeaves(v, `${at}.${k}`, top, out, depth + 1);
+    }
+  }
+}
+
 /** The learner text of the item's own fields, by the text schema: what L9–L11 and L15 read in the base language. */
 function baseLeaves(node: TextNode, value: unknown, at: string, top: string, out: Leaf[]): void {
+  const path = (k: string) => (at === "" ? k : `${at}.${k}`);
   if (node.kind === "text") {
     if (typeof value === "string") out.push({ at, top, text: value });
   } else if (node.kind === "object") {
-    if (!isObject(value)) return;
-    for (const [k, child] of node.props) if (k in value) baseLeaves(child, value[k], at === "" ? k : `${at}.${k}`, top === "" ? k : top, out);
-  } else if (node.kind === "array" && Array.isArray(value)) value.forEach((v, i) => baseLeaves(node.items, v, `${at}[${i}]`, top, out));
+    if (!isObject(value)) {
+      if (node.open === true) dataLeaves(value, at, top, out);
+      return;
+    }
+    for (const k of node.props.keys()) if (k in value) baseLeaves(propNode(node, k, value), value[k], path(k), top === "" ? k : top, out);
+    // Inside a visual's data, the rest is read for links.
+    if (node.open === true) for (const [k, v] of Object.entries(value)) if (!node.props.has(k)) dataLeaves(v, path(k), top, out);
+  } else if (node.kind === "map") {
+    if (isObject(value)) for (const [k, v] of Object.entries(value)) baseLeaves(node.items, v, path(k), top, out);
+  } else if (node.kind === "array") {
+    if (Array.isArray(value)) value.forEach((v, i) => baseLeaves(node.items, v, `${at}[${i}]`, top, out));
+  } else if (node.kind === "free") dataLeaves(value, at, top, out);
 }
+
+/**
+ * L15 on one learner text outside an item (a track's description in a
+ * manifest, which Learn's course page draws as Markdown): what is wrong with
+ * each link Learn would draw, and each line it cannot draw.
+ */
+export function linkProblems(md: string): string[] {
+  const shown = renderedMarkdown(md);
+  return [...shown.links.flatMap((l) => linkProblem(l) ?? []), ...shown.stuck.map(stuckLine)];
+}
+
+/** A line Learn's renderer cannot draw: it loops on it, so the page never shows. */
+const stuckLine = (line: number) => `line ${line} stops Learn's page: \`\`\` or ~~~ opens a code block only with a language name alone after it, and a # heading starts at the beginning of its line`;
 
 // --- a language as a whole ----------------------------------------------------------------------------
 
-/** L9–L11, L15 on one language's text: `label` names it in the messages. */
+/**
+ * L9–L11, L15 on one language's text: `label` names it in the messages. Links
+ * are read as Learn's renderer reads them (content-markdown.ts), a visual's
+ * data as a table row of the published editorial; a line the renderer cannot
+ * draw (it stops the page) is named too.
+ */
 function languageProblems(lang: string, leaves: readonly Leaf[], label: string, r: RuleReport): void {
   for (const leaf of leaves) {
-    for (const [, , target] of proseOf(leaf.text).matchAll(LINK)) {
-      const problem = linkProblem(target!);
+    const shown = leaf.data === true ? { links: inlineLinks(leaf.text.replace(/\n/g, " ")), stuck: [] } : renderedMarkdown(leaf.text);
+    for (const link of shown.links) {
+      const problem = linkProblem(link);
       if (problem !== null) r.errors.push(`${leaf.at}: ${problem}`);
     }
+    for (const line of shown.stuck) r.errors.push(`${leaf.at}: ${stuckLine(line)}`);
   }
-  const prose = leaves.filter((l) => !NOTATION.has(l.top));
+  const prose = leaves.filter((l) => l.data !== true && !NOTATION.has(l.top));
   const all = prose.flatMap((l) => words(l.text));
   if (all.length < PROSE_MIN_WORDS) return;
   const hindi = all.filter((x) => HINDI_WORDS.has(x)).length;
@@ -406,8 +545,9 @@ function languageProblems(lang: string, leaves: readonly Leaf[], label: string, 
       .split(/(?<=[.!?])\s+|\n\s*\n|\n(?=\s*[-*\d])/)
       .map((s) => s.split(/\s+/).filter((x) => /[A-Za-z0-9]/.test(x)).length)
       .filter((n) => n > 0);
-    const mean = lengths.reduce((n, x) => n + x, 0) / Math.max(1, lengths.length);
-    if (lengths.length >= SENTENCES_MIN && mean > SENTENCE_MAX_WORDS) r.warnings.push(`${l.at}: sentences have ${Math.round(mean)} words on average; simple English keeps them to ${SENTENCE_MAX_WORDS} or fewer`);
+    // To one decimal, as the message says it: 20.3 is over 20, 20.0 is not.
+    const mean = Number((lengths.reduce((n, x) => n + x, 0) / Math.max(1, lengths.length)).toFixed(1));
+    if (lengths.length >= SENTENCES_MIN && mean > SENTENCE_MAX_WORDS) r.warnings.push(`${l.at}: sentences have ${mean} words on average; simple English keeps them to ${SENTENCE_MAX_WORDS} or fewer`);
   }
   const hard = [...new Set(all.filter((x) => Object.hasOwn(HARD_WORDS, x)))];
   if (hard.length > 0) r.warnings.push(`${label}: hard words for a second-year student: ${hard.map((x) => `"${x}" (say ${HARD_WORDS[x]})`).join(", ")}`);
@@ -416,22 +556,81 @@ function languageProblems(lang: string, leaves: readonly Leaf[], label: string, 
 /** L13: the language a file's name says (`editorial.hg.md`, `statement.en.md`), or null. */
 const fileLanguage = (file: string): string | null => (/\.(?:hg|hi-latn)\.[a-z0-9]+$/i.test(file) ? "hi-Latn" : /\.en\.[a-z0-9]+$/i.test(file) ? "en" : null);
 
-/** L1: the languages the item needs, against what it has, the manifest's and the published version's. */
+/** The words a text is compared by, as `shingles` reads them: lower case, letters and digits. */
+const plainWords = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]+/g, " ")
+    .split(/\s+/)
+    .filter(Boolean);
+
+/**
+ * F1-A2's measure of change: the share of the two texts' words that the other
+ * keeps, in order (2 × their longest common run of words, in order, over all
+ * their words; Myers' diff). One word changed in a 26-word MCQ stem keeps 96%;
+ * a fifth of the words changed keeps 80%. Word 3-grams (`jaccard`) would score
+ * that one word at 78% and block a typo fix, which F1-A2 never does. The diff
+ * stops once more than 20% has changed, so a rewritten lesson costs no more
+ * than that.
+ */
+export function textKept(before: string, after: string): number {
+  const a = plainWords(before);
+  const b = plainWords(after);
+  const total = a.length + b.length;
+  if (total === 0) return 1;
+  const limit = Math.min(total, Math.ceil(total * (1 - CHANGED_BELOW)) + 1);
+  const offset = limit + 1;
+  const furthest = new Int32Array(2 * limit + 3);
+  for (let d = 0; d <= limit; d++) {
+    for (let k = -d; k <= d; k += 2) {
+      let x = k === -d || (k !== d && furthest[offset + k - 1]! < furthest[offset + k + 1]!) ? furthest[offset + k + 1]! : furthest[offset + k - 1]! + 1;
+      let y = x - k;
+      while (x < a.length && y < b.length && a[x] === b[y]) {
+        x++;
+        y++;
+      }
+      furthest[offset + k] = x;
+      if (x >= a.length && y >= b.length) return 1 - d / total;
+    }
+  }
+  return 1 - (limit + 1) / total;
+}
+
+/**
+ * L1: the languages the item needs, against what it has, the manifest's and
+ * the published version's. When the store cannot say which languages the
+ * published version has (a newer draft is kept over it: P09 stores each
+ * version's), the kept draft's stand in for them: that draft was held to this
+ * same rule against the live version, so it has at least the live one's, and
+ * a later version keeps them (F1-A2: publishing must not take a language away).
+ */
 function requiredLanguages(learn: boolean, base: TextLanguage, have: ReadonlySet<string>, context: RuleContext, r: RuleReport): void {
   const manifest = context.languages ?? [];
   const published = learn ? context.published : undefined;
-  const needed = [...new Set([...(learn ? REQUIRED_TEXT_LANGUAGES : []), ...manifest, ...(published?.languages ?? [])])];
+  const live = published?.languages ?? null;
+  const draft = live === null ? published?.draft : undefined;
+  const needed = [...new Set([...(learn ? REQUIRED_TEXT_LANGUAGES : []), ...manifest, ...(live ?? draft?.languages ?? [])])];
   for (const lang of needed) {
     if (have.has(lang)) continue;
     const at = `translations.${lang} missing`;
+    const name = languageName(lang);
     if (!learn) r.warnings.push(`not on Learn: language not required (${lang})`);
-    else if (published?.languages?.includes(lang) === true) r.errors.push(`${at}: the live version ${published.version} has ${languageName(lang)}; keep it in every later version`);
-    else if (published !== undefined && published.similarity >= CHANGED_BELOW) {
-      r.warnings.push(`${at}: add ${languageName(lang)} in the next version (the live version ${published.version} has none, and this one changes its text by less than 20%)`);
-    } else if (published !== undefined) {
-      r.errors.push(`${at}: the text changed by more than 20% since the live version ${published.version}, so this version needs ${languageName(lang)} too`);
-    } else if (manifest.includes(lang)) r.errors.push(`${at}: this bundle's manifest asks for ${manifest.join(" and ")}`);
-    else r.errors.push(`${at}: Learn needs ${needed.map(languageName).join(" and ")} in every item`);
+    else if (published === undefined) {
+      if (manifest.includes(lang)) r.errors.push(`${at}: this bundle's manifest asks for ${manifest.join(" and ")}`);
+      else r.errors.push(`${at}: Learn needs ${needed.map(languageName).join(" and ")} in every item`);
+    } else if (live?.includes(lang) === true) r.errors.push(`${at}: the live version ${published.version} has ${name}; keep it in every later version`);
+    else if (draft?.languages.includes(lang) === true) {
+      r.errors.push(`${at}: the kept version ${draft.version}, a draft over the live version ${published.version}, has ${name}; keep it in every later version (which languages the live version has is not stored, so this version must not drop one the draft has)`);
+    } else {
+      const none =
+        live !== null
+          ? `the live version ${published.version} has none`
+          : draft !== undefined
+            ? `the kept version ${draft.version}, a draft over the live version ${published.version}, has none`
+            : `which languages the live version ${published.version} has is not known`;
+      if (published.similarity >= CHANGED_BELOW) r.warnings.push(`${at}: add ${name} in the next version (${none}, and this one changes its text by less than 20%)`);
+      else r.errors.push(`${at}: the text changed by more than 20% since the live version ${published.version}, so this version needs ${name} too`);
+    }
   }
   if (learn && have.size === 1 && needed.every((l) => l === base)) r.warnings.push(`only ${languageName(base)}: Learn shows ${languageName(base)} to every learner`);
 }
@@ -460,9 +659,10 @@ export function textProblems(type: ContentType, item: unknown, r: RuleReport, co
   // The base language: script, links and how it reads (L9–L11, L15).
   const own: Leaf[] = [];
   baseLeaves(tree, item, "", "", own);
-  if (base === "hi-Latn") for (const l of own) if (DEVANAGARI.test(l.text)) r.errors.push(`${l.at}: Hinglish is written in Latin script, not Devanagari`);
+  const textLeaves = (leaves: readonly Leaf[]) => leaves.filter((l) => l.data !== true);
+  if (base === "hi-Latn") for (const l of textLeaves(own)) if (DEVANAGARI.test(l.text)) r.errors.push(`${l.at}: Hinglish is written in Latin script, not Devanagari`);
   languageProblems(base, own, `the item's ${languageName(base)}`, r);
-  counts.push(`${base} ${own.reduce((n, l) => n + countWords(l.text), 0)} words`);
+  counts.push(`${base} ${textLeaves(own).reduce((n, l) => n + countWords(l.text), 0)} words`);
   for (const [lang, text] of Object.entries(translations)) {
     const at = `translations.${lang}`;
     // L2: never the base language (the schema allows only en and hi-Latn).
@@ -475,7 +675,7 @@ export function textProblems(type: ContentType, item: unknown, r: RuleReport, co
     const w: Walk = { lang, report: r, leaves: [] };
     walk(tree, item, text, at, "", w);
     languageProblems(lang, w.leaves, at, r);
-    counts.push(`${lang} ${w.leaves.reduce((n, l) => n + countWords(l.text), 0)} words`);
+    counts.push(`${lang} ${textLeaves(w.leaves).reduce((n, l) => n + countWords(l.text), 0)} words`);
     // L4, L7: an editorial with this language's headings, callouts, markers and length.
     const under = (mine: RuleReport) => {
       r.errors.push(...mine.errors.map((e) => `${at}.${e}`));

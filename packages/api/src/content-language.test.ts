@@ -12,7 +12,7 @@ import { pgliteExecutor, type IdentityStore } from "@parikshaa/store";
 import { contentTypeOf, manifestLanguages, readBundle, schemaProblems } from "./content-bundle.js";
 import { ruleGates } from "./content-rules.js";
 import type { ContentUploads } from "./content-uploads.js";
-import { BILINGUAL_MANIFEST, bilingualDsa, bilingualFolder, bilingualItems, LANGUAGE_FAULTS } from "./testing/bilingual-fixtures.js";
+import { BILINGUAL_MANIFEST, bilingualDsa, bilingualFolder, bilingualItems, bilingualMcq, LANGUAGE_FAULTS } from "./testing/bilingual-fixtures.js";
 import { bundleJson, fakeRunner, MANIFEST } from "./testing/content-fixtures.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
@@ -125,6 +125,21 @@ describe("a later version of a live item with fewer languages (F1-A2)", () => {
     const rewrite = await upload([v2(RAVI)]);
     expect(rewrite.items[0]).toMatchObject({ status: "failed" });
     expect(rewrite.items[0]!.problems).toContainEqual({ gate: "language", message: "translations.hi-Latn missing: the text changed by more than 20% since the live version 1, so this version needs Hinglish too" });
+  });
+
+  it("takes a one-word fix to a short one-language MCQ with a warning, not an error", async () => {
+    const { translations: _, ...englishMcq } = bilingualMcq();
+    await publish(await upload([englishMcq], MANIFEST));
+    const fix = await upload([{ ...englishMcq, version: 2, stem: englishMcq.stem.replace("A stall has", "A shop has") }]);
+    expect(fix.items[0]).toMatchObject({ status: "passed", problems: [] });
+    expect(fix.items[0]!.warnings).toContain("translations.hi-Latn missing: add Hinglish in the next version (the live version 1 has none, and this one changes its text by less than 20%)");
+  });
+
+  it("does not take a later version of a live bilingual item for a copy of itself", async () => {
+    await publish(await upload([bilingualDsa()]));
+    const next = await upload([{ ...bilingualDsa(), version: 2, statement: bilingualDsa().statement.replace("Print their total.", "Print the total.") }]);
+    expect(next.items[0]).toMatchObject({ status: "passed", problems: [] });
+    expect(next.items[0]!.warnings.filter((w) => /the text is \d+% /.test(w))).toEqual([]);
   });
 
   it("keeps a language the live version has, whatever the manifest says", async () => {

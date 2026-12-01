@@ -26,8 +26,8 @@ import { runGates, type Built, type Run } from "./content-gates.js";
 import { childSlug, project, projectionProblems, shownText, type ProblemProjection, type Projection } from "./content-publish.js";
 import { publishRefusal, type PublishRefusalCode } from "./content-publish-rules.js";
 import { CURRICULA } from "./content/curricula.js";
-import { jaccard, ruleGates, shingles, TextIndex } from "./content-rules.js";
-import { duplicateProblems, inLanguage, languageDocs, LEARN_TYPES, type LanguageDoc } from "./content-text.js";
+import { ruleGates, shingles, TextIndex } from "./content-rules.js";
+import { duplicateProblems, inLanguage, languageDocs, LEARN_TYPES, textKept, type LanguageDoc } from "./content-text.js";
 import type { Placement } from "./content/types.js";
 import { PracticeError } from "./practice.js";
 
@@ -293,7 +293,7 @@ export class ContentUploads {
         for (const m of schemaProblems(type, b.item)) errors.push({ gate: "schema", message: m });
         if (errors.length === 0) {
           const now = live.get(`${namespaceOf(type)}:${slug}`);
-          const published = now === undefined ? undefined : { version: now.version, languages: now.languages, similarity: jaccard(shingles(shownText(type, b.item)), shingles(now.text)) };
+          const published = now === undefined ? undefined : { version: now.version, languages: now.languages, ...(now.draft === undefined ? {} : { draft: now.draft }), similarity: textKept(now.text, shownText(type, b.item)) };
           const rules = ruleGates(type, b.item, { assets: bundle.assets, file: b.file, languages, sources: b.sources ?? [], ...(published === undefined ? {} : { published }) });
           errors.push(...rules.errors);
           warnings.push(...rules.warnings);

@@ -221,6 +221,8 @@ export interface LiveText {
   readonly version: number;
   /** Its languages, base first; null when the published version's item is no longer kept (a newer draft sits on it). */
   readonly languages: readonly string[] | null;
+  /** The newer draft kept over it, if any: its version and languages, base first (what stands in for `languages` until P09). */
+  readonly draft?: { readonly version: number; readonly languages: readonly string[] };
   /** Its base text as Learn shows it: the live row's title, then its stem or lesson body. */
   readonly text: string;
 }
@@ -832,18 +834,18 @@ export class ContentStore {
    * languages, and its base text as Learn shows it (the live row's title and
    * stem, or a lesson's title and body), for the language rule on a later
    * version (F1-A2). `languages` is null when the kept item is a newer draft,
-   * so the published version's item is not kept: the languages of each version
-   * are stored from P09 (`content_items.languages`). A slug whose live row is
-   * gone is left out.
+   * so the published version's item is not kept (the languages of each version
+   * are stored from P09, `content_items.languages`); `draft` then gives that
+   * draft's version and languages. A slug whose live row is gone is left out.
    */
   async publishedTexts(orgId: OrgId, keys: readonly { readonly namespace: ContentNamespace; readonly slug: string }[]): Promise<ReadonlyMap<string, LiveText>> {
     const out = new Map<string, LiveText>();
     if (keys.length === 0) return out;
     return this.#sql.transaction(async (tx) => {
-      const rows = await tx.query<{ namespace: ContentNamespace; slug: string; published_version: number; base: string | null; translations: string[] | null; title: string | null; body: string | null }>(
-        `SELECT c.namespace, c.slug, c.published_version,
-                CASE WHEN c.version = c.published_version THEN COALESCE(c.item->>'text_language', 'en') END AS base,
-                CASE WHEN c.version = c.published_version AND jsonb_typeof(c.item->'translations') = 'object'
+      const rows = await tx.query<{ namespace: ContentNamespace; slug: string; version: number; published_version: number; base: string; translations: string[] | null; title: string | null; body: string | null }>(
+        `SELECT c.namespace, c.slug, c.version, c.published_version,
+                COALESCE(c.item->>'text_language', 'en') AS base,
+                CASE WHEN jsonb_typeof(c.item->'translations') = 'object'
                      THEN ARRAY(SELECT jsonb_object_keys(c.item->'translations')) END AS translations,
                 COALESCE(p.title, l.title) AS title, COALESCE(p.question->>'stem', l.body) AS body
            FROM content_items c
@@ -855,9 +857,14 @@ export class ContentStore {
       );
       for (const r of rows) {
         if (r.title === null) continue;
+        // The kept item's languages: the published version's, or a newer draft's.
+        const languages = [r.base, ...(r.translations ?? []).filter((l) => l !== r.base)];
+        const published = Number(r.published_version);
+        const kept = Number(r.version);
         out.set(`${r.namespace}:${r.slug}`, {
-          version: Number(r.published_version),
-          languages: r.base === null ? null : [r.base, ...(r.translations ?? []).filter((l) => l !== r.base)],
+          version: published,
+          languages: kept === published ? languages : null,
+          ...(kept === published ? {} : { draft: { version: kept, languages } }),
           text: `${r.title}\n${r.body ?? ""}`,
         });
       }

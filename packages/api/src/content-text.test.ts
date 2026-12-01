@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { manifestLanguages, manifestProblems, schemaProblems } from "./content-bundle.js";
-import { countWords, lessonWords, ruleGates, ruleProblems, TextIndex, type RuleContext } from "./content-rules.js";
-import { duplicateProblems, languageDocs, LINK_HOSTS, mainTexts, REQUIRED_TEXT_LANGUAGES, textProblems } from "./content-text.js";
+import { countWords, jaccard, lessonWords, ruleGates, ruleProblems, shingles, TextIndex, type RuleContext } from "./content-rules.js";
+import { duplicateProblems, inLanguage, languageDocs, LINK_HOSTS, linkProblems, mainTexts, REQUIRED_TEXT_LANGUAGES, textKept, textProblems } from "./content-text.js";
 import { bilingualDsa, bilingualItems, bilingualLesson, bilingualMcq, bilingualSql, LANGUAGE_FAULTS, withHinglish } from "./testing/bilingual-fixtures.js";
 import { dsaItem, lessonItem } from "./testing/content-fixtures.js";
 import { DSA_CP_TRACK, MANIFEST_V11, pictureMcq } from "./testing/content-v11-fixtures.js";
@@ -103,6 +103,13 @@ describe("the text schema walk, for the four Learn types", () => {
     const [hw, bw] = [2 * countWords(long), countWords(bilingualDsa().statement)];
     expect(twice.warnings).toContain(`translations.hi-Latn.statement: ${hw} words against the item's ${bw} (${Math.round((hw / bw) * 100)}%): check it says the same, no less and no more`);
     expect(hw / bw).toBeGreaterThan(1.6);
+    // A statement rule under 20 words, cut down to two: the Hinglish learner loses the rule.
+    const rule = "If no shop sells it, print -1 on its own line and print nothing else for that case.";
+    const short = withHinglish({ ...bilingualDsa(), statement_rules: { ...bilingualDsa().statement_rules, no_answer: rule } }, { statement_rules: { ...hi(bilingualDsa()).statement_rules, no_answer: "-1 chhapo." } });
+    expect(countWords(rule)).toBeLessThan(20);
+    expect(errors(short)).toEqual([`translations.hi-Latn.statement_rules.no_answer: 2 words, the item has ${countWords(rule)}: it looks cut short`]);
+    // Under 8 words, a field is too short to say.
+    expect(errors(withHi({ statement_rules: { output_when_empty: "Ek." } }))).toEqual([]);
   });
 
   it("holds each language to the editorial's and the lesson's length targets", () => {
@@ -129,6 +136,14 @@ describe("the text schema walk, for the four Learn types", () => {
     expect(errors(item)).toEqual([error]);
     const code = { ...bilingualDsa(), hints: ["Walk the list once.", "Keep a running total as you go.", "`total = total + a[i]` for `i` from `0` to `n - 1`, then `print(total)` and `return total` at the end."] };
     expect(errors(withHinglish(code, { hints: ["List par ek baar chalo.", "Chalte chalte total rakho.", code.hints[2]] }))).toEqual([]);
+    // The formats and constraints are prose around their code, held to it like any other field.
+    const format = "The first line contains a single integer `t`, the number of test cases. Each test case has 2 lines: the first holds `n`, the second holds `n` integers.";
+    expect(errors(withHinglish({ ...bilingualDsa(), input_format: format }, { input_format: format }))).toEqual(["translations.hi-Latn.input_format: not translated: 100% the same words as the item's text"]);
+    const rules = "Every date is a real date with a year from `2000` to `2099`, and the return date is never before the issue date, in every test of this problem.";
+    expect(errors(withHinglish({ ...bilingualDsa(), constraints: rules }, { constraints: rules }))).toEqual(["translations.hi-Latn.constraints: not translated: 100% the same words as the item's text"]);
+    // A format that is all code is rightly the same in both.
+    const notation = "`n`\n`a_1 a_2 ... a_n`";
+    expect(errors(withHinglish({ ...bilingualDsa(), input_format: notation }, { input_format: notation }))).toEqual([]);
   });
 
   it("wants Hinglish in Latin script, in a translation and in a Hinglish item, and the Hinglish editorial headings", () => {
@@ -147,6 +162,11 @@ describe("the text schema walk, for the four Learn types", () => {
     expect(english).toBeTruthy();
     const long = "This sentence keeps going with one more clause and then another clause after it so that it is far longer than twenty words. ";
     expect(warnings({ ...bilingualDsa(), statement: long.repeat(4) })).toContain("statement: sentences have 23 words on average; simple English keeps them to 20 or fewer");
+    // Not rounded down to the limit it is over: 20, 20, 20 and 22 words are 20.5 on average.
+    const twenty = "One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty. ";
+    const over = `${twenty.repeat(3)}One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty more words.`;
+    expect(warnings({ ...bilingualDsa(), statement: over }).filter((w) => w.startsWith("statement: sentences"))).toEqual(["statement: sentences have 20.5 words on average; simple English keeps them to 20 or fewer"]);
+    expect(warnings({ ...bilingualDsa(), statement: twenty.repeat(4) }).filter((w) => w.startsWith("statement: sentences"))).toEqual([]);
     expect(warnings({ ...bilingualDsa(), statement: `${bilingualDsa().statement} We utilize a plethora of loops.` })).toContain(`the item's English: hard words for a second-year student: "utilize" (say use), "plethora" (say many)`);
     // "me" and "tab" are English words too.
     expect(warnings({ ...bilingualDsa(), statement: `${bilingualDsa().statement} Give me the tab.` }).filter((w) => w.includes("are Hindi"))).toEqual([]);
@@ -174,6 +194,62 @@ describe("the text schema walk, for the four Learn types", () => {
     expect(errors(base)).toContain('editorial: link to "/learn/big-o" is not on the allowed list: a link is a web address on cppreference.com, en.cppreference.com, docs.oracle.com, docs.python.org, developer.mozilla.org, www.postgresql.org, cp-algorithms.com');
     // A C++ lambda in a code span is code, not a link.
     expect(errors({ ...bilingualDsa(), hints: [...bilingualDsa().hints.slice(0, 2), "Sort with `sort(a.begin(), a.end(), [](int x)(y))`."] }, undefined).filter((e) => e.includes("link"))).toEqual([]);
+  });
+
+  it("reads links as Learn's renderer does: the host a browser goes to, a label across lines, a backtick in the label, ``` mid-line", () => {
+    // The same line in the English editorial and in its Hinglish, so only the link is at fault.
+    const both = (line: string) => {
+      const add = (md: string) => md.replace("[[code-tabs]]", `[[code-tabs]]\n\n${line}`);
+      return { ...withHi({ editorial: add(hi(bilingualDsa()).editorial) }), editorial: add(bilingualDsa().editorial) };
+    };
+    const links = (line: string) => errors(both(line), BOTH).filter((e) => e.includes("link to"));
+    const hosts = LINK_HOSTS.join(", ");
+    const at = ["editorial", "translations.hi-Latn.editorial"];
+    expect(links("Padho [ye](https://en.cppreference.com:x@example.org/sum).")).toEqual(
+      at.map((a) => `${a}: link to example.org has a name or password before its host ("https://en.cppreference.com:x@example.org/sum"): a link is a web address on ${hosts}, written plainly`),
+    );
+    const other = at.map((a) => `${a}: link to example.org is not on the allowed list (${hosts})`);
+    expect(links("Padho [ye\ndekho](https://example.org/sum).")).toEqual(other);
+    expect(links("Padho [ye`dekho](https://example.org/x) aur `n` likho.")).toEqual(other);
+    expect(links("Likho ``` yahan, [Aur](https://example.org/after).\n\n```\nx = 1\n```")).toEqual(other);
+    // An allowed host, written plainly, passes; a name before it does not.
+    expect(links("Padho [ye](https://en.cppreference.com/w/cpp/algorithm/accumulate).")).toEqual([]);
+    expect(links("Padho [ye](https://me@en.cppreference.com/w/).")[0]).toMatch(/^editorial: link to en\.cppreference\.com has a name or password before its host/);
+  });
+
+  it("names a line Learn's page cannot get past", () => {
+    const line = (md: string) => errors(withHi({ editorial: hi(bilingualDsa()).editorial.replace("[[code-tabs]]", `[[code-tabs]]\n\n${md}`) })).filter((e) => e.includes("stops Learn's page"));
+    expect(line("Ye dekho:\n  ### andar khiski heading")).toEqual([expect.stringMatching(/^translations\.hi-Latn\.editorial: line \d+ stops Learn's page: ``` or ~~~ opens a code block only with a language name alone after it, and a # heading starts at the beginning of its line$/)]);
+  });
+
+  it("reads a visual's data by its kind: captions and notes in each translation, links in it, its script", () => {
+    const item = bilingualDsa();
+    const alt = item.translations["hi-Latn"].visuals[0]!.alt;
+    // The Hinglish dry run without its notes, or with one of them.
+    expect(errors(withHi({ visuals: [{ id: "walk", alt }] }))).toEqual(["translations.hi-Latn.visuals[id=walk].data missing"]);
+    expect(errors(withHi({ visuals: [{ id: "walk", alt, data: { frames: [{ note: "1 jodo" }, {}] } }] }))).toEqual(["translations.hi-Latn.visuals[id=walk].data.frames[1].note missing"]);
+    // A trace@1 dry run: each step's caption and the end's; a view's label only when it says something else.
+    const trace = {
+      ...item,
+      visuals: [{ id: "walk", kind: "dry-run", alt: item.visuals[0]!.alt, data: { schema: "parikshaa.visual/trace@1", steps: { add: { caption: "Add {x} to the total.", focus: { layer: "a", at: "i" } } }, end: { caption: "The total is printed." }, view: [{ id: "a", layer: "array", label: "a", value: "a" }] } }],
+    };
+    const traced = (data: unknown) => withHinglish(trace as never, { visuals: [{ id: "walk", alt, data }] }) as unknown;
+    expect(errors(traced({ steps: { add: { caption: "Total me {x} jodo." } }, end: { caption: "Total chhapa jata hai." } }))).toEqual([]);
+    expect(errors(traced({ steps: {}, end: { caption: "Total chhapa jata hai." } }))).toEqual(["translations.hi-Latn.visuals[id=walk].data.steps.add missing"]);
+    // A link in a note, in the item and in its Hinglish: the published editorial shows each note in its table.
+    const note = "add 1 [x](https://example.org/a)";
+    const linked = { ...item, visuals: [{ ...item.visuals[0]!, data: { frames: [{ step: 1, note, vars: { total: "[v](https://example.org/v)" } }, item.visuals[0]!.data.frames[1]!] } }] };
+    const hinglishLinked = withHinglish(linked as never, { visuals: [{ id: "walk", alt, data: { frames: [{ note: "1 jodo [x](https://example.org/a)" }, { note: "2 jodo" }] } }] });
+    const hosts = LINK_HOSTS.join(", ");
+    expect(errors(hinglishLinked)).toEqual([
+      `visuals[0].data.frames[0].note: link to example.org is not on the allowed list (${hosts})`,
+      `visuals[0].data.frames[0].vars.total: link to example.org is not on the allowed list (${hosts})`,
+      `translations.hi-Latn.visuals[id=walk].data.frames[0].note: link to example.org is not on the allowed list (${hosts})`,
+    ]);
+    // A Hinglish item's own dry run is in Latin script too.
+    const { translations: _, ...english } = item;
+    const devanagari = { ...english, text_language: "hi-Latn", editorial: hi(item).editorial, visuals: [{ ...item.visuals[0]!, data: { frames: [{ step: 1, note: "1 जोड़ो", vars: { total: 1 } }] } }] };
+    expect(errors(devanagari)).toContain("visuals[0].data.frames[0].note: Hinglish is written in Latin script, not Devanagari");
   });
 });
 
@@ -210,6 +286,47 @@ describe("the languages an item needs (L1, L2)", () => {
     expect(ruleProblems("dsa-problem", english, { published: { version: 3, languages: ["en", "hi-Latn"], similarity: 1 } }).errors).toEqual(["translations.hi-Latn missing: the live version 3 has Hinglish; keep it in every later version"]);
     expect(ruleProblems("dsa-problem", item, { published: { version: 3, languages: ["en", "hi-Latn"], similarity: 1 } }).errors).toEqual([]);
   });
+
+  it("holds a later version to the kept draft's languages while the live version's are not stored", () => {
+    const over = (languages: readonly string[], manifest?: readonly string[]) => ({ ...(manifest === undefined ? {} : { languages: manifest }), published: { version: 1, languages: null, draft: { version: 2, languages }, similarity: 0.95 } });
+    // v1 live, v2 a bilingual draft, v3 in English only: v3 would take Hinglish away.
+    expect(ruleProblems("dsa-problem", english, over(["en", "hi-Latn"])).errors).toEqual([
+      "translations.hi-Latn missing: the kept version 2, a draft over the live version 1, has Hinglish; keep it in every later version (which languages the live version has is not stored, so this version must not drop one the draft has)",
+    ]);
+    expect(ruleProblems("dsa-problem", item, over(["en", "hi-Latn"])).errors).toEqual([]);
+    // The manifest asks for Hinglish and the draft has none: a warning that names whose languages it read.
+    const asked = ruleProblems("dsa-problem", english, over(["en"], BOTH));
+    expect(asked.errors).toEqual([]);
+    expect(asked.warnings).toContain("translations.hi-Latn missing: add Hinglish in the next version (the kept version 2, a draft over the live version 1, has none, and this one changes its text by less than 20%)");
+  });
+
+  it("measures how much of the live text a later version keeps, word by word", () => {
+    const stem = "Pens and price\nIf 3 pens cost Rs 45 in a shop near the school, how much do 7 pens cost at the same price?";
+    const typo = stem.replace("shop", "store");
+    // One word of 25: a typo fix keeps 96%; word 3-grams would say 77%, a change of more than 20%.
+    expect(textKept(stem, typo)).toBeCloseTo(1 - 2 / 50, 5);
+    expect(jaccard(shingles(stem), shingles(typo))).toBeLessThan(0.8);
+    expect(textKept(stem, stem)).toBe(1);
+    expect(textKept("", "")).toBe(1);
+    expect(textKept(stem, "A train covers 120 km in 2 hours. How far does it go in 5 hours at the same speed?")).toBeLessThan(0.8);
+    // A long text with a fifth of its words changed is just at the line; with more, under it.
+    const words = Array.from({ length: 500 }, (_, i) => `w${i}`);
+    const changed = (n: number) => words.map((w, i) => (i % Math.round(500 / n) === 0 ? `x${i}` : w)).join(" ");
+    expect(textKept(words.join(" "), changed(50))).toBeGreaterThan(0.8);
+    expect(textKept(words.join(" "), changed(125))).toBeLessThan(0.8);
+  });
+});
+
+describe("the gate's cost", () => {
+  it("reads a long run of [ in a lesson in well under a second", () => {
+    const lesson = bilingualLesson();
+    for (const run of ["[".repeat(100_000), "[a](".repeat(25_000)]) {
+      const sections = lesson.sections.map((s, i) => (i === 0 ? { ...s, body: `${s.body}\n\n${run}` } : s));
+      const started = performance.now();
+      ruleProblems("lesson", { ...lesson, sections }, { languages: BOTH });
+      expect(performance.now() - started).toBeLessThan(1000);
+    }
+  });
 });
 
 describe("the duplicate check in each language (L14)", () => {
@@ -229,8 +346,17 @@ describe("the duplicate check in each language (L14)", () => {
     const other = withHinglish(dsaItem({ slug: "copy-of-orders", translations: { "hi-Latn": first.translations["hi-Latn"] } }) as never, {});
     const found = duplicateProblems(index, languageDocs("dsa-problem", other), "problem:copy-of-orders", "item 2 (copy-of-orders)");
     expect(found.errors).toEqual(["translations.hi-Latn: the text is 100% the same as item 1 (sql-customer-totals) in Hinglish: a copy is not taken"]);
-    // The same slug again (a later version): not a copy of itself.
-    expect(duplicateProblems(new TextIndex(), languageDocs("sql-problem", first), "problem:sql-customer-totals", "x").errors).toEqual([]);
+    // The same slug again (a later version, in both languages), against the site holding the first as #indexSite adds it
+    // (one key for the slug, in every language): not a copy of itself.
+    const site = new TextIndex();
+    const live = "the site's problem sql-customer-totals";
+    for (const t of mainTexts("sql-problem", first)) site.add({ label: t.base ? live : inLanguage(live, t.lang), key: "problem:sql-customer-totals", shingles: shingles(t.text) });
+    expect(duplicateProblems(site, languageDocs("sql-problem", { ...first, version: 2 }), "problem:sql-customer-totals", "item 1 (sql-customer-totals)")).toEqual({ errors: [], warnings: [] });
+    // Another slug with the same text is a copy, in each language.
+    expect(duplicateProblems(site, languageDocs("sql-problem", first), "problem:sql-totals-again", "item 2 (sql-totals-again)").errors).toEqual([
+      `the text is 100% the same as ${live}: a copy is not taken`,
+      `translations.hi-Latn: the text is 100% the same as ${live} in Hinglish: a copy is not taken`,
+    ]);
   });
 });
 
@@ -250,6 +376,16 @@ describe("v1.1 manifests", () => {
     const same = { ...MANIFEST_V11, tracks: [{ ...track, translations: { en: track.translations["hi-Latn"] } }] };
     expect(manifestProblems(doc(same))).toEqual([{ gate: "manifest", message: "manifest: tracks dsa-cp: translations.en is the tracks' own language (text_language en)" }]);
     expect(manifestProblems(doc({ ...MANIFEST_V11, languages: ["en", "hi"] })).map((p) => p.message).join("\n")).toMatch(/languages\[1\]: must be one of/);
+  });
+
+  it("takes links in a track's description only to the allowed hosts, in each language", () => {
+    const hosts = LINK_HOSTS.join(", ");
+    const linked = { ...MANIFEST_V11, tracks: [{ ...DSA_CP_TRACK, description: "Course notes: [read more](https://example.org/x)", translations: { "hi-Latn": { ...DSA_CP_TRACK.translations["hi-Latn"], description: "Notes: [aur padho](https://en.cppreference.com:x@example.org/)" } } }] };
+    expect(manifestProblems(doc(linked))).toEqual([
+      { gate: "manifest", message: `manifest: tracks dsa-cp: description: link to example.org is not on the allowed list (${hosts})` },
+      { gate: "manifest", message: `manifest: tracks dsa-cp: translations.hi-Latn.description: link to example.org has a name or password before its host ("https://en.cppreference.com:x@example.org/"): a link is a web address on ${hosts}, written plainly` },
+    ]);
+    expect(linkProblems("See [sort](https://en.cppreference.com/w/cpp/algorithm/sort).")).toEqual([]);
   });
 
   it("refuses a translation key the type has no text for, and a language that is not en or hi-Latn", () => {
