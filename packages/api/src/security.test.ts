@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { OrgId } from "@parikshaa/core";
 import { IdentityStore, InvitationStore, LedgerStore, OutboxStore, pgliteExecutor, type IdentityStore as Identity } from "@parikshaa/store";
 import { DeliveryWorker, OutboxLog, type EmailMessage } from "./delivery.js";
+import { SIGN_IN_AGAIN_MESSAGE } from "./staff-auth.js";
 import { addOrganisation, addStaff, bearer, freshDatabase, PASSWORD, signIn, wire, type Wiring } from "./testing/harness.js";
 import { stepAt, totpCode } from "./totp.js";
 
@@ -319,6 +320,23 @@ describe("single sign-on", () => {
     expect(await roundTrip("bad-code")).toBe("/console/?sso_error=invalid_sso");
     const forged = await app.inject({ method: "GET", url: "/auth/sso/callback?code=good-code&state=forged" });
     expect(forged.headers.location).toBe("/console/?sso_error=invalid_sso");
+  });
+
+  it("counts a sign-in through the provider as one step: publishing waits for a sign-in with a code (D32)", async () => {
+    await addStaff(identity, org, "reviewer@acme.test", "content_reviewer", "Meera");
+    const first = await signIn(app, "reviewer@acme.test");
+    const { secret } = (await call(first, "POST", "/auth/2fa/setup")).json() as { secret: string };
+    expect((await call(first, "POST", "/auth/2fa/enable", { code: totpCode(secret, stepAt(clock)), password: PASSWORD })).statusCode).toBe(200);
+    const publish = (token: string) => call(token, "POST", "/practice-admin/content/publish", { upload: "no-such-upload" });
+    expect((await publish(first)).statusCode).toBe(404);
+
+    await configure();
+    claims = { email: "reviewer@acme.test", email_verified: true };
+    const token = decodeURIComponent((await roundTrip()).split("#sso=")[1]!);
+    expect((await call(token, "GET", "/auth/me")).json()).toMatchObject({ role: "content_reviewer", twoStepOn: true, waitingOnTwoFactor: expect.arrayContaining(["content:publish"]) });
+    const refused = await publish(token);
+    expect(refused.statusCode).toBe(403);
+    expect(refused.json()).toEqual({ error: "two_factor_required", message: SIGN_IN_AGAIN_MESSAGE });
   });
 
   it("when enforced, keeps passwords for owners only", async () => {

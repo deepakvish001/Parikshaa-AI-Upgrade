@@ -176,6 +176,50 @@ under a second, 1,000 chains and 10,196 entries verified in 0.9 s, every
 table's row count matching. The first attempt at it is also how the backup-
 role requirement above was found.
 
+## Before migration 0076 (the audit log's activity index)
+
+Migration `0076_content_roles.sql` builds `audit_log_target_idx (org_id,
+target, at DESC)`, which Learn's content manager reads for an item's activity
+(VF35). Built inside the deploy's migration, it blocks every write to
+`audit_log` until it finishes: any audited step (a publish, a staff change, an
+exam edit) waits. The migration builds the index before it touches
+`staff_users`, `api_keys` and `staff_sessions`, so sessions and API keys are
+never held up by it.
+
+Measured here (PostgreSQL 16, one maintenance worker, `maintenance_work_mem`
+64 MB, rows shaped like `audit_log`'s): 1 million rows (263 MB) in 2.2 s, 4
+million (1 GB) in 9.3 s; built concurrently, 4 million in 10.5 s. About 2.3 s
+a million rows, so the 5 s the plan allows is about 2 million rows.
+
+Before deploying 0076 to an environment, count its rows:
+
+```sql
+SELECT count(*) FROM audit_log;
+```
+
+Up to about 2 million, deploy as usual. Above that, or when unsure, time the
+build on a restored copy (the restore drill above makes one), and if it takes
+over 5 s, build the index first, outside a transaction, as the database owner.
+It does not block writes:
+
+```sql
+CREATE INDEX CONCURRENTLY IF NOT EXISTS audit_log_target_idx ON audit_log (org_id, target, at DESC);
+-- Check it finished: a cancelled or timed-out build leaves the index invalid.
+SELECT i.indisvalid FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid WHERE c.relname = 'audit_log_target_idx';
+```
+
+If that says `f`, drop it and build it again (`IF NOT EXISTS` matches the name
+alone and would not rebuild it):
+
+```sql
+DROP INDEX CONCURRENTLY IF EXISTS audit_log_target_idx;
+CREATE INDEX CONCURRENTLY audit_log_target_idx ON audit_log (org_id, target, at DESC);
+```
+
+Then deploy: the migration finds a valid index and moves on. Should it find
+an invalid one, it stops with a message saying the above, and nothing of 0076
+is applied.
+
 ## The data key and retention (DPDP)
 
 `PARIKSHAA_DATA_KEY` — 32 random bytes, base64 (`openssl rand -base64 32`) —

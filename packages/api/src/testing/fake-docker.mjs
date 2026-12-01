@@ -4,10 +4,11 @@
  * Docker) can then be tested on a machine without Docker. It writes each call's arguments to
  * $FAKE_DOCKER_STATE/calls.log, one JSON array a line, and acts out the few commands the validator uses:
  *
- *   version, info          a daemon with runc only ($FAKE_DOCKER_DOWN=1: no daemon)
+ *   version, info          a daemon with runc only ($FAKE_DOCKER_DOWN=1: no daemon; $FAKE_DOCKER_RUNSC=1: runsc too)
  *   image inspect TAG      the image is there
  *   run -d … TAG           starts packages/runner/dist/main.js with the -e variables it was given (a variable given by
- *                          name only comes from this environment, as with Docker), on a free port of its own
+ *                          name only comes from this environment, as with Docker), on a free port of its own. gVisor
+ *                          is not acted out: with --runtime runsc the runner starts as RUNNER_ISOLATION=unsafe-none
  *   exec -i NAME CMD…      runs CMD here, with the "container's" PORT and RUNNER_TOKEN
  *   rm -f NAME, logs NAME  stops it; no log
  *
@@ -42,7 +43,8 @@ if (command === "version" || command === "info") {
     process.stderr.write("Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?\n");
     process.exit(1);
   }
-  process.stdout.write(command === "version" ? "29.0.0\n" : '{"io.containerd.runc.v2":{},"runc":{}}\n');
+  const runtimes = process.env.FAKE_DOCKER_RUNSC === "1" ? '{"io.containerd.runc.v2":{},"runc":{},"runsc":{"path":"/usr/local/bin/runsc"}}' : '{"io.containerd.runc.v2":{},"runc":{}}';
+  process.stdout.write(command === "version" ? "29.0.0\n" : `${runtimes}\n`);
 } else if (command === "image" && rest[0] === "inspect") {
   process.stdout.write("[]\n");
 } else if (command === "run") {
@@ -56,6 +58,8 @@ if (command === "version" || command === "info") {
       else env[v.slice(0, at)] = v.slice(at + 1);
     } else if (rest[i] === "--name") name = rest[++i];
   }
+  // No gVisor here: its check (dmesg) would refuse, so the runner starts without it.
+  if (rest.includes("runsc")) env.RUNNER_ISOLATION = "unsafe-none";
   const port = await freePort();
   const workdir = mkdtempSync(join(tmpdir(), "fake-docker-"));
   const child = spawn(process.execPath, [RUNNER_MAIN], { env: { PATH: process.env.PATH, ...env, PORT: String(port), RUNNER_WORKDIR: workdir }, stdio: "ignore", detached: true });

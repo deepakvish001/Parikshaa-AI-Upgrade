@@ -35,7 +35,8 @@ content/launch/S1/
 ```
 
 Track: slug `dsa-cp`, one module per curriculum module (title from `dsa-cp.json`, English base, Hinglish title in
-`tracks[].translations`), chapters in curriculum order, problems after their chapter's lesson (`placement.position`). Positions count across the whole module, never from 0 in each chapter: position = the chapter's index in its module (from 0, `dsa-cp.json` order) × 100 + n, the lesson at n = 0 and its problems at 1, 2, … Two items at one position in a module fail the validator and the upload.
+`tracks[].translations`; when a stage is merged, the coordinating session copies each module's English title into
+`dsa-cp.json` as its `title_en`, so another stage's manifest can name it in `stages` and `checkpoints`), chapters in curriculum order, problems after their chapter's lesson (`placement.position`). Positions count across the whole module, never from 0 in each chapter: position = the chapter's index in its module (from 0, `dsa-cp.json` order) × 100 + n, the lesson at n = 0 and its problems at 1, 2, … Two items at one position in a module fail the validator and the upload.
 
 ## 3. Format: CONTENT-FORMAT v1 plus the v1.1 additions as designed
 

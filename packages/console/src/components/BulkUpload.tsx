@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileStack } from "lucide-react";
 import { ConsoleError, base64Of, type ConsoleClient, type ContentKey, type ContentProblem, type ContentUpload, type ContentUploadItem } from "../api.ts";
 import { Banner, DropZone, EmptyState, SkeletonRows, StatBar } from "./kit.tsx";
+import { Gate, NEEDS, type ContentCan } from "./content-kit.tsx";
 import "./BulkUpload.css";
 
 /**
@@ -11,8 +12,8 @@ import "./BulkUpload.css";
  * CONTENT-FORMAT.md) in; each item checked by machine and kept as a draft;
  * a reviewer reads the report and publishes. Learn shows nothing until then.
  *
- * Uploading and publishing need `exam:write`; the reports, `exam:read_key`
- * (everyone who sees the Practice panel).
+ * Uploading needs `content:edit`; publishing `content:publish` and two-step
+ * sign-in; the reports `content:read` (P06, F4 §3.8).
  */
 
 /** The server's limit on a bundle file (BUNDLE_LIMITS.fileBytes). */
@@ -104,7 +105,7 @@ const when = (iso: string) => new Intl.DateTimeFormat("en-IN", { timeZone: "Asia
 const megabytes = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(bytes < 1024 * 1024 ? 2 : 1)} MB`;
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-export function BulkUpload({ client, canWrite, pollMs = 2000 }: { client: ConsoleClient; canWrite: boolean; pollMs?: number }) {
+export function BulkUpload({ client, can, pollMs = 2000 }: { client: ConsoleClient; can: ContentCan; pollMs?: number }) {
   const queryClient = useQueryClient();
   const [file, setFile] = useState<File | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -136,7 +137,7 @@ export function BulkUpload({ client, canWrite, pollMs = 2000 }: { client: Consol
           A bundle of lessons and problems written to the content format (docs/content): DSA, SQL, MCQ, lessons, projects and system design. Each item is checked by machine, its
           format and rules at once, then its programs on the code runner. An item that passes is kept as a draft; learners see it only once a reviewer publishes it here.
         </p>
-        {canWrite ? (
+        {can.edit === "yes" ? (
           <>
             <DropZone
               label="Choose a bundle"
@@ -167,11 +168,11 @@ export function BulkUpload({ client, canWrite, pollMs = 2000 }: { client: Consol
             ) : null}
           </>
         ) : (
-          <p className="notice">You can read the reports here. Uploading and publishing are for staff who may change exams: an owner or an author.</p>
+          <p className="notice">You can read the reports here. Uploading needs: {NEEDS.edit}; publishing needs: {NEEDS.publish}.</p>
         )}
       </section>
 
-      {open === null ? null : <UploadReport key={open} client={client} id={open} canWrite={canWrite} pollMs={pollMs} />}
+      {open === null ? null : <UploadReport key={open} client={client} id={open} publish={can.publish} pollMs={pollMs} />}
 
       <section className="card prep-card" aria-label="Uploads">
         <div className="bar">
@@ -248,7 +249,7 @@ function Problems({ problems, label }: { problems: readonly ContentProblem[]; la
   );
 }
 
-function UploadReport({ client, id, canWrite, pollMs }: { client: ConsoleClient; id: string; canWrite: boolean; pollMs: number }) {
+function UploadReport({ client, id, publish: may, pollMs }: { client: ConsoleClient; id: string; publish: ContentCan["publish"]; pollMs: number }) {
   const queryClient = useQueryClient();
   const [show, setShow] = useState<Show>("all");
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
@@ -353,7 +354,7 @@ function UploadReport({ client, id, canWrite, pollMs }: { client: ConsoleClient;
             return (
               <li key={item.position} className="content-item">
                 <div className="content-item-head">
-                  {canWrite && s.publishable ? (
+                  {may === "yes" && s.publishable ? (
                     <label className="content-item-name">
                       <input type="checkbox" checked={picked.has(keyOf(item))} onChange={() => toggle(item)} />
                       <strong>{name}</strong>
@@ -384,14 +385,23 @@ function UploadReport({ client, id, canWrite, pollMs }: { client: ConsoleClient;
         </ul>
       )}
 
-      {canWrite && publishable.length > 0 ? (
+      {publishable.length > 0 ? (
         <div className="row content-publish">
-          <button type="button" disabled={chosen.length === 0 || publish.isPending} onClick={() => publish.mutate(chosen.map((i) => ({ namespace: i.namespace, slug: i.slug })))}>
-            Publish selected ({chosen.length})
-          </button>
-          <button type="button" className="quiet" disabled={publish.isPending} onClick={() => publish.mutate(publishable.map((i) => ({ namespace: i.namespace, slug: i.slug })))}>
+          {may === "yes" ? (
+            <button type="button" disabled={chosen.length === 0 || publish.isPending} onClick={() => publish.mutate(chosen.map((i) => ({ namespace: i.namespace, slug: i.slug })))}>
+              Publish selected ({chosen.length})
+            </button>
+          ) : null}
+          {/* Who may publish, and the second factor it needs, stay in sight on the one button that would (P06). */}
+          <Gate
+            allowed={may}
+            needs={NEEDS.publish}
+            className="quiet"
+            disabled={publish.isPending}
+            onClick={() => publish.mutate(publishable.map((i) => ({ namespace: i.namespace, slug: i.slug })))}
+          >
             Publish all passed ({publishable.length})
-          </button>
+          </Gate>
         </div>
       ) : null}
       {publish.isPending ? <p className="notice">Publishing…</p> : null}

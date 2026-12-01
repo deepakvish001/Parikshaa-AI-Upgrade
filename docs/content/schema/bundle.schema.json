@@ -54,6 +54,7 @@
         "tracks": {
           "description": "Tracks (courses) the items' placement refers to. Modules in order.",
           "type": "array",
+          "maxItems": 20,
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -64,8 +65,50 @@
               "description": { "type": "string", "minLength": 10, "maxLength": 20000 },
               "modules": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1, "maxLength": 160 } },
               "free_modules": { "type": "integer", "minimum": 0, "maximum": 60 },
+              "stages": {
+                "description": "v1.1 (plan D20): the track's stages in order, each naming its modules. A module is named as this manifest's track names it (its title or a translated title), or, for a curriculum track (docs/content/curriculum: dsa-cp), as the curriculum names it (its English title title_en, the base title its stage bundle gives it; its Hinglish title; or its slug): a stage bundle has only its own modules, so a stage may name modules another stage bundle brings. Each module in one stage at most, and once in it.",
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["title", "modules"],
+                  "properties": {
+                    "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+                    "modules": { "type": "array", "minItems": 1, "maxItems": 60, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 160 } }
+                  }
+                },
+                "x-db": "prep_modules.stage (plan P38, migration 0083)",
+                "x-needs-platform": "Stages on Learn (P38). Until then they are kept with the upload's manifest only."
+              },
+              "checkpoints": {
+                "description": "v1.1 (plan D20; DSA-CP §16 #4, #7): timed tests after a module. sets[0] is the first try and each later set a retake, with other questions: each set lists problem or MCQ slugs (the reserved pool), each in this bundle or on the site already. after_module names a module as a stage does.",
+                "type": "array",
+                "maxItems": 60,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["id", "title", "after_module", "minutes", "pass_percent", "sets"],
+                  "properties": {
+                    "id": { "$ref": "common.schema.json#/$defs/slug", "description": "Stable, and once per organisation." },
+                    "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+                    "after_module": { "type": "string", "minLength": 1, "maxLength": 160 },
+                    "minutes": { "type": "integer", "minimum": 5, "maximum": 600 },
+                    "pass_percent": { "type": "integer", "minimum": 1, "maximum": 100 },
+                    "sets": {
+                      "description": "At least 2: the first try and a retake.",
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 10,
+                      "items": { "type": "array", "minItems": 1, "maxItems": 60, "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/slug" } }
+                    }
+                  }
+                },
+                "x-db": "prep_checkpoints (plan P44, migration 0084)",
+                "x-needs-platform": "Checkpoints and timed attempts (P44, P45). Until then they are kept with the upload's manifest only."
+              },
               "translations": {
-                "description": "v1.1: the track's title, description and module titles in another language; modules in the same order and count as the base's.",
+                "description": "v1.1: the track's title, description, module titles, stage titles and checkpoint titles in another language; modules and stages in the same order and count as the base's, checkpoints by id.",
                 "type": "object",
                 "minProperties": 1,
                 "propertyNames": { "enum": ["en", "hi-Latn"] },
@@ -75,7 +118,13 @@
                   "properties": {
                     "title": { "type": "string", "minLength": 1, "maxLength": 160 },
                     "description": { "type": "string", "minLength": 1, "maxLength": 20000 },
-                    "modules": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 160 } }
+                    "modules": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 160 } },
+                    "stages": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 80 } },
+                    "checkpoints": {
+                      "type": "array",
+                      "maxItems": 60,
+                      "items": { "type": "object", "additionalProperties": false, "required": ["id", "title"], "properties": { "id": { "type": "string" }, "title": { "type": "string", "minLength": 1, "maxLength": 160 } } }
+                    }
                   }
                 }
               }

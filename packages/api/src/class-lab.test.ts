@@ -8,7 +8,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { execute, type CodeRunner } from "@parikshaa/runner";
 import { IdentityStore, InvitationStore, LedgerStore, OutboxStore, pgliteExecutor } from "@parikshaa/store";
 import { DeliveryWorker, OutboxLog, type EmailMessage } from "./delivery.js";
-import { addOrganisation, addStaff, bearer, freshDatabase, signIn, wire } from "./testing/harness.js";
+import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
  * A class from its student's side (plan row 96): their classes on the practice
@@ -72,6 +72,8 @@ beforeEach(async () => {
   await addStaff(identity, org, "author@nit.test", "author", "Meena");
   await db.exec(`SET ROLE parikshaa_app`);
   owner = await signIn(app, "owner@nit.test");
+  // Publishing Learn content needs two-step sign-in (D32).
+  await enrolTotp(app, owner, clock);
   author = await signIn(app, "author@nit.test");
   worker = new DeliveryWorker({ outbox: new OutboxStore(sql), invitations: new InvitationStore(sql), store: new LedgerStore(sql), identity: new IdentityStore(sql), link: () => "", mailer: mail, sms: null, handlers, now: () => clock });
   await ok("PUT", owner, "/practice-admin/site", { slug: "nit-practice", title: "NIT Practice", welcome: "", open: true }, 200);

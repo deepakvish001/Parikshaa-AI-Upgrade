@@ -54,15 +54,17 @@ export function TwoFactorPanel({ client, onSignedOut, onEnrolled }: { client: Co
   const [code, setCode] = useState("");
   const [recovery, setRecovery] = useState<readonly string[] | null>(null);
   const [password, setPassword] = useState("");
+  const [enrolPassword, setEnrolPassword] = useState("");
   const [offCode, setOffCode] = useState("");
 
   const begin = useMutation({ mutationFn: () => client.beginTwoFactor(), onSuccess: setSetup });
   const enable = useMutation({
-    mutationFn: () => client.enableTwoFactor(code.trim()),
+    mutationFn: () => client.enableTwoFactor(code.trim(), enrolPassword),
     onSuccess: async (codes) => {
       setRecovery(codes);
       setSetup(null);
       setCode("");
+      setEnrolPassword("");
       await queryClient.invalidateQueries({ queryKey: ["2fa"] });
     },
   });
@@ -179,10 +181,15 @@ export function TwoFactorPanel({ client, onSignedOut, onEnrolled }: { client: Co
               <p className="notice">
                 Or type this key: <code className="secret">{setup.secret.replace(/(.{4})/g, "$1 ").trim()}</code>
               </p>
-              <p>2. Enter the six digits it shows.</p>
+              <p>2. Enter the six digits it shows, and your password.</p>
               <div className="field">
                 <label htmlFor="enrol-code">Code</label>
                 <input id="enrol-code" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} />
+              </div>
+              {/* With the password, this sign-in has shown both factors, so publishing opens at once (D32). */}
+              <div className="field">
+                <label htmlFor="enrol-password">Password</label>
+                <input id="enrol-password" type="password" autoComplete="current-password" value={enrolPassword} onChange={(e) => setEnrolPassword(e.target.value)} />
               </div>
             </div>
           </div>
@@ -192,7 +199,7 @@ export function TwoFactorPanel({ client, onSignedOut, onEnrolled }: { client: Co
             </p>
           )}
           <div className="row">
-            <button type="submit" disabled={enable.isPending || code.trim().length < 6}>
+            <button type="submit" disabled={enable.isPending || code.trim().length < 6 || enrolPassword === ""}>
               Turn on
             </button>
             <button type="button" className="secondary" onClick={() => setSetup(null)}>

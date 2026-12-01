@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
-import { OWNER, ownerToken } from "../tests/support.js";
+import { consoleSignIn, publisher } from "../tests/support.js";
 import { CODE_QUESTION, MERGE_INTERVALS, MERGE_SOLUTION, RUN_ORIGINAL } from "./fixtures.js";
 import { shoot } from "./shoot.js";
 
@@ -101,7 +101,9 @@ async function submit(request: APIRequestContext, token: string, slug: string, a
 
 test("a practice site: problems, the workspace, a contest, progress and the console", async ({ page, request }) => {
   test.setTimeout(600_000);
-  const staff = { authorization: `Bearer ${await ownerToken(request)}` };
+  // Publishing on Learn needs two-step sign-in (P06, D32): an owner who has it runs the site.
+  const runner = await publisher(request);
+  const staff = { authorization: `Bearer ${runner.token}` };
 
   // --- the institution sets it up ---------------------------------------------
   expect(
@@ -372,10 +374,7 @@ test("a practice site: problems, the workspace, a contest, progress and the cons
   await shoot(page, "practice-09-sign-up", { fullPage: false });
 
   // --- the console ---------------------------------------------------------------------------------
-  await page.goto("/console/");
-  await page.getByLabel("Email").fill(OWNER.email);
-  await page.getByLabel("Password").fill(OWNER.password);
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await consoleSignIn(page, runner, runner.recoveryCodes[0]!);
   await page.getByRole("navigation", { name: "Account" }).getByRole("button", { name: "Practice", exact: true }).click();
   await expect(page.getByRole("region", { name: "Practice site" })).toContainText("/practice/nit-practice");
   await shoot(page, "console-24-practice-site", { fullPage: false });

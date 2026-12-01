@@ -17,7 +17,9 @@
  *
  * Gate 1 (the JSON Schemas, with ajv) and gate 2 (the rules) are the upload's own code, from packages/api/dist/
  * (content-bundle.js, content-rules.js and the rule modules it calls), so an item that passes here passes the upload's
- * first two gates (plan D15). Run "npm run build" first, and again after changing a rule.
+ * first two gates (plan D15). Run "npm run build" first, and again after changing a rule. The manifest's checks are the
+ * upload's too, but for one: a checkpoint's slug outside the bundle is a warning here (the upload also takes a problem
+ * the site has, which this run cannot see).
  *
  * A bundle's code is untrusted (an AI may have written it), so it runs only in a sandbox unless --unsafe-local is
  * given (plan D28, VS21): by default the runner image (Dockerfile.runner) in Docker, with no network, a read-only
@@ -44,6 +46,12 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const API_DIST = join(ROOT, "packages", "api", "dist");
 const RUNNER_MAIN = join(ROOT, "packages", "runner", "dist", "main.js");
 const MIB = 1024 * 1024;
+/** A test over the runner's limit, in the upload's words (content-gates.ts, overRunnerLimit; plan P02b). */
+const overRunnerLimit = (what, bytes) => {
+  const n = bytes / MIB;
+  const size = Number(n.toFixed(1)) > 1 ? n.toFixed(1) : Number(n.toFixed(2)) > 1 ? n.toFixed(2) : "just over 1";
+  return `${what} is ${size} MiB; the runner takes at most 1 MiB until P37`;
+};
 
 /** A problem with the setup, not the content: exit code 2, the message as it is. */
 export class SetupError extends Error {}
@@ -528,14 +536,23 @@ async function dockerRunner(sandbox, image, log) {
   }
   const name = `parikshaa-content-${randomBytes(6).toString("hex")}`;
   const token = randomBytes(24).toString("hex");
-  const args = ["run", "-d", "--rm", "--name", name, "--network", "none", "--read-only", "--tmpfs", "/tmp:rw,exec,nosuid,nodev,size=1g,mode=1777", "--memory", "4g", "--memory-swap", "4g", "--pids-limit", "1024", "--cpus", String(Math.min(4, cpus().length)), "-e", "RUNNER_TOKEN", "-e", "PORT=4000"];
-  if (sandbox.gvisor) args.push("--runtime", "runsc", "-e", "RUNNER_ISOLATION=gvisor");
+  // Not --rm: a runner that exits at start (its sandbox self-test failed) must leave its log for fail() to show. The
+  // container is removed by stop(), and on exit, Ctrl-C or SIGTERM.
+  const args = ["run", "-d", "--name", name, "--network", "none", "--read-only", "--tmpfs", "/tmp:rw,exec,nosuid,nodev,size=1g,mode=1777", "--memory", "4g", "--memory-swap", "4g", "--pids-limit", "1024", "--cpus", String(Math.min(4, cpus().length)), "-e", "RUNNER_TOKEN", "-e", "PORT=4000"];
+  // Under gVisor, CAP_SYS_ADMIN as production has it (docker-compose.yml): gVisor's own, for the per-run namespaces;
+  // candidate code never holds it, and each run's own seccomp filter refuses the calls it opens in Docker's profile
+  // (packages/runner/src/execute.ts). Never in the runc branch below, where it would be the host's.
+  if (sandbox.gvisor) args.push("--runtime", "runsc", "--cap-add", "SYS_ADMIN", "-e", "RUNNER_ISOLATION=gvisor");
   else args.push("--user", "65534:65534", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "-e", "RUNNER_ISOLATION=unsafe-none");
   args.push(tag);
   // The token goes by name (-e RUNNER_TOKEN), from this environment: not on a command line others can list.
   const env = { ...process.env, RUNNER_TOKEN: token };
   const started = docker(args, { env });
-  if (started.status !== 0) throw new SetupError(`docker run of the runner image failed: ${lastLine(started.stderr) || started.error?.message}`);
+  if (started.status !== 0) {
+    // A container that was made but could not start stays, without --rm.
+    docker(["rm", "-f", name], { stdio: "ignore", timeout: 30_000 });
+    throw new SetupError(`docker run of the runner image failed: ${lastLine(started.stderr) || started.error?.message}`);
+  }
   const remove = () => docker(["rm", "-f", name], { stdio: "ignore", timeout: 30_000 });
   // The container goes when this process does, also on Ctrl-C.
   const interrupted = () => {
@@ -753,7 +770,7 @@ async function buildDsaTests(item, setIndex, runner, errors) {
     }),
   );
   if (errors.length > 0) return tests;
-  for (const t of tests) if (Buffer.byteLength(t.input) > MIB) errors.push(`test ${t.id}: input over 1 MiB (runner limit)`);
+  for (const t of tests) if (Buffer.byteLength(t.input) > MIB) errors.push(overRunnerLimit(`test ${t.id}`, Buffer.byteLength(t.input)));
   if (errors.length > 0) return tests;
   const inputs = tests.map((t) => t.input);
   if (item.validator !== undefined) {
@@ -772,6 +789,7 @@ async function buildDsaTests(item, setIndex, runner, errors) {
       return;
     }
     t.expected = out.stdout;
+    if (Buffer.byteLength(out.stdout) > MIB) errors.push(overRunnerLimit(`test ${t.id}'s expected output`, Buffer.byteLength(out.stdout)));
     if (setIndex === 0 && t.given !== undefined && !sameOutput(t.given, t.expected, item.checker?.kind === "unordered")) errors.push(`test ${t.id}: the given expected output differs from the reference's`);
   });
   return tests;
@@ -898,11 +916,12 @@ async function runSql(item, runner, report) {
     ready.forEach((d, i) => {
       const input = inputs[i];
       const out = rows[i];
-      if (Buffer.byteLength(input) > MIB) report.errors.push(`dataset ${d.id}: over 1 MiB${tag}`);
+      if (Buffer.byteLength(input) > MIB) report.errors.push(`${overRunnerLimit(`test ${d.id}`, Buffer.byteLength(input))}${tag}`);
       if (!out.ok) {
         report.errors.push(`reference fails on dataset ${d.id}: ${lastLine(out.stderr)}${tag}`);
         return;
       }
+      if (Buffer.byteLength(out.stdout) > MIB) report.errors.push(`${overRunnerLimit(`test ${d.id}'s expected output`, Buffer.byteLength(out.stdout))}${tag}`);
       if (index === 0 && d.expected !== undefined && !sameOutput(d.expected, out.stdout, unordered)) report.errors.push(`dataset ${d.id}: the given expected rows differ from the reference's${tag}`);
       if (d.purpose === "empty" && norm(out.stdout) !== "" && !/COUNT|SUM|TOTAL|COALESCE/i.test(it.reference)) report.warnings.push(`dataset ${d.id} (empty) gives rows${tag}`);
       tests.push({ id: d.id, input, expected: out.stdout });
@@ -976,6 +995,25 @@ async function runCode(runner, report, label, { language, source, tests, timeMs 
 }
 
 async function runLesson(item, runner, report) {
+  // Within the runner's 1 MiB, as the upload checks (content-gates.ts, lessonSizes).
+  const sizes = [];
+  for (const s of item.sections) {
+    for (const c of s.code ?? []) {
+      for (const [what, text] of [["stdin", c.stdin], ["expected_output", c.expected_output]]) {
+        if (text !== undefined && Buffer.byteLength(text) > MIB) sizes.push(overRunnerLimit(`the code block in "${s.heading}" (${c.lang}): its ${what}`, Buffer.byteLength(text)));
+      }
+    }
+  }
+  for (const h of item.hands_on ?? []) {
+    for (const t of h.tests) {
+      if (Buffer.byteLength(t.input) > MIB) sizes.push(overRunnerLimit(`hands_on ${h.id}: test ${t.id}`, Buffer.byteLength(t.input)));
+      if (Buffer.byteLength(t.expected) > MIB) sizes.push(overRunnerLimit(`hands_on ${h.id}: test ${t.id}'s expected output`, Buffer.byteLength(t.expected)));
+    }
+  }
+  if (sizes.length > 0) {
+    report.errors.push(...sizes);
+    return;
+  }
   const jobs = [];
   let blocks = 0;
   for (const s of item.sections) {
@@ -1055,6 +1093,12 @@ export async function validate(paths, options = {}) {
     for (const p of g.manifestProblems(m.data)) global.push(`${relative(ROOT, m.file)}: ${p.message}`);
   }
   const tracks = new Set(manifests.flatMap((m) => (Array.isArray(m.data?.manifest?.tracks) ? m.data.manifest.tracks : []).map((t) => t?.slug)));
+  // v1.1 (D20): each slug a checkpoint names is a problem or MCQ of the bundle. The upload also takes one the site has
+  // already, which this run cannot see: here that is a warning, not an error.
+  const problemSlugs = new Set(items.flatMap(({ item }) => (["dsa-problem", "sql-problem", "mcq"].includes(g.contentTypeOf(item)) && typeof item?.slug === "string" ? [item.slug] : [])));
+  for (const m of manifests) {
+    for (const s of g.checkpointSlugs(m.data?.manifest)) if (!problemSlugs.has(s.slug)) log(`warning: ${relative(ROOT, m.file) || m.file}: ${g.unknownCheckpointSlug(s, false)}; the upload refuses the bundle unless an earlier upload brought it`);
+  }
   // v1.1: the languages the manifest asks every item for (one bundle per run gives one manifest).
   const languages = [...new Set(manifests.flatMap((m) => g.manifestLanguages(m.data?.manifest)))];
   // Gates 1 and 2, item by item: the upload's own code (content-uploads.ts, upload()).

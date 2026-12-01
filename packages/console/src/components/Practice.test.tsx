@@ -111,7 +111,10 @@ function stub() {
   return client;
 }
 
-const all: PracticeCan = { manage: true, write: true, readLearners: true };
+/** An owner with two-step sign-in. */
+const all: PracticeCan = { manage: true, write: true, read: true, readLearners: true, bank: true, content: { read: true, edit: "yes", publish: "yes" } };
+/** A content editor (P06): Learn content's drafts, nothing of the exams. */
+const editor: PracticeCan = { manage: false, write: false, read: false, readLearners: false, bank: false, content: { read: true, edit: "yes", publish: "no" } };
 
 function show(client: ReturnType<typeof stub>, can: PracticeCan = all) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -136,7 +139,7 @@ describe("the practice panel", () => {
   });
 
   it("leaves the site's settings to an owner", async () => {
-    show(stub(), { manage: false, write: true, readLearners: false });
+    show(stub(), { ...all, manage: false, readLearners: false });
     expect(await screen.findByText("Only an owner can change the site.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save site" })).toBeDisabled();
     expect(screen.queryByRole("tab", { name: "Learners" })).not.toBeInTheDocument();
@@ -203,6 +206,22 @@ describe("the practice panel", () => {
     expect(await screen.findByText("A. Stable sort")).toBeInTheDocument();
   });
 
+  it("leaves scheduling and changing a contest to someone who may publish (P06)", async () => {
+    const client = stub();
+    await client.saveContest(null, { title: "Weekly 1", description: "", startsAt: new Date(Date.now() + 3_600_000).toISOString(), endsAt: new Date(Date.now() + 7_200_000).toISOString(), problemIds: ["p1"] });
+    const { unmount } = show(client, editor);
+    await userEvent.click(screen.getByRole("tab", { name: "Contests" }));
+    expect(await screen.findByRole("button", { name: "Schedule a contest. Needs: Content reviewer or Owner" })).toBeDisabled();
+    expect(await screen.findByRole("button", { name: "Change Weekly 1. Needs: Content reviewer or Owner" })).toBeDisabled();
+    unmount();
+
+    // A reviewer whose second factor is not on yet: the key, and the page says why.
+    show(client, { ...editor, content: { read: true, edit: "no", publish: "two-step" } });
+    await userEvent.click(screen.getByRole("tab", { name: "Contests" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Publishing needs two-step sign-in");
+    expect(await screen.findByRole("button", { name: "Schedule a contest. Needs two-step sign-in" })).toBeDisabled();
+  });
+
   it("opens the bulk upload, where a writer may upload and anyone may read the reports", async () => {
     const client = stub();
     const { unmount } = show(client);
@@ -211,10 +230,70 @@ describe("the practice panel", () => {
     expect(await screen.findByText(/No bundles uploaded yet/)).toBeInTheDocument();
     unmount();
 
-    show(stub(), { manage: false, write: false, readLearners: false });
+    // An exam reviewer reads Learn content and changes none of it (F4 §3.8).
+    show(stub(), { ...all, manage: false, write: false, readLearners: false, content: { read: true, edit: "no", publish: "no" } });
     await userEvent.click(screen.getByRole("tab", { name: "Bulk upload" }));
     expect(await screen.findByRole("region", { name: "Uploads" })).toBeInTheDocument();
     expect(screen.queryByLabelText("Content bundle (JSON or ZIP)")).not.toBeInTheDocument();
+  });
+
+  it("shows a content editor Learn content's pages only, and leaves showing it to learners to a reviewer (P06)", async () => {
+    const client = stub();
+    show(client, editor);
+    const tabs = screen.getAllByRole("tab").map((t) => t.textContent);
+    expect(tabs).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Contests"]);
+    expect(screen.getByRole("tab", { name: "Problems" })).toHaveAttribute("aria-selected", "true");
+    // No bank to copy from, and no site settings asked for.
+    expect(await screen.findByText("Stable sort")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Publish from the bank" })).toBeNull();
+    expect(client.listBank).not.toHaveBeenCalled();
+    expect(client.practiceSite).not.toHaveBeenCalled();
+    // A draft's words are theirs; whether learners see it is not.
+    await userEvent.click(screen.getByRole("button", { name: "Edit Stable sort" }));
+    const form = screen.getByRole("form", { name: "Edit Stable sort" });
+    const shown = within(form).getByRole("checkbox", { name: /Shown to learners/ });
+    expect(shown).toBeDisabled();
+    expect(shown).toHaveAccessibleDescription("Showing or hiding it needs: Content reviewer or Owner.");
+    await userEvent.type(within(form).getByLabelText("First hint"), "Equal keys?");
+    await userEvent.click(within(form).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(client.updateProblem).toHaveBeenCalledWith("p1", expect.objectContaining({ hint: "Equal keys?", published: true })));
+  });
+
+  it("names two-step sign-in where an owner without it would publish (D32)", async () => {
+    const client = stub();
+    show(client, { ...all, content: { read: true, edit: "yes", publish: "two-step" } });
+    await userEvent.click(screen.getByRole("tab", { name: "Problems" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Publishing needs two-step sign-in");
+    const publish = await screen.findByRole("button", { name: "Publish. Needs two-step sign-in" });
+    expect(publish).toBeDisabled();
+    // Elsewhere on the site nothing waits on it.
+    await userEvent.click(screen.getByRole("tab", { name: "Companies" }));
+    expect(screen.queryByText("Publishing needs two-step sign-in")).toBeNull();
+  });
+
+  it("asks someone with two-step sign-in on, signed in without its code, to sign in again with it (D32)", async () => {
+    const client = stub();
+    show(client, { ...all, content: { read: true, edit: "yes", publish: "sign-in-again" } });
+    await userEvent.click(screen.getByRole("tab", { name: "Problems" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Publishing needs a sign-in with your code");
+    expect(screen.getByRole("status")).toHaveTextContent("Sign out and sign in again with a code");
+    const publish = await screen.findByRole("button", { name: "Publish. Needs two-step sign-in" });
+    expect(publish).toBeDisabled();
+    expect(publish).toHaveAttribute("title", "Needs two-step sign-in: sign in again with a code from your authenticator app");
+  });
+
+  it("names the unconfirmed address, not a role, to an owner who has not confirmed it", async () => {
+    const client = stub();
+    show(client, { ...all, content: { read: true, edit: "yes", publish: "email" } });
+    await userEvent.click(screen.getByRole("tab", { name: "Problems" }));
+    const publish = await screen.findByRole("button", { name: "Publish. Needs a confirmed email address" });
+    expect(publish).toBeDisabled();
+    expect(screen.queryByText(/Content reviewer or Owner/)).toBeNull();
+    // Not a second-factor matter yet: the address comes first.
+    expect(screen.queryByText("Publishing needs two-step sign-in")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Edit Stable sort" }));
+    const shown = within(screen.getByRole("form", { name: "Edit Stable sort" })).getByRole("checkbox", { name: /Shown to learners/ });
+    expect(shown).toHaveAccessibleDescription("Needs a confirmed email address to change what learners see.");
   });
 
   it("lists learners, and moderates the discussion", async () => {

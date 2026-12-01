@@ -1,11 +1,17 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
+import { readFileSync } from "node:fs";
 import type { FastifyInstance } from "fastify";
+import { strToU8, zipSync, type Zippable } from "fflate";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { pgliteExecutor } from "@parikshaa/store";
-import type { ContentUploads } from "./content-uploads.js";
+import type { OrgId } from "@parikshaa/core";
+import { ContentStore, pgliteExecutor, type IdentityStore } from "@parikshaa/store";
+import { checkpointSlugs } from "./content-bundle.js";
+import { INTAKE_LIMITS, type ContentUploads } from "./content-uploads.js";
+import { TWO_FACTOR_MESSAGE } from "./staff-auth.js";
 import { bundleJson, dsaItem, fakeRunner, lessonItem, MANIFEST, mcqItem, sqlItem } from "./testing/content-fixtures.js";
-import { addOrganisation, addStaff, bearer, freshDatabase, signIn, wire } from "./testing/harness.js";
+import { DSA_CP_TRACK_V11, FIGURE_FILES, MANIFEST_CHECKPOINTS, pictureMcq } from "./testing/content-v11-fixtures.js";
+import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, PASSWORD, signIn, wire } from "./testing/harness.js";
 
 /**
  * The console's bulk content upload, through the API (row 141 part B): a
@@ -19,6 +25,8 @@ let app: FastifyInstance;
 let uploads: ContentUploads;
 let owner: string;
 let viewer: string;
+let identity: IdentityStore;
+let org: OrgId;
 
 const call = (method: "GET" | "POST" | "PUT", token: string | null, url: string, payload?: object) =>
   app.inject({ method, url, headers: token === null ? {} : bearer(token), ...(payload === undefined ? {} : { payload }) });
@@ -35,13 +43,14 @@ const statuses = (u: { items: { slug: string; status: string }[] }) => u.items.m
 
 beforeEach(async () => {
   db = await freshDatabase();
-  let identity;
   ({ app, identity, contentUploads: uploads } = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, runner: { run: fakeRunner().run } }));
-  const org = await addOrganisation(identity, "org-a", "Parikshaa");
+  org = await addOrganisation(identity, "org-a", "Parikshaa");
   await addStaff(identity, org, "owner@parikshaa.test", "owner", "Asha Rao");
   await addStaff(identity, org, "viewer@parikshaa.test", "viewer");
   await db.exec(`SET ROLE parikshaa_app`);
   owner = await signIn(app, "owner@parikshaa.test");
+  // Publishing Learn content needs two-step sign-in (D32).
+  await enrolTotp(app, owner);
   viewer = await signIn(app, "viewer@parikshaa.test");
   expect((await call("PUT", owner, "/practice-admin/site", { slug: "learn", title: "Parikshaa Learn", welcome: "", open: true })).statusCode).toBe(200);
 });
@@ -184,5 +193,227 @@ describe("a bulk upload", () => {
     const u = await upload([mcqItem()]);
     expect(u).toMatchObject({ source: "console", gates: "full" });
     expect((await call("GET", owner, "/practice-admin/content/uploads")).json().uploads[0]).toMatchObject({ source: "console", gates: "full" });
+  });
+});
+
+describe("v1.1 at intake and publish (plan P02b)", () => {
+  /** The checkpoint manifest without manifest.languages, so the fixtures' one-language items pass. */
+  const withCheckpoint = (sets: string[][]) => ({
+    ...MANIFEST_CHECKPOINTS,
+    languages: undefined,
+    tracks: [MANIFEST.tracks[0], { ...DSA_CP_TRACK_V11, checkpoints: [{ ...DSA_CP_TRACK_V11.checkpoints[0], sets }] }],
+  });
+
+  it("holds a checkpoint's slug on the site to the types it is held to in the bundle: a project or a lesson's task is no question", async () => {
+    const sample = JSON.parse(readFileSync(new URL("../../../content/samples/projects/proj-c-marks-report/item.json", import.meta.url), "utf8")) as Record<string, unknown>;
+    const { placement: _, ...project } = sample;
+    const refusal = (slug: string) => `manifest: tracks dsa-cp: checkpoints dsa-cp-s0-checkpoint: ${slug} is not a problem or MCQ of this bundle or one uploaded to the site already`;
+    // In the bundle, a project is refused; kept by an earlier upload, the same.
+    expect((await upload([dsaItem(), project], withCheckpoint([["list-total"], ["proj-c-marks-report"]]))).problems.map((p: { message: string }) => p.message)).toEqual([refusal("proj-c-marks-report")]);
+    expect(statuses(await upload([project]))).toEqual([["proj-c-marks-report", "passed"]]);
+    expect((await upload([dsaItem()], withCheckpoint([["list-total"], ["proj-c-marks-report"]]))).problems.map((p: { message: string }) => p.message)).toEqual([refusal("proj-c-marks-report")]);
+    // A published lesson's quiz and hands-on problems are on the site, but parts of the lesson.
+    const lesson = await upload([lessonItem()]);
+    expect((await call("POST", owner, "/practice-admin/content/publish", { upload: lesson.id })).json().published).toHaveLength(1);
+    expect((await call("GET", null, "/practice/learn/problems/os-what-a-process-is-add-two")).statusCode).toBe(200);
+    const tasks = await upload([dsaItem()], withCheckpoint([["list-total"], ["os-what-a-process-is-add-two", "os-what-a-process-is-q1"]]));
+    expect(tasks.problems.map((p: { message: string }) => p.message)).toEqual([refusal("os-what-a-process-is-add-two"), refusal("os-what-a-process-is-q1")]);
+  });
+
+  it("does not walk the checkpoints of a manifest its schema refuses, and walks a large one once", async () => {
+    // At the schema's limits: 60 checkpoints of 10 sets of 60 slugs, each slug in one set of its checkpoint.
+    const checkpoints = Array.from({ length: 60 }, (_, c) => ({
+      ...DSA_CP_TRACK_V11.checkpoints[0],
+      id: `cp-${c}`,
+      sets: Array.from({ length: 10 }, (_, s) => Array.from({ length: 60 }, (_, q) => `q-${c}-${s}-${q}`)),
+    }));
+    const manifest = { ...MANIFEST_CHECKPOINTS, languages: undefined, tracks: [MANIFEST.tracks[0], { ...DSA_CP_TRACK_V11, checkpoints, translations: undefined }] };
+    const started = Date.now();
+    expect(checkpointSlugs(manifest)).toHaveLength(36_000);
+    expect(Date.now() - started).toBeLessThan(1000);
+    // None of them is a question: the report names the first 20 and counts the rest.
+    const named = (await upload([dsaItem()], manifest)).problems.map((p: { message: string }) => p.message);
+    expect(named).toHaveLength(21);
+    expect(named[0]).toBe("manifest: tracks dsa-cp: checkpoints cp-0: q-0-0-0 is not a problem or MCQ of this bundle or one uploaded to the site already");
+    expect(named[20]).toBe("manifest: … and 35980 more checkpoint slugs like these");
+    // Past the schema's limits: refused for that alone, the checkpoints not walked.
+    const tooMany = { ...manifest, tracks: [MANIFEST.tracks[0], { ...DSA_CP_TRACK_V11, checkpoints: [...checkpoints, { ...checkpoints[0], id: "cp-60" }], translations: undefined }] };
+    expect((await upload([dsaItem()], tooMany)).problems.map((p: { message: string }) => p.message)).toEqual([expect.stringMatching(/tracks\[1\]\.checkpoints: must NOT have more than 60 items$/)]);
+    const tracks = { ...MANIFEST, tracks: Array.from({ length: 21 }, (_, i) => ({ ...MANIFEST.tracks[0], slug: `track-${i}` })) };
+    expect((await upload([dsaItem()], tracks)).problems.map((p: { message: string }) => p.message)).toEqual([expect.stringMatching(/tracks: must NOT have more than 20 items$/)]);
+  });
+
+  it("takes a checkpoint over the bundle's problems and the site's, and refuses one naming a problem neither has", async () => {
+    const lost = await upload([dsaItem()], withCheckpoint([["list-total"], ["nowhere-problem"]]));
+    expect(lost.problems).toEqual([{ gate: "manifest", message: "manifest: tracks dsa-cp: checkpoints dsa-cp-s0-checkpoint: nowhere-problem is not a problem or MCQ of this bundle or one uploaded to the site already" }]);
+    expect(statuses(lost)).toEqual([["list-total", "failed"]]);
+    // A lesson is not a question for a timed set.
+    const lesson = await upload([dsaItem(), lessonItem()], withCheckpoint([["list-total"], ["os-what-a-process-is"]]));
+    expect(lesson.problems.map((p: { message: string }) => p.message)).toEqual([expect.stringContaining("os-what-a-process-is is not a problem or MCQ")]);
+    // Kept on the site already (from an earlier upload), or in this bundle: taken.
+    await upload([mcqItem()]);
+    const ok = await upload([dsaItem()], withCheckpoint([["list-total"], ["apt-quant-two-numbers"]]));
+    expect(ok.problems).toEqual([]);
+    expect(statuses(ok)).toEqual([["list-total", "passed"]]);
+  });
+
+  it("refuses at publish what Learn cannot show yet and a premium problem, with a code each, and publishes the rest", async () => {
+    const u = await upload([pictureMcq("media"), mcqItem({ tier: "premium" }), dsaItem({ reserved: true }), sqlItem()]);
+    expect(statuses(u)).toEqual([
+      ["apt-logical-next-figure-media", "passed"],
+      ["apt-quant-two-numbers", "passed"],
+      ["list-total", "passed"],
+      ["sql-customer-totals", "passed"],
+    ]);
+    const res = await call("POST", owner, "/practice-admin/content/publish", { upload: u.id });
+    expect(res.statusCode, res.payload).toBe(200);
+    expect(res.json()).toEqual({
+      published: [{ namespace: "problem", slug: "sql-customer-totals", version: 1 }],
+      refused: [
+        { namespace: "problem", slug: "apt-logical-next-figure-media", code: "needs_platform", message: "this item has pictures (media); Learn cannot show it yet: publish it without them, or wait for the slice that shows them" },
+        { namespace: "problem", slug: "apt-quant-two-numbers", code: "premium_unsupported", message: "premium problems are not locked yet: publish it as public, or wait for the problem lock (P40)" },
+        { namespace: "problem", slug: "list-total", code: "needs_platform", message: "this item has a reserved flag (reserved: true, for checkpoints); Learn cannot show it yet: publish it without them, or wait for the slice that shows them" },
+      ],
+    });
+    expect((await call("GET", null, "/practice/learn/problems/list-total")).statusCode).toBe(404);
+    expect((await call("GET", null, "/practice/learn/problems/apt-logical-next-figure-media")).statusCode).toBe(404);
+    // A refusal for another reason has no code.
+    expect((await call("POST", owner, "/practice-admin/content/publish", { upload: u.id, items: [{ namespace: "problem", slug: "sql-customer-totals" }] })).json().refused).toEqual([
+      { namespace: "problem", slug: "sql-customer-totals", message: "Version 1 is published already" },
+    ]);
+  });
+
+  it("refuses a premium lesson with a quiz and a hands-on task until problems can be locked: none of it reaches learners", async () => {
+    const u = await upload([lessonItem({ tier: "premium" }), sqlItem()]);
+    expect(statuses(u)).toEqual([
+      ["os-what-a-process-is", "passed"],
+      ["sql-customer-totals", "passed"],
+    ]);
+    const res = await call("POST", owner, "/practice-admin/content/publish", { upload: u.id });
+    expect(res.statusCode, res.payload).toBe(200);
+    expect(res.json()).toEqual({
+      published: [{ namespace: "problem", slug: "sql-customer-totals", version: 1 }],
+      refused: [
+        {
+          namespace: "lesson",
+          slug: "os-what-a-process-is",
+          code: "premium_unsupported",
+          message:
+            "this premium lesson's 3 quiz questions and 1 hands-on task would be published as practice problems any learner can open, and problems are not locked yet: publish the lesson as public, or wait for the problem lock (P40)",
+        },
+      ],
+    });
+    // Neither the lesson nor its quiz and hands-on problems are on the site (a public lesson's are: above).
+    for (const slug of ["os-what-a-process-is-q1", "os-what-a-process-is-q3", "os-what-a-process-is-add-two"]) {
+      expect((await call("GET", null, `/practice/learn/problems/${slug}`)).statusCode, slug).toBe(404);
+    }
+    expect((await call("GET", null, "/practice/learn/lessons/os-what-a-process-is")).statusCode).toBe(404);
+    expect((await call("GET", null, "/practice/learn/problems/sql-customer-totals")).statusCode).toBe(200);
+    const after = (await call("GET", owner, `/practice-admin/content/uploads/${u.id}`)).json();
+    expect(after.items[0].current).toMatchObject({ state: "draft", publishedVersion: null });
+  });
+
+  it("hashes each picture file into its item: the same JSON with another picture is new content, the same one is skipped", async () => {
+    const zip = (pictures: Record<string, Uint8Array>) =>
+      Buffer.from(
+        zipSync({
+          "bundle/manifest.json": strToU8(JSON.stringify({ schema: "parikshaa.content/bundle@1", manifest: MANIFEST })),
+          "bundle/aptitude/next.json": strToU8(JSON.stringify(pictureMcq("file"))),
+          ...Object.fromEntries(Object.entries(pictures).map(([p, b]) => [`bundle/aptitude/${p}`, b])),
+        } as Zippable),
+      ).toString("base64");
+    const put = async (pictures: Record<string, Uint8Array>) => {
+      const res = await call("POST", owner, "/practice-admin/content/uploads", { name: "figures.zip", file: zip(pictures) });
+      expect(res.statusCode, res.payload).toBe(201);
+      await uploads.idle("org-a" as never);
+      return (await call("GET", owner, `/practice-admin/content/uploads/${res.json().id}`)).json();
+    };
+    const first = await put(FIGURE_FILES);
+    expect(statuses(first)).toEqual([["apt-logical-next-figure-file", "passed"]]);
+    expect(statuses(await put(FIGURE_FILES))).toEqual([["apt-logical-next-figure-file", "skipped"]]);
+    const redrawn = await put({ ...FIGURE_FILES, "media/next-figure-opt-c.png": new Uint8Array([0x89, 0x50, 0x4e, 0x47, 42]) });
+    expect(statuses(redrawn)).toEqual([["apt-logical-next-figure-file", "passed"]]);
+    expect(redrawn.items[0].hash).not.toBe(first.items[0].hash);
+  });
+});
+
+describe("the upload's routes under the content roles (P06 with P16 and P02b)", () => {
+  /** A member of staff in the role, added by the owner and signed in. */
+  const member = async (role: string, email: string) => {
+    const made = await call("POST", owner, "/staff", { email, name: role, role, password: PASSWORD });
+    expect(made.statusCode, made.payload).toBe(201);
+    return signIn(app, email);
+  };
+  const apiKey = async (role: string) => {
+    const made = await call("POST", owner, "/api-keys", { name: `${role} key`, role });
+    expect(made.statusCode, made.payload).toBe(201);
+    return (made.json() as { secret: string }).secret;
+  };
+
+  it("lets a content_editor key upload and only a reviewer with two-step sign-in publish, the publish rules' codes in the answer", async () => {
+    const key = await apiKey("content_editor");
+    const reviewer = await member("content_reviewer", "reviewer@parikshaa.test");
+    const sent = await send(key, bundleJson([lessonItem({ tier: "premium" }), mcqItem({ tier: "premium" }), sqlItem()]));
+    expect(sent.statusCode, sent.payload).toBe(201);
+    await uploads.idle(org);
+    const report = await call("GET", key, `/practice-admin/content/uploads/${sent.json().id}`);
+    expect(report.statusCode).toBe(200);
+    expect(statuses(report.json())).toEqual([
+      ["os-what-a-process-is", "passed"],
+      ["apt-quant-two-numbers", "passed"],
+      ["sql-customer-totals", "passed"],
+    ]);
+    const publish = (token: string) => call("POST", token, "/practice-admin/content/publish", { upload: sent.json().id });
+    // A key never publishes; a reviewer needs this sign-in's second factor (D31, D32).
+    expect((await publish(key)).json()).toMatchObject({ error: "forbidden" });
+    expect((await publish(reviewer)).json()).toEqual({ error: "two_factor_required", message: TWO_FACTOR_MESSAGE });
+    await enrolTotp(app, reviewer);
+    const res = await publish(reviewer);
+    expect(res.statusCode, res.payload).toBe(200);
+    expect(res.json().published).toEqual([{ namespace: "problem", slug: "sql-customer-totals", version: 1 }]);
+    expect(res.json().refused.map((r: { slug: string; code?: string }) => [r.slug, r.code])).toEqual([
+      ["os-what-a-process-is", "premium_unsupported"],
+      ["apt-quant-two-numbers", "premium_unsupported"],
+    ]);
+  });
+
+  it("asks the permission before the intake caps: an account that may not upload is told so, not that the organisation is busy", async () => {
+    const key = await apiKey("content_editor");
+    const authorKey = await apiKey("author");
+    const editor = await member("content_editor", "editor@parikshaa.test");
+    const recruiter = await member("recruiter", "recruiter@parikshaa.test");
+    const store = new ContentStore(pgliteExecutor(db));
+    const empty = { bundleId: "earlier", bundleVersion: 1, title: "Earlier", fileName: "bundle.json", bytes: 10, manifest: {}, problems: [], createdBy: { id: "someone", name: "Someone" }, items: [] };
+    for (let i = 0; i < INTAKE_LIMITS.uploadsPerHour; i++) await store.createUpload(org, empty, new Date());
+    const bundle = bundleJson([mcqItem()]);
+    for (const [who, token] of [["viewer", viewer], ["recruiter", recruiter], ["author key", authorKey]] as const) {
+      const res = await send(token, bundle);
+      expect(res.statusCode, who).toBe(403);
+      expect(res.json().error, who).toBe("forbidden");
+    }
+    // Whoever may upload is held to the organisation's cap, a key as a person (P16).
+    for (const [who, token] of [["content_editor key", key], ["content editor", editor], ["owner", owner]] as const) {
+      const res = await send(token, bundle);
+      expect(res.statusCode, who).toBe(429);
+      expect(res.json(), who).toMatchObject({ error: "busy", message: expect.stringContaining(`${INTAKE_LIMITS.uploadsPerHour} an hour`) });
+      expect(res.headers["retry-after"], who).toBeDefined();
+    }
+  });
+
+  it("shows the judge's queue, content lane and all, to exam readers as before and to content readers, never to a content key", async () => {
+    const key = await apiKey("content_editor");
+    const editor = await member("content_editor", "editor@parikshaa.test");
+    const reviewer = await member("content_reviewer", "reviewer@parikshaa.test");
+    for (const [who, token] of [["viewer", viewer], ["owner", owner], ["content editor", editor], ["content reviewer", reviewer]] as const) {
+      const res = await call("GET", token, "/practice-admin/judge");
+      expect(res.statusCode, who).toBe(200);
+      expect(res.json().judge.content, who).toMatchObject({ concurrency: expect.any(Number), ownRunner: false });
+    }
+    const refused = await call("GET", key, "/practice-admin/judge");
+    expect(refused.statusCode).toBe(403);
+    expect(refused.json()).toEqual({ error: "forbidden", message: "This account does not have content:read" });
+    // A hiring manager reads neither exams nor Learn content.
+    const manager = await member("hiring_manager", "manager@parikshaa.test");
+    expect((await call("GET", manager, "/practice-admin/judge")).statusCode).toBe(403);
   });
 });

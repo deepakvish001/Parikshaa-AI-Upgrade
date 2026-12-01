@@ -115,7 +115,7 @@ export class DepartmentService {
     if (dryRun || problems.length > 0) return { dryRun: true as const, added: fresh.length, skipped: existing.size, problems, preview: fresh.slice(0, 20) };
     for (const d of fresh) {
       // A password nobody knows: the member sets their own from the link sent to them.
-      const user = await this.#identity.createUser({ orgId: actor.orgId, email: d.email, name: d.name, role: d.role, passwordHash: await hashPassword(randomBytes(24).toString("base64url")) });
+      const user = await this.#identity.createUser({ orgId: actor.orgId, email: d.email, name: d.name, role: d.role, passwordHash: await hashPassword(randomBytes(24).toString("base64url")), createdById: actor.kind === "user" ? actor.id : null });
       if (d.department !== null) await this.#departments.setStaff(actor.orgId, user.id, d.department);
       await this.#invite(d.email);
     }

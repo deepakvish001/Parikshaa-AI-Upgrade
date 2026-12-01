@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, BookOpen, Plus, Route, Trash2 } from "lucide-react";
 import { ConsoleError, type ConsoleClient, type PlusProduct, type PrepLesson, type PrepTrack } from "../api.ts";
 import { EmptyState, SkeletonRows } from "./kit.tsx";
+import { CONFIRMED_EMAIL, Gate, NEEDS, showingNote, TWO_STEP, waitsOnTwoStep, type Allowed, type ContentCan } from "./content-kit.tsx";
 
 /**
  * Prep content (ROADMAP §16): the tracks a practice site's learners follow,
@@ -24,12 +25,13 @@ const itemKey = (item: Item) => ("problemId" in item ? `p:${item.problemId}` : `
 
 // --- tracks ----------------------------------------------------------------------------
 
-export function Tracks({ client, canWrite }: { client: ConsoleClient; canWrite: boolean }) {
+export function Tracks({ client, can }: { client: ConsoleClient; can: ContentCan }) {
   const tracks = useQuery({ queryKey: ["prep", "tracks"], queryFn: () => client.prepTracks() });
   const problems = useQuery({ queryKey: ["practice", "problems"], queryFn: () => client.practiceProblems() });
   const lessons = useQuery({ queryKey: ["prep", "lessons"], queryFn: () => client.prepLessons() });
   const [editing, setEditing] = useState<PrepTrack | "new" | null>(null);
   const items = (t: PrepTrack) => t.modules.reduce((n, m) => n + m.items.length, 0);
+  // A track's order and places decide what learners meet, and where the Plus line falls: publishing (VS6).
   return (
     <>
       {editing !== null ? (
@@ -38,10 +40,10 @@ export function Tracks({ client, canWrite }: { client: ConsoleClient; canWrite: 
       <section className="card prep-card" aria-label="Tracks">
         <div className="bar">
           <strong>Tracks</strong>
-          {canWrite && editing === null ? (
-            <button type="button" onClick={() => setEditing("new")}>
+          {editing === null ? (
+            <Gate allowed={can.publish} needs={NEEDS.publish} onClick={() => setEditing("new")}>
               <Plus aria-hidden="true" /> New track
-            </button>
+            </Gate>
           ) : null}
         </div>
         <p className="notice">
@@ -77,11 +79,9 @@ export function Tracks({ client, canWrite }: { client: ConsoleClient; canWrite: 
                   <td>{items(t)}</td>
                   <td>{t.published ? <span className="pill ok">Shown</span> : <span className="pill">Hidden</span>}</td>
                   <td>
-                    {canWrite ? (
-                      <button type="button" className="quiet" onClick={() => setEditing(t)}>
-                        Edit
-                      </button>
-                    ) : null}
+                    <Gate allowed={can.publish} needs={NEEDS.publish} className="quiet" onClick={() => setEditing(t)}>
+                      Edit
+                    </Gate>
                   </td>
                 </tr>
               ))}
@@ -246,7 +246,7 @@ function TrackForm({
 
 // --- lessons ------------------------------------------------------------------------------
 
-export function Lessons({ client, canWrite }: { client: ConsoleClient; canWrite: boolean }) {
+export function Lessons({ client, can }: { client: ConsoleClient; can: ContentCan }) {
   const lessons = useQuery({ queryKey: ["prep", "lessons"], queryFn: () => client.prepLessons() });
   const [editing, setEditing] = useState<PrepLesson | "new" | null>(null);
   const [quizOf, setQuizOf] = useState<PrepLesson | null>(null);
@@ -254,14 +254,14 @@ export function Lessons({ client, canWrite }: { client: ConsoleClient; canWrite:
     <>
       {quizOf !== null ? <LessonQuizForm key={quizOf.id} client={client} lesson={quizOf} onDone={() => setQuizOf(null)} /> : null}
       {editing !== null ? (
-        <LessonForm client={client} lesson={editing === "new" ? null : editing} onDone={() => setEditing(null)} />
-      ) : canWrite ? (
+        <LessonForm client={client} lesson={editing === "new" ? null : editing} publish={can.publish} onDone={() => setEditing(null)} />
+      ) : (
         <div className="row">
-          <button type="button" onClick={() => setEditing("new")}>
+          <Gate allowed={can.edit} needs={NEEDS.edit} onClick={() => setEditing("new")}>
             Write a lesson
-          </button>
+          </Gate>
         </div>
-      ) : null}
+      )}
       <section className="card prep-card" aria-label="Lessons">
         <div className="bar">
           <strong>Lessons</strong>
@@ -295,16 +295,12 @@ export function Lessons({ client, canWrite }: { client: ConsoleClient; canWrite:
                   <td>{l.videoUrl === "" ? "—" : "Yes"}</td>
                   <td>{l.published ? <span className="pill ok">Shown</span> : <span className="pill">Hidden</span>}</td>
                   <td>
-                    {canWrite ? (
-                      <>
-                        <button type="button" className="quiet" onClick={() => setEditing(l)}>
-                          Edit
-                        </button>
-                        <button type="button" className="quiet" aria-label={`Quiz for ${l.title}`} onClick={() => setQuizOf(l)}>
-                          Quiz
-                        </button>
-                      </>
-                    ) : null}
+                    <Gate allowed={can.edit} needs={NEEDS.edit} className="quiet" onClick={() => setEditing(l)}>
+                      Edit
+                    </Gate>
+                    <Gate allowed={can.edit} needs={NEEDS.edit} className="quiet" aria-label={`Quiz for ${l.title}`} onClick={() => setQuizOf(l)}>
+                      Quiz
+                    </Gate>
                   </td>
                 </tr>
               ))}
@@ -316,13 +312,15 @@ export function Lessons({ client, canWrite }: { client: ConsoleClient; canWrite:
   );
 }
 
-function LessonForm({ client, lesson, onDone }: { client: ConsoleClient; lesson: PrepLesson | null; onDone: () => void }) {
+function LessonForm({ client, lesson, publish, onDone }: { client: ConsoleClient; lesson: PrepLesson | null; publish: Allowed; onDone: () => void }) {
   const queryClient = useQueryClient();
   const [title, setTitle] = useState(lesson?.title ?? "");
   const [body, setBody] = useState(lesson?.body ?? "");
   const [videoUrl, setVideoUrl] = useState(lesson?.videoUrl ?? "");
   const [estMinutes, setEstMinutes] = useState(lesson?.estMinutes ?? 15);
-  const [published, setPublished] = useState(lesson?.published ?? true);
+  // A new lesson is shown at once only by someone who may publish; anyone else saves a draft (P06).
+  const [published, setPublished] = useState(lesson?.published ?? publish === "yes");
+  const why = showingNote(publish);
   const save = useMutation({
     mutationFn: () => client.saveLesson(lesson?.id ?? null, { title: title.trim(), body, videoUrl: videoUrl.trim(), estMinutes, published }),
     onSuccess: () => {
@@ -361,8 +359,20 @@ function LessonForm({ client, lesson, onDone }: { client: ConsoleClient; lesson:
         </label>
       </div>
       <label className="check">
-        <input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} /> Shown to learners
+        <input
+          type="checkbox"
+          checked={published}
+          disabled={why !== null}
+          {...(why === null ? {} : { "aria-describedby": "lesson-shown-help" })}
+          onChange={(e) => setPublished(e.target.checked)}
+        />{" "}
+        Shown to learners
       </label>
+      {why === null ? null : (
+        <p className="notice" id="lesson-shown-help">
+          {why}
+        </p>
+      )}
       {save.isError ? (
         <p className="error" role="alert">
           {failure(save.error, "The lesson could not be saved.")}
@@ -409,7 +419,10 @@ function LessonQuizForm({ client, lesson, onDone }: { client: ConsoleClient; les
         <strong>Quiz for {lesson.title}</strong>
         <span className="notice">{picked.length} of 10 at most</span>
       </div>
-      <p className="notice">Multiple-choice and number problems only: they are checked the moment a learner hands the quiz in. A wrong answer goes to the learner's revision.</p>
+      <p className="notice">
+        Multiple-choice and number problems only: they are checked the moment a learner hands the quiz in. A wrong answer goes to the learner's revision. A hidden
+        problem stays in the quiz but is not asked until it is shown to learners.
+      </p>
       {problems.isPending || current.isPending ? (
         <SkeletonRows rows={3} columns={2} />
       ) : askable.length === 0 ? (
@@ -420,7 +433,7 @@ function LessonQuizForm({ client, lesson, onDone }: { client: ConsoleClient; les
             <li key={p.id}>
               <label className="check">
                 <input type="checkbox" checked={picked.includes(p.id)} disabled={!picked.includes(p.id) && picked.length >= 10} onChange={() => toggle(p.id)} /> {p.title}
-                {p.published ? null : <span className="pill">Hidden</span>}
+                {p.published ? null : <span className="pill">Hidden: not asked yet</span>}
               </label>
             </li>
           ))}
@@ -447,7 +460,7 @@ function LessonQuizForm({ client, lesson, onDone }: { client: ConsoleClient; les
 
 const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
-export function ProblemOfTheDay({ client, canWrite }: { client: ConsoleClient; canWrite: boolean }) {
+export function ProblemOfTheDay({ client, can }: { client: ConsoleClient; can: ContentCan }) {
   const queryClient = useQueryClient();
   const schedule = useQuery({ queryKey: ["prep", "potd"], queryFn: () => client.potdSchedule() });
   const problems = useQuery({ queryKey: ["practice", "problems"], queryFn: () => client.practiceProblems() });
@@ -468,6 +481,15 @@ export function ProblemOfTheDay({ client, canWrite }: { client: ConsoleClient; c
         One published problem a day, by India Standard Time. Solving it on its day keeps a learner's streak and pays five coins more. Learners see only today's and
         the past month's.
       </p>
+      {can.publish === "yes" ? null : (
+        <p className="notice" id="potd-locked">
+          {waitsOnTwoStep(can.publish)
+            ? `${TWO_STEP} to set a day's problem.`
+            : can.publish === "email"
+              ? `${CONFIRMED_EMAIL} to set a day's problem.`
+              : `Setting a day's problem needs: ${NEEDS.publish}.`}
+        </p>
+      )}
       <table>
         <thead>
           <tr>
@@ -486,7 +508,8 @@ export function ProblemOfTheDay({ client, canWrite }: { client: ConsoleClient; c
                 <select
                   aria-label={`Problem for ${day}`}
                   value={set_.get(day) ?? ""}
-                  disabled={!canWrite || set.isPending}
+                  disabled={can.publish !== "yes" || set.isPending}
+                  {...(can.publish === "yes" ? {} : { "aria-describedby": "potd-locked" })}
                   onChange={(e) => set.mutate({ day, problemId: e.target.value === "" ? null : e.target.value })}
                 >
                   <option value="">None</option>

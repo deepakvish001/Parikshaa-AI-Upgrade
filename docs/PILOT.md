@@ -36,7 +36,9 @@ instance served 1,000 candidates in the load test):
   (Mumbai or Hyderabad) — candidates' answers are personal data under DPDP.
 - **Docker** with the Compose plugin, and **gVisor** (`runsc`) for the code
   runner: <https://gvisor.dev/docs/user_guide/install/>. The runner refuses
-  to start without it. With no code questions in the pilot, it can wait.
+  to start without it, or when its sandbox cannot run a program (it tries one
+  at start; docker-compose.yml gives its container the CAP_SYS_ADMIN gVisor
+  needs for that). With no code questions in the pilot, it can wait.
 - **A domain** pointing at the machine, and HTTPS in front (below).
 
 ### The quick way: one command

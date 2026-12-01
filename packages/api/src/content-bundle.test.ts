@@ -203,10 +203,12 @@ describe("the content hash", () => {
   });
 
   // VF27: reading or hashing may change, but an unchanged item keeps its hash, or every item would look new to the version rule.
+  // Hashed as the upload hashes (with the bundle's files, F3-A17): no sample has a picture file, so none changes.
   it("is unchanged for every sample: each equals the golden file", () => {
     const golden = join(ROOT, "packages", "api", "src", "testing", "sample-hashes.json");
     const doc = JSON.parse(readFileSync(golden, "utf8")) as { hashes: Record<string, string> };
-    const now = Object.fromEntries(readBundle(samplesZip()).items.map((i) => [i.file, contentHash(i.item)]));
+    const bundle = readBundle(samplesZip());
+    const now = Object.fromEntries(bundle.items.map((i) => [i.file, contentHash(i.item, { assets: bundle.assets, file: i.file })]));
     if (process.env.UPDATE_SAMPLE_HASHES === "1") {
       writeFileSync(golden, `${JSON.stringify({ ...doc, hashes: Object.fromEntries(Object.keys(now).sort().map((k) => [k, now[k]])) }, null, 2)}\n`);
       return;
