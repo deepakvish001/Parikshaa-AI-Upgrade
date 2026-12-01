@@ -17,10 +17,10 @@ position another item of the bundle holds in the same module, so run it on the w
 Resumed 1 Dec 2026, 01:15 UTC (after the seven-day reset); `claude/learn-v2` merged in (positions renumbered by the
 integrator; validator v1.1 runs on this folder directly).
 
-- Chapters done: 7 of 23: `dohraao-recursion-and-backtracking` (lesson + 12), `backtracking-with-pruning` (lesson + 16), `recursion-tree-and-leap-of-faith` (lesson + 14), `subsets-and-subsequences` (lesson + 12),
+- Chapters done: 8 of 23: `pointers-and-references` (lesson + 12), `dohraao-recursion-and-backtracking` (lesson + 12), `backtracking-with-pruning` (lesson + 16), `recursion-tree-and-leap-of-faith` (lesson + 14), `subsets-and-subsequences` (lesson + 12),
   `permutations-and-combinations` (lesson + 11), `merge-sort-and-inversions` (lesson + 11),
   `quick-sort-and-quickselect` (lesson + 9)
-- Problems done: 91 of 306 (also 6 of chapter 8's 12 problems; module 1 is complete) (validated; chapters 1-3 merged, the rest pushed on this branch, PR #108)
+- Problems done: 97 of 306 (module 1 complete; module 2 started) (validated; chapters 1-3 merged, the rest pushed on this branch, PR #108)
 - Lessons also done and PASS: `dohraao-recursion-and-backtracking` (600) and the module 2 lesson
   `pointers-and-references` (Linked lists, position 0); their problems are being written
 - Validator: `node scripts/content-validate.mjs --unsafe-local <item>` one item at a time (no Docker in this cloud
@@ -77,8 +77,9 @@ behaviour as `FAIL`, Java `In` class). New in S5:
 | 5 | merge-sort-and-inversions | written, PASS | 11 / 11 | lesson PASS (18 code blocks); 11 problems PASS (3 L1, 7 L2, 1 L3); parity 0 errors; viz OK | done |
 | 6 | quick-sort-and-quickselect | written, PASS | 9 / 9 | lesson PASS (18 code blocks); 9 problems PASS (3 L1, 6 L2); parity 0 errors; viz OK | done |
 | 7 | dohraao-recursion-and-backtracking | written, PASS | 12 / 12 | lesson PASS (10 code blocks); 12 problems PASS (4 L1, 8 L2); parity 0 errors; viz OK | done |
-| 8 | pointers-and-references | written, PASS | 6 / 12 | lesson PASS (12 code blocks, 8 quiz; about 3,500 words against 2,200) | 6 L0 PASS; 6 L1 being written |
+| 8 | pointers-and-references | written, PASS | 12 / 12 | lesson PASS (12 code blocks, 8 quiz; about 3,500 words against 2,200) | 6 L0 + 6 L1 PASS; parity 0 errors; viz OK; done |
 | 9 | linked-list-basics | written, PASS | 0 / 12 | lesson PASS (16 code blocks) | problems being written |
+| 10 | linked-list-fast-slow | written, PASS | 0 / 12 | lesson PASS (14 code blocks; a hands-on test was shrunk under 900 KB after the first run failed on a 1.5 MB output) | problems being written |
 
 ## Pictures needed
 
@@ -190,6 +191,12 @@ Chapter 7 (`dohraao-recursion-and-backtracking`) problems:
   chapters do.
 - `related` in this revision chapter points to earlier chapters' problems (AUTHORING says the same chapter): the
   owner decides which rule wins.
+
+Chapter 8 (`pointers-and-references`):
+
+- arrow-script-runner (11) and board-pointer-drill (2) both simulate pointer commands; 11 adds next-links and chain
+  printing and has a different story. Check the pair is not too close.
+- Dry runs of remove-fused-bulbs and arrow-script-runner focus an array cell by index; confirm the renderer accepts it.
 
 Chapter 7 lesson: about 470 KB item.json because one hands-on test has 70000 numbers (so an int count overflows).
 
