@@ -1,0 +1,688 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "app-version-compare",
+  "version": 1,
+  "title": "Firmware tags on the ticket machines",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "strings",
+      "parsing"
+    ],
+    "patterns": [
+      "compare-numbers-as-strings",
+      "index-pointer-parsing"
+    ],
+    "extra": [
+      "leading-zeros",
+      "big-numbers",
+      "missing-parts",
+      "version-compare"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own railway ticket machine story, statement, tests, solutions and editorial; comparing dotted versions is common knowledge, the huge parts, zero runs and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hashing patterns",
+      "position": 310
+    }
+  ],
+  "statement": "The ticket vending machines at Lucknow Charbagh station get new firmware from time to time. Each firmware has a **tag** like `4.07.2`: whole numbers called **parts**, joined by dots. The build system writes huge parts and pads them with zeros in front, so a part can be up to 30 digits long, plus any number of leading zeros.\n\nEngineer Kavya compares 2 tags `a` and `b` like this:\n\n- Compare the parts from the left, 1 pair at a time, as **numbers**. Leading zeros do not change a number: `07` and `7` are equal.\n- The first pair of parts that differ decides: the tag with the bigger part is the newer one.\n- If one tag runs out of parts, each **missing part counts as 0**. So `1.0.0` and `1` are the same tag.\n\nYou get `q` pairs of tags. **For each pair, print `<` if `a` is older than `b`, `=` if they are the same, and `>` if `a` is newer.**",
+  "input_format": "The first line has 1 integer `q`, the number of pairs.\n\nEach of the next `q` lines has 2 tags `a` and `b`, separated by 1 space. A tag is 1 or more parts joined by single dots, and a part is 1 or more digits.",
+  "output_format": "Print `q` lines. Line `k` is the single character `<`, `=` or `>` for pair `k`.",
+  "constraints": "- `1 ≤ q ≤ 10^5`\n- A tag never starts or ends with a dot and never has 2 dots in a row.\n- After its leading zeros are removed, a part has at most 30 digits, so its value is below `10^30`. That is far more than a 64-bit integer holds.\n- A part can have any number of leading zeros.\n- The whole input has at most `8 · 10^5` characters.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "a",
+      "type": "string",
+      "note": "a tag: parts of digits joined by single dots; each part has at most 30 digits after its leading zeros"
+    },
+    {
+      "name": "b",
+      "type": "string",
+      "note": "a tag, the same form as a"
+    },
+    {
+      "name": "input_chars",
+      "type": "int",
+      "min": 1,
+      "max": 800000,
+      "note": "the total number of characters in the input"
+    }
+  ],
+  "statement_rules": {
+    "ties": "If every pair of parts is equal as numbers, with missing parts counted as 0, the tags are the same: print =. Leading zeros and extra parts that are 0 never make a tag newer.",
+    "output_when_empty": "A tag always has at least 1 part, so every pair gets exactly 1 of <, = or >.",
+    "multiple_answers": "Exactly 1 of the 3 answers is true for each pair, so the output is unique."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-string-parts.py"
+      },
+      "expect": "WA",
+      "why": "Compares the parts as plain strings, so 10 comes before 9 and 07 comes before 7, while as numbers 10 > 9 and 07 = 7."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-longer-is-newer.cpp"
+      },
+      "expect": "WA",
+      "why": "When all common parts are equal it calls the tag with more parts newer, but missing parts count as 0, so 1.0.0 and 1 are the same tag."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-parse-long.java"
+      },
+      "expect": "RE",
+      "why": "Turns each part into a long with Long.parseLong; a part of 20 to 30 digits is past the largest long, so parseLong throws NumberFormatException."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-pad-one-zero.cpp"
+      },
+      "expect": "TLE",
+      "why": "Makes 2 parts the same length with x = \"0\" + x, 1 zero at a time; each step copies the whole part, so a part with 8 · 10^5 leading zeros costs about 3 · 10^11 copied characters."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "q",
+        "maxparts",
+        "maxdig",
+        "zmax",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n4.07.2 4.7.10\n1.0.0 1\n10.1 9.99\n",
+          "expected": "<\n=\n>\n",
+          "explanation": "4.07.2 and 4.7.10: the first parts are 4 and 4, the second are 07 and 7, which are equal numbers, and the third are 2 and 10, so a is older: <. 1.0.0 and 1: the missing parts of 1 count as 0, so every pair is equal: =. 10.1 and 9.99: the first parts 10 and 9 already decide: >."
+        },
+        {
+          "input": "2\n3.123456789012345678901234567890 3.123456789012345678901234567891\n000000000000000000000000000000000000009.1 9.000001\n",
+          "expected": "<\n=\n",
+          "explanation": "The second parts have 30 digits and differ only in the last digit, so a is older: <. They do not fit in any 64-bit type. In the second pair, 000000000000000000000000000000000000009 is just 9, and 000001 is just 1, so the tags are the same: =."
+        },
+        {
+          "input": "4\n0 0.0.0.0\n2.10 2.9\n7 7.0.1\n1.01 1.001\n",
+          "expected": "=\n>\n<\n=\n",
+          "explanation": "0 and 0.0.0.0 are the same, because missing parts are 0. In 2.10 and 2.9 the second parts are 10 and 9, and 10 is the bigger number, even though the string 10 comes before 9 in dictionary order. 7 and 7.0.1: the third part of 7 is missing, so it is 0, and 0 < 1. 1.01 and 1.001 are both 1.1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n",
+          "note": "1 pair, the same 1-part tag"
+        },
+        {
+          "input": "1\n0 1\n",
+          "note": "the smallest tags, a is older"
+        },
+        {
+          "input": "1\n9 0\n",
+          "note": "a is newer"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          1,
+          1,
+          0,
+          "tiny"
+        ],
+        [
+          102,
+          1,
+          1,
+          1,
+          799980,
+          "zeropad"
+        ],
+        [
+          103,
+          7000,
+          6,
+          30,
+          4,
+          "close"
+        ],
+        [
+          104,
+          1,
+          1,
+          1,
+          300000,
+          "manyzero"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1.0 1.0.0.0\n1.0.0.1 1\n0.0 0\n",
+          "note": "extra parts that are 0, and 1 extra part that is not"
+        },
+        {
+          "input": "3\n2.10 2.9\n2.100 2.99\n2.09 2.9\n",
+          "note": "string order and number order disagree"
+        },
+        {
+          "input": "3\n007 7\n0000 0\n000.000 0.0.0\n",
+          "note": "leading zeros only"
+        },
+        {
+          "input": "2\n999999999999999999999999999999 999999999999999999999999999998\n9223372036854775808 9223372036854775807\n",
+          "note": "30-digit parts, and 2^63 against 2^63 - 1"
+        },
+        {
+          "input": "2\n18446744073709551617.1 1.1\n1.18446744073709551616 1.0\n",
+          "note": "parts past the largest 64-bit value"
+        },
+        {
+          "input": "2\n1.2.3.4.5.6.7.8.9.10 1.2.3.4.5.6.7.8.9.9\n5.5.5.5.5.5.5.5.5.5.5.5 5.5.5.5.5.5.5.5.5.5.5.5.0.0.0\n",
+          "note": "a late difference, and long equal tags"
+        },
+        {
+          "input": "2\n0001.000000000000000000000000000002 1.2\n100000000000000000000000000000 099999999999999999999999999999\n",
+          "note": "the same length after zeros are removed decides by the digits"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          300,
+          5,
+          3,
+          3,
+          "close"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          2,
+          1,
+          1,
+          "rand"
+        ],
+        [
+          2,
+          8,
+          3,
+          2,
+          2,
+          "close"
+        ],
+        [
+          3,
+          10,
+          3,
+          3,
+          2,
+          "lexi"
+        ],
+        [
+          4,
+          10,
+          4,
+          2,
+          3,
+          "close"
+        ],
+        [
+          5,
+          20,
+          3,
+          30,
+          3,
+          "close"
+        ],
+        [
+          6,
+          30,
+          5,
+          3,
+          0,
+          "rand"
+        ],
+        [
+          7,
+          50,
+          4,
+          25,
+          4,
+          "close"
+        ],
+        [
+          8,
+          100,
+          3,
+          4,
+          2,
+          "lexi"
+        ],
+        [
+          9,
+          200,
+          6,
+          30,
+          5,
+          "close"
+        ],
+        [
+          10,
+          500,
+          4,
+          3,
+          3,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          7000,
+          6,
+          30,
+          4,
+          "close"
+        ],
+        [
+          202,
+          2,
+          1,
+          1,
+          399980,
+          "zeropad"
+        ],
+        [
+          203,
+          20000,
+          3,
+          4,
+          2,
+          "lexi"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          1,
+          1,
+          1,
+          799980,
+          "zeropad"
+        ],
+        [
+          302,
+          1,
+          1,
+          1,
+          260000,
+          "manyzero"
+        ],
+        [
+          303,
+          10000,
+          4,
+          25,
+          0,
+          "close"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          90000,
+          1,
+          1,
+          0,
+          "tiny"
+        ],
+        [
+          402,
+          30000,
+          2,
+          2,
+          0,
+          "close"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Go part by part from the left. When one tag has no part left, use 0 for it. Stop at the first pair of parts that differ.",
+    "A part can have 30 digits, so do not turn it into an integer. Compare it as a string instead, but first remove its leading zeros.",
+    "After removing the leading zeros (so 0 becomes the empty string), the part with more digits is bigger. With the same number of digits, compare the 2 strings character by character: for equal lengths, string order is number order."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L^2)",
+      "space": "O(L)",
+      "summary": "Make each pair of parts the same length by putting zeros in front of the shorter one, 1 zero at a time with x = \"0\" + x, then compare the strings. Correct, but each added zero copies the whole part: a part with 8 · 10^5 leading zeros costs about 3 · 10^11 copied characters."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L)",
+      "space": "O(L)",
+      "summary": "Walk both tags part by part with an index. For each part skip its leading zeros; a missing part is the empty string. More digits means bigger; equal lengths compare as strings. Every character is looked at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "firmware-tag-dry-run",
+      "kind": "dry-run",
+      "alt": "Pair 1, 4.07.2 against 4.7.10: the parts 4 and 4 are equal, 07 and 7 become 7 and 7 and are equal, then 2 and 10 differ and 2 has fewer digits, so the answer is <. Pair 2, 1.0.0 against 1: every part is equal once the missing parts count as 0, so the answer is =. Pair 3, 10.1 against 9.99: 10 has more digits than 9, so the answer is >.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "b",
+          "k",
+          "x",
+          "y",
+          "verdict"
+        ],
+        "steps": {
+          "part": {
+            "caption": "{a} vs {b}, part {k + 1}: without leading zeros the parts are '{x}' and '{y}' ('' means 0).",
+            "focus": {
+              "layer": "vars",
+              "at": "k"
+            }
+          },
+          "pair": {
+            "caption": "{a} vs {b}: the answer is {verdict}.",
+            "focus": {
+              "layer": "printed",
+              "at": "verdict"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "a",
+              "b",
+              "k",
+              "x",
+              "y",
+              "verdict"
+            ]
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Compare 2 dotted tags part by part as numbers, missing parts = 0, parts up to 30 digits with any leading zeros. How do you compare 2 parts without big integers, and what are the traps?",
+    "back": "Strip the leading zeros (0 becomes ''). More digits = bigger; same length = compare as strings. Stop at the first difference; missing parts are ''. O(L). Traps: plain string compare (10 < 9), longer tag = newer (1.0.0 = 1), parseLong on 30 digits, padding 1 zero at a time (O(L^2))."
+  },
+  "related": [
+    "meter-reading-parser",
+    "ration-card-number-check",
+    "ledger-line-number-sum"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ticket machines ke firmware tags",
+      "statement": "Lucknow Charbagh station ki ticket vending machines ko samay samay par naya firmware milta hai. Har firmware ka ek **tag** hota hai jaise `4.07.2`: poore numbers jinhe **parts** kehte hain, dots se jude. Build system bade parts likhta hai aur unke aage zeros bharta hai, to ek part 30 digits tak lamba ho sakta hai, plus kitne bhi leading zeros.\n\nEngineer Kavya 2 tags `a` aur `b` ko aise milati hai:\n\n- Parts ko baayein se, ek baar me 1 jodi, **numbers** ki tarah milao. Leading zeros number nahi badalte: `07` aur `7` barabar hain.\n- Parts ki pehli jodi jo alag hai wahi faisla karti hai: jis tag ka part bada hai wo naya hai.\n- Agar ek tag ke parts khatam ho jaayein, to har **gayab part 0 gina jaata hai**. To `1.0.0` aur `1` ek hi tag hain.\n\nTumhe tags ki `q` jodiyan milti hain. **Har jodi ke liye `<` print karo agar `a` `b` se purana hai, `=` agar dono ek hi hain, aur `>` agar `a` naya hai.**",
+      "input_format": "Pehli line me 1 integer `q`, jodiyon ki ginti.\n\nAgli `q` lines me se har ek me 2 tags `a` aur `b`, 1 space se alag. Tag 1 ya zyada parts hai jo single dots se jude hain, aur part 1 ya zyada digits hai.",
+      "output_format": "`q` lines print karo. Line `k` jodi `k` ke liye ek character `<`, `=` ya `>` hai.",
+      "constraints": "- `1 ≤ q ≤ 10^5`\n- Tag kabhi dot se shuru ya khatam nahi hota aur usme kabhi 2 dots lagaatar nahi hote.\n- Leading zeros hatane ke baad part me zyada se zyada 30 digits hain, to uski value `10^30` se kam hai. Ye 64-bit integer ki capacity se kahin zyada hai.\n- Part me kitne bhi leading zeros ho sakte hain.\n- Poore input me zyada se zyada `8 · 10^5` characters hain.",
+      "statement_rules": {
+        "ties": "Agar parts ki har jodi numbers ki tarah barabar hai, gayab parts ko 0 gin kar, to tags ek hi hain: = print karo. Leading zeros aur 0 wale extra parts kabhi tag ko naya nahi banate.",
+        "output_when_empty": "Tag me hamesha kam se kam 1 part hai, to har jodi ko <, = ya > me se theek 1 milta hai.",
+        "multiple_answers": "Har jodi ke liye 3 jawabon me se theek 1 sach hai, isliye output unique hai."
+      },
+      "hints": [
+        "Baayein se part by part chalo. Jab ek tag me koi part na bache, uske liye 0 lo. Parts ki pehli alag jodi par ruko.",
+        "Part me 30 digits ho sakte hain, isliye use integer mat banao. Use string ki tarah milao, par pehle uske leading zeros hatao.",
+        "Leading zeros hatane ke baad (to 0 khaali string ban jaata hai), zyada digits wala part bada hai. Barabar digits ke saath 2 strings ko character by character milao: barabar lengths ke liye string order hi number order hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jodi ke parts ko barabar lamba banao chhote wale ke aage zeros laga kar, ek baar me 1 zero x = \"0\" + x se, phir strings milao. Sahi hai, par har juda zero poora part copy karta hai: 8 · 10^5 leading zeros wala part lagbhag 3 · 10^11 copy hue characters leta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono tags me index ke saath part by part chalo. Har part ke leading zeros chhodo; gayab part khaali string hai. Zyada digits matlab bada; barabar lengths strings ki tarah milti hain. Har character ek baar dekha jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "4.07.2 aur 4.7.10: pehle parts 4 aur 4 hain, doosre 07 aur 7, jo barabar numbers hain, aur teesre 2 aur 10, to a purana hai: <. 1.0.0 aur 1: 1 ke gayab parts 0 gine jaate hain, to har jodi barabar hai: =. 10.1 aur 9.99: pehle parts 10 aur 9 hi faisla kar dete hain: >."
+            },
+            {
+              "explanation": "Doosre parts me 30 digits hain aur wo sirf aakhri digit me alag hain, to a purana hai: <. Ye kisi bhi 64-bit type me nahi aate. Doosri jodi me 000000000000000000000000000000000000009 bas 9 hai, aur 000001 bas 1, to tags ek hi hain: =."
+            },
+            {
+              "explanation": "0 aur 0.0.0.0 ek hi hain, kyunki gayab parts 0 hain. 2.10 aur 2.9 me doosre parts 10 aur 9 hain, aur 10 bada number hai, jabki dictionary order me string 10 9 se pehle aati hai. 7 aur 7.0.1: 7 ka teesra part gayab hai, to wo 0 hai, aur 0 < 1. 1.01 aur 1.001 dono 1.1 hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "firmware-tag-dry-run",
+          "alt": "Jodi 1, 4.07.2 aur 4.7.10: parts 4 aur 4 barabar hain, 07 aur 7 7 aur 7 bante hain aur barabar hain, phir 2 aur 10 alag hain aur 2 me kam digits hain, to jawab < hai. Jodi 2, 1.0.0 aur 1: gayab parts ko 0 ginne par har part barabar hai, to jawab = hai. Jodi 3, 10.1 aur 9.99: 10 me 9 se zyada digits hain, to jawab > hai.",
+          "data": {
+            "steps": {
+              "part": {
+                "caption": "{a} vs {b}, part {k + 1}: leading zeros ke bina parts '{x}' aur '{y}' hain ('' matlab 0)."
+              },
+              "pair": {
+                "caption": "{a} vs {b}: jawab {verdict} hai."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua."
+            },
+            "view": []
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "2 dotted tags ko part by part numbers ki tarah milao, gayab parts = 0, parts 30 digits tak aur kitne bhi leading zeros. Big integers ke bina 2 parts kaise milaoge, aur jaal kya hain?",
+        "back": "Leading zeros hatao (0 '' ban jaata hai). Zyada digits = bada; barabar length = strings ki tarah milao. Pehle fark par ruko; gayab parts '' hain. O(L). Jaal: seedha string compare (10 < 9), lamba tag = naya (1.0.0 = 1), 30 digits par parseLong, 1 zero ek baar me padding (O(L^2))."
+      }
+    }
+  }
+}
