@@ -1,0 +1,696 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "equal-rope-pieces",
+  "version": 1,
+  "title": "Equal guy ropes for the pandal",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "binary-search",
+      "greedy"
+    ],
+    "patterns": [
+      "binary-search-on-answer",
+      "last-true",
+      "maximise-the-answer"
+    ],
+    "extra": [
+      "monotone-check",
+      "counting-pieces",
+      "64-bit",
+      "cap-the-count",
+      "answer-zero"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own tent house and guy rope story, statement, numbers, tests, solutions and editorial; cutting equal pieces by binary search on the length is a classic idea, the text and tests are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Sorting thinking, binary search and the basics of greedy",
+      "position": 509
+    }
+  ],
+  "statement": "Gopal runs a tent house in Jodhpur. For a wedding pandal he needs `k` guy ropes, the ropes that tie the tent to its pegs, and **all of them must have the same length**. In his store there are `n` coils of rope, and coil `i` is `L[i]` centimetres long.\n\nHe can cut a coil into as many pieces as he likes. What is left of a coil after the cuts is too short and is not used. Two pieces cannot be knotted together to make one rope, and a coil does not have to be used at all. The length must be a whole number of centimetres.\n\n**Print the largest whole length `x` such that Gopal can cut at least `k` pieces of length `x` from his coils.** If he cannot get `k` pieces even of length 1 cm, print `0`.",
+  "input_format": "The first line has 2 integers `n` and `k`: the number of coils and the number of ropes Gopal needs.\n\nThe second line has `n` integers `L[1] L[2] ... L[n]`, the length of each coil in centimetres.",
+  "output_format": "Print 1 integer: the largest length `x` in centimetres that gives at least `k` pieces, or `0` if no length does.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ k ≤ 10^14`\n- `1 ≤ L[i] ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100000000000000,
+      "note": "up to 10^14: use a 64-bit type"
+    },
+    {
+      "name": "L[i]",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "no_answer": "If the coils add up to fewer than k centimetres, not even 1 cm pieces are enough: print 0.",
+    "multiple_answers": "Every length up to the answer works and every longer length does not, so the largest one is unique.",
+    "output_when_empty": "There is always at least 1 coil. When no length gives k pieces, print 0, never an empty line."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hi-shortest-coil.py"
+      },
+      "expect": "WA",
+      "why": "Sets hi to the shortest coil, as if every coil had to give a piece; a short coil can stay unused, so the answer can be longer than the shortest coil."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-count.java"
+      },
+      "expect": "WA",
+      "why": "Counts the pieces in an int with no cap; for short lengths the count passes 2^31 - 1 (about 2 · 10^13 in the tests), wraps, and the check wrongly says too few."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-ans-starts-at-one.cpp"
+      },
+      "expect": "WA",
+      "why": "Starts ans at 1, as if 1 cm pieces always worked; when the coils add up to fewer than k centimetres it prints 1 instead of 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-try-every-length.cpp"
+      },
+      "expect": "TLE",
+      "why": "Tries every length 1, 2, 3, ... and counts all pieces for each: O(answer · n), about 10^11 steps for 10^5 coils and an answer of 10^6."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "vmax",
+        "vmode",
+        "kmode",
+        "a"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 9\n340 275 410 120\n",
+          "expected": "113\n",
+          "explanation": "With x = 113 the coils give 3 + 2 + 3 + 1 = 9 pieces, exactly enough. With x = 114 the coil of 275 gives only 2 and the coil of 410 gives 3, so the total is 2 + 2 + 3 + 1 = 8, one short."
+        },
+        {
+          "input": "3 10\n2 3 4\n",
+          "expected": "0\n",
+          "explanation": "The coils add up to 2 + 3 + 4 = 9 cm. Even 1 cm pieces give only 9 ropes, and Gopal needs 10, so no length works: print 0."
+        },
+        {
+          "input": "2 2\n6 100\n",
+          "expected": "50\n",
+          "explanation": "The coil of 100 alone gives 2 pieces of 50. The coil of 6 is not used at all, so the answer is longer than the shortest coil. With x = 51 the long coil gives only 1 piece."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1\n",
+          "note": "1 coil of 1 cm, 1 rope: the answer is 1"
+        },
+        {
+          "input": "1 2\n1\n",
+          "note": "1 coil of 1 cm, 2 ropes: impossible, 0"
+        },
+        {
+          "input": "1 1\n1000000000\n",
+          "note": "1 rope from the longest possible coil: the answer is 10^9"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          1000000,
+          "rand",
+          "ans",
+          1000
+        ],
+        [
+          102,
+          70000,
+          1000000000,
+          "same",
+          "sum",
+          1
+        ],
+        [
+          103,
+          100000,
+          1000000,
+          "high",
+          "max",
+          1
+        ],
+        [
+          104,
+          70000,
+          1000000000,
+          "same",
+          "ans",
+          3
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5\n7 7 7 7 7\n",
+          "note": "every coil gives exactly 1 piece of its own length"
+        },
+        {
+          "input": "5 6\n7 7 7 7 7\n",
+          "note": "1 rope more than coils: each coil must give 2, so x = 3"
+        },
+        {
+          "input": "3 9\n2 3 4\n",
+          "note": "k equals the total length: only 1 cm pieces work"
+        },
+        {
+          "input": "4 1\n5 9 2 8\n",
+          "note": "1 rope: the answer is the longest coil"
+        },
+        {
+          "input": "4 3\n1 1 1 1000\n",
+          "note": "the short coils are useless; the answer is far above the shortest coil"
+        },
+        {
+          "input": "3 4\n10 10 10\n",
+          "note": "equal coils where the last piece is lost to the leftover"
+        },
+        {
+          "input": "2 100\n100000 100000\n",
+          "note": "2 equal coils share the 100 ropes: the answer is 2000"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          300,
+          50,
+          "tiny",
+          "rand",
+          1
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          20,
+          "rand",
+          "rand",
+          1
+        ],
+        [
+          2,
+          5,
+          50,
+          "rand",
+          "ans",
+          7
+        ],
+        [
+          3,
+          8,
+          100,
+          "high",
+          "rand",
+          1
+        ],
+        [
+          4,
+          10,
+          1000,
+          "rand",
+          "ans",
+          60
+        ],
+        [
+          5,
+          12,
+          1000,
+          "spread",
+          "ans",
+          300
+        ],
+        [
+          6,
+          20,
+          500,
+          "rand",
+          "one",
+          1
+        ],
+        [
+          7,
+          30,
+          200,
+          "rand",
+          "over",
+          1
+        ],
+        [
+          8,
+          50,
+          1000,
+          "high",
+          "ans",
+          250
+        ],
+        [
+          9,
+          100,
+          1000,
+          "rand",
+          "rand",
+          1
+        ],
+        [
+          10,
+          200,
+          1000,
+          "same",
+          "ans",
+          333
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          1000000,
+          "rand",
+          "ans",
+          200000
+        ],
+        [
+          202,
+          100000,
+          1000000,
+          "high",
+          "ans",
+          500000
+        ],
+        [
+          203,
+          70000,
+          1000000000,
+          "rand",
+          "ans",
+          3000000
+        ],
+        [
+          204,
+          70000,
+          1000000000,
+          "high",
+          "ans",
+          40000000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          1000000,
+          "same",
+          "one",
+          1
+        ],
+        [
+          302,
+          70000,
+          1000000000,
+          "high",
+          "ans",
+          4
+        ],
+        [
+          303,
+          70000,
+          1000000000,
+          "spread",
+          "ans",
+          50000000
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          1,
+          1000000000,
+          "same",
+          "one",
+          1
+        ],
+        [
+          402,
+          70000,
+          1000000000,
+          "same",
+          "max",
+          1
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do not search for x directly. Ask a yes/no question instead: if every rope is x cm long, are there at least k pieces? How many pieces does 1 coil of length L give?",
+    "The coils give L[1] / x + ... + L[n] / x pieces (whole division). A longer x never gives more pieces, so the lengths that work are 1, 2, ..., up to some point, and then none. Binary search for the last x that works.",
+    "Search lo = 1, hi = the longest coil, with ans = 0 at the start (\"last true\": when x works, ans = mid and lo = mid + 1). The count can reach 10^14: use long long or long, and stop counting as soon as it reaches k."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(max(L) · n)",
+      "space": "O(n)",
+      "summary": "Try every length from 1 upward (or from the longest coil down) and count the pieces for each. Correct, but with 10^5 coils and an answer near 10^6 it is about 10^11 steps."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · log(max L))",
+      "space": "O(n)",
+      "summary": "The check \"at least k pieces of length x?\" is true for small x and false for large x. Binary search for the last true x in 1..max(L), counting the pieces in O(n) with a 64-bit count that stops at k. About 30 checks."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "rope-length-dry-run",
+      "kind": "dry-run",
+      "alt": "Coils 340, 275, 410 and 120 cm, 9 ropes needed. The search runs on lengths 1 to 410. Length 205 gives 4 pieces, too few. Length 102 gives 10, enough. Then 153 gives 5, 127 gives 7 and 114 gives 8, all too few. Lengths 108, 111, 112 and 113 each give 9, enough. The search ends with 113.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "L",
+          "k",
+          "lo",
+          "hi",
+          "mid",
+          "cnt",
+          "ans"
+        ],
+        "steps": {
+          "probe": {
+            "caption": "Lengths {lo} to {hi} are still open. Try x = {mid}: the coils give {cnt} pieces, and Gopal needs {k}. Best length so far: {ans}.",
+            "focus": {
+              "layer": "vars",
+              "at": "mid"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the longest length that still gives {k} pieces."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "lo",
+              "hi",
+              "mid",
+              "cnt",
+              "ans"
+            ]
+          },
+          {
+            "id": "coils",
+            "layer": "array",
+            "label": "L: coil lengths in cm",
+            "value": "L"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n coils of lengths L[i]; the largest whole length x with at least k pieces of length x (0 if none). Decision, monotone why, lo and hi, and the traps?",
+    "back": "Decision: L[1] / x + ... + L[n] / x ≥ k? Longer x never gives more pieces, so it is true up to the answer and false after: \"last true\". lo = 1, hi = max(L), ans = 0 at the start. Count in long long or long and stop at k. O(n · log(max L)). Traps: hi = min(L), an int count, ans = 1 at the start, trying every length."
+  },
+  "related": [
+    "chapter-split-for-k-readers",
+    "ration-packet-size",
+    "stall-spacing-for-cows"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pandal ki ek jaisi rassiyan",
+      "statement": "Gopal Jodhpur me ek tent house chalata hai. Shaadi ke ek pandal ke liye use `k` guy ropes chahiye, wo rassiyan jo tent ko uske khoonton se baandhti hain, aur **sab ki lambai ek jaisi honi chahiye**. Uske store me rassi ke `n` coil hain, aur coil `i` `L[i]` centimetre lamba hai.\n\nWo ek coil ko jitne chahe utne tukdon me kaat sakta hai. Kaatne ke baad coil ka jo hissa bachta hai wo bahut chhota hai aur use nahi hota. Do tukdon ko gaanth maar kar ek rassi nahi banaya ja sakta, aur kisi coil ko use karna zaroori nahi. Lambai poore centimetre me honi chahiye.\n\n**Wo sabse badi poori lambai `x` print karo jiske liye Gopal apne coils se lambai `x` ke kam se kam `k` tukde kaat sake.** Agar 1 cm ke tukde bhi `k` nahi bante, to `0` print karo.",
+      "input_format": "Pehli line me 2 integers `n` aur `k`: coils ki ginti aur Gopal ko chahiye rassiyon ki ginti.\n\nDoosri line me `n` integers `L[1] L[2] ... L[n]`, har coil ki lambai centimetre me.",
+      "output_format": "1 integer print karo: centimetre me sabse badi lambai `x` jo kam se kam `k` tukde de, ya `0` agar koi lambai nahi deti.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ k ≤ 10^14`\n- `1 ≤ L[i] ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Agar coils milkar k centimetre se kam hain, to 1 cm ke tukde bhi kaafi nahi: 0 print karo.",
+        "multiple_answers": "Jawab tak ki har lambai chalti hai aur usse lambi koi nahi, to sabse badi lambai unique hai.",
+        "output_when_empty": "Hamesha kam se kam 1 coil hota hai. Jab koi lambai k tukde nahi deti, to 0 print karo, kabhi khaali line nahi."
+      },
+      "hints": [
+        "x ko seedha mat dhoondho. Uski jagah ek haan/na sawaal poochho: agar har rassi x cm ki ho, to kya kam se kam k tukde bante hain? Lambai L ka 1 coil kitne tukde deta hai?",
+        "Coils L[1] / x + ... + L[n] / x tukde dete hain (poori division). Lambi x kabhi zyada tukde nahi deti, to chalne wali lambaiyan 1, 2, ..., kisi point tak hain, aur uske baad koi nahi. Aakhri chalne wali x ke liye binary search karo.",
+        "lo = 1, hi = sabse lamba coil, shuru me ans = 0 ke saath search karo (\"last true\": jab x chale, ans = mid aur lo = mid + 1). Ginti 10^14 tak ja sakti hai: long long ya long use karo, aur ginti k tak pahunchte hi rok do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "1 se upar ki har lambai try karo (ya sabse lambe coil se neeche), aur har ek ke tukde gino. Sahi hai, par 10^5 coils aur 10^6 ke aas paas jawab ke saath ye lagbhag 10^11 steps hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Check \"lambai x ke kam se kam k tukde?\" chhoti x ke liye true aur badi x ke liye false hai. 1..max(L) me aakhri true x ke liye binary search karo, tukde O(n) me ek 64-bit ginti se gino jo k par ruk jaaye. Lagbhag 30 checks."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "x = 113 ke saath coils 3 + 2 + 3 + 1 = 9 tukde dete hain, theek kaafi. x = 114 ke saath 275 wala coil sirf 2 deta hai aur 410 wala 3, to total 2 + 2 + 3 + 1 = 8 hai, ek kam."
+            },
+            {
+              "explanation": "Coils milkar 2 + 3 + 4 = 9 cm hain. 1 cm ke tukde bhi sirf 9 rassiyan dete hain, aur Gopal ko 10 chahiye, to koi lambai nahi chalti: 0 print karo."
+            },
+            {
+              "explanation": "Akela 100 wala coil 50 ke 2 tukde deta hai. 6 wala coil bilkul use nahi hota, to jawab sabse chhote coil se lamba hai. x = 51 ke saath lamba coil sirf 1 tukda deta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "rope-length-dry-run",
+          "alt": "Coils 340, 275, 410 aur 120 cm, 9 rassiyan chahiye. Search lambai 1 se 410 par chalti hai. Lambai 205 4 tukde deti hai, kam. Lambai 102 10 deti hai, kaafi. Phir 153 5 deti hai, 127 7 aur 114 8, sab kam. Lambai 108, 111, 112 aur 113 har ek 9 deti hai, kaafi. Search 113 par khatam hoti hai.",
+          "data": {
+            "steps": {
+              "probe": {
+                "caption": "Lambai {lo} se {hi} abhi khuli hain. x = {mid} try karo: coils {cnt} tukde dete hain, aur Gopal ko {k} chahiye. Ab tak ki best lambai: {ans}."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua: sabse lambi lambai jo ab bhi {k} tukde deti hai."
+            },
+            "view": [
+              {
+                "id": "coils",
+                "label": "L: coils ki lambai cm me"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Lambai L[i] ke n coils; sabse badi poori lambai x jiske kam se kam k tukde banein (koi nahi to 0). Decision, monotone kyun, lo aur hi, aur jaal?",
+        "back": "Decision: L[1] / x + ... + L[n] / x ≥ k? Lambi x kabhi zyada tukde nahi deti, to ye jawab tak true aur uske baad false hai: \"last true\". lo = 1, hi = max(L), shuru me ans = 0. long long ya long me gino aur k par ruko. O(n · log(max L)). Jaal: hi = min(L), int ginti, shuru me ans = 1, har lambai try karna."
+      }
+    }
+  }
+}
