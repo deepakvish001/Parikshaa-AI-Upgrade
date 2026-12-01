@@ -262,7 +262,7 @@ Aam galtiyan:
 - Jin keys ka count 0 ho gaya unhe erase kiye bina poore maps compare karna.
 - Jab `p` `s` se lamba ho tab crash hona.
 
-Is chapter ke related problems: `anagram-groups-count` (words ko unke letter counts se group karo, wahi "jumble matlab barabar counts" idea) aur `distinct-in-windows` (count map wali fixed-size window, wahi jodne-hatane ka hisaab).
+Is chapter ke related problems: `anagram-groups-count` (words ko unke letter counts se group karo, wahi "jumble matlab barabar counts" idea) aur `mithai-box-flavours` (count map wali fixed-size window, wahi jodne-hatane ka hisaab).
 
 Interview follow-ups:
 

@@ -152,7 +152,7 @@ None so far (S4 uses text and dry runs).
   repeated-tape-best-sum, 213 two-disjoint-best-stretches, 214 alternating-sign-stretch (L2).
 - **Overlap to decide:** S1 already has `best-single-trade` (buy once, sell later, 0 floor). `mandi-best-trade` is the
   same task, now with its own story (potatoes in Agra cold storage) and taught as Kadane on daily price changes. Keep
-  both, or swap mandi-best-trade for another L1. S1 `best-streak-sum` (plain max subarray) is why
+  both, or swap mandi-best-trade for another L1. S1 `juice-stall-best-streak` (was `best-streak-sum`; plain max subarray) is why
   cricket-best-spell also asks for the start and end with a stated tie rule.
 - positive-stretches-count: n ≤ 4000 (not 3000) so the O(n^3) triple loop really TLEs (3.75x in C++).
 - flip-one-block-total: the O(n^2) TLE wrong is only 1.7x on its 2 tests with values near 10^9 (the 900 KB cap), 13x

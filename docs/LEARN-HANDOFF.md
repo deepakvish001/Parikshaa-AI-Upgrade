@@ -340,6 +340,25 @@ hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
   wali line aur note der se aakar button 40 px khiskaate; Firefox me click button par daba aur article par chhoota; test ab page
   tikne ke baad click karta). Baaki: lesson page ka khiskna (`.ll-top` ki jagah pehle se rakhna) product ka kaam, lesson reader v2
   ke saath; LearnApp chunk 11,237/11,264 B (agla shell badlaav budget maangega).
+- **17:50 UTC: owner ne #120 (`main`, `161159fe`) aur #118 (`claude/learn-v2`, `8f2ac607`) merge kiye.** `claude/learn-v2` me `main`
+  mila (`a2eddb22`); #118 ke baad: dupes 1,641 items 0 duplicate, validator `--no-run` S0–S5 sab PASS (S4 324/324), content tests
+  58/58, `npm run check` exit 0. **#121** (`claude/learn-v2` → `main`, S4 chapter 16–19 + docs) ka title/description sahi; owner merge kare.
+  S4: 19/29 chapter; lane C4 (`session_01MiRzQ5TJSSKhpaKbQa1ymh`) ki rate limit 8 Dec 01:00 UTC tak; chapter 20 ke 12 items
+  autosave `autosave/claude/learn-v2-content-s4--652230b5` me (jaanche nahi). Baaki 10 chapter kaun likhe: owner ka faisla baaki.
+- **Workflow `wf_2129f469-b70` poora (~19:00 UTC).** #121 bhi `main` me (`910dfaf2`), `claude/learn-v2` = `main`.
+  - **A `claude/import-worker-hol` `436a4e91`** (PR abhi nahi): asli jad runner me: time limit par run ka group SIGKILL, namespace ka
+    pehla process zombie (container ka PID 1 node reap nahi karta), `sweep` "Processes of uid N survived cleanup" → us slot par har run
+    500; free slots LIFO, isliye wahi kharab slot. Fix: run namespace ke pehle process se band (wo reap karta), slots FIFO, saaf na ho
+    sakne wala slot bahar (sab bahar ho to 503, `/health` 503); worker: 6 koshish ke baad check program (75 s me 5 baar), runner theek
+    ho to item 1 phir 2 min peeche aur baaki items chalte, teesri baar FAIL "runner" gate; 400/413/422 seedha FAIL; migration **0089**
+    (`deferrals`, `not_before`); CLI sirf apne worker ke release par look ginta. `ackermann-small` v2 (A ≤ 1000, jod ≤ 1500; gVisor
+    par mmap ka khatra). Baaki: Docker `init: true` (runsc par jaancha nahi); `fibonacci-calls-count` ka Python ~1.6 s/3 s.
+  - **C `claude/learn-v2-gates` `084e0b66`** (PR abhi nahi): P02c + P03 + runner-RE; naye niyam par fail S2/S3 items theek; S3
+    `reading-cp-statements` Hinglish; 4 wrong solutions ab RE (robot-wall-bumps, reset-per-case-tally, unsigned-rise-count,
+    empty-safe-neighbours); check 2,490 tests. **Khatra:** 28 badle items version 1 par: gates `main` me S2/S3 import se pehle aaye, warna
+    version 2 chahiye. 181 hands-on test-group chetavniyan (P07 me error banengi).
+  - **Agla (workflow 2):** dono me naya `main` milao (S4 ke 4 naye chapter naye niyam par jaancho), dono saath milne ki jaanch, badle
+    items ka version, phir dono PR (pehle import, phir gates); merge ke baad Deploy API (runner + 0089), phir S2 import concurrency 2.
   Coordinator ka faisla: S3 `reading-cp-statements` ka Hinglish bhi banega (owner: har chapter English + Hinglish); contest ke
   namoona statements English me hi quote rahenge.
 

@@ -14,11 +14,13 @@
 #   STAGES          stage folders under content/launch, e.g. "S0 S1 S2"
 #   PUBLISH         true: publish every item that passed. false: check and keep drafts only
 #   GATES           produce (repository content its lane validated) or full
+#   CONCURRENCY     items checked at once: 1 to 4, or settings (or unset) for the machine's own
 #   ORG, SITE       the organisation and its practice site (parikshaa, demo)
 #   VM_SSH_KEY, VM_HOST, VM_USER, VM_KNOWN_HOSTS   as for deploy-api.yml
 #
 # Every input is checked here before it reaches the machine's shell: a stage
-# is S<number>, the organisation and site are slugs, the commit is a SHA.
+# is S<number>, the organisation and site are slugs, the commit is a SHA, the
+# concurrency a digit from 1 to 4.
 set -euo pipefail
 
 die() { printf '::error::%s\n' "$*" >&2; exit 1; }
@@ -42,6 +44,12 @@ case "${PUBLISH:-false}" in
   false) publish=() ;;
   *) die "publish must be true or false, not '${PUBLISH:-}'." ;;
 esac
+# More than one at a time takes the learners' runner slots (docs/STAGING.md, 2a).
+case "${CONCURRENCY:-settings}" in
+  settings) concurrency=() ;;
+  [1-4]) concurrency=(--concurrency "$CONCURRENCY") ;;
+  *) die "concurrency must be settings or 1 to 4, not '${CONCURRENCY:-}'." ;;
+esac
 read -r -a stages <<<"${STAGES:-}"
 ((${#stages[@]} > 0)) || die "Name at least one stage, e.g. S0 S1 S2."
 for s in "${stages[@]}"; do
@@ -63,8 +71,8 @@ GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader \
   git fetch --quiet origin '$SHA'
 unset token
 git checkout --quiet --detach '$SHA'
-sudo ./scripts/content-import-vm.sh --sha '$SHA' --org '$ORG' --site '$SITE' --gates '$GATES' ${publish[*]:-} ${stages[*]} </dev/null"
+sudo ./scripts/content-import-vm.sh --sha '$SHA' --org '$ORG' --site '$SITE' --gates '$GATES' ${concurrency[*]:-} ${publish[*]:-} ${stages[*]} </dev/null"
 
-echo "Importing ${stages[*]} into $ORG/$SITE at ${SHA:0:12} (gates $GATES, publish ${PUBLISH:-false})"
-# A first import of S0-S2 takes an hour or two: keep the quiet connection alive.
+echo "Importing ${stages[*]} into $ORG/$SITE at ${SHA:0:12} (gates $GATES, publish ${PUBLISH:-false}, concurrency ${CONCURRENCY:-settings})"
+# An import takes hours (S2 alone, over 3 one at a time): keep the quiet connection alive.
 printf '%s\n' "$FETCH_TOKEN" | ssh -i ~/.ssh/id_deploy -o BatchMode=yes -o ServerAliveInterval=60 "$VM_USER@$VM_HOST" "$remote"

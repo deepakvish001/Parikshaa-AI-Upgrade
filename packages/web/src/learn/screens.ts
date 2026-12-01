@@ -44,6 +44,8 @@ export interface LearnScreen {
   readonly icon: LearnIcon;
   readonly title: Tri;
   readonly desc: Tri;
+  /** The screen whose side-bar entry, tab and crumb a child screen marks (a course's page is under Courses). */
+  readonly under?: string;
 }
 
 /** The side bar's groups, in order. Aaj's group has no heading of its own. */
@@ -90,16 +92,18 @@ export const LEARN_SCREENS: readonly LearnScreen[] = [
 ];
 
 /**
- * The launch course (DSA + competitive programming, launch.ts): the mock's
- * `course` screen (a child of Courses, not in the side bar of the full app),
- * in the side bar while launch mode is on. Its address is /practice/<site>/course.
+ * A course's page, under Courses (courses.ts): the mock's `course` screen, a
+ * child of Courses and not in the side bar. Its address is
+ * /practice/<site>/course/<course>; /practice/<site>/course goes on to the
+ * course this device last opened.
  */
 export const COURSE_SCREEN: LearnScreen = {
   id: "course",
   group: "learn",
   icon: GraduationCap,
-  title: ["DSA + CP course", "DSA + CP course", "DSA + CP कोर्स"],
+  title: ["Course", "Course", "कोर्स"],
   desc: ["Stages, chapters, lessons and problems", "Stages, chapters, lessons aur problems", "चरण, अध्याय, पाठ और प्रश्न"],
+  under: "courses",
 };
 
 export const screenById = (id: string): LearnScreen | undefined => (id === COURSE_SCREEN.id ? COURSE_SCREEN : LEARN_SCREENS.find((screen) => screen.id === id));
@@ -125,10 +129,10 @@ export const PROBLEM_SCREEN: LearnScreen = {
   desc: ["Problem and code; Sahayak opens a third pane", "Problem aur code; Sahayak se teesra pane", "प्रश्न और कोड; सहायक तीसरा पैन"],
 };
 
-/** Addresses below a screen: `sheet/<track>` and `lessons/<lesson>` (K2-4), `problems/<problem>` (K2-5), `aptitude/<topic>` and `aptitude/misses` (K2-8). */
-export const SUB_ROUTE = /^(sheet|lessons|problems|aptitude)\/([a-z0-9][a-z0-9-]{0,120})$/;
+/** Addresses below a screen: `sheet/<track>` and `lessons/<lesson>` (K2-4), `problems/<problem>` (K2-5), `aptitude/<topic>` and `aptitude/misses` (K2-8), `course/<course>` (courses.ts). */
+export const SUB_ROUTE = /^(sheet|lessons|problems|aptitude|course)\/([a-z0-9][a-z0-9-]{0,120})$/;
 
-/** The screen a route belongs to: its own, the sheet's for `sheet/<track>` (aptitude's for `aptitude/<topic>`), a lesson's for `lessons/<slug>`, the workspace for `problems/<slug>`. */
+/** The screen a route belongs to: its own, the sheet's for `sheet/<track>` (aptitude's for `aptitude/<topic>`, a course's page for `course/<course>`), a lesson's for `lessons/<slug>`, the workspace for `problems/<slug>`. */
 export function screenOfRoute(route: string | null): LearnScreen | undefined {
   if (route === null) return undefined;
   const sub = SUB_ROUTE.exec(route);

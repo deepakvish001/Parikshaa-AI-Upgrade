@@ -78,6 +78,14 @@
   every stage for a slug or title used twice. Validator: chapter 5 11/11 PASS with full gates (`--unsafe-local`); local
   import of S0 to S3 into one site: S3 189/189 passed and live.
 
+- Renamed by the coordinator (1 Dec 2026, after the staging import refused it): the DSA starter pack, which the staging
+  demo site took in, has a problem at `distinct-in-windows` ("Variety in every window", the sum over all windows), and
+  the import refuses a slug a problem that was not uploaded has. This lane's problem (Farida's mithai boxes, each
+  window's count printed) is now `mithai-box-flavours` (folder too), title still "Mithai box flavours" / "Mithai box
+  ke flavours"; `duplicate-within-k`, `anagram-window-count` and `longest-distinct-streak` point to it in `related`
+  and both editorials. `node scripts/content-launch-dupes.mjs` now also checks every stage against every starter
+  pack's addresses. Validator: S3 `--no-run` 292/292; full gates (`--unsafe-local`) on the renamed problem: PASS.
+
 ## Pictures needed
 
 None so far.
@@ -283,7 +291,7 @@ None so far.
   C++ max_load_factor 1.0 with GCC prime bucket counts.
 - Problems 17/17 (L0 4, L1 9, L2 4): first-repeat-ticket, distinct-visitor-count, phonebook-lookup,
   vote-tally-winner (L0); pair-sum-count, anagram-groups-count, map-api-trace, isomorphic-codes, common-and-unique,
-  distinct-in-windows, first-unique-letter, duplicate-within-k, frequency-of-frequencies (L1);
+  mithai-box-flavours (was distinct-in-windows), first-unique-letter, duplicate-within-k, frequency-of-frequencies (L1);
   longest-distinct-streak, subarray-sum-count, two-pair-sum-exists, anagram-window-count (L2, 41–42 tests,
   editorials 3,668–3,829 words). No anti-hash tests (S4 `hashing-pitfalls`).
 - Validator on the stripped copy: 18/18 PASS. Own parity + viz check: 0 errors (5 warnings: formula-only
