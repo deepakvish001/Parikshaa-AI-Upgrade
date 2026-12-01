@@ -10,7 +10,7 @@ import { LearnProvider, ScreenLink, useLearn, type LearnState, type Notice, type
 import { LearnDataProvider, Loading, useLearnData, useMe, useSignInOptions } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { Search, Sparkles, Target } from "./icons.tsx";
-import { COURSE_IDS, courseFromAddress, LAUNCH_HOME, launchModeOn, launchRoute } from "./launch.ts";
+import { COURSE_IDS, courseFromAddress, LAUNCH_HOME, launchModeOn, launchRoute, placeQuery } from "./launch.ts";
 import { LEARN_GROUPS, LEARN_SCREENS, navScreens, screenById, screenOfRoute, SUB_ROUTE, tabOf, type LearnScreen } from "./screens.ts";
 import { A, D, fill, LEARN_LANGS, T, useLearnLang } from "./text.ts";
 import "./learn.css";
@@ -195,8 +195,8 @@ function Shell({ site, launch }: { readonly site: string; readonly launch: boole
     (id: string, replace = false) => {
       const url = `/practice/${site}/${id}`;
       const was = routeOf(site, window.location.pathname);
-      // With its query: a lesson read in a course (`?course=`) is gone back to in that course.
-      if (was !== null && !FOCUS.test(was) && !isBare(was)) setFrom(was + window.location.search);
+      // With its sheet and course: a lesson read in a course (`?course=`) is gone back to in that course; the staff flags stay behind.
+      if (was !== null && !FOCUS.test(was) && !isBare(was)) setFrom(was + placeQuery(window.location.search));
       if (`${window.location.pathname}${window.location.search}` !== url) window.history[replace ? "replaceState" : "pushState"](null, "", url);
       moved.current = true;
       setAbout(null);

@@ -275,6 +275,15 @@ describe("a lesson read in a course (?course=)", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("a problem opened from it goes back to it in its sheet and course, the staff flags left behind", async () => {
+    at("/lessons/hello-world-in-studio?track=dsa-cp&course=cpp&learn_full=1&learn_v2=1");
+    renderLearn(SITE, { launch: true });
+    await screen.findByRole("article", { name: HELLO.title });
+    await userEvent.click(await screen.findByRole("link", { name: /Agla: Hello with braces \(C\+\+\)/ }));
+    expect(`${window.location.pathname}${window.location.search}`).toBe(`/practice/${SITE}/problems/hello-braces-cpp?course=cpp`);
+    expect(await screen.findByRole("link", { name: "Wapas" })).toHaveAttribute("href", `/practice/${SITE}/lessons/hello-world-in-studio?track=dsa-cp&course=cpp`);
+  });
+
   it("in Java: the mirror", async () => {
     at("/lessons/hello-world-in-studio?track=dsa-cp&course=java");
     renderLearn(SITE, { launch: true });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FlagStore } from "./flag.ts";
-import { courseFromAddress, LAUNCH_HOME, LAUNCH_MODE, LAUNCH_SCREENS, langOfCourse, LEARN_FULL_KEY, launchModeOn, launchRoute, launchShows, learnFullOn } from "./launch.ts";
+import { courseFromAddress, LAUNCH_HOME, LAUNCH_MODE, LAUNCH_SCREENS, langOfCourse, LEARN_FULL_KEY, launchModeOn, launchRoute, launchShows, learnFullOn, placeQuery } from "./launch.ts";
 import { routeOf } from "./LearnApp.tsx";
 import { COURSE_SCREEN, LEARN_SCREENS, navScreens, screenOfRoute, tabOf } from "./screens.ts";
 
@@ -103,5 +103,12 @@ describe("the screens it offers", () => {
     expect(courseFromAddress("?course=dsa-java")).toBe("dsa-java");
     for (const bad of ["", "?course=", "?course=C%2B%2B", "?course=-cpp", `?course=${"a".repeat(42)}`]) expect(courseFromAddress(bad), bad).toBeNull();
     expect([langOfCourse("cpp"), langOfCourse("track-java"), langOfCourse("cp-cpp"), langOfCourse("javascript"), langOfCourse("dsa"), langOfCourse(null)]).toEqual(["cpp", "java", "cpp", null, null, null]);
+  });
+
+  it("keeps only the sheet and the course in a way back, never the staff flags the device keeps", () => {
+    expect(placeQuery("?learn_v2=1&learn_full=1")).toBe("");
+    expect(placeQuery("")).toBe("");
+    expect(placeQuery("?learn_full=1&track=dsa-cp&course=cpp&learn_v2=1")).toBe("?track=dsa-cp&course=cpp");
+    expect(placeQuery("?course=java&off=tok_123")).toBe("?course=java");
   });
 });

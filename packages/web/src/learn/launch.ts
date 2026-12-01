@@ -54,6 +54,23 @@ export function courseFromAddress(search: string = window.location.search): stri
 }
 
 /**
+ * The part of an address's query a way back to it keeps: the sheet
+ * (`?track=`) and the course (`?course=`) a page is read in. Never the staff
+ * flags (`?learn_v2=`, `?learn_full=`), which the device keeps (flag.ts,
+ * learnFullOn), nor anything else the address carried.
+ */
+export function placeQuery(search: string): string {
+  const query = new URLSearchParams(search);
+  const kept = new URLSearchParams();
+  for (const name of ["track", COURSE_PARAM]) {
+    const value = query.get(name);
+    if (value !== null) kept.set(name, value);
+  }
+  const rest = kept.toString();
+  return rest === "" ? "" : `?${rest}`;
+}
+
+/**
  * A course's code language from its id, without loading the courses
  * themselves (the workspace and the shell use it): courses.ts names each
  * `cpp`, `java`, or ending in `-cpp` or `-java`.
