@@ -5,17 +5,17 @@
 Started 30 Nov 2026, 01:21 UTC; paused 30 Nov 03:40 UTC on the coordinator's request; resumed 1 Dec 01:15 UTC after
 the seven-day reset (claude/learn-v2 merged in first; PR #105 with chapters 1–3 was merged on 30 Nov).
 
-- Chapters done: 18 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
+- Chapters done: 19 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
   array-in-place-tricks, sliding-window-fixed, sliding-window-variable, matrix-patterns, dohraao-array-techniques;
   hashing-patterns, prefix-sum-with-hashmap, hash-set-tricks, string-interview-patterns) — modules "Array techniques"
   and "Hashing patterns" complete; module "Sorting thinking, binary search and the basics of greedy" 1 of 7
-  (elementary-sorts, counting-sort-and-sort-thinking, binary-search-basics, binary-search-boundaries, greedy-basics: 5 of
-  7); next: binary-search-on-answer
-- Problems done: 282 of 446 (validated and pushed; chapters 1–16 merged via PRs #105, #107, #110, #113, #114, #116;
-  chapters 17–18 in PR #118)
+  (elementary-sorts, counting-sort-and-sort-thinking, binary-search-basics, binary-search-boundaries, greedy-basics,
+  binary-search-on-answer: 6 of 7); next: dohraao-hashing-and-search
+- Problems done: 305 of 446 (validated and pushed; chapters 1–16 merged via PRs #105, #107, #110, #113, #114, #116;
+  chapters 17–19 in PR #118)
 - Validator: from chapter 4 the real folder is validated directly (`node scripts/content-validate.mjs <folder>
   --unsafe-local`; v1.1 accepts translations and `course: "dsa"`; this container has no Docker). All 47 earlier items
-  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; string-interview-patterns 17/17 PASS; elementary-sorts 13/13 PASS; counting-sort-and-sort-thinking 15/15 PASS; binary-search-basics 17/17 PASS; binary-search-boundaries 21/21 PASS; greedy-basics 19/19 PASS; all 300 S4 items pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
+  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; string-interview-patterns 17/17 PASS; elementary-sorts 13/13 PASS; counting-sort-and-sort-thinking 15/15 PASS; binary-search-basics 17/17 PASS; binary-search-boundaries 21/21 PASS; greedy-basics 19/19 PASS; binary-search-on-answer 24/24 PASS (no warnings); all 324 S4 items pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
   `node scripts/content-launch-dupes.mjs`: 0 duplicates across S0–S5.
 - Notes for the owner and the coordinating session: see "Decisions" and "For the reviewer" below; open owner
   decisions: mandi-best-trade vs S1 best-single-trade; move-zeros-keep-order and remove-repeat-tokens vs their S2
@@ -88,6 +88,7 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 | 16 | binary-search-basics (module 3, index 2) | PASS (11 sections, 10 code blocks, 9-frame dry run, 8 quiz, 4 Q&A, hands-on 13 tests) | 16 / 16 (2 L0, 10 L1, 4 L2) | 17/17 PASS (direct); 33–43 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 17 | binary-search-boundaries (module 3, index 3) | PASS (14 sections, 12 code blocks, 11-frame dry run, 7 quiz, 4 Q&A, hands-on 15 tests) | 20 / 20 (4 L1, 13 L2, 3 L3) | 21/21 PASS (direct); 34–43 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 18 | greedy-basics (module 3, index 4) | PASS (13 sections, 12 code blocks, 10-frame dry run, 8 quiz, 4 Q&A, hands-on 23 tests) | 18 / 18 (8 L1, 9 L2, 1 L3) | 19/19 PASS (direct); 36–43 tests each; 3–5 wrong solutions caught each (each with a tempting wrong greedy); parity 0; viz 0; dupes 0 | done |
+| 19 | binary-search-on-answer (module 3, index 5) | PASS (14 sections, 10 code blocks, 7-frame dry run, 7 quiz, 4 Q&A, hands-on 24 tests) | 23 / 23 (3 L1, 15 L2, 5 L3) | 24/24 PASS (direct, no warnings); 35–45 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 
 ## Pictures needed
 
@@ -501,3 +502,27 @@ None so far (S4 uses text and dry runs).
 - Lesson: about 4,900 words against 2,400; section 6 shows pairing shapes near 403 and 411 (worked differently); coin
   systems appear only as "where greedy fails" (S1 fewest-coins-greedy is the task).
 - Timing warning (not an error): one C reference at 427 ms on its largest test.
+
+### binary-search-on-answer (chapter 19; module 3, positions 500–523)
+
+- Same single template (closed `lo <= hi`, answer variable); every editorial states the decision question, proves
+  monotonicity, justifies lo/hi and gives log(range) × check. Each problem has a wrong with a bad lo/hi, an overflow in
+  the check or a wrong check, plus a "try every x" TLE wrong (L2/L3).
+- Problems (position: slug): 501 mango-eating-speed-for-guests (blank-file), 502 tempo-capacity-in-d-days, 503
+  ration-packet-size (L1); 504 chapter-split-for-k-readers, 505 stall-spacing-for-cows, 506 marigold-garlands-by-day,
+  507 kth-in-times-table, 508 kth-closest-height-gap, 509 equal-rope-pieces, 510 ladoo-batch-by-time, 511
+  raise-lowest-wall, 512 sweet-boxes-split-k-times, 513 local-train-speed-on-time, 514 new-poles-shortest-gap, 515
+  fair-share-of-chikki-bar, 516 nth-lucky-ticket-a-or-b, 517 level-the-grain-sacks, 518 kth-cheapest-combo-meal (L2);
+  519 raise-the-middle-marks, 520 kth-in-sorted-price-grid, 521 letters-erased-still-hidden, 522
+  torches-for-night-patrol, 523 p-pairs-closest-heights (L3).
+- **Please confirm (changes from the plan or overlaps):** 520's grid rows are given as formulas s[i] + (j−1)·d[i]
+  (an explicit grid under the 900 KB cap is small enough that sorting all cells passes); 518 is the same task as S5
+  canteen-kth-cheapest-combo (heap, k ≤ 2·10^5) but with k up to 10^10 (a heap cannot work) and a tie count; 523's plain
+  task is S3 cf-800-archetypes/sort-and-pair-heights, so only p of n are paired (choosing who stays out); 522 and 519
+  add q queries (O(log n) checks with prefix sums); 504 also prints the split with a tie rule; 503 adds -1 and 64-bit.
+- Pairs that share a check (by the plan): 501/503 (Σ ceil(a/s) ≤ budget) and 502/504 (minimise the largest block).
+- 513 reads H as text into whole hundredths (no floats); `constraints_structured` types it "float" with 2 decimals
+  enforced by the validator. 522 and 519 use bisect/lower_bound for the inner search in Python/C++ (the outer search
+  is the template); Java, C and JS write it by hand.
+- Editorials quote outputs of overflowing wrongs seen on this machine (C++ one is UB; the editorial says so).
+- Lesson: about 5,000 words against 2,400; its interview Q&As restate the ideas of 501, 504 and 505 without stories.
