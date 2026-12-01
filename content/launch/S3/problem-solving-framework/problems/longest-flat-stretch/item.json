@@ -1,0 +1,219 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "longest-flat-stretch",
+  "version": 1,
+  "title": "Longest flat stretch",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["arrays"], "patterns": ["one-pass", "runs"], "extra": ["edge-cases", "tie-breaking", "problem-solving-steps"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own road-survey story, statement, tests, solutions and editorial; scanning runs of equal values is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Think, read and your first contest", "position": 4 }],
+  "statement": "A survey team is checking a new road near Jodhpur. They put `n` posts in a row along the road and measure the height of the road at each post, in centimetres. A flat stretch is a group of consecutive posts that all have the same height.\n\nThe town wants to build a bus stop on the longest flat stretch. **Print the length of the longest flat stretch and the number of the post where it starts. If several stretches share the longest length, choose the one that starts first.**",
+  "input_format": "The first line has one integer `n`, the number of posts.\n\nThe second line has `n` integers, the heights at posts 1, 2, ..., `n`.",
+  "output_format": "Print 2 integers on one line: the length of the longest flat stretch and the post where it starts (posts are numbered from 1).",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤` each height `≤ 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "height", "type": "int", "min": 1, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "There is always an answer: a single post is a flat stretch of length 1.",
+    "multiple_answers": "On a tie for the longest length, print the stretch that starts first, so the answer is unique.",
+    "output_when_empty": "There is always at least 1 post, so the output is always 2 numbers."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-no-last-close.cpp" }, "expect": "WA", "why": "Compares a stretch with the best only when a different height ends it, so the last stretch is never compared: the third sample prints 1 1 instead of 3 3." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-latest-tie.java" }, "expect": "WA", "why": "Compares with >= instead of >, so on a tie a later stretch replaces the earlier one: the second sample prints 2 4 instead of 2 1." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-extend-each.py" }, "expect": "TLE", "why": "Walks right from every post while the height stays the same, O(n^2) on long stretches: about 5 · 10^9 steps when all 10^5 heights are equal." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8\n3 3 5 5 5 2 5 5\n", "expected": "3 3\n", "explanation": "The stretches are 3 3, then 5 5 5 from post 3, then 2, then 5 5. The longest has length 3 and starts at post 3. The last 2 fives do not join the earlier ones, because post 6 is in between." },
+        { "input": "6\n4 4 1 7 7 5\n", "expected": "2 1\n", "explanation": "2 stretches have length 2, at post 1 and at post 4. On a tie the earliest wins, so the answer starts at post 1." },
+        { "input": "5\n1 2 3 3 3\n", "expected": "3 3\n", "explanation": "The longest stretch is the last one, posts 3 to 5. No different height comes after it, so the code must still close it at the end." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n7\n", "note": "1 post" },
+        { "input": "2\n5 5\n", "note": "2 equal posts" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n1000000 1\n", "note": "the largest and smallest heights" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, "allequal"], [102, 100000, "wide"], [103, 100000, "longend"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n9 8 7 6\n", "note": "all different: every stretch has length 1, the first wins" },
+        { "input": "5\n2 2 2 2 2\n", "note": "all equal: one stretch of length n" },
+        { "input": "6\n1 1 2 2 3 3\n", "note": "3 stretches tie at length 2" },
+        { "input": "7\n4 1 1 4 4 4 4\n", "note": "the longest stretch ends at the last post" },
+        { "input": "5\n6 6 7 6 6\n", "note": "the same height apart must not join" },
+        { "input": "6\n1 2 2 1 1 1\n", "note": "a longer stretch after a shorter one" },
+        { "input": "4\n3 3 3 4\n", "note": "the longest stretch at the start" },
+        { "input": "6\n5 5 5 8 8 8\n", "note": "a tie where the second stretch is the last one" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 8, "random"], [2, 10, "random"], [3, 12, "random"], [4, 20, "ties"], [5, 15, "blocks"], [6, 9, "longend"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, "random"], [202, 100000, "blocks"], [203, 100000, "ties"], [204, 100000, "wide"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, "allequal"], [302, 100000, "longend"], [303, 100000, "ties"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n2 1 2\n", "note": "the smallest answer, 1 1" }
+      ],
+      "gen": "gen",
+      "args": [[401, 100000, "allequal"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Cut the sample into stretches by hand. Where does each stretch end? What ends the very last one?",
+    "Walk the posts once and remember where the current stretch started. A stretch ends when the height changes, or when the posts run out.",
+    "Let i go from 1 to n and close a stretch when i == n or h[i] != h[i − 1]. Its length is i − runStart. Update the best only with a strict >, so the earliest stretch wins a tie."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(1)", "summary": "From every post walk right while the height stays the same, and keep the longest walk. About 5 · 10^9 steps when all 10^5 heights are equal." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1)", "summary": "One pass with the start of the current stretch. Close a stretch when the height changes or at the end (i == n), and keep it only if it is strictly longer than the best." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "flat-stretch-dry-run",
+      "kind": "dry-run",
+      "alt": "Heights 5 5 2 2 2 9 9. The stretch of 5s has length 2 and becomes the best. The stretch of 2s has length 3 and becomes the new best. The stretch of 9s, closed at the end, has length 2 and does not replace it. The answer is 3 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "7\n5 5 2 2 2 9 9\n" },
+        "watch": ["i", "run_start", "run_len", "best_len", "best_start", "h"],
+        "steps": {
+          "close": { "caption": "The stretch from post {run_start + 1} to post {i} ends: run_len = {run_len}.", "focus": { "layer": "h", "at": "i - 1" } },
+          "better": { "caption": "{run_len} is longer than the old best, so best_len = {best_len} from post {best_start + 1}.", "focus": { "layer": "vars", "at": "best_len" } },
+          "open": { "caption": "run_start moves to index {run_start}, just after the closed stretch.", "focus": { "layer": "vars", "at": "run_start" } }
+        },
+        "end": { "caption": "Printed 3 3: the stretch of 2s, length 3, from post 3." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "run_start", "run_len", "best_len", "best_start"] },
+          { "id": "h", "layer": "array", "label": "heights (index from 0)", "value": "h" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Longest run of equal neighbours and where it starts, earliest on a tie: the one-pass method and its 2 traps?",
+    "back": "Keep runStart. For i = 1..n, close the run when i == n or h[i] != h[i − 1]: length i − runStart. Trap 1: without the i == n wall the last run is never closed. Trap 2: use >, not >=, so the earliest run wins a tie. O(n)."
+  },
+  "related": ["smallest-missing-roll", "window-of-k-sum"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse lamba flat stretch",
+      "statement": "Ek survey team Jodhpur ke paas ek nayi sadak jaanch rahi hai. Wo sadak ke saath ek line me `n` posts lagate hain aur har post par sadak ki oonchai centimetre me naapte hain. Flat stretch lagataar posts ka aisa group hai jin sab ki oonchai same ho.\n\nShehar sabse lambe flat stretch par bus stop banana chahta hai. **Sabse lambe flat stretch ki length aur us post ka number print karo jahan se wo shuru hota hai. Agar kai stretches ki length sabse lambi ho, to wo chuno jo sabse pehle shuru hota hai.**",
+      "input_format": "Pehli line me ek integer `n`, posts ki ginti.\n\nDoosri line me `n` integers, posts 1, 2, ..., `n` par oonchaiyan.",
+      "output_format": "Ek line me 2 integers print karo: sabse lambe flat stretch ki length aur wo post jahan se wo shuru hota hai (posts 1 se numbered hain).",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤` har oonchai `≤ 10^6`",
+      "statement_rules": {
+        "no_answer": "Jawab hamesha hai: akela post bhi length 1 ka flat stretch hai.",
+        "multiple_answers": "Sabse lambi length par tie ho to sabse pehle shuru hone wala stretch print karo, isliye jawab ek hi hai.",
+        "output_when_empty": "Kam se kam 1 post hamesha hai, isliye output hamesha 2 numbers hai."
+      },
+      "hints": [
+        "Sample ko haath se stretches me kaato. Har stretch kahan khatam hota hai? Bilkul aakhri wale ko kaun khatam karta hai?",
+        "Posts par ek baar chalo aur yaad rakho ki current stretch kahan shuru hua. Stretch tab khatam hota hai jab oonchai badle, ya jab posts khatam ho jaayein.",
+        "i ko 1 se n tak chalao aur stretch tab band karo jab i == n ya h[i] != h[i − 1]. Uski length i − runStart hai. Best ko sirf strict > se badlo, taaki tie par sabse pehla stretch jeete."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har post se daayein chalo jab tak oonchai same rahe, aur sabse lambi walk rakho. Saari 10^5 oonchaiyan barabar hon to lagbhag 5 · 10^9 steps." },
+        { "name": "optimal", "summary": "Current stretch ke start ke saath ek pass. Oonchai badalne par ya end par (i == n) stretch band karo, aur use tabhi rakho jab wo best se strictly lamba ho." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Stretches hain 3 3, phir post 3 se 5 5 5, phir 2, phir 5 5. Sabse lamba length 3 ka hai aur post 3 se shuru hota hai. Aakhri 2 paanch pehle walon se nahi judte, kyunki beech me post 6 hai." },
+            { "explanation": "2 stretches ki length 2 hai, post 1 par aur post 4 par. Tie par sabse pehla jeetta hai, isliye jawab post 1 se shuru hota hai." },
+            { "explanation": "Sabse lamba stretch aakhri wala hai, post 3 se 5. Uske baad koi alag oonchai nahi aati, isliye code ko use end par phir bhi band karna hoga." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "flat-stretch-dry-run",
+          "alt": "Oonchaiyan 5 5 2 2 2 9 9. 5s ka stretch length 2 ka hai aur best banta hai. 2s ka stretch length 3 ka hai aur naya best banta hai. 9s ka stretch, end par band hokar, length 2 ka hai aur use nahi badalta. Jawab 3 3 hai.",
+          "data": {
+            "steps": {
+              "close": { "caption": "Post {run_start + 1} se post {i} tak ka stretch khatam: run_len = {run_len}." },
+              "better": { "caption": "{run_len} purane best se lamba hai, to best_len = {best_len}, post {best_start + 1} se." },
+              "open": { "caption": "run_start index {run_start} par aa gaya, band hue stretch ke theek baad." }
+            },
+            "end": { "caption": "Print hua 3 3: 2s ka stretch, length 3, post 3 se." },
+            "view": [{ "id": "h", "label": "oonchaiyan (index 0 se)" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Barabar padosiyon ka sabse lamba run aur uska start, tie par sabse pehla: ek pass wala tareeka aur uske 2 jaal?",
+        "back": "runStart rakho. i = 1..n ke liye run tab band karo jab i == n ya h[i] != h[i − 1]: length i − runStart. Jaal 1: i == n ki deewar ke bina aakhri run kabhi band nahi hota. Jaal 2: >= nahi, > lo, taaki tie par sabse pehla run jeete. O(n)."
+      }
+    }
+  }
+}

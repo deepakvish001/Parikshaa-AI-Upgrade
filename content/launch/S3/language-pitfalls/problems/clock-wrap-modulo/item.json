@@ -1,0 +1,599 @@
+{
+ "schema": "parikshaa.content/dsa-problem@1",
+ "slug": "clock-wrap-modulo",
+ "version": 1,
+ "title": "Parking ring pointer",
+ "text_language": "en",
+ "tier": "public",
+ "difficulty": "easy",
+ "level": "L1",
+ "tags": {
+  "topics": [
+   "implementation",
+   "math"
+  ],
+  "patterns": [
+   "modular-arithmetic"
+  ],
+  "extra": [
+   "negative-modulo",
+   "floor-mod",
+   "reduce-before-add",
+   "long-overflow",
+   "unsigned-wrap",
+   "bigint"
+  ]
+ },
+ "authoring": {
+  "author": "Parikshaa content team",
+  "generated_with": "ai+human",
+  "originality": "Written for Parikshaa: our own Mumbai parking-tower story, statement, tests, solutions and editorial; the remainder on a ring is common knowledge, the words, examples and measurements are ours.",
+  "review": {
+   "state": "self-checked"
+  }
+ },
+ "placement": [
+  {
+   "track": "dsa-cp",
+   "module": "Fast I/O and language traps",
+   "position": 203
+  }
+ ],
+ "statement": "Farah tests the software of a rotating car-parking tower in Mumbai. The tower has `m` bays in a ring, numbered 0 to `m - 1`, and a pointer at the gate shows 1 bay; at the start it shows bay 0. Each command moves the pointer by `k` bays: forward (to higher numbers, from `m - 1` back to 0) when `k` is positive, backward when `k` is negative. Farah's test script sends huge commands on purpose, up to 10^18 bays at a time, to see if the software survives.\n\n**Given `n` commands, print the bay the pointer shows after each command.**",
+ "input_format": "The first line has 2 integers `n` and `m`: the number of commands and the number of bays.\n\nEach of the next `n` lines has 1 integer `k`: the move of 1 command.",
+ "output_format": "Print `n` lines. Line `i` is the bay the pointer shows after command `i`, a number from 0 to `m - 1`.",
+ "constraints": "- `1 ≤ n ≤ 40000`\n- `1 ≤ m ≤ 10^9`\n- `-10^18 ≤ k ≤ 10^18` (a 64-bit integer)\n- the sum of all moves can be far outside the 64-bit range",
+ "constraints_structured": [
+  {
+   "name": "n",
+   "type": "int",
+   "min": 1,
+   "max": 40000
+  },
+  {
+   "name": "m",
+   "type": "int",
+   "min": 1,
+   "max": 1000000000
+  },
+  {
+   "name": "k",
+   "type": "int64",
+   "min": -1000000000000000000,
+   "max": 1000000000000000000,
+   "note": "the sum of up to 40000 moves can reach 4*10^22 in size, outside 64 bits"
+  }
+ ],
+ "statement_rules": {
+  "no_answer": "Every command has an answer: the pointer always shows exactly 1 bay.",
+  "multiple_answers": "The bay is a number from 0 to m - 1, so every line has exactly 1 correct answer; a negative number is never correct.",
+  "output_when_empty": "There is always at least 1 command, so the output has at least 1 line."
+ },
+ "languages": [
+  "c",
+  "cpp",
+  "java",
+  "python",
+  "javascript"
+ ],
+ "starters": {
+  "python": {
+   "$file": "starters/starter.py"
+  },
+  "cpp": {
+   "$file": "starters/starter.cpp"
+  },
+  "java": {
+   "$file": "starters/starter.java"
+  },
+  "c": {
+   "$file": "starters/starter.c"
+  },
+  "javascript": {
+   "$file": "starters/starter.js"
+  }
+ },
+ "solutions": [
+  {
+   "role": "reference",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/reference.py"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/reference.cpp"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/reference.java"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "c",
+   "src": {
+    "$file": "solutions/reference.c"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "javascript",
+   "src": {
+    "$file": "solutions/reference.js"
+   }
+  },
+  {
+   "role": "brute",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/brute.py"
+   }
+  },
+  {
+   "role": "wrong",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/wrong-negative-mod.cpp"
+   },
+   "expect": "WA",
+   "why": "pos = (pos + k) % m. The sum cannot overflow, but C++ % keeps the sign of the left side, so a backward move past bay 0 prints a negative bay: on sample 1 it prints 5, 2, -1, -9, 3, -4 instead of 5, 2, 11, 3, 3, 8."
+  },
+  {
+   "role": "wrong",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/wrong-sum-then-mod.java"
+   },
+   "expect": "WA",
+   "why": "Keeps total += k in a long and prints Math.floorMod(total, m). The sign is right, but 10 moves of 10^18 make 10^19, past Long.MAX_VALUE, and the total wraps to -8446744073709551616. On sample 3 the 10th line is 1 instead of 3."
+  },
+  {
+   "role": "wrong",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/wrong-unsigned-fix.cpp"
+   },
+   "expect": "WA",
+   "why": "Makes pos unsigned long long so it is never negative: -3 becomes 2^64 - 3, and % m is right only when m divides 2^64. On sample 1 (m = 12, 2^64 % 12 = 4) it prints 5, 2, 3, 11, 11, 4."
+  }
+ ],
+ "generators": [
+  {
+   "name": "gen",
+   "lang": "python",
+   "src": {
+    "$file": "gen.py"
+   },
+   "params": [
+    "seed",
+    "n",
+    "mode",
+    "m"
+   ]
+  }
+ ],
+ "validator": {
+  "lang": "python",
+  "src": {
+   "$file": "validator.py"
+  }
+ },
+ "test_plan": [
+  {
+   "group": "samples",
+   "hidden": false,
+   "tests": [
+    {
+     "input": "6 12\n5\n9\n-3\n-20\n24\n-7\n",
+     "expected": "5\n2\n11\n3\n3\n8\n",
+     "explanation": "A clock face of 12 bays. 2 - 3 = -1 is bay 11. 11 - 20 = -9 is bay 3. 24 is exactly 2 full turns. 3 - 7 = -4 is bay 8."
+    },
+    {
+     "input": "4 999999937\n1000000000000000000\n-1000000000000000000\n-1\n999999999999999999\n",
+     "expected": "3969\n0\n999999936\n3967\n",
+     "explanation": "10^18 = 999999937 · 1000000063 + 3969, so the 1st move ends at bay 3969 and the 2nd returns to 0. 1 step back from 0 is the last bay, 999999936."
+    },
+    {
+     "input": "10 7\n1000000000000000000\n1000000000000000000\n1000000000000000000\n1000000000000000000\n1000000000000000000\n1000000000000000000\n1000000000000000000\n1000000000000000000\n1000000000000000000\n1000000000000000000\n",
+     "expected": "1\n2\n3\n4\n5\n6\n0\n1\n2\n3\n",
+     "explanation": "10^18 leaves a remainder of 1 when divided by 7, so each move is 1 bay forward. The total of the 10 moves, 10^19, does not fit in 64 bits."
+    }
+   ]
+  },
+  {
+   "group": "minimal",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1 1\n0\n",
+     "note": "1 bay, 1 empty move"
+    },
+    {
+     "input": "1 1000000000\n-1\n",
+     "note": "1 step back on the largest ring"
+    }
+   ]
+  },
+  {
+   "group": "boundary",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "2 999999999\n-1000000000000000000\n-1000000000000000000\n",
+     "note": "the smallest k twice"
+    }
+   ],
+   "gen": "gen",
+   "args": [
+    [
+     101,
+     40000,
+     "random",
+     1000000000
+    ],
+    [
+     102,
+     40000,
+     "down",
+     1
+    ],
+    [
+     103,
+     40000,
+     "pile"
+    ]
+   ]
+  },
+  {
+   "group": "edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "3 5\n0\n0\n0\n",
+     "note": "only k = 0"
+    },
+    {
+     "input": "3 1\n7\n-7\n1000000000000000000\n",
+     "note": "a ring of 1 bay: always 0"
+    },
+    {
+     "input": "2 10\n-10\n-20\n",
+     "note": "backward moves that are exact multiples of m"
+    },
+    {
+     "input": "3 1000000000\n-1\n-1\n-999999998\n",
+     "note": "backward across 0 on the largest ring"
+    },
+    {
+     "input": "3 8\n-1\n-1\n-1000000000000000000\n",
+     "note": "a power-of-2 ring: the unsigned version happens to work, the negative % does not"
+    },
+    {
+     "input": "10 7\n-1000000000000000000\n-1000000000000000000\n-1000000000000000000\n-1000000000000000000\n-1000000000000000000\n-1000000000000000000\n-1000000000000000000\n-1000000000000000000\n-1000000000000000000\n-1000000000000000000\n",
+     "note": "10 moves of -10^18: the total passes -9.22*10^18"
+    },
+    {
+     "input": "4 999999937\n1000000000000000000\n-1000000000000000000\n1000000000000000000\n-1000000000000000000\n",
+     "note": "huge moves that cancel: the total never overflows"
+    }
+   ]
+  },
+  {
+   "group": "random_small",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     1,
+     5,
+     "small"
+    ],
+    [
+     2,
+     8,
+     "small"
+    ],
+    [
+     3,
+     10,
+     "small"
+    ],
+    [
+     4,
+     15,
+     "small"
+    ],
+    [
+     5,
+     20,
+     "small"
+    ],
+    [
+     6,
+     30,
+     "small"
+    ],
+    [
+     7,
+     40,
+     "small"
+    ],
+    [
+     8,
+     25,
+     "small"
+    ],
+    [
+     9,
+     12,
+     "pile"
+    ],
+    [
+     10,
+     15,
+     "down"
+    ],
+    [
+     11,
+     10,
+     "random"
+    ],
+    [
+     12,
+     20,
+     "mixed"
+    ]
+   ]
+  },
+  {
+   "group": "random_large",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     201,
+     40000,
+     "random"
+    ],
+    [
+     202,
+     40000,
+     "pile"
+    ],
+    [
+     203,
+     40000,
+     "down"
+    ],
+    [
+     204,
+     40000,
+     "mixed"
+    ],
+    [
+     205,
+     40000,
+     "mixed",
+     536870912
+    ]
+   ]
+  },
+  {
+   "group": "anti",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     301,
+     40000,
+     "pile",
+     999999999
+    ],
+    [
+     302,
+     40000,
+     "mixed",
+     12
+    ]
+   ]
+  },
+  {
+   "group": "output_edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "2 1000000000\n999999999\n-999999999999999999\n",
+     "note": "the largest bay, then 0"
+    }
+   ],
+   "gen": "gen",
+   "args": [
+    [
+     401,
+     40000,
+     "small"
+    ]
+   ]
+  }
+ ],
+ "checker": {
+  "kind": "exact"
+ },
+ "limits": {
+  "time_ms": {
+   "c": 1000,
+   "cpp": 1000,
+   "java": 2000,
+   "python": 3000,
+   "javascript": 3000
+  },
+  "memory_mb": 256
+ },
+ "hints": [
+  "Only k mod m matters for a move: full turns change nothing. Can you keep the position between 0 and m - 1 after every move, so nothing you add is ever large?",
+  "In C++ and Java, -3 % 12 is -3, not 9: % keeps the sign of the left side. How do you turn a value in (-m, m) into one in [0, m)?",
+  "Reduce first, then add: pos = ((pos + k % m) % m + m) % m in C++, Math.floorMod(pos + k % m, m) in Java. Do not add all moves into a total: 10 moves of 10^18 overflow 64 bits. Do not use unsigned."
+ ],
+ "approaches": [
+  {
+   "name": "brute",
+   "time": "O(n · L)",
+   "space": "O(L)",
+   "summary": "Keep the exact total of all moves as a Python integer (up to L = 76 bits) and compute total - m · floor(total / m) after each move. Correct without any % operator, but only Python can hold the total."
+  },
+  {
+   "name": "optimal",
+   "time": "O(n)",
+   "space": "O(1)",
+   "summary": "Keep pos in [0, m). For each move add k % m, which lies in (-m, m), and fix the sign with (x % m + m) % m or Math.floorMod. No value ever passes 2·10^9 in size."
+  }
+ ],
+ "editorial": {
+  "$file": "editorial.md"
+ },
+ "editorial_length": {
+  "form": "standard",
+  "target_words": 2500
+ },
+ "visuals": [
+  {
+   "id": "ring-dry-run",
+   "kind": "dry-run",
+   "alt": "Sample 1 on a ring of 12 bays. The pointer goes 5, 2, 11, 3, 3, 8: the moves -3, -20 and -7 cross bay 0 backwards and are wrapped onto the ring.",
+   "data": {
+    "schema": "parikshaa.visual/trace@1",
+    "input": {
+     "test": "samples-1"
+    },
+    "watch": [
+     "i",
+     "k",
+     "m",
+     "pos",
+     "out"
+    ],
+    "steps": {
+     "move": {
+      "caption": "Command {i}: k = {k}, which is {k % m} bays forward on a ring of {m}. The pointer shows bay {pos}.",
+      "focus": {
+       "layer": "printed",
+       "at": "len(out) - 1"
+      }
+     }
+    },
+    "end": {
+     "caption": "Printed {len(out)} lines, every one from 0 to m - 1."
+    },
+    "view": [
+     {
+      "id": "vars",
+      "layer": "vars",
+      "names": [
+       "i",
+       "k",
+       "m",
+       "pos"
+      ]
+     },
+     {
+      "id": "printed",
+      "layer": "output"
+     }
+    ],
+    "frames": {
+     "min": 5,
+     "max": 12,
+     "sample": "spread"
+    },
+    "code_sync": [
+     "cpp",
+     "java",
+     "python"
+    ]
+   }
+  }
+ ],
+ "revision_card": {
+  "front": "A pointer on a ring of m ≤ 10^9 bays gets n moves with |k| ≤ 10^18. How do you print its bay after each move in C++ and Java, and which 3 versions are wrong?",
+  "back": "Reduce first, add second, fix the sign: pos = ((pos + k % m) % m + m) % m (C++) or Math.floorMod(pos + k % m, m) (Java); every value stays below 2·10^9. Wrong: (pos + k) % m prints negatives; a running total of the moves overflows 64 bits after 10 moves of 10^18; unsigned wraps at 2^64, right only when m divides 2^64. O(n)."
+ },
+ "related": [
+  "circular-shift-queries",
+  "product-limit-check"
+ ],
+ "translations": {
+  "hi-Latn": {
+   "title": "Parking ring ka pointer",
+   "statement": "Farah Mumbai me ek ghoomne wale car-parking tower ka software test karti hai. Tower me ring me `m` bays hain, 0 se `m - 1` tak numbered, aur gate par ek pointer 1 bay dikhata hai; shuru me wo bay 0 dikhata hai. Har command pointer ko `k` bays chalata hai: `k` positive ho to aage (bade numbers ki taraf, `m - 1` se wapas 0 par), `k` negative ho to peeche. Farah ki test script jaan-boojhkar bahut badi commands bhejti hai, ek baar me 10^18 bays tak, ye dekhne ke liye ki software bachta hai ya nahi.\n\n**`n` commands diye hain, har command ke baad pointer jo bay dikhata hai wo print karo.**",
+   "input_format": "Pehli line me 2 integers `n` aur `m`: commands ki ginti aur bays ki ginti.\n\nAgli `n` lines me se har ek me 1 integer `k` hai: 1 command ka move.",
+   "output_format": "`n` lines print karo. Line `i` wo bay hai jo command `i` ke baad pointer dikhata hai, 0 se `m - 1` tak ka number.",
+   "constraints": "- `1 ≤ n ≤ 40000`\n- `1 ≤ m ≤ 10^9`\n- `-10^18 ≤ k ≤ 10^18` (64-bit integer)\n- saare moves ka sum 64-bit range se bahut bahar ho sakta hai",
+   "statement_rules": {
+    "no_answer": "Har command ka jawab hai: pointer hamesha theek 1 bay dikhata hai.",
+    "multiple_answers": "Bay 0 se m - 1 tak ka number hai, isliye har line ka theek 1 sahi jawab hai; negative number kabhi sahi nahi hai.",
+    "output_when_empty": "Hamesha kam se kam 1 command hai, isliye output me kam se kam 1 line hai."
+   },
+   "hints": [
+    "Ek move ke liye sirf k mod m maayne rakhta hai: poore chakkar kuch nahi badalte. Kya tum har move ke baad position ko 0 aur m - 1 ke beech rakh sakte ho, taaki jo bhi jodo wo kabhi bada na ho?",
+    "C++ aur Java me -3 % 12 -3 hai, 9 nahi: % left side ka sign rakhta hai. (-m, m) ki value ko [0, m) wali value me kaise badloge?",
+    "Pehle reduce, phir jodo: C++ me pos = ((pos + k % m) % m + m) % m, Java me Math.floorMod(pos + k % m, m). Saare moves ko ek total me mat jodo: 10^18 ke 10 moves 64 bits overflow karte hain. unsigned use mat karo."
+   ],
+   "approaches": [
+    {
+     "name": "brute",
+     "summary": "Saare moves ka exact total Python integer me rakho (L = 76 bits tak) aur har move ke baad total - m · floor(total / m) nikaalo. Bina kisi % operator ke sahi, par total sirf Python rakh sakta hai."
+    },
+    {
+     "name": "optimal",
+     "summary": "pos ko [0, m) me rakho. Har move par k % m jodo, jo (-m, m) me hai, aur sign ko (x % m + m) % m ya Math.floorMod se theek karo. Koi value kabhi size me 2·10^9 se aage nahi jaati."
+    }
+   ],
+   "editorial": {
+    "$file": "editorial.hg.md"
+   },
+   "test_plan": [
+    {
+     "group": "samples",
+     "tests": [
+      {
+       "explanation": "12 bays ka ghadi ka dial. 2 - 3 = -1 bay 11 hai. 11 - 20 = -9 bay 3 hai. 24 theek 2 poore chakkar hain. 3 - 7 = -4 bay 8 hai."
+      },
+      {
+       "explanation": "10^18 = 999999937 · 1000000063 + 3969, to 1st move bay 3969 par khatam hota hai aur 2nd wapas 0 par laata hai. 0 se 1 step peeche aakhri bay hai, 999999936."
+      },
+      {
+       "explanation": "10^18 ko 7 se divide karne par remainder 1 bachta hai, to har move 1 bay aage hai. 10 moves ka total, 10^19, 64 bits me fit nahi hota."
+      }
+     ]
+    }
+   ],
+   "visuals": [
+    {
+     "id": "ring-dry-run",
+     "alt": "12 bays ke ring par sample 1. Pointer 5, 2, 11, 3, 3, 8 chalta hai: moves -3, -20 aur -7 bay 0 ko peeche ki taraf paar karte hain aur ring par wrap hote hain.",
+     "data": {
+      "steps": {
+       "move": {
+        "caption": "Command {i}: k = {k}, jo {m} ke ring par {k % m} bays aage hai. Pointer bay {pos} dikhata hai."
+       }
+      },
+      "end": {
+       "caption": "{len(out)} lines print huin, har ek 0 se m - 1 tak."
+      }
+     }
+    }
+   ],
+   "revision_card": {
+    "front": "m ≤ 10^9 bays ke ring par ek pointer ko |k| ≤ 10^18 wale n moves milte hain. C++ aur Java me har move ke baad uska bay kaise print karoge, aur kaunse 3 versions galat hain?",
+    "back": "Pehle reduce, phir jodo, sign theek karo: pos = ((pos + k % m) % m + m) % m (C++) ya Math.floorMod(pos + k % m, m) (Java); har value 2·10^9 se neeche rehti hai. Galat: (pos + k) % m negatives print karta hai; moves ka running total 10^18 ke 10 moves ke baad 64 bits overflow karta hai; unsigned 2^64 par wrap hota hai, sahi tabhi jab m 2^64 ko divide kare. O(n)."
+   }
+  }
+ }
+}

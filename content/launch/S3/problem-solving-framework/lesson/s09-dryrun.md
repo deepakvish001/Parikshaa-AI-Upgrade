@@ -1,0 +1,3 @@
+This dry run shows a stress test catching a bug. The fast version of even-sum pairs below has a planted bug: it calls a number odd only when `x % 2 == 1`. For a negative odd number, `x % 2` is -1 in both C++ and Java, so -3 is counted as even.
+
+The sample `3 8 5 2 7 4` has no negatives, so the buggy version passes it. The stress loop makes small random arrays with values from -3 to 3, runs both versions, and prints 1 line per test. Watch test 1: it holds a -3, yet the wrong count still gives the right answer, by luck. Test 6 holds 2 negative odd numbers, and the answers differ. The fix is `x % 2 == 0` for even, as in step 3.

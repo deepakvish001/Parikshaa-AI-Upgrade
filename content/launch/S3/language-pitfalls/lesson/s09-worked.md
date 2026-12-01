@@ -1,0 +1,9 @@
+Each example starts from a version with 1 trap. The fixed programs of examples 1, 2 and 4 follow, in order. The fixed loop of example 3 is the dry run program in the next section.
+
+**Worked example 1: total area.** Read n rectangles with sides up to 10^5; print each area and the total. The 1st try had `long long area = w * h;` (`long area = w * h;` in Java). For `100000 100000`, `99999 3`, `1 1`, Java printed `1410065408`, `299997`, `1` and `total 1410365406`. GCC printed the same, but in C++ it is UB. The right 1st area is 10000000000. Fix: `1LL * w * h`, `(long) w * h`.
+
+**Worked example 2: the day of the week.** Days are 0 (Mon) to 6 (Sun). For each query `d k`, print the day `k` days after day `d`; `k` may be negative, down to -10^18. The 1st try used `names[(d + k) % 7]`. For `0 -1` the index was -1, and Java threw `ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 7`. The line for query 1 was lost too: it was still in the `PrintWriter` buffer. In C++ the same index is UB. Fix: `((d + k) % 7 + 7) % 7`, or `Math.floorMod(d + k, 7L)`.
+
+**Worked example 3: drop the failing scores.** Remove every score below 40. The Java for-each with `v.remove(...)` threw `ConcurrentModificationException` on `35 72 18 90 40`. On `72 18 30` it threw nothing and returned `[72, 30]`: removing 18, the 2nd last element, ended the loop before 30. In C++, `v.erase(it)` then `++it` is UB; with `-D_GLIBCXX_DEBUG` GCC stopped with "attempt to increment a singular iterator". Fix: `it = v.erase(it)`, `it.remove()`.
+
+**Worked example 4: an integer square root.** Print the largest r with r · r ≤ x, for x up to 10^18. The 1st try, `(long long) sqrt((double) x)`, printed 1000000000 for x = 999999999999999999, and its square is bigger than x. A `double` keeps about 16 digits, so this x rounds up to 10^18. Fix: keep the guess, then correct it with 2 short integer loops.

@@ -1,0 +1,306 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "epsilon-price-match",
+  "version": 1,
+  "title": "Meena's exact-voucher pairs",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["implementation", "hashing", "math"],
+    "patterns": ["count-pairs-with-sum", "integer-instead-of-float"],
+    "extra": [
+      "floating-point-compare",
+      "epsilon",
+      "money-in-paise",
+      "parse-decimal-text",
+      "long-long-count",
+      "double-truncation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Jaipur gift-shop story, statement, tests, solutions and editorial; counting pairs with a given sum is common knowledge, the words, examples and measurements are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [
+    {"track": "dsa-cp", "module": "Fast I/O and language traps", "position": 206}
+  ],
+  "statement": "Meena runs a gift shop in Jaipur. For Diwali a company gives its staff vouchers worth exactly `T` rupees, and the shop accepts a voucher only for exactly 2 different items whose prices add up to exactly `T`: no change is given and nothing is added. The shop's app lists the `n` items with their prices as text, written the way the staff typed them, so the same price can appear as `149.5`, `149.50` or, for whole rupees, `149` and `149.0`. 2 items with the same price are still 2 different items.\n\n**Count the pairs of 2 different items whose prices add up to exactly `T`.**",
+  "input_format": "The first line has the integer `n` and the voucher value `T`.\n\nThe second line has `n` prices `p1, p2, ..., pn`, separated by 1 space.\n\nEvery price and `T` is written as a whole number of rupees, optionally followed by a dot and 1 or 2 digits of paise (`7`, `7.0`, `7.5`, `7.50`, `0.05`). There is no sign and no extra leading zero.",
+  "output_format": "Print 1 integer: the number of pairs `(i, j)` with `i < j` and `pi + pj = T` exactly.",
+  "constraints": "- `2 ≤ n ≤ 10^5`\n- `0.01 ≤ pi ≤ 9999.99`\n- `0.01 ≤ T ≤ 20000`\n- every price and `T` has at most 2 digits after the dot\n- the answer can reach 4999950000, which needs a 64-bit integer",
+  "constraints_structured": [
+    {"name": "n", "type": "int", "min": 2, "max": 100000},
+    {"name": "p_i_paise", "type": "int", "min": 1, "max": 999999},
+    {"name": "T_paise", "type": "int", "min": 1, "max": 2000000},
+    {"name": "answer", "type": "int64", "min": 0, "max": 4999950000}
+  ],
+  "statement_rules": {
+    "no_answer": "There is always an answer: if no pair adds up to T, the answer is 0.",
+    "multiple_answers": "The count is a single number, so the output is unique.",
+    "output_when_empty": "With no matching pair, print 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-double-equal.cpp"},
+      "expect": "WA",
+      "why": "Reads the prices as double and looks up the partner price as the double T - x in a hash map. 250.3 - 100.1 is 150.20000000000002, not the double read from 150.2, so the lookup misses: sample 1 prints 1 instead of 3."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-eps-large.java"},
+      "expect": "WA",
+      "why": "Compares doubles with a tolerance EPS = 0.01, as big as 1 paisa. A pair that misses T by 1 paisa counts as a match: sample 2 prints 10 instead of 4."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-truncate-paise.cpp"},
+      "expect": "WA",
+      "why": "Converts to paise with (long long)(stod(s) * 100). 150.2 * 100 is 15019.999999999998 and the cast cuts it to 15019, so on sample 1 the pair 100.1 + 150.2 is lost and it prints 2."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-int-count.java"},
+      "expect": "WA",
+      "why": "Exact paise, but the pair count is an int. 100000 equal prices make 4999950000 pairs; the int wraps and prints 704982704."
+    }
+  ],
+  "generators": [
+    {"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "n", "mode"]}
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {"$file": "validator.py"}
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 250.3\n100.1 150.2 125.15 125.15 99.99 150.31\n",
+          "expected": "3\n",
+          "explanation": "100.1 + 150.2, 125.15 + 125.15 and 99.99 + 150.31 are all exactly 250.30. The 2 items priced 125.15 are different items, so they form 1 pair."
+        },
+        {
+          "input": "5 20\n10 10.0 10.00 9.99 10.01\n",
+          "expected": "4\n",
+          "explanation": "10, 10.0 and 10.00 are the same price written 3 ways, so they give 3 pairs. 9.99 + 10.01 is the 4th pair. 9.99 + 10 is 19.99, 1 paisa short, so it does not count."
+        },
+        {
+          "input": "4 25\n12.5 12.50 12.05 13\n",
+          "expected": "1\n",
+          "explanation": "12.5 means 12 rupees 50 paise, the same as 12.50, so these 2 make 25. 12.05 + 13 is 25.05, not 25."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {"input": "2 0.02\n0.01 0.01\n", "note": "2 items of the smallest price make the smallest T"},
+        {"input": "2 1\n0.5 0.6\n", "note": "2 items that miss T by 10 paise: 0 pairs"}
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {"input": "2 19999.98\n9999.99 9999.99\n", "note": "the largest prices make the largest possible sum"},
+        {"input": "3 20000\n9999.99 9999.99 0.01\n", "note": "the largest T: no pair reaches it"}
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, "equal"], [102, 100000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "4 0.3\n0.1 0.2 0.15 0.15\n", "note": "0.1 + 0.2 is not 0.3 in double"},
+        {
+          "input": "6 0.58\n0.29 0.29 0.57 0.01 0.3 0.28\n",
+          "note": "0.29 * 100 truncates to 28 paise: 0.29 + 0.29, 0.57 + 0.01, 0.3 + 0.28"
+        },
+        {"input": "5 16.4\n8.2 8.20 8.2 8.19 8.21\n", "note": "8.2 * 100 truncates to 819; 3 ways to write 8.2"},
+        {"input": "4 100\n50 49.99 50.01 50.00\n", "note": "near misses by 1 paisa around 50"},
+        {"input": "3 7\n3.5 3.50 3.05\n", "note": "3.5 and 3.05 are different prices: 1 pair"},
+        {"input": "4 2\n1 1 1 1\n", "note": "4 equal prices: 6 pairs"},
+        {"input": "3 1.1\n0.55 0.55 0.6\n", "note": "the same item never pairs with itself: only the 2 items of 0.55"},
+        {"input": "4 10\n10 0.01 9.99 5\n", "note": "a price equal to T needs a partner of 0, which never exists"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 6, "small"], [2, 8, "float"], [3, 10, "trunc"], [4, 12, "near"], [5, 15, "small"], [6, 20, "float"], [7, 25, "trunc"], [8, 30, "near"], [9, 40, "small"], [10, 50, "random"], [11, 60, "float"], [12, 80, "equal"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, "random"], [202, 100000, "float"], [203, 100000, "small"], [204, 100000, "trunc"], [205, 100000, "none"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, "equal"], [302, 100000, "near"], [303, 90000, "float"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {"input": "3 5\n1.5 2.5 3\n", "note": "no pair: the answer is 0"}
+      ],
+      "gen": "gen",
+      "args": [[401, 300, "none"], [402, 200, "equal"]]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {
+    "time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000},
+    "memory_mb": 256
+  },
+  "hints": [
+    "Is 0.1 + 0.2 equal to 0.3 for a double? Try it once in your language before you trust == on prices.",
+    "Money has a smallest unit. Turn every price into whole paise straight from the text: the part before the dot times 100, plus the paise digits (and 1 digit after the dot means tens of paise).",
+    "Walk the items once. For each price x in paise, add the number of earlier items that cost exactly T - x, then count x. The answer can pass 2^31, so it needs long long or long."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Turn every price into an exact value and try every pair i < j. Correct, but about 5 · 10^9 pairs for 10^5 items."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + P)",
+      "space": "O(P)",
+      "summary": "Parse each price into integer paise from its text, so every sum is exact. Walk once: add the count of earlier items priced T - x, then count x in an array indexed by paise (P = 10^6). Keep the answer in 64 bits."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "voucher-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1 with T = 250.3, that is 25030 paise. 100.1 is 10010 paise and finds no partner yet. 150.2 is 15020 and finds 1 earlier item of 10010. The 2nd 125.15 finds the 1st. 150.31 finds 99.99. The answer is 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["i", "s", "x", "target", "need", "found", "ans"],
+        "steps": {
+          "read": {
+            "caption": "Item {i + 1} is written {s}: that is {x} paise, read from the text with no double.",
+            "focus": {"layer": "vars", "at": "x"}
+          },
+          "look": {
+            "caption": "It needs a partner of {target} - {x} = {need} paise. {found} earlier items cost that, so the pairs so far are {ans}.",
+            "focus": {"layer": "vars", "at": "ans"}
+          }
+        },
+        "end": {"caption": "The answer is {ans} pairs."},
+        "view": [
+          {"id": "vars", "layer": "vars", "names": ["i", "s", "x", "target", "need", "found", "ans"]}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count pairs of prices (text with up to 2 decimals) that add up to exactly T. Why not double, and how do you read the prices?",
+    "back": "0.1 + 0.2 != 0.3 in double, T - x may miss the stored double, an EPS of 0.01 is as big as the step between prices, and (long long)(x * 100) truncates 0.29 to 28. Parse the text into integer paise: rupees * 100 + paise, with 1 digit after the dot meaning tens. Then 1 pass: ans += cnt[T - x]; cnt[x]++. The answer needs long long / long (up to 4999950000)."
+  },
+  "related": ["cents-not-floats", "product-limit-check"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Meena ke exact-voucher jode",
+      "statement": "Meena Jaipur me gift shop chalaati hai. Diwali par ek company apne staff ko theek `T` rupaye ke vouchers deti hai, aur shop voucher sirf theek 2 alag items ke liye leti hai jinki keemat milkar theek `T` ho: na change diya jaata hai, na kuch joda jaata hai. Shop ki app `n` items ko unki keemat ke saath text me dikhaati hai, waise hi jaise staff ne type kiya, isliye ek hi keemat `149.5`, `149.50` ya, poore rupayon ke liye, `149` aur `149.0` dikh sakti hai. Same keemat wale 2 items phir bhi 2 alag items hain.\n\n**2 alag items ke aise jode gino jinki keemat milkar theek `T` hai.**",
+      "input_format": "Pehli line me integer `n` aur voucher ki value `T`.\n\nDoosri line me `n` keematein `p1, p2, ..., pn`, 1 space se alag.\n\nHar keemat aur `T` poore rupayon ki ginti ki tarah likha hai, jiske baad optional ek dot aur paise ke 1 ya 2 digits (`7`, `7.0`, `7.5`, `7.50`, `0.05`). Koi sign nahi aur koi faltu leading zero nahi.",
+      "output_format": "1 integer print karo: aise jodon `(i, j)` ki ginti jinme `i < j` aur `pi + pj = T` theek barabar.",
+      "constraints": "- `2 ≤ n ≤ 10^5`\n- `0.01 ≤ pi ≤ 9999.99`\n- `0.01 ≤ T ≤ 20000`\n- har keemat aur `T` me dot ke baad zyada se zyada 2 digits\n- jawab 4999950000 tak ja sakta hai, jiske liye 64-bit integer chahiye",
+      "statement_rules": {
+        "no_answer": "Jawab hamesha hai: agar koi joda T nahi banaata, to jawab 0 hai.",
+        "multiple_answers": "Ginti ek hi number hai, isliye output unique hai.",
+        "output_when_empty": "Koi matching joda na ho to 0 print karo."
+      },
+      "hints": [
+        "Kya double ke liye 0.1 + 0.2 barabar 0.3 hai? Keematon par == par bharosa karne se pehle apni language me ek baar try karo.",
+        "Paise ki ek sabse chhoti unit hoti hai. Har keemat ko seedha text se poore paise me badlo: dot se pehle wala hissa guna 100, plus paise ke digits (aur dot ke baad 1 digit ka matlab hai paise ke das).",
+        "Items par ek baar chalo. Har keemat x (paise me) ke liye un pehle wale items ki ginti jodo jinki keemat theek T - x hai, phir x ko gino. Jawab 2^31 se aage ja sakta hai, isliye long long ya long chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har keemat ko exact value me badlo aur har joda i < j try karo. Sahi hai, par 10^5 items ke liye lagbhag 5 · 10^9 jode."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har keemat ko uske text se integer paise me parse karo, taaki har sum exact ho. Ek baar chalo: T - x keemat wale pehle ke items ki ginti jodo, phir x ko paise se indexed array me gino (P = 10^6). Jawab 64 bits me rakho."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "100.1 + 150.2, 125.15 + 125.15 aur 99.99 + 150.31 sab theek 250.30 hain. 125.15 wale 2 items alag items hain, isliye wo 1 joda banaate hain."
+            },
+            {
+              "explanation": "10, 10.0 aur 10.00 ek hi keemat hai jo 3 tarah likhi gayi, isliye wo 3 jode dete hain. 9.99 + 10.01 4th joda hai. 9.99 + 10 19.99 hai, 1 paisa kam, isliye wo nahi ginta."
+            },
+            {
+              "explanation": "12.5 ka matlab hai 12 rupaye 50 paise, 12.50 ke barabar, isliye ye 2 milkar 25 banaate hain. 12.05 + 13 25.05 hai, 25 nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "voucher-dry-run",
+          "alt": "Sample 1, T = 250.3 yaani 25030 paise ke saath. 100.1 10010 paise hai aur abhi koi partner nahi paata. 150.2 15020 hai aur 10010 wala 1 pehle ka item paata hai. 2nd 125.15 1st ko paata hai. 150.31 99.99 ko paata hai. Jawab 3 hai.",
+          "data": {
+            "steps": {
+              "read": {"caption": "Item {i + 1} {s} likha hai: yaani {x} paise, text se padha, bina double ke."},
+              "look": {
+                "caption": "Ise {target} - {x} = {need} paise ka partner chahiye. {found} pehle ke items ki ye keemat hai, isliye ab tak jode {ans} hain."
+              }
+            },
+            "end": {"caption": "Jawab {ans} jode hai."}
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Aisi keematon (2 decimals tak ka text) ke jode gino jo milkar theek T hon. double kyun nahi, aur keematein kaise padhte ho?",
+        "back": "double me 0.1 + 0.2 != 0.3, T - x stored double ko miss kar sakta hai, 0.01 ka EPS keematon ke beech ke step jitna bada hai, aur (long long)(x * 100) 0.29 ko 28 kar deta hai. Text ko integer paise me parse karo: rupaye * 100 + paise, dot ke baad 1 digit ka matlab das. Phir 1 pass: ans += cnt[T - x]; cnt[x]++. Jawab ko long long / long chahiye (4999950000 tak)."
+      }
+    }
+  }
+}
