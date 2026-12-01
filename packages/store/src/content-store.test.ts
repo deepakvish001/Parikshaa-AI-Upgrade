@@ -82,6 +82,8 @@ async function pass(orgIdOf = A, over: Partial<ContentDraft> = {}) {
 describe("the version rule", () => {
   it("creates, replaces, skips and refuses as the owner decided (17 Nov 2026)", () => {
     expect(versionDecision(null, { version: 1, hash: "a" })).toEqual({ action: "create" });
+    // A slug the site never had may come in at any version: a launch item raised on its branch before main's copy was imported.
+    expect(versionDecision(null, { version: 2, hash: "a" })).toEqual({ action: "create" });
     expect(versionDecision({ version: 1, hash: "a", publishedVersion: null }, { version: 2, hash: "b" })).toEqual({ action: "replace" });
     expect(versionDecision({ version: 1, hash: "a", publishedVersion: null }, { version: 1, hash: "a" })).toEqual({ action: "skip" });
     // The same version, other content: the draft is replaced while that version was never published...
