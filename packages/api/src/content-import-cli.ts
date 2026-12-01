@@ -24,7 +24,7 @@ import { ContentUploads } from "./content-uploads.js";
  *
  * IMPORT_COMMIT (optional) names the commit the folders come from, in the upload's author and the audit entries.
  * The runner and how many items at once are the API's content lane's settings (CONTENT_RUNNER_URL, else RUNNER_URL;
- * CONTENT_GATE_CONCURRENCY): see importRunner. The console's intake caps do not hold the import (INTAKE_LIMITS in
+ * CONTENT_GATE_CONCURRENCY), unless IMPORT_CONCURRENCY (optional) sets this run's own: see importRunner. The console's intake caps do not hold the import (INTAKE_LIMITS in
  * content-uploads.ts): it takes one stage at a time, and stops at a stage the runner did not finish.
  * Exit code 0 when nothing failed, 1 when an item failed, a stage could not be read or publishing refused an item,
  * 2 on a usage or setup error.
