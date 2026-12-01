@@ -3,7 +3,7 @@ import { mkdtemp, writeFile } from "node:fs/promises";
 import { cpus, tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { execute, underFilter, type RunRequest, type SandboxOptions } from "./execute.js";
+import { execute, loadedKb, meterReport, underFilter, type RunRequest, type SandboxOptions } from "./execute.js";
 import { normalise } from "./judge.js";
 
 /**
@@ -166,9 +166,11 @@ describe("how a program ends", () => {
       { name: "a stack overflow", source: recurse("c"), status: "runtime_error", says: /SIGSEGV/ },
       { name: "an infinite loop", source: `${C_READ}volatile long n=0;for(;;)n++;}`, status: "time_limit", limits: loop },
       {
+        // malloc gives NULL at the limit, and memset on it is a SIGSEGV: the note says memory, not a bad index.
         name: "memory past the limit",
         source: `${C_READ}for(;;){char*p=malloc(1<<20);memset(p,1,1<<20);if(p[7]==3)puts("");}}`,
         status: "memory_limit",
+        says: /SIGSEGV after using nearly all of the 64 MB memory limit: it most likely ran out of memory/,
       },
     ],
     cpp: [
@@ -241,16 +243,80 @@ describe("how a program ends", () => {
     }
   }
 
-  it("stops a program at the processor-time limit when its threads use it up before the wall clock does", async () => {
-    // Eight busy threads use 7 s of processor time (the limit for 6 s of wall clock) in under 3.5 s on two cores.
-    const source =
-      "#include <thread>\n#include <vector>\n" +
-      "int main(){std::vector<std::thread> t;for(int i=0;i<8;i++)t.emplace_back([]{volatile long n=0;for(;;)n++;});for(auto&x:t)x.join();}\n";
-    const result = await execute({ language: "cpp", source, tests: [{ id: "t", input: "", expected: "" }], limits: { timeMs: 6000 } }, options);
+  /**
+   * Eight busy threads use the 7 s of processor time a 6 s test may (SIGXCPU),
+   * or the 8 s hard limit when they ignore SIGXCPU (SIGKILL), in under 4 s on
+   * two cores. The kernel counts that time by sampling, and the meter's exact
+   * count fell up to 0.15 s short of it on a busy machine, so a kill at the
+   * limit once read as a crash (1 Dec 2026). On one core, or a far busier
+   * machine, the wall clock stops it first: still a time limit, without the note.
+   */
+  const threads = (prelude: string) =>
+    "#include <csignal>\n#include <thread>\n#include <vector>\n" +
+    `int main(){${prelude}std::vector<std::thread> t;for(int i=0;i<8;i++)t.emplace_back([]{volatile long n=0;for(;;)n++;});for(auto&x:t)x.join();}\n`;
+  for (const [name, prelude, note] of [
+    ["stops a program at the processor-time limit when its threads use it up before the wall clock does", "", /processor-time limit of 7 s \(SIGXCPU\)/],
+    ["stops it at the hard limit a second later when it ignores SIGXCPU", "std::signal(SIGXCPU,SIG_IGN);", /processor-time limit of 7 s \(SIGKILL\)/],
+  ] as const) {
+    it(name, async () => {
+      const result = await execute({ language: "cpp", source: threads(prelude), tests: [{ id: "t", input: "", expected: "" }], limits: { timeMs: 6000 } }, options);
+      if (!result.compiled) throw new Error(`expected to compile: ${result.compileOutput}`);
+      const [test] = result.tests;
+      expect(test!.status, test!.stderr).toBe("time_limit");
+      if (cpus().length >= 2 && test!.timeMs < 5000) expect(test!.stderr).toMatch(note);
+    }, 60_000);
+  }
+});
+
+/**
+ * C and C++ run under the address-space limit, and their global and static
+ * arrays are mapped before main runs. Past the limit the kernel kills the
+ * program inside execve, with SIGSEGV, which once read as a bad index.
+ */
+describe("global arrays and the memory limit", () => {
+  const tests = [
+    { id: "a", input: "5\n", expected: "1\n" },
+    { id: "b", input: "7\n", expected: "1\n" },
+  ];
+  /** A program with a global array of `mb` MB that it indexes from its input, so the compiler keeps it whole. */
+  const withArray = (language: "c" | "cpp", mb: number, touch = false) =>
+    `${language === "c" ? "#include <stdio.h>\n#include <string.h>" : "#include <cstdio>\n#include <cstring>"}\n` +
+    `int a[${(mb * 1024 * 1024) / 4}];\n` +
+    `int main(void){int i;if(scanf("%d",&i)!=1)return 2;${touch ? "memset(a,0,sizeof a);" : ""}a[i]=1;printf("%d\\n",a[i]);return 0;}\n`;
+
+  for (const language of ["c", "cpp"] as const) {
+    it(`${language}: arrays larger than the limit are a memory limit on every test, without running`, async () => {
+      const result = await execute({ language, source: withArray(language, 400), tests }, options);
+      if (!result.compiled) throw new Error(`expected to compile: ${result.compileOutput}`);
+      expect(result.tests.map((t) => t.status)).toEqual(["memory_limit", "memory_limit"]);
+      expect(result.tests[0]!.stderr).toBe("Not run: the program's global and static arrays need 400 MB before it starts, and the memory limit is 256 MB.\n");
+    }, 30_000);
+
+    it(`${language}: arrays that leave too little room for the C library are a memory limit, and say why`, async () => {
+      // 255 MB of 256: execve maps them, then the loader cannot map libc ("failed to map segment") and exits 127.
+      const result = await execute({ language, source: withArray(language, 255), tests: tests.slice(0, 1) }, options);
+      if (!result.compiled) throw new Error(`expected to compile: ${result.compileOutput}`);
+      const [test] = result.tests;
+      expect(test!.status, test!.stderr).toBe("memory_limit");
+      expect(test!.stderr).toMatch(/global and static arrays take 255 MB of the 256 MB memory limit/);
+    }, 30_000);
+  }
+
+  it("runs arrays that fit as ever, touched end to end", async () => {
+    const result = await execute({ language: "cpp", source: withArray("cpp", 200, true), tests }, options);
     if (!result.compiled) throw new Error(`expected to compile: ${result.compileOutput}`);
-    expect(result.tests[0]!.status).toBe("time_limit");
-    if (cpus().length >= 2) expect(result.tests[0]!.stderr).toMatch(/processor-time limit of 7 s \(SIGKILL\)/);
-  }, 60_000);
+    expect(result.tests.map((t) => t.status)).toEqual(["passed", "passed"]);
+    expect(result.tests[0]!.memoryKb).toBeGreaterThan(200 * 1024);
+  }, 30_000);
+
+  it("reads a program's fixed-size data from its ELF file, and nothing from a file that is not one", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "runner-elf-"));
+    await writeFile(join(dir, "text"), "not a program\n");
+    expect(await loadedKb(join(dir, "text"))).toBeNull();
+    expect(await loadedKb(join(dir, "missing"))).toBeNull();
+    // This very Node: megabytes of code.
+    expect(await loadedKb(process.execPath)).toBeGreaterThan(1024);
+  });
 });
 
 describe("measuring", () => {
@@ -271,6 +337,43 @@ describe("measuring", () => {
     const result = await run("python", "import os\ntry:\n    os.write(3, b'x'); print('open')\nexcept OSError: print('closed')", one);
     if (!result.compiled) throw new Error("expected to run");
     expect(result.tests[0]!.stdout.trim()).toBe("closed");
+  });
+
+  it.skipIf(!isRoot)("cannot be fooled by a report the program writes, or stopped before its own", async () => {
+    // The meter is process 1 of the run's namespace and runs as the program's uid. The program tries to
+    // copy its descriptor 3 (pidfd_open and pidfd_getfd, 434 and 438 on x86_64 and aarch64 alike), write
+    // a quick, small, clean run there, and stop the meter with SIGINT before it reports the real one.
+    const source = [
+      "import ctypes, os, signal, sys",
+      "x = bytearray(60 * 1024 * 1024)",
+      "for i in range(0, len(x), 4096): x[i] = 1",
+      "libc = ctypes.CDLL(None, use_errno=True)",
+      "fd = libc.syscall(438, libc.syscall(434, 1, 0), 3, 0)",
+      "print('took it' if fd >= 0 else 'refused', file=sys.stderr)",
+      "if fd >= 0: os.write(fd, b'1 1 0 0 0\\n')",
+      "os.kill(1, signal.SIGINT)",
+      "print(5)",
+    ].join("\n");
+    const result = await run("python", source, [{ id: "t", input: "", expected: "5\n" }]);
+    if (!result.compiled) throw new Error("expected to run");
+    const [test] = result.tests;
+    expect(test!.stderr.trim()).toBe("refused");
+    expect(test!.status).toBe("passed");
+    // The meter's own numbers: the 60 MB the program touched.
+    expect(test!.memoryKb).toBeGreaterThan(60 * 1024);
+  });
+
+  it("takes the meter's line only when the wrapper ended as the meter does after writing it", () => {
+    expect(meterReport("7344 12 9 0 0\n", 0, null)).toEqual({ maxRssKb: 7344, ranMs: 12, cpuMs: 9, code: 0, signal: 0 });
+    expect(meterReport("7344 12 9 136 8\n", 136, null)).toMatchObject({ code: 136, signal: 8 });
+    // A line the program wrote, then stopped the meter (Python's KeyboardInterrupt exits 130).
+    expect(meterReport("1 1 0 0 0\n", 130, null)).toBeNull();
+    // Both lines: the program's and the meter's own.
+    expect(meterReport("1 1 0 0 0\n7344 12 9 0 0\n", 0, null)).toBeNull();
+    // Stopped by the runner after the line (the time limit), or a code that does not go with the signal.
+    expect(meterReport("7344 12 9 0 0\n", null, "SIGKILL")).toBeNull();
+    expect(meterReport("7344 12 9 0 8\n", 0, null)).toBeNull();
+    expect(meterReport("", 0, null)).toBeNull();
   });
 });
 
