@@ -1,0 +1,7 @@
+A hill fort has n steps on a path that climbs to the gate tower and then goes down the other side. The heights of the steps, in metres, **strictly rise up to the top step and then strictly fall**. Either side may be empty: the top step can be the first or the last one. Visitors ask a height h and want to know how high the path gets. **For each query, print how many steps are at height h or more.**
+
+The input is n on the first line, the n heights on the second, q on the third, and the q query heights on the fourth. 1 ≤ n ≤ 10^4, 1 ≤ q ≤ 10^4, and every height and query is an integer from 1 to 10^9. Print q lines, each with 1 number from 0 to n.
+
+For the heights `12 30 47 65 58 40 21 9` and the queries `40 65 66 10 1 47`, print `4`, `1`, `0`, `7`, `8` and `3` on 6 lines. For h = 40 the steps 47, 65, 58 and 40 count. 66 is above the top, so the answer is 0. Only the last step, 9, is below 10.
+
+Do it in 3 searches with the lesson's template. First find the top once: the first i in `[0, n - 2]` with `a[i] > a[i + 1]`, with the default n − 1. For each query, if even the top is lower than h, print 0. Otherwise the steps at height h or more form 1 block around the top. Its left end is the first true of `a[i] >= h` on the rising side `[0, top]`. Its right end is the last true of `a[i] >= h` on the falling side `[top, n - 1]`. Print the size of the block. The starter reads the input; replace the line that prints 0.
