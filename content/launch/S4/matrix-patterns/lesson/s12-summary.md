@@ -1,0 +1,6 @@
+- **Spiral:** 4 boundaries. Top row, `top++`; right column, `right--`; if `top <= bottom`: bottom row, `bottom--`; if `left <= right`: left column, `left++`. Anticlockwise: sides in the other order.
+- **Turn a square grid in place:** clockwise = transpose (`j > i`) + reverse each row. Anticlockwise = transpose + reverse the row order. 180° = reverse each row + reverse the row order. A grid that is not square needs a new m × n array.
+- **Sorted rows and columns:** start at the top-right. Bigger: `c--`. Smaller: `r++`. O(n + m). Count with the same walk from the bottom-left.
+- **Clear rows and columns in O(1) extra:** 2 booleans for row 0 and column 0, flags in row 0 and column 0, clear the inner cells, then row 0 and column 0 last.
+- **Diagonals:** `i + j` is fixed on `/`, `i - j` on `\`. There are n + m - 1 of each. Shift `i - j` by m - 1.
+- **Tests to try:** 1 × 1, one row, one column, not square, a 0 in row 0 or at the corner.

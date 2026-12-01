@@ -1,0 +1,10 @@
+- **Spiral me stop checks nahi.** Bachi hui ek row ya ek column do baar print hoti hai. 1 × 4, 4 × 1 aur 3 × 4 grid jaancho.
+- **Har `j` par transpose.** Har pair do baar swap hota hai, aur kuch nahi badalta. `j = i + 1` se shuru karo.
+- **Galat reverse.** Har row reverse karna clockwise deta hai. Rows ka kram reverse karna anticlockwise deta hai. Dekho kone wala 1 kahan pahunchta hai.
+- **Jo grid square nahi, use in place ghumaana.** n × m grid m × n ban jaata hai. Naya array use karo.
+- **Top-left kone se khoj.** Dono padosi bade hain, to tum chun nahi sakte. Top-right ya bottom-left se shuru karo.
+- **Scan ke dauraan zeros likhna.** Naye zeros purane jaise dikhte hain, aur phail jaate hain. Pehle dhoondho, phir saaf karo.
+- **Row 0 ya column 0 ko jaldi saaf karna.** Wo flags rakhte hain. Unhe aakhir me saaf karo.
+- **Kone ke liye ek boolean.** `a[0][0]` row 0 aur column 0 dono ke liye nahi khada ho sakta. 2 booleans rakho.
+- **"`i - j` ek theek index hai."** Ye negative ho sakta hai. Pehle m - 1 jodo.
+- **"Loop ke andar loops spiral ko dheema banate hain."** Har cell ek baar li jaati hai: kul O(nm).

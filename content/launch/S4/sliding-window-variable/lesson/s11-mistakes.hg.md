@@ -1,0 +1,10 @@
+- **`while` ki jagah `if`.** Ek naya item kai items ko bahar kar sakta hai. `if` sirf 1 hataata hai. Dabbawala wale run me kadam 3 ko 2 removals chahiye.
+- **Answer galat jagah jaanchna.** "Longest" ke liye shrink ke baad jaancho. "Shortest" ke liye `while` ke andar.
+- **"Shortest" ko 0 se shuru karna.** `min(0, len)` 0 hi rehta hai. `INT_MAX` ya n + 1 se shuru karo.
+- **`l` ko peeche le jaana.** Isse O(n) bound toot jaata hai.
+- **Galat lambai.** Ye `r - l + 1` hai. `r - l` 1 kam hai.
+- **Negative numbers par window.** Sum ab ek hi disha me nahi chalta. Prefix sums use karo.
+- **Ek window se "exactly k".** atMost(k) - atMost(k - 1) use karo, atMost(-1) = 0 ke saath.
+- **Ginti ke liye `int`.** Har kadam `r - l + 1` jodna 2^31 - 1 paar kar sakta hai.
+- **"`for` ke andar `while` O(n^2) hai."** Yahan nahi. `l` sirf upar jaata hai, to andar ka loop kul milakar zyada se zyada n baar chalta hai.
+- **"Window har rule par chalti hai."** Rule monotone hona chahiye: "longest" ke liye achhi window ko sikodne par wo achhi hi rahe.

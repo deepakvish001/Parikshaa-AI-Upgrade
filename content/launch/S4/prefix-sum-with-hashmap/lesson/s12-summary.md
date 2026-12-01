@@ -1,0 +1,8 @@
+- **Why:** with negative values a window fails. The identity total(l..r) = `pre[r] - pre[l-1]` works for any sign.
+- **Count total k:** `seen = {0: 1}`; for each x: `pre += x`, `count += seen[pre - k]`, then `seen[pre]++`.
+- **Longest total k:** `first = {0: -1}`; `best = max(best, r - first[pre - k])`; store `pre` only if it is new.
+- **Shortest:** keep the last index instead.
+- **Transforms:** 0 → -1 for equal counts, `a - t` for average t, `pre mod k` for divisible, `(pre - r) mod k` for remainder r, prefix XOR with `pre ^ x`.
+- **Safe remainder:** `((pre % k) + k) % k` in C++, `Math.floorMod` in Java.
+- **C++:** `long long` prefix and answer, `find` to read, `reserve`. **Java:** `HashMap<Long, Integer>`, `long` keys only, `merge`, `putIfAbsent`.
+- **Tests to try:** k = 0, an answer from index 0, all zeros, negative values, no answer and the biggest count.

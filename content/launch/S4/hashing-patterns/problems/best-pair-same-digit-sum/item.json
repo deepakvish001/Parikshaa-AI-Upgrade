@@ -1,0 +1,217 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "best-pair-same-digit-sum",
+  "version": 1,
+  "title": "Twin coupons with equal digit sums",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": { "topics": ["hashing", "math"], "patterns": ["group-by-key", "best-so-far-per-key"], "extra": ["digit-sum", "count-array-vs-map", "64-bit", "no-answer"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own sweet shop coupon story, statement, tests, solutions and editorial; keeping the best value per key in a map is common knowledge, the numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Hashing patterns", "position": 14 }],
+  "statement": "Pandey ji's sweet shop in Varanasi hands out gift coupons for Diwali. Coupon `i` is worth `a[i]` points. A customer may club exactly 2 coupons into 1 big order, but Pandey ji has a lucky-number rule: 2 coupons can be clubbed only when their values have the **same digit sum**. The digit sum of `51` is `5 + 1 = 6`, and the digit sum of `33` is `3 + 3 = 6`, so these 2 can be clubbed.\n\nMeena holds all `n` coupons and wants the biggest possible clubbed order. 2 different coupons with the same value may be clubbed together.\n\n**Print the largest `a[i] + a[j]` over 2 different coupons `i ≠ j` with equal digit sums, or `-1` if no 2 coupons can be clubbed.**",
+  "input_format": "The first line has 1 integer `n`, the number of coupons.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, the values.",
+  "output_format": "Print 1 integer: the largest clubbed value, or `-1`.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ a[i] ≤ 2 · 10^9`\n- a clubbed value can reach `4 · 10^9`, which does not fit in a 32-bit `int`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "a[i]", "type": "int", "min": 1, "max": 2000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "If every coupon has a digit sum that no other coupon has, print -1.",
+    "multiple_answers": "Only the largest value is printed, not which coupons give it, so the output is unique.",
+    "output_when_empty": "With n = 1 there is no pair: print -1."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-keep-before-check.py" }, "expect": "WA", "why": "Stores the coupon as the best of its digit sum before looking for a partner, so a coupon alone in its digit-sum class pairs with itself and gives 2 · a[i]." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-first-of-class.cpp" }, "expect": "WA", "why": "Remembers the first value seen for each digit sum instead of the largest, so a later, bigger coupon is never used as a partner." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-sum.java" }, "expect": "WA", "why": "Every value fits in int, so the pair sum is kept in int too; 2 values near 2 · 10^9 add up to more than 2^31 - 1 and wrap around." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-all-pairs.cpp" }, "expect": "TLE", "why": "Tries every pair i < j: about 2 · 10^10 pairs for 2 · 10^5 coupons." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "vmax", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n51 71 17 42 33 60\n", "expected": "111\n", "explanation": "The digit sums are 6, 8, 8, 6, 6 and 6. The coupons with digit sum 6 are 51, 42, 33 and 60; their best pair is 51 + 60 = 111. The coupons with digit sum 8 give 71 + 17 = 88. The answer is 111." },
+        { "input": "3\n18 43 125\n", "expected": "-1\n", "explanation": "The digit sums are 9, 7 and 8, all different. No 2 coupons can be clubbed, so the answer is -1." },
+        { "input": "4\n2000000000 1999999999 1100000000 2000000000\n", "expected": "4000000000\n", "explanation": "The digit sums are 2, 82, 2 and 2. The 2 coupons worth 2000000000 are different coupons with the same digit sum, so they club to 4000000000, which is larger than a 32-bit int can hold." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5\n", "note": "1 coupon: no pair" },
+        { "input": "2\n7 7\n", "note": "2 equal coupons club together" },
+        { "input": "2\n7 16\n", "note": "2 different values with digit sum 7" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, 999, "rand"], [102, 70000, 2000000000, "top"], [103, 70000, 2000000000, "rand"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n1 10\n", "note": "digit sum 1 with a zero digit" },
+        { "input": "3\n5 5 14\n", "note": "the best pair is not the 2 equal values" },
+        { "input": "4\n100 10 1 1000000000\n", "note": "all digit sum 1: the 2 largest" },
+        { "input": "3\n9 18 27\n", "note": "all digit sum 9" },
+        { "input": "5\n90 9 81 72 63\n", "note": "the largest comes first" },
+        { "input": "3\n1999999999 1999999999 2000000000\n", "note": "digit sum 82, the largest possible" },
+        { "input": "4\n11 2 20 101\n", "note": "the best pair comes last" },
+        { "input": "2\n12 13\n", "note": "2 coupons with different digit sums: -1" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, 1000, "lonebig"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 30, "rand"], [2, 8, 100, "rand"], [3, 10, 1000, "lonebig"], [4, 12, 100, "rising"], [5, 20, 1000, "rand"], [6, 30, 2000000000, "top"], [7, 40, 99, "rising"], [8, 60, 500, "unique"], [9, 200, 999, "rand"], [10, 500, 2000000000, "rand"], [12, 300, 50, "rand"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, 999, "rising"], [202, 70000, 2000000000, "rand"], [203, 200000, 499, "lonebig"], [204, 70000, 1000000000, "rising"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, 999, "rand"], [302, 200000, 999, "rising"], [303, 70000, 2000000000, "top"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 60, 2000000000, "unique"], [402, 200000, 999, "same"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "2 coupons can only club when they share a digit sum. So split the coupons into groups by digit sum. Inside 1 group, which 2 coupons give the biggest total?",
+    "You never need all the coupons of a group, only the largest ones. Walk the coupons once and keep, for each digit sum, the largest value seen so far, in a hash map.",
+    "For a coupon x with digit sum s: if best[s] exists, try best[s] + x; only then set best[s] = max(best[s], x). Print -1 if nothing was tried. Keep the sums in 64 bits: they reach 4 · 10^9."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n²)", "space": "O(n)", "summary": "Try every pair i < j; when the digit sums match, keep the largest a[i] + a[j]. Correct, but about 2 · 10^10 pairs for 2 · 10^5 coupons." },
+    { "name": "optimal", "time": "O(n · d)", "space": "O(number of digit sums)", "summary": "Walk the coupons once with a map from digit sum to the largest value seen so far. For each coupon, first try it with best[s], then update best[s]. d is the number of digits, at most 10; there are at most 82 digit sums, so a plain array works as the map." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "digit-sum-pair-dry-run",
+      "kind": "dry-run",
+      "alt": "Coupons 51, 71, 17, 42, 33, 60 with digit sums 6, 8, 8, 6, 6, 6. The map keeps the largest value per digit sum. 17 pairs with 71 for 88, 42 with 51 for 93, 33 with 51 for 84, and 60 with 51 for 111, the answer.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["x", "s", "best", "ans"],
+        "steps": {
+          "check": { "caption": "Coupon {x} has digit sum {s}; its best earlier partner is {best[s]}, so try {best[s] + x}. Best so far: {ans}.", "focus": { "layer": "best", "at": "s" } },
+          "keep": { "caption": "The largest coupon with digit sum {s} is now {best[s]}.", "focus": { "layer": "best", "at": "s" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["x", "s", "ans"] },
+          { "id": "best", "layer": "map", "label": "best: digit sum → largest value so far", "value": "best", "sort": "key" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Largest a[i] + a[j] (i ≠ j) among pairs with equal digit sums, or -1. What does the map hold, in which order do you use it, and which 2 small things break it?",
+    "back": "Map digit sum → largest value so far. For each x: if best[s] exists, ans = max(ans, best[s] + x); then best[s] = max(best[s], x). O(n · d); at most 82 digit sums, so an array of 83 works. Traps: updating before checking (x pairs with itself), keeping the first value instead of the largest, an int sum (up to 4 · 10^9), printing 0 instead of -1."
+  },
+  "related": ["matching-domino-pairs", "same-route-groups", "three-stall-budget-count"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Barabar digit-jod wale coupon ki jodi",
+      "statement": "Varanasi me Pandey ji ki mithai ki dukaan Diwali par gift coupons deti hai. Coupon `i` ki keemat `a[i]` points hai. Customer theek 2 coupons ko 1 bade order me jod sakta hai, par Pandey ji ka ek lucky-number rule hai: 2 coupons tabhi jud sakte hain jab unki values ka **digit sum same** ho. `51` ka digit sum `5 + 1 = 6` hai, aur `33` ka digit sum `3 + 3 = 6` hai, to ye 2 jud sakte hain.\n\nMeena ke paas saare `n` coupons hain aur use sabse bada possible juda hua order chahiye. Same value wale 2 alag coupons bhi saath jud sakte hain.\n\n**Barabar digit sums wale 2 alag coupons `i ≠ j` par sabse bada `a[i] + a[j]` print karo, ya `-1` agar koi 2 coupons jud nahi sakte.**",
+      "input_format": "Pehli line me 1 integer `n`, coupons ki ginti.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, values.",
+      "output_format": "1 integer print karo: sabse badi judi hui value, ya `-1`.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ a[i] ≤ 2 · 10^9`\n- judi hui value `4 · 10^9` tak ja sakti hai, jo 32-bit `int` me nahi aati",
+      "statement_rules": {
+        "no_answer": "Agar har coupon ka digit sum aisa hai jo kisi aur coupon ka nahi, to -1 print karo.",
+        "multiple_answers": "Sirf sabse badi value print hoti hai, ye nahi ki kaunse coupons use dete hain, isliye output unique hai.",
+        "output_when_empty": "n = 1 par koi pair nahi: -1 print karo."
+      },
+      "hints": [
+        "2 coupons tabhi jud sakte hain jab unka digit sum same ho. To coupons ko digit sum ke hisaab se groups me baanto. 1 group ke andar kaunse 2 coupons sabse bada total dete hain?",
+        "Tumhe kabhi group ke saare coupons nahi chahiye, sirf sabse bade. Coupons par ek baar chalo aur har digit sum ke liye ab tak ki sabse badi value hash map me rakho.",
+        "Digit sum s wale coupon x ke liye: agar best[s] hai, to best[s] + x try karo; sirf uske baad best[s] = max(best[s], x) karo. Agar kuch try nahi hua to -1 print karo. Jod 64 bits me rakho: wo 4 · 10^9 tak jaate hain."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har pair i < j try karo; jab digit sums milein, sabse bada a[i] + a[j] rakho. Sahi hai, par 2 · 10^5 coupons ke liye lagbhag 2 · 10^10 pairs." },
+        { "name": "optimal", "summary": "Coupons par ek baar chalo, digit sum se ab tak ki sabse badi value tak ke map ke saath. Har coupon ke liye pehle use best[s] ke saath try karo, phir best[s] update karo. d digits ki ginti hai, zyada se zyada 10; zyada se zyada 82 digit sums hain, to plain array map ka kaam karta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Digit sums 6, 8, 8, 6, 6 aur 6 hain. Digit sum 6 wale coupons 51, 42, 33 aur 60 hain; inka best pair 51 + 60 = 111 hai. Digit sum 8 wale coupons 71 + 17 = 88 dete hain. Jawab 111 hai." },
+            { "explanation": "Digit sums 9, 7 aur 8 hain, sab alag. Koi 2 coupons jud nahi sakte, to jawab -1 hai." },
+            { "explanation": "Digit sums 2, 82, 2 aur 2 hain. 2000000000 wale 2 coupons same digit sum wale alag coupons hain, to wo judkar 4000000000 banate hain, jo 32-bit int ki had se bada hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "digit-sum-pair-dry-run",
+          "alt": "Coupons 51, 71, 17, 42, 33, 60 jinke digit sums 6, 8, 8, 6, 6, 6 hain. Map har digit sum ki sabse badi value rakhta hai. 17 71 ke saath 88 banata hai, 42 51 ke saath 93, 33 51 ke saath 84, aur 60 51 ke saath 111, jo jawab hai.",
+          "data": {
+            "steps": {
+              "check": { "caption": "Coupon {x} ka digit sum {s} hai; uska best pichhla partner {best[s]} hai, to {best[s] + x} try karo. Ab tak best: {ans}." },
+              "keep": { "caption": "Digit sum {s} wala sabse bada coupon ab {best[s]} hai." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "best", "label": "best: digit sum → ab tak ki sabse badi value" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Barabar digit sums wale pairs me sabse bada a[i] + a[j] (i ≠ j), ya -1. Map me kya hai, use kis order me use karoge, aur kaunsi 2 chhoti baatein ise todti hain?",
+        "back": "Map digit sum → ab tak ki sabse badi value. Har x ke liye: agar best[s] hai, ans = max(ans, best[s] + x); phir best[s] = max(best[s], x). O(n · d); zyada se zyada 82 digit sums, to 83 ka array chalta hai. Jaal: check se pehle update (x khud se pair banata hai), sabse badi ki jagah pehli value rakhna, int jod (4 · 10^9 tak), -1 ki jagah 0 print karna."
+      }
+    }
+  }
+}

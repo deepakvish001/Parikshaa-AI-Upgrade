@@ -1,0 +1,220 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "three-stall-budget-count",
+  "version": 1,
+  "title": "Three stalls on one budget",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["hashing", "arrays"], "patterns": ["complement-lookup", "fix-the-middle", "count-triples"], "extra": ["frequency-map", "count-then-add", "64-bit", "duplicates"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own mela stall story, statement, tests, solutions and editorial; counting triples with a target sum using a hash map is common knowledge, the prices and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Hashing patterns", "position": 13 }],
+  "statement": "At the Lucknow mela, `n` stalls stand in a row, numbered 1 to `n`. Stall `i` sells its special snack for `a[i]` rupees. Several stalls can have the same price.\n\nIrfan has a budget of exactly `T` rupees, and he wants to spend all of it on 3 snacks from 3 **different** stalls. A choice is a set of 3 stalls; the order in which he visits them does not matter, so we write a choice as `i < j < k`. 2 choices are different when they use a different set of stalls, even if the prices are the same.\n\n**Print the number of choices `i < j < k` with `a[i] + a[j] + a[k] = T`.**",
+  "input_format": "The first line has 2 integers `n` and `T`, the number of stalls and the budget.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, the prices.",
+  "output_format": "Print 1 integer: the number of choices. It can be 0.",
+  "constraints": "- `1 ≤ n ≤ 4000`\n- `1 ≤ a[i] ≤ 10^9`\n- `1 ≤ T ≤ 3 · 10^9`\n- `T` and the answer (up to about `1.07 · 10^10`) do not fit in a 32-bit `int`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 4000 },
+    { "name": "T", "type": "int", "min": 1, "max": 3000000000 },
+    { "name": "a[i]", "type": "int", "min": 1, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "If no 3 different stalls add up to exactly T, print 0. With fewer than 3 stalls the answer is always 0.",
+    "multiple_answers": "The count is 1 number fixed by the input, so the output is unique.",
+    "output_when_empty": "With n = 1 or n = 2 there is no choice of 3 stalls: print 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-add-middle-first.py" }, "expect": "WA", "why": "Puts the middle stall into the map before scanning the right stalls, so the left stall can be the middle stall itself and choices like j, j, k are counted." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-presence-only.cpp" }, "expect": "WA", "why": "Keeps a set of the left prices instead of their counts, so 2 left stalls with the same price count as 1 choice instead of 2." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-count.java" }, "expect": "WA", "why": "Keeps the number of choices in int; 4000 stalls with equal prices give 10658668000 choices, which wraps around." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-every-triple.cpp" }, "expect": "TLE", "why": "Tries every triple i < j < k: about 1.07 · 10^10 checks for 4000 stalls." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "vmax", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6 10\n2 5 3 5 2 3\n", "expected": "8\n", "explanation": "The only prices that make 10 are 2 + 3 + 5. Price 2 is at stalls 1 and 5, price 3 at stalls 3 and 6, price 5 at stalls 2 and 4. Each choice takes 1 stall of each price: 2 · 2 · 2 = 8 choices." },
+        { "input": "4 300\n100 100 100 100\n", "expected": "4\n", "explanation": "Every 3 of the 4 stalls make 300. There are 4 ways to leave 1 stall out, so 4 choices. A stall cannot be used twice." },
+        { "input": "3 3000000000\n1000000000 1000000000 1000000000\n", "expected": "1\n", "explanation": "The 3 stalls together cost exactly 3000000000, so there is 1 choice. The budget alone is larger than a 32-bit int can hold." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 3\n1\n", "note": "1 stall: no choice" },
+        { "input": "2 2\n1 1\n", "note": "2 stalls: no choice" },
+        { "input": "3 6\n1 2 3\n", "note": "3 stalls that add up to T" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 4000, 1000000000, "rand"], [102, 4000, 1000000, "big"], [103, 3, 1000000000, "same"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5 6\n2 2 2 2 2\n", "note": "all equal: every 3 of 5 stalls, 10 choices" },
+        { "input": "5 5\n1 1 3 1 3\n", "note": "1 + 1 + 3 with repeated prices: 6 choices" },
+        { "input": "4 9\n3 3 3 9\n", "note": "only the 3 stalls of price 3" },
+        { "input": "4 8\n2 3 3 2\n", "note": "2 + 3 + 3: a price used twice from 2 different stalls" },
+        { "input": "3 2\n1 1 1\n", "note": "T below the smallest possible sum" },
+        { "input": "5 7\n1 2 4 1 2\n", "note": "1 + 2 + 4 with 2 copies of 1 and of 2: 4 choices" },
+        { "input": "4 6\n2 1 4 2\n", "note": "2 + 2 + 2 would need 3 stalls of price 2; there are only 2" },
+        { "input": "4 3000000000\n1 2 3 4\n", "note": "T above every sum: no choice" }
+      ],
+      "gen": "gen",
+      "args": [[11, 60, 5, "small"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 5, "small"], [2, 8, 4, "small"], [3, 10, 20, "rand"], [4, 12, 3, "mid"], [5, 20, 6, "two"], [6, 30, 10, "small"], [7, 40, 1000000000, "rand"], [8, 60, 1000, "big"], [9, 100, 8, "mid"], [10, 150, 12, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 4000, 100, "mid"], [202, 4000, 1000000000, "rand"], [203, 3800, 1000, "small"], [204, 4000, 50, "two"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 4000, 1000000, "big"], [302, 4000, 30, "small"], [303, 4000, 1000000000, "rand"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 4000, 7, "same"], [402, 4000, 1000, "low"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Trying every triple is about 10^10 checks. Can you fix 2 of the 3 stalls and find how many choices there are for the third one at once?",
+    "Fix the middle stall j and the right stall k > j. The left stall must cost exactly T - a[j] - a[k], and it must be left of j. A hash map of the prices left of j answers \"how many?\" in O(1).",
+    "Loop j from left to right. For every k > j add before[T - a[j] - a[k]] to the answer; only after that, add a[j] to before. Keep T and the answer in 64 bits."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n³)", "space": "O(n)", "summary": "Try every triple i < j < k and count those that add up to T. Correct, but about 1.07 · 10^10 checks for 4000 stalls." },
+    { "name": "optimal", "time": "O(n²)", "space": "O(n)", "summary": "Fix the middle stall j. A hash map counts the prices of the stalls left of j. For every k > j, add the count of T - a[j] - a[k]; then add a[j] to the map. Every triple is counted once, at its middle stall." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "three-stalls-dry-run",
+      "kind": "dry-run",
+      "alt": "Prices 2 5 3 5 2 3 and budget 10. The middle stall moves from left to right. For each middle stall, every right stall asks the map of left prices for the price 10 minus the 2 prices. The choices found are 0, 2, 2, 2, 2 and 0, a total of 8.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["T", "a", "j", "need", "found", "before", "ways"],
+        "steps": {
+          "middle": { "caption": "Middle stall {j + 1} (price {a[j]}): the right stalls need left prices {need}; the map finds {found} choices. Total: {ways}.", "focus": { "layer": "a", "at": "j" } },
+          "add": { "caption": "Stall {j + 1} joins the left side. Left stalls with price {a[j]}: {before[a[j]]}.", "focus": { "layer": "before", "at": "a[j]" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["T", "j", "found", "ways"] },
+          { "id": "a", "layer": "array", "label": "a: prices (0-based)", "value": "a" },
+          { "id": "need", "layer": "array", "label": "need: T - a[j] - a[k] for k > j", "value": "need" },
+          { "id": "before", "layer": "map", "label": "before: price → stalls left of j", "value": "before", "sort": "key" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count triples i < j < k with a[i] + a[j] + a[k] = T, n up to 4000. Which index do you fix, what does the map hold, and in which order do you update it?",
+    "back": "Fix the middle j; map before = counts of a[0..j-1]. For each k > j: answer += before[T - a[j] - a[k]]; then before[a[j]] += 1. O(n²), each triple counted once at its middle. 64-bit T and answer. Traps: adding a[j] before the scan, a set instead of counts, int answer, O(n³)."
+  },
+  "related": ["xor-partner-pairs", "sum-divisible-pairs-count", "tiffin-pair-earliest"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek budget par teen stall",
+      "statement": "Lucknow ke mele me `n` stalls ek line me khade hain, 1 se `n` tak numbered. Stall `i` apna khaas snack `a[i]` rupaye me bechta hai. Kai stalls ki price same ho sakti hai.\n\nIrfan ka budget theek `T` rupaye hai, aur wo poora budget 3 **alag** stalls ke 3 snacks par kharch karna chahta hai. Ek choice 3 stalls ka set hai; wo kis order me jaata hai isse fark nahi padta, isliye hum choice ko `i < j < k` likhte hain. 2 choices alag hain jab wo stalls ka alag set use karti hain, chahe prices same hon.\n\n**Un choices `i < j < k` ki ginti print karo jinke liye `a[i] + a[j] + a[k] = T`.**",
+      "input_format": "Pehli line me 2 integers `n` aur `T`, stalls ki ginti aur budget.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, prices.",
+      "output_format": "1 integer print karo: choices ki ginti. Ye 0 ho sakti hai.",
+      "constraints": "- `1 ≤ n ≤ 4000`\n- `1 ≤ a[i] ≤ 10^9`\n- `1 ≤ T ≤ 3 · 10^9`\n- `T` aur jawab (lagbhag `1.07 · 10^10` tak) 32-bit `int` me nahi aate",
+      "statement_rules": {
+        "no_answer": "Agar koi 3 alag stalls milkar theek T nahi banate, to 0 print karo. 3 se kam stalls ho to jawab hamesha 0 hai.",
+        "multiple_answers": "Ginti 1 number hai jo input se tay hai, isliye output unique hai.",
+        "output_when_empty": "n = 1 ya n = 2 par 3 stalls ki koi choice nahi: 0 print karo."
+      },
+      "hints": [
+        "Har triple try karna lagbhag 10^10 checks hai. Kya tum 3 me se 2 stalls fix karke teesre ke saare choices ek saath gin sakte ho?",
+        "Beech wala stall j aur right wala stall k > j fix karo. Left stall ki price theek T - a[j] - a[k] honi chahiye, aur wo j ke left me hona chahiye. j ke left wali prices ka hash map \"kitne?\" ka jawab O(1) me deta hai.",
+        "j ko left se right chalao. Har k > j ke liye jawab me before[T - a[j] - a[k]] jodo; sirf uske baad a[j] ko before me jodo. T aur jawab 64 bits me rakho."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har triple i < j < k try karo aur jo T banate hain unhe gino. Sahi hai, par 4000 stalls ke liye lagbhag 1.07 · 10^10 checks." },
+        { "name": "optimal", "summary": "Beech wala stall j fix karo. Ek hash map j ke left wale stalls ki prices ginta hai. Har k > j ke liye T - a[j] - a[k] ki count jodo; phir a[j] ko map me jodo. Har triple apne beech wale stall par ek baar gina jaata hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "10 banane wali prices sirf 2 + 3 + 5 hain. Price 2 stall 1 aur 5 par hai, price 3 stall 3 aur 6 par, price 5 stall 2 aur 4 par. Har choice har price ka 1 stall leti hai: 2 · 2 · 2 = 8 choices." },
+            { "explanation": "4 me se koi bhi 3 stalls 300 banate hain. 1 stall chhodne ke 4 tareeke hain, to 4 choices. Ek stall do baar use nahi ho sakta." },
+            { "explanation": "3 stalls milkar theek 3000000000 ke hain, to 1 choice hai. Akela budget hi 32-bit int ki had se bada hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "three-stalls-dry-run",
+          "alt": "Prices 2 5 3 5 2 3 aur budget 10. Beech wala stall left se right chalta hai. Har beech wale stall ke liye har right stall left prices ke map se 10 me se 2 prices ghata kar bachi price maangta hai. Mili choices 0, 2, 2, 2, 2 aur 0 hain, kul 8.",
+          "data": {
+            "steps": {
+              "middle": { "caption": "Beech wala stall {j + 1} (price {a[j]}): right stalls ko left prices {need} chahiye; map {found} choices deta hai. Kul: {ways}." },
+              "add": { "caption": "Stall {j + 1} left side me judta hai. Price {a[j]} wale left stalls: {before[a[j]]}." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "a", "label": "a: prices (0-based)" }, { "id": "need", "label": "need: k > j ke liye T - a[j] - a[k]" }, { "id": "before", "label": "before: price → j ke left wale stalls" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "i < j < k wale triples gino jinke liye a[i] + a[j] + a[k] = T, n 4000 tak. Kaunsa index fix karoge, map me kya hai, aur use kis order me update karoge?",
+        "back": "Beech wala j fix karo; map before = a[0..j-1] ki counts. Har k > j ke liye: jawab += before[T - a[j] - a[k]]; phir before[a[j]] += 1. O(n²), har triple apne beech wale par ek baar gina jaata hai. T aur jawab 64-bit. Jaal: scan se pehle a[j] jodna, counts ki jagah set, int jawab, O(n³)."
+      }
+    }
+  }
+}

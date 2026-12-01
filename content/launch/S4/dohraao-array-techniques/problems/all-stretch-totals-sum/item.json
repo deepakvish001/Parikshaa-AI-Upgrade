@@ -1,0 +1,673 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "all-stretch-totals-sum",
+  "version": 1,
+  "title": "Highway dhaba: sum of every stretch",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "arrays",
+      "subarrays",
+      "modular-arithmetic"
+    ],
+    "patterns": [
+      "contribution-technique",
+      "count-subarrays-containing-index"
+    ],
+    "extra": [
+      "review",
+      "negative-modulo",
+      "64-bit",
+      "overflow"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own highway dhaba story, statement, numbers, tests, solutions and editorial; counting each element's share of all subarrays is a common idea, the task and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Array techniques",
+      "position": 807
+    }
+  ],
+  "statement": "Baldev runs a dhaba on the highway near Panipat. For `n` days in a row he writes the net amount of each day in rupees: `a[1], a[2], ..., a[n]`. On a bad day (a broken freezer, a big refund) the amount is negative.\n\nA **stretch** is a block of days in a row, from day `l` to day `r` with `1 ≤ l ≤ r ≤ n`. Its **total** is `a[l] + a[l + 1] + ... + a[r]`. There are `n · (n + 1) / 2` stretches.\n\nAn auditor writes down the total of every stretch, and then adds all those totals into 1 **grand sum**.\n\nThe grand sum can be huge, and it can be negative. **Print the grand sum modulo 10^9 + 7**: the number `R` with `0 ≤ R < 10^9 + 7` such that the grand sum minus `R` is a multiple of `10^9 + 7`. For example, a grand sum of -8 is printed as 999999999.",
+  "input_format": "The first line has 1 integer `n`.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, separated by spaces.",
+  "output_format": "Print 1 integer: the grand sum modulo 10^9 + 7, between 0 and 10^9 + 6.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `-10^9 ≤ a[i] ≤ 10^9`\n- Day `i` is inside up to about `10^10` stretches, so one day can add about `10^19` in size: more than a 64-bit integer holds. Take the remainder as you go.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "a[i]",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least 1 stretch. If the grand sum is 0 (or a multiple of 10^9 + 7), print 0.",
+    "multiple_answers": "The remainder is always taken in the range 0 to 10^9 + 6, so the output is unique, even for a negative grand sum."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-negative-remainder.cpp"
+      },
+      "expect": "WA",
+      "why": "Trusts C++'s % to give 0..10^9 + 6, but for a negative grand sum it stays negative, so it prints -8 instead of 999999999."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-mod-at-end.java"
+      },
+      "expect": "WA",
+      "why": "Adds a[i] * (i + 1) * (n - i) into a long and takes the remainder only at the end; with amounts of 10^9 the sum passes 2^63 - 1 and wraps."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-based-count.py"
+      },
+      "expect": "WA",
+      "why": "Counts the stretches through 0-based day i as i * (n - i) instead of (i + 1) * (n - i), forgetting the stretches that start on day i itself."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-every-stretch.cpp"
+      },
+      "expect": "TLE",
+      "why": "Walks every stretch with a running total: n · (n + 1) / 2, about 2 · 10^10 steps, when n = 2 · 10^5."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "lo",
+        "hi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n4 -1 3 -2 5\n",
+          "expected": "48\n",
+          "explanation": "Day 1 is in 1 · 5 = 5 stretches, day 2 in 2 · 4 = 8, day 3 in 9, day 4 in 8 and day 5 in 5. So the grand sum is 4 · 5 - 1 · 8 + 3 · 9 - 2 · 8 + 5 · 5 = 20 - 8 + 27 - 16 + 25 = 48."
+        },
+        {
+          "input": "2\n-5 1\n",
+          "expected": "999999999\n",
+          "explanation": "The 3 stretches total -5, -4 and 1, so the grand sum is -8. Modulo 10^9 + 7 that is 1000000007 - 8 = 999999999."
+        },
+        {
+          "input": "3\n1000000000 1000000000 1000000000\n",
+          "expected": "999999937\n",
+          "explanation": "The days are in 3, 4 and 3 stretches, so the grand sum is 10^9 · 10 = 10^10. 10^10 - 9 · 1000000007 = 999999937."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7\n",
+          "note": "1 day, 1 stretch"
+        },
+        {
+          "input": "1\n-1\n",
+          "note": "grand sum -1: print 10^9 + 6"
+        },
+        {
+          "input": "1\n0\n",
+          "note": "grand sum 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n-1000000000\n",
+          "note": "the smallest amount: -10^9 is 7 modulo 10^9 + 7"
+        },
+        {
+          "input": "1\n1000000000\n",
+          "note": "the largest amount, below the modulus"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          200000,
+          -99,
+          999,
+          "random"
+        ],
+        [
+          102,
+          70000,
+          1000000000,
+          1000000000,
+          "const"
+        ],
+        [
+          103,
+          70000,
+          -1000000000,
+          -1000000000,
+          "const"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 -1\n",
+          "note": "the stretches total 1, 0 and -1: grand sum 0"
+        },
+        {
+          "input": "3\n333333333 2 0\n",
+          "note": "grand sum exactly 10^9 + 7: print 0"
+        },
+        {
+          "input": "3\n-333333333 -2 0\n",
+          "note": "grand sum exactly -(10^9 + 7): print 0"
+        },
+        {
+          "input": "4\n0 0 0 0\n",
+          "note": "all zero"
+        },
+        {
+          "input": "4\n-3 -3 -3 -3\n",
+          "note": "every stretch negative"
+        },
+        {
+          "input": "5\n1 2 3 4 5\n",
+          "note": "the first and last day are in only 5 stretches each"
+        },
+        {
+          "input": "6\n1000000000 -1000000000 1000000000 -1000000000 1000000000 -1000000000\n",
+          "note": "big amounts that almost cancel"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          -5,
+          5,
+          "random"
+        ],
+        [
+          2,
+          3,
+          -10,
+          10,
+          "random"
+        ],
+        [
+          3,
+          5,
+          -3,
+          3,
+          "random"
+        ],
+        [
+          4,
+          7,
+          -100,
+          -1,
+          "random"
+        ],
+        [
+          5,
+          8,
+          1,
+          9,
+          "random"
+        ],
+        [
+          6,
+          10,
+          -1000000000,
+          1000000000,
+          "random"
+        ],
+        [
+          7,
+          12,
+          -1000000000,
+          1000000000,
+          "alt"
+        ],
+        [
+          8,
+          20,
+          -50,
+          50,
+          "random"
+        ],
+        [
+          9,
+          30,
+          -1000000000,
+          1000000000,
+          "negmid"
+        ],
+        [
+          10,
+          60,
+          -1000000000,
+          1000000000,
+          "random"
+        ],
+        [
+          11,
+          100,
+          -9,
+          9,
+          "random"
+        ],
+        [
+          12,
+          300,
+          -1000000000,
+          1000000000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          200000,
+          -99,
+          999,
+          "random"
+        ],
+        [
+          202,
+          200000,
+          -99,
+          99,
+          "alt"
+        ],
+        [
+          203,
+          70000,
+          -1000000000,
+          1000000000,
+          "random"
+        ],
+        [
+          204,
+          70000,
+          -1000000000,
+          1000000000,
+          "negmid"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          200000,
+          -99,
+          -1,
+          "random"
+        ],
+        [
+          302,
+          70000,
+          999999000,
+          1000000000,
+          "random"
+        ],
+        [
+          303,
+          200000,
+          999,
+          999,
+          "const"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n-1 0\n",
+          "note": "grand sum -2: print 10^9 + 5"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          199999,
+          0,
+          0,
+          "const"
+        ]
+      ],
+      "brute": false
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Instead of adding up stretch by stretch, turn it around: how many times does day i appear in the grand sum?",
+    "Day i is in every stretch l..r with l ≤ i ≤ r. With days numbered 1..n there are i choices for l and n - i + 1 choices for r, so day i adds a[i] · i · (n - i + 1).",
+    "That product can reach 10^19, so reduce both factors modulo 10^9 + 7 before multiplying. In C++ and Java a negative a[i] % MOD is negative: use (a[i] % MOD + MOD) % MOD."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "For every start l, extend r to the right with a running total and add each total. Correct, but about 2 · 10^10 steps for n = 2 · 10^5."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Each day i (0-based) is inside (i + 1) · (n - i) stretches, so the grand sum is the sum of a[i] · (i + 1) · (n - i). Compute it modulo 10^9 + 7, shifting negative remainders into 0..10^9 + 6."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "every-stretch-dry-run",
+      "kind": "dry-run",
+      "alt": "The amounts are 4 -1 3 -2 5. Day by day, the number of stretches through the day is 5, 8, 9, 8 and 5. The days add 20, -8, 27, -16 and 25, so the total goes 20, 12, 39, 23, 48, and 48 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "a",
+          "i",
+          "k",
+          "total"
+        ],
+        "steps": {
+          "count": {
+            "caption": "Day {i + 1} ({a[i]}) is inside {i + 1} · {n - i} = {k} stretches.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          },
+          "add": {
+            "caption": "It adds {a[i]} · {k} = {a[i] * k} to the grand sum: total = {total}.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the sum of every stretch, modulo 10^9 + 7."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "amount of each day",
+            "value": "a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "k",
+              "total"
+            ]
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sum of the sums of all subarrays of a (values can be negative), modulo 10^9 + 7: what does each element contribute, and which 2 traps break the arithmetic?",
+    "back": "0-based a[i] lies in (i + 1) · (n - i) subarrays, so answer = Σ a[i] · (i + 1) · (n - i). Reduce: k = (i + 1) · (n - i) % MOD, v = (a[i] % MOD + MOD) % MOD, total = (total + v · k) % MOD. O(n). Traps: negative %, mod only at the end (10^19 overflow), i · (n - i)."
+  },
+  "related": [
+    "stretch-peak-in-band-count",
+    "row-col-total-match",
+    "product-without-own-mod"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Highway dhaba: har daur ka jod",
+      "statement": "Baldev Panipat ke paas highway par dhaba chalaate hain. `n` lagaatar dino tak wo har din ki net rakam rupayon me likhte hain: `a[1], a[2], ..., a[n]`. Bure din (freezer kharab, bada refund) rakam negative hoti hai.\n\n**Daur** lagaatar dino ka ek block hai, din `l` se din `r` tak, jahan `1 ≤ l ≤ r ≤ n`. Uska **total** `a[l] + a[l + 1] + ... + a[r]` hai. Kul `n · (n + 1) / 2` daur hain.\n\nEk auditor har daur ka total likhta hai, aur phir un saare totals ko jod kar 1 **grand sum** banata hai.\n\nGrand sum bahut bada ho sakta hai, aur negative bhi. **Grand sum modulo 10^9 + 7 print karo**: wo number `R` jisme `0 ≤ R < 10^9 + 7` aur grand sum me se `R` ghataane par `10^9 + 7` ka multiple bache. Jaise, -8 ka grand sum 999999999 print hota hai.",
+      "input_format": "Pehli line me 1 integer `n`.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, spaces se alag.",
+      "output_format": "1 integer print karo: grand sum modulo 10^9 + 7, 0 aur 10^9 + 6 ke beech.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `-10^9 ≤ a[i] ≤ 10^9`\n- Din `i` lagbhag `10^10` daur ke andar ho sakta hai, to ek din size me lagbhag `10^19` jod sakta hai: 64-bit integer se zyada. Saath saath remainder lete chalo.",
+      "statement_rules": {
+        "output_when_empty": "Hamesha kam se kam 1 daur hai. Agar grand sum 0 (ya 10^9 + 7 ka multiple) ho, to 0 print karo.",
+        "multiple_answers": "Remainder hamesha 0 se 10^9 + 6 ki range me liya jaata hai, isliye output unique hai, negative grand sum ke liye bhi."
+      },
+      "hints": [
+        "Daur by daur jodne ki jagah, ulta socho: grand sum me din i kitni baar aata hai?",
+        "Din i har us daur l..r me hai jisme l ≤ i ≤ r. Din 1..n gine jaayein to l ke i choices aur r ke n - i + 1 choices hain, to din i a[i] · i · (n - i + 1) jodta hai.",
+        "Wo product 10^19 tak pahunch sakta hai, isliye guna karne se pehle dono factors modulo 10^9 + 7 karo. C++ aur Java me negative a[i] % MOD negative hota hai: (a[i] % MOD + MOD) % MOD use karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har shuruaat l ke liye r ko running total ke saath daayein badhao aur har total jodo. Sahi hai, par n = 2 · 10^5 ke liye lagbhag 2 · 10^10 kadam."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har din i (0-based) (i + 1) · (n - i) daur ke andar hai, to grand sum a[i] · (i + 1) · (n - i) ka jod hai. Ise modulo 10^9 + 7 nikaalo, negative remainders ko 0..10^9 + 6 me khiska kar."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 1 1 · 5 = 5 daur me hai, din 2 2 · 4 = 8 me, din 3 9 me, din 4 8 me aur din 5 5 me. To grand sum 4 · 5 - 1 · 8 + 3 · 9 - 2 · 8 + 5 · 5 = 20 - 8 + 27 - 16 + 25 = 48 hai."
+            },
+            {
+              "explanation": "3 daur ke total -5, -4 aur 1 hain, to grand sum -8 hai. Modulo 10^9 + 7 ye 1000000007 - 8 = 999999999 hai."
+            },
+            {
+              "explanation": "Din 3, 4 aur 3 daur me hain, to grand sum 10^9 · 10 = 10^10 hai. 10^10 - 9 · 1000000007 = 999999937."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "every-stretch-dry-run",
+          "alt": "Rakam 4 -1 3 -2 5 hai. Din by din, din se guzarne wale daur ki ginti 5, 8, 9, 8 aur 5 hai. Din 20, -8, 27, -16 aur 25 jodte hain, to total 20, 12, 39, 23, 48 chalta hai, aur 48 print hota hai.",
+          "data": {
+            "steps": {
+              "count": {
+                "caption": "Din {i + 1} ({a[i]}) {i + 1} · {n - i} = {k} daur ke andar hai."
+              },
+              "add": {
+                "caption": "Ye grand sum me {a[i]} · {k} = {a[i] * k} jodta hai: total = {total}."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua: har daur ka jod, modulo 10^9 + 7."
+            },
+            "view": [
+              {
+                "id": "a",
+                "label": "har din ki rakam"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "a ke saare subarrays ke jod ka jod (values negative ho sakti hain), modulo 10^9 + 7: har element kya yogdaan deta hai, aur kaunse 2 jaal arithmetic todte hain?",
+        "back": "0-based a[i] (i + 1) · (n - i) subarrays me hai, to answer = Σ a[i] · (i + 1) · (n - i). Ghatao: k = (i + 1) · (n - i) % MOD, v = (a[i] % MOD + MOD) % MOD, total = (total + v · k) % MOD. O(n). Jaal: negative %, sirf aakhir me mod (10^19 overflow), i · (n - i)."
+      }
+    }
+  }
+}

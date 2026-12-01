@@ -1,0 +1,716 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "longest-all-even-letters",
+  "version": 1,
+  "title": "Bangle boxes that pair up",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "prefix-sums",
+      "hashing",
+      "bit-manipulation",
+      "strings"
+    ],
+    "patterns": [
+      "prefix-with-hashmap",
+      "parity-bitmask",
+      "first-occurrence"
+    ],
+    "extra": [
+      "xor-prefix",
+      "longest-subarray",
+      "stretch"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Johari Bazaar bangle stall story, statement, tests, solutions and editorial; a 26-bit parity mask with the first index of each prefix mask is common knowledge, the boxes, numbers and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hashing patterns",
+      "position": 114
+    }
+  ],
+  "statement": "Farida keeps a bangle stall in Johari Bazaar, Jaipur. On a long shelf she has `n` boxes of glass bangles in a row. Each box holds bangles of 1 colour, written as a lowercase letter from `a` to `z`. Bangles are sold only in pairs of 2 boxes of the same colour, so Farida looks for a **stretch**: 1 or more boxes next to each other. A stretch **pairs up** if every colour appears in it an **even** number of times. A colour that does not appear at all appears 0 times, and 0 is even.\n\n**Print the length of the longest stretch that pairs up. If no stretch pairs up, print 0.**",
+  "input_format": "The first line has 1 integer `n`: the number of boxes.\n\nThe second line has the string `s` of `n` lowercase letters, the colours of the boxes from left to right.",
+  "output_format": "Print 1 integer: the length of the longest stretch in which every colour appears an even number of times, or 0 if there is none.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `s` has exactly `n` characters, each from `a` to `z`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "s",
+      "type": "string",
+      "note": "length n, lowercase letters a-z only"
+    }
+  ],
+  "statement_rules": {
+    "ties": "If several stretches that pair up have the longest length, the answer is still that 1 length.",
+    "no_answer": "If no stretch pairs up, print 0. This happens, for example, when all n letters are different.",
+    "multiple_answers": "Only the length is printed, and the longest length is unique, so the output is unique.",
+    "output_when_empty": "A stretch has at least 1 box, so the empty stretch does not count; when no other stretch pairs up, the answer is 0. A stretch that pairs up always has an even length, at least 2."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-index.py"
+      },
+      "expect": "WA",
+      "why": "Overwrites the stored index of a mask every time it is seen, so each stretch is measured from the latest equal prefix and the lengths come out short, not longest."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-letter-codes.java"
+      },
+      "expect": "WA",
+      "why": "XORs the letter codes themselves instead of 1 bit per letter; different letters can cancel ('a' ^ 'b' ^ 'd' ^ 'g' = 0), so stretches like abdg look all-even."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-empty-prefix.cpp"
+      },
+      "expect": "WA",
+      "why": "Starts the map empty instead of with mask 0 at index -1, so a stretch that starts at the first box, like the whole string abba, is never measured."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-every-stretch.cpp"
+      },
+      "expect": "TLE",
+      "why": "Tries every start and grows the parity mask to the right: about n^2 / 2 = 2 · 10^10 steps for n = 2 · 10^5."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "mode",
+        "A",
+        "L"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nabdacacdd\n",
+          "expected": "6\n",
+          "explanation": "Boxes 3 to 8, dacacd, have d 2 times, a 2 times and c 2 times: they pair up, length 6. Boxes 2 to 9 would add b and another d, and b would be alone. No stretch of length 8 pairs up."
+        },
+        {
+          "input": "5\nxyzxy\n",
+          "expected": "0\n",
+          "explanation": "z appears only once, so no stretch with z pairs up. Without z, the stretches are inside xy or inside xy, and there x and y appear once each. No stretch pairs up: 0."
+        },
+        {
+          "input": "7\naabcbcd\n",
+          "expected": "6\n",
+          "explanation": "Boxes 1 to 6, aabcbc, have a, b and c 2 times each. The stretch starts at the very first box. Box 7, d, appears once and is left out."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na\n",
+          "note": "1 box: a single letter is odd, 0"
+        },
+        {
+          "input": "2\naa\n",
+          "note": "2 boxes of 1 colour: 2"
+        },
+        {
+          "input": "2\nab\n",
+          "note": "2 different colours: 0"
+        },
+        {
+          "input": "3\nzzz\n",
+          "note": "3 boxes of z: the best is 2"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          200000,
+          "rand",
+          26
+        ],
+        [
+          102,
+          200000,
+          "same",
+          1
+        ],
+        [
+          103,
+          199999,
+          "same",
+          1
+        ],
+        [
+          104,
+          200000,
+          "pairs",
+          26
+        ],
+        [
+          105,
+          199999,
+          "tail",
+          25
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nabba\n",
+          "note": "the whole string, starting at box 1"
+        },
+        {
+          "input": "4\nabdg\n",
+          "note": "letter codes XOR to 0, but every letter appears once: 0"
+        },
+        {
+          "input": "6\nabcabc\n",
+          "note": "3 colours twice each, the whole string"
+        },
+        {
+          "input": "26\nabcdefghijklmnopqrstuvwxyz\n",
+          "note": "all 26 letters once: 0"
+        },
+        {
+          "input": "52\nabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz\n",
+          "note": "the alphabet twice: 52"
+        },
+        {
+          "input": "8\nzyxxyzab\n",
+          "note": "a mirror block then 2 single letters"
+        },
+        {
+          "input": "5\naabbc\n",
+          "note": "a single letter at the end"
+        },
+        {
+          "input": "7\ncaabbdd\n",
+          "note": "the answer ends at the last box"
+        },
+        {
+          "input": "10\nabababcdcd\n",
+          "note": "the answer starts at box 2"
+        },
+        {
+          "input": "9\naaaaaaaaa\n",
+          "note": "9 boxes of 1 colour: 8"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          300,
+          "ladder",
+          6
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "rand",
+          2
+        ],
+        [
+          2,
+          10,
+          "rand",
+          3
+        ],
+        [
+          3,
+          12,
+          "rand",
+          4
+        ],
+        [
+          4,
+          20,
+          "rand",
+          3
+        ],
+        [
+          5,
+          15,
+          "pairs",
+          4
+        ],
+        [
+          6,
+          30,
+          "rand",
+          5
+        ],
+        [
+          7,
+          50,
+          "plant",
+          4,
+          20
+        ],
+        [
+          8,
+          100,
+          "rand",
+          6
+        ],
+        [
+          9,
+          150,
+          "rand",
+          8
+        ],
+        [
+          10,
+          200,
+          "plant",
+          26,
+          60
+        ],
+        [
+          12,
+          250,
+          "ladder",
+          4
+        ],
+        [
+          13,
+          300,
+          "rand",
+          12
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          200000,
+          "rand",
+          10
+        ],
+        [
+          202,
+          200000,
+          "plant",
+          26,
+          150000
+        ],
+        [
+          203,
+          200000,
+          "rand",
+          20
+        ],
+        [
+          204,
+          200000,
+          "ladder",
+          26
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          200000,
+          "rand",
+          26
+        ],
+        [
+          302,
+          200000,
+          "rand",
+          4
+        ],
+        [
+          303,
+          200000,
+          "cycle",
+          26
+        ],
+        [
+          304,
+          199999,
+          "tail",
+          3
+        ],
+        [
+          305,
+          200000,
+          "plant",
+          26,
+          1000
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          300,
+          "same",
+          1
+        ],
+        [
+          402,
+          300,
+          "pairs",
+          26
+        ],
+        [
+          403,
+          51,
+          "cycle",
+          26
+        ],
+        [
+          404,
+          299,
+          "tail",
+          25
+        ],
+        [
+          405,
+          300,
+          "rand",
+          26
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You do not need the counts, only whether each count is even or odd. How many yes/no facts is that for 1 stretch, and how can 1 integer hold them all?",
+    "Keep a 26-bit mask for each prefix: bit c flips when letter c arrives. The stretch s[l..r] pairs up exactly when the mask after r equals the mask before l. This is 'equal prefixes' from the lesson, with XOR instead of +.",
+    "Store the FIRST index where each mask appears, starting with mask 0 at index -1 (the empty prefix). At each i, if the current mask was seen at index j, the stretch j+1..i pairs up: best = max(best, i - j). Never overwrite a stored index. O(n) with a hash map."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "summary": "Try every start l, grow r and flip 1 bit of a parity mask for each new box; mask 0 means every colour is even. Correct, but about 2 · 10^10 steps for n = 2 · 10^5."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Prefix parity mask: bit c says whether letter c appeared an odd number of times so far. A stretch pairs up exactly when the masks at its 2 ends are equal. Keep the first index of every mask in a hash map, with mask 0 at index -1, and take the largest i - first[mask]."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 5000
+  },
+  "visuals": [
+    {
+      "id": "bangle-mask-dry-run",
+      "kind": "dry-run",
+      "alt": "The boxes are abdacacdd. The parity mask starts at 0 with first index -1. The first 6 boxes give 6 new masks: 1, 3, 11, 10, 14 and 15, each stored with its index. At index 6 the mask is 11 again, first seen at index 2, so boxes 4 to 7 pair up: best 4. At index 7 the mask is 3, first seen at index 1, so boxes 3 to 8 pair up: best 6. At index 8 the mask 11 gives only 6 again. The answer is 6.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "i",
+          "mask",
+          "start",
+          "best",
+          "first"
+        ],
+        "steps": {
+          "new": {
+            "caption": "Box {i + 1} is {s[i]}: the mask flips to {mask}. This mask is new, so we store its first index {i}. Best so far: {best}.",
+            "focus": {
+              "layer": "s",
+              "at": "i"
+            }
+          },
+          "record": {
+            "caption": "Box {i + 1} is {s[i]}: the mask is {mask}, first seen at index {start}. So boxes {start + 2} to {i + 1} pair up, length {i - start}: best = {best}.",
+            "focus": {
+              "layer": "s",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "mask",
+              "best"
+            ]
+          },
+          {
+            "id": "s",
+            "layer": "array",
+            "label": "s: the box colours",
+            "value": "s"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Longest substring in which every letter appears an even number of times. What do you store, and why the first index?",
+    "back": "Only parity matters: a 26-bit mask, bit c flips when letter c arrives (mask ^= 1 << c). s[l..r] is all-even exactly when mask after r == mask before l. Map mask -> FIRST index, start {0: -1}; at each i, best = max(best, i - first[mask]); never overwrite. O(n). Traps: no {0: -1} (misses stretches from box 1), keeping the last index, XOR of letter codes instead of bits, an int array of 2^26 (256 MB)."
+  },
+  "related": [
+    "rearrange-to-palindrome-substrings",
+    "longest-zero-total-stretch",
+    "longest-even-team-line",
+    "xor-target-stretches"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jodi me bikne wale choodi ke dabbe",
+      "statement": "Farida ki Johari Bazaar, Jaipur me choodi ki dukaan hai. Ek lambe shelf par uske paas kaanch ki choodiyon ke `n` dabbe ek row me hain. Har dabbe me 1 rang ki choodiyan hain, jo `a` se `z` tak ke ek chhote letter se likha hai. Choodiyan sirf jodi me bikti hain, ek hi rang ke 2 dabbe, isliye Farida ek **stretch** dhoondhti hai: 1 ya zyada dabbe jo ek doosre ke bagal me hain. Stretch **jodi ban jaata hai** agar usme har rang **even** baar aata hai. Jo rang bilkul nahi aata wo 0 baar aata hai, aur 0 even hai.\n\n**Sabse lambe jodi banne wale stretch ki lambai print karo. Agar koi stretch jodi nahi banta, to 0 print karo.**",
+      "input_format": "Pehli line me 1 integer `n`: dabbon ki ginti.\n\nDoosri line me `n` chhote letters ki string `s`, left se right dabbon ke rang.",
+      "output_format": "1 integer print karo: sabse lambe stretch ki lambai jisme har rang even baar aata hai, ya 0 agar aisa koi nahi.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `s` me theek `n` characters hain, har ek `a` se `z` tak",
+      "statement_rules": {
+        "ties": "Agar kai jodi banne wale stretches ki lambai sabse lambi ho, to jawab phir bhi wahi 1 lambai hai.",
+        "no_answer": "Agar koi stretch jodi nahi banta, to 0 print karo. Ye hota hai, jaise, jab saare n letters alag hon.",
+        "multiple_answers": "Sirf lambai print hoti hai, aur sabse lambi lambai unique hai, isliye output unique hai.",
+        "output_when_empty": "Stretch me kam se kam 1 dabba hai, isliye khaali stretch nahi ginta; jab koi aur stretch jodi nahi banta, jawab 0 hai. Jodi banne wale stretch ki lambai hamesha even hoti hai, kam se kam 2."
+      },
+      "hints": [
+        "Tumhe counts nahi chahiye, sirf ye ki har count even hai ya odd. 1 stretch ke liye ye kitne haan/naa facts hain, aur 1 integer un sabko kaise rakh sakta hai?",
+        "Har prefix ke liye 26-bit mask rakho: letter c aane par bit c flip hota hai. Stretch s[l..r] tabhi jodi banta hai jab r ke baad ka mask l se pehle ke mask ke barabar ho. Ye lesson wala 'barabar prefixes' hai, + ki jagah XOR ke saath.",
+        "Har mask ka PEHLA index store karo, shuruaat mask 0 ko index -1 par rakh kar (khaali prefix). Har i par, agar current mask index j par dikha tha, to stretch j+1..i jodi banta hai: best = max(best, i - j). Store kiya index kabhi overwrite mat karo. Hash map ke saath O(n)."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har start l try karo, r badhao aur har naye dabbe par parity mask ka 1 bit flip karo; mask 0 matlab har rang even hai. Sahi hai, par n = 2 · 10^5 ke liye lagbhag 2 · 10^10 steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "Prefix parity mask: bit c batata hai ki letter c ab tak odd baar aaya ya nahi. Stretch tabhi jodi banta hai jab uske 2 sire ke masks barabar hon. Hash map me har mask ka pehla index rakho, mask 0 index -1 par, aur sabse bada i - first[mask] lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dabbe 3 se 8, dacacd, me d 2 baar, a 2 baar aur c 2 baar hai: jodi ban jaate hain, lambai 6. Dabbe 2 se 9 b aur ek aur d jodte, aur b akela reh jaata. Lambai 8 ka koi stretch jodi nahi banta."
+            },
+            {
+              "explanation": "z sirf ek baar aata hai, isliye z wala koi stretch jodi nahi banta. z ke bina stretches xy ke andar ya xy ke andar hain, aur wahan x aur y ek ek baar aate hain. Koi stretch jodi nahi banta: 0."
+            },
+            {
+              "explanation": "Dabbe 1 se 6, aabcbc, me a, b aur c 2 baar aate hain. Stretch bilkul pehle dabbe se shuru hota hai. Dabba 7, d, ek baar aata hai aur bahar rehta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "bangle-mask-dry-run",
+          "alt": "Dabbe abdacacdd hain. Parity mask 0 se shuru hota hai, first index -1 ke saath. Pehle 6 dabbe 6 naye masks dete hain: 1, 3, 11, 10, 14 aur 15, har ek apne index ke saath store hota hai. Index 6 par mask phir 11 hai, jo index 2 par pehli baar dikha tha, to dabbe 4 se 7 jodi bante hain: best 4. Index 7 par mask 3 hai, jo index 1 par pehli baar dikha tha, to dabbe 3 se 8 jodi bante hain: best 6. Index 8 par mask 11 phir sirf 6 deta hai. Jawab 6 hai.",
+          "data": {
+            "steps": {
+              "new": {
+                "caption": "Dabba {i + 1} {s[i]} hai: mask flip hokar {mask} hota hai. Ye mask naya hai, to iska pehla index {i} store karte hain. Ab tak best: {best}."
+              },
+              "record": {
+                "caption": "Dabba {i + 1} {s[i]} hai: mask {mask} hai, jo index {start} par pehli baar dikha tha. To dabbe {start + 2} se {i + 1} jodi bante hain, lambai {i - start}: best = {best}."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua."
+            },
+            "view": [
+              {
+                "id": "s",
+                "label": "s: dabbon ke rang"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Sabse lambi substring jisme har letter even baar aaye. Kya store karte ho, aur pehla index kyun?",
+        "back": "Sirf parity maayne rakhti hai: 26-bit mask, letter c aane par bit c flip (mask ^= 1 << c). s[l..r] tabhi all-even hai jab r ke baad ka mask == l se pehle ka mask. Map mask -> PEHLA index, shuruaat {0: -1}; har i par best = max(best, i - first[mask]); kabhi overwrite nahi. O(n). Jaal: {0: -1} bhoolna (dabba 1 se shuru hone wale stretches chhoot jaate hain), last index rakhna, bits ki jagah letter codes ka XOR, 2^26 ka int array (256 MB)."
+      }
+    }
+  }
+}

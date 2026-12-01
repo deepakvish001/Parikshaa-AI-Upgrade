@@ -1,0 +1,216 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "longest-subarray-sum-equals-nonneg",
+  "version": 1,
+  "title": "Cane carts for the exact quota",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": { "topics": ["sliding-window", "arrays"], "patterns": ["variable-window", "longest-valid-window"], "extra": ["two-pointers", "exact-sum", "non-negative-values", "zeros", "64-bit", "amortised-analysis"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own sugarcane cart and mill quota story, statement, tests, solutions and editorial; the sliding window over non-negative numbers is common knowledge, the days, loads and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 618 }],
+  "statement": "Ramesh grows sugarcane near Kolhapur. For `n` days in a row he kept a log: on day `i` his cart took `a[i]` kilograms of cane to the mill. On some days the cart did not go at all, so `a[i]` is 0 on those days.\n\nThe mill pays a bonus for a **run**: a block of consecutive days whose loads add up to exactly `S` kilograms, the mill's quota. The bonus is paid for every day of the run, days with load 0 included, so Ramesh wants the run to be as long as possible.\n\n**Print the length of the longest block of consecutive days whose loads add up to exactly `S`.** If no block of 1 or more days adds up to exactly `S`, print `-1`.",
+  "input_format": "The first line has 2 integers `n` and `S`, the number of days and the quota.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, the load of each day.",
+  "output_format": "Print 1 integer: the number of days in the longest block whose loads add up to exactly `S`, or `-1` if there is no such block.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `0 ≤ S ≤ 2 · 10^14`\n- `0 ≤ a[i] ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "S", "type": "int", "min": 0, "max": 200000000000000, "note": "needs a 64-bit type" },
+    { "name": "a[i]", "type": "int", "min": 0, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "ties": "If several blocks of the same longest length add up to S, they all give the same answer: print that length once.",
+    "no_answer": "If no block of 1 or more days adds up to exactly S, print -1. A block of 0 days does not count, even when S = 0.",
+    "output_when_empty": "The answer is always 1 integer: a length from 1 to n, or -1."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-shrink-at-equal.py" }, "expect": "WA", "why": "Shrinks while the total is at least S, the shortest-window habit, so it drops the zero days at the left end and never keeps the zero days at the right end." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-empty-window.cpp" }, "expect": "WA", "why": "Does not check that the window still has a day in it, so with S = 0 an emptied window of total 0 is recorded as length 0 and it prints 0 instead of -1." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-total.java" }, "expect": "WA", "why": "Keeps the window total in int; 3 loads of 10^9 already pass 2^31 - 1, the total wraps to a negative number and the window stops shrinking." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-every-start.cpp" }, "expect": "TLE", "why": "Starts a block at every day and walks right until the total passes S: when S is large each walk covers about half the days, about 2 · 10^10 steps for 2 · 10^5 days." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "vmode", "smode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8 4\n2 0 3 1 0 0 4 2\n", "expected": "5\n", "explanation": "Days 2 to 6 carry 0 + 3 + 1 + 0 + 0 = 4 kilograms, a run of 5 days. No longer block adds up to 4: adding day 1 or day 7 makes the total 6 or 8." },
+        { "input": "6 0\n0 0 5 0 0 0\n", "expected": "3\n", "explanation": "With a quota of 0 a run may only hold days with load 0. Days 4 to 6 are 3 such days in a row; days 1 to 2 are only 2." },
+        { "input": "4 10\n3 4 2 5\n", "expected": "-1\n", "explanation": "The blocks add up to 3, 4, 2, 5, 7, 6, 7, 9, 11 and 14. None of them is 10, so the answer is -1." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 0\n0\n", "note": "1 day with load 0 and quota 0: the answer is 1" },
+        { "input": "1 5\n5\n", "note": "1 day that meets the quota exactly" },
+        { "input": "1 0\n7\n", "note": "1 day, quota 0, load 7: the empty window must not count, the answer is -1" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, "digit", "sub"], [102, 80000, "max", "sub"], [103, 200000, "zero", "zero"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5 0\n3 0 0 0 3\n", "note": "quota 0: the run is the 3 zero days in the middle" },
+        { "input": "5 0\n1 2 3 4 5\n", "note": "quota 0 and no zero day: every window empties, the answer is -1, not 0" },
+        { "input": "6 3\n0 0 3 0 0 0\n", "note": "zero days on both sides of the only load: the whole log is the run" },
+        { "input": "4 1000000000\n1000000000 0 1000000000 0\n", "note": "the largest load: 2 runs of 2 days each" },
+        { "input": "5 6\n1 2 3 0 0\n", "note": "the run must keep the zero days at the right end" },
+        { "input": "3 3000000000\n1000000000 1000000000 1000000000\n", "note": "the total passes 2^31 - 1: breaks an int total" },
+        { "input": "7 5\n5 0 0 0 0 0 5\n", "note": "2 runs of 6 days tie; the answer is 6" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, "zeros", "sub"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "digit", "sub"], [2, 8, "bin", "rand"], [3, 10, "zeros", "zero"], [4, 12, "big", "sub"], [5, 20, "digit", "rand"], [6, 30, "nozero", "sub"], [7, 50, "zeros", "sub"], [8, 100, "bin", "long"], [9, 200, "big", "rand"], [10, 500, "digit", "long"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, "digit", "long"], [202, 200000, "bin", "rand"], [203, 80000, "big", "long"], [204, 200000, "zeros", "sub"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, "bin", "long"], [302, 200000, "nozero", "long"], [303, 80000, "big", "total"], [304, 200000, "nozero", "zero"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 1000, "zero", "zero"], [402, 500, "digit", "miss"], [403, 2000, "max", "total"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "All loads are 0 or more. So if a block's total is already over S, can making it longer on either side ever bring the total back to S?",
+    "Grow a window to the right 1 day at a time. While its total is over S, drop days from the left. When the total equals S, the window is the longest block ending on this day that adds up to S: record its length.",
+    "Shrink only while the total is greater than S, not while it is at least S, so the zero days at both ends stay in the window. Keep the total in long long (C++) or long (Java), and record a window only if it still holds at least 1 day: with S = 0 the window can become empty."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(1)", "summary": "Start a block at every day and walk right, adding loads, until the total passes S; record the length whenever the total equals S. Correct, but about 2 · 10^10 steps when the walks are long." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1)", "summary": "One window [l, r]: add a[r], then drop a[l] while the total is over S. If the total equals S and the window is not empty, record r - l + 1. Each day enters and leaves once." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "cane-quota-dry-run",
+      "kind": "dry-run",
+      "alt": "The loads are 2, 0, 3, 1, 0, 0, 4, 2 and the quota is 4. The window grows to the right; on day 3 the total 5 is over 4, so day 1 is dropped. The total is exactly 4 on days 4, 5 and 6, and the best length grows to 3, 4 and then 5. On day 7 the total 8 forces 3 days out. The answer is 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "S", "l", "r", "s", "best"],
+        "steps": {
+          "match": { "caption": "The total is exactly {S} with {r - l + 1} days in the window, more than before: best = {best}.", "focus": { "layer": "a", "at": "r" } },
+          "window": { "caption": "Day index {r}, load {a[r]}: the window is {l}..{r} with total {s}. best = {best}.", "focus": { "layer": "a", "at": "r" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["S", "l", "r", "s", "best"] },
+          { "id": "a", "layer": "array", "label": "a: load of each day (index from 0)", "value": "a" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Non-negative loads (zeros allowed) and a quota S: longest block with total exactly S, or -1. What do you shrink on, when do you record, and which traps fail?",
+    "back": "Window [l, r]: add a[r]; while total > S drop a[l]; if total == S and l <= r, record r - l + 1. O(n), each day in and out once. Shrink on > (not >=) so zeros at both ends stay. 64-bit total. Traps: shrinking while >= S, recording an empty window when S = 0 (prints 0, not -1), an int total, restarting at every day (O(n^2))."
+  },
+  "related": ["budget-longest-stretch", "shortest-stretch-reach-target", "count-subarrays-sum-at-most"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Poore quota ke liye ganne ki gaadiyan",
+      "statement": "Ramesh Kolhapur ke paas ganna ugaata hai. `n` lagaataar dinon ka usne ek log rakha: din `i` par uski gaadi `a[i]` kilogram ganna mill le gayi. Kuch dinon gaadi gayi hi nahi, to un dinon `a[i]` 0 hai.\n\nMill ek **run** ke liye bonus deti hai: lagaataar dinon ka ek block jiske loads ka jod theek `S` kilogram ho, mill ka quota. Bonus run ke har din ka milta hai, 0 load wale din bhi, isliye Ramesh chahta hai ki run jitna ho sake utna lamba ho.\n\n**Lagaataar dinon ke us sabse lambe block ki lambai print karo jiske loads ka jod theek `S` hai.** Agar 1 ya zyada dinon ka koi block theek `S` nahi jodta, to `-1` print karo.",
+      "input_format": "Pehli line me 2 integers `n` aur `S`, dinon ki ginti aur quota.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, har din ka load.",
+      "output_format": "1 integer print karo: us sabse lambe block ke dinon ki ginti jiske loads ka jod theek `S` hai, ya `-1` agar aisa koi block nahi.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `0 ≤ S ≤ 2 · 10^14`\n- `0 ≤ a[i] ≤ 10^9`",
+      "statement_rules": {
+        "ties": "Agar ek hi sabse lambi lambai ke kai blocks S jodte hain, to sab same jawab dete hain: wo lambai ek baar print karo.",
+        "no_answer": "Agar 1 ya zyada dinon ka koi block theek S nahi jodta, to -1 print karo. 0 dinon ka block nahi ginta, S = 0 hone par bhi.",
+        "output_when_empty": "Jawab hamesha 1 integer hai: 1 se n tak ki ek lambai, ya -1."
+      },
+      "hints": [
+        "Saare loads 0 ya zyada hain. To agar ek block ka total pehle hi S se zyada hai, kya use kisi bhi taraf lamba karke total wapas S par aa sakta hai?",
+        "Window ko right me 1 din ek baar me badhao. Jab tak uska total S se zyada hai, left se din hatao. Jab total S ke barabar ho, window is din par khatam hone wala sabse lamba block hai jo S jodta hai: uski lambai record karo.",
+        "Sirf tab shrink karo jab total S se bada ho, tab nahi jab wo kam se kam S ho, taaki dono siron ke zero wale din window me rahein. Total long long (C++) ya long (Java) me rakho, aur window tabhi record karo jab usme kam se kam 1 din ho: S = 0 par window khaali ho sakti hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har din se ek block shuru karo aur right chalo, loads jodte hue, jab tak total S se aage na nikal jaaye; jab bhi total S ke barabar ho, lambai record karo. Sahi hai, par jab walks lambe hon to lagbhag 2 · 10^10 steps." },
+        { "name": "optimal", "summary": "Ek window [l, r]: a[r] jodo, phir jab tak total S se zyada hai a[l] hatao. Agar total S ke barabar hai aur window khaali nahi, to r - l + 1 record karo. Har din ek baar andar aata hai aur ek baar bahar jaata hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Din 2 se 6 0 + 3 + 1 + 0 + 0 = 4 kilogram le jaate hain, 5 dinon ka run. Koi lamba block 4 nahi jodta: din 1 ya din 7 jodne se total 6 ya 8 ho jaata hai." },
+            { "explanation": "0 ke quota me run me sirf 0 load wale din ho sakte hain. Din 4 se 6 aise 3 din lagaataar hain; din 1 se 2 sirf 2 hain." },
+            { "explanation": "Blocks ke jod 3, 4, 2, 5, 7, 6, 7, 9, 11 aur 14 hain. Inme se koi 10 nahi, to jawab -1 hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "cane-quota-dry-run",
+          "alt": "Loads 2, 0, 3, 1, 0, 0, 4, 2 hain aur quota 4 hai. Window right me badhti hai; din 3 par total 5 quota 4 se zyada hai, to din 1 hat jaata hai. Din 4, 5 aur 6 par total theek 4 hai, aur best lambai 3, 4 aur phir 5 ho jaati hai. Din 7 par total 8 hone se 3 din bahar jaate hain. Jawab 5 hai.",
+          "data": {
+            "steps": {
+              "match": { "caption": "Total theek {S} hai aur window me {r - l + 1} din hain, pehle se zyada: best = {best}." },
+              "window": { "caption": "Day index {r}, load {a[r]}: window {l}..{r} hai, total {s}. best = {best}." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "a", "label": "a: har din ka load (index 0 se)" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Non-negative loads (zero allowed) aur quota S: theek S total wala sabse lamba block, ya -1. Kis condition par shrink karoge, kab record karoge, aur kaunse jaal fail hote hain?",
+        "back": "Window [l, r]: a[r] jodo; jab tak total > S, a[l] hatao; agar total == S aur l <= r, to r - l + 1 record karo. O(n), har din ek baar andar aur bahar. > par shrink karo (>= par nahi) taaki dono siron ke zero rahein. 64-bit total. Jaal: >= S par shrink, S = 0 par khaali window record karna (-1 ki jagah 0), int total, har din se dobara shuru (O(n^2))."
+      }
+    }
+  }
+}
