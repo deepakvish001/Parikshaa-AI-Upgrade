@@ -1,0 +1,679 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "match-camera-shift-cover",
+  "version": 1,
+  "title": "Cameras for the cricket final",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "intervals",
+      "sorting",
+      "greedy"
+    ],
+    "patterns": [
+      "greedy-by-end",
+      "interval-scheduling",
+      "sweep-line"
+    ],
+    "extra": [
+      "interval-cover",
+      "farthest-reach",
+      "half-open",
+      "two-pointers"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own cable-channel cricket story, statement, tests, solutions and editorial; covering a range with the fewest intervals by a farthest-reach greedy is a known technique, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Priority queue patterns and greedy II",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of matches.\n\nEach match starts with a line `n T`: the number of students and the length of the match in minutes. Each of the next `n` lines has two integers `l r`: one student's shift `[l, r)`.",
+  "output_format": "Print `t` lines. Line `q` is the fewest students for match `q`, or `-1` if no choice of students covers every moment from minute `0` to minute `T`.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 5 · 10^4`, and the sum of `n` over all matches is at most `5 · 10^4`\n- `1 ≤ T ≤ 10^6`\n- `0 ≤ l < r ≤ 10^6`\n- Every number fits in a 32-bit `int`.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum of n over all matches is at most 5 * 10^4"
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 0,
+      "max": 999999,
+      "note": "l < r"
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If some moment from minute 0 to minute T is in no shift at all (for example, nobody starts at minute 0), print -1.",
+    "ties": "Many different groups of students can have the fewest members; print only that count."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gap-of-one.py"
+      },
+      "expect": "WA",
+      "why": "Treats a shift [l, r) as if it also covered minute r, so a shift that starts at cur + 1 is taken as a handover and a real 1-minute gap is never seen."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-take-every-extender.java"
+      },
+      "expect": "WA",
+      "why": "Walks the sorted shifts and counts every shift that pushes the covered end further, instead of first collecting all shifts that can take over and picking the one that reaches farthest."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-start-at-first-shift.cpp"
+      },
+      "expect": "WA",
+      "why": "Starts the covered stretch at the earliest shift's start instead of minute 0, so a match whose first minutes have no camera prints a count instead of -1."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-rescan-all.cpp"
+      },
+      "expect": "TLE",
+      "why": "Uses the right farthest-reach rule but scans all n shifts again in every round: O(n · answer), about 2.5 · 10^9 steps when 5 · 10^4 shifts are all needed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "n",
+        "T",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n5 10\n0 3\n2 6\n1 4\n5 10\n6 8\n3 5\n4 6\n0 2\n3 5\n",
+          "expected": "3\n-1\n",
+          "explanation": "Match 1: [0, 3) covers the start, [2, 6) takes over before minute 3, and [5, 10) takes over before minute 6 and reaches the end: 3 cameras. Match 2: [0, 2) stops at minute 2 and the next shift starts at minute 3, so minute 2 has no camera: -1."
+        },
+        {
+          "input": "1\n4 12\n0 4\n4 9\n9 15\n2 7\n",
+          "expected": "3\n",
+          "explanation": "[0, 4), then [4, 9), then [9, 15). The handovers at minutes 4 and 9 are exact, so there is no gap. The last shift runs past minute 12, which is fine. [2, 7) is never needed: [4, 9) also starts by minute 4 and goes further."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0 1\n",
+          "note": "one shift, one minute"
+        },
+        {
+          "input": "1\n1 5\n1 6\n",
+          "note": "the only shift misses minute 0"
+        },
+        {
+          "input": "1\n1 3\n0 2\n",
+          "note": "the only shift stops before the end"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1000000\n0 1000000\n",
+          "note": "one shift exactly the largest match"
+        },
+        {
+          "input": "1\n2 1000000\n0 999999\n999999 1000000\n",
+          "note": "a 1-minute shift at the very end, exact handover"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          1,
+          50000,
+          1000000,
+          "touch"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 10\n0 5\n5 10\n",
+          "note": "exact handover: 2"
+        },
+        {
+          "input": "1\n2 8\n0 3\n4 8\n",
+          "note": "a 1-minute gap: -1"
+        },
+        {
+          "input": "1\n1 5\n1 10\n",
+          "note": "a huge shift that starts at minute 1: -1"
+        },
+        {
+          "input": "1\n3 10\n0 3\n1 5\n2 10\n",
+          "note": "the middle shift is not needed: 2, not 3"
+        },
+        {
+          "input": "1\n1 10\n0 100\n",
+          "note": "a shift far past the end"
+        },
+        {
+          "input": "1\n4 6\n0 2\n0 2\n2 6\n2 6\n",
+          "note": "duplicate shifts"
+        },
+        {
+          "input": "3\n2 10\n0 10\n10 20\n3 7\n1 3\n3 7\n0 1\n2 4\n0 2\n3 4\n",
+          "note": "a shift that starts at T is not needed; a 1-minute shift at minute 0; a gap at minute 2"
+        },
+        {
+          "input": "1\n6 100\n0 50\n1 51\n2 52\n3 53\n49 99\n50 100\n",
+          "note": "a staircase: 2, while counting every extender gives 6"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          5,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          20,
+          6,
+          20,
+          "cover"
+        ],
+        [
+          3,
+          20,
+          4,
+          10,
+          "touch"
+        ],
+        [
+          4,
+          20,
+          6,
+          15,
+          "gap"
+        ],
+        [
+          5,
+          20,
+          5,
+          15,
+          "late"
+        ],
+        [
+          6,
+          15,
+          8,
+          30,
+          "stairs"
+        ],
+        [
+          7,
+          20,
+          8,
+          25,
+          "random"
+        ],
+        [
+          8,
+          30,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          9,
+          10,
+          10,
+          50,
+          "mix"
+        ],
+        [
+          10,
+          25,
+          7,
+          0,
+          "mix"
+        ],
+        [
+          11,
+          20,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          15,
+          9,
+          40,
+          "chain"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          500,
+          100,
+          0,
+          "mix"
+        ],
+        [
+          202,
+          10,
+          5000,
+          0,
+          "cover"
+        ],
+        [
+          203,
+          1,
+          50000,
+          1000000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          1,
+          50000,
+          1000000,
+          "chain"
+        ],
+        [
+          302,
+          1,
+          50000,
+          999983,
+          "chain"
+        ],
+        [
+          303,
+          2,
+          25000,
+          1000000,
+          "stairs"
+        ],
+        [
+          304,
+          1,
+          50000,
+          1000000,
+          "gap"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        {
+          "input": "2\n1 1\n0 1\n1 1000000\n1 1000000\n",
+          "note": "the answer 1 and the answer -1"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          1,
+          50000,
+          50000,
+          "chain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Some shift must film minute 0, so it must start at minute 0. If several do, which one would you take, and why is it never a worse choice?",
+    "Keep cur: minutes 0 to cur are covered. Every shift with l ≤ cur can take over at cur (an exact handover is fine). Pick the one with the largest r. If none goes past cur, the moment cur has no camera.",
+    "Sort by l and keep one pointer i that never moves back: while shifts[i].l ≤ cur, reach = max(reach, r) and i++. If reach == cur print -1, else cur = reach and count++. Stop when cur ≥ T, and start cur at 0, not at the first start."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · answer)",
+      "space": "O(n)",
+      "summary": "Keep cur, the first uncovered moment. Each round, scan every shift with l ≤ cur for the largest r; if none goes past cur, print -1. Correct, but about 2.5 · 10^9 steps when 5 · 10^4 short shifts are all needed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort by start. The shifts that can take over form a growing prefix, so one pointer reads each shift once: collect the farthest reach among the new candidates, pick it, and stop at cur ≥ T or at a gap."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "camera-cover-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. In match 1 the sorted shifts are read one by one: [0, 3) gives a reach of 3 and is picked; [1, 4), [2, 6) and [3, 5) give a reach of 6 and [2, 6) is picked; [5, 10) and [6, 8) give 10 and the third camera finishes the match. In match 2, [0, 2) is picked, but no shift starts by minute 2, so the answer is -1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "cur",
+          "reach",
+          "count",
+          "l",
+          "r"
+        ],
+        "steps": {
+          "look": {
+            "caption": "Shift [{l}, {r}) starts at or before minute {cur}, so it can take over there. The farthest reach so far is {reach}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'reach'"
+            }
+          },
+          "pick": {
+            "caption": "Pick the shift that reaches {reach}. Cameras so far: {count}. Now every moment before minute {cur} is covered.",
+            "focus": {
+              "layer": "vars",
+              "at": "'count'"
+            }
+          },
+          "gap": {
+            "caption": "No new shift starts at or before minute {cur}, and none reaches past it: the moment {cur} has no camera, so the answer is -1.",
+            "focus": {
+              "layer": "vars",
+              "at": "'cur'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "cur",
+              "reach",
+              "count",
+              "l",
+              "r"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Cover [0, T) with the fewest half-open intervals: the greedy, why it is right, and the traps?",
+    "back": "Sort by start; cur = 0. Each round read every interval with l ≤ cur (pointer never moves back), take the largest r; if it is not past cur print -1, else cur = reach, count++; stop at cur ≥ T. Exchange argument: the farthest candidate is never worse. O(n log n). Traps: l < cur (exact handover), l ≤ cur + 1 (misses 1-minute gaps), cur from the first start, counting every extender, rescanning all."
+  },
+  "related": [
+    "shaadi-guests-who-met",
+    "night-market-stalls-open-count",
+    "hill-jeep-peak-load"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cricket final ke cameras",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: matches ki ginti.\n\nHar match ek line `n T` se shuru hota hai: students ki ginti aur minutes me match ki lambai. Agli `n` lines me har line par do integers `l r`: ek student ki shift `[l, r)`.",
+      "output_format": "`t` lines print karo. Line `q` me match `q` ke liye sabse kam students, ya `-1` agar students ka koi chunaav minute `0` se minute `T` tak ka har pal cover nahi karta.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 5 · 10^4`, aur saare matches ke `n` ka jod zyada se zyada `5 · 10^4`\n- `1 ≤ T ≤ 10^6`\n- `0 ≤ l < r ≤ 10^6`\n- Har number 32-bit `int` me aa jaata hai.",
+      "statement_rules": {
+        "output_when_empty": "Agar minute 0 se minute T tak ka koi pal kisi bhi shift me nahi hai (jaise, koi minute 0 par shuru nahi hota), to -1 print karo.",
+        "ties": "Students ke kai alag groups me sabse kam members ho sakte hain; sirf wo ginti print karo."
+      },
+      "hints": [
+        "Kisi shift ko minute 0 film karna hi hai, to use minute 0 par shuru hona hi hai. Agar kai aisi hain, to tum kaunsi loge, aur wo kabhi buri choice kyun nahi hai?",
+        "cur rakho: minute 0 se cur tak cover hai. l ≤ cur wali har shift cur par sambhaal sakti hai (theek samay ka handover chalega). Sabse bade r wali chuno. Agar koi cur se aage nahi jaati, to pal cur par koi camera nahi.",
+        "l se sort karo aur ek pointer i rakho jo kabhi peeche na jaaye: jab tak shifts[i].l ≤ cur, reach = max(reach, r) aur i++. Agar reach == cur to -1 print karo, warna cur = reach aur count++. cur ≥ T par ruko, aur cur ko 0 se shuru karo, pehle start se nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "cur rakho, pehla uncovered pal. Har round me l ≤ cur wali har shift scan karke sabse bada r dhoondho; agar koi cur se aage nahi jaati to -1 print karo. Sahi hai, par jab 5 · 10^4 chhoti shifts sab zaroori hon to lagbhag 2.5 · 10^9 steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "Start se sort karo. Sambhaal sakne wali shifts ek badhta hua prefix banati hain, to ek pointer har shift ek baar padhta hai: naye candidates me sabse door ki reach ikattha karo, use chuno, aur cur ≥ T par ya gap par ruko."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Match 1: [0, 3) shuruaat cover karti hai, [2, 6) minute 3 se pehle sambhaalti hai, aur [5, 10) minute 6 se pehle sambhaal kar end tak pahunchti hai: 3 cameras. Match 2: [0, 2) minute 2 par rukti hai aur agli shift minute 3 par shuru hoti hai, to minute 2 par koi camera nahi: -1."
+            },
+            {
+              "explanation": "[0, 4), phir [4, 9), phir [9, 15). Minute 4 aur 9 par handovers theek samay par hain, to koi gap nahi. Aakhri shift minute 12 ke aage chalti hai, jo theek hai. [2, 7) ki kabhi zaroorat nahi: [4, 9) bhi minute 4 tak shuru hoti hai aur aage jaati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "camera-cover-dry-run",
+          "alt": "Pehla sample. Match 1 me sorted shifts ek-ek karke padhi jaati hain: [0, 3) se reach 3 milti hai aur wo chuni jaati hai; [1, 4), [2, 6) aur [3, 5) se reach 6 milti hai aur [2, 6) chuni jaati hai; [5, 10) aur [6, 8) se 10 milta hai aur teesra camera match poora karta hai. Match 2 me [0, 2) chuni jaati hai, par minute 2 tak koi shift shuru nahi hoti, to jawab -1 hai.",
+          "data": {
+            "steps": {
+              "look": {
+                "caption": "Shift [{l}, {r}) minute {cur} par ya usse pehle shuru hoti hai, to wahan sambhaal sakti hai. Ab tak sabse door ki reach {reach} hai."
+              },
+              "pick": {
+                "caption": "Jo shift {reach} tak pahunchti hai use chuno. Ab tak cameras: {count}. Ab minute {cur} se pehle ka har pal cover hai."
+              },
+              "gap": {
+                "caption": "Minute {cur} par ya usse pehle koi nayi shift shuru nahi hoti, aur koi uske aage nahi jaati: pal {cur} par koi camera nahi, to jawab -1 hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "[0, T) ko sabse kam half-open intervals se cover karo: greedy, ye sahi kyun hai, aur jaal?",
+        "back": "Start se sort karo; cur = 0. Har round me l ≤ cur wala har interval padho (pointer kabhi peeche nahi), sabse bada r lo; agar wo cur se aage nahi to -1 print karo, warna cur = reach, count++; cur ≥ T par ruko. Exchange argument: sabse door wala candidate kabhi bura nahi. O(n log n). Jaal: l < cur (theek samay ka handover), l ≤ cur + 1 (1-minute gaps chhootte hain), pehle start se cur, har extender ginna, sab dobara scan karna."
+      }
+    }
+  }
+}

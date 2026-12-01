@@ -1,0 +1,577 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "scoreboard-bit-flips",
+  "version": 1,
+  "title": "Bulb flips on the visitor counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "complexity",
+      "bit-manipulation"
+    ],
+    "patterns": [
+      "amortized-analysis",
+      "operation-counting",
+      "potential-method"
+    ],
+    "extra": [
+      "binary-counter",
+      "prefix-difference",
+      "long-long",
+      "multiple-test-cases"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own science-exhibition story, statement, tests, solutions and editorial; the cost of a binary counter is a standard example of amortized analysis, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 506
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of pairs.\n\nEach of the next `t` lines has two integers `a b`: the counter went from `a` to `b`.",
+  "output_format": "Print `t` lines. Line `q` is the total number of flips for the `q`-th pair.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `0 ≤ a ≤ b ≤ 10^18`\n- The answer can be close to `2 · 10^18`: use 64-bit integers.\n- Doing the `b - a` steps one by one is far too slow.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000000000000,
+      "note": "a ≤ b"
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000000000000,
+      "note": "the answer can be close to 2 · 10^18"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If a = b, no step was made: print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-inclusive.py"
+      },
+      "expect": "WA",
+      "why": "Counts the steps out of a, a + 1, ..., b, one step too many: it prints the flips from a to b + 1, so 3 to 4 gives 3 + 1 = 4 instead of 3."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-total.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the total in an int, so as soon as the flips from 0 pass 2147483647 (b above about 1.07 · 10^9) it wraps around."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/slow-step-by-step.cpp"
+      },
+      "expect": "TLE",
+      "why": "Does every step and counts the trailing 1-bits plus one: correct, but b - a can be 10^18 steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "maxb",
+        "mode",
+        "maxgap"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n0 5\n1 2\n",
+          "expected": "8\n2\n",
+          "explanation": "0→1: 1 flip, 1→2: 2, 2→3: 1, 3→4: 3, 4→5: 1, in all 8. From 1 (`01`) to 2 (`10`) both bulbs change: 2."
+        },
+        {
+          "input": "3\n0 1000000\n1023 1024\n7 7\n",
+          "expected": "1999993\n11\n0\n",
+          "explanation": "A million steps make just under two million flips: about 2 per step. 1023 has ten 1-bits, so the single step to 1024 flips 11 bulbs. 7 to 7 has no step at all."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 0\n",
+          "note": "no step"
+        },
+        {
+          "input": "1\n0 1\n",
+          "note": "one step, one flip"
+        },
+        {
+          "input": "1\n1 2\n",
+          "note": "one step, two flips"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n0 1000000000000000000\n1000000000000000000 1000000000000000000\n999999999999999999 1000000000000000000\n",
+          "note": "the largest counter: about 2 · 10^18 flips, then 0, then the 19 flips of the last step"
+        },
+        {
+          "input": "2\n576460752303423487 576460752303423488\n0 576460752303423488\n",
+          "note": "one step into 2^59 flips 60 bulbs; from 0 to 2^59"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n3 4\n7 8\n15 16\n",
+          "note": "steps into a power of two flip many bulbs"
+        },
+        {
+          "input": "3\n4 5\n8 9\n6 7\n",
+          "note": "steps from an even number flip one bulb"
+        },
+        {
+          "input": "2\n0 16\n0 15\n",
+          "note": "from 0 to a power of two and just below it"
+        },
+        {
+          "input": "2\n5 5\n123456 123456\n",
+          "note": "a = b: no step"
+        },
+        {
+          "input": "1\n1000 2000\n",
+          "note": "a range that does not start at 0"
+        },
+        {
+          "input": "1\n2147483000 2147484000\n",
+          "note": "a range across 2^31"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          100
+        ],
+        [
+          2,
+          8,
+          1000,
+          "near"
+        ],
+        [
+          3,
+          6,
+          1000000,
+          "near",
+          1000
+        ],
+        [
+          4,
+          6,
+          1000000000000000000,
+          "near",
+          500
+        ],
+        [
+          5,
+          10,
+          1000000000000000000,
+          "pow2",
+          200
+        ],
+        [
+          6,
+          8,
+          1000000000000000000,
+          "equal"
+        ],
+        [
+          7,
+          10,
+          5000,
+          "zero"
+        ],
+        [
+          8,
+          10,
+          50000,
+          "mixed",
+          1000
+        ],
+        [
+          9,
+          10,
+          1099511627776,
+          "near",
+          3000
+        ],
+        [
+          10,
+          20,
+          64
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          10000,
+          1000000000000000000
+        ],
+        [
+          202,
+          10000,
+          1000000000000000000,
+          "mixed",
+          1000000
+        ],
+        [
+          203,
+          10000,
+          1000000000000000000,
+          "zero"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          10000,
+          1000000000000000000,
+          "zero"
+        ],
+        [
+          302,
+          10000,
+          1000000000000000000
+        ],
+        [
+          303,
+          10000,
+          1000000000000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n0 1000000\n999999 1000000\n",
+          "note": "a big total and a single step that flips 7 bulbs"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Follow one bulb instead of one step. How often does the bulb worth 1 change? The bulb worth 2? The bulb worth 2^i?",
+    "Counting from 0 to n, bulb i changes exactly n / 2^i times (integer division). Add that over all i: flipsFromZero(n). Then the answer is flipsFromZero(b) - flipsFromZero(a).",
+    "Loop with step = 1, 2, 4, ... while step <= n and add n / step: at most 60 rounds. Keep everything in 64-bit; flipsFromZero(10^18) is just under 2 · 10^18."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(b - a)",
+      "space": "O(1)",
+      "summary": "Do every step from a to b and add the trailing 1-bits of x plus one. Correct, but b - a can be 10^18."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log b) per pair",
+      "space": "O(1)",
+      "summary": "Bulb i changes once every 2^i steps, so from 0 to n it changes n / 2^i times. flipsFromZero(n) adds that for every i (about 60 terms), and the answer is flipsFromZero(b) - flipsFromZero(a)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "bit-flips-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. flipsFromZero(5) adds 5, 2 and 1 for the bulbs worth 1, 2 and 4: 8. flipsFromZero(0) is 0, so the first answer is 8. flipsFromZero(2) adds 2 and 1: 3; flipsFromZero(1) is 1; the second answer is 3 - 1 = 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "step",
+          "total"
+        ],
+        "steps": {
+          "bit": {
+            "caption": "From 0 to {n}, the bulb worth {step} changes {n} // {step} times. Total so far: {total}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'total'"
+            }
+          },
+          "total": {
+            "caption": "All bulbs worth at most {n} are counted: flipsFromZero({n}) = {total}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'total'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "n",
+              "step",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A binary counter goes from a to b one step at a time: how many bit flips, and why is it less than 2 per step?",
+    "back": "From 0 to n, bit i flips n / 2^i times, so F(n) = n + n/2 + n/4 + ... (equal to 2n - popcount(n)), and the answer is F(b) - F(a): O(log b). Since F(n) < 2n, a step costs less than 2 flips on average, though one step can flip 60 bits. Traps: counting b - a + 1 steps, an int total, and doing the steps one by one."
+  },
+  "related": [
+    "mess-tumbler-shelf-moves",
+    "peda-box-sell-k",
+    "fest-split-master-case"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Visitor counter par bulb flips",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: jodon ki ginti.\n\nAgli `t` lines me har line par do integers `a b`: counter `a` se `b` tak gaya.",
+      "output_format": "`t` lines print karo. Line `q` me `q`-ve jode ke kul flips.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `0 ≤ a ≤ b ≤ 10^18`\n- Jawab `2 · 10^18` ke paas ho sakta hai: 64-bit integers lo.\n- `b - a` steps ek-ek karke karna bahut slow hai.",
+      "statement_rules": {
+        "output_when_empty": "Agar a = b, to koi step nahi hua: 0 print karo."
+      },
+      "hints": [
+        "Ek step ki jagah ek bulb ko follow karo. 1 wala bulb kitni baar badalta hai? 2 wala? 2^i wala?",
+        "0 se n tak ginte hue bulb i theek n / 2^i baar badalta hai (integer division). Ise saare i par jodo: flipsFromZero(n). Phir jawab flipsFromZero(b) - flipsFromZero(a) hai.",
+        "step = 1, 2, 4, ... ke saath loop chalao jab tak step <= n, aur n / step jodo: zyada se zyada 60 rounds. Sab kuch 64-bit me rakho; flipsFromZero(10^18) 2 · 10^18 se thoda kam hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "a se b tak har step karo aur x ke aakhri 1-bits plus ek jodo. Sahi hai, par b - a 10^18 ho sakta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Bulb i har 2^i steps me ek baar badalta hai, to 0 se n tak wo n / 2^i baar badalta hai. flipsFromZero(n) har i ke liye ye jodta hai (lagbhag 60 terms), aur jawab flipsFromZero(b) - flipsFromZero(a) hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "0→1: 1 flip, 1→2: 2, 2→3: 1, 3→4: 3, 4→5: 1, kul 8. 1 (`01`) se 2 (`10`) par dono bulbs badalte hain: 2."
+            },
+            {
+              "explanation": "Das lakh steps do million se thode kam flips karte hain: har step par lagbhag 2. 1023 me das 1-bits hain, to 1024 tak ka ek step 11 bulbs badalta hai. 7 se 7 me koi step hi nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "bit-flips-dry-run",
+          "alt": "Pehla sample. flipsFromZero(5) 1, 2 aur 4 wale bulbs ke liye 5, 2 aur 1 jodta hai: 8. flipsFromZero(0) 0 hai, to pehla jawab 8. flipsFromZero(2) 2 aur 1 jodta hai: 3; flipsFromZero(1) 1 hai; doosra jawab 3 - 1 = 2.",
+          "data": {
+            "steps": {
+              "bit": {
+                "caption": "0 se {n} tak, {step} wala bulb {n} // {step} baar badalta hai. Ab tak total: {total}."
+              },
+              "total": {
+                "caption": "{n} tak ke saare bulbs gin liye: flipsFromZero({n}) = {total}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Binary counter a se b tak ek-ek step jaata hai: kitne bit flips, aur ye har step par 2 se kam kyun hai?",
+        "back": "0 se n tak bit i n / 2^i baar flip hota hai, to F(n) = n + n/2 + n/4 + ... (2n - popcount(n) ke barabar), aur jawab F(b) - F(a): O(log b). Kyunki F(n) < 2n, ek step average me 2 se kam flips ka hai, jabki ek step 60 bits flip kar sakta hai. Jaal: b - a + 1 steps ginna, int total, aur steps ek-ek karke karna."
+      }
+    }
+  }
+}

@@ -1,0 +1,619 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "station-board-overwrite",
+  "version": 1,
+  "title": "The station board memory",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "queue"
+    ],
+    "patterns": [
+      "circular-buffer",
+      "simulation"
+    ],
+    "extra": [
+      "overwrite-oldest",
+      "modulo-index",
+      "full-vs-empty"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own railway enquiry-board story, statement, tests, solutions and editorial; a ring buffer that overwrites its oldest item is a public textbook idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`: the number of slots in the board's memory and the number of commands.\n\nEach of the next `q` lines has one command: `A x`, `D` or `G k`.",
+  "output_format": "For every `D` and every `G` command, print one line with its answer (a train number, `EMPTY` or `NONE`). After all commands, print one more line: the stored train numbers from the oldest to the newest, separated by spaces, or `EMPTY` if none is stored.",
+  "constraints": "- `1 ≤ n ≤ 20000`\n- `1 ≤ q ≤ 100000`\n- `1 ≤ x ≤ 99999`\n- `1 ≤ k ≤ 10^9`: `k` can be far bigger than the number of stored trains.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 99999
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "k can be far bigger than the number of stored trains"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "D on an empty memory prints EMPTY. If the memory is empty after the last command, the last line is EMPTY.",
+    "no_answer": "G k prints NONE when fewer than k train numbers are stored."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-overwrite-keeps-front.cpp"
+      },
+      "expect": "WA",
+      "why": "On a full memory it writes the new number into the oldest slot but does not move front, so front now points at the newest number and every later D and G is wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-count-check.py"
+      },
+      "expect": "WA",
+      "why": "Never compares k with the count, so G k with k bigger than the count reads a stale or empty slot instead of printing NONE."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-refuse-when-full.java"
+      },
+      "expect": "WA",
+      "why": "Treats the memory like the plain ring that refuses a push when full, so a new train number is lost instead of the oldest one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "q",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 8\nA 12951\nA 12952\nA 22691\nA 12001\nG 1\nD\nG 3\nA 19019\n",
+          "expected": "12952\n12952\nNONE\n22691 12001 19019\n",
+          "explanation": "After three adds the 3 slots are full. A 12001 overwrites 12951, the oldest, so the oldest is now 12952: G 1 and D both give 12952. Only 2 numbers are left, so G 3 is NONE. A 19019 fills the free slot, and the memory holds 22691 12001 19019."
+        },
+        {
+          "input": "1 5\nA 5\nA 7\nD\nD\nG 1\n",
+          "expected": "7\nEMPTY\nNONE\nEMPTY\n",
+          "explanation": "With 1 slot, A 7 overwrites 5. The first D removes 7, the second finds nothing: EMPTY. G 1 on an empty memory is NONE, and the last line is EMPTY."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nD\n",
+          "note": "one drop on an empty memory"
+        },
+        {
+          "input": "1 1\nA 99999\n",
+          "note": "one add, the last line shows it"
+        },
+        {
+          "input": "2 2\nG 1\nA 10000\n",
+          "note": "a get before anything is stored"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          20000,
+          100000,
+          "full"
+        ],
+        [
+          102,
+          1,
+          100000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 7\nA 11111\nA 22222\nA 33333\nA 44444\nA 55555\nG 1\nG 2\n",
+          "note": "the board wraps more than once while full"
+        },
+        {
+          "input": "3 6\nA 10001\nA 10002\nD\nD\nD\nG 1\n",
+          "note": "drained to empty, then one more drop"
+        },
+        {
+          "input": "4 6\nA 10001\nA 10002\nG 2\nG 3\nG 1000000000\nG 1\n",
+          "note": "k equal to the count, one more, and a huge k"
+        },
+        {
+          "input": "3 9\nA 10001\nA 10002\nD\nA 10003\nA 10004\nA 10005\nG 3\nD\nG 2\n",
+          "note": "the free slot is reused after the front moved, then one overwrite"
+        },
+        {
+          "input": "5 4\nG 5\nA 12345\nG 1\nG 2\n",
+          "note": "gets around one stored number"
+        },
+        {
+          "input": "2 6\nA 10001\nA 10002\nA 10003\nD\nD\nA 10004\n",
+          "note": "overwrite, drain, then front is in the middle of the array"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          12
+        ],
+        [
+          2,
+          1,
+          10,
+          "full"
+        ],
+        [
+          3,
+          2,
+          15,
+          "drain"
+        ],
+        [
+          4,
+          4,
+          20,
+          "edgek"
+        ],
+        [
+          5,
+          5,
+          25,
+          "bigk"
+        ],
+        [
+          6,
+          3,
+          30,
+          "full"
+        ],
+        [
+          7,
+          6,
+          30
+        ],
+        [
+          8,
+          2,
+          25,
+          "edgek"
+        ],
+        [
+          9,
+          10,
+          60,
+          "random"
+        ],
+        [
+          10,
+          7,
+          50,
+          "drain"
+        ],
+        [
+          11,
+          8,
+          80,
+          "full"
+        ],
+        [
+          12,
+          4,
+          40,
+          "bigk"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          20000,
+          100000
+        ],
+        [
+          202,
+          1000,
+          100000,
+          "edgek"
+        ],
+        [
+          203,
+          7,
+          100000,
+          "drain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          5000,
+          100000,
+          "full"
+        ],
+        [
+          302,
+          300,
+          100000,
+          "bigk"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\nA 10001\nD\nG 1\nD\n",
+          "note": "every answer is EMPTY or NONE except one"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep an array of n slots, front (the oldest number's slot) and count. Where does the next number go?",
+    "The next slot is (front + count) % n. When count == n, that slot is the oldest number's slot. What must happen to front then?",
+    "Full: write x at the slot and set front = (front + 1) % n, count stays n. Not full: write x and add 1 to count. G k: if k > count print NONE, else slot (front + k - 1) % n."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per command",
+      "space": "O(n)",
+      "summary": "A list in queue order: append the new number and delete the first one when the list is longer than n; D deletes the first one. Deleting the first item shifts the whole list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per command",
+      "space": "O(n)",
+      "summary": "A ring of n slots with front and count. The newest number goes to (front + count) % n; on a full ring it overwrites the oldest one and front moves one slot. G k reads (front + k - 1) % n after checking k ≤ count."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "station-board-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample on a ring of 3 slots: three adds fill it, the fourth add overwrites the oldest slot and moves front, the get and the drop read from front, the get for k = 3 finds only 2 numbers, and the last add fills the free slot.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "front",
+          "count",
+          "rear",
+          "slot",
+          "x",
+          "k",
+          "slots"
+        ],
+        "steps": {
+          "add": {
+            "caption": "Slot {rear} was free: the number goes there and count becomes {count}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'count'"
+            }
+          },
+          "overwrite": {
+            "caption": "The board was full, so slot {rear} held the oldest number and is now overwritten. front moves to {front}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'front'"
+            }
+          },
+          "drop": {
+            "caption": "The oldest number {x} leaves; front moves to {front} and count is {count}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'front'"
+            }
+          },
+          "get": {
+            "caption": "k = {k} is at most count = {count}, so the answer is in slot {slot}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'slot'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "front",
+              "count",
+              "rear",
+              "slot",
+              "x",
+              "k"
+            ]
+          },
+          {
+            "id": "slots",
+            "layer": "array",
+            "label": "slots (the ring of n slots)",
+            "value": "slots"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A ring of n slots keeps only the newest n numbers. How do add, drop and k-th oldest work, and what are the traps?",
+    "back": "Next slot = (front + count) % n. Not full: write, count += 1. Full: write there (it is the oldest), front = (front + 1) % n. Drop: read slots[front], front moves, count -= 1. k-th oldest: NONE if k > count, else slots[(front + k - 1) % n]. All O(1). Traps: not moving front on overwrite, no k ≤ count check, refusing instead of overwriting."
+  },
+  "related": [
+    "growing-ring-buffer",
+    "mess-line-about-turn",
+    "roti-batch-gcd-queue"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Station board ki memory",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q`: board ki memory me slots ki ginti aur commands ki ginti.\n\nAgli `q` lines me har line par ek command: `A x`, `D` ya `G k`.",
+      "output_format": "Har `D` aur har `G` command ke liye ek line me uska jawab print karo (ek train number, `EMPTY` ya `NONE`). Saari commands ke baad ek aur line print karo: rakhe hue train numbers sabse purane se sabse naye tak, spaces se alag, ya `EMPTY` agar koi nahi rakha.",
+      "constraints": "- `1 ≤ n ≤ 20000`\n- `1 ≤ q ≤ 100000`\n- `1 ≤ x ≤ 99999`\n- `1 ≤ k ≤ 10^9`: `k` rakhi hui trains ki ginti se bahut bada ho sakta hai.",
+      "statement_rules": {
+        "output_when_empty": "Khaali memory par D EMPTY print karta hai. Agar aakhri command ke baad memory khaali hai, to aakhri line EMPTY hai.",
+        "no_answer": "Jab k se kam train numbers rakhe hon, tab G k NONE print karta hai."
+      },
+      "hints": [
+        "n slots ka ek array rakho, front (sabse purane number ka slot) aur count. Agla number kahan jaayega?",
+        "Agla slot (front + count) % n hai. Jab count == n, wo slot sabse purane number ka slot hai. Tab front ka kya hona chahiye?",
+        "Full: x ko slot me likho aur front = (front + 1) % n karo, count n hi rahe. Full nahi: x likho aur count me 1 jodo. G k: agar k > count to NONE print karo, warna slot (front + k - 1) % n."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Queue order me ek list: naya number append karo aur jab list n se lambi ho to pehla delete karo; D pehla delete karta hai. Pehla item delete karne se poori list khisakti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "n slots ki ek ring, front aur count ke saath. Sabse naya number (front + count) % n par jaata hai; bhari ring par wo sabse purane ko overwrite karta hai aur front ek slot aage jaata hai. G k pehle k ≤ count check karta hai, phir (front + k - 1) % n padhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen adds ke baad 3 slots bhar gaye. A 12001 sabse purane 12951 ko overwrite karta hai, to ab sabse purana 12952 hai: G 1 aur D dono 12952 dete hain. Sirf 2 numbers bache, to G 3 NONE hai. A 19019 khaali slot bharta hai, aur memory me 22691 12001 19019 hain."
+            },
+            {
+              "explanation": "1 slot ke saath A 7 5 ko overwrite karta hai. Pehla D 7 hataata hai, doosre ko kuch nahi milta: EMPTY. Khaali memory par G 1 NONE hai, aur aakhri line EMPTY hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "station-board-dry-run",
+          "alt": "3 slots ki ring par pehla sample: teen adds use bharte hain, chautha add sabse purane slot ko overwrite karke front aage badhata hai, get aur drop front se padhte hain, k = 3 wale get ko sirf 2 numbers milte hain, aur aakhri add khaali slot bharta hai.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "Slot {rear} khaali tha: number wahan gaya aur count {count} ho gaya."
+              },
+              "overwrite": {
+                "caption": "Board bhara tha, to slot {rear} me sabse purana number tha aur ab wo overwrite hua. front {front} par gaya."
+              },
+              "drop": {
+                "caption": "Sabse purana number {x} gaya; front {front} par gaya aur count {count} hai."
+              },
+              "get": {
+                "caption": "k = {k} count = {count} se zyada nahi, to jawab slot {slot} me hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n slots ki ring sirf sabse naye n numbers rakhti hai. Add, drop aur k-th oldest kaise kaam karte hain, aur jaal kya hain?",
+        "back": "Agla slot = (front + count) % n. Full nahi: likho, count += 1. Full: wahin likho (wo sabse purana hai), front = (front + 1) % n. Drop: slots[front] padho, front aage, count -= 1. k-th oldest: k > count ho to NONE, warna slots[(front + k - 1) % n]. Sab O(1). Jaal: overwrite par front na badhana, k ≤ count check na karna, overwrite ki jagah mana kar dena."
+      }
+    }
+  }
+}

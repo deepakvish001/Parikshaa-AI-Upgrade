@@ -1,0 +1,646 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hill-jeep-peak-load",
+  "version": 1,
+  "title": "The busiest stretch of the hill jeep",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "intervals",
+      "sorting",
+      "prefix-sums"
+    ],
+    "patterns": [
+      "difference-array",
+      "sweep-line"
+    ],
+    "extra": [
+      "range-add",
+      "half-open",
+      "long-long",
+      "first-and-count-of-max"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own hill-jeep story, statement, tests, solutions and editorial; adding weights over ranges with a difference array and a prefix sum is a known technique, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Priority queue patterns and greedy II",
+      "position": 111
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n L`: the number of groups and the last stop. Stops are `0` to `L`, and stretch `s` runs from stop `s` to stop `s + 1`.\n\nEach of the next `n` lines has three integers `c a b`: a group of `c` passengers gets on at stop `a` and gets off at stop `b`.",
+  "output_format": "Print three integers on one line: the largest number of passengers on one stretch, the first stretch with that many passengers, and the number of stretches with exactly that many passengers.",
+  "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `1 ≤ L ≤ 10^5`\n- `1 ≤ c ≤ 10^5`\n- `0 ≤ a < b ≤ L`\n- The load can reach `4 · 10^9`, past `2^31 − 1`: use 64-bit integers.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 99999,
+      "note": "a < b"
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "b ≤ L"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one group riding at least one stretch, so the largest load is at least 1.",
+    "ties": "If several stretches have the largest load, print the smallest such stretch, and count all of them."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ride-past-stop.py"
+      },
+      "expect": "WA",
+      "why": "Subtracts c at b + 1 instead of b, so a group is still counted on the stretch after it got off, and at a stop where one group gets off and another gets on both are counted together."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-load.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the differences and the running load in int; with 4 · 10^4 large groups crowded on one stretch the load passes 2147483647 and wraps around."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-last-peak.cpp"
+      },
+      "expect": "WA",
+      "why": "Updates the peak stretch on load >= best, so when the largest load comes back later it reports the last stretch with it instead of the first."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-add-every-stretch.java"
+      },
+      "expect": "TLE",
+      "why": "Adds each group to every stretch it rides, one by one: correct, but up to 4 · 10^9 additions when every group rides almost the whole road."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "L",
+        "maxc",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 10\n3 0 4\n2 2 6\n4 4 9\n1 5 10\n",
+          "expected": "7 5 1\n",
+          "explanation": "The loads on stretches 0 to 9 are 3 3 5 5 6 7 5 5 5 1. At stop 4 the group of 3 gets off before the group of 4 gets on, so stretch 4 carries 6. The largest load, 7, is on stretch 5 only."
+        },
+        {
+          "input": "3 6\n5 0 3\n5 3 6\n2 1 5\n",
+          "expected": "7 1 4\n",
+          "explanation": "At stop 3 one group of 5 gets off and another gets on, so the load stays 7, not 12. The loads are 5 7 7 7 7 5: the largest load 7 starts on stretch 1 and is on 4 stretches."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n9 0 1\n",
+          "note": "one stretch, one group"
+        },
+        {
+          "input": "2 2\n1 0 1\n1 1 2\n",
+          "note": "a handover at stop 1"
+        },
+        {
+          "input": "2 3\n5 0 1\n5 2 3\n",
+          "note": "the same load on the first and the last stretch"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 100000\n100000 0 100000\n",
+          "note": "one huge group on the whole longest road"
+        },
+        {
+          "input": "2 100000\n1 99999 100000\n1 0 1\n",
+          "note": "groups only on the first and the last stretch"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          40000,
+          100000,
+          100000,
+          "crowd"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 5\n4 0 2\n4 3 5\n",
+          "note": "the largest load comes back after a gap"
+        },
+        {
+          "input": "2 4\n2 0 4\n3 1 3\n",
+          "note": "a group rides to the last stop L"
+        },
+        {
+          "input": "3 4\n6 0 2\n6 2 4\n1 1 3\n",
+          "note": "a handover of equal groups in the middle of the peak"
+        },
+        {
+          "input": "4 6\n1 0 6\n1 0 6\n1 0 6\n1 0 6\n",
+          "note": "every group rides everything: the peak on all 6 stretches"
+        },
+        {
+          "input": "3 9\n2 0 3\n2 3 6\n2 6 9\n",
+          "note": "three handovers: the same load everywhere"
+        },
+        {
+          "input": "3 5\n1 0 5\n3 4 5\n2 1 4\n",
+          "note": "the peak on the very last stretch"
+        },
+        {
+          "input": "5 8\n1 0 2\n1 2 4\n1 4 6\n1 6 8\n3 3 5\n",
+          "note": "a big group on two stretches between handovers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          12,
+          9,
+          "swap"
+        ],
+        [
+          2,
+          8,
+          10,
+          5,
+          "random"
+        ],
+        [
+          3,
+          5,
+          8,
+          3,
+          "plateau"
+        ],
+        [
+          4,
+          8,
+          15,
+          20,
+          "short"
+        ],
+        [
+          5,
+          7,
+          12,
+          10,
+          "long"
+        ],
+        [
+          6,
+          6,
+          10,
+          4,
+          "swap"
+        ],
+        [
+          7,
+          8,
+          9,
+          2,
+          "random"
+        ],
+        [
+          8,
+          5,
+          20,
+          7,
+          "crowd"
+        ],
+        [
+          9,
+          8,
+          16,
+          1,
+          "plateau"
+        ],
+        [
+          10,
+          7,
+          6,
+          3,
+          "full"
+        ],
+        [
+          11,
+          8,
+          12,
+          6,
+          "swap"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          40000,
+          100000,
+          100000,
+          "random"
+        ],
+        [
+          202,
+          40000,
+          100000,
+          1000,
+          "short"
+        ],
+        [
+          203,
+          40000,
+          100000,
+          50,
+          "plateau"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          40000,
+          100000,
+          100000,
+          "full"
+        ],
+        [
+          302,
+          40000,
+          100000,
+          100000,
+          "crowd"
+        ],
+        [
+          303,
+          40000,
+          100000,
+          100000,
+          "swap"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        {
+          "input": "1 3\n1 1 2\n",
+          "note": "the smallest peak, 1, on the middle stretch"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          40000,
+          100000,
+          100000,
+          "crowd"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The load of stretch s is the total c of the groups with a ≤ s < b. Going from stretch s − 1 to stretch s, which groups change the load?",
+    "Only the groups that get on at stop s (+c) and the groups that get off at stop s (−c). Write these changes in an array diff of size L + 1: diff[a] += c and diff[b] −= c. The load of stretch s is diff[0] + ... + diff[s].",
+    "Walk s from 0 to L − 1 with a 64-bit running sum. Update best and first on a strict >, and add 1 to times on ==. The minus goes at b itself, because at stop b people get off before others get on."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · L)",
+      "space": "O(L)",
+      "summary": "Add each group's c to every stretch from a to b − 1, then take the largest load, its first stretch and its count. Correct, but up to 4 · 10^9 additions when every group rides almost the whole road."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + L)",
+      "space": "O(L)",
+      "summary": "Difference array: diff[a] += c, diff[b] −= c for every group, then one running sum over stretches 0 to L − 1 gives each load. Keep the largest load in 64 bits, its first stretch (strict >) and its count (==)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "hill-jeep-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The difference array is +3 0 +2 0 +1 +1 -2 0 0 -4 -1 over stops 0 to 10. The running sum over stretches 0 to 9 gives the loads 3 3 5 5 6 7 5 5 5 1. At stop 4 the group of 3 getting off and the group of 4 getting on add up to +1. The largest load, 7, is first reached on stretch 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "load",
+          "best",
+          "first",
+          "times"
+        ],
+        "steps": {
+          "stretch": {
+            "caption": "Stretch {s}: the change at stop {s} is {diff[s]}, so {load} passengers ride from stop {s} to stop {s + 1}. Largest load before this stretch: {best}.",
+            "focus": {
+              "layer": "diff",
+              "at": "s"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "diff",
+            "layer": "array",
+            "label": "diff (change at each stop)",
+            "value": "diff"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "s",
+              "load",
+              "best",
+              "first",
+              "times"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Weighted half-open rides [a, b) on stretches 0..L − 1: largest load, its first stretch and its count. The method and the traps?",
+    "back": "Difference array of size L + 1: diff[a] += c, diff[b] −= c; a 64-bit running sum over s = 0..L − 1 is the load. best/first on strict >, times += 1 on ==. O(n + L). Traps: minus at b + 1 (counts a group after it got off), array of size L, int load, >= for first, adding stretch by stretch O(n · L)."
+  },
+  "related": [
+    "shaadi-guests-who-met",
+    "night-market-stalls-open-count",
+    "flood-reports-live-stretches"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pahaadi jeep ka sabse vyast stretch",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n L`: groups ki ginti aur aakhri stop. Stops `0` se `L` tak hain, aur stretch `s` stop `s` se stop `s + 1` tak hai.\n\nAgli `n` lines me har line par teen integers `c a b`: `c` passengers ka group stop `a` par chadhta hai aur stop `b` par utarta hai.",
+      "output_format": "Ek line me teen integers print karo: ek stretch par sabse zyada passengers, utne passengers wala pehla stretch, aur theek utne passengers wale stretches ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `1 ≤ L ≤ 10^5`\n- `1 ≤ c ≤ 10^5`\n- `0 ≤ a < b ≤ L`\n- Load `4 · 10^9` tak ja sakta hai, `2^31 − 1` se aage: 64-bit integers lo.",
+      "statement_rules": {
+        "output_when_empty": "Hamesha kam se kam ek group kam se kam ek stretch chalta hai, to sabse bada load kam se kam 1 hai.",
+        "ties": "Agar kai stretches par sabse bada load hai, to unme sabse chhota stretch print karo, aur sabko gino."
+      },
+      "hints": [
+        "Stretch s ka load a ≤ s < b wale groups ke c ka jod hai. Stretch s − 1 se stretch s par jaate hue kaunse groups load badalte hain?",
+        "Sirf stop s par chadhne wale groups (+c) aur stop s par utarne wale groups (−c). Ye badlaav L + 1 size ke array diff me likho: diff[a] += c aur diff[b] −= c. Stretch s ka load diff[0] + ... + diff[s] hai.",
+        "s ko 0 se L − 1 tak 64-bit running sum ke saath chalao. best aur first strict > par update karo, aur == par times me 1 jodo. Minus khud b par jaata hai, kyunki stop b par log doosron ke chadhne se pehle utarte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har group ka c a se b − 1 tak har stretch me jodo, phir sabse bada load, uska pehla stretch aur uski ginti lo. Sahi hai, par jab har group lagbhag poori sadak chale to 4 · 10^9 tak jodna."
+        },
+        {
+          "name": "optimal",
+          "summary": "Difference array: har group ke liye diff[a] += c, diff[b] −= c, phir stretches 0 se L − 1 par ek running sum har load deta hai. Sabse bada load 64 bits me rakho, uska pehla stretch (strict >) aur uski ginti (==)."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Stretches 0 se 9 par load 3 3 5 5 6 7 5 5 5 1 hain. Stop 4 par 3 ka group 4 ke group ke chadhne se pehle utarta hai, to stretch 4 par 6 hain. Sabse bada load, 7, sirf stretch 5 par hai."
+            },
+            {
+              "explanation": "Stop 3 par 5 ka ek group utarta hai aur doosra chadhta hai, to load 7 rehta hai, 12 nahi. Load 5 7 7 7 7 5 hain: sabse bada load 7 stretch 1 se shuru hota hai aur 4 stretches par hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "hill-jeep-dry-run",
+          "alt": "Pehla sample. Stops 0 se 10 par difference array +3 0 +2 0 +1 +1 -2 0 0 -4 -1 hai. Stretches 0 se 9 par running sum load 3 3 5 5 6 7 5 5 5 1 deta hai. Stop 4 par 3 ke group ka utarna aur 4 ke group ka chadhna jud kar +1 banta hai. Sabse bada load, 7, pehli baar stretch 5 par aata hai.",
+          "data": {
+            "steps": {
+              "stretch": {
+                "caption": "Stretch {s}: stop {s} par badlaav {diff[s]} hai, to stop {s} se stop {s + 1} tak {load} passengers chalte hain. Is stretch se pehle ka sabse bada load: {best}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Stretches 0..L − 1 par vazan wale half-open rides [a, b): sabse bada load, uska pehla stretch aur uski ginti. Tareeka aur jaal?",
+        "back": "L + 1 size ka difference array: diff[a] += c, diff[b] −= c; s = 0..L − 1 par 64-bit running sum load hai. best/first strict > par, == par times += 1. O(n + L). Jaal: b + 1 par minus (utarne ke baad bhi group gina jaata hai), L size ka array, int load, first ke liye >=, stretch-dar-stretch jodna O(n · L)."
+      }
+    }
+  }
+}

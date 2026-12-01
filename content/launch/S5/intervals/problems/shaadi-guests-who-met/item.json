@@ -1,0 +1,632 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "shaadi-guests-who-met",
+  "version": 1,
+  "title": "Who met whom at the shaadi",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "intervals",
+      "sorting",
+      "binary-search"
+    ],
+    "patterns": [
+      "sweep-line",
+      "min-rooms"
+    ],
+    "extra": [
+      "complement-counting",
+      "count-pairs",
+      "half-open",
+      "long-long",
+      "touching-ends"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own wedding-register story, statement, tests, solutions and editorial; counting overlapping interval pairs by counting the complement in sorted start and end lists is a known technique, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Priority queue patterns and greedy II",
+      "position": 110
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the number of guests.\n\nEach of the next `n` lines has two integers `a b`: guest `i` is in the hall from minute `a` until minute `b`. Guests are numbered from `1` in this order.",
+  "output_format": "Print two lines. The first line is the number of pairs of guests who met. The second line has two integers: the guest who met the most other guests (the smallest number on a tie) and how many they met.",
+  "constraints": "- `1 ≤ n ≤ 8 · 10^4`\n- `0 ≤ a < b ≤ 10^4`\n- The number of pairs can reach about `3.2 · 10^9`, past `2^31 − 1`: use 64-bit integers for it.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 9999,
+      "note": "a < b"
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one guest, or when no two stays share a moment, the first line is 0 and the second line is 1 0.",
+    "ties": "If several guests met the same largest number of others, print the smallest guest number."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-touch-meets.py"
+      },
+      "expect": "WA",
+      "why": "Counts only ends < a and starts > b as missed, so a guest who leaves at the very minute another arrives is counted as meeting them."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-total.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the running total of per-guest counts in an int; with 8 · 10^4 guests in one crowd the total is about 6.4 · 10^9 and wraps around."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-tie-last-guest.java"
+      },
+      "expect": "WA",
+      "why": "Updates the best guest on >= instead of >, so on a tie it prints the last of the tied guests instead of the smallest number."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-all-pairs.cpp"
+      },
+      "expect": "TLE",
+      "why": "Checks every pair of guests with the overlap test: correct, but about 3.2 · 10^9 pairs for 8 · 10^4 guests."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "maxt",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n0 30\n10 20\n20 50\n50 60\n25 55\n",
+          "expected": "5\n1 3\n",
+          "explanation": "The pairs that met are {1,2}, {1,3}, {1,5}, {3,5} and {4,5}. Guests 2 and 3 only touch at minute 20, and guests 3 and 4 only touch at minute 50. Guests 1 and 5 both met 3 others; the smaller number, 1, is printed."
+        },
+        {
+          "input": "4\n5 10\n10 15\n15 20\n0 100\n",
+          "expected": "3\n4 3\n",
+          "explanation": "The first three guests come one after another: each leaves at the minute the next arrives, so they never meet each other. Guest 4 is there the whole time and meets all 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7 8\n",
+          "note": "one guest: 0 pairs, guest 1 met 0"
+        },
+        {
+          "input": "2\n0 5\n5 9\n",
+          "note": "two guests who only touch"
+        },
+        {
+          "input": "2\n0 5\n4 9\n",
+          "note": "two guests who share minute 4"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n0 10000\n0 10000\n",
+          "note": "the widest stays"
+        },
+        {
+          "input": "3\n0 1\n9999 10000\n0 10000\n",
+          "note": "one-minute stays at both ends of time"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          80000,
+          10000,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n0 10\n0 10\n0 10\n",
+          "note": "identical stays: a three-way tie"
+        },
+        {
+          "input": "5\n0 2\n2 4\n4 6\n6 8\n8 10\n",
+          "note": "a chain that only touches: 0 pairs"
+        },
+        {
+          "input": "4\n0 100\n10 90\n20 80\n30 70\n",
+          "note": "nested stays: everyone meets everyone"
+        },
+        {
+          "input": "4\n1 2\n3 4\n5 6\n0 10\n",
+          "note": "the last guest meets all; the others meet nobody else"
+        },
+        {
+          "input": "4\n0 5\n5 10\n0 5\n5 10\n",
+          "note": "duplicates that touch the other pair"
+        },
+        {
+          "input": "6\n10 20\n0 10\n20 30\n15 25\n5 15\n25 35\n",
+          "note": "a tie where the later guest must lose"
+        },
+        {
+          "input": "3\n0 3\n3 6\n2 4\n",
+          "note": "the middle stay bridges a touching pair"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          10,
+          "random"
+        ],
+        [
+          3,
+          10,
+          20,
+          "short"
+        ],
+        [
+          4,
+          7,
+          14,
+          "chain"
+        ],
+        [
+          5,
+          9,
+          20,
+          "crowd"
+        ],
+        [
+          6,
+          5,
+          8,
+          "same"
+        ],
+        [
+          7,
+          10,
+          30,
+          "nested"
+        ],
+        [
+          8,
+          10,
+          6,
+          "mix"
+        ],
+        [
+          9,
+          10,
+          15,
+          "mix"
+        ],
+        [
+          10,
+          8,
+          40,
+          "random"
+        ],
+        [
+          11,
+          10,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          9,
+          100,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          80000,
+          10000,
+          "random"
+        ],
+        [
+          202,
+          60000,
+          10000,
+          "mix"
+        ],
+        [
+          203,
+          80000,
+          10000,
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          80000,
+          10000,
+          "crowd"
+        ],
+        [
+          302,
+          80000,
+          10000,
+          "nested"
+        ],
+        [
+          303,
+          80000,
+          10000,
+          "chain"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        {
+          "input": "1\n0 10000\n",
+          "note": "the smallest answer"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          80000,
+          10000,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two stays [a, b) and [c, d) meet when a < d and c < b. Instead of counting who met guest i, count who did NOT: in how many ways can another guest miss guest i?",
+    "Guest j misses guest i if b_j ≤ a_i (left by the time i came) or a_j ≥ b_i (came after i left), and never both. So met[i] = (n − 1) − #(ends ≤ a_i) − #(starts ≥ b_i). Each pair is counted from both sides.",
+    "Sort a copy of all starts and a copy of all ends. gone = upper bound of a_i in ends, later = n − lower bound of b_i in starts. Add met[i] to a 64-bit total and print total / 2; update the best guest only on a strict >, starting from best = −1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Test every pair of guests with a < d and c < b, counting pairs and per-guest meetings. Correct, but about 3.2 · 10^9 pairs for 8 · 10^4 guests."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Count the complement: met[i] = (n − 1) − #(ends ≤ a_i) − #(starts ≥ b_i), with two binary searches in sorted copies of the ends and starts. Pairs = (sum of met) / 2, kept in 64 bits; the best guest is the first with the largest met."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "shaadi-meet-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Sorted starts are 0 10 20 25 50 and sorted ends are 20 30 50 55 60. Guest 1 met 3 and becomes the best. Guest 2 met 1, guest 3 met 2, guest 4 met 1 because guest 3 left at the minute it came, and guest 5 met 3 but does not beat guest 1. The total 10 gives 5 pairs.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "a",
+          "b",
+          "gone",
+          "later",
+          "met",
+          "total",
+          "best_guest",
+          "best"
+        ],
+        "steps": {
+          "guest": {
+            "caption": "Guest {i + 1} stays [{a}, {b}). {gone} guests had left by minute {a} and {later} came at minute {b} or later, so this guest met {met}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'met'"
+            }
+          },
+          "best": {
+            "caption": "{met} is more than any guest before, so guest {best_guest} is the best so far.",
+            "focus": {
+              "layer": "vars",
+              "at": "'best_guest'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "a",
+              "b",
+              "gone",
+              "later",
+              "met",
+              "total",
+              "best_guest",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count pairs of half-open stays that share a moment, and who met the most: the formula, and the traps?",
+    "back": "Count the misses: met[i] = (n − 1) − #(ends ≤ a_i) − #(starts ≥ b_i), two binary searches in sorted copies; pairs = sum / 2 in 64 bits. O(n log n). Traps: bisect_left for ends or bisect_right for starts (touching counts as met), int total, >= on ties (last guest), all pairs O(n^2)."
+  },
+  "related": [
+    "match-camera-shift-cover",
+    "night-market-stalls-open-count",
+    "hill-jeep-peak-load"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shaadi me kaun kisse mila",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: guests ki ginti.\n\nAgli `n` lines me har line par do integers `a b`: guest `i` minute `a` se minute `b` tak hall me hai. Guests isi order me `1` se numbered hain.",
+      "output_format": "Do lines print karo. Pehli line me mili hui guests ki jodiyon ki ginti. Doosri line me do integers: wo guest jo sabse zyada doosre guests se mila (tie par sabse chhota number) aur wo kitno se mila.",
+      "constraints": "- `1 ≤ n ≤ 8 · 10^4`\n- `0 ≤ a < b ≤ 10^4`\n- Jodiyon ki ginti lagbhag `3.2 · 10^9` tak ja sakti hai, `2^31 − 1` se aage: uske liye 64-bit integers lo.",
+      "statement_rules": {
+        "output_when_empty": "Ek guest ke saath, ya jab koi do stays ek bhi pal share nahi karte, pehli line 0 hai aur doosri line 1 0 hai.",
+        "ties": "Agar kai guests barabar sabse zyada doosron se mile, to sabse chhota guest number print karo."
+      },
+      "hints": [
+        "Do stays [a, b) aur [c, d) tab milte hain jab a < d aur c < b. Ye ginne ki jagah ki guest i se kaun mila, ye gino ki kaun NAHI mila: koi doosra guest guest i se kitne tareekon se chook sakta hai?",
+        "Guest j guest i se chookta hai agar b_j ≤ a_i (i ke aane tak jaa chuka) ya a_j ≥ b_i (i ke jaane ke baad aaya), aur kabhi dono nahi. To met[i] = (n − 1) − #(ends ≤ a_i) − #(starts ≥ b_i). Har jodi dono taraf se gini jaati hai.",
+        "Saare starts ki ek copy aur saare ends ki ek copy sort karo. gone = ends me a_i ka upper bound, later = n − starts me b_i ka lower bound. met[i] ko 64-bit total me jodo aur total / 2 print karo; best guest sirf strict > par update karo, best = −1 se shuru karke."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jodi ko a < d aur c < b se test karo, jodiyan aur har guest ki mulaqaatein gino. Sahi hai, par 8 · 10^4 guests ke liye lagbhag 3.2 · 10^9 jodiyan."
+        },
+        {
+          "name": "optimal",
+          "summary": "Complement gino: met[i] = (n − 1) − #(ends ≤ a_i) − #(starts ≥ b_i), ends aur starts ki sorted copies me do binary searches se. Jodiyan = (met ka jod) / 2, 64 bits me; best guest sabse bade met wala pehla guest hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Mili hui jodiyan {1,2}, {1,3}, {1,5}, {3,5} aur {4,5} hain. Guests 2 aur 3 sirf minute 20 par chhoote hain, aur guests 3 aur 4 sirf minute 50 par. Guests 1 aur 5 dono 3 doosron se mile; chhota number, 1, print hota hai."
+            },
+            {
+              "explanation": "Pehle teen guests ek ke baad ek aate hain: har ek us minute jaata hai jab agla aata hai, to wo ek doosre se kabhi nahi milte. Guest 4 poore samay wahan hai aur sab 3 se milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "shaadi-meet-dry-run",
+          "alt": "Pehla sample. Sorted starts 0 10 20 25 50 hain aur sorted ends 20 30 50 55 60. Guest 1 3 se mila aur best banta hai. Guest 2 1 se mila, guest 3 2 se, guest 4 1 se kyunki guest 3 usi minute gaya jab wo aaya, aur guest 5 3 se mila par guest 1 ko nahi harata. Total 10 se 5 jodiyan milti hain.",
+          "data": {
+            "steps": {
+              "guest": {
+                "caption": "Guest {i + 1} ka stay [{a}, {b}) hai. Minute {a} tak {gone} guests jaa chuke the aur {later} minute {b} ya baad me aaye, to ye guest {met} se mila."
+              },
+              "best": {
+                "caption": "{met} pehle ke har guest se zyada hai, to ab tak ka best guest {best_guest} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek pal share karne wale half-open stays ki jodiyan gino, aur sabse zyada kaun mila: formula, aur jaal?",
+        "back": "Chookna gino: met[i] = (n − 1) − #(ends ≤ a_i) − #(starts ≥ b_i), sorted copies me do binary searches; jodiyan = jod / 2, 64 bits me. O(n log n). Jaal: ends ke liye bisect_left ya starts ke liye bisect_right (chhoona milna gina jaata hai), int total, tie par >= (aakhri guest), saari jodiyan O(n^2)."
+      }
+    }
+  }
+}

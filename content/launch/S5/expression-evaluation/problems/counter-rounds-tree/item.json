@@ -1,0 +1,592 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "counter-rounds-tree",
+  "version": 1,
+  "title": "Rounds at the canteen counters",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "stack",
+      "expression-parsing"
+    ],
+    "patterns": [
+      "expression-tree",
+      "unary-minus",
+      "operator-precedence",
+      "shunting-yard"
+    ],
+    "extra": [
+      "tree-height",
+      "right-associative",
+      "two-stack-evaluator",
+      "no-recursion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own railway-canteen story, statement, tests, solutions and editorial; expression trees and their height are public textbook ideas, the words, rules and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 208
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of formulas.\n\nEach of the next `t` lines has one formula `s` with no spaces.",
+  "output_format": "Print `t` lines. Line `q` is the number of rounds the `q`-th formula needs.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ |s|`, and the lengths of all formulas add up to at most `2 · 10^5`\n- `s` has only lowercase letters, `+ - * / ^` and brackets, and is a valid formula under the rules above\n- brackets are nested at most `5 · 10^4` deep: use stacks, not recursion",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "|s| (sum over all lines)",
+      "type": "int",
+      "min": 1,
+      "max": 200000,
+      "note": "brackets nest at most 50000 deep"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A formula that is a single letter (even inside brackets) needs 0 rounds.",
+    "ties": "+ - * / group left to right and ^ groups right to left; a unary minus is weaker than ^ and stronger than * and /."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-power-left.cpp"
+      },
+      "expect": "WA",
+      "why": "Pops an equal ^ like the other operators, so ^ chains are grouped left to right and (a+b+c)^d^e is counted as 4 rounds instead of 3."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-unary-free.java"
+      },
+      "expect": "WA",
+      "why": "Treats a unary minus as a sign that costs no round, so -a^b gives 1 and --x*y gives 1 instead of 3."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/slow-innermost-bracket.py"
+      },
+      "expect": "TLE",
+      "why": "Walks from the start to the first ')', counts that bracket's rounds, puts one ready operand in its place and walks from the start again: billions of steps on formulas nested tens of thousands deep."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "total",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\na+b*c\n-a^b\n(a+b+c)^d^e\n",
+          "expected": "2\n2\n3\n",
+          "explanation": "a+b*c: b*c in round 1, + in round 2. -a^b is -(a^b): ^ in round 1, the minus in round 2. (a+b+c)^d^e is (a+b+c)^(d^e): a+b and d^e in round 1, +c in round 2, the outer ^ in round 3."
+        },
+        {
+          "input": "3\nx\n--x*y\na-(-b)\n",
+          "expected": "0\n3\n2\n",
+          "explanation": "A single letter needs no job. --x*y is (-(-x))*y: two minus jobs one after the other, then the *. a-(-b): the unary minus in round 1, the binary minus in round 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nq\n",
+          "note": "one letter"
+        },
+        {
+          "input": "1\n-q\n",
+          "note": "one unary minus"
+        },
+        {
+          "input": "2\na/b\n((a))\n",
+          "note": "one binary job, and brackets around a letter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n--------------------a\n",
+          "note": "twenty unary minus signs"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          1,
+          199000,
+          "deep"
+        ],
+        [
+          102,
+          1,
+          199000,
+          "unary"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n(a+b+c)^d^e\n((a+b+c)^d)^e\n",
+          "note": "the direction of ^ changes the height"
+        },
+        {
+          "input": "3\n-a*b\n-(a*b)\n(-a)^b\n",
+          "note": "unary minus against * and ^"
+        },
+        {
+          "input": "2\na*-b\na^-b\n",
+          "note": "unary minus after a binary operator"
+        },
+        {
+          "input": "1\n((a+b)*(c+d))-((e+f)*(g+h))\n",
+          "note": "a balanced tree: 7 jobs in 3 rounds"
+        },
+        {
+          "input": "3\na-(b-(c-d))\na-b-c-d\n(a-b)-(c-d)\n",
+          "note": "the same letters, different shapes"
+        },
+        {
+          "input": "1\n-(a+b)^c*d-e\n",
+          "note": "every level once"
+        },
+        {
+          "input": "1\na*-(-b)^c\n",
+          "note": "unary minus inside and outside a bracket"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          80
+        ],
+        [
+          2,
+          4,
+          80,
+          "power"
+        ],
+        [
+          3,
+          4,
+          80,
+          "unary"
+        ],
+        [
+          4,
+          2,
+          60,
+          "deep"
+        ],
+        [
+          5,
+          3,
+          60,
+          "chains"
+        ],
+        [
+          6,
+          4,
+          60,
+          "flat"
+        ],
+        [
+          7,
+          3,
+          120,
+          "pairs"
+        ],
+        [
+          8,
+          20,
+          400
+        ],
+        [
+          9,
+          10,
+          300,
+          "power"
+        ],
+        [
+          10,
+          10,
+          300,
+          "unary"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          10000,
+          199000
+        ],
+        [
+          202,
+          3,
+          199000,
+          "power"
+        ],
+        [
+          203,
+          2,
+          199000,
+          "chains"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          1,
+          199000,
+          "deep"
+        ],
+        [
+          302,
+          1,
+          199000,
+          "deep"
+        ],
+        [
+          303,
+          1,
+          199000,
+          "unary"
+        ],
+        [
+          304,
+          40,
+          199000,
+          "power"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nz\na+b+c+d+e+f+g+h+i+j+k+l+m+n+o+p+q+r+s+t+u+v+w+x+y+z\n((a))\n",
+          "note": "0 rounds, a 25-round chain, and 0 again"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw the tree of a+b*c and of (a+b+c)^d^e. How does the number of rounds relate to the tree?",
+    "Rounds = height of the tree: a letter is 0, an operation is 1 + the largest height of its inputs. Run the two-stack calculator, but push heights instead of values.",
+    "A '-' where an operand should start is unary: push it as 'u' (level between * / and ^) and pop nothing; its reduce adds 1 to one height. ^ must not pop an equal ^. No recursion."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(P * n) per formula",
+      "space": "O(n)",
+      "summary": "Recursive descent that returns heights (correct, but about five frames per bracket level), or the innermost-bracket rescan that replaces each bracket by a ready operand and walks from the start again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per formula",
+      "space": "O(n)",
+      "summary": "Two stacks with heights instead of values: a letter pushes 0; unary minus 'u' is pushed without popping and adds 1 when reduced; a binary operator pops while the top is stronger, or equal and it is not ^, and gives max + 1."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "counter-rounds-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. In a+b*c the * gets round 1 and the + round 2. In -a^b the ^ gets round 1 and the unary minus round 2. In (a+b+c)^d^e the bracket gives rounds 1 and 2, d^e gets round 1, and the outer ^ round 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "op",
+          "a",
+          "b",
+          "h",
+          "rounds"
+        ],
+        "steps": {
+          "reduce": {
+            "caption": "Job '{op}' (u is the unary minus): its inputs are ready by rounds {a} and {b}, so it runs in round {h}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'h'"
+            }
+          },
+          "done": {
+            "caption": "The formula is finished: the clerks need {rounds} rounds.",
+            "focus": {
+              "layer": "vars",
+              "at": "'rounds'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "op",
+              "a",
+              "b",
+              "h",
+              "rounds"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the parallel rounds of a formula with + - * / ^, unary minus and deep brackets: what is the answer, and how do you compute it in one pass?",
+    "back": "The height of the expression tree. Two stacks with heights: letter 0; binary h = max(a, b) + 1; unary h = a + 1. Levels + - 1, * / 2, u 3, ^ 4; only ^ does not pop an equal ^; u pops nothing when pushed. O(n). Traps: ^ left to right, unary minus costing nothing, recursion or rescans."
+  },
+  "related": [
+    "fewest-brackets-print",
+    "club-rulebook-operators",
+    "tray-stack-height"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen counters par rounds",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: formulas ki ginti.\n\nAgli `t` lines me har line par ek formula `s`, bina spaces ke.",
+      "output_format": "`t` lines print karo. Line `q` me `q`-ve formula ko chahiye rounds ki ginti.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ |s|`, aur saare formulas ki lambai milakar zyada se zyada `2 · 10^5`\n- `s` me sirf lowercase letters, `+ - * / ^` aur brackets hain, aur ye upar ke niyamon ke hisaab se valid formula hai\n- brackets zyada se zyada `5 · 10^4` gehre nested hain: stacks use karo, recursion nahi",
+      "statement_rules": {
+        "output_when_empty": "Jo formula akela letter hai (brackets ke andar bhi) use 0 rounds chahiye.",
+        "ties": "+ - * / left se right group hote hain aur ^ right se left; unary minus ^ se kamzor aur * aur / se mazboot hai."
+      },
+      "hints": [
+        "a+b*c aur (a+b+c)^d^e ka tree draw karo. Rounds ki ginti ka tree se kya rishta hai?",
+        "Rounds = tree ki height: letter 0 hai, operation apne inputs ki sabse badi height + 1. Two-stack calculator chalao, par values ki jagah heights push karo.",
+        "Jahan operand shuru hona chahiye wahan '-' unary hai: use 'u' (level * / aur ^ ke beech) ki tarah push karo aur kuch pop mat karo; uska reduce ek height me 1 jodta hai. ^ barabar ^ ko pop na kare. Recursion nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Heights lautane wala recursive descent (sahi, par har bracket level par lagbhag paanch frames), ya sabse-andar-bracket rescan jo har bracket ko taiyaar operand se badal kar shuruaat se phir chalta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Values ki jagah heights wale do stacks: letter 0 push karta hai; unary minus 'u' bina pop push hota hai aur reduce par 1 jodta hai; binary operator tab tak pop karta hai jab tak top mazboot ho, ya barabar ho aur wo ^ na ho, aur max + 1 deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "a+b*c: round 1 me b*c, round 2 me +. -a^b hai -(a^b): round 1 me ^, round 2 me minus. (a+b+c)^d^e hai (a+b+c)^(d^e): round 1 me a+b aur d^e, round 2 me +c, round 3 me bahar wala ^."
+            },
+            {
+              "explanation": "Akele letter ko koi kaam nahi chahiye. --x*y hai (-(-x))*y: ek ke baad ek do minus kaam, phir *. a-(-b): round 1 me unary minus, round 2 me binary minus."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "counter-rounds-dry-run",
+          "alt": "Pehla sample. a+b*c me * ko round 1 aur + ko round 2 milta hai. -a^b me ^ ko round 1 aur unary minus ko round 2. (a+b+c)^d^e me bracket rounds 1 aur 2 deta hai, d^e ko round 1, aur bahar wale ^ ko round 3.",
+          "data": {
+            "steps": {
+              "reduce": {
+                "caption": "Kaam '{op}' (u matlab unary minus): iske inputs rounds {a} aur {b} tak taiyaar hain, to ye round {h} me chalta hai."
+              },
+              "done": {
+                "caption": "Formula poora: clerks ko {rounds} rounds chahiye."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "+ - * / ^, unary minus aur gehre brackets wale formula ke parallel rounds gino: jawab kya hai, aur ek pass me kaise nikaalo?",
+        "back": "Expression tree ki height. Heights wale do stacks: letter 0; binary h = max(a, b) + 1; unary h = a + 1. Levels + - 1, * / 2, u 3, ^ 4; sirf ^ barabar ^ ko pop nahi karta; u push hote waqt kuch pop nahi karta. O(n). Jaal: ^ left se right, unary minus ko muft maanna, recursion ya rescans."
+      }
+    }
+  }
+}

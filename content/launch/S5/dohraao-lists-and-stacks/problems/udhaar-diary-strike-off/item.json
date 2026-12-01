@@ -1,0 +1,622 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "udhaar-diary-strike-off",
+  "version": 1,
+  "title": "Strike-offs in the udhaar diary",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "stack",
+      "prefix-sums",
+      "hashing"
+    ],
+    "patterns": [
+      "stack-simulation",
+      "prefix-sum-count-map",
+      "amortized-analysis",
+      "zero-sum-run",
+      "invariant"
+    ],
+    "extra": [
+      "long-long",
+      "stale-entries",
+      "empty-output",
+      "unique-run-proof"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kirana udhaar-register story, statement, tests, solutions and editorial.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 610
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the number of lines Gupta ji writes.\n\nThe second line has `n` non-zero integers `a_1, ..., a_n`: the amounts, in the order they are written. A positive amount is goods taken on credit; a negative amount is money paid back.",
+  "output_format": "Print two integers on the first line: the number of strike-offs and the number of lines left on the page.\n\nIf at least one line is left, print the amounts of the lines left on the second line, oldest first.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `-10^5 ≤ a_i ≤ 10^5`, `a_i ≠ 0`\n- A sum of lines can reach `10^{10}`: use 64-bit integers for sums.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "a_i",
+      "type": "int",
+      "min": -100000,
+      "max": 100000,
+      "note": "a_i is never 0; sums need 64 bits"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every line is struck off, print only the first line, ending in 0, and no second line.",
+    "multiple_answers": "If several runs at the bottom of the page add up to 0, the shortest one is struck off. (The editorial shows there is never more than one.)"
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pairs-only.py"
+      },
+      "expect": "WA",
+      "why": "Only strikes off the newest two lines when they cancel, so a longer run like 50 30 -80 in the first sample stays on the page."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-stale-map.cpp"
+      },
+      "expect": "WA",
+      "why": "Never removes the prefix sums of struck-off lines from the map, so in the second sample the third line (10) matches a sum that is no longer on the page."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-prefix.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the prefix sums in an int; after 42949 credits of 100000 and one of 67296 the sum is exactly 2^32, which wraps to 0 and strikes off a page that does not add up to 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-scan-back.cpp"
+      },
+      "expect": "TLE",
+      "why": "After each line, adds the page from the bottom up until the sum is 0; with only credits nothing is struck and every line scans the whole page, about 5 · 10^9 steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "lo",
+        "hi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\n50 20 -20 30 -80 40 -15\n",
+          "expected": "2 2\n40 -15\n",
+          "explanation": "After -20, the lines 20 -20 add up to 0 and are struck off. After -80, the lines still on the page are 50 30 -80, which add up to 0: struck off. Then 40 and -15 stay. Two strike-offs, two lines left."
+        },
+        {
+          "input": "5\n10 -10 10 -5 -5\n",
+          "expected": "2 0\n",
+          "explanation": "10 -10 is struck off at once. The next 10 starts a fresh page: 10 -5 -5 adds up to 0 only when the last line comes, and then all three go. Nothing is left, so only the first line is printed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n",
+          "note": "one line, nothing struck"
+        },
+        {
+          "input": "2\n7 -7\n",
+          "note": "two lines that cancel: an empty page"
+        },
+        {
+          "input": "1\n-100000\n",
+          "note": "one payment, the smallest amount"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n100000 -100000\n",
+          "note": "the largest amounts cancel"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          1,
+          100000,
+          "plus"
+        ],
+        [
+          102,
+          100000,
+          -100000,
+          100000
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 2 3 -3 -2 -1\n",
+          "note": "runs inside runs: three strike-offs, empty page"
+        },
+        {
+          "input": "5\n3 -1 -1 -1 4\n",
+          "note": "a run of four lines, then one line left"
+        },
+        {
+          "input": "4\n5 -5 5 -5\n",
+          "note": "the same pair twice"
+        },
+        {
+          "input": "6\n2 3 -5 2 3 -5\n",
+          "note": "the same run of three twice"
+        },
+        {
+          "input": "5\n4 -4 4 1 -5\n",
+          "note": "a sum seen before a strike-off comes back after it"
+        },
+        {
+          "input": "4\n6 -2 -2 -2\n",
+          "note": "one credit paid back in three parts"
+        },
+        {
+          "input": "7\n1 -2 1 1 -1 2 -2\n",
+          "note": "a zero-sum run that does not start at a line just written"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          -3,
+          3
+        ],
+        [
+          2,
+          8,
+          -2,
+          2
+        ],
+        [
+          3,
+          10,
+          -5,
+          5,
+          "blocks"
+        ],
+        [
+          4,
+          12,
+          -3,
+          3,
+          "nested"
+        ],
+        [
+          5,
+          15,
+          -10,
+          10
+        ],
+        [
+          6,
+          20,
+          -4,
+          4,
+          "blocks"
+        ],
+        [
+          7,
+          25,
+          -2,
+          2
+        ],
+        [
+          8,
+          30,
+          -100000,
+          100000
+        ],
+        [
+          9,
+          40,
+          -6,
+          6,
+          "nested"
+        ],
+        [
+          10,
+          50,
+          -3,
+          3,
+          "blocks"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          -100000,
+          100000
+        ],
+        [
+          202,
+          100000,
+          -5,
+          5
+        ],
+        [
+          203,
+          100000,
+          -1000,
+          1000,
+          "blocks"
+        ],
+        [
+          204,
+          100000,
+          1,
+          100000,
+          "nested"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          1,
+          100000,
+          "plus"
+        ],
+        [
+          302,
+          100000,
+          -100000,
+          100000,
+          "wrap32"
+        ],
+        [
+          303,
+          100000,
+          -3,
+          3,
+          "nested"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n-100000 100000\n",
+          "note": "a payment first, then the credit: struck off, empty page"
+        },
+        {
+          "input": "3\n100000 100000 100000\n",
+          "note": "nothing struck, the biggest amounts left"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Only the lines at the bottom of the page can join a new strike-off, and a strike-off always removes the newest lines. Which structure keeps a page like that?",
+    "Keep the running sums of the page: P[0] = 0, P[t] = sum of the first t lines still on the page. The newest lines add up to 0 exactly when the new running sum equals an older P[t]. Store each P[t] in a hash map with its t.",
+    "If the new sum p is in the map at t, pop the stack down to t lines, and remove each popped sum from the map (or a later line will match a line that is gone); count one strike-off. Otherwise push the line and store p. The sums on the page stay all different, so at most one run can match. Use 64-bit sums."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "After each line, add up the page from the bottom upwards; at the first 0, strike those lines off. Correct, but with no strike-offs every line scans the whole page."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) expected",
+      "space": "O(n)",
+      "summary": "The page is a stack. Keep the running sums of the page and a hash map from each running sum to its position. A new line strikes off a run exactly when its new running sum is already in the map; pop down to that position, removing the popped sums. Each line is pushed and popped at most once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "udhaar-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. 50 and 20 are written with page sums 50 and 70. Then -20 brings the sum back to 50, so 20 and -20 are struck off. 30 makes 80, and -80 brings the sum back to 0, the sum of an empty page, so 50, 30 and -80 are struck off. 40 and -15 stay, with sums 40 and 25.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "p",
+          "t",
+          "strikes",
+          "kept"
+        ],
+        "steps": {
+          "strike": {
+            "caption": "{v} brings the page sum back to {p}, the sum it had with {t} lines: everything after them, with {v}, adds up to 0. Struck off. Strike-offs: {strikes}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'strikes'"
+            }
+          },
+          "keep": {
+            "caption": "{v} is written. The page sum is now {p}, a value not seen on this page, so nothing is struck off.",
+            "focus": {
+              "layer": "vars",
+              "at": "'p'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "p",
+              "t",
+              "strikes"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Lines are written one by one; whenever the newest lines on the page add up to 0 they are struck off. Count strike-offs and the lines left: which tools, and which traps?",
+    "back": "The page is a stack; keep its running sums and a hash map sum → position. A new sum already in the map means the lines after that position plus the new one add up to 0: pop down to it, deleting the popped sums. Sums stay distinct, so the run is unique. O(n). Traps: only pairs, stale map entries, int sums, an O(n^2) backward scan."
+  },
+  "related": [
+    "ring-road-chai-best-stretch",
+    "book-trolley-thickest",
+    "toran-longest-balanced-run",
+    "parcel-pile-undo-min"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Udhaar diary me kaate gaye hisaab",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: Gupta ji kitni lines likhte hain.\n\nDoosri line me `n` non-zero integers `a_1, ..., a_n`: rakam, usi kram me jisme likhi gayi. Positive rakam udhaar par liya saamaan hai; negative rakam wapas diya paisa hai.",
+      "output_format": "Pehli line par do integers print karo: kitni baar kaata gaya aur page par kitni lines bachi.\n\nAgar kam se kam ek line bachi hai, to doosri line par bachi lines ki rakam print karo, sabse purani pehle.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `-10^5 ≤ a_i ≤ 10^5`, `a_i ≠ 0`\n- Lines ka jod `10^{10}` tak ja sakta hai: jod ke liye 64-bit integers lo.",
+      "statement_rules": {
+        "output_when_empty": "Agar har line kat jaaye, to sirf pehli line print karo, jo 0 par khatam ho, aur koi doosri line nahi.",
+        "multiple_answers": "Agar page ke neeche ke kai runs ka jod 0 ho, to sabse chhota run kaata jaata hai. (Editorial dikhata hai ki aisa ek se zyada kabhi nahi hota.)"
+      },
+      "hints": [
+        "Sirf page ke neeche ki lines hi naye kaate me shaamil ho sakti hain, aur kaata hamesha sabse nayi lines hatata hai. Kaunsa structure aisa page rakhta hai?",
+        "Page ke chalte jod rakho: P[0] = 0, P[t] = page par bachi pehli t lines ka jod. Sabse nayi lines ka jod theek tab 0 hota hai jab naya chalta jod kisi purane P[t] ke barabar ho. Har P[t] ko uske t ke saath ek hash map me rakho.",
+        "Agar naya jod p map me t par hai, to stack ko t lines tak pop karo, aur har popped jod ko map se hatao (warna koi baad wali line aisi line se milegi jo ja chuki hai); ek kaata gino. Warna line push karo aur p rakho. Page ke jod sab alag rehte hain, to zyada se zyada ek run mel kha sakta hai. 64-bit jod lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har line ke baad page ko neeche se upar jodo; pehle 0 par wo lines kaat do. Sahi hai, par jab kuch na kate to har line poora page scan karti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Page ek stack hai. Page ke chalte jod aur har chalte jod se uski position ka hash map rakho. Nayi line theek tab ek run kaatti hai jab uska naya chalta jod pehle se map me ho; us position tak pop karo, popped jod hatate hue. Har line zyada se zyada ek baar push aur ek baar pop hoti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "-20 ke baad lines 20 -20 ka jod 0 hai aur wo kat jaati hain. -80 ke baad page par bachi lines 50 30 -80 hain, jinka jod 0 hai: kat gayi. Phir 40 aur -15 bachi rehti hain. Do baar kaata, do lines bachi."
+            },
+            {
+              "explanation": "10 -10 turant kat jaata hai. Agla 10 naya page shuru karta hai: 10 -5 -5 ka jod tabhi 0 hota hai jab aakhri line aati hai, aur tab teeno jaati hain. Kuch nahi bachta, to sirf pehli line print hoti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "udhaar-dry-run",
+          "alt": "Pehla sample. 50 aur 20 likhe jaate hain, page jod 50 aur 70. Phir -20 jod ko wapas 50 par laata hai, to 20 aur -20 kat jaate hain. 30 se 80 banta hai, aur -80 jod ko wapas 0 par laata hai, jo khaali page ka jod hai, to 50, 30 aur -80 kat jaate hain. 40 aur -15 bachte hain, jod 40 aur 25 ke saath.",
+          "data": {
+            "steps": {
+              "strike": {
+                "caption": "{v} page ke jod ko wapas {p} par laata hai, jo {t} lines ke saath tha: unke baad ka sab kuch, {v} ke saath, milkar 0 hai. Kaat diya. Kaate: {strikes}."
+              },
+              "keep": {
+                "caption": "{v} likha gaya. Page ka jod ab {p} hai, jo is page par pehle nahi dikha, to kuch nahi kata."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Lines ek-ek karke likhi jaati hain; jab bhi page ki sabse nayi lines ka jod 0 ho, wo kaat di jaati hain. Kaate aur bachi lines gino: kaunse tools, aur kaunse jaal?",
+        "back": "Page ek stack hai; uske chalte jod aur jod → position ka hash map rakho. Map me pehle se maujood naya jod matlab us position ke baad ki lines aur nayi line ka jod 0: wahan tak pop karo, popped jod hatate hue. Jod alag rehte hain, to run ek hi hai. O(n). Jaal: sirf jode, map me baasi entries, int jod, O(n^2) peeche ka scan."
+      }
+    }
+  }
+}

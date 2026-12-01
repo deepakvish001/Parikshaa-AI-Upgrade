@@ -1,0 +1,725 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "shortest-profit-streak",
+  "version": 1,
+  "title": "Shortest streak to reach the loan target",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "deque",
+      "arrays",
+      "prefix-sums"
+    ],
+    "patterns": [
+      "monotonic-deque",
+      "prefix-sums",
+      "window-with-condition",
+      "two-pointers"
+    ],
+    "extra": [
+      "negative-values",
+      "long-long",
+      "earliest-on-ties",
+      "multiple-test-cases"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own canteen story, statement, tests, solutions and editorial; prefix sums with a monotonic deque of starts is a known technique, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 411
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of seasons.\n\nEach season has two lines. The first has two integers `n k`: the number of days and the target. The second has `n` integers `a[1] ... a[n]`: the net amount of each day.",
+  "output_format": "Print `t` lines. For each season print two integers `len start`: the length of the shortest streak with total at least `k` and its first day (the earliest one on ties). If there is no such streak, print `-1`.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^5`, and the sum of `n` over all seasons is at most `10^5`\n- `1 ≤ k ≤ 10^10`\n- `-10^5 ≤ a[i] ≤ 10^5`\n- Totals and `k` can pass `2147483647`: use 64-bit integers for them.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "sum of n over all seasons at most 10^5"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 10000000000
+    },
+    {
+      "name": "a[i]",
+      "type": "int",
+      "min": -100000,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no streak of consecutive days has a total of at least k (for example, when every day is a loss), print -1 for that season.",
+    "ties": "If several streaks have the same smallest length, print the one with the smallest first day.",
+    "no_answer": "Print exactly -1, with no second number."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-two-pointers.py"
+      },
+      "expect": "WA",
+      "why": "Uses the grow-right, shrink-left window that works only for positive values; a loss day makes it give up on a streak that a later start would complete."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-prefix.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the prefix sums in int; after about 2 · 10^4 big profit days they pass 2147483647 and wrap around, so the totals are wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-back-pop.cpp"
+      },
+      "expect": "WA",
+      "why": "Never pops from the back, so a high early start stays in front of a lower, later one and blocks it; the streak that needs the later start is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-latest-tie.cpp"
+      },
+      "expect": "WA",
+      "why": "Updates the answer on an equal length too (<= instead of <), so when two shortest streaks tie it prints the later one."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-all-pairs.cpp"
+      },
+      "expect": "TLE",
+      "why": "Tries every pair of prefix sums: correct, but about 5 · 10^9 pairs for n = 10^5."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "n",
+        "k",
+        "maxa",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n7 6\n3 -5 4 1 -2 4 2\n",
+          "expected": "2 6\n",
+          "explanation": "Days 6 and 7 give 4 + 2 = 6, which reaches k = 6 in 2 days. No single day reaches 6. Days 3 to 6 also reach it (4 + 1 − 2 + 4 = 7), but they are longer. Note that days 1 to 7 total only 7, and the loss of day 2 makes every streak that starts on day 1 or 2 weak."
+        },
+        {
+          "input": "3\n3 10\n1 2 3\n5 4\n2 2 -9 2 2\n6 2\n1 -1 1 -1 1 1\n",
+          "expected": "-1\n2 1\n2 5\n",
+          "explanation": "Season 1: all three days give only 6, less than 10, so -1. Season 2: days 1 to 2 and days 4 to 5 both give 4 in 2 days; the earlier one starts on day 1. Season 3: the totals keep going up and down; the only streak of 2 days with total 2 is days 5 to 6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 5\n5\n",
+          "note": "one day that reaches k exactly"
+        },
+        {
+          "input": "1\n1 5\n4\n",
+          "note": "one day that falls short"
+        },
+        {
+          "input": "1\n1 1\n-3\n",
+          "note": "one loss day"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 10000000000\n100000\n",
+          "note": "the largest k with one day"
+        },
+        {
+          "input": "1\n2 1\n-100000 100000\n",
+          "note": "the smallest and largest values"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          1,
+          100000,
+          5000000000,
+          100000,
+          "big"
+        ],
+        [
+          102,
+          1,
+          100000,
+          -2,
+          100000
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 3\n1 1 1 1 1\n",
+          "note": "equal days: the earliest of many equal streaks"
+        },
+        {
+          "input": "1\n5 7\n4 -10 3 4 0\n",
+          "note": "the streak starts after a big loss: a grow-and-shrink window never sees it"
+        },
+        {
+          "input": "1\n7 4\n2 2 0 2 2 0 2\n",
+          "note": "several shortest streaks: print the first"
+        },
+        {
+          "input": "1\n5 4\n3 -6 1 2 2\n",
+          "note": "a high early start hides a lower later start"
+        },
+        {
+          "input": "1\n4 1\n-1 -2 -3 -4\n",
+          "note": "only losses: -1"
+        },
+        {
+          "input": "1\n5 15\n1 2 3 4 5\n",
+          "note": "only the whole season reaches k"
+        },
+        {
+          "input": "1\n6 3\n0 0 3 0 0 3\n",
+          "note": "zero days around the answer"
+        },
+        {
+          "input": "3\n3 5\n5 0 0\n3 5\n0 0 5\n2 7\n3 4\n",
+          "note": "several seasons: the deque must start fresh each time"
+        },
+        {
+          "input": "1\n6 5\n4 -3 4 -3 4 1\n",
+          "note": "the total climbs slowly with dips"
+        },
+        {
+          "input": "1\n4 100000\n100000 -100000 100000 -100000\n",
+          "note": "single big days reach k"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          0,
+          0,
+          10
+        ],
+        [
+          2,
+          6,
+          0,
+          0,
+          10,
+          "trap"
+        ],
+        [
+          3,
+          5,
+          0,
+          -1,
+          10,
+          "neg"
+        ],
+        [
+          4,
+          6,
+          0,
+          0,
+          9,
+          "wave"
+        ],
+        [
+          5,
+          6,
+          0,
+          0,
+          20,
+          "zigzag"
+        ],
+        [
+          6,
+          4,
+          0,
+          -2,
+          10
+        ],
+        [
+          7,
+          5,
+          0,
+          0,
+          100000,
+          "big"
+        ],
+        [
+          8,
+          8,
+          0,
+          0,
+          3
+        ],
+        [
+          9,
+          6,
+          0,
+          -2,
+          5,
+          "neg"
+        ],
+        [
+          10,
+          5,
+          0,
+          0,
+          30,
+          "trap"
+        ],
+        [
+          11,
+          6,
+          0,
+          0,
+          4,
+          "wave"
+        ],
+        [
+          12,
+          7,
+          0,
+          0,
+          1000
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          1,
+          100000,
+          0,
+          100000
+        ],
+        [
+          202,
+          1,
+          100000,
+          0,
+          100000,
+          "trap"
+        ],
+        [
+          203,
+          100,
+          1000,
+          0,
+          1000,
+          "zigzag"
+        ],
+        [
+          204,
+          1,
+          100000,
+          3000000000,
+          100000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          1,
+          100000,
+          -1,
+          100000
+        ],
+        [
+          302,
+          1,
+          100000,
+          0,
+          100000,
+          "zigzag"
+        ],
+        [
+          303,
+          1,
+          100000,
+          0,
+          100000,
+          "wave"
+        ],
+        [
+          304,
+          1,
+          100000,
+          5000000000,
+          100000,
+          "big"
+        ],
+        [
+          305,
+          1,
+          100000,
+          0,
+          100000,
+          "trap"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        {
+          "input": "1\n1 100000\n100000\n",
+          "note": "the smallest answer: 1 1"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          1,
+          100000,
+          100000,
+          1,
+          "ones"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write P[i] for the total of the first i days. The total of days l+1..r is P[r] − P[l]. For a fixed end r, which start l do you want?",
+    "For end r you want the LARGEST l < r with P[l] ≤ P[r] − k. Two facts prune the starts: if a later start l2 has P[l2] ≤ P[l1], then l1 is never better (l2 is closer and lower). And once l has served some end r, no later end can use it for a shorter streak.",
+    "Keep a deque of prefix indices with rising P. For each r: WHILE P[r] − P[front] ≥ k, pop the front and try the length r − front; then pop from the back every index with P ≥ P[r], and push r. Update the answer only on a strictly shorter length (the earliest wins), and use 64-bit sums."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "With prefix sums, try every pair l < r and keep the shortest pair with P[r] − P[l] ≥ k. Correct, but about 5 · 10^9 pairs for n = 10^5; with loss days nothing can be skipped."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Prefix sums P and a deque of start indices with rising P. For each end r, pop from the front while P[r] − P[front] ≥ k and try each length; pop from the back starts with P ≥ P[r] (dominated), then push r. Every index enters and leaves once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 5000
+  },
+  "visuals": [
+    {
+      "id": "profit-streak-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample 3 -5 4 1 -2 4 2 with k = 6. The prefix sums are 0, 3, -2, 2, 3, 1, 5 and 7. The deque keeps the starts with rising totals; the loss of day 2 throws out the starts 0 and 1. At the end of day 6 the start after day 2 gives the streak days 3 to 6 of length 4, and at the end of day 7 the start after day 5 gives days 6 to 7 of length 2, the answer.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "r",
+          "l",
+          "best_len",
+          "best_start"
+        ],
+        "steps": {
+          "found": {
+            "caption": "End of day {r}: the start after day {l} gives a total of {pre[r] - pre[l]}, at least k. New shortest streak: {best_len} days from day {best_start}.",
+            "focus": {
+              "layer": "pre",
+              "at": "r"
+            }
+          },
+          "push": {
+            "caption": "End of day {r}: the total so far is {pre[r]}. Starts with a total of at least {pre[r]} leave the back, and this one joins the deque of starts.",
+            "focus": {
+              "layer": "pre",
+              "at": "r"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "pre",
+            "layer": "array",
+            "label": "pre (total of the first i days)",
+            "value": "pre"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "r",
+              "l",
+              "best_len",
+              "best_start"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Shortest subarray with sum ≥ k when values can be negative: what is in the deque, what are the two pops, and why is each safe?",
+    "back": "Prefix sums P; deque of start indices with rising P. For end r: pop the FRONT while P[r] − P[front] ≥ k (try r − front; a later end can only be longer), then pop the BACK while P[back] ≥ P[r] (r is closer and lower), push r. O(n). Traps: shrink-window (positives only), int sums, no back pops, <= on ties."
+  },
+  "related": [
+    "mithai-buy-sell-within-k",
+    "mela-stall-hops",
+    "voltage-steady-stretches"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Loan target tak pahunchne wala sabse chhota streak",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: seasons ki ginti.\n\nHar season me do lines hain. Pehli me do integers `n k`: dinon ki ginti aur target. Doosri me `n` integers `a[1] ... a[n]`: har din ki net rakam.",
+      "output_format": "`t` lines print karo. Har season ke liye do integers `len start` print karo: kam se kam `k` total wale sabse chhote streak ki lambai aur uska pehla din (tie par sabse pehle wala). Agar aisa streak nahi hai, to `-1` print karo.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^5`, aur saare seasons ke `n` ka jod zyada se zyada `10^5`\n- `1 ≤ k ≤ 10^10`\n- `-10^5 ≤ a[i] ≤ 10^5`\n- Totals aur `k` `2147483647` paar kar sakte hain: inke liye 64-bit integers lo.",
+      "statement_rules": {
+        "output_when_empty": "Agar lagataar dinon ka koi bhi streak kam se kam k total tak nahi pahunchta (jaise jab har din ghaata ho), to us season ke liye -1 print karo.",
+        "ties": "Agar kai streaks ki sabse chhoti lambai barabar ho, to sabse chhote pehle din wala print karo.",
+        "no_answer": "Theek -1 print karo, bina doosre number ke."
+      },
+      "hints": [
+        "P[i] ko pehle i dinon ka total likho. Din l+1..r ka total P[r] − P[l] hai. Ek fixed end r ke liye tumhe kaunsa start l chahiye?",
+        "End r ke liye tumhe SABSE BADA l < r chahiye jiske liye P[l] ≤ P[r] − k. Do baatein starts ko chhaant deti hain: agar baad wale start l2 ka P[l2] ≤ P[l1], to l1 kabhi behtar nahi (l2 paas bhi hai aur neecha bhi). Aur ek baar l kisi end r ke kaam aa gaya, to koi baad wala end use chhote streak ke liye use nahi kar sakta.",
+        "Badhte P wala prefix indices ka deque rakho. Har r ke liye: JAB TAK P[r] − P[front] ≥ k, front pop karo aur lambai r − front try karo; phir back se har wo index pop karo jiska P ≥ P[r], aur r push karo. Jawab sirf strictly chhoti lambai par badlo (sabse pehla jeetta hai), aur 64-bit sums lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Prefix sums ke saath har jodi l < r try karo aur P[r] − P[l] ≥ k wali sabse chhoti jodi rakho. Sahi hai, par n = 10^5 par lagbhag 5 · 10^9 jodiyan; ghaate wale dinon ke saath kuch bhi chhoda nahi ja sakta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Prefix sums P aur badhte P wala start indices ka deque. Har end r ke liye, jab tak P[r] − P[front] ≥ k, front se pop karo aur har lambai try karo; back se P ≥ P[r] wale starts pop karo (dominated), phir r push karo. Har index ek baar aata aur ek baar jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 6 aur 7 se 4 + 2 = 6 milta hai, jo 2 dinon me k = 6 tak pahunchta hai. Koi akela din 6 tak nahi pahunchta. Din 3 se 6 bhi pahunchte hain (4 + 1 − 2 + 4 = 7), par wo lambe hain. Dhyaan do ki din 1 se 7 ka total sirf 7 hai, aur din 2 ka ghaata din 1 ya 2 se shuru hone wale har streak ko kamzor bana deta hai."
+            },
+            {
+              "explanation": "Season 1: teeno din milkar sirf 6 dete hain, 10 se kam, to -1. Season 2: din 1 se 2 aur din 4 se 5 dono 2 dinon me 4 dete hain; pehla wala din 1 se shuru hota hai. Season 3: totals upar-neeche hote rehte hain; total 2 wala 2 dinon ka akela streak din 5 se 6 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "profit-streak-dry-run",
+          "alt": "Pehla sample 3 -5 4 1 -2 4 2, k = 6. Prefix sums 0, 3, -2, 2, 3, 1, 5 aur 7 hain. Deque badhte totals wale starts rakhta hai; din 2 ka ghaata starts 0 aur 1 ko bahar kar deta hai. Din 6 ke ant me din 2 ke baad wala start din 3 se 6 ka lambai 4 ka streak deta hai, aur din 7 ke ant me din 5 ke baad wala start din 6 se 7 ka lambai 2 ka streak deta hai, jo jawab hai.",
+          "data": {
+            "steps": {
+              "found": {
+                "caption": "Din {r} ke ant me: din {l} ke baad wala start {pre[r] - pre[l]} total deta hai, kam se kam k. Naya sabse chhota streak: din {best_start} se {best_len} din."
+              },
+              "push": {
+                "caption": "Din {r} ke ant me: ab tak ka total {pre[r]} hai. Kam se kam {pre[r]} total wale starts back se nikalte hain, aur ye starts ke deque me judta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Values negative ho sakti hon to sum ≥ k wala sabse chhota subarray: deque me kya hai, do pops kaunse hain, aur har ek surakshit kyun hai?",
+        "back": "Prefix sums P; badhte P wala start indices ka deque. End r ke liye: FRONT pop karo jab tak P[r] − P[front] ≥ k (r − front try karo; baad wala end sirf lamba hoga), phir BACK pop karo jab tak P[back] ≥ P[r] (r paas aur neecha hai), r push. O(n). Jaal: shrink-window (sirf positives), int sums, back pops nahi, ties par <=."
+      }
+    }
+  }
+}

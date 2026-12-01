@@ -1,0 +1,746 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "repair-desk-urgent-first",
+  "version": 1,
+  "title": "Urgent first at the repair desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "heap",
+      "simulation",
+      "sorting"
+    ],
+    "patterns": [
+      "event-simulation",
+      "greedy-with-heap"
+    ],
+    "extra": [
+      "preemptive-scheduling",
+      "remaining-time",
+      "idle-gaps",
+      "tie-breaking",
+      "long-long",
+      "multiple-test-cases"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own mobile-repair-desk story, statement, tests, solutions and editorial; preemptive priority scheduling with an event loop and a heap is a known technique, the pause count, the words and the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Priority queue patterns and greedy II",
+      "position": 16
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of days.\n\nEach day starts with a line with one integer `n`: the number of phones. Then `n` lines follow; line `j` has three integers `a[j] d[j] u[j]`: the arrival minute, the minutes of work and the urgency of phone `j`. Phones are numbered `1` to `n` in input order; the arrivals are not sorted.",
+  "output_format": "For each day print two lines. The first has the `n` phone numbers in the order they are finished. The second has two integers: the total waiting time of all phones and the number of pauses.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^5`, and the sum of `n` over all days is at most `10^5`\n- `0 ≤ a[j] ≤ 10^9`\n- `1 ≤ d[j] ≤ 10^6`, `1 ≤ u[j] ≤ 10^6`\n- Finish minutes can reach about `10^11` and the total waiting time about `5 · 10^15`: use 64-bit integers (still exact in a JavaScript number).",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "sum of n over all days at most 10^5"
+    },
+    {
+      "name": "a[j]",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "d[j]",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "u[j]",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every day has at least one phone. If no phone ever waits, the total waiting time is 0; if no repair is ever interrupted, the number of pauses is 0.",
+    "ties": "The order is: higher urgency, then earlier arrival, then smaller phone number. A phone that arrives at the minute a repair ends does not pause it. A newly arrived phone of equal urgency never pauses the repair on the table, because that one arrived earlier."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-pause.py"
+      },
+      "expect": "WA",
+      "why": "Never pauses: once a repair starts it runs to the end, even when a more urgent phone arrives."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-pause-on-tie.cpp"
+      },
+      "expect": "WA",
+      "why": "Pauses the current repair when a new phone is at least as urgent; on equal urgency the earlier phone must keep going."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-pause-at-finish.java"
+      },
+      "expect": "WA",
+      "why": "When a phone arrives at the very minute a repair ends, it handles the arrival first, so a more urgent arrival pauses a repair with 0 minutes left, which then finishes later."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-wait.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the waiting times in an int; with thousands of long repairs waiting from minute 0 the total passes 2147483647."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-scan-waiting.cpp"
+      },
+      "expect": "TLE",
+      "why": "Keeps the waiting phones in a plain list and scans all of them for every choice: correct, but O(n^2), about 2 · 10^9 steps for 6 · 10^4 phones."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "n",
+        "maxa",
+        "maxd",
+        "maxu",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5\n0 5 1\n2 2 3\n3 1 2\n3 4 3\n12 1 1\n",
+          "expected": "2 4 3 1 5\n13 1\n",
+          "explanation": "Phone 1 starts at 0. At minute 2 phone 2 (urgency 3) pauses it with 3 minutes left: the only pause. At minute 3 phones 3 and 4 arrive; phone 4 has the same urgency as phone 2 but came later, so phone 2 keeps going and ends at 4. Then phone 4 (4 to 8), phone 3 (8 to 9) and phone 1 (9 to 12). Phone 5 arrives at 12, the minute phone 1 ends, and runs 12 to 13. Waits: 0 + 1 + 5 + 7 + 0 = 13."
+        },
+        {
+          "input": "2\n2\n5 2 1\n0 1 1\n3\n0 10 1\n1 10 2\n2 10 3\n",
+          "expected": "2 1\n0 0\n3 2 1\n30 2\n",
+          "explanation": "Day 1: phone 2 arrives first and ends at 1; the desk is idle until 5, then phone 1 runs 5 to 7. Day 2: each new phone is more urgent, so phone 1 is paused at 1 and phone 2 at 2. Phone 3 runs 2 to 12, phone 2 resumes 12 to 21, phone 1 21 to 30. Waits 0 + 10 + 20 = 30, with 2 pauses."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n5 3 2\n",
+          "note": "one phone, no wait"
+        },
+        {
+          "input": "1\n2\n0 1 1\n0 1 1\n",
+          "note": "two equal phones at the same minute: the smaller number first"
+        },
+        {
+          "input": "1\n2\n0 4 1\n1 1 2\n",
+          "note": "one pause"
+        },
+        {
+          "input": "1\n2\n3 1 1\n0 1 1\n",
+          "note": "the second phone arrives first"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\n1000000000 1000000 1000000\n1000000000 1000000 1\n",
+          "note": "the latest arrival, the longest work, the extreme urgencies"
+        },
+        {
+          "input": "1\n3\n0 1000000 1\n0 1000000 1\n0 1000000 1\n",
+          "note": "three longest repairs in a line from minute 0"
+        },
+        {
+          "input": "1\n2\n0 1000000 1\n999999 1 1000000\n",
+          "note": "a pause one minute before the end of the longest repair"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\n0 3 1\n3 2 5\n",
+          "note": "a more urgent phone arrives at the very minute a repair ends: no pause"
+        },
+        {
+          "input": "1\n2\n0 5 2\n1 1 2\n",
+          "note": "an equally urgent phone arrives later: no pause"
+        },
+        {
+          "input": "1\n4\n0 6 1\n2 3 1\n2 1 4\n2 2 3\n",
+          "note": "three phones arrive at the same minute, one pause"
+        },
+        {
+          "input": "1\n3\n0 9 1\n2 2 5\n6 1 9\n",
+          "note": "the same phone is paused twice"
+        },
+        {
+          "input": "1\n3\n4 2 1\n4 2 1\n4 2 1\n",
+          "note": "equal phones: the phone number decides"
+        },
+        {
+          "input": "1\n3\n0 4 2\n1 2 3\n2 5 1\n",
+          "note": "a paused phone resumes before a newer, less urgent one"
+        },
+        {
+          "input": "1\n4\n10 1 1\n0 2 1\n30 2 5\n31 1 5\n",
+          "note": "idle gaps between phones"
+        },
+        {
+          "input": "1\n3\n5 4 3\n1 6 1\n3 2 2\n",
+          "note": "arrivals not in input order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          0,
+          20,
+          5,
+          3
+        ],
+        [
+          2,
+          5,
+          0,
+          20,
+          5,
+          3,
+          "burst"
+        ],
+        [
+          3,
+          5,
+          0,
+          30,
+          6,
+          9,
+          "climb"
+        ],
+        [
+          4,
+          5,
+          0,
+          10,
+          4,
+          3,
+          "ties"
+        ],
+        [
+          5,
+          5,
+          0,
+          100,
+          6,
+          4,
+          "edge"
+        ],
+        [
+          6,
+          5,
+          0,
+          100,
+          5,
+          3,
+          "idle"
+        ],
+        [
+          7,
+          4,
+          0,
+          5,
+          6,
+          3,
+          "long"
+        ],
+        [
+          8,
+          6,
+          0,
+          6,
+          3,
+          2
+        ],
+        [
+          9,
+          5,
+          0,
+          1000,
+          30,
+          1000000
+        ],
+        [
+          10,
+          5,
+          0,
+          50,
+          8,
+          5,
+          "edge"
+        ],
+        [
+          11,
+          5,
+          0,
+          15,
+          5,
+          2,
+          "ties"
+        ],
+        [
+          12,
+          5,
+          0,
+          40,
+          9,
+          9,
+          "climb"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          1,
+          35000,
+          1000000000,
+          1000000,
+          1000000
+        ],
+        [
+          202,
+          3000,
+          10,
+          50,
+          10,
+          4,
+          "ties"
+        ],
+        [
+          203,
+          1,
+          30000,
+          1000000000,
+          1000000,
+          1000000,
+          "climb"
+        ],
+        [
+          204,
+          1,
+          40000,
+          1000000000,
+          1000,
+          50,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          1,
+          60000,
+          99999,
+          999,
+          99,
+          "burst"
+        ],
+        [
+          302,
+          1,
+          5000,
+          1,
+          1000000,
+          1000000,
+          "long"
+        ],
+        [
+          303,
+          1,
+          50000,
+          99999,
+          999,
+          9,
+          "ties"
+        ],
+        [
+          304,
+          1,
+          40000,
+          1000000000,
+          100,
+          1000,
+          "edge"
+        ],
+        [
+          305,
+          1,
+          50000,
+          999999,
+          99,
+          99,
+          "burst"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n0 2 1\n0 2 2\n0 2 3\n0 2 4\n",
+          "note": "the finish order is the reverse of the numbers"
+        },
+        {
+          "input": "2\n1\n0 1000000 1000000\n2\n0 1 1\n1 1 1\n",
+          "note": "no wait and no pause anywhere"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Nothing interesting happens between two events: a repair ending and a phone arriving. Jump from event to event instead of minute to minute. Which phone should be on the table after each event?",
+    "Keep the waiting phones in a heap ordered by (−urgency, arrival, number). The phone on the table runs until it ends or until the next arrival, whichever comes first. A paused phone goes back into the heap with its remaining minutes.",
+    "Sort phones by arrival. Loop: if the table is empty, jump to the next arrival if nothing waits, push every phone that has arrived, pop the best. Let end = now + remaining. If end ≤ next arrival (≤, not <), it finishes at end. Otherwise run until that arrival, push the new phones, and pause only if the heap top comes strictly before the phone on the table."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(T · n) for T minutes",
+      "space": "O(n)",
+      "summary": "Play the day minute by minute: every minute, work one minute on the first phone in the order among those that have arrived and are not done. Correct, but the day can last about 10^11 minutes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Event loop over arrivals and finishes with a heap of waiting phones keyed by (−urgency, arrival, number) and a remaining-minutes array. The phone on the table runs until it ends or the next arrival; at an arrival it is paused only if the best new phone comes before it. Each phone is pushed once per arrival or pause."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 5000
+  },
+  "visuals": [
+    {
+      "id": "repair-desk-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Phone 1 starts at minute 0 and is paused at minute 2 by the more urgent phone 2, with 3 minutes left. Phone 2 finishes at 4; the equally urgent phone 4 that arrived at 3 did not pause it. Then phone 4 finishes at 8, phone 3 at 9, phone 1 at 12 and phone 5 at 13. The total wait is 13 with 1 pause.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "now",
+          "running",
+          "rem",
+          "done",
+          "total_wait",
+          "pauses",
+          "arrive",
+          "need"
+        ],
+        "steps": {
+          "finish": {
+            "caption": "Phone {running + 1} is finished at minute {now}. It arrived at {arrive[running]} and needed {need[running]} minutes, so it waited {now - arrive[running] - need[running]}. Total wait {total_wait}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'total_wait'"
+            }
+          },
+          "pause": {
+            "caption": "Minute {now}: a more urgent phone has arrived, so phone {running + 1} is paused with {rem[running]} minutes left. Pauses so far: {pauses}.",
+            "focus": {
+              "layer": "rem",
+              "at": "running"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "rem",
+            "layer": "array",
+            "label": "rem (minutes still needed, phone 1 first)",
+            "value": "rem"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "now",
+              "total_wait",
+              "pauses"
+            ]
+          },
+          {
+            "id": "done",
+            "layer": "array",
+            "label": "done (finish order)",
+            "value": "done"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "One server, jobs (arrival, length, priority), preemptive by (priority, arrival, id): finish order, total wait, pauses. The loop, the cost, the traps?",
+    "back": "Sort by arrival; heap of waiting jobs by (−priority, arrival, id) + remaining time. If idle and nothing waits, jump to the next arrival; push arrived, pop best. Run to min(end, next arrival): end ≤ arrival finishes first; else push new arrivals and pause only if top < running. O(n log n). Traps: no preemption, pausing on equal priority, arrival at the finish minute, int wait, scanning the list."
+  },
+  "related": [
+    "xerox-shop-machine-allotment",
+    "bank-flow-window-median",
+    "pilgrim-bus-fewest-diesel-stops"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Repair desk par urgent pehle",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: dinon ki ginti.\n\nHar din ek line se shuru hota hai jisme ek integer `n` hai: phones ki ginti. Phir `n` lines aati hain; line `j` me teen integers `a[j] d[j] u[j]`: phone `j` ka aane ka minute, kaam ke minute aur urgency. Phones input ke kram me `1` se `n` tak numbered hain; aane ke minute sorted nahi hain.",
+      "output_format": "Har din ke liye do lines print karo. Pehli me `n` phone numbers us kram me jisme wo khatam hote hain. Doosri me do integers: saare phones ka kul waiting time aur pauses ki ginti.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^5`, aur saare dinon ke `n` ka jod zyada se zyada `10^5`\n- `0 ≤ a[j] ≤ 10^9`\n- `1 ≤ d[j] ≤ 10^6`, `1 ≤ u[j] ≤ 10^6`\n- Khatam hone ke minute lagbhag `10^11` tak aur kul waiting time lagbhag `5 · 10^15` tak ja sakta hai: 64-bit integers lo (JavaScript number me abhi bhi exact).",
+      "statement_rules": {
+        "output_when_empty": "Har din kam se kam ek phone hai. Agar koi phone kabhi intezaar nahi karta, kul waiting time 0 hai; agar koi repair kabhi nahi rukti, pauses ki ginti 0 hai.",
+        "ties": "Kram hai: zyada urgency, phir pehle aaya, phir chhota phone number. Jo phone repair khatam hone ke minute par aata hai wo use pause nahi karta. Naya aaya barabar urgency ka phone table wali repair ko kabhi pause nahi karta, kyunki wo pehle aayi thi."
+      },
+      "hints": [
+        "Do events ke beech kuch dilchasp nahi hota: repair khatam hona aur phone aana. Minute se minute ki jagah event se event par koodo. Har event ke baad table par kaunsa phone hona chahiye?",
+        "Intezaar karte phones ko (−urgency, arrival, number) ke kram wale heap me rakho. Table wala phone khatam hone tak ya agle aane tak chalta hai, jo pehle ho. Pause hua phone apne bache minuton ke saath wapas heap me jaata hai.",
+        "Phones ko arrival se sort karo. Loop: agar table khaali hai, to kuch intezaar me na ho to agle arrival par koodo, har aa chuka phone push karo, sabse achha pop karo. end = now + remaining lo. Agar end ≤ next arrival (≤, < nahi), to wo end par khatam hota hai. Warna us arrival tak chalao, naye phones push karo, aur pause sirf tab karo jab heap top table wale phone se strictly pehle aaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Din ko minute by minute chalao: har minute, aa chuke aur adhoore phones me kram ke pehle phone par ek minute kaam karo. Sahi hai, par din lagbhag 10^11 minute chal sakta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Arrivals aur finishes par event loop, intezaar karte phones ka (−urgency, arrival, number) wala heap aur bache minuton ka array. Table wala phone khatam hone ya agle arrival tak chalta hai; arrival par wo tabhi pause hota hai jab sabse achha naya phone usse pehle aaye. Har phone har arrival ya pause par ek baar push hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Phone 1 0 par shuru hota hai. Minute 2 par phone 2 (urgency 3) use 3 minute bache rehte pause karta hai: akela pause. Minute 3 par phones 3 aur 4 aate hain; phone 4 ki urgency phone 2 jitni hai par wo baad me aaya, to phone 2 chalta rehta hai aur 4 par khatam hota hai. Phir phone 4 (4 se 8), phone 3 (8 se 9) aur phone 1 (9 se 12). Phone 5 12 par aata hai, jis minute phone 1 khatam hota hai, aur 12 se 13 chalta hai. Waits: 0 + 1 + 5 + 7 + 0 = 13."
+            },
+            {
+              "explanation": "Din 1: phone 2 pehle aata hai aur 1 par khatam hota hai; desk 5 tak khaali rehta hai, phir phone 1 5 se 7 chalta hai. Din 2: har naya phone zyada urgent hai, to phone 1 1 par aur phone 2 2 par pause hota hai. Phone 3 2 se 12 chalta hai, phone 2 12 se 21 phir chalta hai, phone 1 21 se 30. Waits 0 + 10 + 20 = 30, 2 pauses ke saath."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "repair-desk-dry-run",
+          "alt": "Pehla sample. Phone 1 minute 0 par shuru hota hai aur minute 2 par zyada urgent phone 2 se pause hota hai, 3 minute bache. Phone 2 4 par khatam hota hai; 3 par aaya barabar urgent phone 4 use pause nahi karta. Phir phone 4 8 par, phone 3 9 par, phone 1 12 par aur phone 5 13 par khatam hota hai. Kul wait 13 hai aur 1 pause.",
+          "data": {
+            "steps": {
+              "finish": {
+                "caption": "Phone {running + 1} minute {now} par khatam hota hai. Wo {arrive[running]} par aaya tha aur use {need[running]} minute chahiye the, to usne {now - arrive[running] - need[running]} intezaar kiya. Kul wait {total_wait}."
+              },
+              "pause": {
+                "caption": "Minute {now}: ek zyada urgent phone aaya hai, to phone {running + 1} {rem[running]} minute bache rehte pause hota hai. Ab tak pauses: {pauses}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            },
+            "view": [
+              {
+                "id": "rem",
+                "label": "rem (abhi chahiye minute, phone 1 pehle)"
+              },
+              {
+                "id": "done",
+                "label": "done (finish ka kram)"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek server, jobs (arrival, length, priority), (priority, arrival, id) se preemptive: finish order, kul wait, pauses. Loop, cost, jaal?",
+        "back": "Arrival se sort; intezaar karte jobs ka (−priority, arrival, id) heap + bacha time. Khaali ho aur koi intezaar na kare to agle arrival par koodo; aaye push, sabse achha pop. min(end, next arrival) tak chalao: end ≤ arrival pehle khatam; warna naye arrivals push karo aur pause sirf tab jab top < running. O(n log n). Jaal: preemption nahi, barabar priority par pause, finish minute par arrival, int wait, list scan."
+      }
+    }
+  }
+}

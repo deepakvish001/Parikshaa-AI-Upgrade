@@ -1,0 +1,653 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "run-rate-longest-stretch",
+  "version": 1,
+  "title": "The longest stretch above the target",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "stack",
+      "prefix-sums",
+      "arrays"
+    ],
+    "patterns": [
+      "monotonic-stack",
+      "prefix-sums",
+      "subtract-the-target",
+      "widest-ramp",
+      "two-pass"
+    ],
+    "extra": [
+      "long-long",
+      "equal-counts",
+      "negative-values-break-windows",
+      "ladder-mixed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Indore cricket club story, statement, tests, solutions and editorial; turning an average into a sum and finding the widest pair of prefix sums is a known technique, and the words and the examples here are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The S5 ladder",
+      "position": 33
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `T`: the number of match days and the target average.\n\nThe second line has `n` integers `r[0..n-1]`: the club's total runs on each match day, in order.",
+  "output_format": "Print one integer: the length of the longest stretch of consecutive days with average at least `T`, or `0` if there is none.",
+  "constraints": "- `1 ≤ n ≤ 100000`\n- `1 ≤ T ≤ 10^5`, `0 ≤ r[i] ≤ 10^5`\n- Sums of `r[i] - T` can reach about `10^10` in size: use 64-bit integers.\n- Checking every stretch is about `5 · 10^9` steps: too slow.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "r[i]",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "sums of r[i] - T reach about 10^10"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every single day is below T, no stretch reaches the target: print 0.",
+    "ties": "An average exactly equal to T counts as reaching the target."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/slow-all-starts.cpp"
+      },
+      "expect": "TLE",
+      "why": "Tries every start and walks right, adding r - T: about 5 · 10^9 steps for n = 100000."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-two-pointers.py"
+      },
+      "expect": "WA",
+      "why": "A sliding window that moves its left end whenever the sum drops below 0; days below the target followed by very good days make a longer stretch that this window has already given up."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-strict.cpp"
+      },
+      "expect": "WA",
+      "why": "Needs an average strictly above the target (p[i] < p[j]), so stretches with average exactly T are missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-prefix.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the prefix sums of r - T in int; over 100000 days they reach about 10^10 and wrap round."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "target",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 4\n3 1 6 2 1 5\n",
+          "expected": "2\n",
+          "explanation": "Subtract 4 from every day: -1 -3 2 -2 -3 1. The stretch 6 2 has sum 2 - 2 = 0, so its average is exactly 4. Every stretch of 3 or more days has a negative sum. The day 5 alone also reaches 4, but it is shorter. The answer is 2."
+        },
+        {
+          "input": "5 5\n8 1 1 9 9\n",
+          "expected": "5\n",
+          "explanation": "The whole season has 28 runs in 5 days, an average of 5.6. A window that gives up as soon as the first days 8 1 1 fall below 5 on average never sees that the good days at the end bring the average back up."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 7\n7\n",
+          "note": "one day exactly at the target"
+        },
+        {
+          "input": "1 7\n6\n",
+          "note": "one day below: 0"
+        },
+        {
+          "input": "2 5\n10 0\n",
+          "note": "two days with average exactly 5"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 100000\n100000 0 100000\n",
+          "note": "the biggest numbers"
+        },
+        {
+          "input": "3 1\n0 0 0\n",
+          "note": "no runs at all: 0"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          50000,
+          "big"
+        ],
+        [
+          103,
+          100000,
+          49990,
+          "valley"
+        ],
+        [
+          102,
+          100000,
+          99999,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3\n0 0 0 0 15\n",
+          "note": "one great day at the end saves the whole season"
+        },
+        {
+          "input": "6 2\n5 0 0 0 0 7\n",
+          "note": "great days at both ends"
+        },
+        {
+          "input": "4 10\n10 10 10 10\n",
+          "note": "every day exactly at the target"
+        },
+        {
+          "input": "7 5\n9 1 1 9 1 1 9\n",
+          "note": "a zigzag"
+        },
+        {
+          "input": "5 4\n1 1 10 1 1\n",
+          "note": "one good day in the middle"
+        },
+        {
+          "input": "5 6\n5 5 5 5 5\n",
+          "note": "every day just below: 0"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          12,
+          5,
+          "dip"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          5,
+          "random"
+        ],
+        [
+          2,
+          8,
+          5,
+          "dip"
+        ],
+        [
+          3,
+          10,
+          10,
+          "exact"
+        ],
+        [
+          4,
+          12,
+          20,
+          "low"
+        ],
+        [
+          5,
+          14,
+          7,
+          "drift"
+        ],
+        [
+          6,
+          16,
+          50,
+          "random"
+        ],
+        [
+          7,
+          20,
+          3,
+          "dip"
+        ],
+        [
+          8,
+          25,
+          30,
+          "exact"
+        ],
+        [
+          9,
+          30,
+          9,
+          "high"
+        ],
+        [
+          10,
+          40,
+          15,
+          "random"
+        ],
+        [
+          11,
+          50,
+          100,
+          "drift"
+        ],
+        [
+          12,
+          60,
+          8,
+          "dip"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          60000,
+          "drift"
+        ],
+        [
+          202,
+          100000,
+          40000,
+          "exact"
+        ],
+        [
+          203,
+          100000,
+          70000,
+          "low"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          50000,
+          "random"
+        ],
+        [
+          302,
+          100000,
+          50000,
+          "dip"
+        ],
+        [
+          303,
+          100000,
+          50000,
+          "valley"
+        ],
+        [
+          304,
+          99999,
+          80000,
+          "high"
+        ],
+        [
+          305,
+          100000,
+          70000,
+          "climb"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 1\n1 1 1 1 1 1\n",
+          "note": "the whole season: 6"
+        },
+        {
+          "input": "4 9\n1 2 3 4\n",
+          "note": "nothing reaches the target: 0"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "An average is awkward. Subtract T from every day. What is true about the sum of a stretch whose average is at least T?",
+    "With b[i] = r[i] - T and prefix sums P (P[0] = 0), the stretch i..j - 1 is good exactly when P[j] >= P[i]. So you want the widest pair i < j with P[i] <= P[j]. A shrinking window does not work here: b can be negative and positive in any order.",
+    "Only a prefix position lower than every earlier one can be the best start, so keep those in a falling stack (left to right). Then walk j from n down to 1: while P[top] <= P[j], the pair (top, j) is good, so record j - top and pop it (a smaller j can only give it a shorter stretch). Each index is pushed and popped once: O(n). 64-bit sums."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "summary": "For every start, add the days one by one and remember the longest stretch whose sum of r - T is at least 0. Right, but about 5 · 10^9 steps for n = 100000."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Subtract T, take prefix sums P, and find the widest pair i < j with P[i] <= P[j]. A falling stack of prefix minima gives every useful start; scanning j from the right pops each start at its farthest good j. Each index enters and leaves once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "run-rate-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample with target 4. The prefix sums of r - 4 are 0, -1, -4, -2, -4, -7, -6. The falling stack keeps the starts 0, 1, 2 and 5, the positions lower than all before them. Walking from the right, the end 6 matches the start 5 (length 1), and the end 4 matches the start 2 (length 2). No other start is low enough for any end, so the answer is 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "j",
+          "st",
+          "best"
+        ],
+        "steps": {
+          "push": {
+            "caption": "Prefix position {i} is lower than every earlier one, so it can be a best start. Starts so far: {st}.",
+            "focus": {
+              "layer": "p",
+              "at": "i"
+            }
+          },
+          "match": {
+            "caption": "The end {j} is at least as high as the start {i}, so days {i} to {j - 1} reach the target: length {j - i}. Best so far: {best}.",
+            "focus": {
+              "layer": "p",
+              "at": "j"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "p",
+            "layer": "array",
+            "label": "p (prefix sums of r - T)",
+            "value": "p"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "j",
+              "st",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Longest subarray with average at least T (values can be on either side of T), n up to 10^5: how?",
+    "back": "Subtract T, take prefix sums P[0..n]. Good stretch i..j-1 iff P[i] <= P[j]: widest such pair. Push i onto a stack when P[i] is lower than every earlier P (left to right); then for j from n down to 1, while P[top] <= P[j], record j - top and pop. O(n), 64-bit sums. Traps: shrinking window (fails with mixed signs), strict <, int prefix, O(n^2)."
+  },
+  "related": [
+    "shortest-profit-streak",
+    "trek-widest-climb",
+    "food-stall-best-length-band"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Target se upar ka sabse lamba stretch",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `T`: match dinon ki ginti aur target ausat.\n\nDoosri line me `n` integers `r[0..n-1]`: har match din club ke kul runs, kram me.",
+      "output_format": "Ek integer print karo: kam se kam `T` ausat wale lagataar dinon ke sabse lambe stretch ki lambai, ya `0` agar koi nahi.",
+      "constraints": "- `1 ≤ n ≤ 100000`\n- `1 ≤ T ≤ 10^5`, `0 ≤ r[i] ≤ 10^5`\n- `r[i] - T` ke jod ka size lagbhag `10^10` tak ja sakta hai: 64-bit integers lo.\n- Har stretch check karna lagbhag `5 · 10^9` steps hai: bahut dheema.",
+      "statement_rules": {
+        "output_when_empty": "Agar har akela din T se neeche ho, to koi stretch target tak nahi pahunchta: 0 print karo.",
+        "ties": "Theek T ke barabar ausat target tak pahunchna gina jaata hai."
+      },
+      "hints": [
+        "Ausat thoda pechida hai. Har din se T ghatao. Jis stretch ka ausat kam se kam T ho, uske jod ke baare me kya sach hai?",
+        "b[i] = r[i] - T aur prefix sums P (P[0] = 0) ke saath, stretch i..j - 1 theek tab accha hai jab P[j] >= P[i]. To tumhe sabse chauda pair i < j chahiye jisme P[i] <= P[j]. Sikudti window yahan nahi chalti: b kisi bhi kram me negative aur positive ho sakta hai.",
+        "Sirf wahi prefix jagah sabse acchi shuruaat ho sakti hai jo har pehle wali se neeche ho, to unhe ek girte stack me rakho (left se right). Phir j ko n se 1 tak neeche chalao: jab tak P[top] <= P[j], pair (top, j) accha hai, to j - top record karo aur use pop karo (chhota j use sirf chhota stretch de sakta hai). Har index ek baar push aur ek baar pop: O(n). 64-bit jod."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har shuruaat ke liye din ek-ek karke jodo aur sabse lamba stretch yaad rakho jiska r - T ka jod kam se kam 0 ho. Sahi hai, par n = 100000 par lagbhag 5 · 10^9 steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "T ghatao, prefix sums P lo, aur sabse chauda pair i < j dhoondho jisme P[i] <= P[j]. Prefix minima ka girta stack har kaam ki shuruaat deta hai; right se j scan karna har shuruaat ko uske sabse door ke acche j par pop karta hai. Har index ek baar aata aur ek baar jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har din se 4 ghatao: -1 -3 2 -2 -3 1. Stretch 6 2 ka jod 2 - 2 = 0 hai, to uska ausat theek 4 hai. 3 ya zyada dinon ke har stretch ka jod negative hai. Akela din 5 bhi 4 tak pahunchta hai, par wo chhota hai. Jawab 2 hai."
+            },
+            {
+              "explanation": "Poore season me 5 dinon me 28 runs hain, ausat 5.6. Jo window pehle din 8 1 1 ke ausatan 5 se neeche jaate hi haar maan leti hai, wo kabhi nahi dekhti ki aakhir ke acche din ausat wapas upar le aate hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "run-rate-dry-run",
+          "alt": "Target 4 ke saath pehla sample. r - 4 ke prefix sums 0, -1, -4, -2, -4, -7, -6 hain. Girta stack shuruaatein 0, 1, 2 aur 5 rakhta hai, wo jagahein jo apne se pehle ki sab se neeche hain. Right se chalte hue, end 6 shuruaat 5 se milta hai (lambai 1), aur end 4 shuruaat 2 se (lambai 2). Koi aur shuruaat kisi end ke liye kaafi neeche nahi, to jawab 2 hai.",
+          "data": {
+            "steps": {
+              "push": {
+                "caption": "Prefix jagah {i} har pehli jagah se neeche hai, to ye sabse acchi shuruaat ho sakti hai. Ab tak shuruaatein: {st}."
+              },
+              "match": {
+                "caption": "End {j} kam se kam shuruaat {i} jitna ooncha hai, to din {i} se {j - 1} target tak pahunchte hain: lambai {j - i}. Ab tak sabse accha: {best}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kam se kam T ausat wala sabse lamba subarray (values T ke dono taraf ho sakti hain), n 10^5 tak: kaise?",
+        "back": "T ghatao, prefix sums P[0..n] lo. Accha stretch i..j-1 iff P[i] <= P[j]: sabse chauda aisa pair. Jab P[i] har pehle P se neeche ho to i stack par push karo (left se right); phir j ko n se 1 tak, jab tak P[top] <= P[j], j - top record karo aur pop karo. O(n), 64-bit jod. Jaal: sikudti window (mile-jule signs par fail), strict <, int prefix, O(n^2)."
+      }
+    }
+  }
+}

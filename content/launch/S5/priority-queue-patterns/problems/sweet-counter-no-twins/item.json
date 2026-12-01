@@ -1,0 +1,636 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sweet-counter-no-twins",
+  "version": 1,
+  "title": "No two alike on the counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "heap",
+      "greedy",
+      "strings"
+    ],
+    "patterns": [
+      "greedy-with-heap",
+      "top-k"
+    ],
+    "extra": [
+      "reorganize-no-adjacent",
+      "hold-back-one",
+      "feasibility-bound",
+      "tie-break"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own wedding-caterer story, statement, tests, solutions and editorial; laying out items so that no two neighbours repeat, by always taking the most plentiful allowed item, is a public textbook idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Priority queue patterns and greedy II",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the number of kinds.\n\nThe second line has `n` integers `c[1..n]`: the number of plates of each kind.",
+  "output_format": "Print one line: the kind numbers of the row from left to right, separated by spaces, or `-1` if no good row exists.",
+  "constraints": "- `1 ≤ n ≤ 100000`\n- `1 ≤ c[k]`\n- `c[1] + ... + c[n] ≤ 100000`\n- Scanning every kind for every spot is up to `100000 · 50000 = 5 · 10^9` checks: too slow.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "c[k]",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the sum of all c[k] is at most 100000"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every kind has at least one plate, so a row is never empty; when no good row exists, print -1.",
+    "ties": "Among the allowed kinds with the most plates left, the smaller kind number is placed.",
+    "no_answer": "If no row with no two equal neighbours exists, print -1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/slow-scan-kinds.cpp"
+      },
+      "expect": "TLE",
+      "why": "Follows the rule but finds each spot's kind by scanning all n kinds: with 50000 kinds of 2 plates that is 100000 · 50000 = 5 · 10^9 checks."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-floor-half.py"
+      },
+      "expect": "WA",
+      "why": "Decides that no good row exists when the biggest count is more than total // 2; for an odd total a kind may fill (total + 1) // 2 spots, as in 1 2 1 2 1, so it prints -1 wrongly."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-lose-top.cpp"
+      },
+      "expect": "WA",
+      "why": "When the best kind is the one just placed it takes the second best, but never puts the best kind back into the heap, so those plates are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-tie-larger.java"
+      },
+      "expect": "WA",
+      "why": "On a tie in plates left it takes the larger kind number; the row is still good but it is not the row the caterer's rule makes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "total",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n3 2 2\n",
+          "expected": "1 2 1 3 1 2 3\n",
+          "explanation": "Kind 1 has the most plates and goes first. Next kind 1 is not allowed, so kind 2 (tied with kind 3, smaller number) goes. Then kind 1 again, then kind 3, and so on. No two neighbours are equal."
+        },
+        {
+          "input": "3\n1 4 1\n",
+          "expected": "-1\n",
+          "explanation": "There are 6 plates and 4 are kind 2. Four plates of one kind need at least 3 others between them, but only 2 others exist, so no good row exists."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n",
+          "note": "one plate"
+        },
+        {
+          "input": "1\n2\n",
+          "note": "two plates of one kind: impossible"
+        },
+        {
+          "input": "2\n1 1\n",
+          "note": "two kinds, one plate each"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n100000\n",
+          "note": "the largest count, impossible"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          50000,
+          100000,
+          "flat"
+        ],
+        [
+          102,
+          2,
+          100000,
+          "tight"
+        ],
+        [
+          103,
+          100000,
+          100000,
+          "flat"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 2\n",
+          "note": "an odd total: one kind fills (total + 1) / 2 spots"
+        },
+        {
+          "input": "2\n2 2\n",
+          "note": "two kinds, even total"
+        },
+        {
+          "input": "3\n2 2 2\n",
+          "note": "all tied: the smaller number keeps winning"
+        },
+        {
+          "input": "3\n1 1 3\n",
+          "note": "the big kind is not the first"
+        },
+        {
+          "input": "4\n1 1 1 4\n",
+          "note": "the big kind fills every other spot"
+        },
+        {
+          "input": "2\n4 2\n",
+          "note": "one plate too many: impossible"
+        },
+        {
+          "input": "3\n2 3 2\n",
+          "note": "the best kind must wait a turn"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          8,
+          "random"
+        ],
+        [
+          2,
+          4,
+          10,
+          "tight"
+        ],
+        [
+          3,
+          3,
+          9,
+          "over"
+        ],
+        [
+          4,
+          5,
+          12,
+          "random"
+        ],
+        [
+          5,
+          2,
+          7,
+          "tight"
+        ],
+        [
+          6,
+          6,
+          20,
+          "lead"
+        ],
+        [
+          7,
+          4,
+          4,
+          "flat"
+        ],
+        [
+          8,
+          5,
+          15,
+          "flat"
+        ],
+        [
+          9,
+          7,
+          25,
+          "random"
+        ],
+        [
+          10,
+          3,
+          11,
+          "lead"
+        ],
+        [
+          11,
+          8,
+          30,
+          "tight"
+        ],
+        [
+          12,
+          4,
+          13,
+          "over"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          1000,
+          100000,
+          "random"
+        ],
+        [
+          202,
+          30000,
+          100000,
+          "lead"
+        ],
+        [
+          203,
+          5000,
+          99999,
+          "tight"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          50000,
+          100000,
+          "flat"
+        ],
+        [
+          302,
+          40000,
+          99999,
+          "tight"
+        ],
+        [
+          303,
+          2,
+          99999,
+          "tight"
+        ],
+        [
+          304,
+          3,
+          100000,
+          "over"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 2\n",
+          "note": "the big kind must start and end the row"
+        },
+        {
+          "input": "2\n50000 50000\n",
+          "note": "the longest row: 100000 plates, two kinds"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When is a good row impossible? Think about the kind with the most plates: how many other plates must stand between its plates?",
+    "If the biggest count is more than (total + 1) / 2, it is impossible. Otherwise follow the rule: keep the kinds in a max-heap by (plates left, smaller number first). Each spot pops the top; if it is the kind just placed, hold it back and use the next one instead.",
+    "Hold back means: pop the second kind, place it, and push the first kind back unchanged. After placing a kind, push it back with one plate fewer if it still has plates. If the top is the kind just placed and the heap has nothing else, print -1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(S · n)",
+      "space": "O(n + S)",
+      "summary": "Follow the rule directly: for each of the S spots, scan all n kinds for the allowed kind with the most plates left. Up to 5 · 10^9 checks."
+    },
+    {
+      "name": "optimal",
+      "time": "O(S log n)",
+      "space": "O(n + S)",
+      "summary": "A max-heap of (plates left, kind, smaller number first on ties). Each spot: pop the top; if it is the kind just placed, pop the next one and push the first back; place the kind and push it back with one plate fewer. If only the kind just placed is left, print -1."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "counter-row-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: 3, 2 and 2 plates of kinds 1, 2 and 3. Kind 1 goes first. At the second spot kind 1 is still the biggest but was just placed, so it waits, and kind 2 goes. The row grows 1 2 1 3 1 2 3; kind 1 has to wait once.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "k",
+          "prev",
+          "negleft",
+          "row"
+        ],
+        "steps": {
+          "skip": {
+            "caption": "Kind {k + 1} has the most plates left, but it was just placed, so it goes back and waits one turn.",
+            "focus": {
+              "layer": "vars",
+              "at": "'prev'"
+            }
+          },
+          "place": {
+            "caption": "Spot {len(row)}: kind {k + 1} is placed. The row is now {row}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'k'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "c",
+            "layer": "array",
+            "label": "c (plates of each kind at the start, index 0 is kind 1)",
+            "value": "c"
+          },
+          {
+            "id": "row",
+            "layer": "array",
+            "label": "row (kinds placed so far)",
+            "value": "row"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "k",
+              "prev",
+              "negleft"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Lay out items so no two neighbours are equal, always taking the most plentiful allowed kind (ties: smaller number): how, and which traps?",
+    "back": "Possible iff max ≤ (total + 1) / 2. Max-heap of (left, kind). Each spot: pop; if it equals the last placed, pop the next and push the first back; place, push back with left - 1. Only the last kind left → -1. O(S log n). Traps: total / 2 instead of (total + 1) / 2, forgetting to push back the held kind, ties by larger number, scanning all kinds per spot."
+  },
+  "related": [
+    "halwai-orders-cancel-serve",
+    "bus-stop-closest-k",
+    "fest-stalls-seed-money"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Counter par koi do ek jaise nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: kinds ki ginti.\n\nDoosri line me `n` integers `c[1..n]`: har kind ki plates ki ginti.",
+      "output_format": "Ek line print karo: line ke kind numbers baayen se daayen, space se alag, ya `-1` agar koi acchhi line mumkin nahi.",
+      "constraints": "- `1 ≤ n ≤ 100000`\n- `1 ≤ c[k]`\n- `c[1] + ... + c[n] ≤ 100000`\n- Har jagah ke liye har kind scan karna `100000 · 50000 = 5 · 10^9` checks tak hai: bahut dheema.",
+      "statement_rules": {
+        "output_when_empty": "Har kind ki kam se kam ek plate hai, to line kabhi khaali nahi; jab koi acchhi line mumkin nahi, -1 print karo.",
+        "ties": "Sabse zyada bachi plates wali allowed kinds me chhota kind number rakha jaata hai.",
+        "no_answer": "Agar aisi koi line nahi jisme do barabar padosi na hon, to -1 print karo."
+      },
+      "hints": [
+        "Acchhi line kab namumkin hai? Sabse zyada plates wali kind ke baare me socho: uski plates ke beech kitni doosri plates khadi honi chahiye?",
+        "Agar sabse badi ginti (total + 1) / 2 se zyada hai, to namumkin hai. Warna niyam follow karo: kinds ko (plates left, chhota number pehle) ke max-heap me rakho. Har jagah top pop karti hai; agar wo abhi rakhi kind hai, to use rok kar agli use karo.",
+        "Rokna matlab: doosri kind pop karo, use rakho, aur pehli kind bina badle wapas push karo. Kind rakhne ke baad, agar plates bachi hain to ek plate kam ke saath wapas push karo. Agar top abhi rakhi kind hai aur heap me aur kuch nahi, to -1 print karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Niyam seedha follow karo: S jagahon me se har ek ke liye saari n kinds me sabse zyada bachi plates wali allowed kind scan karo. 5 · 10^9 checks tak."
+        },
+        {
+          "name": "optimal",
+          "summary": "(plates left, kind, tie par chhota number pehle) ka max-heap. Har jagah: top pop karo; agar wo abhi rakhi kind hai, agli pop karo aur pehli wapas push karo; kind rakho aur ek plate kam ke saath wapas push karo. Agar sirf abhi rakhi kind bachi hai, to -1 print karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Kind 1 ki sabse zyada plates hain aur wo pehle jaati hai. Agli jagah kind 1 allowed nahi, to kind 2 (kind 3 ke barabar, chhota number) jaati hai. Phir kind 1 dobara, phir kind 3, aur aage aise. Koi do padosi barabar nahi."
+            },
+            {
+              "explanation": "6 plates hain aur 4 kind 2 ki hain. Ek kind ki chaar plates ke beech kam se kam 3 doosri chahiye, par sirf 2 doosri hain, to koi acchhi line mumkin nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "counter-row-dry-run",
+          "alt": "Pehla sample: kind 1, 2 aur 3 ki 3, 2 aur 2 plates. Kind 1 pehle jaati hai. Doosri jagah kind 1 abhi bhi sabse badi hai par abhi rakhi gayi, to wo rukti hai, aur kind 2 jaati hai. Line 1 2 1 3 1 2 3 banti hai; kind 1 ko ek baar rukna padta hai.",
+          "data": {
+            "steps": {
+              "skip": {
+                "caption": "Kind {k + 1} ki sabse zyada plates bachi hain, par wo abhi rakhi gayi thi, to wo wapas jaakar ek baari rukti hai."
+              },
+              "place": {
+                "caption": "Jagah {len(row)}: kind {k + 1} rakhi gayi. Line ab {row} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Items aise lagao ki koi do padosi barabar na hon, hamesha sabse zyada wali allowed kind lete hue (tie: chhota number): kaise, aur kaun se jaal?",
+        "back": "Mumkin tabhi jab max ≤ (total + 1) / 2. (left, kind) ka max-heap. Har jagah: pop; agar wo aakhri rakhi ke barabar hai, agli pop karo aur pehli wapas push karo; rakho, left - 1 ke saath wapas push. Sirf aakhri kind bachi → -1. O(S log n). Jaal: (total + 1) / 2 ki jagah total / 2, roki kind wapas push karna bhoolna, bade number se ties, har jagah saari kinds scan karna."
+      }
+    }
+  }
+}

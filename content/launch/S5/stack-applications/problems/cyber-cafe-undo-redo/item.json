@@ -1,0 +1,652 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cyber-cafe-undo-redo",
+  "version": 1,
+  "title": "Cyber cafe editor: undo and redo",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "stack"
+    ],
+    "patterns": [
+      "undo-redo",
+      "stack-simulation",
+      "explicit-stack"
+    ],
+    "extra": [
+      "two-stacks",
+      "lazy-delete",
+      "saved-cell",
+      "redo-cleared"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own cyber cafe story, statement, tests, solutions and editorial; undo and redo with two stacks is a known idea, the delete-k twist with a lazily kept buffer, words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 16
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`: the number of keys pressed.\n\nEach of the next `q` lines has one key: `T c`, `D k`, `U`, `R` or `Q p`.",
+  "output_format": "For every `Q`, print one line: the `p`-th letter of the text, or `-`.",
+  "constraints": "- `1 ≤ q ≤ 2 · 10^5`, and there is at least one `Q`\n- `c` is a lowercase letter\n- `1 ≤ k ≤ 10^9` and `1 ≤ p ≤ 10^9`\n- every key must be `O(1)` (amortised): one `D` can delete over `6 · 10^4` letters and then be undone and redone about `10^5` times",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the text is shorter than p (for example empty), print -.",
+    "no_answer": "U with no edit to undo, R with nothing to redo, and D on an empty text do nothing (and D on an empty text is not an edit, so it does not clear the redo list)."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-redo-kept.py"
+      },
+      "expect": "WA",
+      "why": "Does not clear the redo list on a new edit, so after U and a new T, an R still brings back the undone edit."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-covered-letter.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps deleted letters in the buffer, but undo of a typing does not put back the letter that the typing covered, so abc, D 2, T x, U, U gives axc."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-clamp.java"
+      },
+      "expect": "RE",
+      "why": "D k subtracts k even when the text is shorter (and records D on an empty text), so the length goes negative and the next typing writes at a negative index."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/slow-real-text.py"
+      },
+      "expect": "TLE",
+      "why": "Really removes deleted letters and adds them back on undo: O(k) per undo or redo of a D, about 8 * 10^9 letter moves on the swing tests."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "q",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\nT a\nT b\nT c\nD 2\nT x\nQ 2\nU\nU\nQ 2\nR\nQ 3\n",
+          "expected": "x\nb\n-\n",
+          "explanation": "abc, then D 2 leaves a, and T x makes ax: letter 2 is x. U removes the x, and the next U brings back bc: letter 2 is b. R deletes bc again, so the text is a and letter 3 does not exist."
+        },
+        {
+          "input": "11\nU\nT k\nU\nT m\nR\nQ 2\nQ 1\nD 9\nQ 1\nU\nQ 1\n",
+          "expected": "-\nm\n-\nm\n",
+          "explanation": "The first U has nothing to undo. T k is undone, then the new edit T m clears the redo list, so R does nothing: the text is m. D 9 deletes everything (only 1 letter), and U brings the m back."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nQ 1\n",
+          "note": "a question on the empty text"
+        },
+        {
+          "input": "2\nT a\nQ 1\n",
+          "note": "one letter"
+        },
+        {
+          "input": "3\nT a\nU\nQ 1\n",
+          "note": "one letter, undone"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nT z\nD 1000000000\nQ 1\n",
+          "note": "the largest k"
+        },
+        {
+          "input": "4\nT b\nQ 1000000000\nQ 1\nU\n",
+          "note": "the largest p"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nT a\nT b\nT c\nD 2\nT x\nU\nU\nQ 2\n",
+          "note": "typing covered a deleted letter; undo must restore it"
+        },
+        {
+          "input": "6\nT a\nT b\nU\nT c\nR\nQ 3\n",
+          "note": "a new edit clears the redo list"
+        },
+        {
+          "input": "5\nT a\nD 5\nT b\nQ 1\nQ 2\n",
+          "note": "a delete longer than the text"
+        },
+        {
+          "input": "5\nT a\nU\nD 3\nR\nQ 1\n",
+          "note": "D on an empty text is not an edit: the redo list survives"
+        },
+        {
+          "input": "9\nT a\nT b\nT c\nU\nU\nU\nR\nR\nQ 2\n",
+          "note": "a chain of undos and redos"
+        },
+        {
+          "input": "7\nT p\nT q\nD 1\nU\nD 2\nU\nQ 2\n",
+          "note": "two deletes, each undone"
+        },
+        {
+          "input": "6\nT a\nU\nU\nR\nR\nQ 1\n",
+          "note": "undo and redo past the ends"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          50
+        ],
+        [
+          2,
+          50,
+          "cover"
+        ],
+        [
+          3,
+          50,
+          "redo"
+        ],
+        [
+          4,
+          50,
+          "clamp"
+        ],
+        [
+          5,
+          60,
+          "swing"
+        ],
+        [
+          6,
+          300
+        ],
+        [
+          7,
+          300,
+          "cover"
+        ],
+        [
+          8,
+          300,
+          "redo"
+        ],
+        [
+          9,
+          300,
+          "clamp"
+        ],
+        [
+          10,
+          1000
+        ],
+        [
+          11,
+          1000,
+          "cover"
+        ],
+        [
+          12,
+          800,
+          "redo"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          200000
+        ],
+        [
+          202,
+          200000,
+          "cover"
+        ],
+        [
+          203,
+          200000,
+          "redo"
+        ],
+        [
+          204,
+          200000,
+          "clamp"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          200000,
+          "swing"
+        ],
+        [
+          302,
+          150000,
+          "swing"
+        ],
+        [
+          303,
+          200000,
+          "swing"
+        ],
+        [
+          304,
+          200000,
+          "clamp"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nT y\nQ 1\nQ 2\nQ 1000000000\n",
+          "note": "a letter, then - twice"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Undo reverses the newest edit, redo the newest undo: two stacks of edits. The hard part is cost: how can undo of a D that deleted 60000 letters be O(1)?",
+    "The text only changes at its end, so keep it as a stack on an array buf with a length size. D k only does size -= d: the letters stay in buf. Undo of that D is size += d, if those cells were not changed in between.",
+    "Typing writes buf[size], which may hold a deleted letter that a later undo of D needs. So a T edit saves the letter it covered, and undo of T puts it back. Every new edit clears the redo stack; D on an empty text is not an edit."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) per undo or redo of a D",
+      "space": "O(q)",
+      "summary": "Keep the real text, really remove the deleted letters and store them in the edit; undo adds them back and redo removes them again. Correct, but undoing and redoing one big delete again and again is about 8 * 10^9 letter moves."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per key (amortised)",
+      "space": "O(q)",
+      "summary": "Text = buf[0..size-1]; D only lowers size (letters stay in buf); T writes buf[size] and saves the letter it covered. Edits go on an undo stack; U pops, reverses (size += d, or size -= 1 and restore the covered letter) and pushes on the redo stack; R does the reverse. A new edit clears the redo stack."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "cyber-cafe-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. a, b and c are typed. D 2 only moves size to 1; b and c stay in buf. T x writes over the b and saves it. U puts the b back, and the next U moves size back to 3, so the text is abc again. R deletes 2 letters again by moving size to 1, so position 3 is past the end.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "buf",
+          "size",
+          "undo_stack",
+          "redo_stack",
+          "c",
+          "old",
+          "k",
+          "d",
+          "e",
+          "ans",
+          "out"
+        ],
+        "steps": {
+          "type": {
+            "caption": "T {c}: written at buf[{size - 1}], which held '{old}' before (saved for undo). The text has {size} letters; the redo list is cleared.",
+            "focus": {
+              "layer": "buf",
+              "at": "size - 1"
+            }
+          },
+          "del": {
+            "caption": "D {k}: {d} letters leave the text, but only size moves (to {size}); the letters stay in buf.",
+            "focus": {
+              "layer": "buf",
+              "at": "size"
+            }
+          },
+          "undo": {
+            "caption": "U: edit {e} is reversed and moved to the redo list. The text has {size} letters.",
+            "focus": {
+              "layer": "vars",
+              "at": "'size'"
+            }
+          },
+          "redo": {
+            "caption": "R: edit {e} is done again and moved back to the undo list. The text has {size} letters.",
+            "focus": {
+              "layer": "vars",
+              "at": "'size'"
+            }
+          },
+          "ask": {
+            "caption": "Q: the answer is read straight from buf: {ans}.",
+            "focus": {
+              "layer": "out",
+              "at": "len(out) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "buf",
+            "layer": "array",
+            "label": "buf (the text is buf[0..size-1])",
+            "value": "buf",
+            "pointers": [
+              {
+                "name": "size",
+                "at": "size",
+                "tone": "pen"
+              }
+            ]
+          },
+          {
+            "id": "undo",
+            "layer": "stack",
+            "label": "undo_stack",
+            "value": "undo_stack"
+          },
+          {
+            "id": "redo",
+            "layer": "stack",
+            "label": "redo_stack",
+            "value": "redo_stack"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "size"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "An editor with type, delete-last-k, undo, redo and 'letter at p', every key O(1): how is the text stored, and the three traps?",
+    "back": "buf array + size: D lowers size only, the letters stay; T writes buf[size] and saves the covered letter in its edit. Undo stack and redo stack of edits; U: pop, reverse, push to redo; R: the opposite; a new edit clears redo. Traps: not restoring the covered letter, keeping redo after a new edit, not clamping D k (and D on empty is not an edit)."
+  },
+  "related": [
+    "parcel-pile-undo-min",
+    "lab-terminal-cd-back",
+    "toran-longest-balanced-run"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cyber cafe editor: undo aur redo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q`: dabi gayi keys ki ginti.\n\nAgli `q` lines me har line par ek key: `T c`, `D k`, `U`, `R` ya `Q p`.",
+      "output_format": "Har `Q` ke liye ek line print karo: text ka `p`-va letter, ya `-`.",
+      "constraints": "- `1 ≤ q ≤ 2 · 10^5`, aur kam se kam ek `Q` hai\n- `c` ek lowercase letter hai\n- `1 ≤ k ≤ 10^9` aur `1 ≤ p ≤ 10^9`\n- har key `O(1)` (amortised) honi chahiye: ek `D` `6 · 10^4` se zyada letters delete karke lagbhag `10^5` baar undo aur redo ho sakta hai",
+      "statement_rules": {
+        "output_when_empty": "Agar text p se chhota hai (jaise khaali), to - print karo.",
+        "no_answer": "Undo karne ko edit na ho to U, redo karne ko kuch na ho to R, aur khaali text par D kuch nahi karte (aur khaali text par D edit nahi hai, to redo list khaali nahi karta)."
+      },
+      "hints": [
+        "Undo sabse naya edit ulatta hai, redo sabse naya undo: edits ke do stacks. Mushkil hissa keemat hai: 60000 letters delete karne wale D ka undo O(1) kaise ho?",
+        "Text sirf apne ant par badalta hai, to use array buf par lambai size ke saath stack ki tarah rakho. D k sirf size -= d karta hai: letters buf me rehte hain. Us D ka undo size += d hai, agar beech me wo cells na badle hon.",
+        "Typing buf[size] likhti hai, jisme koi delete hua letter ho sakta hai jo baad ke D ke undo ko chahiye. To T edit apna dhaka hua letter save karta hai, aur T ka undo use wapas rakhta hai. Har naya edit redo stack khaali karta hai; khaali text par D edit nahi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Asli text rakho, delete hue letters sach me hatao aur edit me save karo; undo unhe wapas jodta hai aur redo phir hatata hai. Sahi hai, par ek bade delete ko baar-baar undo aur redo karna lagbhag 8 * 10^9 letter moves hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Text = buf[0..size-1]; D sirf size ghatata hai (letters buf me rehte hain); T buf[size] likhta hai aur dhaka hua letter save karta hai. Edits undo stack par; U pop karta hai, ulatta hai (size += d, ya size -= 1 aur dhaka letter wapas) aur redo stack par push karta hai; R ulta karta hai. Naya edit redo stack khaali karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "abc, phir D 2 se a bachta hai, aur T x se ax: letter 2 x hai. U x hatata hai, aur agla U bc wapas laata hai: letter 2 b hai. R bc phir delete karta hai, to text a hai aur letter 3 hai hi nahi."
+            },
+            {
+              "explanation": "Pehle U ke paas undo karne ko kuch nahi. T k undo hota hai, phir naya edit T m redo list khaali karta hai, to R kuch nahi karta: text m hai. D 9 sab delete karta hai (sirf 1 letter), aur U m wapas laata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "cyber-cafe-dry-run",
+          "alt": "Pehla sample. a, b aur c type hote hain. D 2 sirf size ko 1 karta hai; b aur c buf me rehte hain. T x b ke upar likhta hai aur use save karta hai. U b wapas rakhta hai, aur agla U size wapas 3 karta hai, to text phir abc hai. R size ko 1 karke phir 2 letters delete karta hai, to position 3 ant ke bahar hai.",
+          "data": {
+            "steps": {
+              "type": {
+                "caption": "T {c}: buf[{size - 1}] par likha, jisme pehle '{old}' tha (undo ke liye save). Text me {size} letters hain; redo list khaali hui."
+              },
+              "del": {
+                "caption": "D {k}: {d} letters text se nikalte hain, par sirf size hilta hai ({size} par); letters buf me rehte hain."
+              },
+              "undo": {
+                "caption": "U: edit {e} ulta hota hai aur redo list me jaata hai. Text me {size} letters hain."
+              },
+              "redo": {
+                "caption": "R: edit {e} phir hota hai aur wapas undo list me jaata hai. Text me {size} letters hain."
+              },
+              "ask": {
+                "caption": "Q: jawab seedha buf se padha jaata hai: {ans}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            },
+            "view": [
+              {
+                "id": "buf",
+                "label": "buf (text buf[0..size-1] hai)"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Type, aakhri-k delete, undo, redo aur 'p par letter' wala editor, har key O(1): text kaise rakhte hain, aur teen jaal?",
+        "back": "buf array + size: D sirf size ghatata hai, letters rehte hain; T buf[size] likhta hai aur dhaka letter apne edit me save karta hai. Edits ke undo stack aur redo stack; U: pop, ulta, redo par push; R: ulta; naya edit redo khaali karta hai. Jaal: dhaka letter wapas na rakhna, naye edit ke baad redo rakhna, D k ko clamp na karna (aur khaali par D edit nahi)."
+      }
+    }
+  }
+}

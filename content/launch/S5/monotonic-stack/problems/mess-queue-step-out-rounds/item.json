@@ -1,0 +1,679 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "mess-queue-step-out-rounds",
+  "version": 1,
+  "title": "Rounds until the line settles",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "stack",
+      "arrays",
+      "simulation"
+    ],
+    "patterns": [
+      "monotonic-stack",
+      "previous-smaller-element",
+      "stack-with-extra-value"
+    ],
+    "extra": [
+      "ties-matter",
+      "simulation-too-slow"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own hostel-mess-queue story, statement, tests, solutions and editorial; removing every element smaller than its left neighbour in rounds is a public idea, the words, the stack-of-rounds reasoning as taught here and the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 308
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of lines of students.\n\nEach line of students is given on two lines: first an integer `n`, then `n` integers `h[1], ..., h[n]`, the heights from the front of the line to the back.",
+  "output_format": "Print `t` lines. Line `q` is the number of rounds in which at least one student of the `q`-th line steps out.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^5`\n- The sum of `n` over all lines is at most `10^5`.\n- `1 ≤ h[i] ≤ 10^6`\n- The answer is at most `n − 1`, so it fits in an `int`.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the sum of n over all lines is at most 10^5"
+    },
+    {
+      "name": "h[i]",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If nobody is shorter than the student just in front (the heights never fall), no one ever steps out: print 0. A line of one student also prints 0.",
+    "ties": "A student steps out only if strictly shorter than the student just in front. Equal heights stay."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-strict-pop.cpp"
+      },
+      "expect": "WA",
+      "why": "Pops only students strictly shorter than the new one, so an equal student stays on the stack and the new student is timed one round after a taller student, though it must wait for the equal one in front to go first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plus-one-always.py"
+      },
+      "expect": "WA",
+      "why": "Always adds 1 to the round, even when the stack is empty; a student with nobody taller in front never steps out, so a line like 1 2 prints 1 instead of 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-play-rounds.java"
+      },
+      "expect": "TLE",
+      "why": "Plays the rounds one by one; correct, but a line like 1000000 900000 900001 ... needs n − 1 rounds of O(n) each, about 5 · 10^9 steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "n",
+        "maxh",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n7\n6 2 3 9 4 4 1\n",
+          "expected": "2\n",
+          "explanation": "Round 1: 2 is shorter than 6, the first 4 is shorter than 9, and 1 is shorter than 4, so these 3 step out together; the second 4 stands behind an equal 4 and stays. The line is 6 3 9 4. Round 2: 3 (behind 6) and 4 (behind 9) step out. The line 6 9 never falls again: 2 rounds."
+        },
+        {
+          "input": "3\n3\n5 5 5\n5\n10 1 2 3 4\n1\n8\n",
+          "expected": "0\n4\n0\n",
+          "explanation": "Equal heights never step out: 0. In 10 1 2 3 4 only the student just behind 10 is shorter than the one in front, so one student leaves per round: 1, then 2, then 3, then 4, which is 4 rounds. A single student: 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n5\n",
+          "note": "one student"
+        },
+        {
+          "input": "1\n2\n3 1\n",
+          "note": "one student out in one round"
+        },
+        {
+          "input": "1\n2\n1 3\n",
+          "note": "a taller student behind: nobody leaves"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\n1000000 1\n",
+          "note": "the largest and the smallest height"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          1,
+          100000,
+          1000000,
+          "random"
+        ],
+        [
+          102,
+          10000,
+          10,
+          1000000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n5 3 3 3 3\n",
+          "note": "equal heights behind a taller one: one leaves per round, 4 rounds"
+        },
+        {
+          "input": "1\n6\n4 4 4 4 4 4\n",
+          "note": "all equal: 0"
+        },
+        {
+          "input": "1\n6\n1 2 3 4 5 6\n",
+          "note": "rising line: 0"
+        },
+        {
+          "input": "1\n6\n6 5 4 3 2 1\n",
+          "note": "falling line: all but the first leave in round 1"
+        },
+        {
+          "input": "1\n8\n9 1 2 3 9 1 2 3\n",
+          "note": "two equal tall students, each with a rising run behind"
+        },
+        {
+          "input": "1\n7\n7 1 7 1 7 1 7\n",
+          "note": "short students between equal tall ones"
+        },
+        {
+          "input": "2\n4\n3 1 2 2\n4\n2 2 1 1\n",
+          "note": "equal neighbours inside a falling run"
+        },
+        {
+          "input": "1\n9\n5 1 4 2 3 2 2 9 1\n",
+          "note": "a student who waits for several others to leave"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          6,
+          5
+        ],
+        [
+          2,
+          30,
+          8,
+          3,
+          "ties"
+        ],
+        [
+          3,
+          10,
+          10,
+          100,
+          "ramp"
+        ],
+        [
+          4,
+          15,
+          10,
+          10,
+          "saw"
+        ],
+        [
+          5,
+          20,
+          9,
+          1000000,
+          "mixed"
+        ],
+        [
+          6,
+          10,
+          10,
+          4,
+          "plateau"
+        ],
+        [
+          7,
+          20,
+          7,
+          2
+        ],
+        [
+          8,
+          25,
+          10,
+          10,
+          "inc"
+        ],
+        [
+          9,
+          25,
+          10,
+          10,
+          "dec"
+        ],
+        [
+          10,
+          40,
+          5,
+          3,
+          "mixed"
+        ],
+        [
+          11,
+          10,
+          12,
+          6,
+          "random"
+        ],
+        [
+          12,
+          10,
+          12,
+          20,
+          "saw"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          1,
+          100000,
+          1000000
+        ],
+        [
+          202,
+          1000,
+          100,
+          1000000,
+          "mixed"
+        ],
+        [
+          203,
+          1,
+          100000,
+          1000000,
+          "saw"
+        ],
+        [
+          204,
+          1,
+          100000,
+          1000,
+          "plateau"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          1,
+          100000,
+          1000000,
+          "ramp"
+        ],
+        [
+          302,
+          10,
+          10000,
+          1000000,
+          "ramp"
+        ],
+        [
+          303,
+          1,
+          100000,
+          100000,
+          "plateau"
+        ],
+        [
+          304,
+          1,
+          100000,
+          3,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        {
+          "input": "1\n1\n1\n",
+          "note": "the smallest answer 0"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          1,
+          100000,
+          1000000,
+          "ramp"
+        ],
+        [
+          402,
+          1,
+          100000,
+          1000000,
+          "inc"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Who never steps out? Look at a student with nobody taller in front. Now take a student x with a taller student somewhere in front: what must happen before x is right behind that taller student?",
+    "Let p be the nearest student in front of x who is strictly taller. Everyone between p and x is not taller than x, and x leaves one round after the last of them leaves (or in round 1 if there is nobody between). A stack of students in front, with the round each one leaves, finds p and that last round together.",
+    "Keep pairs (height, round) on a stack with heights strictly falling from bottom to top. For x: r = 0; while the top height is ≤ x, set r = max(r, top round) and pop. If the stack is now empty, x's round is 0 (never), else r + 1. Push (x, round). The answer is the largest round."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · R), R = rounds, up to O(n^2)",
+      "space": "O(n)",
+      "summary": "Play the rounds: each round keep the first student and every student who is not shorter than the one just in front, until a round removes nobody. A line like 1000000 900000 900001 ... needs n − 1 rounds, so this is O(n^2)."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Walk from the front with a stack of (height, round), heights strictly falling. For x, pop every top with height ≤ x and keep the largest of their rounds r. Empty stack: x never leaves (0). Otherwise x leaves in round r + 1. Each student is pushed and popped once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "step-out-rounds-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample 6 2 3 9 4 4 1: 6 starts the stack with round 0. 2 sits under 6 and leaves in round 1. 3 pops 2 (round 1) and leaves in round 2. 9 pops 3 and 6 and never leaves. The first 4 leaves in round 1; the second 4 pops it and leaves in round 2; 1 leaves in round 1. The largest round is 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "r",
+          "st_h",
+          "st_r",
+          "best"
+        ],
+        "steps": {
+          "pop": {
+            "caption": "A student not taller than {x} leaves the top. The largest round popped so far is {r}; the stack is now {st_h}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'r'"
+            }
+          },
+          "round": {
+            "caption": "Student {x} gets round {r} (0 means never). Best so far: {best}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'r'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "sth",
+            "layer": "array",
+            "label": "st_h (heights on the stack)",
+            "value": "st_h"
+          },
+          {
+            "id": "str",
+            "layer": "array",
+            "label": "st_r (round of each)",
+            "value": "st_r"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "r",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Every round, each student strictly shorter than the one just in front leaves at once. How many rounds until nobody leaves, in O(n)?",
+    "back": "Stack of (height, round), heights strictly falling. For x: pop tops with height ≤ x, r = max of their rounds; round(x) = 0 if the stack is empty, else r + 1; push. Answer = max round. Traps: pop equal heights too (an equal student in front must leave first), empty stack means never, simulating rounds is O(n^2)."
+  },
+  "related": [
+    "relay-team-best-strength",
+    "trek-widest-climb",
+    "banner-letters-once-each"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Line ke settle hone tak ke rounds",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: students ki lines ki ginti.\n\nHar line do lines me di gayi hai: pehle ek integer `n`, phir `n` integers `h[1], ..., h[n]`, line ke aage se peeche tak heights.",
+      "output_format": "`t` lines print karo. Line `q` me un rounds ki ginti jinme `q`-vi line ka kam se kam ek student bahar jaata hai.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^5`\n- Saari lines par `n` ka jod zyada se zyada `10^5` hai.\n- `1 ≤ h[i] ≤ 10^6`\n- Jawab zyada se zyada `n − 1` hai, to `int` me aa jaata hai.",
+      "statement_rules": {
+        "output_when_empty": "Agar koi bhi student apne theek aage wale se chhota nahi hai (heights kabhi nahi girti), to koi bahar nahi jaata: 0 print karo. Ek student wali line bhi 0 print karti hai.",
+        "ties": "Student tabhi bahar jaata hai jab woh theek aage wale se strictly chhota ho. Barabar heights wale ruk jaate hain."
+      },
+      "hints": [
+        "Kaun kabhi bahar nahi jaata? Woh student dekho jiske aage koi lamba nahi hai. Ab ek student x lo jiske aage kahin ek lamba student hai: x ke us lambe student ke theek peeche aane se pehle kya hona chahiye?",
+        "Maan lo p, x ke aage sabse paas wala strictly lamba student hai. p aur x ke beech sab x se lambe nahi hain, aur x unme se aakhri ke jaane ke ek round baad jaata hai (ya beech me koi na ho to round 1 me). Aage ke students ka ek stack, har ek ke jaane ke round ke saath, p aur woh aakhri round dono ek saath deta hai.",
+        "Stack par (height, round) pairs rakho, heights neeche se upar strictly girti hui. x ke liye: r = 0; jab tak top height ≤ x hai, r = max(r, top round) karo aur pop karo. Ab stack khaali ho to x ka round 0 (kabhi nahi), warna r + 1. (x, round) push karo. Jawab sabse bada round hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rounds khelo: har round me pehle student ko aur har us student ko rakho jo theek aage wale se chhota nahi hai, jab tak koi round kisi ko na hataye. 1000000 900000 900001 ... jaisi line ko n − 1 rounds chahiye, to ye O(n^2) hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aage se chalo, (height, round) ka stack rakho, heights strictly girti hui. x ke liye har top pop karo jiski height ≤ x ho aur unke rounds me sabse bada r rakho. Stack khaali: x kabhi nahi jaata (0). Warna x round r + 1 me jaata hai. Har student ek baar push aur ek baar pop hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Round 1: 2, 6 se chhota hai, pehla 4, 9 se chhota hai, aur 1, 4 se chhota hai, to ye 3 ek saath bahar jaate hain; doosra 4 barabar wale 4 ke peeche hai aur ruk jaata hai. Line 6 3 9 4 bachti hai. Round 2: 3 (6 ke peeche) aur 4 (9 ke peeche) bahar. Line 6 9 phir kabhi nahi girti: 2 rounds."
+            },
+            {
+              "explanation": "Barabar heights kabhi bahar nahi jaati: 0. 10 1 2 3 4 me sirf 10 ke theek peeche wala student aage wale se chhota hai, to har round me ek student jaata hai: 1, phir 2, phir 3, phir 4, yaani 4 rounds. Ek student: 0."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "step-out-rounds-dry-run",
+          "alt": "Pehla sample 6 2 3 9 4 4 1: 6 round 0 ke saath stack shuru karta hai. 2, 6 ke upar baithta hai aur round 1 me jaata hai. 3, 2 (round 1) ko pop karta hai aur round 2 me jaata hai. 9, 3 aur 6 ko pop karta hai aur kabhi nahi jaata. Pehla 4 round 1 me jaata hai; doosra 4 use pop karke round 2 me jaata hai; 1 round 1 me jaata hai. Sabse bada round 2 hai.",
+          "data": {
+            "steps": {
+              "pop": {
+                "caption": "{x} se lamba nahi aisa ek student top se hat gaya. Ab tak pop hua sabse bada round {r} hai; stack ab {st_h} hai."
+              },
+              "round": {
+                "caption": "Student {x} ko round {r} mila (0 matlab kabhi nahi). Ab tak best: {best}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            },
+            "view": [
+              {
+                "id": "sth",
+                "label": "st_h (stack par heights)"
+              },
+              {
+                "id": "str",
+                "label": "st_r (har ek ka round)"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har round me har woh student jo theek aage wale se strictly chhota hai ek saath bahar jaata hai. Kitne rounds tak koi bahar na jaaye, O(n) me?",
+        "back": "(height, round) ka stack, heights strictly girti hui. x ke liye: height ≤ x wale tops pop karo, r = unke rounds ka max; round(x) = 0 agar stack khaali, warna r + 1; push. Jawab = max round. Jaal: barabar heights bhi pop karo (aage ka barabar student pehle jaana chahiye), khaali stack matlab kabhi nahi, rounds simulate karna O(n^2) hai."
+      }
+    }
+  }
+}
