@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FlagStore } from "./flag.ts";
-import { LAUNCH_MODE, LAUNCH_SCREENS, LEARN_FULL_KEY, launchModeOn, launchRoute, launchShows, learnFullOn } from "./launch.ts";
+import { courseFromAddress, LAUNCH_HOME, LAUNCH_MODE, LAUNCH_SCREENS, langOfCourse, LEARN_FULL_KEY, launchModeOn, launchRoute, launchShows, learnFullOn, placeQuery } from "./launch.ts";
 import { routeOf } from "./LearnApp.tsx";
 import { COURSE_SCREEN, LEARN_SCREENS, navScreens, screenOfRoute, tabOf } from "./screens.ts";
 
@@ -56,19 +56,20 @@ describe("?learn_full", () => {
 });
 
 describe("the addresses", () => {
-  it("shows Aaj, the course, a lesson, a problem's workspace and signing in and up", () => {
-    for (const route of ["aaj", "course", "lessons/what-is-a-program", "problems/hello-name", "signin", "signup"]) {
+  it("shows Aaj, Courses, a course, a lesson, a problem's workspace and signing in and up", () => {
+    for (const route of ["aaj", "courses", "course", "course/cpp", "course/track-java", "lessons/what-is-a-program", "problems/hello-name", "signin", "signup"]) {
       expect(launchShows(route), route).toBe(true);
       expect(launchRoute(route)).toBe(route);
     }
   });
 
-  it("sends every other screen, their sub-addresses and onboarding to the course", () => {
-    const hidden = LEARN_SCREENS.map((s) => s.id).filter((id) => id !== "aaj");
+  it("sends every other screen, their sub-addresses and onboarding to the Courses page", () => {
+    expect(LAUNCH_HOME).toBe("courses");
+    const hidden = LEARN_SCREENS.map((s) => s.id).filter((id) => id !== "aaj" && id !== "courses");
     expect(hidden).toEqual(expect.arrayContaining(["plan", "roadmap", "ai-track", "sheet", "sql", "aptitude", "potd", "ai-drill", "contests", "companies", "experiences", "build", "interview", "revision", "daily", "lists", "notes", "profile"]));
     for (const route of [...hidden, "onboarding", "sheet/dsa", "aptitude/percentages", "aptitude/misses"]) {
       expect(launchShows(route), route).toBe(false);
-      expect(launchRoute(route)).toBe("course");
+      expect(launchRoute(route)).toBe("courses");
     }
   });
 
@@ -81,16 +82,33 @@ describe("the addresses", () => {
 });
 
 describe("the screens it offers", () => {
-  it("are Aaj and the course, in that order; the full app's list is every screen, without the course", () => {
-    expect(LAUNCH_SCREENS).toEqual(["aaj", "course"]);
-    expect(navScreens(true).map((s) => s.id)).toEqual(["aaj", "course"]);
+  it("are Aaj and Courses, in that order; the full app's list is every screen, without a course's page", () => {
+    expect(LAUNCH_SCREENS).toEqual(["aaj", "courses"]);
+    expect(navScreens(true).map((s) => s.id)).toEqual(["aaj", "courses"]);
     expect(navScreens(false)).toBe(LEARN_SCREENS);
     expect(LEARN_SCREENS.some((s) => s.id === "course")).toBe(false);
   });
 
-  it("the course has an address and a tab of its own, in Seekho", () => {
+  it("a course's page has an address of its own, under Courses in Seekho", () => {
     expect(screenOfRoute("course")).toBe(COURSE_SCREEN);
-    expect(COURSE_SCREEN.group).toBe("learn");
+    expect(screenOfRoute("course/cpp")).toBe(COURSE_SCREEN);
+    expect(COURSE_SCREEN).toMatchObject({ group: "learn", under: "courses" });
+    expect(routeOf("demo", "/practice/demo/course/dsa-java")).toBe("course/dsa-java");
     expect(tabOf("course")).toBe("learn");
+    expect(tabOf("courses")).toBe("learn");
+  });
+
+  it("reads the course a lesson or problem was opened in from the address, and its language from its name", () => {
+    expect(courseFromAddress("?track=dsa-cp&course=cpp")).toBe("cpp");
+    expect(courseFromAddress("?course=dsa-java")).toBe("dsa-java");
+    for (const bad of ["", "?course=", "?course=C%2B%2B", "?course=-cpp", `?course=${"a".repeat(42)}`]) expect(courseFromAddress(bad), bad).toBeNull();
+    expect([langOfCourse("cpp"), langOfCourse("track-java"), langOfCourse("cp-cpp"), langOfCourse("javascript"), langOfCourse("dsa"), langOfCourse(null)]).toEqual(["cpp", "java", "cpp", null, null, null]);
+  });
+
+  it("keeps only the sheet and the course in a way back, never the staff flags the device keeps", () => {
+    expect(placeQuery("?learn_v2=1&learn_full=1")).toBe("");
+    expect(placeQuery("")).toBe("");
+    expect(placeQuery("?learn_full=1&track=dsa-cp&course=cpp&learn_v2=1")).toBe("?track=dsa-cp&course=cpp");
+    expect(placeQuery("?course=java&off=tok_123")).toBe("?course=java");
   });
 });

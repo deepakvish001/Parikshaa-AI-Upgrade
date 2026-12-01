@@ -140,7 +140,7 @@ After the loop `best` is 4, and 4 is printed.
 **Interesting observations.**
 
 - Changing one sign changes the question. `x < prev` gives the longest falling block, and `x == prev` the longest block of equal days. The 3 boxes stay the same.
-- The idea "the best block that ends today" comes back in `best-streak-sum`, where we keep the best sum that ends today instead of the best length.
+- The idea "the best block that ends today" comes back in `juice-stall-best-streak`, where we keep the best sum that ends today instead of the best length.
 
 **Common mistakes.**
 
@@ -152,7 +152,7 @@ After the loop `best` is 4, and 4 is printed.
 
 > **Note:** Test a list that rises all the way to the end, and a list of equal values. Between them they catch most wrong versions of this loop.
 
-**Related problems.** `best-single-trade` also walks the days in order and keeps one value from the past. `best-streak-sum` uses the same "ends today" idea for sums, with negative numbers in the mix.
+**Related problems.** `best-single-trade` also walks the days in order and keeps one value from the past. `juice-stall-best-streak` uses the same "ends today" idea for sums, with negative numbers in the mix.
 
 **Interview follow-up.** How would you also print the day on which the longest block starts? Keep a box `start` that becomes `i` whenever `run` resets to 1. When `run` beats `best`, also save `bestStart = start`. On a tie, keep the earlier block by using a strict `>`.
 

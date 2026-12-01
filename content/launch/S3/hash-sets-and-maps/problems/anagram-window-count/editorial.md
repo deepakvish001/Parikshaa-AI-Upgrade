@@ -262,7 +262,7 @@ Common mistakes:
 - Comparing whole maps without erasing keys whose count dropped to 0.
 - Crashing when `p` is longer than `s`.
 
-Related problems in this chapter: `anagram-groups-count` (group words by their letter counts, the same "jumble means equal counts" idea) and `distinct-in-windows` (a fixed-size window with a count map, the same add-and-remove bookkeeping).
+Related problems in this chapter: `anagram-groups-count` (group words by their letter counts, the same "jumble means equal counts" idea) and `mithai-box-flavours` (a fixed-size window with a count map, the same add-and-remove bookkeeping).
 
 Interview follow-ups:
 

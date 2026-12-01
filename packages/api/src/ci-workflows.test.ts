@@ -343,6 +343,22 @@ describe("content-import.yml", () => {
   it("keeps expressions out of its shell scripts", () => {
     for (const j of Object.values(imports.jobs)) for (const s of j.steps) expect(s.run ?? "").not.toContain("${{");
   });
+
+  it("gives a long stage nearly GitHub's 6 hours, the check before it a few minutes", () => {
+    // S2 alone (334 items, one at a time on the learners' runner) has run over 3 hours; a stage cut off publishes nothing.
+    expect(run["timeout-minutes"]).toBe(350);
+    expect(run["timeout-minutes"]).toBeLessThanOrEqual(360);
+    expect(free["timeout-minutes"]).toBe(5);
+  });
+
+  it("takes how many items at once as a choice, into the step's environment only", () => {
+    const inputs = (imports.on["workflow_dispatch"] as { inputs: Record<string, { type?: string; options?: string[]; default?: unknown; description?: string }> }).inputs;
+    expect(inputs["concurrency"]).toMatchObject({ type: "choice", options: ["settings", "1", "2", "3", "4"], default: "settings" });
+    expect(inputs["concurrency"]?.description).toMatch(/quiet hour/);
+    const step = run.steps.find((s) => s.name === "Import");
+    expect(step?.run).toBe("scripts/content-import.sh");
+    expect(step?.env?.["CONCURRENCY"]).toBe("${{ inputs.concurrency }}");
+  });
 });
 
 describe("every workflow P00b touches", () => {

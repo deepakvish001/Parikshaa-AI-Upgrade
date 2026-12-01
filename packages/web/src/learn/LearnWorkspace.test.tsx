@@ -1,5 +1,5 @@
 import { onlineManager } from "@tanstack/react-query";
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -441,6 +441,105 @@ describe("the problem workspace", () => {
     expect(screen.getByRole("button", { name: hg(LW.submit) })).toBeDisabled();
     expect(screen.getByRole("button", { name: hg(LW.run) })).toBeDisabled();
     Object.defineProperty(navigator, "onLine", { configurable: true, get: () => true });
+  });
+
+  it("opened in a course (?course=) with no draft, starts in the course's language where the problem offers it; a draft keeps its own", async () => {
+    const FIVE: Problem = {
+      ...PAIR,
+      question: { ...PAIR.question, languages: ["c", "cpp", "java", "javascript", "python"], starters: { python: "# read n\n", cpp: "int main() {}\n", java: "class Main {}\n", c: "", javascript: "" } } as unknown as Problem["question"],
+    };
+    api.routes["GET /practice/demo/problems/pair-sum"] = () => ({ body: FIVE });
+    const language = () => screen.getByRole("combobox", { name: hg(LW.language) });
+    const editor = () => screen.getByRole("textbox", { name: hg(LW.editor) });
+    const open = async () => {
+      const view = renderLearn();
+      await screen.findByRole("heading", { level: 1, name: PAIR.title });
+      return view;
+    };
+    localStorage.removeItem(DRAFT);
+    at("/problems/pair-sum?course=java");
+    const first = await open();
+    expect(language()).toHaveValue("java");
+    await waitFor(() => expect(editor()).toHaveTextContent("class Main {}"));
+    // The picker still offers every language the problem has.
+    expect(within(language()).getAllByRole("option")).toHaveLength(5);
+    first.unmount();
+
+    // A course's language the problem does not offer: its own default, as before.
+    api.routes["GET /practice/demo/problems/pair-sum"] = () => ({ body: PAIR });
+    at("/problems/pair-sum?course=java");
+    const second = await open();
+    expect(language()).toHaveValue("python");
+    second.unmount();
+
+    // A saved draft keeps its language, whatever the course.
+    api.routes["GET /practice/demo/problems/pair-sum"] = () => ({ body: FIVE });
+    localStorage.setItem(DRAFT, JSON.stringify({ language: "python", source: "print(-1)\n" }));
+    at("/problems/pair-sum?course=track-cpp");
+    await open();
+    expect(language()).toHaveValue("python");
+    await waitFor(() => expect(editor()).toHaveTextContent("print(-1)"));
+  });
+
+  it("opened in a course in one language, the editorial shows that language's code only; with no course, all of it", async () => {
+    // Shaped like the launch editorials: each language's own block in a section, and the references back to back ([[code-tabs]]).
+    const editorial = [
+      "## Problem",
+      "Find the missing badges.",
+      "## Coming Up With The Solution",
+      "Mark each seen value by its sign.",
+      "**C++: sign marking with `abs`.**",
+      "```cpp\nint v = abs(a[i]);\n```",
+      "**Java: the same, with `Math.abs`.**",
+      "```java\nint v = Math.abs(a[i]);\n```",
+      "A sketch of the brute force first:",
+      "```python\nseen = set(a)\n```",
+      "## Writing The Solution",
+      ["c", "cpp", "java", "python", "javascript"].map((l) => `\`\`\`${l}\n// the ${l} reference\n\`\`\``).join("\n\n"),
+      "All programs mark and then read.",
+    ].join("\n\n");
+    api.routes["GET /practice/demo/problems/pair-sum"] = () => ({ body: { ...PAIR, status: "solved", editorialLocked: false, editorial } });
+    const read = async () => {
+      await workspace();
+      await userEvent.click(screen.getByRole("tab", { name: hg(LW.tabEditorial) }));
+      return (await screen.findByRole("tabpanel", { name: hg(LW.tabEditorial) })).textContent ?? "";
+    };
+    at("/problems/pair-sum?course=cpp");
+    let shown = await read();
+    expect(shown).toContain("int v = abs(a[i]);");
+    expect(shown).toContain("// the cpp reference");
+    expect(shown).toContain("C++: sign marking");
+    for (const gone of ["Math.abs", "Java: the same", "// the java reference", "// the c reference", "// the python reference", "// the javascript reference"]) expect(shown).not.toContain(gone);
+    // A lone sketch in another language is the only code of its step: it stays.
+    expect(shown).toContain("seen = set(a)");
+    expect(shown).toContain("All programs mark and then read.");
+    cleanup();
+
+    at("/problems/pair-sum?course=dsa-java");
+    shown = await read();
+    expect(shown).toContain("int v = Math.abs(a[i]);");
+    expect(shown).toContain("// the java reference");
+    for (const gone of ["int v = abs(", "C++: sign marking", "// the cpp reference", "// the c reference", "// the python reference"]) expect(shown).not.toContain(gone);
+    cleanup();
+
+    at("/problems/pair-sum");
+    shown = await read();
+    for (const l of ["c", "cpp", "java", "python", "javascript"]) expect(shown).toContain(`// the ${l} reference`);
+    expect(shown).toContain("Java: the same");
+  });
+
+  it("opened in a course from a link: back goes to the course, and signing in comes back to the problem in it", async () => {
+    localStorage.removeItem(SESSION);
+    at("/problems/pair-sum?course=java");
+    await workspace();
+    expect(screen.getByRole("link", { name: hg(LW.back) })).toHaveAttribute("href", `/practice/${SITE}/course/java`);
+    expect(screen.getByRole("link", { name: hg(LW.signInToRun) })).toHaveAttribute("href", `/practice/${SITE}/signin?next=${encodeURIComponent("problems/pair-sum?course=java")}`);
+    cleanup();
+
+    // No course, or one Learn does not have: back as before.
+    at("/problems/pair-sum?course=nope-java");
+    await workspace();
+    expect(screen.getByRole("link", { name: hg(LW.back) })).toHaveAttribute("href", `/practice/${SITE}/practice`);
   });
 
   it("speaks Hindi when asked", async () => {

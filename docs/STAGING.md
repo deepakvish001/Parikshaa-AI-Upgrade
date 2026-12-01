@@ -108,6 +108,7 @@ hon). Ise staging ki site par laane ke liye console me ZIP upload nahi karna pad
 | `stages` | `S0 S1 S2` | `content/launch` ke stage folders, isi kram me |
 | `publish` | on | jo item paas hua, wo seedha Learn par live. Off: sirf jaanch, draft rakhe jaate hain |
 | `gates` | `produce` | `produce`: runner sirf tests aur expected outputs banata hai (generators + Python reference). Baaki references, brute, wrong solutions, starters aur validator dobara nahi chalte: lane ka validator unhe chala chuka hai. `full`: har gate (VM ke 2 CPU par bahut der lagti hai) |
+| `concurrency` | `settings` | ek saath kitne item runner par jaanchein. `settings`: VM ki apni setting (learners wale runner par 1, apne runner par `CONTENT_GATE_CONCURRENCY` ya 2; neeche 10). `1`-`4`: sirf is run ke liye, dono runner par. **2 ya zyada sirf shaant samay par**: import learners ka hi runner leta hai, unke slot ke saath (neeche 10, "Concurrency") |
 | `target` | `staging` | abhi sirf staging |
 | `org`, `site` | `parikshaa`, `demo` | kis organisation ki kis practice site me |
 
@@ -119,8 +120,8 @@ Kya hota hai:
    or waiting"). Wajah: import aur deploy ek hi concurrency group (`deploy-api-staging`) me hain, taaki VM par dono
    saath na chalein, aur GitHub us group me pehle se line me khade run ko cancel kar deta hai: bina is jaanch ke import
    line me khade deploy ko cancel kar deta (wo commit agle push tak VM par na pahunchta), ya import ke intezaar me aaya
-   push import ko chupchaap cancel kar deta. Import chalte hue push hua to deploy import ke baad chalta hai (4 ghante
-   tak ruk sakta hai).
+   push import ko chupchaap cancel kar deta. Import chalte hue push hua to deploy import ke baad chalta hai (import ke
+   timeout tak, lagbhag 6 ghante, ruk sakta hai).
 2. Migrations (jaise `deploy-api.yml`), phir SSH se VM: `~/parikshaa` isi commit par, API ki image isi commit par
    build (sirf content badla ho to Docker cache se jaldi; image me `content/` nahi hota), aur
    `packages/api/dist/content-import-cli.js` ek alag container me chalta hai: `content/launch` read-only, database aur
@@ -131,8 +132,11 @@ Kya hota hai:
    me `practice.content_imported` aur `practice.content_published` (gates aur commit ke saath).
 4. Report Actions ke log me: har item `PASS` / `SKIP` (yahi version aur content pehle se hai) / `FAIL` (wajah ke saath).
    Ek bhi FAIL ho to job laal hota hai, par jo paas hue wo rakhe (aur publish) ho chuke hote hain.
-   Pehli baar S0-S2 (675 items, `produce`) me VM par lagbhag 1-2 ghante lag sakte hain (har item ke Python tests runner
-   par banate hain); log me har minute "x of y checked" aata hai.
+   Pehli baar S0-S2 (675 items, `produce`) me VM par kai ghante lag sakte hain (har item ke Python tests runner par
+   banate hain): S2 akela (334 items, ek-ek karke) 3 ghante se upar chala (run 46619167377). Log me har minute "x of y
+   checked" aata hai. Import job ka timeout 350 minute hai (GitHub ke hosted runner ki seema 360): jo stage timeout se
+   kat jaaye uska is run me kuch publish nahi hota (neeche 7). Isliye bada stage alag run me chalaiye, aur shaant
+   samay par `concurrency` 2 se.
 5. Dobara chalaiye to sirf naya ya badla hua aata hai. Live item ka content badla par version wahi hai to FAIL: "Raise
    the version" (item.json me `version` badhaiye). Pichhli baar `publish` off tha to is baar wo drafts publish ho jaate hain.
 6. `dsa-cp` ek hi track banta hai: har stage apne modules laata hai, aur modules curriculum (`dsa-cp.json`) ke kram me
@@ -159,17 +163,27 @@ Kya hota hai:
 10. Runner: wahi jo API ki content lane leti hai. `CONTENT_RUNNER_URL` (+ `CONTENT_RUNNER_TOKEN`, warna
     `RUNNER_TOKEN`) `/etc/parikshaa.env` me ho to content ka apna runner, warna API ka in-house runner
     (`http://runner:4000`); Judge0 kabhi nahi (D26). Apne runner par `CONTENT_GATE_CONCURRENCY` (default 2) ek saath
-    kitne item. Learners wale runner par import hamesha 1 item ek saath chalata hai, setting kuch bhi ho: wo API ki
-    queue ke peeche nahi rukta (alag process hai), seedha learners ke slot leta hai. Abhi staging par teeno khaali
-    hain, isliye bade import shaant samay par chalaiye. Log ki pehli line batati hai kaunsa runner aur kitne ek saath.
+    kitne item. Learners wale runner par import 1 item ek saath chalata hai, `CONTENT_GATE_CONCURRENCY` kuch bhi ho
+    (run ka `concurrency` input alag hai, neeche): wo API ki queue ke peeche nahi rukta (alag process hai), seedha
+    learners ke slot leta hai. Abhi staging par teeno khaali hain, isliye bade import shaant samay par chalaiye. Log ki
+    pehli line batati hai kaunsa runner aur kitne ek saath.
     `/etc/parikshaa.env` me `JUDGE_CONCURRENCY` VM ke CPU jitna rakhiye (runner ke utne hi slot hain; 2 CPU wale
     VM par `JUDGE_CONCURRENCY=2`). Khaali chhodne par API ki queue 8 maanti hai, aur jo program runner ke 2 slot
     se zyada hon wo runner ke andar line me lagte hain, jahan learner ko content check se pehle jagah nahi milti.
+    **Concurrency (`concurrency` input):** `settings` par upar wala hi. `1`-`4` chuna to sirf us run ke liye utne item
+    ek saath, dono runner par (`content-import.sh` use `--concurrency N` banakar VM ko deta hai,
+    `content-import-vm.sh` container ko `IMPORT_CONCURRENCY=N`; CLI ka `importRunner` ise setting se upar rakhta
+    hai). Staging ke 2 CPU wale runner ke 2 hi slot hain: `2` un dono ko bhar deta hai, is beech learners ke program
+    runner ke andar line me rukte hain. Isliye 2 ya zyada sirf shaant samay par (raat, koi contest ya class nahi), aur
+    3-4 tabhi jab runner ke slot zyada hon (bada VM ya content ka apna runner); 2 slot par wo bas runner ke andar line
+    lambi karte hain. Kaise: **Actions → Content import (VM) → Run workflow** → `stages` `S2`, `concurrency` `2`.
+    Log ki pehli line me `2 items at once` dikhna chahiye.
 
 Abhi ki seema: Learn English base dikhata hai (Hinglish P19 me), dry run ki jagah alt text, pictures baad me.
 
 Repo me bina VM ke (database aur runner ke saath): `DATABASE_URL=… RUNNER_URL=… RUNNER_TOKEN=… node
-packages/api/dist/content-import-cli.js --org parikshaa --site demo --gates produce --publish content/launch/S0`.
+packages/api/dist/content-import-cli.js --org parikshaa --site demo --gates produce --publish content/launch/S0`
+(ek saath 2 item: aage `IMPORT_CONCURRENCY=2`).
 Pehle offline jaanch: `npm run build && node scripts/content-validate.mjs content/launch/S0 --no-run`.
 
 ## 2b. Code runner

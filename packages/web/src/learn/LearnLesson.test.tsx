@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Lesson } from "../practice/client.ts";
 import { DSA, fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { answerText, LL, safeVideo } from "./LearnLesson.tsx";
+import { fill } from "./text.ts";
 
 /**
  * Learn's lesson reader (tracker row 140, K2-4) against a fake of the practice
@@ -199,5 +200,180 @@ describe("the lesson reader", () => {
     const q = mcq("Pick", ["A", "B", "C"], true);
     expect(answerText(q, "0,2")).toBe("A, C");
     expect(answerText(q, "9")).toBe("9");
+  });
+});
+
+describe("a lesson read in a course (?course=)", () => {
+  const block = (lang: string, src: string, caption: string) => `\`\`\`${lang}\n${src}\n\`\`\`\n\n*${caption}*`;
+  const HELLO: Lesson = {
+    ...LESSON,
+    slug: "hello-world-in-studio",
+    title: "Hello world in the Studio",
+    videoUrl: null,
+    quiz: [],
+    body: [
+      "## The shape of a C++ program",
+      block("cpp", "int main() {}", "The C++ shape."),
+      "## The shape of a Java program",
+      block("java", "public class Main {}", "The Java shape."),
+      "## Worked examples (C++ and Java)",
+      block("cpp", 'cout << "Namaste";', "Example 1 in C++."),
+      block("java", 'System.out.print("Namaste");', "Example 1 in Java."),
+      "",
+    ].join("\n\n"),
+  };
+  const LADDER: Lesson = { ...HELLO, slug: "ladder-800", title: "Ladder 800", body: "Solve ten problems at 800." };
+  const item = (kind: "lesson" | "problem", slug: string, title: string, languages: readonly string[] = []) => ({ kind, slug, title, difficulty: kind === "lesson" ? null : ("easy" as const), estMinutes: 10, status: null, locked: false, languages });
+  /** The launch track: S0's Hello chapter with a hands-on task in each language, S3's last chapter, and S4's first. */
+  const LAUNCH = {
+    slug: "dsa-cp",
+    title: "DSA + competitive programming",
+    description: "",
+    items: 8,
+    done: 0,
+    modules: [
+      {
+        title: "First program and first mistakes",
+        done: 0,
+        items: [
+          item("lesson", "hello-world-in-studio", "Hello world in the Studio"),
+          item("problem", "hello-braces-cpp", "Hello with braces (C++)", ["cpp"]),
+          item("problem", "hello-braces-java", "Hello with braces (Java)", ["java"]),
+          item("problem", "hello-name", "Say hello to a name", ["python", "cpp", "java"]),
+        ],
+      },
+      { title: "Your first contest", done: 0, items: [item("lesson", "ladder-800", "Ladder 800")] },
+      { title: "Prefix sums", done: 0, items: [item("lesson", "prefix-sums", "Prefix sums"), item("problem", "range-totals", "Range totals", ["cpp", "java"])] },
+    ],
+  };
+  const titles = (nav: HTMLElement) => within(nav).getAllByRole("link").map((l) => l.firstChild?.textContent);
+  beforeEach(() => {
+    api.routes["GET /practice/demo/lessons/hello-world-in-studio"] = () => ({ body: HELLO });
+    api.routes["GET /practice/demo/lessons/ladder-800"] = () => ({ body: LADDER });
+    api.routes["GET /practice/demo/tracks/dsa-cp"] = () => ({ body: LAUNCH });
+    api.routes["GET /practice/demo/notes/lesson/hello-world-in-studio"] = () => ({ body: { kind: "lesson", ref: HELLO.slug, title: HELLO.title, body: "", updatedAt: null } });
+    api.routes["GET /practice/demo/notes/lesson/ladder-800"] = () => ({ body: { kind: "lesson", ref: LADDER.slug, title: LADDER.title, body: "", updatedAt: null } });
+  });
+
+  it("in C++: only C++'s code and sections, the course's own contents, and the way back to the course", async () => {
+    at("/lessons/hello-world-in-studio?track=dsa-cp&course=cpp");
+    const { container } = renderLearn(SITE, { launch: true });
+    const article = await screen.findByRole("article", { name: HELLO.title });
+    expect(article.querySelectorAll('pre[data-language="cpp"]')).toHaveLength(2);
+    expect(article.querySelector('pre[data-language="java"]')).toBeNull();
+    expect(within(article).queryByText("Example 1 in Java.")).not.toBeInTheDocument();
+    expect(within(article).getByText("Example 1 in C++.")).toBeInTheDocument();
+    expect(within(article).queryByRole("heading", { name: "The shape of a Java program" })).not.toBeInTheDocument();
+    expect(within(article).getByRole("heading", { name: "The shape of a C++ program" })).toBeInTheDocument();
+    expect(await within(article).findByRole("link", { name: "C++ shuru se" })).toHaveAttribute("href", `/practice/${SITE}/course/cpp`);
+    // Its module as the course holds it: no Java hands-on; the neighbours keep the course.
+    expect(await screen.findByText("Module 1 · 3 me se 1")).toBeInTheDocument();
+    const toc = screen.getByRole("navigation", { name: hg(LL.inModule) });
+    expect(titles(toc)).toEqual(["Hello world in the Studio", "Hello with braces (C++)", "Say hello to a name"]);
+    expect(within(toc).getByRole("link", { name: "Hello with braces (C++)" })).toHaveAttribute("href", `/practice/${SITE}/problems/hello-braces-cpp?course=cpp`);
+    expect(screen.getByRole("link", { name: /Agla: Hello with braces \(C\+\+\)/ })).toHaveAttribute("href", `/practice/${SITE}/problems/hello-braces-cpp?course=cpp`);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("a problem opened from it goes back to it in its sheet and course, the staff flags left behind", async () => {
+    at("/lessons/hello-world-in-studio?track=dsa-cp&course=cpp&learn_full=1&learn_v2=1");
+    renderLearn(SITE, { launch: true });
+    await screen.findByRole("article", { name: HELLO.title });
+    await userEvent.click(await screen.findByRole("link", { name: /Agla: Hello with braces \(C\+\+\)/ }));
+    expect(`${window.location.pathname}${window.location.search}`).toBe(`/practice/${SITE}/problems/hello-braces-cpp?course=cpp`);
+    expect(await screen.findByRole("link", { name: "Wapas" })).toHaveAttribute("href", `/practice/${SITE}/lessons/hello-world-in-studio?track=dsa-cp&course=cpp`);
+  });
+
+  it("in Java: the mirror", async () => {
+    at("/lessons/hello-world-in-studio?track=dsa-cp&course=java");
+    renderLearn(SITE, { launch: true });
+    const article = await screen.findByRole("article", { name: HELLO.title });
+    expect(article.querySelectorAll('pre[data-language="java"]')).toHaveLength(2);
+    expect(article.querySelector('pre[data-language="cpp"]')).toBeNull();
+    expect(within(article).queryByText("Example 1 in C++.")).not.toBeInTheDocument();
+    expect(within(article).queryByRole("heading", { name: "The shape of a C++ program" })).not.toBeInTheDocument();
+    expect(await within(article).findByRole("link", { name: "Java shuru se" })).toHaveAttribute("href", `/practice/${SITE}/course/java`);
+    const toc = await screen.findByRole("navigation", { name: hg(LL.inModule) });
+    expect(titles(toc)).toEqual(["Hello world in the Studio", "Hello with braces (Java)", "Say hello to a name"]);
+  });
+
+  it("with no course: both languages, the whole module; in launch mode the way back is the Courses page", async () => {
+    at("/lessons/hello-world-in-studio?track=dsa-cp");
+    renderLearn(SITE, { launch: true });
+    const article = await screen.findByRole("article", { name: HELLO.title });
+    expect(article.querySelectorAll('pre[data-language="cpp"]')).toHaveLength(2);
+    expect(article.querySelectorAll('pre[data-language="java"]')).toHaveLength(2);
+    expect(await within(article).findByRole("link", { name: "Courses" })).toHaveAttribute("href", `/practice/${SITE}/courses`);
+    expect(await screen.findByText("Module 1 · 4 me se 1")).toBeInTheDocument();
+  });
+
+  it("stops at the course's last stage: no next item from a stage after it, which the whole track has", async () => {
+    at("/lessons/ladder-800?track=dsa-cp&course=cpp");
+    const first = renderLearn(SITE, { launch: true });
+    expect(await screen.findByText("Module 2 · 1 me se 1")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Pichhla: Say hello to a name/ })).toHaveAttribute("href", `/practice/${SITE}/problems/hello-name?course=cpp`);
+    expect(screen.queryByRole("link", { name: /Agla:/ })).not.toBeInTheDocument();
+    first.unmount();
+
+    at("/lessons/ladder-800?track=dsa-cp&course=track-cpp");
+    renderLearn(SITE, { launch: true });
+    expect(await screen.findByRole("link", { name: /Agla: Prefix sums/ })).toHaveAttribute("href", `/practice/${SITE}/lessons/prefix-sums?track=dsa-cp&course=track-cpp`);
+  });
+
+  it("asks only the quiz questions of the course's language, checks only those, and asks every one with no course", async () => {
+    const QUIZZED: Lesson = {
+      ...HELLO,
+      quiz: [
+        { slug: "hello-q1", title: "Q1", question: mcq("What does a program do first?", ["Runs main", "Prints"]) },
+        { slug: "hello-q2", title: "Q2", question: mcq('Java: `System.out.print("A"); System.out.println("B");` What is the output?', ["AB", "A B"]) },
+        { slug: "hello-q3", title: "Q3", question: mcq('What does `cout << "A" << "\\n" << "B";` print?', ["AB", "A and B on two lines"]) },
+        { slug: "hello-q4", title: "Q4", question: mcq("Why is the count a long long in C++ or a long in Java?", ["It can pass 2^31", "Speed"]) },
+      ],
+    };
+    api.routes["GET /practice/demo/lessons/hello-world-in-studio"] = () => ({ body: QUIZZED });
+    api.routes["POST /practice/demo/lessons/hello-world-in-studio/quiz"] = () => ({ body: { score: 3, total: 3, revise: 0, results: [] } });
+    const asked = async () => {
+      const quiz = await screen.findByRole("region", { name: hg(LL.quiz) });
+      return { quiz, stems: within(quiz).getAllByRole("group").map((g) => g.textContent ?? "") };
+    };
+    at("/lessons/hello-world-in-studio?track=dsa-cp&course=cpp");
+    const first = renderLearn(SITE, { launch: true });
+    const { quiz, stems } = await asked();
+    // The question about Java alone is not asked in C++; one naming both, or neither, is.
+    expect(stems).toHaveLength(3);
+    expect(stems.some((s) => s.includes("System.out"))).toBe(false);
+    expect(within(quiz).getByText(fill(hg(LL.quizHint), { n: 3 }))).toBeInTheDocument();
+    for (const option of ["Runs main", "A and B on two lines", "It can pass 2^31"]) await userEvent.click(within(quiz).getByRole("radio", { name: option }));
+    const check = within(quiz).getByRole("button", { name: hg(LL.check) });
+    expect(check).toBeEnabled();
+    await userEvent.click(check);
+    expect(await within(quiz).findByRole("status")).toBeInTheDocument();
+    const sent = JSON.parse(String(vi.mocked(fetch).mock.calls.find(([url]) => String(url).endsWith("/quiz"))?.[1]?.body));
+    expect(sent).toEqual({ answers: { "hello-q1": "0", "hello-q3": "1", "hello-q4": "0" }, questions: ["hello-q1", "hello-q3", "hello-q4"] });
+    first.unmount();
+
+    // In Java, the mirror: the cout question is not asked.
+    at("/lessons/hello-world-in-studio?track=dsa-cp&course=java");
+    const second = renderLearn(SITE, { launch: true });
+    expect((await asked()).stems.map((s) => s.includes("cout"))).toEqual([false, false, false]);
+    second.unmount();
+
+    // With no course, every question.
+    at("/lessons/hello-world-in-studio?track=dsa-cp");
+    renderLearn(SITE, { launch: true });
+    expect((await asked()).stems).toHaveLength(4);
+  });
+
+  it("signed out in a course: signing in comes back to the lesson in its sheet and its course", async () => {
+    localStorage.removeItem(SESSION);
+    at("/lessons/hello-world-in-studio?track=dsa-cp&course=java");
+    renderLearn(SITE, { launch: true });
+    expect(await screen.findByRole("link", { name: "Sign in karo" })).toHaveAttribute("href", `/practice/${SITE}/signin?next=${encodeURIComponent("lessons/hello-world-in-studio?track=dsa-cp&course=java")}`);
+  });
+
+  it("a missing lesson in launch mode offers the courses", async () => {
+    at("/lessons/gone?course=cpp");
+    renderLearn(SITE, { launch: true });
+    expect(await screen.findByRole("link", { name: hg(LL.toCourses) })).toHaveAttribute("href", `/practice/${SITE}/courses`);
   });
 });

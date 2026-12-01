@@ -23,8 +23,9 @@ import { BIG_COUNTRIES, istDay, seedLearnAptitude, seedLearnDay, seedLearnLaunch
  * greeting is the evening's. The theme is Learn's own
  * (`parikshaa.learn.theme`, set before the page loads), not the browser's.
  * All of these open the full app (`learn_full=1`), except the launch preview's
- * (launch.ts, 30 Nov 2026): Aaj on the DSA + CP course and the course itself,
- * at 1440 dark and light and the course at 390, on a site of their own.
+ * (launch.ts; courses.ts, 1 Dec 2026): Aaj on the default course, the Courses
+ * page and C++, DSA and CP at 1440 dark and light and at 390 dark, and C++
+ * from zero at 1440 dark, on a site of their own.
  */
 
 const SITE = "visual-learn";
@@ -43,7 +44,7 @@ let sqlToken = "";
 const APT = "visual-learn-aptitude";
 let aptToken = "";
 const APT_SET = "/aptitude/aptitude-quant-percentages";
-// The launch preview (packages/web/src/learn/launch.ts): Aaj and the DSA + CP course in launch mode, on a site of their own.
+// The launch preview (packages/web/src/learn/launch.ts): Aaj, the Courses page and the courses in launch mode, on a site of their own.
 const LAUNCH = "visual-learn-launch";
 let launchSession = "";
 
@@ -159,8 +160,8 @@ for (const theme of ["dark", "light"] as const) {
     });
 
     test("a placeholder screen", async ({ page }) => {
-      await open(page, "/courses", theme);
-      await expect(page).toHaveScreenshot(`learn-courses-1440-${theme}.png`, { fullPage: true });
+      await open(page, "/roadmap", theme);
+      await expect(page).toHaveScreenshot(`learn-roadmap-1440-${theme}.png`, { fullPage: true });
     });
 
     test("the ⋯ menu", async ({ page }) => {
@@ -237,8 +238,8 @@ for (const theme of ["dark", "light"] as const) {
     });
 
     test("a placeholder screen", async ({ page }) => {
-      await open(page, "/courses", theme);
-      await expect(page).toHaveScreenshot(`learn-courses-390-${theme}.png`);
+      await open(page, "/roadmap", theme);
+      await expect(page).toHaveScreenshot(`learn-roadmap-390-${theme}.png`);
     });
 
     test("Sahayak's sheet from Aaj's Fail kyun (K2-6)", async ({ page }) => {
@@ -330,8 +331,8 @@ for (const theme of ["dark", "light"] as const) {
   });
 }
 
-/** Learn in launch mode (no `learn_full`), signed in as the launch site's learner, its course loaded. */
-async function openLaunch(page: Page, path: string, theme: "light" | "dark") {
+/** Learn in launch mode (no `learn_full`), signed in as the launch site's learner, its page loaded (`ready` showing). */
+async function openLaunch(page: Page, path: string, theme: "light" | "dark", ready = "S0 · First program and first mistakes") {
   await page.clock.setFixedTime(new Date(`${istDay()}T13:30:00Z`));
   await page.addInitScript(([key, value, t]) => {
     localStorage.setItem(key!, value!);
@@ -339,7 +340,7 @@ async function openLaunch(page: Page, path: string, theme: "light" | "dark") {
   }, [`parikshaa.practice.${LAUNCH}.session`, launchSession, theme]);
   await page.goto(`/practice/${LAUNCH}${path}?learn_v2=1`);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByText("S0 · First program and first mistakes", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText(ready, { exact: false }).first()).toBeVisible();
   await page.waitForLoadState("networkidle");
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset["theme"])).toBe(theme);
   await page.evaluate((selector) => {
@@ -353,13 +354,18 @@ for (const theme of ["dark", "light"] as const) {
   test.describe(`learn · launch · 1440 · ${theme}`, () => {
     test.use({ viewport: { width: 1440, height: 900 }, colorScheme: theme });
 
-    test("aaj on the course", async ({ page }) => {
+    test("aaj on the default course", async ({ page }) => {
       await openLaunch(page, "", theme);
       await expect(page).toHaveScreenshot(`learn-launch-aaj-1440-${theme}.png`, { fullPage: true, mask: masks(page) });
     });
 
-    test("the course", async ({ page }) => {
-      await openLaunch(page, "/course", theme);
+    test("the Courses page", async ({ page }) => {
+      await openLaunch(page, "/courses", theme, "C++ shuru se");
+      await expect(page).toHaveScreenshot(`learn-launch-courses-1440-${theme}.png`, { fullPage: true, mask: masks(page) });
+    });
+
+    test("a whole track: C++, DSA and CP", async ({ page }) => {
+      await openLaunch(page, "/course/track-cpp", theme);
       await expect(page).toHaveScreenshot(`learn-launch-course-1440-${theme}.png`, { fullPage: true, mask: masks(page) });
     });
   });
@@ -368,9 +374,23 @@ for (const theme of ["dark", "light"] as const) {
 test.describe("learn · launch · 390 · dark", () => {
   test.use({ viewport: { width: 390, height: 844 }, colorScheme: "dark" });
 
-  test("the course", async ({ page }) => {
-    await openLaunch(page, "/course", "dark");
+  test("the Courses page", async ({ page }) => {
+    await openLaunch(page, "/courses", "dark", "C++ shuru se");
+    await expect(page).toHaveScreenshot("learn-launch-courses-390-dark.png", { fullPage: true, mask: masks(page) });
+  });
+
+  test("a whole track: C++, DSA and CP", async ({ page }) => {
+    await openLaunch(page, "/course/track-cpp", "dark");
     await expect(page).toHaveScreenshot("learn-launch-course-390-dark.png", { fullPage: true, mask: masks(page) });
+  });
+});
+
+test.describe("learn · launch · 1440 · dark · a stage-range course", () => {
+  test.use({ viewport: { width: 1440, height: 900 }, colorScheme: "dark" });
+
+  test("C++ from zero", async ({ page }) => {
+    await openLaunch(page, "/course/cpp", "dark");
+    await expect(page).toHaveScreenshot("learn-launch-course-cpp-1440-dark.png", { fullPage: true, mask: masks(page) });
   });
 });
 
@@ -378,9 +398,9 @@ test.describe("learn · 1100 · dark", () => {
   test.use({ viewport: { width: 1100, height: 800 }, colorScheme: "dark" });
 
   test("the narrow side bar", async ({ page }) => {
-    await open(page, "/courses", "dark");
+    await open(page, "/roadmap", "dark");
     await expect(page.getByRole("navigation", { name: "Learn menu" })).toHaveClass(/ln-mini/);
-    await expect(page).toHaveScreenshot("learn-courses-1100-dark.png");
+    await expect(page).toHaveScreenshot("learn-roadmap-1100-dark.png");
   });
 });
 
