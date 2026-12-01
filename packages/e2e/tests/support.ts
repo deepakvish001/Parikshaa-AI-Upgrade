@@ -1,4 +1,6 @@
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
+// The authenticator app's arithmetic (RFC 6238), as a phone does it: the API's own module, which needs nothing but node:crypto.
+import { stepAt, totpCode } from "../../api/src/totp.js";
 
 /** Seeding through the API, as an institution's own tooling would. */
 
@@ -12,6 +14,59 @@ export async function ownerToken(request: APIRequestContext, account: { email: s
   const res = await request.post("/api/auth/login", { data: account });
   expect(res.status(), await res.text()).toBe(200);
   return (await res.json()).token as string;
+}
+
+export interface TwoStep {
+  /** The authenticator key, as its QR code carries it. */
+  readonly secret: string;
+  /** Ten one-time codes, each good for one sign-in in place of the app's. */
+  readonly recoveryCodes: readonly string[];
+}
+
+/**
+ * Turn on two-step sign-in for the account behind `token`, as Account settings
+ * does: publishing Learn content needs it, the owner's included (P06, D32).
+ * The session that turned it on stays signed in and may publish at once. A
+ * later sign-in asks for a code: a test types a recovery code, since the app's
+ * code for these thirty seconds was just spent turning it on.
+ */
+export async function turnOnTwoStep(request: APIRequestContext, token: string): Promise<TwoStep> {
+  const headers = { authorization: `Bearer ${token}` };
+  const setup = await request.post("/api/auth/2fa/setup", { headers });
+  expect(setup.status(), await setup.text()).toBe(200);
+  const { secret } = (await setup.json()) as { secret: string };
+  const enabled = await request.post("/api/auth/2fa/enable", { headers, data: { code: totpCode(secret, stepAt(Date.now())) } });
+  expect(enabled.status(), await enabled.text()).toBe(200);
+  return { secret, recoveryCodes: ((await enabled.json()) as { recoveryCodes: string[] }).recoveryCodes };
+}
+
+/**
+ * Someone in `owner`'s organisation who may publish Learn content: an owner
+ * of this test's own, added by `owner`, signed in, with two-step sign-in on.
+ * The organisation's first owner keeps signing in with a password alone,
+ * because the other specs do so side by side, and an authenticator code is
+ * good for one sign-in only.
+ */
+export async function publisher(
+  request: APIRequestContext,
+  owner: { email: string; password: string } = OWNER,
+): Promise<{ readonly token: string; readonly email: string; readonly password: string } & TwoStep> {
+  const headers = { authorization: `Bearer ${await ownerToken(request, owner)}` };
+  const account = { email: `publisher.${Date.now().toString(36)}.${Math.random().toString(36).slice(2, 8)}@${owner.email.split("@")[1]!}`, password: "a publisher's password, long enough" };
+  const added = await request.post("/api/staff", { headers, data: { ...account, name: "Kavya Menon", role: "owner" } });
+  expect(added.status(), await added.text()).toBe(201);
+  const token = await ownerToken(request, account);
+  return { token, ...account, ...(await turnOnTwoStep(request, token)) };
+}
+
+/** Sign in to the console as someone with two-step sign-in on, with one of their recovery codes. */
+export async function consoleSignIn(page: Page, account: { email: string; password: string }, recoveryCode: string): Promise<void> {
+  await page.goto("/console/");
+  await page.getByLabel("Email").fill(account.email);
+  await page.getByLabel("Password", { exact: true }).fill(account.password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByLabel("Code from your authenticator app").fill(recoveryCode);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
 }
 
 export interface Sitting {

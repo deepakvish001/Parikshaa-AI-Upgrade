@@ -2,6 +2,7 @@ import { expect, test, type APIRequestContext, type Page } from "@playwright/tes
 // The password hash alone: the whole API would load Fastify into the test runner.
 import { hashPassword } from "@parikshaa/api/passwords";
 import { ripenLearner, seedPrepOrganisation } from "../src/database.js";
+import { turnOnTwoStep } from "./support.js";
 
 /**
  * The Prep blueprint's flows a learner walks most (§9), in a real browser on
@@ -24,7 +25,10 @@ async function openSite(request: APIRequestContext): Promise<Site> {
   const owner = await seedPrepOrganisation(hashPassword);
   const login = await request.post("/api/auth/login", { data: { email: owner.email, password: owner.password } });
   expect(login.status(), await login.text()).toBe(200);
-  const staff = { authorization: `Bearer ${(await login.json()).token as string}` };
+  const token = (await login.json()).token as string;
+  // Publishing lessons, tracks and problems needs two-step sign-in (P06, D32).
+  await turnOnTwoStep(request, token);
+  const staff = { authorization: `Bearer ${token}` };
   const slug = `prep-${unique()}`;
   const site = await request.put("/api/practice-admin/site", { headers: staff, data: { slug, title: "Prep College", welcome: "", open: true } });
   expect(site.status(), await site.text()).toBe(200);
