@@ -5,11 +5,12 @@
 Started 30 Nov 2026, 01:21 UTC; paused 30 Nov 03:40 UTC on the coordinator's request; resumed 1 Dec 01:15 UTC after
 the seven-day reset (claude/learn-v2 merged in first; PR #105 with chapters 1–3 was merged on 30 Nov).
 
-- Chapters done: 4 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers)
-- Problems done: 66 of 446 (validated and pushed)
+- Chapters done: 5 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
+  array-in-place-tricks)
+- Problems done: 80 of 446 (validated and pushed)
 - Validator: from chapter 4 the real folder is validated directly (`node scripts/content-validate.mjs <folder>
   --unsafe-local`; v1.1 accepts translations and `course: "dsa"`; this container has no Docker). All 47 earlier items
-  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS. Parity 0 errors, viz 0 errors;
+  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; all 85 S4 items pass `--no-run`. Parity 0 errors, viz 0 errors;
   `node scripts/content-launch-dupes.mjs`: 0 duplicates across S0–S5.
 - Notes for the owner and the coordinating session: see "Decisions" and "For the reviewer" below; open owner
   decisions: mandi-best-trade vs S1 best-single-trade; move-zeros-keep-order and remove-repeat-tokens vs their S2
@@ -68,6 +69,7 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 
 | 3 | subarrays-and-kadane | PASS (10 code blocks, 10-frame dry run, 6 quiz, 6 Q&A, hands-on 12 tests) | 14 / 14 (6 L1, 8 L2) | 15/15 PASS; 35–45 tests each; 3–5 wrong solutions caught each; parity 0; viz 0 | done |
 | 4 | two-pointers | PASS (12 code blocks, 7-frame dry run, 8 quiz, 4 Q&A, hands-on 11 tests) | 22 / 22 (10 L1, 10 L2, 2 L3) | 23/23 PASS (direct, v1.1); 35–42 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 5 | array-in-place-tricks | PASS (10 code blocks, 9-frame dry run, 7 quiz, 4 Q&A, hands-on 11 tests) | 14 / 14 (6 L1, 8 L2) | 15/15 PASS (direct); 33–44 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 
 ## Pictures needed
 
@@ -162,3 +164,22 @@ None so far (S4 uses text and dry runs).
 - trapped-rainwater-two-ptr: the C reference is the prefix-max/suffix-max ("Better") version on purpose.
 - The lesson's dry run uses the frames shorthand `muted` and `done` for the first time; check when the gate that
   normalises them lands.
+
+### array-in-place-tricks (chapter 5)
+
+- Problems (position: slug): 401 cyclic-sort-roll-calls (blank-file), 402 all-missing-badges, 403 all-twice-badges,
+  404 three-colour-flags, 405 majority-vote-candidate, 406 mark-visited-rooms (L1); 407 first-missing-positive-shelf,
+  408 majority-third-votes, 409 duplicate-by-cycle-walk, 410 two-lost-seat-numbers, 411 rebuild-by-index-offset, 412
+  count-values-in-place, 413 min-swaps-three-colours, 414 min-swaps-permutation-sort (L2).
+- A judge cannot see extra memory, so every in-place problem also passes with an ordinary extra array; each
+  editorial teaches the O(1)-space trick as the interview skill and says so plainly.
+- **Overlaps to decide:** cyclic-sort-roll-calls prints the cyclic-sort swap count, which equals n − cycles, the
+  same number min-swaps-permutation-sort asks for (different story, output and reasoning: A-rung warm-up vs proof).
+  count-values-in-place is S2 `count-the-votes`'s task, here taught with offset counting.
+- three-colour-flags counts a swap only when the two flags differ (counting every call would always be #0 + #2).
+- majority-third-votes: random tests never caught the "empty slot checked first" bug; a `trap` generator mode does.
+- two-lost-seat-numbers has a minimal test whose second line is empty (n = 2); the validator passes it.
+- min-swaps-permutation-sort states n ≤ 2·10^5 but its largest test is n = 1.4·10^5 (a full permutation of 2·10^5 is
+  about 1.3 MB; values must be exactly 1..n, so short numbers are not possible).
+- duplicate-by-cycle-walk has a wrong solution that loops forever (restarting phase 2 at a[0]): an expected TLE, not
+  a slow brute; the brute-force TLE is a separate C++ pair check.
