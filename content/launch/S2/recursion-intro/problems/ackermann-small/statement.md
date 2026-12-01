@@ -10,4 +10,4 @@ You get `t` pairs `m n`. **For each pair, print `A(m, n)`.**
 
 Write it as a recursive function `ackermann(m, n)` that follows the three rules exactly.
 
-In every test `m ≤ 3` and `A(m, n) ≤ 4000`, so the call stack is at most about 4000 frames deep. All the answers of one test add up to at most 6000.
+In every test `m ≤ 3` and `A(m, n) ≤ 1000`, so the call stack is at most about 1000 frames deep. All the answers of one test add up to at most 1500.

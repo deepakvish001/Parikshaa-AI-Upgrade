@@ -6,7 +6,7 @@ import { orgId } from "@parikshaa/core";
 import { RunnerTimedOut, RunnerUnavailable, type RunRequest, type RunResult } from "@parikshaa/runner";
 import { ContentStore, PracticeStore, PrepStore, pgliteExecutor, type SqlExecutor, type UploadDraft, type UploadItemDraft } from "@parikshaa/store";
 import { contentHash, readBundle } from "./content-bundle.js";
-import { ContentUploads, DEFER, INTAKE_LIMITS, PROBE, RETRY, STALE_MS } from "./content-uploads.js";
+import { ContentUploads, DEFER, INTAKE_LIMITS, PROBE, PROBE_TRIES, RETRY, STALE_MS } from "./content-uploads.js";
 import { ContentLaneBusy } from "./judge-queue.js";
 import { PracticeError } from "./practice.js";
 import { bundleJson, dsaItem, fakeRunner, MANIFEST, mcqItem, storyMcq } from "./testing/content-fixtures.js";
@@ -238,12 +238,16 @@ describe("the content lane's worker", () => {
     const stuck = workerFor(down, { sleep, inFlight: 1, onError: (error) => said.push(error) });
     stuck.kick(A);
     await stuck.idle(A);
-    expect(slept).toHaveLength(RETRY.attempts - 1);
-    expect(slept.at(-1)).toBeLessThanOrEqual(RETRY.maxMs);
+    // The item's tries, then the check program's (PROBE_TRIES), each waiting longer.
+    expect(slept).toHaveLength(RETRY.attempts - 1 + PROBE_TRIES - 1);
+    expect(slept.slice(RETRY.attempts - 1)).toEqual(Array.from({ length: PROBE_TRIES - 1 }, (_, k) => RETRY.firstMs * 2 ** k));
+    expect(Math.max(...slept)).toBeLessThanOrEqual(RETRY.maxMs);
     expect(release).toHaveBeenCalledTimes(1);
     expect(await statuses(second)).toEqual(["pending"]);
     expect(said).toHaveLength(1);
-    expect(said[0]).toMatchObject({ message: expect.stringContaining(`did not take apt-lane-2 (upload ${second}) after ${RETRY.attempts} tries`) });
+    expect(said[0]).toMatchObject({ message: expect.stringContaining(`did not take apt-lane-2 (upload ${second}) after ${RETRY.attempts} tries (last: The code runner answered 502)`) });
+    expect(said[0]).toMatchObject({ message: expect.stringContaining(`nor a short check program, ${PROBE_TRIES} tries`) });
+    expect(stuck.releases(A)).toBe(1);
     // The next look finds it, and a runner that is back checks it.
     const back = workerFor(fake.run);
     back.kick(A);
@@ -307,7 +311,8 @@ describe("the content lane's worker", () => {
     };
     const runner = refusing(1);
     const id = await store.createUpload(A, draft([1, 2].map((n) => pending(mcq(n)))), at());
-    const worker = workerFor(runner.run, { sleep, inFlight: 1 });
+    const notes: string[] = [];
+    const worker = workerFor(runner.run, { sleep, inFlight: 1, log: (line) => notes.push(line) });
     const looks: number[] = [];
     for (let look = 1; look <= DEFER.looks + 2 && (await store.upload(A, id))!.state === "checking"; look++) {
       looks.push(look);
@@ -325,6 +330,40 @@ describe("the content lane's worker", () => {
     // What the runner said, so the report points at the runner's log.
     expect(first!.problems[0]!.message).toContain("survived cleanup");
     expect((await store.upload(A, id))!.state).toBe("done");
+    // A line for each look it was put off at, with the runner's words, so a server's log shows why it waited.
+    expect(notes).toHaveLength(DEFER.looks - 1);
+    expect(notes[0]).toContain(`The runner did not take apt-lane-1 (upload ${id}) after ${RETRY.attempts} tries (last: The code runner answered 500`);
+    expect(notes[0]).toContain(`though it took a short check program: put off 1 min (look 1 of ${DEFER.looks})`);
+    expect(notes[1]).toContain(`put off 2 min (look 2 of ${DEFER.looks})`);
+    expect(worker.releases(A)).toBe(0);
+  });
+
+  it("puts off an item whose own request takes the runner down while it restarts: the check program waits for it to come back", async () => {
+    const sleep = async (ms: number) => {
+      clock += ms;
+    };
+    // mcq(1)'s request drops the connection, and the runner is away 30 s each time (it restarts).
+    const fake = fakeRunner();
+    const mine = (r: RunRequest) => r.tests.some((t) => t.input.includes('"a":11,') || t.input.includes('"a":21,'));
+    let downUntil = 0;
+    const crashing = async (request: RunRequest): Promise<RunResult> => {
+      if (clock < downUntil) throw new RunnerUnavailable("The code runner could not be reached: connect ECONNREFUSED");
+      if (mine(request)) {
+        downUntil = clock + 30_000;
+        throw new RunnerUnavailable("The code runner could not be reached: socket hang up");
+      }
+      return fake.run(request);
+    };
+    const id = await store.createUpload(A, draft([1, 2].map((n) => pending(mcq(n)))), at());
+    const said: unknown[] = [];
+    const worker = workerFor(crashing, { sleep, inFlight: 1, onError: (error) => said.push(error) });
+    worker.kick(A);
+    await worker.idle(A);
+    // One look: the item behind it checked, the crashing one put off, nothing put back as the runner's fault.
+    expect(await statuses(id)).toEqual(["pending", "passed"]);
+    expect((await store.deferred(A, id, at())).count).toBe(1);
+    expect(said).toEqual([]);
+    expect(worker.releases(A)).toBe(0);
   });
 
   it("does not count a look at which the runner took nothing at all against the item: the runner is down, not the item", async () => {
@@ -344,7 +383,9 @@ describe("the content lane's worker", () => {
     }
     // Each look stops at the first item and says so; nothing is put off or failed for it.
     expect(said).toHaveLength(DEFER.looks + 2);
-    expect(said[0]).toMatchObject({ message: expect.stringContaining("did not take a short check program either") });
+    expect(said[0]).toMatchObject({ message: expect.stringContaining("nor a short check program") });
+    expect(said[0]).toMatchObject({ message: expect.stringContaining("connect ECONNREFUSED") });
+    expect(worker.releases(A)).toBe(DEFER.looks + 2);
     expect(await statuses(id)).toEqual(["pending", "pending"]);
     expect(await store.deferred(A, id, at())).toEqual({ count: 0, next: null });
 
@@ -354,12 +395,14 @@ describe("the content lane's worker", () => {
       if (request.source === PROBE.source) return fake.run(request);
       throw new ContentLaneBusy("waited_too_long");
     };
-    const lane = workerFor(busy, { sleep, inFlight: 1 });
+    const busyWas: unknown[] = [];
+    const lane = workerFor(busy, { sleep, inFlight: 1, onError: (error) => busyWas.push(error) });
     for (let look = 0; look < DEFER.looks + 1; look++) {
       lane.kick(A);
       await lane.idle(A);
     }
     expect(fake.requests).toHaveLength(0);
+    expect(busyWas[0]).toMatchObject({ message: expect.stringContaining("no check program was sent: that answer is the runner's, whatever the item") });
     expect(await statuses(id)).toEqual(["pending", "pending"]);
     expect(await store.deferred(A, id, at())).toEqual({ count: 0, next: null });
 

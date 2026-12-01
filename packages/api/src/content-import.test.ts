@@ -597,6 +597,110 @@ describe("every stage, whatever the console's intake caps (P16)", () => {
       ["S1", ["not imported: the runner did not finish S0; run the import again later"]],
     ]);
   });
+
+  it("puts off an item whose own request takes the runner down while it restarts, and checks the items behind it", { timeout: 120_000 }, async () => {
+    let clock = Date.parse("2026-12-01T10:00:00Z");
+    const now = () => clock;
+    const s0 = stageFolder("S0", [0, 1]);
+    mkdirSync(join(s0, "apt-aaa-stuck"));
+    writeFileSync(join(s0, "apt-aaa-stuck", "item.json"), JSON.stringify(stuckMcq()));
+    const folders = [s0, stageFolder("S1", [2])];
+    const fake = fakeRunner();
+    // The stuck item's request drops the connection and takes the runner down for 30 s, while it restarts: so the
+    // check program, sent at once after the item's last try, finds it still away.
+    let downUntil = 0;
+    let crashes = 0;
+    const worker: string[] = [];
+    const cli = new ContentUploads({
+      store: content,
+      practice,
+      prep,
+      now,
+      inFlight: 1,
+      sleep: async (ms) => void (clock += ms),
+      log: (line) => worker.push(line),
+      run: async (request) => {
+        if (clock < downUntil) throw new RunnerUnavailable("The code runner could not be reached: connect ECONNREFUSED 10.0.0.5:8080");
+        if (isStuck(request)) {
+          crashes++;
+          downUntil = clock + 30_000;
+          throw new RunnerUnavailable("The code runner could not be reached: socket hang up");
+        }
+        return fake.run(request);
+      },
+    });
+    const lines: string[] = [];
+    let looks = 0;
+    const report = await importStages({
+      uploads: cli,
+      actor,
+      folders,
+      publish: true,
+      gates: "full",
+      wait: { ms: 15_000, tries: 4 },
+      log: (line) => lines.push(line),
+      sleep: async (ms) => {
+        if (++looks > 100) throw new Error("the import never stopped waiting");
+        clock += ms;
+      },
+    });
+    expect(crashes).toBeGreaterThan(0);
+    expect(report.stages.map((s) => [s.folder, s.problems, s.published])).toEqual([
+      ["S0", [], 2],
+      ["S1", [], 1],
+    ]);
+    const stuck = report.stages[0]!.items.find((i) => i.slug === "apt-aaa-stuck")!;
+    expect(stuck.problems).toEqual([{ gate: "runner", message: expect.stringContaining("socket hang up") }]);
+    // Each look the runner did not take it at, said with what the runner answered; none counted as the runner away.
+    expect(worker.filter((l) => l.includes("apt-aaa-stuck") && l.includes("put off"))).toHaveLength(2);
+    expect(worker.every((l) => l.includes("socket hang up") || l.includes("ECONNREFUSED"))).toBe(true);
+    expect(lines.filter((l) => l.includes("the runner is away or full"))).toEqual([]);
+  });
+
+  it("counts no look as the runner away while it takes the check program, many items put off and two loops at them", { timeout: 120_000 }, async () => {
+    let clock = Date.parse("2026-12-01T10:00:00Z");
+    const now = () => clock;
+    const s0 = stageFolder("S0", [0, 1, 2]);
+    for (let k = 0; k < 6; k++) {
+      const item = { ...storyMcq(3 + k), slug: `apt-aaa-stuck-${k}`, variants: { params: stuckMcq().variants.params, sets: [{ a: 901 + 2 * k, b: 30 }, { a: 902 + 2 * k, b: 40 }] } };
+      mkdirSync(join(s0, item.slug));
+      writeFileSync(join(s0, item.slug, "item.json"), JSON.stringify(item));
+    }
+    const fake = fakeRunner();
+    const cli = new ContentUploads({
+      store: content,
+      practice,
+      prep,
+      now,
+      inFlight: 2,
+      sleep: async (ms) => void (clock += ms),
+      run: async (request) => {
+        if (request.tests.some((t) => t.input.includes('"a":9'))) throw new RunnerUnavailable("The code runner answered 500: Processes of uid 61001 survived cleanup; this slot must not be reused", 500);
+        return fake.run(request);
+      },
+    });
+    const lines: string[] = [];
+    let looks = 0;
+    const report = await importStages({
+      uploads: cli,
+      actor,
+      folders: [s0, stageFolder("S1", [9])],
+      publish: true,
+      gates: "full",
+      wait: { ms: 15_000, tries: 4 },
+      log: (line) => lines.push(line),
+      sleep: async (ms) => {
+        if (++looks > 200) throw new Error("the import never stopped waiting");
+        clock += ms;
+      },
+    });
+    expect(report.stages.map((s) => [s.folder, s.problems, s.published])).toEqual([
+      ["S0", [], 3],
+      ["S1", [], 1],
+    ]);
+    expect(report.stages[0]!.items.filter((i) => i.status === "failed").map((i) => i.slug)).toHaveLength(6);
+    expect(lines.filter((l) => l.includes("the runner is away or full"))).toEqual([]);
+  });
 });
 
 describe("the command line's runner (importRunner)", () => {

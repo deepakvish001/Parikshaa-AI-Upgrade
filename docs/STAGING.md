@@ -147,8 +147,8 @@ Kya hota hai:
    agle import me us bundle ke naye upload ke ho jaate hain: purane upload me wo `FAIL` "Superseded by upload …" dikhte
    hain, aur runner har item ko ek hi baar chalata hai.
 8. Ek stage ke saare items runner se nikal jaayein, tabhi agla stage padha jaata hai. Runner der tak band ya bhara
-   rahe (worker har item ko dhai minute me 6 baar koshish karta hai, claim rakhte hue; aise 4 daur, lagbhag 10
-   minute, me ek bhi item aage na badhe) to import wahin rukta hai: wo stage `the runner did
+   rahe (worker har item ko dhai minute me 6 baar koshish karta hai, claim rakhte hue, phir ek minute tak check
+   program; aise 4 daur, lagbhag 15 minute, me ek bhi item aage na badhe) to import wahin rukta hai: wo stage `the runner did
    not take N items`, aur baaki stage `not imported: the runner did not finish S…` (job laal). Dobara chalaiye: wahi
    stage aage se, phir baaki. Isliye import ka ek hi stage ek waqt par runner ka intezaar karta hai.
    Jab tak koi doosra worker (jaise API ka, jo Console → Content me us upload ka page khulne par, ya har 5 minute ke
@@ -157,12 +157,19 @@ Kya hota hai:
    look ginti ko phir se shuru bhi nahi karti (run 46619167377 me runner kuch nahi le raha tha, API ka worker har doosri
    look par ek item pakad leta, aur har baar ginti zero hone se import 4 ghante tak rukta raha). Wo worker 5 minute
    chup rahe (API beech me restart hua) to import khud wo item le leta hai.
-   **Ek item jo runner nahi leta** (har koshish par 500 jaisa jawab, par runner baaki kaam le raha hai): worker 6
-   koshish ke baad ek chhota check program (`print(1)`) bhejta hai. Wo bhi na chale to runner hi band hai: item bina
-   gine wapas, loop rukta hai (upar wala). Chal jaye to galti item ki hai: item 1 minute (phir 2) ke liye taala jaata
-   hai (`put off`, migration 0089), aur worker uske peeche wale items leta rehta hai (pehle ek item par poora stage
-   ruk jaata tha: head-of-line). Teesri look par bhi na le to item `FAIL`, gate `runner`, runner ke apne shabdon ke
-   saath; stage poora hota hai aur report aati hai. Log me `put off` dikhta hai; ye looks bhi nahi gini jaatin.
+   **Ek item jo runner nahi leta** (har koshish par 500 jaisa jawab, ya connection toot jaana, par runner baaki kaam
+   le raha hai): worker 6 koshish ke baad ek chhota check program (`print(1)`) bhejta hai, ek minute tak 5 baar (0,
+   5, 15, 35, 75 s): jo item apni request se runner gira de, uske baad runner restart hote waqt pehla check bhi girta,
+   aur item phir sabse aage aa jaata. Check ek baar bhi na chale to runner hi band hai: item bina gine wapas, loop
+   rukta hai, aur log me `the import's worker stopped: The runner did not take <slug> … (last: <runner ka jawab>); nor
+   a short check program, 5 tries (last: …)`. Sirf aisi look hi 4 me gini jaati hai. Check chal jaye to galti item ki
+   hai: item 1 minute (phir 2) ke liye taala jaata hai (`put off`, migration 0089), log me har baar `the import's
+   worker: The runner did not take <slug> … (last: …), though it took a short check program: put off 1 min (look 1 of
+   3)`, aur worker uske peeche wale items leta rehta hai (pehle ek item par poora stage ruk jaata tha: head-of-line).
+   Ye looks nahi gini jaatin; jab bache saare items taale hue hon to import ki line `put off` kehti hai aur pehle
+   item ke samay tak rukti hai. Teesri look par bhi na le to item `FAIL`, gate `runner`, runner ke apne shabdon ke
+   saath; stage poora hota hai aur report aati hai. Runner ne 503/busy kaha to check nahi bhejta (wo runner ka jawab
+   hai, item ka nahi): log me `no check program was sent`, jaise `no_clean_slot` par (runner restart kijiye).
    Runner ka 400/413 (request jaisi hai waisi nahi lega: bahut tests, bahut bada) item ko turant `FAIL` karta hai.
    **Runner ka slot (1 Dec 2026 ki jad):** runner apne container me process 1 hai, jo orphan process ko reap nahi
    karta. Time limit par roka gaya run apne PID namespace ka pehla process zombie chhod deta tha (slot ke uid ka), aur

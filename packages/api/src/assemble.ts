@@ -335,6 +335,7 @@ export function assemble(o: AssembleOptions): {
     run: practice.contentJudging ? (request) => practice.judgeRun(request, "content") : null,
     inFlight: practice.contentConcurrency,
     onError: (error) => app.log.error({ err: error }, "The content upload's worker stopped"),
+    log: (line) => app.log.warn(`The content upload's worker: ${line}`),
   });
   const app = buildServer({
     service,
