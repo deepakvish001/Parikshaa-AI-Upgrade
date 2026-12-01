@@ -4,6 +4,6 @@ Tower me do lifts hain. **EVEN lift** sirf even floors par rukti hai. **ODD lift
 
 Tumhe `t` floors milte hain. **Har floor ke liye `EVEN` print karo agar wahan EVEN lift rukti hai, ya `ODD` agar wahan ODD lift rukti hai.**
 
-Ek function `isEven(n)` likho jo `n` even ho to `true` aur odd ho to `false` lautaye. Har floor ke liye isi ka use karo, aur shabd `main` print kare.
+Ek function `isEven(n)` likho jo `n` even ho to `true` lautaye aur `n` odd ho to `false`. Har floor ke liye isi ka use karo, aur shabd `main` print kare.
 
 Ground floor `0` even hai. Basement floor bhi usi tarah even ya odd hota hai jaise zameen ke upar ka floor: `-4` even hai aur `-3` odd.
