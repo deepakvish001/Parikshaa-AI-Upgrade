@@ -5,15 +5,16 @@
 Started 30 Nov 2026, 01:21 UTC; paused 30 Nov 03:40 UTC on the coordinator's request; resumed 1 Dec 01:15 UTC after
 the seven-day reset (claude/learn-v2 merged in first; PR #105 with chapters 1–3 was merged on 30 Nov).
 
-- Chapters done: 12 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
+- Chapters done: 13 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
   array-in-place-tricks, sliding-window-fixed, sliding-window-variable, matrix-patterns, dohraao-array-techniques;
-  hashing-patterns, prefix-sum-with-hashmap, hash-set-tricks) — module "Array techniques" complete; module "Hashing
-  patterns" 3 of 4; next: string-interview-patterns
-- Problems done: 186 of 446 (validated and pushed; chapters 1–11 merged via PRs #105, #107, #110; chapter 12 in a new
-  PR)
+  hashing-patterns, prefix-sum-with-hashmap, hash-set-tricks, string-interview-patterns) — modules "Array techniques"
+  and "Hashing patterns" complete; next: module "Sorting thinking, binary search and the basics of greedy"
+  (elementary-sorts)
+- Problems done: 202 of 446 (validated and pushed; chapters 1–11 merged via PRs #105, #107, #110; chapters 12–13 in
+  PR #113)
 - Validator: from chapter 4 the real folder is validated directly (`node scripts/content-validate.mjs <folder>
   --unsafe-local`; v1.1 accepts translations and `course: "dsa"`; this container has no Docker). All 47 earlier items
-  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; all 198 S4 items pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
+  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; string-interview-patterns 17/17 PASS; all 215 S4 items pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
   `node scripts/content-launch-dupes.mjs`: 0 duplicates across S0–S5.
 - Notes for the owner and the coordinating session: see "Decisions" and "For the reviewer" below; open owner
   decisions: mandi-best-trade vs S1 best-single-trade; move-zeros-keep-order and remove-repeat-tokens vs their S2
@@ -80,6 +81,7 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 | 10 | hashing-patterns (module 2, index 0) | PASS (12 sections, 12 code blocks, 9-frame dry run, 7 quiz, 4 Q&A, hands-on 14 tests) | 16 / 16 (10 L1, 6 L2) | 17/17 PASS (direct); 36–40 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 11 | prefix-sum-with-hashmap (module 2, index 1) | PASS (12 sections, 12 code blocks, 9-frame dry run, 6 quiz, hands-on 14 tests) | 15 / 15 (3 L1, 10 L2, 2 L3) | 16/16 PASS (direct, no warnings); 34–49 tests each; 4–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 12 | hash-set-tricks (module 2, index 2) | PASS (13 sections, 12 code blocks, 10-frame dry run, 6 quiz, 4 Q&A, hands-on 13 tests) | 13 / 13 (4 L1, 9 L2) | 14/14 PASS (direct); 37–42 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 13 | string-interview-patterns (module 2, index 3) | PASS (12 sections, 10 code blocks, 11-frame dry run, 7 quiz, 4 Q&A, hands-on 13 tests) | 16 / 16 (4 L1, 10 L2, 2 L3) | 17/17 PASS (direct); 35–50 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 
 ## Pictures needed
 
@@ -346,3 +348,28 @@ None so far (S4 uses text and dry runs).
 - Lesson: frames@1 dry-run frames are checked only by the lane's build script (no frames@1 check in the validator yet).
   Worked example 3 Part B teaches problem 208's bucket idea (prints only YES/NO). Java worked example 2 uses a `record`
   (Java 16+).
+
+### string-interview-patterns (chapter 13; module "Hashing patterns", positions 300–316)
+
+- Problems (position: slug): 301 ledger-line-number-sum (blank-file), 302 anagram-roll-call, 303 parcel-label-decoder,
+  304 ration-card-number-check (L1); 305 longest-mirror-chant, 306 mirror-pieces-count, 307 pack-and-unpack-messages,
+  308 meter-reading-parser, 309 anagram-shelves, 310 app-version-compare, 311 bill-expression-total, 312
+  front-letters-to-mirror, 313 most-said-word-in-speech, 314 snake-rows-banner (L2); 315 distinct-mirror-words, 316
+  mirror-word-couples (L3).
+- Limits changed from the plan: distinct-mirror-words n ≤ 4000 (at 3000 the O(n^3) brute was only 2.3–4.3x);
+  mirror-word-couples caps each word at 200 letters (the O(L²)-per-word method; the editorial gives the O(L) follow-up).
+- front-letters-to-mirror has no TLE wrong: the natural brute is already O(n²) and fast at n ≤ 5000 (stated in the
+  editorial; a third WA wrong instead).
+- app-version-compare builds on S2 strings-basics/version-compare (same basic idea; new story, 30-digit parts, many
+  leading zeros); the editorial says so.
+- Python references of longest-mirror-chant and mirror-pieces-count compare 32-letter slices before the per-letter
+  loop (a plain loop was 2.65 s of 3 s on 5000 equal letters); the editorials explain it. Other languages use the plain
+  loop.
+- Line-based input: meter-reading-parser (Java reads with BufferedReader.readLine, not `In`), bill-expression-total,
+  most-said-word-in-speech (largest input 888,925 bytes, close to the cap), mirror-word-couples (an empty line is the
+  empty word). The judge trims trailing blank lines, so parcel-label-decoder's empty last word shows only in the count.
+- meter-reading-parser's TLE wrong is Java (BigInteger, then clamp); there is no natural slow C++ version.
+- ledger-line-number-sum: the Python `int()` wrong passes all samples; only the underscore tests catch it (on purpose).
+- Two C++ references (the anagram problems) take 253–267 ms, just over a quarter of 1 s (timing warnings).
+- app-version-compare and meter-reading-parser had empty Hinglish `view` lists (validator caught it; fixed). The lane's
+  parity tool now flags an empty Hinglish view when the base has layers.
