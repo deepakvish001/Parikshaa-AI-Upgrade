@@ -1,0 +1,686 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "onion-mandi-daily-caps",
+  "version": 1,
+  "title": "Onion trading with daily caps",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "greedy",
+      "heap"
+    ],
+    "patterns": [
+      "regret-greedy",
+      "greedy-with-heap",
+      "exchange-argument",
+      "greedy-counterexample"
+    ],
+    "extra": [
+      "undo-ticket",
+      "buy-and-sell",
+      "capacity-per-day",
+      "tickets-with-counts",
+      "long-long",
+      "multiple-test-cases"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Lasalgaon-mandi story, statement, tests, solutions and editorial; the undo-ticket greedy for buying and selling is a known idea, and its version with counts per day, the words and the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Priority queue patterns and greedy II",
+      "position": 214
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of seasons.\n\nEach season has three lines. The first has one integer `n`: the number of days. The second has `n` integers `price[0] .. price[n-1]`. The third has `n` integers `cap[0] .. cap[n-1]`.",
+  "output_format": "Print `t` lines. Line `q` is the largest profit for season `q`.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 5·10^4`, and the sum of `n` over all seasons is at most `5·10^4`\n- `1 ≤ price[i] ≤ 10^6`\n- `1 ≤ cap[i] ≤ 10^4`\n- The profit can reach about `5·10^14`: use 64-bit integers.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "sum of n over all seasons at most 5·10^4"
+    },
+    {
+      "name": "price[i]",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "cap[i]",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "the profit needs 64 bits"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no day is followed by a higher price, no trade can earn anything: print 0.",
+    "ties": "Several plans may reach the largest profit; only the profit is printed. Trading between two days with the same price earns nothing."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-undo.py"
+      },
+      "expect": "WA",
+      "why": "Sells against the cheapest earlier prices but treats each sale as final, with no undo ticket, so a sale at a middle price cannot move to a later, higher day (1 5 10 with caps 1 1 2 gives 9, not 14)."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-capacity-left.java"
+      },
+      "expect": "WA",
+      "why": "Pushes the undo ticket but a buy ticket only for the cap left today (c - sold), so a day whose sales are later undone can no longer buy (1 2 3 4 with caps 1 gives 3, not 4)."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-bag-by-bag.cpp"
+      },
+      "expect": "TLE",
+      "why": "The right undo-ticket greedy, but one bag at a time: with caps near 10^4 that is about 5·10^8 heap steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "n",
+        "maxp",
+        "maxc",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5\n4 2 5 3 7\n1 2 2 1 3\n",
+          "expected": "15\n",
+          "explanation": "Buy 1 bag on day 0 (4) and 2 on day 1 (2), sell 1 on day 2 (5), buy 1 on day 3 (3), sell 3 on day 4 (7): -4 - 4 + 5 - 3 + 21 = 15. Day 2 sells only 1 of its 2 allowed bags, because day 4 pays more."
+        },
+        {
+          "input": "4\n3\n1 5 10\n1 1 2\n3\n9 7 4\n5 5 5\n4\n1 2 3 4\n1 1 1 1\n1\n5\n3\n",
+          "expected": "14\n0\n4\n0\n",
+          "explanation": "Season 1: buy on days 0 and 1, sell 2 bags at 10: 20 - 6 = 14; selling at 5 on day 1 would give only 9. Season 2: prices only fall, so 0. Season 3: buy on days 0 and 1, sell on days 2 and 3: 4. Season 4: one day, nothing to sell later."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n5\n3\n",
+          "note": "a single day"
+        },
+        {
+          "input": "1\n2\n1 2\n1 1\n",
+          "note": "two days, a rise of 1"
+        },
+        {
+          "input": "1\n2\n2 1\n1 1\n",
+          "note": "two days, a fall"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\n1 1000000\n10000 10000\n",
+          "note": "the largest rise with the largest caps"
+        },
+        {
+          "input": "1\n2\n1000000 1\n10000 10000\n",
+          "note": "the largest fall: 0"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          1,
+          50000,
+          1000000,
+          10000,
+          "rise"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n1 5 10\n1 1 2\n",
+          "note": "a middle sale must be undone"
+        },
+        {
+          "input": "1\n4\n1 2 3 4\n1 1 1 1\n",
+          "note": "a day that first sells and then buys"
+        },
+        {
+          "input": "1\n4\n3 6 2 8\n1 1 1 1\n",
+          "note": "two separate trades"
+        },
+        {
+          "input": "1\n3\n9 7 4\n5 5 5\n",
+          "note": "falling prices"
+        },
+        {
+          "input": "1\n4\n5 5 5 5\n3 3 3 3\n",
+          "note": "all prices equal"
+        },
+        {
+          "input": "1\n3\n1 2 100\n3 3 1\n",
+          "note": "a high last day with a small cap"
+        },
+        {
+          "input": "1\n5\n4 2 5 3 7\n1 2 2 1 5\n",
+          "note": "the sample with a bigger last cap: both of day 2's sales move"
+        },
+        {
+          "input": "1\n4\n2 8 1 9\n2 1 1 3\n",
+          "note": "two lows and two highs"
+        },
+        {
+          "input": "1\n6\n1 10 1 10 1 10\n2 1 2 1 2 1\n",
+          "note": "waves with uneven caps"
+        },
+        {
+          "input": "1\n3\n10 1 10\n1 4 2\n",
+          "note": "the cap of the selling day limits the trade"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          0,
+          10,
+          3
+        ],
+        [
+          2,
+          6,
+          0,
+          20,
+          4,
+          "spike"
+        ],
+        [
+          3,
+          6,
+          0,
+          10,
+          2,
+          "wave"
+        ],
+        [
+          4,
+          6,
+          0,
+          1000000,
+          3,
+          "rise"
+        ],
+        [
+          5,
+          6,
+          0,
+          10,
+          4,
+          "fall"
+        ],
+        [
+          6,
+          6,
+          0,
+          5,
+          1
+        ],
+        [
+          7,
+          8,
+          0,
+          100,
+          3,
+          "spike"
+        ],
+        [
+          8,
+          6,
+          0,
+          1000000,
+          2
+        ],
+        [
+          9,
+          6,
+          0,
+          15,
+          4,
+          "wave"
+        ],
+        [
+          10,
+          6,
+          0,
+          3,
+          3
+        ],
+        [
+          11,
+          6,
+          0,
+          50,
+          4,
+          "rise"
+        ],
+        [
+          12,
+          6,
+          0,
+          30,
+          2,
+          "spike"
+        ],
+        [
+          13,
+          6,
+          0,
+          8,
+          1,
+          "wave"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          1,
+          50000,
+          1000000,
+          10000
+        ],
+        [
+          202,
+          500,
+          100,
+          1000,
+          50,
+          "wave"
+        ],
+        [
+          203,
+          1,
+          50000,
+          1000000,
+          100,
+          "spike"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          1,
+          50000,
+          1000000,
+          10000,
+          "bigcap"
+        ],
+        [
+          302,
+          1,
+          50000,
+          1000000,
+          10000,
+          "spike"
+        ],
+        [
+          303,
+          1000,
+          50,
+          100,
+          5,
+          "spike"
+        ],
+        [
+          304,
+          1,
+          50000,
+          1000000,
+          10000,
+          "wave"
+        ],
+        [
+          305,
+          2000,
+          25,
+          50,
+          3,
+          "wave"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1\n7\n9\n2\n1 1000000\n3 3\n",
+          "note": "the answer 0 and a large one, 2999997"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Try prices 1 5 10 with caps 1 1 2. Selling on day 1 at 5 looks good. What would you want to do about that sale when day 2 pays 10?",
+    "Keep a min-heap of tickets (price, bags): bags that can be sold today as if bought at that price. Each day, sell against the cheapest tickets while they are below today's price, up to the cap.",
+    "After selling s bags at p, push an undo ticket (p, s): a later sale can take over today's sale and earn the extra. Also push a buy ticket (p, cap) with the full cap. Split a ticket when the cap runs out inside it. Profit in 64 bits."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · S · cap), S = sum of caps",
+      "space": "O(S)",
+      "summary": "DP over the stock: best[h] is the most money with h bags; each day try every change from -cap to +cap. Exact, but the stock can reach 5·10^8. Splitting each day into one-bag days and running the one-bag greedy is also correct, but 5·10^8 heap steps."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Regret greedy with counted tickets: sell against the cheapest tickets below today's price, up to the cap; then push an undo ticket (p, sold) and a buy ticket (p, cap). Each day pushes at most two tickets and splits at most one, and every day's net trade stays within its cap."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 5000
+  },
+  "visuals": [
+    {
+      "id": "onion-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Days 0, 1 and 3 only leave buy tickets. Day 2 sells 2 bags against day 1's tickets at 2 (+6) and leaves an undo ticket 5x2. Day 4 sells 3 bags: against 3 (+4), against 4 (+3) and against one ticket at 5 (+2), for a profit of 15, and leaves an undo ticket 7x3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "p",
+          "q",
+          "x",
+          "profit",
+          "sold",
+          "tickets"
+        ],
+        "steps": {
+          "sell": {
+            "caption": "Today's price is {p}: {x} bag(s) sold against a ticket at {q}, earning {p - q} per bag. Profit: {profit}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'profit'"
+            }
+          },
+          "undo": {
+            "caption": "{sold} bag(s) were sold today at {p}: an undo ticket at {p} lets a later, higher day take these sales over.",
+            "focus": {
+              "layer": "vars",
+              "at": "'sold'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "p",
+              "q",
+              "x",
+              "sold",
+              "profit"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Buy or sell at most cap[i] units on day i at price[i], no short selling: how do undo tickets with counts work, and which buy ticket do you push after a sale?",
+    "back": "Min-heap of (price, count). Sell against the cheapest tickets below today's price up to the cap, splitting the last one. Then push undo (p, sold) and buy (p, cap), the FULL cap, because undone sales free it again; a day's net stays in -cap..cap. O(n log n). Traps: no undo (1 5 10 / 1 1 2 gives 9), cap - sold buy ticket, bag-by-bag loops, 32-bit profit."
+  },
+  "related": [
+    "nets-days-no-back-to-back",
+    "gali-slabs-rising-cheapest",
+    "fest-props-k-cards"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Daily caps ke saath pyaaz ka vyapaar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: seasons ki ginti.\n\nHar season ki teen lines hain. Pehli me ek integer `n`: dinon ki ginti. Doosri me `n` integers `price[0] .. price[n-1]`. Teesri me `n` integers `cap[0] .. cap[n-1]`.",
+      "output_format": "`t` lines print karo. Line `q` me season `q` ka sabse bada munafa.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 5·10^4`, aur saare seasons ka `n` milakar zyada se zyada `5·10^4`\n- `1 ≤ price[i] ≤ 10^6`\n- `1 ≤ cap[i] ≤ 10^4`\n- Munafa lagbhag `5·10^14` tak ja sakta hai: 64-bit integers lo.",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi din ke baad koi ooncha daam nahi aata, to koi vyapaar kuch nahi kamaata: 0 print karo.",
+        "ties": "Kai plans sabse bade munafe tak pahunch sakte hain; sirf munafa print hota hai. Same daam wale do dinon ke beech vyapaar kuch nahi kamaata."
+      },
+      "hints": [
+        "Daam 1 5 10 caps 1 1 2 ke saath try karo. Din 1 par 5 me bechna accha lagta hai. Jab din 2 10 de, to us bikri ka tum kya karna chahoge?",
+        "Tickets (price, bags) ka min-heap rakho: boriyan jo aaj aise bik sakti hain jaise us daam par khareedi hon. Har din, sabse saste tickets ke khilaaf becho jab tak wo aaj ke daam se neeche hon, cap tak.",
+        "p par s boriyan bechne ke baad undo ticket (p, s) push karo: baad ki bikri aaj ki bikri le sakti hai aur extra kama sakti hai. Saath me poore cap ka buy ticket (p, cap) bhi push karo. Cap kisi ticket ke beech khatam ho to use todo. Munafa 64 bits me."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Stock par DP: best[h] h boriyon ke saath sabse zyada paisa hai; har din -cap se +cap tak har badlaav try karo. Exact, par stock 5·10^8 tak ja sakta hai. Har din ko ek-bori dinon me baantkar ek-bori greedy chalana bhi sahi hai, par 5·10^8 heap steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ginti wale tickets ke saath regret greedy: aaj ke daam se neeche ke sabse saste tickets ke khilaaf cap tak becho; phir undo ticket (p, sold) aur buy ticket (p, cap) push karo. Har din zyada se zyada do tickets push karta hai aur ek todta hai, aur har din ka net vyapaar uske cap ke andar rehta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 0 par 1 bori (4) aur din 1 par 2 (2) khareedo, din 2 par 1 becho (5), din 3 par 1 khareedo (3), din 4 par 3 becho (7): -4 - 4 + 5 - 3 + 21 = 15. Din 2 apni allowed 2 me se sirf 1 bori bechta hai, kyunki din 4 zyada deta hai."
+            },
+            {
+              "explanation": "Season 1: din 0 aur 1 par khareedo, 10 me 2 boriyan becho: 20 - 6 = 14; din 1 par 5 me bechna sirf 9 deta. Season 2: daam sirf girte hain, to 0. Season 3: din 0 aur 1 par khareedo, din 2 aur 3 par becho: 4. Season 4: ek din, baad me bechne ko kuch nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "onion-dry-run",
+          "alt": "Pehla sample. Din 0, 1 aur 3 sirf buy tickets chhodte hain. Din 2 din 1 ke 2 wale tickets ke khilaaf 2 boriyan bechta hai (+6) aur undo ticket 5x2 chhodta hai. Din 4 3 boriyan bechta hai: 3 ke khilaaf (+4), 4 ke khilaaf (+3) aur 5 wale ek ticket ke khilaaf (+2), munafa 15, aur undo ticket 7x3 chhodta hai.",
+          "data": {
+            "steps": {
+              "sell": {
+                "caption": "Aaj ka daam {p} hai: {q} wale ticket ke khilaaf {x} bori bechi, har bori par kamaai {p - q}. Munafa: {profit}."
+              },
+              "undo": {
+                "caption": "Aaj {p} par {sold} bori biki: {p} par undo ticket baad ke oonche din ko ye bikriyan lene deta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Din i par price[i] par zyada se zyada cap[i] units khareedo ya becho, short selling nahi: ginti wale undo tickets kaise kaam karte hain, aur bikri ke baad kaunsa buy ticket push karte ho?",
+        "back": "(price, count) ka min-heap. Aaj ke daam se neeche ke sabse saste tickets ke khilaaf cap tak becho, aakhri ko todkar. Phir undo (p, sold) aur buy (p, cap), POORA cap, push karo, kyunki undo hui bikriyan use phir khaali karti hain; din ka net -cap..cap me rehta hai. O(n log n). Jaal: undo nahi (1 5 10 / 1 1 2 9 deta hai), cap - sold buy ticket, bori-dar-bori loops, 32-bit munafa."
+      }
+    }
+  }
+}

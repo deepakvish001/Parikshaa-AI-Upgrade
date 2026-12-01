@@ -1,0 +1,7 @@
+Kulkarni kaka Kolhapur ke ek cooperative bank ke auditor hain. Har din ke ant me har branch us din ka **net flow** likhti hai: jama hua paisa minus nikaala hua paisa, paise me. Zyadatar din ye number chhota hota hai, par salary ke din aur tyohaar ke din ye bahut bade positive ya negative value tak uchhal sakta hai.
+
+Aise uchhaal averages bigaad dete hain, isliye kaka **medians** dekhte hain. Wo ek window lambaai `k` chunte hain, aur `k` lagataar dinon ki har window ke liye un dinon ka median net flow chahte hain. Jab `k` even ho, wo do beech ki values me **chhoti** wali lete hain. Doosre shabdon me, window ka median uski `((k + 1) / 2)`-vi sabse chhoti value hai (neeche round ki hui), barabar values ko alag-alag gin kar.
+
+**Har branch ke liye `k` lagataar dinon ki har window ka median print karo, din 1 se shuru hone wali window se aakhri din par khatam hone wali window tak.** Ye `n − k + 1` numbers hain.
+
+Kul `t` branches (test cases) hain. Function `windowMedians(a, k)` likho (Python aur C me: `window_medians`) jo ek branch ke medians lautaye. Ek window `3 · 10^4` din lambi ho sakti hai, isliye har window ko dobara sort karna bahut dheema hai. Values `−2 · 10^9` se `2 · 10^9` tak hain. Ye 32-bit `int` me aa jaati hain, par agar tumhari language ko comparator chahiye, to `Long.compare`, `Integer.compare` ya `<` se compare karo, ghata kar kabhi nahi: fark `4 · 10^9` tak ja sakta hai, `2147483647` se bahut aage.

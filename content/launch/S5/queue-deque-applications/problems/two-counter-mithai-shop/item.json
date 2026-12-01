@@ -1,0 +1,580 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "two-counter-mithai-shop",
+  "version": 1,
+  "title": "Two counters at the mithai shop",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "queue"
+    ],
+    "patterns": [
+      "simulation"
+    ],
+    "extra": [
+      "two-queues",
+      "tie-rule",
+      "event-order",
+      "long-long"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own sweet-shop story, statement, tests, solutions and editorial; simulating service lines with queues is a public textbook idea, the rules, words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 102
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the number of customers.\n\nEach of the next `n` lines has two integers `a` and `s`: the customer's arrival time and packing time, in minutes. Customers are listed in arrival order.",
+  "output_format": "Print `n` lines. Line `i` has the counter of customer `i` (`A` or `B`), a space, and the minute when that customer's packing is finished.",
+  "constraints": "- `1 ≤ n ≤ 30000`\n- `0 ≤ a ≤ 10^9`, and the arrival times never go down\n- `1 ≤ s ≤ 10^9`\n- Finish times can reach about `1.6 · 10^13`: use 64-bit integers.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000,
+      "note": "non-decreasing"
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "finish times need 64 bits"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If both counters are empty, the customer goes to A (a tie) and packing starts at once, so the finish time is a + s.",
+    "ties": "A person whose packing ends exactly when a customer arrives has already left. Equal line lengths send the customer to counter A. Customers with the same arrival time are handled in input order."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leave-strict.py"
+      },
+      "expect": "WA",
+      "why": "Removes only people who finished strictly before the arrival time, so a person who finishes at that very minute is still counted and can push the customer to the wrong counter."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-tie-to-b.cpp"
+      },
+      "expect": "WA",
+      "why": "Compares the line lengths with < instead of <=, so equal lines send the customer to counter B."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-time.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the start and finish times in int, so a finish time past 2147483647 wraps round to a negative number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n0 4\n1 3\n2 5\n4 2\n6 1\n",
+          "expected": "A 4\nB 4\nA 9\nB 6\nB 7\n",
+          "explanation": "Both counters are empty at minute 0, so the first customer goes to A. At minute 2 each counter has 1 person: a tie, so A, and packing starts at 4. At minute 4 two people finish and leave first, so A has 1 person and B has 0: B. At minute 6 the person at B finishes exactly then and has left: B again."
+        },
+        {
+          "input": "3\n1000000000 1000000000\n1000000000 1000000000\n1000000000 1000000000\n",
+          "expected": "A 2000000000\nB 2000000000\nA 3000000000\n",
+          "explanation": "All three arrive at minute 1000000000 and are handled in order: A, then B, then a tie that goes to A. The third one waits until 2000000000 and finishes at 3000000000, which does not fit in a 32-bit int."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 1\n",
+          "note": "one customer"
+        },
+        {
+          "input": "2\n3 5\n3 5\n",
+          "note": "two at the same time: A then B"
+        },
+        {
+          "input": "2\n0 2\n2 2\n",
+          "note": "the first one finishes exactly when the second arrives"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1000000000 1000000000\n1000000000 1000000000\n1000000000 1000000000\n1000000000 1000000000\n1000000000 1000000000\n1000000000 1\n",
+          "note": "the largest times, and a short job that still waits behind long ones"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          30000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n0 10\n0 10\n0 10\n0 10\n",
+          "note": "a burst: A, B, A, B"
+        },
+        {
+          "input": "4\n0 3\n1 1\n2 5\n3 1\n",
+          "note": "a finish at minute 2 and another at minute 3 meet arrivals exactly"
+        },
+        {
+          "input": "3\n0 5\n100 5\n200 5\n",
+          "note": "the shop is empty each time: always A"
+        },
+        {
+          "input": "5\n0 1\n0 100\n1 1\n1 1\n2 1\n",
+          "note": "A is free again while B is still busy"
+        },
+        {
+          "input": "3\n0 2000000\n0 2000000\n0 2000000\n",
+          "note": "the third waits for the first"
+        },
+        {
+          "input": "6\n0 4\n0 4\n4 1\n4 1\n5 1\n5 1\n",
+          "note": "two people leave at the same minute two others arrive"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          8,
+          "tie"
+        ],
+        [
+          3,
+          5,
+          "big"
+        ],
+        [
+          4,
+          7,
+          "burst"
+        ],
+        [
+          5,
+          9,
+          "sparse"
+        ],
+        [
+          6,
+          10,
+          "tie"
+        ],
+        [
+          7,
+          12
+        ],
+        [
+          8,
+          15,
+          "tie"
+        ],
+        [
+          9,
+          20,
+          "random"
+        ],
+        [
+          10,
+          25,
+          "tie"
+        ],
+        [
+          11,
+          30,
+          "sparse"
+        ],
+        [
+          12,
+          18,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          30000
+        ],
+        [
+          202,
+          30000,
+          "sparse"
+        ],
+        [
+          203,
+          30000,
+          "burst"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          30000,
+          "tie"
+        ],
+        [
+          302,
+          3000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n0 1000000000\n0 1000000000\n",
+          "note": "only the counters' first customers, both finishing at 1000000000"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep one queue per counter with the finish times of the people there. When a customer arrives at minute a, who is still in the shop?",
+    "Before choosing, remove from the front of each queue every finish time that is at most a. The person at the front always finishes first, so the front is the only place to look.",
+    "Choose A when its queue is not longer than B's. Start = max(a, last finish time in that queue), finish = start + s, push it. Use 64-bit integers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "For every customer, look at all earlier customers: count those at each counter who finish after the arrival minute, and take the largest finish time at the chosen counter."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Two queues of finish times. On each arrival pop finished people from both fronts, compare the sizes (a tie goes to A), and push max(a, back) + s. Every customer is pushed and popped once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "mithai-counters-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: five customers join counters A and B. At minute 4 two people finish and leave before the fourth customer chooses, and at minute 6 one more leaves exactly when the fifth arrives.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "s",
+          "c",
+          "start",
+          "finish",
+          "qa",
+          "qb"
+        ],
+        "steps": {
+          "leave": {
+            "caption": "At minute {a} a person whose packing ends by then leaves the front of a line.",
+            "focus": {
+              "layer": "vars",
+              "at": "'a'"
+            }
+          },
+          "join": {
+            "caption": "The customer of minute {a} joins counter {c} (0 is A, 1 is B), starts at {start} and finishes at {finish}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'finish'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "a",
+              "s",
+              "c",
+              "start",
+              "finish"
+            ]
+          },
+          {
+            "id": "qa",
+            "layer": "queue",
+            "label": "qa (finish times at counter A)",
+            "value": "qa"
+          },
+          {
+            "id": "qb",
+            "layer": "queue",
+            "label": "qb (finish times at counter B)",
+            "value": "qb"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Two counters, customers choose the shorter line (tie: A), people who finish at the arrival minute have left. How do you simulate it fast?",
+    "back": "One queue of finish times per counter. On arrival at a: pop fronts with finish ≤ a from both, pick A if size(A) ≤ size(B), finish = max(a, back) + s, push. O(n), each customer pushed and popped once. Traps: < instead of ≤ when leaving, tie to B, int finish times."
+  },
+  "related": [
+    "school-bus-group-boarding",
+    "washing-machine-turns",
+    "carrom-turn-queue"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mithai shop ke do counter",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: customers ki ginti.\n\nAgli `n` lines me har line par do integers `a` aur `s`: customer ke aane ka time aur packing ka time, minutes me. Customers aane ke kram me diye hain.",
+      "output_format": "`n` lines print karo. Line `i` me customer `i` ka counter (`A` ya `B`), ek space, aur wo minute jab us customer ki packing khatam hoti hai.",
+      "constraints": "- `1 ≤ n ≤ 30000`\n- `0 ≤ a ≤ 10^9`, aur aane ke time kabhi kam nahi hote\n- `1 ≤ s ≤ 10^9`\n- Khatam hone ke time lagbhag `1.6 · 10^13` tak ja sakte hain: 64-bit integers lo.",
+      "statement_rules": {
+        "output_when_empty": "Agar dono counters khaali hain, to customer A par jaata hai (tie) aur packing turant shuru hoti hai, to khatam hone ka time a + s hai.",
+        "ties": "Jis insaan ki packing theek customer ke aane par khatam hoti hai, wo ja chuka hai. Barabar line ki lambai customer ko counter A par bhejti hai. Ek hi time par aane wale customers input ke kram me sambhale jaate hain."
+      },
+      "hints": [
+        "Har counter ke liye ek queue rakho jisme wahan ke logon ke khatam hone ke time hon. Jab customer minute a par aata hai, to shop me abhi kaun hai?",
+        "Chunne se pehle har queue ke front se har wo time hatao jo a se zyada nahi. Front wala insaan hamesha pehle khatam karta hai, to sirf front dekhna kaafi hai.",
+        "A chuno jab uski queue B se lambi na ho. Start = max(a, us queue ka aakhri finish time), finish = start + s, use push karo. 64-bit integers lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har customer ke liye saare pehle wale customers dekho: har counter par wo gino jo aane ke minute ke baad khatam karte hain, aur chune gaye counter par sabse bada finish time lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Finish times ki do queues. Har aane par dono fronts se khatam ho chuke log pop karo, sizes compare karo (tie A ko), aur max(a, back) + s push karo. Har customer ek baar push aur ek baar pop hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Minute 0 par dono counters khaali hain, to pehla customer A par jaata hai. Minute 2 par har counter par 1 insaan hai: tie, to A, aur packing 4 par shuru hoti hai. Minute 4 par do log khatam karke pehle chale jaate hain, to A par 1 insaan aur B par 0: B. Minute 6 par B wala insaan theek tabhi khatam karke ja chuka hai: phir se B."
+            },
+            {
+              "explanation": "Teeno minute 1000000000 par aate hain aur kram se sambhale jaate hain: A, phir B, phir ek tie jo A par jaata hai. Teesra 2000000000 tak rukta hai aur 3000000000 par khatam karta hai, jo 32-bit int me nahi aata."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "mithai-counters-dry-run",
+          "alt": "Pehla sample: paanch customers counters A aur B par judte hain. Minute 4 par do log chauthe customer ke chunne se pehle khatam karke chale jaate hain, aur minute 6 par ek aur theek paanchve ke aane par jaata hai.",
+          "data": {
+            "steps": {
+              "leave": {
+                "caption": "Minute {a} par jis insaan ki packing tab tak khatam ho chuki, wo line ke front se chala jaata hai."
+              },
+              "join": {
+                "caption": "Minute {a} wala customer counter {c} (0 matlab A, 1 matlab B) par judta hai, {start} par shuru karta hai aur {finish} par khatam karta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Do counters, customers chhoti line chunte hain (tie: A), aane ke minute par khatam karne wale ja chuke hain. Ise tez kaise simulate karoge?",
+        "back": "Har counter ke liye finish times ki ek queue. a par aane par: dono se finish ≤ a wale fronts pop karo, size(A) ≤ size(B) ho to A chuno, finish = max(a, back) + s, push karo. O(n), har customer ek baar push aur pop. Jaal: jaate waqt ≤ ki jagah <, tie B ko, int finish times."
+      }
+    }
+  }
+}

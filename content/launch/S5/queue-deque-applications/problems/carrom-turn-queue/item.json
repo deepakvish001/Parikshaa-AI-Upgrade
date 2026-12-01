@@ -1,0 +1,612 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "carrom-turn-queue",
+  "version": 1,
+  "title": "Carrom turns in the common room",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "queue"
+    ],
+    "patterns": [
+      "round-robin",
+      "amortized-analysis",
+      "simulation"
+    ],
+    "extra": [
+      "lazy-deletion",
+      "version-stamp",
+      "rejoin"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own hostel common-room story, statement, tests, solutions and editorial; lazy deletion with version stamps is a public textbook idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`: the number of commands.\n\nEach of the next `q` lines has one command: `J x`, `L x`, `T` or `N`.",
+  "output_format": "For every `T` and every `N`, print one line: a player number, or `EMPTY` if nobody is in the line.",
+  "constraints": "- `1 ≤ q ≤ 100000`\n- `1 ≤ x ≤ 100000`\n- `J x` comes only when player `x` is not in the line; `L x` only when `x` is in the line. A player may leave and join again any number of times.\n- At least one command prints an answer.\n- Searching the line for the player on every `L` is too slow.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "J only for a player not in the line, L only for one who is"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "T or N with nobody in the line prints EMPTY.",
+    "ties": "A player who leaves and joins again goes to the back like a new player; their old place does not count any more."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-yes-no-mark.py"
+      },
+      "expect": "WA",
+      "why": "Marks players only as in or out instead of stamping each ticket, so after a leave and a quick rejoin the old ticket counts again and the player gets an extra turn from their old place."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-skip-only-one.cpp"
+      },
+      "expect": "WA",
+      "why": "Throws away at most one old ticket before a turn (if instead of while), so when two players next in turn have both left, the second one still plays."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-next-no-clean.java"
+      },
+      "expect": "WA",
+      "why": "Answers N from the raw front without throwing away old tickets, so it can name a player who already left."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/slow-list-remove.cpp"
+      },
+      "expect": "TLE",
+      "why": "Keeps a std::list in turn order and removes a leaving player with list::remove, which walks the whole list: about 1.2 · 10^9 node visits when 45000 players meet 27500 leaves."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "q",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\nJ 4\nJ 7\nJ 9\nT\nL 7\nN\nT\nJ 7\nT\nT\n",
+          "expected": "4\n9\n9\n4\n9\n",
+          "explanation": "4 plays and goes to the back: 7, 9, 4. Player 7 leaves, so 9 is next and plays: 4, 9. 7 comes back and joins at the back: 4, 9, 7. Then 4 plays, then 9."
+        },
+        {
+          "input": "8\nT\nJ 5\nL 5\nJ 5\nT\nT\nL 5\nN\n",
+          "expected": "EMPTY\n5\n5\nEMPTY\n",
+          "explanation": "Nobody is there for the first turn. Player 5 leaves and joins again, so only one copy of 5 is in the line and plays twice in a row. After 5 leaves, nobody is next."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nN\n",
+          "note": "nobody in the line"
+        },
+        {
+          "input": "2\nJ 1\nT\n",
+          "note": "one player, one turn"
+        },
+        {
+          "input": "3\nJ 100000\nL 100000\nT\n",
+          "note": "the largest player number joins and leaves"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nJ 1\nJ 100000\nT\nT\nT\nN\n",
+          "note": "two players take turns, the smallest and largest numbers"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          "rejoin"
+        ],
+        [
+          102,
+          100000,
+          "burst"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nJ 1\nJ 2\nJ 3\nJ 4\nL 1\nL 2\nL 3\nT\n",
+          "note": "three old tickets in a row at the front"
+        },
+        {
+          "input": "9\nJ 1\nJ 2\nJ 3\nL 1\nJ 1\nT\nT\nT\nT\n",
+          "note": "a player rejoins while the old ticket is still at the front"
+        },
+        {
+          "input": "7\nJ 6\nJ 8\nL 6\nN\nN\nT\nN\n",
+          "note": "N after a leave at the front, asked twice"
+        },
+        {
+          "input": "8\nJ 2\nT\nT\nL 2\nT\nJ 2\nN\nT\n",
+          "note": "the only player leaves and returns"
+        },
+        {
+          "input": "10\nJ 1\nJ 2\nT\nL 1\nJ 1\nL 2\nJ 2\nT\nT\nT\n",
+          "note": "both players leave and rejoin: the order is the rejoin order"
+        },
+        {
+          "input": "8\nJ 5\nJ 6\nJ 7\nL 7\nT\nT\nT\nN\n",
+          "note": "the last player leaves: the old ticket waits at the back"
+        },
+        {
+          "input": "9\nJ 3\nL 3\nJ 3\nL 3\nJ 3\nL 3\nJ 3\nT\nN\n",
+          "note": "one player with many old tickets"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8
+        ],
+        [
+          2,
+          10,
+          "rejoin"
+        ],
+        [
+          3,
+          12,
+          "burst"
+        ],
+        [
+          4,
+          15,
+          "empty"
+        ],
+        [
+          5,
+          20,
+          "rejoin"
+        ],
+        [
+          6,
+          25
+        ],
+        [
+          7,
+          30,
+          "burst"
+        ],
+        [
+          8,
+          40,
+          "rejoin"
+        ],
+        [
+          9,
+          50,
+          "empty"
+        ],
+        [
+          10,
+          60
+        ],
+        [
+          11,
+          80,
+          "rejoin"
+        ],
+        [
+          12,
+          100,
+          "burst"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000
+        ],
+        [
+          202,
+          100000,
+          "empty"
+        ],
+        [
+          203,
+          100000,
+          "rejoin"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          "anti"
+        ],
+        [
+          302,
+          100000,
+          "anti"
+        ],
+        [
+          303,
+          100000,
+          "burst"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nT\nJ 9\nL 9\nN\nT\n",
+          "note": "every answer is EMPTY"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Removing a player from the middle of a queue needs a search. Do you really have to remove them at once, or only make sure they never get a turn?",
+    "Leave the old entry in the queue and throw it away when it reaches the front. But a player can leave and come back: how do you tell their old entry from their new one?",
+    "Give every join a new number (a stamp) and store it in the entry and in stamp[x]. L x sets stamp[x] = 0. Before T or N, pop the front while its stamp differs from stamp[x]. Each entry is popped at most once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per leave",
+      "space": "O(n)",
+      "summary": "A list in turn order; a leave searches for the player and removes them. About 1.2 · 10^9 steps when a long line meets many leaves."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) amortized per command",
+      "space": "O(q)",
+      "summary": "A queue of tickets (player, stamp). J gives a fresh stamp, L only clears stamp[x], and T or N first pop tickets whose stamp is not the player's current one. A turn moves the valid ticket to the back. Every ticket is pushed once and popped at most once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "carrom-turns-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: players 4, 7 and 9 join with stamps 1, 2 and 3. Player 7 leaves, so only stamp[7] is cleared; when its old ticket reaches the front, it is thrown away. 7 joins again with a new stamp, behind everyone.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "s",
+          "clock",
+          "line",
+          "stamp"
+        ],
+        "steps": {
+          "join": {
+            "caption": "Player {x} joins the back with ticket stamp {clock}.",
+            "focus": {
+              "layer": "line",
+              "at": "len(line) - 1"
+            }
+          },
+          "leave": {
+            "caption": "Player {x} leaves: only the stamp is cleared, the old ticket stays in the queue for now.",
+            "focus": {
+              "layer": "vars",
+              "at": "'x'"
+            }
+          },
+          "skip": {
+            "caption": "The ticket at the front no longer matches its player's stamp, so it is thrown away.",
+            "focus": {
+              "layer": "line",
+              "at": "0"
+            }
+          },
+          "turn": {
+            "caption": "Player {x} plays a turn and goes to the back with the same stamp {s}.",
+            "focus": {
+              "layer": "line",
+              "at": "len(line) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "s",
+              "clock"
+            ]
+          },
+          {
+            "id": "line",
+            "layer": "queue",
+            "label": "line (tickets: player, stamp; front at the left)",
+            "value": "line"
+          },
+          {
+            "id": "stamp",
+            "layer": "map",
+            "label": "stamp (player -> current stamp, 0 = not in line)",
+            "value": "stamp"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A round-robin queue where players can leave from anywhere and come back. How do you avoid searching on every leave?",
+    "back": "Lazy deletion with stamps. J: clock++, stamp[x] = clock, push (x, clock). L: stamp[x] = 0. T/N: pop the front while stamp[front.x] != front.s, then use the front (T moves it to the back with the same stamp). Each ticket is popped once: amortized O(1). Traps: yes/no marks (rejoin revives old tickets), if instead of while, N without cleaning."
+  },
+  "related": [
+    "roti-batch-gcd-queue",
+    "washing-machine-turns",
+    "two-counter-mithai-shop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Common room me carrom ki baari",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q`: commands ki ginti.\n\nAgli `q` lines me har line par ek command: `J x`, `L x`, `T` ya `N`.",
+      "output_format": "Har `T` aur har `N` ke liye ek line print karo: ek player number, ya `EMPTY` agar line me koi nahi.",
+      "constraints": "- `1 ≤ q ≤ 100000`\n- `1 ≤ x ≤ 100000`\n- `J x` sirf tab aata hai jab player `x` line me nahi; `L x` sirf tab jab `x` line me hai. Player kitni bhi baar ja kar wapas jud sakta hai.\n- Kam se kam ek command jawab print karti hai.\n- Har `L` par line me player ko dhoondhna bahut dheema hai.",
+      "statement_rules": {
+        "output_when_empty": "Line me koi na ho to T ya N EMPTY print karta hai.",
+        "ties": "Jo player ja kar wapas judta hai wo naye player ki tarah peeche jaata hai; uski purani jagah ab nahi ginti."
+      },
+      "hints": [
+        "Queue ke beech se player hataane ke liye search chahiye. Kya use turant hataana zaroori hai, ya sirf ye pakka karna ki use baari na mile?",
+        "Purani entry queue me rehne do aur jab wo front par pahunche tab phenk do. Par player ja kar wapas aa sakta hai: uski purani entry ko nayi se kaise alag karoge?",
+        "Har join ko naya number (stamp) do aur use entry me aur stamp[x] me rakho. L x stamp[x] = 0 karta hai. T ya N se pehle front pop karo jab tak uska stamp stamp[x] se alag hai. Har entry zyada se zyada ek baar pop hoti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Baari ke kram me ek list; leave player ko dhoondh kar hataata hai. Jab lambi line bahut se leaves se milti hai to lagbhag 1.2 · 10^9 steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "Tickets (player, stamp) ki queue. J naya stamp deta hai, L sirf stamp[x] saaf karta hai, aur T ya N pehle wo tickets pop karte hain jinka stamp player ka abhi ka stamp nahi. Baari sahi ticket ko peeche le jaati hai. Har ticket ek baar push aur zyada se zyada ek baar pop hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "4 khelta hai aur peeche jaata hai: 7, 9, 4. Player 7 jaata hai, to agla 9 hai aur khelta hai: 4, 9. 7 wapas aakar peeche judta hai: 4, 9, 7. Phir 4 khelta hai, phir 9."
+            },
+            {
+              "explanation": "Pehli baari ke liye koi nahi. Player 5 ja kar phir judta hai, to line me 5 ki sirf ek copy hai aur wo lagataar do baar khelta hai. 5 ke jaane ke baad agla koi nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "carrom-turns-dry-run",
+          "alt": "Pehla sample: players 4, 7 aur 9 stamps 1, 2 aur 3 ke saath judte hain. Player 7 jaata hai, to sirf stamp[7] saaf hota hai; jab uska purana ticket front par pahunchta hai, use phenk diya jaata hai. 7 naye stamp ke saath sabke peeche phir judta hai.",
+          "data": {
+            "steps": {
+              "join": {
+                "caption": "Player {x} ticket stamp {clock} ke saath peeche judta hai."
+              },
+              "leave": {
+                "caption": "Player {x} jaata hai: sirf stamp saaf hota hai, purana ticket abhi queue me rehta hai."
+              },
+              "skip": {
+                "caption": "Front ka ticket ab apne player ke stamp se nahi milta, to use phenk diya jaata hai."
+              },
+              "turn": {
+                "caption": "Player {x} ek baari khelta hai aur usi stamp {s} ke saath peeche jaata hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek round-robin queue jisme players kahin se bhi ja sakte hain aur wapas aa sakte hain. Har leave par search se kaise bacho?",
+        "back": "Stamps ke saath lazy deletion. J: clock++, stamp[x] = clock, (x, clock) push. L: stamp[x] = 0. T/N: jab tak stamp[front.x] != front.s, front pop karo, phir front use karo (T use usi stamp ke saath peeche le jaata hai). Har ticket ek baar pop: amortized O(1). Jaal: haan/na marks (rejoin purane tickets jagata hai), while ki jagah if, bina saaf kiye N."
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+- **Selection sort:** for each i, find the index of the smallest of `a[i..n-1]`, then swap it with `a[i]`. Always n(n - 1)/2 comparisons, at most n - 1 swaps. O(n²) even on sorted data. Not stable.
+- **Bubble sort:** swap neighbours while the left one is bigger; pass i looks at places 0 to n - 1 - i. Early stop: a pass with no swap ends the sort. Swaps = inversions. O(n) on sorted data, O(n²) worst. Stable. Turtles are slow.
+- **Insertion sort:** save the key, shift bigger items right while `j >= 0 && a[j] > key`, put the key at `j + 1`. Shifts = inversions. O(n + inversions): O(n) sorted, O(n · k) when each item is at most k places off, O(n²) reversed. Stable.
+- **Inversions:** pairs i < j with a[i] > a[j]; at most n(n - 1)/2; count them in 64 bits.
+- **Stability:** decided by `>` versus `>=`, and by long swaps. Selection sort's swap can throw an item over its equal.
+- **C++ vs Java:** `swap(a[i], a[j])` in C++; in Java `int t = a[i]; a[i] = a[j]; a[j] = t;`, because an `int` is passed by value.
+- **Tests to try:** n = 1, all equal, already sorted, reversed, the turtle `2 3 4 5 6 1`, equal keys with names, a count above 2^31 - 1.

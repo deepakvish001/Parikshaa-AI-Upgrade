@@ -1,0 +1,584 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "signal-cabin-prefix-codes",
+  "version": 1,
+  "title": "Signal cabin prefix codes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "stack",
+      "expression-parsing"
+    ],
+    "patterns": [
+      "postfix",
+      "prefix",
+      "expression-tree"
+    ],
+    "extra": [
+      "stack-of-strings",
+      "operand-order",
+      "notation-conversion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own railway signal-cabin story, statement, tests, solutions and editorial; converting between postfix and prefix is a public textbook idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 202
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of lines.\n\nEach of the next `t` lines has one postfix expression `s` with no spaces.",
+  "output_format": "Print `t` lines. Line `q` is the prefix form of the `q`-th expression.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ |s| ≤ 4999`, and the lengths of all lines add up to at most `2 · 10^5`\n- `s` has only lowercase letters and `+ - * / ^`, and is a valid postfix expression",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "|s|",
+      "type": "int",
+      "min": 1,
+      "max": 4999,
+      "note": "all lines together at most 200000 characters"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A line that is one letter is printed as that letter.",
+    "multiple_answers": "The answer is unique: every operator keeps its own two operands, left before right; nothing is simplified or reordered."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reverse-string.py"
+      },
+      "expect": "WA",
+      "why": "Prints the postfix line reversed; that puts each operator first but also swaps every left and right operand, so ab- becomes -ba."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-pop-order.java"
+      },
+      "expect": "WA",
+      "why": "Writes the two popped operands in the order they came off the stack, so the right operand is written before the left one."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-operator-last.cpp"
+      },
+      "expect": "WA",
+      "why": "Moves each operator two characters to the left, as if every operand were one letter, so abc*+ becomes a*+bc instead of +a*bc."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "total",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nab-\nabc*+\nab+c^\n",
+          "expected": "-ab\n+a*bc\n^+abc\n",
+          "explanation": "ab- is a - b, written -ab. abc*+ is a + (b * c): + first, then a, then *bc. ab+c^ is (a + b) ^ c: ^ first, then +ab, then c."
+        },
+        {
+          "input": "2\nab^c^\nabc^^\n",
+          "expected": "^^abc\n^a^bc\n",
+          "explanation": "ab^c^ is (a ^ b) ^ c and abc^^ is a ^ (b ^ c). They are different expressions, and their prefix forms are different too."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nz\n",
+          "note": "one letter"
+        },
+        {
+          "input": "1\nxy/\n",
+          "note": "one operator"
+        },
+        {
+          "input": "2\nq\nab*\n",
+          "note": "a letter and a product"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nab+cd-*ef/gh^-+\n",
+          "note": "balanced tree of seven operators"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          1,
+          4999,
+          "rightdeep"
+        ],
+        [
+          102,
+          1,
+          4999,
+          "leftdeep"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\naa-\n",
+          "note": "same letter twice: a swap is invisible"
+        },
+        {
+          "input": "1\nabcde----\n",
+          "note": "right chain of minus"
+        },
+        {
+          "input": "1\nab-c-d-e-\n",
+          "note": "left chain of minus"
+        },
+        {
+          "input": "3\nab/\nba/\nab^\n",
+          "note": "order-sensitive operators"
+        },
+        {
+          "input": "1\nabc*+de/-\n",
+          "note": "both operands of the root are expressions"
+        },
+        {
+          "input": "2\nzyx-*\nmnop+-*\n",
+          "note": "operand chains on the right"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          15
+        ],
+        [
+          2,
+          5,
+          30
+        ],
+        [
+          3,
+          4,
+          40,
+          "order"
+        ],
+        [
+          4,
+          4,
+          40,
+          "leftdeep"
+        ],
+        [
+          5,
+          4,
+          40,
+          "rightdeep"
+        ],
+        [
+          6,
+          8,
+          50,
+          "single"
+        ],
+        [
+          7,
+          6,
+          80
+        ],
+        [
+          8,
+          5,
+          60,
+          "order"
+        ],
+        [
+          9,
+          3,
+          40,
+          "same"
+        ],
+        [
+          10,
+          10,
+          200
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          41,
+          199999
+        ],
+        [
+          202,
+          10000,
+          199999
+        ],
+        [
+          203,
+          41,
+          199999,
+          "order"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          41,
+          199999,
+          "leftdeep"
+        ],
+        [
+          302,
+          41,
+          199999,
+          "rightdeep"
+        ],
+        [
+          303,
+          3000,
+          199999,
+          "order"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nabcdefghij+++++++++\nabc++d+e+f+g+h+i+j+\n",
+          "note": "the longest operator runs at the front of the answer"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In postfix, when you reach an operator, where are its two operands? What would you like to keep until the operator arrives?",
+    "Keep a stack of strings, each one a finished operand already in prefix. A letter is pushed; an operator pops two strings and pushes one.",
+    "The first pop is the RIGHT operand b (pushed last), the second is the left operand a; push c + a + b. Do not reverse the line: that swaps every pair of operands."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L^2) worst case",
+      "space": "O(L) recursion",
+      "summary": "Recursion from the end of the line: the last character is the root, the expression before it is its right operand, the one before that its left operand; return op + left + right. Correct, but up to 2500 calls deep."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L^2) worst case, O(L) with a tree",
+      "space": "O(L)",
+      "summary": "One left-to-right pass with a stack of strings: push letters; an operator pops b (right) then a (left) and pushes op + a + b. For very long lines, build the tree with indexes and walk it once in prefix order (the C version)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "signal-cabin-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample read from the left. In ab- the minus pops b, then a, and pushes -ab. In abc*+ the star joins b and c into *bc, then the plus joins a and *bc into +a*bc. In ab+c^ the plus makes +ab, then the power joins +ab and c into ^+abc.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "c",
+          "a",
+          "b",
+          "joined",
+          "result",
+          "stack"
+        ],
+        "steps": {
+          "join": {
+            "caption": "'{c}' popped b = {b} (right operand, it was on top) and a = {a} (left operand), and pushed {joined}.",
+            "focus": {
+              "layer": "stack",
+              "at": "len(stack) - 1"
+            }
+          },
+          "done": {
+            "caption": "The line is over: one string is left, {result}. That is the prefix form.",
+            "focus": {
+              "layer": "vars",
+              "at": "'result'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "c",
+              "a",
+              "b",
+              "joined",
+              "result"
+            ]
+          },
+          {
+            "id": "stack",
+            "layer": "stack",
+            "label": "stack (finished operands in prefix, top on the right)",
+            "value": "stack"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Convert postfix to prefix with a stack: what is on the stack, the pop order, and the two tempting shortcuts?",
+    "back": "A stack of strings, each a finished operand in prefix. Letter: push. Operator c: b = pop() (right), a = pop() (left), push c + a + b. One string left. Shortcuts that fail: reversing the line (swaps every operand pair) and moving each operator two characters left (operands are whole expressions)."
+  },
+  "related": [
+    "prefix-score-machine",
+    "fewest-brackets-print",
+    "tray-stack-height"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Signal cabin ke prefix codes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: lines ki ginti.\n\nAgli `t` lines me har line par ek postfix expression `s`, bina spaces ke.",
+      "output_format": "`t` lines print karo. Line `q` me `q`-ve expression ka prefix form.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ |s| ≤ 4999`, aur saari lines ki lambai milakar zyada se zyada `2 · 10^5`\n- `s` me sirf lowercase letters aur `+ - * / ^` hain, aur ye ek valid postfix expression hai",
+      "statement_rules": {
+        "output_when_empty": "Jo line ek letter hai, wo wahi letter print hoti hai.",
+        "multiple_answers": "Jawab unique hai: har operator apne do operands rakhta hai, left pehle, right baad me; kuch simplify ya reorder nahi hota."
+      },
+      "hints": [
+        "Postfix me jab tum operator tak pahunchte ho, uske do operands kahan hain? Operator aane tak tum kya sambhaal kar rakhna chahoge?",
+        "Strings ka stack rakho, har ek pehle se prefix me likha poora operand. Letter push hota hai; operator do strings pop karke ek push karta hai.",
+        "Pehla pop RIGHT operand b hai (sabse baad me push hua), doosra left operand a; c + a + b push karo. Line ulti mat karo: usse operands ki har jodi swap ho jaati hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Line ke end se recursion: aakhri character root hai, uske pehle ka expression right operand, uske pehle ka left operand; op + left + right lautao. Sahi hai, par 2500 calls tak gehra."
+        },
+        {
+          "name": "optimal",
+          "summary": "Strings ke stack ke saath ek left-to-right pass: letters push karo; operator b (right) phir a (left) pop karke op + a + b push karta hai. Bahut lambi lines ke liye indexes se tree banao aur use prefix order me ek baar chalo (C version)."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "ab- matlab a - b, likha jaata hai -ab. abc*+ matlab a + (b * c): pehle +, phir a, phir *bc. ab+c^ matlab (a + b) ^ c: pehle ^, phir +ab, phir c."
+            },
+            {
+              "explanation": "ab^c^ matlab (a ^ b) ^ c aur abc^^ matlab a ^ (b ^ c). Ye alag expressions hain, aur unke prefix forms bhi alag hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "signal-cabin-dry-run",
+          "alt": "Pehla sample left se padha gaya. ab- me minus pehle b, phir a pop karke -ab push karta hai. abc*+ me star b aur c ko *bc me jodta hai, phir plus a aur *bc ko +a*bc me jodta hai. ab+c^ me plus +ab banata hai, phir power +ab aur c ko ^+abc me jodta hai.",
+          "data": {
+            "steps": {
+              "join": {
+                "caption": "'{c}' ne b = {b} (right operand, ye top par tha) aur a = {a} (left operand) pop kiye, aur {joined} push kiya."
+              },
+              "done": {
+                "caption": "Line khatam: ek string bachi, {result}. Wahi prefix form hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Stack se postfix ko prefix me badlo: stack par kya hai, pop order, aur do lalchaane wale shortcuts?",
+        "back": "Strings ka stack, har ek prefix me poora operand. Letter: push. Operator c: b = pop() (right), a = pop() (left), c + a + b push. Ek string bachti hai. Fail hone wale shortcuts: line ulti karna (har operand jodi swap) aur har operator ko do characters left khisakana (operands poore expressions hain)."
+      }
+    }
+  }
+}

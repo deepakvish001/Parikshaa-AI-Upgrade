@@ -1,0 +1,712 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "mela-stall-hops",
+  "version": 1,
+  "title": "Best walk past the mela stalls",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "deque",
+      "arrays",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "monotonic-deque",
+      "deque-dp-optimization",
+      "sliding-window-maximum"
+    ],
+    "extra": [
+      "key-transform",
+      "restart-or-extend",
+      "long-long",
+      "negative-values"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own mela story, statement, tests, solutions and editorial; a dynamic programme with a best-of-the-last-k transition kept in a deque is a known technique, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 412
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n k c`: the number of stalls, the largest gap between two visited stalls, and the walking cost per stall of distance.\n\nThe second line has `n` integers `a[1] ... a[n]`: the joy of each stall.",
+  "output_format": "Print one integer: the largest value of `a[i1] + ... + a[im] − c · (im − i1)` over all choices `i1 < ... < im` with `m ≥ 1` and every gap `i(s+1) − i(s) ≤ k`.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ k ≤ n`\n- `0 ≤ c ≤ 10^5`\n- `-10^5 ≤ a[i] ≤ 10^5`\n- The answer can reach `10^10` and the helper values `best[j] + c · j` about `2 · 10^10`: use 64-bit integers.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "k ≤ n"
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "a[i]",
+      "type": "int",
+      "min": -100000,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The walk must visit at least one stall, so the answer is at least the largest a[i], even when that is negative. A walk of one stall has no walking cost.",
+    "ties": "Several walks may give the same largest total; print that total once."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-must-chain.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the max(0, ...), so when an earlier stall is in reach the walk is forced to come from it even when starting fresh at this stall is better."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-key-ignores-cost.java"
+      },
+      "expect": "WA",
+      "why": "Orders the deque by best[j] alone; with a walking cost an older stall with a bigger total can be worse than a closer one, so the wrong stall is taken from the front."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-answer-from-zero.cpp"
+      },
+      "expect": "WA",
+      "why": "Starts the answer at 0, as if visiting no stall were allowed, so a mela of only bad stalls prints 0 instead of the best single stall."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-total.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the totals and keys in int; with 10^5 stalls of joy 10^5 the total is 10^10, which wraps around."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-scan-window.cpp"
+      },
+      "expect": "TLE",
+      "why": "Scans all k earlier stalls for every stall: the right recurrence, but about 3.75 · 10^9 steps for n = 10^5 and k = 5 · 10^4."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "k",
+        "c",
+        "maxa",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 2 1\n4 -2 -6 5 -1 3 -4\n",
+          "expected": "6\n",
+          "explanation": "Visit stall 4 (joy 5) and stall 6 (joy 3), walking past stall 5. The joy is 5 + 3 = 8 and the walk covers 2 stalls of distance, so 8 − 2 = 6. Starting at stall 1 is worse: to reach stall 4 within gaps of 2, Rinku must stop at stall 2 or 3, and both are bad."
+        },
+        {
+          "input": "4 3 0\n-5 -2 -7 -3\n",
+          "expected": "-2\n",
+          "explanation": "Every stall is bad, but Rinku must visit at least one. The least bad is stall 2 with -2. Adding any other stall only lowers the total."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 0\n5\n",
+          "note": "one stall"
+        },
+        {
+          "input": "1 1 100000\n-100000\n",
+          "note": "one bad stall: the walking cost does not apply"
+        },
+        {
+          "input": "2 1 3\n5 5\n",
+          "note": "two good neighbours: 5 + 5 − 3 = 7"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 100000\n100000 100000\n",
+          "note": "the walk costs exactly what the second stall gives"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          100000,
+          0,
+          100000,
+          "allpos"
+        ],
+        [
+          102,
+          100000,
+          1,
+          100000,
+          100000
+        ],
+        [
+          103,
+          100000,
+          1,
+          0,
+          100000,
+          "allpos"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 1 0\n3 -1 3 -1 3\n",
+          "note": "k = 1: every stall between must be visited"
+        },
+        {
+          "input": "5 2 0\n3 -1 3 -1 3\n",
+          "note": "k = 2: the bad stalls can be skipped"
+        },
+        {
+          "input": "5 4 5\n10 0 0 0 10\n",
+          "note": "the walk between two good stalls costs more than it gives"
+        },
+        {
+          "input": "5 4 2\n10 0 0 0 10\n",
+          "note": "the same stalls with a cheaper walk: both are worth it"
+        },
+        {
+          "input": "6 2 0\n5 -9 -9 5 -1 5\n",
+          "note": "two bad stalls in a row cannot be skipped with k = 2: start again"
+        },
+        {
+          "input": "4 4 0\n-3 -1 -4 -2\n",
+          "note": "only bad stalls: the least bad one"
+        },
+        {
+          "input": "3 3 1\n0 0 0\n",
+          "note": "all zero"
+        },
+        {
+          "input": "3 2 5\n20 3 10\n",
+          "note": "the stall with the bigger total is older; with the walking cost the closer one is better"
+        },
+        {
+          "input": "6 3 1\n-1 4 -1 -1 4 -1\n",
+          "note": "skip two bad stalls between two good ones"
+        },
+        {
+          "input": "8 3 2\n9 -1 -1 -1 9 -1 -1 9\n",
+          "note": "a gap of 4 needs one bad stop; is the chain worth it?"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          2,
+          1,
+          10
+        ],
+        [
+          2,
+          10,
+          3,
+          0,
+          10,
+          "rare"
+        ],
+        [
+          3,
+          9,
+          0,
+          -1,
+          10,
+          "allneg"
+        ],
+        [
+          4,
+          12,
+          4,
+          2,
+          20,
+          "far"
+        ],
+        [
+          5,
+          10,
+          0,
+          -1,
+          30,
+          "decay"
+        ],
+        [
+          6,
+          12,
+          1,
+          0,
+          5
+        ],
+        [
+          7,
+          11,
+          5,
+          3,
+          10,
+          "rare"
+        ],
+        [
+          8,
+          12,
+          12,
+          1,
+          8
+        ],
+        [
+          9,
+          7,
+          2,
+          0,
+          100000,
+          "allpos"
+        ],
+        [
+          10,
+          12,
+          3,
+          4,
+          40,
+          "far"
+        ],
+        [
+          11,
+          10,
+          0,
+          -1,
+          6
+        ],
+        [
+          12,
+          9,
+          6,
+          10,
+          50,
+          "decay"
+        ],
+        [
+          13,
+          12,
+          2,
+          1,
+          3
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          1000,
+          50,
+          100000
+        ],
+        [
+          202,
+          100000,
+          300,
+          0,
+          100000,
+          "rare"
+        ],
+        [
+          203,
+          100000,
+          5000,
+          3,
+          1000,
+          "decay"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          50000,
+          0,
+          100000,
+          "allneg"
+        ],
+        [
+          302,
+          100000,
+          70000,
+          2,
+          100000,
+          "far"
+        ],
+        [
+          303,
+          100000,
+          30000,
+          1,
+          100000,
+          "decay"
+        ],
+        [
+          304,
+          100000,
+          100000,
+          0,
+          100000,
+          "allpos"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        {
+          "input": "2 1 100000\n-100000 -100000\n",
+          "note": "the smallest answer: -100000"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          100000,
+          100000,
+          0,
+          100000,
+          "max"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let best[i] be the best total of a walk that ENDS at stall i. If the walk visits only stall i, best[i] = a[i]. Otherwise it came from some stall j with i − k ≤ j < i. What is best[i] then?",
+    "best[i] = a[i] + max(0, max over j of best[j] − c · (i − j)). The 0 means 'start the walk at i'. Write best[j] − c · (i − j) as (best[j] + c · j) − c · i: the part that depends on j no longer depends on i, so you need the max of best[j] + c · j over the last k stalls.",
+    "Keep a deque of indices whose keys best[j] + c · j fall from front to back. For each i: pop from the front indices < i − k, read the front to compute best[i], then pop from the back keys ≤ best[i] + c · i and push i. The answer is the largest best[i], not started from 0, in 64-bit integers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · k)",
+      "space": "O(n)",
+      "summary": "The same recurrence, best[i] = a[i] + max(0, best[j] − c · (i − j) over the last k stalls), with a loop over j. Correct, but about 3.75 · 10^9 steps when n = 10^5 and k = 5 · 10^4."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Rewrite the transition as key[j] − c · i with key[j] = best[j] + c · j, so the best j is a sliding window maximum of keys. A deque of indices with falling keys: drop indices older than i − k at the front, read the front, push i after popping smaller keys at the back. Every index enters and leaves once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 5000
+  },
+  "visuals": [
+    {
+      "id": "mela-walk-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample with k = 2 and c = 1. Each stall takes the best walk from the two stalls before it, or starts fresh. Stall 1 starts with 4, stall 2 carries 3 and gets 1, stall 3 gets -4. Stall 4 starts fresh with 5, because the earlier walks are worth less than nothing after the walk. Stall 6 comes from stall 4 and reaches 6, the answer.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "carry",
+          "ans"
+        ],
+        "steps": {
+          "stall": {
+            "caption": "Stall {i + 1} has joy {a[i]}. The best walk that can come here from the last k stalls is worth {carry} (0 means start here), so best = {best[i]}. Best walk so far: {ans}.",
+            "focus": {
+              "layer": "best",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "a (joy of each stall)",
+            "value": "a"
+          },
+          {
+            "id": "best",
+            "layer": "array",
+            "label": "best (best walk ending here)",
+            "value": "best"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "carry",
+              "ans"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "best[i] = a[i] + max(0, max over the last k of best[j] − c(i − j)): how does a deque make it O(n), and which three traps?",
+    "back": "Split the cost: best[j] − c(i − j) = (best[j] + c·j) − c·i, so keep a deque of indices with falling keys best[j] + c·j; pop indices < i − k at the front, read the front, push i after popping smaller keys at the back. O(n). Traps: no max(0, …) (cannot restart), ordering by best[j] alone, answer started at 0, int totals."
+  },
+  "related": [
+    "shortest-profit-streak",
+    "mithai-buy-sell-within-k",
+    "flattest-fest-stage-plot"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mele ke stalls ke paas se sabse achhi walk",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n k c`: stalls ki ginti, do visit kiye stalls ke beech sabse bada gap, aur har stall ki doori ka chalne ka kharch.\n\nDoosri line me `n` integers `a[1] ... a[n]`: har stall ki joy.",
+      "output_format": "Ek integer print karo: `m ≥ 1` aur har gap `i(s+1) − i(s) ≤ k` wale saare chunaavon `i1 < ... < im` par `a[i1] + ... + a[im] − c · (im − i1)` ki sabse badi value.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ k ≤ n`\n- `0 ≤ c ≤ 10^5`\n- `-10^5 ≤ a[i] ≤ 10^5`\n- Jawab `10^10` tak aur helper values `best[j] + c · j` lagbhag `2 · 10^10` tak ja sakti hain: 64-bit integers lo.",
+      "statement_rules": {
+        "output_when_empty": "Walk ko kam se kam ek stall visit karna hai, isliye jawab kam se kam sabse bada a[i] hai, chahe wo negative ho. Ek stall wali walk me chalne ka kharch nahi lagta.",
+        "ties": "Kai walks ka sabse bada total barabar ho sakta hai; wo total ek baar print karo."
+      },
+      "hints": [
+        "best[i] ko stall i par KHATAM hone wali walk ka sabse achha total maano. Agar walk sirf stall i visit karti hai, to best[i] = a[i]. Warna wo kisi stall j se aayi jahan i − k ≤ j < i. Tab best[i] kya hai?",
+        "best[i] = a[i] + max(0, saare j par best[j] − c · (i − j) ka max). 0 ka matlab 'walk i se shuru karo'. best[j] − c · (i − j) ko (best[j] + c · j) − c · i likho: j par nirbhar hissa ab i par nirbhar nahi, to tumhe pichhle k stalls par best[j] + c · j ka max chahiye.",
+        "Indices ka ek deque rakho jiski keys best[j] + c · j front se back tak girti hain. Har i ke liye: front se i − k se chhote indices pop karo, front padh kar best[i] nikalo, phir back se ≤ best[i] + c · i wali keys pop karo aur i push karo. Jawab sabse bada best[i] hai, 0 se shuru nahi, 64-bit integers me."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Wahi recurrence, best[i] = a[i] + max(0, pichhle k stalls par best[j] − c · (i − j)), j par ek loop ke saath. Sahi hai, par n = 10^5 aur k = 5 · 10^4 par lagbhag 3.75 · 10^9 steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "Transition ko key[j] − c · i likho jahan key[j] = best[j] + c · j, to sabse achha j keys ka sliding window maximum hai. Girti keys wala deque of indices: front par i − k se purane indices hatao, front padho, back par chhoti keys pop karke i push karo. Har index ek baar aata aur ek baar jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Stall 4 (joy 5) aur stall 6 (joy 3) visit karo, stall 5 ke paas se nikal kar. Joy 5 + 3 = 8 hai aur walk 2 stalls ki doori tay karti hai, to 8 − 2 = 6. Stall 1 se shuru karna bura hai: 2 ke gaps me stall 4 tak pahunchne ke liye Rinku ko stall 2 ya 3 par rukna padega, aur dono bure hain."
+            },
+            {
+              "explanation": "Har stall bura hai, par Rinku ko kam se kam ek visit karna hai. Sabse kam bura stall 2 hai, -2 ke saath. Koi aur stall jodne se total sirf ghatta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "mela-walk-dry-run",
+          "alt": "Pehla sample, k = 2 aur c = 1. Har stall apne se pehle ke do stalls se sabse achhi walk leta hai, ya naye sire se shuru karta hai. Stall 1 4 se shuru hota hai, stall 2 3 laata hai aur 1 paata hai, stall 3 -4 paata hai. Stall 4 5 ke saath naye sire se shuru karta hai, kyunki pichhli walks chalne ke baad kuch nahi se bhi kam ki hain. Stall 6 stall 4 se aata hai aur 6 tak pahunchta hai, jo jawab hai.",
+          "data": {
+            "steps": {
+              "stall": {
+                "caption": "Stall {i + 1} ki joy {a[i]} hai. Pichhle k stalls se yahan aa sakne wali sabse achhi walk {carry} ki hai (0 ka matlab yahin se shuru), to best = {best[i]}. Ab tak ki sabse achhi walk: {ans}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "best[i] = a[i] + max(0, pichhle k par best[j] − c(i − j) ka max): deque ise O(n) kaise banata hai, aur kaunse teen jaal?",
+        "back": "Kharch ko todo: best[j] − c(i − j) = (best[j] + c·j) − c·i, to girti keys best[j] + c·j wala deque of indices rakho; front par < i − k indices pop, front padho, back par chhoti keys pop karke i push. O(n). Jaal: max(0, …) nahi (restart nahi), sirf best[j] se order, jawab 0 se shuru, int totals."
+      }
+    }
+  }
+}

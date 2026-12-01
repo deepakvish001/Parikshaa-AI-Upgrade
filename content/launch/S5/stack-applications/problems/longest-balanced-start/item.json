@@ -1,0 +1,642 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "longest-balanced-start",
+  "version": 1,
+  "title": "The longest balanced start",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "stack",
+      "strings"
+    ],
+    "patterns": [
+      "balanced-brackets"
+    ],
+    "extra": [
+      "four-kinds",
+      "prefix",
+      "stop-at-first-fault",
+      "empty-check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own coding-club story, statement, tests, solutions and editorial; bracket matching with a stack is a standard idea, the longest-balanced-prefix task, words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of strings.\n\nEach of the next `t` lines has one non-empty string made only of the characters `(`, `)`, `[`, `]`, `{`, `}`, `<`, `>`.",
+  "output_format": "Print `t` lines. Line `q` is the length of the longest balanced prefix of the `q`-th string.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- Every string has length at least 1.\n- The total length of all strings is at most `5 · 10^5`.\n- Nesting can be `2.5 · 10^5` levels deep, so keep your own stack; do not use recursion.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "len",
+      "type": "int",
+      "min": 1,
+      "max": 500000,
+      "note": "the total length of all strings is at most 500000"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If only the empty prefix is balanced (for example the string starts with a closer), print 0.",
+    "no_answer": "There is always an answer: the empty prefix is balanced, so the answer is at least 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counters.py"
+      },
+      "expect": "WA",
+      "why": "Keeps one counter per kind instead of a stack, so it cannot see the order: ([)] passes as balanced and gives 4 instead of 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-skip-bad.cpp"
+      },
+      "expect": "WA",
+      "why": "Skips a closer that does not match instead of stopping, so a later point where the stack is empty counts, although that prefix holds a mistake: {)}<> gives 5 instead of 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-peek-null.java"
+      },
+      "expect": "RE",
+      "why": "Calls peek() before checking that the Deque is empty; on a closer with nothing open, peek() returns null and unboxing it into a char throws NullPointerException."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "lo",
+        "hi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n([]){<}>\n))\n",
+          "expected": "4\n0\n",
+          "explanation": "In ([]){<}> the stack is empty after ([]), so 4 is balanced. Then the next three characters {<} fail: the closer meets < on top, the wrong kind, so the search stops. )) starts with a closer that has nothing to match: 0."
+        },
+        {
+          "input": "3\n{}<>[(])\n<<>\n[]{}()<>\n",
+          "expected": "4\n0\n8\n",
+          "explanation": "{} and then <> are balanced, so 4; then [( is open and ] meets (. In <<> one < is never closed, so only the empty prefix is balanced. The last string is balanced as a whole: 8."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n(\n",
+          "note": "one opener: 0"
+        },
+        {
+          "input": "1\n>\n",
+          "note": "one closer: 0"
+        },
+        {
+          "input": "1\n<>\n",
+          "note": "the smallest balanced string: 2"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1,
+          500000,
+          500000,
+          "deep"
+        ],
+        [
+          12,
+          1,
+          500000,
+          500000,
+          "bal"
+        ],
+        [
+          13,
+          9000,
+          40,
+          40,
+          "cut"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n([)]\n",
+          "note": "a crossing: the kinds count up right, the order does not"
+        },
+        {
+          "input": "1\n(]()\n",
+          "note": "a mistake early, then a balanced pair: still 0"
+        },
+        {
+          "input": "2\n{)}<>\n]()\n",
+          "note": "a skipped mistake would let later pairs count: 0 and 0"
+        },
+        {
+          "input": "1\n()()()(\n",
+          "note": "balanced three times, then an opener left: 6"
+        },
+        {
+          "input": "1\n{<>}}{}\n",
+          "note": "an extra closer after a balanced part: 4"
+        },
+        {
+          "input": "1\n<<<<>>>>[]\n",
+          "note": "nesting four deep, then one more pair: 10"
+        },
+        {
+          "input": "2\n)(\n><\n",
+          "note": "closers first, then openers: 0 and 0"
+        },
+        {
+          "input": "1\n[{(<>)}][{(<>)}]\n",
+          "note": "all four kinds nested, twice"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          1,
+          8,
+          "rand"
+        ],
+        [
+          2,
+          6,
+          2,
+          12,
+          "bal"
+        ],
+        [
+          3,
+          6,
+          4,
+          16,
+          "cut"
+        ],
+        [
+          4,
+          6,
+          4,
+          12,
+          "cross"
+        ],
+        [
+          5,
+          5,
+          2,
+          14,
+          "deep"
+        ],
+        [
+          6,
+          8,
+          1,
+          4,
+          "rand"
+        ],
+        [
+          7,
+          6,
+          6,
+          20,
+          "cut"
+        ],
+        [
+          8,
+          5,
+          6,
+          18,
+          "cross"
+        ],
+        [
+          9,
+          6,
+          10,
+          30,
+          "cut"
+        ],
+        [
+          10,
+          4,
+          20,
+          40,
+          "bal"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          10000,
+          1,
+          99,
+          "rand"
+        ],
+        [
+          202,
+          50,
+          9000,
+          10000,
+          "cut"
+        ],
+        [
+          203,
+          10,
+          40000,
+          49000,
+          "cross"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          2000,
+          20,
+          200,
+          "cross"
+        ],
+        [
+          302,
+          2000,
+          20,
+          200,
+          "cut"
+        ],
+        [
+          303,
+          3000,
+          1,
+          30,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n}\n()\n{[]}<>\n",
+          "note": "the smallest answers 0 and 2, and a whole string"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          1,
+          500000,
+          500000,
+          "bal"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A prefix is balanced exactly when, after reading it, nothing is wrong so far and nothing is left open. Which structure tells you \"nothing is left open\"?",
+    "Read the string once with a stack of openers. Each time the stack becomes empty after a closer, the prefix up to here is balanced. What should happen when a closer meets the wrong kind or an empty stack?",
+    "Stop at the first closer that has an empty stack or the wrong kind on top: every longer prefix contains it and can never be balanced. Remember best = i + 1 each time a pop makes the stack empty; print best (0 if it never happened)."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Try every prefix from the longest to the shortest and run a full bracket check on it; print the first length that passes. Each check is O(n), so a string of 5 · 10^5 characters needs about 10^11 steps."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "One pass with a stack of openers. Push openers; a closer needs its own kind on top, else stop. After a pop that empties the stack, best = i + 1. The answer is best."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "balanced-start-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. In ([]){<}> the openers ( and [ are pushed, ] and ) pop them, and the stack is empty after 4 characters, so best becomes 4. Then the three characters {<} fail: the closer meets < on top, and the search stops. In )) the first closer finds an empty stack and stops at once.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "c",
+          "best"
+        ],
+        "steps": {
+          "push": {
+            "caption": "s[{i}] = {c} is an opener: push it. Waiting: {join(st)}.",
+            "focus": {
+              "layer": "st",
+              "at": "len(st) - 1"
+            }
+          },
+          "pop": {
+            "caption": "s[{i}] = {c} finds its own kind on top: pop it. Waiting: {join(st)}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'c'"
+            }
+          },
+          "whole": {
+            "caption": "The stack is empty after s[{i}]: the first {best} characters are balanced, so best = {best}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'best'"
+            }
+          },
+          "fail": {
+            "caption": "s[{i}] = {c} has an empty stack or the wrong kind on top. Every longer prefix holds this mistake, so stop; the answer is {best}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'best'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "c",
+              "best"
+            ]
+          },
+          {
+            "id": "st",
+            "layer": "array",
+            "label": "st (waiting openers; the last cell is the top)",
+            "value": "st"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Longest balanced prefix of a string with four kinds of brackets: the loop, when to record, when to stop, and three traps?",
+    "back": "Stack of openers. Opener → push. Closer → if empty or wrong kind on top, stop; else pop, and if the stack is now empty, best = i + 1. Answer best. O(n). Traps: counters per kind (accept ([)]), skipping a bad closer instead of stopping, peek() on an empty Deque (null)."
+  },
+  "related": [
+    "magazine-tag-check",
+    "postfix-tally-sheet",
+    "dead-end-siding-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse lambi balanced shuruaat",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: strings ki ginti.\n\nAgli `t` lines me har line par ek non-empty string jo sirf in characters se bani hai: `(`, `)`, `[`, `]`, `{`, `}`, `<`, `>`.",
+      "output_format": "`t` lines print karo. Line `q` me `q`-vi string ke sabse lambe balanced prefix ki lambai.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- Har string ki lambai kam se kam 1 hai.\n- Saari strings ki kul lambai zyada se zyada `5 · 10^5` hai.\n- Nesting `2.5 · 10^5` levels gehri ho sakti hai, isliye apna stack rakho; recursion mat lo.",
+      "statement_rules": {
+        "output_when_empty": "Agar sirf khaali prefix balanced hai (jaise string closer se shuru hoti hai), to 0 print karo.",
+        "no_answer": "Jawab hamesha hai: khaali prefix balanced hai, to jawab kam se kam 0 hai."
+      },
+      "hints": [
+        "Ek prefix theek tab balanced hai jab use padhne ke baad ab tak kuch galat nahi hua aur kuch khula nahi bacha. Kaunsa structure batata hai ki \"kuch khula nahi bacha\"?",
+        "String ko openers ke stack ke saath ek baar padho. Jab bhi kisi closer ke baad stack khaali hota hai, yahan tak ka prefix balanced hai. Jab closer ko galat kind ya khaali stack mile tab kya hona chahiye?",
+        "Pehle us closer par ruk jao jise khaali stack ya top par galat kind mile: har lamba prefix use rakhta hai aur kabhi balanced nahi ho sakta. Har baar jab pop stack ko khaali kare, best = i + 1 yaad rakho; best print karo (0 agar aisa kabhi nahi hua)."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har prefix ko sabse lambe se sabse chhote tak aazmao aur us par poora bracket check chalao; pehli lambai jo pass ho wo print karo. Har check O(n) hai, to 5 · 10^5 characters ki string ko lagbhag 10^11 steps chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Openers ke stack ke saath ek pass. Openers push karo; closer ko top par apna kind chahiye, warna ruk jao. Jis pop ke baad stack khaali ho, uske baad best = i + 1. Jawab best hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "([]){<}> me ([]) ke baad stack khaali hai, to 4 balanced hai. Phir agle teen characters {<} fail hote hain: closer ko top par < milta hai, galat kind, to khoj ruk jaati hai. )) aise closer se shuru hota hai jiske match ke liye kuch nahi: 0."
+            },
+            {
+              "explanation": "{} aur phir <> balanced hain, to 4; phir [( khule hain aur ] ko ( milta hai. <<> me ek < kabhi band nahi hota, to sirf khaali prefix balanced hai. Aakhri string poori ki poori balanced hai: 8."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "balanced-start-dry-run",
+          "alt": "Pehla sample. ([]){<}> me openers ( aur [ push hote hain, ] aur ) unhe pop karte hain, aur 4 characters ke baad stack khaali hai, to best 4 ban jaata hai. Phir teen characters {<} fail hote hain: closer ko top par < milta hai, aur khoj ruk jaati hai. )) me pehle closer ko khaali stack milta hai aur wo turant ruk jaata hai.",
+          "data": {
+            "steps": {
+              "push": {
+                "caption": "s[{i}] = {c} ek opener hai: use push karo. Intezaar me: {join(st)}."
+              },
+              "pop": {
+                "caption": "s[{i}] = {c} ko top par apna hi kind mila: use pop karo. Intezaar me: {join(st)}."
+              },
+              "whole": {
+                "caption": "s[{i}] ke baad stack khaali hai: pehle {best} characters balanced hain, to best = {best}."
+              },
+              "fail": {
+                "caption": "s[{i}] = {c} ko khaali stack ya top par galat kind mila. Har lamba prefix ye galti rakhta hai, to ruk jao; jawab {best} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Chaar kind ke brackets wali string ka sabse lamba balanced prefix: loop, kab record karna, kab rukna, aur teen jaal?",
+        "back": "Openers ka stack. Opener → push. Closer → agar stack khaali ya top par galat kind, ruk jao; warna pop, aur agar stack ab khaali hai, best = i + 1. Jawab best. O(n). Jaal: har kind ke counters (([)] maan lete hain), galat closer ko chhod kar aage badhna, khaali Deque par peek() (null)."
+      }
+    }
+  }
+}

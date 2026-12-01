@@ -1,0 +1,600 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "growing-ring-buffer",
+  "version": 1,
+  "title": "The ring that grows",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "queue"
+    ],
+    "patterns": [
+      "circular-buffer",
+      "amortized-analysis"
+    ],
+    "extra": [
+      "doubling",
+      "copy-in-queue-order",
+      "raw-layout"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own railway parcel-office story, statement, tests, solutions and editorial; a ring buffer that doubles when full is a public textbook idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `c0` and `q`: the starting number of slots and the number of commands.\n\nEach of the next `q` lines has one command: `P x` or `O`.",
+  "output_format": "For every `O`, print one line: the item removed, or `EMPTY`. After all commands, print two more lines: first `cap front copies` (the number of slots, the slot of the oldest item, and the total number of items copied by all growths), then all `cap` slots from slot 0 to slot `cap - 1`, separated by spaces, with `.` for a free slot.",
+  "constraints": "- `1 ≤ c0 ≤ 1000`\n- `1 ≤ q ≤ 50000`\n- `1 ≤ x ≤ 999`\n- The ring never needs more than `2 · (c0 + q)` slots, so the last line stays short.",
+  "constraints_structured": [
+    {
+      "name": "c0",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "O on an empty ring prints EMPTY. If the ring is empty at the end, the last line is all dots, and front is wherever the last pop left it."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-copy-raw-slots.cpp"
+      },
+      "expect": "WA",
+      "why": "Copies the old slots 0..cap-1 as they are and keeps front, so after the ring has wrapped the oldest items land after the newest ones and the queue order breaks."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-grow-early.py"
+      },
+      "expect": "WA",
+      "why": "Grows when count == cap - 1, as if one slot had to stay free, so the ring doubles one push too early and every later layout is different."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-front-not-reset.java"
+      },
+      "expect": "WA",
+      "why": "Copies the items to slots 0..count-1 but does not set front to 0, so the next pops read from the wrong slot."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "c0",
+        "q",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 8\nP 5\nP 6\nO\nP 7\nP 8\nO\nP 9\nP 10\n",
+          "expected": "5\n6\n4 1 2\n10 7 8 9\n",
+          "explanation": "After P 5, P 6 and O, the ring of 2 holds 6 in slot 1, and P 7 wraps to slot 0. P 8 finds the ring full: it doubles to 4 slots and copies 6 and 7 in queue order to slots 0 and 1 (2 copies), then 8 goes to slot 2. O removes 6, P 9 goes to slot 3 and P 10 wraps to slot 0. The oldest item, 7, is in slot 1."
+        },
+        {
+          "input": "1 5\nO\nP 1\nP 2\nP 3\nO\n",
+          "expected": "EMPTY\n1\n4 1 3\n. 2 3 .\n",
+          "explanation": "The first O finds nothing. P 2 doubles 1 slot to 2 (1 copy), P 3 doubles 2 slots to 4 (2 copies). O removes 1 from slot 0, so front is 1 and slot 0 is free again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nO\n",
+          "note": "one pop on an empty ring"
+        },
+        {
+          "input": "1 1\nP 999\n",
+          "note": "one push, no growth"
+        },
+        {
+          "input": "1 2\nP 1\nP 2\n",
+          "note": "the smallest growth"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          1,
+          50000,
+          "grow"
+        ],
+        [
+          102,
+          1000,
+          50000,
+          "wrap"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 6\nP 1\nP 2\nP 3\nO\nO\nO\n",
+          "note": "filled and emptied without a growth: front ends at 0 after wrapping"
+        },
+        {
+          "input": "3 7\nP 1\nP 2\nO\nO\nP 3\nP 4\nP 5\n",
+          "note": "the ring wraps before it is full"
+        },
+        {
+          "input": "2 7\nP 1\nP 2\nO\nP 3\nP 4\nO\nO\n",
+          "note": "a growth right after a wrap: the copy must start from front"
+        },
+        {
+          "input": "4 10\nP 1\nP 2\nP 3\nP 4\nP 5\nP 6\nP 7\nP 8\nP 9\nO\n",
+          "note": "two growths in a row: 4 then 8 copies"
+        },
+        {
+          "input": "2 4\nO\nO\nP 7\nO\n",
+          "note": "pops on an empty ring, then one item in and out"
+        },
+        {
+          "input": "1 8\nP 1\nO\nP 2\nO\nP 3\nO\nP 4\nO\n",
+          "note": "one slot used again and again, never full when pushing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          8
+        ],
+        [
+          2,
+          2,
+          10,
+          "wrap"
+        ],
+        [
+          3,
+          3,
+          12,
+          "grow"
+        ],
+        [
+          4,
+          2,
+          15,
+          "drain"
+        ],
+        [
+          5,
+          1,
+          20,
+          "saw"
+        ],
+        [
+          6,
+          4,
+          25,
+          "wrap"
+        ],
+        [
+          7,
+          3,
+          30
+        ],
+        [
+          8,
+          5,
+          40,
+          "grow"
+        ],
+        [
+          9,
+          2,
+          50,
+          "saw"
+        ],
+        [
+          10,
+          6,
+          60,
+          "wrap"
+        ],
+        [
+          11,
+          1,
+          35,
+          "drain"
+        ],
+        [
+          12,
+          7,
+          45,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          17,
+          50000
+        ],
+        [
+          202,
+          1,
+          50000,
+          "saw"
+        ],
+        [
+          203,
+          999,
+          50000,
+          "drain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          3,
+          50000,
+          "wrap"
+        ],
+        [
+          302,
+          2,
+          40000,
+          "saw"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\nP 4\nO\nO\n",
+          "note": "the ring ends empty: the last line is only dots"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First get the plain ring right: front, count and (front + count) % cap. What must happen when a push finds count == cap?",
+    "Make an array of 2 · cap slots. In which order must the old items go into it, so that the queue order survives a wrap?",
+    "Copy old slot (front + i) % cap to new slot i for i = 0..count-1, add count to copies, double cap and set front = 0. Then push as usual."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n)",
+      "space": "O(n)",
+      "summary": "Keep the items in a Python list in queue order and track only front, cap and copies; pop(0) shifts the list. Build the raw slots from front and the list at the end."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) amortized per command",
+      "space": "O(n)",
+      "summary": "A ring with front and count. A push on a full ring first copies the items in queue order into a ring twice as big, starting at slot 0. Each growth copies as many items as the pushes since the previous growth, so the total copying is less than 2 times the number of pushes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "growing-ring-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: a ring of 2 slots wraps, then a push finds it full, so it doubles to 4 slots and copies 6 and 7 in queue order to slots 0 and 1. Later pushes wrap again in the bigger ring.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "cap",
+          "front",
+          "count",
+          "copies",
+          "rear",
+          "x",
+          "slots"
+        ],
+        "steps": {
+          "push": {
+            "caption": "The item goes to slot {rear}; count is {count} of {cap}.",
+            "focus": {
+              "layer": "slots",
+              "at": "rear"
+            }
+          },
+          "pop": {
+            "caption": "{x} leaves from the front; front moves to {front} and count is {count}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'front'"
+            }
+          },
+          "grow": {
+            "caption": "The ring was full: now {cap} slots, the old items in queue order from slot 0, front = 0, copies so far {copies}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'copies'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "cap",
+              "front",
+              "count",
+              "copies",
+              "rear",
+              "x"
+            ]
+          },
+          {
+            "id": "slots",
+            "layer": "array",
+            "label": "slots (the raw ring, None is a free slot)",
+            "value": "slots"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A ring buffer doubles when a push finds it full. How do you copy, and why is a push O(1) amortized?",
+    "back": "New array of 2 · cap; new[i] = old[(front + i) % cap] for i < count; front = 0; cap doubles. Copies per growth = cap at that time, and growths happen at caps c0, 2c0, 4c0...: the total is less than 2 × pushes. Traps: copying raw slots, growing at cap - 1, not resetting front."
+  },
+  "related": [
+    "station-board-overwrite",
+    "roti-batch-gcd-queue",
+    "mess-line-about-turn"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Badhne wali ring",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `c0` aur `q`: shuruaati slots ki ginti aur commands ki ginti.\n\nAgli `q` lines me har line par ek command: `P x` ya `O`.",
+      "output_format": "Har `O` ke liye ek line print karo: hataaya gaya item, ya `EMPTY`. Saari commands ke baad do aur lines print karo: pehle `cap front copies` (slots ki ginti, sabse purane item ka slot, aur saari growths me copy hue items ki kul ginti), phir saare `cap` slots slot 0 se slot `cap - 1` tak, spaces se alag, khaali slot ke liye `.`.",
+      "constraints": "- `1 ≤ c0 ≤ 1000`\n- `1 ≤ q ≤ 50000`\n- `1 ≤ x ≤ 999`\n- Ring ko kabhi `2 · (c0 + q)` se zyada slots nahi chahiye, to aakhri line chhoti rehti hai.",
+      "statement_rules": {
+        "output_when_empty": "Khaali ring par O EMPTY print karta hai. Agar ant me ring khaali hai, to aakhri line me sirf dots hain, aur front wahin hai jahan aakhri pop ne chhoda."
+      },
+      "hints": [
+        "Pehle saadi ring sahi karo: front, count aur (front + count) % cap. Jab push ko count == cap mile to kya hona chahiye?",
+        "2 · cap slots ka array banao. Purane items use kis kram me jaane chahiye, taaki ghoomne ke baad bhi queue ka kram bache?",
+        "i = 0..count-1 ke liye purana slot (front + i) % cap naye slot i me copy karo, copies me count jodo, cap doguna karo aur front = 0 set karo. Phir hamesha ki tarah push karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Items ko queue ke kram me Python list me rakho aur sirf front, cap aur copies track karo; pop(0) list khiskata hai. Ant me front aur list se raw slots banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "front aur count wali ring. Bhari ring par push pehle items ko queue ke kram me doguni ring me slot 0 se copy karta hai. Har growth utne items copy karti hai jitne pichhli growth ke baad push hue, to kul copying pushes ki ginti ke 2 guna se kam hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "P 5, P 6 aur O ke baad 2 ki ring slot 1 me 6 rakhti hai, aur P 7 ghoom kar slot 0 me jaata hai. P 8 ring ko bhari paata hai: wo 4 slots tak doguni hoti hai aur 6 aur 7 ko queue ke kram me slots 0 aur 1 me copy karti hai (2 copies), phir 8 slot 2 me jaata hai. O 6 hataata hai, P 9 slot 3 me jaata hai aur P 10 ghoom kar slot 0 me. Sabse purana item, 7, slot 1 me hai."
+            },
+            {
+              "explanation": "Pehle O ko kuch nahi milta. P 2 1 slot ko 2 tak doguna karta hai (1 copy), P 3 2 slots ko 4 tak (2 copies). O slot 0 se 1 hataata hai, to front 1 hai aur slot 0 phir khaali hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "growing-ring-dry-run",
+          "alt": "Pehla sample: 2 slots ki ring ghoomti hai, phir ek push use bhari paata hai, to wo 4 slots tak doguni hoti hai aur 6 aur 7 ko queue ke kram me slots 0 aur 1 me copy karti hai. Baad ke pushes badi ring me phir ghoomte hain.",
+          "data": {
+            "steps": {
+              "push": {
+                "caption": "Item slot {rear} me jaata hai; count {cap} me se {count} hai."
+              },
+              "pop": {
+                "caption": "{x} front se jaata hai; front {front} par jaata hai aur count {count} hai."
+              },
+              "grow": {
+                "caption": "Ring bhari thi: ab {cap} slots, purane items queue ke kram me slot 0 se, front = 0, ab tak copies {copies}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ring buffer tab doguna hota hai jab push use bhara paata hai. Copy kaise karoge, aur push O(1) amortized kyun hai?",
+        "back": "2 · cap ka naya array; i < count ke liye new[i] = old[(front + i) % cap]; front = 0; cap doguna. Har growth me copies = us samay ka cap, aur growths caps c0, 2c0, 4c0... par hoti hain: total pushes ke 2 guna se kam. Jaal: raw slots copy karna, cap - 1 par badhna, front reset na karna."
+      }
+    }
+  }
+}

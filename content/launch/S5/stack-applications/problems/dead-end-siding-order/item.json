@@ -1,0 +1,620 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "dead-end-siding-order",
+  "version": 1,
+  "title": "The dead-end siding",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "stack",
+      "simulation"
+    ],
+    "patterns": [
+      "stack-simulation"
+    ],
+    "extra": [
+      "greedy-pop",
+      "final-empty-check",
+      "unique-answer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own railway-junction story, statement, tests, solutions and editorial; stack permutations are a classic idea, the words, the moves output and the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of orders.\n\nEach order takes two lines. The first has one integer `n`. The second has `n` integers `p_1, …, p_n`: a permutation of `1 … n`, the order in which the coaches must leave.",
+  "output_format": "Print `t` lines. For each order, print a string of `2n` letters `I` and `O`, or `NO`.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n`, and the total of all `n` is at most `10^5`\n- Each `p` is a permutation of `1 … n`.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the total of all n is at most 100000"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one coach, so the answer is never an empty line.",
+    "no_answer": "If the coaches cannot leave in the order p, print NO.",
+    "multiple_answers": "When the order can be made, the moves are unique: a coach that can leave must leave at once, because nothing else could let it out later."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-pop.py"
+      },
+      "expect": "WA",
+      "why": "Lets at most one coach leave after each coach goes in (if instead of while), so when several coaches are ready to leave in a row the later ones stay stuck and a possible order is called NO."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-final-check.cpp"
+      },
+      "expect": "WA",
+      "why": "Never checks that the siding is empty at the end, so for an impossible order it prints the moves it managed instead of NO."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-peek-null.java"
+      },
+      "expect": "RE",
+      "why": "Compares st.peek() with p[j] without checking for an empty siding; when the last coach leaves, peek() returns null and unboxing it throws NullPointerException."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "nlo",
+        "nhi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3\n2 1 3\n3\n3 1 2\n",
+          "expected": "IIOOIO\nNO\n",
+          "explanation": "For 2 1 3: coaches 1 and 2 go in, 2 and then 1 come out, then 3 goes in and out. For 3 1 2: coach 3 must leave first, so 1 and 2 go in before it; after 3 leaves, coach 2 blocks coach 1, so 1 cannot leave next."
+        },
+        {
+          "input": "3\n5\n3 2 4 5 1\n4\n4 3 2 1\n1\n1\n",
+          "expected": "IIIOOIOIOO\nIIIIOOOO\nIO\n",
+          "explanation": "For 3 2 4 5 1, coach 1 waits at the closed end the whole time and leaves last. For 4 3 2 1 all coaches go in, then all come out. A single coach goes in and out."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n1\n",
+          "note": "one coach"
+        },
+        {
+          "input": "1\n2\n2 1\n",
+          "note": "two coaches, reversed"
+        },
+        {
+          "input": "1\n2\n1 2\n",
+          "note": "two coaches, in order"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1,
+          100000,
+          100000,
+          "rev"
+        ],
+        [
+          12,
+          1,
+          100000,
+          100000,
+          "burst"
+        ],
+        [
+          13,
+          1,
+          100000,
+          100000,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n1 2 3 4 5\n",
+          "note": "the arrival order: in, out, five times"
+        },
+        {
+          "input": "1\n3\n3 1 2\n",
+          "note": "the smallest impossible order"
+        },
+        {
+          "input": "1\n4\n2 4 1 3\n",
+          "note": "impossible: 1 is under 3"
+        },
+        {
+          "input": "1\n6\n3 2 1 6 5 4\n",
+          "note": "two reversed blocks"
+        },
+        {
+          "input": "1\n5\n1 5 4 3 2\n",
+          "note": "one coach, then four leave one after another"
+        },
+        {
+          "input": "1\n6\n2 1 4 3 6 5\n",
+          "note": "pairs swapped"
+        },
+        {
+          "input": "1\n5\n4 5 3 2 1\n",
+          "note": "possible: 5 goes in on top of 3 and leaves at once"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          1,
+          4,
+          "rand"
+        ],
+        [
+          2,
+          3,
+          3,
+          6,
+          "yes"
+        ],
+        [
+          3,
+          3,
+          3,
+          6,
+          "no"
+        ],
+        [
+          4,
+          3,
+          4,
+          7,
+          "burst"
+        ],
+        [
+          5,
+          3,
+          4,
+          7,
+          "late"
+        ],
+        [
+          6,
+          5,
+          1,
+          5,
+          "rand"
+        ],
+        [
+          7,
+          2,
+          6,
+          8,
+          "yes"
+        ],
+        [
+          8,
+          2,
+          6,
+          8,
+          "no"
+        ],
+        [
+          9,
+          3,
+          2,
+          6,
+          "rev"
+        ],
+        [
+          10,
+          4,
+          3,
+          7,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          10000,
+          1,
+          10,
+          "rand"
+        ],
+        [
+          202,
+          100,
+          900,
+          1000,
+          "yes"
+        ],
+        [
+          203,
+          100,
+          900,
+          1000,
+          "no"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          50,
+          1500,
+          2000,
+          "burst"
+        ],
+        [
+          302,
+          50,
+          1500,
+          2000,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1\n1\n3\n3 2 1\n",
+          "note": "the shortest answer IO, then a full reversal"
+        },
+        {
+          "input": "3\n2\n2 1\n2\n1 2\n3\n2 3 1\n",
+          "note": "the two answers of size 2 and one of size 3"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Coach p_1 must leave first. Which coaches must already be in the siding when it leaves? Which coach is at the open end at that moment?",
+    "Bring coaches in one by one. After each one goes in, look at the open end: if it holds the coach that must leave next, should it leave now or wait?",
+    "Greedy: for i = 1..n push i (I); then while the top is the next coach in p, pop it (O). The order is possible exactly when the siding is empty at the end; otherwise print NO."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "exponential",
+      "space": "O(n)",
+      "summary": "Search over every sequence of I and O moves, cutting a branch as soon as a coach leaves out of order. Correct but exponential; only for tiny n."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Push coaches 1..n in order; after each push, pop while the top is the next coach of p. The moves are forced, so the greedy is the only answer; if coaches remain at the end, print NO."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "siding-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For 2 1 3: coach 1 goes in, coach 2 goes in and is the next to leave, so it goes out; coach 1 is now at the open end and leaves; coach 3 goes in and out. For 3 1 2: coaches 1, 2, 3 go in, 3 leaves, but coach 2 is at the open end while coach 1 must leave next, so the order is impossible.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "j"
+        ],
+        "steps": {
+          "push": {
+            "caption": "Coach {i} goes into the siding (I). Siding: {st}.",
+            "focus": {
+              "layer": "st",
+              "at": "len(st) - 1"
+            }
+          },
+          "pop": {
+            "caption": "The coach at the open end is the next to leave: it goes out (O). {j} coach(es) have left. Siding: {st}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'j'"
+            }
+          },
+          "stuck": {
+            "caption": "All coaches came in, but the siding is not empty: the coach at the open end is not the next to leave. Print NO.",
+            "focus": {
+              "layer": "st",
+              "at": "len(st) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "j"
+            ]
+          },
+          {
+            "id": "st",
+            "layer": "array",
+            "label": "st (the siding; the last cell is the open end)",
+            "value": "st"
+          },
+          {
+            "id": "p",
+            "layer": "array",
+            "label": "p (the order the coaches must leave in)",
+            "value": "p"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Can a stack turn 1, 2, ..., n into the order p? The greedy, why it is forced, and three traps?",
+    "back": "For i = 1..n: push i; while the top equals the next p, pop. Possible iff the stack is empty at the end. Forced: a coach on top that must leave next has to leave now, since anything pushed on it would block it. O(n). Traps: if instead of while, no final empty check, peek() on an empty Deque."
+  },
+  "related": [
+    "longest-balanced-start",
+    "steel-plate-rack",
+    "fest-call-chain-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dead-end siding",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: orders ki ginti.\n\nHar order do lines leta hai. Pehli me ek integer `n`. Doosri me `n` integers `p_1, …, p_n`: `1 … n` ka ek permutation, wo order jisme coaches ko jaana hai.",
+      "output_format": "`t` lines print karo. Har order ke liye `2n` letters `I` aur `O` ki string print karo, ya `NO`.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n`, aur saare `n` ka total zyada se zyada `10^5`\n- Har `p` `1 … n` ka permutation hai.",
+      "statement_rules": {
+        "output_when_empty": "Hamesha kam se kam ek coach hai, to jawab kabhi khaali line nahi hota.",
+        "no_answer": "Agar coaches order p me nahi ja sakte, to NO print karo.",
+        "multiple_answers": "Jab order ban sakta hai, moves unique hain: jo coach ja sakta hai use turant jaana hoga, kyunki baad me use koi aur cheez bahar nahi nikaal sakti."
+      },
+      "hints": [
+        "Coach p_1 ko sabse pehle jaana hai. Jab wo jaata hai, kaunse coaches pehle se siding me hone chahiye? Us pal khule end par kaunsa coach hai?",
+        "Coaches ko ek-ek karke andar lao. Har ek ke andar jaane ke baad khule end ko dekho: agar wahan wo coach hai jise agla jaana hai, to kya use abhi jaana chahiye ya intezaar karna chahiye?",
+        "Greedy: i = 1..n ke liye i push karo (I); phir jab tak top p ka agla coach hai, use pop karo (O). Order tabhi mumkin hai jab end me siding khaali ho; warna NO print karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "I aur O moves ke har sequence par khoj karo, jaise hi koi coach galat order me jaaye wo shaakha kaat do. Sahi par exponential; sirf bahut chhote n ke liye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Coaches 1..n order me push karo; har push ke baad jab tak top p ka agla coach hai pop karo. Moves majboori se tay hain, to greedy hi akela jawab hai; agar end me coaches bachein, to NO print karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2 1 3 ke liye: coaches 1 aur 2 andar jaate hain, 2 aur phir 1 bahar aate hain, phir 3 andar aur bahar jaata hai. 3 1 2 ke liye: coach 3 ko pehle jaana hai, to usse pehle 1 aur 2 andar jaate hain; 3 ke jaane ke baad coach 2 coach 1 ka raasta rokta hai, to 1 agla nahi ja sakta."
+            },
+            {
+              "explanation": "3 2 4 5 1 ke liye coach 1 poore samay band end par intezaar karta hai aur sabse aakhir me jaata hai. 4 3 2 1 ke liye saare coaches andar jaate hain, phir saare bahar aate hain. Akela coach andar jaata hai aur bahar aata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "siding-dry-run",
+          "alt": "Pehla sample. 2 1 3 ke liye: coach 1 andar jaata hai, coach 2 andar jaata hai aur wahi agla jaane wala hai, to wo bahar jaata hai; ab coach 1 khule end par hai aur jaata hai; coach 3 andar aur bahar jaata hai. 3 1 2 ke liye: coaches 1, 2, 3 andar jaate hain, 3 jaata hai, par khule end par coach 2 hai jabki coach 1 ko agla jaana hai, to order namumkin hai.",
+          "data": {
+            "steps": {
+              "push": {
+                "caption": "Coach {i} siding me jaata hai (I). Siding: {st}."
+              },
+              "pop": {
+                "caption": "Khule end wala coach agla jaane wala hai: wo bahar jaata hai (O). {j} coach(es) ja chuke. Siding: {st}."
+              },
+              "stuck": {
+                "caption": "Saare coaches aa gaye, par siding khaali nahi: khule end wala coach agla jaane wala nahi hai. NO print karo."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kya stack 1, 2, ..., n ko order p bana sakta hai? Greedy, wo majboori kyun hai, aur teen jaal?",
+        "back": "i = 1..n ke liye: i push; jab tak top agle p ke barabar, pop. Mumkin tabhi jab end me stack khaali. Majboori: top par jo coach agla jaana hai use abhi jaana hoga, kyunki uske upar push hui koi bhi cheez use rok degi. O(n). Jaal: while ki jagah if, end me khaali check nahi, khaali Deque par peek()."
+      }
+    }
+  }
+}

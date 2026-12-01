@@ -1,0 +1,651 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cash-box-never-short",
+  "version": 1,
+  "title": "Cash box never short",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "recursion",
+      "backtracking"
+    ],
+    "patterns": [
+      "permutations",
+      "pruning"
+    ],
+    "extra": [
+      "duplicates",
+      "prefix-sum",
+      "dictionary-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own canteen-accounts story, statement, tests, solutions and editorial.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 609
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `c`: the number of entries and the cash in the box in the morning.\n\nThe second line has `n` non-zero integers `a_1, a_2, ..., a_n`: the amounts.",
+  "output_format": "On the first line print the number of possible lists of amounts. If it is more than 0, print on the second line the first possible list in dictionary order, amounts separated by spaces.",
+  "constraints": "- `1 ≤ n ≤ 16`\n- `0 ≤ c ≤ 10^4`\n- `-1000 ≤ a_i ≤ 1000` and `a_i ≠ 0`\n- Before the box rule is checked, there are at most `2 · 10^5` different lists of the amounts (`n!` divided by the factorial of the copies of each equal amount).\n- The recursion is at most `n + 1 = 17` calls deep.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "a_i",
+      "type": "int",
+      "min": -1000,
+      "max": 1000,
+      "note": "never 0; at most 2 · 10^5 different lists of the amounts"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no order keeps the box from going short, print only 0, with no list.",
+    "ties": "Lists with the same amounts are one list, whatever entries made them.",
+    "multiple_answers": "Only the first possible list in dictionary order is printed, comparing amounts as numbers."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-dedupe.py"
+      },
+      "expect": "WA",
+      "why": "Builds orders of entries by position, so swapping two equal amounts counts as a new order; the second sample prints 12 instead of 2."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-strict.cpp"
+      },
+      "expect": "WA",
+      "why": "Treats a cash of exactly 0 as short (balance + v <= 0), so every list that empties the box, like both lists of the first sample, is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-sort.java"
+      },
+      "expect": "WA",
+      "why": "Uses the skip-equal-neighbour trick without sorting the entries first, so equal amounts that are apart are still tried twice and the first list found is not the smallest."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-dedupe-at-end.cpp"
+      },
+      "expect": "TLE",
+      "why": "Builds every order of positions and removes repeats with a set at the end; with 15 equal amounts that is 15! ≈ 1.3 · 10^12 orders behind one list."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "lo",
+        "hi",
+        "c",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 0\n5 -3 -2\n",
+          "expected": "2\n5 -3 -2\n",
+          "explanation": "The box opens empty, so the sale of 5 must come first. After it, -3 and -2 can come in either order: 5 -3 -2 (cash 5, 2, 0) and 5 -2 -3 (cash 5, 3, 0). In dictionary order 5 -3 -2 is first."
+        },
+        {
+          "input": "4 10\n-10 20 -10 -10\n",
+          "expected": "2\n-10 20 -10 -10\n",
+          "explanation": "The three -10 entries look the same, so there are only 4 lists, set by where 20 stands. With 20 first the cash goes 30, 20, 10, 0; with 20 second it goes 0, 20, 10, 0. With 20 third or last the cash would drop to -10. So 2 lists, and -10 20 -10 -10 is first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n7\n",
+          "note": "one sale"
+        },
+        {
+          "input": "1 0\n-7\n",
+          "note": "one payment with an empty box: 0"
+        },
+        {
+          "input": "1 7\n-7\n",
+          "note": "the box ends at exactly 0"
+        },
+        {
+          "input": "2 0\n-1 1\n",
+          "note": "only 1 -1 works"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "16 10000\n1000 1000 1000 1000 1000 1000 1000 1000 -1000 -1000 -1000 -1000 -1000 -1000 -1000 -1000\n",
+          "note": "a big box: all C(16, 8) = 12870 lists work"
+        },
+        {
+          "input": "16 0\n1 1 1 1 1 1 1 1 -1 -1 -1 -1 -1 -1 -1 -1\n",
+          "note": "an empty box: the 1430 balanced lists"
+        },
+        {
+          "input": "9 0\n1 1 2 3 4 5 6 7 -8\n",
+          "note": "181440 lists before the rule, the most for n = 9"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 0\n-1 -2 -3 -4 -5\n",
+          "note": "only payments and an empty box: 0"
+        },
+        {
+          "input": "4 3\n2 2 2 2\n",
+          "note": "all equal: exactly 1 list"
+        },
+        {
+          "input": "6 0\n3 -1 3 -1 3 -1\n",
+          "note": "a repeated pair"
+        },
+        {
+          "input": "5 2\n-2 -2 4 -1 1\n",
+          "note": "the first list starts with a payment"
+        },
+        {
+          "input": "6 5\n-5 5 -5 5 -5 5\n",
+          "note": "the cash keeps touching 0"
+        },
+        {
+          "input": "4 0\n-3 1 1 1\n",
+          "note": "the payment must come last"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          -10,
+          10,
+          0
+        ],
+        [
+          2,
+          7,
+          -5,
+          5,
+          3
+        ],
+        [
+          3,
+          8,
+          -100,
+          100,
+          0,
+          "wide"
+        ],
+        [
+          4,
+          6,
+          -9,
+          9,
+          0,
+          "tight"
+        ],
+        [
+          5,
+          7,
+          -20,
+          20,
+          5,
+          "none"
+        ],
+        [
+          6,
+          8,
+          1,
+          50,
+          0,
+          "heavy"
+        ],
+        [
+          7,
+          7,
+          -3,
+          3,
+          1
+        ],
+        [
+          8,
+          5,
+          -1000,
+          1000,
+          500,
+          "wide"
+        ],
+        [
+          9,
+          8,
+          -9,
+          9,
+          0,
+          "tight"
+        ],
+        [
+          10,
+          6,
+          -2,
+          2,
+          0
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          16,
+          -9,
+          9,
+          0,
+          "tight"
+        ],
+        [
+          202,
+          14,
+          -100,
+          100,
+          50
+        ],
+        [
+          203,
+          12,
+          -1000,
+          1000,
+          0,
+          "wide"
+        ],
+        [
+          204,
+          16,
+          -5,
+          5,
+          10
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          16,
+          1,
+          1000,
+          0,
+          "heavy"
+        ],
+        [
+          302,
+          16,
+          -50,
+          1000,
+          2000,
+          "heavy"
+        ],
+        [
+          303,
+          16,
+          -9,
+          9,
+          0,
+          "tight"
+        ],
+        [
+          304,
+          13,
+          -30,
+          30,
+          5,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 0\n-1 -2 -3 -4 5 6 7 8\n",
+          "note": "a big count with distinct amounts"
+        },
+        {
+          "input": "3 1\n-1 -1 -1\n",
+          "note": "no list works: only 0 is printed"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Build the order from left to right. At each step choose an amount that is not placed yet. When does the cash go below 0, and what should you do then?",
+    "Equal amounts make orders by position repeat the same list many times. At each step try each different amount only once: keep the different values and how many copies of each are left.",
+    "Try the different values in increasing order. Then the first full order you reach is the first list in dictionary order. Cut a branch as soon as balance + v < 0; exactly 0 is fine."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n! · n)",
+      "space": "O(n! · n)",
+      "summary": "Make all n! orders of the entries, remove repeats with a set, and check each one from start to end. For n = 16 that is 16! ≈ 2 · 10^13 orders: only small n."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L · n · d)",
+      "space": "O(n)",
+      "summary": "Backtracking over the different amounts with a count of copies left: at each position try each different amount once, in increasing order, and cut any branch that takes the box below 0. Each different list is reached once (L ≤ 2 · 10^5 lists, d different amounts), and the first one reached is the smallest."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "cash-box-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample with an empty box. The payments -3 and -2 cannot come first: the box would go short. The sale 5 is placed, then -3 and -2 in both orders; each full list adds 1 to the count, and the first one found, 5 -3 -2, is kept.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "balance",
+          "v",
+          "count"
+        ],
+        "steps": {
+          "short": {
+            "caption": "The box holds {balance}. Paying {v} now would make it {balance + v}: short, so skip {v} here.",
+            "focus": {
+              "layer": "vars",
+              "at": "'v'"
+            }
+          },
+          "place": {
+            "caption": "The box holds {balance}. Put {v} next: the cash becomes {balance + v}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'balance'"
+            }
+          },
+          "leaf": {
+            "caption": "Every entry is placed and the box was never short: count = {count}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'count'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "balance",
+              "v",
+              "count"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the orders of repeated amounts that never take the cash below 0, and give the first in dictionary order: how, and what are the traps?",
+    "back": "Backtrack over different values with copies left: at each position each different value once, in increasing order; cut when balance + v < 0 (0 is fine). Each list is reached once; the first leaf is the smallest list. Traps: counting by positions (duplicates), the skip-equal trick without sorting, treating 0 as short, deduping with a set at the end (n! positions)."
+  },
+  "related": [
+    "distinct-arrangements-with-repeats",
+    "unique-order-totals",
+    "friendly-seating-count",
+    "seating-orders-all"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Galla kabhi khaali se kam nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `c`: entries ki ginti aur subah box ka cash.\n\nDoosri line me `n` non-zero integers `a_1, a_2, ..., a_n`: amounts.",
+      "output_format": "Pehli line par sambhav amount-lists ki ginti print karo. Agar wo 0 se zyada hai, to doosri line par dictionary order me pehli sambhav list print karo, amounts space se alag.",
+      "constraints": "- `1 ≤ n ≤ 16`\n- `0 ≤ c ≤ 10^4`\n- `-1000 ≤ a_i ≤ 1000` aur `a_i ≠ 0`\n- Box ka niyam jaanchne se pehle, amounts ki alag lists zyada se zyada `2 · 10^5` hain (`n!` ko har barabar amount ki copies ke factorial se bhaag do).\n- Recursion zyada se zyada `n + 1 = 17` calls gehri hai.",
+      "statement_rules": {
+        "output_when_empty": "Agar koi kram box ko khaali se kam hone se nahi bachata, to sirf 0 print karo, list ke bina.",
+        "ties": "Same amounts ki lists ek hi list hain, chahe kisi bhi entry se bani hon.",
+        "multiple_answers": "Sirf dictionary order me pehli sambhav list print hoti hai, amounts ko numbers ki tarah compare karke."
+      },
+      "hints": [
+        "Kram ko left se right banao. Har step par ek amount chuno jo abhi rakha nahi gaya. Cash 0 se neeche kab jaata hai, aur tab kya karna chahiye?",
+        "Barabar amounts ki wajah se position-wise kram ek hi list ko kai baar bana dete hain. Har step par har alag amount ko sirf ek baar aazmao: alag values aur unki bachi hui copies ki ginti rakho.",
+        "Alag values ko badhte kram me aazmao. Tab pehla poora kram jo milta hai wahi dictionary order me pehli list hai. Jab balance + v < 0 ho to us branch ko turant kaato; theek 0 chalta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Entries ke saare n! kram banao, set se unique karo, aur har ek ko shuru se aakhir tak jaancho. n = 16 ke liye 16! ≈ 2 · 10^13 kram: sirf chhote n."
+        },
+        {
+          "name": "optimal",
+          "summary": "Alag amounts aur unki copies ki ginti ke saath backtracking: har position par har alag amount ek baar aazmao, badhte kram me, aur jo branch box ko 0 se neeche le jaaye use kaato. Har alag list ek baar milti hai (L ≤ 2 · 10^5 lists, d alag amounts), aur pehli mili list sabse chhoti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Box khaali khulta hai, to 5 ki sale pehle aani chahiye. Uske baad -3 aur -2 kisi bhi kram me aa sakte hain: 5 -3 -2 (cash 5, 2, 0) aur 5 -2 -3 (cash 5, 3, 0). Dictionary order me 5 -3 -2 pehla hai."
+            },
+            {
+              "explanation": "Teeno -10 entries ek jaisi dikhti hain, to sirf 4 lists hain, is se tay ki 20 kahan hai. 20 pehle ho to cash 30, 20, 10, 0 jaata hai; 20 doosre ho to 0, 20, 10, 0. 20 teesre ya aakhir me ho to cash -10 tak gir jaata. To 2 lists, aur -10 20 -10 -10 pehli hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "cash-box-dry-run",
+          "alt": "Khaali box ke saath pehla sample. Payments -3 aur -2 pehle nahi aa sakte: box short ho jaata. 5 ki sale rakhi jaati hai, phir -3 aur -2 dono kramon me; har poori list ginti me 1 jodti hai, aur pehli mili list, 5 -3 -2, rakhi jaati hai.",
+          "data": {
+            "steps": {
+              "short": {
+                "caption": "Box me {balance} hai. Abhi {v} dene se ye {balance + v} ho jaata: short, to yahan {v} chhodo."
+              },
+              "place": {
+                "caption": "Box me {balance} hai. Agla {v} rakho: cash {balance + v} ho jaata hai."
+              },
+              "leaf": {
+                "caption": "Har entry rakh di gayi aur box kabhi short nahi hua: count = {count}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Repeat hone wale amounts ke kram gino jinme cash kabhi 0 se neeche na jaaye, aur dictionary order me pehla do: kaise, aur jaal kya hain?",
+        "back": "Backtracking alag values aur bachi copies ke saath: har position par har alag value ek baar, badhte kram me; balance + v < 0 ho to kaato (0 chalta hai). Har list ek baar milti hai; pehla leaf sabse chhoti list hai. Jaal: positions se ginna (duplicates), sort ke bina skip-equal trick, 0 ko short maanna, aakhir me set se dedupe (n! positions)."
+      }
+    }
+  }
+}

@@ -1,0 +1,1327 @@
+{
+  "schema": "parikshaa.content/lesson@1",
+  "slug": "amortized-and-recurrence-analysis",
+  "version": 1,
+  "title": "Amortized analysis and recurrences: paying for the expensive steps",
+  "tier": "public",
+  "text_language": "en",
+  "course": "dsa",
+  "difficulty": "medium",
+  "tags": {
+    "topics": [
+      "complexity",
+      "recursion",
+      "divide-and-conquer",
+      "stack",
+      "queue",
+      "arrays"
+    ],
+    "patterns": [
+      "amortized-analysis",
+      "aggregate-method",
+      "potential-method",
+      "dynamic-array-doubling",
+      "two-stack-queue",
+      "recurrence-relation",
+      "recursion-tree",
+      "master-theorem"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own lesson text, examples, programs, quiz, hands-on tasks and dry run for amortized-and-recurrence-analysis; no text from any site, book or course.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 500
+    }
+  ],
+  "est_minutes": 110,
+  "prerequisites": [
+    "merge-sort-and-inversions",
+    "queue-deque-applications",
+    "sliding-window-variable",
+    "monotonic-stack"
+  ],
+  "outcomes": [
+    "can show with the aggregate method why a doubling array, a monotonic stack and two pointers are amortized O(1) per step or O(n) in total",
+    "can explain the bank account (potential) argument with the two-stack queue",
+    "can write the recurrence of a recursive function, such as T(n) = 2T(n/2) + n",
+    "can solve a recurrence with the recursion tree and the master theorem",
+    "can spot false amortized claims, where an expensive operation can repeat"
+  ],
+  "sections": [
+    {
+      "kind": "why",
+      "heading": "Why this matters",
+      "body": {
+        "$file": "s01.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "Amortized: the aggregate method",
+      "body": {
+        "$file": "s02.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": {
+            "$file": "code/doubling-count.cpp"
+          },
+          "runnable": true,
+          "expected_output": "n       writes  copies   total    max one push\n10      10      15       25       9\n100     100     127      227      65\n1000    1000    1023     2023     513\n1000000 1000000 1048575  2048575  524289\ntotal is always below 3n\n",
+          "caption": "Worked example 1: the doubling array, counted (C++)"
+        },
+        {
+          "lang": "java",
+          "src": {
+            "$file": "code/doubling-count.java"
+          },
+          "runnable": true,
+          "expected_output": "n       writes  copies   total    max one push\n10      10      15       25       9\n100     100     127      227      65\n1000    1000    1023     2023     513\n1000000 1000000 1048575  2048575  524289\ntotal is always below 3n\n",
+          "caption": "Worked example 1: the doubling array, counted (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "The bank account (potential) way of thinking",
+      "body": {
+        "$file": "s03.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": {
+            "$file": "code/bank-queue.cpp"
+          },
+          "runnable": true,
+          "expected_output": "push 1   cost 1   bank 2\npush 2   cost 1   bank 4\npush 3   cost 1   bank 6\npush 4   cost 1   bank 8\npop  -> 1   cost 5   bank 3\npop  -> 2   cost 1   bank 2\npush 5   cost 1   bank 4\npush 6   cost 1   bank 6\npop  -> 3   cost 1   bank 5\npop  -> 4   cost 1   bank 4\npop  -> 5   cost 3   bank 1\npop  -> 6   cost 1   bank 0\npushes 6, real total 18, paid 18\n",
+          "caption": "Worked example 2: the bank for a two-stack queue (C++)"
+        },
+        {
+          "lang": "java",
+          "src": {
+            "$file": "code/bank-queue.java"
+          },
+          "runnable": true,
+          "expected_output": "push 1   cost 1   bank 2\npush 2   cost 1   bank 4\npush 3   cost 1   bank 6\npush 4   cost 1   bank 8\npop  -> 1   cost 5   bank 3\npop  -> 2   cost 1   bank 2\npush 5   cost 1   bank 4\npush 6   cost 1   bank 6\npop  -> 3   cost 1   bank 5\npop  -> 4   cost 1   bank 4\npop  -> 5   cost 3   bank 1\npop  -> 6   cost 1   bank 0\npushes 6, real total 18, paid 18\n",
+          "caption": "Worked example 2: the bank for a two-stack queue (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Examples: dynamic array, monotonic stack, two pointers",
+      "body": {
+        "$file": "s04.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": {
+            "$file": "code/taller-left.cpp"
+          },
+          "runnable": true,
+          "expected_output": "i=0 h=6 taller-left=-1 pops this step=0\ni=1 h=2 taller-left=0 pops this step=0\ni=2 h=3 taller-left=0 pops this step=1\ni=3 h=1 taller-left=2 pops this step=0\ni=4 h=4 taller-left=0 pops this step=2\ni=5 h=8 taller-left=-1 pops this step=2\ni=6 h=5 taller-left=5 pops this step=0\ni=7 h=7 taller-left=5 pops this step=1\ni=8 h=2 taller-left=7 pops this step=0\ni=9 h=9 taller-left=-1 pops this step=3\nn=10 pushes=10 pops=9 total=19 (at most 2n=20)\n",
+          "caption": "Worked example 3a: nearest taller building on the left (C++)"
+        },
+        {
+          "lang": "java",
+          "src": {
+            "$file": "code/taller-left.java"
+          },
+          "runnable": true,
+          "expected_output": "i=0 h=6 taller-left=-1 pops this step=0\ni=1 h=2 taller-left=0 pops this step=0\ni=2 h=3 taller-left=0 pops this step=1\ni=3 h=1 taller-left=2 pops this step=0\ni=4 h=4 taller-left=0 pops this step=2\ni=5 h=8 taller-left=-1 pops this step=2\ni=6 h=5 taller-left=5 pops this step=0\ni=7 h=7 taller-left=5 pops this step=1\ni=8 h=2 taller-left=7 pops this step=0\ni=9 h=9 taller-left=-1 pops this step=3\nn=10 pushes=10 pops=9 total=19 (at most 2n=20)\n",
+          "caption": "Worked example 3a: nearest taller building on the left (Java)"
+        },
+        {
+          "lang": "cpp",
+          "src": {
+            "$file": "code/reading-window.cpp"
+          },
+          "runnable": true,
+          "expected_output": "best run = 3 days\nright moves = 12, left moves = 9, total = 21 (at most 2n = 24)\n",
+          "caption": "Worked example 3b: the longest reading run (C++)"
+        },
+        {
+          "lang": "java",
+          "src": {
+            "$file": "code/reading-window.java"
+          },
+          "runnable": true,
+          "expected_output": "best run = 3 days\nright moves = 12, left moves = 9, total = 21 (at most 2n = 24)\n",
+          "caption": "Worked example 3b: the longest reading run (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Writing a recurrence",
+      "body": {
+        "$file": "s05.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": {
+            "$file": "code/three-recurrences.cpp"
+          },
+          "runnable": true,
+          "expected_output": "n      halve/log+1    splitTwo/2n-1  splitScan/n(log+1)\n1        1 = 1            1 = 1           1 = 1\n4        3 = 3            7 = 7          12 = 12\n16       5 = 5           31 = 31         80 = 80\n64       7 = 7          127 = 127       448 = 448\n256      9 = 9          511 = 511      2304 = 2304\n1024    11 = 11        2047 = 2047    11264 = 11264\n",
+          "caption": "Three recurrences, counted against their closed forms (C++)"
+        },
+        {
+          "lang": "java",
+          "src": {
+            "$file": "code/three-recurrences.java"
+          },
+          "runnable": true,
+          "expected_output": "n      halve/log+1    splitTwo/2n-1  splitScan/n(log+1)\n1        1 = 1            1 = 1           1 = 1\n4        3 = 3            7 = 7          12 = 12\n16       5 = 5           31 = 31         80 = 80\n64       7 = 7          127 = 127       448 = 448\n256      9 = 9          511 = 511      2304 = 2304\n1024    11 = 11        2047 = 2047    11264 = 11264\n",
+          "caption": "Three recurrences, counted against their closed forms (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "The recursion tree and the master theorem",
+      "body": {
+        "$file": "s06.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": {
+            "$file": "code/tree-levels.cpp"
+          },
+          "runnable": true,
+          "expected_output": "merge sort  (a=2, b=2, f(n)=n)\n  level 0: 1 nodes of size 16, work 16\n  level 1: 2 nodes of size 8, work 16\n  level 2: 4 nodes of size 4, work 16\n  level 3: 8 nodes of size 2, work 16\n  level 4: 16 nodes of size 1, work 16\n  total 80\nquickselect, lucky  (a=1, b=2, f(n)=n)\n  level 0: 1 nodes of size 16, work 16\n  level 1: 1 nodes of size 8, work 8\n  level 2: 1 nodes of size 4, work 4\n  level 3: 1 nodes of size 2, work 2\n  level 4: 1 nodes of size 1, work 1\n  total 31\nfour halves  (a=4, b=2, f(n)=n)\n  level 0: 1 nodes of size 16, work 16\n  level 1: 4 nodes of size 8, work 32\n  level 2: 16 nodes of size 4, work 64\n  level 3: 64 nodes of size 2, work 128\n  level 4: 256 nodes of size 1, work 256\n  total 496\n",
+          "caption": "Three recursion trees for n = 16, level by level (C++)"
+        },
+        {
+          "lang": "java",
+          "src": {
+            "$file": "code/tree-levels.java"
+          },
+          "runnable": true,
+          "expected_output": "merge sort  (a=2, b=2, f(n)=n)\n  level 0: 1 nodes of size 16, work 16\n  level 1: 2 nodes of size 8, work 16\n  level 2: 4 nodes of size 4, work 16\n  level 3: 8 nodes of size 2, work 16\n  level 4: 16 nodes of size 1, work 16\n  total 80\nquickselect, lucky  (a=1, b=2, f(n)=n)\n  level 0: 1 nodes of size 16, work 16\n  level 1: 1 nodes of size 8, work 8\n  level 2: 1 nodes of size 4, work 4\n  level 3: 1 nodes of size 2, work 2\n  level 4: 1 nodes of size 1, work 1\n  total 31\nfour halves  (a=4, b=2, f(n)=n)\n  level 0: 1 nodes of size 16, work 16\n  level 1: 4 nodes of size 8, work 32\n  level 2: 16 nodes of size 4, work 64\n  level 3: 64 nodes of size 2, work 128\n  level 4: 256 nodes of size 1, work 256\n  total 496\n",
+          "caption": "Three recursion trees for n = 16, level by level (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "False amortized claims",
+      "body": {
+        "$file": "s07.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": {
+            "$file": "code/false-claims.cpp"
+          },
+          "runnable": true,
+          "expected_output": "n=1000   copies with +4: 124750     copies with x2: 1023\nn=10000  copies with +4: 12497500   copies with x2: 16383\nn=100000 copies with +4: 1249975000 copies with x2: 131071\n20 ops at the edge, shrink at 1/2: 20480 copies\n20 ops at the edge, shrink at 1/4: 1024 copies\n",
+          "caption": "Growing by +4 and shrinking at half, counted (C++)"
+        },
+        {
+          "lang": "java",
+          "src": {
+            "$file": "code/false-claims.java"
+          },
+          "runnable": true,
+          "expected_output": "n=1000   copies with +4: 124750     copies with x2: 1023\nn=10000  copies with +4: 12497500   copies with x2: 16383\nn=100000 copies with +4: 1249975000 copies with x2: 131071\n20 ops at the edge, shrink at 1/2: 20480 copies\n20 ops at the edge, shrink at 1/4: 1024 copies\n",
+          "caption": "Growing by +4 and shrinking at half, counted (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "heading": "Worked examples (C++ and Java)",
+      "body": {
+        "$file": "s08.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": {
+            "$file": "code/master-check.cpp"
+          },
+          "runnable": true,
+          "expected_output": "k     n      counted    formula    leaves 3^k\n0     1      1          1          1\n1     2      5          5          3\n2     4      19         19         9\n3     8      65         65         27\n4     16     211        211        81\n5     32     665        665        243\n6     64     2059       2059       729\n7     128    6305       6305       2187\n8     256    19171      19171      6561\n9     512    58025      58025      19683\n10    1024   175099     175099     59049\n",
+          "caption": "Worked example 4: T(n) = 3T(n/2) + n, from code to answer (C++)"
+        },
+        {
+          "lang": "java",
+          "src": {
+            "$file": "code/master-check.java"
+          },
+          "runnable": true,
+          "expected_output": "k     n      counted    formula    leaves 3^k\n0     1      1          1          1\n1     2      5          5          3\n2     4      19         19         9\n3     8      65         65         27\n4     16     211        211        81\n5     32     665        665        243\n6     64     2059       2059       729\n7     128    6305       6305       2187\n8     256    19171      19171      6561\n9     512    58025      58025      19683\n10    1024   175099     175099     59049\n",
+          "caption": "Worked example 4: T(n) = 3T(n/2) + n, from code to answer (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Dry run: step by step (visual)",
+      "body": {
+        "$file": "s09.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": {
+            "$file": "code/doubling-trace.cpp"
+          },
+          "runnable": true,
+          "expected_output": "push 1: copies 0, cost 1, size 1, cap 1, bank 2\npush 2: copies 1, cost 2, size 2, cap 2, bank 3\npush 3: copies 2, cost 3, size 3, cap 4, bank 3\npush 4: copies 0, cost 1, size 4, cap 4, bank 5\npush 5: copies 4, cost 5, size 5, cap 8, bank 3\npush 6: copies 0, cost 1, size 6, cap 8, bank 5\npush 7: copies 0, cost 1, size 7, cap 8, bank 7\npush 8: copies 0, cost 1, size 8, cap 8, bank 9\npush 9: copies 8, cost 9, size 9, cap 16, bank 3\ntotal cost 24, paid 27\n",
+          "caption": "The dry run program: 9 pushes with the bank (C++)"
+        },
+        {
+          "lang": "java",
+          "src": {
+            "$file": "code/doubling-trace.java"
+          },
+          "runnable": true,
+          "expected_output": "push 1: copies 0, cost 1, size 1, cap 1, bank 2\npush 2: copies 1, cost 2, size 2, cap 2, bank 3\npush 3: copies 2, cost 3, size 3, cap 4, bank 3\npush 4: copies 0, cost 1, size 4, cap 4, bank 5\npush 5: copies 4, cost 5, size 5, cap 8, bank 3\npush 6: copies 0, cost 1, size 6, cap 8, bank 5\npush 7: copies 0, cost 1, size 7, cap 8, bank 7\npush 8: copies 0, cost 1, size 8, cap 8, bank 9\npush 9: copies 8, cost 9, size 9, cap 16, bank 3\ntotal cost 24, paid 27\n",
+          "caption": "The dry run program: 9 pushes with the bank (Java)"
+        }
+      ],
+      "visual": {
+        "id": "doubling-bank",
+        "kind": "dry-run",
+        "alt": "A doubling array that starts with capacity 1 while the numbers 1 to 9 are pushed. It grows to 2, 4, 8 and 16, copying 1, 2, 4 and 8 items. Each push pays 3 coins, and the bank goes 2, 3, 3, 5, 3, 5, 7, 9, 3, never below 0.",
+        "data": {
+          "schema": "parikshaa.visual/frames@1",
+          "layers": [
+            {
+              "id": "arr",
+              "layer": "array",
+              "label": "array cells (_ = empty)"
+            },
+            {
+              "id": "vars",
+              "layer": "vars",
+              "label": "this push"
+            },
+            {
+              "id": "out",
+              "layer": "output",
+              "label": "output"
+            }
+          ],
+          "frames": [
+            {
+              "step": "write",
+              "caption": "Push 1. The array has room: write 1 for cost 1. The push paid 3, so 2 coins go to the bank.",
+              "state": {
+                "arr": {
+                  "cells": [
+                    "1"
+                  ],
+                  "active": 0
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "copies",
+                      "v": 0
+                    },
+                    {
+                      "name": "cost",
+                      "v": 1
+                    },
+                    {
+                      "name": "cap",
+                      "v": 1
+                    },
+                    {
+                      "name": "bank",
+                      "v": 2
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "push 1: copies 0, cost 1, size 1, cap 1, bank 2"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "grow",
+              "caption": "Push 2. The array is full: copy 1 item to a block of 2, then write. Cost 2, bank 2 + 3 − 2 = 3.",
+              "state": {
+                "arr": {
+                  "cells": [
+                    "1",
+                    "2"
+                  ],
+                  "active": 1
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "copies",
+                      "v": 1
+                    },
+                    {
+                      "name": "cost",
+                      "v": 2
+                    },
+                    {
+                      "name": "cap",
+                      "v": 2
+                    },
+                    {
+                      "name": "bank",
+                      "v": 3
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "push 1: copies 0, cost 1, size 1, cap 1, bank 2",
+                    "push 2: copies 1, cost 2, size 2, cap 2, bank 3"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "grow",
+              "caption": "Push 3. Full again: copy 2 items to a block of 4. Cost 3, so the bank stays at 3.",
+              "state": {
+                "arr": {
+                  "cells": [
+                    "1",
+                    "2",
+                    "3",
+                    "_"
+                  ],
+                  "active": 2
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "copies",
+                      "v": 2
+                    },
+                    {
+                      "name": "cost",
+                      "v": 3
+                    },
+                    {
+                      "name": "cap",
+                      "v": 4
+                    },
+                    {
+                      "name": "bank",
+                      "v": 3
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "push 1: copies 0, cost 1, size 1, cap 1, bank 2",
+                    "push 2: copies 1, cost 2, size 2, cap 2, bank 3",
+                    "push 3: copies 2, cost 3, size 3, cap 4, bank 3"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "write",
+              "caption": "Push 4. There is room. Cost 1, and 2 coins are saved: bank 5.",
+              "state": {
+                "arr": {
+                  "cells": [
+                    "1",
+                    "2",
+                    "3",
+                    "4"
+                  ],
+                  "active": 3
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "copies",
+                      "v": 0
+                    },
+                    {
+                      "name": "cost",
+                      "v": 1
+                    },
+                    {
+                      "name": "cap",
+                      "v": 4
+                    },
+                    {
+                      "name": "bank",
+                      "v": 5
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "push 1: copies 0, cost 1, size 1, cap 1, bank 2",
+                    "push 2: copies 1, cost 2, size 2, cap 2, bank 3",
+                    "push 3: copies 2, cost 3, size 3, cap 4, bank 3",
+                    "push 4: copies 0, cost 1, size 4, cap 4, bank 5"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "grow",
+              "caption": "Push 5. Full: copy 4 items to a block of 8. Cost 5, paid from the bank: 5 + 3 − 5 = 3.",
+              "state": {
+                "arr": {
+                  "cells": [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                    "_",
+                    "_",
+                    "_"
+                  ],
+                  "active": 4
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "copies",
+                      "v": 4
+                    },
+                    {
+                      "name": "cost",
+                      "v": 5
+                    },
+                    {
+                      "name": "cap",
+                      "v": 8
+                    },
+                    {
+                      "name": "bank",
+                      "v": 3
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "push 1: copies 0, cost 1, size 1, cap 1, bank 2",
+                    "push 2: copies 1, cost 2, size 2, cap 2, bank 3",
+                    "push 3: copies 2, cost 3, size 3, cap 4, bank 3",
+                    "push 4: copies 0, cost 1, size 4, cap 4, bank 5",
+                    "push 5: copies 4, cost 5, size 5, cap 8, bank 3"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "write",
+              "caption": "Push 6. Room in the block of 8. Cost 1, bank 5.",
+              "state": {
+                "arr": {
+                  "cells": [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                    "6",
+                    "_",
+                    "_"
+                  ],
+                  "active": 5
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "copies",
+                      "v": 0
+                    },
+                    {
+                      "name": "cost",
+                      "v": 1
+                    },
+                    {
+                      "name": "cap",
+                      "v": 8
+                    },
+                    {
+                      "name": "bank",
+                      "v": 5
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "push 1: copies 0, cost 1, size 1, cap 1, bank 2",
+                    "push 2: copies 1, cost 2, size 2, cap 2, bank 3",
+                    "push 3: copies 2, cost 3, size 3, cap 4, bank 3",
+                    "push 4: copies 0, cost 1, size 4, cap 4, bank 5",
+                    "push 5: copies 4, cost 5, size 5, cap 8, bank 3",
+                    "push 6: copies 0, cost 1, size 6, cap 8, bank 5"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "write",
+              "caption": "Push 7. Cost 1, bank 7. Every cheap push saves 2 coins for the next copy.",
+              "state": {
+                "arr": {
+                  "cells": [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                    "6",
+                    "7",
+                    "_"
+                  ],
+                  "active": 6
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "copies",
+                      "v": 0
+                    },
+                    {
+                      "name": "cost",
+                      "v": 1
+                    },
+                    {
+                      "name": "cap",
+                      "v": 8
+                    },
+                    {
+                      "name": "bank",
+                      "v": 7
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "push 1: copies 0, cost 1, size 1, cap 1, bank 2",
+                    "push 2: copies 1, cost 2, size 2, cap 2, bank 3",
+                    "push 3: copies 2, cost 3, size 3, cap 4, bank 3",
+                    "push 4: copies 0, cost 1, size 4, cap 4, bank 5",
+                    "push 5: copies 4, cost 5, size 5, cap 8, bank 3",
+                    "push 6: copies 0, cost 1, size 6, cap 8, bank 5",
+                    "push 7: copies 0, cost 1, size 7, cap 8, bank 7"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "write",
+              "caption": "Push 8. Cost 1, bank 9. The array is full and the bank holds 9 coins.",
+              "state": {
+                "arr": {
+                  "cells": [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                    "6",
+                    "7",
+                    "8"
+                  ],
+                  "active": 7
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "copies",
+                      "v": 0
+                    },
+                    {
+                      "name": "cost",
+                      "v": 1
+                    },
+                    {
+                      "name": "cap",
+                      "v": 8
+                    },
+                    {
+                      "name": "bank",
+                      "v": 9
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "push 1: copies 0, cost 1, size 1, cap 1, bank 2",
+                    "push 2: copies 1, cost 2, size 2, cap 2, bank 3",
+                    "push 3: copies 2, cost 3, size 3, cap 4, bank 3",
+                    "push 4: copies 0, cost 1, size 4, cap 4, bank 5",
+                    "push 5: copies 4, cost 5, size 5, cap 8, bank 3",
+                    "push 6: copies 0, cost 1, size 6, cap 8, bank 5",
+                    "push 7: copies 0, cost 1, size 7, cap 8, bank 7",
+                    "push 8: copies 0, cost 1, size 8, cap 8, bank 9"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "grow",
+              "caption": "Push 9. Copy 8 items to a block of 16. Cost 9, and the bank pays: 9 + 3 − 9 = 3. Total 24, paid 27, bank never below 0.",
+              "state": {
+                "arr": {
+                  "cells": [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                    "6",
+                    "7",
+                    "8",
+                    "9",
+                    "_",
+                    "_",
+                    "_",
+                    "_",
+                    "_",
+                    "_",
+                    "_"
+                  ],
+                  "active": 8
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "copies",
+                      "v": 8
+                    },
+                    {
+                      "name": "cost",
+                      "v": 9
+                    },
+                    {
+                      "name": "cap",
+                      "v": 16
+                    },
+                    {
+                      "name": "bank",
+                      "v": 3
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "push 1: copies 0, cost 1, size 1, cap 1, bank 2",
+                    "push 2: copies 1, cost 2, size 2, cap 2, bank 3",
+                    "push 3: copies 2, cost 3, size 3, cap 4, bank 3",
+                    "push 4: copies 0, cost 1, size 4, cap 4, bank 5",
+                    "push 5: copies 4, cost 5, size 5, cap 8, bank 3",
+                    "push 6: copies 0, cost 1, size 6, cap 8, bank 5",
+                    "push 7: copies 0, cost 1, size 7, cap 8, bank 7",
+                    "push 8: copies 0, cost 1, size 8, cap 8, bank 9",
+                    "push 9: copies 8, cost 9, size 9, cap 16, bank 3"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "note",
+      "heading": "C++ and Java: what is different",
+      "body": {
+        "$file": "s10.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": {
+            "$file": "code/string-growth.cpp"
+          },
+          "runnable": true,
+          "expected_output": "s = s + c (new copy each time): 499500\ndoubling (s += c, from 1):      1023\n1.5x (list growth, from 10):    2456\nreserve(n) first:               0\nbuilt: length 1000, last char l, list size 1000\n",
+          "caption": "Copies when building 1000 characters, and the real library calls (C++)"
+        },
+        {
+          "lang": "java",
+          "src": {
+            "$file": "code/string-growth.java"
+          },
+          "runnable": true,
+          "expected_output": "s = s + c (new copy each time): 499500\ndoubling (s += c, from 1):      1023\n1.5x (list growth, from 10):    2456\nreserve(n) first:               0\nbuilt: length 1000, last char l, list size 1000\n",
+          "caption": "Copies when building 1000 characters, and the real library calls (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "misconception",
+      "heading": "Common mistakes and misunderstandings",
+      "body": {
+        "$file": "s11.md"
+      }
+    },
+    {
+      "kind": "interview",
+      "heading": "How interviews and contests ask this",
+      "body": {
+        "$file": "s12.md"
+      },
+      "qa": [
+        {
+          "q": "Your solution has a while loop inside a for loop over n items. The interviewer says it is O(n^2). How do you answer?",
+          "a": "Point to what the inner loop uses up. In a monotonic stack, every index is pushed once and popped at most once, so all runs of the while loop together pop at most n times. The for loop does n pushes. The total is at most 2n operations, so the scan is O(n), even though one step can pop many items."
+        },
+        {
+          "q": "Design a queue with two stacks and prove that each operation is O(1) amortized.",
+          "a": "Push goes onto the in-stack. Pop takes from the out-stack; if it is empty, first move every item from the in-stack to the out-stack. Proof with a bank: each push pays 3 coins, 1 for the push and 2 saved. Each item is moved at most once and popped at most once, and its 2 saved coins pay for exactly that. The bank never goes negative, so m operations cost at most 3m."
+        },
+        {
+          "q": "A function loops over n items and then calls itself on n/2 four times. What is its time?",
+          "a": "The recurrence is T(n) = 4T(n/2) + n. So a = 4, b = 2, d = 1. Since 4 > 2^1, the leaves win: T(n) = O(n^(log2 4)) = O(n^2). The level work is n, 2n, 4n, and so on, doubling down the tree, and the last level has n^2 leaves."
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "heading": "Summary and revision card",
+      "body": {
+        "$file": "s13.md"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "A doubling array starts with capacity 1. How many items are copied in total during 16 pushes?",
+      "options": [
+        "15",
+        "16",
+        "31",
+        "120"
+      ],
+      "correct": 0,
+      "explanation": "Copies happen when the size is 1, 2, 4 and 8: 1 + 2 + 4 + 8 = 15. The 16th push fills the block of 16 without a copy."
+    },
+    {
+      "stem": "What does \"amortized O(1) per operation\" guarantee?",
+      "options": [
+        "every single operation is O(1)",
+        "the total for any m operations is O(m)",
+        "the average over random inputs is O(1)",
+        "the operation is O(1) with high probability"
+      ],
+      "correct": 1,
+      "explanation": "Amortized is a bound on the total of every sequence. One operation can still be expensive."
+    },
+    {
+      "stem": "In the bank method, what must stay true for the argument to work?",
+      "options": [
+        "every operation pays the same as its real cost",
+        "the bank never goes below 0",
+        "the bank is 0 after every operation",
+        "expensive operations pay the most coins"
+      ],
+      "correct": 1,
+      "explanation": "If the bank never goes negative, the real total is at most the total paid."
+    },
+    {
+      "stem": "A monotonic stack scans n = 10 heights. One step pops 3 indices. At most how many pops happen in the whole scan?",
+      "options": [
+        "3",
+        "10",
+        "30",
+        "100"
+      ],
+      "correct": 1,
+      "explanation": "Each index is pushed once and popped at most once, so all steps together pop at most 10."
+    },
+    {
+      "stem": "Merge sort calls itself on two halves and merges in O(n). Its recurrence is:",
+      "options": [
+        "T(n) = T(n/2) + n",
+        "T(n) = 2T(n/2) + 1",
+        "T(n) = 2T(n/2) + n",
+        "T(n) = T(n − 1) + n"
+      ],
+      "correct": 2,
+      "explanation": "Two calls (a = 2) on halves (b = 2) plus an O(n) merge."
+    },
+    {
+      "stem": "T(n) = T(n/2) + n, as in quickselect with a lucky pivot, is:",
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log n)",
+        "O(n^2)"
+      ],
+      "correct": 1,
+      "explanation": "a = 1 < b^d = 2, so the root wins. The levels are n, n/2, n/4, ..., which add to less than 2n."
+    },
+    {
+      "stem": "A dynamic array grows by a fixed +10 slots when full. n pushes cost:",
+      "options": [
+        "O(n)",
+        "O(n log n)",
+        "O(n^2)",
+        "O(n) amortized because it grows"
+      ],
+      "correct": 2,
+      "explanation": "A copy happens every 10 pushes and moves everything, so the copies add up to about n^2/20."
+    },
+    {
+      "stem": "In Java, which builds a text of n characters in O(n) total?",
+      "options": [
+        "str += c on a String in a loop",
+        "str = str + c in a loop",
+        "one StringBuilder with append, then toString once",
+        "str.concat(c) in a loop"
+      ],
+      "correct": 2,
+      "explanation": "StringBuilder grows its buffer by a factor, so append is amortized O(1). String is immutable, so the other three copy every time."
+    }
+  ],
+  "hands_on": [
+    {
+      "id": "cpp-doubling-copies",
+      "title": "C++: copies of a doubling array",
+      "task": "A dynamic array starts with capacity `c` and is empty. Each push adds one item. When the array is full, the push first copies all items into a new block of twice the capacity. After `n` pushes, print the total number of copied items and the final capacity, separated by a space. The input is `n c` with `1 ≤ n ≤ 10^12` and `1 ≤ c ≤ 10^12`. Simulating every push is too slow for the largest `n`; count one doubling at a time.",
+      "lang": "cpp",
+      "starter": {
+        "$file": "code/hands-copies-starter.cpp"
+      },
+      "solution": {
+        "$file": "code/hands-copies-solution.cpp"
+      },
+      "tests": [
+        {
+          "id": "visible-1",
+          "input": "5 1\n",
+          "expected": "7 8\n",
+          "hidden": false
+        },
+        {
+          "id": "hidden-1",
+          "input": "1 1\n",
+          "expected": "0 1\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-2",
+          "input": "9 4\n",
+          "expected": "12 16\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-3",
+          "input": "7 10\n",
+          "expected": "0 10\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-4",
+          "input": "1000000000000 3\n",
+          "expected": "1649267441661 1649267441664\n",
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "java-recurrence-value",
+      "title": "Java: the value of a recurrence",
+      "task": "Write `static long t(long n, long a, long b)` that returns `T(n)`, where `T(1) = 1` and `T(n) = a * T(n / b) + n` for `n ≥ 2` (`n / b` rounds down). The input is `a b n` with `1 ≤ a ≤ 4`, `2 ≤ b ≤ 4`, `1 ≤ n ≤ 10^9`; the answer fits in a `long`. Making `a` real calls per level is far too slow when `a = 4`; all `a` children have the same size, so call once and multiply.",
+      "lang": "java",
+      "starter": {
+        "$file": "code/hands-recurrence-starter.java"
+      },
+      "solution": {
+        "$file": "code/hands-recurrence-solution.java"
+      },
+      "tests": [
+        {
+          "id": "visible-1",
+          "input": "2 2 16\n",
+          "expected": "80\n",
+          "hidden": false
+        },
+        {
+          "id": "hidden-1",
+          "input": "1 2 1\n",
+          "expected": "1\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-2",
+          "input": "3 2 1000\n",
+          "expected": "86290\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-3",
+          "input": "2 3 999999\n",
+          "expected": "2978077\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-4",
+          "input": "4 2 1000000000\n",
+          "expected": "759563009485780480\n",
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "revision_card": {
+    "front": "Amortized analysis and recurrences: the two amortized methods, the used-once rule, how to write a recurrence, and the three master theorem cases?",
+    "back": "Aggregate: total work of the whole run ÷ number of operations (doubling array: copies < 2n, total < 3n). Bank: each operation pays a fixed price, the bank never goes below 0 (two-stack queue: 3 coins per push). Used once: each item enters once and leaves once, each pointer only moves forward, so O(n). Recurrence: T(n) = a·T(n/b) + f(n). With f(n) = n^d: a < b^d → O(n^d); a = b^d → O(n^d log n); a > b^d → O(n^(log_b a)). False claims: growing by a constant, shrinking at half. C++ reserve and s += c; Java ensureCapacity and StringBuilder."
+  },
+  "next": [
+    "dohraao-lists-and-stacks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Amortized analysis aur recurrences: 'har baar mehenga nahi' ka hisaab",
+      "outcomes": [
+        "aggregate tareeke se dikha sakte ho ki doubling array, monotonic stack aur two pointers har step amortized O(1) ya kul O(n) kyun hain",
+        "two-stack queue se bank account (potential) wala argument samjha sakte ho",
+        "recursive function ka recurrence likh sakte ho, jaise T(n) = 2T(n/2) + n",
+        "recursion tree aur master theorem se recurrence hal kar sakte ho",
+        "galat amortized daave pehchaan sakte ho, jahan mehenga operation baar-baar ho sakta hai"
+      ],
+      "sections": [
+        {
+          "heading": "Kyun zaroori hai",
+          "body": {
+            "$file": "s01.hg.md"
+          }
+        },
+        {
+          "heading": "Amortized: aggregate tareeka",
+          "body": {
+            "$file": "s02.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 1: doubling array, gin kar (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 1: doubling array, gin kar (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Bank account (potential) ki soch",
+          "body": {
+            "$file": "s03.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 2: two-stack queue ka bank (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 2: two-stack queue ka bank (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Udaharan: dynamic array, monotonic stack, two pointers",
+          "body": {
+            "$file": "s04.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 3a: left me sabse paas ki oonchi building (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 3a: left me sabse paas ki oonchi building (Java)"
+            },
+            {
+              "caption": "Hal kiya udaharan 3b: sabse lamba reading run (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 3b: sabse lamba reading run (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Recurrence likhna",
+          "body": {
+            "$file": "s05.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Teen recurrences, unke closed forms se milaakar gini (C++)"
+            },
+            {
+              "caption": "Teen recurrences, unke closed forms se milaakar gini (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Recursion tree aur master theorem",
+          "body": {
+            "$file": "s06.hg.md"
+          },
+          "code": [
+            {
+              "caption": "n = 16 ke liye teen recursion trees, level by level (C++)"
+            },
+            {
+              "caption": "n = 16 ke liye teen recursion trees, level by level (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Galat amortized daave",
+          "body": {
+            "$file": "s07.hg.md"
+          },
+          "code": [
+            {
+              "caption": "+4 se badhaana aur aadhe par shrink, gin kar (C++)"
+            },
+            {
+              "caption": "+4 se badhaana aur aadhe par shrink, gin kar (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Hal kiye udaharan (C++ aur Java)",
+          "body": {
+            "$file": "s08.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 4: T(n) = 3T(n/2) + n, code se jawab tak (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 4: T(n) = 3T(n/2) + n, code se jawab tak (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Dry run: kadam-kadam (visual)",
+          "body": {
+            "$file": "s09.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Dry run ka program: bank ke saath 9 pushes (C++)"
+            },
+            {
+              "caption": "Dry run ka program: bank ke saath 9 pushes (Java)"
+            }
+          ],
+          "visual": {
+            "alt": "Capacity 1 se shuru hone wala doubling array jab numbers 1 se 9 push hote hain. Ye 2, 4, 8 aur 16 tak badhta hai, aur 1, 2, 4 aur 8 items copy karta hai. Har push 3 coins chukaata hai, aur bank 2, 3, 3, 5, 3, 5, 7, 9, 3 hota hai, kabhi 0 se neeche nahi.",
+            "data": {
+              "layers": [
+                {
+                  "id": "arr",
+                  "label": "array ke cells (_ = khaali)"
+                },
+                {
+                  "id": "vars",
+                  "label": "ye push"
+                },
+                {
+                  "id": "out",
+                  "label": "output"
+                }
+              ],
+              "frames": [
+                {
+                  "caption": "Push 1. Array me jagah hai: 1 likho, cost 1. Push ne 3 chukaaye, to 2 coins bank me jaate hain."
+                },
+                {
+                  "caption": "Push 2. Array bhara hai: 1 item ko 2 ke block me copy karo, phir likho. Cost 2, bank 2 + 3 − 2 = 3."
+                },
+                {
+                  "caption": "Push 3. Phir bhara: 2 items ko 4 ke block me copy karo. Cost 3, to bank 3 par hi rehta hai."
+                },
+                {
+                  "caption": "Push 4. Jagah hai. Cost 1, aur 2 coins bachte hain: bank 5."
+                },
+                {
+                  "caption": "Push 5. Bhara: 4 items ko 8 ke block me copy karo. Cost 5, bank se chukaaya: 5 + 3 − 5 = 3."
+                },
+                {
+                  "caption": "Push 6. 8 ke block me jagah. Cost 1, bank 5."
+                },
+                {
+                  "caption": "Push 7. Cost 1, bank 7. Har sasta push agle copy ke liye 2 coins bachaata hai."
+                },
+                {
+                  "caption": "Push 8. Cost 1, bank 9. Array bhara hai aur bank me 9 coins hain."
+                },
+                {
+                  "caption": "Push 9. 8 items ko 16 ke block me copy karo. Cost 9, aur bank chukaata hai: 9 + 3 − 9 = 3. Total 24, chukaaye 27, bank kabhi 0 se neeche nahi."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "heading": "C++ aur Java: kya alag hai",
+          "body": {
+            "$file": "s10.hg.md"
+          },
+          "code": [
+            {
+              "caption": "1000 characters banane me copies, aur asli library calls (C++)"
+            },
+            {
+              "caption": "1000 characters banane me copies, aur asli library calls (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Aam galtiyan aur galat-fehmiyan",
+          "body": {
+            "$file": "s11.hg.md"
+          }
+        },
+        {
+          "heading": "Interview aur contest me kaise aata hai",
+          "body": {
+            "$file": "s12.hg.md"
+          },
+          "qa": [
+            {
+              "q": "Tumhare solution me n items ke for loop ke andar ek while loop hai. Interviewer kehta hai ye O(n^2) hai. Kaise jawab doge?",
+              "a": "Batao ki andar wala loop kya khatam karta hai. Monotonic stack me har index ek baar push hota hai aur zyada se zyada ek baar pop, to while loop ke saare runs milakar zyada se zyada n pops karte hain. For loop n pushes karta hai. Total zyada se zyada 2n operations, to scan O(n) hai, bhale hi ek step kai items pop kare."
+            },
+            {
+              "q": "Do stacks se queue design karo aur saabit karo ki har operation amortized O(1) hai.",
+              "a": "Push in-stack par jaata hai. Pop out-stack se leta hai; agar wo khaali ho, to pehle in-stack ka har item out-stack par le jao. Bank se proof: har push 3 coins chukaata hai, 1 push ke liye aur 2 bachaaye. Har item zyada se zyada ek baar move aur ek baar pop hota hai, aur uske 2 bachaaye coins theek usi ka paisa dete hain. Bank kabhi negative nahi hota, to m operations zyada se zyada 3m ke hain."
+            },
+            {
+              "q": "Ek function n items par loop chalata hai aur phir n/2 par khud ko chaar baar bulaata hai. Uska time kya hai?",
+              "a": "Recurrence hai T(n) = 4T(n/2) + n. To a = 4, b = 2, d = 1. Kyunki 4 > 2^1, leaves jeetti hain: T(n) = O(n^(log2 4)) = O(n^2). Levels ka kaam n, 2n, 4n, aur aise hi hai, tree me neeche double hota hua, aur aakhri level par n^2 leaves hain."
+            }
+          ]
+        },
+        {
+          "heading": "Saar aur revision card",
+          "body": {
+            "$file": "s13.hg.md"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "stem": "Ek doubling array capacity 1 se shuru hota hai. 16 pushes me kul kitne items copy hote hain?",
+          "options": [
+            "15",
+            "16",
+            "31",
+            "120"
+          ],
+          "explanation": "Copies tab hoti hain jab size 1, 2, 4 aur 8 ho: 1 + 2 + 4 + 8 = 15. 16th push bina copy ke 16 ka block bhar deta hai."
+        },
+        {
+          "stem": "\"Har operation amortized O(1)\" kya guarantee karta hai?",
+          "options": [
+            "har ek operation O(1) hai",
+            "kisi bhi m operations ka total O(m) hai",
+            "random inputs par average O(1) hai",
+            "operation zyada probability se O(1) hai"
+          ],
+          "explanation": "Amortized har sequence ke total ki seema hai. Ek operation ab bhi mehenga ho sakta hai."
+        },
+        {
+          "stem": "Bank method me argument chalne ke liye kya sach rehna chahiye?",
+          "options": [
+            "har operation apni asli cost jitna hi chukaaye",
+            "bank kabhi 0 se neeche na jaaye",
+            "har operation ke baad bank 0 ho",
+            "mehenge operations sabse zyada coins chukaayein"
+          ],
+          "explanation": "Agar bank kabhi negative nahi hota, to asli total chukaaye gaye total se zyada nahi."
+        },
+        {
+          "stem": "Ek monotonic stack n = 10 heights scan karta hai. Ek step 3 indices pop karta hai. Poore scan me zyada se zyada kitne pops?",
+          "options": [
+            "3",
+            "10",
+            "30",
+            "100"
+          ],
+          "explanation": "Har index ek baar push aur zyada se zyada ek baar pop hota hai, to saare steps milakar zyada se zyada 10 pops."
+        },
+        {
+          "stem": "Merge sort do aadhon par khud ko bulaata hai aur O(n) me merge karta hai. Uska recurrence hai:",
+          "options": [
+            "T(n) = T(n/2) + n",
+            "T(n) = 2T(n/2) + 1",
+            "T(n) = 2T(n/2) + n",
+            "T(n) = T(n − 1) + n"
+          ],
+          "explanation": "Aadhon (b = 2) par do calls (a = 2) plus O(n) merge."
+        },
+        {
+          "stem": "T(n) = T(n/2) + n, jaise lucky pivot wala quickselect, hai:",
+          "options": [
+            "O(log n)",
+            "O(n)",
+            "O(n log n)",
+            "O(n^2)"
+          ],
+          "explanation": "a = 1 < b^d = 2, to root jeetta hai. Levels n, n/2, n/4, ... hain, jinka jod 2n se kam hai."
+        },
+        {
+          "stem": "Ek dynamic array bhara hone par fixed +10 slots badhta hai. n pushes ki cost:",
+          "options": [
+            "O(n)",
+            "O(n log n)",
+            "O(n^2)",
+            "O(n) amortized kyunki ye badhta hai"
+          ],
+          "explanation": "Har 10 pushes par copy hoti hai aur sab kuch move karti hai, to copies jod kar lagbhag n^2/20 hoti hain."
+        },
+        {
+          "stem": "Java me kaun n characters ka text kul O(n) me banata hai?",
+          "options": [
+            "loop me String par str += c",
+            "loop me str = str + c",
+            "ek StringBuilder append ke saath, phir ek baar toString",
+            "loop me str.concat(c)"
+          ],
+          "explanation": "StringBuilder apna buffer ek factor se badhaata hai, to append amortized O(1) hai. String immutable hai, to baaki teen har baar copy karte hain."
+        }
+      ],
+      "hands_on": [
+        {
+          "id": "cpp-doubling-copies",
+          "title": "C++: doubling array ki copies",
+          "task": "Ek dynamic array capacity `c` ke saath khaali shuru hota hai. Har push ek item jodta hai. Jab array bhara ho, push pehle saare items ko do guna capacity ke naye block me copy karta hai. `n` pushes ke baad copy hue items ki kul ginti aur aakhri capacity, space se alag, print karo. Input `n c` hai jahan `1 ≤ n ≤ 10^12` aur `1 ≤ c ≤ 10^12`. Sabse bade `n` ke liye har push simulate karna bahut dheema hai; ek baar me ek doubling gino."
+        },
+        {
+          "id": "java-recurrence-value",
+          "title": "Java: recurrence ki value",
+          "task": "`static long t(long n, long a, long b)` likho jo `T(n)` lautaye, jahan `T(1) = 1` aur `n ≥ 2` ke liye `T(n) = a * T(n / b) + n` (`n / b` neeche round hota hai). Input `a b n` hai jahan `1 ≤ a ≤ 4`, `2 ≤ b ≤ 4`, `1 ≤ n ≤ 10^9`; jawab `long` me fit hota hai. `a = 4` par har level par `a` asli calls karna bahut dheema hai; saare `a` children ek hi size ke hain, to ek baar bulao aur guna karo."
+        }
+      ],
+      "revision_card": {
+        "front": "Amortized analysis aur recurrences: amortized ke do tareeke, ek-baar-use wala rule, recurrence kaise likhein, aur master theorem ke teen cases?",
+        "back": "Aggregate: poore run ka kul kaam ÷ operations ki ginti (doubling array: copies < 2n, total < 3n). Bank: har operation fixed price chukaata hai, bank kabhi 0 se neeche nahi (two-stack queue: har push 3 coins). Ek baar use: har item ek baar aata aur ek baar jaata hai, har pointer sirf aage badhta hai, to O(n). Recurrence: T(n) = a·T(n/b) + f(n). f(n) = n^d ke saath: a < b^d → O(n^d); a = b^d → O(n^d log n); a > b^d → O(n^(log_b a)). Galat daave: constant se badhaana, aadhe par shrink. C++ reserve aur s += c; Java ensureCapacity aur StringBuilder."
+      }
+    }
+  }
+}

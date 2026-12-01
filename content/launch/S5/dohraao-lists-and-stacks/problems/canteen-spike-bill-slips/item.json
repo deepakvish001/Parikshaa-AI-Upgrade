@@ -1,0 +1,625 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "canteen-spike-bill-slips",
+  "version": 1,
+  "title": "Bill slips on the canteen spike",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "stack",
+      "prefix-sums",
+      "arrays"
+    ],
+    "patterns": [
+      "stack-simulation",
+      "prefix-sums-on-stack",
+      "range-sum-by-difference"
+    ],
+    "extra": [
+      "top-k-sum",
+      "clamp-k",
+      "long-long",
+      "pop-on-empty",
+      "revision-mixed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own canteen bill-spike story, statement, tests, solutions and editorial; no text from any site, book or course.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 601
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`: the number of commands.\n\nEach of the next `q` lines has one command: `+ x`, `-` or `? k`.",
+  "output_format": "For every `? k`, in order, print one line: the total of the top `k` slips (all slips if fewer than `k`, `0` if the spike is empty).",
+  "constraints": "- `1 ≤ q ≤ 60000`\n- `1 ≤ x ≤ 10^9`\n- `1 ≤ k ≤ 60000`\n- At least one command is a `?`.\n- An answer can reach `6 · 10^13`: use a 64-bit integer.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 60000,
+      "note": "k may be more than the number of slips"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A question on an empty spike prints 0. A pull on an empty spike does nothing.",
+    "no_answer": "If fewer than k slips are on the spike, print the total of all of them."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bottom-k.py"
+      },
+      "expect": "WA",
+      "why": "Answers with pre[k], the total of the bottom (oldest) k slips, instead of the top k, so 50 20 30 with ? 2 prints 70, not 50."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-clamp.py"
+      },
+      "expect": "WA",
+      "why": "Forgets min(k, s): when k is more than the number of slips, pre[s - k] has a negative index, which Python reads from the end of the list, so it prints a wrong total (or crashes when pre is too short)."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-short.cpp"
+      },
+      "expect": "WA",
+      "why": "Subtracts pre[s - take + 1], one cell too high, so it adds only the top take - 1 slips."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-total.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the running totals in int; the totals wrap past 2147483647, which still cancels for small answers but prints a negative number when an answer is over 2^31."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "q",
+        "xmax",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\n+ 50\n+ 20\n+ 30\n? 2\n-\n? 5\n+ 15\n? 2\n",
+          "expected": "50\n70\n35\n",
+          "explanation": "The top two of 50 20 30 are 20 + 30 = 50. The 30 is pulled off, so ? 5 gets only 50 + 20 = 70. After 15 goes on, the top two are 20 + 15 = 35."
+        },
+        {
+          "input": "6\n-\n? 3\n+ 1000000000\n+ 1000000000\n+ 1000000000\n? 3\n",
+          "expected": "0\n3000000000\n",
+          "explanation": "The pull finds an empty spike and does nothing, and the first question on the empty spike gives 0. Three slips of 10^9 add up to 3000000000, more than a 32-bit int can hold."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n? 1\n",
+          "note": "one question, empty spike"
+        },
+        {
+          "input": "2\n+ 5\n? 1\n",
+          "note": "one slip, one question"
+        },
+        {
+          "input": "3\n+ 5\n-\n? 1\n",
+          "note": "the only slip is pulled off again"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n+ 1000000000\n? 60000\n? 1\n-\n",
+          "note": "largest slip and largest k, then a pull at the end"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          60000,
+          1000000000,
+          "rich"
+        ],
+        [
+          102,
+          60000,
+          1,
+          "tall"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n-\n-\n+ 7\n-\n? 2\n",
+          "note": "pulls on an empty spike, then the only slip leaves"
+        },
+        {
+          "input": "4\n+ 3\n+ 4\n? 60000\n? 2\n",
+          "note": "k far above the height, and k equal to the height"
+        },
+        {
+          "input": "7\n+ 10\n+ 20\n-\n+ 5\n? 2\n-\n? 2\n",
+          "note": "a pulled slip is replaced by a different one"
+        },
+        {
+          "input": "6\n+ 9\n? 1\n+ 1\n? 1\n-\n? 1\n",
+          "note": "k = 1 at every height"
+        },
+        {
+          "input": "9\n+ 1\n+ 2\n+ 3\n+ 4\n+ 5\n? 3\n? 4\n? 5\n? 6\n",
+          "note": "growing k on one spike: one short and the bottom-k mistake both show"
+        },
+        {
+          "input": "5\n+ 2000000\n+ 3\n? 1\n? 2\n? 3\n",
+          "note": "a big slip under a small one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          10
+        ],
+        [
+          2,
+          10,
+          10,
+          "empty"
+        ],
+        [
+          3,
+          12,
+          50,
+          "tall"
+        ],
+        [
+          4,
+          15,
+          100
+        ],
+        [
+          5,
+          20,
+          5,
+          "empty"
+        ],
+        [
+          6,
+          25,
+          100,
+          "tall"
+        ],
+        [
+          7,
+          30,
+          1000
+        ],
+        [
+          8,
+          30,
+          3,
+          "tall"
+        ],
+        [
+          9,
+          18,
+          1000000000,
+          "rich"
+        ],
+        [
+          10,
+          30,
+          100,
+          "empty"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          60000,
+          1000000000
+        ],
+        [
+          202,
+          60000,
+          1000,
+          "tall"
+        ],
+        [
+          203,
+          60000,
+          1000000000,
+          "empty"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          60000,
+          1000000000,
+          "rich"
+        ],
+        [
+          302,
+          60000,
+          100,
+          "tall"
+        ],
+        [
+          303,
+          60000,
+          1000000000,
+          "tall"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n+ 1000000000\n+ 1000000000\n+ 147483648\n? 3\n",
+          "note": "the answer is 2147483648, one more than the biggest int"
+        },
+        {
+          "input": "3\n+ 1\n-\n? 60000\n",
+          "note": "the smallest answer, 0, after a slip came and went"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which slip leaves first, the newest or the oldest? And when a slip leaves, which totals about the other slips stay true?",
+    "Keep pre[i] = the total of the bottom i slips, as a second stack next to the slips. The top k slips of a spike of s slips are pre[s] - pre[s - k].",
+    "Push: pre gets pre[s] + x. Pull (only if not empty): pop the last cell of pre; the older cells stay right. Question: take = min(k, s), answer pre[s] - pre[s - take], in 64 bits."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) per question",
+      "space": "O(q)",
+      "summary": "Keep the slips in a list used as a stack and, on every question, walk down from the top adding min(k, s) slips. Up to about 9 · 10^8 additions on a tall spike."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per command, O(q) in all",
+      "space": "O(q)",
+      "summary": "Keep a second stack pre of running totals from the bottom (pre[0] = 0). Push appends pre[s] + x, pull pops one cell, and the top k slips are pre[s] - pre[s - min(k, s)], in 64 bits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "canteen-spike-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Slips 50, 20 and 30 go on, and pre grows to 0 50 70 100. The question ? 2 subtracts pre[1] from pre[3] and gets 50. The pull takes the 30 off and pre loses its last cell. ? 5 takes both slips left: 70. After 15 goes on, ? 2 gives 85 − 50 = 35.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "worth",
+          "left",
+          "k",
+          "s",
+          "take",
+          "ans"
+        ],
+        "steps": {
+          "push": {
+            "caption": "A slip of {x} goes on top. The bottom {len(slips)} slips are worth {worth} in all.",
+            "focus": {
+              "layer": "pre",
+              "at": "len(pre) - 1"
+            }
+          },
+          "pull": {
+            "caption": "The top slip of {x} is pulled off; {left} slips are left, and pre loses its last cell.",
+            "focus": {
+              "layer": "slips",
+              "at": "len(slips) - 1"
+            }
+          },
+          "ask": {
+            "caption": "Top {k} of {s} slips: take {take}, so pre[{s}] − pre[{s - take}] = {ans}.",
+            "focus": {
+              "layer": "pre",
+              "at": "s"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "slips",
+            "layer": "array",
+            "label": "slips (bottom to top)",
+            "value": "slips"
+          },
+          {
+            "id": "pre",
+            "layer": "array",
+            "label": "pre (total of the bottom i slips)",
+            "value": "pre"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "k",
+              "s",
+              "take",
+              "ans"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A stack of numbers gets push, pop and \"sum of the top k\" (all if fewer). How do you answer each in O(1)?",
+    "back": "Keep a second stack pre of totals from the bottom, pre[0] = 0: push appends pre[s] + x, pop drops the last cell (older totals stay true), and the answer is pre[s] - pre[s - min(k, s)]. Traps: pre[k] is the bottom k, no min(k, s), off by one, int totals."
+  },
+  "related": [
+    "parcel-pile-undo-min",
+    "laddoo-box-lightest",
+    "rakhi-bead-save-points"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen ki keel par bill slips",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q`: commands ki ginti.\n\nAgli `q` lines me har line par ek command: `+ x`, `-` ya `? k`.",
+      "output_format": "Har `? k` ke liye, kram se, ek line print karo: upar ki `k` slips ka total (`k` se kam hon to saari slips ka, spike khaali ho to `0`).",
+      "constraints": "- `1 ≤ q ≤ 60000`\n- `1 ≤ x ≤ 10^9`\n- `1 ≤ k ≤ 60000`\n- Kam se kam ek command `?` hai.\n- Ek jawab `6 · 10^13` tak ja sakta hai: 64-bit integer lo.",
+      "statement_rules": {
+        "output_when_empty": "Khaali spike par sawaal 0 print karta hai. Khaali spike par pull kuch nahi karta.",
+        "no_answer": "Agar spike par k se kam slips hain, to un sab ka total print karo."
+      },
+      "hints": [
+        "Sabse pehle kaunsi slip jaati hai, sabse nayi ya sabse purani? Aur jab ek slip jaati hai, to baaki slips ke kaun se totals sach rehte hain?",
+        "pre[i] = neeche ki i slips ka total rakho, slips ke bagal me ek doosre stack ki tarah. s slips wale spike ki upar ki k slips pre[s] - pre[s - k] hain.",
+        "Push: pre me pre[s] + x jaata hai. Pull (sirf agar khaali nahi): pre ka aakhri cell pop karo; purane cells sahi rehte hain. Sawaal: take = min(k, s), jawab pre[s] - pre[s - take], 64 bits me."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Slips ko stack ki tarah ek list me rakho aur har sawaal par upar se neeche chalte hue min(k, s) slips jodo. Lambe spike par lagbhag 9 · 10^8 jod tak."
+        },
+        {
+          "name": "optimal",
+          "summary": "Neeche se running totals ka ek doosra stack pre rakho (pre[0] = 0). Push pre[s] + x jodta hai, pull ek cell pop karta hai, aur upar ki k slips pre[s] - pre[s - min(k, s)] hain, 64 bits me."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "50 20 30 me upar ki do 20 + 30 = 50 hain. 30 nikal jaati hai, to ? 5 ko sirf 50 + 20 = 70 milta hai. 15 lagne ke baad upar ki do 20 + 15 = 35 hain."
+            },
+            {
+              "explanation": "Pull ko khaali spike milta hai aur wo kuch nahi karta, aur khaali spike par pehla sawaal 0 deta hai. 10^9 ki teen slips jud kar 3000000000 banti hain, jo 32-bit int me nahi aata."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "canteen-spike-dry-run",
+          "alt": "Pehla sample. Slips 50, 20 aur 30 lagti hain, aur pre badh kar 0 50 70 100 banta hai. Sawaal ? 2 pre[3] me se pre[1] ghatata hai aur 50 paata hai. Pull 30 hatata hai aur pre apna aakhri cell khota hai. ? 5 dono bachi slips leta hai: 70. 15 lagne ke baad ? 2 85 − 50 = 35 deta hai.",
+          "data": {
+            "steps": {
+              "push": {
+                "caption": "{x} ki slip upar lagti hai. Neeche ki {len(slips)} slips kul {worth} ki hain."
+              },
+              "pull": {
+                "caption": "{x} ki upar wali slip nikal jaati hai; {left} slips bachti hain, aur pre apna aakhri cell khota hai."
+              },
+              "ask": {
+                "caption": "{s} slips me se upar ki {k}: take {take}, to pre[{s}] − pre[{s - take}] = {ans}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Numbers ke stack par push, pop aur \"upar ki k ka jod\" (kam hon to sab) aate hain. Har ek ka jawab O(1) me kaise?",
+        "back": "Neeche se totals ka doosra stack pre rakho, pre[0] = 0: push pre[s] + x jodta hai, pop aakhri cell hatata hai (purane totals sach rehte hain), aur jawab pre[s] - pre[s - min(k, s)] hai. Jaal: pre[k] neeche ki k hai, min(k, s) nahi, off by one, int totals."
+      }
+    }
+  }
+}

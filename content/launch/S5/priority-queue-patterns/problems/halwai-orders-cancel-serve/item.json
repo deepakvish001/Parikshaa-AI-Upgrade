@@ -1,0 +1,619 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "halwai-orders-cancel-serve",
+  "version": 1,
+  "title": "Orders, cancels and the halwai",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "heap",
+      "design",
+      "simulation"
+    ],
+    "patterns": [
+      "lazy-deletion",
+      "top-k"
+    ],
+    "extra": [
+      "cancel-by-id",
+      "state-array",
+      "live-count",
+      "tie-break"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own sweet-shop order-board story, statement, tests, solutions and editorial; removing items from a heap lazily by marking them and skipping them at the top is a public textbook idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Priority queue patterns and greedy II",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`: the number of commands.\n\nEach of the next `q` lines has one command: `a x`, `c id`, `s` or `n`.",
+  "output_format": "For every `s` command print the number of the served order, or `EMPTY`. For every `n` command print the number of active orders. One answer per line, in the order of the commands.",
+  "constraints": "- `1 ≤ q ≤ 150000`\n- `1 ≤ x ≤ 10^9`\n- In `c id`, `1 ≤ id ≤` the number of orders added so far; the order may already be served or cancelled.\n- Scanning every order ever added on each `s` is up to about `5 · 10^9` checks: too slow.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 150000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 150000,
+      "note": "an order already added; it may be served or cancelled"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no order is active at an s command, print EMPTY. An n command with no active orders prints 0.",
+    "ties": "Among active orders with the same amount, the smaller order number is served first."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/slow-scan-orders.cpp"
+      },
+      "expect": "TLE",
+      "why": "Uses no heap: on every s it scans every order ever added for the largest active one; 60000 orders and then 60000 serves are 3.6 · 10^9 checks."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-count-heap-size.py"
+      },
+      "expect": "WA",
+      "why": "Answers n with the size of the heap, which still holds the entries of cancelled orders that have not reached the top yet."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-skip.cpp"
+      },
+      "expect": "WA",
+      "why": "Marks cancelled orders but serves the heap's top without checking it, so a cancelled order can be served."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-cancel-twice.java"
+      },
+      "expect": "WA",
+      "why": "Lowers the active count on every c, even when that order was already served or already cancelled, so the count becomes too small."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "q",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\na 50\na 80\na 80\nc 2\nn\ns\nc 3\ns\na 70\ns\n",
+          "expected": "2\n3\n1\n4\n",
+          "explanation": "Orders 1, 2 and 3 are for 50, 80 and 80. Order 2 is cancelled, so 2 orders are active. The first batch goes to order 3 (80; order 2 is cancelled). Cancelling order 3 now does nothing: it is served. The next batch goes to order 1, and the last to the new order 4."
+        },
+        {
+          "input": "6\ns\na 5\nc 1\nc 1\nn\ns\n",
+          "expected": "EMPTY\n0\nEMPTY\n",
+          "explanation": "At first there is no order, so EMPTY. Order 1 is added and cancelled; the second cancel does nothing. So 0 orders are active, and the last batch finds none: EMPTY."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nn\n",
+          "note": "a count with no orders"
+        },
+        {
+          "input": "1\ns\n",
+          "note": "a serve with no orders"
+        },
+        {
+          "input": "2\na 7\ns\n",
+          "note": "one order, served"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\na 1000000000\na 1\ns\n",
+          "note": "the largest and the smallest amount"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          150000,
+          "burst"
+        ],
+        [
+          102,
+          100000,
+          "random"
+        ],
+        [
+          103,
+          150000,
+          "cancels"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\na 9\na 9\na 9\ns\ns\n",
+          "note": "equal amounts: smaller numbers first"
+        },
+        {
+          "input": "4\na 5\ns\nc 1\nn\n",
+          "note": "cancelling an order that was already served"
+        },
+        {
+          "input": "6\na 3\na 8\nc 2\ns\ns\ns\n",
+          "note": "the biggest order is cancelled"
+        },
+        {
+          "input": "7\na 4\na 6\nc 1\nn\nc 1\nn\ns\n",
+          "note": "the same order cancelled twice"
+        },
+        {
+          "input": "5\na 2\nc 1\na 2\nn\ns\n",
+          "note": "a cancelled entry still sits in the heap"
+        },
+        {
+          "input": "4\na 10\na 20\nc 2\nn\n",
+          "note": "the count after a cancel"
+        },
+        {
+          "input": "8\na 1\na 2\na 3\nc 3\nc 2\ns\nn\ns\n",
+          "note": "two dead entries at the top"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "small"
+        ],
+        [
+          2,
+          10,
+          "cancels"
+        ],
+        [
+          3,
+          12,
+          "random"
+        ],
+        [
+          4,
+          9,
+          "dead"
+        ],
+        [
+          5,
+          15,
+          "small"
+        ],
+        [
+          6,
+          20,
+          "cancels"
+        ],
+        [
+          7,
+          14,
+          "burst"
+        ],
+        [
+          8,
+          25,
+          "small"
+        ],
+        [
+          9,
+          30,
+          "cancels"
+        ],
+        [
+          10,
+          18,
+          "dead"
+        ],
+        [
+          11,
+          22,
+          "random"
+        ],
+        [
+          12,
+          30,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          "random"
+        ],
+        [
+          202,
+          120000,
+          "small"
+        ],
+        [
+          203,
+          150000,
+          "cancels"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          120000,
+          "burst"
+        ],
+        [
+          302,
+          100000,
+          "dead"
+        ],
+        [
+          303,
+          150000,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\ns\ns\nn\n",
+          "note": "only EMPTY and 0"
+        },
+        {
+          "input": "4\na 1000000000\na 1000000000\ns\ns\n",
+          "note": "two equal largest orders"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A heap gives the biggest order quickly, but it cannot remove an order from the middle when a customer cancels. What if you do not remove it at once?",
+    "Lazy deletion: keep a state for every order (active, served, cancelled). A cancel only changes the state. On a serve, pop the heap's top while it is not active, and then serve the top. Each entry is thrown away at most once.",
+    "Keep a separate counter of active orders: add 1 on a, subtract 1 on a cancel of an ACTIVE order and on a serve. Never answer n with the heap's size. Order the heap by (amount high, number small)."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q²)",
+      "space": "O(q)",
+      "summary": "Keep every order with its state. On every s scan all orders ever added for the largest active one (smaller number on a tie). Up to about 5 · 10^9 checks."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "A heap of (amount, number) plus a state array and an active counter. Cancel only marks. Serve pops dead entries from the top, then serves the top. Every entry is pushed once and popped at most once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "order-board-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Orders 1 to 3 for 50, 80 and 80 go into the heap. Order 2 is cancelled but stays in the heap. At the first serve, the top is the cancelled order 2, so it is thrown away, and order 3 is served. Later order 1 and the new order 4 are served.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "oid",
+          "x",
+          "dead"
+        ],
+        "steps": {
+          "add": {
+            "caption": "Order {oid} for {x} rupees goes into the heap.",
+            "focus": {
+              "layer": "vars",
+              "at": "'oid'"
+            }
+          },
+          "cancel": {
+            "caption": "Order {oid} is cancelled. It is only marked; its entry stays in the heap for now.",
+            "focus": {
+              "layer": "vars",
+              "at": "'oid'"
+            }
+          },
+          "skip": {
+            "caption": "The top entry is order {dead[1]}, which is no longer active, so it is thrown away now.",
+            "focus": {
+              "layer": "vars",
+              "at": "'dead'"
+            }
+          },
+          "serve": {
+            "caption": "Order {oid} has the largest amount among the active orders and is served.",
+            "focus": {
+              "layer": "vars",
+              "at": "'oid'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "oid",
+              "x",
+              "dead"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A max-heap of orders with cancel-by-id, serve-the-biggest and count-active: how, and which traps?",
+    "back": "Lazy deletion: heap of (amount, id) + state[id] + active counter. Cancel: if active, mark and count--. Serve: pop while the top is not active, then serve the top. Count: the counter. O(q log q). Traps: counting with the heap size, serving without the skip, counting a cancel of a served or cancelled order, scanning all orders per serve."
+  },
+  "related": [
+    "lab-server-priority-runs",
+    "sweet-counter-no-twins",
+    "bus-stop-closest-k"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Orders, cancel aur halwai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q`: commands ki ginti.\n\nAgli `q` lines me har line par ek command: `a x`, `c id`, `s` ya `n`.",
+      "output_format": "Har `s` command ke liye serve hue order ka number print karo, ya `EMPTY`. Har `n` command ke liye active orders ki ginti print karo. Har line par ek jawab, commands ke kram me.",
+      "constraints": "- `1 ≤ q ≤ 150000`\n- `1 ≤ x ≤ 10^9`\n- `c id` me `1 ≤ id ≤` ab tak jode gaye orders ki ginti; order pehle hi serve ya cancel ho chuka ho sakta hai.\n- Har `s` par ab tak jode har order ko scan karna lagbhag `5 · 10^9` checks tak hai: bahut dheema.",
+      "statement_rules": {
+        "output_when_empty": "Agar s command par koi order active nahi, to EMPTY print karo. Koi active order na ho to n command 0 print karta hai.",
+        "ties": "Same rakam wale active orders me chhota order number pehle serve hota hai."
+      },
+      "hints": [
+        "Heap sabse bada order jaldi deta hai, par grahak ke cancel karne par beech se order nahi hata sakta. Agar use turant na hatao to?",
+        "Lazy deletion: har order ki ek state rakho (active, served, cancelled). Cancel sirf state badalta hai. Serve par heap ka top tab tak pop karo jab tak wo active na ho, aur phir top serve karo. Har entry zyada se zyada ek baar phenki jaati hai.",
+        "Active orders ka alag counter rakho: a par 1 jodo, ACTIVE order ke cancel par aur serve par 1 ghatao. n ka jawab kabhi heap ke size se mat do. Heap ko (rakam badi, number chhota) se order karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har order uski state ke saath rakho. Har s par ab tak jode saare orders me sabse bada active scan karo (tie par chhota number). Lagbhag 5 · 10^9 checks tak."
+        },
+        {
+          "name": "optimal",
+          "summary": "(amount, number) ka heap plus ek state array aur ek active counter. Cancel sirf mark karta hai. Serve top se mare hue entries pop karta hai, phir top serve karta hai. Har entry ek baar push aur zyada se zyada ek baar pop hoti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Order 1, 2 aur 3 50, 80 aur 80 ke hain. Order 2 cancel hota hai, to 2 orders active hain. Pehla batch order 3 ko jaata hai (80; order 2 cancel hai). Ab order 3 cancel karna kuch nahi karta: wo serve ho chuka. Agla batch order 1 ko jaata hai, aur aakhri naye order 4 ko."
+            },
+            {
+              "explanation": "Shuru me koi order nahi, to EMPTY. Order 1 juda aur cancel hua; doosra cancel kuch nahi karta. To 0 orders active hain, aur aakhri batch ko koi nahi milta: EMPTY."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "order-board-dry-run",
+          "alt": "Pehla sample. 50, 80 aur 80 ke order 1 se 3 heap me jaate hain. Order 2 cancel hota hai par heap me rehta hai. Pehle serve par top cancel hua order 2 hai, to wo phenka jaata hai, aur order 3 serve hota hai. Baad me order 1 aur naya order 4 serve hote hain.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "{x} rupaye ka order {oid} heap me jaata hai."
+              },
+              "cancel": {
+                "caption": "Order {oid} cancel hua. Wo sirf mark hota hai; uski entry abhi heap me rehti hai."
+              },
+              "skip": {
+                "caption": "Top entry order {dead[1]} hai, jo ab active nahi, to use ab phenka jaata hai."
+              },
+              "serve": {
+                "caption": "Active orders me order {oid} ki rakam sabse badi hai aur wo serve hota hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Id se cancel, sabse bada serve aur active ginti wala orders ka max-heap: kaise, aur kaun se jaal?",
+        "back": "Lazy deletion: (amount, id) ka heap + state[id] + active counter. Cancel: active ho to mark aur count--. Serve: jab tak top active na ho pop, phir top serve. Count: counter. O(q log q). Jaal: heap size se ginna, skip ke bina serve, serve ya cancel hue order ke cancel ko ginna, har serve par saare orders scan karna."
+      }
+    }
+  }
+}

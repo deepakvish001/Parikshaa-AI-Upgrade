@@ -5,14 +5,16 @@
 Started 30 Nov 2026, 01:21 UTC; paused 30 Nov 03:40 UTC on the coordinator's request; resumed 1 Dec 01:15 UTC after
 the seven-day reset (claude/learn-v2 merged in first; PR #105 with chapters 1–3 was merged on 30 Nov).
 
-- Chapters done: 11 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
+- Chapters done: 15 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
   array-in-place-tricks, sliding-window-fixed, sliding-window-variable, matrix-patterns, dohraao-array-techniques;
-  hashing-patterns, prefix-sum-with-hashmap) — module "Array techniques" complete; module "Hashing patterns" 2 of 4;
-  next: hash-set-tricks
-- Problems done: 173 of 446 (validated and pushed)
+  hashing-patterns, prefix-sum-with-hashmap, hash-set-tricks, string-interview-patterns) — modules "Array techniques"
+  and "Hashing patterns" complete; module "Sorting thinking, binary search and the basics of greedy" 1 of 7
+  (elementary-sorts, counting-sort-and-sort-thinking: 2 of 7); next: binary-search-basics
+- Problems done: 228 of 446 (validated and pushed; chapters 1–14 merged via PRs #105, #107, #110, #113; chapter 15 in
+  a new PR)
 - Validator: from chapter 4 the real folder is validated directly (`node scripts/content-validate.mjs <folder>
   --unsafe-local`; v1.1 accepts translations and `course: "dsa"`; this container has no Docker). All 47 earlier items
-  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; all 184 S4 items pass `--no-run`. Parity 0 errors, viz 0 errors;
+  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; string-interview-patterns 17/17 PASS; elementary-sorts 13/13 PASS; counting-sort-and-sort-thinking 15/15 PASS; all 243 S4 items pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
   `node scripts/content-launch-dupes.mjs`: 0 duplicates across S0–S5.
 - Notes for the owner and the coordinating session: see "Decisions" and "For the reviewer" below; open owner
   decisions: mandi-best-trade vs S1 best-single-trade; move-zeros-keep-order and remove-repeat-tokens vs their S2
@@ -78,6 +80,10 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 | 9 | dohraao-array-techniques | PASS (10 sections, 10 code blocks, 8-frame dry run, 6 quiz, 4 Q&A, hands-on 15 tests) | 12 / 12 (4 L1, 8 L2) | 13/13 PASS (direct, no warnings); 37–42 tests each; 4–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 10 | hashing-patterns (module 2, index 0) | PASS (12 sections, 12 code blocks, 9-frame dry run, 7 quiz, 4 Q&A, hands-on 14 tests) | 16 / 16 (10 L1, 6 L2) | 17/17 PASS (direct); 36–40 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 11 | prefix-sum-with-hashmap (module 2, index 1) | PASS (12 sections, 12 code blocks, 9-frame dry run, 6 quiz, hands-on 14 tests) | 15 / 15 (3 L1, 10 L2, 2 L3) | 16/16 PASS (direct, no warnings); 34–49 tests each; 4–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 12 | hash-set-tricks (module 2, index 2) | PASS (13 sections, 12 code blocks, 10-frame dry run, 6 quiz, 4 Q&A, hands-on 13 tests) | 13 / 13 (4 L1, 9 L2) | 14/14 PASS (direct); 37–42 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 13 | string-interview-patterns (module 2, index 3) | PASS (12 sections, 10 code blocks, 11-frame dry run, 7 quiz, 4 Q&A, hands-on 13 tests) | 16 / 16 (4 L1, 10 L2, 2 L3) | 17/17 PASS (direct); 35–50 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 14 | elementary-sorts (module 3, index 0) | PASS (11 sections, 10 code blocks, 8-frame dry run, 7 quiz, 4 Q&A, hands-on 13 tests) | 12 / 12 (6 L0, 6 L1) | 13/13 PASS (direct, no warnings); 31–38 tests each; 3 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 15 | counting-sort-and-sort-thinking (module 3, index 1) | PASS (12 sections, 10 code blocks, 11-frame dry run, 6 quiz, hands-on 12 tests) | 14 / 14 (8 L1, 6 L2) | 15/15 PASS (direct); 36–43 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 
 ## Pictures needed
 
@@ -320,3 +326,96 @@ None so far (S4 uses text and dry runs).
 - Lesson: worked example 1 is the "count total k" idea of S3 subarray-sum-count (a comparison demo, other story and
   numbers). Section 9 says `seen.put(0, 1)` does not compile for a `HashMap<Long,Integer>` (true: 0 boxes to Integer;
   not run). Lesson item.json is 1.6 MB because the big hands-on tests are inline (hashing-patterns' is 2.3 MB).
+
+### hash-set-tricks (chapter 12; module "Hashing patterns", positions 200–213)
+
+- Problems (position: slug): 201 longest-consecutive-roll-numbers (blank-file), 202 distinct-cells-on-walk, 203
+  first-revisit-on-walk, 204 next-number-present-count (L1); 205 run-after-one-new-card, 206
+  most-stalls-in-one-line-of-sight, 207 distinct-directions-between-posts, 208 close-readings-nearby, 209
+  four-corner-plots, 210 digit-square-loop, 211 distinct-value-pairs-target, 212 repeated-tune-phrases, 213
+  in-two-of-three-registers (L2).
+- **Please confirm:** digit-square-loop uses the middle-square rule (next = x·x / 10^(w/2) mod 10^w), not the sum of
+  squared digits: S1 happy-number-steps already uses that story, and its chains are about 20 steps (no brute could
+  TLE). Same slug and idea (steps to a repeat, loop length, first-seen map).
+- Limits: longest-consecutive-roll-numbers and next-number-present-count n ≤ 10^5, most-stalls-in-one-line-of-sight
+  n ≤ 10^5 (900 KB cap); the longest tests use short numbers (gen.py says so).
+- TLE margins: a few big tests sit under 3x (distinct-value-pairs-target 1.8x on its full-size-number test,
+  repeated-tune-phrases anti-303 1.1x, four-corner-plots anti-2 1.9x — aimed at WA wrongs); every L2 has other big
+  tests at 3x or more. repeated-tune-phrases has a real `### Better` (a set of substring strings) that also passes.
+- distinct-directions-between-posts: C++ reference uses sort + unique (the lesson's "sort beats hash" case); the C and
+  C++ references take 403 / 298 ms (over a quarter of 1 s: timing warnings, not errors); Python about 1.0–1.3 s of 3 s.
+- No int-overflow wrong in close-readings-nearby and distinct-value-pairs-target (no value can pass 2^31 − 1 there or a
+  wrapped key cannot match); the editorials say so.
+- References in 202 and 204 keep an extra counter only so the dry run shows both branches.
+- Lesson: frames@1 dry-run frames are checked only by the lane's build script (no frames@1 check in the validator yet).
+  Worked example 3 Part B teaches problem 208's bucket idea (prints only YES/NO). Java worked example 2 uses a `record`
+  (Java 16+).
+
+### string-interview-patterns (chapter 13; module "Hashing patterns", positions 300–316)
+
+- Problems (position: slug): 301 ledger-line-number-sum (blank-file), 302 anagram-roll-call, 303 parcel-label-decoder,
+  304 ration-card-number-check (L1); 305 longest-mirror-chant, 306 mirror-pieces-count, 307 pack-and-unpack-messages,
+  308 meter-reading-parser, 309 anagram-shelves, 310 app-version-compare, 311 bill-expression-total, 312
+  front-letters-to-mirror, 313 most-said-word-in-speech, 314 snake-rows-banner (L2); 315 distinct-mirror-words, 316
+  mirror-word-couples (L3).
+- Limits changed from the plan: distinct-mirror-words n ≤ 4000 (at 3000 the O(n^3) brute was only 2.3–4.3x);
+  mirror-word-couples caps each word at 200 letters (the O(L²)-per-word method; the editorial gives the O(L) follow-up).
+- front-letters-to-mirror has no TLE wrong: the natural brute is already O(n²) and fast at n ≤ 5000 (stated in the
+  editorial; a third WA wrong instead).
+- app-version-compare builds on S2 strings-basics/version-compare (same basic idea; new story, 30-digit parts, many
+  leading zeros); the editorial says so.
+- Python references of longest-mirror-chant and mirror-pieces-count compare 32-letter slices before the per-letter
+  loop (a plain loop was 2.65 s of 3 s on 5000 equal letters); the editorials explain it. Other languages use the plain
+  loop.
+- Line-based input: meter-reading-parser (Java reads with BufferedReader.readLine, not `In`), bill-expression-total,
+  most-said-word-in-speech (largest input 888,925 bytes, close to the cap), mirror-word-couples (an empty line is the
+  empty word). The judge trims trailing blank lines, so parcel-label-decoder's empty last word shows only in the count.
+- meter-reading-parser's TLE wrong is Java (BigInteger, then clamp); there is no natural slow C++ version.
+- ledger-line-number-sum: the Python `int()` wrong passes all samples; only the underscore tests catch it (on purpose).
+- Two C++ references (the anagram problems) take 253–267 ms, just over a quarter of 1 s (timing warnings).
+- app-version-compare and meter-reading-parser had empty Hinglish `view` lists (validator caught it; fixed). The lane's
+  parity tool now flags an empty Hinglish view when the base has layers.
+
+### elementary-sorts (chapter 14; module "Sorting thinking, binary search and the basics of greedy", positions 0–12)
+
+- First S4 chapter with L0 problems. L0 as lanes C2/C3: `difficulty: "easy"`, `rating: 800`, editorial
+  `target_words: 1000` with both `### Brute force` and `### Optimal` (the validator needs both); for "simulate the
+  sort" tasks the editorials say plainly that brute and optimal are both O(n²) simulations.
+- Problems (position: slug): 1 selection-pass-printout (blank-file), 2 bubble-swap-tally, 3 insertion-shift-tally, 4
+  bubble-rounds-early-stop, 5 first-step-down-index, 6 selection-swap-log (L0); 7 stable-result-check, 8
+  zeros-before-ones-swaps, 9 register-after-k-insertions, 10 nearly-sorted-roll-sheet, 11 after-k-bubble-rounds, 12
+  smallest-window-to-sort (L1).
+- **Owner decision:** bubble-swap-tally and insertion-shift-tally both equal an inversion count, which S3
+  count-inversions-small asks directly (n ≤ 3000). Kept with sort-specific framing and stories; the editorials link
+  them. Drop or keep?
+- bubble-rounds-early-stop's reference uses a formula (1 + the most strictly larger items before any item), checked
+  against the simulation on 20,000 random lists; brute.py is the simulation. An interview follow-up states an
+  O(n log n) way without proof.
+- nearly-sorted-roll-sheet n ≤ 10^5 (distinct roll numbers under the 900 KB cap); its validator checks the "at most k
+  places" promise exactly; library sort also passes (stated). after-k-bubble-rounds' Python reference does each round
+  with accumulate(max)/map(min) (a plain loop is too slow in Python); explained as "the carry view".
+- smallest-window-to-sort uses assembly heights (S5 inversion-count-basic has a coaches story); it has a real
+  `### Better` (compare with a sorted copy).
+- Lesson: section 4 / quiz 6 claim "at most k places away ⇒ each item in at most k inversions with later items ⇒
+  O(n·k)", checked by brute force up to n = 8, no formal proof. The interview answer points to the later
+  merge-sort-and-inversions chapter. The hands-on task is C++ only.
+
+### counting-sort-and-sort-thinking (chapter 15; module 3, positions 100–114)
+
+- Problems (position: slug): 101 exam-marks-counting-sort (blank-file), 102 gaps-in-ticket-series, 103
+  dense-rank-scoreboard, 104 widest-gap-between-posts, 105 equal-weight-cart-pairs, 106 consistency-badge-level, 107
+  sort-by-menu-order, 108 meeting-point-on-road (L1); 109 widest-gap-bucket-method, 110 k-lightest-parcels-positions,
+  111 crowd-order-numbers, 112 strongest-triangle-frame, 113 unique-jersey-increments, 114 laddoo-for-children (L2).
+- **Please confirm:** strongest-triangle-frame adds q customers (each may use only sticks ≤ x) because the plain task
+  is S3 problem-solving-framework/triangle-from-sticks; same slug and idea, now a (value, index) sweep.
+  meeting-point-on-road is the unweighted version of S5 quick-sort-and-quickselect/weighted-median-meeting-point
+  (different story); keep both?
+- Limits: k-lightest-parcels-positions n ≤ 10^5 (so k = n positions fit the output cap); equal-weight-cart-pairs
+  weights ≤ 2·10^9 (so a Java int pair sum can wrap); longest tests use short numbers (gen.py says so).
+  gaps-in-ticket-series adds "missing ≤ 10^5" (its validator enforces it); the brute also passes there (stated).
+- widest-gap-between-posts has no int-overflow wrong (the largest gap 2·10^9 fits in int); an n = 1 crash (Java RE)
+  instead. exam-marks-counting-sort's dry run shows a 101-cell count array (wide in a renderer?).
+- unique-jersey-increments uses a hostel-room story (hashing-patterns has "Jersey numbers that clash").
+- Timing warnings (not errors): five C/C++ references at 251–287 ms on the largest tests (over a quarter of 1 s;
+  input reading of 2·10^5 numbers).
+- Lesson: the pigeonhole largest gap is shown as a hand table (problem 109 has the code); hands-on n ≤ 10^4.
