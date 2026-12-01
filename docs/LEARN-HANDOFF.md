@@ -326,6 +326,18 @@ node, python3.
 - Staging jaanch: curl par Vercel "Security Checkpoint" (bot challenge) aata; Playwright Chromium se `https://staging.parikshaa.org/practice/demo/course` khol kar `fetch('/api/practice/demo/tracks/dsa-cp')`.
 - Limit: 1 Dec 10:48 par `seven_day: allowed_warning` (is session aur C4 dono). Lane C4 session idle (S4 15/29). Owner: S6–S12 lanes abhi nahi.
 
+**SESSION 7 (1 Dec 2026, 15:40 UTC se; `session_01MiRzQ6zqnZHks1BLDNVNCC`, coordinator): abhi yahan.** Neeche wala 15:30 block
+hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
+- **Import atakna:** run 46619167377 ka log: `content-uploads.ts` ka `#loop` ek item "released" hote hi poora loop band karta hai; sweep
+  ya agli look par `claimNext` phir wahi pehla item (`ackermann-small`) leta hai, isliye baaki 102 item hamesha uske peeche (head-of-line).
+- **#120 `e2e-browsers`:** teeno browser me sirf `learn-sql.spec.ts:60`: "Wapas" link ab `?learn_v2=1&learn_full=1` saath le jaata hai.
+- Workflow `wf_2129f469-b70` (3 track, har ek build → review → fix → push, worktrees me): A `claude/import-worker-hol` (`main` se, fix +
+  tests; PR coordinator kholega), B `claude/learn-courses` (#120 ka fix), C `claude/learn-v2-gates` (`main` + P02c + P03 + runner-RE,
+  docs P03 se milana, naye niyam par fail launch items theek, S3 ke 2 expect WA→RE). Session ruke to: in branches ka haal dekho,
+  `Workflow({scriptPath, resumeFromRunId: "wf_2129f469-b70"})` isi session me hi chalta; naya session branches se aage badhe.
+  Coordinator ka faisla: S3 `reading-cp-statements` ka Hinglish bhi banega (owner: har chapter English + Hinglish); contest ke
+  namoona statements English me hi quote rahenge.
+
 **AGLA SESSION YAHAN SE SHURU KARE (1 Dec 2026, 15:30 UTC; `session_01MiRzQ8bF1sYH2WKdfvLHWh` ka context bhar gaya):**
 
 **Environment:** cloud environment **`Parikshaa-AI-Upgrade`** chuno (GitHub artifacts ke host `productionresultssa0`–`19.blob.core.windows.net`,
