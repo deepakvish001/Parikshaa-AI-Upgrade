@@ -359,6 +359,13 @@ hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
     version 2 chahiye. 181 hands-on test-group chetavniyan (P07 me error banengi).
   - **Agla (workflow 2):** dono me naya `main` milao (S4 ke 4 naye chapter naye niyam par jaancho), dono saath milne ki jaanch, badle
     items ka version, phir dono PR (pehle import, phir gates); merge ke baad Deploy API (runner + 0089), phir S2 import concurrency 2.
+- **PR khule (~21:00 UTC):** [#123](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/123) `claude/import-worker-hol` (`e4b18f51`, `main` 910dfaf2 mila hua) aur
+  [#124](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/124) `claude/learn-v2-gates` (`807cbf63`; S4 ke naye chapter P03 par pehle se PASS; badle 31 items v2). **Owner: pehle #123 merge,
+  phir #124.** #123 ke baad: (1) Deploy API (runner image + 0089) hara ho, (2) Content import (VM) `S2` concurrency 2, phir S1, S3, S4, S5
+  ek-ek, har run ke baad staging Playwright; (3) #124 me `main` milao: sirf `packages/api/src/content-uploads.ts` ki import lines (dono
+  rakho: `ContentLaneBusy, JudgeBusy` from judge-queue aur `shownText` wali content-publish line), phir check aur push. #124 merge ke baad
+  badle 31 items ke liye S2, S3, S4 dobara import. Open: robot-wall-bumps ka `wrong-swapped-bounds.cpp` WA expect karta par uska `why` sample
+  2 par crash kehta: full run se pakka karo.
   Coordinator ka faisla: S3 `reading-cp-statements` ka Hinglish bhi banega (owner: har chapter English + Hinglish); contest ke
   namoona statements English me hi quote rahenge.
 
