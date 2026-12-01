@@ -64,6 +64,40 @@ export const JUDGE_DEFAULTS = { concurrency: 8, maxWaiting: 2000, waitMs: 60_000
 /** The content lane's: two items' programs at once, a half-hour wait. */
 export const CONTENT_LANE_DEFAULTS = { concurrency: 2, maxWaiting: 200, waitMs: 30 * 60_000 } as const;
 
+/**
+ * A whole-number setting from the environment: undefined when it is unset or
+ * empty (the default stands). Anything else that is not a whole number of at
+ * least `min` throws, so a typo stops the server at boot instead of leaving
+ * the judge with no slots (a concurrency of NaN starts nothing).
+ */
+export function wholeNumberSetting(env: Readonly<Record<string, string | undefined>>, name: string, min = 0): number | undefined {
+  const raw = env[name];
+  if (raw === undefined || raw.trim() === "") return undefined;
+  const value = raw.trim();
+  if (!/^\d+$/.test(value) || Number(value) < min) throw new Error(`${name} must be a whole number of at least ${min}, not "${raw}"`);
+  return Number(value);
+}
+
+/**
+ * The queue's settings from the API's environment (main.ts): JUDGE_CONCURRENCY,
+ * JUDGE_QUEUE_MAX and JUDGE_WAIT_MS for the learners, CONTENT_GATE_CONCURRENCY
+ * for the content lane (PLAN P16; LEARN-LAUNCH-PLAN §4e). Each left unset
+ * keeps its default. Where content gates run is not here: see
+ * `contentRunnerFromEnv` (D26: the own runner image, never Judge0).
+ */
+export function judgeSettingsFromEnv(env: Readonly<Record<string, string | undefined>>): JudgeOptions & { readonly content: ContentLaneOptions } {
+  const concurrency = wholeNumberSetting(env, "JUDGE_CONCURRENCY", 1);
+  const maxWaiting = wholeNumberSetting(env, "JUDGE_QUEUE_MAX", 0);
+  const waitMs = wholeNumberSetting(env, "JUDGE_WAIT_MS", 1);
+  const content = wholeNumberSetting(env, "CONTENT_GATE_CONCURRENCY", 1);
+  return {
+    ...(concurrency === undefined ? {} : { concurrency }),
+    ...(maxWaiting === undefined ? {} : { maxWaiting }),
+    ...(waitMs === undefined ? {} : { waitMs }),
+    content: content === undefined ? {} : { concurrency: content },
+  };
+}
+
 /** The judge had no room: the queue was full, or the wait ran out. */
 export class JudgeBusy extends RunnerUnavailable {
   constructor(readonly reason: "queue_full" | "waited_too_long") {

@@ -45,8 +45,9 @@ import { PracticeError } from "./practice.js";
  * progress wakes the worker too, so a restart does not leave items waiting.
  *
  * An organisation may have at most `INTAKE_LIMITS.waiting` items waiting
- * and make `INTAKE_LIMITS.uploadsPerHour` uploads an hour (F4-A15): past
- * either, an upload is refused as busy (429), and nothing of it is kept.
+ * and make `INTAKE_LIMITS.uploadsPerHour` console uploads an hour (F4-A15):
+ * past either, an upload is refused as busy (429), and nothing of it is kept.
+ * The repository's content import is not held to them (see there).
  *
  * An item that passes every gate is kept as a draft. Learn shows nothing of
  * it until a reviewer publishes it: then its projection is written to the
@@ -74,7 +75,24 @@ export const IN_FLIGHT = 2;
 /** One runner request that found the runner down or full: tried so many times, waiting longer each time. */
 export const RETRY = { attempts: 6, firstMs: 5_000, maxMs: 120_000 } as const;
 
-/** What an organisation's uploads are held to as they come in (F4-A15, VS15). */
+/**
+ * What an organisation's console uploads are held to as they come in
+ * (F4-A15, VS15: limits on the upload route): at most `waiting` items waiting
+ * for the runner (everyone's, the repository import's included) once the
+ * upload's are added, and `uploadsPerHour` console uploads an hour. Past
+ * either, 429 busy.
+ *
+ * The repository's content import (`importBundle`, content-import-cli.ts) is
+ * not held to them. It is no route: the operator runs it on the server, with
+ * the database's own settings. And it paces itself: one stage folder at a
+ * time, each waiting for its runner gates before the next is read (it stops
+ * at a stage the runner did not finish), and a new run retires what a cut-off
+ * one left waiting (`ContentStore.supersedeWaiting`). So it never has more
+ * than one stage waiting, however many stages it imports (S0-S12, 3,600 and
+ * more items, in 13 uploads). Its uploads do not count against the console's
+ * hourly cap; its waiting items do count against the console's waiting cap,
+ * as they hold the same runner.
+ */
 export const INTAKE_LIMITS = { waiting: 3_000, uploadsPerHour: 60 } as const;
 
 /** The worker's claim on an item went to another worker: it stops, and drops what it found. */
@@ -156,7 +174,7 @@ export class ContentUploads {
     if ((options.gates ?? "full") !== "full") throw new PracticeError("invalid", "Produce-only gates are for the repository's content import only: an upload from the console goes through every gate");
     const intake = await this.#store.intake(actor.orgId, new Date(this.#now() - 3_600_000));
     if (intake.uploads >= this.#limits.uploadsPerHour) {
-      throw new PracticeError("busy", `This organisation made ${intake.uploads} uploads in the last hour, and ${this.#limits.uploadsPerHour} an hour is the most: try again later.`);
+      throw new PracticeError("busy", `This organisation made ${intake.uploads} console uploads in the last hour, and ${this.#limits.uploadsPerHour} an hour is the most: try again later.`);
     }
     let bundle;
     try {
@@ -173,8 +191,8 @@ export class ContentUploads {
    * bundle (content-import.ts), through the same intake as an upload: gates 1
    * and 2, the duplicate check, the version rule. `gates: produce` gives its
    * items only the producing runner gates, recorded in each item's report and
-   * on the upload (source repo). The intake caps are the console's: they
-   * stay on `upload`.
+   * on the upload (source repo). Not held to the intake caps: see
+   * `INTAKE_LIMITS`.
    */
   async importBundle(actor: ContentActor, bundle: Bundle, file: { readonly name: string; readonly bytes: number }, options: { readonly gates: GateMode }): Promise<UploadDetail> {
     return this.#intake(actor, bundle, file, { source: "repo", gates: options.gates, waiting: null });
@@ -408,6 +426,10 @@ export class ContentUploads {
           }
           claim = touched;
           touchedAt = this.#now();
+        } catch (error) {
+          // The database did not answer: the claim stands as it was, and the next heartbeat tries again. (Gone
+          // quiet past `staleMs`, another worker may take the item; this one's report then finds it lost.)
+          if (error instanceof ClaimLost) throw error;
         } finally {
           touching = null;
         }

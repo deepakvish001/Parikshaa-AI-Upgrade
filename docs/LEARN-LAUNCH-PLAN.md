@@ -225,7 +225,15 @@ solutions, starters) learners ki `practice` lane me nahi chalte; unki apni `cont
   koshish karta hai; tab bhi na chale to item wapas `pending`.
 - **Heartbeat:** har gate step ke beech, aur har minute jab step line me ho, worker claim taaza karta hai; 5 minute
   chup item doosra server le leta hai.
-- **Intake ki seema:** ek org ke 3,000 item intezaar me, aur ghante me 60 upload; usse upar 429 `busy`.
+- **Intake ki seema:** console upload par: ek org ke 3,000 item intezaar me (import ke item bhi gine jaate hain), aur
+  ghante me 60 console upload; usse upar 429 `busy`. Repo ka content import (`content-import-cli.ts`) is seema me
+  nahi: wo route nahi, operator ka command hai, ek stage ek baar me chalata hai aur jo stage runner poora na kare
+  wahin ruk jaata hai, isliye S0-S12 (3,600+ item) ek run me aa sakte hain (STAGING.md §2a).
+- **Settings kahan se:** staging VM par `docker-compose.yml` teeno (`CONTENT_RUNNER_URL`, `CONTENT_RUNNER_TOKEN`,
+  `CONTENT_GATE_CONCURRENCY`) `/etc/parikshaa.env` se API ko deta hai, aur content import ko bhi (wahi container).
+  AWS par `settings` map me `CONTENT_RUNNER_URL` aur `CONTENT_GATE_CONCURRENCY` (token Secrets Manager wala
+  `RUNNER_TOKEN`; `CONTENT_RUNNER_TOKEN` settings me mana hai). Kuch set na ho (aaj staging aur AWS dono): in-house
+  runner, 2 item ek saath, learners ke peeche; galat number (jaise `two`) par API boot par hi ruk jaati hai.
 
 **Naap (staging par baaki):** 50 item ka DSA bundle kitni der me poora hota hai, aur us dauraan learners ka verdict
 p95 badla ya nahi. Abhi koi naap nahi hua; staging par chalakar numbers yahan likhne hain.

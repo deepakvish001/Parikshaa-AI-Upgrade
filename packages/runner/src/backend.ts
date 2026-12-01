@@ -35,6 +35,12 @@ export function runnerFromEnv(
 }
 
 /**
+ * How long one content-gate request may take: the gates send batches of about
+ * 90 seconds of running (content-gates.ts), and a compile before them.
+ */
+export const CONTENT_RUNNER_TIMEOUT_MS = 150_000;
+
+/**
  * Where the content upload's gates run (Learn PLAN P16, D26): always the own
  * runner image (Python 3.11), never Judge0, whose Python is another version.
  *
@@ -52,12 +58,12 @@ export function contentRunnerFromEnv(env: Readonly<Record<string, string | undef
   if (own !== undefined) {
     const token = value("CONTENT_RUNNER_TOKEN") ?? value("RUNNER_TOKEN");
     if (token === undefined) throw new Error("Missing required environment variable: CONTENT_RUNNER_TOKEN (or RUNNER_TOKEN)");
-    return new HttpCodeRunner(own, token);
+    return new HttpCodeRunner(own, token, { timeoutMs: CONTENT_RUNNER_TIMEOUT_MS });
   }
   if ((value("RUNNER_BACKEND") ?? "gvisor") !== "judge0") return undefined;
   const runnerUrl = value("RUNNER_URL");
   if (runnerUrl === undefined) return null;
   const token = value("RUNNER_TOKEN");
   if (token === undefined) throw new Error("Missing required environment variable: RUNNER_TOKEN");
-  return new HttpCodeRunner(runnerUrl, token);
+  return new HttpCodeRunner(runnerUrl, token, { timeoutMs: CONTENT_RUNNER_TIMEOUT_MS });
 }

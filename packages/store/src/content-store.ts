@@ -548,15 +548,17 @@ export class ContentStore {
   }
 
   /**
-   * What an upload is held to as it comes in (F4-A15): the organisation's
-   * items still waiting for the runner or on it, and its uploads since `since`.
+   * What a console upload is held to as it comes in (F4-A15): the
+   * organisation's items still waiting for the runner or on it, whatever
+   * upload or import brought them, and its console uploads since `since` (the
+   * repository's content import is not counted: it is not held to the cap).
    */
   async intake(orgId: OrgId, since: Date): Promise<{ readonly waiting: number; readonly uploads: number }> {
     const rows = await this.#sql.transaction(
       (tx) =>
         tx.query<{ waiting: number | string; uploads: number | string }>(
           `SELECT (SELECT count(*) FROM content_upload_items WHERE org_id = $1 AND status IN ('pending', 'checking')) AS waiting,
-                  (SELECT count(*) FROM content_uploads WHERE org_id = $1 AND created_at >= $2) AS uploads`,
+                  (SELECT count(*) FROM content_uploads WHERE org_id = $1 AND source = 'console' AND created_at >= $2) AS uploads`,
           [orgId, since],
         ),
       staff(orgId),

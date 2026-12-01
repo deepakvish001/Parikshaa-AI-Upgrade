@@ -5,11 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { orgId } from "@parikshaa/core";
 import { RunnerUnavailable, type RunRequest, type RunResult } from "@parikshaa/runner";
 import { ContentStore, PracticeStore, PrepStore, pgliteExecutor, type SqlExecutor, type UploadDraft, type UploadItemDraft } from "@parikshaa/store";
-import { contentHash } from "./content-bundle.js";
+import { contentHash, readBundle } from "./content-bundle.js";
 import { ContentUploads, INTAKE_LIMITS, RETRY, STALE_MS } from "./content-uploads.js";
 import { ContentLaneBusy } from "./judge-queue.js";
 import { PracticeError } from "./practice.js";
-import { bundleJson, dsaItem, fakeRunner, mcqItem } from "./testing/content-fixtures.js";
+import { bundleJson, dsaItem, fakeRunner, MANIFEST, mcqItem, storyMcq } from "./testing/content-fixtures.js";
 import { addOrganisation, addStaff, bearer, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
@@ -78,6 +78,17 @@ function heldRunner() {
   /** Let every request in flight go, and return their inputs. */
   const release = () => waiting.splice(0).map((w) => (w.go(), w.request.tests[0]?.input ?? ""));
   return { run, waiting, release, requests: fake.requests };
+}
+
+/** Let the held runner answer until this process's worker has nothing left. */
+async function drainWith(worker: ContentUploads, held: ReturnType<typeof heldRunner>) {
+  let done = false;
+  const idle = worker.idle(A).then(() => void (done = true));
+  while (!done) {
+    held.release();
+    await new Promise((r) => setTimeout(r, 0));
+  }
+  await idle;
 }
 
 /** Let the worker's promises run until `done` holds (or give up). */
@@ -151,6 +162,28 @@ describe("the content lane's worker", () => {
     expect(touches.mock.calls.length).toBeGreaterThanOrEqual(5);
     expect(await statuses(id)).toEqual(["passed"]);
     expect(await store.item(A, "problem", "list-total")).toMatchObject({ version: 1, state: "draft" });
+  });
+
+  it("does not fail an item because one heartbeat found the database away: the next one keeps the claim", async () => {
+    const fake = fakeRunner();
+    const touchClaim = store.touchClaim.bind(store);
+    let dropped = 0;
+    vi.spyOn(store, "touchClaim").mockImplementation(async (...args) => {
+      if (dropped++ === 0) throw new Error("Connection terminated unexpectedly");
+      return touchClaim(...args);
+    });
+    // Each request takes two minutes: the first heartbeat fails, the ones after it keep the item.
+    const slow = async (request: RunRequest) => {
+      clock += 2 * MINUTE;
+      return fake.run(request);
+    };
+    const id = await store.createUpload(A, draft([pending(dsaItem(), "dsa-problem")]), at());
+    const worker = workerFor(slow);
+    worker.kick(A);
+    await worker.idle(A);
+    expect(dropped).toBeGreaterThanOrEqual(2);
+    expect(await statuses(id)).toEqual(["passed"]);
+    expect((await store.upload(A, id))!.items[0]!.problems).toEqual([]);
   });
 
   it("takes back an item whose server went silent for five minutes, and not before", async () => {
@@ -255,6 +288,35 @@ describe("the content lane's worker", () => {
     await drain();
     // The quiet server's item was taken back after five minutes; everything has its report.
     expect((await store.uploads(A)).every((u) => u.state === "done")).toBe(true);
+  });
+
+  it("holds the console to the caps, never the repository's import, whose waiting items still count against the console's", async () => {
+    const held = heldRunner();
+    const worker = workerFor(held.run, { limits: { waiting: 2, uploadsPerHour: 1 } });
+    const importer = { orgId: A, id: "content-import", name: "Content import from the repository" };
+    const staff = { orgId: A, id: ME.id, name: ME.name };
+    const stage = (n: number) => readBundle(Buffer.from(bundleJson([0, 1, 2].map((i) => storyMcq(n * 3 + i)), { ...MANIFEST, bundle_id: `lane-stage-${n}` })));
+    // Three stages of three items each, none waited for: more than may wait, in more uploads than the console's hour.
+    for (let n = 0; n < 3; n++) {
+      const d = await worker.importBundle(importer, stage(n), { name: `S${n}`, bytes: 1 }, { gates: "full" });
+      expect(d.counts, `S${n}`).toMatchObject({ total: 3, failed: 0, skipped: 0 });
+    }
+    expect(await store.intake(A, new Date(clock - 3_600_000))).toEqual({ waiting: 9, uploads: 0 });
+    // The console waits behind them: its upload would make ten wait.
+    const behind = await worker.upload(staff, { name: "bundle.json", bytes: Buffer.from(bundleJson([storyMcq(9)], { ...MANIFEST, bundle_id: "console-1" })) }).catch((e: unknown) => e);
+    expect(behind).toMatchObject({ code: "busy", message: expect.stringContaining("9 items are waiting") });
+    await drainWith(worker, held);
+    expect((await store.uploads(A)).map((u) => [u.source, u.counts.passed])).toEqual([
+      ["repo", 3],
+      ["repo", 3],
+      ["repo", 3],
+    ]);
+    // Once they are checked, the console's first upload this hour is taken: the import's three were not the console's.
+    const first = await worker.upload(staff, { name: "bundle.json", bytes: Buffer.from(bundleJson([storyMcq(9)], { ...MANIFEST, bundle_id: "console-1" })) });
+    expect(first.counts.failed).toBe(0);
+    const second = await worker.upload(staff, { name: "bundle.json", bytes: Buffer.from(bundleJson([storyMcq(10)], { ...MANIFEST, bundle_id: "console-2" })) }).catch((e: unknown) => e);
+    expect(second).toMatchObject({ code: "busy", message: expect.stringContaining("1 an hour") });
+    await drainWith(worker, held);
   });
 });
 

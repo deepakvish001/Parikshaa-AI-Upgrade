@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { RunnerUnavailable, type CodeRunner, type RunRequest, type RunResult } from "@parikshaa/runner";
-import { CONTENT_LANE_DEFAULTS, ContentLaneBusy, JudgeBusy, JudgeQueue } from "./judge-queue.js";
+import { CONTENT_LANE_DEFAULTS, ContentLaneBusy, JudgeBusy, JudgeQueue, judgeSettingsFromEnv, wholeNumberSetting } from "./judge-queue.js";
 
 /** The judge's queue against a runner the test finishes by hand. */
 
@@ -225,5 +225,37 @@ describe("the content lane (P16)", () => {
     const none = new JudgeQueue(runner, { content: { runner: null } });
     expect(none.contentReady).toBe(false);
     await expect(none.run(program("k3"), "content")).rejects.toMatchObject({ name: "ContentLaneBusy", reason: "no_runner" });
+  });
+});
+
+describe("the queue's settings from the environment (main.ts)", () => {
+  it("leaves each default when unset or empty, and takes whole numbers", () => {
+    expect(judgeSettingsFromEnv({})).toEqual({ content: {} });
+    expect(judgeSettingsFromEnv({ JUDGE_CONCURRENCY: "", CONTENT_GATE_CONCURRENCY: " " })).toEqual({ content: {} });
+    expect(judgeSettingsFromEnv({ JUDGE_CONCURRENCY: "6", JUDGE_QUEUE_MAX: "0", JUDGE_WAIT_MS: "30000", CONTENT_GATE_CONCURRENCY: " 3 " })).toEqual({
+      concurrency: 6,
+      maxWaiting: 0,
+      waitMs: 30_000,
+      content: { concurrency: 3 },
+    });
+    // What the queue does with them: the content lane's concurrency is the worker's items in flight.
+    expect(new JudgeQueue(heldRunner().runner, judgeSettingsFromEnv({ CONTENT_GATE_CONCURRENCY: "3" })).contentConcurrency).toBe(3);
+    expect(new JudgeQueue(heldRunner().runner, judgeSettingsFromEnv({})).contentConcurrency).toBe(CONTENT_LANE_DEFAULTS.concurrency);
+  });
+
+  it("stops the server at boot on a value that is not a whole number, rather than leave the judge with no slots", () => {
+    const wrong: [string, string][] = [
+      ["CONTENT_GATE_CONCURRENCY", "two"],
+      ["CONTENT_GATE_CONCURRENCY", "0"],
+      ["CONTENT_GATE_CONCURRENCY", "1.5"],
+      ["JUDGE_CONCURRENCY", "-1"],
+      ["JUDGE_WAIT_MS", "0"],
+      ["JUDGE_QUEUE_MAX", "lots"],
+    ];
+    for (const [name, value] of wrong) {
+      expect(() => judgeSettingsFromEnv({ [name]: value }), `${name}=${value}`).toThrow(new RegExp(`^${name} must be a whole number`));
+    }
+    expect(wholeNumberSetting({ X: "12" }, "X", 1)).toBe(12);
+    expect(wholeNumberSetting({}, "X", 1)).toBeUndefined();
   });
 });

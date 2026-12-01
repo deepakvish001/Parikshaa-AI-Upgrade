@@ -91,7 +91,7 @@ export function registerContentRoutes(routes: Routes, deps: ContentRouteDeps): v
       schema: {
         tags: ADMIN,
         summary: "Upload a content bundle: each item is checked, and one that passes is kept as a draft",
-        description: `A bundle (docs/content/CONTENT-FORMAT.md): one JSON file, or a ZIP of a folder with manifest.json at its root. The schema, rules, version and duplicate checks run at once and are in the answer; the code runner's gates run after it, a few items at a time in the judge's content lane: read the upload again until its state is done. Nothing is shown on Learn until it is published. Refused as busy (429) past ${INTAKE_LIMITS.uploadsPerHour} uploads an hour for the organisation, or when it would leave more than ${INTAKE_LIMITS.waiting} items waiting for their checks.`,
+        description: `A bundle (docs/content/CONTENT-FORMAT.md): one JSON file, or a ZIP of a folder with manifest.json at its root. The schema, rules, version and duplicate checks run at once and are in the answer; the code runner's gates run after it, a few items at a time in the judge's content lane: read the upload again until its state is done. Nothing is shown on Learn until it is published. Refused as busy (429) past ${INTAKE_LIMITS.uploadsPerHour} console uploads an hour for the organisation, or when it would leave more than ${INTAKE_LIMITS.waiting} of its items waiting for their checks (the repository import's included).`,
         security: STAFF,
         body: z
           .object({

@@ -6,6 +6,7 @@ import { connect } from "@parikshaa/store";
 import { assemble } from "./assemble.js";
 import { CloudWhatsApp, Msg91Sender, SmtpMailer } from "./delivery.js";
 import { bankFromEnv, supplierFromEnv } from "./gst.js";
+import { judgeSettingsFromEnv } from "./judge-queue.js";
 import { webPushSender } from "./push.js";
 import { androidAppFromEnv } from "./android-app.js";
 import { RazorpayGateway } from "./razorpay.js";
@@ -45,20 +46,13 @@ async function main(): Promise<void> {
   // Practice's programs queue for it: so many at once (match the runner's
   // workers), contests first, and a learner told the judge is busy rather
   // than left waiting past JUDGE_WAIT_MS.
-  const judgeNumber = (name: string) => (process.env[name] === undefined || process.env[name] === "" ? undefined : Number.parseInt(process.env[name]!, 10));
   // The content upload's gates (P16, D26) go in their own lane: on
   // CONTENT_RUNNER_URL when it is set, else on the in-house runner (never
   // Judge0), CONTENT_GATE_CONCURRENCY programs at once, behind every learner's.
+  // All unset (staging today): the in-house runner, two at once.
   const contentRunner = contentRunnerFromEnv(process.env);
-  const judge = {
-    ...(judgeNumber("JUDGE_CONCURRENCY") === undefined ? {} : { concurrency: judgeNumber("JUDGE_CONCURRENCY")! }),
-    ...(judgeNumber("JUDGE_QUEUE_MAX") === undefined ? {} : { maxWaiting: judgeNumber("JUDGE_QUEUE_MAX")! }),
-    ...(judgeNumber("JUDGE_WAIT_MS") === undefined ? {} : { waitMs: judgeNumber("JUDGE_WAIT_MS")! }),
-    content: {
-      ...(judgeNumber("CONTENT_GATE_CONCURRENCY") === undefined ? {} : { concurrency: judgeNumber("CONTENT_GATE_CONCURRENCY")! }),
-      ...(contentRunner === undefined ? {} : { runner: contentRunner }),
-    },
-  };
+  const settings = judgeSettingsFromEnv(process.env);
+  const judge = { ...settings, content: { ...settings.content, ...(contentRunner === undefined ? {} : { runner: contentRunner }) } };
 
   // Built client bundles, when they are present beside the server. In
   // development the Vite dev servers proxy to this process instead.

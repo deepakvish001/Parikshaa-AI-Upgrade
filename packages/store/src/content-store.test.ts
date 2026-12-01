@@ -157,7 +157,7 @@ describe("uploads", () => {
     expect(await store.touchClaim(A, other!, at())).toBeNull();
   });
 
-  it("counts what an upload is held to: the items waiting or on the runner, and the uploads since a time", async () => {
+  it("counts what a console upload is held to: every item waiting or on the runner, and the console uploads since a time", async () => {
     const since = new Date(clock);
     await store.createUpload(A, upload([item("apt-one"), item("apt-two"), item("apt-bad", { status: "failed", item: null, problems: [{ gate: "schema", message: "x" }] })]), at());
     await store.createUpload(A, upload([item("apt-three")]), at());
@@ -166,6 +166,9 @@ describe("uploads", () => {
     expect(await store.intake(A, since)).toEqual({ waiting: 3, uploads: 2 });
     expect(await store.intake(A, new Date(clock + 1))).toEqual({ waiting: 3, uploads: 0 });
     expect(await store.intake(B, since)).toEqual({ waiting: 1, uploads: 1 });
+    // The repository's import: its items wait on the same runner; its upload is not a console upload.
+    await store.createUpload(A, upload([item("apt-four"), item("apt-five")], { source: "repo", gates: "produce" }), at());
+    expect(await store.intake(A, since)).toEqual({ waiting: 5, uploads: 2 });
   });
 
   it("puts an item back to wait when the runner cannot be reached", async () => {
