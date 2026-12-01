@@ -39,6 +39,30 @@ export interface RuleContext {
   readonly file?: string;
   /** The bundle manifest's `languages` (v1.1): every Learn item has them all, base and translations (content-text.ts). */
   readonly languages?: readonly string[];
+  /**
+   * The slug's published version, when the site has one (the upload only; the
+   * offline validator cannot see the site): which languages it had and how
+   * like its base text this item's is. A later version may then miss a
+   * language the live one lacked, with a warning, unless the text changed by
+   * more than 20% (F1-A2, content-text.ts).
+   */
+  readonly published?: PublishedText;
+  /** The `$file`s the item was read from (`BundleItem.sources`): a file named for the other language is a warning (L13). */
+  readonly sources?: readonly { readonly at: string; readonly file: string }[];
+}
+
+/** What gate 2 knows of a slug's published version (`RuleContext.published`). */
+export interface PublishedText {
+  readonly version: number;
+  /**
+   * Its languages, base and translations; null when the store no longer has
+   * that version's item (a newer draft sits on it) and so cannot say. Until
+   * the languages are stored with each version (P09), null is read as "none
+   * known": a missing language is then judged by the text alone.
+   */
+  readonly languages: readonly string[] | null;
+  /** Word 3-gram similarity (0–1) of its base text, as Learn shows it, to this item's. */
+  readonly similarity: number;
 }
 
 const LANGS = ["c", "cpp", "java", "python", "javascript"] as const;
@@ -50,6 +74,26 @@ const EDITORIAL_HEADINGS: Record<string, readonly string[]> = {
   "hi-Latn": ["Samasya", "Samasya samjho", "Hal tak pahuncho", "Code likho", "Jaancho aur seekho"],
 };
 const APTITUDE_HEADINGS: Record<string, readonly string[]> = { en: ["Understand", "Plan", "Solve", "Check"], "hi-Latn": ["Samjho", "Plan", "Hal", "Jaancho"] };
+/**
+ * An L0 problem's editorial (DSA-CP §5d, §16 #15; plan P03): one approach, the
+ * optimal one, under this `###` heading in step 2 instead of the brute → optimal
+ * journey, and 800 words are enough. The brute and optimal headings are still
+ * taken.
+ */
+export const L0_EDITORIAL_HEADING: Readonly<Record<string, string>> = { en: "Direct approach", "hi-Latn": "Seedha tareeka" };
+/** An L0 editorial's word target: lower than the item's own `target_words`, this one holds. */
+export const L0_EDITORIAL_WORDS = 800;
+/**
+ * Whether a lesson's hands-on task must have at least 8 tests with 2 or more
+ * each of samples, minimal, boundary and edge and 1 hidden (plan D17, D20, VF29):
+ * a warning until the samples have them (P07 turns it on).
+ */
+export const HANDS_ON_TESTS_REQUIRED = false;
+const HANDS_ON_GROUPS = ["samples", "minimal", "boundary", "edge"] as const;
+const HANDS_ON_MIN_TESTS = 8;
+const HANDS_ON_MIN_PER_GROUP = 2;
+/** A lesson's words in any language: its sections' bodies and their questions and answers (the 800-word floor). */
+export const LESSON_MIN_WORDS = 800;
 const MIN_TESTS: Record<string, number> = { L0: 15, L1: 20, L2: 30, L3: 40, L4: 50 };
 const LEVEL_DIFFICULTY: Record<string, string> = { L0: "easy", L1: "easy", L2: "medium", L3: "hard", L4: "hard" };
 const BRUTE_GROUPS = ["samples", "minimal", "edge", "random_small", "output_edge"];
@@ -69,9 +113,19 @@ const same = (a: readonly string[], b: readonly string[]) => a.length === b.leng
 /** Whether the brute solution is held to a test group (CONTENT-FORMAT §4). */
 export const bruteHeldTo = (group: { readonly group: string; readonly brute?: boolean }) => group.brute ?? BRUTE_GROUPS.includes(group.group);
 
+export interface EditorialOptions {
+  readonly needCodeTabs?: boolean;
+  readonly visuals?: readonly { id: string }[];
+  /** The problem's level: an L0 editorial may take the one-approach shape, and 800 words are enough (`L0_EDITORIAL_*`). */
+  readonly level?: string | undefined;
+  /** A DSA editorial: step 2 walks from `### Brute force` to `### Optimal` (or, at L0, has the one direct approach). */
+  readonly approaches?: boolean;
+}
+
 /** An editorial's headings, callouts, markers and length, in the language `lang` (the translations' too, content-text.ts). */
-export function checkEditorial(md: string, length: { form: string; target_words: number } | undefined, lang: string, r: RuleReport, options: { needCodeTabs?: boolean; visuals?: readonly { id: string }[] } = {}) {
+export function checkEditorial(md: string, length: { form: string; target_words: number } | undefined, lang: string, r: RuleReport, options: EditorialOptions = {}) {
   const want = EDITORIAL_HEADINGS[lang] ?? EDITORIAL_HEADINGS.en!;
+  const l0 = options.level === "L0";
   const h2 = headings(md, 2);
   if (!same(h2, want)) r.errors.push(`editorial: ## headings must be exactly ${want.map((h) => `"${h}"`).join(", ")} in order; found ${h2.map((h) => `"${h}"`).join(", ") || "none"}`);
   const long = length?.form === "long";
@@ -81,12 +135,46 @@ export function checkEditorial(md: string, length: { form: string; target_words:
   if (why < (long ? 3 : 1)) r.errors.push(`editorial: "Why this example?" appears ${why} times, need at least ${long ? 3 : 1}`);
   if ((options.needCodeTabs ?? true) && !md.includes("[[code-tabs]]")) r.errors.push("editorial: [[code-tabs]] missing (where the reference code goes)");
   editorialVisualMarkers(md, options.visuals ?? [], r);
+  if (options.approaches === true) {
+    const step2 = headings(`## ${md.split(/^## /m)[3] ?? ""}`, 3);
+    const direct = L0_EDITORIAL_HEADING[lang] ?? L0_EDITORIAL_HEADING.en!;
+    if (!(l0 && step2.some((x) => x.startsWith(direct)))) {
+      for (const h of ["Brute force", "Optimal"]) {
+        if (!step2.some((x) => x.startsWith(h))) r.errors.push(`editorial: "### ${h}" missing in step 2${l0 ? ` (an L0 editorial may have one "### ${direct}" instead)` : ""}`);
+      }
+    }
+  }
   const words = countWords(md);
   if (length !== undefined) {
-    if (words < 0.85 * length.target_words) r.errors.push(`editorial: ${words} words, below 85% of the target ${length.target_words}`);
-    else if (words < length.target_words) r.warnings.push(`editorial: ${words} words, under the target ${length.target_words}`);
+    const target = l0 ? Math.min(length.target_words, L0_EDITORIAL_WORDS) : length.target_words;
+    const of = target < length.target_words ? `the L0 target ${target}` : `the target ${target}`;
+    if (words < 0.85 * target) r.errors.push(`editorial: ${words} words, below 85% of ${of}`);
+    else if (words < target) r.warnings.push(`editorial: ${words} words, under ${of}`);
   }
   if (!/time complexity/i.test(md) && !/samay/i.test(md)) r.errors.push("editorial: no time complexity in Testing / Reflection");
+}
+
+/** An aptitude explanation's `###` headings in the language `lang` (the translations' too, content-text.ts). */
+export function checkAptitudeHeadings(md: string, lang: string, r: RuleReport): void {
+  const want = APTITUDE_HEADINGS[lang] ?? APTITUDE_HEADINGS.en!;
+  const h3 = headings(md, 3);
+  if (!same(h3, want)) r.errors.push(`explanation: ### headings must be ${want.join(", ")}; found ${h3.join(", ") || "none"}`);
+}
+
+/** A lesson's words, as the 800-word floor counts them: its sections' bodies and their questions and answers. */
+export const lessonWords = (sections: readonly { readonly body?: unknown; readonly qa?: readonly { readonly q?: unknown; readonly a?: unknown }[] }[]): number =>
+  countWords(sections.map((s) => `${String(s.body ?? "")} ${(s.qa ?? []).map((x) => `${String(x.q ?? "")} ${String(x.a ?? "")}`).join(" ")}`).join("\n"));
+
+/**
+ * What a hands-on task's tests lack (plan VF29): at least 8, with 2 or more of
+ * each of samples, minimal, boundary and edge, and 1 hidden. Null when nothing.
+ */
+export function handsOnShortfall(tests: readonly { readonly group?: string; readonly hidden: boolean }[]): string | null {
+  const count = (g: string) => tests.filter((t) => t.group === g).length;
+  const short = HANDS_ON_GROUPS.filter((g) => count(g) < HANDS_ON_MIN_PER_GROUP).map((g) => `${g} ${count(g)}/${HANDS_ON_MIN_PER_GROUP}`);
+  if (tests.length >= HANDS_ON_MIN_TESTS && short.length === 0 && tests.some((t) => t.hidden)) return null;
+  const lacks = [...(tests.length < HANDS_ON_MIN_TESTS ? [`${tests.length}/${HANDS_ON_MIN_TESTS} tests`] : []), ...short, ...(tests.some((t) => t.hidden) ? [] : ["no hidden test"])];
+  return `a task needs at least ${HANDS_ON_MIN_TESTS} tests, ${HANDS_ON_MIN_PER_GROUP} or more each of ${HANDS_ON_GROUPS.join(", ")} (its "group"), and 1 hidden; it has ${lacks.join(", ")}`;
 }
 
 function checkCommon(item: Record<string, unknown>, r: RuleReport) {
@@ -138,10 +226,9 @@ function dsa(item: DsaItem, r: RuleReport) {
   for (const [group, min] of Object.entries(need)) if ((count[group] ?? 0) < min) r.errors.push(`test_plan: ${count[group] ?? 0} ${group} tests, need at least ${min}`);
   if (total < (MIN_TESTS[item.level] ?? 0)) r.errors.push(`test_plan: ${total} tests in all, ${item.level} needs at least ${MIN_TESTS[item.level]}`);
   if (total > 400) r.errors.push(`test_plan: ${total} tests; at most 400 can be stored with a problem`);
-  for (const a of ["brute", "optimal"]) if (!item.approaches.some((x) => x.name === a)) r.errors.push(`approaches: no ${a}`);
-  checkEditorial(item.editorial, item.editorial_length, item.text_language, r, { visuals: item.visuals ?? [] });
-  const step2 = item.editorial.split(/^## /m)[3] ?? "";
-  for (const h of ["Brute force", "Optimal"]) if (!headings(`## ${step2}`, 3).some((x) => x.startsWith(h))) r.errors.push(`editorial: "### ${h}" missing in step 2`);
+  // An L0 problem may have the one optimal approach (L0_EDITORIAL_HEADING).
+  for (const a of item.level === "L0" ? ["optimal"] : ["brute", "optimal"]) if (!item.approaches.some((x) => x.name === a)) r.errors.push(`approaches: no ${a}`);
+  checkEditorial(item.editorial, item.editorial_length, item.text_language, r, { visuals: item.visuals ?? [], level: item.level, approaches: true });
 }
 
 function sql(item: SqlItem, r: RuleReport) {
@@ -164,11 +251,7 @@ function mcq(item: McqItem, r: RuleReport) {
     for (const d of item.distractors ?? []) if (d.option === item.correct || d.option >= (item.options?.length ?? 0)) r.errors.push(`distractors: option ${d.option} is not a wrong option`);
     if (item.options !== undefined && (item.distractors ?? []).length < item.options.length - 1) r.warnings.push("distractors: not every wrong option says which mistake leads to it");
   } else if (item.answer === undefined) r.errors.push("a numeric question needs answer");
-  if (item.section.startsWith("aptitude-")) {
-    const want = APTITUDE_HEADINGS[item.text_language] ?? APTITUDE_HEADINGS.en!;
-    const h3 = headings(item.explanation, 3);
-    if (!same(h3, want)) r.errors.push(`explanation: ### headings must be ${want.join(", ")}; found ${h3.join(", ") || "none"}`);
-  }
+  if (item.section.startsWith("aptitude-")) checkAptitudeHeadings(item.explanation, item.text_language, r);
   if ((item.section === "aptitude-quant" || item.variants !== undefined) && item.solver === undefined) r.errors.push("solver: required for quant items and for items with variants");
 }
 
@@ -178,8 +261,8 @@ function lesson(item: LessonItem, r: RuleReport) {
   if (item.sections[0]?.kind !== "why") r.errors.push("sections: the first section is the why");
   for (const s of item.sections) if (s.kind === "interview" && (s.qa?.length ?? 0) < 2) r.errors.push("sections: the interview section needs 2+ qa pairs");
   for (const [i, q] of item.quiz.entries()) if (q.correct >= q.options.length) r.errors.push(`quiz[${i}]: correct is past the last option`);
-  const words = countWords(item.sections.map((s) => `${s.body} ${(s.qa ?? []).map((x) => `${x.q} ${x.a}`).join(" ")}`).join("\n"));
-  if (words < 800) r.errors.push(`sections: ${words} words, a lesson needs at least 800 (1,200-2,500 is the aim)`);
+  const words = lessonWords(item.sections);
+  if (words < LESSON_MIN_WORDS) r.errors.push(`sections: ${words} words, a lesson needs at least ${LESSON_MIN_WORDS} (1,200-2,500 is the aim)`);
   else if (words < 1200) r.warnings.push(`sections: ${words} words, under the 1,200 aim`);
   const runnable = item.sections.flatMap((s) => s.code ?? []).filter((c) => c.expected_output !== undefined);
   for (const c of runnable) if (![...LANGS, "sql"].includes(c.lang as never)) r.errors.push(`code (${c.lang}): expected_output given but the runner has no ${c.lang}`);
@@ -187,7 +270,11 @@ function lesson(item: LessonItem, r: RuleReport) {
     if (runnable.length === 0) r.errors.push("a language lesson needs runnable examples with expected_output");
     if ((item.hands_on ?? []).length === 0) r.errors.push("a language lesson needs a hands_on task");
   }
-  for (const h of item.hands_on ?? []) if (!h.tests.some((t) => t.hidden) || !h.tests.some((t) => !t.hidden)) r.errors.push(`hands_on ${h.id}: needs visible and hidden tests`);
+  for (const h of item.hands_on ?? []) {
+    if (!h.tests.some((t) => t.hidden) || !h.tests.some((t) => !t.hidden)) r.errors.push(`hands_on ${h.id}: needs visible and hidden tests`);
+    const short = handsOnShortfall(h.tests);
+    if (short !== null) (HANDS_ON_TESTS_REQUIRED ? r.errors : r.warnings).push(`hands_on ${h.id}: ${short}`);
+  }
   if (new Set((item.hands_on ?? []).map((h) => h.id)).size !== (item.hands_on ?? []).length) r.errors.push("hands_on: ids repeat");
 }
 
@@ -249,6 +336,16 @@ function design(item: DesignItem, r: RuleReport) {
  * report reads the same online and offline).
  */
 export function ruleProblems(type: ContentType, item: unknown, context: RuleContext = {}): RuleReport {
+  const found = ruleGates(type, item, context);
+  return { errors: found.errors.map((e) => e.message), warnings: [...found.warnings] };
+}
+
+/**
+ * `ruleProblems` with each error's gate, as the upload's report names it
+ * (plan D16): `language` for the language rules L1–L15 (content-text.ts),
+ * `rules` for the rest.
+ */
+export function ruleGates(type: ContentType, item: unknown, context: RuleContext = {}): { readonly errors: readonly { readonly gate: "rules" | "language"; readonly message: string }[]; readonly warnings: readonly string[] } {
   const r: RuleReport = { errors: [], warnings: [] };
   checkCommon(item as Record<string, unknown>, r);
   if (type === "dsa-problem") dsa(item as DsaItem, r);
@@ -259,8 +356,12 @@ export function ruleProblems(type: ContentType, item: unknown, context: RuleCont
   else design(item as DesignItem, r);
   visualProblems(type, item, r, context);
   mediaRefProblems(type, item, r, context);
-  textProblems(type, item, r, context);
-  return r;
+  const language: RuleReport = { errors: [], warnings: [] };
+  textProblems(type, item, language, context);
+  return {
+    errors: [...r.errors.map((message) => ({ gate: "rules" as const, message })), ...language.errors.map((message) => ({ gate: "language" as const, message }))],
+    warnings: [...r.warnings, ...language.warnings],
+  };
 }
 
 // --- gate 11: duplicates ------------------------------------------------------------------------

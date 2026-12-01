@@ -29,7 +29,7 @@ describe("pictures (F3 §3.2)", () => {
   it("takes an MCQ whose stem and options are pictures, from the bundle or the library, in both languages", () => {
     for (const from of ["file", "media"] as const) {
       expect(schemaProblems("mcq", pictureMcq(from)), from).toEqual([]);
-      expect(ruleProblems("mcq", pictureMcq(from), BOTH), from).toEqual({ errors: [], warnings: [] });
+      expect(ruleProblems("mcq", pictureMcq(from), BOTH), from).toEqual({ errors: [], warnings: [expect.stringMatching(/^languages: en \d+ words, hi-Latn \d+ words$/)] });
     }
     expect(imgMarkers(pictureMcq("file")).map((m) => `${m.at} ${m.key}`)).toEqual(["stem series", "options[0] opt-a", "options[1] opt-b", "options[2] opt-c", "options[3] opt-d"]);
   });
@@ -123,7 +123,7 @@ describe("the D20 fields", () => {
     expect(schemaProblems("lesson", lessonItem({ reserved: true }))).toEqual(['(item): unknown field "reserved"']);
     expect(schemaProblems("sql-problem", sqlItem({ glossary: [] }))).toEqual(['(item): unknown field "glossary"']);
     expect(schemaProblems("mcq", bilingualMcq())).toEqual([]);
-    expect(ruleProblems("mcq", bilingualMcq(), BOTH)).toEqual({ errors: [], warnings: [] });
+    expect(ruleProblems("mcq", bilingualMcq(), BOTH)).toEqual({ errors: [], warnings: ["languages: en 66 words, hi-Latn 74 words"] });
     // The Python reference stays required, whichever reference makes the expected outputs.
     const noPython = dsaItem({ expected_from: "cpp", solutions: dsaItem().solutions.filter((s) => !(s.role === "reference" && s.lang === "python")) });
     expect(ruleProblems("dsa-problem", noPython).errors).toContain("solutions: a Python reference is required (it makes the expected outputs)");
@@ -134,7 +134,7 @@ describe("the D20 fields", () => {
     expect(ruleProblems("mcq", mcqItem({ glossary })).errors).toEqual(['glossary: the term "pile" twice']);
     const item = bilingualMcq();
     const hi = item.translations["hi-Latn"];
-    expect(ruleProblems("mcq", { ...item, translations: { "hi-Latn": { ...hi, glossary: [{ term: "heap", meaning: "Dher." }] } } }).errors).toEqual(["translations.hi-Latn.glossary[0]: the item has no entry with term heap"]);
+    expect(ruleProblems("mcq", { ...item, translations: { "hi-Latn": { ...hi, glossary: [{ term: "heap", meaning: "Dher." }] } } }).errors).toEqual(["translations.hi-Latn.glossary[0]: the item has no entry with term heap", "translations.hi-Latn.glossary[term=pile] missing"]);
     const { glossary: _, ...noGlossary } = hi;
     expect(ruleProblems("mcq", { ...item, translations: { "hi-Latn": noGlossary } }).errors).toEqual(["translations.hi-Latn.glossary missing"]);
     const lesson = bilingualLesson({ glossary: [{ term: "process", meaning: "A program while it runs." }] });

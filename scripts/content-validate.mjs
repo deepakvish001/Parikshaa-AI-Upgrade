@@ -17,9 +17,12 @@
  *
  * Gate 1 (the JSON Schemas, with ajv) and gate 2 (the rules) are the upload's own code, from packages/api/dist/
  * (content-bundle.js, content-rules.js and the rule modules it calls), so an item that passes here passes the upload's
- * first two gates (plan D15). Run "npm run build" first, and again after changing a rule. The manifest's checks are the
+ * first two gates (plan D15); so is gate 11, the duplicate check in each language, against the rest of the bundle
+ * (content-text.js). Run "npm run build" first, and again after changing a rule. The manifest's checks are the
  * upload's too, but for one: a checkpoint's slug outside the bundle is a warning here (the upload also takes a problem
- * the site has, which this run cannot see).
+ * the site has, which this run cannot see). Nor can this run see a slug's live version, so a later version of a live
+ * item is held to every language the manifest asks for; the upload lets it miss one the live version lacked, with a
+ * warning, while its text changes by less than 20% (plan P03, F1-A2).
  *
  * A bundle's code is untrusted (an AI may have written it), so it runs only in a sandbox unless --unsafe-local is
  * given (plan D28, VS21): by default the runner image (Dockerfile.runner) in Docker, with no network, a read-only
@@ -63,18 +66,18 @@ let gates = null;
 
 export async function loadGates() {
   if (gates !== null) return gates;
-  const need = ["content-bundle.js", "content-rules.js"];
+  const need = ["content-bundle.js", "content-rules.js", "content-text.js"];
   for (const f of need) if (!existsSync(join(API_DIST, f))) throw new SetupError(`${relative(ROOT, join(API_DIST, f))} is missing: run "npm run build" first`);
   // Before the import: a build older than its sources may also lack a module the new code imports.
   const stale = staleBuild();
-  let bundle, rules;
+  let bundle, rules, text;
   try {
-    [bundle, rules] = await Promise.all(need.map((f) => import(pathToFileURL(join(API_DIST, f)).href)));
+    [bundle, rules, text] = await Promise.all(need.map((f) => import(pathToFileURL(join(API_DIST, f)).href)));
   } catch (e) {
     if (e?.code === "ERR_MODULE_NOT_FOUND") throw new SetupError(`packages/api/dist is incomplete (${e.message.split("\n")[0]}): run "npm run build"`);
     throw e;
   }
-  gates = { ...bundle, ...rules, stale };
+  gates = { ...bundle, ...rules, ...text, stale };
   return gates;
 }
 
@@ -106,12 +109,15 @@ function staleBuild() {
 
 const inside = (path, root) => path === root || path.startsWith(root + sep);
 
-function resolveFiles(value, baseDir, root, problems, where) {
-  if (Array.isArray(value)) return value.map((v, i) => resolveFiles(v, baseDir, root, problems, `${where}[${i}]`));
+// `sources` gets each $file as the upload's BundleItem.sources has it: the field it fills and the path as written (the
+// language rule L13 warns when the name says the other language).
+function resolveFiles(value, baseDir, root, problems, where, sources = []) {
+  if (Array.isArray(value)) return value.map((v, i) => resolveFiles(v, baseDir, root, problems, `${where}[${i}]`, sources));
   if (value !== null && typeof value === "object") {
     const keys = Object.keys(value);
     if (keys.length === 1 && keys[0] === "$file" && typeof value.$file === "string") {
       const at = where || "(item)";
+      sources.push({ at, file: value.$file });
       const target = resolve(baseDir, value.$file);
       if (!inside(target, root) || hiddenPath(relative(root, target))) {
         problems.push(`${at}: $file ${value.$file} is outside the bundle`);
@@ -138,7 +144,7 @@ function resolveFiles(value, baseDir, root, problems, where) {
       }
       return text;
     }
-    return Object.fromEntries(keys.map((k) => [k, resolveFiles(value[k], baseDir, root, problems, where === "" ? k : `${where}.${k}`)]));
+    return Object.fromEntries(keys.map((k) => [k, resolveFiles(value[k], baseDir, root, problems, where === "" ? k : `${where}.${k}`, sources)]));
   }
   return value;
 }
@@ -217,7 +223,7 @@ export async function loadContent(paths) {
     }
     for (const q of bundle.problems) problems.push(`${p}: ${q.message}`);
     if (bundle.manifest !== null) manifests.push({ file: full, data: { schema: "parikshaa.content/bundle@1", manifest: bundle.manifest }, checked: true });
-    for (const b of bundle.items) items.push({ item: b.item, file: `${full}#${b.file}`, path: b.file, assets: bundle.assets, problems: b.problems.map((q) => q.message) });
+    for (const b of bundle.items) items.push({ item: b.item, file: `${full}#${b.file}`, path: b.file, assets: bundle.assets, problems: b.problems.map((q) => q.message), sources: b.sources ?? [] });
   };
   for (const p of paths) {
     const full = resolve(p);
@@ -269,8 +275,9 @@ export async function loadContent(paths) {
         if (typeof data?.schema !== "string" || !data.schema.startsWith("parikshaa.content/") || data.schema.startsWith("parikshaa.content/bundle")) continue;
         count++;
         const local = [];
-        const item = resolveFiles(data, dirname(file), full, local, "");
-        items.push({ item, file, path: rel, assets, problems: local });
+        const sources = [];
+        const item = resolveFiles(data, dirname(file), full, local, "", sources);
+        items.push({ item, file, path: rel, assets, problems: local, sources });
       }
       if (count > BUNDLE_LIMITS.items) problems.push(`${p}: the bundle has ${count} items; at most ${BUNDLE_LIMITS.items} go in one upload`);
       continue;
@@ -284,7 +291,8 @@ export async function loadContent(paths) {
     if (doc.data?.schema === "parikshaa.content/bundle@1") fromBundle(p, full, bytes);
     else {
       const local = [];
-      items.push({ item: resolveFiles(doc.data, dirname(full), dirname(full), local, ""), file: full, path: basename(full), assets: new Map(), problems: local });
+      const sources = [];
+      items.push({ item: resolveFiles(doc.data, dirname(full), dirname(full), local, "", sources), file: full, path: basename(full), assets: new Map(), problems: local, sources });
     }
   }
   return { items, manifests, problems, notes };
@@ -1116,7 +1124,7 @@ export async function validate(paths, options = {}) {
   // v1.1: the languages the manifest asks every item for (one bundle per run gives one manifest).
   const languages = [...new Set(manifests.flatMap((m) => g.manifestLanguages(m.data?.manifest)))];
   // Gates 1 and 2, item by item: the upload's own code (content-uploads.ts, upload()).
-  for (const { item, file, path, assets, problems: local } of items) {
+  for (const { item, file, path, assets, problems: local, sources } of items) {
     const type = g.contentTypeOf(item);
     const report = { slug: item?.slug ?? "(no slug)", type: type ?? "(unknown)", file: relative(ROOT, file.split("#")[0]) || file, path, errors: [...local], warnings: [], stats: {} };
     reports.push(report);
@@ -1130,7 +1138,7 @@ export async function validate(paths, options = {}) {
     }
     report.errors.push(...g.schemaProblems(type, item));
     if (report.errors.length > 0) continue;
-    const rules = g.ruleProblems(type, item, { assets, file: path, languages });
+    const rules = g.ruleProblems(type, item, { assets, file: path, languages, sources: sources ?? [] });
     report.errors.push(...rules.errors);
     report.warnings.push(...rules.warnings);
     if (manifests.length > 0) for (const p of item.placement ?? []) if (!tracks.has(p.track)) report.errors.push(`placement: the track ${p.track} is not declared in the manifest's tracks`);
@@ -1163,14 +1171,10 @@ export async function validate(paths, options = {}) {
       }
     }
     if (r.errors.length > 0) continue;
-    const doc = { label: `${r.slug} (${r.path})`, key, shingles: g.shingles(g.mainText(item)) };
-    const close = index.closest(doc);
-    if (close !== null) {
-      const share = `${Math.round(close.similarity * 100)}%`;
-      if (close.similarity >= g.DUPLICATE_AT) r.errors.push(`the text is ${share} the same as ${close.label}: a copy is not taken`);
-      else r.warnings.push(`the text is ${share} like ${close.label}: check it is not a duplicate`);
-    }
-    index.add(doc);
+    // In each language the item has (L14), as the upload checks.
+    const dup = g.duplicateProblems(index, g.languageDocs(r.type, item), key, `${r.slug} (${r.path})`);
+    r.errors.push(...dup.errors);
+    r.warnings.push(...dup.warnings);
   }
   // A bundle-level problem (a link, a file name, a limit, the manifest) stops every item at the upload, so nothing
   // runs here either: a link's target must never reach the runner.

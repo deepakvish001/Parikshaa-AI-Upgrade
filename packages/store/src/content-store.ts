@@ -216,6 +216,24 @@ export interface PlacedItem {
   readonly handsOn: readonly string[];
 }
 
+/** A slug's published version as the language rules see it (`ContentStore.publishedTexts`). */
+export interface LiveText {
+  readonly version: number;
+  /** Its languages, base first; null when the published version's item is no longer kept (a newer draft sits on it). */
+  readonly languages: readonly string[] | null;
+  /** Its base text as Learn shows it: the live row's title, then its stem or lesson body. */
+  readonly text: string;
+}
+
+/** One translation of a published item, as the duplicate check reads it (`ContentStore.translatedTexts`). */
+export interface TranslatedText {
+  readonly namespace: ContentNamespace;
+  readonly slug: string;
+  readonly lang: string;
+  /** The translation's title, then its statement, stem or sections' bodies. */
+  readonly text: string;
+}
+
 /** The draft an item that passed its gates becomes. */
 export interface ContentDraft {
   readonly namespace: ContentNamespace;
@@ -662,15 +680,18 @@ export class ContentStore {
     at: Date = new Date(),
   ): Promise<FinishOutcome> {
     return this.#sql.transaction(async (tx) => {
-      const mine = await tx.query<{ position: number }>(
-        `SELECT position FROM content_upload_items WHERE org_id = $1 AND upload_id = $2 AND position = $3 AND status = 'checking' AND claimed_at = $4 FOR UPDATE`,
+      const mine = await tx.query<{ position: number; warnings: unknown }>(
+        `SELECT position, warnings FROM content_upload_items WHERE org_id = $1 AND upload_id = $2 AND position = $3 AND status = 'checking' AND claimed_at = $4 FOR UPDATE`,
         [orgId, claim.uploadId, claim.position, claim.claimedAt],
       );
       if (mine.length === 0) return "lost";
+      // The warnings from intake (gates 1, 2 and 11: the language rules, a near duplicate) stay, before the runner's.
+      const intake = Array.isArray(mine[0]!.warnings) ? (mine[0]!.warnings as unknown[]).filter((w): w is string => typeof w === "string") : [];
+      const warnings = [...intake, ...result.warnings];
       const problems = [...result.problems];
       let status: "passed" | "failed" | "skipped" = problems.length === 0 ? "passed" : "failed";
       if (status === "passed" && result.draft !== null) {
-        const kept = await this.#keep(tx, orgId, result.draft, at);
+        const kept = await this.#keep(tx, orgId, { ...result.draft, warnings: [...intake, ...result.draft.warnings] }, at);
         if (kept.action === "refuse") {
           problems.push({ gate: "version", message: kept.reason });
           status = "failed";
@@ -679,7 +700,7 @@ export class ContentStore {
       await tx.query(
         `UPDATE content_upload_items SET status = $4, problems = $5, warnings = $6, item = NULL, checked_at = $7
           WHERE org_id = $1 AND upload_id = $2 AND position = $3`,
-        [orgId, claim.uploadId, claim.position, status, json(problems), json(result.warnings), at],
+        [orgId, claim.uploadId, claim.position, status, json(problems), json(warnings), at],
       );
       await tx.query(
         `UPDATE content_uploads SET state = 'done', finished_at = $3
@@ -803,6 +824,69 @@ export class ContentStore {
         [orgId, ["dsa-problem", "sql-problem", "mcq"] satisfies ContentType[], [...new Set(slugs)]],
       );
       return new Set(rows.map((r) => r.slug));
+    }, staff(orgId));
+  }
+
+  /**
+   * Each of these slugs that has a published version: which version, its
+   * languages, and its base text as Learn shows it (the live row's title and
+   * stem, or a lesson's title and body), for the language rule on a later
+   * version (F1-A2). `languages` is null when the kept item is a newer draft,
+   * so the published version's item is not kept: the languages of each version
+   * are stored from P09 (`content_items.languages`). A slug whose live row is
+   * gone is left out.
+   */
+  async publishedTexts(orgId: OrgId, keys: readonly { readonly namespace: ContentNamespace; readonly slug: string }[]): Promise<ReadonlyMap<string, LiveText>> {
+    const out = new Map<string, LiveText>();
+    if (keys.length === 0) return out;
+    return this.#sql.transaction(async (tx) => {
+      const rows = await tx.query<{ namespace: ContentNamespace; slug: string; published_version: number; base: string | null; translations: string[] | null; title: string | null; body: string | null }>(
+        `SELECT c.namespace, c.slug, c.published_version,
+                CASE WHEN c.version = c.published_version THEN COALESCE(c.item->>'text_language', 'en') END AS base,
+                CASE WHEN c.version = c.published_version AND jsonb_typeof(c.item->'translations') = 'object'
+                     THEN ARRAY(SELECT jsonb_object_keys(c.item->'translations')) END AS translations,
+                COALESCE(p.title, l.title) AS title, COALESCE(p.question->>'stem', l.body) AS body
+           FROM content_items c
+           LEFT JOIN practice_problems p ON c.namespace = 'problem' AND p.org_id = c.org_id AND p.id = c.problem_id
+           LEFT JOIN prep_lessons l ON c.namespace = 'lesson' AND l.org_id = c.org_id AND l.id = c.lesson_id
+          WHERE c.org_id = $1 AND c.published_version IS NOT NULL
+            AND ((c.namespace = 'problem' AND c.slug = ANY($2)) OR (c.namespace = 'lesson' AND c.slug = ANY($3)))`,
+        [orgId, keys.filter((k) => k.namespace === "problem").map((k) => k.slug), keys.filter((k) => k.namespace === "lesson").map((k) => k.slug)],
+      );
+      for (const r of rows) {
+        if (r.title === null) continue;
+        out.set(`${r.namespace}:${r.slug}`, {
+          version: Number(r.published_version),
+          languages: r.base === null ? null : [r.base, ...(r.translations ?? []).filter((l) => l !== r.base)],
+          text: `${r.title}\n${r.body ?? ""}`,
+        });
+      }
+      return out;
+    }, staff(orgId));
+  }
+
+  /**
+   * The translations of every published item, as the duplicate check reads a
+   * text (its title and statement, stem or lesson body), by language: what the
+   * site has in a language besides each live row's own (F1 L14). From the kept
+   * item, which is the published one or a newer draft of it.
+   */
+  async translatedTexts(orgId: OrgId): Promise<readonly TranslatedText[]> {
+    return this.#sql.transaction(async (tx) => {
+      const rows = await tx.query<{ namespace: ContentNamespace; slug: string; lang: string; title: string | null; body: string | null; sections: unknown }>(
+        `SELECT c.namespace, c.slug, t.key AS lang, t.value->>'title' AS title,
+                COALESCE(t.value->>'statement', t.value->>'stem') AS body,
+                jsonb_path_query_array(t.value, '$.sections[*].body') AS sections
+           FROM content_items c
+          CROSS JOIN LATERAL jsonb_each(CASE WHEN jsonb_typeof(c.item->'translations') = 'object' THEN c.item->'translations' ELSE '{}'::jsonb END) t
+          WHERE c.org_id = $1 AND c.published_version IS NOT NULL AND jsonb_typeof(t.value) = 'object'
+          ORDER BY c.namespace, c.slug, t.key`,
+        [orgId],
+      );
+      return rows.map((r) => {
+        const sections = Array.isArray(r.sections) ? r.sections.filter((s): s is string => typeof s === "string").join("\n") : "";
+        return { namespace: r.namespace, slug: r.slug, lang: r.lang, text: `${r.title ?? ""}\n${r.body ?? sections}` };
+      });
     }, staff(orgId));
   }
 

@@ -53,6 +53,18 @@ export interface BundleItem {
   readonly item: unknown;
   /** What went wrong reading it (a `$file` that is missing, or outside the bundle). */
   readonly problems: readonly GateProblem[];
+  /**
+   * Each `$file` the item was read from: the field it filled
+   * (`translations.hi-Latn.editorial`) and the path as written. Gate 2 warns
+   * when a file's name says the other language (L13, content-text.ts).
+   */
+  readonly sources?: readonly FileSource[];
+}
+
+/** A field filled from a `$file`: where in the item, and the path the item gave. */
+export interface FileSource {
+  readonly at: string;
+  readonly file: string;
 }
 
 export interface Bundle {
@@ -242,8 +254,10 @@ export function filesBundle(files: ReadonlyMap<string, Uint8Array>): Bundle {
     if (!isObject(doc) || typeof doc.schema !== "string" || !doc.schema.startsWith("parikshaa.content/") || doc.schema === BUNDLE_SCHEMA) continue;
     if (items.length >= BUNDLE_LIMITS.items) throw new BundleRefused("too_large", `The bundle has more than ${BUNDLE_LIMITS.items} items; at most ${BUNDLE_LIMITS.items} go in one upload`);
     const local: GateProblem[] = [];
+    const sources: FileSource[] = [];
     const dir = posix.dirname(path);
     const resolved = resolveFiles(doc, (relative, where) => {
+      sources.push({ at: where, file: relative });
       const target = posix.normalize(posix.join(dir, relative));
       if (relative.startsWith("/") || target === ".." || target.startsWith("../") || !target.startsWith(root) || hidden(target)) {
         local.push({ gate: "file", message: `${where}: $file ${relative} is outside the bundle` });
@@ -261,7 +275,7 @@ export function filesBundle(files: ReadonlyMap<string, Uint8Array>): Bundle {
         return "";
       }
     });
-    items.push({ file: path.slice(root.length), item: resolved, problems: local });
+    items.push({ file: path.slice(root.length), item: resolved, problems: local, sources });
   }
   const assets = new Map<string, Uint8Array>();
   for (const [path, data] of files) if (path.startsWith(root) && !hidden(path) && !path.endsWith(".json")) assets.set(path.slice(root.length), data);
