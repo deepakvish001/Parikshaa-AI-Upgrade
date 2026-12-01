@@ -1,0 +1,615 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "rat-maze-all-paths",
+  "version": 1,
+  "title": "Every path through Golu's maze",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "recursion",
+      "backtracking",
+      "grids",
+      "strings"
+    ],
+    "patterns": [
+      "grid-search",
+      "choose-explore-unchoose",
+      "ordering-heuristic"
+    ],
+    "extra": [
+      "visited-marking",
+      "output-order",
+      "print-all-solutions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own science-fair hamster maze story, statement, tests, solutions and editorial; listing the paths through a grid maze is a classic public exercise, the words, mazes and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 306
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the size of the maze.\n\nEach of the next `n` lines has `n` characters, each `1` (open) or `0` (a wall). Character `c` of line `r` is the cell `(r, c)`.",
+  "output_format": "Print every path as the string of its moves, one per line, in dictionary order (`D < L < R < U`). Then print one line with the number of paths.",
+  "constraints": "- `2 ≤ n ≤ 7`\n- Every character is `0` or `1`.\n- There are at most `20000` paths, and the whole output is below `900 KB`.\n- The recursion is at most `49` calls deep, safe for every language.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 7,
+      "note": "at most 20000 paths; output below 900 KB"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the start or the food is a wall, or there is no path, print the single line 0.",
+    "ties": "No two paths can be the same string: a path is fixed by its string, so each one is printed exactly once."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-right-first-no-sort.py"
+      },
+      "expect": "WA",
+      "why": "Tries the moves in the order R, D, L, U and prints the paths as they are found without sorting, so every path is there but R paths come before D and L paths."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-never-unmarks.cpp"
+      },
+      "expect": "WA",
+      "why": "Marks each cell visited but never unmarks it after the call, so a cell used by the first path or a dead end stays blocked and later paths are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-ignores-start-wall.java"
+      },
+      "expect": "WA",
+      "why": "Starts the search from (0, 0) without checking that it is open, so a maze whose start is a wall still prints the paths of its other cells."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "p",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n110\n110\n011\n",
+          "expected": "DRDR\nRDDR\n2\n",
+          "explanation": "Two paths reach the food: down, right, down, right and right, down, down, right. DRDR comes first because D < R. The search also tries DRU and RDL, but both get stuck and print nothing."
+        },
+        {
+          "input": "3\n111\n011\n111\n",
+          "expected": "RDDR\nRDRD\nRRDD\nRRDLDR\n4\n",
+          "explanation": "The start can only go right. RRDLDR goes right twice, down, then back left, down and right. It comes after RRDD because the fourth letters are D and L, and D < L."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n11\n11\n",
+          "note": "the smallest open maze: DR and RD"
+        },
+        {
+          "input": "2\n10\n01\n",
+          "note": "both neighbours of the start are walls: 0"
+        },
+        {
+          "input": "2\n01\n11\n",
+          "note": "the start is a wall: 0"
+        },
+        {
+          "input": "2\n11\n10\n",
+          "note": "the food is a wall: 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n1111111\n0000001\n1111111\n1000000\n1111111\n0000001\n1111111\n",
+          "note": "n = 7, one winding corridor: one path of 24 moves"
+        },
+        {
+          "input": "7\n1111111\n1011101\n1011111\n1011011\n1011111\n1000000\n1111111\n",
+          "note": "n = 7: a corridor and a dead-end room next to the start; one path"
+        },
+        {
+          "input": "5\n11111\n11111\n11111\n11111\n11111\n",
+          "note": "a fully open 5 × 5: 8512 paths"
+        },
+        {
+          "input": "7\n1111111\n1111111\n0000000\n1111111\n1111111\n1111111\n1111111\n",
+          "note": "n = 7, a full wall row: 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n111\n111\n111\n",
+          "note": "a fully open 3 × 3: 12 paths"
+        },
+        {
+          "input": "4\n1111\n1111\n1111\n1111\n",
+          "note": "a fully open 4 × 4: 184 paths"
+        },
+        {
+          "input": "5\n10111\n10101\n10101\n10101\n11101\n",
+          "note": "the only path must go up: DDDDRRUUUURRDDDD"
+        },
+        {
+          "input": "5\n11111\n00001\n11111\n10000\n11111\n",
+          "note": "the only path must go left"
+        },
+        {
+          "input": "3\n011\n111\n111\n",
+          "note": "the start is a wall but the rest is open: 0"
+        },
+        {
+          "input": "3\n111\n111\n110\n",
+          "note": "the food is a wall: 0"
+        },
+        {
+          "input": "4\n1111\n1001\n1001\n1111\n",
+          "note": "a ring: two paths"
+        },
+        {
+          "input": "5\n11111\n10001\n10101\n10001\n11111\n",
+          "note": "a ring around a block: two paths"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          80
+        ],
+        [
+          2,
+          3,
+          70
+        ],
+        [
+          3,
+          4,
+          75
+        ],
+        [
+          4,
+          4,
+          85
+        ],
+        [
+          5,
+          5,
+          70
+        ],
+        [
+          6,
+          5,
+          80
+        ],
+        [
+          7,
+          4,
+          60
+        ],
+        [
+          8,
+          5,
+          75
+        ],
+        [
+          9,
+          4,
+          90
+        ],
+        [
+          10,
+          5,
+          85
+        ],
+        [
+          11,
+          3,
+          60,
+          "startwall"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          203,
+          7,
+          78
+        ],
+        [
+          204,
+          6,
+          85
+        ],
+        [
+          216,
+          7,
+          80
+        ],
+        [
+          225,
+          7,
+          80
+        ],
+        [
+          213,
+          6,
+          88
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          227,
+          6,
+          88
+        ],
+        [
+          219,
+          6,
+          88
+        ],
+        [
+          305,
+          7,
+          80,
+          "startwall"
+        ],
+        [
+          302,
+          7,
+          80,
+          "startwall"
+        ],
+        [
+          306,
+          7,
+          95,
+          "room"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1111\n0000\n1111\n1111\n",
+          "note": "no path: the output is the single line 0"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "This is a grid search: four moves, each cell at most once per path. What is the state, and what must you undo after a move?",
+    "Mark the cell, add the move's letter, recurse, remove the letter, unmark the cell. At the food, save the current string. If the start is not open, do not start the search at all.",
+    "Try the moves in the order D, L, R, U. No path is a prefix of another (a path stops at the food), so a DFS in this order produces the paths in dictionary order: no sort is needed."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(calls · n^2 + P · L · log P)",
+      "space": "O(P · L)",
+      "summary": "Find every path in any move order, building a new set of visited cells and a new string in every call, then sort all the strings at the end. Correct, but each call copies O(n^2) data and it needs a separate sort."
+    },
+    {
+      "name": "optimal",
+      "time": "O(calls + output), at most about 10^6 calls here",
+      "space": "O(n^2) plus the output",
+      "summary": "DFS with one visited grid and one path list: mark, push the letter, recurse, pop, unmark. The moves are in the order D, L, R, U, so the paths come out in dictionary order. The work is the prefixes of all paths and the dead ends, plus the output."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "rat-maze-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Golu goes down, right and down, then right to the food: DRDR is added. Back at (1, 1) he tries up to (0, 1), a dead end. Then from the start he goes right, down, down and right: RDDR is added. The last try, left from (1, 1) to (1, 0), is a dead end. 2 paths are printed, then 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "r",
+          "c",
+          "nr",
+          "nc",
+          "letter",
+          "path",
+          "out"
+        ],
+        "steps": {
+          "move": {
+            "caption": "From ({r}, {c}) Golu moves {letter} to ({nr}, {nc}) and marks it. The path is now {join(path)}.",
+            "focus": {
+              "layer": "path",
+              "at": "len(path) - 1"
+            }
+          },
+          "found": {
+            "caption": "({r}, {c}) is the food: the path {join(path)} is added as path number {len(out)}.",
+            "focus": {
+              "layer": "out",
+              "at": "len(out) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "path",
+            "layer": "array",
+            "label": "path (moves so far)",
+            "value": "path"
+          },
+          {
+            "id": "out",
+            "layer": "array",
+            "label": "paths found",
+            "value": "out"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "r",
+              "c",
+              "nr",
+              "nc",
+              "letter"
+            ]
+          },
+          {
+            "id": "stdout",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Print all paths through a maze as D/L/R/U strings in dictionary order: state, the order trick, and the three traps?",
+    "back": "DFS: mark, push letter, recurse, pop, unmark; save at the food. Try moves in the order D, L, R, U and, since no path is a prefix of another, the output is sorted without a sort. Traps: another move order without a sort, forgetting the unmark, a start that is a wall."
+  },
+  "related": [
+    "word-trail-in-grid",
+    "knight-tour-count",
+    "longest-simple-path-grid"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Golu ke maze ke saare raaste",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: maze ka size.\n\nAgli `n` lines me har line `n` characters ki hai, har character `1` (khula) ya `0` (deewar). Line `r` ka character `c` cell `(r, c)` hai.",
+      "output_format": "Har raasta uske moves ki string ki tarah print karo, har line par ek, dictionary order me (`D < L < R < U`). Phir ek line me raaston ki ginti.",
+      "constraints": "- `2 ≤ n ≤ 7`\n- Har character `0` ya `1` hai.\n- Zyada se zyada `20000` raaste hain, aur poora output `900 KB` se kam hai.\n- Recursion zyada se zyada `49` calls gehri hai, har language ke liye surakshit.",
+      "statement_rules": {
+        "output_when_empty": "Agar start ya khaana deewar hai, ya koi raasta nahi, to sirf ek line 0 print karo.",
+        "ties": "Do raaste ek hi string nahi ho sakte: raasta apni string se tay hota hai, to har raasta theek ek baar print hota hai."
+      },
+      "hints": [
+        "Ye grid search hai: chaar moves, ek raaste me har cell ek baar. State kya hai, aur move ke baad tumhe kya undo karna hoga?",
+        "Cell mark karo, move ka letter jodo, recurse karo, letter hatao, cell unmark karo. Khaane par current string save karo. Start khula na ho to search shuru hi mat karo.",
+        "Moves ko D, L, R, U order me try karo. Koi raasta doosre ka prefix nahi hota (raasta khaane par ruk jaata hai), to is order wala DFS raaste dictionary order me deta hai: sort ki zaroorat nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har raasta kisi bhi move order me dhoondho, har call me visited cells ka naya set aur nayi string bana kar, phir ant me saari strings sort karo. Sahi hai, par har call O(n^2) copy karti hai aur ek alag sort chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek visited grid aur ek path list ke saath DFS: mark, letter push, recurse, pop, unmark. Moves D, L, R, U order me hain, to raaste dictionary order me milte hain. Kaam raaston ki saari prefixes aur dead ends ke barabar hai, plus output."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do raaste khaane tak pahunchte hain: neeche, right, neeche, right aur right, neeche, neeche, right. DRDR pehle aata hai kyunki D < R. Search DRU aur RDL bhi try karta hai, par dono phans jaate hain aur kuch print nahi karte."
+            },
+            {
+              "explanation": "Start sirf right ja sakta hai. RRDLDR do baar right, neeche, phir wapas left, neeche aur right jaata hai. Ye RRDD ke baad aata hai kyunki chauthe letters D aur L hain, aur D < L."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "rat-maze-dry-run",
+          "alt": "Pehla sample. Golu neeche, right aur neeche jaata hai, phir right khaane tak: DRDR jud jaata hai. Wapas (1, 1) par wo upar (0, 1) try karta hai, ek dead end. Phir start se wo right, neeche, neeche aur right jaata hai: RDDR jud jaata hai. Aakhri koshish, (1, 1) se left (1, 0) par, dead end hai. 2 raaste print hote hain, phir 2.",
+          "data": {
+            "steps": {
+              "move": {
+                "caption": "({r}, {c}) se Golu {letter} chal kar ({nr}, {nc}) par jaata hai aur use mark karta hai. Raasta ab {join(path)} hai."
+              },
+              "found": {
+                "caption": "({r}, {c}) khaana hai: raasta {join(path)} raasta number {len(out)} ki tarah jud gaya."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Maze ke saare raaste D/L/R/U strings ki tarah dictionary order me print karo: state, order ki trick, aur teen jaal?",
+        "back": "DFS: mark, push letter, recurse, pop, unmark; khaane par save. Moves D, L, R, U order me try karo aur koi raasta doosre ka prefix nahi, to output bina sort ke sorted hai. Jaal: doosra move order bina sort, unmark bhoolna, deewar waala start."
+      }
+    }
+  }
+}
