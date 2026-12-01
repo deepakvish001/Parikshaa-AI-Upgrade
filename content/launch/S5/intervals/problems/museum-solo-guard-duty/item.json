@@ -1,0 +1,693 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "museum-solo-guard-duty",
+  "version": 1,
+  "title": "Solo duty at the museum",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "intervals",
+      "sorting"
+    ],
+    "patterns": [
+      "sweep-line"
+    ],
+    "extra": [
+      "exactly-one-cover",
+      "id-sum-trick",
+      "group-events-by-time",
+      "longest-run",
+      "touching-joins",
+      "tie-smallest"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own museum-guard story, statement, tests, solutions and editorial; a sweep over start and end events that tracks time covered by exactly one interval is a known technique, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Priority queue patterns and greedy II",
+      "position": 115
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the number of shifts.\n\nEach of the next `n` lines has three integers `g l r`: guard `g` is in the room from minute `l` until minute `r`.",
+  "output_format": "Print four integers on one line: the total solo time, the guard with the most solo time, that guard's solo time, and the longest solo stretch. If there is no solo time at all, the line is `0 -1 0 0`.",
+  "constraints": "- `1 ≤ n ≤ 3 · 10^4`\n- `1 ≤ g ≤ 10^5`\n- `0 ≤ l < r ≤ 10^6`\n- Two shifts of the same guard never overlap; they may touch.\n- The sum of the numbers of the guards in the room can reach `3 · 10^9`: if you add them up, use 64-bit integers.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 0,
+      "max": 999999,
+      "note": "l < r"
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "one guard's shifts never overlap"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is never exactly one guard in the room, print 0 -1 0 0.",
+    "ties": "If several guards have the same most solo time, print the smallest guard number. A guard whose next shift starts exactly when the last one ends never left, so the solo stretch goes on; a handover to another guard starts a new stretch."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-arrived.py"
+      },
+      "expect": "WA",
+      "why": "Takes the guard who arrived last as the lone guard; when that guard leaves first, an older guard is alone and the solo time goes to the wrong guard."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-event-by-event.cpp"
+      },
+      "expect": "WA",
+      "why": "Reads the room after every single event, so a guard who ends one shift and starts the next at the same minute gets a zero-length empty piece that breaks the solo stretch."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-tie-largest-id.java"
+      },
+      "expect": "WA",
+      "why": "Chooses the best guard with >=, so on a tie it prints the largest guard number instead of the smallest."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-solo-zero.cpp"
+      },
+      "expect": "WA",
+      "why": "Starts the best guard at 0 instead of -1, so a day with no solo time prints guard 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-shifts.py"
+      },
+      "expect": "TLE",
+      "why": "Cuts time into pieces and checks every shift for every piece: correct, but about 1.8 · 10^9 checks for 3 · 10^4 shifts."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "maxt",
+        "guards",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n1 0 10\n2 5 20\n1 20 30\n3 25 26\n",
+          "expected": "24 1 14 10\n",
+          "explanation": "Guard 1 is alone during [0, 5), [20, 25) and [26, 30): 14 minutes. Guard 2 is alone during [10, 20): 10 minutes, the longest stretch. At minute 20 guard 2 leaves as guard 1 arrives, so someone is alone all the time. Guard 3's one minute breaks guard 1's afternoon into two stretches."
+        },
+        {
+          "input": "5\n2 0 5\n2 5 9\n7 9 14\n4 16 18\n7 18 22\n",
+          "expected": "20 2 9 9\n",
+          "explanation": "Guard 2's two shifts touch at minute 5, so guard 2 is alone without a break from 0 to 9. At minute 9 guard 7 takes over, which starts a new stretch. Guards 2 and 7 both have 9 solo minutes; the smaller number, 2, is printed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 0 1\n",
+          "note": "one shift of one minute"
+        },
+        {
+          "input": "2\n3 0 5\n4 0 5\n",
+          "note": "two guards always together: no solo time"
+        },
+        {
+          "input": "2\n5 0 4\n6 4 10\n",
+          "note": "a handover between two guards"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n100000 0 1000000\n1 0 1\n",
+          "note": "the largest guard number and the whole day"
+        },
+        {
+          "input": "3\n99999 0 500000\n99999 500000 1000000\n100000 999999 1000000\n",
+          "note": "touching shifts of one guard over the whole day"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          30000,
+          1000000,
+          30,
+          "relay"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 0 10\n2 5 20\n3 8 12\n",
+          "note": "the guard who arrived last leaves first"
+        },
+        {
+          "input": "2\n8 0 100\n9 40 60\n",
+          "note": "a visit in the middle splits one guard's solo time"
+        },
+        {
+          "input": "3\n4 0 3\n4 3 6\n4 6 9\n",
+          "note": "one guard with three touching shifts: one stretch"
+        },
+        {
+          "input": "4\n1 0 4\n2 4 8\n1 8 12\n2 12 16\n",
+          "note": "two guards hand over again and again"
+        },
+        {
+          "input": "3\n7 0 10\n3 0 10\n7 10 15\n",
+          "note": "together, then guard 7 alone"
+        },
+        {
+          "input": "4\n5 0 5\n6 10 15\n5 20 25\n6 30 35\n",
+          "note": "gaps with nobody in the room; a tie"
+        },
+        {
+          "input": "4\n9 0 6\n2 6 12\n2 12 13\n9 13 19\n",
+          "note": "guard 2 joins touching shifts into 7 minutes; guard 9 has more in two stretches"
+        },
+        {
+          "input": "2\n1 5 6\n2 5 6\n",
+          "note": "one shared minute only"
+        },
+        {
+          "input": "5\n10 0 50\n20 10 20\n30 30 40\n20 40 45\n10 50 60\n",
+          "note": "visits cut a long shift; the same guard continues at minute 50"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          60,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          40,
+          3,
+          "relay"
+        ],
+        [
+          3,
+          9,
+          50,
+          4,
+          "random"
+        ],
+        [
+          4,
+          10,
+          30,
+          2,
+          "double"
+        ],
+        [
+          5,
+          10,
+          60,
+          5,
+          "sparse"
+        ],
+        [
+          6,
+          8,
+          30,
+          2,
+          "crowd"
+        ],
+        [
+          7,
+          10,
+          20,
+          2,
+          "relay"
+        ],
+        [
+          8,
+          10,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          9,
+          10,
+          12,
+          2,
+          "relay"
+        ],
+        [
+          10,
+          9,
+          1000000,
+          3,
+          "random"
+        ],
+        [
+          11,
+          10,
+          30,
+          3,
+          "relay"
+        ],
+        [
+          12,
+          10,
+          50,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          30000,
+          1000000,
+          5000,
+          "random"
+        ],
+        [
+          202,
+          30000,
+          1000000,
+          100000,
+          "sparse"
+        ],
+        [
+          203,
+          30000,
+          1000000,
+          3000,
+          "crowd"
+        ],
+        [
+          204,
+          30000,
+          1000000,
+          20000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          30000,
+          1000000,
+          300,
+          "relay"
+        ],
+        [
+          302,
+          30000,
+          1000000,
+          30,
+          "relay"
+        ],
+        [
+          303,
+          30000,
+          1000000,
+          100000,
+          "double"
+        ],
+        [
+          304,
+          30000,
+          1000000,
+          2,
+          "relay"
+        ],
+        [
+          305,
+          30000,
+          1000000,
+          50000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        {
+          "input": "1\n100000 0 1000000\n",
+          "note": "the largest possible answer"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          30000,
+          1000000,
+          100000,
+          "double"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Cut the day at every start and end. Inside one piece the guards in the room do not change. For each piece you need to know how many guards are there and, if exactly one, which one. What running numbers can you keep while you sweep over the events?",
+    "Keep count (+1 on arrival, −1 on departure) and idsum (+g on arrival, −g on departure). When count is 1, idsum is the lone guard's number. Apply ALL events of the same minute before you read the piece that starts there, so a guard whose shifts touch is never seen leaving.",
+    "Walk the pieces in time order: a solo piece adds its length to the total and to solo[who]; it extends the current stretch if run_g == who, else starts a new one; a non-solo piece resets the stretch. Keep idsum in 64 bits. Scan guard numbers upward with a strict > starting from −1 and 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Cut time at every start and end; for each piece, check every shift to find the guards on duty, and update the total, each guard's time and the current stretch. Correct, but about 1.8 · 10^9 checks for 3 · 10^4 shifts."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n + G)",
+      "space": "O(n + G)",
+      "summary": "Sort the arrival and departure events. Apply all events of one time together, keeping count and the sum of guard numbers in the room; when count is 1 the sum is the lone guard. Each piece then updates the total, solo[who] and the current stretch; a final scan finds the best guard."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 5000
+  },
+  "visuals": [
+    {
+      "id": "solo-guard-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The pieces are [0, 5) with guard 1 alone, [5, 10) with two guards, [10, 20) with guard 2 alone, [20, 25) with guard 1 alone after an exact handover, [25, 26) with two guards, and [26, 30) with guard 1 alone. The total grows to 24 and the longest stretch is guard 2's 10 minutes.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "t",
+          "length",
+          "count",
+          "idsum",
+          "run_len",
+          "longest",
+          "total"
+        ],
+        "steps": {
+          "solo": {
+            "caption": "From minute {t}, for {length} minutes, only guard {idsum} is in the room. That guard's current stretch is {run_len} minutes; total solo time {total}, longest stretch {longest}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'run_len'"
+            }
+          },
+          "gap": {
+            "caption": "From minute {t}, for {length} minutes, {count} guards are in the room: no solo duty, and the current stretch ends.",
+            "focus": {
+              "layer": "vars",
+              "at": "'count'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "t",
+              "length",
+              "count",
+              "idsum",
+              "run_len",
+              "longest",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Time covered by exactly one person: the total, the person with the most, and the longest unbroken stretch. The sweep, the trick, and the traps?",
+    "back": "Events (l, +g) and (r, −g), sorted; apply all events of one time, then read the piece to the next time. count = people present, idsum = sum of their numbers: when count == 1, idsum is the person. Solo piece: add to total and solo[who]; extend the stretch if run_g == who, else restart; non-solo piece resets. O(n log n + G). Traps: reading after each event (touching shifts break), last-arrived as the lone one, 32-bit idsum, >= on ties, best guard starting at 0."
+  },
+  "related": [
+    "shaadi-guests-who-met",
+    "hill-jeep-peak-load",
+    "highway-closure-register"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Museum me solo duty",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: shifts ki ginti.\n\nAgli `n` lines me har line par teen integers `g l r`: guard `g` minute `l` se minute `r` tak room me hai.",
+      "output_format": "Ek line me chaar integers print karo: kul solo samay, sabse zyada solo samay wala guard, us guard ka solo samay, aur sabse lamba solo stretch. Agar bilkul solo samay nahi, to line `0 -1 0 0` hai.",
+      "constraints": "- `1 ≤ n ≤ 3 · 10^4`\n- `1 ≤ g ≤ 10^5`\n- `0 ≤ l < r ≤ 10^6`\n- Ek hi guard ki do shifts kabhi overlap nahi karti; chhoo sakti hain.\n- Room ke guards ke numbers ka jod `3 · 10^9` tak ja sakta hai: agar unhe jodo, to 64-bit integers lo.",
+      "statement_rules": {
+        "output_when_empty": "Agar room me kabhi theek ek guard nahi hai, to 0 -1 0 0 print karo.",
+        "ties": "Agar kai guards ka barabar sabse zyada solo samay ho, to sabse chhota guard number print karo. Jis guard ki agli shift theek tab shuru ho jab pichhli khatam ho, wo kabhi gaya hi nahi, to solo stretch chalta rehta hai; doosre guard ko duty saunpna naya stretch shuru karta hai."
+      },
+      "hints": [
+        "Din ko har start aur end par kaato. Ek tukde ke andar room ke guards nahi badalte. Har tukde ke liye jaanna hai ki wahan kitne guards hain aur, agar theek ek, to kaun. Events par sweep karte hue kaunse running numbers rakh sakte ho?",
+        "count (aane par +1, jaane par −1) aur idsum (aane par +g, jaane par −g) rakho. Jab count 1 ho, idsum akele guard ka number hai. Wahan shuru hone wala tukda padhne se pehle ek hi minute ke SAARE events lagao, taaki jis guard ki shifts chhooti hain wo kabhi jaata hua na dikhe.",
+        "Tukdon par time ke order me chalo: solo tukda apni lambai kul aur solo[who] me jodta hai; agar run_g == who to abhi ka stretch badhata hai, warna naya shuru karta hai; non-solo tukda stretch reset karta hai. idsum 64 bits me rakho. Guard numbers ko upar ki taraf strict > se scan karo, −1 aur 0 se shuru karke."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har start aur end par time kaato; har tukde ke liye duty par guards dhoondhne ko har shift check karo, aur kul, har guard ka samay aur abhi ka stretch update karo. Sahi hai, par 3 · 10^4 shifts ke liye lagbhag 1.8 · 10^9 checks."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aane aur jaane ke events sort karo. Ek time ke saare events saath lagao, room ki ginti aur guard numbers ka jod rakhte hue; jab ginti 1 ho to jod akela guard hai. Har tukda phir kul, solo[who] aur abhi ka stretch update karta hai; aakhri scan best guard dhoondhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Guard 1 [0, 5), [20, 25) aur [26, 30) ke dauraan akela hai: 14 minute. Guard 2 [10, 20) ke dauraan akela hai: 10 minute, sabse lamba stretch. Minute 20 par guard 2 jaata hai jab guard 1 aata hai, to koi na koi hamesha akela hai. Guard 3 ka ek minute guard 1 ki dopahar ko do stretches me todta hai."
+            },
+            {
+              "explanation": "Guard 2 ki do shifts minute 5 par chhooti hain, to guard 2 0 se 9 tak bina toote akela hai. Minute 9 par guard 7 sambhaalta hai, jo naya stretch shuru karta hai. Guards 2 aur 7 dono ke 9 solo minutes hain; chhota number, 2, print hota hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "solo-guard-dry-run",
+          "alt": "Pehla sample. Tukde hain [0, 5) jisme guard 1 akela, [5, 10) do guards ke saath, [10, 20) jisme guard 2 akela, [20, 25) jisme theek samay ke handover ke baad guard 1 akela, [25, 26) do guards ke saath, aur [26, 30) jisme guard 1 akela. Kul 24 tak badhta hai aur sabse lamba stretch guard 2 ke 10 minute hain.",
+          "data": {
+            "steps": {
+              "solo": {
+                "caption": "Minute {t} se {length} minute tak room me sirf guard {idsum} hai. Us guard ka abhi ka stretch {run_len} minute hai; kul solo samay {total}, sabse lamba stretch {longest}."
+              },
+              "gap": {
+                "caption": "Minute {t} se {length} minute tak room me {count} guards hain: koi solo duty nahi, aur abhi ka stretch khatam."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Theek ek insaan se cover samay: kul, sabse zyada wala insaan, aur sabse lamba bina toota stretch. Sweep, chaal, aur jaal?",
+        "back": "Events (l, +g) aur (r, −g), sorted; ek time ke saare events lagao, phir agle time tak ka tukda padho. count = maujood log, idsum = unke numbers ka jod: jab count == 1, idsum wahi insaan hai. Solo tukda: kul aur solo[who] me jodo; agar run_g == who to stretch badhao, warna naya; non-solo tukda reset karta hai. O(n log n + G). Jaal: har event ke baad padhna (chhooti shifts toot-ti hain), sabse baad me aaya ko akela maanna, 32-bit idsum, tie par >=, best guard 0 se shuru."
+      }
+    }
+  }
+}

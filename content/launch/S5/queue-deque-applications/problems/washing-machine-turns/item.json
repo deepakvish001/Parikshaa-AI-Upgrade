@@ -1,0 +1,651 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "washing-machine-turns",
+  "version": 1,
+  "title": "Turns at the washing machine",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "queue"
+    ],
+    "patterns": [
+      "round-robin",
+      "simulation"
+    ],
+    "extra": [
+      "time-jump",
+      "skip-full-rounds",
+      "long-long"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own hostel washing-machine story, statement, tests, solutions and editorial; round-robin scheduling with skipped rounds is a public textbook idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 110
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `s`: the number of students and the minutes of one turn.\n\nThe second line has `n` integers `p_1, …, p_n`: the minutes each student's washing needs, in line order.",
+  "output_format": "Print `n` lines. Line `i` is the minute at which student `i`'s washing is finished.",
+  "constraints": "- `1 ≤ n ≤ 2000`\n- `1 ≤ s ≤ 10^9`\n- `1 ≤ p_i ≤ 10^9`\n- Finish times reach about `2 · 10^12`: use 64-bit integers.\n- The number of turns can be about `2 · 10^12`, so simulating turn by turn is too slow.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "finish times need 64 bits"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A student who needs at most s minutes finishes in their first turn.",
+    "ties": "A turn ends as soon as the washing is done; the next student starts at that very minute. Changing over takes no time."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-jump-too-far.py"
+      },
+      "expect": "WA",
+      "why": "Skips min(left // s) rounds instead of min((left - 1) // s), so a student whose minutes are an exact multiple of s is jumped past their last turn and gets a finish time that is too late."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-clock.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the clock in an int, which wraps once the total washing time passes 2147483647."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-jump-front-only.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the number of rounds to skip from the student at the front only, so a student further back can finish inside the skipped rounds and the times go wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/slow-every-turn.cpp"
+      },
+      "expect": "TLE",
+      "why": "Simulates every single turn with a queue: the sum of ceil(p / s) turns, about 1.5 · 10^12 when s is 1 to 3 and every p is near 10^9."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "smax",
+        "pmax",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2\n9 6 3\n",
+          "expected": "18\n15\n11\n",
+          "explanation": "Turns of 2 minutes go 1, 2, 3, 1, 2, 3, ... Nobody finishes in the first round, which ends at minute 6. In the second round student 3 needs only 1 more minute and finishes at 11. Student 2 finishes in round 3 at minute 15, and student 1, alone at the end, at minute 18."
+        },
+        {
+          "input": "3 1\n1000000000 1000000000 1000000000\n",
+          "expected": "2999999998\n2999999999\n3000000000\n",
+          "explanation": "With 1-minute turns the three students finish in their 1000000000-th turns, one minute apart, at the very end. The times pass 2147483647, and a turn-by-turn simulation would need 3000000000 turns."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1\n",
+          "note": "one student, one minute"
+        },
+        {
+          "input": "1 5\n17\n",
+          "note": "one student with several turns"
+        },
+        {
+          "input": "2 3\n3 3\n",
+          "note": "both finish in their first turn, exactly"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1000000000\n1000000000 1\n",
+          "note": "the largest slot: one round"
+        },
+        {
+          "input": "4 1\n1000000000 1 1000000000 1\n",
+          "note": "short jobs finish at once, long ones alternate for ages"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          2000,
+          1000,
+          1000000000,
+          "distinct"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 5\n5 10 15 20\n",
+          "note": "every p is a multiple of s: each student's last turn is a full one"
+        },
+        {
+          "input": "3 4\n1 2 3\n",
+          "note": "s is bigger than every p: prefix sums"
+        },
+        {
+          "input": "5 2\n7 7 7 7 7\n",
+          "note": "everyone equal: they finish in order, one minute apart"
+        },
+        {
+          "input": "3 3\n10 1 10\n",
+          "note": "a short job in the middle leaves after round 1"
+        },
+        {
+          "input": "4 2\n2 9 4 9\n",
+          "note": "jumps of different sizes"
+        },
+        {
+          "input": "2 7\n1000000000 999999999\n",
+          "note": "a huge jump, then one round"
+        },
+        {
+          "input": "6 1\n6 5 4 3 2 1\n",
+          "note": "one student leaves in every round, from the back of the order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          5,
+          20
+        ],
+        [
+          2,
+          4,
+          3,
+          30,
+          "multiple"
+        ],
+        [
+          3,
+          5,
+          4,
+          40,
+          "distinct"
+        ],
+        [
+          4,
+          6,
+          10,
+          50,
+          "equal"
+        ],
+        [
+          5,
+          7,
+          20,
+          15,
+          "short"
+        ],
+        [
+          6,
+          8,
+          3,
+          60
+        ],
+        [
+          7,
+          10,
+          5,
+          100,
+          "multiple"
+        ],
+        [
+          8,
+          12,
+          6,
+          200,
+          "distinct"
+        ],
+        [
+          9,
+          15,
+          2,
+          1000
+        ],
+        [
+          10,
+          20,
+          9,
+          100000,
+          "multiple"
+        ],
+        [
+          11,
+          30,
+          1000,
+          1000000000
+        ],
+        [
+          12,
+          25,
+          3,
+          1000000000,
+          "distinct"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          2000,
+          1000000,
+          1000000000
+        ],
+        [
+          202,
+          2000,
+          1000,
+          1000000000,
+          "multiple"
+        ],
+        [
+          203,
+          2000,
+          100,
+          1000000000,
+          "equal"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          2000,
+          3,
+          1000000000,
+          "anti"
+        ],
+        [
+          302,
+          2000,
+          1,
+          1000000000,
+          "anti"
+        ],
+        [
+          303,
+          2000,
+          500,
+          1000000000,
+          "distinct"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1000000000 1000000000\n",
+          "note": "the latest finish times, 1999999999 and 2000000000"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Simulating every turn is right but far too slow when s is small and p is large. In a round where nobody finishes, what happens to the line?",
+    "If every student in line still needs more than s minutes, the round just takes m · s minutes and leaves the line in the same order. How many such rounds can you skip at once?",
+    "k = min over the line of (left - 1) // s full rounds can be skipped: add k · s · m to the clock and k · s to everyone's used time. Then play one real round with the queue; at least one student finishes in it. Repeat."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(sum of p / s)",
+      "space": "O(n)",
+      "summary": "Simulate every turn with a queue: pop, wash min(s, left) minutes, push back if not done. Correct, but up to about 2 · 10^12 turns."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2) in the worst case",
+      "space": "O(n)",
+      "summary": "Round robin with time jumps. Skip k = min((left - 1) // s) full rounds at once (k · s · m minutes, order unchanged), then play one real round on the queue, in which at least one student finishes. At most n such steps, each O(m)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "washing-turns-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: with 2-minute turns, one full round can be skipped at the start, then student 3 finishes in the real round. In the next round student 2 finishes; then one round is skipped for student 1, who finishes last.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "t",
+          "k",
+          "m",
+          "i",
+          "left",
+          "use",
+          "line",
+          "fin"
+        ],
+        "steps": {
+          "jump": {
+            "caption": "{m} students in line, {k} full rounds skipped at once: the clock is now {t}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'t'"
+            }
+          },
+          "done": {
+            "caption": "Student {i + 1} uses the last {use} minutes and finishes at minute {t}.",
+            "focus": {
+              "layer": "fin",
+              "at": "i"
+            }
+          },
+          "back": {
+            "caption": "Student {i + 1} washes {use} minutes (clock {t}) and goes to the back of the line.",
+            "focus": {
+              "layer": "line",
+              "at": "len(line) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "t",
+              "k",
+              "m",
+              "i",
+              "left",
+              "use"
+            ]
+          },
+          {
+            "id": "line",
+            "layer": "queue",
+            "label": "line (student, minutes left; front at the left)",
+            "value": "line"
+          },
+          {
+            "id": "fin",
+            "layer": "array",
+            "label": "fin (finish minute of each student)",
+            "value": "fin"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Round robin with slot s, n jobs of p_i minutes, p and s up to 10^9. How do you get every finish time without simulating every turn?",
+    "back": "Skip full rounds: k = min over the line of (left - 1) // s; clock += k · s · m; everyone's left -= k · s (order unchanged). Then one real round on the queue: use = min(s, left), finish if left == use, else push back. Each step ends at least one job: O(n^2). Traps: left // s (jumps past an exact last turn), k from one job only, int clock."
+  },
+  "related": [
+    "carrom-turn-queue",
+    "two-counter-mithai-shop",
+    "school-bus-group-boarding"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Washing machine ki baari",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `s`: students ki ginti aur ek baari ke minute.\n\nDoosri line me `n` integers `p_1, …, p_n`: har student ki dhulai ko chahiye minute, line ke kram me.",
+      "output_format": "`n` lines print karo. Line `i` wo minute hai jab student `i` ki dhulai khatam hoti hai.",
+      "constraints": "- `1 ≤ n ≤ 2000`\n- `1 ≤ s ≤ 10^9`\n- `1 ≤ p_i ≤ 10^9`\n- Khatam hone ke time lagbhag `2 · 10^12` tak jaate hain: 64-bit integers lo.\n- Baariyon ki ginti lagbhag `2 · 10^12` ho sakti hai, to baari-baari simulate karna bahut dheema hai.",
+      "statement_rules": {
+        "output_when_empty": "Jis student ko zyada se zyada s minute chahiye wo apni pehli baari me khatam karta hai.",
+        "ties": "Dhulai hote hi baari khatam ho jaati hai; agla student usi minute shuru karta hai. Badalne me koi time nahi lagta."
+      },
+      "hints": [
+        "Har baari simulate karna sahi hai par jab s chhota aur p bada ho to bahut dheema. Jis round me koi khatam nahi karta, usme line ka kya hota hai?",
+        "Agar line ke har student ko ab bhi s se zyada minute chahiye, to round bas m · s minute leta hai aur line ko usi kram me chhodta hai. Aise kitne round ek saath chhod sakte ho?",
+        "k = line par (left - 1) // s ka minimum poore round chhode ja sakte hain: clock me k · s · m jodo aur har ek ke istemaal me k · s. Phir queue ke saath ek asli round khelo; usme kam se kam ek student khatam karta hai. Dohraao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Queue ke saath har baari simulate karo: pop, min(s, left) minute dhulai, khatam na ho to wapas push. Sahi hai, par lagbhag 2 · 10^12 baariyon tak."
+        },
+        {
+          "name": "optimal",
+          "summary": "Time jumps ke saath round robin. k = min((left - 1) // s) poore round ek saath chhodo (k · s · m minute, kram wahi), phir queue par ek asli round khelo, jisme kam se kam ek student khatam karta hai. Aise zyada se zyada n steps, har ek O(m)."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2 minute ki baariyan 1, 2, 3, 1, 2, 3, ... chalti hain. Pehle round me koi khatam nahi karta, jo minute 6 par khatam hota hai. Doosre round me student 3 ko sirf 1 minute aur chahiye aur wo 11 par khatam karta hai. Student 2 round 3 me minute 15 par khatam karta hai, aur student 1, ant me akela, minute 18 par."
+            },
+            {
+              "explanation": "1 minute ki baariyon ke saath teeno students apni 1000000000-vi baari me, ek-ek minute ke fark se, bilkul ant me khatam karte hain. Time 2147483647 paar karte hain, aur baari-baari simulation ko 3000000000 baariyan chahiye hongi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "washing-turns-dry-run",
+          "alt": "Pehla sample: 2 minute ki baariyon ke saath shuru me ek poora round chhoda ja sakta hai, phir asli round me student 3 khatam karta hai. Agle round me student 2 khatam karta hai; phir student 1 ke liye ek round chhoda jaata hai, jo aakhir me khatam karta hai.",
+          "data": {
+            "steps": {
+              "jump": {
+                "caption": "Line me {m} students, {k} poore round ek saath chhode: clock ab {t} hai."
+              },
+              "done": {
+                "caption": "Student {i + 1} aakhri {use} minute use karta hai aur minute {t} par khatam karta hai."
+              },
+              "back": {
+                "caption": "Student {i + 1} {use} minute dhota hai (clock {t}) aur line ke peeche jaata hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Slot s ke saath round robin, p_i minute ke n kaam, p aur s 10^9 tak. Har baari simulate kiye bina har finish time kaise nikaaloge?",
+        "back": "Poore round chhodo: k = line par (left - 1) // s ka minimum; clock += k · s · m; har ek ka left -= k · s (kram wahi). Phir queue par ek asli round: use = min(s, left), left == use ho to khatam, warna wapas push. Har step kam se kam ek kaam khatam karta hai: O(n^2). Jaal: left // s (exact aakhri baari ke paar koodna), sirf ek kaam se k, int clock."
+      }
+    }
+  }
+}

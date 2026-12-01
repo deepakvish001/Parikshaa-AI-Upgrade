@@ -1,0 +1,31 @@
+import re
+import sys
+
+
+def fail(message):
+    print(message, file=sys.stderr)
+    sys.exit(1)
+
+
+text = sys.stdin.read()
+lines = text.split("\n")
+if lines and lines[-1] == "":
+    lines.pop()
+if len(lines) != 2:
+    fail(f"expected 2 lines, got {len(lines)}")
+head = lines[0].split(" ")
+if len(head) != 2 or not re.fullmatch(r"[1-9][0-9]*", head[0]) or not re.fullmatch(r"0|[1-9][0-9]*", head[1]):
+    fail(f"first line {lines[0]!r} is not n and k")
+n, k = int(head[0]), int(head[1])
+if not 1 <= n <= 5000:
+    fail(f"n = {n} is outside 1..5000")
+if not 0 <= k <= n - 1:
+    fail(f"k = {k} is outside 0..n - 1")
+parts = lines[1].split(" ")
+if len(parts) != n:
+    fail(f"expected {n} codes on line 2, got {len(parts)}")
+for i, t in enumerate(parts):
+    if not re.fullmatch(r"[1-9][0-9]*", t):
+        fail(f"code {i + 1}: {t!r} is not a positive integer")
+    if int(t) > 10**9:
+        fail(f"code {i + 1}: {t} is above 10^9")

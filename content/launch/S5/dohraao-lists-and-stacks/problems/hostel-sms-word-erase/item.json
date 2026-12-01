@@ -1,0 +1,606 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hostel-sms-word-erase",
+  "version": 1,
+  "title": "The hostel SMS with a word key",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "stack",
+      "strings"
+    ],
+    "patterns": [
+      "stack-simulation",
+      "amortized-analysis",
+      "pop-while"
+    ],
+    "extra": [
+      "backspace",
+      "delete-last-word",
+      "empty-check",
+      "output-empty",
+      "revision-mixed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own hostel keypad-phone story, statement, tests, solutions and editorial; no text from any site, book or course.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 603
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of SMS.\n\nEach of the next `t` lines has one key string: small letters, `_`, `<` and `^`, with no spaces.",
+  "output_format": "Print `t` lines. Line `i` is the final message of the `i`-th SMS with spaces written as `_`, or `EMPTY` if nothing is left.",
+  "constraints": "- `1 ≤ t ≤ 10000`\n- Every key string has between `1` and `800000` keys, and all key strings together have at most `800000` keys.\n- Keys are `a` to `z`, `_`, `<` and `^`.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "len(keys)",
+      "type": "int",
+      "min": 1,
+      "max": 800000,
+      "note": "sum over all key strings at most 800000"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the message is empty at the end, print EMPTY. < and ^ on an empty message do nothing.",
+    "ties": "^ first deletes every space at the end, then the letters back to the previous space; that previous space stays."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-strip.py"
+      },
+      "expect": "WA",
+      "why": "On ^ it pops letters back to a space but never first pops the spaces at the end, so a ^ right after spaces deletes nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-eats-space.cpp"
+      },
+      "expect": "WA",
+      "why": "On ^ it also pops the space in front of the deleted word, so kal_milte_hain^ prints kal_milte instead of kal_milte_."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-backspace-empty.java"
+      },
+      "expect": "RE",
+      "why": "Lowers the size on < even when the message is empty, so the size goes negative and the next letter is written at index -1 (ArrayIndexOutOfBoundsException)."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blank-line.py"
+      },
+      "expect": "WA",
+      "why": "Types every key correctly but prints an empty line for an empty message instead of EMPTY."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "L",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\naaj_mess__^canteen_chaloo<\nok^^\n_<<^b\n",
+          "expected": "aaj_canteen_chalo\nEMPTY\nb\n",
+          "explanation": "The ^ after aaj_mess__ deletes the two spaces and then mess, leaving aaj_; < takes the last o. In ok^^ the second ^ finds an empty message. In _<<^b only the first < deletes something, then b is typed."
+        },
+        {
+          "input": "3\nkal_milte_hain^\n__a__^\nabc<<<<^_x\n",
+          "expected": "kal_milte_\n__\n_x\n",
+          "explanation": "The space in front of a deleted word stays: kal_milte_. In __a__^ the ^ deletes two spaces and a, and stops at the two spaces before it. In abc<<<<^_x the fourth < and the ^ find nothing to delete."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na\n",
+          "note": "one letter"
+        },
+        {
+          "input": "1\n<\n",
+          "note": "one backspace on an empty message"
+        },
+        {
+          "input": "2\n^\n_\n",
+          "note": "^ on an empty message, and a message that is one space"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nz_^\n^_a\n",
+          "note": "^ right after a single space, and a message that starts with a space"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          1,
+          800000,
+          "long"
+        ],
+        [
+          102,
+          10000,
+          80,
+          "back"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na_b_c^^^^\n",
+          "note": "one word per ^, then a ^ on an empty message"
+        },
+        {
+          "input": "2\n___^\nab___cd___^\n",
+          "note": "only spaces; spaces after a word before ^"
+        },
+        {
+          "input": "2\nabc<<<<<<x\nhello^world\n",
+          "note": "more backspaces than letters; ^ on the first word"
+        },
+        {
+          "input": "2\nram_shyam^<\nram_shyam^^\n",
+          "note": "after ^ the space stays, and < or a second ^ removes it"
+        },
+        {
+          "input": "3\nabcdefghijklmnopqrstuvwxyz\n__\n<^<^\n",
+          "note": "no deleting keys; only spaces; only deleting keys"
+        },
+        {
+          "input": "1\na__b<<c^d\n",
+          "note": "< deletes a letter and a space, then ^ finds the space in front of c"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          10
+        ],
+        [
+          2,
+          6,
+          15,
+          "words"
+        ],
+        [
+          3,
+          8,
+          12,
+          "back"
+        ],
+        [
+          4,
+          5,
+          30
+        ],
+        [
+          5,
+          10,
+          20,
+          "words"
+        ],
+        [
+          6,
+          10,
+          25,
+          "back"
+        ],
+        [
+          7,
+          4,
+          30,
+          "long"
+        ],
+        [
+          8,
+          10,
+          8
+        ],
+        [
+          9,
+          7,
+          30,
+          "words"
+        ],
+        [
+          10,
+          9,
+          30,
+          "back"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          10000,
+          150
+        ],
+        [
+          202,
+          100,
+          15000,
+          "words"
+        ],
+        [
+          203,
+          3,
+          260000,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          1,
+          800000,
+          "words"
+        ],
+        [
+          302,
+          1,
+          800000,
+          "long"
+        ],
+        [
+          303,
+          10000,
+          80,
+          "back"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nab<<\nab^\n",
+          "note": "two ways to end EMPTY"
+        },
+        {
+          "input": "1\n_____a<\n",
+          "note": "a message that is only spaces"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Every key works on the end of the message. Which data structure gives O(1) work at one end?",
+    "Keep the message as a stack of characters. < is one pop (if not empty). ^ is two loops: pop while the top is _, then pop while the top is a letter.",
+    "Check empty before every top read and every pop. The second loop stops at a space without popping it. Each character is popped at most once, so the call is O(len(keys)). Print EMPTY for an empty result."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(len(keys)^2)",
+      "space": "O(len(keys))",
+      "summary": "Keep the message as a plain string and rebuild it on every key with slicing, rstrip and rfind. Each key may copy the whole message."
+    },
+    {
+      "name": "optimal",
+      "time": "O(len(keys)) (amortized)",
+      "space": "O(len(keys))",
+      "summary": "A stack of characters: push letters and _, pop once on <, and on ^ pop spaces then letters, stopping at a space. Each character is pushed once and popped at most once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "hostel-sms-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. In the first SMS the ^ shortens aaj_mess__ to aaj_ (length 4), and the < shortens aaj_canteen_chaloo to 17 characters; the SMS ends as aaj_canteen_chalo. In ok^^ the first ^ leaves length 0 and the second changes nothing. In _<<^b the first < leaves 0, the next < and ^ change nothing, and the SMS ends as b.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "ch",
+          "n",
+          "text"
+        ],
+        "steps": {
+          "back": {
+            "caption": "Key < : backspace. The message now has {n} characters.",
+            "focus": {
+              "layer": "msg",
+              "at": "len(msg) - 1"
+            }
+          },
+          "word": {
+            "caption": "Key ^ : the spaces at the end and the last word are popped. {n} characters are left.",
+            "focus": {
+              "layer": "msg",
+              "at": "len(msg) - 1"
+            }
+          },
+          "done": {
+            "caption": "All keys of this SMS are typed. The message is '{text}' ({len(text)} characters).",
+            "focus": {
+              "layer": "vars",
+              "at": "'text'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "msg",
+            "layer": "array",
+            "label": "msg (the stack of characters)",
+            "value": "msg"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "ch",
+              "n",
+              "text"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Keys type at the end, < deletes the last character, ^ deletes the trailing spaces and then the last word (the space before it stays). How, and why is it linear?",
+    "back": "A stack of characters: push, pop on < if not empty, and ^ = pop while top is space, then pop while top is a letter. Each character pops at most once, so O(n). Traps: no space loop, eating the space before the word, < on empty, blank line instead of EMPTY."
+  },
+  "related": [
+    "cyber-cafe-undo-redo",
+    "office-typist-cursor",
+    "canteen-spike-bill-slips"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Word key wala hostel SMS",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: SMS ki ginti.\n\nAgli `t` lines me har line par ek key string: chhote letters, `_`, `<` aur `^`, bina spaces ke.",
+      "output_format": "`t` lines print karo. Line `i` `i`-ve SMS ka aakhri message hai, spaces `_` likh kar, ya `EMPTY` agar kuch nahi bacha.",
+      "constraints": "- `1 ≤ t ≤ 10000`\n- Har key string me `1` se `800000` tak keys hain, aur saari key strings milkar zyada se zyada `800000` keys.\n- Keys `a` se `z`, `_`, `<` aur `^` hain.",
+      "statement_rules": {
+        "output_when_empty": "Agar aakhir me message khaali hai, to EMPTY print karo. Khaali message par < aur ^ kuch nahi karte.",
+        "ties": "^ pehle aakhir ka har space mitata hai, phir pichhle space tak letters; wo pichhla space rehta hai."
+      },
+      "hints": [
+        "Har key message ke aakhir par kaam karti hai. Kaunsa data structure ek sire par O(1) kaam deta hai?",
+        "Message ko characters ka stack rakho. < ek pop hai (agar khaali nahi). ^ do loops hai: jab tak top _ hai pop, phir jab tak top letter hai pop.",
+        "Har top padhne aur har pop se pehle empty check karo. Doosra loop space par bina use pop kiye rukta hai. Har character zyada se zyada ek baar pop hota hai, to call O(len(keys)) hai. Khaali result ke liye EMPTY print karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Message ko saadi string rakho aur har key par slicing, rstrip aur rfind se use dobara banao. Har key poora message copy kar sakti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Characters ka stack: letters aur _ push karo, < par ek pop, aur ^ par spaces phir letters pop karo, space par ruk kar. Har character ek baar push aur zyada se zyada ek baar pop hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "aaj_mess__ ke baad ka ^ do spaces aur phir mess mitata hai, aaj_ chhod kar; < aakhri o le jaata hai. ok^^ me doosre ^ ko khaali message milta hai. _<<^b me sirf pehla < kuch mitata hai, phir b type hota hai."
+            },
+            {
+              "explanation": "Mite word ke aage ka space rehta hai: kal_milte_. __a__^ me ^ do spaces aur a mitata hai, aur uske aage ke do spaces par rukta hai. abc<<<<^_x me chautha < aur ^ mitane ko kuch nahi paate."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "hostel-sms-dry-run",
+          "alt": "Pehla sample. Pehle SMS me ^ aaj_mess__ ko aaj_ (lambai 4) kar deta hai, aur < aaj_canteen_chaloo ko 17 characters ka; SMS aaj_canteen_chalo par khatam hota hai. ok^^ me pehla ^ lambai 0 chhodta hai aur doosra kuch nahi badalta. _<<^b me pehla < 0 chhodta hai, agla < aur ^ kuch nahi badalte, aur SMS b par khatam hota hai.",
+          "data": {
+            "steps": {
+              "back": {
+                "caption": "Key < : backspace. Message me ab {n} characters hain."
+              },
+              "word": {
+                "caption": "Key ^ : aakhir ke spaces aur aakhri word pop ho gaye. {n} characters bache."
+              },
+              "done": {
+                "caption": "Is SMS ki saari keys type ho gayin. Message '{text}' hai ({len(text)} characters)."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Keys aakhir me type karti hain, < aakhri character mitata hai, ^ aakhir ke spaces aur phir aakhri word mitata hai (uske aage ka space rehta hai). Kaise, aur ye linear kyun hai?",
+        "back": "Characters ka stack: push, khaali na ho to < par pop, aur ^ = jab tak top space hai pop, phir jab tak top letter hai pop. Har character zyada se zyada ek baar pop hota hai, to O(n). Jaal: space loop nahi, word ke aage ka space khana, khaali par <, EMPTY ki jagah khaali line."
+      }
+    }
+  }
+}

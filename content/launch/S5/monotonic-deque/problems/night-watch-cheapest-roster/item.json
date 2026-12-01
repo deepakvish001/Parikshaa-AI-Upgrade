@@ -1,0 +1,647 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "night-watch-cheapest-roster",
+  "version": 1,
+  "title": "The cheapest night-watch roster",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "deque",
+      "arrays",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "monotonic-deque",
+      "deque-dp-optimization",
+      "sliding-window-minimum"
+    ],
+    "extra": [
+      "cover-every-window",
+      "pretend-end-points",
+      "long-long",
+      "greedy-fails"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own housing-society story, statement, tests, solutions and editorial; a DP over the last k states with a sliding window minimum is a public textbook idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 404
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`: the number of nights and the longest allowed stretch without a guard plus one.\n\nThe second line has `n` integers `c[1..n]`: the cost of a guard on each night.",
+  "output_format": "Print one integer: the smallest total cost of a roster in which every `k` nights in a row have at least one guard.",
+  "constraints": "- `1 ≤ k ≤ n ≤ 100000`\n- `1 ≤ c[i] ≤ 100000`\n- The answer can reach `10^10`: use 64-bit integers.\n- Looking at all `k` earlier nights for every night is about `5 · 10^9` steps when `n = 100000` and `k = 50000`: too slow.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "k ≤ n"
+    },
+    {
+      "name": "c[i]",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the total can reach 10^10"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A roster always exists (a guard every night follows the rule), so there is always an answer. With k = 1 every night needs a guard and the answer is the sum of all costs.",
+    "multiple_answers": "Several rosters can have the same smallest cost; only the cost is printed."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/slow-scan-last-k.cpp"
+      },
+      "expect": "TLE",
+      "why": "The right DP, but every night scans all k earlier nights for the cheapest one: O(n · k), about 5 · 10^9 steps when n = 100000 and k = 50000."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-guard-last-night.cpp"
+      },
+      "expect": "WA",
+      "why": "Returns best[n], which forces a guard on the last night; the last guard may be on any of the last k nights, so it pays too much when the last night is expensive."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cheapest-per-block.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the nights into blocks of k and hires the cheapest guard of each block; two such guards can be up to 2k - 1 nights apart, so the roster breaks the rule and the total is wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-total.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the totals in int; with k = 1 and large costs the sum passes 2147483647 and wraps round."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "k",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 3\n4 2 7 5 3 6\n",
+          "expected": "5\n",
+          "explanation": "Guards on night 2 (cost 2) and night 5 (cost 3). Nights 1-3 and 2-4 have night 2, nights 3-5 and 4-6 have night 5. Total 5."
+        },
+        {
+          "input": "5 2\n9 1 9 9 1\n",
+          "expected": "10\n",
+          "explanation": "Nights 2 and 4 cost 1 + 9 = 10, and every 2 nights in a row hold one of them. The cheap night 5 does not help: nights 3-4 still need a guard, which costs 9 anyway."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5\n",
+          "note": "one night, one guard"
+        },
+        {
+          "input": "2 2\n7 3\n",
+          "note": "one block: the cheaper night"
+        },
+        {
+          "input": "1 1\n100000\n",
+          "note": "one night at the largest cost"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n8 6 9 7\n",
+          "note": "k = n: the cheapest single night"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          1,
+          "big"
+        ],
+        [
+          102,
+          100000,
+          100000,
+          "random"
+        ],
+        [
+          103,
+          100000,
+          99999,
+          "tail"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n5 5 5\n",
+          "note": "all equal, one guard is enough"
+        },
+        {
+          "input": "4 2\n1 100 100 1\n",
+          "note": "the two cheap nights are too far apart"
+        },
+        {
+          "input": "5 3\n1 9 9 9 1\n",
+          "note": "one middle guard covers every block; the block greedy picks two far-apart nights"
+        },
+        {
+          "input": "4 2\n1 1 1 100000\n",
+          "note": "the last night is very expensive: do not force a guard on it"
+        },
+        {
+          "input": "6 1\n3 1 4 1 5 9\n",
+          "note": "k = 1: every night needs a guard"
+        },
+        {
+          "input": "7 3\n2 9 9 2 9 9 2\n",
+          "note": "cheap nights exactly k apart"
+        },
+        {
+          "input": "8 3\n9 9 1 9 9 9 9 1\n",
+          "note": "a gap that needs one extra expensive guard"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          3,
+          "small"
+        ],
+        [
+          2,
+          10,
+          0
+        ],
+        [
+          3,
+          12,
+          4,
+          "cheapfirst"
+        ],
+        [
+          4,
+          9,
+          2,
+          "weekend"
+        ],
+        [
+          5,
+          15,
+          5,
+          "tail"
+        ],
+        [
+          6,
+          20,
+          0,
+          "small"
+        ],
+        [
+          7,
+          25,
+          6,
+          "cheapfirst"
+        ],
+        [
+          8,
+          30,
+          0,
+          "weekend"
+        ],
+        [
+          9,
+          40,
+          7
+        ],
+        [
+          10,
+          50,
+          10,
+          "tail"
+        ],
+        [
+          11,
+          60,
+          0,
+          "small"
+        ],
+        [
+          12,
+          80,
+          20,
+          "cheapfirst"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          1000
+        ],
+        [
+          202,
+          100000,
+          37,
+          "weekend"
+        ],
+        [
+          203,
+          100000,
+          5000,
+          "cheapfirst"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          50000,
+          "random"
+        ],
+        [
+          302,
+          100000,
+          60000,
+          "weekend"
+        ],
+        [
+          303,
+          100000,
+          1,
+          "max"
+        ],
+        [
+          304,
+          100000,
+          40000,
+          "tail"
+        ],
+        [
+          305,
+          100000,
+          2,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 100000 100000\n",
+          "note": "the smallest answer, 1"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          100000,
+          1,
+          "max"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Think about the guards you hire, in order of nights. If one guard is on night j and the next on night i, how far apart can j and i be? What about the first and the last guard?",
+    "Let best[i] be the cheapest roster for nights 1..i with a guard on night i. Then best[i] = c[i] + min(best[i - k .. i - 1]), with a free pretend guard on night 0. The answer is the smallest best among the last k nights.",
+    "The min over best[i - k .. i - 1] is a sliding window minimum: keep a deque of nights with rising best, drop the front when it is < i - k, read it, then push i. Add a pretend night n + 1 with cost 0: best[n + 1] is the answer. Use 64-bit totals."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · k)",
+      "space": "O(n)",
+      "summary": "best[i] = c[i] + min(best[i - k .. i - 1]) with a loop over the k earlier nights. Correct, but about 5 · 10^9 steps when n = 100000 and k = 50000."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "The same DP with the window minimum kept in a deque of nights whose best rises from front to back; pretend guards on night 0 and night n + 1 (cost 0) handle the first and the last block. Each night enters and leaves the deque once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "night-watch-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample with k = 3. The deque starts with the free pretend guard on night 0. Each night takes the cheapest best among the 3 nights before it from the front: best becomes 4, 2, 7, 7, 5 and 11. Night 0 and later night 2 leave the front when they are too far back. The pretend night 7 costs 0 and takes best 5 from night 5: the answer.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "dq",
+          "best"
+        ],
+        "steps": {
+          "drop": {
+            "caption": "Night {i}: the front night is more than {k} nights back, so it cannot be the previous guard any more. Deque now: {dq}.",
+            "focus": {
+              "layer": "dq",
+              "at": "0"
+            }
+          },
+          "pick": {
+            "caption": "Night {i}: the cheapest earlier roster is at night {dq[0]} with {best[dq[0]]}, so best[{i}] = {best[i]}.",
+            "focus": {
+              "layer": "best",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "best",
+            "layer": "array",
+            "label": "best (night 0 to n + 1)",
+            "value": "best"
+          },
+          {
+            "id": "dq",
+            "layer": "queue",
+            "label": "dq (nights, best rising from front to back)",
+            "value": "dq"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Cheapest set of nights so that every k nights in a row hold at least one: the DP and the speed-up?",
+    "back": "best[i] = c[i] + min(best[i - k .. i - 1]), pretend guards at 0 and n + 1 with cost 0, answer best[n + 1]. The min is a sliding window minimum: deque of nights with rising best; drop front < i - k, read, pop back >= best[i], push i. O(n). Traps: answer best[n] (forces the last night), cheapest per block (gaps up to 2k - 1), int totals, scanning k nights each time."
+  },
+  "related": [
+    "scooter-trip-cheapest-petrol",
+    "food-stall-best-length-band",
+    "selectors-steady-batter"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse sasta night-watch roster",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k`: raaton ki ginti aur wo lambai jiske barabar koi bhi stretch bina guard ke nahi ho sakta.\n\nDoosri line me `n` integers `c[1..n]`: har raat guard ka kharcha.",
+      "output_format": "Ek integer print karo: aise roster ka sabse kam total kharcha jisme lagaataar har `k` raaton me kam se kam ek guard ho.",
+      "constraints": "- `1 ≤ k ≤ n ≤ 100000`\n- `1 ≤ c[i] ≤ 100000`\n- Jawab `10^10` tak ja sakta hai: 64-bit integers lo.\n- Har raat ke liye pichhli saari `k` raatein dekhna `n = 100000` aur `k = 50000` par lagbhag `5 · 10^9` steps hai: bahut dheema.",
+      "statement_rules": {
+        "output_when_empty": "Roster hamesha maujood hai (har raat guard rakhna niyam maanta hai), to jawab hamesha hai. k = 1 par har raat guard chahiye aur jawab saare kharchon ka jod hai.",
+        "multiple_answers": "Kai rosters ka sabse kam kharcha barabar ho sakta hai; sirf kharcha print hota hai."
+      },
+      "hints": [
+        "Book kiye guards ko raaton ke kram me socho. Agar ek guard raat j par hai aur agla raat i par, to j aur i kitni door ho sakte hain? Pehle aur aakhri guard ka kya?",
+        "Maan lo best[i] raatein 1..i ka sabse sasta roster hai jisme raat i par guard hai. Tab best[i] = c[i] + min(best[i - k .. i - 1]), raat 0 par ek muft pretend guard ke saath. Jawab aakhri k raaton ke best me sabse chhota hai.",
+        "best[i - k .. i - 1] par min ek sliding window minimum hai: badhte best wali raaton ka deque rakho, front < i - k ho to hatao, padho, phir i push karo. Cost 0 ki ek pretend raat n + 1 jodo: best[n + 1] jawab hai. Totals 64-bit me rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "best[i] = c[i] + min(best[i - k .. i - 1]), pichhli k raaton par loop ke saath. Sahi, par n = 100000 aur k = 50000 par lagbhag 5 · 10^9 steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "Wahi DP, window minimum ek deque me rakh kar jisme raaton ka best front se back tak badhta hai; raat 0 aur raat n + 1 par pretend guards (kharcha 0) pehle aur aakhri block sambhaalte hain. Har raat deque me ek baar aati aur jaati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Raat 2 (kharcha 2) aur raat 5 (kharcha 3) par guard. Raatein 1-3 aur 2-4 me raat 2 hai, raatein 3-5 aur 4-6 me raat 5. Total 5."
+            },
+            {
+              "explanation": "Raatein 2 aur 4 ka kharcha 1 + 9 = 10 hai, aur lagaataar har 2 raaton me inme se ek hai. Sasti raat 5 madad nahi karti: raatein 3-4 ko phir bhi guard chahiye, jiska kharcha 9 hi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "night-watch-dry-run",
+          "alt": "Pehla sample, k = 3 ke saath. Deque raat 0 ke muft pretend guard se shuru hota hai. Har raat front se apne pehle ki 3 raaton ka sabse sasta best leti hai: best 4, 2, 7, 7, 5 aur 11 banta hai. Raat 0 aur baad me raat 2 front se jaati hain jab wo bahut peeche ho jaati hain. Pretend raat 7 ka kharcha 0 hai aur wo raat 5 se best 5 leti hai: jawab.",
+          "data": {
+            "steps": {
+              "drop": {
+                "caption": "Raat {i}: front wali raat {k} raaton se zyada peeche hai, to wo ab pichhla guard nahi ho sakti. Deque ab: {dq}."
+              },
+              "pick": {
+                "caption": "Raat {i}: sabse sasta pichhla roster raat {dq[0]} par {best[dq[0]]} hai, to best[{i}] = {best[i]}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Raaton ka sabse sasta set jisse lagaataar har k raaton me kam se kam ek ho: DP aur speed-up?",
+        "back": "best[i] = c[i] + min(best[i - k .. i - 1]), 0 aur n + 1 par kharcha 0 ke pretend guards, jawab best[n + 1]. Min ek sliding window minimum hai: badhte best wali raaton ka deque; front < i - k hatao, padho, back >= best[i] pop, i push. O(n). Jaal: jawab best[n] (aakhri raat zabardasti), har block ka sabse sasta (2k - 1 tak gap), int totals, har baar k raatein scan."
+      }
+    }
+  }
+}

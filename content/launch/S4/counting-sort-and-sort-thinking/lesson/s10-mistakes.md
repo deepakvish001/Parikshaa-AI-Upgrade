@@ -1,0 +1,12 @@
+- **A count array 1 cell too small.** Values 0 to MAXV need MAXV + 1 cells. With size MAXV, `cnt[MAXV]` is outside the array.
+- **Negative values used as an index.** `cnt[-3]` reads outside the array. Shift every value by the minimum.
+- **Counting sort on a huge range.** 10^9 + 1 counters will not fit in memory. Check the range before you choose counting sort.
+- **Mixing the 2 stable versions.** With start places, walk the records left to right and use `start[k]++`. The other common version uses end places (the prefix sum up to and including k) and walks right to left with `--end[k]`. Walk the end version left to right, and equal keys come out reversed: the sort is no longer stable.
+- **Plain counting sort on records.** Rebuilding values from the counts loses the names attached to them. For records, place the indices with the stable version.
+- **Comparing neighbours before sorting.** The closest pair is between neighbours only **after** the sort.
+- **Losing the index.** Sorting the values and then searching for each one's old position is O(n²), and it picks the wrong position when values repeat. Sort (value, index) pairs.
+- **`t[i] * n` in Java without the cast.** The multiply overflows in `int` before it becomes a `long`. Write `(long) t[i] * n`.
+- **A greedy rule without a reason.** Neighbours and outside-in answer different goals. Prove the rule with an exchange argument, or test it against a brute force on tiny inputs, as worked example 3 does.
+- **Misconception: "counting sort is always faster than the library sort."** Only when the range K is not much bigger than n. For K = 10^7 and n = 100, the library is far faster.
+- **Misconception: "O(n log n) is too slow for n = 10^6."** It is about 2 · 10^7 comparisons, well inside 1 second.
+- **Misconception: "the largest gap needs a sort."** The pigeonhole bucket method finds it in O(n).

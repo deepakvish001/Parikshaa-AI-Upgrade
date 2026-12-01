@@ -1,0 +1,8 @@
+- **Set "kya ye maujood hai?" ka jawab** average O(1) me deta hai. Chuno ki andar kya jaaye: value, pair, window, bucket ya direction.
+- **Sabse lamba run:** saari values set me daalo; sirf us x se upar chalo jiska `x - 1` gayab hai, har shuruaat se ek baar. O(n).
+- **Pair keys:** har y se bade M ke saath `(long long)x * M + y`; negatives ke liye `(x + OFF) * M + (y + OFF)`; C++ me `set<pair<int,int>>`; Java me `record Point(int x, int y)`.
+- **Window:** poochho, `a[i]` daalo, `a[i - k]` hatao; jab values dohraayein to saada set nahi, counts.
+- **Buckets:** chaudai t + 1, `floor(x / w)`, b - 1, b aur b + 1 jaancho; Java me `Math.floorDiv`.
+- **Sort ya hash:** order wale output aur ek baar ke sawaalon ke liye sort; online sawaalon, padosiyon aur windows ke liye hash.
+- **Slope key:** (dx, dy) ko gcd(|dx|, |dy|) se bhaag do; lines ke liye sign theek karo, rays ke liye rakho; kabhi double nahi.
+- **Aazmaane wale tests:** repeats, negative values, length 1 ka run, khade aur aade kadam, kamzor M se takraane wali keys.

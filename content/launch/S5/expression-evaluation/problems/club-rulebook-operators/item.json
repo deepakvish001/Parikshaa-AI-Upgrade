@@ -1,0 +1,601 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "club-rulebook-operators",
+  "version": 1,
+  "title": "The maths club rulebook of operators",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "stack",
+      "expression-parsing"
+    ],
+    "patterns": [
+      "infix-to-postfix",
+      "shunting-yard",
+      "operator-precedence"
+    ],
+    "extra": [
+      "custom-operator-table",
+      "associativity",
+      "no-recursion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own maths-club game story, statement, tests, solutions and editorial; shunting-yard is a public textbook method, the operator tables, words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 207
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `k`: the number of operators in the rulebook.\n\nEach of the next `k` lines has a symbol `c`, its level `p` and its direction `a` (`L` or `R`), separated by single spaces.\n\nThe next line has one integer `t`: the number of expressions. Each of the next `t` lines has one infix expression `s` with no spaces.",
+  "output_format": "Print `t` lines. Line `q` is the postfix form of the `q`-th expression, with no spaces.",
+  "constraints": "- `1 ≤ k ≤ 18`; the symbols are different characters from `+-*/^%&|<>~?@#$=:;`\n- `1 ≤ p ≤ 9`; operators with the same level have the same direction\n- `1 ≤ t ≤ 10^4`\n- the expressions have at most `2 · 10^5` characters in all; each is valid, with one-letter operands, symbols from the rulebook and brackets\n- brackets can be nested about `5 · 10^4` deep: do not use recursion",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 18
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 9
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "|s| (sum over all lines)",
+      "type": "int",
+      "min": 1,
+      "max": 200000,
+      "note": "brackets nest about 50000 deep"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A line that is one letter is printed as that letter.",
+    "ties": "Between two operators of the same level, direction L means the left one is done first and R means the right one is done first.",
+    "multiple_answers": "The answer is unique: the rulebook and the brackets fix every operator's two operands."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-ignore-direction.cpp"
+      },
+      "expect": "WA",
+      "why": "Reads the direction but always pops on an equal level, as if every operator grouped left to right, so a@b@c with @ of direction R gives ab@c@."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-final-flush.java"
+      },
+      "expect": "WA",
+      "why": "Forgets to send the operators still waiting on the stack to the output at the end of the line, so a#b@c prints only abc."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/slow-strongest-first.py"
+      },
+      "expect": "TLE",
+      "why": "The pencil method: scans every operator of the innermost bracket to find the one that goes first, glues it, and scans again: about 5 * 10^9 steps on a flat line of 10^5 operators."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "total",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n# 2 L\n@ 5 R\n$ 2 L\n3\na#b@c\na@b@c\n(a#b)$c@d\n",
+          "expected": "abc@#\nabc@@\nab#cd@$\n",
+          "explanation": "a#b@c is a#(b@c) because @ has the higher level. a@b@c is a@(b@c) because level 5 groups right to left. (a#b)$c@d does the bracket first, then c@d, then $."
+        },
+        {
+          "input": "2\n~ 1 R\n% 3 L\n2\na~b~c%d\na%b%c~d\n",
+          "expected": "abcd%~~\nab%c%d~\n",
+          "explanation": "Here the weak level 1 groups right to left: a~b~c%d is a~(b~(c%d)). The strong level 3 groups left to right: a%b%c~d is ((a%b)%c)~d."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n+ 1 L\n1\nz\n",
+          "note": "one letter"
+        },
+        {
+          "input": "1\n= 3 R\n1\na=b\n",
+          "note": "one operator"
+        },
+        {
+          "input": "2\n< 4 L\n> 4 L\n1\na<b>c\n",
+          "note": "two symbols of one level, left to right"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "18\n+ 1 L\n- 1 L\n* 2 R\n/ 2 R\n^ 3 L\n% 3 L\n& 4 R\n| 4 R\n< 5 L\n> 5 L\n~ 6 R\n? 6 R\n@ 7 L\n# 7 L\n$ 8 R\n= 8 R\n: 9 L\n; 9 L\n1\na+b-c*d/e^f%g&h|i<j>k~l?m@n#o$p=q:r;s\n",
+          "note": "all 18 symbols, two per level"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          1,
+          199000,
+          "flat"
+        ],
+        [
+          102,
+          1,
+          199000,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n+ 1 L\n- 1 L\n* 2 L\n/ 2 L\n^ 3 R\n3\na+b*c\na^b^c\na-b-c\n",
+          "note": "the standard table"
+        },
+        {
+          "input": "1\n= 1 L\n1\na=b=c\n",
+          "note": "one symbol, left to right"
+        },
+        {
+          "input": "1\n= 1 R\n1\na=b=c\n",
+          "note": "one symbol, right to left"
+        },
+        {
+          "input": "2\n# 2 L\n@ 5 R\n2\n(a#b@c)\na#b@c\n",
+          "note": "operators still waiting at the end of a line"
+        },
+        {
+          "input": "3\n~ 1 R\n* 2 L\n^ 3 R\n1\na~b*c^d~e\n",
+          "note": "right to left at the bottom and at the top"
+        },
+        {
+          "input": "2\n+ 2 L\n* 9 L\n2\n((a))\n(a+b)*((c))\n",
+          "note": "extra brackets and levels 2 and 9"
+        },
+        {
+          "input": "3\n& 5 L\n| 5 L\n? 1 R\n1\na&b|c?d|e&f?g\n",
+          "note": "symbols sharing a level, and a weak right-to-left level"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          60
+        ],
+        [
+          2,
+          3,
+          60,
+          "right"
+        ],
+        [
+          3,
+          3,
+          40,
+          "standard"
+        ],
+        [
+          4,
+          2,
+          60,
+          "flat"
+        ],
+        [
+          5,
+          2,
+          60,
+          "deep"
+        ],
+        [
+          6,
+          3,
+          30,
+          "single"
+        ],
+        [
+          7,
+          10,
+          300
+        ],
+        [
+          8,
+          8,
+          300,
+          "right"
+        ],
+        [
+          9,
+          6,
+          200,
+          "standard"
+        ],
+        [
+          10,
+          20,
+          400
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          10000,
+          199000
+        ],
+        [
+          202,
+          5,
+          199000,
+          "standard"
+        ],
+        [
+          203,
+          30,
+          199000,
+          "right"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          1,
+          199000,
+          "flat"
+        ],
+        [
+          302,
+          1,
+          199000,
+          "deep"
+        ],
+        [
+          303,
+          2,
+          199000,
+          "right"
+        ],
+        [
+          304,
+          1,
+          199000,
+          "flat"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n^ 9 R\n2\na\nb^c^d^e^f^g^h^i^j^k\n",
+          "note": "a single letter, and nine operators that all wait to the end"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In x o y c z, with o waiting and c just read, who gets y? Answer it for o stronger, o weaker, and equal with direction L or R.",
+    "Shunting-yard: letters go to the output; '(' is pushed; ')' pops to '('; an operator pops while the top is stronger, or equal and the direction is L; then it is pushed. Take the levels and directions only from the table.",
+    "Do not forget to empty the stack at the end of every line, and never write brackets. Do not search for the strongest operator again and again: that is O(n^2) on a flat line."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Strongest first: inside the innermost bracket, scan every operator for the one that goes first (highest level; leftmost for L, rightmost for R), glue it to its operands, repeat. Correct, but about 5 * 10^9 steps on a flat line of 10^5 operators."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Shunting-yard driven by the table: a waiting operator leaves for the output when the new one is weaker, or equal and the direction is L; brackets are walls; the stack is emptied at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "club-rulebook-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample with # 2 L, @ 5 R, $ 2 L. In a#b@c both operators wait until the end, then @ and # leave in that order. In a@b@c the second @ does not push out the first (direction R), so both leave at the end. In (a#b)$c@d the bracket sends # out, then @ and $ leave at the end.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "c",
+          "p",
+          "top",
+          "result"
+        ],
+        "steps": {
+          "emit": {
+            "caption": "Operator '{top}' has both its operands now: it leaves the stack and goes to the output.",
+            "focus": {
+              "layer": "vars",
+              "at": "'top'"
+            }
+          },
+          "done": {
+            "caption": "The line is finished: its postfix is {result}",
+            "focus": {
+              "layer": "vars",
+              "at": "'result'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "c",
+              "p",
+              "top",
+              "result"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Infix to postfix with an operator table (level 1-9, direction L/R): the pop rule and the three traps?",
+    "back": "Letter: output. '(': push. ')': pop to '('. Operator c: pop while top is not '(' and (level(top) > level(c), or equal and c is L); push c. End: pop all. O(n). Traps: popping on equal for R levels, forgetting the final pops, scanning for the strongest operator again and again (O(n^2))."
+  },
+  "related": [
+    "fewest-brackets-print",
+    "fest-switch-logic",
+    "counter-rounds-tree"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Maths club ki operators wali rulebook",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `k`: rulebook ke operators ki ginti.\n\nAgli `k` lines me har line par ek symbol `c`, uska level `p` aur uski direction `a` (`L` ya `R`), single spaces se alag.\n\nAgli line me ek integer `t`: expressions ki ginti. Agli `t` lines me har line par ek infix expression `s`, bina spaces ke.",
+      "output_format": "`t` lines print karo. Line `q` me `q`-ve expression ka postfix form, bina spaces ke.",
+      "constraints": "- `1 ≤ k ≤ 18`; symbols `+-*/^%&|<>~?@#$=:;` me se alag-alag characters hain\n- `1 ≤ p ≤ 9`; ek level ke operators ki direction ek hai\n- `1 ≤ t ≤ 10^4`\n- saare expressions me milakar zyada se zyada `2 · 10^5` characters hain; har ek valid hai, ek-letter operands, rulebook ke symbols aur brackets ke saath\n- brackets lagbhag `5 · 10^4` gehre nested ho sakte hain: recursion use mat karo",
+      "statement_rules": {
+        "output_when_empty": "Jo line ek letter hai, wo wahi letter print hoti hai.",
+        "ties": "Ek level ke do operators me, direction L ka matlab left wala pehle aur R ka matlab right wala pehle.",
+        "multiple_answers": "Jawab unique hai: rulebook aur brackets har operator ke do operands tay kar dete hain."
+      },
+      "hints": [
+        "x o y c z me, jahan o intezaar kar raha hai aur c abhi padha gaya, y kise milta hai? o mazboot, o kamzor, aur L ya R direction ke saath barabar ke liye jawab do.",
+        "Shunting-yard: letters output me jaate hain; '(' push hota hai; ')' '(' tak pop karta hai; operator tab tak pop karta hai jab tak top mazboot ho, ya barabar ho aur direction L ho; phir wo push hota hai. Levels aur directions sirf table se lo.",
+        "Har line ke end par stack khaali karna mat bhoolo, aur brackets kabhi mat likho. Sabse mazboot operator baar-baar mat dhoondho: flat line par wo O(n^2) hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sabse mazboot pehle: sabse andar wale bracket me har operator scan karo, pehle jaane wala dhoondho (sabse ooncha level; L ke liye sabse left, R ke liye sabse right), use operands se chipkao, dohraao. Sahi hai, par 10^5 operators ki flat line par lagbhag 5 * 10^9 steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "Table se chalne wala shunting-yard: intezaar karta operator output me jaata hai jab naya operator kamzor ho, ya barabar ho aur direction L ho; brackets deewar hain; end me stack khaali hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "a#b@c hai a#(b@c) kyunki @ ka level ooncha hai. a@b@c hai a@(b@c) kyunki level 5 right se left group hota hai. (a#b)$c@d pehle bracket karta hai, phir c@d, phir $."
+            },
+            {
+              "explanation": "Yahan kamzor level 1 right se left group hota hai: a~b~c%d hai a~(b~(c%d)). Mazboot level 3 left se right group hota hai: a%b%c~d hai ((a%b)%c)~d."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "club-rulebook-dry-run",
+          "alt": "# 2 L, @ 5 R, $ 2 L ke saath pehla sample. a#b@c me dono operators end tak rukte hain, phir @ aur # usi order me nikalte hain. a@b@c me doosra @ pehle ko bahar nahi dhakelta (direction R), to dono end me nikalte hain. (a#b)$c@d me bracket # ko bahar bhejta hai, phir @ aur $ end me nikalte hain.",
+          "data": {
+            "steps": {
+              "emit": {
+                "caption": "Operator '{top}' ke ab dono operands hain: wo stack chhod kar output me jaata hai."
+              },
+              "done": {
+                "caption": "Line poori: uska postfix {result} hai"
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Operator table (level 1-9, direction L/R) ke saath infix se postfix: pop ka niyam aur teen jaal?",
+        "back": "Letter: output. '(': push. ')': '(' tak pop. Operator c: jab tak top '(' nahi aur (level(top) > level(c), ya barabar aur c L), pop; c push. End: sab pop. O(n). Jaal: R levels par barabar par pop, aakhri pops bhoolna, sabse mazboot operator baar-baar dhoondhna (O(n^2))."
+      }
+    }
+  }
+}

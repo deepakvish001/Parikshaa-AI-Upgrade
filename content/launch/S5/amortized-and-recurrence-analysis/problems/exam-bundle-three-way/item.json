@@ -1,0 +1,579 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "exam-bundle-three-way",
+  "version": 1,
+  "title": "Answer sheet bundles in three",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "complexity",
+      "recursion"
+    ],
+    "patterns": [
+      "recurrence",
+      "recursion-tree",
+      "master-theorem"
+    ],
+    "extra": [
+      "memoization",
+      "distinct-subproblems",
+      "floor-division",
+      "long-long",
+      "bigint-in-js"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own exam-centre story, recurrence, statement, tests, solutions and editorial; memoizing a recurrence on its distinct values is a standard idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 507
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of bundles.\n\nEach of the next `t` lines has one integer `n`: the sheets in a bundle.",
+  "output_format": "Print `t` lines. Line `q` is `work(n)` for the `q`-th bundle.",
+  "constraints": "- `1 ≤ t ≤ 500`\n- `1 ≤ n ≤ 10^15`\n- The answer can reach about `3.4 · 10^16`: use 64-bit integers (and `BigInt` for the answers in JavaScript).\n- The recursion is at most about 50 calls deep, safe in every language.\n- Without memory the tree has about `3n` calls, far too many.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000000000,
+      "note": "the answer can reach about 3.4 · 10^16; the recursion is at most about 50 calls deep"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The smallest bundle, n = 1, gives work(1) = 1 + 3 · work(0) = 1. Empty bundles (0 sheets) cost 0 and are never printed, because n ≥ 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/slow-no-memo.cpp"
+      },
+      "expect": "TLE",
+      "why": "Runs the recurrence with no memory: correct, but the tree for n has about 3n calls, about 3 · 10^15 for the largest n, because the same bundle sizes are worked out again and again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stop-at-one.py"
+      },
+      "expect": "WA",
+      "why": "Uses n <= 1 as the base case and returns 0, but a bundle of 1 sheet still costs 1 minute, so every answer is too small (work(1) prints 0 and work(6) prints 11 instead of 15)."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-work.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the work in an int; for n around 10^8 the total passes 2147483647 and wraps around."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-number-sum.js"
+      },
+      "expect": "WA",
+      "why": "Adds the work in plain Numbers, which are exact only up to 2^53 (about 9 · 10^15); for n above about 3 · 10^14 the answers lose their last digits."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "maxn",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n6\n4\n1\n",
+          "expected": "15\n8\n1\n",
+          "explanation": "work(6) = 6 + work(3) + work(2) + work(1) = 6 + 5 + 3 + 1 = 15. work(4) = 4 + work(2) + work(1) + work(0) = 4 + 3 + 1 + 0 = 8, and work(2) is already known from the first bundle. work(1) = 1."
+        },
+        {
+          "input": "3\n7\n12\n100000\n",
+          "expected": "16\n38\n1161571\n",
+          "explanation": "work(7) = 7 + work(3) + work(2) + work(1) = 16: the left-over sheet costs nothing. work(12) = 12 + work(6) + work(4) + work(2) = 12 + 15 + 8 + 3 = 38. For 100000 sheets the tree has 310840 examiners, but only 75 different non-empty bundle sizes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n",
+          "note": "the smallest bundle"
+        },
+        {
+          "input": "1\n2\n",
+          "note": "two sheets: 2 + work(1)"
+        },
+        {
+          "input": "2\n3\n1\n",
+          "note": "three sheets, then one"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000000000000\n",
+          "note": "the largest bundle: about 3.4 · 10^16"
+        },
+        {
+          "input": "3\n999999999999999\n562949953421312\n617673396283947\n",
+          "note": "10^15 - 1, 2^49 and 3^31: large bundles with many shared sizes"
+        },
+        {
+          "input": "2\n1\n1000000000000000\n",
+          "note": "the smallest and the largest together"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n2\n3\n4\n5\n",
+          "note": "small sizes where some parts are empty"
+        },
+        {
+          "input": "3\n6\n36\n216\n",
+          "note": "powers of 6: the three parts add up to n exactly"
+        },
+        {
+          "input": "3\n5\n11\n17\n",
+          "note": "n = 6k + 5: the most sheets left over"
+        },
+        {
+          "input": "5\n1\n1\n1\n1\n1\n",
+          "note": "the same bundle again and again"
+        },
+        {
+          "input": "2\n65536\n59049\n",
+          "note": "2^16 and 3^10"
+        },
+        {
+          "input": "1\n99999\n",
+          "note": "a large size for the plain recursion"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          100
+        ],
+        [
+          2,
+          8,
+          1000
+        ],
+        [
+          3,
+          10,
+          30000
+        ],
+        [
+          4,
+          10,
+          30000,
+          "log"
+        ],
+        [
+          5,
+          10,
+          30000,
+          "pow"
+        ],
+        [
+          6,
+          20,
+          1000,
+          "dup"
+        ],
+        [
+          7,
+          10,
+          50
+        ],
+        [
+          8,
+          5,
+          100000
+        ],
+        [
+          9,
+          10,
+          20000,
+          "top"
+        ],
+        [
+          10,
+          15,
+          5000,
+          "log"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          500,
+          1000000000000000
+        ],
+        [
+          202,
+          500,
+          1000000000000000,
+          "log"
+        ],
+        [
+          203,
+          500,
+          1000000000000000,
+          "pow"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          500,
+          1000000000000000,
+          "top"
+        ],
+        [
+          302,
+          500,
+          1000000000
+        ],
+        [
+          303,
+          500,
+          1000000000000000,
+          "dup"
+        ],
+        [
+          304,
+          500,
+          1000000000000
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1\n100000\n",
+          "note": "the smallest answer 1 and a seven-digit answer"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw the tree of examiners for n = 12. Which bundle sizes appear more than once? Does a size always give the same work?",
+    "Every size that ever appears is n // (2^i · 3^j) for some i, j (because n // 6 = (n // 2) // 3 and floor division stacks). There are only a few hundred of them for n ≤ 10^15. Store work(m) in a hash map the first time you compute it.",
+    "work(n): if n == 0 return 0; if n is in the map return it; else res = n + work(n / 2) + work(n / 3) + work(n / 6), store it, return it. Keep one map for all queries, and use 64-bit (BigInt in JS) for the values."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) calls per bundle",
+      "space": "O(log n) stack",
+      "summary": "The recurrence as written: every call makes three more calls until the size is 0. The tree has about 3n calls (310840 for n = 10^5), which is hopeless for n = 10^15."
+    },
+    {
+      "name": "optimal",
+      "time": "O(D) per bundle, D ≤ about 700",
+      "space": "O(D) memo",
+      "summary": "Memoize work(m) in a hash map. Only sizes n // (2^i · 3^j) appear, at most about 700 for n ≤ 10^15, and each is computed once with three map lookups. One map serves all queries."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "bundle-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For 6 the recursion computes and remembers work(1) = 1, work(3) = 5, work(2) = 3 and work(6) = 15, and the answer is 15. For 4 only work(4) = 8 is new, because work(2) and work(1) are remembered. For 1 the answer comes straight from memory.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "res",
+          "ans"
+        ],
+        "steps": {
+          "save": {
+            "caption": "work({n}) = {n} + work({n} // 2) + work({n} // 3) + work({n} // 6) = {res}. It is remembered for later.",
+            "focus": {
+              "layer": "vars",
+              "at": "'res'"
+            }
+          },
+          "answer": {
+            "caption": "The answer for a bundle of {n} sheets is {ans}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'ans'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "n",
+              "res",
+              "ans"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "work(n) = n + work(n/2) + work(n/3) + work(n/6) with floor division and n up to 10^15: how do you compute it exactly, and what does its recursion tree look like?",
+    "back": "Memoize: only sizes n // (2^i 3^j) appear (floor divisions stack), a few hundred of them, so each is computed once: O(D) with D ≤ about 700 instead of about 3n calls. Each level of the tree does at most n work (1/2 + 1/3 + 1/6 = 1) and there are about log2 n levels, so work(n) is about n log n (34 · 10^15 for 10^15). Traps: base case n <= 1 returning 0, int or Number sums, no memo."
+  },
+  "related": [
+    "fest-split-master-case",
+    "mess-tumbler-shelf-moves",
+    "piggy-bank-fair-fee"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Answer sheets ke teen bundle",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: bundles ki ginti.\n\nAgli `t` lines me har line par ek integer `n`: bundle ki sheets.",
+      "output_format": "`t` lines print karo. Line `q` me `q`-ve bundle ka `work(n)`.",
+      "constraints": "- `1 ≤ t ≤ 500`\n- `1 ≤ n ≤ 10^15`\n- Jawab lagbhag `3.4 · 10^16` tak ja sakta hai: 64-bit integers lo (aur JavaScript me jawabon ke liye `BigInt`).\n- Recursion zyada se zyada lagbhag 50 calls gehri hai, har language me surakshit.\n- Bina yaadasht ke tree me lagbhag `3n` calls hain, bahut zyada.",
+      "statement_rules": {
+        "output_when_empty": "Sabse chhota bundle, n = 1, work(1) = 1 + 3 · work(0) = 1 deta hai. Khaali bundles (0 sheets) ki cost 0 hai aur wo kabhi print nahi hote, kyunki n ≥ 1."
+      },
+      "hints": [
+        "n = 12 ke liye examiners ka tree banao. Kaunse bundle sizes ek se zyada baar aate hain? Kya ek size hamesha wahi kaam deta hai?",
+        "Jo bhi size kabhi aata hai wo kisi i, j ke liye n // (2^i · 3^j) hai (kyunki n // 6 = (n // 2) // 3 aur floor division ek ke upar ek chalta hai). n ≤ 10^15 ke liye ye sirf kuch sau hain. work(m) ko pehli baar nikaalte hi hash map me rakho.",
+        "work(n): agar n == 0 to 0 lautao; agar n map me hai to wahi lautao; warna res = n + work(n / 2) + work(n / 3) + work(n / 6), use rakho, lautao. Saari queries ke liye ek hi map rakho, aur values ke liye 64-bit (JS me BigInt) lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Recurrence jaisa likha hai: har call teen aur calls karti hai jab tak size 0 na ho. Tree me lagbhag 3n calls hain (n = 10^5 ke liye 310840), jo n = 10^15 ke liye namumkin hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "work(m) ko hash map me memoize karo. Sirf sizes n // (2^i · 3^j) aate hain, n ≤ 10^15 ke liye zyada se zyada lagbhag 700, aur har ek teen map lookups ke saath ek baar nikalta hai. Ek map saari queries ke kaam aata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "work(6) = 6 + work(3) + work(2) + work(1) = 6 + 5 + 3 + 1 = 15. work(4) = 4 + work(2) + work(1) + work(0) = 4 + 3 + 1 + 0 = 8, aur work(2) pehle bundle se pata hai. work(1) = 1."
+            },
+            {
+              "explanation": "work(7) = 7 + work(3) + work(2) + work(1) = 16: bachi sheet ki koi cost nahi. work(12) = 12 + work(6) + work(4) + work(2) = 12 + 15 + 8 + 3 = 38. 100000 sheets ke tree me 310840 examiners hain, par sirf 75 alag non-empty bundle sizes."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "bundle-dry-run",
+          "alt": "Pehla sample. 6 ke liye recursion work(1) = 1, work(3) = 5, work(2) = 3 aur work(6) = 15 nikaalkar yaad rakhta hai, aur jawab 15 hai. 4 ke liye sirf work(4) = 8 naya hai, kyunki work(2) aur work(1) yaad hain. 1 ka jawab seedha yaadasht se aata hai.",
+          "data": {
+            "steps": {
+              "save": {
+                "caption": "work({n}) = {n} + work({n} // 2) + work({n} // 3) + work({n} // 6) = {res}. Ise baad ke liye yaad rakha gaya."
+              },
+              "answer": {
+                "caption": "{n} sheets ke bundle ka jawab {ans} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "work(n) = n + work(n/2) + work(n/3) + work(n/6), floor division aur 10^15 tak ke n ke saath: ise exact kaise nikaalte ho, aur iska recursion tree kaisa dikhta hai?",
+        "back": "Memoize karo: sirf sizes n // (2^i 3^j) aate hain (floor divisions ek ke upar ek chalte hain), kuch sau, to har ek ek baar nikalta hai: lagbhag 3n calls ki jagah O(D), D ≤ lagbhag 700. Tree ka har level zyada se zyada n kaam karta hai (1/2 + 1/3 + 1/6 = 1) aur lagbhag log2 n levels hain, to work(n) lagbhag n log n hai (10^15 ke liye 34 · 10^15). Jaal: n <= 1 par 0 lautane wala base case, int ya Number jod, memo nahi."
+      }
+    }
+  }
+}

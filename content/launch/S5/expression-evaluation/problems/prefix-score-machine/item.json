@@ -1,0 +1,579 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "prefix-score-machine",
+  "version": 1,
+  "title": "The prefix scoring machine",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "stack",
+      "expression-parsing"
+    ],
+    "patterns": [
+      "prefix",
+      "operator-precedence"
+    ],
+    "extra": [
+      "right-to-left-scan",
+      "operand-order",
+      "long-long",
+      "multi-digit-tokens"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school cricket-league story, statement, tests, solutions and editorial; prefix (Polish) notation is a public textbook idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 201
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of lines.\n\nEach of the next `t` lines has one prefix expression: tokens separated by single spaces. A token is a whole number or one of `+`, `-`, `*`.",
+  "output_format": "Print `t` lines. Line `q` is the value of the `q`-th expression.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- every number is from `0` to `10^6`, written without leading zeros\n- the lines have at most `10^5` tokens in all\n- every line is a valid prefix expression\n- every value on the way, and the answer, is between `-10^18` and `10^18`: use 64-bit integers",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "tokens (all lines)",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "values on the way stay within -10^18..10^18"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A line that is a single number has that number as its value. A value of 0 is printed as 0.",
+    "no_answer": "Negative values are printed with a minus sign, for example -5."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-postfix-pop-order.py"
+      },
+      "expect": "WA",
+      "why": "Pops the right operand first, as in postfix, but in prefix read from the right the top is the left operand, so - 9 4 gives -5."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-digit.cpp"
+      },
+      "expect": "WA",
+      "why": "Walks the line one character at a time, so a number like 10 is pushed as two numbers 1 and 0 and the stack shifts."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-stack.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the values in an int stack, so products like 1000000 * 1000000 pass 2147483647 and wrap around."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "total",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n- 9 4\n* + 2 3 4\n+ 7 * 2 - 10 6\n",
+          "expected": "5\n20\n15\n",
+          "explanation": "- 9 4 is 9 - 4 = 5 (the first operand is the left one). * + 2 3 4 is (2 + 3) * 4 = 20. + 7 * 2 - 10 6 is 7 + 2 * (10 - 6) = 15."
+        },
+        {
+          "input": "2\n- - 100 30 * 5 8\n- 0 * 1000000 * 1000000 1000000\n",
+          "expected": "30\n-1000000000000000000\n",
+          "explanation": "(100 - 30) - (5 * 8) = 70 - 40 = 30. The second line is 0 - 10^18: the answer does not fit in a 32-bit int."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n",
+          "note": "one number, zero"
+        },
+        {
+          "input": "1\n- 3 5\n",
+          "note": "one operator, negative answer"
+        },
+        {
+          "input": "2\n1000000\n* 2 3\n",
+          "note": "a single big number and one product"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n* 1000000 * 1000000 1000000\n- 0 * 1000000 * 1000000 1000000\n",
+          "note": "answers exactly 10^18 and -10^18"
+        },
+        {
+          "input": "1\n- * 1000000 * 1000000 1000000 * 999999 * 1000000 1000000\n",
+          "note": "difference of two values near 10^18"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n- - - 10 1 2 3\n",
+          "note": "all operators first, left chain of minus"
+        },
+        {
+          "input": "1\n- 1 - 2 - 3 4\n",
+          "note": "right chain of minus"
+        },
+        {
+          "input": "2\n* 0 1000000\n- 0 0\n",
+          "note": "zeros"
+        },
+        {
+          "input": "1\n* - 0 5 - 0 7\n",
+          "note": "negative times negative"
+        },
+        {
+          "input": "3\n+ 12 34\n- 100 99\n* 10 10\n",
+          "note": "multi-digit numbers in every line"
+        },
+        {
+          "input": "1\n* * * * 10 10 10 10 - 0 100\n",
+          "note": "a product chain with a negative factor"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          15
+        ],
+        [
+          2,
+          5,
+          30
+        ],
+        [
+          3,
+          4,
+          40,
+          "minus"
+        ],
+        [
+          4,
+          3,
+          30,
+          "big"
+        ],
+        [
+          5,
+          4,
+          40,
+          "leftdeep"
+        ],
+        [
+          6,
+          4,
+          40,
+          "rightdeep"
+        ],
+        [
+          7,
+          8,
+          60,
+          "single"
+        ],
+        [
+          8,
+          6,
+          80
+        ],
+        [
+          9,
+          5,
+          70,
+          "minus"
+        ],
+        [
+          10,
+          10,
+          200
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          1,
+          99999
+        ],
+        [
+          202,
+          10000,
+          99999
+        ],
+        [
+          203,
+          50,
+          99999,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          2000,
+          99999,
+          "minus"
+        ],
+        [
+          302,
+          1,
+          99999,
+          "leftdeep"
+        ],
+        [
+          303,
+          500,
+          99999,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n- 0 * 1000000 * 1000000 1000000\n0\n* 1000000 * 1000000 1000000\n",
+          "note": "the smallest, zero and the largest answer"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Read + 7 * 2 - 10 6 from the right end. Which operator can you finish first, and why is it always ready?",
+    "Scan from right to left with a stack of values: a number is pushed; an operator pops two values and pushes the result.",
+    "The first pop is the LEFT operand a, the second is the right operand b; push a op b. Keep values in long long / long / BigInt, and read whole tokens, not characters."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(depth) recursion",
+      "summary": "Recursive reading from the left: value(i) returns the value of the expression at token i and where it ends; an operator reads its left operand, then its right one. Correct, but the recursion is as deep as the nesting (up to 50000)."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Scan the tokens from right to left with a stack: push numbers; an operator pops a (left, on top) and then b (right) and pushes a op b; one value is left. 64-bit values."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "prefix-score-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample read from the right end. In - 9 4 the minus takes 9 as the left operand and 4 as the right one and pushes 5. In * + 2 3 4 the plus makes 5, then the star makes 20. In + 7 * 2 - 10 6 the minus makes 4, the star 8 and the plus 15.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "tok",
+          "a",
+          "b",
+          "val",
+          "result",
+          "stack"
+        ],
+        "steps": {
+          "apply": {
+            "caption": "'{tok}' popped a = {a} (left operand, it was on top) and b = {b} (right operand), and pushed {val}.",
+            "focus": {
+              "layer": "stack",
+              "at": "len(stack) - 1"
+            }
+          },
+          "done": {
+            "caption": "The line is over: exactly one value is left on the stack, {result}. That is the answer.",
+            "focus": {
+              "layer": "vars",
+              "at": "'result'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "tok",
+              "a",
+              "b",
+              "val",
+              "result"
+            ]
+          },
+          {
+            "id": "stack",
+            "layer": "stack",
+            "label": "stack (values, top on the right)",
+            "value": "stack"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Evaluate a prefix expression with a stack: the direction, the pop order, and the three traps?",
+    "back": "Scan right to left. Number: push. Operator: a = pop() (left), b = pop() (right), push a op b. One value left. O(n), no recursion. Traps: postfix pop order (- 9 4 = -5), reading characters (10 becomes 1 and 0), int values (10^6 * 10^6 overflows)."
+  },
+  "related": [
+    "signal-cabin-prefix-codes",
+    "tray-stack-height",
+    "counter-rounds-tree"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Prefix wali scoring machine",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: lines ki ginti.\n\nAgli `t` lines me har line par ek prefix expression: single spaces se alag tokens. Ek token ya to poora number hai ya `+`, `-`, `*` me se ek.",
+      "output_format": "`t` lines print karo. Line `q` me `q`-ve expression ki value.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- har number `0` se `10^6` tak hai, bina aage ke zeros ke\n- saari lines me milakar zyada se zyada `10^5` tokens hain\n- har line ek valid prefix expression hai\n- beech ki har value, aur jawab, `-10^18` aur `10^18` ke beech hai: 64-bit integers lo",
+      "statement_rules": {
+        "output_when_empty": "Jo line sirf ek number hai, uski value wahi number hai. Value 0 ho to 0 print karo.",
+        "no_answer": "Negative values minus sign ke saath print hoti hain, jaise -5."
+      },
+      "hints": [
+        "+ 7 * 2 - 10 6 ko right end se padho. Kaunsa operator sabse pehle khatam kar sakte ho, aur wo hamesha taiyaar kyun hai?",
+        "Values ke stack ke saath right se left scan karo: number push hota hai; operator do values pop karke result push karta hai.",
+        "Pehla pop LEFT operand a hai, doosra right operand b; a op b push karo. Values long long / long / BigInt me rakho, aur poore tokens padho, characters nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Left se recursive padhna: value(i) token i wale expression ki value aur uska end lautata hai; operator pehle left operand padhta hai, phir right. Sahi hai, par recursion nesting jitni gehri hai (50000 tak)."
+        },
+        {
+          "name": "optimal",
+          "summary": "Tokens ko right se left ek stack ke saath scan karo: numbers push karo; operator pehle a (left, top par) aur phir b (right) pop karke a op b push karta hai; ek value bachti hai. 64-bit values."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "- 9 4 matlab 9 - 4 = 5 (pehla operand left wala hai). * + 2 3 4 matlab (2 + 3) * 4 = 20. + 7 * 2 - 10 6 matlab 7 + 2 * (10 - 6) = 15."
+            },
+            {
+              "explanation": "(100 - 30) - (5 * 8) = 70 - 40 = 30. Doosri line 0 - 10^18 hai: jawab 32-bit int me nahi aata."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "prefix-score-dry-run",
+          "alt": "Pehla sample right end se padha gaya. - 9 4 me minus 9 ko left operand aur 4 ko right operand leta hai aur 5 push karta hai. * + 2 3 4 me plus 5 banata hai, phir star 20. + 7 * 2 - 10 6 me minus 4 banata hai, star 8 aur plus 15.",
+          "data": {
+            "steps": {
+              "apply": {
+                "caption": "'{tok}' ne a = {a} (left operand, ye top par tha) aur b = {b} (right operand) pop kiye, aur {val} push kiya."
+              },
+              "done": {
+                "caption": "Line khatam: stack par theek ek value bachi, {result}. Wahi jawab hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Stack se prefix expression evaluate karo: direction, pop order, aur teen jaal?",
+        "back": "Right se left scan karo. Number: push. Operator: a = pop() (left), b = pop() (right), a op b push. Ek value bachti hai. O(n), koi recursion nahi. Jaal: postfix wala pop order (- 9 4 = -5), characters padhna (10 ban jaata hai 1 aur 0), int values (10^6 * 10^6 overflow)."
+      }
+    }
+  }
+}

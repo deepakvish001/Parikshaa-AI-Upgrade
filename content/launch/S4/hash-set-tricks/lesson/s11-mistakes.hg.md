@@ -1,0 +1,10 @@
+- **Har value se chalna.** Sabse lambe run ki walk sirf wahan se shuru honi chahiye jahan `x - 1` gayab hai. Warna sorted input 1, 2, ..., n n²/2 steps leta hai.
+- **Dohrayi shuruaat se phir chalna.** Distinct values par loop chalao, ya `started` set rakho.
+- **Takraane wali key.** `x * 100 + y`, `x + y` aur `x ^ y` sab 2 alag pairs ko ek hi key dete hain. M ko har y se bada chuno, aur negative values pehle khiskao.
+- **`int` me pack karna.** `x * M` `long long` me store hone se pehle overflow ho jaata hai. Pehle cast karo: `(long long)x * M`.
+- **Repeats wale window ke liye saada set.** Purani copy hatane se value mit jaati hai jabki nayi copy abhi andar hai. Counts rakho.
+- **Buckets ke liye saada division.** -4 / 3 -1 hai, -2 nahi, aur door ki values ek bucket baant leti hain. Floor use karo.
+- **Sirf 1 bucket jaancha.** Kareebi values bagal wale buckets me ho sakti hain. b - 1, b aur b + 1 jaancho, aur wahan asli farak compare karo.
+- **Double ke roop me slope.** Khadi lines aur rounding ise tod dete hain. gcd se bhaag diya (dx, dy) use karo.
+- **Sign bhoolna.** Lines ke liye (1, 2) aur (-1, -2) ek direction hain; rays ke liye wo 2 hain. Tay karo ki sawaal kya poochhta hai.
+- **Galat-fehmi: "hash set hamesha sorting se tez hai."** Array par ek baar ke sawaal ke liye sorting aksar utna hi tez hai aur order muft me deta hai.

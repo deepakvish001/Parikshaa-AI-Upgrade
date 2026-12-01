@@ -1,0 +1,219 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "k-lightest-parcels-positions",
+  "version": 1,
+  "title": "Lightest parcels for the first van",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": { "topics": ["sorting", "arrays"], "patterns": ["sort-value-index-pairs", "mark-and-scan"], "extra": ["keep-original-index", "tie-break-by-position", "stable-order", "pair-encoding"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own courier hub and van loading story, statement, tests, solutions and editorial; sorting (value, index) pairs is common knowledge, the parcels, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Sorting thinking, binary search and the basics of greedy", "position": 110 }],
+  "statement": "At a courier hub in Surat, `n` parcels stand on 1 long shelf at positions `1` to `n`. The parcel at position `i` weighs `w[i]` grams. The first van of the morning is small, so Imran, the hub manager, sends only the `k` **lightest** parcels on it.\n\nWhen 2 parcels weigh the same, the one at the **smaller position** counts as lighter. So the choice is always exactly `k` parcels, and it is unique.\n\nThe loader walks along the shelf once, from position 1 to position `n`. **Print the positions of the `k` chosen parcels in increasing order**, so he can pick them up in one walk.",
+  "input_format": "The first line has 2 integers `n` and `k`, the number of parcels and the number the van takes.\n\nThe second line has `n` integers `w[1] w[2] ... w[n]`, the weight of the parcel at each position.",
+  "output_format": "Print 1 line with `k` integers separated by spaces: the positions of the chosen parcels, from the smallest to the largest.",
+  "constraints": "- `1 ≤ k ≤ n ≤ 10^5`\n- `1 ≤ w[i] ≤ 10^9`\n- Weights can repeat.",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "k", "type": "int", "min": 1, "max": 100000, "note": "k ≤ n" },
+    { "name": "w[i]", "type": "int", "min": 1, "max": 1000000000, "note": "weights can repeat" }
+  ],
+  "statement_rules": {
+    "ties": "Among parcels of equal weight, the one at the smaller position is taken first.",
+    "multiple_answers": "With the tie rule the chosen set is unique, and it is printed in increasing position order, so the output is unique.",
+    "output_when_empty": "k is at least 1, so the line is never empty. When k = n, print every position from 1 to n."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-weight-order.py" }, "expect": "WA", "why": "Picks the right k parcels but prints their positions in weight order, lightest first, instead of increasing position order." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-take-all-ties.java" }, "expect": "WA", "why": "Finds the weight of the k-th lightest parcel and loads every parcel up to that weight, so a tie at the cut loads more than k parcels." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-unstable-ties.cpp" }, "expect": "WA", "why": "Sorts the positions by weight only with std::sort, which is not stable, so at the cut it can load a larger position instead of the smaller one of equal weight." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-rank-each.cpp" }, "expect": "TLE", "why": "For every parcel it counts the parcels that come before it in (weight, position) order: n · n, 10^10 steps for 10^5 parcels." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "k", "wmax", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "7 4\n12 5 9 5 20 9 7\n", "expected": "2 3 4 7\n", "explanation": "From lightest: 5 at position 2, 5 at position 4, 7 at position 7, then 9 at position 3 and 9 at position 6. The 4th place goes to position 3, the smaller of the 2 positions with weight 9. In increasing order: 2 3 4 7." },
+        { "input": "3 3\n30 10 20\n", "expected": "1 2 3\n", "explanation": "The van takes all 3 parcels, so every position is printed, in increasing order, not in weight order." },
+        { "input": "5 2\n4 4 4 4 4\n", "expected": "1 2\n", "explanation": "All parcels weigh the same, so the 2 smallest positions count as the lightest." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n5\n", "note": "1 parcel, the van takes it" },
+        { "input": "2 1\n9 9\n", "note": "a tie of 2: the smaller position wins" },
+        { "input": "2 1\n9 3\n", "note": "the lighter parcel is the second one" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 100000, 0, 1000000, "rand"], [102, 100000, 1, 1000000, "rand"], [103, 75000, 37500, 1000000000, "rand"], [104, 100000, 50000, 1, "same"], [105, 75000, 100, 1000000000, "dup"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4 2\n7 7 7 3\n", "note": "the lightest is at the back; the tie of 7s goes to position 1" },
+        { "input": "5 5\n5 4 3 2 1\n", "note": "k = n with weights decreasing: positions in increasing order, not weight order" },
+        { "input": "5 1\n2 1 1 1 2\n", "note": "a tie of 3 for the lightest: only position 2" },
+        { "input": "6 3\n1000000000 1 1000000000 1 1000000000 1\n", "note": "the largest weight next to the smallest" },
+        { "input": "6 4\n3 1 3 1 3 1\n", "note": "the cut falls inside a tie of 3s: only position 1 of them" },
+        { "input": "3 2\n1000000000 1000000000 1\n", "note": "a tie at the largest weight" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, 150, 3, "cut"], [12, 200, 100, 100, "ladder"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 2, 10, "rand"], [2, 8, 3, 3, "dup"], [3, 10, 5, 100, "rand"], [4, 12, 12, 50, "desc"], [5, 15, 4, 1000, "sorted"], [6, 20, 7, 20, "back"], [7, 30, 10, 2, "cut"], [8, 50, 25, 1000000000, "rand"], [9, 100, 1, 5, "dup"], [10, 200, 99, 1000, "ladder"], [13, 7, -1, 4, "rand"], [14, 40, 20, 1, "same"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[201, 100000, 50000, 1000000, "rand"], [202, 100000, -1, 1000000, "dup"], [203, 75000, -1, 1000000000, "rand"], [204, 100000, 70000, 1000000, "back"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[301, 100000, 50000, 3, "cut"], [302, 100000, 60000, 1000000, "ladder"], [303, 100000, 99999, 2, "cut"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 100000, 0, 1000000, "desc"], [402, 100000, 1, 1000000, "back"], [403, 80000, 0, 5, "same"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Sorting the weights alone loses the positions. What do you need to carry along with each weight so that after sorting you still know where it stood?",
+    "Sort (weight, position) pairs. Pairs compare by weight first and by position second, which is exactly the tie rule. The first k pairs are the chosen parcels.",
+    "The first k pairs come out in weight order, not position order. Mark their positions in a boolean array take[1..n], then walk p = 1 to n and print every marked p. Or collect the k positions and sort them."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n²)", "space": "O(n)", "summary": "For every parcel, count the parcels that are lighter, or equally heavy at a smaller position; keep it when that count is below k. Positions come out in order, but it is 10^10 steps for 10^5 parcels." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "Sort (weight, position) pairs, mark the positions of the first k pairs, then walk the shelf from 1 to n and print the marked positions." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "lightest-parcels-dry-run",
+      "kind": "dry-run",
+      "alt": "The sorted pairs start (5, 2), (5, 4), (7, 7), (9, 3), so positions 2, 4, 7 and 3 are marked. Walking the shelf from position 1 to 7, the marked positions 2, 3, 4 and 7 are printed in that order.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["w", "j", "wt", "p", "take", "out"],
+        "steps": {
+          "pick": { "caption": "Sorted pair number {j + 1} is weight {wt} at position {p}. Mark position {p}.", "focus": { "layer": "take", "at": "p" } },
+          "emit": { "caption": "Walking the shelf: position {p} is marked, so it is added. Printed so far: {join(out)}.", "focus": { "layer": "take", "at": "p" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["j", "wt", "p"] },
+          { "id": "w", "layer": "array", "label": "w: weights by position (index 0 is position 1)", "value": "w" },
+          { "id": "take", "layer": "array", "label": "take[p]: is parcel p on the van?", "value": "take" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n weights; print the 1-based positions of the k lightest (ties: smaller position first) in increasing position order. What do you sort, and how do you get the order of the output?",
+    "back": "Sort (weight, position) pairs: they compare by weight, then position, which is the tie rule. Mark the positions of the first k pairs, then walk p = 1..n and print the marked ones (or sort the k positions). O(n log n). Java: sort weight · M + position as long. Traps: printing in weight order, taking every parcel up to the k-th weight, an unstable sort by weight only."
+  },
+  "related": ["dense-rank-scoreboard", "sort-by-menu-order", "crowd-order-numbers"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pehli van ke liye sabse halke parcels",
+      "statement": "Surat ke ek courier hub me `n` parcels 1 lambi shelf par positions `1` se `n` tak khade hain. Position `i` wala parcel `w[i]` grams ka hai. Subah ki pehli van chhoti hai, isliye hub manager Imran us par sirf `k` **sabse halke** parcels bhejta hai.\n\nJab 2 parcels ka weight same ho, to **chhoti position** wala halka gina jaata hai. To chunaav hamesha theek `k` parcels ka hai, aur wo unique hai.\n\nLoader shelf par ek baar chalta hai, position 1 se position `n` tak. **Chune gaye `k` parcels ki positions badhte order me print karo**, taaki wo unhe ek hi chakkar me utha sake.",
+      "input_format": "Pehli line me 2 integers `n` aur `k`, parcels ki ginti aur jitne van leti hai.\n\nDoosri line me `n` integers `w[1] w[2] ... w[n]`, har position ke parcel ka weight.",
+      "output_format": "1 line print karo jisme `k` integers spaces se alag hon: chune gaye parcels ki positions, sabse chhoti se sabse badi tak.",
+      "constraints": "- `1 ≤ k ≤ n ≤ 10^5`\n- `1 ≤ w[i] ≤ 10^9`\n- Weights repeat ho sakte hain.",
+      "statement_rules": {
+        "ties": "Barabar weight wale parcels me chhoti position wala pehle liya jaata hai.",
+        "multiple_answers": "Tie ke niyam se chuna gaya set unique hai, aur wo badhte position order me print hota hai, isliye output unique hai.",
+        "output_when_empty": "k kam se kam 1 hai, isliye line kabhi khaali nahi hoti. Jab k = n, to 1 se n tak har position print karo."
+      },
+      "hints": [
+        "Sirf weights sort karne se positions kho jaati hain. Har weight ke saath kya le chalna hoga taaki sort ke baad bhi pata rahe wo kahan khada tha?",
+        "(weight, position) pairs sort karo. Pairs pehle weight se aur phir position se compare hote hain, jo theek tie ka niyam hai. Pehle k pairs hi chune gaye parcels hain.",
+        "Pehle k pairs weight order me aate hain, position order me nahi. Unki positions ek boolean array take[1..n] me mark karo, phir p = 1 se n tak chalo aur har marked p print karo. Ya k positions jama karke unhe sort karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har parcel ke liye un parcels ko gino jo halke hain, ya barabar bhaari par chhoti position par; jab ye ginti k se kam ho to use rakho. Positions order me aati hain, par 10^5 parcels ke liye ye 10^10 steps hain." },
+        { "name": "optimal", "summary": "(weight, position) pairs sort karo, pehle k pairs ki positions mark karo, phir shelf par 1 se n tak chalo aur marked positions print karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Sabse halke se: position 2 par 5, position 4 par 5, position 7 par 7, phir position 3 par 9 aur position 6 par 9. 4th jagah position 3 ko milti hai, weight 9 wali 2 positions me chhoti. Badhte order me: 2 3 4 7." },
+            { "explanation": "Van saare 3 parcels leti hai, to har position print hoti hai, badhte order me, weight order me nahi." },
+            { "explanation": "Saare parcels ka weight same hai, to 2 sabse chhoti positions sabse halki ginti hain." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "lightest-parcels-dry-run",
+          "alt": "Sorted pairs (5, 2), (5, 4), (7, 7), (9, 3) se shuru hote hain, to positions 2, 4, 7 aur 3 mark hoti hain. Shelf par position 1 se 7 tak chalte hue marked positions 2, 3, 4 aur 7 isi order me print hoti hain.",
+          "data": {
+            "steps": {
+              "pick": { "caption": "Sorted pair number {j + 1}: position {p} par weight {wt}. Position {p} mark karo." },
+              "emit": { "caption": "Shelf par chalte hue: position {p} marked hai, to wo jud jaati hai. Ab tak print: {join(out)}." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "w", "label": "w: position ke hisaab se weights (index 0 position 1 hai)" }, { "id": "take", "label": "take[p]: kya parcel p van par hai?" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n weights; k sabse halke parcels ki 1-based positions (tie: chhoti position pehle) badhte position order me print karo. Kya sort karte ho, aur output ka order kaise laate ho?",
+        "back": "(weight, position) pairs sort karo: wo weight, phir position se compare hote hain, jo tie ka niyam hai. Pehle k pairs ki positions mark karo, phir p = 1..n chalo aur marked print karo (ya k positions sort karo). O(n log n). Java: weight · M + position ko long ki tarah sort karo. Jaal: weight order me print karna, k-th weight tak har parcel le lena, sirf weight par unstable sort."
+      }
+    }
+  }
+}

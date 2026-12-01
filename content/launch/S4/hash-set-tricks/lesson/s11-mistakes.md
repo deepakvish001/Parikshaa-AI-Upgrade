@@ -1,0 +1,10 @@
+- **Walking from every value.** The longest-run walk must start only where `x - 1` is missing. Otherwise the sorted input 1, 2, ..., n costs n²/2 steps.
+- **Walking from a repeated start again.** Loop over distinct values, or keep a `started` set.
+- **A key that collides.** `x * 100 + y`, `x + y` and `x ^ y` all give 2 different pairs the same key. Choose M bigger than every y, and shift negative values first.
+- **Packing in `int`.** `x * M` overflows before it is stored in a `long long`. Cast first: `(long long)x * M`.
+- **A plain set for a window with repeats.** Removing the old copy erases the value while a newer copy is still inside. Keep counts.
+- **Plain division for buckets.** -4 / 3 is -1, not -2, and far values share a bucket. Use the floor.
+- **Only 1 bucket checked.** Close values can sit in next-door buckets. Check b - 1, b and b + 1, and compare the real difference there.
+- **A slope as a double.** Vertical lines and rounding break it. Use (dx, dy) divided by the gcd.
+- **Forgetting the sign.** For lines, (1, 2) and (-1, -2) are one direction; for rays they are 2. Decide which the question asks.
+- **Misconception: "a hash set is always faster than sorting."** For a one-time question on an array, sorting is often as fast and gives the order for free.

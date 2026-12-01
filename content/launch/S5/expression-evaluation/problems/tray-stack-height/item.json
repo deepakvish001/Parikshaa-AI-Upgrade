@@ -1,0 +1,585 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "tray-stack-height",
+  "version": 1,
+  "title": "Calculator slots for a postfix program",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "stack",
+      "expression-parsing"
+    ],
+    "patterns": [
+      "postfix"
+    ],
+    "extra": [
+      "validity-check",
+      "stack-height",
+      "counter-instead-of-stack"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school-fest calculator story, statement, tests, solutions and editorial; checking a postfix line with a counter is a public textbook idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 203
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of programs.\n\nEach of the next `t` lines has one program `s` with no spaces.",
+  "output_format": "Print `t` lines. Line `q` is the number of slots the `q`-th program needs, or `INVALID`.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ |s| ≤ 10^5`, and the lengths of all programs add up to at most `2 · 10^5`\n- `s` has only lowercase letters and `+ - * /`; it may or may not be valid",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "|s|",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "all programs together at most 200000 characters"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A program that is one letter is valid and needs 1 slot.",
+    "no_answer": "If an operator finds fewer than 2 values, or the number of values left at the end is not exactly 1, print INVALID."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-count-only.py"
+      },
+      "expect": "WA",
+      "why": "Checks only that there is one more letter than operators, so a line like +ab or x*zv+ with an operator that runs short is called valid."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-end-check.cpp"
+      },
+      "expect": "WA",
+      "why": "Checks every operator but never checks that exactly one value is left, so ab is accepted with 2 slots."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-max-after-operator.java"
+      },
+      "expect": "WA",
+      "why": "Measures the height only after an operator has worked, when the stack has already shrunk, so ab+ gives 1 instead of 2."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "total",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nab+c*\nabc+*\na+b\n",
+          "expected": "2\n3\nINVALID\n",
+          "explanation": "ab+c* never holds more than 2 values. abc+* holds a, b and c before the + comes: 3. In a+b the + finds only one value, so the program is not valid."
+        },
+        {
+          "input": "3\nab\n+ab\nabcd---\n",
+          "expected": "INVALID\nINVALID\n4\n",
+          "explanation": "ab leaves 2 values at the end. +ab has the right counts, but the + comes first and finds nothing. abcd--- puts 4 values on the stack before the first operator."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nz\n",
+          "note": "one letter: 1 slot"
+        },
+        {
+          "input": "1\n*\n",
+          "note": "one operator: invalid"
+        },
+        {
+          "input": "2\nxy/\nxy\n",
+          "note": "valid pair and leftover pair"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nab+c+d+e+f+g+h+i+j+k+l+m+n+o+p+\n",
+          "note": "a long valid line that never needs more than 2 slots"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          1,
+          99999,
+          "deep"
+        ],
+        [
+          102,
+          1,
+          99999,
+          "valid"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nx*zv+\n",
+          "note": "balanced counts, operator too early"
+        },
+        {
+          "input": "1\nab*+c\n",
+          "note": "balanced counts, second operator runs short"
+        },
+        {
+          "input": "1\nab+\n",
+          "note": "peak is just before the operator"
+        },
+        {
+          "input": "3\nabc\na+\n-a\n",
+          "note": "leftover values and short lines"
+        },
+        {
+          "input": "1\nabcdefgh+++++++\n",
+          "note": "all letters first: 8 slots"
+        },
+        {
+          "input": "2\nab+cd+*\nab+cd+*e\n",
+          "note": "valid, then the same with one extra letter"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          30
+        ],
+        [
+          2,
+          6,
+          40,
+          "valid"
+        ],
+        [
+          3,
+          5,
+          40,
+          "early"
+        ],
+        [
+          4,
+          5,
+          40,
+          "leftover"
+        ],
+        [
+          5,
+          30,
+          90,
+          "short"
+        ],
+        [
+          6,
+          3,
+          40,
+          "deep"
+        ],
+        [
+          7,
+          6,
+          80
+        ],
+        [
+          8,
+          8,
+          100,
+          "valid"
+        ],
+        [
+          9,
+          6,
+          80,
+          "early"
+        ],
+        [
+          10,
+          10,
+          200
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          10000,
+          199999
+        ],
+        [
+          202,
+          20,
+          199999,
+          "valid"
+        ],
+        [
+          203,
+          3,
+          199999,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          2000,
+          199999,
+          "early"
+        ],
+        [
+          302,
+          2000,
+          199999,
+          "leftover"
+        ],
+        [
+          303,
+          5000,
+          20000,
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\na\n+\nabcdefghijklmnopqrstuvwxyz+++++++++++++++++++++++++\n",
+          "note": "the smallest answer 1, INVALID, and a peak of 26"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Run ab+c* and abc+* by hand and write how many values are on the stack after each character. Do you ever need the values themselves?",
+    "Replace the stack by a counter: a letter adds 1, an operator subtracts 1. The answer is the largest value of the counter.",
+    "Two checks: before every operator the counter must be at least 2, and at the end it must be exactly 1. Comparing only the counts of letters and operators is not enough (+ab)."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L^2) worst case",
+      "space": "O(L^2)",
+      "summary": "Run the calculator with a real list of slots that holds bracketed strings; check the list length at every operator and at the end, and keep its largest length. Correct, but the strings grow and are copied again and again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L)",
+      "space": "O(1)",
+      "summary": "Only the height matters: a letter adds 1 (update the peak), an operator needs height at least 2 and subtracts 1; at the end the height must be 1. Return the peak or -1."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "tray-stack-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. In ab+c* the height goes 1, 2, down to 1, up to 2 and down to 1: the peak is 2. In abc+* it climbs to 3 before the + comes. In a+b the + finds a height of 1 and the program stops as INVALID.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "c",
+          "height",
+          "best",
+          "result"
+        ],
+        "steps": {
+          "push": {
+            "caption": "Letter '{c}' takes a new slot: height is {height}, the peak so far is {best}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'height'"
+            }
+          },
+          "bad": {
+            "caption": "The program is broken here (an operator found fewer than 2 values, or the values left are not exactly 1): the answer is INVALID.",
+            "focus": {
+              "layer": "vars",
+              "at": "'height'"
+            }
+          },
+          "done": {
+            "caption": "The program ended with exactly one value: it needs {result} slots.",
+            "focus": {
+              "layer": "vars",
+              "at": "'result'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "c",
+              "height",
+              "best",
+              "result"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Check a postfix line and find its largest stack height: what replaces the stack, and which two checks make it valid?",
+    "back": "A counter. Letter: height += 1, peak = max(peak, height). Operator: needs height >= 2, then height -= 1. End: height must be 1. O(L), O(1) space. Traps: comparing only counts (+ab), forgetting the end check (ab), measuring the peak after an operator."
+  },
+  "related": [
+    "prefix-score-machine",
+    "signal-cabin-prefix-codes",
+    "counter-rounds-tree"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Postfix program ke liye calculator slots",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: programs ki ginti.\n\nAgli `t` lines me har line par ek program `s`, bina spaces ke.",
+      "output_format": "`t` lines print karo. Line `q` me `q`-ve program ko chahiye slots ki ginti, ya `INVALID`.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ |s| ≤ 10^5`, aur saare programs ki lambai milakar zyada se zyada `2 · 10^5`\n- `s` me sirf lowercase letters aur `+ - * /` hain; ye valid ho bhi sakta hai aur nahi bhi",
+      "statement_rules": {
+        "output_when_empty": "Jo program ek letter hai wo valid hai aur use 1 slot chahiye.",
+        "no_answer": "Agar kisi operator ko 2 se kam values milti hain, ya end me bachi values ki ginti theek 1 nahi hai, to INVALID print karo."
+      },
+      "hints": [
+        "ab+c* aur abc+* haath se chalao aur har character ke baad stack par kitni values hain likho. Kya tumhe kabhi values ki zaroorat padi?",
+        "Stack ki jagah counter rakho: letter 1 jodta hai, operator 1 ghatata hai. Jawab counter ki sabse badi value hai.",
+        "Do checks: har operator se pehle counter kam se kam 2 ho, aur end me theek 1. Sirf letters aur operators ki ginti milana kaafi nahi (+ab)."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bracketed strings rakhne wali slots ki asli list se calculator chalao; har operator par aur end me list ki lambai check karo, aur uski sabse badi lambai rakho. Sahi hai, par strings badhti hain aur baar-baar copy hoti hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sirf height maayne rakhti hai: letter 1 jodta hai (peak update karo), operator ko height kam se kam 2 chahiye aur wo 1 ghatata hai; end me height 1 honi chahiye. Peak ya -1 lautao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "ab+c* kabhi 2 se zyada values nahi rakhta. abc+* + aane se pehle a, b aur c rakhta hai: 3. a+b me + ko sirf ek value milti hai, to program valid nahi hai."
+            },
+            {
+              "explanation": "ab end me 2 values chhodta hai. +ab ki ginti sahi hai, par + pehle aata hai aur use kuch nahi milta. abcd--- pehle operator se pehle stack par 4 values rakhta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "tray-stack-dry-run",
+          "alt": "Pehla sample. ab+c* me height 1, 2, neeche 1, upar 2 aur neeche 1 jaati hai: peak 2 hai. abc+* me + aane se pehle ye 3 tak chadhti hai. a+b me + ko height 1 milti hai aur program INVALID ke roop me ruk jaata hai.",
+          "data": {
+            "steps": {
+              "push": {
+                "caption": "Letter '{c}' ek naya slot leta hai: height {height} hai, ab tak ka peak {best} hai."
+              },
+              "bad": {
+                "caption": "Program yahan toota hai (operator ko 2 se kam values mili, ya bachi values theek 1 nahi): jawab INVALID hai."
+              },
+              "done": {
+                "caption": "Program theek ek value ke saath khatam hua: use {result} slots chahiye."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Postfix line check karo aur uski sabse badi stack height nikaalo: stack ki jagah kya, aur kaunse do checks use valid banate hain?",
+        "back": "Ek counter. Letter: height += 1, peak = max(peak, height). Operator: height >= 2 chahiye, phir height -= 1. End: height 1 honi chahiye. O(L), O(1) space. Jaal: sirf ginti milana (+ab), end check bhoolna (ab), operator ke baad peak naapna."
+      }
+    }
+  }
+}

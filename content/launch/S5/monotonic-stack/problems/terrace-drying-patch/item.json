@@ -1,0 +1,634 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "terrace-drying-patch",
+  "version": 1,
+  "title": "The biggest papad sheet on the terrace",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "stack",
+      "arrays",
+      "2d-arrays"
+    ],
+    "patterns": [
+      "monotonic-stack",
+      "largest-rectangle",
+      "maximal-rectangle"
+    ],
+    "extra": [
+      "histogram-per-row",
+      "column-heights",
+      "sentinel-bar",
+      "fix-one-side"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own hostel-terrace papad story, statement, tests, solutions and editorial; the largest all-free rectangle by a histogram per row is a known idea, the words, examples, tests and proofs are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 304
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`: the rows and the columns of the terrace.\n\nEach of the next `n` lines has `m` characters, each `.` (free) or `#` (blocked).",
+  "output_format": "Print one integer: the largest number of tiles a rectangle of free tiles can cover, or `0` if no tile is free.",
+  "constraints": "- `1 ≤ n, m ≤ 1000`\n- `n · m ≤ 4 · 10^5`\n- every character is `.` or `#`\n- solving each row's histogram slowly, `O(n · m^2)`, is too slow on the biggest tests",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "n · m",
+      "type": "int",
+      "min": 1,
+      "max": 400000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every tile is blocked, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-reset.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds 1 for a free tile but never resets the height to 0 on a blocked tile, so a column counts free tiles across a tank: . # . in one column gives 2 instead of 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-flush.java"
+      },
+      "expect": "WA",
+      "why": "Has no bar of height 0 after the last column, so bars left on the stack at the end of a row are never measured: the free row ... gives 2 instead of 3."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-width-off-by-one.py"
+      },
+      "expect": "WA",
+      "why": "Measures the width as j - left instead of j - left - 1, so every rectangle is one column too wide: one free tile gives 2."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/slow-expand-every-left.py"
+      },
+      "expect": "TLE",
+      "why": "Builds the same heights but solves each row by fixing the left edge and walking right: O(n * m^2), about 2 * 10^8 steps on a free 400 x 1000 terrace."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "m",
+        "p",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 4\n.#..\n....\n....\n",
+          "expected": "8\n",
+          "explanation": "The last two rows are free across all 4 columns: 2 x 4 = 8 tiles. The first row cannot join because of the tank in its second column, and the tallest free column has only 3 tiles."
+        },
+        {
+          "input": "4 5\n..#..\n.....\n#...#\n.....\n",
+          "expected": "9\n",
+          "explanation": "The 3 x 3 block in the last three rows and the middle three columns is free: 9 tiles. The tanks at both ends of the third row stop any wider sheet, and the tank in the first row stops a taller one."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n.\n",
+          "note": "one free tile"
+        },
+        {
+          "input": "1 1\n#\n",
+          "note": "one blocked tile"
+        },
+        {
+          "input": "1 3\n...\n",
+          "note": "one free row: only the end-of-row bar measures it"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1000\n........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n",
+          "note": "one row of 1000 free tiles"
+        },
+        {
+          "input": "1000 1\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n#\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n",
+          "note": "one column of 1000 tiles with one tank"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\n.\n#\n.\n",
+          "note": "a tank cuts the column: the height must reset"
+        },
+        {
+          "input": "2 3\n###\n###\n",
+          "note": "all blocked"
+        },
+        {
+          "input": "1 6\n..#...\n",
+          "note": "one row, the longest run"
+        },
+        {
+          "input": "2 2\n#.\n..\n",
+          "note": "a tie between a column and a row"
+        },
+        {
+          "input": "3 3\n...\n.#.\n...\n",
+          "note": "a ring of free tiles"
+        },
+        {
+          "input": "4 4\n....\n....\n....\n....\n",
+          "note": "all free"
+        },
+        {
+          "input": "3 5\n#....\n#....\n#####\n",
+          "note": "the best block touches the right wall"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          4,
+          30
+        ],
+        [
+          2,
+          5,
+          6,
+          20
+        ],
+        [
+          3,
+          6,
+          5,
+          40,
+          "stripes"
+        ],
+        [
+          4,
+          6,
+          6,
+          2,
+          "tanks"
+        ],
+        [
+          5,
+          7,
+          7,
+          15
+        ],
+        [
+          6,
+          3,
+          8,
+          30,
+          "lastcol"
+        ],
+        [
+          7,
+          8,
+          3,
+          30,
+          "rows"
+        ],
+        [
+          8,
+          8,
+          8,
+          10
+        ],
+        [
+          9,
+          6,
+          6,
+          50
+        ],
+        [
+          10,
+          2,
+          8,
+          25
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          400,
+          1000,
+          10
+        ],
+        [
+          202,
+          1000,
+          400,
+          6,
+          "tanks"
+        ],
+        [
+          203,
+          632,
+          632,
+          0,
+          "stripes"
+        ],
+        [
+          204,
+          500,
+          800,
+          2,
+          "rows"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          400,
+          1000,
+          0,
+          "empty"
+        ],
+        [
+          302,
+          400,
+          1000,
+          1
+        ],
+        [
+          303,
+          400,
+          1000,
+          5,
+          "lastcol"
+        ],
+        [
+          304,
+          1000,
+          400,
+          20,
+          "tanks"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "20 20\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n",
+          "note": "all free: the answer is n * m"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix the bottom row of the sheet. How far up can each column reach from that row?",
+    "Keep height[c] = the unbroken run of free tiles in column c ending at the current row (+1 for a free tile, 0 for a blocked one). For each row, the best sheet with that bottom row is the largest rectangle in the histogram height.",
+    "Solve each histogram with the lesson's stack: for j = 0..m (height 0 at j = m), pop while height[top] >= cur, area = height[top] * (j - left - 1) with left the new top or -1. Keep the best over all rows."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * m^2)",
+      "space": "O(m)",
+      "summary": "Column heights row by row, and each row's histogram solved by fixing the left edge and walking right with the lowest bar so far. Correct, but about 2 * 10^8 steps on a free 400 x 1000 terrace. Trying all rectangles with 2D prefix sums is O(n^2 * m^2), slower still."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * m)",
+      "space": "O(m)",
+      "summary": "Column heights row by row (+1 free, 0 blocked), and each row solved as a histogram with a stack of rising bars: a popped bar is the lowest bar of its widest rectangle, area = height * (j - left - 1), with a bar of height 0 at the end of the row."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "terrace-patch-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Row 0 gives heights 1 0 1 1 and the best area 2. Row 1 gives heights 2 1 2 2 and the area 4 across all columns. Row 2 gives heights 3 2 3 3; the bars of height 3 measure 3, 3 and 6, and the bar of height 2, popped by the extra bar at the end, measures 2 x 4 = 8.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "height",
+          "j",
+          "top",
+          "left",
+          "area",
+          "best",
+          "stack"
+        ],
+        "steps": {
+          "measure": {
+            "caption": "At column {j}, the bar of column {top} (height {height[top]}) is popped. Its rectangle spans columns {left + 1} to {j - 1}: area {area}. Best before this: {best}.",
+            "focus": {
+              "layer": "height",
+              "at": "top"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "height",
+            "layer": "array",
+            "label": "height (free run in each column, this row)",
+            "value": "height",
+            "pointers": [
+              {
+                "name": "j",
+                "at": "j",
+                "tone": "pen"
+              }
+            ]
+          },
+          {
+            "id": "stack",
+            "layer": "stack",
+            "label": "stack (columns with rising bars)",
+            "value": "stack"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "j",
+              "top",
+              "left",
+              "area",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Largest all-free rectangle in a grid of . and #: the 2D-to-1D step, the height update, the histogram formula and the traps?",
+    "back": "Fix the bottom row: height[c] = free run ending here (+1 free, 0 blocked). Each row: histogram stack with a 0 bar at j = m, pop while height[top] >= cur, area = height[top] * (j - left - 1). O(n * m). Traps: no reset on #, no end bar, width j - left."
+  },
+  "related": [
+    "station-rush-swing-total",
+    "assembly-line-who-sees",
+    "coupon-strike-k-digits"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Terrace par papad ka sabse bada kapda",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m`: terrace ki rows aur columns.\n\nAgli `n` lines me har line par `m` characters, har ek `.` (khaali) ya `#` (blocked).",
+      "output_format": "Ek integer print karo: khaali tiles ka ek rectangle zyada se zyada kitni tiles dhak sakta hai, ya `0` agar koi tile khaali nahi.",
+      "constraints": "- `1 ≤ n, m ≤ 1000`\n- `n · m ≤ 4 · 10^5`\n- har character `.` ya `#` hai\n- har row ka histogram dheere hal karna, `O(n · m^2)`, sabse bade tests par bahut slow hai",
+      "statement_rules": {
+        "output_when_empty": "Agar har tile blocked hai, to 0 print karo."
+      },
+      "hints": [
+        "Kapde ki bottom row fix karo. Us row se har column kitna upar ja sakta hai?",
+        "height[c] rakho = current row par khatam hone wala column c me bina toota khaali tiles ka run (khaali tile par +1, blocked par 0). Har row ke liye, us bottom row wala sabse achha kapda histogram height ka sabse bada rectangle hai.",
+        "Har histogram lesson ke stack se hal karo: j = 0..m ke liye (j = m par height 0), jab tak height[top] >= cur pop karo, area = height[top] * (j - left - 1) jahan left naya top ya -1 hai. Saari rows ka best rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Row-dar-row column heights, aur har row ka histogram left kinara fix karke ab tak ke sabse neeche bar ke saath right chalkar hal. Sahi hai, par khaali 400 x 1000 terrace par lagbhag 2 * 10^8 steps. 2D prefix sums se saare rectangles aazmana O(n^2 * m^2) hai, aur bhi slow."
+        },
+        {
+          "name": "optimal",
+          "summary": "Row-dar-row column heights (+1 khaali, 0 blocked), aur har row badhte bars ke stack wale histogram ki tarah hal: pop hua bar apne sabse chaude rectangle ka sabse neecha bar hai, area = height * (j - left - 1), row ke aakhir me height 0 ke bar ke saath."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Aakhri do rows saare 4 columns me khaali hain: 2 x 4 = 8 tiles. Pehli row apne doosre column ki tanki ki wajah se jud nahi sakti, aur sabse lambe khaali column me sirf 3 tiles hain."
+            },
+            {
+              "explanation": "Aakhri teen rows aur beech ke teen columns ka 3 x 3 block khaali hai: 9 tiles. Teesri row ke dono siron ki tankiyan koi chauda kapda rokti hain, aur pehli row ki tanki lamba kapda rokti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "terrace-patch-dry-run",
+          "alt": "Pehla sample. Row 0 heights 1 0 1 1 aur best area 2 deti hai. Row 1 heights 2 1 2 2 aur saare columns par area 4 deti hai. Row 2 heights 3 2 3 3 deti hai; height 3 wale bars 3, 3 aur 6 naapte hain, aur height 2 wala bar, aakhir ke extra bar se pop hokar, 2 x 4 = 8 naapta hai.",
+          "data": {
+            "steps": {
+              "measure": {
+                "caption": "Column {j} par column {top} ka bar (height {height[top]}) pop hota hai. Uska rectangle columns {left + 1} se {j - 1} tak hai: area {area}. Isse pehle ka best: {best}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            },
+            "view": [
+              {
+                "id": "height",
+                "label": "height (is row tak har column ka khaali run)"
+              },
+              {
+                "id": "stack",
+                "label": "stack (badhte bars wale columns)"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": ". aur # ke grid me sabse bada poora khaali rectangle: 2D se 1D ka step, height update, histogram formula aur jaal?",
+        "back": "Bottom row fix karo: height[c] = yahan khatam hone wala khaali run (+1 khaali, 0 blocked). Har row: j = m par 0 bar ke saath histogram stack, jab tak height[top] >= cur pop, area = height[top] * (j - left - 1). O(n * m). Jaal: # par reset nahi, aakhri bar nahi, chaudai j - left."
+      }
+    }
+  }
+}

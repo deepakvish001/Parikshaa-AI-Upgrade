@@ -1,0 +1,610 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "kumhar-clay-lump-merge",
+  "version": 1,
+  "title": "The potter's equal lumps",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "stack",
+      "arrays"
+    ],
+    "patterns": [
+      "stack-simulation",
+      "pop-while",
+      "amortized-analysis",
+      "leftmost-first-rule",
+      "simulation"
+    ],
+    "extra": [
+      "long-long",
+      "cascade",
+      "order-matters",
+      "ladder-mixed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Khurja potter story, statement, tests, solutions and editorial; merging equal neighbours is a common puzzle shape, and the leftmost rule, the proof and the examples here are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The S5 ladder",
+      "position": 25
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the number of lumps.\n\nThe second line has `n` integers `w[0..n-1]`: the weights of the lumps from left to right, in grams.",
+  "output_format": "Print two lines. The first line has `k`, the number of lumps left at the end. The second line has their `k` weights from left to right, separated by spaces.",
+  "constraints": "- `1 ≤ n ≤ 200000`\n- `1 ≤ w[i] ≤ 10^6`\n- A kneaded lump can weigh up to about `1.3 · 10^11` grams: use 64-bit integers.\n- Scanning the whole row again after every kneading is about `10^10` steps on a bad row of `200000` lumps: too slow.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "w[i]",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "kneaded lumps can pass 2^31"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one lump is always left, so k ≥ 1.",
+    "ties": "When several neighbouring pairs are equal, the leftmost pair is kneaded first; this decides the final row."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/slow-rescan.cpp"
+      },
+      "expect": "TLE",
+      "why": "Follows the statement literally: after every kneading it scans the row again from the left and erases from the middle of a vector, so a long row with the equal lumps far from the start costs about 10^10 steps."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-cascade.py"
+      },
+      "expect": "WA",
+      "why": "Kneads the new lump with its left neighbour at most once and never checks again, so 8 4 4 ends as 8 8 instead of 16."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-right-to-left.cpp"
+      },
+      "expect": "WA",
+      "why": "Runs the stack from the right end, which kneads the rightmost equal pair first: 3 3 3 becomes 3 6 instead of 6 3."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-weights.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the weights in int; thousands of lumps of 10^6 grams knead into one lump above 2147483647, which wraps round."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\n2 2 4 3 3 6 1\n",
+          "expected": "3\n8 12 1\n",
+          "explanation": "2 2 becomes 4, which now equals the 4 next to it: 8. Then 3 3 becomes 6, which equals the next 6: 12. The 1 has no equal neighbour. Three lumps are left: 8 12 1."
+        },
+        {
+          "input": "6\n3 3 3 5 5 10\n",
+          "expected": "3\n6 3 20\n",
+          "explanation": "In 3 3 3 the leftmost pair is kneaded: 6 3, and 6 is not 3. Then 5 5 becomes 10, which equals the last 10: 20. The row is 6 3 20."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n",
+          "note": "one lump"
+        },
+        {
+          "input": "2\n7 7\n",
+          "note": "one kneading"
+        },
+        {
+          "input": "2\n7 8\n",
+          "note": "nothing to knead"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1000000 1000000\n",
+          "note": "two of the heaviest lumps"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          200000,
+          "small"
+        ],
+        [
+          102,
+          65536,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n3 3 3\n",
+          "note": "the leftmost pair goes first"
+        },
+        {
+          "input": "4\n2 2 2 2\n",
+          "note": "four equal lumps become one"
+        },
+        {
+          "input": "5\n1 1 2 4 8\n",
+          "note": "a chain to the right: one lump of 16"
+        },
+        {
+          "input": "5\n8 4 2 1 1\n",
+          "note": "a chain back to the left: 16"
+        },
+        {
+          "input": "6\n5 5 5 5 5 5\n",
+          "note": "six equal lumps: 20 10"
+        },
+        {
+          "input": "4\n1 2 1 2\n",
+          "note": "no equal neighbours at all"
+        },
+        {
+          "input": "7\n4 2 1 1 3 3 6\n",
+          "note": "two chains in one row"
+        },
+        {
+          "input": "5\n6 3 3 12 12\n",
+          "note": "a kneaded lump meets an equal lump on the right"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          20,
+          "stair"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "small"
+        ],
+        [
+          2,
+          8,
+          "small"
+        ],
+        [
+          3,
+          10,
+          "powers"
+        ],
+        [
+          4,
+          12,
+          "small"
+        ],
+        [
+          5,
+          15,
+          "powers"
+        ],
+        [
+          6,
+          20,
+          "random"
+        ],
+        [
+          7,
+          30,
+          "small"
+        ],
+        [
+          8,
+          40,
+          "powers"
+        ],
+        [
+          9,
+          50,
+          "small"
+        ],
+        [
+          10,
+          60,
+          "powers"
+        ],
+        [
+          11,
+          80,
+          "small"
+        ],
+        [
+          12,
+          100,
+          "powers"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          200000,
+          "small"
+        ],
+        [
+          202,
+          100000,
+          "powers"
+        ],
+        [
+          203,
+          100000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          200000,
+          "tailpairs"
+        ],
+        [
+          302,
+          200000,
+          "headpairs"
+        ],
+        [
+          303,
+          100000,
+          "same"
+        ],
+        [
+          304,
+          199999,
+          "tailpairs"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000\n",
+          "note": "everything becomes one lump of 8000000"
+        },
+        {
+          "input": "3\n1 3 1\n",
+          "note": "the row does not change"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Try the rule by hand on 3 3 3 and on 1 1 2 4. Where in the row can the leftmost equal pair be, if you have already finished with everything on its left?",
+    "Walk the row from left to right. The finished part on the left never has two equal neighbours, so a new equal pair can only be the newest lump and the lump just before it. That is the top of a stack.",
+    "Push each lump; while the top two of the stack are equal, pop one and double the other. Each lump is pushed once and popped at most once, so the whole run is O(n). Keep weights in 64 bits."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Do exactly what the statement says: scan from the left for the first equal pair, knead it, and start the scan again. Right, but up to n kneadings each cost a scan of the row."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Keep the finished part of the row on a stack. Push the next lump; while the top two are equal, replace them by their double. The stack never holds two equal neighbours, so its top is always where the leftmost pair is. Each lump is pushed once and popped at most once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "clay-lumps-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample 2 2 4 3 3 6 1. Each lump is pushed on the stack. 2 meets 2 and becomes 4, which meets the pushed 4 and becomes 8. 3 meets 3 and becomes 6, which meets the pushed 6 and becomes 12. The 1 stays. The stack ends as 8 12 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "st"
+        ],
+        "steps": {
+          "push": {
+            "caption": "Lump {x} goes on the right end. Row so far: {st}.",
+            "focus": {
+              "layer": "st",
+              "at": "len(st) - 1"
+            }
+          },
+          "knead": {
+            "caption": "The last two lumps were equal, so they become one lump of {st[-1]}. Row so far: {st}.",
+            "focus": {
+              "layer": "st",
+              "at": "len(st) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "st",
+            "layer": "array",
+            "label": "st (the finished row, a stack)",
+            "value": "st"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Repeatedly merge the leftmost pair of equal neighbours into their double: final row in O(n), and why?",
+    "back": "Stack from left to right: push each value, while the top two are equal pop one and double the other. The finished left part never has equal neighbours, so the leftmost pair is always at the top. Each value is pushed once, popped at most once: O(n). Traps: no cascade, running from the right, int weights, rescanning the whole row."
+  },
+  "related": [
+    "one-lane-cart-clash",
+    "udhaar-diary-strike-off",
+    "mess-queue-step-out-rounds"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kumhar ke barabar gole",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: golon ki ginti.\n\nDoosri line me `n` integers `w[0..n-1]`: left se right golon ke wajan, gram me.",
+      "output_format": "Do lines print karo. Pehli line me `k`, aakhir me bache golon ki ginti. Doosri line me unke `k` wajan left se right, spaces se alag.",
+      "constraints": "- `1 ≤ n ≤ 200000`\n- `1 ≤ w[i] ≤ 10^6`\n- Goondhe hue gole ka wajan lagbhag `1.3 · 10^11` gram tak ja sakta hai: 64-bit integers lo.\n- Har goondhne ke baad poori line dobara scan karna `200000` golon ki buri line par lagbhag `10^10` steps hai: bahut dheema.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek gola hamesha bachta hai, to k ≥ 1.",
+        "ties": "Jab kai padosi pairs barabar hon, to sabse left wala pair pehle goondha jaata hai; yahi aakhri line tay karta hai."
+      },
+      "hints": [
+        "Niyam ko haath se 3 3 3 aur 1 1 2 4 par aazmao. Agar tum uske left ki har cheez se nipat chuke ho, to line me sabse left barabar pair kahan ho sakta hai?",
+        "Line par left se right chalo. Left ka poora hua hissa kabhi do barabar padosi nahi rakhta, to naya barabar pair sirf sabse naya gola aur uske theek pehle wala gola ho sakta hai. Ye ek stack ka top hai.",
+        "Har gola push karo; jab tak stack ke upar ke do barabar hain, ek pop karo aur doosre ko dugna karo. Har gola ek baar push aur zyada se zyada ek baar pop hota hai, to poora run O(n) hai. Wajan 64 bits me rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Theek wahi karo jo statement kehta hai: left se pehla barabar pair scan karo, use goondho, aur scan phir se shuru karo. Sahi hai, par n tak goondhne me har ek line ka ek scan leta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Line ka poora hua hissa ek stack par rakho. Agla gola push karo; jab tak upar ke do barabar hain, unhe unke dugne se badlo. Stack me kabhi do barabar padosi nahi hote, to uska top hamesha wahi hai jahan sabse left pair hai. Har gola ek baar push aur zyada se zyada ek baar pop hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2 2 goondh kar 4 bante hain, jo ab bagal ke 4 ke barabar hai: 8. Phir 3 3 6 bante hain, jo agle 6 ke barabar hai: 12. 1 ka koi barabar padosi nahi. Teen gole bache: 8 12 1."
+            },
+            {
+              "explanation": "3 3 3 me sabse left pair goondha jaata hai: 6 3, aur 6 3 nahi hai. Phir 5 5 10 bante hain, jo aakhri 10 ke barabar hai: 20. Line 6 3 20 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "clay-lumps-dry-run",
+          "alt": "Pehla sample 2 2 4 3 3 6 1. Har gola stack par push hota hai. 2 2 se milta hai aur 4 banta hai, jo push hue 4 se milkar 8 banta hai. 3 3 se milkar 6 banta hai, jo push hue 6 se milkar 12 banta hai. 1 waisa hi rehta hai. Stack 8 12 1 par khatam hota hai.",
+          "data": {
+            "steps": {
+              "push": {
+                "caption": "Gola {x} right sire par aata hai. Ab tak line: {st}."
+              },
+              "knead": {
+                "caption": "Aakhri do gole barabar the, to wo {st[-1]} ka ek gola ban gaye. Ab tak line: {st}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Baar-baar sabse left barabar padosi pair ko unke dugne me milao: aakhri line O(n) me, aur kyun?",
+        "back": "Left se right stack: har value push karo, jab tak upar ke do barabar hain ek pop karo aur doosri dugni karo. Poore hue left hisse me kabhi barabar padosi nahi, to sabse left pair hamesha top par hai. Har value ek baar push, zyada se zyada ek baar pop: O(n). Jaal: cascade nahi, right se chalana, int wajan, poori line dobara scan karna."
+      }
+    }
+  }
+}

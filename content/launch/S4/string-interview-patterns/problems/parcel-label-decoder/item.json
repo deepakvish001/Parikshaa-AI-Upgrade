@@ -1,0 +1,642 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "parcel-label-decoder",
+  "version": 1,
+  "title": "Parcel label decoder at the courier hub",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "strings",
+      "parsing"
+    ],
+    "patterns": [
+      "length-prefix-encoding",
+      "two-pointers-on-string"
+    ],
+    "extra": [
+      "empty-string",
+      "multi-digit-length",
+      "line-input",
+      "separator-inside-data"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own courier hub story, statement, numbers, tests, solutions and editorial; length-prefixed encoding is a standard technique, the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hashing patterns",
+      "position": 303
+    }
+  ],
+  "statement": "At a courier hub in Nagpur, the label printer stores all the words of a parcel label in 1 strip of text. To keep the words apart, it writes each word as its **length**, then the character `#`, then the word itself, and it glues these pieces together with nothing in between.\n\nFor example, the words `Pune`, `B-12`, an empty word and `#7` are stored as `4#Pune4#B-120#2##7`.\n\nA word can hold any printable character except the space, **including `#` and digits**. A word can also be **empty**: it is stored as `0#`. The length is written in decimal without leading zeros.\n\n**Decode the strip: print how many words it holds, then the words in order, 1 per line.** An empty word is printed as an empty line.",
+  "input_format": "The input is 1 line: the strip `s`. It has no spaces.\n\nRead it as a whole line (for example with `getline` in C++ or `readLine` in Java).",
+  "output_format": "Print the number of words `k` on the first line. Then print `k` lines: the words in order, 1 per line. An empty word gives an empty line.",
+  "constraints": "- `2 ≤ |s| ≤ 3 · 10^5`\n- Every character of `s` is a printable ASCII character with code 33 to 126 (no spaces).\n- `s` is exactly the encoding of `k ≥ 1` words, made by the rule above.",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "note": "length 2 to 300000; printable ASCII codes 33 to 126; a valid encoding of at least 1 word"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 150000,
+      "note": "the number of words, not given in the input"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty word is still a word: it adds 1 to the count and is printed as an empty line.",
+    "case": "The characters of a word are copied exactly, including #, digits and the case of letters."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-split-hash.py"
+      },
+      "expect": "WA",
+      "why": "Splits the strip at every # and strips the next length's digits from the end of each piece, so a word that holds # or ends with a digit is cut wrongly."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-digit.cpp"
+      },
+      "expect": "WA",
+      "why": "Reads the length as 1 digit and expects the # right after it, so a word of 10 or more characters breaks everything after it."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-indexof-start.java"
+      },
+      "expect": "RE",
+      "why": "Calls s.indexOf('#') without a start index, so from the 2nd word on it finds the 1st # again, behind i, and substring(i, j) throws."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "k",
+        "lo",
+        "hi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4#Pune4#B-120#2##7\n",
+          "expected": "4\nPune\nB-12\n\n#7\n",
+          "explanation": "Read 4, skip the #, take Pune. Read 4, take B-12. Read 0, take nothing: an empty word, printed as an empty line. Read 2, take the 2 characters #7, even though the first one is a #."
+        },
+        {
+          "input": "13#Nagpur#4400013#3#x\n",
+          "expected": "2\nNagpur#440001\n3#x\n",
+          "explanation": "The first length is 13, 2 digits. The next 13 characters are Nagpur#440001, with a # and digits inside. Then the length 3 gives the word 3#x."
+        },
+        {
+          "input": "0#\n",
+          "expected": "1\n\n",
+          "explanation": "The strip holds 1 empty word. The count is 1, and the word is an empty line."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1#a\n",
+          "note": "1 word of 1 letter"
+        },
+        {
+          "input": "0#0#\n",
+          "note": "2 empty words"
+        },
+        {
+          "input": "1##\n",
+          "note": "the word is a single #"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          1,
+          299993,
+          299993,
+          "random"
+        ],
+        [
+          102,
+          150000,
+          0,
+          0,
+          "letters"
+        ],
+        [
+          103,
+          100000,
+          1,
+          1,
+          "hashy"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10#abcdefghij1#k\n",
+          "note": "a 2-digit length"
+        },
+        {
+          "input": "3#a#b3####\n",
+          "note": "words a#b and ###"
+        },
+        {
+          "input": "5#12345\n",
+          "note": "a word made of digits"
+        },
+        {
+          "input": "4#7#7#0#\n",
+          "note": "a word that looks like 2 pieces, then an empty word"
+        },
+        {
+          "input": "3#0#03#1#1\n",
+          "note": "words 0#0 and 1#1"
+        },
+        {
+          "input": "2#ab0#0#2#cd\n",
+          "note": "2 empty words in the middle"
+        },
+        {
+          "input": "11#Delhi1100014#Agra\n",
+          "note": "a word that ends with digits, then the next length"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          0,
+          4,
+          "random"
+        ],
+        [
+          2,
+          4,
+          1,
+          5,
+          "hashy"
+        ],
+        [
+          3,
+          6,
+          0,
+          2,
+          "empty"
+        ],
+        [
+          4,
+          3,
+          4,
+          10,
+          "digend"
+        ],
+        [
+          5,
+          2,
+          10,
+          15,
+          "letters"
+        ],
+        [
+          6,
+          10,
+          0,
+          12,
+          "random"
+        ],
+        [
+          7,
+          12,
+          1,
+          6,
+          "hashy"
+        ],
+        [
+          8,
+          30,
+          0,
+          20,
+          "random"
+        ],
+        [
+          9,
+          50,
+          0,
+          3,
+          "empty"
+        ],
+        [
+          10,
+          40,
+          8,
+          14,
+          "digend"
+        ],
+        [
+          11,
+          100,
+          0,
+          30,
+          "hashy"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          30000,
+          0,
+          8,
+          "random"
+        ],
+        [
+          202,
+          20000,
+          5,
+          9,
+          "hashy"
+        ],
+        [
+          203,
+          50000,
+          0,
+          4,
+          "empty"
+        ],
+        [
+          204,
+          500,
+          100,
+          900,
+          "letters"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          25000,
+          1,
+          6,
+          "hashy"
+        ],
+        [
+          302,
+          8000,
+          10,
+          40,
+          "random"
+        ],
+        [
+          303,
+          28000,
+          3,
+          9,
+          "digend"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0#0#0#\n",
+          "note": "only empty words: 3 empty lines"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          2,
+          140000,
+          149990,
+          "letters"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do not look for the # to find where a word ends: the word itself may hold #. What does the strip tell you about where each word ends?",
+    "Keep an index i at the start of a piece. Read digits up to the first #: that is the length L (it can have several digits). The word is exactly the L characters after that #, whatever they are. Then i jumps past the word.",
+    "The first # after i is always the separator, because the length has only digits. Take the word by length, not by searching. L = 0 gives an empty word, which still counts and prints an empty line. Read the strip as 1 whole line."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(|s|^2) in the worst case",
+      "space": "O(|s|)",
+      "summary": "Repeatedly match digits and # at the front of what is left, cut the word by its length, and copy the rest of the string for the next round. Correct, but the copying can cost O(|s|^2)."
+    },
+    {
+      "name": "optimal",
+      "time": "O(|s|)",
+      "space": "O(|s|)",
+      "summary": "Walk the strip with 1 index: read the length digits up to the first #, take exactly that many characters as the word, jump past it. Every character is read once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "parcel-label-dry-run",
+      "kind": "dry-run",
+      "alt": "The strip 4#Pune4#B-120#2##7 is read with an index. The lengths 4, 4, 0 and 2 are read in turn, and the words Pune, B-12, an empty word and #7 are cut by their lengths. The program prints 4 and the 4 words.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "j",
+          "length",
+          "word",
+          "words"
+        ],
+        "steps": {
+          "length": {
+            "caption": "The digits from index {i} up to the # at index {j} give the length {length}."
+          },
+          "word": {
+            "caption": "The {length} characters after that # are the word [{word}]. Words so far: {len(words)}.",
+            "focus": {
+              "layer": "words",
+              "at": "len(words) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the count, then 1 word per line, with an empty line for the empty word."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "j",
+              "length",
+              "word"
+            ]
+          },
+          {
+            "id": "words",
+            "layer": "array",
+            "label": "words decoded so far",
+            "value": "words"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Decode a strip of <length>#<word> pieces, where words may hold # and digits and may be empty: how do you find where each word ends?",
+    "back": "Index i at a piece: read digits up to the first # (that # is the separator, the length has no #), L = that number; word = the next L characters; i = after the word. Never split at #. L can have many digits; L = 0 is an empty word (still counted, empty line). O(|s|)."
+  },
+  "related": [
+    "pack-and-unpack-messages",
+    "ledger-line-number-sum",
+    "meter-reading-parser"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Courier hub par parcel label ka decoder",
+      "statement": "Nagpur ke ek courier hub me label printer parcel label ke saare words text ki 1 strip me rakhta hai. Words ko alag rakhne ke liye wo har word ko aise likhta hai: uski **lambai**, phir character `#`, phir khud word, aur in tukdon ko beech me bina kuch daale chipka deta hai.\n\nJaise, words `Pune`, `B-12`, ek khaali word aur `#7` aise rakhe jaate hain: `4#Pune4#B-120#2##7`.\n\nWord me space ke alawa koi bhi printable character ho sakta hai, **`#` aur digits bhi**. Word **khaali** bhi ho sakta hai: wo `0#` ki tarah rakha jaata hai. Lambai decimal me bina shuruaati zeros ke likhi jaati hai.\n\n**Strip ko decode karo: print karo ki usme kitne words hain, phir words kram se, har line par 1.** Khaali word ek khaali line ki tarah print hota hai.",
+      "input_format": "Input 1 line hai: strip `s`. Usme koi space nahi.\n\nUse poori line ki tarah padho (jaise C++ me `getline` ya Java me `readLine` se).",
+      "output_format": "Pehli line par words ki ginti `k` print karo. Phir `k` lines print karo: words kram se, har line par 1. Khaali word ek khaali line deta hai.",
+      "constraints": "- `2 ≤ |s| ≤ 3 · 10^5`\n- `s` ka har character code 33 se 126 wala printable ASCII character hai (koi space nahi).\n- `s` upar ke niyam se bana, `k ≥ 1` words ka theek encoding hai.",
+      "statement_rules": {
+        "output_when_empty": "Khaali word bhi word hai: wo ginti me 1 jodta hai aur khaali line ki tarah print hota hai.",
+        "case": "Word ke characters bilkul waise hi copy hote hain, #, digits aur letters ke case samet."
+      },
+      "hints": [
+        "Word kahan khatam hota hai, ye jaanne ke liye # mat dhoondho: word khud # rakh sakta hai. Strip har word ke khatam hone ki jagah ke baare me kya batati hai?",
+        "Ek index i tukde ki shuruaat par rakho. Pehle # tak digits padho: wo lambai L hai (usme kai digits ho sakte hain). Word us # ke baad ke theek L characters hain, jo bhi hon. Phir i word ke aage koodta hai.",
+        "i ke baad pehla # hamesha separator hai, kyunki lambai me sirf digits hain. Word lambai se lo, dhoondh kar nahi. L = 0 khaali word deta hai, jo phir bhi ginta hai aur khaali line print karta hai. Strip ko 1 poori line ki tarah padho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bache hue hisse ke aage baar-baar digits aur # match karo, word ko lambai se kaato, aur agle round ke liye baaki string copy karo. Sahi hai, par copy karne me O(|s|^2) lag sakta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Strip par 1 index se chalo: pehle # tak lambai ke digits padho, utne hi characters word ki tarah lo, uske aage koodo. Har character ek baar padha jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "4 padho, # chhodo, Pune lo. 4 padho, B-12 lo. 0 padho, kuch mat lo: ek khaali word, khaali line ki tarah print. 2 padho, 2 characters #7 lo, chahe pehla # ho."
+            },
+            {
+              "explanation": "Pehli lambai 13 hai, 2 digits. Agle 13 characters Nagpur#440001 hain, andar # aur digits ke saath. Phir lambai 3 word 3#x deti hai."
+            },
+            {
+              "explanation": "Strip me 1 khaali word hai. Ginti 1 hai, aur word ek khaali line hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "parcel-label-dry-run",
+          "alt": "Strip 4#Pune4#B-120#2##7 ko ek index se padha jaata hai. Lambaiyan 4, 4, 0 aur 2 baari-baari padhi jaati hain, aur words Pune, B-12, ek khaali word aur #7 apni lambai se kaate jaate hain. Program 4 aur 4 words print karta hai.",
+          "data": {
+            "steps": {
+              "length": {
+                "caption": "Index {i} se index {j} wale # tak ke digits lambai {length} dete hain."
+              },
+              "word": {
+                "caption": "Us # ke baad ke {length} characters word [{word}] hain. Ab tak words: {len(words)}."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua: ginti, phir har line par 1 word, khaali word ke liye khaali line."
+            },
+            "view": [
+              {
+                "id": "words",
+                "label": "ab tak decode hue words"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "<length>#<word> tukdon ki strip decode karo, jahan words me # aur digits ho sakte hain aur words khaali ho sakte hain: har word kahan khatam hota hai, kaise pata karoge?",
+        "back": "Tukde par index i: pehle # tak digits padho (wo # separator hai, lambai me # nahi), L = wo number; word = agle L characters; i = word ke baad. Kabhi # par mat todo. L me kai digits ho sakte hain; L = 0 khaali word hai (phir bhi gina, khaali line). O(|s|)."
+      }
+    }
+  }
+}

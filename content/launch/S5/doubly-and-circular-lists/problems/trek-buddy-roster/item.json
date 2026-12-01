@@ -1,0 +1,621 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "trek-buddy-roster",
+  "version": 1,
+  "title": "Trek buddy roster",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "linked-list"
+    ],
+    "patterns": [
+      "random-pointer-copy",
+      "hash-map-plus-list"
+    ],
+    "extra": [
+      "deep-copy",
+      "pointer-translation",
+      "aliasing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school-trek roster story, statement, tests, solutions and editorial; copying a list with an extra arrow is a known idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Linked lists",
+      "position": 406
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `h`: the number of cards and the first card of the list.\n\nThe next three lines have `n` integers each: `val[1..n]`, `next[1..n]` and `buddy[1..n]` (`0` means none).\n\nThe next line has one integer `q`, and each of the next `q` lines is one operation: `val x`, `bud x`, `nxt x`, `setval x v` or `setbud x y`.",
+  "output_format": "For every `val`, `bud` and `nxt` operation, print one line: the value of card `x`, the id of its buddy, or the id of its next card (`0` for none).",
+  "constraints": "- `1 ≤ n ≤ 2.5 · 10^4`, `1 ≤ q ≤ 2 · 10^4`\n- `1 ≤ val[p] ≤ 1000`; `0 ≤ next[p], buddy[p] ≤ n`\n- Following `next` from `h` visits every card exactly once and ends at `0`.\n- In operations, `1 ≤ x ≤ 2n`, `1 ≤ v ≤ 1000` and `0 ≤ y ≤ 2n`.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 25000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "val",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "next",
+      "type": "int",
+      "min": 0,
+      "max": 25000,
+      "note": "one list from h through all n cards"
+    },
+    {
+      "name": "buddy",
+      "type": "int",
+      "min": 0,
+      "max": 25000,
+      "note": "0 means no buddy"
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A card with no buddy (or no next card) answers 0. If there is no query operation, print nothing.",
+    "ties": "A card may be its own buddy, and two cards may have the same buddy; the copy keeps the same shape inside the copy."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-for-position.py"
+      },
+      "expect": "TLE",
+      "why": "Has no map from old card to copy, so for every card it walks from the head to find where the buddy sits in the list, about n · n / 2 steps."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-buddy-old-id.java"
+      },
+      "expect": "WA",
+      "why": "Gives the copy new values and new next arrows but copies each buddy id as it is, so the copy's buddies point at cards of the original roster."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-index-order.cpp"
+      },
+      "expect": "WA",
+      "why": "Names the copy of card i as n + i, as if the list ran 1, 2, ..., n, but the copies must be numbered in list order from the head."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shallow-alias.py"
+      },
+      "expect": "WA",
+      "why": "Makes a shallow copy: ids n+1..2n are only new names for the old cards, so every change to one roster shows up in the other and the copy's arrows point at old ids."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "q",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3\n12 7 30 18\n4 0 1 2\n2 3 0 1\n8\nbud 6\nsetval 1 99\nval 6\nsetbud 2 4\nbud 8\nnxt 7\nval 1\nbud 2\n",
+          "expected": "8\n12\n5\n8\n99\n4\n",
+          "explanation": "The list is 3 → 1 → 4 → 2, so the copies are 5, 6, 7, 8 in that order. Card 1's buddy is 2, so copy 6's buddy is 8. Changing card 1 to 99 does not change copy 6 (still 12). Changing card 2's buddy does not change copy 8, whose buddy is still 5, the copy of card 3. Copy 7's next is 8."
+        },
+        {
+          "input": "2 2\n4 9\n0 1\n2 1\n8\nbud 3\nnxt 4\nsetbud 3 0\nbud 3\nbud 2\nsetval 4 50\nval 1\nval 4\n",
+          "expected": "4\n0\n0\n1\n4\n50\n",
+          "explanation": "The list is 2 → 1, so copy 3 is card 2's copy and copy 4 is card 1's. Copy 3's buddy is 4. Setting copy 3's buddy to 0 leaves card 2's buddy at 1, and setting copy 4's value to 50 leaves card 1 at 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5\n0\n0\n3\nval 2\nbud 2\nnxt 2\n",
+          "note": "one card with no buddy"
+        },
+        {
+          "input": "1 1\n7\n0\n1\n2\nbud 1\nbud 2\n",
+          "note": "one card that is its own buddy: the copy is its own buddy too"
+        },
+        {
+          "input": "2 1\n1 2\n2 0\n2 1\n4\nbud 3\nbud 4\nnxt 3\nnxt 4\n",
+          "note": "two cards that are each other's buddy"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1000\n0\n1\n6\nsetval 1 1\nval 2\nsetbud 2 0\nbud 1\nbud 2\nval 1\n",
+          "note": "one card, the largest value, changes on both sides"
+        },
+        {
+          "input": "3 3\n1 1000 1\n0 1 2\n3 3 3\n6\nbud 4\nbud 5\nbud 6\nsetbud 3 0\nbud 4\nbud 3\n",
+          "note": "every buddy is the head; the head is the last index"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1\n10 20 30 40\n2 3 4 0\n4 3 2 1\n4\nbud 5\nbud 6\nbud 7\nbud 8\n",
+          "note": "the list in index order"
+        },
+        {
+          "input": "4 4\n10 20 30 40\n0 1 2 3\n2 3 4 1\n4\nbud 5\nbud 6\nbud 7\nbud 8\n",
+          "note": "the list in reverse index order"
+        },
+        {
+          "input": "3 2\n5 6 7\n0 3 1\n0 0 0\n4\nbud 4\nbud 5\nbud 6\nnxt 6\n",
+          "note": "no card has a buddy"
+        },
+        {
+          "input": "3 1\n5 6 7\n3 0 2\n1 2 3\n5\nbud 4\nbud 5\nbud 6\nsetbud 4 1\nbud 4\n",
+          "note": "every card is its own buddy; then a copy points into the original"
+        },
+        {
+          "input": "3 3\n4 5 6\n2 0 1\n1 1 1\n6\nsetval 1 9\nsetval 2 8\nsetval 3 7\nval 4\nval 5\nval 6\n",
+          "note": "all originals change, the copy keeps the old values"
+        },
+        {
+          "input": "5 2\n1 2 3 4 5\n4 1 0 5 3\n3 3 0 2 1\n6\nsetval 6 100\nval 2\nval 6\nnxt 10\nbud 10\nbud 7\n",
+          "note": "a copy changes, the original keeps its value; the tail and its buddy"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          8,
+          "random"
+        ],
+        [
+          2,
+          5,
+          10,
+          "edits"
+        ],
+        [
+          3,
+          6,
+          12,
+          "far"
+        ],
+        [
+          4,
+          4,
+          9,
+          "reverse"
+        ],
+        [
+          5,
+          8,
+          15,
+          "random"
+        ],
+        [
+          6,
+          7,
+          14,
+          "edits"
+        ],
+        [
+          7,
+          2,
+          6,
+          "random"
+        ],
+        [
+          8,
+          9,
+          20,
+          "far"
+        ],
+        [
+          9,
+          10,
+          18,
+          "identity"
+        ],
+        [
+          10,
+          12,
+          25,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          25000,
+          20000,
+          "random"
+        ],
+        [
+          202,
+          25000,
+          20000,
+          "identity"
+        ],
+        [
+          203,
+          25000,
+          20000,
+          "edits"
+        ],
+        [
+          204,
+          25000,
+          20000,
+          "reverse"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          25000,
+          20000,
+          "far"
+        ],
+        [
+          302,
+          24999,
+          20000,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          25000,
+          20000,
+          "edits"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Number the cards of the list 0, 1, 2, ... from the head. The copy of the k-th card is n + 1 + k. What does the copy of card p need to know about the copy of buddy[p]?",
+    "Make a map old card -> its copy in one walk from the head (an array new_id[p] works, with new_id[0] = 0). In a second walk set val, next and buddy of each copy, translating every arrow through the map.",
+    "next of the copy is new_id[next[p]] and buddy of the copy is new_id[buddy[p]]. After the copy, the two rosters share nothing: each operation changes or reads only the card it names."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n² + q)",
+      "space": "O(n)",
+      "summary": "Copy the values and next arrows in list order, and for each card find the place of its buddy by walking from the head. Correct, but each walk can be n steps."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "Two passes. Pass 1 walks the list and records new_id[p] = n + 1 + k, the map from old card to copy. Pass 2 sets each copy's value, next = new_id[next[p]] and buddy = new_id[buddy[p]]. Every operation is O(1)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "buddy-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: pass 1 walks the list 3, 1, 4, 2 and gives them the copies 5, 6, 7, 8. Pass 2 walks again and, for each card, copies the value and translates next and buddy through new_id, so copy 6 gets buddy 8, copy 7 gets buddy 6 and copy 8 gets buddy 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "p",
+          "k",
+          "copy"
+        ],
+        "steps": {
+          "make": {
+            "caption": "Pass 1: card {p} is number {k} in the list, so its copy is node {copy}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'copy'"
+            }
+          },
+          "link": {
+            "caption": "Pass 2: copy {copy} gets value {val[copy]}, next {nxt[copy]} and buddy {bud[copy]}, all translated into the copy.",
+            "focus": {
+              "layer": "vars",
+              "at": "'copy'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "p",
+              "k",
+              "copy"
+            ]
+          },
+          {
+            "id": "newid",
+            "layer": "array",
+            "label": "new_id (copy of each old card)",
+            "value": "new_id"
+          },
+          {
+            "id": "nxt",
+            "layer": "array",
+            "label": "nxt (next card)",
+            "value": "nxt"
+          },
+          {
+            "id": "bud",
+            "layer": "array",
+            "label": "bud (buddy card)",
+            "value": "bud"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Deep copy of a list where each node also has a buddy (random) arrow: how do you make every arrow of the copy point into the copy, in O(n)?",
+    "back": "Pass 1: walk the list and build the map old -> copy (here new_id[p] = n + 1 + k, new_id[0] = 0). Pass 2: copy.val = p.val, copy.next = map[p.next], copy.buddy = map[p.buddy]. Then the two lists share nothing. Traps: walking to find each buddy (O(n²)), copying buddy ids as they are, numbering copies by index instead of list order, a shallow copy that shares nodes."
+  },
+  "related": [
+    "mithai-counter-trays",
+    "office-typist-cursor",
+    "annual-day-act-blocks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Trek ka buddy roster",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `h`: cards ki ginti aur list ka pehla card.\n\nAgli teen lines me har line par `n` integers: `val[1..n]`, `next[1..n]` aur `buddy[1..n]` (`0` matlab koi nahi).\n\nAgli line me ek integer `q`, aur agli `q` lines me har line ek operation: `val x`, `bud x`, `nxt x`, `setval x v` ya `setbud x y`.",
+      "output_format": "Har `val`, `bud` aur `nxt` operation ke liye ek line print karo: card `x` ki value, uske buddy ki id, ya uske next card ki id (koi nahi ho to `0`).",
+      "constraints": "- `1 ≤ n ≤ 2.5 · 10^4`, `1 ≤ q ≤ 2 · 10^4`\n- `1 ≤ val[p] ≤ 1000`; `0 ≤ next[p], buddy[p] ≤ n`\n- `h` se `next` follow karna har card par theek ek baar jaata hai aur `0` par khatam hota hai.\n- Operations me `1 ≤ x ≤ 2n`, `1 ≤ v ≤ 1000` aur `0 ≤ y ≤ 2n`.",
+      "statement_rules": {
+        "output_when_empty": "Jis card ka koi buddy (ya koi next card) nahi, wo 0 jawab deta hai. Agar koi query operation nahi, to kuch print mat karo.",
+        "ties": "Card khud apna buddy ho sakta hai, aur do cards ka ek hi buddy ho sakta hai; copy copy ke andar wahi shakal rakhti hai."
+      },
+      "hints": [
+        "List ke cards ko head se 0, 1, 2, ... number do. k-ve card ki copy n + 1 + k hai. Card p ki copy ko buddy[p] ki copy ke baare me kya jaanna hai?",
+        "Head se ek walk me map purana card -> uski copy banao (ek array new_id[p] chalta hai, new_id[0] = 0 ke saath). Doosri walk me har copy ka val, next aur buddy set karo, har arrow ko map se translate karke.",
+        "Copy ka next new_id[next[p]] hai aur copy ka buddy new_id[buddy[p]]. Copy ke baad do rosters kuch share nahi karte: har operation sirf us card ko badalta ya padhta hai jiska wo naam leta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Values aur next arrows list ke kram me copy karo, aur har card ke liye head se chal kar uske buddy ki list me jagah dhoondho. Sahi hai, par har walk n steps ki ho sakti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do passes. Pass 1 list chalta hai aur new_id[p] = n + 1 + k likhta hai, purane card se copy ka map. Pass 2 har copy ki value, next = new_id[next[p]] aur buddy = new_id[buddy[p]] set karta hai. Har operation O(1) hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "List 3 → 1 → 4 → 2 hai, to copies isi kram me 5, 6, 7, 8 hain. Card 1 ka buddy 2 hai, to copy 6 ka buddy 8 hai. Card 1 ko 99 karna copy 6 ko nahi badalta (abhi bhi 12). Card 2 ka buddy badalna copy 8 ko nahi badalta, jiska buddy abhi bhi 5 hai, card 3 ki copy. Copy 7 ka next 8 hai."
+            },
+            {
+              "explanation": "List 2 → 1 hai, to copy 3 card 2 ki copy hai aur copy 4 card 1 ki. Copy 3 ka buddy 4 hai. Copy 3 ka buddy 0 karna card 2 ka buddy 1 hi rehne deta hai, aur copy 4 ki value 50 karna card 1 ko 4 hi rehne deta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "buddy-dry-run",
+          "alt": "Pehla sample: pass 1 list 3, 1, 4, 2 chalta hai aur unhe copies 5, 6, 7, 8 deta hai. Pass 2 phir chalta hai aur har card ke liye value copy karta hai aur next aur buddy ko new_id se translate karta hai, to copy 6 ko buddy 8, copy 7 ko buddy 6 aur copy 8 ko buddy 5 milta hai.",
+          "data": {
+            "steps": {
+              "make": {
+                "caption": "Pass 1: card {p} list me number {k} hai, to uski copy node {copy} hai."
+              },
+              "link": {
+                "caption": "Pass 2: copy {copy} ko value {val[copy]}, next {nxt[copy]} aur buddy {bud[copy]} milte hain, sab copy me translate kiye hue."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Aisi list ki deep copy jisme har node ka ek buddy (random) arrow bhi hai: copy ka har arrow copy me hi kaise point kare, O(n) me?",
+        "back": "Pass 1: list chalo aur map purana -> copy banao (yahan new_id[p] = n + 1 + k, new_id[0] = 0). Pass 2: copy.val = p.val, copy.next = map[p.next], copy.buddy = map[p.buddy]. Phir do lists kuch share nahi karti. Jaal: har buddy dhoondhne ke liye chalna (O(n²)), buddy ids jaisi ki taisi copy karna, copies ko list ke kram ki jagah index se number karna, nodes share karne wali shallow copy."
+      }
+    }
+  }
+}

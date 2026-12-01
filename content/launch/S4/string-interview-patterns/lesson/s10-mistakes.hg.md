@@ -1,0 +1,13 @@
+- **Kamzor anagram key.** Letter codes ka jod, guna ya XOR "ad" aur "bc" ko same key deta hai. Sorted copy ya poore counts use karo.
+- **Beech me kuch rakhe bina jode gaye counts.** 26 raw counts aapas me mil jaate hain, aur 2 alag count lists same text de sakti hain. Unke beech separator ya letter rakho.
+- **Khud shabd ko sort karna.** C++ me original par `sort(w.begin(), w.end())` wo shabd badal deta hai jo tum baad me print karte ho. Copy sort karo.
+- **Length ki jagah separator.** `,` ya `|` se jodna tab toot jaata hai jab kisi string me wo character ho, aur khaali strings gayab ho jaati hain. Length prefix use karo.
+- **`#` dhoondhkar decode karna.** Length padhne ke baad theek utne characters lo. Agla `#` mat dhoondho: wo data ke andar ho sakta hai.
+- **Bina check ke 32-bit `int` me parse karna.** v * 10 + d 2147483647 ke paar chupchaap wrap ho jaata hai. Guna karne se pehle jaancho, ya v ko 64 bits me rakho aur jaldi ruko.
+- **+2147483648 ko -2147483648 jaisa maanna.** Sirf negative wala fit hota hai.
+- **Kachra mana karne ke liye `stoi` par bharosa.** `stoi("12x")` 12 deta hai. `pos` jaancho.
+- **Sirf odd centres.** "abba" me koi odd centre 1 character se aage nahi badhta. Saare 2n - 1 centres aazmao.
+- **Jaanchne ke liye substrings banana.** Loop ke andar `s.substr(lo, len) == reversed(...)` O(n²) ko O(n³) bana deta hai. Ek baar me 2 characters compare karo.
+- **Read pointer se aage likhna.** In place tabhi safe hai jab tak w ≤ r. In place likhne se pehle jaancho ki naya roop pehle padhe hue hisse se kabhi lamba nahi hota.
+- **Java me `String` badalna.** `s.replace(...)` ya `s.toUpperCase()` nayi string lautata hai; `s` khud waisi hi rehti hai. Nateeja rakho, ya `char[]` par kaam karo.
+- **Galat-fehmi: "palindrome search O(n³) honi chahiye ya Manacher chahiye."** Centre wala tareeka O(1) space ke saath O(n²) hai aur kuch hazaar characters tak kaafi hai.

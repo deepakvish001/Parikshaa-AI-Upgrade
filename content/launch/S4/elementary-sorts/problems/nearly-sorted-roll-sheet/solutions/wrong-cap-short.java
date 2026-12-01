@@ -1,0 +1,42 @@
+import java.io.*;
+import java.util.*;
+
+// Mistake: "a roll is at most k places away", so the shifting loop looks back only while
+// j > i - k. That allows k - 1 shifts, and a roll that must move exactly k places stops 1 short.
+public class Main {
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        int n = in.nextInt(), k = in.nextInt();
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) a[i] = in.nextInt();
+        for (int i = 1; i < n; i++) {
+            int key = a[i];
+            int j = i - 1;
+            while (j >= 0 && j > i - k && a[j] > key) {
+                a[j + 1] = a[j];
+                j--;
+            }
+            a[j + 1] = key;
+        }
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < n; i++) {
+            if (i > 0) out.append(' ');
+            out.append(a[i]);
+        }
+        System.out.println(out);
+    }
+}
+
+class In {
+    private final BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+    private StringTokenizer st;
+
+    String next() throws IOException {
+        while (st == null || !st.hasMoreTokens()) st = new StringTokenizer(br.readLine());
+        return st.nextToken();
+    }
+
+    int nextInt() throws IOException { return Integer.parseInt(next()); }
+
+    long nextLong() throws IOException { return Long.parseLong(next()); }
+}

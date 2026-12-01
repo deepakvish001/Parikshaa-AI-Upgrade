@@ -1,0 +1,646 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fair-stalls-pocket-money",
+  "version": 1,
+  "title": "Most stalls without going broke",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "greedy",
+      "heap"
+    ],
+    "patterns": [
+      "regret-greedy",
+      "greedy-with-heap",
+      "greedy-counterexample"
+    ],
+    "extra": [
+      "undo-the-worst",
+      "prefix-never-negative",
+      "min-heap",
+      "long-long",
+      "multiple-test-cases"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school-fete stamp-card story, statement, tests, solutions and editorial; taking every item and undoing the most negative one with a heap is a known regret greedy, the words and the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Priority queue patterns and greedy II",
+      "position": 204
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of fetes.\n\nEach fete takes two lines. The first has two integers `n m`: the number of stalls and the rupees Tara has at the start. The second has `n` integers `a[1] ... a[n]`: the change in her money if she stops at that stall, in the order she meets the stalls.",
+  "output_format": "Print `t` lines. For each fete print one integer: the largest number of stalls Tara can stop at.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^5`, and the sum of `n` over all fetes is at most `10^5`\n- `0 ≤ m ≤ 10^9`\n- `-10^9 ≤ a[i] ≤ 10^9`\n- Her money can reach about `10^14`: use 64-bit integers.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "sum of n over all fetes at most 10^5"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "a[i]",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000,
+      "note": "the money can reach about 10^14"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every stop would take her money below 0, she stops nowhere: print 0.",
+    "ties": "Money of exactly 0 is fine; only a negative amount is not allowed. A stall with a[i] = 0 can always be visited."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-skip-if-broke.cpp"
+      },
+      "expect": "WA",
+      "why": "Stops at a stall only if the money stays at least 0 and never takes a stop back, so one big early purchase blocks many small later ones: 5 -5 -1 -1 -1 -1 -1 with 0 rupees gives 2 instead of 6."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignore-order.py"
+      },
+      "expect": "WA",
+      "why": "Takes all the prizes first and then the smallest purchases, as if the stalls could be visited in any order, so a purchase that comes before the prize is counted: -1 5 with 0 rupees gives 2 instead of 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-money.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the money in an int, so 10^9 rupees plus two prizes of 10^9 pass 2147483647, the money looks negative, and a fine stop is undone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-dp-quadratic.py"
+      },
+      "expect": "TLE",
+      "why": "The correct table of the most money after exactly j stops, but O(n^2): about 1.8 · 10^9 steps for 60000 stalls."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "n",
+        "m",
+        "maxa",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n7 3\n-2 4 -5 -1 -3 2 -2\n",
+          "expected": "6\n",
+          "explanation": "Take every stall: 3 - 2 + 4 - 5 = 0, then -1 makes it -1. Undo the worst stop so far, the -5: the money is 4 again. Then -3, +2 and -2 leave 1. Six stops: every stall but the -5 one. Never undoing gives only 5."
+        },
+        {
+          "input": "3\n7 0\n5 -5 -1 -1 -1 -1 -1\n2 0\n-1 5\n2 5\n-6 -7\n",
+          "expected": "6\n1\n0\n",
+          "explanation": "Fete 1: skipping the -5 lets her take all five -1 stalls: 6 stops; taking it leaves 0 rupees and only 2 stops. Fete 2: the purchase comes before the prize, and with 0 rupees she cannot pay it; she cannot stop at the prize stall first and come back, so only 1 stop, at the prize. Fete 3: both purchases are more than her 5 rupees: 0 stops."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0\n-1\n",
+          "note": "one purchase she cannot pay"
+        },
+        {
+          "input": "1\n1 0\n0\n",
+          "note": "a free stall with 0 rupees"
+        },
+        {
+          "input": "1\n1 5\n-5\n",
+          "note": "the money ends at exactly 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1000000000\n1000000000 1000000000 -5\n",
+          "note": "the money reaches 3 · 10^9, past 2147483647"
+        },
+        {
+          "input": "1\n2 0\n-1000000000 1000000000\n",
+          "note": "the largest purchase before the largest prize"
+        },
+        {
+          "input": "1\n2 1000000000\n-1000000000 -1\n",
+          "note": "the largest purchase uses all the money"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7 0\n5 -5 -1 -1 -1 -1 -1\n",
+          "note": "the big purchase must be undone"
+        },
+        {
+          "input": "1\n2 0\n-1 5\n",
+          "note": "the order of the stalls matters"
+        },
+        {
+          "input": "1\n2 5\n-6 -7\n",
+          "note": "no stop is possible"
+        },
+        {
+          "input": "1\n4 0\n0 0 0 0\n",
+          "note": "free stalls with no money"
+        },
+        {
+          "input": "1\n5 3\n-3 -1 -1 -1 -1\n",
+          "note": "the first purchase is swapped for three small ones"
+        },
+        {
+          "input": "1\n4 2\n-2 -2 -2 -2\n",
+          "note": "equal purchases: only one fits"
+        },
+        {
+          "input": "1\n6 1\n-1 3 -2 -2 -2 -2\n",
+          "note": "a prize in the middle pays for two purchases"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          0,
+          -1,
+          10
+        ],
+        [
+          2,
+          6,
+          0,
+          5,
+          10,
+          "trap"
+        ],
+        [
+          3,
+          5,
+          0,
+          0,
+          10,
+          "order"
+        ],
+        [
+          4,
+          5,
+          0,
+          -1,
+          10,
+          "spend"
+        ],
+        [
+          5,
+          6,
+          0,
+          -1,
+          100
+        ],
+        [
+          6,
+          8,
+          0,
+          -1,
+          2
+        ],
+        [
+          7,
+          5,
+          0,
+          -1,
+          1000000000,
+          "rich"
+        ],
+        [
+          8,
+          6,
+          0,
+          0,
+          20,
+          "trap"
+        ],
+        [
+          9,
+          5,
+          0,
+          -1,
+          1000,
+          "spend"
+        ],
+        [
+          10,
+          6,
+          0,
+          3,
+          50,
+          "order"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          1,
+          60000,
+          -1,
+          1000000000
+        ],
+        [
+          202,
+          5000,
+          0,
+          -1,
+          100
+        ],
+        [
+          203,
+          1,
+          60000,
+          0,
+          1000000,
+          "spend"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          1,
+          60000,
+          0,
+          1000000,
+          "trap"
+        ],
+        [
+          302,
+          1,
+          50000,
+          1000000000,
+          1000000000,
+          "rich"
+        ],
+        [
+          303,
+          2000,
+          0,
+          0,
+          20,
+          "order"
+        ],
+        [
+          304,
+          1,
+          60000,
+          -1,
+          1000000000,
+          "spend"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 0\n-1\n5 0\n0 0 0 0 0\n",
+          "note": "the answer 0 and the answer n"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Try the simple rule: stop whenever the money stays at least 0. Run it on 5 -5 -1 -1 -1 -1 -1 with 0 rupees. Which early decision would you like to take back?",
+    "Stop at every stall. When the money first goes below 0, one stop must go. Removing any one stop lowers the count by the same 1. Which removal leaves her the most money for the stalls still to come?",
+    "Keep the purchases you took in a min-heap (the most negative on top). Add a[i] to a 64-bit money and count the stop; if the money is now below 0, pop the most negative purchase, give its money back and uncount it. One undo is always enough."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n)",
+      "space": "O(n)",
+      "summary": "Try every set of stalls, walk it in order, and check the money never goes below 0; keep the largest valid set. A table of the most money after exactly j stops is also correct, but O(n^2)."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Regret greedy: stop at every stall and push each purchase into a min-heap. When the money goes below 0, undo the most negative purchase taken so far. The count stays the best possible and the money stays the most for that count."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "fete-stalls-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample with 3 rupees: -2, +4 and -5 are taken and the money is 0. The -1 stall makes it -1, so the worst stop so far, -5, is undone and the money is 4. Then -3, +2 and -2 are taken, and the money ends at 1 with 6 stops.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "g",
+          "money",
+          "stops",
+          "worst",
+          "taken"
+        ],
+        "steps": {
+          "take": {
+            "caption": "Tara stops at the stall with {g}: her money is now {money}, and she has {stops} stops.",
+            "focus": {
+              "layer": "vars",
+              "at": "'money'"
+            }
+          },
+          "undo": {
+            "caption": "The money went below 0, so the worst stop so far, {worst}, is undone. Now she has {money} rupees and {stops} stops.",
+            "focus": {
+              "layer": "vars",
+              "at": "'worst'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "g",
+              "money",
+              "stops",
+              "worst"
+            ]
+          },
+          {
+            "id": "heap",
+            "layer": "array",
+            "label": "taken purchases (a min-heap: the most negative on top)",
+            "value": "taken"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A row of items with values (+ or -), start with m, the running sum must never go below 0: take the most items. The idea, the cost, the traps?",
+    "back": "Take every item; push negatives into a min-heap; if the sum < 0, pop the most negative and add it back. O(n log n). Undoing any one item costs the same 1 in count, the most negative gives back the most money, and one undo always fixes it. Traps: never undoing, ignoring the order, an int sum, the O(n^2) table."
+  },
+  "related": [
+    "mela-coupons-halve-bills",
+    "shaadi-halwai-hire-k",
+    "sports-day-spike-sizes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bina khaali jeb ke sabse zyada stalls",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: fetes ki ginti.\n\nHar fete do lines leta hai. Pehli me do integers `n m`: stalls ki ginti aur shuru me Tara ke rupaye. Doosri me `n` integers `a[1] ... a[n]`: us stall par rukne se uske paison me badlaav, us kram me jisme wo stalls se milti hai.",
+      "output_format": "`t` lines print karo. Har fete ke liye ek integer print karo: Tara zyada se zyada kitne stalls par ruk sakti hai.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^5`, aur saare fetes ke `n` ka jod zyada se zyada `10^5`\n- `0 ≤ m ≤ 10^9`\n- `-10^9 ≤ a[i] ≤ 10^9`\n- Uske paise lagbhag `10^14` tak ja sakte hain: 64-bit integers lo.",
+      "statement_rules": {
+        "output_when_empty": "Agar har stop uske paise 0 se neeche le jaata, to wo kahin nahi rukti: 0 print karo.",
+        "ties": "Theek 0 paise theek hain; sirf negative rakam allowed nahi. a[i] = 0 wale stall par hamesha ruka ja sakta hai."
+      },
+      "hints": [
+        "Seedha niyam aazmao: jab bhi paise kam se kam 0 rahein, ruk jao. Ise 0 rupaye ke saath 5 -5 -1 -1 -1 -1 -1 par chalao. Kaunsa shuruaati faisla tum wapas lena chahoge?",
+        "Har stall par ruko. Jab paise pehli baar 0 se neeche jaayein, ek stop hatana padega. Koi bhi ek stop hatane se ginti utni hi, 1, ghat-ti hai. Kaunsa hatana aage ke stalls ke liye use sabse zyada paise chhodta hai?",
+        "Li hui khareedariyan ek min-heap me rakho (sabse negative upar). a[i] ko 64-bit paison me jodo aur stop gino; agar paise ab 0 se neeche hain, to sabse negative khareedari pop karo, uske paise wapas do aur use ginti se hatao. Ek undo hamesha kaafi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Stalls ka har set aazmao, use kram me chalo, aur jaancho ki paise kabhi 0 se neeche na jaayein; sabse bada sahi set rakho. Theek j stops ke baad sabse zyada paison ki table bhi sahi hai, par O(n^2)."
+        },
+        {
+          "name": "optimal",
+          "summary": "Regret greedy: har stall par ruko aur har khareedari ko min-heap me push karo. Jab paise 0 se neeche jaayein, ab tak li sabse negative khareedari undo karo. Ginti sabse achhi sambhav rehti hai aur us ginti ke liye paise sabse zyada."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har stall lo: 3 - 2 + 4 - 5 = 0, phir -1 ise -1 banata hai. Ab tak ka sabse bura stop, -5, undo karo: paise phir 4 hain. Phir -3, +2 aur -2 se 1 bachta hai. Chhe stops: -5 wale ko chhod kar har stall. Kabhi undo na karne se sirf 5 milte hain."
+            },
+            {
+              "explanation": "Fete 1: -5 chhodne se wo paanchon -1 stalls le sakti hai: 6 stops; use lene se 0 rupaye bachte hain aur sirf 2 stops. Fete 2: khareedari inaam se pehle aati hai, aur 0 rupaye se wo use nahi chuka sakti; wo pehle inaam wale stall par rukkar wapas nahi aa sakti, to sirf 1 stop, inaam par. Fete 3: dono khareedariyan uske 5 rupaye se zyada hain: 0 stops."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "fete-stalls-dry-run",
+          "alt": "Pehla sample 3 rupaye ke saath: -2, +4 aur -5 liye jaate hain aur paise 0 hain. -1 wala stall ise -1 banata hai, to ab tak ka sabse bura stop, -5, undo hota hai aur paise 4 ho jaate hain. Phir -3, +2 aur -2 liye jaate hain, aur paise 1 par khatam hote hain, 6 stops ke saath.",
+          "data": {
+            "steps": {
+              "take": {
+                "caption": "Tara {g} wale stall par rukti hai: ab uske paise {money} hain, aur {stops} stops hain."
+              },
+              "undo": {
+                "caption": "Paise 0 se neeche gaye, to ab tak ka sabse bura stop, {worst}, undo hota hai. Ab uske paas {money} rupaye aur {stops} stops hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Values (+ ya -) wali cheezon ki line, m se shuru, chalta jod kabhi 0 se neeche nahi: sabse zyada cheezein lo. Idea, cost, jaal?",
+        "back": "Har cheez lo; negatives ko min-heap me push karo; agar jod < 0, sabse negative pop karo aur wapas jodo. O(n log n). Koi bhi ek cheez undo karne ki keemat ginti me 1 hi hai, sabse negative sabse zyada paise lautata hai, aur ek undo hamesha theek kar deta hai. Jaal: kabhi undo nahi, kram nazarandaaz, int jod, O(n^2) table."
+      }
+    }
+  }
+}
