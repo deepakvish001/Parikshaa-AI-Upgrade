@@ -1,0 +1,9 @@
+- **Pehle clue, phir auzaar.** Statement me clue padho, phir 8 auzaaron me se chuno.
+- **Range totals, bahut sawaal:** prefix sums, `pre[r + 1] - pre[l]`. **Range updates:** difference array, `l` par `+c`, `r + 1` par `-c`, phir 1 prefix pass. Grid par: 4 kono wale 2D roop.
+- **Sabse accha lagaatar total, negatives allowed:** Kadane, `best` `a[0]` se shuru.
+- **k ka har block:** fixed window. **Niyam ke saath sabse lamba ya chhota, negatives nahi:** variable window.
+- **Sorted data, pairs, 2 lists:** two pointers. Fit hone par ek saath `r - l` pairs gino.
+- **O(1) extra memory:** write pointer, swaps, reversals. Pehle swap, phir `w` badhao.
+- **Grids:** 4 boundaries, transpose + reverse, kone se shuru.
+- **Jaal:** 64-bit totals, unsigned `size()`, Java maps me boxing.
+- **Checkpoint:** 8 problems, 30 minute, target 5. Pehle saare padho, 5 minute phir aage badho.
