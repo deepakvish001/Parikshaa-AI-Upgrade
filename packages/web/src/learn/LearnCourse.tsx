@@ -1,43 +1,66 @@
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { LogoMark } from "@parikshaa/brand/react";
 import { Empty, Meter, Ring } from "@parikshaa/brand/kit";
-import { Markdown } from "@parikshaa/brand/markdown";
 import type { Difficulty, TrackItem, TrackView } from "../practice/client.ts";
 import { greeting, istDay, longDay } from "./Aaj.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
+import {
+  courseById,
+  courseOf,
+  DEFAULT_COURSE,
+  itemPath,
+  KIND_NAMES,
+  LANG_NAMES,
+  liveCourses,
+  pickCourse,
+  rememberCourse,
+  rememberedCourse,
+  type Chapter,
+  type CodeLang,
+  type CourseDef,
+  type CourseKind,
+  type CourseModule,
+  type CourseNext,
+  type CourseStage,
+  type LiveCourse,
+} from "./courses.ts";
 import { Failed, isNotFound, Loading, Offline, useLearnData, useMe, useOnline, useSite, useTrack, waitingForNetwork } from "./data.tsx";
+import { deviceStore } from "./flag.ts";
 import { ArrowRight, BookOpen, CodeXml, icon } from "./icons.tsx";
 import { LAUNCH_TRACK } from "./launch.ts";
-import { LAUNCH_STAGES, type LaunchStage } from "./launch-course.ts";
 import { COURSE_SCREEN, screenById, type Tri } from "./screens.ts";
 import { A, fill } from "./text.ts";
 import "./learn-course.css";
 
 /**
- * The launch course (launch.ts; owner, 30 Nov 2026): the `dsa-cp` track
- * through what the practice site's API already gives, `GET /tracks/dsa-cp`
- * (modules in order, each lesson and problem with the learner's standing),
- * laid out in the curriculum's 13 stages (launch-course.ts, from
- * docs/content/curriculum/dsa-cp.json).
+ * The launch courses (courses.ts; owner, 1 Dec 2026): every course is a view
+ * of the `dsa-cp` track through what the practice site's API already gives,
+ * `GET /tracks/dsa-cp` (modules in order, each lesson and problem with the
+ * learner's standing and its languages), laid out in the curriculum's stages
+ * (launch-course.ts, from docs/content/curriculum/dsa-cp.json).
  *
- * - A module belongs to the stage whose chapter its first lesson is (a
- *   chapter's lesson has the chapter's slug), and the modules go in the
- *   curriculum's order, whatever order the track holds them in.
- * - A chapter is a lesson and the problems after it, up to the next lesson.
- * - A stage with nothing published yet shows "coming soon"; one with some of
- *   its chapters says how many are still to come.
+ * - `Courses` is the Courses page (`/practice/<site>/courses`, the mock's
+ *   `#courses`): a book cover for each course with something published in its
+ *   stages and its language, and chips to show one kind or language.
+ * - `Course` is a course's page (`/practice/<site>/course/<course>`, the
+ *   launch Course screen for every course): its stages, the next thing to do,
+ *   each stage's modules and chapters. `/course` goes on to the course this
+ *   device last opened, or the default.
+ * - `LaunchToday` is Aaj in launch mode, on the course this device follows:
+ *   where the learner is, the next lesson or problem, the chapters of the
+ *   module at hand and every stage's progress.
  *
- * `Course` is the screen (`/practice/<site>/course`); `LaunchToday` is Aaj in
- * launch mode: where the learner is in the course, the next lesson or problem,
- * the chapters of the module at hand and every stage's progress. Open to
- * anyone: signed out, both show the course without the learner's standing.
+ * Open to anyone: signed out, they show the courses without the learner's
+ * standing. Progress is the items' own, so a chapter done in one course is
+ * done in every course that has it.
  */
 
 export const C = {
   eyebrow: ["Course", "Course", "कोर्स"],
-  sub: [
-    "{stages} stages, from your first program to contests and interviews. {lessons} lessons and {problems} problems are here so far; more come stage by stage.",
-    "{stages} stages, pehle program se contest aur interview tak. Abhi {lessons} lessons aur {problems} problems hain; baaki stage-dar-stage aayenge.",
-    "{stages} चरण, पहले प्रोग्राम से कॉन्टेस्ट और इंटरव्यू तक। अभी {lessons} पाठ और {problems} प्रश्न हैं; बाकी चरण-दर-चरण आएँगे।",
+  counts: [
+    "{stages} stages · {lessons} lessons and {problems} problems so far; more come stage by stage.",
+    "{stages} stage · abhi {lessons} lessons aur {problems} problems; baaki stage-dar-stage aayenge.",
+    "{stages} चरण · अभी {lessons} पाठ और {problems} प्रश्न; बाकी चरण-दर-चरण आएँगे।",
   ],
   progress: ["{done} of {items} done", "{items} me se {done} ho gaye", "{items} में से {done} पूरे"],
   courseProgress: ["Course progress", "Course ki pragati", "कोर्स की प्रगति"],
@@ -69,141 +92,47 @@ export const C = {
   emptyTitle: ["The course is on its way", "Course raaste me hai", "कोर्स रास्ते में है"],
   emptyBody: ["Its first chapters show here as soon as they are published.", "Pehle chapters publish hote hi yahan dikhenge.", "पहले अध्याय प्रकाशित होते ही यहाँ दिखेंगे।"],
   more: ["More in this course", "Is course me aur", "इस कोर्स में और"],
+  noCourseTitle: ["No course at this address", "Is pate par koi course nahi", "इस पते पर कोई कोर्स नहीं"],
+  noCourseBody: ["Every course is on the Courses page.", "Har course Courses page par hai.", "हर कोर्स कोर्स पेज पर है।"],
+  seeCourses: ["See every course", "Saare courses dekho", "सारे कोर्स देखें"],
   // Aaj in launch mode
   where: ["Continue · {where}", "Jaari rakho · {where}", "जारी रखें · {where}"],
   startHere: ["Start here · {where}", "Yahan se shuru karo · {where}", "यहाँ से शुरू करें · {where}"],
   start: ["Start", "Shuru karo", "शुरू करें"],
   resume: ["Continue", "Jaari rakho", "जारी रखें"],
   soFar: ["{done} of {items} done so far.", "Ab tak {items} me se {done} ho gaye.", "अब तक {items} में से {done} पूरे।"],
-  yourCourse: ["Your course", "Aapka course", "आपका कोर्स"],
+  yourCourseIs: ["Your course: {course}", "Aapka course: {course}", "आपका कोर्स: {course}"],
+  change: ["Change course", "Course badlo", "कोर्स बदलें"],
   openCourse: ["Open the whole course", "Poora course kholo", "पूरा कोर्स खोलें"],
   chaptersOf: ["Chapters in {module}", "{module} ke chapters", "{module} के अध्याय"],
   chapterProblems: ["{done} of {n} problems", "{n} me se {done} problems", "{n} में से {done} प्रश्न"],
 } as const satisfies Record<string, Tri>;
 
+/** The Courses page's words. */
+export const CS = {
+  eyebrow: ["Courses", "Courses", "कोर्स"],
+  title: ["Learn anything you'll be asked.", "Jo bhi poocha jaayega, seekho.", "जो भी पूछा जाएगा, सीखो।"],
+  sub: [
+    "Every course is part of one path, in the language you choose. A chapter you finish counts in every course that has it.",
+    "Har course ek hi raaste ka hissa hai, aapki chuni bhasha me. Jo chapter poora karo, wo har us course me gina jaata hai jisme wo hai.",
+    "हर कोर्स एक ही रास्ते का हिस्सा है, आपकी चुनी भाषा में। जो अध्याय पूरा करें, वह हर उस कोर्स में गिना जाता है जिसमें वह है।",
+  ],
+  filter: ["Show courses", "Courses dikhao", "कोर्स दिखाएँ"],
+  all: ["All", "Sab", "सभी"],
+  meta: ["{lessons} lessons · {problems} problems", "{lessons} lessons · {problems} problems", "{lessons} पाठ · {problems} प्रश्न"],
+  range: ["Stages {from}–{to}", "Stage {from}–{to}", "चरण {from}–{to}"],
+  partial: ["{n} of {m} stages here so far", "{m} me se {n} stage abhi aaye", "{m} में से {n} चरण अभी आए"],
+  start: ["Start", "Shuru karo", "शुरू करें"],
+  emptyTitle: ["Courses are on their way", "Courses raaste me hain", "कोर्स रास्ते में हैं"],
+  emptyBody: ["Each course shows here as soon as its first chapters are published.", "Har course apne pehle chapters publish hote hi yahan dikhega.", "हर कोर्स अपने पहले अध्याय प्रकाशित होते ही यहाँ दिखेगा।"],
+  none: ["No course here for this filter yet.", "Is filter me abhi koi course nahi.", "इस फ़िल्टर में अभी कोई कोर्स नहीं।"],
+  showAll: ["Show all", "Sab dikhao", "सब दिखाएँ"],
+} as const satisfies Record<string, Tri>;
+
 const LEVEL_WORD: Record<Difficulty, Tri> = { easy: A.easy, medium: A.medium, hard: A.hard };
-
-/* ---------------- the course, from the track ---------------- */
-
-/** A chapter: its lesson and the problems after it (a module may start with problems, before any lesson). */
-export interface Chapter {
-  readonly lesson: TrackItem | null;
-  readonly problems: readonly TrackItem[];
-  readonly done: number;
-  readonly total: number;
-}
-
-export interface CourseModule {
-  readonly title: string;
-  readonly chapters: readonly Chapter[];
-  readonly done: number;
-  readonly total: number;
-}
-
-export interface CourseStage {
-  readonly stage: LaunchStage;
-  readonly modules: readonly CourseModule[];
-  readonly done: number;
-  readonly total: number;
-  /** How many of the stage's planned chapters have their lesson here. */
-  readonly chapters: number;
-  /** Nothing published yet, some of its chapters, or all of them. */
-  readonly state: "soon" | "partial" | "full";
-}
-
-/** The next thing to do: the first lesson or problem, in the course's order, not done and not locked. */
-export interface CourseNext {
-  readonly item: TrackItem;
-  readonly stage: CourseStage | null;
-  readonly module: CourseModule;
-  readonly chapter: Chapter;
-}
-
-export interface CourseView {
-  readonly stages: readonly CourseStage[];
-  /** Modules none of whose lessons is a curriculum chapter, after the stages. */
-  readonly other: readonly CourseModule[];
-  readonly done: number;
-  readonly total: number;
-  readonly lessons: number;
-  readonly problems: number;
-  readonly next: CourseNext | null;
-}
-
-/** Every curriculum chapter's place: its stage and its position in the whole course. */
-const CHAPTER_AT: ReadonlyMap<string, { readonly stage: number; readonly at: number }> = new Map(
-  LAUNCH_STAGES.flatMap((s, stage) => s.chapters.map((slug) => [slug, { stage }] as const)).map(([slug, place], at) => [slug, { ...place, at }]),
-);
+const COURSES_SCREEN = screenById("courses")!;
 
 const isDone = (item: TrackItem) => item.status === "done";
-const count = (items: readonly TrackItem[]) => ({ done: items.filter(isDone).length, total: items.length });
-
-/** A module's items as chapters: each lesson starts one, and the problems after it are its own. */
-export function chaptersOf(items: readonly TrackItem[]): readonly Chapter[] {
-  const groups: { lesson: TrackItem | null; problems: TrackItem[] }[] = [];
-  for (const item of items) {
-    if (item.kind === "lesson") groups.push({ lesson: item, problems: [] });
-    else if (groups.length === 0) groups.push({ lesson: null, problems: [item] });
-    else groups.at(-1)!.problems.push(item);
-  }
-  return groups.map((g) => ({ ...g, ...count(g.lesson === null ? g.problems : [g.lesson, ...g.problems]) }));
-}
-
-const chapterItems = (chapter: Chapter): readonly TrackItem[] => (chapter.lesson === null ? chapter.problems : [chapter.lesson, ...chapter.problems]);
-
-/** The track laid out in the curriculum's stages; with no track (not published yet), every stage is coming soon. */
-export function courseOf(view: TrackView | null): CourseView {
-  const placed: { module: CourseModule; stage: number; at: number; index: number }[] = [];
-  const other: CourseModule[] = [];
-  const lessonSlugs: string[][] = LAUNCH_STAGES.map(() => []);
-  (view?.modules ?? []).forEach((m, index) => {
-    const chapters = chaptersOf(m.items);
-    const module: CourseModule = { title: m.title, chapters, ...count(m.items) };
-    const place = m.items.flatMap((item) => (item.kind === "lesson" ? (CHAPTER_AT.get(item.slug) ?? []) : []))[0];
-    if (place === undefined) {
-      if (m.items.length > 0) other.push(module);
-      return;
-    }
-    placed.push({ module, stage: place.stage, at: place.at, index });
-    for (const item of m.items) if (item.kind === "lesson" && CHAPTER_AT.get(item.slug)?.stage === place.stage) lessonSlugs[place.stage]!.push(item.slug);
-  });
-  placed.sort((a, b) => a.at - b.at || a.index - b.index);
-  const stages = LAUNCH_STAGES.map((stage, i): CourseStage => {
-    const modules = placed.filter((p) => p.stage === i).map((p) => p.module);
-    const chapters = new Set(lessonSlugs[i]).size;
-    const done = modules.reduce((n, m) => n + m.done, 0);
-    const total = modules.reduce((n, m) => n + m.total, 0);
-    return { stage, modules, done, total, chapters, state: modules.length === 0 ? "soon" : chapters < stage.chapters.length ? "partial" : "full" };
-  });
-  const firstIn = (stage: CourseStage | null, modules: readonly CourseModule[]): CourseNext | null => {
-    for (const module of modules) {
-      for (const chapter of module.chapters) {
-        const item = chapterItems(chapter).find((x) => !isDone(x) && !x.locked);
-        if (item !== undefined) return { item, stage, module, chapter };
-      }
-    }
-    return null;
-  };
-  let next: CourseNext | null = null;
-  for (const stage of stages) {
-    next = firstIn(stage, stage.modules);
-    if (next !== null) break;
-  }
-  next ??= firstIn(null, other);
-  const all = [...stages.flatMap((s) => s.modules), ...other].flatMap((m) => m.chapters.flatMap(chapterItems));
-  return {
-    stages,
-    other,
-    ...count(all),
-    lessons: all.filter((x) => x.kind === "lesson").length,
-    problems: all.filter((x) => x.kind === "problem").length,
-    next,
-  };
-}
-
-/** Where an item opens: a lesson in Learn's reader with the course's track (its way back and its neighbours), a problem in its workspace. */
-export const itemPath = (item: Pick<TrackItem, "kind" | "slug">): string =>
-  item.kind === "lesson" ? `lessons/${encodeURIComponent(item.slug)}?track=${LAUNCH_TRACK}` : `problems/${encodeURIComponent(item.slug)}`;
 
 /* ---------------- reading it ---------------- */
 
@@ -220,7 +149,7 @@ function useCourse(): Read {
   return { state: "ready", view: track.data ?? null };
 }
 
-/** The states before the course can show: offline with nothing yet, loading, failed. */
+/** The states before a page can show: offline with nothing yet, loading, failed. */
 function Before({ read, title }: { readonly read: Exclude<Read, { state: "ready" }>; readonly title: string }) {
   return (
     <div className="ln-stack">
@@ -291,7 +220,7 @@ function whereOf(next: CourseNext): string {
 }
 
 /** The next lesson or problem, as a card with the way to open it. */
-function NextCard({ next }: { readonly next: CourseNext }) {
+function NextCard({ next, at }: { readonly next: CourseNext; readonly at: string }) {
   const { t } = useLearn();
   const id = useId();
   const { item } = next;
@@ -310,7 +239,7 @@ function NextCard({ next }: { readonly next: CourseNext }) {
           {item.difficulty === null ? "" : ` · ${t(LEVEL_WORD[item.difficulty])}`} · {fill(t(C.minutes), { n: item.estMinutes })}
         </span>
       </div>
-      <ScreenLink to={itemPath(item)} className="ln-btn ln-btn-pri">
+      <ScreenLink to={itemPath(item, at)} className="ln-btn ln-btn-pri">
         {t(item.kind === "lesson" ? C.readLesson : C.solveProblem)}
         <ArrowRight aria-hidden="true" />
       </ScreenLink>
@@ -319,13 +248,13 @@ function NextCard({ next }: { readonly next: CourseNext }) {
 }
 
 /** One row: an item's standing, kind, link, level and minutes. */
-function ItemRow({ item, className = "" }: { readonly item: TrackItem; readonly className?: string }) {
+function ItemRow({ item, at }: { readonly item: TrackItem; readonly at: string }) {
   const { t } = useLearn();
   return (
     <>
       <Standing item={item} />{" "}
       <span className={`lc-kind ${item.kind === "lesson" ? "lc-k-lesson" : "lc-k-problem"}`}>{t(item.kind === "lesson" ? C.lesson : C.problem)}</span>{" "}
-      <ScreenLink to={itemPath(item)} className={`lc-link ln-grow ${className}`.trim()}>
+      <ScreenLink to={itemPath(item, at)} className="lc-link ln-grow">
         {item.title}
       </ScreenLink>
       {item.difficulty === null ? null : <span className={`lc-lvl lc-lv-${item.difficulty}`}>{t(LEVEL_WORD[item.difficulty])}</span>}
@@ -335,7 +264,7 @@ function ItemRow({ item, className = "" }: { readonly item: TrackItem; readonly 
 }
 
 /** A chapter: its lesson, and its problems behind a toggle (open to begin with where the next thing to do is). */
-function ChapterRow({ chapter, open: startOpen }: { readonly chapter: Chapter; readonly open: boolean }) {
+function ChapterRow({ chapter, open: startOpen, at }: { readonly chapter: Chapter; readonly open: boolean; readonly at: string }) {
   const { t } = useLearn();
   const id = useId();
   const [open, setOpen] = useState(startOpen);
@@ -344,7 +273,7 @@ function ChapterRow({ chapter, open: startOpen }: { readonly chapter: Chapter; r
   return (
     <li className={`lc-ch${chapter.total > 0 && chapter.done === chapter.total ? " lc-is-done" : ""}`}>
       <div className="lc-row">
-        {chapter.lesson === null ? <span className="lc-kind lc-k-problem lc-only">{t(C.practice)}</span> : <ItemRow item={chapter.lesson} />}
+        {chapter.lesson === null ? <span className="lc-kind lc-k-problem lc-only">{t(C.practice)}</span> : <ItemRow item={chapter.lesson} at={at} />}
         {chapter.problems.length === 0 ? null : (
           <button type="button" className="ln-btn ln-btn-sm ln-btn-ghost lc-ch-btn" aria-expanded={open} aria-controls={`${id}-p`} onClick={() => setOpen((was) => !was)}>
             <ChevronRight aria-hidden="true" className="lc-chev" />
@@ -360,7 +289,7 @@ function ChapterRow({ chapter, open: startOpen }: { readonly chapter: Chapter; r
         <ul className="lc-probs" id={`${id}-p`} aria-label={`${t(C.problems)}: ${name}`}>
           {chapter.problems.map((item) => (
             <li key={item.slug} className={`lc-row${isDone(item) ? " lc-is-done" : ""}`}>
-              <ItemRow item={item} />
+              <ItemRow item={item} at={at} />
             </li>
           ))}
         </ul>
@@ -369,7 +298,7 @@ function ChapterRow({ chapter, open: startOpen }: { readonly chapter: Chapter; r
   );
 }
 
-function ModuleBlock({ module, next }: { readonly module: CourseModule; readonly next: CourseNext | null }) {
+function ModuleBlock({ module, next, at }: { readonly module: CourseModule; readonly next: CourseNext | null; readonly at: string }) {
   const { t } = useLearn();
   const id = useId();
   const complete = module.total > 0 && module.done === module.total;
@@ -387,7 +316,7 @@ function ModuleBlock({ module, next }: { readonly module: CourseModule; readonly
       <Meter className="lc-meter" label={fill(t(C.partProgress), { title: module.title, done: module.done, total: module.total })} value={module.done} max={Math.max(1, module.total)} size="thin" tone={complete ? "tick" : "pen"} />
       <ol className="lc-chapters">
         {module.chapters.map((chapter, i) => (
-          <ChapterRow key={chapter.lesson?.slug ?? `p${i}`} chapter={chapter} open={next?.chapter === chapter} />
+          <ChapterRow key={chapter.lesson?.slug ?? `p${i}`} chapter={chapter} open={next?.chapter === chapter} at={at} />
         ))}
       </ol>
     </section>
@@ -395,7 +324,7 @@ function ModuleBlock({ module, next }: { readonly module: CourseModule; readonly
 }
 
 /** A stage: its heading with progress, and (open) its modules; a stage with nothing yet says it is coming. */
-function StageBlock({ stage, next, open: startOpen }: { readonly stage: CourseStage; readonly next: CourseNext | null; readonly open: boolean }) {
+function StageBlock({ stage, next, open: startOpen, at }: { readonly stage: CourseStage; readonly next: CourseNext | null; readonly open: boolean; readonly at: string }) {
   const { t } = useLearn();
   const id = useId();
   const [open, setOpen] = useState(startOpen);
@@ -435,9 +364,9 @@ function StageBlock({ stage, next, open: startOpen }: { readonly stage: CourseSt
       )}
       {open && !soon ? (
         <div className="lc-stage-body" id={`${id}-b`}>
-          {stage.state === "partial" ? <p className="lc-stage-note ln-faint">{fill(t(C.partial), { n: stage.chapters, m: stage.stage.chapters.length })}</p> : null}
+          {stage.state === "partial" ? <p className="lc-stage-note ln-faint">{fill(t(C.partial), { n: stage.chapters, m: stage.planned })}</p> : null}
           {stage.modules.map((module, i) => (
-            <ModuleBlock key={`${i}-${module.title}`} module={module} next={next} />
+            <ModuleBlock key={`${i}-${module.title}`} module={module} next={next} at={at} />
           ))}
         </div>
       ) : null}
@@ -445,69 +374,208 @@ function StageBlock({ stage, next, open: startOpen }: { readonly stage: CourseSt
   );
 }
 
-/* ---------------- the Course screen ---------------- */
+/* ---------------- the Courses page ---------------- */
 
-export function Course() {
+type Chip = "all" | CodeLang | CourseKind;
+const CHIPS: readonly Chip[] = ["all", "cpp", "java", "track", "lang", "dsa", "cp"];
+const matches = (chip: Chip, course: CourseDef) => chip === "all" || chip === course.lang || chip === course.kind;
+
+export function Courses() {
   const { t } = useLearn();
   const read = useCourse();
-  if (read.state !== "ready") return <Before read={read} title={t(COURSE_SCREEN.title)} />;
-  return <CoursePage view={read.view} />;
+  if (read.state !== "ready") return <Before read={read} title={t(COURSES_SCREEN.title)} />;
+  return <CoursesPage view={read.view} />;
 }
 
-function CoursePage({ view }: { readonly view: TrackView | null }) {
+function CoursesPage({ view }: { readonly view: TrackView | null }) {
   const { t } = useLearn();
   const { signedIn } = useLearnData();
   const online = useOnline();
-  const course = courseOf(view);
+  const [chip, setChip] = useState<Chip>("all");
+  const live = liveCourses(view);
+  const chips = CHIPS.filter((c) => live.some((l) => matches(c, l.course)));
+  const shown = live.filter((l) => matches(chip, l.course));
+  const label = (c: Chip) => (c === "all" ? t(CS.all) : c === "cpp" || c === "java" ? LANG_NAMES[c] : t(KIND_NAMES[c]));
+  return (
+    <div className="ln-stack lc-courses">
+      {online ? null : <Offline />}
+      <header className="lc-courses-head">
+        <p className="ln-eyebrow">{t(CS.eyebrow)}</p>
+        <h1 className="ln-page-h1">{t(CS.title)}</h1>
+        <p className="lc-courses-sub">{t(CS.sub)}</p>
+      </header>
+      {signedIn ? null : <SignedOutLine next="courses" />}
+      {live.length === 0 ? (
+        <Empty icon={<COURSE_SCREEN.icon />} title={t(CS.emptyTitle)} body={t(CS.emptyBody)} headingLevel={2} />
+      ) : (
+        <>
+          <div className="lc-chips" role="group" aria-label={t(CS.filter)}>
+            {chips.map((c) => (
+              <button key={c} type="button" className="lc-chip" aria-pressed={c === chip} onClick={() => setChip(c)}>
+                {label(c)}
+              </button>
+            ))}
+          </div>
+          {shown.length === 0 ? (
+            <p className="ln-notice ln-notice-info">
+              <span className="ln-grow">{t(CS.none)}</span>
+              <button type="button" className="ln-btn ln-btn-sm" onClick={() => setChip("all")}>
+                {t(CS.showAll)}
+              </button>
+            </p>
+          ) : (
+            <ul className="lc-course-grid" aria-label={t(CS.eyebrow)}>
+              {shown.map((l) => (
+                <li key={l.course.id}>
+                  <CourseCard live={l} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+/** A course's book cover (the mock's `Cover`): decorative, its words are the card's. */
+function Cover({ course }: { readonly course: CourseDef }) {
+  const { t } = useLearn();
+  return (
+    <div className={`lc-cover lc-tone-${course.tone} lc-m-${course.motif}`} aria-hidden="true">
+      <span className="lc-cover-spine" />
+      <span className="lc-cover-label">
+        <span className="lc-cl-brand">
+          <LogoMark size={12} />
+          parikshaa
+        </span>
+        <b>{t(course.title)}</b>
+        <span className="lc-cl-lines">
+          <i />
+          <i />
+        </span>
+      </span>
+      <span className="lc-cover-sub">{course.label}</span>
+    </div>
+  );
+}
+
+/** A course on the Courses page: its cover, title, what is in it so far, and the learner's progress or the way to start. */
+function CourseCard({ live }: { readonly live: LiveCourse }) {
+  const { t } = useLearn();
+  const { signedIn } = useLearnData();
+  const { course, view } = live;
+  const here = view.stages.filter((s) => s.state !== "soon").length;
+  const range = fill(t(CS.range), { from: course.from, to: course.to });
+  const title = t(course.title);
+  return (
+    <ScreenLink to={`course/${course.id}`} className="lc-course-card">
+      <Cover course={course} />
+      <div className="lc-cc-b">
+        <h2 className="lc-cc-title">{title}</h2>
+        <span className="lc-cc-meta ln-faint">{fill(t(CS.meta), { lessons: view.lessons, problems: view.problems })}</span>
+        <span className="lc-cc-meta ln-faint">{here < view.stages.length ? `${range} · ${fill(t(CS.partial), { n: here, m: view.stages.length })}` : range}</span>
+        {signedIn && view.done > 0 ? (
+          <div className="lc-cc-prog">
+            <Meter className="ln-grow" label={fill(t(C.partProgress), { title, done: view.done, total: view.total })} value={view.done} max={Math.max(1, view.total)} size="thin" tone="pen" />
+            <span className="lc-num ln-faint">{Math.round((100 * view.done) / Math.max(1, view.total))}%</span>
+          </div>
+        ) : (
+          <span className="lc-cc-start">
+            {t(CS.start)}
+            <ArrowRight aria-hidden="true" />
+          </span>
+        )}
+      </div>
+    </ScreenLink>
+  );
+}
+
+/* ---------------- a course's page ---------------- */
+
+/** A course's page: `id` null is the bare /course, which goes on to the course this device last opened, or the default. */
+export function Course({ id }: { readonly id: string | null }) {
+  const { t, site, go } = useLearn();
+  const course = courseById(id);
+  const read = useCourse();
+  useEffect(() => {
+    if (id === null) go(`course/${rememberedCourse(deviceStore(), site) ?? DEFAULT_COURSE}${window.location.search}`, true);
+  }, [id, site, go]);
+  useEffect(() => {
+    if (course !== undefined) rememberCourse(deviceStore(), site, course.id);
+  }, [course, site]);
+  if (id === null) return <Before read={{ state: "loading" }} title={t(COURSE_SCREEN.title)} />;
+  if (course === undefined) {
+    return (
+      <div className="ln-stack">
+        <h1 className="ln-page-h1">{t(COURSE_SCREEN.title)}</h1>
+        <Empty
+          icon={<COURSE_SCREEN.icon />}
+          title={t(C.noCourseTitle)}
+          body={t(C.noCourseBody)}
+          action={
+            <ScreenLink to="courses" className="ln-btn ln-btn-pri">
+              {t(C.seeCourses)}
+            </ScreenLink>
+          }
+        />
+      </div>
+    );
+  }
+  if (read.state !== "ready") return <Before read={read} title={t(course.title)} />;
+  return <CoursePage view={read.view} course={course} />;
+}
+
+function CoursePage({ view, course }: { readonly view: TrackView | null; readonly course: CourseDef }) {
+  const { t } = useLearn();
+  const { signedIn } = useLearnData();
+  const online = useOnline();
+  const laid = courseOf(view, course);
   // The stage at hand is open to begin with: the next thing's, else the last with anything in it.
-  const current = course.next?.stage ?? [...course.stages].reverse().find((s) => s.state !== "soon") ?? null;
+  const current = laid.next?.stage ?? [...laid.stages].reverse().find((s) => s.state !== "soon") ?? null;
   return (
     <div className="ln-stack lc-page">
       {online ? null : <Offline />}
       <header className="lc-head">
         <div className="lc-head-text">
           <p className="ln-eyebrow">{t(C.eyebrow)}</p>
-          <h1 className="ln-page-h1">{view?.title ?? t(COURSE_SCREEN.title)}</h1>
-          <p className="lc-sub">{fill(t(C.sub), { stages: LAUNCH_STAGES.length, lessons: course.lessons, problems: course.problems })}</p>
-          {view === null || view.description.trim() === "" ? null : (
-            <div className="ln-md lc-desc">
-              <Markdown source={view.description} />
-            </div>
-          )}
+          <h1 className="ln-page-h1">{t(course.title)}</h1>
+          <p className="lc-sub">{t(course.sub)}</p>
+          <p className="lc-sub">{fill(t(C.counts), { stages: laid.stages.length, lessons: laid.lessons, problems: laid.problems })}</p>
         </div>
-        <Ring label={t(C.courseProgress)} value={course.done} max={Math.max(1, course.total)} valueText={fill(t(C.progress), { done: course.done, items: course.total })} size={96} stroke={9} tone={course.total > 0 && course.done === course.total ? "tick" : "pen"}>
+        <Ring label={t(C.courseProgress)} value={laid.done} max={Math.max(1, laid.total)} valueText={fill(t(C.progress), { done: laid.done, items: laid.total })} size={96} stroke={9} tone={laid.total > 0 && laid.done === laid.total ? "tick" : "pen"}>
           <span className="lc-ring-in">
-            <b>{course.done}</b>
-            <span className="ln-faint">/ {course.total}</span>
+            <b>{laid.done}</b>
+            <span className="ln-faint">/ {laid.total}</span>
           </span>
         </Ring>
       </header>
 
-      {signedIn ? null : <SignedOutLine next="course" />}
+      {signedIn ? null : <SignedOutLine next={`course/${course.id}`} />}
 
-      {course.total === 0 ? (
+      {laid.total === 0 ? (
         <Empty icon={<COURSE_SCREEN.icon />} title={t(C.emptyTitle)} body={t(C.emptyBody)} headingLevel={2} />
-      ) : course.next === null ? (
+      ) : laid.next === null ? (
         <p className="ln-notice ln-notice-ok">{t(C.allDone)}</p>
       ) : (
-        <NextCard next={course.next} />
+        <NextCard next={laid.next} at={course.id} />
       )}
 
       <section aria-label={t(C.stages)}>
         <ol className="lc-stages">
-          {course.stages.map((stage) => (
-            <StageBlock key={stage.stage.id} stage={stage} next={course.next} open={stage === current} />
+          {laid.stages.map((stage) => (
+            <StageBlock key={stage.stage.id} stage={stage} next={laid.next} open={stage === current} at={course.id} />
           ))}
         </ol>
       </section>
 
-      {course.other.length === 0 ? null : (
+      {laid.other.length === 0 ? null : (
         <section className="lc-other" aria-labelledby="lc-other-h">
           <h2 className="ln-h3" id="lc-other-h">
             {t(C.more)}
           </h2>
-          {course.other.map((module, i) => (
-            <ModuleBlock key={`${i}-${module.title}`} module={module} next={course.next} />
+          {laid.other.map((module, i) => (
+            <ModuleBlock key={`${i}-${module.title}`} module={module} next={laid.next} at={course.id} />
           ))}
         </section>
       )}
@@ -518,25 +586,27 @@ function CoursePage({ view }: { readonly view: TrackView | null }) {
 /* ---------------- Aaj in launch mode ---------------- */
 
 export function LaunchToday() {
-  const { t } = useLearn();
+  const { t, site } = useLearn();
   const read = useCourse();
   if (read.state !== "ready") return <Before read={read} title={t(screenById("aaj")!.title)} />;
-  return <Today view={read.view} />;
+  // The course this device follows: the one last opened here if it is live, else the default, else the first live one.
+  const live = liveCourses(read.view);
+  const course = pickCourse(rememberedCourse(deviceStore(), site), live.map((l) => l.course)) ?? courseById(DEFAULT_COURSE)!;
+  return <Today course={course} laid={live.find((l) => l.course === course)?.view ?? courseOf(read.view, course)} />;
 }
 
-function Today({ view }: { readonly view: TrackView | null }) {
+function Today({ course, laid }: { readonly course: CourseDef; readonly laid: ReturnType<typeof courseOf> }) {
   const { t, lang } = useLearn();
   const { signedIn } = useLearnData();
   const me = useMe();
   const online = useOnline();
-  const course = courseOf(view);
-  const next = course.next;
+  const next = laid.next;
   // The stage and module at hand: the next thing's, else the last stage with anything in it.
-  const stage = next?.stage ?? [...course.stages].reverse().find((s) => s.state !== "soon") ?? null;
+  const stage = next?.stage ?? [...laid.stages].reverse().find((s) => s.state !== "soon") ?? null;
   const module = next?.module ?? stage?.modules.at(-1) ?? null;
   const name = me.data?.name.split(" ")[0] ?? null;
   const today = istDay(new Date().toISOString());
-  const started = course.done > 0;
+  const started = laid.done > 0;
   return (
     <div className="ln-stack lc-today">
       {online ? null : <Offline />}
@@ -547,10 +617,10 @@ function Today({ view }: { readonly view: TrackView | null }) {
           </p>
           <h1 className="ln-aaj-h1">
             {signedIn && name !== null ? fill(t(greeting(new Date().getHours())), { name }) : t(screenById("aaj")!.title)}
-            {signedIn && course.total > 0 ? (
+            {signedIn && laid.total > 0 ? (
               <>
                 {" "}
-                <span className="ln-aaj-sub">{fill(t(C.soFar), { done: course.done, items: course.total })}</span>
+                <span className="ln-aaj-sub">{fill(t(C.soFar), { done: laid.done, items: laid.total })}</span>
               </>
             ) : null}
           </h1>
@@ -559,7 +629,7 @@ function Today({ view }: { readonly view: TrackView | null }) {
 
       {signedIn ? null : <SignedOutLine next="aaj" />}
 
-      {course.total === 0 ? (
+      {laid.total === 0 ? (
         <Empty icon={<COURSE_SCREEN.icon />} title={t(C.emptyTitle)} body={t(C.emptyBody)} headingLevel={2} />
       ) : next === null ? (
         <p className="ln-notice ln-notice-ok">{t(C.allDone)}</p>
@@ -582,7 +652,7 @@ function Today({ view }: { readonly view: TrackView | null }) {
               </p>
             </div>
             <div className="ln-now-act">
-              <ScreenLink to={itemPath(next.item)} className="ln-btn ln-btn-pri ln-btn-lg">
+              <ScreenLink to={itemPath(next.item, course.id)} className="ln-btn ln-btn-pri ln-btn-lg">
                 <ArrowRight aria-hidden="true" />
                 {t(next.item.status === "attempted" || started ? C.resume : C.start)}
               </ScreenLink>
@@ -592,17 +662,17 @@ function Today({ view }: { readonly view: TrackView | null }) {
         </section>
       )}
 
-      {module === null ? null : <ChaptersCard module={module} next={next} />}
+      {module === null ? null : <ChaptersCard module={module} next={next} at={course.id} />}
 
       <section className="ln-card" aria-labelledby="lc-your-course">
         <div className="ln-card-h">
           <h2 className="ln-h3" id="lc-your-course">
-            {t(C.yourCourse)}
+            {fill(t(C.yourCourseIs), { course: t(course.title) })}
           </h2>
-          <span className="ln-faint">{fill(t(C.progress), { done: course.done, items: course.total })}</span>
+          <span className="ln-faint">{fill(t(C.progress), { done: laid.done, items: laid.total })}</span>
         </div>
         <ol className="lc-strip">
-          {course.stages.map((s) => (
+          {laid.stages.map((s) => (
             <li key={s.stage.id} className={`lc-strip-row${s === stage ? " lc-here" : ""}`}>
               <span className="lc-stage-id">{s.stage.id}</span>{" "}
               <span className="ln-grow lc-strip-title">{t(s.stage.title)}</span>{" "}
@@ -620,8 +690,11 @@ function Today({ view }: { readonly view: TrackView | null }) {
           ))}
         </ol>
         <div className="ln-card-f">
+          <ScreenLink to="courses" className="ln-btn ln-btn-ghost">
+            {t(C.change)}
+          </ScreenLink>
           <span className="ln-grow" />
-          <ScreenLink to="course" className="ln-btn ln-btn-ghost">
+          <ScreenLink to={`course/${course.id}`} className="ln-btn ln-btn-ghost">
             {t(C.openCourse)}
             <ArrowRight aria-hidden="true" />
           </ScreenLink>
@@ -632,7 +705,7 @@ function Today({ view }: { readonly view: TrackView | null }) {
 }
 
 /** The chapters of the module at hand, each with its lesson's standing and how many of its problems are done. */
-function ChaptersCard({ module, next }: { readonly module: CourseModule; readonly next: CourseNext | null }): ReactNode {
+function ChaptersCard({ module, next, at }: { readonly module: CourseModule; readonly next: CourseNext | null; readonly at: string }): ReactNode {
   const { t } = useLearn();
   return (
     <section className="ln-card" aria-labelledby="lc-chapters-h">
@@ -649,7 +722,7 @@ function ChaptersCard({ module, next }: { readonly module: CourseModule; readonl
           return (
             <li key={`${i}-${first.slug}`} className={`lc-row${chapter.total > 0 && chapter.done === chapter.total ? " lc-is-done" : ""}${next?.chapter === chapter ? " lc-here" : ""}`}>
               <Standing item={chapter.lesson ?? { status: chapter.done === chapter.total ? "done" : chapter.done > 0 ? "attempted" : null, locked: false }} />
-              <ScreenLink to={itemPath(first)} className="lc-link ln-grow">
+              <ScreenLink to={itemPath(first, at)} className="lc-link ln-grow">
                 {first.title}
               </ScreenLink>
               {chapter.problems.length === 0 ? null : <span className="lc-num ln-faint">{fill(t(C.chapterProblems), { done: problemsDone, n: chapter.problems.length })}</span>}

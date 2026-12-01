@@ -144,7 +144,7 @@ describe("the session", () => {
   });
 
   it("lets a return address name only a screen of this site", () => {
-    for (const ok of ["aaj", "plan", "onboarding", "problems/two-sum", "lessons/stack-lifo"]) expect(safeNext(ok)).toBe(ok);
+    for (const ok of ["aaj", "plan", "onboarding", "problems/two-sum", "lessons/stack-lifo", "courses", "course", "course/cpp"]) expect(safeNext(ok)).toBe(ok);
     for (const bad of [null, "", "/plan", "//evil.example", "https://evil.example", "plan?x=1", "nope", "problems/../admin", "problems/a/b", "javascript:alert(1)", "signin", "Plan"]) {
       expect(safeNext(bad)).toBeNull();
     }

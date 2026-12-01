@@ -86,6 +86,9 @@ const LEARN_PAIRS: readonly (readonly [string, string])[] = [
   ["--on-red", "--red"],
   ["--on-tick", "--tick"],
   ["--on-ai", "--ai"],
+  // A course cover's label (LearnCourse.tsx), the same in both themes.
+  ["--cover-label-ink", "--cover-label"],
+  ["--cover-label-brand", "--cover-label"],
   ...["--code-gutter", "--code-kw", "--code-str", "--code-num", "--code-fn", "--code-com", "--code-ty"].map((fg) => [fg, "--code-bg"] as const),
 ];
 
