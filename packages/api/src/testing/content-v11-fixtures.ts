@@ -1,11 +1,14 @@
-import { dsaItem, lessonItem, MANIFEST } from "./content-fixtures.js";
+import { dsaItem, lessonItem, MANIFEST, mcqItem } from "./content-fixtures.js";
 
 /**
  * CONTENT-FORMAT v1.1 fixtures (plan P02b; docs/learn/launch/F1-bilingual.md
- * §3.2): items with `translations["hi-Latn"]`, a `course: dsa` lesson, and a
- * manifest with `languages`, `text_language` and `tracks[].translations`.
- * The Hinglish is made from the English by swapping words, so every number,
- * marker and code block stays where it was, as the mirror rules want.
+ * §3.2, F3-media.md §3.2, plan D20): items with `translations["hi-Latn"]`, a
+ * `course: dsa` lesson, a bilingual MCQ with a glossary, an MCQ whose options
+ * are pictures (bundle files or library pictures), and manifests with
+ * `languages`, `text_language`, `tracks[].translations`, stages and
+ * checkpoints. The Hinglish is made from the English by swapping words, so
+ * every number, marker and code block stays where it was, as the mirror rules
+ * want.
  */
 
 const WORDS: readonly [RegExp, string][] = [
@@ -109,3 +112,127 @@ export const MANIFEST_V11 = {
   text_language: "en",
   tracks: [...MANIFEST.tracks, DSA_CP_TRACK],
 };
+
+/** The quant MCQ (variants, a solver) in English with its Hinglish, and a glossary in both. */
+export function bilingualMcq(over: Record<string, unknown> = {}) {
+  const item = mcqItem({ glossary: [{ term: "pile", meaning: "Things heaped one on top of another." }] });
+  return {
+    ...item,
+    translations: {
+      "hi-Latn": {
+        title: "Aam ke do dher",
+        stem: "Ek thele par ek dher me {{a}} aam hain aur doosre me {{b}}. Kul kitne aam hain?",
+        options: ["{{s}}", "{{s1}}", "{{s2}}", "{{s3}}"],
+        explanation: "### Samjho\n\nDo dher, ek total.\n\n### Plan\n\nDono dher jodo.\n\n### Hal\n\n{{a}} + {{b}} = {{s}}.\n\n### Jaancho\n\n{{s1}} aur {{s2}} ek ek se alag hain; {{s3}} guna karta hai.",
+        distractors: [
+          { option: 1, mistake: "ek aam do baar ginta hai" },
+          { option: 2, mistake: "ek aam chhod deta hai" },
+          { option: 3, mistake: "dheron ko guna karta hai" },
+        ],
+        glossary: [{ term: "pile", meaning: "Cheezon ka dher, ek ke upar ek." }],
+      },
+    },
+    ...over,
+  };
+}
+
+/** A library picture's reference: 64 hex characters (console: Content, Media, Copy reference). */
+export const LIBRARY_PICTURE = (n: number) => n.toString(16).padStart(2, "0").repeat(32);
+
+const FIGURES = [
+  ["series", "Four squares in a row. 1: dot top left. 2: dot top right. 3: dot bottom right. 4: dashed, with a question mark."],
+  ["opt-a", "Option A: a square with the dot in the top left corner."],
+  ["opt-b", "Option B: a square with the dot in the top right corner."],
+  ["opt-c", "Option C: a square with the dot in the bottom left corner."],
+  ["opt-d", "Option D: a square with the dot in the centre."],
+] as const;
+
+const FIGURES_HI: Record<string, string> = {
+  series: "Ek line me chaar square. 1: dot upar baayein. 2: dot upar daayein. 3: dot neeche daayein. 4: dashed, sawaal ke nishaan ke saath.",
+  "opt-a": "Option A: square jisme dot upar baayein kone me hai.",
+  "opt-b": "Option B: square jisme dot upar daayein kone me hai.",
+  "opt-c": "Option C: square jisme dot neeche baayein kone me hai.",
+  "opt-d": "Option D: square jisme dot beech me hai.",
+};
+
+/** The files a picture MCQ's bundle carries, by their path next to the item's JSON (F3 §3.2's layout). */
+export const FIGURE_FILES = Object.fromEntries(FIGURES.map(([key], i) => [`media/next-figure-${key}.png`, new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, i])]));
+
+/**
+ * F3 §3.2's example: an MCQ whose stem figure and four options are pictures,
+ * named by `[[img:<key>]]`, each a file in the bundle (`from: "file"`) or a
+ * picture already in the library (`from: "media"`), with the Hinglish alt.
+ */
+export function pictureMcq(from: "file" | "media", over: Record<string, unknown> = {}) {
+  return {
+    schema: "parikshaa.content/mcq@1",
+    slug: `apt-logical-next-figure-${from}`,
+    version: 1,
+    title: from === "file" ? "Which figure comes next" : "Which figure follows",
+    tier: "public",
+    text_language: "en",
+    difficulty: "easy",
+    section: "aptitude-logical",
+    topic: "figure-series",
+    tags: { topics: ["figure-series"] },
+    authoring: { author: "Content tests", generated_with: "human", originality: "Written for Parikshaa's tests: our own figures and question." },
+    kind: "mcq",
+    stem: "Which figure comes next in the series?\n\n[[img:series]]",
+    options: ["[[img:opt-a]]", "[[img:opt-b]]", "[[img:opt-c]]", "[[img:opt-d]]"],
+    correct: 2,
+    explanation: "### Understand\n\nThe dot moves one corner each step.\n\n### Plan\n\nFollow the dot clockwise round the square.\n\n### Solve\n\nAfter the bottom right corner comes the bottom left one.\n\n### Check\n\nA and B go back to earlier corners; D leaves the corners.",
+    distractors: [
+      { option: 0, mistake: "goes back to the first corner" },
+      { option: 1, mistake: "stops at the second corner" },
+      { option: 3, mistake: "moves the dot off the corners" },
+    ],
+    time_target_sec: 45,
+    media: FIGURES.map(([key, alt], i) => ({ key, ...(from === "file" ? { file: `media/next-figure-${key}.png` } : { media: LIBRARY_PICTURE(i + 1) }), alt })),
+    translations: {
+      "hi-Latn": {
+        title: from === "file" ? "Agla figure kaunsa" : "Uske baad kaunsa figure",
+        stem: "Series me agla figure kaunsa aayega?\n\n[[img:series]]",
+        options: ["[[img:opt-a]]", "[[img:opt-b]]", "[[img:opt-c]]", "[[img:opt-d]]"],
+        explanation:
+          "### Samjho\n\nHar step me dot ek kone aage jaata hai.\n\n### Plan\n\nDot ko ghadi ki disha me square ke charon taraf chalao.\n\n### Hal\n\nNeeche daayein kone ke baad neeche baayein kona aata hai.\n\n### Jaancho\n\nA aur B pichhle kone par laut-te hain; D kone chhod deta hai.",
+        distractors: [
+          { option: 0, mistake: "pehle kone par laut jaata hai" },
+          { option: 1, mistake: "doosre kone par ruk jaata hai" },
+          { option: 3, mistake: "dot ko kone se hata deta hai" },
+        ],
+        media: FIGURES.map(([key]) => ({ key, alt: FIGURES_HI[key] })),
+      },
+    },
+    ...over,
+  };
+}
+
+/** The dsa-cp track with v1.1 stages and a checkpoint, as stage S0's bundle could declare it. */
+export const DSA_CP_TRACK_V11 = {
+  ...DSA_CP_TRACK,
+  stages: [
+    { title: "Start: from zero to the first program", modules: ["How to learn", "First program and first mistakes"] },
+    // Another stage's modules, which this bundle does not bring: named as the curriculum names them (slug or title).
+    { title: "Foundations 1", modules: ["s1-variables-io", "s1-decisions", "Baar-baar karna: loops"] },
+  ],
+  checkpoints: [
+    {
+      id: "dsa-cp-s0-checkpoint",
+      title: "Stage 0 checkpoint",
+      after_module: "First program and first mistakes",
+      minutes: 60,
+      pass_percent: 80,
+      sets: [["list-total", "apt-quant-two-numbers"], ["apt-logical-next-figure-file"]],
+    },
+  ],
+  translations: {
+    "hi-Latn": {
+      ...DSA_CP_TRACK.translations["hi-Latn"],
+      stages: ["Shuruaat: zero se pehla program", "Neev 1"],
+      checkpoints: [{ id: "dsa-cp-s0-checkpoint", title: "Stage 0 ka checkpoint" }],
+    },
+  },
+};
+
+/** A v1.1 manifest whose dsa-cp track has stages and a checkpoint over this bundle's problems. */
+export const MANIFEST_CHECKPOINTS = { ...MANIFEST_V11, bundle_id: "content-tests-v11-checkpoints", tracks: [...MANIFEST.tracks, DSA_CP_TRACK_V11] };

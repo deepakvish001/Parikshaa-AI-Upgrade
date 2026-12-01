@@ -1,0 +1,593 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "count-smaller-to-right",
+  "version": 1,
+  "title": "Lower scores after me",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "sorting",
+      "divide-and-conquer",
+      "recursion"
+    ],
+    "patterns": [
+      "count-during-merge",
+      "merge-sort",
+      "inversion-count",
+      "stable-sort"
+    ],
+    "extra": [
+      "sort-indexes",
+      "per-element-count",
+      "ties-not-counted",
+      "negative-values"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own mock-test story, statement, tests, solutions and editorial; counting smaller elements to the right with an index merge sort is a known textbook idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 406
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the number of students.\n\nThe second line has `n` integers `a[0]`, `a[1]`, ..., `a[n-1]`: the scores in roll-number order.",
+  "output_format": "Print one line with `n` integers separated by single spaces. The `i`-th integer is how many `j > i` have `a[j] < a[i]`.",
+  "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `-10^9 ≤ a[i] ≤ 10^9`\n- Each answer is at most `n - 1`, so it fits in a 32-bit `int`.\n- Merge sort recurses about 16 calls deep, safe in every language.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "a[i]",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The last student has nobody after them, so the last number is always 0; a student with no lower score after them also gets 0.",
+    "ties": "A later student with the same score does not count: only strictly lower scores count."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loses-index.py"
+      },
+      "expect": "WA",
+      "why": "Sorts the scores themselves and adds each count to cnt[i], the score's current place; after earlier merges that place belongs to another student, so the counts land on the wrong students."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counts-equal.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the left student only when a[idx[i]] < a[idx[j]], so an equal score on the right goes out first and is counted as lower."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-quadratic.java"
+      },
+      "expect": "TLE",
+      "why": "Scans everyone to the right of every student: correct, but about 1.25 · 10^9 checks for 5 · 10^4 students."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "lo",
+        "hi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n4 -2 4 0 -2 1\n",
+          "expected": "4 0 3 1 0 0\n",
+          "explanation": "Roll 1 (4) has -2, 0, -2 and 1 after it, all lower; the later 4 is equal and does not count: 4. Roll 2 (-2): the later -2 is equal, nothing is lower: 0. Roll 3 (4): 0, -2, 1: 3. Roll 4 (0): -2: 1. The last two get 0."
+        },
+        {
+          "input": "5\n5 2 6 1 3\n",
+          "expected": "3 1 2 0 0\n",
+          "explanation": "5 is above 2, 1 and 3 behind it: 3. 2 is above 1: 1. 6 is above 1 and 3: 2. 1 and 3 have nothing lower after them."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7\n",
+          "note": "one student: 0"
+        },
+        {
+          "input": "2\n5 3\n",
+          "note": "one lower score after"
+        },
+        {
+          "input": "2\n3 3\n",
+          "note": "an equal score does not count"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1000000000 -1000000000 0\n",
+          "note": "the highest and the lowest scores"
+        },
+        {
+          "input": "2\n-1000000000 -1000000000\n",
+          "note": "two equal lowest scores"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 2 3 4 5 6\n",
+          "note": "rising scores: all 0"
+        },
+        {
+          "input": "6\n6 5 4 3 2 1\n",
+          "note": "falling scores: 5 4 3 2 1 0"
+        },
+        {
+          "input": "5\n7 7 7 7 7\n",
+          "note": "all equal: all 0"
+        },
+        {
+          "input": "4\n30 40 10 20\n",
+          "note": "two sorted halves: the counts cross the middle"
+        },
+        {
+          "input": "7\n4 1 4 1 4 1 4\n",
+          "note": "zigzag with ties"
+        },
+        {
+          "input": "6\n1 9 2 8 3 7\n",
+          "note": "small and big scores in turns"
+        },
+        {
+          "input": "5\n2 2 1 1 3\n",
+          "note": "equal pairs, each above the next pair"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          -10,
+          10
+        ],
+        [
+          2,
+          8,
+          1,
+          5,
+          "dup"
+        ],
+        [
+          3,
+          9,
+          -100,
+          100
+        ],
+        [
+          4,
+          7,
+          1,
+          20,
+          "reversed"
+        ],
+        [
+          5,
+          10,
+          -50,
+          50,
+          "valley"
+        ],
+        [
+          6,
+          12,
+          -1000000000,
+          1000000000
+        ],
+        [
+          7,
+          11,
+          0,
+          3
+        ],
+        [
+          8,
+          5,
+          1,
+          9,
+          "sorted"
+        ],
+        [
+          9,
+          12,
+          -5,
+          5,
+          "dup"
+        ],
+        [
+          10,
+          12,
+          1,
+          12,
+          "valley"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          50000,
+          -1000000000,
+          1000000000
+        ],
+        [
+          202,
+          50000,
+          1,
+          100,
+          "dup"
+        ],
+        [
+          203,
+          50000,
+          -1000000000,
+          1000000000,
+          "valley"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          50000,
+          -1000000000,
+          1000000000
+        ],
+        [
+          302,
+          50000,
+          1,
+          3,
+          "dup"
+        ],
+        [
+          303,
+          50000,
+          -1000000000,
+          1000000000,
+          "reversed"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n8 7 6 5 4 3 2 1\n",
+          "note": "the largest answers for 8 students, down to the last 0"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "This is the inversion count, split by the left number of each pair. In a merge, when a left score goes out, which right scores have already gone out, and how do they compare with it?",
+    "When the merge takes the left score (a[i] <= a[j]), the j - (mid + 1) right scores already taken are all strictly lower and all to its right: add that to its count. Also add it when the left score goes out in the leftover loop.",
+    "The scores move while you sort, so do not keep counts by place. Sort an array idx of student numbers instead (compare a[idx[i]] with a[idx[j]]) and add to cnt[idx[i]], which stays with the student. Take the left side on ties."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(1) extra",
+      "summary": "For every student, scan everyone after them and count the lower scores. About 1.25 · 10^9 checks for 5 · 10^4 students: too slow, but the checker for small tests."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Merge sort on an array of student numbers idx, comparing a[idx[k]]. When a left student goes out (a tie goes left), add j - (mid + 1), the right students already out, to cnt[idx[i]]. The scores never move, so every count stays with its student."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "smaller-right-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample 4 -2 4 0 -2 1. The merge sorts student numbers, not scores. In the left part, roll 1 (4) goes out after -2 has jumped ahead, so it gets 1, and in the top merge it gets 3 more, for 4. Roll 3 (4) goes out after 0, -2 and 1 from the right part: 3. Roll 4 (0) goes out after -2 from its own right half: 1. Rolls 2, 5 and 6 never have a lower score go before them: 0. The line printed is 4 0 3 1 0 0.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "lo",
+          "mid",
+          "hi",
+          "i",
+          "j",
+          "idx",
+          "cnt"
+        ],
+        "steps": {
+          "place": {
+            "caption": "Roll {idx[i] + 1} (score {a[idx[i]]}) goes out of the left half. {j - (mid + 1)} right scores already went out, all lower and all after it, so its count is now {cnt[idx[i]]}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'i'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "lo",
+              "mid",
+              "hi",
+              "i",
+              "j"
+            ]
+          },
+          {
+            "id": "idx",
+            "layer": "array",
+            "label": "idx (students, being sorted by score)",
+            "value": "idx"
+          },
+          {
+            "id": "cnt",
+            "layer": "array",
+            "label": "cnt (answer of each student)",
+            "value": "cnt"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "For each i, count j > i with a[j] < a[i] in O(n log n): what do you sort, when do you add, and what do you add?",
+    "back": "Merge sort an index array idx by a[idx[k]] (values stay put, counts stay with students). When a left index goes out (tie goes left, also in the leftover loop), add j - (mid + 1) to cnt[idx[i]]: those right elements are strictly smaller and to its right. Traps: sorting values and counting by place, < instead of <= (counts equal), O(n^2) scan."
+  },
+  "related": [
+    "inversion-count-basic",
+    "double-trouble-pairs",
+    "swap-count-to-sort"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mere baad kam score",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: students ki ginti.\n\nDoosri line me `n` integers `a[0]`, `a[1]`, ..., `a[n-1]`: roll-number ke kram me scores.",
+      "output_format": "Ek line me `n` integers single space se alag print karo. `i`-va integer batata hai ki kitne `j > i` ke liye `a[j] < a[i]`.",
+      "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `-10^9 ≤ a[i] ≤ 10^9`\n- Har jawab zyada se zyada `n - 1` hai, to 32-bit `int` me aata hai.\n- Merge sort lagbhag 16 calls gehra jaata hai, har language me surakshit.",
+      "statement_rules": {
+        "output_when_empty": "Aakhri student ke baad koi nahi, to aakhri number hamesha 0 hai; jis student ke baad koi kam score nahi, use bhi 0 milta hai.",
+        "ties": "Baad ka barabar score wala student nahi ginta: sirf strictly kam score ginte hain."
+      },
+      "hints": [
+        "Ye inversion count hai, har jodhe ke left number ke hisaab se banta hua. Merge me jab ek left score nikalta hai, to kaunse right scores pehle nikal chuke hain, aur wo usse kaise compare hote hain?",
+        "Jab merge left score leta hai (a[i] <= a[j]), to pehle liye gaye j - (mid + 1) right scores sab strictly kam hain aur sab uske right me hain: ise uski ginti me jodo. Jab left score leftover loop me nikle tab bhi jodo.",
+        "Sort karte waqt scores hilte hain, to gintiyan jagah ke hisaab se mat rakho. Iski jagah student numbers ka array idx sort karo (a[idx[i]] ko a[idx[j]] se compare karo) aur cnt[idx[i]] me jodo, jo student ke saath rehta hai. Tie par left lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har student ke liye uske baad sab ko scan karo aur kam scores gino. 5 · 10^4 students ke liye lagbhag 1.25 · 10^9 checks: bahut dheema, par chhote tests ka checker."
+        },
+        {
+          "name": "optimal",
+          "summary": "Student numbers ke array idx par merge sort, a[idx[k]] compare karke. Jab ek left student nikle (tie left jaata hai), to pehle nikle right students, j - (mid + 1), ko cnt[idx[i]] me jodo. Scores kabhi nahi hilte, to har ginti apne student ke saath rehti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Roll 1 (4) ke baad -2, 0, -2 aur 1 hain, sab kam; baad wala 4 barabar hai aur nahi ginta: 4. Roll 2 (-2): baad wala -2 barabar hai, kuch kam nahi: 0. Roll 3 (4): 0, -2, 1: 3. Roll 4 (0): -2: 1. Aakhri do ko 0."
+            },
+            {
+              "explanation": "5 apne peeche ke 2, 1 aur 3 se upar hai: 3. 2, 1 se upar hai: 1. 6, 1 aur 3 se upar hai: 2. 1 aur 3 ke baad unse kam kuch nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "smaller-right-dry-run",
+          "alt": "Pehla sample 4 -2 4 0 -2 1. Merge scores nahi, student numbers sort karta hai. Left hisse me roll 1 (4) tab nikalta hai jab -2 aage kood chuka hai, to use 1 milta hai, aur sabse upar wale merge me 3 aur, kul 4. Roll 3 (4) right hisse ke 0, -2 aur 1 ke baad nikalta hai: 3. Roll 4 (0) apne right half ke -2 ke baad nikalta hai: 1. Roll 2, 5 aur 6 se pehle kabhi koi kam score nahi nikalta: 0. Print hui line 4 0 3 1 0 0 hai.",
+          "data": {
+            "steps": {
+              "place": {
+                "caption": "Roll {idx[i] + 1} (score {a[idx[i]]}) left half se nikalta hai. {j - (mid + 1)} right scores pehle nikal chuke, sab kam aur sab uske baad, to ab uski ginti {cnt[idx[i]]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har i ke liye O(n log n) me j > i gino jahan a[j] < a[i]: kya sort karte ho, kab jodte ho, aur kya jodte ho?",
+        "back": "Index array idx ko a[idx[k]] se merge sort karo (values apni jagah, gintiyan students ke saath). Jab left index nikle (tie left jaata hai, leftover loop me bhi), cnt[idx[i]] me j - (mid + 1) jodo: wo right elements strictly chhote aur uske right me hain. Jaal: values sort karke jagah se ginna, <= ki jagah < (barabar ginta hai), O(n^2) scan."
+      }
+    }
+  }
+}

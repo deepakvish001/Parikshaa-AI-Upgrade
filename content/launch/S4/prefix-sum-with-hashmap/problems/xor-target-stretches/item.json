@@ -1,0 +1,649 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "xor-target-stretches",
+  "version": 1,
+  "title": "The bulb string that shows a code",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "hashing",
+      "prefix-sums",
+      "bit-manipulation"
+    ],
+    "patterns": [
+      "prefix-sum-hashmap",
+      "prefix-xor"
+    ],
+    "extra": [
+      "count-subarrays",
+      "xor",
+      "64-bit",
+      "empty-prefix"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Diwali bulb string story, statement, tests, solutions and editorial; counting stretches by prefix XOR with a hash map is common knowledge, the bulbs, codes and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hashing patterns",
+      "position": 109
+    }
+  ],
+  "statement": "Kamla sells Diwali light strings in Johari Bazaar, Jaipur. One string has `n` bulbs in a row, numbered from 1 to `n`. Bulb `i` has a colour code `a[i]`, a whole number from 0 to 2^30 − 1.\n\nKamla can switch on one stretch of bulbs, from bulb `l` to bulb `r` (`l ≤ r`). The small controller of the string then shows 1 number: the **bitwise XOR** `a[l] ^ a[l + 1] ^ ... ^ a[r]`. (XOR is the operator `^` in C++, Java, Python and JavaScript. A bit of `p ^ q` is 1 exactly when the 2 bits differ, so `5 ^ 3 = 6`.) A stretch of 1 bulb shows its own code.\n\nA customer wants to see the code `x` on the controller. **Count the stretches `l ≤ r` for which the controller shows exactly `x`.**",
+  "input_format": "The first line has 2 integers `n` and `x`: the number of bulbs and the code the customer wants.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, the codes of the bulbs.",
+  "output_format": "Print 1 integer: the number of pairs `(l, r)` with `1 ≤ l ≤ r ≤ n` such that `a[l] ^ ... ^ a[r] = x`. It can be 0, and it can be larger than 2^31 − 1.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `0 ≤ x < 2^30`\n- `0 ≤ a[i] < 2^30` (so `a[i] ≤ 1073741823`)",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1073741823
+    },
+    {
+      "name": "a[i]",
+      "type": "int",
+      "min": 0,
+      "max": 1073741823
+    }
+  ],
+  "statement_rules": {
+    "ties": "2 stretches are different when their l or their r differs, even if they show the same code. Count each one.",
+    "no_answer": "If no stretch shows x, print 0.",
+    "output_when_empty": "Print exactly 1 number. A stretch always has at least 1 bulb, so the empty stretch is never counted, even when x = 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-empty-prefix.py"
+      },
+      "expect": "WA",
+      "why": "Starts the map empty instead of {0: 1}, so the empty prefix before bulb 1 is never there and every stretch that starts at bulb 1 is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-store-before-lookup.cpp"
+      },
+      "expect": "WA",
+      "why": "Stores the current prefix before looking up pre ^ x, so when x = 0 it finds the prefix it just stored and counts 1 empty stretch per bulb."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-count.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the count in int; with 2 · 10^5 bulbs there can be about 2 · 10^10 matching stretches, so the count wraps around."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-all-stretches.cpp"
+      },
+      "expect": "TLE",
+      "why": "Tries every stretch with a running XOR: about 2 · 10^10 steps for 2 · 10^5 bulbs."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "vmode",
+        "xmode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 5\n1 4 6 3 5 0\n",
+          "expected": "6\n",
+          "explanation": "The 6 stretches that show 5 are bulbs 1 to 2 (1 ^ 4 = 5), 3 to 4 (6 ^ 3 = 5), 1 to 5, 5 to 5, 1 to 6 and 5 to 6. Bulb 6 has the code 0, so adding it to a stretch does not change what the stretch shows."
+        },
+        {
+          "input": "4 0\n2 2 2 2\n",
+          "expected": "4\n",
+          "explanation": "2 ^ 2 = 0, so every stretch of even length shows 0: bulbs 1 to 2, 2 to 3, 3 to 4 and 1 to 4. A stretch of odd length shows 2."
+        },
+        {
+          "input": "3 7\n1 2 8\n",
+          "expected": "0\n",
+          "explanation": "The 6 stretches show 1, 3, 11, 2, 10 and 8. None of them is 7, so the answer is 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n0\n",
+          "note": "1 bulb with code 0 and x = 0: the answer is 1"
+        },
+        {
+          "input": "1 5\n3\n",
+          "note": "1 bulb that does not match: the answer is 0"
+        },
+        {
+          "input": "1 1073741823\n1073741823\n",
+          "note": "1 bulb at the largest code, equal to x"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          200000,
+          "bits3",
+          "hit"
+        ],
+        [
+          102,
+          70000,
+          "big",
+          "hit"
+        ],
+        [
+          103,
+          200000,
+          "bit1",
+          "max"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 0\n0 0 0 0 0\n",
+          "note": "every code is 0 and x = 0: all 15 stretches match"
+        },
+        {
+          "input": "6 3\n3 3 3 3 3 3\n",
+          "note": "the same code everywhere: only odd lengths show 3"
+        },
+        {
+          "input": "3 0\n1 2 3\n",
+          "note": "x = 0 with no zero code: only the whole string (1 ^ 2 ^ 3 = 0) matches"
+        },
+        {
+          "input": "4 6\n2 4 2 4\n",
+          "note": "only the 3 stretches of length 2 match"
+        },
+        {
+          "input": "5 4\n4 0 0 0 4\n",
+          "note": "zeros between 2 equal codes"
+        },
+        {
+          "input": "4 1073741823\n536870912 536870911 1073741823 0\n",
+          "note": "the largest code as the XOR of 2 halves"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          300,
+          "same",
+          "zero"
+        ],
+        [
+          12,
+          300,
+          "pow2",
+          "hit"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "bits3",
+          "hit"
+        ],
+        [
+          2,
+          8,
+          "bit1",
+          "zero"
+        ],
+        [
+          3,
+          10,
+          "bits3",
+          "first"
+        ],
+        [
+          4,
+          12,
+          "bits10",
+          "hit"
+        ],
+        [
+          5,
+          20,
+          "big",
+          "hit"
+        ],
+        [
+          6,
+          30,
+          "bits3",
+          "rand"
+        ],
+        [
+          7,
+          50,
+          "pow2",
+          "first"
+        ],
+        [
+          8,
+          100,
+          "bit1",
+          "hit"
+        ],
+        [
+          9,
+          200,
+          "bits3",
+          "zero"
+        ],
+        [
+          10,
+          500,
+          "bits10",
+          "first"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          200000,
+          "bits3",
+          "rand"
+        ],
+        [
+          202,
+          200000,
+          "bit1",
+          "zero"
+        ],
+        [
+          203,
+          150000,
+          "bits10",
+          "hit"
+        ],
+        [
+          204,
+          70000,
+          "big",
+          "first"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          200000,
+          "bits3",
+          "zero"
+        ],
+        [
+          302,
+          200000,
+          "same",
+          "zero"
+        ],
+        [
+          303,
+          200000,
+          "bits3",
+          "first"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          200000,
+          "zero",
+          "zero"
+        ],
+        [
+          402,
+          200000,
+          "bit1",
+          "max"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let P[i] = a[1] ^ ... ^ a[i], with P[0] = 0. XOR undoes itself (v ^ v = 0), so the stretch l..r shows P[r] ^ P[l - 1]. How can you use that?",
+    "P[r] ^ P[l - 1] = x is the same as P[l - 1] = P[r] ^ x. So for each r you need the number of earlier prefixes whose value is P[r] ^ x. A hash map from value to count gives that in O(1).",
+    "Start the map as {0: 1} for the empty prefix P[0]. For each bulb: update pre, add map[pre ^ x] to the answer, and only then store pre. Keep the answer in 64 bits: it can reach about 2 · 10^10."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "summary": "For each start l, walk r = l..n with a running XOR and count the stretches where it equals x. Correct, but about 2 · 10^10 steps for 2 · 10^5 bulbs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Walk the bulbs once with a running prefix XOR pre and a hash map from prefix value to how many times it was seen, starting with {0: 1}. Each bulb adds map[pre ^ x] to a 64-bit answer, then stores pre."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "xor-stretches-dry-run",
+      "kind": "dry-run",
+      "alt": "The codes are 1, 4, 6, 3, 5, 0 and x = 5. The prefix XOR becomes 1, 5, 3, 0, 5, 5. At each bulb the code looks up pre ^ 5 in the map: it finds 0 once at bulb 2, 5 once at bulb 4, and 0 twice at bulbs 5 and 6, so the count grows 0, 1, 1, 2, 4, 6.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "x",
+          "i",
+          "pre",
+          "need",
+          "ans",
+          "seen"
+        ],
+        "steps": {
+          "step": {
+            "caption": "Bulb {i + 1}, code {a[i]}: the prefix XOR is {pre}. A stretch ending here shows {x} when it starts right after a prefix equal to {need}. Count so far: {ans}. Then {pre} is stored.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the number of stretches that show {x}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "pre",
+              "need",
+              "ans"
+            ]
+          },
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "a: the bulb codes (0-based)",
+            "value": "a"
+          },
+          {
+            "id": "seen",
+            "layer": "map",
+            "label": "seen: prefix XOR -> how many times",
+            "value": "seen"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the stretches whose XOR is exactly x. What do you keep while walking, what do you look up, and which 2 details break it?",
+    "back": "Running prefix XOR pre and a hash map value -> count, started as {0: 1}. Stretch l..r shows P[r] ^ P[l - 1], so add map[pre ^ x], then store pre. O(n) time, O(n) space. Traps: forgetting {0: 1} (misses stretches from bulb 1), storing pre before the lookup (counts empty stretches when x = 0), an int count (it reaches about 2 · 10^10)."
+  },
+  "related": [
+    "longest-zero-total-stretch",
+    "stretches-divisible-by-k",
+    "longest-all-even-letters"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Code dikhane wali bulb ki ladi",
+      "statement": "Kamla Jaipur ke Johari Bazaar me Diwali ki light ladiyan bechti hai. Ek ladi me `n` bulb ek row me hain, 1 se `n` tak numbered. Bulb `i` ka ek colour code `a[i]` hai, 0 se 2^30 − 1 tak ka ek poora number.\n\nKamla bulbon ka ek stretch jala sakti hai, bulb `l` se bulb `r` tak (`l ≤ r`). Tab ladi ka chhota controller 1 number dikhata hai: **bitwise XOR** `a[l] ^ a[l + 1] ^ ... ^ a[r]`. (XOR C++, Java, Python aur JavaScript me operator `^` hai. `p ^ q` ka ek bit theek tab 1 hota hai jab 2 bits alag hon, to `5 ^ 3 = 6`.) 1 bulb ka stretch apna hi code dikhata hai.\n\nEk customer controller par code `x` dekhna chahta hai. **Wo stretches `l ≤ r` gino jinke liye controller theek `x` dikhata hai.**",
+      "input_format": "Pehli line me 2 integers `n` aur `x`: bulbon ki ginti aur wo code jo customer chahta hai.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, bulbon ke codes.",
+      "output_format": "1 integer print karo: un pairs `(l, r)` ki ginti jinme `1 ≤ l ≤ r ≤ n` aur `a[l] ^ ... ^ a[r] = x`. Ye 0 ho sakta hai, aur 2^31 − 1 se bada bhi.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `0 ≤ x < 2^30`\n- `0 ≤ a[i] < 2^30` (yaani `a[i] ≤ 1073741823`)",
+      "statement_rules": {
+        "ties": "2 stretches alag hain jab unka l ya r alag ho, chahe wo same code dikhayein. Har ek ko gino.",
+        "no_answer": "Agar koi stretch x nahi dikhata, to 0 print karo.",
+        "output_when_empty": "Theek 1 number print karo. Stretch me hamesha kam se kam 1 bulb hota hai, to khaali stretch kabhi nahi ginta, x = 0 hone par bhi."
+      },
+      "hints": [
+        "Maano P[i] = a[1] ^ ... ^ a[i], aur P[0] = 0. XOR khud ko kaat deta hai (v ^ v = 0), to stretch l..r P[r] ^ P[l - 1] dikhata hai. Iska kya use ho sakta hai?",
+        "P[r] ^ P[l - 1] = x wahi hai jo P[l - 1] = P[r] ^ x. To har r ke liye un pehle wale prefixes ki ginti chahiye jinki value P[r] ^ x hai. Value se count wala hash map ye O(1) me deta hai.",
+        "Map ko khaali prefix P[0] ke liye {0: 1} se shuru karo. Har bulb par: pre update karo, map[pre ^ x] answer me jodo, aur uske baad hi pre store karo. Answer 64 bits me rakho: ye lagbhag 2 · 10^10 tak jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har start l ke liye r = l..n tak running XOR ke saath chalo aur wo stretches gino jahan ye x ke barabar hai. Sahi hai, par 2 · 10^5 bulbon ke liye lagbhag 2 · 10^10 steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "Bulbon par ek baar chalo, running prefix XOR pre aur ek hash map ke saath jo har prefix value ko uski ginti se jodta hai, {0: 1} se shuru. Har bulb map[pre ^ x] ko 64-bit answer me jodta hai, phir pre store karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "5 dikhane wale 6 stretches hain bulb 1 se 2 (1 ^ 4 = 5), 3 se 4 (6 ^ 3 = 5), 1 se 5, 5 se 5, 1 se 6 aur 5 se 6. Bulb 6 ka code 0 hai, to use kisi stretch me jodne se stretch ka dikhaya code nahi badalta."
+            },
+            {
+              "explanation": "2 ^ 2 = 0, to har even length ka stretch 0 dikhata hai: bulb 1 se 2, 2 se 3, 3 se 4 aur 1 se 4. Odd length ka stretch 2 dikhata hai."
+            },
+            {
+              "explanation": "6 stretches 1, 3, 11, 2, 10 aur 8 dikhate hain. Inme se koi 7 nahi, to answer 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "xor-stretches-dry-run",
+          "alt": "Codes 1, 4, 6, 3, 5, 0 hain aur x = 5. Prefix XOR 1, 5, 3, 0, 5, 5 banta hai. Har bulb par code map me pre ^ 5 dhoondhta hai: bulb 2 par 0 ek baar milta hai, bulb 4 par 5 ek baar, aur bulb 5 aur 6 par 0 do baar, to ginti 0, 1, 1, 2, 4, 6 badhti hai.",
+          "data": {
+            "steps": {
+              "step": {
+                "caption": "Bulb {i + 1}, code {a[i]}: prefix XOR {pre} hai. Yahan khatam hone wala stretch {x} tab dikhata hai jab wo {need} ke barabar wale prefix ke theek baad shuru ho. Ab tak ginti: {ans}. Phir {pre} store hota hai."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua: {x} dikhane wale stretches ki ginti."
+            },
+            "view": [
+              {
+                "id": "a",
+                "label": "a: bulb codes (0-based)"
+              },
+              {
+                "id": "seen",
+                "label": "seen: prefix XOR -> kitni baar"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Wo stretches gino jinka XOR theek x hai. Chalte hue kya rakhte ho, kya dhoondhte ho, aur kaun si 2 baatein ise todti hain?",
+        "back": "Running prefix XOR pre aur hash map value -> count, {0: 1} se shuru. Stretch l..r P[r] ^ P[l - 1] dikhata hai, to map[pre ^ x] jodo, phir pre store karo. O(n) time, O(n) space. Jaal: {0: 1} bhoolna (bulb 1 se shuru hone wale stretches chhoot jaate hain), lookup se pehle pre store karna (x = 0 par khaali stretches gine jaate hain), int count (ye lagbhag 2 · 10^10 tak jaata hai)."
+      }
+    }
+  }
+}

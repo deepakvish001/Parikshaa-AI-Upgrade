@@ -4,7 +4,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
 import type { CodeRunner } from "@parikshaa/runner";
 import { PrepPlusStore, QuestionBank, pgliteExecutor, staffScope, type SqlExecutor } from "@parikshaa/store";
-import { addOrganisation, addStaff, bearer, freshDatabase, signIn, wire } from "../harness.js";
+import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "../harness.js";
 import type { EvalCase } from "./cases.js";
 import { buildTests } from "./validate.js";
 
@@ -82,6 +82,8 @@ export class EvalApp {
     await db.exec(`UPDATE organisations SET monthly_spend_cap_micro_usd = NULL WHERE id = '${ORG}'`);
     await db.exec(`SET ROLE parikshaa_app`);
     const owner = await signIn(app, "owner@eval.test");
+    // Publishing the problems shows them to learners: two-step sign-in (P06, D32).
+    await enrolTotp(app, owner);
     const self = new EvalApp(db, sql, app, owner);
     await self.#ok("PUT", owner, "/practice-admin/site", { slug: SITE, title: "Sahayak eval", welcome: "", open: true }, 200);
     const problems = [...new Map(cases.map((c) => [c.problem.slug, c.problem])).values()];

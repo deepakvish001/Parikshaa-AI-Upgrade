@@ -61,23 +61,32 @@
       "minLength": 10
     },
     "images": {
+      "description": "The figures under the stem, stored as question.images so the exam app and the console preview keep working. Each is a file in the bundle or (v1.1, F3 §3.2) a picture in the site's library, never both. A picture inside an option or the stem goes in media and is named by [[img:<key>]].",
       "type": "array",
       "maxItems": 4,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["file", "alt"],
-        "properties": { "file": { "type": "string" }, "alt": { "type": "string", "minLength": 15 } }
+        "required": ["alt"],
+        "oneOf": [{ "required": ["file"] }, { "required": ["media"] }],
+        "properties": {
+          "file": { "type": "string", "minLength": 1 },
+          "media": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "v1.1: a picture already in the site's library, by its reference." },
+          "alt": { "type": "string", "minLength": 15 }
+        }
       },
       "x-db": "question.images (uploaded to /api/media by hash)",
       "x-needs-platform": "Image files inside a ZIP bundle, uploaded by the importer."
     },
+    "reserved": { "$ref": "common.schema.json#/$defs/reserved" },
+    "glossary": { "$ref": "common.schema.json#/$defs/glossary" },
+    "media": { "$ref": "common.schema.json#/$defs/media_list" },
     "revision_card": { "$ref": "common.schema.json#/$defs/revision_card" },
     "translations": { "$ref": "common.schema.json#/$defs/translations", "additionalProperties": { "$ref": "#/$defs/text" } }
   },
   "$defs": {
     "text": {
-      "description": "The learner-visible text of an MCQ in another language (CONTENT-FORMAT v1.1 §2h). Options by position (the same count); distractors by option; images by file.",
+      "description": "The learner-visible text of an MCQ in another language (CONTENT-FORMAT v1.1 §2h). Options by position (the same count); distractors by option; images by file or media; pictures (media) by key; glossary by term.",
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
@@ -96,10 +105,17 @@
         "shortcut": { "$ref": "common.schema.json#/$defs/text" },
         "images": {
           "type": "array",
-          "x-match": "file",
-          "items": { "type": "object", "additionalProperties": false, "required": ["file"], "properties": { "file": { "type": "string" }, "alt": { "$ref": "common.schema.json#/$defs/text" } } }
+          "x-match": ["file", "media"],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "oneOf": [{ "required": ["file"] }, { "required": ["media"] }],
+            "properties": { "file": { "type": "string" }, "media": { "type": "string" }, "alt": { "$ref": "common.schema.json#/$defs/text" } }
+          }
         },
-        "revision_card": { "$ref": "common.schema.json#/$defs/text_revision_card" }
+        "revision_card": { "$ref": "common.schema.json#/$defs/text_revision_card" },
+        "glossary": { "type": "array", "x-match": "term", "items": { "$ref": "common.schema.json#/$defs/text_glossary" } },
+        "media": { "type": "array", "x-match": "key", "items": { "$ref": "common.schema.json#/$defs/text_media" } }
       }
     }
   }

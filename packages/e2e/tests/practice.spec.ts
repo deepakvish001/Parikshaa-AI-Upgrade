@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { OWNER, ownerToken } from "./support.js";
+import { OWNER, publisher } from "./support.js";
 
 /**
  * ROADMAP §15, in a real browser: an institution opens a practice site and
@@ -18,9 +18,13 @@ async function violations(page: Page): Promise<string[]> {
   return result.violations.map((v) => `${v.id} (${v.impact}): ${v.help} — ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }
 
-/** The site open, and one multiple-choice problem of this test's own on it. */
+/**
+ * The site open, and one multiple-choice problem of this test's own on it,
+ * published by an owner of this test's own with two-step sign-in on, which
+ * publishing needs (P06, D32).
+ */
 async function seedPractice(request: APIRequestContext): Promise<{ title: string; slug: string; token: string }> {
-  const token = await ownerToken(request);
+  const { token } = await publisher(request);
   const headers = { authorization: `Bearer ${token}` };
   const site = await request.put("/api/practice-admin/site", {
     headers,
@@ -129,9 +133,8 @@ test("a reload anywhere on a practice site opens that page, not the API's answer
 });
 
 test("code typed in a practice problem's editor is still there after a reload", async ({ page, request }) => {
-  const token = await ownerToken(request);
+  const { token } = await seedPractice(request);
   const headers = { authorization: `Bearer ${token}` };
-  await seedPractice(request);
   const title = `Echo ${Math.random().toString(36).slice(2, 8)}`;
   const filed = await request.post("/api/bank", {
     headers,

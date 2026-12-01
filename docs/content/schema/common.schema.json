@@ -49,6 +49,20 @@
       "additionalProperties": false,
       "properties": { "stem": { "$ref": "#/$defs/text" }, "options": { "type": "array", "items": { "$ref": "#/$defs/text" } }, "explanation": { "$ref": "#/$defs/text" } }
     },
+    "text_media": {
+      "description": "A picture's text in another language: its alt and caption, matched by key. The picture itself is shared by every language (no file or media here: no words inside pictures, F3 §3.2).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key"],
+      "properties": { "key": { "type": "string" }, "alt": { "$ref": "#/$defs/text" }, "caption": { "$ref": "#/$defs/text" } }
+    },
+    "text_glossary": {
+      "description": "A glossary entry's meaning in another language, matched by term (the term itself is not translated).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["term"],
+      "properties": { "term": { "type": "string" }, "meaning": { "$ref": "#/$defs/text" } }
+    },
     "difficulty": { "enum": ["easy", "medium", "hard"], "x-db": "practice_problems.difficulty" },
     "level": {
       "description": "PROBLEM-STANDARD.md section 2. L0/L1 go with easy, L2 with medium, L3/L4 with hard.",
@@ -262,6 +276,50 @@
         "data": { "type": "object" }
       },
       "x-needs-platform": "Sketch renderer (LEARN-V2 section 3d). Until then the importer shows alt text and, for dry-run, a table of frames."
+    },
+    "media": {
+      "description": "CONTENT-FORMAT v1.1 (F3 §3.2): a picture the item shows where its Markdown says [[img:<key>]]. Either a file in the bundle or a picture already in the site's library, never both.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "alt"],
+      "oneOf": [{ "required": ["file"] }, { "required": ["media"] }],
+      "properties": {
+        "key": { "type": "string", "pattern": "^[a-z0-9-]{1,40}$", "description": "Named by [[img:<key>]] in this item's Markdown." },
+        "file": { "type": "string", "pattern": "^(?![/\\\\])(?!.*\\.\\.)[^:\\\\]{1,200}\\.(png|jpe?g|webp|gif)$", "description": "A picture in the bundle, relative to this item's JSON file (like $file)." },
+        "media": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "A picture already in the site's library, by its reference (console: Content, Media, Copy reference)." },
+        "alt": { "type": "string", "minLength": 15, "maxLength": 300, "description": "What the picture shows that matters for the question, for a screen reader and for a slow network. Never the answer." },
+        "caption": { "type": "string", "minLength": 2, "maxLength": 300, "description": "Shown under the picture. Markdown inline only." },
+        "brief": { "type": "string", "maxLength": 1000, "description": "For the illustrator: what to draw. Never shown to learners." }
+      },
+      "x-db": "content_media (bytes) and content_media_uses (where it is shown)",
+      "x-needs-platform": "Pictures from a bundle (plan P05, P11, P18) and on Learn (P20b, P23, P25b). Until then publishing refuses an item with pictures (content-publish-rules.ts, V11_PUBLISH_READY.media)."
+    },
+    "media_list": {
+      "description": "v1.1: the item's pictures, each key once (gate 2).",
+      "type": "array",
+      "maxItems": 20,
+      "items": { "$ref": "#/$defs/media" }
+    },
+    "glossary": {
+      "description": "v1.1 (plan D20; DSA-CP §16 #18): words a learner may not know yet, each with its meaning in the item's language, for the statement's glossary toggle. Each term once (gate 2).",
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["term", "meaning"],
+        "properties": {
+          "term": { "type": "string", "minLength": 1, "maxLength": 60 },
+          "meaning": { "type": "string", "minLength": 3, "maxLength": 400 }
+        }
+      },
+      "x-needs-platform": "The statement's glossary toggle (DSA-CP §16 #18). Until then the glossary is kept with the item only."
+    },
+    "reserved": {
+      "description": "v1.1 (plan D20; DSA-CP §16 #7): true keeps the question out of practice lists, for a checkpoint's timed sets (manifest tracks[].checkpoints). Default false.",
+      "type": "boolean",
+      "x-db": "practice_problems.reserved (plan P44, migration 0084)",
+      "x-needs-platform": "The reserved pool (P44). Until then publishing refuses a reserved item (content-publish-rules.ts, V11_PUBLISH_READY.reserved), so it never shows in practice."
     },
     "code_block": {
       "description": "Code shown in a lesson. runnable: the learner may press Run; with expected_output, the gates run it and compare.",

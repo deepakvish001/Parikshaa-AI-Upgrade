@@ -1,0 +1,180 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "shelf-gap-groups",
+  "version": 1,
+  "title": "Jars on adjustable shelves",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["greedy", "sorting"],
+    "patterns": ["sort-then-greedy", "group-by-span"],
+    "extra": ["virtual-contest", "practice-set-a", "exchange-argument", "int-overflow", "statement-reading", "stress-test"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Lucknow kirana shelf story, statement, tests, solutions and editorial; sorting and grouping greedily by span is common knowledge, the words, examples, proof write-up and measurements are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Think, read and your first contest", "position": 503}],
+  "statement": "Raghav fits shelves in kirana shops in Lucknow. A shop has `n` jars, and jar `i` is `a_i` micrometres tall. The shelves are adjustable, and each shelf is set to the height of its tallest jar, so a short jar next to a tall one wastes space. The owner allows a set of jars on 1 shelf only if the tallest of them is at most `d` micrometres taller than the shortest. A shelf can hold any number of jars, and the jars can be put on the shelves in any way. Raghav has `t` shops to fit.\n\n**For each shop, split the `n` jars into the fewest shelves such that on every shelf (tallest jar − shortest jar) ≤ `d`, and print the number of shelves.**",
+  "input_format": "The first line has 1 integer `t`: the number of shops. Then `t` shops follow.\n\nThe first line of each shop has 2 integers `n` and `d`.\n\nThe second line has `n` integers `a_1, a_2, ..., a_n`: the heights of the jars, in no particular order.",
+  "output_format": "For each shop print 1 integer: the fewest shelves.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 2 · 10^5`\n- `0 ≤ d ≤ 2 · 10^9`\n- `1 ≤ a_i ≤ 2 · 10^9`\n- the sum of `n` over all shops does not exceed `2 · 10^5`",
+  "constraints_structured": [
+    {"name": "t", "type": "int", "min": 1, "max": 10000},
+    {"name": "n", "type": "int", "min": 1, "max": 200000},
+    {"name": "d", "type": "int", "min": 0, "max": 2000000000},
+    {"name": "a_i", "type": "int", "min": 1, "max": 2000000000},
+    {"name": "sum of n", "type": "int", "min": 1, "max": 200000, "note": "over all shops"}
+  ],
+  "statement_rules": {
+    "no_answer": "There is always an answer: n shelves with 1 jar each always work.",
+    "multiple_answers": "The answer is 1 number, so each shop has exactly 1 correct output.",
+    "output_when_empty": "The output is never empty: exactly t lines, 1 number on each."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {"role": "wrong", "lang": "cpp", "src": {"$file": "solutions/wrong-input-order.cpp"}, "expect": "WA", "why": "Fills shelves in the order the jars arrive, without sorting, opening a new shelf when the next jar breaks max − min ≤ d. Similar jars that arrive far apart land on different shelves: 8 1 15 4 9 2 with d = 3 (sample 1) gives 6 instead of 3."},
+    {"role": "wrong", "lang": "python", "src": {"$file": "solutions/wrong-previous-jar.py"}, "expect": "WA", "why": "Sorts, but compares each jar with the previous jar instead of the shelf's first jar, so small steps add up: 10 13 16 with d = 3 becomes 1 shelf although 16 − 10 = 6. Both samples pass; the chain tests do not."},
+    {"role": "wrong", "lang": "java", "src": {"$file": "solutions/wrong-int-limit.java"}, "expect": "WA", "why": "Keeps everything in int and tests a[i] > start + d. start + d can reach 4 · 10^9, wraps to a negative number, and then every jar opens its own shelf (2 jars of 2 · 10^9 with d = 2 · 10^9 give 2, not 1). The samples never make start + d that large."}
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "total", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {"input": "3\n6 3\n8 1 15 4 9 2\n1 7\n5\n5 0\n3 3 1 3 1\n", "expected": "3\n1\n2\n", "explanation": "Shop 1: sorted, the heights are 1 2 4 8 9 15; the shelves 1 2 4, 8 9 and 15 each have a spread of at most 3, and 2 shelves are not enough. Shop 2: 1 jar, 1 shelf. Shop 3: d = 0, so a shelf holds only equal jars: 1 shelf for the 1s and 1 for the 3s."},
+        {"input": "2\n4 10\n130 100 105 141\n2 0\n2000000000 2000000000\n", "expected": "3\n1\n", "explanation": "Shop 1: sorted 100 105 130 141; 100 and 105 share a shelf, but 130 and 141 differ by 11 > 10, so they need 2 more shelves. Shop 2: 2 equal jars fit on 1 shelf even with d = 0."}
+      ]
+    },
+    {"group": "minimal", "hidden": true, "tests": [{"input": "1\n1 0\n1\n", "note": "1 jar"}, {"input": "1\n2 0\n5 6\n", "note": "d = 0 and 2 different jars"}]},
+    {"group": "boundary", "hidden": true, "tests": [{"input": "1\n2 2000000000\n1 2000000000\n", "note": "the smallest and the largest height, d at its maximum: 1 shelf"}, {"input": "1\n2 2000000000\n2000000000 2000000000\n", "note": "start + d = 4 * 10^9 does not fit in int"}], "gen": "gen", "args": [[101, 200000, "flat"], [102, 85000, "big"], [103, 85000, "many"]]},
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n3 3\n16 10 13\n", "note": "steps of exactly d add up: 2 shelves, not 1"},
+        {"input": "1\n5 0\n7 7 7 7 7\n", "note": "all equal with d = 0"},
+        {"input": "1\n4 5\n1 6 11 16\n", "note": "a chain of steps of d: 2 shelves"},
+        {"input": "1\n2 1000000000\n1600000000 1500000000\n", "note": "start + d passes 2^31 - 1"},
+        {"input": "1\n6 2\n9 1 5 3 7 11\n", "note": "unsorted chain"},
+        {"input": "2\n3 0\n1 2 3\n3 100\n1 2 3\n", "note": "the same jars with a tiny and a huge d"}
+      ]
+    },
+    {"group": "random_small", "hidden": true, "gen": "gen", "args": [[1, 0, "small"], [2, 0, "small"], [3, 0, "small"], [4, 0, "small"], [5, 0, "small"], [6, 0, "small"], [7, 0, "small"], [8, 0, "small"], [9, 0, "small"], [10, 0, "small"], [11, 0, "small"], [12, 0, "small"]]},
+    {"group": "random_large", "hidden": true, "gen": "gen", "args": [[201, 85000, "random"], [202, 85000, "chain"], [203, 85000, "big"], [204, 80000, "dup"]]},
+    {"group": "anti", "hidden": true, "gen": "gen", "args": [[301, 85000, "chain"], [302, 85000, "big"], [303, 85000, "random"], [304, 200000, "flat"]]},
+    {"group": "output_edge", "hidden": true, "tests": [{"input": "1\n5 0\n1 2 3 4 5\n", "note": "every jar on its own shelf: n"}, {"input": "1\n5 2000000000\n2000000000 1 1000000000 7 2000000000\n", "note": "everything on 1 shelf"}]}
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "The order of the input means nothing: the jars can go on any shelf. Sort the heights. Where must the shortest jar go, and which other jars can share its shelf?",
+    "The shelf of the shortest jar can take every jar up to (shortest + d). Taking all of them never hurts the other shelves. Then repeat with the shortest jar that is left.",
+    "In the sorted order: open a shelf at a jar, keep adding while height − (first jar of this shelf) ≤ d, otherwise open a new shelf. Compare with the first jar, not the previous one, and use 64-bit numbers if you add d."
+  ],
+  "approaches": [
+    {"name": "brute", "time": "O(3^n)", "space": "O(2^n)", "summary": "Over all subsets of jars, mark the ones that fit on 1 shelf, then find the fewest such subsets that cover all jars. Correct without any greedy idea, but only for n up to about 12."},
+    {"name": "optimal", "time": "O(n log n) per shop", "space": "O(n)", "summary": "Sort; open a shelf at the shortest jar left and put on it every jar up to that height + d; repeat. An exchange argument shows that filling the first shelf as much as possible never costs a shelf."}
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "shelves-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 2. Shop 1 sorted is 100 105 130 141 with d = 10: a shelf opens at 100 and takes 105; 130 is 30 above 100, so a new shelf opens; 141 is 11 above 130, so a third shelf opens: 3. Shop 2 has 2 jars of 2000000000 and d = 0: 1 shelf.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-2"},
+        "watch": ["tc", "d", "a", "i", "start", "shelves", "out"],
+        "steps": {
+          "open": {"caption": "Shop {tc + 1}: the jar of height {a[i]} does not fit on the last shelf (or there is none), so shelf {shelves} opens and starts at {start}. It takes every jar up to {start + d}.", "focus": {"layer": "a", "at": "i"}},
+          "answer": {"caption": "Shop {tc + 1}: {shelves} shelves.", "focus": {"layer": "printed", "at": "len(out) - 1"}}
+        },
+        "end": {"caption": "Printed {join(out)}."},
+        "view": [
+          {"id": "a", "layer": "array", "label": "sorted heights (index from 0)", "value": "a", "pointers": [{"name": "i", "at": "i", "tone": "pen"}]},
+          {"id": "vars", "layer": "vars", "names": ["tc", "d", "i", "start", "shelves"]},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Split n numbers into the fewest groups with max − min ≤ d in each group; t tests, sum of n ≤ 2 · 10^5, values and d up to 2 · 10^9. The method, why it is right, and the 3 traps?",
+    "back": "Sort; open a group at the smallest number left and take everything up to it + d; repeat. Exchange argument: the smallest number's group may as well take every number ≤ smallest + d, because removing numbers from other groups keeps them valid. Traps: grouping in input order (no sort), comparing with the previous number instead of the group's first (steps add up), start + d in 32-bit int (overflow above 2^31 − 1)."
+  },
+  "related": ["pair-total-count", "min-max-pair-sum"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Adjustable shelves par martbaan",
+      "statement": "Raghav Lucknow ki kirana dukaanon me shelves lagata hai. Ek dukaan me `n` martbaan hain, aur martbaan `i` `a_i` micrometre ooncha hai. Shelves adjustable hain, aur har shelf apne sabse oonche martbaan ki oonchaai par set hoti hai, to oonche martbaan ke bagal ka chhota martbaan jagah barbaad karta hai. Maalik 1 shelf par martbaanon ka set tabhi allow karta hai jab unme sabse ooncha sabse chhote se zyaada se zyaada `d` micrometre ooncha ho. Ek shelf kitne bhi martbaan rakh sakti hai, aur martbaan shelves par kisi bhi tarah rakhe ja sakte hain. Raghav ko `t` dukaanein set karni hain.\n\n**Har dukaan ke liye `n` martbaanon ko sabse kam shelves me baanto taaki har shelf par (sabse ooncha martbaan − sabse chhota martbaan) ≤ `d` ho, aur shelves ki ginti print karo.**",
+      "input_format": "Pehli line me 1 integer `t`: dukaanon ki ginti. Phir `t` dukaanein aati hain.\n\nHar dukaan ki pehli line me 2 integers `n` aur `d`.\n\nDoosri line me `n` integers `a_1, a_2, ..., a_n`: martbaanon ki oonchaaiyaan, kisi khaas order me nahi.",
+      "output_format": "Har dukaan ke liye 1 integer print karo: sabse kam shelves.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 2 · 10^5`\n- `0 ≤ d ≤ 2 · 10^9`\n- `1 ≤ a_i ≤ 2 · 10^9`\n- saari dukaanon ka `n` milakar `2 · 10^5` se zyaada nahi",
+      "statement_rules": {
+        "no_answer": "Jawab hamesha hai: n shelves, har ek par 1 martbaan, hamesha chalti hain.",
+        "multiple_answers": "Jawab 1 number hai, to har dukaan ka theek 1 sahi output hai.",
+        "output_when_empty": "Output kabhi khaali nahi: theek t lines, har ek par 1 number."
+      },
+      "hints": [
+        "Input ka order kuch nahi batata: martbaan kisi bhi shelf par ja sakte hain. Oonchaaiyaan sort karo. Sabse chhota martbaan kahan jaana chahiye, aur kaunse doosre martbaan uski shelf share kar sakte hain?",
+        "Sabse chhote martbaan ki shelf (sabse chhota + d) tak ke har martbaan ko le sakti hai. Un sabko lena doosri shelves ko kabhi nuksaan nahi karta. Phir bache hue sabse chhote martbaan ke saath dohraao.",
+        "Sorted order me: ek martbaan par shelf kholo, jab tak oonchaai − (is shelf ka pehla martbaan) ≤ d ho tab tak jodte raho, warna nayi shelf kholo. Pehle martbaan se compare karo, pichhle se nahi, aur agar d jodte ho to 64-bit numbers use karo."
+      ],
+      "approaches": [
+        {"name": "brute", "summary": "Martbaanon ke saare subsets me se 1 shelf par aane wale mark karo, phir aise sabse kam subsets dhoondho jo saare martbaan cover karein. Bina kisi greedy idea ke sahi, par sirf lagbhag 12 tak ke n ke liye."},
+        {"name": "optimal", "summary": "Sort karo; bache hue sabse chhote martbaan par shelf kholo aur us oonchaai + d tak ka har martbaan us par rakho; dohraao. Exchange argument dikhata hai ki pehli shelf ko jitna ho sake bharna kabhi ek shelf ka nuksaan nahi karta."}
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {"explanation": "Dukaan 1: sort karke oonchaaiyaan 1 2 4 8 9 15 hain; shelves 1 2 4, 8 9 aur 15 me har ek ka fark zyaada se zyaada 3 hai, aur 2 shelves kaafi nahi. Dukaan 2: 1 martbaan, 1 shelf. Dukaan 3: d = 0, to shelf par sirf barabar martbaan aate hain: 1s ke liye 1 shelf aur 3s ke liye 1."},
+            {"explanation": "Dukaan 1: sorted 100 105 130 141; 100 aur 105 ek shelf share karte hain, par 130 aur 141 me 11 > 10 ka fark hai, to unhe 2 aur shelves chahiye. Dukaan 2: 2 barabar martbaan d = 0 ke saath bhi 1 shelf par aa jaate hain."}
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "shelves-dry-run",
+          "alt": "Sample 2. Dukaan 1 sorted 100 105 130 141 hai d = 10 ke saath: 100 par shelf khulti hai aur 105 leti hai; 130 100 se 30 upar hai, to nayi shelf khulti hai; 141 130 se 11 upar hai, to teesri shelf khulti hai: 3. Dukaan 2 me 2000000000 ke 2 martbaan aur d = 0 hai: 1 shelf.",
+          "data": {
+            "steps": {
+              "open": {"caption": "Dukaan {tc + 1}: {a[i]} oonchaai ka martbaan aakhri shelf par nahi aata (ya koi shelf nahi), to shelf {shelves} khulti hai aur {start} se shuru hoti hai. Ye {start + d} tak ka har martbaan leti hai."},
+              "answer": {"caption": "Dukaan {tc + 1}: {shelves} shelves."}
+            },
+            "end": {"caption": "Print hua {join(out)}."},
+            "view": [{"id": "a", "label": "sorted oonchaaiyaan (index 0 se)"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n numbers ko sabse kam groups me baanto jahan har group me max − min ≤ d; t tests, n ka sum ≤ 2 · 10^5, values aur d 2 · 10^9 tak. Tareeka, ye sahi kyun hai, aur 3 jaal?",
+        "back": "Sort karo; bache hue sabse chhote number par group kholo aur usse + d tak sab lo; dohraao. Exchange argument: sabse chhote number ka group ≤ sabse chhota + d wala har number le sakta hai, kyunki doosre groups se numbers hatana unhe valid rakhta hai. Jaal: input order me grouping (sort nahi), group ke pehle ki jagah pichhle number se compare karna (steps jud jaate hain), 32-bit int me start + d (2^31 − 1 ke upar overflow)."
+      }
+    }
+  }
+}

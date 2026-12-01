@@ -1,0 +1,219 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "shortest-k-ones-window",
+  "version": 1,
+  "title": "Tightest photo of k lit diyas",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["sliding-window", "strings"], "patterns": ["variable-size-window", "shortest-valid-window", "exact-count-window"], "extra": ["binary-string", "trim-leading-zeros", "lexicographic-tie-break", "no-answer"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Dev Deepavali photo story, statement, tests, solutions and editorial; a shortest window with exactly k ones is a classic idea, the tie rule, text, examples and numbers are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 614 }],
+  "statement": "On Dev Deepavali, `n` diyas stand in 1 line on the steps of a ghat in Varanasi. Some are lit and some are not. We write the line as a string `s` of `n` characters: `1` for a lit diya and `0` for an unlit one.\n\nImran takes a photo of 1 stretch of diyas next to each other. The newspaper wants **exactly `k` lit diyas** in the photo, and Imran wants the stretch as **short** as possible, so the photo is tight. The photo editor files every photo under its pattern, the part of `s` that it shows, and keeps the files in dictionary order (`0` comes before `1`). So among all the shortest stretches with exactly `k` lit diyas, Imran picks the one whose pattern comes **first in dictionary order**.\n\n**Print that pattern.** If the whole line has fewer than `k` lit diyas, print `NONE`.",
+  "input_format": "The first line has 2 integers `n` and `k`.\n\nThe second line has the string `s` of `n` characters, each `0` or `1`.",
+  "output_format": "Print 1 line: the pattern of the chosen stretch, a part of `s` exactly as it appears, or the word `NONE` in capital letters.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ k ≤ 100`\n- `s` has exactly `n` characters, each `0` or `1`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "k", "type": "int", "min": 1, "max": 100, "note": "k can be larger than the number of 1s in s" },
+    { "name": "s", "type": "string", "note": "length n, only the characters 0 and 1" }
+  ],
+  "statement_rules": {
+    "ties": "Among the stretches of the shortest length, print the pattern that is smallest in dictionary order, with 0 before 1. Stretches with the same pattern print the same thing, so it does not matter which of them is meant.",
+    "no_answer": "If s has fewer than k characters 1, no stretch has exactly k lit diyas: print NONE.",
+    "multiple_answers": "The shortest length is unique, and the smallest pattern of that length is unique, so the output is unique.",
+    "output_when_empty": "The answer is never empty, because k ≥ 1: it is a pattern with exactly k characters 1, or NONE."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-first-shortest.py" }, "expect": "WA", "why": "Keeps the first stretch of the shortest length and never compares stretches of equal length, so it prints the leftmost shortest pattern instead of the smallest." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-keeps-leading-zeros.cpp" }, "expect": "WA", "why": "Shrinks only while the window has more than k lit diyas and never cuts the 0s at its front, so its stretches start with unlit diyas and are not the shortest." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-text-before-length.java" }, "expect": "WA", "why": "Compares candidates only as text, so a longer pattern such as 1001 beats a shorter one such as 11; the length must be compared first." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-every-stretch.cpp" }, "expect": "TLE", "why": "Walks right from every start until it passes k lit diyas: with only k (or fewer) lit diyas in the line, every start walks to the end, about n^2 / 2 = 2 · 10^10 steps." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "k", "mode", "x"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "13 3\n0101010011001\n", "expected": "10011\n", "explanation": "The lit diyas are at places 2, 4, 6, 9, 10 and 13. Stretches with exactly 3 of them, from the first lit to the third lit one: 10101 (length 5), 101001 (length 6), 10011 (length 5) and 11001 (length 5). The shortest length is 5, and of 10101, 10011 and 11001 the smallest in dictionary order is 10011." },
+        { "input": "5 3\n10010\n", "expected": "NONE\n", "explanation": "Only 2 diyas are lit, so no stretch can show 3 lit diyas." },
+        { "input": "8 2\n00100100\n", "expected": "1001\n", "explanation": "The only 2 lit diyas are at places 3 and 6. Any stretch with both must cover places 3 to 6, and the unlit diyas outside them only make it longer, so the answer is 1001." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n1\n", "note": "1 lit diya, k = 1" },
+        { "input": "1 1\n0\n", "note": "1 unlit diya: NONE" },
+        { "input": "2 2\n11\n", "note": "the whole line, both lit" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, 100, "rand", 50], [102, 200000, 1, "count", 1], [103, 200000, 100, "ones"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "6 1\n000100\n", "note": "k = 1: the answer is the single lit diya" },
+        { "input": "7 2\n1100011\n", "note": "2 shortest stretches with the same pattern 11" },
+        { "input": "11 3\n11001010011\n", "note": "3 shortest stretches 11001, 10101, 10011: the last one is smallest" },
+        { "input": "10 3\n1011001101\n", "note": "the shortest 1011 and 1101 tie in length; 1011 is smaller" },
+        { "input": "4 3\n1101\n", "note": "the answer is the whole line" },
+        { "input": "6 5\n101111\n", "note": "k equals the number of lit diyas" },
+        { "input": "5 1\n00000\n", "note": "no lit diya: NONE" }
+      ],
+      "gen": "gen",
+      "args": [[11, 40, 3, "rounds", 3], [12, 60, 4, "gapmix", 2]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 6, 1, "rand", 40], [2, 8, 2, "rand", 50], [3, 10, 3, "gapmix", 2], [4, 12, 2, "count", 1], [5, 15, 3, "rounds", 2], [6, 20, 4, "gapmix", 3], [7, 25, 3, "rand", 30], [8, 30, 5, "rounds", 3], [9, 40, 3, "count", 3], [10, 50, 6, "gapmix", 2], [13, 60, 4, "rand", 60], [14, 45, 7, "rounds", 2]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, 50, "gapmix", 4], [202, 200000, 100, "rounds", 5], [203, 200000, 7, "rand", 20], [204, 200000, 100, "count", 100]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, 100, "count", 99], [302, 200000, 30, "count", 30], [303, 200000, 3, "rounds", 2], [304, 200000, 100, "ones"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 200000, 2, "spread", 2], [402, 200000, 100, "spread", 100], [403, 200000, 1, "zeros"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Can a shortest stretch with exactly k lit diyas start or end with an unlit diya? If it did, what could you cut away?",
+    "So every candidate runs from one lit diya to the k-th lit diya after it (counting itself). Find them with a window: grow r, drop from the left while there are more than k 1s, then also drop the 0s at the front. When the window has k 1s and s[r] is 1, it is a candidate.",
+    "Keep the best start and length. A candidate wins if it is strictly shorter, or if it has the same length and its text is smaller (compare the 2 parts of s character by character, or with s.compare / memcmp, without building new strings). Each position is inside at most k candidates of the shortest length, so all the comparisons together cost at most k · n steps."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2 + n · L)", "space": "O(n)", "summary": "From every start walk right until more than k 1s have been seen, and compare every stretch with exactly k 1s with the best (length first, then text). About 2 · 10^10 steps when the line has only k lit diyas, because every start walks to the end." },
+    { "name": "optimal", "time": "O(n · k)", "space": "O(1)", "summary": "Sliding window: grow r, shrink while more than k 1s, cut leading 0s. When the window has k 1s and ends on a 1, it is a candidate: keep it if shorter, or equally long and smaller as text. The window is O(n); the text comparisons of equal-length candidates add at most k · n steps." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "diya-photo-dry-run",
+      "kind": "dry-run",
+      "alt": "The line is 0101010011001 and k = 3. The window collects 3 lit diyas and drops 0s at its front, so every candidate runs from a lit diya to the third lit diya. The candidates are 10101, 101001, 10011 and 11001. 10101 is the first best; 101001 is longer; 10011 has the same length and is smaller, so it becomes the best; 11001 is larger. 10011 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["s", "n", "k", "l", "r", "ones", "length", "best_l", "best_len"],
+        "steps": {
+          "cand": { "caption": "s[{l}..{r}] has exactly {k} lit diyas and starts and ends with a lit one: a candidate of length {length}. The best so far: best_len = {best_len}, where {n + 1} means none yet.", "focus": { "layer": "s", "at": "r" } },
+          "better": { "caption": "It wins (shorter, or the same length and smaller as text): best_l = {best_l}, best_len = {best_len}.", "focus": { "layer": "s", "at": "l" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the smallest pattern among the shortest stretches." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["k", "l", "r", "ones", "length", "best_l", "best_len"] },
+          { "id": "s", "layer": "array", "label": "the diyas s (1 = lit, 0-based)", "value": "s" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "0/1 string and k: among the shortest substrings with exactly k ones, print the smallest in dictionary order, or NONE. Which window, which candidates, how do you compare, and what does it cost?",
+    "back": "Grow r; while ones > k drop s[l]; then drop leading 0s. Candidate when ones == k and s[r] == '1' (it starts and ends with 1). Keep it if shorter, or same length and smaller text (compare in place). O(n) window + at most k · n for comparisons. Traps: first shortest instead of smallest, leading 0s kept, text compared before length, walking from every start."
+  },
+  "related": ["min-window-all-letters", "count-k-odd-subarrays", "longest-ones-after-k-flips"],
+  "translations": {
+    "hi-Latn": {
+      "title": "k jalte diyon ki sabse kasi photo",
+      "statement": "Dev Deepavali par Varanasi ke ek ghat ki seedhiyon par `n` diye 1 line me khade hain. Kuch jal rahe hain aur kuch nahi. Hum line ko `n` characters ki string `s` ki tarah likhte hain: jalte diye ke liye `1` aur bujhe diye ke liye `0`.\n\nImran saath-saath wale diyon ke 1 hisse ki photo leta hai. Akhbaar ko photo me **theek `k` jalte diye** chahiye, aur Imran hissa jitna ho sake **chhota** chahta hai, taaki photo kasi ho. Photo editor har photo ko uske pattern ke naam se file karta hai, yaani `s` ka wo hissa jo photo dikhati hai, aur files dictionary order me rakhta hai (`0` `1` se pehle aata hai). To theek `k` jalte diyon wale saare sabse chhote hisson me se Imran wo chunta hai jiska pattern **dictionary order me sabse pehle** aata hai.\n\n**Wo pattern print karo.** Agar poori line me `k` se kam jalte diye hain, to `NONE` print karo.",
+      "input_format": "Pehli line me 2 integers `n` aur `k`.\n\nDoosri line me `n` characters ki string `s`, har ek `0` ya `1`.",
+      "output_format": "1 line print karo: chune hue hisse ka pattern, `s` ka ek hissa bilkul waisa jaisa wo hai, ya capital letters me shabd `NONE`.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ k ≤ 100`\n- `s` me theek `n` characters hain, har ek `0` ya `1`",
+      "statement_rules": {
+        "ties": "Sabse chhoti length ke hisson me wo pattern print karo jo dictionary order me sabse chhota hai, 0 ko 1 se pehle rakh kar. Same pattern wale hisse same cheez print karte hain, to farak nahi padta unme se kaunsa matlab hai.",
+        "no_answer": "Agar s me k se kam characters 1 hain, to kisi hisse me theek k jalte diye nahi: NONE print karo.",
+        "multiple_answers": "Sabse chhoti length unique hai, aur us length ka sabse chhota pattern unique hai, isliye output unique hai.",
+        "output_when_empty": "Jawab kabhi khaali nahi hota, kyunki k ≥ 1: ye theek k characters 1 wala pattern hai, ya NONE."
+      },
+      "hints": [
+        "Kya theek k jalte diyon wala sabse chhota hissa bujhe diye se shuru ya khatam ho sakta hai? Agar hota, to tum kya kaat sakte the?",
+        "To har candidate ek jalte diye se uske baad ke k-th jalte diye tak (khud ko gin kar) chalta hai. Inhe window se dhoondho: r badhao, jab tak k se zyada 1s hain left se hatao, phir aage ke 0s bhi hatao. Jab window me k 1s hon aur s[r] 1 ho, wo candidate hai.",
+        "Best start aur length rakho. Candidate jeetta hai agar wo strictly chhota hai, ya same length ka hai aur uska text chhota hai (s ke 2 hisson ko character dar character compare karo, ya s.compare / memcmp se, nayi strings banaye bina). Har position sabse chhoti length ke zyada se zyada k candidates ke andar hai, to saare comparisons milakar zyada se zyada k · n steps lete hain."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har start se right chalo jab tak k se zyada 1s na dikh jaayein, aur theek k 1s wale har hisse ko best se milao (pehle length, phir text). Jab line me sirf k jalte diye hon to lagbhag 2 · 10^10 steps, kyunki har start ant tak chalta hai." },
+        { "name": "optimal", "summary": "Sliding window: r badhao, k se zyada 1s hone tak chhota karo, aage ke 0s kaato. Jab window me k 1s hon aur wo 1 par khatam ho, wo candidate hai: agar chhota hai, ya barabar lamba aur text me chhota, to rakho. Window O(n) hai; barabar length wale candidates ke text comparisons zyada se zyada k · n steps jodte hain." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Jalte diye jagah 2, 4, 6, 9, 10 aur 13 par hain. Unme se theek 3 wale hisse, pehle jalte se teesre jalte tak: 10101 (length 5), 101001 (length 6), 10011 (length 5) aur 11001 (length 5). Sabse chhoti length 5 hai, aur 10101, 10011 aur 11001 me dictionary order me sabse chhota 10011 hai." },
+            { "explanation": "Sirf 2 diye jal rahe hain, to koi hissa 3 jalte diye nahi dikha sakta." },
+            { "explanation": "Akele 2 jalte diye jagah 3 aur 6 par hain. Dono wale kisi bhi hisse ko jagah 3 se 6 tak cover karna hoga, aur unke bahar ke bujhe diye use sirf lamba karte hain, to jawab 1001 hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "diya-photo-dry-run",
+          "alt": "Line 0101010011001 hai aur k = 3. Window 3 jalte diye ikattha karti hai aur aage ke 0s hataati hai, to har candidate ek jalte diye se teesre jalte diye tak chalta hai. Candidates 10101, 101001, 10011 aur 11001 hain. 10101 pehla best hai; 101001 lamba hai; 10011 same length ka aur chhota hai, to wo best banta hai; 11001 bada hai. 10011 print hota hai.",
+          "data": {
+            "steps": {
+              "cand": { "caption": "s[{l}..{r}] me theek {k} jalte diye hain aur ye jalte diye se shuru aur khatam hota hai: length {length} ka candidate. Ab tak ka best: best_len = {best_len}, jahan {n + 1} ka matlab abhi kuch nahi." },
+              "better": { "caption": "Ye jeetta hai (chhota, ya same length aur text me chhota): best_l = {best_l}, best_len = {best_len}." }
+            },
+            "end": { "caption": "{join($out)} print hua: sabse chhote hisson me sabse chhota pattern." },
+            "view": [{ "id": "s", "label": "diye s (1 = jalta, 0-based)" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "0/1 string aur k: theek k ones wale sabse chhote substrings me dictionary order me sabse chhota print karo, ya NONE. Kaunsi window, kaunse candidates, kaise compare karte ho, aur kitna kharch hai?",
+        "back": "r badhao; jab tak ones > k, s[l] hatao; phir aage ke 0s hatao. Candidate jab ones == k aur s[r] == '1' (1 se shuru aur khatam). Agar chhota hai, ya same length aur text chhota, to rakho (jagah par compare). O(n) window + comparisons ke liye zyada se zyada k · n. Jaal: sabse chhote ki jagah pehla shortest, aage ke 0s rakhna, length se pehle text compare, har start se chalna."
+      }
+    }
+  }
+}

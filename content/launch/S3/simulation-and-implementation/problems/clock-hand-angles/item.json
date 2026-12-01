@@ -1,0 +1,624 @@
+{
+ "schema": "parikshaa.content/dsa-problem@1",
+ "slug": "clock-hand-angles",
+ "version": 1,
+ "title": "Station clock hands",
+ "text_language": "en",
+ "tier": "public",
+ "difficulty": "easy",
+ "level": "L1",
+ "tags": {
+  "topics": [
+   "simulation",
+   "implementation",
+   "math"
+  ],
+  "patterns": [
+   "precompute-table"
+  ],
+  "extra": [
+   "checklist-from-statement",
+   "exact-arithmetic",
+   "half-units",
+   "mod-12",
+   "smaller-angle",
+   "helper-functions"
+  ]
+ },
+ "authoring": {
+  "author": "Parikshaa content team",
+  "generated_with": "ai+human",
+  "originality": "Written for Parikshaa: our own station clock story, question format, statement, tests, solutions and editorial; the speeds of clock hands are common knowledge, the words, examples, the count table and its proof are ours.",
+  "review": {
+   "state": "self-checked"
+  }
+ },
+ "placement": [
+  {
+   "track": "dsa-cp",
+   "module": "Think, read and your first contest",
+   "position": 308
+  }
+ ],
+ "statement": "The big clock on the Howrah station tower has 2 hands that move smoothly. The minute hand turns 6 degrees every minute. The hour hand goes once around the dial in 12 hours: 30 degrees every hour, which is half a degree every minute. Ira sits under the clock and hears the times in 24-hour form, like `15:15`. She asks 2 kinds of questions. `T hh:mm`: what is the smaller angle between the 2 hands at that time? `C a`: at how many of the 1440 times of a day, from `00:00` to `23:59` (whole minutes only), is the smaller angle exactly `a` degrees?\n\n**Answer every question: print the angle exactly (a whole number, or a whole number followed by `.5`), or the count.**",
+ "input_format": "The first line has 1 integer `q`: the number of questions.\n\nEach of the next `q` lines is 1 question: `T hh:mm` (2 digits for the hour, 2 for the minute), or `C a`, where `a` is a whole number or a whole number followed by `.5`.",
+ "output_format": "Print `q` lines, 1 per question. For `T`, the smaller angle in degrees: a whole number with no decimal point (like `90`), or a whole number followed by `.5` (like `7.5`). For `C`, the count.",
+ "constraints": "- `1 ≤ q ≤ 100000`\n- `00 ≤ hh ≤ 23`, `00 ≤ mm ≤ 59`\n- `0 ≤ a ≤ 180`, and `a` is a whole number or ends in `.5`\n- the smaller angle is always from 0 to 180",
+ "constraints_structured": [
+  {
+   "name": "q",
+   "type": "int",
+   "min": 1,
+   "max": 100000
+  },
+  {
+   "name": "hh",
+   "type": "int",
+   "min": 0,
+   "max": 23
+  },
+  {
+   "name": "mm",
+   "type": "int",
+   "min": 0,
+   "max": 59
+  },
+  {
+   "name": "a",
+   "type": "int",
+   "min": 0,
+   "max": 180,
+   "note": "may end in .5"
+  }
+ ],
+ "statement_rules": {
+  "case": "Hours are on a 24-hour clock: 15:15 and 03:15 show the same hands.",
+  "floating": "Every angle is a multiple of 0.5. Print it exactly: 90, not 90.0; 7.5, not 7.50 or 8.",
+  "output_when_empty": "Every question gets exactly 1 line. At 00:00 the angle is 0, printed as 0."
+ },
+ "languages": [
+  "c",
+  "cpp",
+  "java",
+  "python",
+  "javascript"
+ ],
+ "starters": {
+  "python": {
+   "$file": "starters/starter.py"
+  },
+  "cpp": {
+   "$file": "starters/starter.cpp"
+  },
+  "java": {
+   "$file": "starters/starter.java"
+  },
+  "c": {
+   "$file": "starters/starter.c"
+  },
+  "javascript": {
+   "$file": "starters/starter.js"
+  }
+ },
+ "solutions": [
+  {
+   "role": "reference",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/reference.py"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/reference.cpp"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/reference.java"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "c",
+   "src": {
+    "$file": "solutions/reference.c"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "javascript",
+   "src": {
+    "$file": "solutions/reference.js"
+   }
+  },
+  {
+   "role": "brute",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/brute.py"
+   }
+  },
+  {
+   "role": "wrong",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/wrong-hour-jumps.cpp"
+   },
+   "expect": "WA",
+   "why": "Puts the hour hand at 30 * (hh % 12) degrees and lets only the minute hand move. On sample 1, 15:15 gives 0 instead of 7.5 and 09:45 gives 0 instead of 22.5; the count table is wrong too."
+  },
+  {
+   "role": "wrong",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/wrong-no-mod-12.py"
+   },
+   "expect": "WA",
+   "why": "Uses the 24-hour hh without % 12, so at 15:15 the hour hand is at 450 degrees, more than a full turn. The smaller-angle step min(d, 360 - d) then goes negative and it prints -8.5 instead of 7.5."
+  },
+  {
+   "role": "wrong",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/wrong-round-angle.java"
+   },
+   "expect": "WA",
+   "why": "Computes the angle in double (which is exact here) but prints Math.round of it, as if every answer were a whole number: 15:15 prints 8 instead of 7.5."
+  },
+  {
+   "role": "wrong",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/wrong-recount-each-question.py"
+   },
+   "expect": "TLE",
+   "why": "Answers each C question by walking all 1440 minute marks again. Correct, but 100000 count questions make 1.44*10^8 angle computations in Python; the table of 361 counts should be built once."
+  }
+ ],
+ "generators": [
+  {
+   "name": "gen",
+   "lang": "python",
+   "src": {
+    "$file": "gen.py"
+   },
+   "params": [
+    "seed",
+    "q",
+    "mode"
+   ]
+  }
+ ],
+ "validator": {
+  "lang": "python",
+  "src": {
+   "$file": "validator.py"
+  }
+ },
+ "test_plan": [
+  {
+   "group": "samples",
+   "hidden": false,
+   "tests": [
+    {
+     "input": "7\nT 03:00\nT 15:15\nT 09:45\nT 00:00\nC 7.5\nT 18:30\nC 90\n",
+     "expected": "90\n7.5\n22.5\n0\n4\n15\n4\n",
+     "explanation": "At 03:00 the hands are at 90 and 0 degrees: 90. At 15:15 (3:15 on the dial) the hour hand has moved on to 97.5 and the minute hand is at 90: 7.5. At 09:45 the hands are at 292.5 and 270: 22.5. At 00:00 both are at 0. An angle of 7.5 happens at 4 times of the day. At 18:30 the hands are at 195 and 180: 15. An angle of 90 also happens at 4 times."
+    },
+    {
+     "input": "5\nC 0\nC 180\nC 0.5\nT 12:00\nT 06:00\n",
+     "expected": "2\n2\n4\n0\n180\n",
+     "explanation": "The hands lie on top of each other only at 00:00 and 12:00, and point in opposite directions only at 06:00 and 18:00, so the counts for 0 and 180 are 2. The angle 0.5 happens 4 times. At 12:00 the angle is 0, and at 06:00 it is 180."
+    },
+    {
+     "input": "4\nT 23:59\nT 12:01\nT 20:20\nC 5.5\n",
+     "expected": "5.5\n5.5\n130\n4\n",
+     "explanation": "23:59 is 11:59 on the dial: the hour hand is at 359.5 and the minute hand at 354, so 5.5. 12:01 is 0:01: 0.5 against 6, also 5.5. 20:20 is 8:20: 250 against 120, which is 130. The angle 5.5 happens 4 times a day."
+    }
+   ]
+  },
+  {
+   "group": "minimal",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1\nT 00:00\n",
+     "note": "the first minute of the day"
+    },
+    {
+     "input": "1\nC 0\n",
+     "note": "1 count question"
+    }
+   ]
+  },
+  {
+   "group": "boundary",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "2\nT 23:59\nC 180\n",
+     "note": "the last minute and the largest angle"
+    },
+    {
+     "input": "3\nT 00:59\nT 12:00\nC 179.5\n",
+     "note": "minute 59, noon, angle 179.5"
+    }
+   ],
+   "gen": "gen",
+   "args": [
+    [
+     101,
+     100000,
+     "counts"
+    ],
+    [
+     102,
+     100000,
+     "times"
+    ]
+   ]
+  },
+  {
+   "group": "edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "4\nT 06:00\nT 18:00\nT 12:00\nT 00:00\n",
+     "note": "0 and 180 exactly"
+    },
+    {
+     "input": "4\nT 03:15\nT 15:15\nT 21:45\nT 09:45\n",
+     "note": "the same dial reading in the morning and evening"
+    },
+    {
+     "input": "3\nT 06:01\nT 05:59\nT 18:01\n",
+     "note": "next to 180 from both sides"
+    },
+    {
+     "input": "5\nC 0\nC 0.5\nC 1\nC 179.5\nC 180\n",
+     "note": "count questions at both ends"
+    },
+    {
+     "input": "4\nT 12:30\nT 00:30\nT 13:05\nT 01:05\n",
+     "note": "hh 12 and 13 against 00 and 01"
+    },
+    {
+     "input": "3\nT 10:10\nT 22:10\nC 115\n",
+     "note": "a whole-number angle, counted"
+    },
+    {
+     "input": "2\nT 02:11\nT 14:11\n",
+     "note": "an odd minute: the angle ends in .5"
+    }
+   ]
+  },
+  {
+   "group": "random_small",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     1,
+     1,
+     "mixed"
+    ],
+    [
+     2,
+     2,
+     "mixed"
+    ],
+    [
+     3,
+     5,
+     "mixed"
+    ],
+    [
+     4,
+     8,
+     "times"
+    ],
+    [
+     5,
+     10,
+     "pm"
+    ],
+    [
+     6,
+     12,
+     "halves"
+    ],
+    [
+     7,
+     6,
+     "counts"
+    ],
+    [
+     8,
+     10,
+     "ends"
+    ],
+    [
+     9,
+     15,
+     "mixed"
+    ],
+    [
+     10,
+     20,
+     "pm"
+    ],
+    [
+     11,
+     20,
+     "counts"
+    ],
+    [
+     12,
+     30,
+     "mixed"
+    ]
+   ]
+  },
+  {
+   "group": "random_large",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     201,
+     100000,
+     "mixed"
+    ],
+    [
+     202,
+     100000,
+     "pm"
+    ],
+    [
+     203,
+     100000,
+     "halves"
+    ],
+    [
+     204,
+     99999,
+     "ends"
+    ],
+    [
+     205,
+     1801,
+     "all"
+    ]
+   ]
+  },
+  {
+   "group": "anti",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     301,
+     100000,
+     "counts"
+    ],
+    [
+     302,
+     100000,
+     "pm"
+    ]
+   ]
+  },
+  {
+   "group": "output_edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "3\nT 00:01\nT 12:01\nT 11:59\n",
+     "note": "the tiny angle 5.5 three ways"
+    },
+    {
+     "input": "2\nT 06:30\nT 18:30\n",
+     "note": "the angle 15, a whole number"
+    }
+   ]
+  }
+ ],
+ "checker": {
+  "kind": "exact"
+ },
+ "limits": {
+  "time_ms": {
+   "c": 1000,
+   "cpp": 1000,
+   "java": 2000,
+   "python": 3000,
+   "javascript": 3000
+  },
+  "memory_mb": 256
+ },
+ "hints": [
+  "Write the rules down: how far does each hand move per minute, and what does 15:15 look like on a 12-hour dial?",
+  "The hour hand moves half a degree per minute, so angles end in .0 or .5. Measure everything in half-degrees and every number is whole: minute hand 12 · mm, hour hand 60 · (hh % 12) + mm.",
+  "The difference d is the bigger or the smaller angle; the smaller one is min(d, 720 - d) half-degrees. For count questions, compute the angle of all 1440 minute marks once into a table of 361 counts."
+ ],
+ "approaches": [
+  {
+   "name": "brute",
+   "time": "O(1440 · q)",
+   "space": "O(1)",
+   "summary": "Exact fractions straight from the statement for each time. For a count question, try all 1440 minute marks of the day again and count the matches. Correct, but too slow for 100000 count questions."
+  },
+  {
+   "name": "optimal",
+   "time": "O(1440 + q)",
+   "space": "O(1)",
+   "summary": "Half-degrees make every angle whole: d = |60 · (hh % 12) + mm − 12 · mm|, smaller angle min(d, 720 − d), printed as d/2 or d/2 followed by .5. Fill a table of 361 counts from the 1440 minute marks once; each count question is 1 lookup."
+  }
+ ],
+ "editorial": {
+  "$file": "editorial.md"
+ },
+ "editorial_length": {
+  "form": "standard",
+  "target_words": 2500
+ },
+ "visuals": [
+  {
+   "id": "clock-dry-run",
+   "kind": "dry-run",
+   "alt": "Sample 1: 7 questions. 03:00 gives 90, 15:15 gives 7.5, 09:45 gives 22.5, 00:00 gives 0, the count for 7.5 is 4, 18:30 gives 15 and the count for 90 is 4.",
+   "data": {
+    "schema": "parikshaa.visual/trace@1",
+    "input": {
+     "test": "samples-1"
+    },
+    "watch": [
+     "kind",
+     "s",
+     "hh",
+     "mm",
+     "hour",
+     "minute",
+     "text",
+     "a",
+     "cnt",
+     "out"
+    ],
+    "steps": {
+     "time": {
+      "caption": "{s}: the hour hand is at {hour} and the minute hand at {minute} half-degrees from 12, so the smaller angle is {text} degrees.",
+      "focus": {
+       "layer": "vars",
+       "at": "text"
+      }
+     },
+     "count": {
+      "caption": "Angle {s}: the table says {cnt} of the 1440 minute marks have it.",
+      "focus": {
+       "layer": "vars",
+       "at": "cnt"
+      }
+     }
+    },
+    "end": {
+     "caption": "Printed 1 line per question."
+    },
+    "view": [
+     {
+      "id": "vars",
+      "layer": "vars",
+      "names": [
+       "kind",
+       "s",
+       "hh",
+       "mm",
+       "hour",
+       "minute",
+       "text",
+       "a",
+       "cnt"
+      ]
+     },
+     {
+      "id": "printed",
+      "layer": "output"
+     }
+    ],
+    "frames": {
+     "min": 5,
+     "max": 12,
+     "sample": "spread"
+    },
+    "code_sync": [
+     "cpp",
+     "java",
+     "python"
+    ]
+   }
+  }
+ ],
+ "revision_card": {
+  "front": "For a 24-hour time hh:mm, print the smaller angle between the clock hands exactly; and count the minute marks of a day with a given angle. How, and which 3 traps?",
+  "back": "Half-degrees: d = |60 · (hh % 12) + mm − 12 · mm|, angle = min(d, 720 − d), print d/2 with .5 if odd. Count table of 361 from all 1440 marks, built once (each angle 4 times, 0 and 180 twice). Traps: a still hour hand, no % 12, rounding or float output."
+ },
+ "related": [
+  "date-after-days",
+  "signal-cycle-wait"
+ ],
+ "translations": {
+  "hi-Latn": {
+   "title": "Station ki ghadi ki suiyaan",
+   "statement": "Howrah station ke tower ki badi ghadi me 2 suiyaan hain jo dheere-dheere lagaataar chalti hain. Minute ki sui har minute 6 degree ghoomti hai. Ghante ki sui 12 ghante me dial ka ek chakkar lagaati hai: har ghante 30 degree, yaani har minute aadha degree. Ira ghadi ke neeche baithi hai aur time 24-hour form me sunti hai, jaise `15:15`. Wo 2 tarah ke sawaal poochhti hai. `T hh:mm`: us time par 2 suiyon ke beech chhota angle kya hai? `C a`: din ke 1440 times me se, `00:00` se `23:59` tak (sirf poore minute), kitne times par chhota angle theek `a` degree hai?\n\n**Har sawaal ka jawab do: angle exact print karo (poora number, ya poora number aur uske baad `.5`), ya ginti.**",
+   "input_format": "Pehli line me 1 integer `q`: sawaalon ki ginti.\n\nAgli `q` lines me se har ek 1 sawaal hai: `T hh:mm` (ghante ke 2 digits, minute ke 2), ya `C a`, jahan `a` poora number hai ya poora number aur uske baad `.5`.",
+   "output_format": "`q` lines print karo, har sawaal ki 1. `T` ke liye degree me chhota angle: bina decimal point ka poora number (jaise `90`), ya poora number aur uske baad `.5` (jaise `7.5`). `C` ke liye ginti.",
+   "constraints": "- `1 ≤ q ≤ 100000`\n- `00 ≤ hh ≤ 23`, `00 ≤ mm ≤ 59`\n- `0 ≤ a ≤ 180`, aur `a` poora number hai ya `.5` par khatam hota hai\n- chhota angle hamesha 0 se 180 tak hai",
+   "statement_rules": {
+    "case": "Ghante 24-hour ghadi par hain: 15:15 aur 03:15 suiyon ko ek jaisa dikhaate hain.",
+    "floating": "Har angle 0.5 ka multiple hai. Use exact print karo: 90, 90.0 nahi; 7.5, 7.50 ya 8 nahi.",
+    "output_when_empty": "Har sawaal ko theek 1 line milti hai. 00:00 par angle 0 hai, aur 0 hi print hota hai."
+   },
+   "hints": [
+    "Rules likh lo: har sui ek minute me kitna chalti hai, aur 12-hour dial par 15:15 kaisa dikhta hai?",
+    "Ghante ki sui har minute aadha degree chalti hai, isliye angles .0 ya .5 par khatam hote hain. Sab kuch aadhe-degree me naapo to har number poora hai: minute ki sui 12 · mm, ghante ki sui 60 · (hh % 12) + mm.",
+    "Fark d bada ya chhota angle hai; chhota min(d, 720 - d) aadhe-degree hai. Count sawaalon ke liye saare 1440 minute marks ka angle ek baar nikaal kar 361 ginti ki table bana lo."
+   ],
+   "approaches": [
+    {
+     "name": "brute",
+     "summary": "Har time ke liye statement se seedhe exact fractions. Count sawaal ke liye din ke saare 1440 minute marks dobara aazmao aur match gino. Sahi, par 100000 count sawaalon ke liye bahut slow."
+    },
+    {
+     "name": "optimal",
+     "summary": "Aadhe-degree se har angle poora ho jaata hai: d = |60 · (hh % 12) + mm − 12 · mm|, chhota angle min(d, 720 − d), print d/2 ya d/2 aur uske baad .5. 1440 minute marks se 361 ginti ki table ek baar bharo; har count sawaal 1 lookup hai."
+    }
+   ],
+   "editorial": {
+    "$file": "editorial.hg.md"
+   },
+   "test_plan": [
+    {
+     "group": "samples",
+     "tests": [
+      {
+       "explanation": "03:00 par suiyaan 90 aur 0 degree par hain: 90. 15:15 (dial par 3:15) par ghante ki sui aage badh kar 97.5 par hai aur minute ki sui 90 par: 7.5. 09:45 par suiyaan 292.5 aur 270 par hain: 22.5. 00:00 par dono 0 par hain. 7.5 ka angle din me 4 times par aata hai. 18:30 par suiyaan 195 aur 180 par hain: 15. 90 ka angle bhi 4 times par aata hai."
+      },
+      {
+       "explanation": "Suiyaan ek doosre ke upar sirf 00:00 aur 12:00 par hoti hain, aur ulti disha me sirf 06:00 aur 18:00 par, isliye 0 aur 180 ki ginti 2 hai. Angle 0.5 4 baar aata hai. 12:00 par angle 0 hai, aur 06:00 par 180."
+      },
+      {
+       "explanation": "23:59 dial par 11:59 hai: ghante ki sui 359.5 par aur minute ki sui 354 par, to 5.5. 12:01 yaani 0:01: 0.5 ke saamne 6, wo bhi 5.5. 20:20 yaani 8:20: 250 ke saamne 120, jo 130 hai. Angle 5.5 din me 4 baar aata hai."
+      }
+     ]
+    }
+   ],
+   "visuals": [
+    {
+     "id": "clock-dry-run",
+     "alt": "Sample 1: 7 sawaal. 03:00 se 90, 15:15 se 7.5, 09:45 se 22.5, 00:00 se 0, 7.5 ki ginti 4, 18:30 se 15 aur 90 ki ginti 4.",
+     "data": {
+      "steps": {
+       "time": {
+        "caption": "{s}: ghante ki sui 12 se {hour} aur minute ki sui {minute} aadhe-degree par hai, to chhota angle {text} degree hai."
+       },
+       "count": {
+        "caption": "Angle {s}: table kehti hai ki 1440 minute marks me se {cnt} par ye aata hai."
+       }
+      },
+      "end": {
+       "caption": "Har sawaal ki 1 line print hui."
+      }
+     }
+    }
+   ],
+   "revision_card": {
+    "front": "24-hour time hh:mm ke liye ghadi ki suiyon ke beech chhota angle exact print karo; aur din ke wo minute marks gino jinka angle diya hua ho. Kaise, aur kaunse 3 jaal?",
+    "back": "Aadhe-degree: d = |60 · (hh % 12) + mm − 12 · mm|, angle = min(d, 720 − d), d/2 print karo, odd ho to .5 ke saath. Saare 1440 marks se 361 ki count table, ek baar (har angle 4 baar, 0 aur 180 do baar). Jaal: ruki hui ghante ki sui, % 12 nahi, rounding ya float output."
+   }
+  }
+ }
+}

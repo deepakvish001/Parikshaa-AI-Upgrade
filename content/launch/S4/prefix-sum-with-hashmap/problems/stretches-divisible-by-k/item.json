@@ -1,0 +1,215 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "stretches-divisible-by-k",
+  "version": 1,
+  "title": "Co-op stretches that fill whole trucks",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": { "topics": ["hashing", "prefix-sums", "arrays", "math"], "patterns": ["prefix-sum-hash-map", "remainder-counting"], "extra": ["modulo", "negative-remainder", "negative-values", "counting-pairs", "64-bit"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own fertiliser co-op and truck story, statement, tests, solutions and editorial; counting equal prefix remainders is common knowledge, the numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Hashing patterns", "position": 106 }],
+  "statement": "A farmers' co-op near Nashik keeps fertiliser bags in one godown. Its register has `n` days. On day `i` the number of bags changed by `a[i]`: a positive number is bags that arrived, a negative number is bags sent out or returned, and 0 means no change.\n\nThe co-op moves bags only in full trucks of `k` bags. A **stretch** is a run of days in a row, from day `l` to day `r` with `l ≤ r`. Its total is `a[l] + ... + a[r]`. A stretch is **truck-exact** if its total is a multiple of `k`: the total is `k · t` for some integer `t`, which may be 0 or negative.\n\n**Print how many stretches are truck-exact.** Two stretches are different if they start or end on a different day.",
+  "input_format": "The first line has 2 integers `n` and `k`: the number of days and the size of a truck.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`: the change on each day.",
+  "output_format": "Print 1 integer: the number of stretches whose total is a multiple of `k`. It can be 0, and it can be larger than 2^31 - 1.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ k ≤ 10^9`\n- `-10^9 ≤ a[i] ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "k", "type": "int", "min": 1, "max": 1000000000, "note": "k is too large for an array of size k: count remainders in a hash map." },
+    { "name": "a[i]", "type": "int", "min": -1000000000, "max": 1000000000, "note": "Prefix totals reach 2 · 10^14 in size and can be negative." }
+  ],
+  "statement_rules": {
+    "no_answer": "The count always exists. If no stretch has a total that is a multiple of k, print 0.",
+    "multiple_answers": "The count is a single number, so the output is unique.",
+    "output_when_empty": "A total of 0 is a multiple of k (0 = k · 0), so a stretch with total 0 counts. A negative total such as -2k counts too. Empty stretches do not exist and are not counted."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-negative-mod.cpp" }, "expect": "WA", "why": "Uses pre % k as the key; in C++ a negative prefix gives a negative remainder, so two prefixes that differ by a multiple of k can land in different boxes." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-count.java" }, "expect": "WA", "why": "Keeps the count in an int; with 2 · 10^5 days the count reaches about 2 · 10^10 and wraps around." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-no-start-entry.py" }, "expect": "WA", "why": "Starts the remainder map empty instead of {0: 1}, so stretches that start on day 1 are never counted." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-all-pairs.cpp" }, "expect": "TLE", "why": "Tries every start and every end with a running total: about 2 · 10^10 steps for 2 · 10^5 days." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "vmode", "k"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6 3\n-2 5 -4 3 1 -6\n", "expected": "7\n", "explanation": "The prefixes are 0, -2, 3, -1, 2, 3, -3 and their remainders modulo 3 are 0, 1, 0, 2, 2, 0, 0. Four prefixes share remainder 0 (6 pairs) and two share remainder 2 (1 pair), so 7 stretches: for example days 1 to 2 (total 3), days 3 to 5 (total 0) and day 6 alone (total -6)." },
+        { "input": "4 1\n7 -3 0 2\n", "expected": "10\n", "explanation": "Every whole number is a multiple of 1, so all 4 · 5 / 2 = 10 stretches count." },
+        { "input": "4 10\n0 5 -5 7\n", "expected": "3\n", "explanation": "Day 1 alone (total 0), days 2 to 3 (5 - 5 = 0) and days 1 to 3 (total 0) are multiples of 10. No other stretch is: their totals are 5, -5, 7, 2 and 7." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n-5\n", "note": "1 day, k = 1: 1 stretch" },
+        { "input": "1 7\n-7\n", "note": "1 day equal to -k" },
+        { "input": "1 3\n5\n", "note": "1 day, not a multiple: 0" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, "digit", 1000000000], [102, 70000, "big", "r"], [103, 200000, "digit", 2]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5 4\n-1 -1 -1 5 1\n", "note": "the prefix changes sign: -2 and 2 differ by 4 but have raw C++ remainders -2 and 2" },
+        { "input": "4 1000000000\n1000000000 -1000000000 1000000000 -1000000000\n", "note": "k and the values at the limit: every stretch counts" },
+        { "input": "3 5\n0 0 0\n", "note": "all zeros: every stretch has total 0" },
+        { "input": "5 2\n1 1 1 1 1\n", "note": "the stretches of even length" },
+        { "input": "6 7\n3 -3 3 -3 3 -3\n", "note": "the prefix jumps between 3 and 0" },
+        { "input": "4 6\n-7 1 -7 1\n", "note": "negative prefixes that are multiples of k" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, "near", 7]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "digit", 3], [2, 8, "neg", 4], [3, 10, "small", 2], [4, 12, "near", 5], [5, 20, "digit", 6], [6, 30, "big", "r"], [7, 50, "neg", 7], [8, 100, "near", 11], [9, 300, "digit", 9], [10, 1000, "small", 4]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, "digit", 7], [202, 200000, "neg", 13], [203, 70000, "big", "r"], [204, 200000, "small", 3]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, "digit", 1000], [302, 200000, "zero", 999999937], [303, 200000, "multk", 5]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 200000, "zero", 1000000000], [402, 150000, "multk", 1000]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "The total of days l..r is pre[r] - pre[l - 1]. When is a difference of two numbers a multiple of k?",
+    "pre[r] - pre[l - 1] is a multiple of k exactly when pre[r] and pre[l - 1] leave the same remainder modulo k. So count pairs of prefixes (including pre[0] = 0) with equal remainders.",
+    "Walk the days with a map remainder → count, started as {0: 1}. On each day add the count of the current remainder to the answer, then increase it. Shift a negative remainder into 0..k-1 with ((pre % k) + k) % k in C++ or Math.floorMod in Java, and keep the answer in 64 bits."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "For every start l, extend the end r with a running total and count the totals divisible by k. About 2 · 10^10 steps for 2 · 10^5 days." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "A stretch is a multiple of k exactly when its two prefixes have the same remainder. Keep a map remainder → count of earlier prefixes, started as {0: 1}; each day adds the count of its remainder. Use a non-negative remainder and a 64-bit answer." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "truck-dry-run",
+      "kind": "dry-run",
+      "alt": "The changes are -2, 5, -4, 3, 1, -6 with trucks of 3 bags. The prefixes are -2, 3, -1, 2, 3, -3 and their remainders 1, 0, 2, 2, 0, 0. Each day adds the number of earlier prefixes with the same remainder: 0, 1, 0, 1, 2, 3, for a total of 7.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "k", "i", "pre", "rem", "c", "cnt", "ans"],
+        "steps": {
+          "count": { "caption": "Day {i}: pre = {pre}, remainder {pre} mod {k} = {rem}. {c} earlier prefixes have remainder {rem}, so ans = {ans}.", "focus": { "layer": "a", "at": "i" } }
+        },
+        "end": { "caption": "Printed {join($out)}: every truck-exact stretch counted once, at its last day." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "pre", "rem", "c", "ans"] },
+          { "id": "a", "layer": "array", "label": "a[i]: change on day i", "value": "a" },
+          { "id": "cnt", "layer": "map", "label": "cnt: remainder → earlier prefixes", "value": "cnt", "sort": "key" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Values may be negative, k up to 10^9. Count the stretches whose total is a multiple of k. What is the key of the map, what does it start with, and which two traps wait in C++ and Java?",
+    "back": "Key = pre mod k, made non-negative: ((pre % k) + k) % k or Math.floorMod. Map remainder → count, started {0: 1}; each day ans += cnt[rem], then cnt[rem]++. O(n). The answer reaches about 2 · 10^10: 64-bit. Traps: a negative remainder, no {0: 1}, an int count, O(n^2) pairs."
+  },
+  "related": ["longest-divisible-stretch", "equal-odd-even-stretches", "xor-target-stretches"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Co-op ke poore truck bharne wale stretches",
+      "statement": "Nashik ke paas kisaanon ki ek co-op fertiliser ki boriyan ek godown me rakhti hai. Uske register me `n` din hain. Din `i` par boriyon ki ginti `a[i]` badli: positive number wo boriyan hain jo aayin, negative number wo boriyan hain jo bheji gayin ya lautaayi gayin, aur 0 ka matlab koi badlaav nahi.\n\nCo-op boriyan sirf `k` boriyon ke poore trucks me bhejti hai. Ek **stretch** lagaatar dinon ka daur hai, din `l` se din `r` tak, `l ≤ r` ke saath. Uska total `a[l] + ... + a[r]` hai. Stretch **truck-exact** hai agar uska total `k` ka multiple ho: total kisi integer `t` ke liye `k · t` ho, jo 0 ya negative bhi ho sakta hai.\n\n**Print karo kitne stretches truck-exact hain.** Do stretches alag hain agar wo alag din par shuru ya khatam hote hain.",
+      "input_format": "Pehli line me 2 integers `n` aur `k`: dinon ki ginti aur ek truck ka size.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`: har din ka badlaav.",
+      "output_format": "1 integer print karo: un stretches ki ginti jinka total `k` ka multiple hai. Ye 0 ho sakti hai, aur 2^31 - 1 se badi bhi ho sakti hai.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ k ≤ 10^9`\n- `-10^9 ≤ a[i] ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Ginti hamesha hoti hai. Agar kisi stretch ka total k ka multiple nahi hai, to 0 print karo.",
+        "multiple_answers": "Ginti ek hi number hai, isliye output unique hai.",
+        "output_when_empty": "0 ka total k ka multiple hai (0 = k · 0), isliye total 0 wala stretch ginta hai. -2k jaisa negative total bhi ginta hai. Khaali stretch hote hi nahi aur gine nahi jaate."
+      },
+      "hints": [
+        "Din l..r ka total pre[r] - pre[l - 1] hai. Do numbers ka fark k ka multiple kab hota hai?",
+        "pre[r] - pre[l - 1] theek tab k ka multiple hai jab pre[r] aur pre[l - 1] modulo k same remainder chhodte hain. To prefixes ke (pre[0] = 0 samet) aise jode gino jinke remainders barabar hain.",
+        "Ek map remainder → count ke saath dinon par chalo, {0: 1} se shuru. Har din current remainder ka count jawab me jodo, phir use badhao. Negative remainder ko 0..k-1 me lao, C++ me ((pre % k) + k) % k se ya Java me Math.floorMod se, aur jawab 64 bits me rakho."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har start l ke liye end r ko running total ke saath badhao aur k se divisible totals gino. 2 · 10^5 dinon ke liye lagbhag 2 · 10^10 steps." },
+        { "name": "optimal", "summary": "Stretch theek tab k ka multiple hai jab uske do prefixes ka remainder same ho. Ek map remainder → pehle ke prefixes ka count rakho, {0: 1} se shuru; har din apne remainder ka count jodta hai. Non-negative remainder aur 64-bit jawab use karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Prefixes 0, -2, 3, -1, 2, 3, -3 hain aur unke remainders modulo 3 hain 0, 1, 0, 2, 2, 0, 0. Chaar prefixes ka remainder 0 hai (6 jode) aur do ka remainder 2 (1 joda), to 7 stretches: jaise din 1 se 2 (total 3), din 3 se 5 (total 0) aur akela din 6 (total -6)." },
+            { "explanation": "Har poora number 1 ka multiple hai, to saare 4 · 5 / 2 = 10 stretches ginte hain." },
+            { "explanation": "Akela din 1 (total 0), din 2 se 3 (5 - 5 = 0) aur din 1 se 3 (total 0) 10 ke multiple hain. Koi aur stretch nahi: unke totals 5, -5, 7, 2 aur 7 hain." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "truck-dry-run",
+          "alt": "Badlaav -2, 5, -4, 3, 1, -6 hain aur truck 3 boriyon ka hai. Prefixes -2, 3, -1, 2, 3, -3 hain aur unke remainders 1, 0, 2, 2, 0, 0. Har din same remainder wale pehle ke prefixes ki ginti jodta hai: 0, 1, 0, 1, 2, 3, kul 7.",
+          "data": {
+            "steps": {
+              "count": { "caption": "Din {i}: pre = {pre}, remainder {pre} mod {k} = {rem}. {c} pehle ke prefixes ka remainder {rem} hai, to ans = {ans}." }
+            },
+            "end": { "caption": "{join($out)} print hua: har truck-exact stretch ek baar gina gaya, apne aakhri din par." },
+            "view": [{ "id": "a", "label": "a[i]: din i ka badlaav" }, { "id": "cnt", "label": "cnt: remainder → pehle ke prefixes" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Values negative ho sakti hain, k 10^9 tak. Wo stretches gino jinka total k ka multiple hai. Map ki key kya hai, wo kisse shuru hota hai, aur C++ aur Java me kaunse do jaal hain?",
+        "back": "Key = pre mod k, non-negative banakar: ((pre % k) + k) % k ya Math.floorMod. Map remainder → count, {0: 1} se shuru; har din ans += cnt[rem], phir cnt[rem]++. O(n). Jawab lagbhag 2 · 10^10 tak: 64-bit. Jaal: negative remainder, {0: 1} nahi, int count, O(n^2) jode."
+      }
+    }
+  }
+}

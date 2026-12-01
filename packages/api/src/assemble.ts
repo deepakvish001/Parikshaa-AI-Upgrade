@@ -128,6 +128,8 @@ export function assemble(o: AssembleOptions): {
   library: LibraryService;
   /** Candidates' accounts for Hire, for the hourly sweep (F4). */
   candidates: Candidates;
+  /** The content upload's worker, for the sweep that takes up items left waiting (P16). */
+  contentUploads: ContentUploads;
 } {
   const keys = new DataKeys(o.dataKey);
   const proctorStore = new ProctorStore(o.sql, keys, { blobs: o.blobs ?? null });
@@ -325,6 +327,15 @@ export function assemble(o: AssembleOptions): {
     secret: o.secret,
     labbed: async (orgId, examId) => (await labStore.get(staffScope(orgId), examId)).networks.length > 0,
   });
+  const contentUploads = new ContentUploads({
+    store: new ContentStore(o.sql),
+    practice: practiceStore,
+    prep: prepStore,
+    // The judge's content lane (P16): behind learners, on the own runner, as many items at once as it runs.
+    run: practice.contentJudging ? (request) => practice.judgeRun(request, "content") : null,
+    inFlight: practice.contentConcurrency,
+    onError: (error) => app.log.error({ err: error }, "The content upload's worker stopped"),
+  });
   const app = buildServer({
     service,
     invitations,
@@ -376,13 +387,7 @@ export function assemble(o: AssembleOptions): {
     practiceIdentity,
     prep: prepService,
     starterPacks: new StarterPacks({ practice: practiceStore, prep: prepStore, service: prepService }),
-    contentUploads: new ContentUploads({
-      store: new ContentStore(o.sql),
-      practice: practiceStore,
-      prep: prepStore,
-      run: practice.judging ? (request) => practice.judgeRun(request) : null,
-      onError: (error) => app.log.error({ err: error }, "The content upload's worker stopped"),
-    }),
+    contentUploads,
     prepCommunity,
     prepEngage,
     prepCampus,
@@ -425,5 +430,5 @@ export function assemble(o: AssembleOptions): {
     return deleted;
   };
 
-  return { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates };
+  return { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, contentUploads };
 }

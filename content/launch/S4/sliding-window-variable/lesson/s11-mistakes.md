@@ -1,0 +1,10 @@
+- **`if` in place of `while`.** One new item can force many out. An `if` removes only 1. In the dabbawala run, step 3 needs 2 removals.
+- **Checking the answer in the wrong place.** For "longest", check after the shrink. For "shortest", check inside the `while`.
+- **Starting "shortest" at 0.** `min(0, len)` stays 0. Start at `INT_MAX` or n + 1.
+- **Moving `l` back.** That breaks the O(n) bound.
+- **The wrong length.** It is `r - l + 1`. `r - l` is 1 short.
+- **A window on negative numbers.** The sum no longer moves one way. Use prefix sums.
+- **"Exactly k" with one window.** Use atMost(k) - atMost(k - 1), with atMost(-1) = 0.
+- **`int` for the count.** Adding `r - l + 1` at every step can pass 2^31 - 1.
+- **"A `while` inside a `for` is O(n^2)."** Not here. `l` only goes up, so the inner loop runs at most n times in total.
+- **"The window works for any rule."** The rule must be monotone: for "longest", shrinking a good window keeps it good.

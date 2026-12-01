@@ -1,0 +1,656 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "range-sum-count",
+  "version": 1,
+  "title": "Steady canteen stretches",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "sorting",
+      "divide-and-conquer",
+      "recursion",
+      "prefix-sums"
+    ],
+    "patterns": [
+      "merge-sort",
+      "count-during-merge",
+      "two-pointers"
+    ],
+    "extra": [
+      "long-long",
+      "negative-values",
+      "window-of-values"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school-canteen story, statement, tests, solutions and editorial; counting sums in a range with prefix sums and merge sort is a classic public idea, the words, the two-window method as taught here and the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 407
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `L` and `R`.\n\nThe second line has `n` integers `a[1], a[2], ..., a[n]`: the profit of each day.",
+  "output_format": "Print one integer: the number of stretches `l..r` with `L ≤ a[l] + ... + a[r] ≤ R`.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `−10^9 ≤ a[i] ≤ 10^9`\n- `−10^15 ≤ L ≤ R ≤ 10^15`\n- Every input file is below 900 KB, so the tests with `n` near `2 · 10^5` use small profits.\n- A prefix sum can reach `2 · 10^14` in size and the answer `n(n + 1) / 2 = 20000100000`: use 64-bit integers.\n- Merge sort halves the range on every call, so the recursion is at most 19 calls deep, safe in every language.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "a[i]",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000,
+      "note": "prefix sums reach 2 · 10^14: use 64-bit integers"
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": -1000000000000000,
+      "max": 1000000000000000
+    },
+    {
+      "name": "R",
+      "type": "int",
+      "min": -1000000000000000,
+      "max": 1000000000000000,
+      "note": "L ≤ R; the answer reaches 20000100000, past 2^31"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no stretch has a total between L and R, print 0.",
+    "ties": "Both ends count: a stretch whose total is exactly L or exactly R is steady."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-all-pairs.cpp"
+      },
+      "expect": "TLE",
+      "why": "Checks every pair of prefix sums, about n^2 / 2 = 2 · 10^10 pairs for n = 2 · 10^5: correct, but far over 1 second."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-window-edge.py"
+      },
+      "expect": "WA",
+      "why": "Moves the upper window pointer while p[past] < p[j] − L instead of <=, so a stretch whose total is exactly L is never counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-prefix.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the prefix sums in an int array; once a running total passes 2147483647 it wraps to a negative number, the sorted order breaks and the count is wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-zero-prefix.cpp"
+      },
+      "expect": "WA",
+      "why": "Sorts and counts only p[1..n], forgetting p[0] = 0, so no stretch that starts on day 1 is ever counted."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "vmax",
+        "values",
+        "range"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 1 4\n3 -1 4 -2\n",
+          "expected": "7\n",
+          "explanation": "The totals are: 3, 2, 6, 4 (from day 1); -1, 3, 1 (from day 2); 4, 2 (from day 3); -2 (day 4). The 7 totals 3, 2, 4, 3, 1, 4 and 2 lie between 1 and 4. The totals 1 and 4 sit exactly on the ends, and they count."
+        },
+        {
+          "input": "5 2000000000 3000000000\n1000000000 1000000000 1000000000 1000000000 1000000000\n",
+          "expected": "7\n",
+          "explanation": "A stretch of k days has the total k · 10^9. The 4 stretches of 2 days and the 3 stretches of 3 days are steady: 7. The prefix sums go up to 5 · 10^9, past 2147483647, so they need 64-bit numbers."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5 5\n5\n",
+          "note": "one day, exactly on both ends: 1"
+        },
+        {
+          "input": "1 1 10\n0\n",
+          "note": "one day, below L: 0"
+        },
+        {
+          "input": "2 -1 1\n1 -1\n",
+          "note": "two days: all 3 stretches count"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1000000000 1000000000\n1000000000\n",
+          "note": "the largest profit, L = R = 10^9"
+        },
+        {
+          "input": "3 -1000000000000000 1000000000000000\n-1000000000 1000000000 -1000000000\n",
+          "note": "the widest L..R: every stretch counts"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          200000,
+          1,
+          "few",
+          "point"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 0 0\n0 0 0 0 0 0\n",
+          "note": "all zeros and L = R = 0: all 21 stretches"
+        },
+        {
+          "input": "6 3 3\n1 2 3 -3 3 0\n",
+          "note": "L = R: only totals exactly 3"
+        },
+        {
+          "input": "5 -5 -2\n-3 1 -2 -4 2\n",
+          "note": "a range of negative totals"
+        },
+        {
+          "input": "6 0 0\n4 -4 4 -4 4 -4\n",
+          "note": "alternating profits: the stretches of even length total 0"
+        },
+        {
+          "input": "6 -1000000000 1000000000\n1000000000 1000000000 1000000000 -1000000000 -1000000000 -1000000000\n",
+          "note": "the running total passes 2147483647 and comes back"
+        },
+        {
+          "input": "4 10 10\n10 -1 -2 3\n",
+          "note": "both steady stretches start on day 1: p[0] is needed"
+        },
+        {
+          "input": "3 100 200\n1 2 3\n",
+          "note": "no stretch is steady: 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          5
+        ],
+        [
+          2,
+          10,
+          10,
+          "random",
+          "point"
+        ],
+        [
+          3,
+          50,
+          100
+        ],
+        [
+          4,
+          200,
+          1000000000
+        ],
+        [
+          5,
+          300,
+          3,
+          "few",
+          "point"
+        ],
+        [
+          6,
+          500,
+          50,
+          "alt",
+          "point"
+        ],
+        [
+          7,
+          1000,
+          1000000000,
+          "big"
+        ],
+        [
+          8,
+          2000,
+          20,
+          "random",
+          "neg"
+        ],
+        [
+          9,
+          1500,
+          7,
+          "pos"
+        ],
+        [
+          10,
+          2000,
+          1000,
+          "neg",
+          "sub"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          70000,
+          1000000000
+        ],
+        [
+          202,
+          70000,
+          1000000000,
+          "big"
+        ],
+        [
+          203,
+          200000,
+          9
+        ],
+        [
+          204,
+          150000,
+          99,
+          "alt",
+          "point"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          200000,
+          9,
+          "random",
+          "sub"
+        ],
+        [
+          302,
+          200000,
+          1,
+          "few",
+          "point"
+        ],
+        [
+          303,
+          70000,
+          1000000000,
+          "big",
+          "sub"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          200000,
+          0,
+          "zeros",
+          "all"
+        ],
+        [
+          402,
+          200000,
+          9,
+          "random",
+          "none"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the prefix sums p[0] = 0, p[1], ..., p[n]. The total of the days l..r is p[r] − p[l − 1]. What are you really counting now?",
+    "You count pairs i < j with L ≤ p[j] − p[i] ≤ R. In merge sort, after both halves of p[lo..hi] are sorted, every cross pair has i on the left and j on the right. For a fixed p[j], which left values work?",
+    "The good left values form the window [p[j] − R, p[j] − L]. As p[j] grows through the sorted right half, both ends of the window move right: keep two pointers first (first p[i] ≥ p[j] − R) and past (first p[i] > p[j] − L), add past − first, then merge as usual. Use 64-bit everywhere."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "summary": "For every start day l, walk r to the right with a running total and count the totals in [L, R]. Correct, but n(n + 1) / 2 stretches is about 2 · 10^10 for n = 2 · 10^5."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Count pairs i < j of prefix sums with L ≤ p[j] − p[i] ≤ R. Merge sort p; in each call, after both halves are sorted, sweep the right half and keep a window [first, past) on the left half with two pointers that only move right; add past − first for each p[j], then merge."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "range-sum-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: the prefix sums 0, 3, 2, 6, 4 are merge sorted. In each merge, every right value p[j] counts the left values inside [p[j] − 4, p[j] − 1]: 1, then 1, then 0, then 3 and 2 in the last merge. The counts add up to 7.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "p",
+          "lo",
+          "mid",
+          "hi",
+          "j",
+          "first",
+          "past",
+          "total"
+        ],
+        "steps": {
+          "window": {
+            "caption": "Range {lo}..{hi}, right value p[{j}] = {p[j]}: the good left values lie in [{p[j] - R}, {p[j] - L}]. The window is p[{first}..{past - 1}], so add {past - first}; total {total}.",
+            "focus": {
+              "layer": "p",
+              "at": "j"
+            },
+            "compare": [
+              {
+                "layer": "p",
+                "at": "first"
+              }
+            ]
+          },
+          "merged": {
+            "caption": "p[{lo}..{hi}] is merged: {p[lo:hi + 1]}. This call found {total} good pairs inside it.",
+            "focus": {
+              "layer": "p",
+              "at": "lo"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "p",
+            "layer": "array",
+            "label": "p (prefix sums)",
+            "value": "p"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "lo",
+              "mid",
+              "hi",
+              "j",
+              "first",
+              "past",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the subarrays with sum in [L, R], values may be negative, n up to 2 · 10^5: what do you merge sort, and what does each merge count?",
+    "back": "Merge sort the prefix sums p[0..n] (p[0] = 0). In a merge, both halves are sorted; for each right p[j] count the left p[i] in [p[j] − R, p[j] − L] with two pointers that only move right (first: p[i] ≥ p[j] − R, past: p[i] > p[j] − L), add past − first, then merge. O(n log n). Traps: forgetting p[0], < instead of <= at L, int prefix sums, O(n^2) pairs."
+  },
+  "related": [
+    "inversion-count-basic",
+    "gap-above-k-pairs",
+    "double-trouble-pairs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen ke steady stretches",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `L` aur `R`.\n\nDoosri line me `n` integers `a[1], a[2], ..., a[n]`: har din ka munafa.",
+      "output_format": "Ek integer print karo: un stretches `l..r` ki ginti jinke liye `L ≤ a[l] + ... + a[r] ≤ R`.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `−10^9 ≤ a[i] ≤ 10^9`\n- `−10^15 ≤ L ≤ R ≤ 10^15`\n- Har input file 900 KB se chhoti hai, isliye jin tests me `n` lagbhag `2 · 10^5` hai unme munafe chhote hain.\n- Ek prefix sum `2 · 10^14` tak ja sakta hai aur jawab `n(n + 1) / 2 = 20000100000` tak: 64-bit integers lo.\n- Merge sort har call me range ko aadha karta hai, to recursion zyada se zyada 19 calls gehri hai, har language me surakshit.",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi stretch ka total L aur R ke beech nahi hai, to 0 print karo.",
+        "ties": "Dono sire gine jaate hain: jis stretch ka total theek L ya theek R hai, wo steady hai."
+      },
+      "hints": [
+        "Prefix sums likho: p[0] = 0, p[1], ..., p[n]. Din l..r ka total p[r] − p[l − 1] hai. Ab asal me tum kya gin rahe ho?",
+        "Tum pairs i < j gin rahe ho jinme L ≤ p[j] − p[i] ≤ R. Merge sort me, jab p[lo..hi] ke dono aadhe sort ho jaate hain, har cross pair me i left me aur j right me hota hai. Ek p[j] ke liye kaunsi left values chalti hain?",
+        "Achhi left values window [p[j] − R, p[j] − L] banati hain. Jaise-jaise sorted right half me p[j] badhta hai, window ke dono sire right khiskte hain: do pointers rakho first (pehla p[i] ≥ p[j] − R) aur past (pehla p[i] > p[j] − L), past − first jodo, phir hamesha ki tarah merge karo. Har jagah 64-bit lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har shuruaati din l ke liye r ko right le jao, running total ke saath, aur [L, R] wale totals gino. Sahi hai, par n = 2 · 10^5 par n(n + 1) / 2 stretches lagbhag 2 · 10^10 hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Prefix sums ke pairs i < j gino jinme L ≤ p[j] − p[i] ≤ R. p ko merge sort karo; har call me dono aadhe sort hone ke baad right half par chalo aur left half par do pointers se window [first, past) rakho jo sirf right khiskte hain; har p[j] ke liye past − first jodo, phir merge karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Totals ye hain: 3, 2, 6, 4 (din 1 se); -1, 3, 1 (din 2 se); 4, 2 (din 3 se); -2 (din 4). 7 totals 3, 2, 4, 3, 1, 4 aur 2 1 aur 4 ke beech hain. Totals 1 aur 4 theek siron par hain, aur wo gine jaate hain."
+            },
+            {
+              "explanation": "k dinon ke stretch ka total k · 10^9 hai. 2 dinon ke 4 stretches aur 3 dinon ke 3 stretches steady hain: 7. Prefix sums 5 · 10^9 tak jaate hain, 2147483647 se aage, isliye unhe 64-bit numbers chahiye."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "range-sum-dry-run",
+          "alt": "Pehla sample: prefix sums 0, 3, 2, 6, 4 merge sort hote hain. Har merge me har right value p[j] un left values ko ginti hai jo [p[j] − 4, p[j] − 1] ke andar hain: 1, phir 1, phir 0, phir aakhri merge me 3 aur 2. Ginti jud kar 7 banti hai.",
+          "data": {
+            "steps": {
+              "window": {
+                "caption": "Range {lo}..{hi}, right value p[{j}] = {p[j]}: achhi left values [{p[j] - R}, {p[j] - L}] me hain. Window p[{first}..{past - 1}] hai, to {past - first} jodo; total {total}."
+              },
+              "merged": {
+                "caption": "p[{lo}..{hi}] merge ho gaya: {p[lo:hi + 1]}. Is call ko andar {total} achhe pairs mile."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            },
+            "view": [
+              {
+                "id": "p",
+                "label": "p (prefix sums)"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Wo subarrays gino jinka sum [L, R] me hai, values negative ho sakti hain, n 2 · 10^5 tak: kya merge sort karte ho, aur har merge kya ginta hai?",
+        "back": "Prefix sums p[0..n] (p[0] = 0) ko merge sort karo. Merge me dono aadhe sorted hain; har right p[j] ke liye [p[j] − R, p[j] − L] wale left p[i] do pointers se gino jo sirf right khiskte hain (first: p[i] ≥ p[j] − R, past: p[i] > p[j] − L), past − first jodo, phir merge. O(n log n). Jaal: p[0] bhoolna, L par <= ki jagah <, int prefix sums, O(n^2) pairs."
+      }
+    }
+  }
+}

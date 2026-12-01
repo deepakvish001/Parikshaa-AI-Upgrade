@@ -2,6 +2,7 @@ import { expect, test, type APIRequestContext, type APIResponse, type Page } fro
 // The password hash alone: the whole API would load Fastify into the test runner.
 import { hashPassword } from "@parikshaa/api/passwords";
 import { seedOrganisation } from "../src/database.js";
+import { turnOnTwoStep } from "../tests/support.js";
 
 /**
  * A practice site's Prep pages (ROADMAP §16), held to their committed images:
@@ -28,6 +29,8 @@ async function ok(res: Promise<APIResponse>, status = 200): Promise<Record<strin
 test.beforeAll(async ({ request }) => {
   const owner = await seedOrganisation(hashPassword, "e2e-prep-visual", "Nalanda Institute of Technology");
   const signedIn = await ok(request.post("/api/auth/login", { data: { email: owner.email, password: owner.password } }));
+  // Publishing Learn content needs two-step sign-in, the owner's too (P06, D32).
+  await turnOnTwoStep(request, signedIn["token"] as string, owner.password);
   const staff = { authorization: `Bearer ${signedIn["token"] as string}` };
   await ok(request.put("/api/practice-admin/site", { headers: staff, data: { slug: SITE, title: "Nalanda Practice", welcome: "", open: true } }));
 

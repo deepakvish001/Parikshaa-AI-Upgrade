@@ -10,9 +10,11 @@ import type { ContentChecker, DesignItem, DsaItem, LessonItem, McqItem, SqlItem 
  * Producing steps (a generator's test input, the Python reference's expected
  * output, an SQL reference's rows, an MCQ solver's answer) ask the runner for
  * each test's whole output (`fullOutput`). Judging steps run every solution
- * against every test, as a learner's would be. Runs go one after another: a
- * bulk upload takes one place in the judge's queue at a time, and learners'
- * runs keep theirs.
+ * against every test, as a learner's would be. An item's runs go one after
+ * another, in the judge's content lane (PLAN P16): behind every learner's
+ * program, and on the own runner, never Judge0 (D26). Between steps the gates
+ * call `heartbeat`, so the worker can say it is still on the item and stop
+ * when the item is no longer its own.
  *
  * With `mode: "produce"` (repository content its lane has validated already,
  * imported by content-import-cli.ts; never a console upload) only the
@@ -26,6 +28,17 @@ import type { ContentChecker, DesignItem, DsaItem, LessonItem, McqItem, SqlItem 
  */
 
 export type Run = (request: RunRequest) => Promise<RunResult>;
+
+export interface GateOptions {
+  /** "full" (default) runs every gate; "produce" only the producing steps (see above). */
+  readonly mode?: GateMode;
+  /**
+   * Called before each request to the runner: between gate steps, and
+   * between the batches of one. It may throw to stop the gates (the worker's
+   * claim on the item is gone); what it throws comes out of `runGates`.
+   */
+  readonly heartbeat?: () => Promise<void>;
+}
 
 /** A test the gates made, with the expected output the reference gave. */
 export interface BuiltTest {
@@ -58,12 +71,27 @@ const BATCH_MS = 90_000;
 const PRODUCE_MS = 10_000;
 const PRODUCE_MB = 512;
 
+/**
+ * The most a test's input or expected output may be: the runner takes 1 MiB
+ * until large tests travel by hash from storage (plan D25, P37; VF2).
+ */
+export const RUNNER_TEST_BYTES = MIB;
+/** A size over 1 MiB in MiB, never reading as 1.0: "2.3", "1.04", "just over 1". */
+const overOne = (bytes: number) => {
+  const n = bytes / MIB;
+  return Number(n.toFixed(1)) > 1 ? n.toFixed(1) : Number(n.toFixed(2)) > 1 ? n.toFixed(2) : "just over 1";
+};
+/** "test x is 2.3 MiB; the runner takes at most 1 MiB until P37". */
+export const overRunnerLimit = (what: string, bytes: number): string => `${what} is ${overOne(bytes)} MiB; the runner takes at most 1 MiB until P37`;
+const tooLarge = (text: string) => Buffer.byteLength(text) > RUNNER_TEST_BYTES;
+
 export const NOT_CHECKED = {
   mutation: "not checked yet: mutation (gate 10), whether the tests kill small changes to the Python reference",
   timeLimit: "not checked yet: the time-limit gate (PROBLEM-STANDARD §4c), and whether a starter reads the largest input within 20% of the time limit",
   variants: (sets: number) => `not checked yet: variant sets 2 to ${sets}; only the first set (the default) went through the gates`,
   project: "not checked yet: the runner gates of a project (its starter fails and its solution passes): Learn has no project page yet",
   kata: "not checked yet: the runner gates of an LLD kata (starters, solutions, the change request): Learn has no kata page yet",
+  expectedFrom: "not used yet: expected_from cpp (plan P35g); the Python reference made the expected outputs, as for every problem",
   produce:
     "gates: produce only (repository import): the runner made the tests and expected outputs (generators and the Python reference); the input validator, the other references, the brute, the wrong solutions, the starters and a lesson's code and hands-on tasks were not run again here: the content lane's validator ran them",
 } as const;
@@ -109,7 +137,10 @@ export function defaultSet<T>(item: T): T {
  * tests, 40 MiB, about 90 seconds of running each), the results joined.
  */
 class Runner {
-  constructor(readonly run: Run | null) {}
+  constructor(
+    readonly run: Run | null,
+    readonly heartbeat: () => Promise<void> = async () => undefined,
+  ) {}
 
   async all(request: RunRequest): Promise<RunResult> {
     if (this.run === null) throw new NoRunner();
@@ -131,6 +162,7 @@ class Runner {
     if (batch.length > 0 || request.tests.length === 0) batches.push(batch);
     const results: TestResult[] = [];
     for (const tests of batches) {
+      await this.heartbeat();
       const r = await this.run({ ...request, tests, limits: { timeMs, memoryMb: Math.min(1024, Math.max(32, request.limits?.memoryMb ?? 256)) } });
       if (!r.compiled) return r;
       results.push(...r.tests);
@@ -173,6 +205,7 @@ function wrongMatches(expect: string, r: RunResult): boolean {
 async function dsa(original: DsaItem, runner: Runner, out: GateOutcome, mode: GateMode) {
   const item = defaultSet(original);
   const problem = (gate: string, message: string) => out.problems.push({ gate, message });
+  if (original.expected_from === "cpp") out.warnings.push(NOT_CHECKED.expectedFrom);
   const unordered = item.checker?.kind === "unordered";
   const gens = new Map((item.generators ?? []).map((g) => [g.name, g]));
 
@@ -203,7 +236,7 @@ async function dsa(original: DsaItem, runner: Runner, out: GateOutcome, mode: Ga
     }
   }
   if (out.problems.length > 0) return;
-  for (const t of tests) if (Buffer.byteLength(t.input) > MIB) problem("generator", `test ${t.id}: input over 1 MiB (the runner's limit)`);
+  for (const t of tests) if (tooLarge(t.input)) problem("generator", overRunnerLimit(`test ${t.id}`, Buffer.byteLength(t.input)));
   if (out.problems.length > 0) return;
 
   // Gate 3: every input within the constraints.
@@ -228,7 +261,7 @@ async function dsa(original: DsaItem, runner: Runner, out: GateOutcome, mode: Ga
       problem("reference", `the Python reference fails on ${t.id}: ${m.why}`);
       continue;
     }
-    if (Buffer.byteLength(m.stdout) > MIB) problem("reference", `test ${t.id}: expected output over 1 MiB (the runner's limit)`);
+    if (tooLarge(m.stdout)) problem("reference", overRunnerLimit(`test ${t.id}'s expected output`, Buffer.byteLength(m.stdout)));
     if (t.given !== undefined && !agrees(unordered ? { kind: "unordered" } : item.checker, t.given, m.stdout)) problem("reference", `test ${t.id}: the expected output given differs from the Python reference's`);
     built.push({ id: t.id, group: t.group, hidden: t.hidden, input: t.input, expected: m.stdout, ...(t.explanation === undefined ? {} : { explanation: t.explanation }) });
   }
@@ -288,7 +321,7 @@ async function sql(original: SqlItem, runner: Runner, out: GateOutcome, mode: Ga
   }
   if (out.problems.length > 0) return;
   const inputs = item.datasets.map((d) => ({ id: d.id, input: `${item.schema_sql.trim()}\n${rows.get(d.id) ?? ""}` }));
-  for (const i of inputs) if (Buffer.byteLength(i.input) > MIB) problem("generator", `dataset ${i.id}: over 1 MiB (the runner's limit)`);
+  for (const i of inputs) if (tooLarge(i.input)) problem("generator", overRunnerLimit(`test ${i.id}`, Buffer.byteLength(i.input)));
   if (out.problems.length > 0) return;
   const made = await runner.produce("sql", item.reference, inputs, 5000);
   const unordered = !item.order_matters;
@@ -299,6 +332,8 @@ async function sql(original: SqlItem, runner: Runner, out: GateOutcome, mode: Ga
       problem("reference", `the reference fails on dataset ${d.id}: ${m.why}`);
       continue;
     }
+    // Its rows are the test's expected output, which every learner's run sends to the runner.
+    if (tooLarge(m.stdout)) problem("reference", overRunnerLimit(`test ${d.id}'s expected output`, Buffer.byteLength(m.stdout)));
     if (d.expected !== undefined && !agrees(unordered ? { kind: "unordered" } : undefined, d.expected, m.stdout)) problem("reference", `dataset ${d.id}: the expected rows given differ from the reference's`);
     if (d.purpose === "empty" && normalise(m.stdout) !== "" && !/COUNT|SUM|TOTAL|COALESCE/i.test(item.reference)) out.warnings.push(`dataset ${d.id} (empty) gives rows`);
     built.push({ id: d.id, group: d.purpose, hidden: d.hidden, input: inputs.find((i) => i.id === d.id)!.input, expected: m.stdout });
@@ -371,6 +406,23 @@ async function mcq(item: McqItem, runner: Runner, out: GateOutcome) {
 
 // --- lessons ------------------------------------------------------------------------------------
 
+/** A lesson's literal tests and code input within the runner's 1 MiB: checked in every mode, since nothing has to run. */
+function lessonSizes(item: LessonItem, out: GateOutcome) {
+  for (const s of item.sections) {
+    for (const c of s.code ?? []) {
+      for (const [what, text] of [["stdin", c.stdin], ["expected_output", c.expected_output]] as const) {
+        if (text !== undefined && tooLarge(text)) out.problems.push({ gate: "code", message: overRunnerLimit(`the code block in "${s.heading}" (${c.lang}): its ${what}`, Buffer.byteLength(text)) });
+      }
+    }
+  }
+  for (const h of item.hands_on ?? []) {
+    for (const t of h.tests) {
+      if (tooLarge(t.input)) out.problems.push({ gate: "hands-on", message: overRunnerLimit(`hands_on ${h.id}: test ${t.id}`, Buffer.byteLength(t.input)) });
+      if (tooLarge(t.expected)) out.problems.push({ gate: "hands-on", message: overRunnerLimit(`hands_on ${h.id}: test ${t.id}'s expected output`, Buffer.byteLength(t.expected)) });
+    }
+  }
+}
+
 async function lesson(item: LessonItem, runner: Runner, out: GateOutcome) {
   for (const s of item.sections) {
     for (const c of s.code ?? []) {
@@ -409,22 +461,27 @@ async function design(item: DesignItem, runner: Runner, out: GateOutcome) {
  * RunnerUnavailable when the runner cannot be reached, so the item waits for
  * another try; with no runner configured at all, an item that needs one fails.
  */
-export async function runGates(type: ContentType, item: unknown, run: Run | null, options: { readonly mode?: GateMode } = {}): Promise<GateOutcome> {
+export async function runGates(type: ContentType, item: unknown, run: Run | null, options: GateOptions = {}): Promise<GateOutcome> {
   const mode = options.mode ?? "full";
   const out: GateOutcome = { problems: [], warnings: mode === "produce" ? [NOT_CHECKED.produce] : [], built: {} };
-  const runner = new Runner(run);
+  const runner = new Runner(run, options.heartbeat);
   try {
     if (type === "dsa-problem") await dsa(item as DsaItem, runner, out, mode);
     else if (type === "sql-problem") await sql(item as SqlItem, runner, out, mode);
     else if (type === "mcq") await mcq(item as McqItem, runner, out);
     else if (type === "lesson") {
-      if (mode === "full") await lesson(item as LessonItem, runner, out);
+      lessonSizes(item as LessonItem, out);
+      if (mode === "full" && out.problems.length === 0) await lesson(item as LessonItem, runner, out);
     }
     else if (type === "system-design") await design(item as DesignItem, runner, out);
     else out.warnings.push(NOT_CHECKED.project);
   } catch (error) {
     if (!(error instanceof NoRunner)) throw error;
-    out.problems.push({ gate: "runner", message: "No code runner is set up on this server, so this item's programs could not be run. Set RUNNER_URL (or Judge0) and upload it again." });
+    out.problems.push({
+      gate: "runner",
+      message:
+        "No code runner is set up on this server for content checks, so this item's programs could not be run. Set CONTENT_RUNNER_URL or RUNNER_URL (the own runner: content checks never run on Judge0) and upload it again.",
+    });
   }
   return out;
 }

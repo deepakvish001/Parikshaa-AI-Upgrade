@@ -12,11 +12,46 @@ import { RunnerUnavailable, type CodeRunner } from "@parikshaa/runner";
  * so is one that finds `maxWaiting` already waiting: the learner is told the
  * judge is busy, rather than left with a spinner.
  *
+ * A third lane, `content`, is the content upload's gates (PLAN P16, D26):
+ * minutes of runner time per item, and no learner waiting on it. It has its
+ * own `concurrency`, a long `waitMs` (30 minutes) and its own `maxWaiting`;
+ * it never counts against the learners' limits, and it is never turned away
+ * with `JudgeBusy` (what a learner is told). With a runner of its own
+ * (`content.runner`, from `CONTENT_RUNNER_URL`) it has its own slots there.
+ * Without one it shares the learners' runner, and takes a free slot only
+ * while no contest or practice program is waiting for one: it never goes
+ * ahead of either, and holds at most its own `concurrency` of their slots
+ * (one unless set: the runner's real slots may be fewer than this queue's
+ * `concurrency`, and a program the queue has let go waits inside the runner).
+ *
  * The queue is in this process. Several API servers each keep their own, so
- * the runner sees at most `concurrency` from each.
+ * the runner sees at most `concurrency` (and the content lane's own) from each.
  */
 
-export type JudgeLane = "contest" | "practice";
+export type JudgeLane = "contest" | "practice" | "content";
+
+/** How the content lane queues: the upload's gates. */
+export interface ContentLaneOptions {
+  /** Content programs at once (`CONTENT_GATE_CONCURRENCY`). */
+  readonly concurrency?: number;
+  /** Content programs that may wait; one more is turned away at once. */
+  readonly maxWaiting?: number;
+  /** How long one may wait for its turn, in milliseconds. */
+  readonly waitMs?: number;
+  /**
+   * Where content gates run (D26: the own runner image, never Judge0). A
+   * runner: the lane's own, with its own slots. Left out: the learners'
+   * runner, in slots no learner is waiting for. Null: content gates have no
+   * runner on this server.
+   */
+  readonly runner?: CodeRunner | null;
+  /**
+   * Sharing the learners' runner (no `runner`): the client content's programs
+   * reach it through, with content's longer timeout (sharedContentClientFromEnv).
+   * The same runner and slots; left out, the learners' own client.
+   */
+  readonly client?: CodeRunner;
+}
 
 export interface JudgeOptions {
   /** Programs run at once. */
@@ -25,6 +60,8 @@ export interface JudgeOptions {
   readonly maxWaiting?: number;
   /** How long one may wait for its turn, in milliseconds. */
   readonly waitMs?: number;
+  /** The content upload's gates. */
+  readonly content?: ContentLaneOptions;
 }
 
 /** Contest programs started in a row, while practice waits, before one of practice's. */
@@ -32,11 +69,70 @@ export const CONTEST_SHARE = 4;
 
 export const JUDGE_DEFAULTS = { concurrency: 8, maxWaiting: 2000, waitMs: 60_000 } as const;
 
+/**
+ * The content lane's: two items' programs at once on a runner of its own, one
+ * on the learners' (whose slots are fewer than the queue's `concurrency` when
+ * that is left at its default: on a two-CPU VM the runner has two), and a
+ * half-hour wait.
+ */
+export const CONTENT_LANE_DEFAULTS = { concurrency: 2, sharedConcurrency: 1, maxWaiting: 200, waitMs: 30 * 60_000 } as const;
+
+/**
+ * A whole-number setting from the environment: undefined when it is unset or
+ * empty (the default stands). Anything else that is not a whole number of at
+ * least `min` throws, so a typo stops the server at boot instead of leaving
+ * the judge with no slots (a concurrency of NaN starts nothing).
+ */
+export function wholeNumberSetting(env: Readonly<Record<string, string | undefined>>, name: string, min = 0): number | undefined {
+  const raw = env[name];
+  if (raw === undefined || raw.trim() === "") return undefined;
+  const value = raw.trim();
+  if (!/^\d+$/.test(value) || Number(value) < min) throw new Error(`${name} must be a whole number of at least ${min}, not "${raw}"`);
+  return Number(value);
+}
+
+/**
+ * The queue's settings from the API's environment (main.ts): JUDGE_CONCURRENCY,
+ * JUDGE_QUEUE_MAX and JUDGE_WAIT_MS for the learners, CONTENT_GATE_CONCURRENCY
+ * for the content lane (PLAN P16; LEARN-LAUNCH-PLAN §4e). Each left unset
+ * keeps its default. Where content gates run is not here: see
+ * `contentRunnerFromEnv` (D26: the own runner image, never Judge0).
+ */
+export function judgeSettingsFromEnv(env: Readonly<Record<string, string | undefined>>): JudgeOptions & { readonly content: ContentLaneOptions } {
+  const concurrency = wholeNumberSetting(env, "JUDGE_CONCURRENCY", 1);
+  const maxWaiting = wholeNumberSetting(env, "JUDGE_QUEUE_MAX", 0);
+  const waitMs = wholeNumberSetting(env, "JUDGE_WAIT_MS", 1);
+  const content = wholeNumberSetting(env, "CONTENT_GATE_CONCURRENCY", 1);
+  return {
+    ...(concurrency === undefined ? {} : { concurrency }),
+    ...(maxWaiting === undefined ? {} : { maxWaiting }),
+    ...(waitMs === undefined ? {} : { waitMs }),
+    content: content === undefined ? {} : { concurrency: content },
+  };
+}
+
 /** The judge had no room: the queue was full, or the wait ran out. */
 export class JudgeBusy extends RunnerUnavailable {
   constructor(readonly reason: "queue_full" | "waited_too_long") {
     super(reason === "queue_full" ? "The judge is full just now" : "The judge took too long to get to it");
     this.name = "JudgeBusy";
+  }
+}
+
+/**
+ * The content lane had no room, or no runner. Not `JudgeBusy`: nobody is told
+ * the judge is busy; the upload's worker waits a little and asks again.
+ */
+export class ContentLaneBusy extends RunnerUnavailable {
+  constructor(readonly reason: "queue_full" | "waited_too_long" | "no_runner") {
+    super(
+      reason === "queue_full"
+        ? "The content checks' lane is full just now"
+        : reason === "waited_too_long"
+          ? "The content checks' lane took too long to get to it"
+          : "No code runner is set up for content checks",
+    );
+    this.name = "ContentLaneBusy";
   }
 }
 
@@ -50,10 +146,21 @@ export class JudgeQueue {
   readonly #concurrency: number;
   readonly #maxWaiting: number;
   readonly #waitMs: number;
-  readonly #lanes: Record<JudgeLane, Waiting[]> = { contest: [], practice: [] };
+  /** The content lane's own runner; null when it shares the learners'. */
+  readonly #contentRunner: CodeRunner | null;
+  /** Sharing the learners' runner: content's own client for it (a longer timeout), or theirs. */
+  readonly #contentClient: CodeRunner;
+  readonly #contentNone: boolean;
+  readonly #contentConcurrency: number;
+  readonly #contentMaxWaiting: number;
+  readonly #contentWaitMs: number;
+  readonly #lanes: Record<JudgeLane, Waiting[]> = { contest: [], practice: [], content: [] };
+  /** Slots in use on the learners' runner: theirs, and content's when it shares it. */
   #running = 0;
-  #served = { contest: 0, practice: 0 };
+  #contentRunning = 0;
+  #served = { contest: 0, practice: 0, content: 0 };
   #refused = 0;
+  #contentRefused = 0;
   #contestInRow = 0;
 
   constructor(runner: CodeRunner, options: JudgeOptions = {}) {
@@ -61,6 +168,23 @@ export class JudgeQueue {
     this.#concurrency = Math.max(1, Math.floor(options.concurrency ?? JUDGE_DEFAULTS.concurrency));
     this.#maxWaiting = Math.max(0, Math.floor(options.maxWaiting ?? JUDGE_DEFAULTS.maxWaiting));
     this.#waitMs = Math.max(1, options.waitMs ?? JUDGE_DEFAULTS.waitMs);
+    const content = options.content ?? {};
+    this.#contentRunner = content.runner ?? null;
+    this.#contentClient = content.client ?? runner;
+    this.#contentNone = content.runner === null;
+    this.#contentConcurrency = Math.max(1, Math.floor(content.concurrency ?? (this.#contentRunner !== null ? CONTENT_LANE_DEFAULTS.concurrency : CONTENT_LANE_DEFAULTS.sharedConcurrency)));
+    this.#contentMaxWaiting = Math.max(0, Math.floor(content.maxWaiting ?? CONTENT_LANE_DEFAULTS.maxWaiting));
+    this.#contentWaitMs = Math.max(1, content.waitMs ?? CONTENT_LANE_DEFAULTS.waitMs);
+  }
+
+  /** Whether the content lane has a runner. */
+  get contentReady(): boolean {
+    return !this.#contentNone;
+  }
+
+  /** Content programs at once: how many items the upload's worker keeps in flight. */
+  get contentConcurrency(): number {
+    return this.#contentConcurrency;
   }
 
   /** What is running and waiting now, and what has been served and turned away since start. */
@@ -68,13 +192,15 @@ export class JudgeQueue {
     return {
       concurrency: this.#concurrency,
       running: this.#running,
-      waiting: { contest: this.#lanes.contest.length, practice: this.#lanes.practice.length },
+      waiting: { contest: this.#lanes.contest.length, practice: this.#lanes.practice.length, content: this.#lanes.content.length },
       served: { ...this.#served },
       refused: this.#refused,
+      content: { concurrency: this.#contentConcurrency, running: this.#contentRunning, ownRunner: this.#contentRunner !== null, refused: this.#contentRefused },
     };
   }
 
   async run(request: Parameters<CodeRunner["run"]>[0], lane: JudgeLane): ReturnType<CodeRunner["run"]> {
+    if (lane === "content") return this.#runContent(request);
     await this.#turn(lane);
     this.#served[lane] += 1;
     try {
@@ -85,8 +211,21 @@ export class JudgeQueue {
     }
   }
 
+  async #runContent(request: Parameters<CodeRunner["run"]>[0]): ReturnType<CodeRunner["run"]> {
+    if (this.#contentNone) throw new ContentLaneBusy("no_runner");
+    await this.#contentTurn();
+    this.#served.content += 1;
+    try {
+      return await (this.#contentRunner ?? this.#contentClient).run(request);
+    } finally {
+      this.#contentRunning -= 1;
+      if (this.#contentRunner === null) this.#running -= 1;
+      this.#next();
+    }
+  }
+
   /** Resolves when it is this program's turn; the slot is taken by then. */
-  #turn(lane: JudgeLane): Promise<void> {
+  #turn(lane: "contest" | "practice"): Promise<void> {
     if (this.#running < this.#concurrency && this.#lanes.contest.length === 0 && this.#lanes.practice.length === 0) {
       this.#running += 1;
       return Promise.resolve();
@@ -95,6 +234,41 @@ export class JudgeQueue {
       this.#refused += 1;
       return Promise.reject(new JudgeBusy("queue_full"));
     }
+    return this.#wait(lane, this.#waitMs, () => {
+      this.#refused += 1;
+      return new JudgeBusy("waited_too_long");
+    });
+  }
+
+  /** Whether a content program may start now: under the lane's own limit and, on the learners' runner, in a free slot no learner waits for. */
+  #contentRoom(): boolean {
+    if (this.#contentRunning >= this.#contentConcurrency) return false;
+    if (this.#contentRunner !== null) return true;
+    return this.#running < this.#concurrency && this.#lanes.contest.length === 0 && this.#lanes.practice.length === 0;
+  }
+
+  #startContent(): void {
+    this.#contentRunning += 1;
+    if (this.#contentRunner === null) this.#running += 1;
+  }
+
+  #contentTurn(): Promise<void> {
+    if (this.#lanes.content.length === 0 && this.#contentRoom()) {
+      this.#startContent();
+      return Promise.resolve();
+    }
+    if (this.#lanes.content.length >= this.#contentMaxWaiting) {
+      this.#contentRefused += 1;
+      return Promise.reject(new ContentLaneBusy("queue_full"));
+    }
+    return this.#wait("content", this.#contentWaitMs, () => {
+      this.#contentRefused += 1;
+      return new ContentLaneBusy("waited_too_long");
+    });
+  }
+
+  /** Wait in a lane until `#next` starts it, or give up after `waitMs`. */
+  #wait(lane: JudgeLane, waitMs: number, refuse: () => Error): Promise<void> {
     return new Promise<void>((resolve, reject) => {
       const waiting: Waiting = {
         start: () => {
@@ -108,21 +282,26 @@ export class JudgeQueue {
         const at = queue.indexOf(waiting);
         if (at < 0) return;
         queue.splice(at, 1);
-        this.#refused += 1;
-        reject(new JudgeBusy("waited_too_long"));
-      }, this.#waitMs);
+        reject(refuse());
+      }, waitMs);
       this.#lanes[lane].push(waiting);
     });
   }
 
   #next(): void {
+    // Learners first: a contest's, with practice's share.
     while (this.#running < this.#concurrency) {
       const practiceTurn = this.#lanes.practice.length > 0 && (this.#lanes.contest.length === 0 || this.#contestInRow >= CONTEST_SHARE);
       const waiting = practiceTurn ? this.#lanes.practice.shift() : this.#lanes.contest.shift();
-      if (waiting === undefined) return;
+      if (waiting === undefined) break;
       this.#contestInRow = practiceTurn ? 0 : this.#contestInRow + 1;
       this.#running += 1;
       waiting.start();
+    }
+    // Then content, in whatever room is left.
+    while (this.#lanes.content.length > 0 && this.#contentRoom()) {
+      this.#startContent();
+      this.#lanes.content.shift()!.start();
     }
   }
 }

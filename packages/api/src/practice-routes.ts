@@ -9,14 +9,14 @@ import { reward } from "./prep-routes.js";
 import * as S from "./schemas.js";
 import type { ExamService } from "./service.js";
 import { RateLimiter } from "./rate-limit.js";
-import type { Actor, LoginThrottle, Permission } from "./staff-auth.js";
+import { KEYS_UPLOAD_INSTEAD, refusalOf, type Actor, type LoginThrottle, type Permission } from "./staff-auth.js";
 
 type Routes = FastifyInstance<RawServerDefault, RawRequestDefaultExpression, RawReplyDefaultExpression, FastifyBaseLogger, ZodTypeProvider>;
 
 export interface PracticeRouteDeps {
   readonly practice: PracticeService;
   readonly service: ExamService;
-  readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | null) => Promise<Actor | null>;
+  readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | ((actor: Actor) => Permission) | null) => Promise<Actor | null>;
   readonly bearer: (request: FastifyRequest) => string | null;
   /** Shared with staff sign-in: repeated failures from one address for one account are refused for a while. */
   readonly throttle: LoginThrottle;
@@ -537,7 +537,7 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
     "/practice-admin/problems",
     { schema: { tags: ADMIN, summary: "Every practice problem, answer keys included", security: STAFF, response: { 200: z.object({ problems: z.array(staffProblem).readonly() }), ...refusals } } },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:read_key");
+      const actor = await staff(request, reply, "content:read");
       if (actor === null) return;
       return reply.send({ problems: await practice.staffProblems(actor.orgId) });
     },
@@ -556,8 +556,14 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:write");
+      const actor = await staff(request, reply, "content:edit");
       if (actor === null) return;
+      if (actor.kind !== "user") return reply.code(403).send(KEYS_UPLOAD_INSTEAD);
+      // Shown to learners unless it says otherwise: that is publishing (VS6).
+      // And it copies a bank question, answer key and all: the bank is the
+      // exams', which a content role has none of (F4 §3.8).
+      const no = (request.body.published === false ? null : refusalOf(actor, "content:publish")) ?? refusalOf(actor, "exam:read_key");
+      if (no !== null) return reply.code(403).send(no);
       const { bankQuestionId, ...rest } = request.body;
       const problem = await practice.publish(actor.orgId, {
         bankQuestionId,
@@ -581,8 +587,13 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:write");
+      const actor = await staff(request, reply, "content:edit");
       if (actor === null) return;
+      if (actor.kind !== "user") return reply.code(403).send(KEYS_UPLOAD_INSTEAD);
+      // Showing or hiding it is publishing (VS6); saving its visibility unchanged is not.
+      const shows = request.body.published;
+      const no = shows === undefined || shows === ((await practice.problemShown(actor.orgId, request.params.id)) ?? false) ? null : refusalOf(actor, "content:publish");
+      if (no !== null) return reply.code(403).send(no);
       const patch = Object.fromEntries(Object.entries(request.body).filter(([, v]) => v !== undefined));
       const problem = await practice.updateProblem(actor.orgId, request.params.id, patch);
       await service.recordAudit(actor, "practice.problem_edited", problem.id);
@@ -596,17 +607,26 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
       schema: {
         tags: ADMIN,
         summary: "The judge's queue, on this server",
-        description: "Programs running and waiting, by lane (a running contest's go first), and how many were served and turned away since the server started.",
+        description:
+          "Programs running and waiting, by lane (a running contest's go first; the content upload's gates go last, in their own lane), and how many were served and turned away since the server started. For exam:read or content:read.",
         security: STAFF,
         response: {
           200: z.object({
             judge: z
               .object({
                 concurrency: z.number(),
-                running: z.number(),
-                waiting: z.object({ contest: z.number(), practice: z.number() }),
-                served: z.object({ contest: z.number(), practice: z.number() }),
-                refused: z.number(),
+                running: z.number().describe("Slots in use on the learners' runner, content's included when it shares that runner."),
+                waiting: z.object({ contest: z.number(), practice: z.number(), content: z.number() }),
+                served: z.object({ contest: z.number(), practice: z.number(), content: z.number() }),
+                refused: z.number().describe("Learners' programs turned away as busy."),
+                content: z
+                  .object({
+                    concurrency: z.number(),
+                    running: z.number(),
+                    ownRunner: z.boolean().describe("Whether content gates run on a runner of their own (CONTENT_RUNNER_URL)."),
+                    refused: z.number().describe("Content programs that found no room; the upload's worker tries them again."),
+                  })
+                  .describe("The content upload's gates (PLAN P16)."),
               })
               .nullable()
               .describe("Null when no code runner is set up."),
@@ -616,7 +636,9 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:read");
+      // Exam readers watched the queue before; its content lane is Learn content's, so content readers see it too (P06, P16).
+      // No key reads Learn content, so a key gets in only on exam:read, as before.
+      const actor = await staff(request, reply, (a) => (refusalOf(a, "exam:read") === null ? "exam:read" : "content:read"));
       if (actor === null) return;
       return reply.send({ judge: practice.judgeStats() });
     },
@@ -626,17 +648,22 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
     "/practice-admin/contests",
     { schema: { tags: ADMIN, summary: "Contests", security: STAFF, response: { 200: z.object({ contests: z.array(staffContest).readonly() }), ...refusals } } },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:read");
+      const actor = await staff(request, reply, "content:read");
       if (actor === null) return;
       return reply.send({ contests: await practice.staffContests(actor.orgId) });
     },
   );
 
+  // A contest puts its problems in front of learners when it starts, hidden
+  // ones included (that is how a contest gets problems nobody has seen), and
+  // locks their editorials while it runs: publishing, as the problem of the
+  // day is, for up to 26 problems at once (VS6, D32). People only, with
+  // two-step sign-in.
   routes.post(
     "/practice-admin/contests",
     { schema: { tags: ADMIN, summary: "Schedule a contest", security: STAFF, body: contestBody, response: { 201: staffContest.omit({ state: true }), ...refusals } } },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:write");
+      const actor = await staff(request, reply, "content:publish");
       if (actor === null) return;
       const { slug, ...rest } = request.body;
       const contest = await practice.saveContest(actor.orgId, null, { ...rest, ...(slug === undefined ? {} : { slug }) });
@@ -649,7 +676,7 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
     "/practice-admin/contests/:id",
     { schema: { tags: ADMIN, summary: "Change a contest", security: STAFF, params: idParams, body: contestBody, response: { 200: staffContest.omit({ state: true }), ...refusals } } },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:write");
+      const actor = await staff(request, reply, "content:publish");
       if (actor === null) return;
       const { slug, ...rest } = request.body;
       const contest = await practice.saveContest(actor.orgId, request.params.id, { ...rest, ...(slug === undefined ? {} : { slug }) });

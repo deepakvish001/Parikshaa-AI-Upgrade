@@ -1,3 +1,4 @@
+import { isTextLanguage, TEXT_LANGUAGES, type TextLanguage } from "@parikshaa/core";
 import type { ContentType } from "@parikshaa/store";
 import { CONTENT_SCHEMAS } from "./content/schemas.js";
 import { checkEditorial, jaccard, shingles, type RuleContext, type RuleReport } from "./content-rules.js";
@@ -16,8 +17,9 @@ import { checkEditorial, jaccard, shingles, type RuleContext, type RuleReport } 
  * - the same keys: a translation has nothing the item lacks, and every text
  *   key of the type's `$defs/text` the item has (L3);
  * - the same arrays: matched by the key the schema's `x-match` names (id,
- *   group, name, option, file), or by an `id`-like key both sides carry, else
- *   by position with the same length (L3);
+ *   group, name, option, key, term; an MCQ's images by file or media), or by
+ *   an `id`-like key both sides carry, else by position with the same length
+ *   (L3);
  * - code and digits equal: fenced code byte-equal, the same `[[code-tabs]]`,
  *   `[[visual:id]]`, `[[img:key]]` markers and `{{placeholders}}`, and the same
  *   numbers (an error where the numbers decide the answer: statement, formats,
@@ -25,7 +27,9 @@ import { checkEditorial, jaccard, shingles, type RuleContext, type RuleReport } 
  *   elsewhere) (L4, L5);
  * - Hinglish in Latin script (L9), a warning for prose that is a copy of the
  *   item's (L8), and a DSA or SQL editorial with the translation language's own
- *   headings (L4, via `checkEditorial`).
+ *   headings (L4, via `checkEditorial`);
+ * - a glossary (v1.1, plan D20) with each term once, so that its translation
+ *   can be matched by term.
  *
  * Not here yet (P03): word-count parity, simple-English and Hinglish word
  * lists, link hosts (L15), the duplicate check per language (L14), swapped
@@ -33,7 +37,8 @@ import { checkEditorial, jaccard, shingles, type RuleContext, type RuleReport } 
  * fewer languages (F1-A2).
  */
 
-export const TEXT_LANGUAGES = ["en", "hi-Latn"] as const;
+/** The language codes, from `@parikshaa/core` (text-language.ts, plan D12): one list for the API, the web and the console. */
+export { TEXT_LANGUAGES };
 
 /** The types Learn shows: only they carry translations (F1-A1). */
 const LEARN_TYPES: readonly ContentType[] = ["dsa-problem", "sql-problem", "mcq", "lesson"];
@@ -43,29 +48,42 @@ const STRICT_NUMBERS = new Set(["statement", "input_format", "output_format", "c
 /** Top-level keys that are mostly notation, so the same text in both languages is expected. */
 const NOTATION = new Set(["constraints", "input_format", "output_format"]);
 /** Keys an array's elements may be matched by when the schema names none for it. */
-const MATCH_KEYS = ["id", "group", "name", "option", "file", "key"];
+const MATCH_KEYS = ["id", "group", "name", "option", "file", "media", "key", "term"];
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
 interface TextSchema {
   readonly keys: readonly string[];
-  /** Top-level arrays matched by a key: approaches by name, visuals by id… */
-  readonly match: ReadonlyMap<string, string>;
+  /**
+   * Top-level arrays matched by a key: approaches by name, visuals by id,
+   * pictures by key… An MCQ's images by either of two (file or media): each
+   * entry is matched by the first of them it has.
+   */
+  readonly match: ReadonlyMap<string, readonly string[]>;
 }
+
+/** A schema's `x-match`: one key, or a list of keys. */
+const matchKeys = (value: unknown): readonly string[] | null =>
+  typeof value === "string" ? [value] : Array.isArray(value) && value.length > 0 && value.every((k) => typeof k === "string") ? (value as string[]) : null;
 
 const schemas = new Map<ContentType, TextSchema | null>();
 
 /** The type's `$defs/text` from the content schemas: the single list of text keys (F1 §3.3). */
 function textSchema(type: ContentType): TextSchema | null {
   if (schemas.has(type)) return schemas.get(type)!;
-  const defs = (CONTENT_SCHEMAS[`${type}.schema.json`] as { $defs?: { text?: { properties?: Record<string, { "x-match"?: string }> } } } | undefined)?.$defs;
+  const defs = (CONTENT_SCHEMAS[`${type}.schema.json`] as { $defs?: { text?: { properties?: Record<string, { "x-match"?: unknown }> } } } | undefined)?.$defs;
   const props = defs?.text?.properties;
   const found =
     props === undefined
       ? null
       : {
           keys: Object.keys(props),
-          match: new Map(Object.entries(props).flatMap(([k, v]) => (typeof v["x-match"] === "string" ? [[k, v["x-match"]] as [string, string]] : []))),
+          match: new Map(
+            Object.entries(props).flatMap(([k, v]) => {
+              const keys = matchKeys(v["x-match"]);
+              return keys === null ? [] : [[k, keys] as [string, readonly string[]]];
+            }),
+          ),
         };
   schemas.set(type, found);
   return found;
@@ -107,9 +125,10 @@ function compareText(base: string, text: string, at: string, w: Walk): void {
   if (w.prose && a.size >= COPY_MIN_SHINGLES && b.size >= COPY_MIN_SHINGLES && jaccard(a, b) >= COPY_AT) warnings.push(`${at}: the same as the item's text: is it translated?`);
 }
 
-/** A translated array against the item's: by the matching key, else by position. */
-function compareArray(base: readonly unknown[], text: readonly unknown[], at: string, w: Walk, key: string | undefined): void {
-  const by = key ?? MATCH_KEYS.find((k) => text.length > 0 && text.every((t) => isObject(t) && (typeof t[k] === "string" || typeof t[k] === "number")) && base.some((b) => isObject(b) && k in b));
+/** A translated array against the item's: by the matching key (the first of `keys` an entry has), else by position. */
+function compareArray(base: readonly unknown[], text: readonly unknown[], at: string, w: Walk, keys: readonly string[] | undefined): void {
+  const guessed = MATCH_KEYS.find((k) => text.length > 0 && text.every((t) => isObject(t) && (typeof t[k] === "string" || typeof t[k] === "number")) && base.some((b) => isObject(b) && k in b));
+  const by = keys ?? (guessed === undefined ? undefined : [guessed]);
   if (by === undefined) {
     if (base.length !== text.length) {
       w.report.errors.push(`${at}: ${text.length} entries, the item has ${base.length} (the same count, in the same order)`);
@@ -118,22 +137,24 @@ function compareArray(base: readonly unknown[], text: readonly unknown[], at: st
     text.forEach((t, i) => compare(base[i], t, `${at}[${i}]`, w));
     return;
   }
-  const seen = new Set<unknown>();
+  const seen = new Set<string>();
   for (const [i, t] of text.entries()) {
-    const id = isObject(t) ? t[by] : undefined;
-    if (id === undefined) {
-      w.report.errors.push(`${at}[${i}]: no ${by}, which these entries are matched by`);
+    const k = isObject(t) ? by.find((x) => t[x] !== undefined) : undefined;
+    const id = k === undefined ? undefined : (t as Record<string, unknown>)[k];
+    if (k === undefined || id === undefined) {
+      w.report.errors.push(`${at}[${i}]: no ${by.join(" or ")}, which these entries are matched by`);
       continue;
     }
-    if (seen.has(id)) w.report.errors.push(`${at}: ${by} ${String(id)} twice`);
-    seen.add(id);
-    const match = base.find((b) => isObject(b) && b[by] === id);
-    if (match === undefined) w.report.errors.push(`${at}[${i}]: the item has no entry with ${by} ${String(id)}`);
-    else compare(match, t, `${at}[${by}=${String(id)}]`, w);
+    const seenKey = `${k}\u0000${String(id)}`;
+    if (seen.has(seenKey)) w.report.errors.push(`${at}: ${k} ${String(id)} twice`);
+    seen.add(seenKey);
+    const match = base.find((b) => isObject(b) && b[k] === id);
+    if (match === undefined) w.report.errors.push(`${at}[${i}]: the item has no entry with ${k} ${String(id)}`);
+    else compare(match, t, `${at}[${k}=${String(id)}]`, w);
   }
 }
 
-function compare(base: unknown, text: unknown, at: string, w: Walk, key?: string): void {
+function compare(base: unknown, text: unknown, at: string, w: Walk, key?: readonly string[]): void {
   if (typeof text === "string") {
     if (typeof base !== "string") w.report.errors.push(`${at}: the item has no text here`);
     else compareText(base, text, at, w);
@@ -155,7 +176,17 @@ function compare(base: unknown, text: unknown, at: string, w: Walk, key?: string
 /** The item's text, once its type's own rules and the visual and picture rules have run. */
 export function textProblems(type: ContentType, item: unknown, r: RuleReport, context: RuleContext = {}): void {
   if (!isObject(item)) return;
-  const base = typeof item.text_language === "string" ? item.text_language : "en";
+  // v1.1 (D20): a glossary's translation is matched by term, so each term once.
+  if (Array.isArray(item.glossary)) {
+    const terms = new Set<string>();
+    for (const g of item.glossary as { term?: unknown }[]) {
+      if (typeof g?.term !== "string") continue;
+      const term = g.term.trim().toLowerCase();
+      if (terms.has(term)) r.errors.push(`glossary: the term "${g.term}" twice`);
+      terms.add(term);
+    }
+  }
+  const base: TextLanguage = isTextLanguage(item.text_language) ? item.text_language : "en";
   const translations = isObject(item.translations) ? item.translations : {};
   const learn = LEARN_TYPES.includes(type);
   // L1: the languages the bundle asks for.

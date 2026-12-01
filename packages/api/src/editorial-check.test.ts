@@ -7,7 +7,7 @@ import type { FastifyInstance } from "fastify";
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { execute, type CodeRunner } from "@parikshaa/runner";
 import { pgliteExecutor } from "@parikshaa/store";
-import { addOrganisation, addStaff, bearer, freshDatabase, signIn, wire } from "./testing/harness.js";
+import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
  * A staff member's editorial is checked before it is saved (Prep plan row
@@ -40,6 +40,8 @@ beforeEach(async () => {
   await addStaff(identity, org, "owner@nit.test", "owner", "Ravi Kumar");
   await db.exec(`SET ROLE parikshaa_app`);
   owner = await signIn(app, "owner@nit.test");
+  // Publishing Learn content needs two-step sign-in (D32).
+  await enrolTotp(app, owner);
   const site = await app.inject({ method: "PUT", url: "/practice-admin/site", headers: bearer(owner), payload: { slug: "nit-practice", title: "NIT Practice", welcome: "", open: true } });
   expect(site.statusCode, site.payload).toBe(200);
   const q = await app.inject({

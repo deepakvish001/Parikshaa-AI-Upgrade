@@ -1,0 +1,222 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "smallest-cut-for-fair-share",
+  "version": 1,
+  "title": "Chaat stall notes for the partners",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": { "topics": ["hashing", "prefix-sums", "arrays"], "patterns": ["prefix-sum-hashmap", "remainder-classes"], "extra": ["modular-arithmetic", "last-occurrence", "shortest-subarray", "64-bit", "safe-mod"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Dussehra mela chaat stall story, statement, tests, solutions and editorial; matching prefix remainders in a hash map is common knowledge, the story, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Hashing patterns", "position": 112 }],
+  "statement": "Meena and her friends ran a chaat stall at the Dussehra mela in Kota for `n` days. The stall is paid in 100-rupee notes. On day `i` it took `a[i]` notes. There are `p` partners, and they want to share all the notes equally. A note cannot be torn, so the total number of notes must be divisible by `p`.\n\nIf it is not, the partners give the notes of **1 stretch of consecutive days** to the mela's langar box and share the rest. They want to give away as few days as possible. They may not give away all `n` days, because then nobody gets anything.\n\n**Print the length of the shortest stretch of days whose notes they must give away, so that the notes left over are divisible by `p`.** Print `0` if the total is already divisible by `p`, and `-1` if no stretch shorter than all `n` days works.",
+  "input_format": "The first line has 2 integers `n` and `p`: the number of days and the number of partners.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`: the notes taken on each day.",
+  "output_format": "Print 1 integer: the length of the shortest stretch to give away, or `0` if nothing has to be given away, or `-1` if it cannot be done.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ p ≤ 10^9`\n- `1 ≤ a[i] ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "p", "type": "int", "min": 1, "max": 1000000000 },
+    { "name": "a[i]", "type": "int", "min": 1, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "If the only stretch that works is all n days, or no stretch works at all, print -1.",
+    "multiple_answers": "Only the length is printed. Several stretches may have the shortest length; the answer is the same for all of them.",
+    "ties": "If 2 stretches of the shortest length both work, it does not matter which one is given away: print that length once.",
+    "output_when_empty": "If the total is already divisible by p, nothing is given away: print 0. The stretch may never be empty otherwise, and it may never be all n days."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-whole-array.py" }, "expect": "WA", "why": "Forgets that all n days may not be given away, so when only the whole array works it prints n instead of -1." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-keep-first.py" }, "expect": "WA", "why": "Keeps the FIRST prefix with each remainder, the habit from longest-stretch problems, so it finds a cut that starts too early and is too long." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-negative-mod.cpp" }, "expect": "WA", "why": "Looks up (pre - need) % p, which is negative in C++ when pre < need, so it never finds those cuts." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-overflow.java" }, "expect": "WA", "why": "Keeps the total and the running prefix in int; with values near 10^9 they pass 2^31 - 1 and wrap, so every remainder after that is wrong." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-all-stretches.cpp" }, "expect": "TLE", "why": "Tries every stretch with a running sum: about 2 · 10^10 stretches for 2 · 10^5 days." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "p", "vmode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6 7\n5 8 5 3 8 1\n", "expected": "2\n", "explanation": "The total is 30 notes, and 30 = 4 · 7 + 2, so the stretch must hold a number of notes that leaves remainder 2 when divided by 7. Days 5 to 6 hold 8 + 1 = 9 notes, and 30 - 9 = 21 = 3 · 7. No single day works: removing 5, 8, 5, 3, 8 or 1 leaves 25, 22, 25, 27, 22 or 29, and none of them is divisible by 7. So the answer is 2." },
+        { "input": "3 5\n4 4 4\n", "expected": "-1\n", "explanation": "The total is 12. Giving away 1 day leaves 8, and 2 days leave 4. Neither is divisible by 5. Only giving away all 3 days leaves 0, and that is not allowed, so the answer is -1." },
+        { "input": "4 10\n25 30 15 30\n", "expected": "0\n", "explanation": "The total is 100, already divisible by 10: each partner gets 10 notes and nothing is given away." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n7\n", "note": "1 day, 1 partner: always divisible, 0" },
+        { "input": "1 3\n5\n", "note": "1 day that is not divisible: the only cut is the whole array, -1" },
+        { "input": "1 4\n8\n", "note": "1 day that is divisible: 0" },
+        { "input": "2 3\n1 1\n", "note": "2 days, each cut of 1 day leaves 1: -1" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, -1, "digit"], [102, 80000, 0, "big"], [103, 200000, 1, "small"], [104, 81000, 1000000000, "huge"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5 4\n4 4 4 4 1\n", "note": "the cut is the last day alone" },
+        { "input": "4 8\n8 5 4 2\n", "note": "the shortest cut has length n - 1" },
+        { "input": "6 3\n1 1 9 1 7 4\n", "note": "the remainder to remove is p - 1" },
+        { "input": "7 6\n6 7 6 1 9 9 6\n", "note": "a repeated remainder: the first earlier prefix gives a longer cut than the last" },
+        { "input": "3 7\n999999994 1000000000 999999992\n", "note": "the total passes 2^31 - 1" },
+        { "input": "3 1000000000\n1 2 3\n", "note": "p is larger than the total: only the whole array works, -1" },
+        { "input": "7 9\n8 8 8 8 8 8 8\n", "note": "all days equal and no cut works: -1" },
+        { "input": "4 3\n3 3 3 3\n", "note": "every day is a multiple of p: 0" }
+      ],
+      "gen": "gen",
+      "args": [[11, 12, 5, "far"], [12, 10, 7, "ends"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, -1, "digit"], [2, 8, -1, "digit"], [15, 10, -2, "big"], [4, 12, 13, "twin"], [5, 20, -1, "small"], [6, 30, -2, "huge"], [7, 50, 6, "twin"], [8, 100, -1, "digit"], [9, 150, -2, "small"], [10, 200, -2, "big"], [13, 200, 4, "twin"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, -2, "digit"], [202, 200000, -2, "small"], [203, 80000, 0, "big"], [204, 200000, 97, "twin"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, 200001, "ones"], [302, 200000, 7, "far"], [303, 200000, 11, "ends"], [304, 80000, 999999937, "huge"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 2000, 13, "far"], [402, 2000, 5, "ends"], [403, 1500, 1501, "ones"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Let T be the total. Giving away a stretch with sum s works when T - s is divisible by p. Write that as a rule about s mod p only.",
+    "The stretch days l + 1 to r has sum pre[r] - pre[l]. You need pre[r] - pre[l] ≡ T (mod p), so pre[l] mod p = (pre[r] - T) mod p. For each r, look up that remainder in a map of earlier prefixes.",
+    "For the SHORTEST cut the start l must be as late as possible, so the map stores the LAST prefix length with each remainder; start it with {0: 0}. Use a safe mod ((x % p) + p) % p in C++ and Java, keep T in 64 bits, and print -1 if the best length is n."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n²)", "space": "O(n)", "summary": "Try every stretch l..r with a running sum, skip the whole array, and keep the shortest one whose removal leaves a total divisible by p. About 2 · 10^10 stretches for 2 · 10^5 days." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "Let need = T mod p. Walk the prefixes; for prefix j with remainder pre, the best start is the last earlier prefix with remainder (pre - need) mod p, found in a hash map that stores the last prefix length of each remainder. Keep the shortest length; a length of n means -1." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "fair-share-cut-dry-run",
+      "kind": "dry-run",
+      "alt": "The notes are 5, 8, 5, 3, 8, 1 and p = 7. The total 30 leaves remainder 2. The prefix remainders are 5, 6, 4, 0, 1, 2. At day 4 the remainder 0 needs an earlier 5, found at prefix 1: cut days 2 to 4, length 3. At day 6 the remainder 2 needs an earlier 0, and the last 0 is prefix 4: cut days 5 to 6, length 2. The answer is 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "need", "j", "pre", "want", "best", "last"],
+        "steps": {
+          "better": { "caption": "Day {j}: the prefix remainder is {pre}, so the cut must start after a prefix with remainder {want}. The last such prefix is {last[want]}: cut days {last[want] + 1} to {j}, length {best}.", "focus": { "layer": "vars", "at": "best" } },
+          "day": { "caption": "Day {j} brings {a[j - 1]} more notes, so pre = {pre}. Store last[{pre}] = {j}.", "focus": { "layer": "last", "at": "pre" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the shortest stretch to give away." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["need", "j", "pre", "want", "best"] },
+          { "id": "a", "layer": "array", "label": "a: notes taken on each day", "value": "a" },
+          { "id": "last", "layer": "map", "label": "last prefix length of each remainder", "value": "last", "sort": "key" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Remove 1 shortest stretch (not the whole array) so the rest of the total is divisible by p. What do you look up, what does the map store, and which 3 traps break it?",
+    "back": "need = T mod p. For prefix j with remainder pre, look up (pre - need) mod p; the map stores the LAST prefix length of each remainder, starting with {0: 0}. Answer = shortest j - last; 0 if need = 0; -1 if the best is n. O(n). Traps: negative % in C++ and Java, an int total, keeping the first occurrence."
+  },
+  "related": ["stretches-divisible-by-k", "longest-divisible-stretch", "first-stretch-hitting-k"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chaat stall ke notes ka batwara",
+      "statement": "Meena aur uske dost Kota ke Dussehra mele me `n` din ek chaat stall chalaate rahe. Stall ko 100 rupaye ke notes me paise milte hain. Din `i` par use `a[i]` notes mile. `p` partners hain, aur wo saare notes barabar baantna chahte hain. Note phaada nahi ja sakta, isliye notes ka total `p` se divisible hona chahiye.\n\nAgar nahi hai, to partners **lagaataar dinon ke 1 stretch** ke notes mele ke langar box me de dete hain aur baaki baant lete hain. Wo kam se kam din dena chahte hain. Wo saare `n` din nahi de sakte, kyunki tab kisi ko kuch nahi milega.\n\n**Sabse chhote stretch ki length print karo jiske notes dene padenge, taaki bache notes `p` se divisible hon.** Agar total pehle se `p` se divisible hai to `0` print karo, aur agar saare `n` dinon se chhota koi stretch kaam nahi karta to `-1`.",
+      "input_format": "Pehli line me 2 integers `n` aur `p`: dinon ki ginti aur partners ki ginti.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`: har din mile notes.",
+      "output_format": "1 integer print karo: dene wale sabse chhote stretch ki length, ya `0` agar kuch nahi dena, ya `-1` agar ye ho hi nahi sakta.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ p ≤ 10^9`\n- `1 ≤ a[i] ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Agar sirf saare n din wala stretch kaam karta hai, ya koi bhi stretch kaam nahi karta, to -1 print karo.",
+        "multiple_answers": "Sirf length print hoti hai. Kai stretches ki length sabse chhoti ho sakti hai; sab ke liye jawab ek hi hai.",
+        "ties": "Agar sabse chhoti length ke 2 stretches dono kaam karte hain, to farak nahi padta kaunsa diya jaaye: wo length ek baar print karo.",
+        "output_when_empty": "Agar total pehle se p se divisible hai, to kuch nahi diya jaata: 0 print karo. Warna stretch kabhi khaali nahi ho sakta, aur kabhi saare n din nahi ho sakta."
+      },
+      "hints": [
+        "Maan lo T total hai. Sum s wala stretch dena tab kaam karta hai jab T - s, p se divisible ho. Ise sirf s mod p ke rule ki tarah likho.",
+        "Din l + 1 se r tak ke stretch ka sum pre[r] - pre[l] hai. Tumhe chahiye pre[r] - pre[l] ≡ T (mod p), yaani pre[l] mod p = (pre[r] - T) mod p. Har r ke liye ye remainder pichhle prefixes ke map me dhoondho.",
+        "SABSE CHHOTE cut ke liye start l jitna ho sake utna der se hona chahiye, isliye map har remainder ki AAKHRI prefix length rakhta hai; use {0: 0} se shuru karo. C++ aur Java me safe mod ((x % p) + p) % p use karo, T ko 64 bits me rakho, aur agar best length n hai to -1 print karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har stretch l..r ko running sum ke saath try karo, poora array chhod do, aur sabse chhota wo rakho jise hatane par total p se divisible bache. 2 · 10^5 dinon ke liye lagbhag 2 · 10^10 stretches." },
+        { "name": "optimal", "summary": "need = T mod p rakho. Prefixes par chalo; remainder pre wale prefix j ke liye sabse achha start remainder (pre - need) mod p wala aakhri pichhla prefix hai, jo ek hash map me milta hai jo har remainder ki aakhri prefix length rakhta hai. Sabse chhoti length rakho; length n ka matlab -1." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Total 30 notes hai, aur 30 = 4 · 7 + 2, isliye stretch me itne notes hone chahiye jo 7 se bhaag dene par remainder 2 chhodein. Din 5 se 6 me 8 + 1 = 9 notes hain, aur 30 - 9 = 21 = 3 · 7. Koi akela din kaam nahi karta: 5, 8, 5, 3, 8 ya 1 hatane par 25, 22, 25, 27, 22 ya 29 bachte hain, aur inme se koi 7 se divisible nahi. To jawab 2 hai." },
+            { "explanation": "Total 12 hai. 1 din dene par 8 bachta hai, aur 2 din dene par 4. Dono 5 se divisible nahi. Sirf saare 3 din dene par 0 bachta hai, aur wo allowed nahi, to jawab -1 hai." },
+            { "explanation": "Total 100 hai, pehle se 10 se divisible: har partner ko 10 notes milte hain aur kuch nahi diya jaata." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "fair-share-cut-dry-run",
+          "alt": "Notes 5, 8, 5, 3, 8, 1 hain aur p = 7. Total 30 remainder 2 chhodta hai. Prefix remainders 5, 6, 4, 0, 1, 2 hain. Din 4 par remainder 0 ko pehle ka 5 chahiye, jo prefix 1 par milta hai: din 2 se 4 kaato, length 3. Din 6 par remainder 2 ko pehle ka 0 chahiye, aur aakhri 0 prefix 4 hai: din 5 se 6 kaato, length 2. Jawab 2 hai.",
+          "data": {
+            "steps": {
+              "better": { "caption": "Din {j}: prefix remainder {pre} hai, to cut remainder {want} wale prefix ke baad shuru hona chahiye. Aisa aakhri prefix {last[want]} hai: din {last[want] + 1} se {j} kaato, length {best}." },
+              "day": { "caption": "Din {j} {a[j - 1]} aur notes laata hai, to pre = {pre}. last[{pre}] = {j} store karo." }
+            },
+            "end": { "caption": "{join($out)} print hua: dene wala sabse chhota stretch." },
+            "view": [{ "id": "a", "label": "a: har din mile notes" }, { "id": "last", "label": "har remainder ki aakhri prefix length" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "1 sabse chhota stretch hatao (poora array nahi) taaki baaki total p se divisible ho. Kya dhoondhoge, map kya rakhta hai, aur kaunse 3 jaal ise todte hain?",
+        "back": "need = T mod p. Remainder pre wale prefix j ke liye (pre - need) mod p dhoondho; map har remainder ki AAKHRI prefix length rakhta hai, {0: 0} se shuru. Jawab = sabse chhota j - last; need = 0 ho to 0; best n ho to -1. O(n). Jaal: C++ aur Java me negative %, int total, pehli occurrence rakhna."
+      }
+    }
+  }
+}

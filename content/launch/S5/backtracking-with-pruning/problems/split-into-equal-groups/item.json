@@ -1,0 +1,736 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "split-into-equal-groups",
+  "version": 1,
+  "title": "Split into equal groups",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "recursion",
+      "backtracking"
+    ],
+    "patterns": [
+      "choose-explore-unchoose",
+      "pruning",
+      "ordering-heuristic",
+      "constraint-satisfaction"
+    ],
+    "extra": [
+      "symmetry-breaking",
+      "k-equal-groups",
+      "first-answer-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own mithai-shop story, statement, tests, solutions and editorial; splitting numbers into equal groups is a common public idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 309
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`: the number of boxes and the number of relatives.\n\nThe second line has `n` integers `w_1 ... w_n`: the weights of the boxes in grams.",
+  "output_format": "If no split exists, print `NO`.\n\nOtherwise print `YES` on the first line, and on the second line `n` numbers: the group (from `1` to `k`) of box 1, box 2, ..., box `n`, for the grouping described in the statement.",
+  "constraints": "- `1 ≤ n ≤ 14`\n- `2 ≤ k ≤ 6`\n- `1 ≤ w_i ≤ 10^4`\n- The total is at most `1.4 · 10^5`, so a 32-bit `int` is enough.\n- The recursion is `n + 1 ≤ 15` calls deep, safe for every language.\n- With the four prunes, the hardest input we found makes about `5 · 10^4` calls; without the symmetry rule a NO case can need over `2 · 10^7`.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 14
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 6
+    },
+    {
+      "name": "w_i",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no grouping gives every relative the same weight (for example when k does not divide the total, or there are fewer boxes than relatives), print NO.",
+    "multiple_answers": "Print the grouping whose group numbers, read along the heaviest-first line, are smallest in dictionary order: the first one the search finds.",
+    "ties": "Boxes of equal weight keep their input order in the line."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-mod-check.py"
+      },
+      "expect": "WA",
+      "why": "Skips the total % k check and rounds the target down, then trusts the shortcut \"once k − 1 groups are full, the rest is the last group\"; for 5 4 2 with k = 2 it fills one group with 5 and prints YES although 4 + 2 = 6."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-shared-tried-sums.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the prune \"skip a group whose total was already tried at this step\" but keeps the marks in a global table that is never cleared, so after a backtrack good groups are skipped and real YES cases print NO."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-undo.java"
+      },
+      "expect": "WA",
+      "why": "Forgets sums[j] -= x after a failed branch, so a group keeps the weight of a box that left it, looks fuller than it is, and real splits are missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-symmetry.py"
+      },
+      "expect": "TLE",
+      "why": "Correct but drops the symmetry rule, so every empty group is tried again; on 14 near-equal boxes with k = 6 and answer NO the search walks the same failing tree once per numbering of the groups, over 2 · 10^7 calls."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "k",
+        "lo",
+        "hi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 2\n2 9 5 3 5 2\n",
+          "expected": "YES\n1 1 2 2 2 1\n",
+          "explanation": "The total is 26, so each group must weigh 13. The line is 9 5 5 3 2 2. Putting 3 with 9 looks fine but leaves 2 and 2 with no room, so the search undoes it. Then 9 + 2 + 2 = 13 and 5 + 5 + 3 = 13."
+        },
+        {
+          "input": "6 3\n5 4 3 2 2 2\n",
+          "expected": "NO\n",
+          "explanation": "The total 18 is split by 3, and each group must weigh 6. No box is heavier than 6. But the box of 5 needs a 1 to reach 6, and there is no 1, so the search fails everywhere."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n5\n",
+          "note": "one box, two relatives: one of them gets nothing"
+        },
+        {
+          "input": "2 2\n7 7\n",
+          "note": "two equal boxes"
+        },
+        {
+          "input": "2 2\n3 4\n",
+          "note": "odd total: k does not divide it"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "14 2\n10000 10000 10000 10000 10000 10000 10000 10000 10000 10000 10000 10000 10000 10000\n",
+          "note": "the largest n and weights, k = 2"
+        },
+        {
+          "input": "6 6\n10000 10000 10000 10000 10000 10000\n",
+          "note": "k = 6, one box per group"
+        },
+        {
+          "input": "14 6\n1 1 1 1 1 1 1 1 1 1 1 1 1 1\n",
+          "note": "the lightest boxes, k = 6: 14 is not a multiple of 6"
+        },
+        {
+          "input": "14 6\n10000 9999 9998 9997 9996 9995 9994 9993 9992 9991 9990 9989 9988 9989\n",
+          "note": "k = 6 divides the total, but 14 big boxes cannot make 6 equal groups"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n6 1 2 3\n",
+          "note": "one box is exactly the target"
+        },
+        {
+          "input": "4 2\n9 1 1 1\n",
+          "note": "one box is heavier than the target"
+        },
+        {
+          "input": "3 2\n5 4 2\n",
+          "note": "k does not divide the total, yet 5 alone is half of it rounded down"
+        },
+        {
+          "input": "3 5\n1 1 3\n",
+          "note": "more relatives than boxes"
+        },
+        {
+          "input": "12 4\n5 5 5 5 5 5 5 5 5 5 5 5\n",
+          "note": "all boxes equal"
+        },
+        {
+          "input": "6 4\n2 2 2 2 2 2\n",
+          "note": "equal boxes, k divides the total, but the groups cannot be equal"
+        },
+        {
+          "input": "7 3\n8 7 6 5 4 3 3\n",
+          "note": "greedy into the first group fails: 8 + 4 + 3 is right, not 8 + 7"
+        },
+        {
+          "input": "8 4\n1 2 3 4 5 6 7 8\n",
+          "note": "1..8 in four pairs"
+        },
+        {
+          "input": "9 3\n6 6 6 5 4 3 3 2 1\n",
+          "note": "the search must undo several choices"
+        },
+        {
+          "input": "8 3\n6 9 2 5 7 6 7 3\n",
+          "note": "after a backtrack, the totals tried at a step must start fresh"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          2,
+          1,
+          20
+        ],
+        [
+          2,
+          7,
+          3,
+          1,
+          10,
+          "plant"
+        ],
+        [
+          3,
+          8,
+          4,
+          1,
+          9
+        ],
+        [
+          4,
+          10,
+          3,
+          1,
+          50,
+          "plant"
+        ],
+        [
+          5,
+          6,
+          6,
+          1,
+          30,
+          "plant"
+        ],
+        [
+          6,
+          7,
+          5,
+          1,
+          12
+        ],
+        [
+          7,
+          9,
+          2,
+          1,
+          100,
+          "raw"
+        ],
+        [
+          8,
+          8,
+          4,
+          5,
+          40,
+          "plant"
+        ],
+        [
+          9,
+          10,
+          3,
+          1,
+          8
+        ],
+        [
+          10,
+          12,
+          2,
+          1,
+          30
+        ],
+        [
+          11,
+          7,
+          3,
+          10,
+          60,
+          "nodiv"
+        ],
+        [
+          12,
+          6,
+          4,
+          1,
+          15,
+          "plant"
+        ],
+        [
+          13,
+          8,
+          2,
+          1,
+          10000
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          14,
+          3,
+          1,
+          10000,
+          "plant"
+        ],
+        [
+          202,
+          14,
+          4,
+          1000,
+          30000,
+          "plant"
+        ],
+        [
+          203,
+          14,
+          5,
+          1000,
+          20000,
+          "plant"
+        ],
+        [
+          204,
+          14,
+          6,
+          5000,
+          20000,
+          "plant"
+        ],
+        [
+          205,
+          14,
+          2,
+          1,
+          10000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          14,
+          6,
+          900,
+          1000
+        ],
+        [
+          302,
+          14,
+          6,
+          9000,
+          10000
+        ],
+        [
+          303,
+          14,
+          4,
+          700,
+          1000
+        ],
+        [
+          304,
+          13,
+          5,
+          5000,
+          5100
+        ],
+        [
+          305,
+          14,
+          5,
+          1,
+          10000,
+          "nodiv"
+        ],
+        [
+          306,
+          14,
+          4,
+          1,
+          200,
+          "plant"
+        ],
+        [
+          307,
+          14,
+          3,
+          100,
+          10000,
+          "plant"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 6\n5 5 5 5 5 4 1\n",
+          "note": "YES with all six group numbers in use"
+        },
+        {
+          "input": "6 6\n10000 9999 2 1 4 9994\n",
+          "note": "k equals n but the boxes differ: NO"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Before any search: what must the total weight be for k equal groups to exist? And what is one box too heavy for?",
+    "Take the boxes heaviest first. For each box try group 1, 2, ..., k; skip a group that would pass target = total / k. When every box has a group, you are done. Undo the box when a branch fails.",
+    "The big saving: for one box, all empty groups are the same, so try only the first empty one. Keep a flag emptyTried in the loop. Without it a NO case repeats its failing search k! times."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k^n · n)",
+      "space": "O(n)",
+      "summary": "Try every list of group numbers along the heaviest-first line in dictionary order and stop at the first whose groups all weigh the same. Correct, but 6^14 is about 7.8 · 10^10 lists."
+    },
+    {
+      "name": "optimal",
+      "time": "exponential; about 5 · 10^4 calls on the hardest input we found",
+      "space": "O(n + k)",
+      "summary": "Backtracking: check total % k and the heaviest box first, then place the boxes heaviest first into groups 1..k, never past the target, trying only the first empty group for each box. Choose, explore, undo. The first full placement is the answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "equal-groups-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, boxes 2 9 5 3 5 2 with k = 2 and target 13. The line is 9 5 5 3 2 2. 9 goes to group 1, both 5s to group 2, and 3 joins group 1 (12). Then the first 2 fits only in group 2 (12) and the last 2 fits nowhere, so the search undoes the 2 and the 3. The 3 goes to group 2 (13) instead, and both 2s join group 1 (13). Every box is placed: YES, 1 1 2 2 2 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "p",
+          "box",
+          "x",
+          "j",
+          "sums",
+          "group",
+          "target"
+        ],
+        "steps": {
+          "choose": {
+            "caption": "Choose: box {box + 1} (weight {x}) goes to group {j + 1}, which now weighs {sums[j]} of {target}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'j'"
+            }
+          },
+          "undo": {
+            "caption": "Undo: the branch with box {box + 1} in group {j + 1} found no full split, so its weight {x} leaves and the group is back to {sums[j]}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'j'"
+            }
+          },
+          "done": {
+            "caption": "place({p}) is the base case: all {p} boxes have a group and no group passed {target}, so the split is found.",
+            "focus": {
+              "layer": "vars",
+              "at": "'p'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "p",
+              "box",
+              "x",
+              "j",
+              "target"
+            ]
+          },
+          {
+            "id": "sums",
+            "layer": "array",
+            "label": "sums (weight in each group)",
+            "value": "sums"
+          },
+          {
+            "id": "group",
+            "layer": "array",
+            "label": "group (of each box, input order)",
+            "value": "group"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Split n ≤ 14 boxes into k ≤ 6 groups of equal total by backtracking: the checks before the search, the order, the rules inside, and the traps?",
+    "back": "Before: total % k == 0 and max ≤ target. Order: heaviest first. Inside: skip a group that would pass target; for one box try only the first empty group (symmetry); choose, explore, undo. Traps: no % check with a 'last group is the rest' shortcut (wrong YES), no undo, a 'tried totals' table that is never cleared, no symmetry rule (k! times slower on NO)."
+  },
+  "related": [
+    "partition-k-equal-boxes",
+    "colour-the-stalls",
+    "mini-sudoku-solver"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Barabar groups me baanto",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k`: dibbon ki ginti aur rishtedaaron ki ginti.\n\nDoosri line me `n` integers `w_1 ... w_n`: dibbon ke wajan gram me.",
+      "output_format": "Agar koi split nahi hai, to `NO` print karo.\n\nWarna pehli line me `YES` print karo, aur doosri line me `n` numbers: statement me batayi grouping ke hisaab se dibba 1, dibba 2, ..., dibba `n` ka group (`1` se `k` tak).",
+      "constraints": "- `1 ≤ n ≤ 14`\n- `2 ≤ k ≤ 6`\n- `1 ≤ w_i ≤ 10^4`\n- Total zyada se zyada `1.4 · 10^5` hai, to 32-bit `int` kaafi hai.\n- Recursion `n + 1 ≤ 15` calls gehri hai, har language ke liye surakshit.\n- Chaaron prunes ke saath, humein mila sabse mushkil input lagbhag `5 · 10^4` calls karta hai; symmetry rule ke bina ek NO case ko `2 · 10^7` se zyada calls chahiye ho sakti hain.",
+      "statement_rules": {
+        "output_when_empty": "Agar koi grouping har rishtedaar ko barabar wajan nahi deti (jaise jab k total ko divide nahi karta, ya dibbe rishtedaaron se kam hain), to NO print karo.",
+        "multiple_answers": "Wo grouping print karo jiske group numbers, sabse-bhaari-pehle line ke saath padhne par, dictionary order me sabse chhote hain: jo search sabse pehle dhoondhti hai.",
+        "ties": "Barabar wajan wale dibbe line me apna input kram rakhte hain."
+      },
+      "hints": [
+        "Kisi search se pehle: k barabar groups ho sakein, iske liye total wajan kaisa hona chahiye? Aur ek dibba kis cheez ke liye bahut bhaari hai?",
+        "Dibbe sabse bhaari pehle lo. Har dibbe ke liye group 1, 2, ..., k try karo; jo group target = total / k paar kar de use chhod do. Jab har dibbe ko group mil jaaye, kaam ho gaya. Branch fail ho to dibba undo karo.",
+        "Badi bachat: ek dibbe ke liye saare khaali groups ek jaise hain, to sirf pehla khaali group try karo. Loop me ek flag emptyTried rakho. Iske bina ek NO case apni fail hone wali search k! baar dohraata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sabse-bhaari-pehle line ke saath group numbers ki har list dictionary order me try karo aur pehli aisi list par ruko jisme saare groups ka wajan barabar ho. Sahi hai, par 6^14 lagbhag 7.8 · 10^10 lists hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Backtracking: pehle total % k aur sabse bhaari dibba check karo, phir dibbe sabse bhaari pehle groups 1..k me rakho, kabhi target ke paar nahi, har dibbe ke liye sirf pehla khaali group try karke. Choose, explore, undo. Pehli poori placement hi jawab hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Total 26 hai, to har group ka wajan 13 hona chahiye. Line 9 5 5 3 2 2 hai. 3 ko 9 ke saath rakhna theek lagta hai par 2 aur 2 ke liye jagah nahi chhodta, to search use undo karti hai. Phir 9 + 2 + 2 = 13 aur 5 + 5 + 3 = 13."
+            },
+            {
+              "explanation": "Total 18 ko 3 divide karta hai, aur har group ka wajan 6 hona chahiye. Koi dibba 6 se bhaari nahi. Par 5 wale dibbe ko 6 tak pahunchne ke liye ek 1 chahiye, aur koi 1 nahi hai, to search har jagah fail hoti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "equal-groups-dry-run",
+          "alt": "Pehla sample, dibbe 2 9 5 3 5 2, k = 2 aur target 13. Line 9 5 5 3 2 2 hai. 9 group 1 me jaata hai, dono 5 group 2 me, aur 3 group 1 me judta hai (12). Phir pehla 2 sirf group 2 me fit hota hai (12) aur aakhri 2 kahin fit nahi hota, to search 2 aur 3 ko undo karti hai. 3 ab group 2 me jaata hai (13), aur dono 2 group 1 me judte hain (13). Har dibba rakh diya: YES, 1 1 2 2 2 1.",
+          "data": {
+            "steps": {
+              "choose": {
+                "caption": "Choose: dibba {box + 1} (wajan {x}) group {j + 1} me jaata hai, jiska wajan ab {target} me se {sums[j]} hai."
+              },
+              "undo": {
+                "caption": "Undo: dibba {box + 1} ko group {j + 1} me rakhne wali branch ko koi poora split nahi mila, to uska wajan {x} nikalta hai aur group wapas {sums[j]} par hai."
+              },
+              "done": {
+                "caption": "place({p}) base case hai: saare {p} dibbon ko group mil gaya aur koi group {target} ke paar nahi gaya, to split mil gaya."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n ≤ 14 dibbon ko backtracking se k ≤ 6 barabar total wale groups me baanto: search se pehle ke checks, kram, andar ke rules, aur jaal?",
+        "back": "Pehle: total % k == 0 aur max ≤ target. Kram: sabse bhaari pehle. Andar: jo group target paar kare use chhodo; ek dibbe ke liye sirf pehla khaali group (symmetry); choose, explore, undo. Jaal: % check nahi aur 'aakhri group baaki hai' shortcut (galat YES), undo nahi, 'try kiye totals' ki table jo kabhi saaf nahi hoti, symmetry rule nahi (NO par k! guna dheema)."
+      }
+    }
+  }
+}

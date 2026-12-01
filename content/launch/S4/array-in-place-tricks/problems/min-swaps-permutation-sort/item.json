@@ -1,0 +1,215 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "min-swaps-permutation-sort",
+  "version": 1,
+  "title": "Token queue at the reservation counter",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["arrays", "permutations"], "patterns": ["cycle-decomposition", "in-place-marking"], "extra": ["minimum-swaps", "sign-marking", "cyclic-sort", "inversions-trap"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own reservation-queue story, statement, tests, solutions and editorial; counting the cycles of a permutation is common knowledge, the queues, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 414 }],
+  "statement": "At the railway station in Nagpur, `n` passengers wait in 1 queue at the reservation counter. Each passenger holds a different token number from 1 to `n`, but they joined the queue in a jumbled order. Now the passenger at position `i` of the queue (position 1 is at the counter) holds token `p[i]`.\n\nThe clerk serves the tokens in order, so the guard wants the queue in token order: position `i` must hold token `i`, for every `i`. In 1 swap the guard asks **any 2 passengers** of the queue, near or far, to exchange places. **Print the fewest swaps that put the queue in token order.** If the queue is already in order, print 0.",
+  "input_format": "The first line has 1 integer `n`, the number of passengers.\n\nThe second line has `n` integers `p[1] p[2] ... p[n]`, the tokens from the counter to the end of the queue. Every number from 1 to `n` appears exactly once.",
+  "output_format": "Print 1 integer: the fewest swaps of 2 passengers that put the queue in token order.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ p[i] ≤ n`, and all `p[i]` are different",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "p[i]", "type": "int", "min": 1, "max": 200000, "note": "p[1..n] is a permutation of 1..n" }
+  ],
+  "statement_rules": {
+    "multiple_answers": "Many swap plans can sort the queue; only the smallest count is printed, and that number is unique.",
+    "output_when_empty": "There is always at least 1 passenger. If every passenger is already in place, print 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-count-misplaced.cpp" }, "expect": "WA", "why": "Prints the number of passengers out of place, but the last swap of every cycle puts 2 passengers in place at once, so a cycle of length L needs only L - 1 swaps." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-adjacent-swaps.java" }, "expect": "WA", "why": "Counts inversions, the swaps bubble sort would make with neighbouring passengers, but any 2 passengers may be swapped: 5 4 3 2 1 has 10 inversions and needs only 2 swaps." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-skip-fixed-points.py" }, "expect": "WA", "why": "Does not count passengers already in place as cycles of length 1, so n - cycles comes out too big by the number of passengers already in place." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-selection-scan.cpp" }, "expect": "TLE", "why": "Scans the rest of the queue for each missing token number: about n^2 / 2 = 10^10 steps when every token sits at the back, as in 2 3 4 ... n 1 with n = 1.4 · 10^5." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode", "k"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n3 1 2 5 4 6\n", "expected": "3\n", "explanation": "Positions 1, 2, 3 hold tokens 3, 1, 2: a loop of 3 passengers, fixed with 2 swaps (swap positions 1 and 2, then positions 2 and 3). Positions 4 and 5 hold 5 and 4: 1 swap. Position 6 already holds token 6. In all 2 + 1 + 0 = 3." },
+        { "input": "5\n5 4 3 2 1\n", "expected": "2\n", "explanation": "Swap positions 1 and 5, then positions 2 and 4. Token 3 is already in the middle. Only 2 swaps, because any 2 passengers may be swapped, not just neighbours." },
+        { "input": "4\n1 2 3 4\n", "expected": "0\n", "explanation": "The queue is already in token order, so no swap is needed." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n", "note": "1 passenger, already in place" },
+        { "input": "2\n2 1\n", "note": "2 passengers exchanged: 1 swap puts both in place" },
+        { "input": "2\n1 2\n", "note": "2 passengers, already in order" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 140000, "rand", 1], [102, 140000, "sorted", 1], [103, 140000, "rev", 1]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n2 3 1\n", "note": "1 cycle of 3 passengers: 2 swaps, 3 misplaced" },
+        { "input": "3\n3 1 2\n", "note": "the same cycle walked the other way" },
+        { "input": "4\n2 1 4 3\n", "note": "2 cycles of length 2: every swap puts 2 passengers in place" },
+        { "input": "6\n4 5 6 1 2 3\n", "note": "3 cycles of length 2 far apart: 3 swaps but 9 inversions" },
+        { "input": "5\n1 2 3 5 4\n", "note": "only the last 2 passengers are exchanged" },
+        { "input": "5\n5 1 2 3 4\n", "note": "1 cycle of all 5 passengers: the most swaps, 4" },
+        { "input": "8\n8 7 6 5 4 3 2 1\n", "note": "reversed with an even count: 4 swaps, 28 inversions" },
+        { "input": "7\n1 3 2 4 6 5 7\n", "note": "passengers in place between the cycles: 2 swaps" }
+      ],
+      "gen": "gen",
+      "args": [[11, 1000, "rot", 1], [12, 999, "rev", 1]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "rand", 1], [2, 8, "rand", 1], [3, 10, "fixmix", 30], [4, 12, "cyclen", 3], [5, 20, "onecycle", 1], [6, 50, "pairs", 1], [7, 100, "rand", 1], [8, 300, "cyclen", 7], [9, 1000, "fixmix", 10], [10, 2000, "twobig", 1], [13, 3000, "rand", 1]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 140000, "rand", 1], [202, 140000, "fixmix", 50], [203, 140000, "cyclen", 4], [204, 140000, "twobig", 1], [205, 100000, "rand", 1]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 140000, "rot", 1], [302, 140000, "rot", 2], [303, 139999, "rot", 1], [304, 140000, "pairs", 1]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 140000, "onecycle", 1], [402, 140000, "cyclen", 2]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Read p[i] as an arrow: the passenger at position i belongs at position p[i]. Follow the arrows from position 1. Where do you end up?",
+    "The arrows split the queue into closed loops (cycles). A loop of L passengers can be fixed with L - 1 swaps, and 1 swap changes the number of loops by exactly 1, so you cannot do better.",
+    "Answer = n - (number of cycles), where a passenger already in place is a cycle of length 1. Count the cycles in 1 pass: mark each walked position by making p[j] negative, and start a new cycle at every position that is still positive."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(1)", "summary": "Walk along the queue; when position i does not hold token i, scan further back for that token and swap that passenger forward. It gives the minimum, but the scans cost about n^2 / 2 steps on a queue like 2 3 4 ... n 1." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1) extra", "summary": "Count the cycles of the arrows i → p[i] by walking each one and marking its positions with a minus sign; passengers in place are cycles of length 1. The answer is n - cycles." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "token-cycles-dry-run",
+      "kind": "dry-run",
+      "alt": "The queue 3 1 2 5 4 6. The walk from position 1 marks positions 1, 3, 2 and closes the first cycle. The walk from position 4 marks positions 4 and 5 and closes the second. Position 6 is a cycle on its own. 3 cycles among 6 passengers: 6 - 3 = 3 swaps.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["n", "p", "i", "j", "nxt", "cycles"],
+        "steps": {
+          "walk": { "caption": "Position {j + 1} holds token {nxt + 1}. Mark it, p[{j}] = {p[j]}, and jump to position {nxt + 1}, where that passenger belongs.", "focus": { "layer": "p", "at": "j" } },
+          "cycle": { "caption": "Position {j + 1} is already marked, so the cycle that started at position {i + 1} is closed. cycles = {cycles}.", "focus": { "layer": "p", "at": "i" } }
+        },
+        "end": { "caption": "6 passengers in 3 cycles: printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "j", "nxt", "cycles"] },
+          { "id": "p", "layer": "array", "label": "p[i]: token at position i + 1 (negative = marked)", "value": "p" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A permutation p of 1..n; 1 move swaps ANY 2 positions. What is the fewest number of moves to sort it, how do you compute it in O(n) time and O(1) extra space, and what changes if only neighbours may be swapped?",
+    "back": "Read i → p[i] as arrows; count the cycles c (fixed points included); answer = n - c, because each swap changes c by exactly 1. Walk each cycle and mark visited positions with the sign (read the next index before flipping). O(n). Neighbour swaps instead: count inversions (merge sort, 64-bit). Traps: counting misplaced elements, counting inversions, skipping fixed points."
+  },
+  "related": ["cyclic-sort-roll-calls", "duplicate-by-cycle-walk", "min-swaps-three-colours"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Reservation counter par token ki line",
+      "statement": "Nagpur ke railway station par `n` passengers reservation counter ki 1 line me khade hain. Har passenger ke paas 1 se `n` tak ka ek alag token number hai, par wo line me ulte-pulte kram me lage. Ab line ki position `i` (position 1 counter par hai) wale passenger ke paas token `p[i]` hai.\n\nClerk tokens kram se bulata hai, to guard line ko token ke kram me chahta hai: har `i` ke liye position `i` par token `i` hona chahiye. 1 swap me guard line ke **koi bhi 2 passengers** ko, paas ke ho ya door ke, aapas me jagah badalne ko kehta hai. **Wo sabse kam swaps print karo jo line ko token ke kram me laa dein.** Agar line pehle se kram me hai, to 0 print karo.",
+      "input_format": "Pehli line me 1 integer `n`, passengers ki ginti.\n\nDoosri line me `n` integers `p[1] p[2] ... p[n]`, counter se line ke ant tak tokens. 1 se `n` tak ka har number theek ek baar aata hai.",
+      "output_format": "1 integer print karo: 2 passengers ke sabse kam swaps jo line ko token ke kram me laa dein.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ p[i] ≤ n`, aur saare `p[i]` alag hain",
+      "statement_rules": {
+        "multiple_answers": "Line ko sort karne ke kai swap plans ho sakte hain; sirf sabse chhoti ginti print hoti hai, aur wo number unique hai.",
+        "output_when_empty": "Hamesha kam se kam 1 passenger hota hai. Agar har passenger pehle se apni jagah par hai, to 0 print karo."
+      },
+      "hints": [
+        "p[i] ko ek teer ki tarah padho: position i wala passenger position p[i] par jaana chahiye. Position 1 se teeron ke peechhe chalo. Tum kahan pahunchte ho?",
+        "Teer line ko band loops (cycles) me baant dete hain. L passengers ka loop L - 1 swaps me theek ho sakta hai, aur 1 swap loops ki ginti ko theek 1 se badalta hai, to isse behtar nahi ho sakta.",
+        "Jawab = n - (cycles ki ginti), jahan pehle se apni jagah wala passenger length 1 ki cycle hai. Cycles 1 pass me gino: har chali hui position ko p[j] negative karke mark karo, aur har us position par nayi cycle shuru karo jo abhi bhi positive hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Line me aage se peechhe chalo; jab position i par token i nahi hai, to peechhe wo token dhoondo aur use aage swap karo. Ye minimum deta hai, par 2 3 4 ... n 1 jaisi line par scans lagbhag n^2 / 2 steps lete hain." },
+        { "name": "optimal", "summary": "Teer i → p[i] ki cycles gino: har cycle par chalo aur uski positions ko minus sign se mark karo; apni jagah wale passengers length 1 ki cycles hain. Jawab n - cycles hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Positions 1, 2, 3 par tokens 3, 1, 2 hain: 3 passengers ka ek loop, jo 2 swaps me theek hota hai (positions 1 aur 2 swap karo, phir positions 2 aur 3). Positions 4 aur 5 par 5 aur 4 hain: 1 swap. Position 6 par pehle se token 6 hai. Kul 2 + 1 + 0 = 3." },
+            { "explanation": "Positions 1 aur 5 swap karo, phir positions 2 aur 4. Token 3 pehle se beech me hai. Sirf 2 swaps, kyunki koi bhi 2 passengers swap ho sakte hain, sirf padosi nahi." },
+            { "explanation": "Line pehle se token ke kram me hai, to koi swap nahi chahiye." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "token-cycles-dry-run",
+          "alt": "Line 3 1 2 5 4 6. Position 1 se chalna positions 1, 3, 2 ko mark karta hai aur pehli cycle band karta hai. Position 4 se chalna positions 4 aur 5 ko mark karta hai aur doosri band karta hai. Position 6 akeli ek cycle hai. 6 passengers me 3 cycles: 6 - 3 = 3 swaps.",
+          "data": {
+            "steps": {
+              "walk": { "caption": "Position {j + 1} par token {nxt + 1} hai. Use mark karo, p[{j}] = {p[j]}, aur position {nxt + 1} par koodo, jahan wo passenger jaana chahiye." },
+              "cycle": { "caption": "Position {j + 1} pehle se marked hai, to position {i + 1} se shuru hui cycle band ho gayi. cycles = {cycles}." }
+            },
+            "end": { "caption": "6 passengers 3 cycles me: {join($out)} print hua." },
+            "view": [{ "id": "p", "label": "p[i]: position i + 1 par token (negative = marked)" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "1..n ka ek permutation p; 1 move KOI BHI 2 positions swap karta hai. Use sort karne ke sabse kam moves kitne hain, O(n) time aur O(1) extra space me kaise nikaaloge, aur agar sirf padosi swap ho sakein to kya badlega?",
+        "back": "i → p[i] ko teer ki tarah padho; cycles c gino (fixed points bhi); jawab = n - c, kyunki har swap c ko theek 1 se badalta hai. Har cycle par chalo aur visited positions ko sign se mark karo (sign palatne se pehle agla index padho). O(n). Agar padosi swaps hon: inversions gino (merge sort, 64-bit). Jaal: galat jagah wale elements ginna, inversions ginna, fixed points chhodna."
+      }
+    }
+  }
+}

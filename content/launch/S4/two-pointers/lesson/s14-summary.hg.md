@@ -1,0 +1,8 @@
+- **Idea:** 2 indexes ek tay disha me chalte hain, aur har kadam 1 element ko hamesha ke liye bahar karta hai: O(n) kadam.
+- **Opposite ends:** `l = 0`, `r = n - 1`, loop jab tak `l < r`. Bahut chhota: `l++`. Bahut bada: `r--`. Barabar: mil gaya. Iske liye sorted data chahiye.
+- **Same direction:** `fast` har element padhta hai, aur `slow` jo rakhna hai wo likhta hai. `slow` ka banaya aage ka hissa final hai. In place, O(1) memory.
+- **Two sequences:** har list par 1 pointer. Chhota front lo, jaise merge me. Cost O(n + m).
+- **Triplets:** sort karo, `a[i]` fix karo, baaki par two pointers chalao. O(n^2). `a[i]` ki copies chhodo, aur match ke baad `a[l]` aur `a[r]` ki copies, bound pehle.
+- **Proof:** maan lo pair `p < q` par hai. `r ≥ q` rehte `l` `p` ke paar nahi ja sakta, aur `l ≤ p` rehte `r` `q` ke paar nahi. To pair milta hai.
+- **Kab nahi:** unsorted data jise asli positions chahiye, negative numbers wali sum windows, aur bina kram wali shartein, jaise "jod prime hai".
+- **C++ / Java:** `int` indexes, `size_t` nahi. Jod aur ginti ke liye `long long` / `long`. Primitive arrays `Arrays.sort` se sort karo, aur triplets `StringBuilder` se print karo.

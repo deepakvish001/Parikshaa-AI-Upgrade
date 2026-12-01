@@ -1,0 +1,225 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "two-lost-seat-numbers",
+  "version": 1,
+  "title": "Two seats missing from the chart",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["arrays", "bit-manipulation"], "patterns": ["xor-cancel", "split-by-bit", "missing-numbers"], "extra": ["lowest-set-bit", "o1-space", "sum-of-squares", "64-bit", "overflow"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own train coach and reservation chart story, statement, tests, solutions and editorial; XOR cancelling and splitting by the lowest set bit are common knowledge, the seats, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 410 }],
+  "statement": "Tanvi is the ticket checker of coach S4 on the Gorakhpur to Pune express. The coach has seats numbered 1 to `n`, and every seat was booked. Just before the train left, her handheld machine had a glitch and lost 2 bookings. The chart it shows now lists `n - 2` seat numbers, all different, in no particular order. The 2 seats that are not on the chart are the lost ones, and Tanvi must check those 2 seats by hand.\n\n**Print the 2 seat numbers that are not on the chart, the smaller one first.**",
+  "input_format": "The first line has 1 integer `n`, the number of seats.\n\nThe second line has `n - 2` integers, the seat numbers on the chart. When `n = 2` this line is empty.",
+  "output_format": "Print 1 line with 2 integers separated by a space: the 2 lost seat numbers in increasing order.",
+  "constraints": "- `2 ≤ n ≤ 1.4 · 10^5`\n- every seat number on the chart is between 1 and `n`\n- the `n - 2` seat numbers on the chart are all different",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 2, "max": 140000 },
+    { "name": "b[i]", "type": "int", "min": 1, "max": 140000, "note": "n - 2 different seat numbers, each at most n" }
+  ],
+  "statement_rules": {
+    "no_answer": "The chart lists n - 2 different seats out of n, so exactly 2 seats are missing. An answer always exists.",
+    "multiple_answers": "The 2 missing seats are fixed by the chart, and the order is fixed too: the smaller seat first.",
+    "ties": "The 2 lost seats are always different numbers, so they never tie.",
+    "output_when_empty": "When n = 2 the chart is empty and both seats are lost: print 1 2."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-squares.java" }, "expect": "WA", "why": "Solves x + y and x^2 + y^2 with long sums but computes each square as int k * k; for a lost seat above 46340 that square passes 2^31 - 1 and wraps, so the answer is wrong." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-split-by-parity.cpp" }, "expect": "WA", "why": "Always splits the seats into odd and even; when both lost seats have the same parity they fall in 1 group and it prints 0 and x ^ y." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-unsorted-order.py" }, "expect": "WA", "why": "Prints the seat from the group whose bit is 1 first; that seat is not always the smaller one, so the order is sometimes wrong." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-scan-each.cpp" }, "expect": "TLE", "why": "For every seat 1..n it scans the whole chart to see whether the seat is listed: about n^2 / 2 = 10^10 comparisons for 1.4 · 10^5 seats." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode", "order"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n6 1 4 2\n", "expected": "3 5\n", "explanation": "Seats 1 to 6; the chart lists 1, 2, 4 and 6. Seats 3 and 5 are missing. Both are odd, so splitting the seats into odd and even does not separate them." },
+        { "input": "5\n5 4 1\n", "expected": "2 3\n", "explanation": "Seats 2 and 3 are missing. Print the smaller one first: 2 3, not 3 2." },
+        { "input": "8\n2 7 4 3 6 5\n", "expected": "1 8\n", "explanation": "The first and the last seat are missing: 1 and 8." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n\n", "note": "n = 2: the chart is empty, both seats are lost" },
+        { "input": "3\n2\n", "note": "n = 3, seats 1 and 3 lost" },
+        { "input": "3\n1\n", "note": "n = 3, seats 2 and 3 lost" },
+        { "input": "4\n4 1\n", "note": "n = 4, the 2 middle seats lost" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 140000, "rand", "shuf"], [102, 140000, "last", "asc"], [103, 140000, "first", "desc"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n1 3 5\n", "note": "both lost seats are even: 2 and 4" },
+        { "input": "6\n2 3 4 5\n", "note": "the first and the last seat: 1 and 6" },
+        { "input": "9\n9 8 7 6 5 4 3\n", "note": "the chart in decreasing order, seats 1 and 2 lost" },
+        { "input": "8\n1 2 3 4 5 6\n", "note": "the last 2 seats lost" },
+        { "input": "10\n1 2 3 5 6 7 9 10\n", "note": "4 ^ 8 = 12: the lowest set bit is 4, not 1" },
+        { "input": "16\n1 2 3 4 5 6 7 9 10 11 12 13 14 15\n", "note": "8 ^ 16 = 24: the lowest set bit is 8" }
+      ],
+      "gen": "gen",
+      "args": [[11, 1000, "pow", "shuf"], [12, 1000, "same", "asc"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 4, "rand", "shuf"], [2, 7, "same", "shuf"], [3, 10, "adj", "shuf"], [4, 12, "rand", "desc"], [5, 20, "pow", "shuf"], [6, 33, "same", "asc"], [7, 64, "rand", "shuf"], [8, 100, "adj", "desc"], [9, 255, "pow", "shuf"], [10, 500, "rand", "shuf"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 140000, "rand", "shuf"], [202, 140000, "high", "shuf"], [203, 140000, "same", "desc"], [204, 140000, "pow", "shuf"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 140000, "high", "shuf"], [302, 140000, "same", "shuf"], [303, 140000, "adj", "asc"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 140000, "last", "shuf"], [402, 140000, "first", "shuf"], [403, 140000, "ends", "shuf"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "A seen array of size n + 1 already solves it in O(n). The interview version asks for O(1) extra memory: what operation makes a number cancel itself when it appears twice?",
+    "XOR all seats 1..n and all seats on the chart. Every listed seat appears twice and cancels, so the result is x ^ y, where x and y are the lost seats. It is not 0, because x and y are different.",
+    "Take the lowest set bit of x ^ y (it is (x ^ y) & -(x ^ y)). x and y differ in that bit. XOR only the seats 1..n and the chart seats that have this bit: the result is one lost seat, and (x ^ y) ^ it is the other. Print the smaller first."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(1)", "summary": "For every seat 1..n, scan the chart to see if it is listed; keep the 2 that are not. About 10^10 comparisons for 1.4 · 10^5 seats." },
+    { "name": "better", "time": "O(n)", "space": "O(n)", "summary": "Mark every chart seat in a boolean array of size n + 1 (or sort the chart), then read the 2 unmarked seats. It passes, but uses O(n) extra memory." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1)", "summary": "XOR of all seats and all chart seats is x ^ y. Its lowest set bit splits the seats into 2 groups with x in one and y in the other; the XOR of one group is one lost seat. Sum and sum of squares also work with 64-bit numbers." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "lost-seats-dry-run",
+      "kind": "dry-run",
+      "alt": "Seats 1 to 6, chart 6 1 4 2. The XOR of all seats and all chart seats is 6, the XOR of the 2 lost seats. Its lowest set bit is 2. The seats with that bit are 2, 3 and 6, and the chart seats with it are 6 and 2; XORing them leaves 3. The other lost seat is 6 XOR 3 = 5, and 3 5 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["n", "b", "both", "low", "k", "v", "g", "p", "q"],
+        "steps": {
+          "both": { "caption": "XOR of seats 1 to {n} and of the chart {b}: {both}. That is the XOR of the 2 lost seats." },
+          "bit": { "caption": "The lowest set bit of {both} is {low}. The 2 lost seats differ in this bit." },
+          "seat": { "caption": "Seat {k} has bit {low}, so it joins the group: g = {g}." },
+          "chart": { "caption": "Chart seat {v} has bit {low}, so it cancels inside the group: g = {g}.", "focus": { "layer": "b", "at": "v" } },
+          "found": { "caption": "The group leaves g = {g}, 1 lost seat; {both} XOR {g} is the other. In order: {p} and {q}." }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["both", "low", "k", "v", "g", "p", "q"] },
+          { "id": "b", "layer": "array", "label": "b: the seats on the chart", "value": "b" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Seats 1..n, a chart of n - 2 different seats; print the 2 missing seats in increasing order with O(1) extra memory. What do you XOR, how do you split, and what are the traps?",
+    "back": "XOR all of 1..n and the chart: x ^ y. low = (x ^ y) & -(x ^ y), a bit where x and y differ. XOR only the numbers (seats and chart) that have this bit: one lost seat g; the other is (x ^ y) ^ g. Print min, max. O(n), O(1). Traps: splitting by parity, sum of squares in int, printing in the wrong order, scanning the chart for every seat."
+  },
+  "related": ["all-missing-badges", "duplicate-by-cycle-walk", "cyclic-sort-roll-calls"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chart se gayab do seats",
+      "statement": "Tanvi Gorakhpur se Pune express ke coach S4 ki ticket checker hai. Coach me seats 1 se `n` tak numbered hain, aur har seat booked thi. Train chhootne se theek pehle uski handheld machine me glitch hua aur 2 bookings kho gayin. Ab machine jo chart dikhati hai usme `n - 2` seat numbers hain, sab alag, kisi khaas order me nahi. Jo 2 seats chart par nahi hain wahi khoyi hui hain, aur Tanvi ko un 2 seats ko haath se check karna hai.\n\n**Wo 2 seat numbers print karo jo chart par nahi hain, chhota pehle.**",
+      "input_format": "Pehli line me 1 integer `n`, seats ki ginti.\n\nDoosri line me `n - 2` integers, chart ke seat numbers. Jab `n = 2` ho to ye line khaali hai.",
+      "output_format": "Space se alag 2 integers wali 1 line print karo: 2 khoyi seats ke numbers badhte order me.",
+      "constraints": "- `2 ≤ n ≤ 1.4 · 10^5`\n- chart ka har seat number 1 aur `n` ke beech hai\n- chart ke `n - 2` seat numbers sab alag hain",
+      "statement_rules": {
+        "no_answer": "Chart n me se n - 2 alag seats dikhata hai, isliye theek 2 seats gayab hain. Jawab hamesha hota hai.",
+        "multiple_answers": "2 gayab seats chart se tay hain, aur order bhi tay hai: chhoti seat pehle.",
+        "ties": "2 khoyi seats hamesha alag numbers hain, isliye unme kabhi tie nahi hota.",
+        "output_when_empty": "Jab n = 2 ho to chart khaali hai aur dono seats khoyi hain: 1 2 print karo."
+      },
+      "hints": [
+        "n + 1 size ka seen array ise O(n) me hal kar deta hai. Interview version O(1) extra memory maangta hai: kaunsa operation ek number ko cancel kar deta hai jab wo do baar aaye?",
+        "Saari seats 1..n aur chart ki saari seats ka XOR lo. Chart ki har seat do baar aati hai aur cancel hoti hai, to result x ^ y hai, jahan x aur y khoyi seats hain. Ye 0 nahi hai, kyunki x aur y alag hain.",
+        "x ^ y ka sabse neeche ka set bit lo (wo (x ^ y) & -(x ^ y) hai). x aur y us bit me alag hain. Sirf un seats 1..n aur chart seats ka XOR lo jinme ye bit hai: result ek khoyi seat hai, aur (x ^ y) ^ wo doosri. Chhoti pehle print karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har seat 1..n ke liye chart scan karo ki wo listed hai ya nahi; jo 2 nahi hain unhe rakho. 1.4 · 10^5 seats ke liye lagbhag 10^10 comparisons." },
+        { "name": "better", "summary": "Har chart seat ko n + 1 size ke boolean array me mark karo (ya chart sort karo), phir 2 bina mark wali seats padho. Pass hota hai, par O(n) extra memory leta hai." },
+        { "name": "optimal", "summary": "Saari seats aur saari chart seats ka XOR x ^ y hai. Uska sabse neeche ka set bit seats ko 2 groups me baantta hai, x ek me aur y doosre me; ek group ka XOR ek khoyi seat hai. Sum aur sum of squares bhi 64-bit numbers ke saath chalte hain." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Seats 1 se 6; chart me 1, 2, 4 aur 6 hain. Seats 3 aur 5 gayab hain. Dono odd hain, to seats ko odd aur even me baantne se wo alag nahi hoti." },
+            { "explanation": "Seats 2 aur 3 gayab hain. Chhoti pehle print karo: 2 3, 3 2 nahi." },
+            { "explanation": "Pehli aur aakhri seat gayab hain: 1 aur 8." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "lost-seats-dry-run",
+          "alt": "Seats 1 se 6, chart 6 1 4 2. Saari seats aur saari chart seats ka XOR 6 hai, 2 khoyi seats ka XOR. Uska sabse neeche ka set bit 2 hai. Us bit wali seats 2, 3 aur 6 hain, aur us bit wali chart seats 6 aur 2; inka XOR 3 chhodta hai. Doosri khoyi seat 6 XOR 3 = 5 hai, aur 3 5 print hota hai.",
+          "data": {
+            "steps": {
+              "both": { "caption": "Seats 1 se {n} aur chart {b} ka XOR: {both}. Ye 2 khoyi seats ka XOR hai." },
+              "bit": { "caption": "{both} ka sabse neeche ka set bit {low} hai. 2 khoyi seats is bit me alag hain." },
+              "seat": { "caption": "Seat {k} me bit {low} hai, to wo group me judti hai: g = {g}." },
+              "chart": { "caption": "Chart seat {v} me bit {low} hai, to wo group ke andar cancel hoti hai: g = {g}." },
+              "found": { "caption": "Group g = {g} chhodta hai, 1 khoyi seat; {both} XOR {g} doosri hai. Order me: {p} aur {q}." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "b", "label": "b: chart ki seats" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Seats 1..n, n - 2 alag seats ka chart; O(1) extra memory me 2 gayab seats badhte order me print karo. Kya XOR karoge, kaise baantoge, aur jaal kya hain?",
+        "back": "1..n aur chart sab ka XOR: x ^ y. low = (x ^ y) & -(x ^ y), ek bit jahan x aur y alag hain. Sirf un numbers (seats aur chart) ka XOR lo jinme ye bit hai: ek khoyi seat g; doosri (x ^ y) ^ g. min, max print karo. O(n), O(1). Jaal: parity se baantna, int me sum of squares, galat order me print karna, har seat ke liye chart scan karna."
+      }
+    }
+  }
+}

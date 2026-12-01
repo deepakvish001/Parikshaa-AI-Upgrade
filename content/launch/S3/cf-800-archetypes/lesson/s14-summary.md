@@ -1,0 +1,8 @@
+- **Why:** problems A and B of your first rounds are rated about 800 and fall into a few families.
+- **Parity:** find what 1 operation never changes; it proves NO. A sweep usually proves YES.
+- **Min/max and sorting:** if order does not matter, sort; the best choices sit next to each other. A greedy needs an exchange reason.
+- **Counting and digits:** if shuffling changes nothing, count. Digit sums are small.
+- **Brute force:** candidates × check cost ≤ about 10^8; a day has only 1440 minutes.
+- **YES/NO:** find when it is impossible, then print the simplest valid answer.
+- **Small cases → pattern → proof:** tabulate, guess, then prove or compare with a brute force up to 1000.
+- **Code:** `'\n'` and 1 big print, 64-bit sums, `x % 2 != 0` for odd.

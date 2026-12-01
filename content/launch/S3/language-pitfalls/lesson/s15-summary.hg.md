@@ -1,0 +1,7 @@
+- **Overflow:** `int` 2147483647 par khatam hota hai. Multiply se pehle chauda karo (`1LL * a * b`, `(long) a * b`), `0LL` se sum karo, beech `l + (r - l) / 2` se lo. C++ signed overflow UB hai; Java wrap karta hai.
+- **Unsigned:** khaali vector par `v.size() - 1` bahut bada hai. `int n = (int) v.size();` aur `i + 1 < n` use karo.
+- **Negative mod:** `((a % m) + m) % m` ya `Math.floorMod`.
+- **Barabari:** Java me `==` nahi, `.equals` aur `Arrays.equals`; C++ me C strings ke liye `strcmp`.
+- **Loop ke dauraan badalna:** Java `it.remove()` ya `removeIf`; C++ `it = v.erase(it)`, aur `push_back` ke saath index loops.
+- **Floating point:** `==` nahi; `EPS` use karo, integers ko tarjeeh do, fixed decimals chhapo.
+- **C++ `map[]`** missing key insert karta hai: `count` ya `find` se padho.

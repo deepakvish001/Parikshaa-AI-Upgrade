@@ -1,0 +1,739 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "shortest-sum-at-least-with-negatives",
+  "version": 1,
+  "title": "Shortest stretch to the repair money",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "sliding-window",
+      "prefix-sums",
+      "arrays"
+    ],
+    "patterns": [
+      "monotonic-deque",
+      "shortest-window",
+      "prefix-sum-difference"
+    ],
+    "extra": [
+      "negative-values",
+      "64-bit",
+      "overflow",
+      "stretch"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own pani puri cart and repair money story, statement, tests, solutions and editorial; prefix sums with a monotonic deque are common knowledge, the days, numbers and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Array techniques",
+      "position": 621
+    }
+  ],
+  "statement": "Sunita runs a pani puri cart near the bus stand in Indore. She writes down the result of every day in her notebook: day `i` gives `a[i]` rupees. A positive number is a profit. A negative number is a loss, on a rainy day or when a whole batch of puris goes soggy. A day can also give exactly 0.\n\nThe cart needs a new wheel, which costs `K` rupees. Sunita wants to show the mechanic that the cart can earn that money quickly. A **block** is 1 or more consecutive days, and its total is the sum of `a[i]` over those days, losses included. **Print the number of days in the shortest block whose total is at least `K`. If no block reaches `K`, print `-1`.**",
+  "input_format": "The first line has 2 integers `n` and `K`: the number of days and the cost of the wheel.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, the result of each day.",
+  "output_format": "Print 1 integer: the length of the shortest block of consecutive days whose total is at least `K`, or `-1` if there is no such block.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ K ≤ 10^15`\n- `-10^9 ≤ a[i] ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000000000,
+      "note": "needs a 64-bit type"
+    },
+    {
+      "name": "a[i]",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000,
+      "note": "a block total can reach 2 · 10^14 in size"
+    }
+  ],
+  "statement_rules": {
+    "ties": "A total exactly equal to K counts: the block reaches K. If several blocks have the shortest length, the answer is still that 1 length.",
+    "no_answer": "If no block of 1 or more days has a total of at least K, print -1. This happens, for example, when every day is a loss.",
+    "multiple_answers": "Only the length is printed, and the shortest length is unique, so the output is unique.",
+    "output_when_empty": "There is always at least 1 day. A block is never empty, so an empty block with total 0 does not count; print -1 when no real block reaches K."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-plain-window.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses the plain shortest-window template (grow right, shrink while the sum is at least K), which is right only without losses: a loss at the front of the window is never dropped, so short blocks after a loss are missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-back-pop.py"
+      },
+      "expect": "WA",
+      "why": "Keeps every start in the deque and pops only from the front; the deque is no longer sorted by prefix total, so a newer, lower start hidden behind an older one is never tried."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-prefix.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the prefix totals in int; with days near 10^9 they pass 2^31 - 1 and wrap around, so block totals come out wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-all-blocks.cpp"
+      },
+      "expect": "TLE",
+      "why": "Tries every first day and adds days until the total reaches K: about n^2 / 2 = 2 · 10^10 additions when few blocks reach K."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "vmode",
+        "kmode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 5\n2 -1 2 -3 4 1\n",
+          "expected": "2\n",
+          "explanation": "Days 5 and 6 give 4 + 1 = 5, which reaches K = 5 in 2 days. No single day reaches 5. All 6 days also total 5, but that block is longer."
+        },
+        {
+          "input": "4 10\n4 -2 5 2\n",
+          "expected": "-1\n",
+          "explanation": "The best block is all 4 days, 4 - 2 + 5 + 2 = 9, which is less than 10. No block reaches 10, so the answer is -1."
+        },
+        {
+          "input": "5 6\n-4 3 3 -1 4\n",
+          "expected": "2\n",
+          "explanation": "Days 2 and 3 give 3 + 3 = 6. Day 1 is a loss of 4, so any block that starts on day 1 is worse than the same block without it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5\n5\n",
+          "note": "1 day that equals K: the answer is 1"
+        },
+        {
+          "input": "1 5\n4\n",
+          "note": "1 day just below K: -1"
+        },
+        {
+          "input": "1 1\n-1000000000\n",
+          "note": "1 day with the biggest loss: -1"
+        },
+        {
+          "input": "2 1\n-1 1\n",
+          "note": "the loss comes first; day 2 alone reaches K"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          200000,
+          "digit",
+          1
+        ],
+        [
+          102,
+          65000,
+          "maxv",
+          1000000000000000
+        ],
+        [
+          103,
+          65000,
+          "maxv",
+          65000000000000
+        ],
+        [
+          104,
+          200000,
+          "ones",
+          200000
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n3 -10 2 2\n",
+          "note": "a gain, a crash, then a recovery: the best start is right after the crash"
+        },
+        {
+          "input": "3 6\n-5 6 0\n",
+          "note": "a loss at the front: a window that never drops it misses day 2"
+        },
+        {
+          "input": "5 10\n2 2 2 2 2\n",
+          "note": "only the whole array reaches K"
+        },
+        {
+          "input": "4 3\n0 0 0 0\n",
+          "note": "every day is 0: -1"
+        },
+        {
+          "input": "6 7\n4 -1 4 -1 4 -1\n",
+          "note": "the shortest block has a loss in the middle"
+        },
+        {
+          "input": "5 5\n1 1 -100 5 1\n",
+          "note": "1 day after a huge loss reaches K"
+        },
+        {
+          "input": "3 1000000000000000\n1000000000 1000000000 1000000000\n",
+          "note": "the largest K: -1"
+        },
+        {
+          "input": "4 3000000000\n1000000000 1000000000 1000000000 -1000000000\n",
+          "note": "a block total of 3 · 10^9 breaks int"
+        },
+        {
+          "input": "7 6\n3 3 -6 3 3 -6 3\n",
+          "note": "equal prefix totals: the back of the deque pops on a tie"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          300,
+          "trap",
+          "half"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "digit",
+          "half"
+        ],
+        [
+          2,
+          8,
+          "digit",
+          "max"
+        ],
+        [
+          3,
+          10,
+          "crash",
+          "half"
+        ],
+        [
+          4,
+          12,
+          "trap",
+          "max"
+        ],
+        [
+          5,
+          20,
+          "digit",
+          "tenth"
+        ],
+        [
+          6,
+          30,
+          "drift",
+          "max"
+        ],
+        [
+          7,
+          50,
+          "pos",
+          "half"
+        ],
+        [
+          8,
+          80,
+          "big",
+          "half"
+        ],
+        [
+          9,
+          100,
+          "trap",
+          "half"
+        ],
+        [
+          10,
+          200,
+          "crash",
+          "max"
+        ],
+        [
+          12,
+          400,
+          "digit",
+          "over"
+        ],
+        [
+          13,
+          500,
+          "big",
+          "tenth"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          200000,
+          "negs",
+          1
+        ],
+        [
+          202,
+          200000,
+          "digit",
+          "over"
+        ],
+        [
+          203,
+          200000,
+          "drift",
+          "max"
+        ],
+        [
+          204,
+          200000,
+          "crash",
+          "max"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          200000,
+          "trap",
+          "max"
+        ],
+        [
+          302,
+          200000,
+          "crash",
+          "half"
+        ],
+        [
+          303,
+          65000,
+          "big",
+          "half"
+        ],
+        [
+          304,
+          200000,
+          "digit",
+          "max"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          2000,
+          "ones",
+          2000
+        ],
+        [
+          402,
+          2000,
+          "digit",
+          1
+        ],
+        [
+          403,
+          2000,
+          "negs",
+          1
+        ],
+        [
+          404,
+          2000,
+          "big",
+          "max"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "With losses allowed, the plain shrinking window breaks: removing a day from the front can raise the total. Write each block total as a difference of prefix totals instead: days i + 1 to j total p[j] - p[i].",
+    "For every end j you want the latest start i with p[i] <= p[j] - K. Keep candidate starts in a deque with p increasing. A start whose p is at least the new p[j] can never be the best start again: pop it from the back.",
+    "For each j: while p[j] - p[front] >= K, record j - front and pop the front (a later end only makes that block longer). Then pop the back while p[back] >= p[j], and push j. p, K and the differences need 64 bits. Each index enters and leaves once, so it is O(n)."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "For every first day, add the next days until the total reaches K and keep the shortest such block. Correct, but about 2 · 10^10 additions for 2 · 10^5 days when few blocks reach K."
+    },
+    {
+      "name": "better",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Keep a stack of starts with p strictly increasing (pop starts that a later, not higher start dominates), and for each end j binary search the latest start with p[i] <= p[j] - K."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Prefix totals p[0..n] in 64 bits, and a deque of starts with p strictly increasing. For each end j, pop the front while p[j] - p[front] >= K and record j - front; pop the back while p[back] >= p[j]; push j."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 5000
+  },
+  "visuals": [
+    {
+      "id": "repair-money-dry-run",
+      "kind": "dry-run",
+      "alt": "The days are 2, -1, 2, -3, 4, 1 and K is 5. The prefix totals are 0, 2, 1, 3, 0, 4, 5. Starts are pushed one by one; start 1 is popped from the back when start 2 comes with a lower total, and starts 3, 2 and 0 are popped when start 4 comes with total 0. At end 6 the front start 4 gives 5 - 0 = 5, a block of 2 days, and the answer is 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "p",
+          "k",
+          "j",
+          "i",
+          "dq",
+          "best"
+        ],
+        "steps": {
+          "front": {
+            "caption": "End {j}: the oldest start {i} gives p[{j}] - p[{i}] = {p[j] - p[i]}, at least K = {k}. That is a block of {j - i} days; best = {best}. Start {i} leaves from the front.",
+            "focus": {
+              "layer": "p",
+              "at": "j"
+            }
+          },
+          "back": {
+            "caption": "p[{i}] = {p[i]} is not lower than p[{j}] = {p[j]}. Start {j} is newer and at least as low, so start {i} can never win again: it leaves from the back.",
+            "focus": {
+              "layer": "p",
+              "at": "i"
+            }
+          },
+          "push": {
+            "caption": "Start {j} joins at the back with p[{j}] = {p[j]}. The deque holds starts {join(dq)}, with p increasing.",
+            "focus": {
+              "layer": "p",
+              "at": "j"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "j",
+              "i",
+              "best",
+              "k"
+            ]
+          },
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "a: result of each day",
+            "value": "a"
+          },
+          {
+            "id": "p",
+            "layer": "array",
+            "label": "p[j]: total of the first j days",
+            "value": "p"
+          },
+          {
+            "id": "dq",
+            "layer": "array",
+            "label": "dq: candidate starts, p increasing",
+            "value": "dq"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Values can be negative; find the shortest block with sum at least K (or -1). Why does the plain window fail, and what replaces it?",
+    "back": "Dropping a negative from the front raises the sum, so 'shrink while sum >= K' is not safe. Use prefix totals p[0..n] (64-bit) and a deque of starts with p strictly increasing. For each end j: while p[j] - p[front] >= K, record j - front and pop the front; while p[back] >= p[j], pop the back; push j. O(n). Traps: plain window, no back pops, int prefix, O(n^2)."
+  },
+  "related": [
+    "shortest-stretch-reach-target",
+    "budget-longest-stretch",
+    "min-window-all-letters"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Repair ke paise tak sabse chhota daur",
+      "statement": "Sunita Indore me bus stand ke paas pani puri ka thela chalati hai. Wo har din ka nateeja apni notebook me likhti hai: din `i` `a[i]` rupees deta hai. Positive number munafa hai. Negative number nuksaan hai, baarish wale din ya jab puriyon ka poora batch naram pad jaata hai. Koi din theek 0 bhi de sakta hai.\n\nThele ko naya pahiya chahiye, jo `K` rupees ka hai. Sunita mistri ko dikhana chahti hai ki thela ye paisa jaldi kama sakta hai. **Block** 1 ya zyada lagaatar din hain, aur uska total un dinon ke `a[i]` ka jod hai, nuksaan bhi milakar. **Sabse chhote block ke dinon ki ginti print karo jiska total kam se kam `K` hai. Agar koi block `K` tak nahi pahunchta, to `-1` print karo.**",
+      "input_format": "Pehli line me 2 integers `n` aur `K`: dinon ki ginti aur pahiye ki keemat.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, har din ka nateeja.",
+      "output_format": "1 integer print karo: lagaatar dinon ke sabse chhote block ki lambai jiska total kam se kam `K` hai, ya `-1` agar aisa koi block nahi.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ K ≤ 10^15`\n- `-10^9 ≤ a[i] ≤ 10^9`",
+      "statement_rules": {
+        "ties": "Total theek K ke barabar ho to bhi chalega: block K tak pahunch gaya. Agar kai blocks ki lambai sabse chhoti ho, to jawab phir bhi wahi 1 lambai hai.",
+        "no_answer": "Agar 1 ya zyada dinon ke kisi block ka total kam se kam K nahi, to -1 print karo. Ye hota hai, jaise, jab har din nuksaan ho.",
+        "multiple_answers": "Sirf lambai print hoti hai, aur sabse chhoti lambai unique hai, isliye output unique hai.",
+        "output_when_empty": "Hamesha kam se kam 1 din hota hai. Block kabhi khaali nahi hota, isliye total 0 wala khaali block nahi ginta; jab koi asli block K tak na pahunche to -1 print karo."
+      },
+      "hints": [
+        "Nuksaan allowed hon to seedha shrink hone wala window toot jaata hai: front se ek din hatane par total badh sakta hai. Iske badle har block total ko prefix totals ke difference ki tarah likho: din i + 1 se j ka total p[j] - p[i] hai.",
+        "Har end j ke liye tumhe sabse late start i chahiye jiska p[i] <= p[j] - K ho. Candidate starts ko ek deque me rakho jisme p badhta ho. Jis start ka p naye p[j] se kam nahi, wo phir kabhi best start nahi ban sakta: use back se pop karo.",
+        "Har j ke liye: jab tak p[j] - p[front] >= K, j - front note karo aur front pop karo (baad wala end us block ko sirf lamba karega). Phir jab tak p[back] >= p[j], back pop karo, aur j push karo. p, K aur differences ko 64 bits chahiye. Har index ek baar aata aur ek baar jaata hai, to ye O(n) hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har pehle din ke liye agle din jodte jao jab tak total K tak na pahunche, aur sabse chhota aisa block rakho. Sahi hai, par jab kam blocks K tak pahunchte hain to 2 · 10^5 dinon ke liye lagbhag 2 · 10^10 jod."
+        },
+        {
+          "name": "better",
+          "summary": "Starts ka ek stack rakho jisme p strictly badhta ho (jo starts kisi baad wale, utne hi ya zyada neeche start se dominate hote hain unhe pop karo), aur har end j ke liye binary search se sabse late start dhoondho jiska p[i] <= p[j] - K ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "64 bits me prefix totals p[0..n], aur starts ka ek deque jisme p strictly badhta hai. Har end j ke liye front pop karo jab tak p[j] - p[front] >= K aur j - front note karo; back pop karo jab tak p[back] >= p[j]; j push karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 5 aur 6 dete hain 4 + 1 = 5, jo 2 dinon me K = 5 tak pahunchta hai. Koi akela din 5 tak nahi pahunchta. Saare 6 din bhi 5 dete hain, par wo block lamba hai."
+            },
+            {
+              "explanation": "Sabse accha block saare 4 din hain, 4 - 2 + 5 + 2 = 9, jo 10 se kam hai. Koi block 10 tak nahi pahunchta, isliye jawab -1 hai."
+            },
+            {
+              "explanation": "Din 2 aur 3 dete hain 3 + 3 = 6. Din 1 4 ka nuksaan hai, isliye din 1 se shuru hone wala har block usi block se bura hai jisme wo din na ho."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "repair-money-dry-run",
+          "alt": "Din 2, -1, 2, -3, 4, 1 hain aur K 5 hai. Prefix totals 0, 2, 1, 3, 0, 4, 5 hain. Starts ek ek karke push hote hain; start 1 back se pop hota hai jab start 2 kam total ke saath aata hai, aur starts 3, 2 aur 0 pop hote hain jab start 4 total 0 ke saath aata hai. End 6 par front start 4 5 - 0 = 5 deta hai, 2 dinon ka block, aur jawab 2 hai.",
+          "data": {
+            "steps": {
+              "front": {
+                "caption": "End {j}: sabse purana start {i} deta hai p[{j}] - p[{i}] = {p[j] - p[i]}, jo K = {k} se kam nahi. Ye {j - i} dinon ka block hai; best = {best}. Start {i} front se nikal jaata hai."
+              },
+              "back": {
+                "caption": "p[{i}] = {p[i]} p[{j}] = {p[j]} se kam nahi. Start {j} naya hai aur utna hi ya zyada neeche, to start {i} phir kabhi nahi jeet sakta: wo back se nikal jaata hai."
+              },
+              "push": {
+                "caption": "Start {j} p[{j}] = {p[j]} ke saath back par judta hai. Deque me starts {join(dq)} hain, p badhte order me."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua."
+            },
+            "view": [
+              {
+                "id": "a",
+                "label": "a: har din ka nateeja"
+              },
+              {
+                "id": "p",
+                "label": "p[j]: pehle j dinon ka total"
+              },
+              {
+                "id": "dq",
+                "label": "dq: candidate starts, p badhta hua"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Values negative ho sakti hain; sabse chhota block dhoondho jiska sum kam se kam K ho (ya -1). Seedha window kyun fail hota hai, aur uski jagah kya aata hai?",
+        "back": "Front se negative hatane par sum badhta hai, isliye 'shrink while sum >= K' safe nahi. Prefix totals p[0..n] (64-bit) aur starts ka deque lo jisme p strictly badhta ho. Har end j ke liye: jab tak p[j] - p[front] >= K, j - front note karo aur front pop karo; jab tak p[back] >= p[j], back pop karo; j push karo. O(n). Jaal: seedha window, back pop nahi, int prefix, O(n^2)."
+      }
+    }
+  }
+}

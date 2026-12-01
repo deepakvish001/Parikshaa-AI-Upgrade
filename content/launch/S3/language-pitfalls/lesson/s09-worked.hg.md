@@ -1,0 +1,9 @@
+Har udaharan 1 jaal wale version se shuru hota hai. Udaharan 1, 2 aur 4 ke theek programs neeche hain, isi order me. Udaharan 3 ka theek loop agle section ka dry run program hai.
+
+**Hal kiya udaharan 1: kul area.** n rectangles padho jinki sides 10^5 tak hain; har area aur total chhapo. 1st koshish me `long long area = w * h;` (Java me `long area = w * h;`) tha. `100000 100000`, `99999 3`, `1 1` ke liye Java ne `1410065408`, `299997`, `1` aur `total 1410365406` chhapa. GCC ne bhi yahi chhapa, par C++ me ye UB hai. Sahi 1st area 10000000000 hai. Fix: `1LL * w * h`, `(long) w * h`.
+
+**Hal kiya udaharan 2: hafte ka din.** Din 0 (Mon) se 6 (Sun) hain. Har query `d k` ke liye din `d` ke `k` din baad ka din chhapo; `k` negative ho sakta hai, -10^18 tak. 1st koshish ne `names[(d + k) % 7]` use kiya. `0 -1` ke liye index -1 tha, aur Java ne `ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 7` throw kiya. Query 1 ki line bhi kho gayi: wo abhi `PrintWriter` buffer me thi. C++ me wahi index UB hai. Fix: `((d + k) % 7 + 7) % 7`, ya `Math.floorMod(d + k, 7L)`.
+
+**Hal kiya udaharan 3: fail scores hatao.** 40 se neeche ka har score hatao. `v.remove(...)` wale Java for-each ne `35 72 18 90 40` par `ConcurrentModificationException` throw kiya. `72 18 30` par isne kuch throw nahi kiya aur `[72, 30]` lautaya: 18, yaani 2nd aakhri element, hatane se loop 30 se pehle khatam ho gaya. C++ me `v.erase(it)` ke baad `++it` UB hai; `-D_GLIBCXX_DEBUG` ke saath GCC "attempt to increment a singular iterator" ke saath ruk gaya. Fix: `it = v.erase(it)`, `it.remove()`.
+
+**Hal kiya udaharan 4: integer square root.** Sabse bada r chhapo jisme r · r ≤ x, x 10^18 tak. 1st koshish, `(long long) sqrt((double) x)`, ne x = 999999999999999999 ke liye 1000000000 chhapa, aur uska square x se bada hai. `double` lagbhag 16 digits rakhta hai, to ye x round hokar 10^18 ban jaata hai. Fix: guess rakho, phir use 2 chhote integer loops se theek karo.

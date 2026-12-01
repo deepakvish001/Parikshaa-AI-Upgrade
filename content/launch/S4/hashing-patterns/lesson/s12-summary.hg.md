@@ -1,0 +1,7 @@
+- **Complement:** har x ke liye pichhli values me `T - x` (ya `x XOR t`, ya d door wali value) dhoondho, phir x daalo. Kabhi pehle mat daalo.
+- **Frequency map:** `freq[x]++` ya `merge` ka 1 pass. Phir distinct, ek baar, repeat, top aur majority (2·c > n) ke liye map par 1 walk. Print se pehle sort.
+- **i < j wale pairs:** `pairs += cnt[key]`, phir `cnt[key]++`. Ya c·(c − 1)/2 jodo. Jawab 64 bits ka hai.
+- **Grouping:** signature se list ka map. Sorted letters, pehli baar ke codes, `(min, max)`, sorted distinct values. Barabar items ko barabar keys, alag items ko alag keys.
+- **Array ya map:** chhoti whole keys array me, negatives ke liye offset ke saath. Badi, bikhri, string ya tuple keys map me.
+- **C++:** `reserve`, padhne ke liye `find`, `long long`. **Java:** `getOrDefault`, `merge`, `computeIfAbsent`, sorted `char[]` ka `new String`, aur boxing ka dhyaan.
+- **Ye tests try karo:** T = 2x, saari values barabar, negative values, n = 1 aur sabse badi pair ginti.

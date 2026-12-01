@@ -1,0 +1,1 @@
+The 1st line holds n (1 ≤ n ≤ 2 · 10^5). The 2nd line holds n integers a_1, ..., a_n (-10^9 ≤ a_i ≤ 10^9). Print 1 number: how many pairs (i, j) with i < j have a_i + a_j divisible by 3. For the input `5` and `1 2 3 4 5`, print `4`: the pairs are 1 + 2, 1 + 5, 2 + 4 and 4 + 5. For the input `4` and `-1 1 -3 6`, print `2`: the pairs are -1 + 1 = 0 and -3 + 6 = 3.

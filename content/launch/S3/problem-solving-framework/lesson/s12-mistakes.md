@@ -1,0 +1,7 @@
+- **"My reading matches the sample, so I understood it."** The sample is 1 case. List what can be 0, negative, equal or at the maximum.
+- **"The brute force wastes time."** Without it you have nothing to compare with when the fast version fails a hidden test.
+- **"I must find the clever idea first."** Most observations come from tiny examples worked by hand.
+- **"It passes the samples, so it is correct."** The planted bug in the dry run passed the sample and failed on test 6.
+- **"In an interview I should think in silence."** The interviewer grades the process, and silence gives them nothing to grade.
+- **"Constraints are only for the judge."** They give you the target complexity and the integer type before you write a line.
+- **"A stress test needs big inputs."** Small inputs keep the brute fast and the failing case easy to trace. Test big inputs separately, for time.

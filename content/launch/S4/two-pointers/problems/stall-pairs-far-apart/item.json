@@ -1,0 +1,223 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "stall-pairs-far-apart",
+  "version": 1,
+  "title": "Far-apart stall pairs at the mela",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": { "topics": ["two-pointers", "sorting", "greedy"], "patterns": ["half-and-half-pointers", "first-k-with-last-k", "max-matching-on-a-line"], "extra": ["exchange-argument", "binary-search-on-answer", "unsorted-input"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own mela lucky-draw story, statement, tests, solutions and editorial; matching the first k with the last k of a sorted list is common knowledge, the positions, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 320 }],
+  "statement": "The Dussehra mela in Mysuru has `n` stalls along 1 long straight road. Stall `t` stands `x[t]` metres from the main gate. The committee wants to run joint lucky draws: 2 stalls share 1 draw box, and a visitor who buys at both stalls of a pair gets a coupon. To spread the crowd along the road, the 2 stalls of a pair must stand **at least `d` metres apart**: `|x[a] - x[b]| ≥ d`.\n\nEvery stall can be in at most 1 pair, and some stalls may stay without a partner. Several stalls can stand at the same mark, facing each other across the road. **Print the largest number of pairs the committee can make.**",
+  "input_format": "The first line has 2 integers `n` and `d`: the number of stalls and the smallest allowed distance in a pair.\n\nThe second line has `n` integers `x[1] x[2] ... x[n]`, the positions of the stalls, in no particular order.",
+  "output_format": "Print 1 integer: the largest number of pairs. It can be 0.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `0 ≤ d ≤ 10^9`\n- `0 ≤ x[t] ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "d", "type": "int", "min": 0, "max": 1000000000 },
+    { "name": "x[t]", "type": "int", "min": 0, "max": 1000000000, "note": "not sorted; positions can repeat" }
+  ],
+  "statement_rules": {
+    "no_answer": "If no 2 stalls are at least d metres apart, no pair can be made: print 0.",
+    "multiple_answers": "Only the number of pairs is printed, not which stalls are paired, so the output is unique even when several pairings reach it.",
+    "ties": "A distance of exactly d is allowed. With d = 0 any 2 stalls can be paired, even 2 at the same mark.",
+    "output_when_empty": "With n = 1 there is no pair at all: print 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-nearest-partner.py" }, "expect": "WA", "why": "Pairs each free stall, from the left, with the nearest free stall that is at least d away, which uses up stalls that the next small stalls needed." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-ends-inward.cpp" }, "expect": "WA", "why": "Pairs the smallest with the largest, the second smallest with the second largest, and so on, and stops at the first pair that is too close; the middle pairs of that pattern are the closest ones." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-no-sort.java" }, "expect": "WA", "why": "Runs the half-and-half walk on the stalls in input order without sorting them, so the 2 halves are not the small and the large stalls." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-rescan-right.cpp" }, "expect": "TLE", "why": "Every small stall scans the right half again from its start for a free partner instead of keeping a pointer that only moves forward: up to 10^10 checks for 2 · 10^5 stalls." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "d", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "10 8\n12 3 9 1 15 7 4 20 10 6\n", "expected": "4\n", "explanation": "Sorted, the stalls are at 1, 3, 4, 6, 7, 9, 10, 12, 15 and 20. 5 pairs would need 3 to pair with 10 at most, only 7 metres. 4 pairs work: 1 with 10, 3 with 12, 4 with 15 and 6 with 20, each at least 8 apart." },
+        { "input": "5 3\n4 1 5 2 3\n", "expected": "2\n", "explanation": "5 stalls can make at most 2 pairs. 1 with 4 and 2 with 5 are both 3 apart, exactly d, which is allowed. The stall at 3 stays alone." },
+        { "input": "4 100\n10 40 20 30\n", "expected": "0\n", "explanation": "The farthest 2 stalls are 30 metres apart, less than 100, so no pair can be made." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 0\n5\n", "note": "1 stall: no pair, even with d = 0" },
+        { "input": "2 0\n7 7\n", "note": "2 stalls at the same mark and d = 0: 1 pair" },
+        { "input": "2 5\n14 10\n", "note": "2 stalls 4 apart with d = 5: 0" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, 0, 0, 999, "rand"], [102, 70000, 1000000000, 0, 1000000000, "rand"], [103, 200000, 999, 0, 999, "rand"], [104, 70000, 500000000, 0, 1000000000, "rand"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4 2\n1 3 4 5\n", "note": "nearest partner pairs 1 with 3 and wastes 4 and 5; the best is 1-4 and 3-5" },
+        { "input": "6 3\n1 2 3 4 5 6\n", "note": "ends inward stops at 3-4; the best is 1-4, 2-5, 3-6" },
+        { "input": "6 3\n6 5 4 3 2 1\n", "note": "the same stalls given from far to near: the input must be sorted" },
+        { "input": "3 1000000000\n0 1000000000 500\n", "note": "the largest d, met exactly by 0 and 10^9" },
+        { "input": "5 0\n9 9 9 9 9\n", "note": "d = 0 and all at 1 mark: 2 pairs, 1 stall left" },
+        { "input": "7 10\n0 0 0 10 10 10 10\n", "note": "repeated positions on both sides" },
+        { "input": "8 5\n0 1 2 3 10 11 12 13\n", "note": "2 far groups: every small stall finds a partner" },
+        { "input": "6 4\n0 1 2 3 4 5\n", "note": "only the ends are far enough: 0-4 and 1-5" }
+      ],
+      "gen": "gen",
+      "args": [[11, 16, 3, 0, 30, "chain"], [12, 16, 2, 0, 10, "dup"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 2, 0, 10, "rand"], [2, 5, 1, 0, 5, "rand"], [3, 8, 4, 0, 20, "rand"], [4, 9, 3, 0, 15, "flat"], [5, 10, 2, 0, 40, "chain"], [6, 12, 5, 0, 30, "rand"], [7, 13, 0, 0, 5, "dup"], [8, 14, 6, 0, 1000, "rainbow"], [9, 15, 7, 0, 25, "rand"], [10, 16, 400000000, 0, 1000000000, "rand"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, 300, 0, 999, "rand"], [202, 200000, 2, 0, 999, "chain"], [203, 70000, 300000000, 0, 1000000000, "rand"], [204, 200000, 400, 0, 999, "flat"], [205, 70000, 499975000, 0, 1000000000, "rainbow"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, 1000, 0, 999, "rand"], [302, 200000, 499, 0, 999, "rand"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        { "input": "2 1000000000\n1000000000 0\n", "note": "the 2 ends of the road, exactly d apart" }
+      ],
+      "gen": "gen",
+      "args": [[401, 200000, 0, 0, 999, "dup"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Sort the positions. If the best answer is k pairs, which k stalls would you like to use as the near end of the pairs, and which k as the far end?",
+    "There is always a best answer that pairs the k smallest positions with the k largest, in order: smallest with the (n - k + 1)-th, and so on. So the small end of every pair can come from the first half and the far end from the second half.",
+    "Put i at the start of the first half and walk j over the second half x[n - n/2 .. n - 1]. If x[j] - x[i] ≥ d, pair them and move i; otherwise skip j (no later small stall can use it either). The answer is the final i. O(n log n) for the sort."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "Sort, then let each small stall scan the right half from its start for the first free partner at least d away. Correct, but up to 10^10 checks for 2 · 10^5 stalls." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "Sort; i walks the first half, j walks the second half. Pair x[i] with x[j] when x[j] - x[i] ≥ d and move i; otherwise skip j. The answer is i. Both pointers only move forward." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "stall-pairs-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1 sorted: 1, 3, 4, 6, 7 on the left half and 9, 10, 12, 15, 20 on the right half, with d = 8. 9 pairs with 1. 10 is only 7 from 3 and is skipped. 12 pairs with 3, 15 with 4 and 20 with 6, so the answer is 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["x", "i", "j", "h", "d", "skipped"],
+        "steps": {
+          "pair": { "caption": "Stall at {x[j]} pairs with the stall at {x[i - 1]}: {x[j] - x[i - 1]} metres apart, at least {d}. Pairs so far: {i}.", "focus": { "layer": "x", "at": "j" } },
+          "skip": { "caption": "Stall at {x[j]} is only {x[j] - x[i]} metres from the stall at {x[i]}, less than {d}: skip it. Skipped so far: {skipped}.", "focus": { "layer": "x", "at": "j" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "j", "h", "d", "skipped"] },
+          { "id": "x", "layer": "array", "label": "x: positions, sorted", "value": "x" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n points on a line, pair them into disjoint pairs with distance ≥ d, maximise the pairs. Which points pair with which, how do the 2 pointers move, and why?",
+    "back": "Sort. Some best answer pairs the first k with the last k in order (exchange argument). i walks the first half, j walks x[n - n/2 .. n - 1]: if x[j] - x[i] ≥ d pair and i++, else skip j. Answer i. O(n log n). Traps: nearest allowed partner greedy, smallest-with-largest inward, forgetting to sort, rescanning the right half (O(n^2))."
+  },
+  "related": ["boats-of-two", "pair-difference-count", "count-pairs-in-range-sum"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mela me door-door stall pairs",
+      "statement": "Mysuru ke Dussehra mele me 1 lambi seedhi sadak par `n` stalls hain. Stall `t` main gate se `x[t]` metre door khada hai. Committee joint lucky draws chalaana chahti hai: 2 stalls 1 draw box share karte hain, aur jo visitor pair ke dono stalls se kharidta hai use ek coupon milta hai. Bheed ko sadak par failaane ke liye pair ke 2 stalls **kam se kam `d` metre door** hone chahiye: `|x[a] - x[b]| ≥ d`.\n\nHar stall zyada se zyada 1 pair me ho sakta hai, aur kuch stalls bina partner ke reh sakte hain. Kai stalls same mark par khade ho sakte hain, sadak ke aar-paar aamne-saamne. **Committee zyada se zyada kitne pairs bana sakti hai, wo print karo.**",
+      "input_format": "Pehli line me 2 integers `n` aur `d`: stalls ki ginti aur pair me sabse kam allowed doori.\n\nDoosri line me `n` integers `x[1] x[2] ... x[n]`, stalls ki positions, kisi khaas order me nahi.",
+      "output_format": "1 integer print karo: pairs ki sabse badi ginti. Ye 0 ho sakti hai.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `0 ≤ d ≤ 10^9`\n- `0 ≤ x[t] ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Agar koi 2 stalls kam se kam d metre door nahi hain, to koi pair nahi ban sakta: 0 print karo.",
+        "multiple_answers": "Sirf pairs ki ginti print hoti hai, ye nahi ki kaunse stalls jude, to output unique hai chahe kai pairings us tak pahunchen.",
+        "ties": "Theek d ki doori allowed hai. d = 0 par koi bhi 2 stalls jud sakte hain, same mark wale 2 bhi.",
+        "output_when_empty": "n = 1 par koi pair hi nahi hai: 0 print karo."
+      },
+      "hints": [
+        "Positions sort karo. Agar best jawab k pairs hai, to tum kaunse k stalls ko pairs ka paas wala sira aur kaunse k ko door wala sira banana chahoge?",
+        "Hamesha ek best jawab hai jo k sabse chhoti positions ko k sabse badi se order me jodta hai: sabse chhoti ko (n - k + 1)-th se, aur aage. To har pair ka chhota sira pehle half se aur door wala sira doosre half se aa sakta hai.",
+        "i ko pehle half ki shuruaat par rakho aur j ko doosre half x[n - n/2 .. n - 1] par chalao. Agar x[j] - x[i] ≥ d, to dono ko jodo aur i khiskao; warna j chhod do (koi baad ka chhota stall bhi use use nahi kar sakta). Jawab aakhri i hai. Sort ke liye O(n log n)."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Sort karo, phir har chhota stall right half ko shuru se scan kare pehle khaali partner ke liye jo kam se kam d door ho. Sahi hai, par 2 · 10^5 stalls ke liye 10^10 tak checks." },
+        { "name": "optimal", "summary": "Sort karo; i pehle half par chalta hai, j doosre half par. Jab x[j] - x[i] ≥ d ho to x[i] ko x[j] se jodo aur i khiskao; warna j chhod do. Jawab i hai. Dono pointers sirf aage chalte hain." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Sort karne par stalls 1, 3, 4, 6, 7, 9, 10, 12, 15 aur 20 par hain. 5 pairs ke liye 3 ko zyada se zyada 10 se judna padta, sirf 7 metre. 4 pairs chalte hain: 1 ke saath 10, 3 ke saath 12, 4 ke saath 15 aur 6 ke saath 20, har ek kam se kam 8 door." },
+            { "explanation": "5 stalls zyada se zyada 2 pairs bana sakte hain. 1 ke saath 4 aur 2 ke saath 5 dono 3 door hain, theek d, jo allowed hai. 3 wala stall akela rehta hai." },
+            { "explanation": "Sabse door ke 2 stalls 30 metre door hain, 100 se kam, to koi pair nahi ban sakta." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "stall-pairs-dry-run",
+          "alt": "Sample 1 sorted: left half par 1, 3, 4, 6, 7 aur right half par 9, 10, 12, 15, 20, d = 8 ke saath. 9 1 se judta hai. 10 3 se sirf 7 door hai aur chhoot jaata hai. 12 3 se, 15 4 se aur 20 6 se judta hai, to jawab 4 hai.",
+          "data": {
+            "steps": {
+              "pair": { "caption": "{x[j]} wala stall {x[i - 1]} wale stall se judta hai: {x[j] - x[i - 1]} metre door, kam se kam {d}. Ab tak pairs: {i}." },
+              "skip": { "caption": "{x[j]} wala stall {x[i]} wale stall se sirf {x[j] - x[i]} metre door hai, {d} se kam: ise chhodo. Ab tak chhode: {skipped}." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "x", "label": "x: positions, sorted" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Line par n points, unhe d se kam na hone wali doori ke disjoint pairs me jodo, pairs maximise karo. Kaun kisse judta hai, 2 pointers kaise chalte hain, aur kyun?",
+        "back": "Sort karo. Koi best jawab pehle k ko aakhri k se order me jodta hai (exchange argument). i pehle half par chalta hai, j x[n - n/2 .. n - 1] par: agar x[j] - x[i] ≥ d to jodo aur i++, warna j chhodo. Jawab i. O(n log n). Jaal: sabse kareeb allowed partner wala greedy, sabse chhote ko sabse bade se andar ki taraf jodna, sort bhoolna, right half dobara scan karna (O(n^2))."
+      }
+    }
+  }
+}

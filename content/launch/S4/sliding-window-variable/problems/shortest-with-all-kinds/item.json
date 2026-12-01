@@ -1,0 +1,218 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "shortest-with-all-kinds",
+  "version": 1,
+  "title": "Every sweet of the mela in one short walk",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["sliding-window", "arrays", "hashing"], "patterns": ["variable-size-window", "shortest-valid-window", "frequency-table-in-window"], "extra": ["distinct-count", "erase-at-zero", "coordinate-compression", "large-values", "leftmost-tie"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own mela sweet stalls story, statement, tests, solutions and editorial; the shortest window holding every distinct value is a classic idea, the text, examples and numbers are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 613 }],
+  "statement": "At the Pushkar mela, `n` sweet stalls stand in 1 row, numbered 1 to `n` from the gate. Stall `i` sells exactly 1 kind of sweet, shown by the number `a[i]` on its board. Stalls with the same number sell the same sweet.\n\nArjun's grandmother wants to taste **every kind of sweet that the mela sells**: every number that appears anywhere in the row. Her knees hurt, so Arjun will take her along 1 block of stalls next to each other, from stall `l` to stall `r`, and they will buy 1 piece of each kind inside that block. **Print the shortest block `l` to `r` that holds every kind of sweet of the whole row.** If several blocks have that shortest length, print the one with the smallest `l`.",
+  "input_format": "The first line has 1 integer `n`, the number of stalls.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, the sweet number of each stall.",
+  "output_format": "Print 2 integers `l` and `r` on 1 line: the first and the last stall of the shortest block that holds every kind of sweet (the one with the smallest `l` on a tie).",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ a[i] ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a[i]", "type": "int", "min": 1, "max": 1000000000, "note": "a sweet number, not a count; equal numbers are the same sweet" }
+  ],
+  "statement_rules": {
+    "ties": "If several blocks have the shortest length, print the one with the smallest l.",
+    "no_answer": "There is always an answer: the whole row, stalls 1 to n, holds every kind of sweet by definition.",
+    "multiple_answers": "The shortest length is unique, and the block of that length with the smallest l is unique, so the output is unique.",
+    "output_when_empty": "The row has at least 1 stall, so the answer is a block of at least 1 stall. If every stall sells the same sweet, the answer is 1 1."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-never-erase.py" }, "expect": "WA", "why": "Lowers a sweet's count when its stall leaves but never deletes the key at 0, so the map size still counts sweets the block lost and too-short blocks look complete." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-whole-row-missed.java" }, "expect": "WA", "why": "Starts the best length at n with no block stored and only accepts a strictly shorter block, so when the whole row is the answer it prints 0 and n - 1." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-value-as-index.cpp" }, "expect": "FAIL", "why": "Uses the sweet number itself as an index into a count array of 100001 cells, but sweet numbers go up to 10^9, so it writes far outside the array." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-every-start.cpp" }, "expect": "TLE", "why": "Walks right from every first stall with a fresh set until all kinds are in: when 1 sweet is sold only at the last stall that is about n^2 / 2 = 5 · 10^9 set insertions." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "k", "mode", "vmax"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "10\n40 40 15 40 40 27 27 15 15 40\n", "expected": "3 6\n", "explanation": "The row sells 3 kinds: 40, 15 and 27. No block of 3 stalls has all 3. Three blocks of 4 stalls do: stalls 3 to 6 (15 40 40 27), 5 to 8 (40 27 27 15) and 7 to 10 (27 15 15 40). The one that starts first wins: 3 6." },
+        { "input": "4\n100 200 300 400\n", "expected": "1 4\n", "explanation": "Every stall sells a different sweet, so the block must hold all 4 stalls: the whole row, 1 4." },
+        { "input": "6\n7 7 1000000000 1000000000 7 7\n", "expected": "2 3\n", "explanation": "There are 2 kinds, 7 and 1000000000. Stalls 2 to 3 (7 and 1000000000) and stalls 4 to 5 (1000000000 and 7) both have 2 stalls; the first one wins. The sweet numbers can be as big as 10^9." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5\n", "note": "1 stall: the answer is 1 1" },
+        { "input": "2\n3 3\n", "note": "2 stalls with the same sweet: 1 1" },
+        { "input": "2\n1000000000 1\n", "note": "2 different sweets: the whole row" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 100000, 100000, "distinct", 100000], [102, 70000, 5, "rand", 1000000000], [103, 100000, 1, "one", 100000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n1 2 3 1 2\n", "note": "3 blocks of length 3 tie: the first one" },
+        { "input": "6\n9 9 9 9 9 8\n", "note": "1 sweet only at the last stall: 5 6" },
+        { "input": "5\n4 1 1 1 5\n", "note": "1 sweet only at each end: the whole row" },
+        { "input": "7\n2 2 1 1 1 2 2\n", "note": "the run of 1s must be entered from one side" },
+        { "input": "3\n1000000000 999999999 1000000000\n", "note": "the biggest sweet numbers" },
+        { "input": "8\n5 6 5 6 5 6 5 6\n", "note": "every block of 2 works: the first one" }
+      ],
+      "gen": "gen",
+      "args": [[11, 60, 4, "runs", 9], [12, 50, 5, "tie", 1000000000]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 2, "rand", 9], [2, 8, 3, "rand", 1000000000], [3, 10, 3, "lastonly", 9], [4, 12, 4, "ends", 1000000000], [5, 15, 4, "runs", 20], [6, 20, 5, "tie", 1000000000], [7, 25, 3, "rand", 5], [8, 30, 6, "rand", 1000000000], [9, 40, 4, "lastonly", 1000000000], [10, 50, 8, "rand", 100], [13, 60, 10, "runs", 1000000000], [14, 20, 20, "distinct", 1000000000]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 1000, "rand", 100000], [202, 70000, 50, "lastonly", 1000000000], [203, 100000, 20, "runs", 100000], [204, 100000, 300, "tie", 100000]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, 30, "lastonly", 100000], [302, 100000, 2, "lastonly", 100000], [303, 100000, 1000, "ends", 100000]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 70000, 70000, "distinct", 1000000000], [402, 100000, 3, "ends", 100000]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "First find k, the number of different sweets in the whole row. A block is good when it holds k different sweets. If a block is good, is a longer block that contains it also good?",
+    "Use a window a[l..r] and a map from sweet to its count in the window. Grow r. While the window holds all k sweets, it is a candidate: record it if it is strictly shorter, then remove a[l] and move l right.",
+    "The number of different sweets in the window is the map's size only if you delete a sweet when its count falls to 0 (or keep a counter of sweets with count >= 1). Start the best length at n + 1, so that the whole row is recorded when it is the only good block; print best_l + 1 and best_l + best_len."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "For every first stall l, walk r to the right with a fresh set until it holds k sweets, and keep the shortest. Correct, but about 5 · 10^9 set insertions when 1 sweet is sold only at the last stall." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "Count the k different sweets, then slide a window with a count map (or compressed ids and a count array). While the window holds k sweets, record it with strict < and drop its first stall. The window is O(n); compressing the ids by sorting is O(n log n), and a hash map makes it O(n) on average." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "mela-sweets-dry-run",
+      "kind": "dry-run",
+      "alt": "The row is 40 40 15 40 40 27 27 15 15 40 and it sells 3 kinds. The window grows until it holds 40, 15 and 27 at stall 6 (0-based 5), then drops stalls from the left: the best block shrinks from 6 stalls to 5 and then 4 (0-based 2 to 5). Later windows of 4 stalls tie and do not replace it, so 3 6 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "k", "l", "r", "cnt", "best_l", "best_len"],
+        "steps": {
+          "better": { "caption": "a[{l}..{r}] holds all {k} sweets in {r - l + 1} stalls, a new best: best_l = {best_l}, best_len = {best_len}.", "focus": { "layer": "a", "at": "l" } },
+          "lost": { "caption": "Dropping a[{l}] took the last {a[l]} out of the window. Its key is erased, so the window has {len(cnt)} of {k} sweets and r must grow.", "focus": { "layer": "a", "at": "l" } }
+        },
+        "end": { "caption": "Printed {join($out)}: stalls {best_l + 1} to {best_l + best_len} in 1-based numbers." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["k", "l", "r", "best_l", "best_len"] },
+          { "id": "a", "layer": "array", "label": "sweet number of each stall (0-based)", "value": "a" },
+          { "id": "cnt", "layer": "map", "label": "cnt: sweet -> stalls of the window that sell it", "value": "cnt" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Shortest block of an array that holds every distinct value of the whole array (leftmost on a tie), values up to 10^9. What do you compute first, what is the window state, and what are the traps?",
+    "back": "k = number of distinct values. Window with a count map: grow r; while the map has k keys, record with strict < (best starts at n + 1), then cnt[a[l]]--, erase at 0, l++. O(n) with a hash map, O(n log n) with compressed ids. Traps: no erase (map size lies), best started at n (whole row missed), values used as array indexes, a fresh set from every start."
+  },
+  "related": ["min-window-all-letters", "longest-k-distinct-letters", "exact-k-distinct-subarrays"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mele ki har mithai ek chhoti walk me",
+      "statement": "Pushkar mele me `n` mithai ke stalls 1 row me khade hain, gate se 1 se `n` tak numbered. Stall `i` theek 1 kism ki mithai bechta hai, jo uske board par number `a[i]` se dikhti hai. Same number wale stalls same mithai bechte hain.\n\nArjun ki daadi **mele ki har kism ki mithai** chakhna chahti hain: har wo number jo row me kahin bhi aata hai. Unke ghutne dukhte hain, isliye Arjun unhe saath-saath wale stalls ke 1 block me le jaayega, stall `l` se stall `r` tak, aur wo us block ke andar har kism ka 1 piece khareedenge. **Sabse chhota block `l` se `r` print karo jisme poori row ki har kism ki mithai ho.** Agar kai blocks ki ye sabse chhoti length hai, to sabse chhote `l` wala print karo.",
+      "input_format": "Pehli line me 1 integer `n`, stalls ki ginti.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, har stall ka mithai number.",
+      "output_format": "1 line par 2 integers `l` aur `r` print karo: us sabse chhote block ka pehla aur aakhri stall jisme har kism ki mithai hai (tie par sabse chhote `l` wala).",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ a[i] ≤ 10^9`",
+      "statement_rules": {
+        "ties": "Agar kai blocks ki sabse chhoti length hai, to sabse chhote l wala print karo.",
+        "no_answer": "Jawab hamesha hai: poori row, stalls 1 se n, definition se har kism ki mithai rakhti hai.",
+        "multiple_answers": "Sabse chhoti length unique hai, aur us length ka sabse chhote l wala block unique hai, isliye output unique hai.",
+        "output_when_empty": "Row me kam se kam 1 stall hai, to jawab kam se kam 1 stall ka block hai. Agar har stall same mithai bechta hai, to jawab 1 1 hai."
+      },
+      "hints": [
+        "Pehle k nikaalo, poori row me alag mithaiyon ki ginti. Block achha hai jab usme k alag mithaiyan hon. Agar ek block achha hai, to kya use contain karne wala lamba block bhi achha hai?",
+        "Ek window a[l..r] aur mithai se window me uski ginti ka ek map lo. r badhao. Jab tak window me saari k mithaiyan hain, wo candidate hai: agar strictly chhoti hai to record karo, phir a[l] hatao aur l ko right badhao.",
+        "Window me alag mithaiyon ki ginti map ka size tabhi hai jab ginti 0 hone par mithai delete karo (ya ginti >= 1 wali mithaiyon ka counter rakho). Best length n + 1 se shuru karo, taaki poori row record ho jab wahi akela achha block ho; best_l + 1 aur best_l + best_len print karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har pehle stall l ke liye r ko naye set ke saath right chalao jab tak usme k mithaiyan na hon, aur sabse chhota rakho. Sahi hai, par jab 1 mithai sirf aakhri stall par bikti hai to lagbhag 5 · 10^9 set insertions." },
+        { "name": "optimal", "summary": "k alag mithaiyan gino, phir count map (ya compressed ids aur count array) ke saath window slide karo. Jab tak window me k mithaiyan hain, strict < se record karo aur uska pehla stall hatao. Window O(n) hai; sort karke ids compress karna O(n log n) hai, aur hash map ise average me O(n) banata hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Row 3 kismein bechti hai: 40, 15 aur 27. 3 stalls ke kisi block me saari 3 nahi. 4 stalls ke teen blocks me hain: stalls 3 se 6 (15 40 40 27), 5 se 8 (40 27 27 15) aur 7 se 10 (27 15 15 40). Jo pehle shuru hota hai wo jeetta hai: 3 6." },
+            { "explanation": "Har stall alag mithai bechta hai, to block me saare 4 stalls hone chahiye: poori row, 1 4." },
+            { "explanation": "2 kismein hain, 7 aur 1000000000. Stalls 2 se 3 (7 aur 1000000000) aur stalls 4 se 5 (1000000000 aur 7) dono me 2 stalls hain; pehla jeetta hai. Mithai numbers 10^9 jitne bade ho sakte hain." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "mela-sweets-dry-run",
+          "alt": "Row 40 40 15 40 40 27 27 15 15 40 hai aur ye 3 kismein bechti hai. Window tab tak badhti hai jab tak stall 6 (0-based 5) par usme 40, 15 aur 27 na aa jaayein, phir left se stalls hatati hai: best block 6 stalls se 5 aur phir 4 (0-based 2 se 5) tak chhota hota hai. Baad ki 4 stalls wali windows barabar hain aur use replace nahi karti, to 3 6 print hota hai.",
+          "data": {
+            "steps": {
+              "better": { "caption": "a[{l}..{r}] me saari {k} mithaiyan {r - l + 1} stalls me hain, naya best: best_l = {best_l}, best_len = {best_len}." },
+              "lost": { "caption": "a[{l}] hatane se aakhri {a[l]} window se bahar gaya. Uski key erase hui, to window me {k} me se {len(cnt)} mithaiyan hain aur r ko badhna hoga." }
+            },
+            "end": { "caption": "{join($out)} print hua: 1-based numbers me stalls {best_l + 1} se {best_l + best_len}." },
+            "view": [{ "id": "a", "label": "har stall ka mithai number (0-based)" }, { "id": "cnt", "label": "cnt: mithai -> window ke kitne stalls use bechte hain" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Array ka sabse chhota block jisme poore array ki har alag value ho (tie par sabse left), values 10^9 tak. Pehle kya nikaalte ho, window ki state kya hai, aur jaal kya hain?",
+        "back": "k = alag values ki ginti. Count map wali window: r badhao; jab tak map me k keys hain, strict < se record (best n + 1 se shuru), phir cnt[a[l]]--, 0 par erase, l++. Hash map se O(n), compressed ids se O(n log n). Jaal: erase nahi (map size jhooth bolta hai), best n se shuru (poori row chhoot jaati hai), values ko array index banana, har start se naya set."
+      }
+    }
+  }
+}

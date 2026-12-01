@@ -1,0 +1,7 @@
+- **Index as hash:** values 1 to n in n places. Send `a[i]` to index `a[i] - 1` while `a[i] != a[a[i] - 1]`. At most n swaps, O(n). Then index k without k + 1 means k + 1 is missing.
+- **Sign marking:** mark v by making `a[v-1]` negative. Read values with `abs`. Positive at the end means never seen.
+- **Offset marking:** values 0 to n - 1. `a[a[i] % n] += n`. The count is `a[d] / n`, and the real value is `a[i] % n`. Watch n · n in `int`.
+- **Three colours:** `low`, `mid`, `high`. 0: swap with `low`, both up. 1: `mid` up. 2: swap with `high`, `high` down, `mid` stays. At most n steps.
+- **Majority vote:** 1 candidate and 1 counter for more than n/2, 2 of each for more than n/3. Always verify with a 2nd counting pass.
+- **Floyd on an array:** n + 1 values in 1 to n, index i points to `a[i]`. Meet with slow and fast, then restart 1 pointer at 0. They meet at the repeated value. Read only.
+- **Trade-off:** O(1) extra space, but the input is changed (restore it) or the input must have a special shape. A judge cannot see the memory you save. It matters in interviews and under tight memory limits.

@@ -1,0 +1,213 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "rebuild-by-index-offset",
+  "version": 1,
+  "title": "Same seat chart, two weeks",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["arrays", "permutations"], "patterns": ["in-place-encoding", "index-as-hash"], "extra": ["offset-marking", "modulo", "64-bit", "overflow", "compose-permutation"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own classroom seat chart story, statement, tests, solutions and editorial; storing 2 values in 1 cell with % n and / n is common knowledge, the charts, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 411 }],
+  "statement": "Meera Ma'am teaches class 8 at a school in Bhopal. The class sits in 1 long row of `n` seats, numbered from `0` to `n - 1`. Every Monday she changes the seating with the same chart: the student in seat `i` moves to seat `a[i]`. No 2 students get the same seat, so `a` holds every number from `0` to `n - 1` exactly once.\n\nShe uses the chart on 2 Mondays in a row. After the first Monday, the student who started in seat `i` sits in seat `a[i]`. On the second Monday that student moves again, from seat `a[i]` to seat `a[a[i]]`.\n\n**For every seat `i`, print `b[i] = a[a[i]]`: the seat where the student who started in seat `i` sits after 2 Mondays.**",
+  "input_format": "The first line has 1 integer `n`, the number of seats.\n\nThe second line has `n` integers `a[0] a[1] ... a[n - 1]`, the chart.",
+  "output_format": "Print 1 line with `n` integers separated by spaces: `b[0] b[1] ... b[n - 1]`.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ a[i] ≤ n - 1`\n- all `a[i]` are different",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "a[i]", "type": "int", "min": 0, "max": 99999, "note": "0 ≤ a[i] ≤ n - 1, and all n values are different (a permutation of 0..n - 1)" }
+  ],
+  "statement_rules": {
+    "no_answer": "Every seat has a student and the chart is a permutation, so every b[i] exists.",
+    "multiple_answers": "Each b[i] = a[a[i]] is 1 fixed number, so the output is unique.",
+    "output_when_empty": "There is always at least 1 seat. With n = 1 the only chart is 0, and the answer is 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-no-mod.py" }, "expect": "WA", "why": "Reads a[a[i]] without % n, so when a[i] < i it adds the already changed value old + new · n instead of the old seat." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-divide-not-mod.cpp" }, "expect": "WA", "why": "Reads a[a[i]] / n instead of a[a[i]] % n, which is the new value of a cell already done (or 0 for one not reached yet), never the old seat." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-overflow.java" }, "expect": "WA", "why": "Keeps the chart in int; old + new · n reaches about 10^10 for n = 10^5 and wraps around." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-search-each-student.cpp" }, "expect": "TLE", "why": "Acts out both Mondays and searches the whole row for each student's seat: O(n^2), about 1.5 · 10^10 steps for n = 10^5." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5\n2 4 3 0 1\n", "expected": "3 1 0 2 4\n", "explanation": "The student in seat 0 goes to seat 2 on the first Monday, and seat 2 sends that student to seat 3 on the second, so b[0] = a[2] = 3. In the same way b[1] = a[4] = 1, b[2] = a[3] = 0, b[3] = a[0] = 2 and b[4] = a[1] = 4." },
+        { "input": "4\n1 0 3 2\n", "expected": "0 1 2 3\n", "explanation": "Seats 0 and 1 swap, and seats 2 and 3 swap. A second swap puts every student back, so b[i] = i." },
+        { "input": "3\n1 2 0\n", "expected": "2 0 1\n", "explanation": "Every student moves 1 seat to the right, and the last one goes to seat 0. After 2 Mondays each has moved 2 seats: 0 goes to 2, 1 goes to 0, 2 goes to 1." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "1 seat: nobody can move" },
+        { "input": "2\n0 1\n", "note": "2 seats, nobody moves" },
+        { "input": "2\n1 0\n", "note": "2 seats that swap: after 2 Mondays both are back" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 100000, "rand"], [102, 100000, "ident"], [103, 100000, "rev"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n0 1 2 3 4\n", "note": "nobody moves: b = a" },
+        { "input": "6\n5 4 3 2 1 0\n", "note": "the row turns around twice: everyone is back" },
+        { "input": "7\n1 2 3 4 5 6 0\n", "note": "everyone moves 1 seat right, so b moves 2 seats" },
+        { "input": "6\n5 0 1 2 3 4\n", "note": "everyone moves 1 seat left: a[i] < i, each a[a[i]] is already changed" },
+        { "input": "5\n0 1 4 3 2\n", "note": "only seats 2 and 4 swap; the others stay" }
+      ],
+      "gen": "gen",
+      "args": [[11, 1000, "down"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, "rand"], [2, 4, "cycle"], [3, 6, "rand"], [4, 8, "few"], [5, 10, "rand"], [6, 15, "cycle"], [7, 30, "swaps"], [8, 60, "rand"], [9, 200, "rot"], [10, 500, "rand"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, "rand"], [202, 100000, "cycle"], [203, 100000, "swaps"], [204, 99991, "rot"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, "down"], [302, 100000, "cycle"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 100000, "few"], [402, 99999, "rand"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "With a second list this is 1 line: b[i] = a[a[i]]. The interview question is: can you write b into a itself, with no second list? What goes wrong if you just write a[i] = a[a[i]] in a loop?",
+    "Every value is below n. So 1 cell can hold 2 values at once: old + new · n. The old value is cell % n and the new value is cell / n.",
+    "Pass 1: a[i] += (a[a[i]] % n) · n. The % n reads the old seat even if that cell was already changed. Pass 2: a[i] /= n. The cells reach about 10^10, so use long long (C++) or long (Java)."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "Act out both Mondays with a list of who sits where, and search the whole row for each student's seat before moving them. Correct, but about 1.5 · 10^10 steps for n = 10^5." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1) extra", "summary": "Store old + new · n in every cell: pass 1 does a[i] += (a[a[i]] % n) · n, pass 2 does a[i] /= n. 64-bit cells. A second list with b[i] = a[a[i]] is also O(n) and passes; the offset trick is the O(1)-space answer an interviewer asks for." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "seat-chart-offset-dry-run",
+      "kind": "dry-run",
+      "alt": "The chart is 2 4 3 0 1 and n = 5. Pass 1 turns every cell into old + new · 5: 17, 9, 3, 10, 21. Pass 2 divides by 5 and keeps the new seats 3, 1, 0, 2, 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "i", "n"],
+        "steps": {
+          "add": { "caption": "Seat {i}: the old value is {a[i] % n}, and a[{a[i] % n}] % {n} = {a[i] // n} is the new one. So a[{i}] = {a[i] % n} + {a[i] // n} · {n} = {a[i]}.", "focus": { "layer": "a", "at": "i" } },
+          "split": { "caption": "Seat {i}: a[{i}] // {n} keeps only the new part, so b[{i}] = {a[i]}.", "focus": { "layer": "a", "at": "i" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "n"] },
+          { "id": "a", "layer": "array", "label": "a[i]: old + new · n during pass 1", "value": "a" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A permutation a of 0..n - 1; make b[i] = a[a[i]] inside a, with O(1) extra space. Which 2 passes, how do you read an old value, and which type do you use?",
+    "back": "Pass 1: a[i] += (a[a[i]] % n) * n (old = cell % n, new = cell / n). Pass 2: a[i] /= n. O(n) time, O(1) extra. Cells reach about n^2 = 10^10: long long / long. Traps: a[a[i]] without % n, / n where % n belongs, int overflow, a plain a[i] = a[a[i]] that reads values it already overwrote. A second list also passes the tests."
+  },
+  "related": ["count-values-in-place", "cyclic-sort-roll-calls", "min-swaps-permutation-sort"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wahi seat chart, do hafte",
+      "statement": "Meera Ma'am Bhopal ke ek school me class 8 ko padhati hain. Class `n` seats ki 1 lambi row me baithti hai, seats `0` se `n - 1` tak numbered hain. Har Monday wo seating ek hi chart se badalti hain: seat `i` wala student seat `a[i]` par jaata hai. 2 students ko ek hi seat nahi milti, isliye `a` me `0` se `n - 1` tak har number theek ek baar hai.\n\nWo chart lagaatar 2 Mondays par use karti hain. Pehle Monday ke baad, jo student seat `i` se shuru hua tha wo seat `a[i]` par baithta hai. Doosre Monday wo student phir chalta hai, seat `a[i]` se seat `a[a[i]]` par.\n\n**Har seat `i` ke liye `b[i] = a[a[i]]` print karo: wo seat jahan seat `i` se shuru hua student 2 Mondays ke baad baithta hai.**",
+      "input_format": "Pehli line me 1 integer `n`, seats ki ginti.\n\nDoosri line me `n` integers `a[0] a[1] ... a[n - 1]`, chart.",
+      "output_format": "Space se alag `n` integers wali 1 line print karo: `b[0] b[1] ... b[n - 1]`.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ a[i] ≤ n - 1`\n- saare `a[i]` alag hain",
+      "statement_rules": {
+        "no_answer": "Har seat par ek student hai aur chart ek permutation hai, isliye har b[i] exist karta hai.",
+        "multiple_answers": "Har b[i] = a[a[i]] 1 fixed number hai, isliye output unique hai.",
+        "output_when_empty": "Hamesha kam se kam 1 seat hoti hai. n = 1 par akela chart 0 hai, aur jawab 0 hai."
+      },
+      "hints": [
+        "Doosri list ke saath ye 1 line hai: b[i] = a[a[i]]. Interview ka sawaal ye hai: kya tum b ko a ke andar hi likh sakte ho, bina doosri list ke? Agar loop me seedha a[i] = a[a[i]] likho to kya bigadta hai?",
+        "Har value n se chhoti hai. To 1 cell ek saath 2 values rakh sakta hai: old + new · n. Old value cell % n hai aur new value cell / n.",
+        "Pass 1: a[i] += (a[a[i]] % n) · n. % n purani seat padhta hai, chahe wo cell pehle badal chuka ho. Pass 2: a[i] /= n. Cells lagbhag 10^10 tak jaate hain, isliye long long (C++) ya long (Java) use karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Dono Mondays ko kaun-kahan-baitha list ke saath act out karo, aur har student ko hilaane se pehle poori row me uski seat dhoondho. Sahi hai, par n = 10^5 ke liye lagbhag 1.5 · 10^10 steps." },
+        { "name": "optimal", "summary": "Har cell me old + new · n rakho: pass 1 a[i] += (a[a[i]] % n) · n karta hai, pass 2 a[i] /= n. 64-bit cells. b[i] = a[a[i]] wali doosri list bhi O(n) hai aur pass hoti hai; offset trick wo O(1)-space jawab hai jo interviewer maangta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Seat 0 wala student pehle Monday seat 2 par jaata hai, aur doosre Monday seat 2 use seat 3 par bhejti hai, to b[0] = a[2] = 3. Isi tarah b[1] = a[4] = 1, b[2] = a[3] = 0, b[3] = a[0] = 2 aur b[4] = a[1] = 4." },
+            { "explanation": "Seats 0 aur 1 swap hoti hain, aur seats 2 aur 3 swap hoti hain. Doosra swap har student ko wapas rakh deta hai, to b[i] = i." },
+            { "explanation": "Har student 1 seat right jaata hai, aur aakhri wala seat 0 par. 2 Mondays ke baad har koi 2 seats chal chuka hai: 0 se 2, 1 se 0, 2 se 1." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "seat-chart-offset-dry-run",
+          "alt": "Chart 2 4 3 0 1 hai aur n = 5. Pass 1 har cell ko old + new · 5 bana deta hai: 17, 9, 3, 10, 21. Pass 2 5 se divide karta hai aur nayi seats 3, 1, 0, 2, 4 rakhta hai.",
+          "data": {
+            "steps": {
+              "add": { "caption": "Seat {i}: old value {a[i] % n} hai, aur a[{a[i] % n}] % {n} = {a[i] // n} nayi value hai. To a[{i}] = {a[i] % n} + {a[i] // n} · {n} = {a[i]}." },
+              "split": { "caption": "Seat {i}: a[{i}] // {n} sirf naya hissa rakhta hai, to b[{i}] = {a[i]}." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "a", "label": "a[i]: pass 1 ke dauraan old + new · n" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "0..n - 1 ka permutation a; O(1) extra space ke saath a ke andar hi b[i] = a[a[i]] banao. Kaunse 2 passes, purani value kaise padhoge, aur kaunsa type?",
+        "back": "Pass 1: a[i] += (a[a[i]] % n) * n (old = cell % n, new = cell / n). Pass 2: a[i] /= n. O(n) time, O(1) extra. Cells lagbhag n^2 = 10^10 tak: long long / long. Jaal: % n ke bina a[a[i]], % n ki jagah / n, int overflow, seedha a[i] = a[a[i]] jo apni hi likhi values padhta hai. Doosri list bhi tests pass karti hai."
+      }
+    }
+  }
+}

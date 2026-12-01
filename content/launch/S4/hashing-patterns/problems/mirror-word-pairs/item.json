@@ -1,0 +1,217 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "mirror-word-pairs",
+  "version": 1,
+  "title": "Mirror slips in the word game",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": { "topics": ["hashing", "strings"], "patterns": ["count-pairs", "complement-lookup", "frequency-map"], "extra": ["count-then-add", "palindrome", "64-bit"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own classroom word game story, statement, tests, solutions and editorial; counting pairs with a hash map is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Hashing patterns", "position": 8 }],
+  "statement": "Mrs Rathore plays a word game with her class in Jaipur. Each of `n` children writes 1 lowercase word on a slip, and the slips are laid on the table in a row, numbered 1 to `n`.\n\n2 slips `i < j` make a **mirror pair** when the word on slip `j`, read backwards, is exactly the word on slip `i`. So `ram` and `mar` make a mirror pair, and so do 2 slips that both say `naan`, because `naan` read backwards is `naan`. A single slip never pairs with itself. 2 slips that both say `ram` do not pair, because `ram` read backwards is `mar`.\n\n**Print the number of mirror pairs.**",
+  "input_format": "The first line has 1 integer `n`, the number of slips.\n\nThe second line has `n` words `w_1 w_2 ... w_n`, separated by single spaces.",
+  "output_format": "Print 1 integer: the number of pairs `i < j` such that `w_j` read backwards equals `w_i`. It can be 0.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- every word has 1 to 20 lowercase English letters\n- the total length of all words is at most `6 · 10^5`\n- the answer can reach about `2 · 10^10`; use a 64-bit type",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "w_i", "type": "string", "note": "1 to 20 lowercase letters; the total length of all words is at most 6 · 10^5" }
+  ],
+  "statement_rules": {
+    "no_answer": "If no 2 slips make a mirror pair, print 0.",
+    "multiple_answers": "The count is 1 number fixed by the input, so the output is unique.",
+    "output_when_empty": "With 1 slip there are no pairs: print 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-add-before-look.py" }, "expect": "WA", "why": "Adds slip j to the map before looking up its reverse, so every palindrome slip finds itself and adds 1 pair too many." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-product-halved.py" }, "expect": "WA", "why": "Adds count[w] · count[reverse(w)] over all words and halves it; for a palindrome with f copies that gives f · f / 2 instead of f · (f - 1) / 2." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-skip-palindromes.cpp" }, "expect": "WA", "why": "Skips palindromes as if a word could never be its own mirror, so 2 slips that both say naan are not counted." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-count.java" }, "expect": "WA", "why": "Keeps the number of pairs in int; with 2 · 10^5 equal 1-letter slips the answer 19999900000 wraps around." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "maxlen", "alpha", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\nram mar naan dil naan mar\n", "expected": "3\n", "explanation": "Slip 1 (ram) pairs with slip 2 (mar) and with slip 6 (mar). Slips 3 and 5 both say naan, a palindrome, so they pair. dil read backwards is lid, which is on no slip. Slips 2 and 6 both say mar but do not pair, because mar read backwards is ram. Total 3." },
+        { "input": "4\naa aa aa aa\n", "expected": "6\n", "explanation": "aa is a palindrome, so any 2 of the 4 slips make a pair: 4 · 3 / 2 = 6. No slip pairs with itself." },
+        { "input": "5\nab ba ab ba ba\n", "expected": "6\n", "explanation": "ab is on slips 1 and 3, ba on slips 2, 4 and 5. Every ab slip pairs with every ba slip, whichever comes first: 2 · 3 = 6 pairs. 2 ab slips do not pair with each other, and 2 ba slips do not either." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\na\n", "note": "1 slip: no pair" },
+        { "input": "2\nab ba\n", "note": "the smallest mirror pair" },
+        { "input": "2\nab ab\n", "note": "2 equal words that are not palindromes: no pair" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, 3, 2, "rand"], [102, 30000, 20, 26, "full"], [103, 200000, 1, 26, "rand"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\nabc cba abc\n", "note": "the middle slip pairs with both neighbours" },
+        { "input": "3\nnaan naan naan\n", "note": "3 copies of a palindrome: 3 pairs" },
+        { "input": "4\nab ba ba ab\n", "note": "the later slip can be ab or ba: 4 pairs" },
+        { "input": "2\nabcdefghijklmnopqrst tsrqponmlkjihgfedcba\n", "note": "the longest words, 20 letters" },
+        { "input": "5\nx y z y x\n", "note": "1-letter words are palindromes" },
+        { "input": "3\nab abab ba\n", "note": "abab read backwards is baba, not ab" },
+        { "input": "4\nabba abba ab ba\n", "note": "a palindrome pair and a cross pair" },
+        { "input": "3\nab ab ab\n", "note": "equal words that are not palindromes never pair" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, 4, 3, "mixed"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 2, 2, "rand"], [2, 8, 3, 2, "mirror"], [3, 10, 3, 2, "pal"], [4, 12, 2, 3, "mixed"], [5, 20, 3, 2, "rand"], [6, 30, 4, 3, "mirror"], [7, 50, 3, 2, "mixed"], [8, 100, 5, 3, "pal"], [9, 200, 6, 4, "mirror"], [10, 300, 2, 2, "rand"], [12, 250, 3, 3, "mixed"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, 3, 3, "mixed"], [202, 100000, 6, 4, "mirror"], [203, 150000, 4, 2, "pal"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, 2, 2, "half"], [302, 120000, 5, 3, "pal"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 200000, 1, 1, "same"], [402, 50000, 12, 26, "rand"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Stand on slip j and look back. Which word must an earlier slip hold to make a pair with slip j? There is exactly 1 such word.",
+    "Keep a hash map from word to how many earlier slips hold it. For slip j, add map[reverse(w_j)] to the answer, then add w_j to the map.",
+    "The order matters: look up first, add second. If you add w_j first, a palindrome like naan finds itself. Keep the answer in long long (C++) or long (Java): 2 · 10^5 equal slips give about 2 · 10^10 pairs."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n² · L)", "space": "O(n · L)", "summary": "Try every pair i < j and compare word j with word i reversed. Correct, but about 2 · 10^10 comparisons for 2 · 10^5 slips. L is the word length, at most 20." },
+    { "name": "optimal", "time": "O(n · L)", "space": "O(n · L)", "summary": "Go left to right with a hash map of the words seen so far. For slip j, add the count of reverse(w_j) to the answer, then count w_j. Each slip pairs only with earlier slips, so no pair is counted twice and no slip pairs with itself." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "mirror-pairs-dry-run",
+      "kind": "dry-run",
+      "alt": "6 slips: ram, mar, naan, dil, naan, mar. Before adding each slip we look up its reverse in the map. ram finds nothing, mar finds 1 ram, naan finds nothing, dil finds nothing, the second naan finds 1 naan, the second mar finds 1 ram. Pairs: 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["j", "w", "r", "seen", "pairs"],
+        "steps": {
+          "look": { "caption": "Slip {j + 1} says {w}; backwards it is {r}. Earlier slips with {r} add to the pairs, now {pairs}.", "focus": { "layer": "seen", "at": "r" } },
+          "add": { "caption": "Now slip {j + 1} is counted: the count of {w} in the map is {seen[w]}.", "focus": { "layer": "seen", "at": "w" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["j", "w", "r", "pairs"] },
+          { "id": "seen", "layer": "map", "label": "seen: word → earlier slips", "value": "seen", "sort": "key" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count pairs i < j where word j is word i reversed (palindromes pair with their equal copies). What do you look up, in which order, and which type holds the answer?",
+    "back": "Left to right with map word → count of earlier slips: answer += map[reverse(w)], then map[w] += 1. Look up before adding, or a palindrome pairs with itself. O(n · L). The answer reaches about 2 · 10^10: long long / long. Traps: adding first, skipping palindromes, count·count/2 for palindromes, int."
+  },
+  "related": ["matching-jersey-pairs", "matching-domino-pairs", "tiffin-pair-earliest"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shabd khel ki mirror parchiyan",
+      "statement": "Mrs Rathore Jaipur me apni class ke saath ek shabd khel khelti hain. `n` bachchon me se har ek ek parchi par 1 lowercase word likhta hai, aur parchiyan table par ek line me rakhi jaati hain, 1 se `n` tak number ke saath.\n\n2 parchiyan `i < j` ek **mirror pair** banati hain jab parchi `j` ka word, ulta padhne par, bilkul parchi `i` ka word ho. To `ram` aur `mar` ek mirror pair banate hain, aur wo 2 parchiyan bhi jin dono par `naan` likha hai, kyunki `naan` ulta padhne par `naan` hi hai. Akeli parchi kabhi khud se pair nahi banati. Jin 2 parchiyon par `ram` likha hai wo pair nahi banati, kyunki `ram` ulta padhne par `mar` hai.\n\n**Mirror pairs ki ginti print karo.**",
+      "input_format": "Pehli line me 1 integer `n`, parchiyon ki ginti.\n\nDoosri line me `n` words `w_1 w_2 ... w_n`, single spaces se alag.",
+      "output_format": "1 integer print karo: un pairs `i < j` ki ginti jinke liye `w_j` ulta padhne par `w_i` ke barabar hai. Ye 0 ho sakta hai.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- har word me 1 se 20 lowercase English letters hain\n- saare words ki kul lambai zyada se zyada `6 · 10^5` hai\n- jawab lagbhag `2 · 10^10` tak ja sakta hai; 64-bit type use karo",
+      "statement_rules": {
+        "no_answer": "Agar koi 2 parchiyan mirror pair nahi banatin, to 0 print karo.",
+        "multiple_answers": "Ginti 1 number hai jo input se tay hai, isliye output unique hai.",
+        "output_when_empty": "1 parchi ho to koi pair nahi: 0 print karo."
+      },
+      "hints": [
+        "Parchi j par khade hokar peeche dekho. Parchi j ke saath pair banane ke liye pichhli parchi par kaunsa word hona chahiye? Aisa theek 1 word hai.",
+        "Ek hash map rakho jo word se batata hai ki kitni pichhli parchiyon par wo hai. Parchi j ke liye jawab me map[reverse(w_j)] jodo, phir w_j ko map me jodo.",
+        "Order maayne rakhta hai: pehle dhoondho, phir jodo. Agar w_j pehle jodoge, to naan jaisa palindrome khud ko dhoondh lega. Jawab long long (C++) ya long (Java) me rakho: 2 · 10^5 barabar parchiyan lagbhag 2 · 10^10 pairs deti hain."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har pair i < j try karo aur word j ko ulte word i se milao. Sahi hai, par 2 · 10^5 parchiyon ke liye lagbhag 2 · 10^10 comparisons. L word ki lambai hai, zyada se zyada 20." },
+        { "name": "optimal", "summary": "Ab tak dekhe gaye words ke hash map ke saath left se right chalo. Parchi j ke liye jawab me reverse(w_j) ki count jodo, phir w_j gino. Har parchi sirf pichhli parchiyon se pair banati hai, to koi pair do baar nahi gina jaata aur koi parchi khud se pair nahi banati." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Parchi 1 (ram) parchi 2 (mar) aur parchi 6 (mar) dono ke saath pair banati hai. Parchi 3 aur 5 dono par naan hai, ek palindrome, to wo pair banati hain. dil ulta lid hai, jo kisi parchi par nahi. Parchi 2 aur 6 dono par mar hai par wo pair nahi banati, kyunki mar ulta ram hai. Kul 3." },
+            { "explanation": "aa palindrome hai, to 4 me se koi bhi 2 parchiyan pair banati hain: 4 · 3 / 2 = 6. Koi parchi khud se pair nahi banati." },
+            { "explanation": "ab parchi 1 aur 3 par hai, ba parchi 2, 4 aur 5 par. Har ab parchi har ba parchi ke saath pair banati hai, jo bhi pehle aaye: 2 · 3 = 6 pairs. 2 ab parchiyan aapas me pair nahi banatin, aur 2 ba parchiyan bhi nahi." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "mirror-pairs-dry-run",
+          "alt": "6 parchiyan: ram, mar, naan, dil, naan, mar. Har parchi jodne se pehle hum map me uska ulta dhoondhte hain. ram ko kuch nahi milta, mar ko 1 ram milta hai, naan ko kuch nahi, dil ko kuch nahi, doosre naan ko 1 naan milta hai, doosre mar ko 1 ram. Pairs: 3.",
+          "data": {
+            "steps": {
+              "look": { "caption": "Parchi {j + 1} par {w} hai; ulta ye {r} hai. {r} wali pichhli parchiyan pairs me judti hain, ab {pairs}." },
+              "add": { "caption": "Ab parchi {j + 1} gini gayi: map me {w} ki count {seen[w]} hai." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "seen", "label": "seen: word → pichhli parchiyan" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Wo pairs i < j gino jahan word j ulta word i hai (palindromes apni barabar copies se pair banate hain). Kya dhoondhoge, kis order me, aur jawab kis type me?",
+        "back": "Left se right, map word → pichhli parchiyon ki count ke saath: jawab += map[reverse(w)], phir map[w] += 1. Jodne se pehle dhoondho, warna palindrome khud se pair banata hai. O(n · L). Jawab lagbhag 2 · 10^10 tak: long long / long. Jaal: pehle jodna, palindromes chhodna, palindromes ke liye count·count/2, int."
+      }
+    }
+  }
+}

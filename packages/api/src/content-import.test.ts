@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,13 +7,13 @@ import type { PGlite } from "@electric-sql/pglite";
 import { strToU8, zipSync, type Zippable } from "fflate";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { orgId, type OrgId } from "@parikshaa/core";
-import type { RunRequest, RunResult } from "@parikshaa/runner";
+import { RunnerUnavailable, type RunRequest, type RunResult } from "@parikshaa/runner";
 import { ContentStore, IdentityStore, LedgerStore, pgliteExecutor, PracticeStore, practiceStaff, PrepStore, staffScope } from "@parikshaa/store";
 import { readBundle } from "./content-bundle.js";
 import { NOT_CHECKED } from "./content-gates.js";
-import { formatReport, importCommit, importExitCode, ImportSetupError, importSetup, importStages, parseImportArgs, readFolder } from "./content-import.js";
+import { formatReport, importCommit, importExitCode, importRunner, ImportSetupError, importSetup, importStages, parseImportArgs, readFolder } from "./content-import.js";
 import { ContentUploads, STALE_MS } from "./content-uploads.js";
-import { bundleJson, dsaItem, MANIFEST } from "./testing/content-fixtures.js";
+import { bundleJson, dsaItem, fakeRunner, MANIFEST, storyMcq } from "./testing/content-fixtures.js";
 import { freshDatabase } from "./testing/harness.js";
 
 /**
@@ -87,9 +87,9 @@ const run = (folders: readonly string[], publish: boolean, gates: "full" | "prod
 function zipOf(root: string): Uint8Array {
   const files: Zippable = {};
   const walk = (dir: string) => {
-    for (const name of readdirSync(dir)) {
-      const full = join(dir, name);
-      if (statSync(full).isDirectory()) walk(full);
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
       else files[`S0/${relative(root, full).split(sep).join("/")}`] = [new Uint8Array(readFileSync(full)), { level: 0 }];
     }
   };
@@ -296,6 +296,219 @@ describe("a run that was cut off", () => {
     expect(await state(now)).toEqual(["checking", "pending"]);
   });
 });
+
+describe("every stage, whatever the console's intake caps (P16)", () => {
+  /** A stage folder of story MCQs laid out as content/launch's are: manifest.json, and a folder with item.json per item. */
+  const stageFolder = (name: string, stories: readonly number[]) => {
+    const dir = join(tmp, name);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "manifest.json"), JSON.stringify({ schema: "parikshaa.content/bundle@1", manifest: { ...MANIFEST, bundle_id: `caps-${name.toLowerCase()}` } }));
+    for (const n of stories) {
+      const item = storyMcq(n);
+      mkdirSync(join(dir, item.slug));
+      writeFileSync(join(dir, item.slug, "item.json"), JSON.stringify(item));
+    }
+    return dir;
+  };
+  const staff = { orgId: ORG, id: "staff-1", name: "Asha" };
+  const quick = { wait: { ms: 0, tries: 2 }, sleep: async () => undefined };
+
+  it("imports and publishes every stage, more items than may wait in more uploads than the console's hour, and leaves the console its hour", { timeout: 120_000 }, async () => {
+    const capped = new ContentUploads({ store: content, practice, prep, run: fakeRunner().run, limits: { waiting: 1, uploadsPerHour: 1 } });
+    const folders = [0, 1, 2].map((s) => stageFolder(`S${s}`, [s * 3, s * 3 + 1, s * 3 + 2]));
+    const report = await importStages({ uploads: capped, actor, folders, publish: true, gates: "full", ...quick });
+    expect(report.stages.map((s) => [s.folder, s.problems, s.published])).toEqual([
+      ["S0", [], 3],
+      ["S1", [], 3],
+      ["S2", [], 3],
+    ]);
+    expect(report.ok).toBe(true);
+    // The import's three uploads are not the console's: its first upload this hour is taken, the second is not.
+    const taken = await capped.upload(staff, { name: "bundle.json", bytes: Buffer.from(bundleJson([storyMcq(9)], { ...MANIFEST, bundle_id: "caps-console" })) });
+    expect(taken.counts.failed).toBe(0);
+    await capped.idle(ORG);
+    await expect(capped.upload(staff, { name: "bundle.json", bytes: Buffer.from(bundleJson([storyMcq(10)], { ...MANIFEST, bundle_id: "caps-console-2" })) })).rejects.toMatchObject({ code: "busy" });
+  });
+
+  it("stops at a stage the runner did not finish, reads no later one, and the next run takes them all", { timeout: 120_000 }, async () => {
+    const folders = [0, 1, 2].map((s) => stageFolder(`S${s}`, [s * 3, s * 3 + 1]));
+    const down = new ContentUploads({
+      store: content,
+      practice,
+      prep,
+      run: async () => {
+        throw new RunnerUnavailable("The code runner answered 502");
+      },
+      sleep: async () => undefined,
+    });
+    const cut = await importStages({ uploads: down, actor, folders, publish: true, gates: "full", ...quick });
+    await down.idle(ORG);
+    expect(cut.ok).toBe(false);
+    expect(cut.stages.map((s) => [s.folder, s.problems])).toEqual([
+      ["S0", ["the runner did not take 2 items: they wait in the upload; run the import again later"]],
+      ["S1", ["not imported: the runner did not finish S0; run the import again later"]],
+      ["S2", ["not imported: the runner did not finish S0; run the import again later"]],
+    ]);
+    expect(cut.stages.slice(1).map((s) => s.uploadId)).toEqual([null, null]);
+    expect(await content.uploads(ORG)).toHaveLength(1);
+    expect(formatReport(cut)).toContain("not imported: the runner did not finish S0");
+
+    // The runner is back: one run takes every stage, S0's waiting items from a new upload of it.
+    const back = new ContentUploads({ store: content, practice, prep, run: fakeRunner().run });
+    const report = await importStages({ uploads: back, actor, folders, publish: true, gates: "full", ...quick });
+    expect(report.ok).toBe(true);
+    expect(report.stages.map((s) => s.published)).toEqual([2, 2, 2]);
+    expect(await content.uploads(ORG)).toHaveLength(4);
+  });
+
+  /** The import's own worker with the test's clock, one item at a time; `first` runs as it sends its first request. */
+  const importer = (now: () => number, first: () => Promise<void>) => {
+    const fake = fakeRunner();
+    let started = false;
+    return new ContentUploads({
+      store: content,
+      practice,
+      prep,
+      now,
+      inFlight: 1,
+      run: async (request) => {
+        if (!started) {
+          started = true;
+          await first();
+        }
+        return fake.run(request);
+      },
+    });
+  };
+  /** The import's patience as it is by default, on the test's clock: 15 s between looks, 4 looks without progress. */
+  const patient = (onLook: (looks: number) => void, tick: (ms: number) => void) => {
+    let looks = 0;
+    return { wait: { ms: 15_000, tries: 4 }, sleep: async (ms: number) => (tick(ms), onLook(++looks)) };
+  };
+
+  it("waits for an item another server's worker is checking, past its own patience, and goes on to every later stage", { timeout: 120_000 }, async () => {
+    const start = Date.parse("2026-12-01T10:00:00Z");
+    let clock = start;
+    const now = () => clock;
+    const folders = [stageFolder("S0", [0, 1]), stageFolder("S1", [2]), stageFolder("S2", [3])];
+    // The API's worker, woken by someone reading the import's upload in the console: what it takes waits in its
+    // content lane (behind learners) until the test lets it go, and its claim stays fresh.
+    let letGo!: () => void;
+    const lane = new Promise<void>((r) => (letGo = r));
+    let apiTook = false;
+    const apiRunner = fakeRunner();
+    const api = new ContentUploads({
+      store: content,
+      practice,
+      prep,
+      now,
+      inFlight: 1,
+      run: async (request) => {
+        apiTook = true;
+        await lane;
+        return apiRunner.run(request);
+      },
+    });
+    // As the import's worker sends S0's first item, the API's worker takes the other.
+    const cli = importer(now, async () => {
+      api.kick(ORG);
+      for (let i = 0; i < 500 && !apiTook; i++) await new Promise((r) => setTimeout(r, 0));
+    });
+    // Two minutes of looks (eight), more than four without progress, then the API's lane gets to it.
+    const report = await importStages({ uploads: cli, actor, folders, publish: true, gates: "full", ...patient((looks) => looks === 8 && letGo(), (ms) => (clock += ms)) });
+    letGo();
+    await api.idle(ORG);
+    expect(apiTook).toBe(true);
+    expect(clock - start).toBeGreaterThan(4 * 15_000);
+    expect(report.stages.map((s) => [s.folder, s.problems, s.published])).toEqual([
+      ["S0", [], 2],
+      ["S1", [], 1],
+      ["S2", [], 1],
+    ]);
+    expect(report.ok).toBe(true);
+    expect(apiRunner.requests.length).toBeGreaterThan(0);
+  });
+
+  it("takes back an item whose other worker went quiet, once the stale time has passed, and goes on", { timeout: 120_000 }, async () => {
+    const start = Date.parse("2026-12-01T10:00:00Z");
+    let clock = start;
+    const now = () => clock;
+    const folders = [stageFolder("S0", [0, 1]), stageFolder("S1", [2]), stageFolder("S2", [3])];
+    // An API server takes S0's other item and is never heard from again (it restarted mid-item).
+    let dead: Awaited<ReturnType<ContentStore["claimNext"]>> = null;
+    const cli = importer(now, async () => {
+      dead = await content.claimNext(ORG, STALE_MS, new Date(clock));
+    });
+    const report = await importStages({ uploads: cli, actor, folders, publish: true, gates: "full", ...patient(() => undefined, (ms) => (clock += ms)) });
+    expect(dead).not.toBeNull();
+    expect(clock - start).toBeGreaterThan(STALE_MS);
+    expect(report.ok).toBe(true);
+    expect(report.stages.map((s) => s.published)).toEqual([2, 1, 1]);
+    // The quiet server's report, should it come, changes nothing.
+    expect(await content.finishItem(ORG, dead!, { problems: [{ gate: "solver", message: "late" }], warnings: [], draft: null }, new Date(clock))).toBe("lost");
+  });
+
+  it("still stops at a stage the runner did not finish while another worker's claim on it has gone quiet", { timeout: 120_000 }, async () => {
+    let clock = Date.parse("2026-12-01T10:00:00Z");
+    const now = () => clock;
+    const folders = [stageFolder("S0", [0, 1]), stageFolder("S1", [2])];
+    // The runner is down for the import, and an API server took one of S0's items and went quiet.
+    let grabbed = false;
+    const down = new ContentUploads({
+      store: content,
+      practice,
+      prep,
+      now,
+      inFlight: 1,
+      sleep: async () => undefined,
+      run: async () => {
+        if (!grabbed) {
+          grabbed = true;
+          await content.claimNext(ORG, STALE_MS, new Date(clock));
+        }
+        throw new RunnerUnavailable("The code runner answered 502");
+      },
+    });
+    const report = await importStages({ uploads: down, actor, folders, publish: true, gates: "full", ...patient(() => undefined, (ms) => (clock += ms)) });
+    await down.idle(ORG);
+    expect(grabbed).toBe(true);
+    expect(report.ok).toBe(false);
+    expect(report.stages.map((s) => [s.folder, s.problems])).toEqual([
+      ["S0", ["the runner did not take 2 items: they wait in the upload; run the import again later"]],
+      ["S1", ["not imported: the runner did not finish S0; run the import again later"]],
+    ]);
+  });
+});
+
+describe("the command line's runner (importRunner)", () => {
+  it("is the API's content lane's: content's own runner when it is set, else the in-house one, never Judge0", () => {
+    const judge0 = { RUNNER_BACKEND: "judge0", JUDGE0_URL: "http://judge0:2358", JUDGE0_TOKEN: "j" };
+    // On the learners' runner, outside the API's queue: one item at a time, whatever CONTENT_GATE_CONCURRENCY says.
+    expect(importRunner({ ...judge0, RUNNER_URL: "http://runner:4000", RUNNER_TOKEN: "t" })).toEqual({ url: "http://runner:4000", token: "t", own: false, inFlight: 1 });
+    expect(importRunner({ RUNNER_URL: "http://runner:4000", RUNNER_TOKEN: "t", CONTENT_GATE_CONCURRENCY: "4" })).toMatchObject({ own: false, inFlight: 1 });
+    expect(importRunner({ CONTENT_RUNNER_URL: "http://gates:4000", RUNNER_TOKEN: "t" })).toMatchObject({ own: true, inFlight: 2 });
+    expect(importRunner({ RUNNER_URL: "http://runner:4000", RUNNER_TOKEN: "t", CONTENT_RUNNER_URL: "http://gates:4000", CONTENT_RUNNER_TOKEN: "c", CONTENT_GATE_CONCURRENCY: "4" })).toEqual({
+      url: "http://gates:4000",
+      token: "c",
+      own: true,
+      inFlight: 4,
+    });
+    expect(importRunner({ CONTENT_RUNNER_URL: "http://gates:4000", RUNNER_TOKEN: "t" })).toMatchObject({ url: "http://gates:4000", token: "t", own: true });
+    // Empty is unset, as in docker-compose.yml's ${CONTENT_RUNNER_URL:-}.
+    expect(importRunner({ RUNNER_URL: "http://runner:4000", RUNNER_TOKEN: "t", CONTENT_RUNNER_URL: "", CONTENT_RUNNER_TOKEN: "", CONTENT_GATE_CONCURRENCY: "" })).toMatchObject({ own: false, inFlight: 1 });
+  });
+
+  it("refuses, as a setup error, what it cannot run on", () => {
+    expect(() => importRunner(judge0Only())).toThrow(/^RUNNER_URL and RUNNER_TOKEN are needed/);
+    expect(() => importRunner({ RUNNER_URL: "http://runner:4000" })).toThrow(ImportSetupError);
+    expect(() => importRunner({ CONTENT_RUNNER_URL: "http://gates:4000" })).toThrow("CONTENT_RUNNER_URL needs CONTENT_RUNNER_TOKEN (or RUNNER_TOKEN)");
+    expect(() => importRunner({ RUNNER_URL: "http://runner:4000", RUNNER_TOKEN: "t", CONTENT_GATE_CONCURRENCY: "two" })).toThrow(/^CONTENT_GATE_CONCURRENCY must be a whole number/);
+    expect(() => importRunner({ RUNNER_URL: "http://runner:4000", RUNNER_TOKEN: "t", CONTENT_GATE_CONCURRENCY: "0" })).toThrow(ImportSetupError);
+  });
+});
+
+/** Learners on Judge0 alone: nothing the content gates may run on. */
+const judge0Only = () => ({ RUNNER_BACKEND: "judge0", JUDGE0_URL: "http://judge0:2358", JUDGE0_TOKEN: "j" });
 
 describe("the command line's parts (content-import-cli.ts)", () => {
   const SHA = "0123456789abcdef0123456789abcdef01234567";

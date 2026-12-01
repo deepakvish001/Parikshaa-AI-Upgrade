@@ -21,12 +21,16 @@ const OUT = join(ROOT, "packages", "api", "src", "content", "schemas.ts");
 const CURRICULUM_DIR = join(ROOT, "docs", "content", "curriculum");
 const CURRICULA_OUT = join(ROOT, "packages", "api", "src", "content", "curricula.ts");
 
-/** A curriculum's order, as publishing needs it: the stages, their modules (slug, title) and each module's chapters. */
+/** A curriculum's order, as publishing needs it: the stages, their modules (slug, title, English title once written) and each module's chapters. */
 export function curriculumOrder(doc) {
   return {
     id: doc.id,
     version: doc.version,
-    stages: doc.levels.map((l) => ({ id: l.id, title: l.title, modules: l.modules.map((m) => ({ slug: m.slug, title: m.title, chapters: m.chapters.map((c) => c.slug) })) })),
+    stages: doc.levels.map((l) => ({
+      id: l.id,
+      title: l.title,
+      modules: l.modules.map((m) => ({ slug: m.slug, title: m.title, ...(m.title_en === undefined ? {} : { title_en: m.title_en }), chapters: m.chapters.map((c) => c.slug) })),
+    })),
   };
 }
 
@@ -44,6 +48,11 @@ export function renderCurricula() {
     "  readonly slug: string;",
     "  /** The module's title in the curriculum (Hinglish for dsa-cp): a manifest's translated module title names it. */",
     "  readonly title: string;",
+    "  /**",
+    "   * Its English title, once its stage bundle is written: the base-language title that bundle's manifest gives it, so",
+    "   * a stage or checkpoint in another stage's bundle may name it that way (plan P02b).",
+    "   */",
+    "  readonly title_en?: string;",
     "  /** Its chapters' slugs, in order: a chapter's lesson has the chapter's slug. */",
     "  readonly chapters: readonly string[];",
     "}",

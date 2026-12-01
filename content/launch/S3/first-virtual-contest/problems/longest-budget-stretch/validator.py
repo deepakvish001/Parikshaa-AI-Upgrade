@@ -1,0 +1,39 @@
+import re
+import sys
+
+
+def fail(message):
+    print(message, file=sys.stderr)
+    sys.exit(1)
+
+
+POS = re.compile(r"[1-9]\d*")
+lines = sys.stdin.read().split("\n")
+if lines and lines[-1] == "":
+    lines.pop()
+if not lines or not POS.fullmatch(lines[0]):
+    fail("line 1 is not 't'")
+t = int(lines[0])
+if not 1 <= t <= 10**4:
+    fail(f"t = {t} is outside 1..10^4")
+if len(lines) != 1 + 2 * t:
+    fail(f"expected {1 + 2 * t} lines for t = {t}, got {len(lines)}")
+sum_n = 0
+for c in range(t):
+    head = lines[1 + 2 * c].split(" ")
+    if len(head) != 2 or not all(POS.fullmatch(x) for x in head):
+        fail(f"trip {c + 1}: {lines[1 + 2 * c]!r} is not 'n B'")
+    n, B = int(head[0]), int(head[1])
+    if not 1 <= n <= 2 * 10**5:
+        fail(f"trip {c + 1}: n = {n} is outside 1..2*10^5")
+    if not 1 <= B <= 10**14:
+        fail(f"trip {c + 1}: B = {B} is outside 1..10^14")
+    sum_n += n
+    if sum_n > 2 * 10**5:
+        fail(f"the sum of n passes 2*10^5 at trip {c + 1}")
+    nums = lines[2 + 2 * c].split(" ")
+    if len(nums) != n:
+        fail(f"trip {c + 1}: expected {n} sizes, got {len(nums)}")
+    for i, x in enumerate(nums):
+        if not POS.fullmatch(x) or int(x) > 10**9:
+            fail(f"trip {c + 1}: size {i + 1} = {x!r} is not in 1..10^9")

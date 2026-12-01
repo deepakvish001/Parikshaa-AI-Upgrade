@@ -1,0 +1,620 @@
+{
+ "schema": "parikshaa.content/dsa-problem@1",
+ "slug": "empty-safe-neighbours",
+ "version": 1,
+ "title": "Biggest jump in each account",
+ "text_language": "en",
+ "tier": "public",
+ "difficulty": "easy",
+ "level": "L1",
+ "tags": {
+  "topics": [
+   "implementation",
+   "arrays"
+  ],
+  "patterns": [
+   "adjacent-pairs-scan"
+  ],
+  "extra": [
+   "unsigned-size",
+   "size-t-wrap",
+   "empty-container",
+   "int-overflow-difference",
+   "abs-int-min",
+   "long-long"
+  ]
+ },
+ "authoring": {
+  "author": "Parikshaa content team",
+  "generated_with": "ai+human",
+  "originality": "Written for Parikshaa: our own Nashik cooperative-bank story, statement, tests, solutions and editorial; scanning neighbour pairs is common knowledge, the words, examples and measurements are ours.",
+  "review": {
+   "state": "self-checked"
+  }
+ },
+ "placement": [
+  {
+   "track": "dsa-cp",
+   "module": "Fast I/O and language traps",
+   "position": 202
+  }
+ ],
+ "statement": "Neha audits small business accounts for a cooperative bank in Nashik. For each account she has the closing balance of every day it was used, in order, in paise; a balance is negative when the account is overdrawn. Some accounts were opened and never used, so their list is empty, and some were used on only 1 day. A large jump from 1 day to the next is what she must explain in her report.\n\n**For each of the `q` lists print the largest value of `|a[i+1] - a[i]|` over all neighbouring days, or 0 if the list has fewer than 2 values.**",
+ "input_format": "The first line has 1 integer `q`: the number of lists.\n\nEach of the next `q` lines describes 1 list: first an integer `k`, the number of balances, then the `k` balances `a[1], ..., a[k]` in order. A list with `k = 0` is the line `0`.",
+ "output_format": "Print `q` lines. Line `j` is the largest jump `|a[i+1] - a[i]|` of list `j`, or 0 if list `j` has 0 or 1 values.",
+ "constraints": "- `1 ≤ q ≤ 20000`\n- `0 ≤ k`, and the total of all `k` is at most 60000\n- `-2·10^9 ≤ a[i] ≤ 2·10^9` (each balance fits in a 32-bit int)\n- a jump can reach `4·10^9`, which needs a 64-bit integer",
+ "constraints_structured": [
+  {
+   "name": "q",
+   "type": "int",
+   "min": 1,
+   "max": 20000
+  },
+  {
+   "name": "k",
+   "type": "int",
+   "min": 0,
+   "max": 60000,
+   "note": "the total of all k is at most 60000"
+  },
+  {
+   "name": "a_i",
+   "type": "int",
+   "min": -2000000000,
+   "max": 2000000000
+  },
+  {
+   "name": "answer",
+   "type": "int64",
+   "min": 0,
+   "max": 4000000000,
+   "note": "a difference of 2 balances needs 64 bits"
+  }
+ ],
+ "statement_rules": {
+  "no_answer": "Every list has an answer: a list with 0 or 1 values has no neighbours and its answer is 0.",
+  "multiple_answers": "The largest jump is a single number, so every line has exactly 1 correct answer.",
+  "output_when_empty": "An empty list still prints 1 line, 0. There is always at least 1 list."
+ },
+ "languages": [
+  "c",
+  "cpp",
+  "java",
+  "python",
+  "javascript"
+ ],
+ "starters": {
+  "python": {
+   "$file": "starters/starter.py"
+  },
+  "cpp": {
+   "$file": "starters/starter.cpp"
+  },
+  "java": {
+   "$file": "starters/starter.java"
+  },
+  "c": {
+   "$file": "starters/starter.c"
+  },
+  "javascript": {
+   "$file": "starters/starter.js"
+  }
+ },
+ "solutions": [
+  {
+   "role": "reference",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/reference.py"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/reference.cpp"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/reference.java"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "c",
+   "src": {
+    "$file": "solutions/reference.c"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "javascript",
+   "src": {
+    "$file": "solutions/reference.js"
+   }
+  },
+  {
+   "role": "brute",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/brute.py"
+   }
+  },
+  {
+   "role": "wrong",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/wrong-size-minus-one.cpp"
+   },
+   "expect": "WA",
+   "why": "Loops with i < a.size() - 1. size() is unsigned, so for an empty list the bound is 18446744073709551615 and the loop reads a[1] of a vector with no memory: on sample 1 (2nd list) it dies with a segmentation fault, exit code 139, which our judge reports as WA. Lists of 1 or more values are handled right."
+  },
+  {
+   "role": "wrong",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/wrong-int-diff.java"
+   },
+   "expect": "WA",
+   "why": "Stores the balances as int[] and computes int d = Math.abs(a[i + 1] - a[i]). The difference wraps: on sample 2 it prints 294967296, 2000000000, 2000000000 instead of 4000000000, 2000000000, 3000000000. For the list 2000000000 -147483648 it prints 0, because Math.abs(Integer.MIN_VALUE) is negative."
+  },
+  {
+   "role": "wrong",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/wrong-late-widen.cpp"
+   },
+   "expect": "WA",
+   "why": "Stores the balances as vector<int> and writes long long d = llabs(a[i + 1] - a[i]): the subtraction runs in int and overflows before llabs widens it. On sample 2 it prints 294967296, 2000000000, 2000000000."
+  }
+ ],
+ "generators": [
+  {
+   "name": "gen",
+   "lang": "python",
+   "src": {
+    "$file": "gen.py"
+   },
+   "params": [
+    "seed",
+    "q",
+    "mode"
+   ]
+  }
+ ],
+ "validator": {
+  "lang": "python",
+  "src": {
+   "$file": "validator.py"
+  }
+ },
+ "test_plan": [
+  {
+   "group": "samples",
+   "hidden": false,
+   "tests": [
+    {
+     "input": "5\n4 10 -5 20 18\n0\n1 7\n2 -3 -3\n3 1 100 50\n",
+     "expected": "25\n0\n0\n0\n99\n",
+     "explanation": "List 1 has the jumps 15, 25 and 2. Lists 2 and 3 have 0 and 1 values, so no neighbours. List 4 has 1 jump of 0. List 5 has the jumps 99 and 50."
+    },
+    {
+     "input": "3\n2 2000000000 -2000000000\n3 -2000000000 0 2000000000\n4 1500000000 -1500000000 1000000000 -1000000000\n",
+     "expected": "4000000000\n2000000000\n3000000000\n",
+     "explanation": "Every balance fits in an int, but the jumps 4000000000, 3000000000 and 2500000000 do not; only 2000000000 does."
+    },
+    {
+     "input": "3\n0\n1 -2000000000\n6 3 3 3 3 4 4\n",
+     "expected": "0\n0\n1\n",
+     "explanation": "The empty list comes first. The 2nd list has 1 value. The 3rd list has 5 jumps: 0, 0, 0, 1 and 0."
+    }
+   ]
+  },
+  {
+   "group": "minimal",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1\n0\n",
+     "note": "1 empty list"
+    },
+    {
+     "input": "1\n2 -2000000000 2000000000\n",
+     "note": "1 pair with the largest jump"
+    }
+   ]
+  },
+  {
+   "group": "boundary",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "2\n1 2000000000\n1 -2000000000\n",
+     "note": "the largest and the smallest balance, alone"
+    }
+   ],
+   "gen": "gen",
+   "args": [
+    [
+     101,
+     20000,
+     "empty"
+    ],
+    [
+     102,
+     3,
+     "long"
+    ],
+    [
+     103,
+     20000,
+     "big"
+    ]
+   ]
+  },
+  {
+   "group": "edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "4\n0\n0\n0\n0\n",
+     "note": "only empty lists"
+    },
+    {
+     "input": "3\n1 5\n1 -2000000000\n1 2000000000\n",
+     "note": "only 1-value lists"
+    },
+    {
+     "input": "1\n5 7 7 7 7 7\n",
+     "note": "every jump is 0"
+    },
+    {
+     "input": "2\n2 -147483647 2000000000\n2 2000000000 -147483648\n",
+     "note": "jumps of 2147483647 and 2147483648: Math.abs(Integer.MIN_VALUE) in int"
+    },
+    {
+     "input": "3\n2 1 2\n3 5 1 9\n0\n",
+     "note": "the empty list is the last one"
+    },
+    {
+     "input": "1\n4 -2000000000 -1000000000 0 2000000000\n",
+     "note": "the largest jump is the last pair"
+    },
+    {
+     "input": "2\n0\n3 2000000000 2000000000 -2000000000\n",
+     "note": "an empty list, then the largest jump at the end of a list"
+    }
+   ]
+  },
+  {
+   "group": "random_small",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     1,
+     5,
+     "small"
+    ],
+    [
+     2,
+     8,
+     "small"
+    ],
+    [
+     3,
+     10,
+     "small"
+    ],
+    [
+     4,
+     15,
+     "small"
+    ],
+    [
+     5,
+     20,
+     "small"
+    ],
+    [
+     6,
+     30,
+     "small"
+    ],
+    [
+     7,
+     40,
+     "small"
+    ],
+    [
+     8,
+     25,
+     "empty"
+    ],
+    [
+     9,
+     12,
+     "big"
+    ],
+    [
+     10,
+     15,
+     "random"
+    ],
+    [
+     11,
+     10,
+     "random"
+    ],
+    [
+     12,
+     20,
+     "big"
+    ]
+   ]
+  },
+  {
+   "group": "random_large",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     201,
+     20000,
+     "random"
+    ],
+    [
+     202,
+     15000,
+     "big"
+    ],
+    [
+     203,
+     20000,
+     "empty"
+    ],
+    [
+     204,
+     50,
+     "long"
+    ]
+   ]
+  },
+  {
+   "group": "anti",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     301,
+     20000,
+     "big"
+    ],
+    [
+     302,
+     100,
+     "empty"
+    ]
+   ]
+  },
+  {
+   "group": "output_edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1\n2 2000000000 -2000000000\n",
+     "note": "1 line with the largest answer, 4000000000"
+    }
+   ],
+   "gen": "gen",
+   "args": [
+    [
+     401,
+     20000,
+     "empty"
+    ]
+   ]
+  }
+ ],
+ "checker": {
+  "kind": "exact"
+ },
+ "limits": {
+  "time_ms": {
+   "c": 1000,
+   "cpp": 1000,
+   "java": 2000,
+   "python": 3000,
+   "javascript": 3000
+  },
+  "memory_mb": 256
+ },
+ "hints": [
+  "A list of k values has k - 1 neighbour pairs. How many is that for k = 0 and k = 1, and does your loop agree?",
+  "In C++, v.size() is unsigned: for an empty v, v.size() - 1 is not -1 but 18446744073709551615. Write the loop as i + 1 < k with a signed k.",
+  "A balance fits in int, but 2000000000 - (-2000000000) = 4000000000 does not. Keep the values in long long / long before you subtract, and start best at 0."
+ ],
+ "approaches": [
+  {
+   "name": "brute",
+   "time": "O(k^2) per list",
+   "space": "O(k)",
+   "summary": "For every pair of positions (i, j) of a list, keep |a[j] - a[i]| when j = i + 1, and print the largest or 0. Plainly correct in Python, but quadratic in the list length."
+  },
+  {
+   "name": "optimal",
+   "time": "O(total of k)",
+   "space": "O(k)",
+   "summary": "Walk each list once with i + 1 < k, keep best = max(best, |a[i+1] - a[i]|) with 64-bit values, and print best, which stays 0 for lists with 0 or 1 values."
+  }
+ ],
+ "editorial": {
+  "$file": "editorial.md"
+ },
+ "editorial_length": {
+  "form": "standard",
+  "target_words": 2500
+ },
+ "visuals": [
+  {
+   "id": "gap-dry-run",
+   "kind": "dry-run",
+   "alt": "Sample 1. List 1 has the jumps 15, 25 and 2, so it prints 25. The empty list and the 1-value list skip the loop and print 0. The list -3 -3 has 1 jump of 0. The last list has the jumps 99 and 50 and prints 99.",
+   "data": {
+    "schema": "parikshaa.visual/trace@1",
+    "input": {
+     "test": "samples-1"
+    },
+    "watch": [
+     "j",
+     "k",
+     "a",
+     "i",
+     "d",
+     "best",
+     "out"
+    ],
+    "steps": {
+     "gap": {
+      "caption": "List {j}, pair {i + 1}: |{a[i + 1]} - {a[i]}| = {d}.",
+      "focus": {
+       "layer": "a",
+       "at": "i"
+      }
+     },
+     "answer": {
+      "caption": "List {j} has {k} values. Its largest jump is {best}.",
+      "focus": {
+       "layer": "printed",
+       "at": "len(out) - 1"
+      }
+     }
+    },
+    "end": {
+     "caption": "Printed {len(out)} lines, 1 for each list."
+    },
+    "view": [
+     {
+      "id": "a",
+      "layer": "array",
+      "label": "balances of this list",
+      "value": "a"
+     },
+     {
+      "id": "vars",
+      "layer": "vars",
+      "names": [
+       "j",
+       "k",
+       "i",
+       "d",
+       "best"
+      ]
+     },
+     {
+      "id": "printed",
+      "layer": "output"
+     }
+    ],
+    "frames": {
+     "min": 5,
+     "max": 12,
+     "sample": "spread"
+    },
+    "code_sync": [
+     "cpp",
+     "java",
+     "python"
+    ]
+   }
+  }
+ ],
+ "revision_card": {
+  "front": "q lists (some empty, some with 1 value) of balances in [-2·10^9, 2·10^9]: print the largest |a[i+1] - a[i]| or 0. Which loop bound, which type?",
+  "back": "Loop with i + 1 < k (signed), never i < v.size() - 1: size() is unsigned, so for an empty v the bound is 18446744073709551615 and the program reads memory that is not there. Subtract in long long / long: a jump reaches 4·10^9, and int wraps (Math.abs(Integer.MIN_VALUE) stays negative). best starts at 0. O(total of k)."
+ },
+ "related": [
+  "abs-of-minimum",
+  "safe-midpoint-search"
+ ],
+ "translations": {
+  "hi-Latn": {
+   "title": "Har account ka sabse bada jump",
+   "statement": "Neha Nashik ke ek cooperative bank ke liye chhote business accounts ka audit karti hai. Har account ke liye uske paas har us din ka closing balance hai jab wo use hua, order me, paise me; account overdrawn ho to balance negative hota hai. Kuch accounts khule aur kabhi use nahi hue, to unki list khaali hai, aur kuch sirf 1 din use hue. 1 din se agle din ka bada jump hi wo cheez hai jo use apni report me samjhaani hai.\n\n**`q` lists me se har ek ke liye saare padosi dinon par `|a[i+1] - a[i]|` ki sabse badi value print karo, ya 0 agar list me 2 se kam values hon.**",
+   "input_format": "Pehli line me 1 integer `q`: lists ki ginti.\n\nAgli `q` lines me se har ek 1 list batati hai: pehle ek integer `k`, balances ki ginti, phir order me `k` balances `a[1], ..., a[k]`. `k = 0` wali list line `0` hai.",
+   "output_format": "`q` lines print karo. Line `j` list `j` ka sabse bada jump `|a[i+1] - a[i]|` hai, ya 0 agar list `j` me 0 ya 1 values hon.",
+   "constraints": "- `1 ≤ q ≤ 20000`\n- `0 ≤ k`, aur saare `k` ka total zyaada se zyaada 60000 hai\n- `-2·10^9 ≤ a[i] ≤ 2·10^9` (har balance 32-bit int me aata hai)\n- ek jump `4·10^9` tak ja sakta hai, jiske liye 64-bit integer chahiye",
+   "statement_rules": {
+    "no_answer": "Har list ka jawab hai: 0 ya 1 values wali list me koi padosi nahi aur uska jawab 0 hai.",
+    "multiple_answers": "Sabse bada jump ek hi number hai, isliye har line ka theek 1 sahi jawab hai.",
+    "output_when_empty": "Khaali list bhi 1 line print karti hai, 0. Hamesha kam se kam 1 list hai."
+   },
+   "hints": [
+    "k values ki list me k - 1 padosi pairs hote hain. k = 0 aur k = 1 ke liye ye kitne hain, aur kya tumhara loop isse sahmat hai?",
+    "C++ me v.size() unsigned hai: khaali v ke liye v.size() - 1 -1 nahi balki 18446744073709551615 hai. Loop ko signed k ke saath i + 1 < k likho.",
+    "Balance int me aata hai, par 2000000000 - (-2000000000) = 4000000000 nahi aata. Subtract karne se pehle values ko long long / long me rakho, aur best ko 0 se shuru karo."
+   ],
+   "approaches": [
+    {
+     "name": "brute",
+     "summary": "List ki har positions ki jodi (i, j) ke liye |a[j] - a[i]| rakho jab j = i + 1 ho, aur sabse bada ya 0 print karo. Python me saaf taur par sahi, par list ki length me quadratic."
+    },
+    {
+     "name": "optimal",
+     "summary": "Har list par i + 1 < k ke saath ek baar chalo, 64-bit values ke saath best = max(best, |a[i+1] - a[i]|) rakho, aur best print karo, jo 0 ya 1 values wali lists ke liye 0 rehta hai."
+    }
+   ],
+   "editorial": {
+    "$file": "editorial.hg.md"
+   },
+   "test_plan": [
+    {
+     "group": "samples",
+     "tests": [
+      {
+       "explanation": "List 1 me jumps 15, 25 aur 2 hain. Lists 2 aur 3 me 0 aur 1 values hain, to koi padosi nahi. List 4 me 0 ka 1 jump hai. List 5 me jumps 99 aur 50 hain."
+      },
+      {
+       "explanation": "Har balance int me aata hai, par jumps 4000000000, 3000000000 aur 2500000000 nahi aate; sirf 2000000000 aata hai."
+      },
+      {
+       "explanation": "Khaali list pehle aati hai. 2nd list me 1 value hai. 3rd list me 5 jumps hain: 0, 0, 0, 1 aur 0."
+      }
+     ]
+    }
+   ],
+   "visuals": [
+    {
+     "id": "gap-dry-run",
+     "alt": "Sample 1. List 1 me jumps 15, 25 aur 2 hain, to wo 25 print karti hai. Khaali list aur 1 value wali list loop chhod deti hain aur 0 print karti hain. List -3 -3 me 0 ka 1 jump hai. Aakhri list me jumps 99 aur 50 hain aur wo 99 print karti hai.",
+     "data": {
+      "steps": {
+       "gap": {
+        "caption": "List {j}, pair {i + 1}: |{a[i + 1]} - {a[i]}| = {d}."
+       },
+       "answer": {
+        "caption": "List {j} me {k} values hain. Uska sabse bada jump {best} hai."
+       }
+      },
+      "end": {
+       "caption": "{len(out)} lines print huin, har list ki 1."
+      },
+      "view": [
+       {
+        "id": "a",
+        "label": "is list ke balances"
+       }
+      ]
+     }
+    }
+   ],
+   "revision_card": {
+    "front": "[-2·10^9, 2·10^9] ke balances ki q lists (kuch khaali, kuch me 1 value): sabse bada |a[i+1] - a[i]| ya 0 print karo. Kaunsa loop bound, kaunsa type?",
+    "back": "i + 1 < k (signed) se loop karo, i < v.size() - 1 se kabhi nahi: size() unsigned hai, to khaali v ke liye bound 18446744073709551615 hai aur program wo memory padhta hai jo hai hi nahi. long long / long me subtract karo: jump 4·10^9 tak jaata hai, aur int wrap hota hai (Math.abs(Integer.MIN_VALUE) negative rehta hai). best 0 se shuru hota hai. O(saare k ka total)."
+   }
+  }
+ }
+}

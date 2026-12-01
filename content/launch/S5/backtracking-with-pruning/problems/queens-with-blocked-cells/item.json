@@ -1,0 +1,601 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "queens-with-blocked-cells",
+  "version": 1,
+  "title": "Queens around the ink stains",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "recursion",
+      "backtracking",
+      "bit-manipulation"
+    ],
+    "patterns": [
+      "n-queens",
+      "bitmask-pruning",
+      "choose-explore-unchoose",
+      "pruning"
+    ],
+    "extra": [
+      "blocked-cells",
+      "diagonal-index",
+      "count-solutions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school-fest chess stall story, statement, tests, solutions and editorial; n queens with blocked squares is a classic public puzzle idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 304
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the size of the board.\n\nEach of the next `n` lines has `n` characters, each `.` (a clean square) or `#` (a stain). Character `c` of line `r` is the square in row `r`, column `c`.",
+  "output_format": "Print one integer: the number of placements.",
+  "constraints": "- `1 ≤ n ≤ 12`\n- Every character is `.` or `#`.\n- The answer is at most `14200` (the empty `12 × 12` board).\n- The recursion is at most `13` calls deep, safe for every language.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 12,
+      "note": "one queen per row; at most 14200 placements"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no placement (for example a row is fully stained, or n = 2 or 3), print 0.",
+    "multiple_answers": "Placements are counted, not printed: two placements differ when some row has its queen in a different column."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blocks-stop-attacks.py"
+      },
+      "expect": "WA",
+      "why": "Walks up the column and diagonals and stops at the first '#', as if a stain were a wall, so queens with a stain between them are wrongly allowed and the count is too big."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-diagonal-abs.cpp"
+      },
+      "expect": "WA",
+      "why": "Stores the down-right diagonal at index abs(row - c), which puts the diagonals r - c = k and r - c = -k in one slot, so safe squares are rejected and the count is too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-ignores-blocked.java"
+      },
+      "expect": "WA",
+      "why": "Reads the board but never builds the clean-square masks, so queens are also put on stained squares and it prints the plain n-queens count."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-all-columns-then-check.cpp"
+      },
+      "expect": "TLE",
+      "why": "Gives every row any of the n columns and checks the board only at the end: correct, but 12^12 ≈ 8.9 · 10^12 leaves for n = 12."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "p",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n#..#\n....\n....\n....\n",
+          "expected": "2\n",
+          "explanation": "An empty 4 × 4 board has 2 placements: columns 1, 3, 0, 2 and columns 2, 0, 3, 1 (row 0 first). Both put the row 0 queen in column 1 or 2, so the stains on the two top corners remove nothing: still 2."
+        },
+        {
+          "input": "5\n.....\n..#..\n.....\n.....\n.....\n",
+          "expected": "8\n",
+          "explanation": "An empty 5 × 5 board has 10 placements. Exactly 2 of them use the stained square in row 1, column 2, so 10 - 2 = 8 are left. The stain does not shield anything: a queen in row 0, column 2 still attacks row 2, column 2 through it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n.\n",
+          "note": "n = 1, free: one placement"
+        },
+        {
+          "input": "1\n#\n",
+          "note": "n = 1, stained: no placement"
+        },
+        {
+          "input": "2\n..\n..\n",
+          "note": "n = 2: queens always attack, 0"
+        },
+        {
+          "input": "3\n...\n...\n...\n",
+          "note": "n = 3 has no placement either"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\n............\n............\n............\n............\n............\n............\n............\n............\n............\n............\n............\n............\n",
+          "note": "the largest board, no stain: 14200"
+        },
+        {
+          "input": "12\n############\n############\n############\n############\n############\n############\n############\n############\n############\n############\n############\n############\n",
+          "note": "the largest board, every square stained: 0"
+        },
+        {
+          "input": "12\n.###########\n##.#########\n####.#######\n#######.####\n#########.##\n###########.\n#####.######\n##########.#\n#.##########\n######.#####\n########.###\n###.########\n",
+          "note": "n = 12, only the 12 squares of one placement are clean: 1"
+        },
+        {
+          "input": "11\n...........\n...........\n...........\n...........\n...........\n...........\n...........\n...........\n...........\n...........\n...........\n",
+          "note": "n = 11, no stain: 2680"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n......\n......\n......\n......\n......\n......\n",
+          "note": "n = 6, no stain: 4"
+        },
+        {
+          "input": "5\n#....\n#....\n#....\n#....\n#....\n",
+          "note": "column 0 fully stained"
+        },
+        {
+          "input": "6\n......\n......\n......\n######\n......\n......\n",
+          "note": "one row fully stained: 0"
+        },
+        {
+          "input": "5\n#.#.#\n.#.#.\n#.#.#\n.#.#.\n#.#.#\n",
+          "note": "a checkerboard of stains"
+        },
+        {
+          "input": "6\n#.....\n.#....\n..#...\n...#..\n....#.\n.....#\n",
+          "note": "the main diagonal stained"
+        },
+        {
+          "input": "5\n.....\n.....\n#....\n.....\n.....\n",
+          "note": "a stain that would shield queens if stains stopped attacks"
+        },
+        {
+          "input": "4\n#.##\n....\n....\n....\n",
+          "note": "row 0 has a single clean square"
+        },
+        {
+          "input": "6\n#.####\n###.##\n#####.\n.#####\n##.###\n####.#\n",
+          "note": "only the squares of one 6 × 6 placement are clean: 1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          10
+        ],
+        [
+          2,
+          5,
+          20
+        ],
+        [
+          3,
+          6,
+          15
+        ],
+        [
+          4,
+          6,
+          30
+        ],
+        [
+          5,
+          5,
+          10
+        ],
+        [
+          6,
+          6,
+          10,
+          "between"
+        ],
+        [
+          7,
+          6,
+          20,
+          "edges"
+        ],
+        [
+          8,
+          6,
+          10,
+          "diag"
+        ],
+        [
+          9,
+          5,
+          25,
+          "rowfull"
+        ],
+        [
+          10,
+          6,
+          5
+        ],
+        [
+          11,
+          4,
+          30
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          10,
+          15
+        ],
+        [
+          202,
+          11,
+          10
+        ],
+        [
+          203,
+          12,
+          20
+        ],
+        [
+          204,
+          12,
+          8
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          12,
+          0,
+          "empty"
+        ],
+        [
+          302,
+          12,
+          30,
+          "between"
+        ],
+        [
+          303,
+          12,
+          25,
+          "edges"
+        ],
+        [
+          304,
+          12,
+          4
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n.....\n.....\n.....\n.....\n.....\n",
+          "note": "n = 5, no stain: 10, more than n = 6 gives (4)"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each row holds exactly one queen. So pick a column for row 0, then for row 1, and so on. Which check can you do at once in row r?",
+    "Keep three marks: taken columns, and the two diagonals (r - c and r + c). Build a mask of the clean squares of each row in advance; the open columns are free[row] & ~(cols | diag1 | diag2).",
+    "count(row, cols, d1, d2): at row == n return 1. For each open bit add count(row + 1, cols | bit, ((d1 | bit) << 1) & full, (d2 | bit) >> 1). Stains go only into the free mask, never into the attack masks."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^n · n^2)",
+      "space": "O(n)",
+      "summary": "Give every row any column (n^n ways) and check the whole board at the end: every queen on a clean square, no two in one column or diagonal. 12^12 leaves for n = 12, far too slow."
+    },
+    {
+      "name": "optimal",
+      "time": "O(number of tree nodes), about 8.6 · 10^5 for the empty 12 × 12 board",
+      "space": "O(n) stack",
+      "summary": "Rows from the top down. The open columns of a row are one mask: free[row] & ~(cols | diag1 | diag2). Take each open bit and go to the next row; the new masks are new numbers, so the undo is free. Every check is O(1), and subtrees under attacked squares are never built."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "queens-blocked-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, with stains on the two top corners. The row 0 queen goes to column 1, then rows 1, 2, 3 get columns 3, 0, 2 and the base case counts one placement. Then the row 0 queen moves to column 2, the rows get columns 0, 3, 1, and a second placement is found. The answer is 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "row",
+          "col",
+          "cols",
+          "total"
+        ],
+        "steps": {
+          "place": {
+            "caption": "The row {row} queen goes to column {col}: the square is clean and no earlier queen attacks it, so we go on to row {row + 1}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'col'"
+            }
+          },
+          "base": {
+            "caption": "count_placements({row}) is the base case: all {n} rows hold a queen, so this is one placement.",
+            "focus": {
+              "layer": "vars",
+              "at": "'row'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "row",
+              "col",
+              "cols",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count n-queens placements when some squares are blocked (but do not stop attacks): state, check, and the three traps?",
+    "back": "Rows top-down; open = free[row] & ~(cols | d1 | d2); take each bit, recurse with (cols | b, ((d1 | b) << 1) & full, (d2 | b) >> 1). Base row == n gives 1. Traps: treating stains as walls, diagonal index abs(r - c), forgetting the free mask."
+  },
+  "related": [
+    "queens-on-a-small-board",
+    "knight-tour-count",
+    "mini-sudoku-solver"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Syaahi ke daagon ke beech queens",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: board ka size.\n\nAgli `n` lines me har line `n` characters ki hai, har character `.` (saaf square) ya `#` (daag) hai. Line `r` ka character `c` row `r`, column `c` ka square hai.",
+      "output_format": "Ek integer print karo: placements ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 12`\n- Har character `.` ya `#` hai.\n- Jawab zyada se zyada `14200` hai (khaali `12 × 12` board).\n- Recursion zyada se zyada `13` calls gehri hai, har language ke liye surakshit.",
+      "statement_rules": {
+        "output_when_empty": "Agar koi placement nahi hai (jaise ek row poori daag waali hai, ya n = 2 ya 3), to 0 print karo.",
+        "multiple_answers": "Placements ginte hain, print nahi karte: do placements tab alag hain jab kisi row ki queen alag column me ho."
+      },
+      "hints": [
+        "Har row me theek ek queen hai. To row 0 ke liye column chuno, phir row 1 ke liye, aur aage. Row r par kaun sa check turant ho sakta hai?",
+        "Teen marks rakho: taken columns, aur do diagonals (r - c aur r + c). Row ke clean squares ka ek mask pehle se bana lo; open columns = free[row] & ~(cols | diag1 | diag2).",
+        "count(row, cols, d1, d2): row == n par 1 lautao. Har open bit ke liye count(row + 1, cols | bit, ((d1 | bit) << 1) & full, (d2 | bit) >> 1) jodo. Daag sirf free mask me aata hai, attack masks me nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har row ko koi bhi column do (n^n tareeke) aur ant me poora board check karo: har queen saaf square par, koi do ek column ya diagonal par nahi. n = 12 ke liye 12^12 leaves, bahut slow."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rows upar se neeche. Har row me open columns ek mask hain: free[row] & ~(cols | diag1 | diag2). Har open bit chuno aur agli row par jao; naye masks naye numbers hain, to undo free me hota hai. Har check O(1), aur attacked squares ke subtrees kabhi bante hi nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Khaali 4 × 4 board par 2 placements hain: columns 1, 3, 0, 2 aur columns 2, 0, 3, 1 (pehle row 0). Dono me row 0 ki queen column 1 ya 2 me hai, to upar ke do corners ke daag kuch nahi hatate: ab bhi 2."
+            },
+            {
+              "explanation": "Khaali 5 × 5 board par 10 placements hain. Unme se theek 2 row 1, column 2 ke daag waale square ko use karti hain, to 10 - 2 = 8 bachti hain. Daag kisi ko nahi bachata: row 0, column 2 ki queen uske paar row 2, column 2 par ab bhi attack karti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "queens-blocked-dry-run",
+          "alt": "Pehla sample, upar ke dono corners par daag. Row 0 ki queen column 1 par jaati hai, phir rows 1, 2, 3 ko columns 3, 0, 2 milte hain aur base case ek placement ginta hai. Phir row 0 ki queen column 2 par jaati hai, rows ko columns 0, 3, 1 milte hain, aur doosri placement milti hai. Jawab 2 hai.",
+          "data": {
+            "steps": {
+              "place": {
+                "caption": "Row {row} ki queen column {col} par: ye square saaf hai aur koi pehli queen ise attack nahi karti, to hum row {row + 1} par jaate hain."
+              },
+              "base": {
+                "caption": "count_placements({row}) base case hai: saari {n} rows me queen hai, to ye ek placement gini gayi."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kuch squares blocked hon (par attack na rokein) to n queens ki placements gino: state, check, aur teen jaal?",
+        "back": "Rows upar se neeche; open = free[row] & ~(cols | d1 | d2); har bit chuno, recurse karo (cols | b, ((d1 | b) << 1) & full, (d2 | b) >> 1). Base row == n par 1. Jaal: daag ko deewar maanna, diagonal index abs(r - c), free mask bhool jaana."
+      }
+    }
+  }
+}

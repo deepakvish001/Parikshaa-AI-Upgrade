@@ -1,0 +1,1 @@
+In contests, implementation is problems A and B of most Div. 2, Div. 3 and Div. 4 rounds. ICPC sets often have 1 or 2 long simulations that teams leave for the end. In interviews, simulation questions (a game board, a lift, rotating a matrix) test whether your code is clean, not only correct: the interviewer watches your names, helpers and edge handling.

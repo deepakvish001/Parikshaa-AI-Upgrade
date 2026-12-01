@@ -1,0 +1,193 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pattern-proof-tiles",
+  "version": 1,
+  "title": "Stone slabs for the temple path",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["math", "dynamic-programming", "combinatorics"],
+    "patterns": ["pattern-then-proof", "linear-recurrence"],
+    "extra": ["tiling", "look-at-one-end", "64-bit", "double-precision", "cf-800", "brute-force-table"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Mysuru temple path story, statement, tests, solutions and editorial; counting 2 by n tilings with a first-column argument is common knowledge, the words, examples and proofs are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Think, read and your first contest", "position": 420}],
+  "statement": "A temple in Mysuru is laying a new stone path in its garden. The path is **2** feet wide and `n` feet long. The mason has 2 kinds of slabs, as many as he needs: thin slabs of 1 × 2 feet, which may lie along the path or across it, and square slabs of 2 × 2 feet. The path must be covered completely, with no gaps, no overlaps and nothing sticking out. 2 coverings are different if some square foot of the path is covered by a different slab. The mason asks about `t` lengths.\n\n**For each length `n`, print the number of different ways to cover the 2 × `n` path.**",
+  "input_format": "The first line has 1 integer `t`: the number of lengths.\n\nEach of the next `t` lines has 1 integer `n`.",
+  "output_format": "For each `n` print 1 line: the number of coverings. It fits in a signed 64-bit integer.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 60`, a whole number of feet",
+  "constraints_structured": [
+    {"name": "t", "type": "int", "min": 1, "max": 60},
+    {"name": "n", "type": "int", "min": 1, "max": 60},
+    {"name": "answer", "type": "int64", "min": 1, "max": 768614336404564651, "note": "the count for n = 60"}
+  ],
+  "statement_rules": {
+    "no_answer": "There is always an answer; every path can be covered with slabs across it, so the count is at least 1.",
+    "multiple_answers": "The answer is 1 count, so each length has exactly 1 correct line.",
+    "output_when_empty": "The output is never empty: exactly t lines."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {"role": "wrong", "lang": "python", "src": {"$file": "solutions/wrong-odd-numbers.py"}, "expect": "WA", "why": "A pattern from the samples: 1, 3, 5 look like the odd numbers, so it prints 2n - 1. Both samples pass, but n = 4 has 11 coverings, not 7: it is wrong on 57 of the 60 widths."},
+    {"role": "wrong", "lang": "java", "src": {"$file": "solutions/wrong-int-overflow.java"}, "expect": "WA", "why": "The right recurrence in int: ways(31) = 1431655765 still fits, but ways(32) = 2863311531 wraps to a negative number, and every larger width is wrong."},
+    {"role": "wrong", "lang": "cpp", "src": {"$file": "solutions/wrong-pow-double.cpp"}, "expect": "WA", "why": "The right closed form (2^(n+1) + (-1)^n) / 3, but with pow() in double: 53 bits are not enough from n = 52 on, so n = 60 prints 768614336404564608 instead of 768614336404564651."}
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "t", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {"input": "3\n1\n2\n3\n", "expected": "1\n3\n5\n", "explanation": "Length 1: 1 slab across. Length 2: 2 slabs across, 2 slabs along the path (1 above the other), or 1 square. Length 3: the first column is 1 slab across (3 ways for the rest), 2 slabs along (1 way for the rest) or a square (1 way for the rest): 3 + 1 + 1 = 5."},
+        {"input": "2\n3\n2\n", "expected": "5\n3\n", "explanation": "The same lengths in another order: each length is answered on its own line, in the input order."}
+      ]
+    },
+    {"group": "minimal", "hidden": true, "tests": [{"input": "1\n1\n", "note": "the shortest path"}, {"input": "1\n2\n", "note": "the 3 ways to fill a 2 by 2 block"}]},
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [{"input": "1\n60\n", "note": "the longest path"}, {"input": "1\n59\n", "note": "the longest odd length"}],
+      "gen": "gen",
+      "args": [[101, 0, "all"], [102, 60, "any"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n4\n", "note": "the odd-number guess fails first here"},
+        {"input": "2\n5\n6\n", "note": "21 and 43"},
+        {"input": "1\n16\n", "note": "the largest width the brute force builds in tests"},
+        {"input": "3\n7\n8\n9\n", "note": "3 lengths in a row"},
+        {"input": "1\n10\n", "note": "683"},
+        {"input": "2\n1\n4\n", "note": "the shortest path, then the first wrong guess"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, "small"], [2, 4, "small"], [3, 5, "small"], [4, 5, "small"], [5, 6, "small"], [6, 6, "small"], [7, 7, "small"], [8, 8, "small"], [9, 8, "small"], [10, 10, "small"], [11, 10, "small"], [12, 12, "small"]]
+    },
+    {"group": "random_large", "hidden": true, "gen": "gen", "args": [[201, 60, "any"], [202, 60, "big"], [203, 60, "mid"]]},
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [{"input": "2\n31\n32\n", "note": "the last answer that fits in int, and the first that does not"}, {"input": "3\n51\n52\n60\n", "note": "double rounding starts at 52"}],
+      "gen": "gen",
+      "args": [[301, 60, "big"]]
+    },
+    {"group": "output_edge", "hidden": true, "brute": false, "tests": [{"input": "3\n58\n59\n60\n", "note": "the 3 largest answers, above 2^53"}]}
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "Draw the coverings for lengths 1, 2, 3 and 4 (or let a tiny brute force count them). Do not stop at 3 values: 1, 3, 5 is not the whole story.",
+    "Look at the first column. It is covered by 1 slab across, by 2 slabs along the path, or by a square. What is left in each case?",
+    "ways(n) = ways(n - 1) + 2 · ways(n - 2) with ways(0) = ways(1) = 1. ways(60) is about 7.7 · 10^17: use 64-bit integers, not int and not double."
+  ],
+  "approaches": [
+    {"name": "brute", "time": "O(ways(n) · n)", "space": "O(n)", "summary": "Place slabs into a real 2 × n grid, always covering the first empty cell in every possible way, and count the full grids. Exponential: only for small n, to build the table."},
+    {"name": "optimal", "time": "O(n) per length", "space": "O(1)", "summary": "The first column is 1 slab across (rest n - 1), 2 slabs along (rest n - 2) or a square (rest n - 2), so ways(n) = ways(n - 1) + 2 · ways(n - 2). Step forward with 2 variables in 64 bits."}
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "tiles-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1. Length 1: no step, 1 covering. Length 2: 1 + 2 · 1 = 3. Length 3: the loop starts again, gives 3, then 3 + 2 · 1 = 5. Printed 1, 3, 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["n", "k", "prev2", "prev1", "cur", "out"],
+        "steps": {
+          "step": {"caption": "Length {k}: ways({k - 1}) + 2 · ways({k - 2}) = {prev1} + 2 · {prev2} = {cur}.", "focus": {"layer": "vars", "at": "cur"}},
+          "answer": {"caption": "Length {n}: {prev1} coverings.", "focus": {"layer": "printed", "at": "len(out) - 1"}}
+        },
+        "end": {"caption": "Printed {join(out)}."},
+        "view": [
+          {"id": "vars", "layer": "vars", "names": ["n", "prev2", "prev1", "cur"]},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the coverings of a 2 × n path (n ≤ 60) with 1 × 2 slabs (either way) and 2 × 2 squares. The guess that fails, the rule, its proof and the number traps?",
+    "back": "Small cases 1, 3, 5, 11, 21, 43; \"odd numbers\" fails at n = 4. First column: 1 slab across (rest n - 1), 2 slabs along or 1 square (rest n - 2 each), so ways(n) = ways(n - 1) + 2 · ways(n - 2), ways(0) = ways(1) = 1; closed form (2^(n+1) + (-1)^n) / 3. Traps: 2n - 1, int from n = 32, pow in double from n = 52; BigInt in JavaScript."
+  },
+  "related": ["triple-under-limit", "digit-sum-steps-small"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mandir ke raaste ke patthar ke slabs",
+      "statement": "Mysuru ka ek mandir apne bageeche me naya patthar ka raasta bichha raha hai. Raasta **2** feet chauda aur `n` feet lamba hai. Mistri ke paas 2 tarah ke slabs hain, jitne chahiye utne: 1 × 2 feet ke patle slabs, jo raaste ke saath ya uske aar-paar rakhe ja sakte hain, aur 2 × 2 feet ke square slabs. Raasta poori tarah dhakna hai, bina gap, bina overlap aur bina kuch bahar nikle. 2 coverings alag hain agar raaste ka koi square foot alag slab se dhaka ho. Mistri `t` lengths ke baare me poochhta hai.\n\n**Har length `n` ke liye 2 × `n` raaste ko dhakne ke alag tareekon ki ginti print karo.**",
+      "input_format": "Pehli line me 1 integer `t`: lengths ki ginti.\n\nAgli `t` lines me se har ek me 1 integer `n`.",
+      "output_format": "Har `n` ke liye 1 line print karo: coverings ki ginti. Ye signed 64-bit integer me fit hoti hai.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 60`, feet ka ek poora number",
+      "statement_rules": {
+        "no_answer": "Jawab hamesha hai; har raasta aar-paar rakhe slabs se dhak sakta hai, to ginti kam se kam 1 hai.",
+        "multiple_answers": "Jawab 1 ginti hai, to har length ki theek 1 sahi line hai.",
+        "output_when_empty": "Output kabhi khaali nahi: theek t lines."
+      },
+      "hints": [
+        "Lengths 1, 2, 3 aur 4 ke coverings banao (ya ek chhote brute force se gino). 3 values par mat ruko: 1, 3, 5 poori kahani nahi.",
+        "Pehla column dekho. Wo 1 aadi slab se, raaste ke saath 2 slabs se, ya ek square se dhakta hai. Har case me kya bachta hai?",
+        "ways(n) = ways(n - 1) + 2 · ways(n - 2), ways(0) = ways(1) = 1 ke saath. ways(60) lagbhag 7.7 · 10^17 hai: 64-bit integers use karo, int nahi aur double nahi."
+      ],
+      "approaches": [
+        {"name": "brute", "summary": "Slabs ko asli 2 × n grid me rakho, pehle khaali cell ko har mumkin tareeke se dhakte hue, aur bhare grids gino. Exponential: sirf chhote n ke liye, table banane ko."},
+        {"name": "optimal", "summary": "Pehla column 1 aadi slab (baaki n - 1), saath me 2 slabs (baaki n - 2) ya ek square (baaki n - 2) hai, to ways(n) = ways(n - 1) + 2 · ways(n - 2). 64 bits me 2 variables ke saath aage badho."}
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {"explanation": "Length 1: 1 aadi slab. Length 2: 2 aadi slabs, raaste ke saath 2 slabs (1 doosre ke upar), ya 1 square. Length 3: pehla column 1 aadi slab (baaki ke 3 tareeke), saath me 2 slabs (baaki ka 1 tareeka) ya square (baaki ka 1 tareeka): 3 + 1 + 1 = 5."},
+            {"explanation": "Wahi lengths doosre order me: har length ka jawab apni line par, input ke order me."}
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "tiles-dry-run",
+          "alt": "Sample 1. Length 1: koi step nahi, 1 covering. Length 2: 1 + 2 · 1 = 3. Length 3: loop phir shuru hota hai, 3 deta hai, phir 3 + 2 · 1 = 5. Print hua 1, 3, 5.",
+          "data": {
+            "steps": {
+              "step": {"caption": "Length {k}: ways({k - 1}) + 2 · ways({k - 2}) = {prev1} + 2 · {prev2} = {cur}."},
+              "answer": {"caption": "Length {n}: {prev1} coverings."}
+            },
+            "end": {"caption": "Print hua {join(out)}."}
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "1 × 2 slabs (kisi bhi taraf) aur 2 × 2 squares se 2 × n raaste (n ≤ 60) ke coverings gino. Fail hone wala andaaza, rule, uska proof aur number ke jaal?",
+        "back": "Chhote cases 1, 3, 5, 11, 21, 43; \"odd numbers\" n = 4 par fail. Pehla column: 1 aadi slab (baaki n - 1), saath me 2 slabs ya 1 square (har ek ka baaki n - 2), to ways(n) = ways(n - 1) + 2 · ways(n - 2), ways(0) = ways(1) = 1; closed form (2^(n+1) + (-1)^n) / 3. Jaal: 2n - 1, n = 32 se int, n = 52 se double me pow; JavaScript me BigInt."
+      }
+    }
+  }
+}
