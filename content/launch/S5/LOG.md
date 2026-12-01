@@ -17,14 +17,12 @@ position another item of the bundle holds in the same module, so run it on the w
 Resumed 1 Dec 2026, 01:15 UTC (after the seven-day reset); `claude/learn-v2` merged in (positions renumbered by the
 integrator; validator v1.1 runs on this folder directly).
 
-- Chapters done: 5 of 23: `recursion-tree-and-leap-of-faith` (lesson + 14), `subsets-and-subsequences` (lesson + 12),
+- Chapters done: 6 of 23: `backtracking-with-pruning` (lesson + 16), `recursion-tree-and-leap-of-faith` (lesson + 14), `subsets-and-subsequences` (lesson + 12),
   `permutations-and-combinations` (lesson + 11), `merge-sort-and-inversions` (lesson + 11),
   `quick-sort-and-quickselect` (lesson + 9)
-- Problems done: 70 of 306 (validated; chapters 1-3 merged, the rest pushed on this branch, PR #108)
-- Chapter 4 `backtracking-with-pruning`: lesson + 13 of 16 problems PASS (positions 301-313); the 3 L3 problems
-  (314-316: partition-k-equal-boxes, exam-hall-seating, cryptarithm-solver) are being written
-- Lesson also done and PASS: `dohraao-recursion-and-backtracking` (600); its 12 problems are being written, and the
-  module 2 lesson `pointers-and-references` (Linked lists, position 0)
+- Problems done: 73 of 306 (validated; chapters 1-3 merged, the rest pushed on this branch, PR #108)
+- Lessons also done and PASS: `dohraao-recursion-and-backtracking` (600) and the module 2 lesson
+  `pointers-and-references` (Linked lists, position 0); their problems are being written
 - Validator: `node scripts/content-validate.mjs --unsafe-local <item>` one item at a time (no Docker in this cloud
   container; `--unsafe-local` is the validator's own option for a disposable container), then
   `node scripts/content-validate.mjs content/launch/S5 --no-run` on the whole stage (68/68 PASS) and
@@ -75,10 +73,11 @@ behaviour as `FAIL`, Java `In` class). New in S5:
 | 1 | recursion-tree-and-leap-of-faith | written, PASS | 14 / 14 | lesson PASS (16 code blocks, 2 hands-on, 10 quiz); 14 problems PASS (2 L0, 8 L1, 4 L2; 24-41 tests each; 3-5 wrong solutions caught each); parity 0 errors; viz OK | done |
 | 2 | subsets-and-subsequences | written, PASS | 12 / 12 | lesson PASS (12 code blocks, 2 hands-on, 7 quiz); 12 problems PASS (5 L1, 7 L2; 31-44 tests each; 3-4 wrong solutions caught each); parity 0 errors; viz OK | done |
 | 3 | permutations-and-combinations | written, PASS | 11 / 11 | lesson PASS (14 code blocks, 2 hands-on, 7 quiz); 11 problems PASS (4 L1, 7 L2; 30-41 tests each; 3-4 wrong solutions caught each); parity 0 errors; viz OK | done |
-| 4 | backtracking-with-pruning | written, PASS | 13 / 16 | lesson PASS (20 code blocks, 2 hands-on, 7 quiz; 4,533 words against 2,400: s04, s06, s10 could be trimmed); 3 L1 + 10 L2 PASS | 3 L3 being written |
+| 4 | backtracking-with-pruning | written, PASS | 16 / 16 | lesson PASS (20 code blocks, 2 hands-on, 7 quiz; 4,533 words against 2,400: s04, s06, s10 could be trimmed); 3 L1 + 10 L2 + 3 L3 PASS; parity 0 errors; viz OK | done |
 | 5 | merge-sort-and-inversions | written, PASS | 11 / 11 | lesson PASS (18 code blocks); 11 problems PASS (3 L1, 7 L2, 1 L3); parity 0 errors; viz OK | done |
 | 6 | quick-sort-and-quickselect | written, PASS | 9 / 9 | lesson PASS (18 code blocks); 9 problems PASS (3 L1, 6 L2); parity 0 errors; viz OK | done |
 | 7 | dohraao-recursion-and-backtracking | written, PASS | 0 / 12 | lesson PASS (10 code blocks) | problems being written |
+| 8 | pointers-and-references | written, PASS | 0 / 12 | lesson PASS (12 code blocks, 8 quiz; about 3,500 words against 2,200) | problems being written |
 
 ## Pictures needed
 
@@ -146,6 +145,14 @@ Chapter 4 (L2, after the resume):
   it as WA), as lane C2 decided.
 - crossword-word-fit has no TLE anti test (every word order is fast at these limits); longest-simple-path-grid's TLE
   wrong solution relies on Python speed (about 3× over the limit here): check on the real runner.
+
+Chapter 4 (L3):
+
+- partition-k-equal-boxes: n ≤ 22 (not 24); search truck by truck with symmetry, equal-weight skip and a free-weight
+  bound; "smallest assignment" ordered truck by truck (the first packing the search finds, proved and brute-checked).
+- no-cheating-seat-plans (first named exam-hall-seating, which clashed with an S2 slug and title; renamed before it was
+  committed): the answers in one test add up to at most 10^5, because the no-DP search visits every placement; c ≤ 10.
+- cryptarithm-solver: t ≤ 3 puzzles per test (worst puzzles need about 1.4·10^6 calls in Python).
 
 Chapter 5 (`merge-sort-and-inversions`):
 
