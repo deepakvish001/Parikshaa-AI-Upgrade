@@ -1,0 +1,673 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "photo-line-from-notes",
+  "version": 1,
+  "title": "Rebuilding the sports day photo line",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "greedy",
+      "sorting"
+    ],
+    "patterns": [
+      "sort-then-insert",
+      "tallest-first",
+      "exchange-argument"
+    ],
+    "extra": [
+      "reconstruction",
+      "custom-comparator",
+      "ties",
+      "unique-answer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own sports day photo story, statement, tests, solutions and editorial; rebuilding a line from height and count notes by placing the tallest first is common knowledge, the story, numbers and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Sorting thinking, binary search and the basics of greedy",
+      "position": 414
+    }
+  ],
+  "statement": "On sports day at a school in Shillong, the photographer lined up `n` children in 1 row, one behind the other, for the team photo. Then the lunch bell rang, and the line broke up. Luckily, before lunch every child wrote a note: child `i` wrote their height `h[i]` in millimetres, and `k[i]`, **how many children standing in front of them were at least as tall as them** (the same height counts).\n\nThe notes are true: they come from the real line. **Rebuild the line: print the child numbers from the front of the line to the back.**",
+  "input_format": "The first line has 1 integer `n`, the number of children.\n\nEach of the next `n` lines has 2 integers `h[i]` and `k[i]`: the note of child `i`, for `i = 1..n` in order.",
+  "output_format": "Print 1 line with `n` integers separated by spaces: the child numbers from the front of the line to the back.",
+  "constraints": "- `1 ≤ n ≤ 2000`\n- `1 ≤ h[i] ≤ 3000`\n- `0 ≤ k[i] ≤ n - 1`\n- the notes come from a real line of the `n` children\n- no 2 children wrote the same pair `(h[i], k[i])`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "h[i]",
+      "type": "int",
+      "min": 1,
+      "max": 3000,
+      "note": "height in millimetres"
+    },
+    {
+      "name": "k[i]",
+      "type": "int",
+      "min": 0,
+      "max": 1999,
+      "note": "at most n - 1; the notes come from a real line"
+    }
+  ],
+  "statement_rules": {
+    "ties": "Children of the same height count each other: a child counts everyone in front who is taller or exactly as tall.",
+    "multiple_answers": "The notes fix the line completely, so there is exactly 1 right answer (the editorial shows why).",
+    "no_answer": "The notes always come from a real line, so a line always exists.",
+    "output_when_empty": "There is always at least 1 child; with 1 child, print 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shortest-first.py"
+      },
+      "expect": "WA",
+      "why": "A wrong greedy: it places the shortest child first, so a taller child inserted later in front of them changes their count (1450 with count 0 and 1610 with count 0 come out in the wrong order)."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-ties-k-desc.java"
+      },
+      "expect": "WA",
+      "why": "Tallest first is right, but among equal heights it places the larger count first, whose count includes an equal-height child not yet in the line, so the index lands 1 place too far back."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sort-by-count.cpp"
+      },
+      "expect": "WA",
+      "why": "A wrong greedy: it sorts by the count and then by height, but a short child with count 1 can stand in front of a tall child with count 0 (line 1610, 1380, 1700)."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-try-all-orders.cpp"
+      },
+      "expect": "TLE",
+      "why": "Tries every order of the children with next_permutation and checks the notes each time: n! orders, already about 6 · 10^9 for 13 children."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "mode",
+        "ids"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n1520 1\n1380 4\n1610 0\n1450 2\n1610 1\n1450 0\n",
+          "expected": "6 3 4 1 2 5\n",
+          "explanation": "The line is 1450, 1610, 1450, 1520, 1380, 1610 from the front. Child 4 (1450) has 2 children at least as tall in front: child 6 with the same height and child 3. Child 2 (1380) is the shortest, so all 4 children in front count. Child 5 (1610) counts only child 3."
+        },
+        {
+          "input": "3\n1500 2\n1500 0\n1500 1\n",
+          "expected": "2 3 1\n",
+          "explanation": "Everyone is 1500 tall, so each count is simply the number of children in front: child 2 is first, child 3 second, child 1 third."
+        },
+        {
+          "input": "3\n1610 0\n1380 2\n1450 0\n",
+          "expected": "3 1 2\n",
+          "explanation": "Child 3 (1450) and child 1 (1610) both have 0 children at least as tall in front. The shorter one must stand first: if child 1 stood in front, child 3 would count them. Child 2 (1380) counts both and stands last."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1200 0\n",
+          "note": "1 child"
+        },
+        {
+          "input": "2\n1300 0\n1300 1\n",
+          "note": "2 children of the same height"
+        },
+        {
+          "input": "2\n1400 1\n1500 0\n",
+          "note": "2 children, the taller in front"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          2000,
+          "rand",
+          "shuf"
+        ],
+        [
+          102,
+          2000,
+          "distinct",
+          "shuf"
+        ],
+        [
+          103,
+          2000,
+          "equal",
+          "rev"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1800 1\n1600 1\n1900 0\n1600 0\n",
+          "note": "2 equal heights behind taller children: the smaller count goes in first"
+        },
+        {
+          "input": "2\n1610 0\n1450 0\n",
+          "note": "the shorter child with count 0 stands first"
+        },
+        {
+          "input": "3\n1700 0\n1380 1\n1610 0\n",
+          "note": "a short child with count 1 stands in front of a tall child with count 0"
+        },
+        {
+          "input": "4\n1600 2\n1800 0\n1500 3\n1700 1\n",
+          "note": "heights fall along the line: the counts are the positions"
+        },
+        {
+          "input": "2\n1 1\n3000 0\n",
+          "note": "the smallest and the largest height"
+        },
+        {
+          "input": "5\n1500 0\n1500 1\n1400 2\n1500 2\n1400 4\n",
+          "note": "2 heights mixed, each count includes equal heights"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          300,
+          "few",
+          "shuf"
+        ],
+        [
+          12,
+          200,
+          "tallback",
+          "line"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "rand",
+          "shuf"
+        ],
+        [
+          2,
+          6,
+          "few",
+          "shuf"
+        ],
+        [
+          3,
+          7,
+          "distinct",
+          "rev"
+        ],
+        [
+          4,
+          8,
+          "equal",
+          "shuf"
+        ],
+        [
+          5,
+          10,
+          "inc",
+          "shuf"
+        ],
+        [
+          6,
+          12,
+          "dec",
+          "shuf"
+        ],
+        [
+          7,
+          20,
+          "tallback",
+          "shuf"
+        ],
+        [
+          8,
+          40,
+          "few",
+          "line"
+        ],
+        [
+          9,
+          100,
+          "wide",
+          "shuf"
+        ],
+        [
+          10,
+          300,
+          "rand",
+          "shuf"
+        ],
+        [
+          13,
+          600,
+          "few",
+          "rev"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          2000,
+          "rand",
+          "shuf"
+        ],
+        [
+          202,
+          2000,
+          "tallback",
+          "shuf"
+        ],
+        [
+          203,
+          2000,
+          "few",
+          "shuf"
+        ],
+        [
+          204,
+          2000,
+          "wide",
+          "shuf"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          2000,
+          "few",
+          "shuf"
+        ],
+        [
+          302,
+          2000,
+          "dec",
+          "shuf"
+        ],
+        [
+          303,
+          1500,
+          "equal",
+          "shuf"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          2000,
+          "dec",
+          "rev"
+        ],
+        [
+          402,
+          2000,
+          "inc",
+          "shuf"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at the tallest children only. Their counts only count each other, because nobody shorter is ever counted. Can you place them right away?",
+    "Now take a shorter child. The children already placed are all at least as tall, and the ones still to come are shorter, so they will never change this child's count. Where must this child stand among the placed ones?",
+    "Sort by height from tallest to shortest, and among equal heights by the smaller count first. Insert each child at index k[i] of the line built so far. With n ≤ 2000, inserting into a list is O(n^2) in all, which is fast enough."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n! · n^2)",
+      "space": "O(n)",
+      "summary": "Try every order of the children and check every note in each order. Correct, but n! orders is already about 6 · 10^9 for 13 children."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Sort the children by height, tallest first, and among equal heights by the smaller count first. Insert each child at index k[i] of the line so far: everyone already there is at least as tall, and everyone still to come is shorter or comes later among equals, so the count stays right. n inserts into a list of up to n children."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "photo-line-dry-run",
+      "kind": "dry-run",
+      "alt": "The 6 notes are sorted tallest first: child 3 (1610, 0), child 5 (1610, 1), child 1 (1520, 1), child 6 (1450, 0), child 4 (1450, 2), child 2 (1380, 4). Each is inserted at its count: the line grows 3; 3 5; 3 1 5; 6 3 1 5; 6 3 4 1 5; 6 3 4 1 2 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "h",
+          "k",
+          "order",
+          "p",
+          "line"
+        ],
+        "steps": {
+          "place": {
+            "caption": "Child {p + 1} is {h[p]} tall with count {k[p]}. Everyone in the line is at least as tall, so the child goes to index {k[p]}. Children in the line now: {len(line)}.",
+            "focus": {
+              "layer": "line",
+              "at": "k[p]"
+            }
+          }
+        },
+        "end": {
+          "caption": "The line from front to back: {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "p"
+            ]
+          },
+          {
+            "id": "h",
+            "layer": "array",
+            "label": "h: height of each child (index = child number - 1)",
+            "value": "h"
+          },
+          {
+            "id": "k",
+            "layer": "array",
+            "label": "k: count of each child",
+            "value": "k"
+          },
+          {
+            "id": "order",
+            "layer": "array",
+            "label": "order: tallest first, then smaller count",
+            "value": "order"
+          },
+          {
+            "id": "line",
+            "layer": "array",
+            "label": "line: child numbers, front to back",
+            "value": "line"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Each person gives a height and how many people at least as tall stand in front. Rebuild the line: in which order do you place people, where does each one go, and why does it work?",
+    "back": "Sort tallest first; equal heights by the smaller count first. Insert each at index k of the line so far. Everyone already placed is at least as tall, and nobody placed later is counted by them, so each count stays right; the line is unique. O(n^2) with list inserts. Traps: shortest first, larger count first among equals, sorting by count, trying all orders (n!)."
+  },
+  "related": [
+    "kabaddi-lineup-most-wins",
+    "letter-boxes-split",
+    "toffees-by-rank-in-line"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sports day ki photo line dobara banao",
+      "statement": "Shillong ke ek school me sports day par photographer ne team photo ke liye `n` bachchon ko 1 row me, ek ke peeche ek, khada kiya. Phir lunch ki ghanti baji, aur line bikhar gayi. Kismat se lunch se pehle har bachche ne ek note likha: bachche `i` ne apni height `h[i]` millimetres me likhi, aur `k[i]`, **unke aage khade kitne bachche kam se kam unke jitne lambe the** (barabar height bhi ginti hai).\n\nNotes sach hain: wo asli line se aaye hain. **Line dobara banao: line ke aage se peeche tak bachchon ke numbers print karo.**",
+      "input_format": "Pehli line me 1 integer `n`, bachchon ki ginti.\n\nAgli `n` lines me se har ek me 2 integers `h[i]` aur `k[i]`: bachche `i` ka note, `i = 1..n` order me.",
+      "output_format": "Spaces se alag `n` integers ki 1 line print karo: line ke aage se peeche tak bachchon ke numbers.",
+      "constraints": "- `1 ≤ n ≤ 2000`\n- `1 ≤ h[i] ≤ 3000`\n- `0 ≤ k[i] ≤ n - 1`\n- notes `n` bachchon ki ek asli line se aaye hain\n- koi 2 bachchon ne same jodi `(h[i], k[i])` nahi likhi",
+      "statement_rules": {
+        "ties": "Same height ke bachche ek doosre ko ginte hain: bachcha aage ke har us bachche ko ginta hai jo lamba hai ya theek utna hi lamba.",
+        "multiple_answers": "Notes line ko poori tarah tay kar dete hain, isliye theek 1 sahi jawab hai (editorial dikhata hai kyun).",
+        "no_answer": "Notes hamesha asli line se aate hain, isliye line hamesha hoti hai.",
+        "output_when_empty": "Hamesha kam se kam 1 bachcha hai; 1 bachche ke saath 1 print karo."
+      },
+      "hints": [
+        "Sirf sabse lambe bachche dekho. Unke counts sirf ek doosre ko ginte hain, kyunki chhota koi bhi kabhi gina nahi jaata. Kya tum unhe turant rakh sakte ho?",
+        "Ab ek chhota bachcha lo. Jo bachche pehle se rakhe hain wo sab kam se kam utne lambe hain, aur jo abhi aane hain wo chhote hain, to wo is bachche ka count kabhi nahi badlenge. Rakhe hue bachchon ke beech is bachche ko kahan khada hona hai?",
+        "Height se sabse lambe se sabse chhote tak sort karo, aur barabar heights me chhote count wale ko pehle. Har bachche ko ab tak bani line ke index k[i] par insert karo. n ≤ 2000 ke saath list me insert karna kul O(n^2) hai, jo kaafi fast hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bachchon ka har order aazmao aur har order me har note check karo. Sahi hai, par 13 bachchon ke liye hi n! orders lagbhag 6 · 10^9 hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Bachchon ko height se sort karo, sabse lamba pehle, aur barabar heights me chhota count pehle. Har bachche ko ab tak ki line ke index k[i] par insert karo: wahan pehle se har koi kam se kam utna lamba hai, aur aane wala har koi chhota hai ya barabar walon me baad me aata hai, to count sahi rehta hai. n tak bachchon ki list me n inserts."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Aage se line 1450, 1610, 1450, 1520, 1380, 1610 hai. Bachche 4 (1450) ke aage kam se kam utne lambe 2 bachche hain: same height wala bachcha 6 aur bachcha 3. Bachcha 2 (1380) sabse chhota hai, to aage ke saare 4 bachche ginte hain. Bachcha 5 (1610) sirf bachche 3 ko ginta hai."
+            },
+            {
+              "explanation": "Sab 1500 lambe hain, to har count bas aage ke bachchon ki ginti hai: bachcha 2 pehla, bachcha 3 doosra, bachcha 1 teesra."
+            },
+            {
+              "explanation": "Bachche 3 (1450) aur bachche 1 (1610) dono ke aage kam se kam utna lamba 0 bachche hain. Chhote ko pehle khada hona hoga: agar bachcha 1 aage khada hota, to bachcha 3 use ginta. Bachcha 2 (1380) dono ko ginta hai aur aakhir me khada hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "photo-line-dry-run",
+          "alt": "6 notes sabse lambe pehle sort hote hain: bachcha 3 (1610, 0), bachcha 5 (1610, 1), bachcha 1 (1520, 1), bachcha 6 (1450, 0), bachcha 4 (1450, 2), bachcha 2 (1380, 4). Har ek apne count par insert hota hai: line badhti hai 3; 3 5; 3 1 5; 6 3 1 5; 6 3 4 1 5; 6 3 4 1 2 5.",
+          "data": {
+            "steps": {
+              "place": {
+                "caption": "Bachcha {p + 1} {h[p]} lamba hai, count {k[p]}. Line me har koi kam se kam utna lamba hai, to bachcha index {k[p]} par jaata hai. Ab line me bachche: {len(line)}."
+              }
+            },
+            "end": {
+              "caption": "Aage se peeche tak line: {join($out)}."
+            },
+            "view": [
+              {
+                "id": "h",
+                "label": "h: har bachche ki height (index = bachche ka number - 1)"
+              },
+              {
+                "id": "k",
+                "label": "k: har bachche ka count"
+              },
+              {
+                "id": "order",
+                "label": "order: sabse lamba pehle, phir chhota count"
+              },
+              {
+                "id": "line",
+                "label": "line: bachchon ke numbers, aage se peeche"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har insaan height aur ye deta hai ki aage kitne log kam se kam utne lambe khade hain. Line dobara banao: logon ko kis order me rakhoge, har ek kahan jaata hai, aur ye kyun chalta hai?",
+        "back": "Sabse lamba pehle sort karo; barabar heights me chhota count pehle. Har ek ko ab tak ki line ke index k par insert karo. Pehle rakha har koi kam se kam utna lamba hai, aur baad me rakhe kisi ko wo nahi ginte, to har count sahi rehta hai; line unique hai. List inserts ke saath O(n^2). Jaal: sabse chhota pehle, barabar walon me bada count pehle, count se sort, saare orders aazmana (n!)."
+      }
+    }
+  }
+}
