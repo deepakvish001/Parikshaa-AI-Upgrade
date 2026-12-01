@@ -2,17 +2,18 @@
 
 ## Status (update at every stop)
 
-- Chapters done: 19 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
+- Chapters done: 20 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
   memory-stack-and-heap, classes-and-objects-for-dsa, generics-templates-and-boxing, containers-overview,
   sorting-with-comparators, hash-sets-and-maps, ordered-sets-and-maps, stack-queue-deque-pq-apis,
   library-algorithms-and-utilities, dohraao-containers, local-setup-and-debugger, fast-io-and-template,
   language-pitfalls, problem-solving-framework, interview-basics-and-mock-rubric,
-  reading-cp-statements). Next: simulation-and-implementation (in progress in the lane's staging folder).
+  reading-cp-statements, simulation-and-implementation). Next: cf-800-archetypes (in progress in the lane's
+  staging folder).
 - Resumed 1 Dec 2026 01:15 UTC after the seven-day reset (paused 30 Nov 03:40 UTC for the staging rollout). PR #102
   is merged; this branch continues in draft PR #106.
-- Problems done: 216 of 290 (validated)
+- Problems done: 238 of 290 (validated)
 - Validator (29 Nov – 1 Dec 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9, chapter 6 7/7, chapter 7 17/17,
-  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14, chapter 13 13/13, chapter 14 7/7, chapter 15 9/9, chapter 16 13/13, chapter 17 15/15, chapter 18 5/5, chapter 19 13/13 PASS
+  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14, chapter 13 13/13, chapter 14 7/7, chapter 15 9/9, chapter 16 13/13, chapter 17 15/15, chapter 18 5/5, chapter 19 13/13, chapter 20 23/23 PASS
   (chapter 16 on the v1.1 validator with `--unsafe-local`)
 - Owner/reviewer: see "For the reviewer" below
 
@@ -615,3 +616,41 @@ None so far.
     10^18); they were checked against a separate big-integer formula.
   - The lesson's "half of all WAs come from misreading" is phrased as "a rough rule from coaching beginners" (no data
     source).
+
+### 20. simulation-and-implementation: done (1 Dec 2026)
+
+- Lesson: 13 sections, 2,525 English words (26% over the 2,000 target, just past the 25% aim; the validator accepts
+  it), 5 programs in C++ and Java with identical output (lamps in a circle for 10^18 seconds with a first-seen map; a
+  grid robot with a `canStand` helper; a line that re-joins; a wrapping clock), frames@1 dry run (the digit machine
+  x → (x·x + 1) mod 10 from 3: repeat at tick 7, cycle of 6, tail of 1, tick 10^18 = digit 5; the lane checked the
+  arithmetic), 6 quiz MCQs, 4 interview Q&A, hands-on "the busiest cell on a ring" (9 tests).
+- Problems 22/22 (L1 18, L2 4): parking-gate-log, lift-floor-trail, ration-queue-rounds, signal-cycle-wait,
+  card-deal-rounds, tank-fill-schedule, paint-robot-cells, clock-hand-angles, cursor-editor-commands,
+  spiral-seat-numbers, knockout-bracket-winner, date-after-days, pass-the-parcel-circle, passbook-commands,
+  stone-turn-game, gravity-drop-grid, bus-route-load, tile-pattern-check (L1); robot-loop-far-steps,
+  state-cycle-shortcut, conveyor-merge-sim, festival-schedule-clash (L2, 40–41 tests). Every editorial has a
+  "Checklist from the statement", a "State" part, helper-based C++ and Java code and a "Corner cases" list.
+- Validator (v1.1, `--unsafe-local`): 23/23 PASS (2 timing warnings, C references at 251–253 ms). Own parity check:
+  0 errors (1 warning: formula-only constraints). Dupes: 0.
+- For the reviewer:
+  - Machine load: during this chapter the container's load average reached about 57 on 4 cores. The cause was 55
+    runaway processes left by a problem agent's local timing of TLE wrongs (`/tmp/wl319`, `/tmp/wp322`), which the
+    lane killed before the final run. That load explains the many "over 25% of the time limit" warnings in agent
+    runs for chapters 19–20; agents are now told to run such programs under `timeout` and clean up.
+  - `date-after-days` was planned as `weekday-after-days`, which S2 (`functions-basics`) already uses; the lane
+    updated the `related` lists and editorial lines of clock-hand-angles, signal-cycle-wait and
+    state-cycle-shortcut. It jumps whole 400-year cycles of 146097 days; years 1900–9999, d ≤ 10^9.
+  - Rules the writers fixed beyond the one-line ideas: parking-gate-log (a freed space goes at once to the front of the
+    waiting line; a "leave" for a waiting car means it gives up); knockout-bracket-winner (a "tired" rule: the
+    winner's strength drops by floor(loser / 2), so the strongest need not win); stone-turn-game (the output also says
+    who emptied each heap); passbook-commands (amounts in paise, the first 3 successful withdrawals free, interest in
+    basis points rounded down); cursor-editor-commands (Home/End make two stacks slow, so the reference is an array
+    doubly linked list); spiral-seat-numbers (n, m ≤ 10^9, ring index plus binary search).
+  - state-cycle-shortcut is Bulgarian solitaire told as a story (a well-known process); its tail of up to about 5700
+    nights before a repeat is measured, not proved, and the editorial says so.
+  - Some wrongs fail only on large tests (bus-route-load's Java int overflow, pass-the-parcel-circle's Java int
+    `idx + s`), and some are Python RE rather than WA where C++ would be undefined behaviour (paint-robot-cells,
+    cursor-editor-commands); each editorial says so. cursor-editor-commands' TLE wrong is a Python list (C++
+    `string::insert` was only about 1.4× the limit).
+  - The lane fixed five sibling descriptions (ration-queue-rounds, pass-the-parcel-circle, gravity-drop-grid,
+    tile-pattern-check, spiral-seat-numbers), in both languages.

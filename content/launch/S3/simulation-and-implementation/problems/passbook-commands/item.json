@@ -1,0 +1,657 @@
+{
+ "schema": "parikshaa.content/dsa-problem@1",
+ "slug": "passbook-commands",
+ "version": 1,
+ "title": "Post office passbook",
+ "text_language": "en",
+ "tier": "public",
+ "difficulty": "easy",
+ "level": "L1",
+ "tags": {
+  "topics": [
+   "simulation",
+   "implementation"
+  ],
+  "patterns": [
+   "command-processing",
+   "integer-money"
+  ],
+  "extra": [
+   "statement-checklist",
+   "fee-rule",
+   "floor-division",
+   "no-floating-point",
+   "long-long-balance",
+   "output-format",
+   "stress-test"
+  ]
+ },
+ "authoring": {
+  "author": "Parikshaa content team",
+  "generated_with": "ai+human",
+  "originality": "Written for Parikshaa: our own Nagpur post office passbook story, statement, tests, solutions and editorial; the simulation is common knowledge, the words, examples and measurements are ours.",
+  "review": {
+   "state": "self-checked"
+  }
+ },
+ "placement": [
+  {
+   "track": "dsa-cp",
+   "module": "Think, read and your first contest",
+   "position": 314
+  }
+ ],
+ "statement": "Meena keeps a savings account at the post office in Nagpur, and the clerk writes every action in her passbook. All amounts are in paise (100 paise = 1 rupee) and the balance starts at 0. `DEPOSIT x` adds `x`. `WITHDRAW x` has a fee: the first 3 successful withdrawals are free, and each later one costs 1500 paise more; the withdrawal happens only if the balance is at least `x` plus the fee, and otherwise it is rejected, costs nothing and does not count. `INTEREST r` adds `balance · r / 10000`, rounded down to a whole paisa. `PRINT` shows the balance, the total interest so far and the total fees so far.\n\n**Process the `q` commands in order and print 1 line for each: the new balance after a deposit or a successful withdrawal, `REJECTED` for a rejected withdrawal, the interest added for `INTEREST`, and the 3 totals for `PRINT`.**",
+ "input_format": "The first line has 1 integer `q`: the number of commands.\n\nEach of the next `q` lines has 1 command: `DEPOSIT x`, `WITHDRAW x`, `INTEREST r` or `PRINT`.",
+ "output_format": "Print `q` lines, 1 per command. Every amount is printed in rupees with exactly 2 digits of paise after a dot, for example `0.05`, `10.50` or `12345.00`. A `PRINT` line has 3 amounts separated by single spaces: the balance, the total interest and the total fees.",
+ "constraints": "- `1 ≤ q ≤ 2 · 10^4`\n- `1 ≤ x ≤ 10^9` (paise) in `DEPOSIT x` and `WITHDRAW x`\n- `1 ≤ r ≤ 1000` in `INTEREST r` (`r = 1000` means 10%)\n- the balance and the total interest stay at most 10^15 paise, so `balance · r` is at most 10^18",
+ "constraints_structured": [
+  {
+   "name": "q",
+   "type": "int",
+   "min": 1,
+   "max": 20000
+  },
+  {
+   "name": "x",
+   "type": "int",
+   "min": 1,
+   "max": 1000000000
+  },
+  {
+   "name": "r",
+   "type": "int",
+   "min": 1,
+   "max": 1000
+  },
+  {
+   "name": "balance",
+   "type": "int64",
+   "min": 0,
+   "max": 1000000000000000,
+   "note": "balance * r reaches 10^18"
+  }
+ ],
+ "statement_rules": {
+  "multiple_answers": "Exactly 1 answer: every command has 1 fixed effect, and the interest is rounded down, so every line is fixed.",
+  "no_answer": "A withdrawal that does not fit, with its fee, prints REJECTED (in capitals) and changes nothing: no fee is taken and it does not use up a free withdrawal.",
+  "output_when_empty": "Every command prints exactly 1 line, so the output always has q lines; an amount of 0 prints as 0.00."
+ },
+ "languages": [
+  "c",
+  "cpp",
+  "java",
+  "python",
+  "javascript"
+ ],
+ "starters": {
+  "python": {
+   "$file": "starters/starter.py"
+  },
+  "cpp": {
+   "$file": "starters/starter.cpp"
+  },
+  "java": {
+   "$file": "starters/starter.java"
+  },
+  "c": {
+   "$file": "starters/starter.c"
+  },
+  "javascript": {
+   "$file": "starters/starter.js"
+  }
+ },
+ "solutions": [
+  {
+   "role": "reference",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/reference.py"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/reference.cpp"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/reference.java"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "c",
+   "src": {
+    "$file": "solutions/reference.c"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "javascript",
+   "src": {
+    "$file": "solutions/reference.js"
+   }
+  },
+  {
+   "role": "brute",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/brute.py"
+   }
+  },
+  {
+   "role": "wrong",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/wrong-count-rejected.cpp"
+   },
+   "expect": "WA",
+   "why": "Counts every withdrawal attempt, rejected ones too, toward the 3 free withdrawals, so the fee starts too early. On sample 1 the first, rejected withdrawal uses up a free one and line 5 prints 5.00 instead of 20.00."
+  },
+  {
+   "role": "wrong",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/wrong-double-interest.cpp"
+   },
+   "expect": "WA",
+   "why": "Computes the interest as floor(balance * (r / 10000.0)) with doubles. 45 / 10000.0 is a little below 0.0045, so on sample 2 the interest on 100000 paise comes out as 449 instead of 450 paise and it prints 4.49 instead of 4.50. It passes most random tests; the tests with round balances catch it."
+  },
+  {
+   "role": "wrong",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/wrong-int-balance.java"
+   },
+   "expect": "WA",
+   "why": "Keeps the balance and the totals in int paise. On sample 3 the 3rd deposit makes 3 * 10^9 > 2147483647, and it prints -12949672.96 instead of 30000000.00."
+  }
+ ],
+ "generators": [
+  {
+   "name": "gen",
+   "lang": "python",
+   "src": {
+    "$file": "gen.py"
+   },
+   "params": [
+    "seed",
+    "q",
+    "mode"
+   ]
+  }
+ ],
+ "validator": {
+  "lang": "python",
+  "src": {
+   "$file": "validator.py"
+  }
+ },
+ "test_plan": [
+  {
+   "group": "samples",
+   "hidden": false,
+   "tests": [
+    {
+     "input": "7\nDEPOSIT 5000\nWITHDRAW 9000\nWITHDRAW 1000\nWITHDRAW 1000\nWITHDRAW 1000\nWITHDRAW 1000\nPRINT\n",
+     "expected": "50.00\nREJECTED\n40.00\n30.00\n20.00\nREJECTED\n20.00 0.00 0.00\n",
+     "explanation": "9000 paise is more than the balance of 5000, so the first withdrawal is rejected and does not count. The next 3 withdrawals are free and leave 2000 paise. The 4th needs 1000 plus the fee 1500, that is 2500, so it is rejected too."
+    },
+    {
+     "input": "9\nDEPOSIT 100000\nINTEREST 45\nWITHDRAW 30000\nWITHDRAW 50000\nWITHDRAW 100\nWITHDRAW 20000\nWITHDRAW 18850\nDEPOSIT 5\nPRINT\n",
+     "expected": "1000.00\n4.50\n704.50\n204.50\n203.50\nREJECTED\n0.00\n0.05\n0.05 4.50 15.00\n",
+     "explanation": "The interest is 100000 · 45 / 10000 = 450 paise exactly. After 3 free withdrawals the balance is 20350. WITHDRAW 20000 needs 21500 with the fee and is rejected; WITHDRAW 18850 needs exactly 20350 and leaves 0. A deposit of 5 paise prints 0.05."
+    },
+    {
+     "input": "6\nDEPOSIT 1000000000\nDEPOSIT 1000000000\nDEPOSIT 1000000000\nINTEREST 1000\nWITHDRAW 7\nPRINT\n",
+     "expected": "10000000.00\n20000000.00\n30000000.00\n3000000.00\n32999999.93\n32999999.93 3000000.00 0.00\n",
+     "explanation": "3 deposits of 10^9 paise make 3 · 10^9 paise, more than a 32-bit int holds. 10% interest adds 3 · 10^8 paise. The withdrawal of 7 paise is the 1st, so it is free."
+    }
+   ]
+  },
+  {
+   "group": "minimal",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1\nPRINT\n",
+     "note": "nothing done yet"
+    },
+    {
+     "input": "1\nWITHDRAW 1\n",
+     "note": "a withdrawal from an empty account"
+    }
+   ]
+  },
+  {
+   "group": "boundary",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1\nDEPOSIT 1000000000\n",
+     "note": "the largest deposit"
+    },
+    {
+     "input": "2\nDEPOSIT 1\nINTEREST 1000\n",
+     "note": "the largest rate on the smallest balance: interest 0"
+    }
+   ],
+   "gen": "gen",
+   "args": [
+    [
+     101,
+     20000,
+     "random"
+    ],
+    [
+     102,
+     20000,
+     "big"
+    ]
+   ]
+  },
+  {
+   "group": "edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "5\nDEPOSIT 10000\nWITHDRAW 1\nWITHDRAW 1\nWITHDRAW 1\nWITHDRAW 8497\n",
+     "note": "the 4th withdrawal with its fee leaves exactly 0"
+    },
+    {
+     "input": "5\nDEPOSIT 10000\nWITHDRAW 1\nWITHDRAW 1\nWITHDRAW 1\nWITHDRAW 8498\n",
+     "note": "1 paisa short with the fee"
+    },
+    {
+     "input": "3\nDEPOSIT 99\nINTEREST 1000\nPRINT\n",
+     "note": "9.9 paise rounds down to 9"
+    },
+    {
+     "input": "2\nDEPOSIT 400\nINTEREST 725\n",
+     "note": "exact interest 29 paise, a double gives 28"
+    },
+    {
+     "input": "4\nWITHDRAW 5\nDEPOSIT 100\nINTEREST 1\nPRINT\n",
+     "note": "interest of 0 paise"
+    },
+    {
+     "input": "3\nDEPOSIT 100\nDEPOSIT 5\nWITHDRAW 105\n",
+     "note": "withdraw everything"
+    },
+    {
+     "input": "8\nDEPOSIT 1000\nWITHDRAW 2000\nWITHDRAW 2000\nWITHDRAW 2000\nWITHDRAW 100\nWITHDRAW 100\nWITHDRAW 100\nWITHDRAW 100\n",
+     "note": "3 rejections before the 3 free withdrawals"
+    },
+    {
+     "input": "4\nDEPOSIT 1000000\nINTEREST 1000\nINTEREST 1000\nINTEREST 1000\n",
+     "note": "interest on interest"
+    }
+   ]
+  },
+  {
+   "group": "random_small",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     1,
+     5,
+     "small"
+    ],
+    [
+     2,
+     8,
+     "fee"
+    ],
+    [
+     3,
+     10,
+     "zero"
+    ],
+    [
+     4,
+     12,
+     "exact"
+    ],
+    [
+     5,
+     15,
+     "small"
+    ],
+    [
+     6,
+     20,
+     "fee"
+    ],
+    [
+     7,
+     25,
+     "small"
+    ],
+    [
+     8,
+     30,
+     "exact"
+    ],
+    [
+     9,
+     40,
+     "zero"
+    ],
+    [
+     10,
+     40,
+     "small"
+    ],
+    [
+     11,
+     60,
+     "fee"
+    ],
+    [
+     12,
+     60,
+     "exact"
+    ]
+   ]
+  },
+  {
+   "group": "random_large",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     201,
+     20000,
+     "random"
+    ],
+    [
+     202,
+     20000,
+     "fee"
+    ],
+    [
+     203,
+     20000,
+     "small"
+    ],
+    [
+     204,
+     20000,
+     "zero"
+    ]
+   ]
+  },
+  {
+   "group": "anti",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     301,
+     20000,
+     "exact"
+    ],
+    [
+     302,
+     20000,
+     "big"
+    ],
+    [
+     303,
+     3000,
+     "fee"
+    ],
+    [
+     304,
+     200,
+     "exact"
+    ]
+   ]
+  },
+  {
+   "group": "output_edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1\nDEPOSIT 7\n",
+     "note": "7 paise prints 0.07"
+    },
+    {
+     "input": "4\nDEPOSIT 1000000000\nINTEREST 1000\nINTEREST 1000\nPRINT\n",
+     "note": "large interest amounts and a PRINT line"
+    }
+   ]
+  }
+ ],
+ "checker": {
+  "kind": "exact"
+ },
+ "limits": {
+  "time_ms": {
+   "c": 1000,
+   "cpp": 1000,
+   "java": 2000,
+   "python": 3000,
+   "javascript": 3000
+  },
+  "memory_mb": 256
+ },
+ "hints": [
+  "Write the rules as a numbered checklist, one per command. For WITHDRAW write down exactly when the fee applies, what is checked, and what changes when it is rejected.",
+  "Keep all money as whole paise in integers. With balance * r / 10000 in integer division, rounding down is free and exact; a double turns 0.0045 into a number a little below it.",
+  "State: bal, done (successful withdrawals), fees, earned, all 64-bit. fee = 0 if done < 3 else 1500; withdraw only if bal >= x + fee, and change done and fees only then. Print p / 100, a dot and 2 digits of p % 100."
+ ],
+ "approaches": [
+  {
+   "name": "brute",
+   "time": "O(q)",
+   "space": "O(q)",
+   "summary": "Keep money in rupees as exact decimal numbers (Python Decimal) and round the interest down to 0.01 with ROUND_FLOOR. Plainly correct, but slower, and most languages have no exact decimal type."
+  },
+  {
+   "name": "optimal",
+   "time": "O(q)",
+   "space": "O(q)",
+   "summary": "Keep the balance, the interest total and the fee total as 64-bit whole paise and count successful withdrawals. Interest is bal * r / 10000 in integer division, which rounds down. A rupees helper prints p / 100 and 2 digits of p % 100."
+  }
+ ],
+ "editorial": {
+  "$file": "editorial.md"
+ },
+ "editorial_length": {
+  "form": "standard",
+  "target_words": 2500
+ },
+ "visuals": [
+  {
+   "id": "passbook-dry-run",
+   "kind": "dry-run",
+   "alt": "Sample 2: a deposit of 100000 paise, interest of 450 paise, 3 free withdrawals down to 20350, a rejected withdrawal of 20000 because of the 1500 fee, a withdrawal of 18850 that empties the account, a deposit of 5 paise and a PRINT.",
+   "data": {
+    "schema": "parikshaa.visual/trace@1",
+    "input": {
+     "test": "samples-2"
+    },
+    "watch": [
+     "i",
+     "cmd",
+     "x",
+     "fee",
+     "r",
+     "add",
+     "bal",
+     "done",
+     "fees",
+     "earned",
+     "out"
+    ],
+    "steps": {
+     "deposit": {
+      "caption": "Command {i}: a deposit. The balance is now {bal} paise.",
+      "focus": {
+       "layer": "vars",
+       "at": "bal"
+      }
+     },
+     "withdraw": {
+      "caption": "Command {i}: WITHDRAW {x} with a fee of {fee} succeeds. {done} withdrawals done, balance {bal} paise.",
+      "focus": {
+       "layer": "vars",
+       "at": "bal"
+      }
+     },
+     "rejected": {
+      "caption": "Command {i}: WITHDRAW {x} needs {x + fee} paise with the fee, but the balance is {bal}. REJECTED, nothing changes.",
+      "focus": {
+       "layer": "printed",
+       "at": "len(out) - 1"
+      }
+     },
+     "interest": {
+      "caption": "Command {i}: INTEREST {r} adds {add} paise, rounded down. The balance is now {bal} paise.",
+      "focus": {
+       "layer": "vars",
+       "at": "add"
+      }
+     },
+     "print": {
+      "caption": "Command {i}: PRINT shows the balance {bal}, the interest {earned} and the fees {fees}, all in paise.",
+      "focus": {
+       "layer": "printed",
+       "at": "len(out) - 1"
+      }
+     }
+    },
+    "end": {
+     "caption": "Printed 1 line per command, every amount in rupees with 2 digits of paise."
+    },
+    "view": [
+     {
+      "id": "vars",
+      "layer": "vars",
+      "names": [
+       "i",
+       "cmd",
+       "x",
+       "fee",
+       "r",
+       "add",
+       "bal",
+       "done",
+       "fees",
+       "earned"
+      ]
+     },
+     {
+      "id": "printed",
+      "layer": "output"
+     }
+    ],
+    "frames": {
+     "min": 5,
+     "max": 12,
+     "sample": "spread"
+    },
+    "code_sync": [
+     "cpp",
+     "java",
+     "python"
+    ]
+   }
+  }
+ ],
+ "revision_card": {
+  "front": "A passbook with DEPOSIT, WITHDRAW (free 3 times, then a 1500 paise fee; REJECTED if it does not fit), INTEREST r (rounded down to a paisa) and PRINT; every command prints 1 line. How, and which 3 traps?",
+  "back": "64-bit whole paise; fee = 0 if done < 3 else 1500; withdraw only if bal >= x + fee and only then change done and fees; interest bal * r / 10000 in integers; print p / 100, a dot, 2 digits of p % 100. Traps: counting rejected withdrawals, double interest (4.49 instead of 4.50), int balance."
+ },
+ "related": [
+  "parking-gate-log",
+  "cursor-editor-commands"
+ ],
+ "translations": {
+  "hi-Latn": {
+   "title": "Post office ki passbook",
+   "statement": "Meena ka Nagpur ke post office me savings account hai, aur clerk har action uski passbook me likhta hai. Saari amounts paise me hain (100 paise = 1 rupee) aur balance 0 se shuru hota hai. `DEPOSIT x` `x` jodta hai. `WITHDRAW x` par fee hai: pehle 3 successful withdrawals free hain, aur uske baad har ek 1500 paise zyaada ka padta hai; withdrawal tabhi hota hai jab balance kam se kam `x` plus fee ho, warna wo rejected hai, kuch nahi lagta aur ginti me nahi aata. `INTEREST r` `balance · r / 10000` jodta hai, poore paise tak neeche round karke. `PRINT` balance, ab tak ka kul interest aur ab tak ki kul fees dikhata hai.\n\n**`q` commands order me chalao aur har ek ke liye 1 line print karo: deposit ya successful withdrawal ke baad naya balance, rejected withdrawal ke liye `REJECTED`, `INTEREST` ke liye joda gaya interest, aur `PRINT` ke liye 3 totals.**",
+   "input_format": "Pehli line me 1 integer `q`: commands ki ginti.\n\nAgli `q` lines me se har ek me 1 command: `DEPOSIT x`, `WITHDRAW x`, `INTEREST r` ya `PRINT`.",
+   "output_format": "`q` lines print karo, har command ki 1. Har amount rupees me print hoti hai, dot ke baad theek 2 digits paise ke saath, jaise `0.05`, `10.50` ya `12345.00`. `PRINT` line me 3 amounts single spaces se alag: balance, kul interest aur kul fees.",
+   "constraints": "- `1 ≤ q ≤ 2 · 10^4`\n- `DEPOSIT x` aur `WITHDRAW x` me `1 ≤ x ≤ 10^9` (paise)\n- `INTEREST r` me `1 ≤ r ≤ 1000` (`r = 1000` matlab 10%)\n- balance aur kul interest zyaada se zyaada 10^15 paise rehte hain, to `balance · r` zyaada se zyaada 10^18 hai",
+   "statement_rules": {
+    "multiple_answers": "Theek 1 jawab: har command ka 1 tay asar hai, aur interest neeche round hota hai, to har line tay hai.",
+    "no_answer": "Jo withdrawal apni fee ke saath fit nahi hota wo REJECTED (capitals me) print karta hai aur kuch nahi badalta: na fee kat-ti hai aur na wo free withdrawal khatam karta hai.",
+    "output_when_empty": "Har command theek 1 line print karta hai, to output me hamesha q lines hain; 0 amount 0.00 print hoti hai."
+   },
+   "hints": [
+    "Rules ko numbered checklist me likho, har command ka ek. WITHDRAW ke liye theek likho ki fee kab lagti hai, kya check hota hai, aur rejected hone par kya badalta hai.",
+    "Saara paisa integers me poore paise ki tarah rakho. Integer division me balance * r / 10000 ke saath neeche round karna muft aur exact hai; double 0.0045 ko usse thoda kam number bana deta hai.",
+    "State: bal, done (successful withdrawals), fees, earned, sab 64-bit. fee = 0 if done < 3 else 1500; withdraw sirf tab jab bal >= x + fee, aur done aur fees sirf tabhi badlo. p / 100, ek dot aur p % 100 ke 2 digits print karo."
+   ],
+   "approaches": [
+    {
+     "name": "brute",
+     "summary": "Paisa rupees me exact decimal numbers (Python Decimal) ki tarah rakho aur interest ko ROUND_FLOOR se 0.01 tak neeche round karo. Saaf taur par sahi, par slow, aur zyaadatar languages me exact decimal type nahi hai."
+    },
+    {
+     "name": "optimal",
+     "summary": "Balance, interest total aur fee total ko 64-bit poore paise me rakho aur successful withdrawals gino. Interest integer division me bal * r / 10000 hai, jo neeche round karta hai. Ek rupees helper p / 100 aur p % 100 ke 2 digits print karta hai."
+    }
+   ],
+   "editorial": {
+    "$file": "editorial.hg.md"
+   },
+   "test_plan": [
+    {
+     "group": "samples",
+     "tests": [
+      {
+       "explanation": "9000 paise 5000 ke balance se zyaada hai, to pehla withdrawal rejected hai aur ginti me nahi aata. Agle 3 withdrawals free hain aur 2000 paise chhodte hain. 4th ko 1000 plus fee 1500, yaani 2500 chahiye, to wo bhi rejected hai."
+      },
+      {
+       "explanation": "Interest 100000 · 45 / 10000 = 450 paise bilkul exact hai. 3 free withdrawals ke baad balance 20350 hai. WITHDRAW 20000 ko fee ke saath 21500 chahiye aur wo rejected hai; WITHDRAW 18850 ko theek 20350 chahiye aur wo 0 chhodta hai. 5 paise ka deposit 0.05 print karta hai."
+      },
+      {
+       "explanation": "10^9 paise ke 3 deposits 3 · 10^9 paise banate hain, 32-bit int ki kshamta se zyaada. 10% interest 3 · 10^8 paise jodta hai. 7 paise ka withdrawal 1st hai, to free hai."
+      }
+     ]
+    }
+   ],
+   "visuals": [
+    {
+     "id": "passbook-dry-run",
+     "alt": "Sample 2: 100000 paise ka deposit, 450 paise interest, 3 free withdrawals 20350 tak, 1500 fee ki wajah se 20000 ka rejected withdrawal, 18850 ka withdrawal jo account khaali karta hai, 5 paise ka deposit aur ek PRINT.",
+     "data": {
+      "steps": {
+       "deposit": {
+        "caption": "Command {i}: ek deposit. Balance ab {bal} paise hai."
+       },
+       "withdraw": {
+        "caption": "Command {i}: {fee} fee ke saath WITHDRAW {x} successful. {done} withdrawals ho gaye, balance {bal} paise."
+       },
+       "rejected": {
+        "caption": "Command {i}: WITHDRAW {x} ko fee ke saath {x + fee} paise chahiye, par balance {bal} hai. REJECTED, kuch nahi badalta."
+       },
+       "interest": {
+        "caption": "Command {i}: INTEREST {r} {add} paise jodta hai, neeche round karke. Balance ab {bal} paise hai."
+       },
+       "print": {
+        "caption": "Command {i}: PRINT balance {bal}, interest {earned} aur fees {fees} dikhata hai, sab paise me."
+       }
+      },
+      "end": {
+       "caption": "Har command ki 1 line print hui, har amount rupees me paise ke 2 digits ke saath."
+      }
+     }
+    }
+   ],
+   "revision_card": {
+    "front": "Ek passbook jisme DEPOSIT, WITHDRAW (3 baar free, phir 1500 paise fee; fit na ho to REJECTED), INTEREST r (paise tak neeche round) aur PRINT; har command 1 line print karta hai. Kaise, aur kaunse 3 jaal?",
+    "back": "64-bit poore paise; fee = 0 if done < 3 else 1500; withdraw sirf tab jab bal >= x + fee aur sirf tabhi done aur fees badlo; interest integers me bal * r / 10000; p / 100, ek dot, p % 100 ke 2 digits print karo. Jaal: rejected withdrawals ginna, double interest (4.50 ki jagah 4.49), int balance."
+   }
+  }
+ }
+}
