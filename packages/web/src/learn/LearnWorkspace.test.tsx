@@ -443,6 +443,44 @@ describe("the problem workspace", () => {
     Object.defineProperty(navigator, "onLine", { configurable: true, get: () => true });
   });
 
+  it("opened in a course (?course=) with no draft, starts in the course's language where the problem offers it; a draft keeps its own", async () => {
+    const FIVE: Problem = {
+      ...PAIR,
+      question: { ...PAIR.question, languages: ["c", "cpp", "java", "javascript", "python"], starters: { python: "# read n\n", cpp: "int main() {}\n", java: "class Main {}\n", c: "", javascript: "" } } as unknown as Problem["question"],
+    };
+    api.routes["GET /practice/demo/problems/pair-sum"] = () => ({ body: FIVE });
+    const language = () => screen.getByRole("combobox", { name: hg(LW.language) });
+    const editor = () => screen.getByRole("textbox", { name: hg(LW.editor) });
+    const open = async () => {
+      const view = renderLearn();
+      await screen.findByRole("heading", { level: 1, name: PAIR.title });
+      return view;
+    };
+    localStorage.removeItem(DRAFT);
+    at("/problems/pair-sum?course=java");
+    const first = await open();
+    expect(language()).toHaveValue("java");
+    await waitFor(() => expect(editor()).toHaveTextContent("class Main {}"));
+    // The picker still offers every language the problem has.
+    expect(within(language()).getAllByRole("option")).toHaveLength(5);
+    first.unmount();
+
+    // A course's language the problem does not offer: its own default, as before.
+    api.routes["GET /practice/demo/problems/pair-sum"] = () => ({ body: PAIR });
+    at("/problems/pair-sum?course=java");
+    const second = await open();
+    expect(language()).toHaveValue("python");
+    second.unmount();
+
+    // A saved draft keeps its language, whatever the course.
+    api.routes["GET /practice/demo/problems/pair-sum"] = () => ({ body: FIVE });
+    localStorage.setItem(DRAFT, JSON.stringify({ language: "python", source: "print(-1)\n" }));
+    at("/problems/pair-sum?course=track-cpp");
+    await open();
+    expect(language()).toHaveValue("python");
+    await waitFor(() => expect(editor()).toHaveTextContent("print(-1)"));
+  });
+
   it("speaks Hindi when asked", async () => {
     localStorage.setItem("parikshaa.language", "hi");
     renderLearn();

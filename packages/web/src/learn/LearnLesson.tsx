@@ -1,14 +1,15 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Empty } from "@parikshaa/brand/kit";
 import { Markdown } from "@parikshaa/brand/markdown";
 import { ApiError } from "../api.ts";
 import type { Lesson, QuizResult, TrackItem, TrackView } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
+import { courseById, courseTrack, forLanguage } from "./courses.ts";
 import { Failed, Loading, Offline, useLearnData, useLearnQuery, useLesson, useOnline, usePlan, useTrack, useTracks, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, BookOpen, icon, Sparkles } from "./icons.tsx";
-import { LAUNCH_HOME, LAUNCH_TRACK } from "./launch.ts";
-import { LESSON_SCREEN, type Tri } from "./screens.ts";
+import { courseFromAddress, LAUNCH_HOME, LAUNCH_TRACK } from "./launch.ts";
+import { LESSON_SCREEN, screenById, type Tri } from "./screens.ts";
 import { D, fill } from "./text.ts";
 import "./learn-lesson.css";
 
@@ -28,13 +29,17 @@ import "./learn-lesson.css";
  * - the learner's note on it (`GET`/`PUT /notes/lesson/<lesson>`, Markdown);
  * - where it sits: the sheet it came from (`?track=`), or the plan's, or the
  *   site's only track (`GET /tracks/<track>`) gives the module's contents
- *   beside it and the items before and after.
+ *   beside it and the items before and after;
+ * - read in a course (`?course=`, courses.ts), only that course's language:
+ *   the other language's code and sections are left out (`forLanguage`), and
+ *   the contents and neighbours are the course's own.
  *
  * Open to anyone: signed out the lesson reads in full where it is free, and
  * the quiz, the note and "done" ask to sign in. Asking Sahayak about the
  * lesson opens the Sahayak pane (its answers come with K2-6). Not shown (no
- * backend yet): the mock's language switch per lesson (lessons have one
- * text), margin notes, "interview angle" and "problems that use this idea".
+ * backend yet): the mock's language switch per lesson (a course picks the
+ * code's language, and the text is one), margin notes, "interview angle" and
+ * "problems that use this idea".
  */
 
 export const LL = {
@@ -96,6 +101,7 @@ export const LL = {
   notFoundTitle: ["No lesson at this address", "Is pate par koi lesson nahi", "इस पते पर कोई पाठ नहीं"],
   notFoundBody: ["It may have been moved or taken down. The sheet has every lesson in order.", "Shayad hata ya badal diya gaya. Sheet me har lesson kram se hai.", "शायद हटा या बदल दिया गया। शीट में हर पाठ क्रम से है।"],
   toSheet: ["Open the sheet", "Sheet kholo", "शीट खोलें"],
+  toCourses: ["See the courses", "Courses dekho", "कोर्स देखें"],
 } as const satisfies Record<string, Tri>;
 
 const ArrowLeft = icon(
@@ -126,8 +132,13 @@ export const safeVideo = (url: string | null): string | null => {
   }
 };
 
-const itemPath = (item: Pick<TrackItem, "kind" | "slug">, track: string): string =>
-  item.kind === "lesson" ? `lessons/${encodeURIComponent(item.slug)}?track=${encodeURIComponent(track)}` : `problems/${encodeURIComponent(item.slug)}`;
+/** Where a neighbour opens: a lesson with its track (and the course it is read in), a problem in its workspace (with the course). */
+const itemPath = (item: Pick<TrackItem, "kind" | "slug">, track: string, course: string | null): string => {
+  const inCourse = course === null ? "" : `course=${encodeURIComponent(course)}`;
+  return item.kind === "lesson"
+    ? `lessons/${encodeURIComponent(item.slug)}?track=${encodeURIComponent(track)}${inCourse === "" ? "" : `&${inCourse}`}`
+    : `problems/${encodeURIComponent(item.slug)}${inCourse === "" ? "" : `?${inCourse}`}`;
+};
 
 /** The sheet this lesson was opened from (`?track=`), if the address says. */
 const trackFromAddress = (): string | null => {
@@ -182,7 +193,7 @@ export function LessonReader({ slug }: { readonly slug: string }) {
             body={t(LL.notFoundBody)}
             action={
               <ScreenLink to={launch ? LAUNCH_HOME : "sheet"} className="ln-btn ln-btn-pri">
-                {t(LL.toSheet)}
+                {t(launch ? LL.toCourses : LL.toSheet)}
               </ScreenLink>
             }
           />
@@ -224,18 +235,30 @@ function Reader({ lesson }: { readonly lesson: Lesson }) {
   const online = useOnline();
   const trackSlug = useTrackOf();
   const track = useTrack(trackSlug);
-  const place = track.data === undefined ? null : placeOf(track.data, lesson.slug);
+  // Read in a course: its language only, and its own contents and neighbours.
+  const [courseId] = useState(courseFromAddress);
+  const course = courseById(courseId) ?? null;
+  const inCourse = course?.id ?? null;
+  const body = useMemo(() => forLanguage(lesson.body, course?.lang ?? null), [lesson.body, course]);
+  const held = track.data === undefined ? undefined : course === null ? track.data : courseTrack(track.data, course);
+  const place = held === undefined ? null : placeOf(held, lesson.slug);
   const video = safeVideo(lesson.videoUrl);
   const next = `lessons/${lesson.slug}`;
+  // The way back: to the course it is read in; in launch mode, else, to the Courses page; else to its sheet.
+  const back =
+    course !== null ? { to: `course/${course.id}`, label: t(course.title) }
+    : track.data === undefined ? null
+    : launch ? { to: LAUNCH_HOME, label: t(screenById(LAUNCH_HOME)!.title) }
+    : { to: `sheet/${encodeURIComponent(track.data.slug)}`, label: track.data.title };
   return (
     <div className="ll-page">
       <article className="ll-main" aria-labelledby="ll-title">
         {online ? null : <Offline />}
         <div className="ll-top">
-          {track.data === undefined ? null : (
-            <ScreenLink to={launch ? LAUNCH_HOME : `sheet/${encodeURIComponent(track.data.slug)}`} className="ln-btn ln-btn-ghost ln-btn-sm">
+          {back === null ? null : (
+            <ScreenLink to={back.to} className="ln-btn ln-btn-ghost ln-btn-sm">
               <ArrowLeft aria-hidden="true" />
-              {track.data.title}
+              {back.label}
             </ScreenLink>
           )}
           {place === null ? null : <span className="ln-faint">{fill(t(LL.where), { m: place.module + 1, i: place.index + 1, n: place.of })}</span>}
@@ -271,7 +294,7 @@ function Reader({ lesson }: { readonly lesson: Lesson }) {
           </section>
         ) : (
           <div className="ln-md ll-body">
-            <Markdown source={lesson.body} />
+            <Markdown source={body} />
           </div>
         )}
         {lesson.locked ? null : !signedIn ? (
@@ -298,13 +321,13 @@ function Reader({ lesson }: { readonly lesson: Lesson }) {
           {place === null || track.data === undefined ? null : (
             <>
               {place.prev === null ? null : (
-                <ScreenLink to={itemPath(place.prev, track.data.slug)} className="ln-btn">
+                <ScreenLink to={itemPath(place.prev, track.data.slug, inCourse)} className="ln-btn">
                   <ArrowLeft aria-hidden="true" />
                   {fill(t(LL.prev), { title: place.prev.title })}
                 </ScreenLink>
               )}
               {place.next === null ? null : (
-                <ScreenLink to={itemPath(place.next, track.data.slug)} className="ln-btn ln-btn-pri">
+                <ScreenLink to={itemPath(place.next, track.data.slug, inCourse)} className="ln-btn ln-btn-pri">
                   {fill(t(LL.next), { title: place.next.title })}
                   <ArrowRight aria-hidden="true" />
                 </ScreenLink>
@@ -326,7 +349,7 @@ function Reader({ lesson }: { readonly lesson: Lesson }) {
                   <span className="ll-toc-n" aria-hidden="true">
                     {item.status === "done" ? <Check /> : i + 1}
                   </span>
-                  <ScreenLink to={itemPath(item, track.data!.slug)} current={here}>
+                  <ScreenLink to={itemPath(item, track.data!.slug, inCourse)} current={here}>
                     {item.title}
                     {status === null ? null : <span className="ln-sr"> ({t(status)})</span>}
                     {here ? <span className="ln-sr"> ({t(LL.here)})</span> : null}
