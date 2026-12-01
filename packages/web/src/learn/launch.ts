@@ -2,11 +2,13 @@ import type { FlagStore } from "./flag.ts";
 
 /**
  * Learn's launch mode (owner, 30 Nov 2026, the launch preview: "jitna ho gaya
- * hai sab live kar"): while it is on, a learner sees only the launch course
- * (DSA + competitive programming, docs/content/curriculum/DSA-CP.md) and
- * what working through it needs. Every other screen stays in the code and in
+ * hai sab live kar"): while it is on, a learner sees only the launch courses
+ * (courses.ts; owner, 1 Dec 2026: C++, Java, DSA and CP, each in one
+ * language, and two whole tracks, all views of the one DSA + competitive
+ * programming track, docs/content/curriculum/DSA-CP.md) and what working
+ * through them needs. Every other screen stays in the code and in
  * LEARN_SCREENS; it is only left out of the side bar, the phone's tabs, the
- * "Aur" sheet and Ctrl+K, and its address opens the course instead. An
+ * "Aur" sheet and Ctrl+K, and its address opens the Courses page instead. An
  * address Learn does not have (the reminder email's unsubscribe link, a
  * public profile, a referral link: the current practice site's pages) is not
  * one of them: it says so and links to that page, as in the full app.
@@ -20,22 +22,43 @@ import type { FlagStore } from "./flag.ts";
 
 export const LAUNCH_MODE = true;
 
-/** The launch course: the curriculum's track (dsa-cp.json `id`, every stage bundle's `tracks[].slug`). */
+/** The launch track every course is a view of: the curriculum's (dsa-cp.json `id`, every stage bundle's `tracks[].slug`). */
 export const LAUNCH_TRACK = "dsa-cp";
 
 /** The screens in the side bar, the tabs and Ctrl+K while launch mode is on, in their order. */
-export const LAUNCH_SCREENS: readonly string[] = ["aaj", "course"];
+export const LAUNCH_SCREENS: readonly string[] = ["aaj", "courses"];
 
-/** Where launch mode sends an address it does not show. */
-export const LAUNCH_HOME = "course";
+/** Where launch mode sends an address it does not show: the Courses page. */
+export const LAUNCH_HOME = "courses";
 
 /**
- * The addresses launch mode opens as they are: its screens, a lesson and a
- * problem's workspace (the course's own, with the editorial inside), and
+ * The addresses launch mode opens as they are: its screens, a course
+ * (`course/<id>`, and `course`, which goes on to one), a lesson and a
+ * problem's workspace (a course's own, with the editorial inside), and
  * signing in and up. Onboarding makes a plan, which is not shown yet.
  */
-const LAUNCH_SUB = /^(lessons|problems)\/[a-z0-9][a-z0-9-]{0,120}$/;
-const LAUNCH_BARE: readonly string[] = ["signin", "signup"];
+const LAUNCH_SUB = /^(lessons|problems|course)\/[a-z0-9][a-z0-9-]{0,120}$/;
+/** Shown, but not offered in the side bar, the tabs or Ctrl+K. */
+const LAUNCH_ALSO: readonly string[] = ["signin", "signup", "course"];
+
+/** The query a lesson or a problem carries when it is opened in a course: `?course=<id>` (courses.ts). */
+export const COURSE_PARAM = "course";
+
+/** The course an address names (`?course=cpp`), checked; null when it names none. */
+export function courseFromAddress(search: string = window.location.search): string | null {
+  const raw = new URLSearchParams(search).get(COURSE_PARAM);
+  return raw !== null && /^[a-z0-9][a-z0-9-]{0,40}$/.test(raw) ? raw : null;
+}
+
+/**
+ * A course's code language from its id, without loading the courses
+ * themselves (the workspace and the shell use it): courses.ts names each
+ * `cpp`, `java`, or ending in `-cpp` or `-java`.
+ */
+export function langOfCourse(id: string | null): "cpp" | "java" | null {
+  const match = id === null ? null : /(?:^|-)(cpp|java)$/.exec(id);
+  return match === null ? null : (match[1] as "cpp" | "java");
+}
 
 export const LEARN_FULL_FLAG = "learn_full";
 export const LEARN_FULL_KEY = "parikshaa.flag.learn_full";
@@ -73,13 +96,13 @@ export function launchModeOn(search: string, store: FlagStore | null, mode: bool
 
 /** Whether launch mode shows this address (`route` as LearnApp's `routeOf` gives it, without a query). */
 export function launchShows(route: string): boolean {
-  return LAUNCH_SCREENS.includes(route) || LAUNCH_BARE.includes(route) || LAUNCH_SUB.test(route);
+  return LAUNCH_SCREENS.includes(route) || LAUNCH_ALSO.includes(route) || LAUNCH_SUB.test(route);
 }
 
 /**
  * The address launch mode shows for `route` (LearnApp's `routeOf`, which
- * gives only Learn's own screens, or null): the route itself, or the course
- * in place of a screen it hides. Null, an address Learn does not have, stays
+ * gives only Learn's own screens, or null): the route itself, or the Courses
+ * page in place of a screen it hides. Null, an address Learn does not have, stays
  * null, so the page says so and offers the current site's page.
  */
 export function launchRoute(route: string | null): string | null {

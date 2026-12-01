@@ -774,6 +774,8 @@ export interface TrackItem {
   readonly status: "done" | "attempted" | null;
   /** Needs Plus, which this learner does not hold. */
   readonly locked: boolean;
+  /** A code problem's languages (`sql` for an SQL one); empty for a lesson and any other problem. Absent from a server that predates them. */
+  readonly languages?: readonly string[];
 }
 
 export interface TrackView {
