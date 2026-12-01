@@ -4,6 +4,7 @@ import { orgId } from "@parikshaa/core";
 import { staffScope, type ContentNamespace, type GateMode, type GateProblem, type LedgerStore, type PracticeStore, type UploadDetail } from "@parikshaa/store";
 import { BundleRefused, filesBundle, shownName, unsafeNameChar, type Bundle } from "./content-bundle.js";
 import { NOT_CHECKED } from "./content-gates.js";
+import { CONTENT_LANE_DEFAULTS, judgeSettingsFromEnv } from "./judge-queue.js";
 import type { ContentActor, ContentUploads, PublishResult } from "./content-uploads.js";
 
 /**
@@ -25,6 +26,12 @@ import type { ContentActor, ContentUploads, PublishResult } from "./content-uplo
  * connection) leaves them in its upload: the next import of that bundle
  * retires them there (ContentStore.supersedeWaiting) and checks them itself,
  * so each item still gets one runner pass.
+ *
+ * Stage by stage: the next folder is read only once the runner has checked
+ * every item of the one before, and a stage the runner did not finish ends
+ * the run. So the console's intake caps (INTAKE_LIMITS in content-uploads.ts)
+ * need not hold the import, and do not: every stage (S0-S12, 3,600 and more
+ * items) goes in one run, whatever the caps.
  *
  * `gates: produce` is for repository content its lane has validated already:
  * the runner makes the tests and expected outputs publishing needs, and runs
@@ -111,7 +118,18 @@ export interface ImportOptions {
   /** An audit entry, for each upload and each publish. */
   readonly audit?: (action: string, target: string, detail: Record<string, unknown>) => Promise<void>;
   readonly log?: (line: string) => void;
-  /** While the runner is unreachable or full: how long to wait between tries, and how many tries in a row without progress. */
+  /**
+   * While the runner is unreachable or full: how long to wait between looks
+   * at the upload, and how many looks in a row without progress end the wait
+   * (default 15 s and 4). Each look waits first for this process's worker,
+   * which tries each item's runner request `RETRY.attempts` times over about
+   * two and a half minutes (content-uploads.ts) before it lets the item go: so
+   * about ten minutes without progress in all. A look at which another worker
+   * is on one of the stage's items (the API's, woken by someone reading the
+   * upload in the console) is not counted: that worker is making progress,
+   * however long its lane makes it wait. One gone quiet stops counting after
+   * `STALE_MS`, and this worker takes its item back.
+   */
   readonly wait?: { readonly ms: number; readonly tries: number };
   /** For tests: no real sleeping. */
   readonly sleep?: (ms: number) => Promise<void>;
@@ -135,9 +153,13 @@ async function idleWithProgress(o: ImportOptions, id: string): Promise<void> {
   }
 }
 
-/** Wait for the upload's runner gates, waking the worker again while the runner is away. */
+/**
+ * Wait for the upload's runner gates, waking the worker again while the
+ * runner is away. A look without progress counts towards the end of the wait
+ * only when no other worker is on one of the upload's items (see `wait`).
+ */
 async function checked(o: ImportOptions, id: string): Promise<UploadDetail> {
-  const wait = o.wait ?? { ms: 15_000, tries: 40 };
+  const wait = o.wait ?? { ms: 15_000, tries: 4 };
   const sleep = o.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   let left = -1;
   let idle = 0;
@@ -146,10 +168,12 @@ async function checked(o: ImportOptions, id: string): Promise<UploadDetail> {
     const d = await o.uploads.detail(o.actor.orgId, id); // wakes the worker while it is checking
     if (d.state === "done") return d;
     const now = d.counts.pending + d.counts.checking;
-    idle = now === left ? idle + 1 : 0;
+    const elsewhere = await o.uploads.heldElsewhere(o.actor.orgId, id);
+    idle = now === left && elsewhere === 0 ? idle + 1 : 0;
     left = now;
     if (idle >= wait.tries) return d;
-    o.log?.(`  ${now} items still wait for the runner; trying again in ${Math.round(wait.ms / 1000)} s`);
+    const why = elsewhere > 0 ? `another server's worker is checking ${elsewhere} of them` : "the runner is away or full";
+    o.log?.(`  ${now} items still wait for the runner (${why}); looking again in ${Math.round(wait.ms / 1000)} s`);
     await sleep(wait.ms);
   }
 }
@@ -173,11 +197,24 @@ async function publishStage(o: ImportOptions, d: UploadDetail): Promise<PublishR
   return { published, refused };
 }
 
-/** Import each stage folder in turn, and with `publish` put what passed live. */
+/**
+ * Import each stage folder in turn, and with `publish` put what passed live.
+ * A stage the runner did not finish (it stayed away or full while the import
+ * waited) ends the run: the later stages are not read, and the report says
+ * so. They would only wait behind it, and published before it, their modules
+ * would come before its own; the next run picks them up. So the import never
+ * has more than one stage waiting for the runner (see INTAKE_LIMITS in
+ * content-uploads.ts).
+ */
 export async function importStages(o: ImportOptions): Promise<ImportReport> {
   const stages: StageReport[] = [];
+  let stopped: string | null = null;
   for (const folder of o.folders) {
     const name = basename(folder);
+    if (stopped !== null) {
+      stages.push({ folder: name, uploadId: null, bundleId: null, problems: [`not imported: the runner did not finish ${stopped}; run the import again later`], items: [], published: 0 });
+      continue;
+    }
     let read;
     try {
       read = readFolder(folder);
@@ -201,7 +238,10 @@ export async function importStages(o: ImportOptions): Promise<ImportReport> {
       skipped: d.counts.skipped,
     });
     const problems = d.problems.map((p) => p.message);
-    if (d.state !== "done") problems.push(`the runner did not take ${d.counts.pending + d.counts.checking} items: they wait in the upload; run the import again later`);
+    if (d.state !== "done") {
+      problems.push(`the runner did not take ${d.counts.pending + d.counts.checking} items: they wait in the upload; run the import again later`);
+      stopped = name;
+    }
     let refusals = new Map<string, string>();
     if (o.publish && d.state === "done") {
       const result = await publishStage(o, d);
@@ -317,6 +357,56 @@ export async function importSetup(o: {
   const audit = (action: string, target: string, detail: Record<string, unknown>) =>
     o.ledger.appendAudit(staffScope(org), { actorKind: "system", actorId: actor.id, action, target, detail: { ...detail, ...(o.commit === "" ? {} : { commit: o.commit }) } });
   return { actor, audit };
+}
+
+/** Where the command line's runner gates run, and how many items it checks at once. */
+export interface ImportRunner {
+  readonly url: string;
+  readonly token: string;
+  /** Whether it is content's own runner (CONTENT_RUNNER_URL), not the learners'. */
+  readonly own: boolean;
+  readonly inFlight: number;
+}
+
+/**
+ * The runner for the import's gates, from the API's settings, as the API's
+ * own content lane takes them (main.ts; PLAN P16, D26): CONTENT_RUNNER_URL
+ * with CONTENT_RUNNER_TOKEN (or RUNNER_TOKEN) when it is set, else the
+ * in-house runner at RUNNER_URL with RUNNER_TOKEN. Never Judge0, whose Python
+ * is another version: RUNNER_BACKEND and JUDGE0_URL are not read.
+ * On content's own runner, CONTENT_GATE_CONCURRENCY items at once (default
+ * 2), each one runner request at a time.
+ *
+ * The import runs in its own process, outside the API's judge queue: on the
+ * learners' runner its requests take slots beside theirs rather than wait
+ * behind them. So there it checks one item at a time, whatever
+ * CONTENT_GATE_CONCURRENCY says (the setting is for the API's content lane,
+ * which waits behind learners). Run it at a quiet hour, or give content a
+ * runner of its own.
+ */
+export function importRunner(env: Readonly<Record<string, string | undefined>>): ImportRunner {
+  const value = (name: string) => {
+    const v = env[name];
+    return v === undefined || v === "" ? undefined : v;
+  };
+  let inFlight: number;
+  try {
+    inFlight = judgeSettingsFromEnv(env).content.concurrency ?? CONTENT_LANE_DEFAULTS.concurrency;
+  } catch (error) {
+    throw new ImportSetupError((error as Error).message);
+  }
+  const own = value("CONTENT_RUNNER_URL");
+  if (own !== undefined) {
+    const token = value("CONTENT_RUNNER_TOKEN") ?? value("RUNNER_TOKEN");
+    if (token === undefined) throw new ImportSetupError("CONTENT_RUNNER_URL needs CONTENT_RUNNER_TOKEN (or RUNNER_TOKEN)");
+    return { url: own, token, own: true, inFlight };
+  }
+  const url = value("RUNNER_URL");
+  const token = value("RUNNER_TOKEN");
+  if (url === undefined || token === undefined) {
+    throw new ImportSetupError("RUNNER_URL and RUNNER_TOKEN are needed (or CONTENT_RUNNER_URL): the content gates run on the API's own runner (run this inside the API's container)");
+  }
+  return { url, token, own: false, inFlight: 1 };
 }
 
 /** The command line's exit code for a report: 0 when nothing failed, 1 otherwise (2 is a usage or setup error). */

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { CodeRunner, RunRequest, RunResult } from "@parikshaa/runner";
-import { JudgeBusy, JudgeQueue } from "./judge-queue.js";
+import { RunnerUnavailable, type CodeRunner, type RunRequest, type RunResult } from "@parikshaa/runner";
+import { CONTENT_LANE_DEFAULTS, ContentLaneBusy, JudgeBusy, JudgeQueue, judgeSettingsFromEnv, wholeNumberSetting } from "./judge-queue.js";
 
 /** The judge's queue against a runner the test finishes by hand. */
 
@@ -120,5 +120,175 @@ describe("the judge's queue", () => {
     finish("b");
     await second;
     expect(judge.stats().running).toBe(0);
+  });
+});
+
+describe("the content lane (P16)", () => {
+  it("waits while practice runs and never fails: past practice's wait, and with practice's queue full", async () => {
+    vi.useFakeTimers();
+    const { runner, started, finish } = heldRunner();
+    const judge = new JudgeQueue(runner, { concurrency: 1, maxWaiting: 1, waitMs: 60_000 });
+    const first = judge.run(program("p1"), "practice");
+    const gate = judge.run(program("k1"), "content");
+    const gateDone = gate.then(() => "ran", (e: unknown) => e);
+    const late = judge.run(program("p2"), "practice").catch((e: unknown) => e);
+    // Practice's queue is full (one waits), and the content lane does not count against it.
+    await expect(judge.run(program("p3"), "practice")).rejects.toMatchObject({ name: "JudgeBusy", reason: "queue_full" });
+    expect(judge.stats().waiting).toEqual({ contest: 0, practice: 1, content: 1 });
+
+    await vi.advanceTimersByTimeAsync(60_001);
+    expect(await late).toMatchObject({ name: "JudgeBusy", reason: "waited_too_long" });
+    // Twenty minutes on, the content program still waits.
+    await vi.advanceTimersByTimeAsync(20 * 60_000);
+    expect(judge.stats()).toMatchObject({ waiting: { content: 1 }, content: { refused: 0 } });
+    finish("p1");
+    await first;
+    await vi.advanceTimersByTimeAsync(1);
+    expect(started).toEqual(["p1", "k1"]);
+    finish("k1");
+    expect(await gateDone).toBe("ran");
+    expect(judge.stats()).toMatchObject({ running: 0, served: { practice: 1, content: 1 }, refused: 2, content: { running: 0, refused: 0, ownRunner: false } });
+  });
+
+  it("never goes ahead of contest or practice on the learners' runner, and holds no more than its own share of it", async () => {
+    const { runner, started, finish } = heldRunner();
+    const judge = new JudgeQueue(runner, { concurrency: 2, content: { concurrency: 1 } });
+    const all = [judge.run(program("k1"), "content"), judge.run(program("k2"), "content")];
+    await settle();
+    // One content program at once, though a slot is free.
+    expect(started).toEqual(["k1"]);
+    all.push(judge.run(program("p1"), "practice"));
+    await settle();
+    // A learner gets the free slot at once.
+    expect(started).toEqual(["k1", "p1"]);
+    all.push(judge.run(program("c1"), "contest"), judge.run(program("p2"), "practice"));
+    await settle();
+    finish("k1");
+    await settle();
+    // The slot content freed goes to the contest, not to the next content program.
+    expect(started).toEqual(["k1", "p1", "c1"]);
+    finish("p1");
+    await settle();
+    expect(started).toEqual(["k1", "p1", "c1", "p2"]);
+    finish("c1");
+    await settle();
+    // Only now, with no learner waiting, does content get a slot again.
+    expect(started).toEqual(["k1", "p1", "c1", "p2", "k2"]);
+    finish("p2");
+    finish("k2");
+    await Promise.all(all);
+    expect(judge.stats()).toMatchObject({ running: 0, waiting: { contest: 0, practice: 0, content: 0 }, served: { contest: 1, practice: 2, content: 2 } });
+  });
+
+  it("has its own slots on a runner of its own, and leaves the learners' alone", async () => {
+    const learners = heldRunner();
+    const own = heldRunner();
+    const judge = new JudgeQueue(learners.runner, { concurrency: 1, content: { concurrency: 2, runner: own.runner } });
+    const all = [judge.run(program("p1"), "practice"), judge.run(program("p2"), "practice")];
+    all.push(judge.run(program("k1"), "content"), judge.run(program("k2"), "content"), judge.run(program("k3"), "content"));
+    await settle();
+    expect(learners.started).toEqual(["p1"]);
+    expect(own.started).toEqual(["k1", "k2"]);
+    expect(judge.stats()).toMatchObject({ running: 1, waiting: { practice: 1, content: 1 }, content: { running: 2, ownRunner: true } });
+    own.finish("k1");
+    await settle();
+    expect(own.started).toEqual(["k1", "k2", "k3"]);
+    expect(learners.started).toEqual(["p1"]);
+    learners.finish("p1");
+    await settle();
+    learners.finish("p2");
+    own.finish("k2");
+    own.finish("k3");
+    await Promise.all(all);
+    expect(judge.stats()).toMatchObject({ running: 0, content: { running: 0 }, served: { practice: 2, content: 3 } });
+  });
+
+  it("shares the learners' runner one program at a time unless told otherwise, through content's own client, in the same slots", async () => {
+    const learners = heldRunner();
+    // Content's client for the same runner: its own timeout (sharedContentClientFromEnv), not its own slots.
+    const client = heldRunner();
+    const judge = new JudgeQueue(learners.runner, { concurrency: 2, content: { client: client.runner } });
+    expect(judge.contentConcurrency).toBe(CONTENT_LANE_DEFAULTS.sharedConcurrency);
+    const all = [judge.run(program("k1"), "content"), judge.run(program("k2"), "content")];
+    await settle();
+    // One content program at once, though a slot is free, and through content's client.
+    expect(client.started).toEqual(["k1"]);
+    expect(learners.started).toEqual([]);
+    all.push(judge.run(program("p1"), "practice"), judge.run(program("p2"), "practice"));
+    await settle();
+    // It holds one of the two slots: one learner runs, the other waits for it.
+    expect(learners.started).toEqual(["p1"]);
+    expect(judge.stats()).toMatchObject({ running: 2, waiting: { practice: 1, content: 1 }, content: { running: 1, ownRunner: false } });
+    client.finish("k1");
+    await settle();
+    expect(learners.started).toEqual(["p1", "p2"]);
+    expect(client.started).toEqual(["k1"]);
+    learners.finish("p1");
+    await settle();
+    expect(client.started).toEqual(["k1", "k2"]);
+    learners.finish("p2");
+    client.finish("k2");
+    await Promise.all(all);
+    expect(judge.stats()).toMatchObject({ running: 0, served: { practice: 2, content: 2 } });
+    // Two at once on a runner of its own; what CONTENT_GATE_CONCURRENCY says on either.
+    expect(new JudgeQueue(learners.runner, { content: { runner: client.runner } }).contentConcurrency).toBe(CONTENT_LANE_DEFAULTS.concurrency);
+    expect(new JudgeQueue(learners.runner, judgeSettingsFromEnv({ CONTENT_GATE_CONCURRENCY: "3" })).contentConcurrency).toBe(3);
+  });
+
+  it("when it has no room, says so with ContentLaneBusy, never JudgeBusy, so the worker tries again", async () => {
+    vi.useFakeTimers();
+    const { runner, finish } = heldRunner();
+    const judge = new JudgeQueue(runner, { concurrency: 1, content: { maxWaiting: 1 } });
+    const first = judge.run(program("p1"), "practice");
+    const waits = judge.run(program("k1"), "content").catch((e: unknown) => e);
+    const full = await judge.run(program("k2"), "content").catch((e: unknown) => e);
+    expect(full).toBeInstanceOf(ContentLaneBusy);
+    expect(full).toBeInstanceOf(RunnerUnavailable);
+    expect(full).not.toBeInstanceOf(JudgeBusy);
+    expect((full as ContentLaneBusy).reason).toBe("queue_full");
+    await vi.advanceTimersByTimeAsync(CONTENT_LANE_DEFAULTS.waitMs - 1);
+    expect(judge.stats().waiting.content).toBe(1);
+    await vi.advanceTimersByTimeAsync(2);
+    expect(await waits).toMatchObject({ name: "ContentLaneBusy", reason: "waited_too_long" });
+    finish("p1");
+    await first;
+    expect(judge.stats()).toMatchObject({ refused: 0, content: { refused: 2 } });
+
+    const none = new JudgeQueue(runner, { content: { runner: null } });
+    expect(none.contentReady).toBe(false);
+    await expect(none.run(program("k3"), "content")).rejects.toMatchObject({ name: "ContentLaneBusy", reason: "no_runner" });
+  });
+});
+
+describe("the queue's settings from the environment (main.ts)", () => {
+  it("leaves each default when unset or empty, and takes whole numbers", () => {
+    expect(judgeSettingsFromEnv({})).toEqual({ content: {} });
+    expect(judgeSettingsFromEnv({ JUDGE_CONCURRENCY: "", CONTENT_GATE_CONCURRENCY: " " })).toEqual({ content: {} });
+    expect(judgeSettingsFromEnv({ JUDGE_CONCURRENCY: "6", JUDGE_QUEUE_MAX: "0", JUDGE_WAIT_MS: "30000", CONTENT_GATE_CONCURRENCY: " 3 " })).toEqual({
+      concurrency: 6,
+      maxWaiting: 0,
+      waitMs: 30_000,
+      content: { concurrency: 3 },
+    });
+    // What the queue does with them: the content lane's concurrency is the worker's items in flight.
+    expect(new JudgeQueue(heldRunner().runner, judgeSettingsFromEnv({ CONTENT_GATE_CONCURRENCY: "3" })).contentConcurrency).toBe(3);
+    // Unset, on the learners' runner: one at a time.
+    expect(new JudgeQueue(heldRunner().runner, judgeSettingsFromEnv({})).contentConcurrency).toBe(CONTENT_LANE_DEFAULTS.sharedConcurrency);
+  });
+
+  it("stops the server at boot on a value that is not a whole number, rather than leave the judge with no slots", () => {
+    const wrong: [string, string][] = [
+      ["CONTENT_GATE_CONCURRENCY", "two"],
+      ["CONTENT_GATE_CONCURRENCY", "0"],
+      ["CONTENT_GATE_CONCURRENCY", "1.5"],
+      ["JUDGE_CONCURRENCY", "-1"],
+      ["JUDGE_WAIT_MS", "0"],
+      ["JUDGE_QUEUE_MAX", "lots"],
+    ];
+    for (const [name, value] of wrong) {
+      expect(() => judgeSettingsFromEnv({ [name]: value }), `${name}=${value}`).toThrow(new RegExp(`^${name} must be a whole number`));
+    }
+    expect(wholeNumberSetting({ X: "12" }, "X", 1)).toBe(12);
+    expect(wholeNumberSetting({}, "X", 1)).toBeUndefined();
   });
 });

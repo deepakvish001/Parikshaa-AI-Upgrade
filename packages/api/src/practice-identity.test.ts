@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { execute, type CodeRunner } from "@parikshaa/runner";
 import { IdentityStore, InvitationStore, LedgerStore, OutboxStore, pgliteExecutor } from "@parikshaa/store";
 import { DeliveryWorker, OutboxLog, type EmailMessage } from "./delivery.js";
-import { addOrganisation, addStaff, bearer, freshDatabase, signIn, wire, type Wiring } from "./testing/harness.js";
+import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire, type Wiring } from "./testing/harness.js";
 
 /**
  * Practice sites, finished (ROADMAP §15): learners' addresses verified by an
@@ -137,6 +137,8 @@ beforeEach(async () => {
   await addStaff(identity, org, "author@nit.test", "author");
   await db.exec(`SET ROLE parikshaa_app`);
   owner = await signIn(app, "owner@nit.test");
+  // Publishing Learn content needs two-step sign-in (D32).
+  await enrolTotp(app, owner, clock);
   reviewer = await signIn(app, "reviewer@nit.test");
   author = await signIn(app, "author@nit.test");
   worker = new DeliveryWorker({
@@ -175,7 +177,7 @@ async function signUp(email: string, name: string): Promise<string> {
 async function publishSum(): Promise<{ id: string; slug: string }> {
   const bank = await call("POST", owner, "/bank", { question: SUM, difficulty: "easy", tags: ["arrays"] });
   expect(bank.statusCode, bank.payload).toBe(201);
-  const res = await call("POST", author, "/practice-admin/problems", { bankQuestionId: bank.json().id });
+  const res = await call("POST", owner, "/practice-admin/problems", { bankQuestionId: bank.json().id });
   expect(res.statusCode, res.payload).toBe(201);
   return res.json();
 }

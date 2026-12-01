@@ -66,7 +66,7 @@ Gold samples: [content/samples/](../../content/samples/). Tracker: plan row 141.
 | `links to another problem site` | Bahar ka link | Hatao; `related` me apne slugs |
 | `banned phrase` | AI ke ghise shabd | Line dobara likho |
 | `rubric: weights sum to N` | Rubric | Kul 100 |
-| `input over 1 MiB` | Runner ki seema | Constraints chhote (n ≤ 10^5, values ≤ 10^6) |
+| `test x is 2.3 MiB; the runner takes at most 1 MiB until P37` | Runner ki seema (input ya expected output, har test 1 MiB tak) | Constraints chhote (n ≤ 10^5, values ≤ 10^6) |
 
 ## 4. Quality checklist (type ke hisaab se)
 

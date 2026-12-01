@@ -1,8 +1,8 @@
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { HttpCodeRunner } from "@parikshaa/runner";
+import { CONTENT_RUNNER_TIMEOUT_MS, HttpCodeRunner } from "@parikshaa/runner";
 import { connect, ContentStore, LedgerStore, PracticeStore, PrepStore } from "@parikshaa/store";
-import { formatReport, type ImportArgs, IMPORT_USAGE, importCommit, importExitCode, ImportSetupError, importSetup, importStages, parseImportArgs } from "./content-import.js";
+import { formatReport, type ImportArgs, IMPORT_USAGE, importCommit, importExitCode, importRunner, type ImportRunner, ImportSetupError, importSetup, importStages, parseImportArgs } from "./content-import.js";
 import { ContentUploads } from "./content-uploads.js";
 
 /**
@@ -23,6 +23,9 @@ import { ContentUploads } from "./content-uploads.js";
  *   --json FILE    also write the report as JSON
  *
  * IMPORT_COMMIT (optional) names the commit the folders come from, in the upload's author and the audit entries.
+ * The runner and how many items at once are the API's content lane's settings (CONTENT_RUNNER_URL, else RUNNER_URL;
+ * CONTENT_GATE_CONCURRENCY): see importRunner. The console's intake caps do not hold the import (INTAKE_LIMITS in
+ * content-uploads.ts): it takes one stage at a time, and stops at a stage the runner did not finish.
  * Exit code 0 when nothing failed, 1 when an item failed, a stage could not be read or publishing refused an item,
  * 2 on a usage or setup error.
  */
@@ -46,21 +49,27 @@ if (parsed === "help") {
 }
 const options = parsed;
 const database = process.env["DATABASE_URL"] ?? "";
-const runnerUrl = process.env["RUNNER_URL"] ?? "";
-const runnerToken = process.env["RUNNER_TOKEN"] ?? "";
 if (database === "") fail(IMPORT_USAGE);
-if (runnerUrl === "" || runnerToken === "") fail("RUNNER_URL and RUNNER_TOKEN are needed: the content gates run on the API's own runner (run this inside the API's container)");
+let gateRunner: ImportRunner;
+try {
+  gateRunner = importRunner(process.env);
+} catch (error) {
+  if (error instanceof ImportSetupError) fail(error.message);
+  throw error;
+}
 
 const sql = connect(database, { max: 2 });
 try {
   const practice = new PracticeStore(sql);
   const { actor, audit } = await importSetup({ practice, ledger: new LedgerStore(sql), org: options.org, site: options.site, commit });
-  const runner = new HttpCodeRunner(runnerUrl, runnerToken, { timeoutMs: 150_000 });
+  const runner = new HttpCodeRunner(gateRunner.url, gateRunner.token, { timeoutMs: CONTENT_RUNNER_TIMEOUT_MS });
+  process.stderr.write(`Runner gates on ${gateRunner.own ? "content's own runner (CONTENT_RUNNER_URL)" : "the learners' runner (RUNNER_URL)"}, ${gateRunner.inFlight} items at once\n`);
   const uploads = new ContentUploads({
     store: new ContentStore(sql),
     practice,
     prep: new PrepStore(sql),
     run: (request) => runner.run(request),
+    inFlight: gateRunner.inFlight,
     onError: (error) => process.stderr.write(`the import's worker stopped: ${(error as Error).message}\n`),
   });
   const report = await importStages({

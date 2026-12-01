@@ -3,7 +3,13 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { ConsoleClient, PrepLesson, PrepTrack } from "../api.ts";
+import type { ContentCan } from "./content-kit.tsx";
 import { Lessons, ProblemOfTheDay, Tracks, TutorEvals } from "./PrepAdmin.tsx";
+
+/** An owner with two-step sign-in; a content editor; a content reviewer without it yet (P06). */
+const OWNER: ContentCan = { read: true, edit: "yes", publish: "yes" };
+const EDITOR: ContentCan = { read: true, edit: "yes", publish: "no" };
+const REVIEWER_NO_2FA: ContentCan = { read: true, edit: "no", publish: "two-step" };
 
 /** Prep content in the console (ROADMAP §16), against a stub of its client. */
 
@@ -41,7 +47,7 @@ describe("tracks", () => {
   it("builds a track of modules from lessons and problems", async () => {
     const client = stub();
     const user = userEvent.setup();
-    show(<Tracks client={client as unknown as ConsoleClient} canWrite />);
+    show(<Tracks client={client as unknown as ConsoleClient} can={OWNER} />);
     await user.click(await screen.findByRole("button", { name: "New track" }));
     const form = screen.getByRole("form", { name: "New track" });
     await user.type(within(form).getByLabelText("Title", { selector: "input:not([required][value^='Module'])" }), "DSA Basics");
@@ -67,10 +73,18 @@ describe("tracks", () => {
     ]);
   });
 
-  it("offers no editing without the right to write", async () => {
-    show(<Tracks client={stub() as unknown as ConsoleClient} canWrite={false} />);
+  it("leaves a track's order and places to a reviewer: a content editor sees who may (P06)", async () => {
+    show(<Tracks client={stub() as unknown as ConsoleClient} can={EDITOR} />);
     expect(await screen.findByText("No tracks yet.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "New track" })).toBeNull();
+    expect(screen.getByRole("button", { name: "New track. Needs: Content reviewer or Owner" })).toBeDisabled();
+  });
+
+  it("names two-step sign-in to a reviewer who has not turned it on (D32)", async () => {
+    show(<Tracks client={stub() as unknown as ConsoleClient} can={REVIEWER_NO_2FA} />);
+    const waiting = await screen.findByRole("button", { name: "New track. Needs two-step sign-in" });
+    expect(waiting).toBeDisabled();
+    expect(waiting).toHaveClass("gated", "two-step");
   });
 });
 
@@ -78,7 +92,7 @@ describe("lessons", () => {
   it("lists lessons and writes a new one", async () => {
     const client = stub();
     const user = userEvent.setup();
-    show(<Lessons client={client as unknown as ConsoleClient} canWrite />);
+    show(<Lessons client={client as unknown as ConsoleClient} can={OWNER} />);
     expect(await screen.findByText("What an array is")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Write a lesson" }));
     const form = screen.getByRole("form", { name: "New lesson" });
@@ -103,7 +117,7 @@ describe("lessons", () => {
       setLessonQuiz: vi.fn(async (_id: string, ids: readonly string[]) => ids),
     };
     const user = userEvent.setup();
-    show(<Lessons client={client as unknown as ConsoleClient} canWrite />);
+    show(<Lessons client={client as unknown as ConsoleClient} can={OWNER} />);
     await user.click(await screen.findByRole("button", { name: "Quiz for What an array is" }));
     const form = screen.getByRole("form", { name: "Quiz for What an array is" });
     await waitFor(() => expect(within(form).getByRole("checkbox", { name: /Bits in a byte/ })).toBeChecked());
@@ -114,13 +128,35 @@ describe("lessons", () => {
     await waitFor(() => expect(client.setLessonQuiz).toHaveBeenCalledWith("l1", ["p2", "p1"]));
     await waitFor(() => expect(screen.queryByRole("form", { name: "Quiz for What an array is" })).toBeNull());
   });
+
+  it("lets a content editor write a draft, hidden until a reviewer shows it (P06)", async () => {
+    const client = stub();
+    const user = userEvent.setup();
+    show(<Lessons client={client as unknown as ConsoleClient} can={EDITOR} />);
+    await user.click(await screen.findByRole("button", { name: "Write a lesson" }));
+    const form = screen.getByRole("form", { name: "New lesson" });
+    const shown = within(form).getByRole("checkbox", { name: "Shown to learners" });
+    expect(shown).not.toBeChecked();
+    expect(shown).toBeDisabled();
+    expect(shown).toHaveAccessibleDescription("Showing or hiding it needs: Content reviewer or Owner.");
+    await user.type(within(form).getByLabelText("Title"), "Binary search");
+    await user.click(within(form).getByRole("button", { name: "Save lesson" }));
+    await waitFor(() => expect(client.saveLesson).toHaveBeenCalledWith(null, expect.objectContaining({ title: "Binary search", published: false })));
+  });
+
+  it("locks writing for a reviewer, who publishes and does not write", async () => {
+    show(<Lessons client={stub() as unknown as ConsoleClient} can={REVIEWER_NO_2FA} />);
+    expect(await screen.findByText("What an array is")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Write a lesson. Needs: Content editor or Owner" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Quiz for What an array is. Needs: Content editor or Owner" })).toBeDisabled();
+  });
 });
 
 describe("the problem of the day", () => {
   it("shows three weeks from today and sets a day's problem from the published ones", async () => {
     const client = stub();
     const user = userEvent.setup();
-    show(<ProblemOfTheDay client={client as unknown as ConsoleClient} canWrite />);
+    show(<ProblemOfTheDay client={client as unknown as ConsoleClient} can={OWNER} />);
     const today = await screen.findByLabelText("Problem for 2026-10-05");
     expect((today as HTMLSelectElement).value).toBe("p1");
     const tomorrow = screen.getByLabelText("Problem for 2026-10-06");
@@ -128,6 +164,13 @@ describe("the problem of the day", () => {
     await user.selectOptions(tomorrow, "p1");
     await waitFor(() => expect(client.setPotd).toHaveBeenCalledWith("2026-10-06", "p1"));
     expect(screen.getAllByRole("row")).toHaveLength(22);
+  });
+
+  it("is set only with two-step sign-in, and says so (P06, D32)", async () => {
+    show(<ProblemOfTheDay client={stub() as unknown as ConsoleClient} can={REVIEWER_NO_2FA} />);
+    const today = await screen.findByLabelText("Problem for 2026-10-05");
+    expect(today).toBeDisabled();
+    expect(today).toHaveAccessibleDescription("Needs two-step sign-in to set a day's problem.");
   });
 });
 

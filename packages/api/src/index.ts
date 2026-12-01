@@ -9,3 +9,5 @@ export * from "./billing.js";
 export * from "./gst.js";
 export * from "./razorpay.js";
 export * from "./judge-queue.js";
+// An authenticator app's code, for the e2e harness that turns on two-step sign-in before publishing (P06).
+export { stepAt, totpCode } from "./totp.js";

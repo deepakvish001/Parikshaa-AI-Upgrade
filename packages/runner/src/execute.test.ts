@@ -1,8 +1,9 @@
-import { mkdtemp } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { execute, type RunRequest, type SandboxOptions } from "./execute.js";
+import { execute, underFilter, type RunRequest, type SandboxOptions } from "./execute.js";
 import { normalise } from "./judge.js";
 
 /**
@@ -213,6 +214,109 @@ describe("checkers", () => {
   });
 });
 
+/**
+ * A C program that asks for what the run's seccomp filter refuses, and for what
+ * it must still allow, and prints each errno (0 when the call worked).
+ */
+const NAMESPACE_PROBE = String.raw`
+#define _GNU_SOURCE
+#include <errno.h>
+#include <pthread.h>
+#include <sched.h>
+#include <signal.h>
+#include <stdio.h>
+#include <sys/syscall.h>
+#include <sys/wait.h>
+#include <unistd.h>
+static void *worker(void *arg) { return arg; }
+static void report(const char *name, long r) { printf("%s %d\n", name, r < 0 ? errno : 0); }
+static void child(const char *name, long r) {
+  if (r == 0) _exit(0);
+  if (r > 0) waitpid((pid_t)r, NULL, 0);
+  report(name, r);
+}
+int main(void) {
+  report("unshare-user", syscall(SYS_unshare, CLONE_NEWUSER));
+  report("unshare-net", syscall(SYS_unshare, CLONE_NEWNET));
+  report("setns", syscall(SYS_setns, -1, 0));
+  /* A target that does not exist: were the filter missing, root (the sudo run) would get ENOENT, not a mount. */
+  report("mount", syscall(SYS_mount, "none", "no-such-directory", "tmpfs", 0, NULL));
+  report("fsopen", syscall(SYS_fsopen, "tmpfs", 0));
+  report("keyctl", syscall(SYS_keyctl, 0, -3, 0));
+  report("perf_event_open", syscall(SYS_perf_event_open, NULL, 0, -1, -1, 0));
+  report("bpf", syscall(SYS_bpf, 0, NULL, 0));
+  report("clone3", syscall(SYS_clone3, NULL, 0));
+  child("clone-newuser", syscall(SYS_clone, CLONE_NEWUSER | SIGCHLD, 0, 0, 0, 0));
+  child("fork", syscall(SYS_clone, SIGCHLD, 0, 0, 0, 0));
+  pthread_t t;
+  int made = pthread_create(&t, NULL, worker, NULL);
+  if (made == 0) pthread_join(t, NULL);
+  printf("thread %d\n", made);
+  return 0;
+}
+`;
+const probeResults = (stdout: string) => Object.fromEntries(stdout.trim().split("\n").map((line) => line.split(" ")));
+/** EPERM for each refused call, ENOSYS for clone3 (so glibc falls back to clone), and threads and forks as ever. */
+const FILTERED = {
+  "unshare-user": "1",
+  "unshare-net": "1",
+  setns: "1",
+  mount: "1",
+  fsopen: "1",
+  keyctl: "1",
+  perf_event_open: "1",
+  bpf: "1",
+  clone3: "38",
+  "clone-newuser": "1",
+  fork: "0",
+  thread: "0",
+};
+
+// No root needed: an unprivileged process may install a filter on itself.
+describe("the run's seccomp filter", () => {
+  let dir: string;
+  beforeAll(async () => {
+    dir = await mkdtemp(join(tmpdir(), "runner-filter-"));
+    await writeFile(join(dir, "probe.c"), NAMESPACE_PROBE);
+  });
+  const filtered = (argv: readonly string[]) => {
+    const [command, ...args] = underFilter(argv);
+    return spawnSync(command!, args, { cwd: dir, encoding: "utf8" });
+  };
+
+  it("refuses namespaces, mounts, keys, bpf and perf, and makes clone3 fall back to clone; gcc itself still works under it", () => {
+    // gcc starts cc1, as and ld with posix_spawn: clone3 first, then clone.
+    const built = filtered(["gcc", "-O2", "-o", "probe", "probe.c"]);
+    expect(built.status, built.stderr).toBe(0);
+    const ran = filtered(["./probe"]);
+    expect(ran.status, ran.stderr).toBe(0);
+    expect(probeResults(ran.stdout)).toEqual(FILTERED);
+  }, 30_000);
+
+  it("refuses unshare --user, which the start-up probe relies on", () => {
+    const result = filtered(["unshare", "--user", "true"]);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain("unshare failed: Operation not permitted");
+  });
+
+  it("lets Python, Node and the JVM start their threads", () => {
+    for (const argv of [
+      ["python3", "-c", "import threading; t = threading.Thread(target=print, args=('ok',)); t.start(); t.join()"],
+      ["node", "-e", "require('fs').readFile('/proc/self/status', () => console.log('ok'))"],
+      ["java", "-version"],
+    ]) {
+      const result = filtered(argv);
+      expect(result.status, `${argv[0]}: ${result.stderr}`).toBe(0);
+    }
+  }, 30_000);
+
+  it("says which program it could not start, as util-linux's tools do", () => {
+    const result = filtered(["./no-such-program"]);
+    expect(result.status).toBe(127);
+    expect(result.stderr).toBe("seccomp: failed to execute ./no-such-program: No such file or directory\n");
+  });
+});
+
 describe("hostile code", () => {
   const one = [{ id: "t", input: "", expected: "" }];
 
@@ -272,6 +376,12 @@ describe("hostile code", () => {
     const left = spawnSync("pgrep", ["-u", "61001"]).stdout.toString().trim();
     expect(left).toBe("");
   }, 20_000);
+
+  it.skipIf(!isRoot)("cannot make namespaces or mounts, though threads and child processes still work", async () => {
+    const result = await run("c", NAMESPACE_PROBE, one);
+    if (!result.compiled) throw new Error(`expected to compile: ${result.compileOutput}`);
+    expect(probeResults(result.tests[0]!.stdout)).toEqual(FILTERED);
+  });
 
   it.skipIf(!isRoot)("cannot read the runner's working files or other runs'", async () => {
     const source = [

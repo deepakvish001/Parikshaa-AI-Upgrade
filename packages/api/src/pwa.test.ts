@@ -7,7 +7,7 @@ import { DeliveryWorker, OutboxLog, type Mailer } from "./delivery.js";
 import type { PrepEngage } from "./prep-engage.js";
 import { androidAppFromEnv } from "./android-app.js";
 import { isPushEndpoint, type PushMessage, type PushSender } from "./push.js";
-import { addOrganisation, addStaff, bearer, freshDatabase, signIn, wire } from "./testing/harness.js";
+import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
  * The practice site as an installable app, and its notifications (Prep
@@ -72,6 +72,8 @@ async function start(options: { push: boolean; mailer: Mailer | null }) {
   await addStaff(identity, org, "owner@nit.test", "owner", "Ravi Kumar");
   await db.exec(`SET ROLE parikshaa_app`);
   owner = await signIn(app, "owner@nit.test");
+  // Publishing Learn content needs two-step sign-in (D32).
+  await enrolTotp(app, owner, clock);
   worker = new DeliveryWorker({
     outbox: new OutboxStore(sql),
     invitations: new InvitationStore(sql),

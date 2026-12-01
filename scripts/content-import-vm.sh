@@ -9,7 +9,8 @@
 # (Docker's cache makes that quick when only content changed: the image has
 # no content/ folder), and runs packages/api/dist/content-import-cli.js in a
 # one-off container of that image, with the API's own settings (the database,
-# the runner and its token, from the settings file) and content/launch mounted
+# the runner and its token, and the content lane's CONTENT_RUNNER_URL and
+# CONTENT_GATE_CONCURRENCY when set, from the settings file) and content/launch mounted
 # read-only. The running API is not restarted. The CLI prints the report; its
 # exit code is this script's: 1 when any item failed.
 set -euo pipefail
@@ -27,7 +28,7 @@ while (($# > 0)); do
     --site) site="${2:-}"; shift 2 ;;
     --gates) gates="${2:-}"; shift 2 ;;
     --publish) publish=(--publish); shift ;;
-    -h | --help) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h | --help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     --*) die "unknown option: $1" ;;
     *) stages+=("$1"); shift ;;
   esac

@@ -13,7 +13,7 @@ import { SQL_STARTER } from "./content/sql-starter.js";
 import { DSA_STARTER } from "./content/dsa-starter.js";
 import { DSA_TEXT } from "./content/dsa-starter-text.js";
 import { csLessons, sqlQuestion } from "./starter-packs.js";
-import { addOrganisation, addStaff, bearer, freshDatabase, signIn, wire } from "./testing/harness.js";
+import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
  * Starter packs (ROADMAP §16): the content is checked as content — every
@@ -81,6 +81,8 @@ describe("taking a pack in", () => {
     await addStaff(identity, org, "viewer@nit.test", "viewer");
     await db.exec(`SET ROLE parikshaa_app`);
     owner = await signIn(app, "owner@nit.test");
+    // A pack goes to learners at once: publishing, so two-step sign-in (P06).
+    await enrolTotp(app, owner);
     viewer = await signIn(app, "viewer@nit.test");
     expect((await call("PUT" as "POST", owner, "/practice-admin/site", { slug: "nit-practice", title: "NIT Practice", welcome: "", open: true })).statusCode).toBe(200);
   });

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { IdentityStore, InvitationStore, LedgerStore, OutboxStore, pgliteExecutor } from "@parikshaa/store";
 import { DeliveryWorker, OutboxLog, type EmailMessage } from "./delivery.js";
 import type { PrepEngage } from "./prep-engage.js";
-import { addOrganisation, addStaff, bearer, freshDatabase, signIn, wire } from "./testing/harness.js";
+import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
  * Bringing learners back (Prep blueprint F2) and counting whether they come
@@ -53,6 +53,8 @@ beforeEach(async () => {
   await addStaff(identity, org, "viewer@nit.test", "viewer");
   await db.exec(`SET ROLE parikshaa_app`);
   owner = await signIn(app, "owner@nit.test");
+  // Publishing Learn content needs two-step sign-in (D32).
+  await enrolTotp(app, owner, clock);
   viewer = await signIn(app, "viewer@nit.test");
   worker = new DeliveryWorker({
     outbox: new OutboxStore(sql),

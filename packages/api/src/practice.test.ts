@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { execute, type CodeRunner } from "@parikshaa/runner";
 import { pgliteExecutor } from "@parikshaa/store";
 import { scoreboard, streaks } from "./practice.js";
-import { addOrganisation, addStaff, bearer, freshDatabase, signIn, wire } from "./testing/harness.js";
+import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
  * Practice sites (ROADMAP §15), through the HTTP API: an institution publishes
@@ -70,6 +70,8 @@ beforeEach(async () => {
     string,
     string,
   ];
+  // Publishing Learn content needs two-step sign-in (D32).
+  for (const token of [owner, otherOwner]) await enrolTotp(app, token);
   for (const [name, question, difficulty] of [
     ["mcq", MCQ, "easy"],
     ["sum", SUM, "medium"],
@@ -96,8 +98,9 @@ async function openSite(slug = "nit-practice") {
   expect(res.statusCode, res.payload).toBe(200);
 }
 
+/** Publishing shows a problem to learners: the owner, with two-step sign-in (P06); an author writes drafts only. */
 async function publish(name: string, extra: object = {}) {
-  const res = await call("POST", author, "/practice-admin/problems", { bankQuestionId: bank[name], ...extra });
+  const res = await call("POST", owner, "/practice-admin/problems", { bankQuestionId: bank[name], ...extra });
   expect(res.statusCode, res.payload).toBe(201);
   return res.json() as { id: string; slug: string };
 }
@@ -139,7 +142,7 @@ describe("publishing", () => {
     const sum = await publish("sum");
     expect(sum.slug).toBe("sum-of-two");
 
-    const essay = await call("POST", author, "/practice-admin/problems", { bankQuestionId: bank.essay });
+    const essay = await call("POST", owner, "/practice-admin/problems", { bankQuestionId: bank.essay });
     expect(essay.statusCode).toBe(422);
     expect(essay.json().error).toBe("not_practicable");
 
@@ -155,7 +158,7 @@ describe("publishing", () => {
 
   it("can be edited and hidden from learners", async () => {
     const mcq = await publish("mcq");
-    const patched = await call("PATCH", author, `/practice-admin/problems/${mcq.id}`, { title: "Stable sorting", slug: "stable-sort", published: false, tags: ["sorting", "basics"] });
+    const patched = await call("PATCH", owner, `/practice-admin/problems/${mcq.id}`, { title: "Stable sorting", slug: "stable-sort", published: false, tags: ["sorting", "basics"] });
     expect(patched.statusCode, patched.payload).toBe(200);
     expect(patched.json()).toMatchObject({ slug: "stable-sort", title: "Stable sorting", published: false });
     expect((await call("GET", null, "/practice/nit-practice/problems")).json().problems).toEqual([]);
@@ -350,7 +353,7 @@ describe("contests", () => {
   });
 
   const schedule = async (title: string, startsInMinutes: number, problemIds: string[]) => {
-    const res = await call("POST", author, "/practice-admin/contests", {
+    const res = await call("POST", owner, "/practice-admin/contests", {
       title,
       description: "Two problems, one hour.",
       startsAt: new Date(Date.now() + startsInMinutes * 60_000).toISOString(),
@@ -410,7 +413,7 @@ describe("contests", () => {
   });
 
   it("are checked when scheduled", async () => {
-    const bad = await call("POST", author, "/practice-admin/contests", {
+    const bad = await call("POST", owner, "/practice-admin/contests", {
       title: "Backwards",
       description: "",
       startsAt: new Date(Date.now() + 60_000).toISOString(),
@@ -418,7 +421,7 @@ describe("contests", () => {
       problemIds: [mcq.id],
     });
     expect(bad.statusCode).toBe(422);
-    const foreign = await call("POST", author, "/practice-admin/contests", {
+    const foreign = await call("POST", owner, "/practice-admin/contests", {
       title: "Stranger",
       description: "",
       startsAt: new Date(Date.now()).toISOString(),
@@ -445,7 +448,7 @@ describe("the judge's queue", () => {
     ({ app } = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, runner: held, judge: { concurrency: 1, maxWaiting: 2 } }));
     await openSite();
     const sum = await publish("sum");
-    const res = await call("POST", author, "/practice-admin/contests", {
+    const res = await call("POST", owner, "/practice-admin/contests", {
       title: "Weekly 1",
       description: "",
       startsAt: new Date(Date.now() - 10 * 60_000).toISOString(),

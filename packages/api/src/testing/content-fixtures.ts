@@ -322,6 +322,28 @@ export function mcqItem(over: Record<string, unknown> = {}) {
   };
 }
 
+/** Stems for `storyMcq`: each its own story, so the duplicate check takes them side by side. */
+const STORY_STEMS = [
+  "A stall has {{a}} mangoes in one pile and {{b}} in another. How many mangoes are there in all?",
+  "Riya read {{a}} pages of her novel on Monday and {{b}} pages on Tuesday. How many pages did she read over both days?",
+  "A city bus carried {{a}} passengers before lunch and {{b}} after it. How many people rode that bus during the day?",
+  "The school library lent {{a}} storybooks in May and {{b}} storybooks in June. What is the total number lent?",
+  "A farmer sowed {{a}} rows of wheat this week and {{b}} rows last week. How many rows has he sown so far?",
+  "Our cricket team scored {{a}} runs in the first innings and {{b}} in the second. What was the match total?",
+  "A tailor stitched {{a}} shirts in March and {{b}} shirts in April. Find the shirts stitched in both months.",
+  "Meena saved {{a}} rupees from her pocket money and her brother gave her {{b}} more. How much does she have now?",
+  "A train dropped {{a}} parcels at Nagpur and {{b}} parcels at Bhopal. How many parcels did it drop at the two stations?",
+  "The canteen sold {{a}} samosas at the break and {{b}} after school. Count every samosa it sold that day.",
+  "A shop received {{a}} notebooks from one supplier and {{b}} from another. What is the full stock it received?",
+] as const;
+
+/** The n-th of up to 11 MCQs (0-10) that differ in slug, title and story: several fit in one bundle, or one site. */
+export function storyMcq(n: number) {
+  const stem = STORY_STEMS[n];
+  if (stem === undefined) throw new Error(`storyMcq has ${STORY_STEMS.length} stories, not ${n + 1}`);
+  return mcqItem({ slug: `apt-story-${n}`, title: `Adding up, story ${n}`, stem });
+}
+
 export function lessonItem(over: Record<string, unknown> = {}) {
   return {
     schema: "parikshaa.content/lesson@1",

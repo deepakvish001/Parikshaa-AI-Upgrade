@@ -1,15 +1,18 @@
 import type { OrgId } from "@parikshaa/core";
-import { RunnerUnavailable } from "@parikshaa/runner";
+import { RunnerTimedOut, RunnerUnavailable } from "@parikshaa/runner";
 import {
+  IntakeFull,
   namespaceOf,
   practiceStaff,
   versionDecision,
+  type ClaimedItem,
   type ContentAuthor,
   type ContentNamespace,
   type ContentStore,
   type ContentType,
   type GateMode,
   type GateProblem,
+  type IntakeCaps,
   type PracticeStore,
   type PrepStore,
   type ProblemDraft,
@@ -18,9 +21,10 @@ import {
   type UploadSource,
   type UploadSummary,
 } from "@parikshaa/store";
-import { BundleRefused, contentHash, type Bundle, contentTypeOf, manifestLanguages, readBundle, schemaProblems } from "./content-bundle.js";
+import { BundleRefused, checkpointSlugs, contentHash, type Bundle, contentTypeOf, manifestLanguages, readBundle, schemaProblems, unknownCheckpointSlug } from "./content-bundle.js";
 import { runGates, type Built, type Run } from "./content-gates.js";
 import { childSlug, project, projectionProblems, type ProblemProjection, type Projection } from "./content-publish.js";
+import { publishRefusal, type PublishRefusalCode } from "./content-publish-rules.js";
 import { CURRICULA } from "./content/curricula.js";
 import { DUPLICATE_AT, mainText, ruleProblems, shingles, TextIndex } from "./content-rules.js";
 import type { Placement } from "./content/types.js";
@@ -33,11 +37,25 @@ import { PracticeError } from "./practice.js";
  * An upload is read and put through gates 1–2 (schema, rules), the version
  * rule and the duplicate check while the request waits: those are quick, and
  * the report lists every problem at once. Items that pass them wait for the
- * runner's gates, which a worker in this process does one item at a time,
- * outside the request. Many servers may share the work: each takes an item
- * by claiming it in the database, and an item whose server went quiet is
- * taken again after five minutes. Reading an upload's progress wakes the
- * worker too, so a restart does not leave items waiting.
+ * runner's gates, which a worker in this process does outside the request, a
+ * few items at a time (`inFlight`, the content lane's concurrency), in the
+ * judge's content lane (PLAN P16). Many servers may share the work: each
+ * takes an item by claiming it in the database, and says it is still on it
+ * (a heartbeat between gate steps, and every minute while it waits); an item
+ * whose server went quiet for five minutes is taken again. When the runner
+ * cannot be reached the worker keeps its claim, waits and tries again, and
+ * puts the item back only after `RETRY.attempts` tries (and says so through
+ * `onError`). A request the runner did not answer in time is sent again once
+ * only: the runner may still be running it. Reading an upload's progress, a
+ * console upload (taken or refused) and the server's sweep (`resume`, every
+ * few minutes) wake the worker, so a restart does not leave items waiting.
+ *
+ * An organisation may have at most `INTAKE_LIMITS.waiting` items waiting
+ * and make `INTAKE_LIMITS.uploadsPerHour` console uploads an hour (F4-A15):
+ * past either, an upload is refused as busy (429), and nothing of it is kept.
+ * Both are counted again as the upload is recorded, one upload of the
+ * organisation at a time, so uploads sent together cannot pass them together.
+ * The repository's content import is not held to them (see there).
  *
  * An item that passes every gate is kept as a draft. Learn shows nothing of
  * it until a reviewer publishes it: then its projection is written to the
@@ -53,11 +71,67 @@ export interface ContentActor {
 
 export interface PublishResult {
   readonly published: readonly { readonly namespace: ContentNamespace; readonly slug: string; readonly version: number }[];
-  readonly refused: readonly { readonly namespace: ContentNamespace; readonly slug: string; readonly message: string }[];
+  /** With a code when the publish rules refused it (content-publish-rules.ts); without one for the rest (not passed, changed since, live already). */
+  readonly refused: readonly { readonly namespace: ContentNamespace; readonly slug: string; readonly message: string; readonly code?: PublishRefusalCode }[];
 }
 
 /** How long a worker may go without reporting on an item before another takes it. */
 export const STALE_MS = 5 * 60_000;
+
+/** Items one process checks at once for an organisation, when the judge does not say (its content lane's concurrency). */
+export const IN_FLIGHT = 2;
+
+/**
+ * One runner request that found the runner down or full: tried so many times,
+ * waiting longer each time. One the runner did not answer in time is sent
+ * again `timeouts` times at most (the runner may still be running it); past
+ * that the item fails with a runner problem rather than send it again.
+ */
+export const RETRY = { attempts: 6, firstMs: 5_000, maxMs: 120_000, timeouts: 1 } as const;
+
+/**
+ * What an organisation's console uploads are held to as they come in
+ * (F4-A15, VS15: limits on the upload route): at most `waiting` items waiting
+ * for the runner (everyone's, the repository import's included) once the
+ * upload's are added, and `uploadsPerHour` console uploads an hour. Past
+ * either, 429 busy.
+ *
+ * The repository's content import (`importBundle`, content-import-cli.ts) is
+ * not held to them. It is no route: the operator runs it on the server, with
+ * the database's own settings. And it paces itself: one stage folder at a
+ * time, each waiting for its runner gates before the next is read (it stops
+ * at a stage the runner did not finish), and a new run retires what a cut-off
+ * one left waiting (`ContentStore.supersedeWaiting`). So it never has more
+ * than one stage waiting, however many stages it imports (S0-S12, 3,600 and
+ * more items, in 13 uploads). Its uploads do not count against the console's
+ * hourly cap; its waiting items do count against the console's waiting cap,
+ * as they hold the same runner.
+ */
+export const INTAKE_LIMITS = { waiting: 3_000, uploadsPerHour: 60 } as const;
+
+/** What one item's check came to: its report written, its claim found gone, or the item put back to wait. */
+type CheckOutcome = "reported" | "lost" | "released";
+
+const claimKey = (orgId: OrgId, uploadId: string, position: number) => `${orgId}\u0000${uploadId}\u0000${position}`;
+
+/** An item's report when its gates stopped with an error rather than a result. */
+function stoppedBy(error: unknown): GateProblem {
+  if (error instanceof RunnerTimedOut) {
+    return {
+      gate: "runner",
+      message: `${error.message} for one of this item's requests, ${RETRY.timeouts + 1} times: it was too busy, or this item's programs take too long for one request. Upload it again at a quieter time; if it fails the same way, lower the item's time limit or the number of its large tests.`,
+    };
+  }
+  return { gate: "internal", message: `The check stopped with an error: ${error instanceof Error ? error.message : String(error)}` };
+}
+
+/** The worker's claim on an item went to another worker: it stops, and drops what it found. */
+class ClaimLost extends Error {
+  constructor() {
+    super("Another worker has this item now");
+    this.name = "ClaimLost";
+  }
+}
 
 /**
  * Whether a track that publishing makes (the manifest declares it and the
@@ -68,6 +142,8 @@ export const STALE_MS = 5 * 60_000;
 export const NEW_TRACK_PUBLISHED = true;
 
 const PLACEHOLDER_SLUG = "(no slug)";
+/** How many checkpoint slugs that name no question an upload's report lists one by one; the rest are counted. */
+const MAX_CHECKPOINT_MESSAGES = 20;
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
 export class ContentUploads {
@@ -77,17 +153,29 @@ export class ContentUploads {
   readonly #run: Run | null;
   readonly #now: () => number;
   readonly #staleMs: number;
+  readonly #touchMs: number;
+  readonly #inFlight: number;
+  readonly #limits: { readonly waiting: number; readonly uploadsPerHour: number };
+  readonly #sleep: (ms: number) => Promise<void>;
   readonly #onError: (error: unknown) => void;
-  readonly #working = new Map<OrgId, Promise<void>>();
+  /** Each organisation's item loops running in this process. */
+  readonly #working = new Map<OrgId, Set<Promise<void>>>();
+  /** The items this process's loops have claimed and not reported yet: org, upload and position. */
+  readonly #mine = new Set<string>();
 
   constructor(options: {
     store: ContentStore;
     practice: PracticeStore;
     prep: PrepStore;
-    /** The runner, through the judge's queue; null when none is configured. */
+    /** The runner, through the judge's content lane; null when none is configured. */
     run: Run | null;
     now?: () => number;
     staleMs?: number;
+    /** Items checked at once per organisation (the content lane's concurrency). */
+    inFlight?: number;
+    limits?: { readonly waiting?: number; readonly uploadsPerHour?: number };
+    /** How the worker waits between tries (tests pass one that moves their clock). */
+    sleep?: (ms: number) => Promise<void>;
     /** An error the worker could not put in any item's report (the database went away). */
     onError?: (error: unknown) => void;
   }) {
@@ -97,6 +185,10 @@ export class ContentUploads {
     this.#run = options.run;
     this.#now = options.now ?? (() => Date.now());
     this.#staleMs = options.staleMs ?? STALE_MS;
+    this.#touchMs = Math.max(1, Math.floor(this.#staleMs / 5));
+    this.#inFlight = Math.max(1, Math.floor(options.inFlight ?? IN_FLIGHT));
+    this.#limits = { waiting: options.limits?.waiting ?? INTAKE_LIMITS.waiting, uploadsPerHour: options.limits?.uploadsPerHour ?? INTAKE_LIMITS.uploadsPerHour };
+    this.#sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms).unref?.()));
     this.#onError = options.onError ?? (() => undefined);
   }
 
@@ -107,10 +199,18 @@ export class ContentUploads {
   /**
    * Read a bundle, check what can be checked at once, record it, and start the
    * runner's gates. A console upload gets every gate: produce-only gates are
-   * refused here (they are for the repository's content import alone).
+   * refused here (they are for the repository's content import alone). It is
+   * held to the intake caps (`INTAKE_LIMITS`): its organisation's console
+   * uploads in the last hour first (nothing to read), then both again as it
+   * is recorded, once its items are known (ContentStore.createUpload). A
+   * refused upload still wakes the worker: what waits is what must finish
+   * before the next one fits.
    */
   async upload(actor: ContentActor, file: { readonly name: string; readonly bytes: Uint8Array }, options: { readonly gates?: GateMode } = {}): Promise<UploadDetail> {
     if ((options.gates ?? "full") !== "full") throw new PracticeError("invalid", "Produce-only gates are for the repository's content import only: an upload from the console goes through every gate");
+    const since = new Date(this.#now() - 3_600_000);
+    const intake = await this.#store.intake(actor.orgId, since);
+    if (intake.uploads >= this.#limits.uploadsPerHour) throw this.#busy(actor.orgId, new IntakeFull("uploads", intake.waiting, intake.uploads));
     let bundle;
     try {
       bundle = readBundle(file.bytes);
@@ -118,7 +218,18 @@ export class ContentUploads {
       if (error instanceof BundleRefused) throw new PracticeError(error.code === "too_large" ? "too_large" : "invalid", error.message);
       throw error;
     }
-    return this.#intake(actor, bundle, { name: file.name, bytes: file.bytes.length }, { source: "console", gates: "full" });
+    return this.#intake(actor, bundle, { name: file.name, bytes: file.bytes.length }, { source: "console", gates: "full", caps: { ...this.#limits, since } });
+  }
+
+  /** A console upload refused by the intake caps, as the 429 says it; the organisation's worker is woken first. */
+  #busy(orgId: OrgId, full: IntakeFull, adding = 0): PracticeError {
+    this.kick(orgId);
+    return new PracticeError(
+      "busy",
+      full.reason === "uploads"
+        ? `This organisation made ${full.uploads} console uploads in the last hour, and ${this.#limits.uploadsPerHour} an hour is the most: try again later.`
+        : `${full.waiting} items are waiting for their checks already and this upload would add ${adding}: at most ${this.#limits.waiting} may wait. Upload it again when some have finished.`,
+    );
   }
 
   /**
@@ -126,13 +237,23 @@ export class ContentUploads {
    * bundle (content-import.ts), through the same intake as an upload: gates 1
    * and 2, the duplicate check, the version rule. `gates: produce` gives its
    * items only the producing runner gates, recorded in each item's report and
-   * on the upload (source repo).
+   * on the upload (source repo). Not held to the intake caps: see
+   * `INTAKE_LIMITS`.
    */
   async importBundle(actor: ContentActor, bundle: Bundle, file: { readonly name: string; readonly bytes: number }, options: { readonly gates: GateMode }): Promise<UploadDetail> {
-    return this.#intake(actor, bundle, file, { source: "repo", gates: options.gates });
+    return this.#intake(actor, bundle, file, { source: "repo", gates: options.gates, caps: null });
   }
 
-  async #intake(actor: ContentActor, bundle: Bundle, file: { readonly name: string; readonly bytes: number }, origin: { readonly source: UploadSource; readonly gates: GateMode }): Promise<UploadDetail> {
+  /**
+   * `origin.caps`: what the upload is held to as it is recorded; null for
+   * the repository's import, which the caps do not hold (see `INTAKE_LIMITS`).
+   */
+  async #intake(
+    actor: ContentActor,
+    bundle: Bundle,
+    file: { readonly name: string; readonly bytes: number },
+    origin: { readonly source: UploadSource; readonly gates: GateMode; readonly caps: IntakeCaps | null },
+  ): Promise<UploadDetail> {
     if (origin.gates === "produce" && origin.source !== "repo") throw new PracticeError("invalid", "Produce-only gates are for the repository's content import only");
     const manifest = isObject(bundle.manifest) ? bundle.manifest : null;
     const problems: GateProblem[] = [...bundle.problems];
@@ -151,7 +272,7 @@ export class ContentUploads {
         slug,
         type: type ?? (typeof it.schema === "string" ? it.schema.slice(0, 40) : "(unknown)"),
         version: typeof it.version === "number" && Number.isInteger(it.version) && it.version >= 1 ? it.version : 0,
-        hash: contentHash(b.item),
+        hash: contentHash(b.item, { assets: bundle.assets, file: b.file }),
         title: typeof it.title === "string" ? it.title.slice(0, 200) : "",
         item: null,
       };
@@ -237,26 +358,44 @@ export class ContentUploads {
       if (decision.action === "skip") Object.assign(d, { status: "skipped", item: null, warnings: [...d.warnings, `version ${d.version} with the same content is kept already: nothing to check`] });
       else if (decision.action === "refuse") fail(d, "version", decision.reason);
     }
+    // v1.1 (D20): each slug a checkpoint names is a problem or MCQ of this bundle, or one an earlier upload keeps: the
+    // same types either way. Only for a manifest that passed (its schema bounds how much there is to walk).
+    const named = problems.length === 0 ? checkpointSlugs(manifest) : [];
+    if (named.length > 0) {
+      const questions: readonly (ContentType | null)[] = ["dsa-problem", "sql-problem", "mcq"];
+      const inBundle = new Set(bundle.items.flatMap((b) => (questions.includes(contentTypeOf(b.item)) && isObject(b.item) && typeof b.item.slug === "string" ? [b.item.slug] : [])));
+      const onSite = await this.#store.keptQuestions(actor.orgId, named.map((n) => n.slug).filter((s) => !inBundle.has(s)));
+      const missing = named.filter((n) => !inBundle.has(n.slug) && !onSite.has(n.slug));
+      for (const n of missing.slice(0, MAX_CHECKPOINT_MESSAGES)) problems.push({ gate: "manifest", message: unknownCheckpointSlug(n, true) });
+      if (missing.length > MAX_CHECKPOINT_MESSAGES) problems.push({ gate: "manifest", message: `manifest: … and ${missing.length - MAX_CHECKPOINT_MESSAGES} more checkpoint slugs like these` });
+    }
     // A bundle-level problem stops every item: nothing goes to the runner.
     if (problems.length > 0) for (const d of drafts) if (d.status === "pending") fail(d, "manifest", "the bundle's manifest has problems (above); fix them and upload again");
 
-    const id = await this.#store.createUpload(
-      actor.orgId,
-      {
-        bundleId: typeof manifest?.bundle_id === "string" ? manifest.bundle_id.slice(0, 80) : "(no bundle_id)",
-        bundleVersion: typeof manifest?.version === "number" && Number.isInteger(manifest.version) && manifest.version >= 1 ? manifest.version : 1,
-        title: typeof manifest?.title === "string" && manifest.title.trim() !== "" ? manifest.title.trim().slice(0, 200) : file.name.slice(0, 200) || "Upload",
-        fileName: file.name.slice(0, 200) || "upload",
-        bytes: file.bytes,
-        manifest: manifest ?? {},
-        problems,
-        createdBy: { id: actor.id, name: actor.name },
-        items: drafts.map(({ text: _, ...d }) => d),
-        source: origin.source,
-        gates: origin.gates,
-      },
-      this.#at(),
-    );
+    let id: string;
+    try {
+      id = await this.#store.createUpload(
+        actor.orgId,
+        {
+          bundleId: typeof manifest?.bundle_id === "string" ? manifest.bundle_id.slice(0, 80) : "(no bundle_id)",
+          bundleVersion: typeof manifest?.version === "number" && Number.isInteger(manifest.version) && manifest.version >= 1 ? manifest.version : 1,
+          title: typeof manifest?.title === "string" && manifest.title.trim() !== "" ? manifest.title.trim().slice(0, 200) : file.name.slice(0, 200) || "Upload",
+          fileName: file.name.slice(0, 200) || "upload",
+          bytes: file.bytes,
+          manifest: manifest ?? {},
+          problems,
+          createdBy: { id: actor.id, name: actor.name },
+          items: drafts.map(({ text: _, ...d }) => d),
+          source: origin.source,
+          gates: origin.gates,
+        },
+        this.#at(),
+        origin.caps ?? undefined,
+      );
+    } catch (error) {
+      if (error instanceof IntakeFull) throw this.#busy(actor.orgId, error, drafts.filter((d) => d.status === "pending").length);
+      throw error;
+    }
     // An earlier import of this bundle that was cut off: its waiting items are this upload's to check now.
     if (origin.source === "repo") await this.#store.supersedeWaiting(actor.orgId, id, this.#at());
     this.kick(actor.orgId);
@@ -286,56 +425,177 @@ export class ContentUploads {
 
   // --- the worker ---------------------------------------------------------------------------------
 
-  /** Start working through the organisation's waiting items, unless a worker in this process already is. */
+  /**
+   * Start working through the organisation's waiting items: up to `inFlight`
+   * loops in this process, each taking one item at a time. A kick while they
+   * run only tops them up.
+   */
   kick(orgId: OrgId): void {
-    if (this.#working.has(orgId)) return;
-    const work = this.#work(orgId)
-      .catch((error: unknown) => this.#onError(error))
-      .finally(() => this.#working.delete(orgId));
-    this.#working.set(orgId, work);
+    let loops = this.#working.get(orgId);
+    if (loops === undefined) {
+      loops = new Set();
+      this.#working.set(orgId, loops);
+    }
+    const mine = loops;
+    while (mine.size < this.#inFlight) {
+      const loop: Promise<void> = this.#loop(orgId)
+        .catch((error: unknown) => this.#onError(error))
+        .finally(() => {
+          mine.delete(loop);
+          if (mine.size === 0 && this.#working.get(orgId) === mine) this.#working.delete(orgId);
+        });
+      mine.add(loop);
+    }
   }
 
   /** Until this process's worker for the organisation has nothing left (tests, and a clean shutdown). */
   async idle(orgId: OrgId): Promise<void> {
-    while (this.#working.has(orgId)) await this.#working.get(orgId);
+    for (let loops = this.#working.get(orgId); loops !== undefined; loops = this.#working.get(orgId)) await Promise.all([...loops]);
   }
 
-  async #work(orgId: OrgId): Promise<void> {
+  /**
+   * How many of an upload's items another worker (another server, or the API
+   * beside the repository's import) is checking now: under a claim it took or
+   * touched in the last `staleMs`. Not this process's own. The repository
+   * import waits for them (content-import.ts); a claim gone quiet longer is
+   * not counted, as this worker takes the item back.
+   */
+  async heldElsewhere(orgId: OrgId, uploadId: string): Promise<number> {
+    const live = await this.#store.claimedSince(orgId, uploadId, new Date(this.#now() - this.#staleMs));
+    return live.filter((position) => !this.#mine.has(claimKey(orgId, uploadId, position))).length;
+  }
+
+  /**
+   * The server's sweep (main.ts, every `STALE_MS`, and soon after boot): wake
+   * the worker of each organisation that has an item to take (one waiting,
+   * or one whose worker went quiet), when this process's is not running. A
+   * restart, or loops that put their items back while the runner was away,
+   * then leave nothing waiting for someone to open the upload. Gives how
+   * many organisations it woke. Nothing without a runner.
+   */
+  async resume(orgIds: readonly OrgId[]): Promise<number> {
+    if (this.#run === null) return 0;
+    let woken = 0;
+    for (const orgId of orgIds) {
+      if (this.#working.has(orgId) || !(await this.#store.claimable(orgId, this.#staleMs, this.#at()))) continue;
+      this.kick(orgId);
+      woken++;
+    }
+    return woken;
+  }
+
+  /** One loop: claim an item, check it, report it, until none waits (or the runner stays down). */
+  async #loop(orgId: OrgId): Promise<void> {
     for (;;) {
       const claim = await this.#store.claimNext(orgId, this.#staleMs, this.#at());
       if (claim === null) return;
-      const type = claim.type as ContentType;
-      let result: { problems: GateProblem[]; warnings: string[]; built: Built };
+      const key = claimKey(orgId, claim.uploadId, claim.position);
+      this.#mine.add(key);
+      let outcome: CheckOutcome;
       try {
-        result = await runGates(type, claim.item, this.#run, { mode: claim.gates });
-      } catch (error) {
-        if (error instanceof RunnerUnavailable) {
-          // The runner is down or full: the item waits for the next look at the upload.
-          await this.#store.releaseItem(orgId, claim);
-          return;
-        }
-        result = { problems: [{ gate: "internal", message: `The check stopped with an error: ${(error as Error).message}` }], warnings: [], built: {} };
+        outcome = await this.#check(orgId, claim);
+      } finally {
+        this.#mine.delete(key);
       }
-      if (result.problems.length === 0) {
-        const projection = project(type, claim.item, result.built);
-        result.problems.push(...projectionProblems(projection));
-        if (projection.kind === "none") result.warnings.push(`not published to Learn: ${projection.reason}`);
-      }
-      const title = isObject(claim.item) && typeof claim.item.title === "string" ? claim.item.title : claim.slug;
-      await this.#store.finishItem(
-        orgId,
-        claim,
-        {
-          problems: result.problems,
-          warnings: result.warnings,
-          draft:
-            result.problems.length > 0
-              ? null
-              : { namespace: claim.namespace, slug: claim.slug, type, title, version: claim.version, hash: claim.hash, item: claim.item, built: result.built, uploadId: claim.uploadId, warnings: result.warnings },
-        },
-        this.#at(),
+      if (outcome !== "released") continue;
+      // Said, so a server's log shows why its items wait: the next look, upload or sweep wakes the worker again.
+      this.#onError(
+        new RunnerUnavailable(`The runner did not take ${claim.slug} (upload ${claim.uploadId}) after ${RETRY.attempts} tries; it waits for the next look at the upload, the next upload or the sweep`),
       );
+      return;
     }
+  }
+
+  async #check(orgId: OrgId, claimed: ClaimedItem): Promise<CheckOutcome> {
+    // The claim, kept fresh: a heartbeat between gate steps, and a timer while a step waits or runs.
+    let claim = claimed;
+    let touchedAt = this.#now();
+    let lost = false;
+    let touching: Promise<void> | null = null;
+    const touch = (): Promise<void> => {
+      if (lost) return Promise.reject(new ClaimLost());
+      if (touching !== null) return touching;
+      if (this.#now() - touchedAt < this.#touchMs) return Promise.resolve();
+      touching = (async () => {
+        try {
+          const touched = await this.#store.touchClaim(orgId, claim, this.#at());
+          if (touched === null) {
+            lost = true;
+            throw new ClaimLost();
+          }
+          claim = touched;
+          touchedAt = this.#now();
+        } catch (error) {
+          // The database did not answer: the claim stands as it was, and the next heartbeat tries again. (Gone
+          // quiet past `staleMs`, another worker may take the item; this one's report then finds it lost.)
+          if (error instanceof ClaimLost) throw error;
+        } finally {
+          touching = null;
+        }
+      })();
+      return touching;
+    };
+    const timer = setInterval(() => void touch().catch(() => undefined), this.#touchMs);
+    timer.unref?.();
+    // A runner request that finds the runner down or the lane full is tried again, the claim kept. One the runner
+    // did not answer in time is sent again only RETRY.timeouts times: the runner may still be running it.
+    const outer = this.#run;
+    let timeouts = 0;
+    const run: Run | null =
+      outer === null
+        ? null
+        : async (request) => {
+            for (let attempt = 1; ; attempt++) {
+              try {
+                return await outer(request);
+              } catch (error) {
+                if (!(error instanceof RunnerUnavailable) || attempt >= RETRY.attempts) throw error;
+                if (error instanceof RunnerTimedOut && ++timeouts > RETRY.timeouts) throw error;
+              }
+              await this.#sleep(Math.min(RETRY.maxMs, RETRY.firstMs * 2 ** (attempt - 1)));
+              await touch();
+            }
+          };
+
+    const type = claim.type as ContentType;
+    let gates: { problems: GateProblem[]; warnings: string[]; built: Built } | null = null;
+    let failure: unknown = null;
+    try {
+      gates = await runGates(type, claim.item, run, { mode: claim.gates, heartbeat: touch });
+    } catch (error) {
+      failure = error;
+    } finally {
+      // No heartbeat from here on: one landing while the item is put back would move its claim, and keep it.
+      clearInterval(timer);
+    }
+    await (touching as Promise<void> | null)?.catch(() => undefined);
+    if (lost || failure instanceof ClaimLost) return "lost";
+    if (failure instanceof RunnerUnavailable && !(failure instanceof RunnerTimedOut)) {
+      // Still down after every try: the item waits for the next look at the upload.
+      await this.#store.releaseItem(orgId, claim);
+      return "released";
+    }
+    const result = gates ?? { problems: [stoppedBy(failure)], warnings: [], built: {} };
+    if (result.problems.length === 0) {
+      const projection = project(type, claim.item, result.built);
+      result.problems.push(...projectionProblems(projection));
+      if (projection.kind === "none") result.warnings.push(`not published to Learn: ${projection.reason}`);
+    }
+    const title = isObject(claim.item) && typeof claim.item.title === "string" ? claim.item.title : claim.slug;
+    const outcome = await this.#store.finishItem(
+      orgId,
+      claim,
+      {
+        problems: result.problems,
+        warnings: result.warnings,
+        draft:
+          result.problems.length > 0
+            ? null
+            : { namespace: claim.namespace, slug: claim.slug, type, title, version: claim.version, hash: claim.hash, item: claim.item, built: result.built, uploadId: claim.uploadId, warnings: result.warnings },
+      },
+      this.#at(),
+    );
+    return outcome === "lost" ? "lost" : "reported";
   }
 
   // --- publishing ---------------------------------------------------------------------------------
@@ -353,10 +613,10 @@ export class ContentUploads {
         ? upload.items.filter((i) => i.status === "passed")
         : only.map((k) => upload.items.find((i) => i.namespace === k.namespace && i.slug === k.slug) ?? { ...k, status: "missing" as const, version: 0, hash: "" });
     const published: { namespace: ContentNamespace; slug: string; version: number }[] = [];
-    const refused: { namespace: ContentNamespace; slug: string; message: string }[] = [];
+    const refused: { namespace: ContentNamespace; slug: string; message: string; code?: PublishRefusalCode }[] = [];
     const site = new SiteWriter(actor.orgId, this.#practice, this.#prep, this.#store);
     for (const want of wanted) {
-      const refuse = (message: string) => refused.push({ namespace: want.namespace, slug: want.slug, message });
+      const refuse = (message: string, code?: PublishRefusalCode) => refused.push({ namespace: want.namespace, slug: want.slug, message, ...(code === undefined ? {} : { code }) });
       if (want.status !== "passed") {
         refuse(want.status === "missing" ? "This upload has no such item" : `Only an item that passed its checks can be published; this one is ${want.status}`);
         continue;
@@ -373,6 +633,12 @@ export class ContentUploads {
       const projection = project(kept.type, kept.item, kept.built as Built);
       if (projection.kind === "none") {
         refuse(projection.reason);
+        continue;
+      }
+      // What Learn cannot show yet, premium problems, a lesson's tier against its place (plan D30).
+      const rule = publishRefusal(kept.type, kept.item, { manifest: upload.manifest });
+      if (rule !== null) {
+        refuse(rule.message, rule.code);
         continue;
       }
       try {

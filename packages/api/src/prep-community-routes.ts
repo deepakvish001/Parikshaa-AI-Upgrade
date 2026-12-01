@@ -811,7 +811,7 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
       "/practice-admin/starter-packs",
       { schema: { tags: ADMIN, summary: "Starter content this site can take in", security: STAFF, response: { 200: z.object({ packs: z.array(pack).readonly() }), ...refusals } } },
       async (request, reply) => {
-        const actor = await staff(request, reply, "exam:read");
+        const actor = await staff(request, reply, "content:read");
         if (actor === null) return;
         return reply.send({ packs: (await packs.list(actor.orgId)).filter(isOffered) });
       },
@@ -822,14 +822,15 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
         schema: {
           tags: ADMIN,
           summary: "Take in a starter pack: its lessons, problems and track",
-          description: "Once per site. Everything it adds is the site's own afterwards.",
+          description: "Once per site. Everything it adds is the site's own afterwards, and shown to learners at once: it needs content:publish, so two-step sign-in.",
           security: STAFF,
           params: z.object({ name: z.enum(PACKS) }),
           response: { 201: z.object({ track: z.string(), lessons: z.number(), problems: z.number() }), ...refusals },
         },
       },
       async (request, reply) => {
-        const actor = await staff(request, reply, "exam:write");
+        // A pack's lessons, problems and track go to learners at once: that is publishing (VS6, F4-A1).
+        const actor = await staff(request, reply, "content:publish");
         if (actor === null) return;
         const added = await packs.import(actor.orgId, request.params.name);
         await service.recordAudit(actor, "prep.starter_pack_imported", request.params.name, { ...added });

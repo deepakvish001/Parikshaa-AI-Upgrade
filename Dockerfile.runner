@@ -2,8 +2,17 @@
 # candidate code never shares a process, a filesystem or a network with the
 # database credentials or the model API key.
 #
-# It must run under gVisor (runtime: runsc). The runner checks this at start
-# and refuses otherwise; see packages/runner/src/main.ts.
+# It must run under gVisor (runtime: runsc), with CAP_SYS_ADMIN (cap_add:
+# [SYS_ADMIN]): gVisor's kernel makes each run's namespaces only with it, and
+# it is gVisor's capability, not the host's. Candidate code never holds it.
+# The grant also widens Docker's seccomp profile for the whole container
+# (unshare, mount, setns, bpf, ...), so each run installs its own seccomp
+# filter, in python3, that refuses those again (packages/runner/src/execute.ts).
+# Its /tmp must be mounted exec: compiled C and C++ programs run from there.
+# The runner checks gVisor at start, then runs one program through the same
+# sandbox as every run, from a run's own directory, and refuses to start if
+# either fails; see packages/runner/src/main.ts and selftest.ts. Never add
+# SYS_ADMIN under runc.
 
 FROM node:26-bookworm-slim AS build
 WORKDIR /app
@@ -24,7 +33,8 @@ RUN npx tsc -p packages/runner/tsconfig.json \
 
 FROM node:26-bookworm-slim AS runtime
 # The toolchains candidates write in, and the utilities the sandbox wraps
-# each run in (prlimit, setpriv, unshare from util-linux; pkill from procps).
+# each run in (prlimit, setpriv, unshare from util-linux; pkill from procps;
+# python3, with ctypes, for each run's seccomp filter and meter).
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       python3 gcc g++ libc6-dev openjdk-17-jdk-headless util-linux procps \

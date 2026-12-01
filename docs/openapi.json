@@ -31049,7 +31049,7 @@
         "tags": [
           "Practice (staff)"
         ],
-        "description": "Programs running and waiting, by lane (a running contest's go first), and how many were served and turned away since the server started.",
+        "description": "Programs running and waiting, by lane (a running contest's go first; the content upload's gates go last, in their own lane), and how many were served and turned away since the server started. For exam:read or content:read.",
         "security": [
           {
             "staffAuth": []
@@ -31072,7 +31072,8 @@
                               "type": "number"
                             },
                             "running": {
-                              "type": "number"
+                              "type": "number",
+                              "description": "Slots in use on the learners' runner, content's included when it shares that runner."
                             },
                             "waiting": {
                               "type": "object",
@@ -31082,11 +31083,15 @@
                                 },
                                 "practice": {
                                   "type": "number"
+                                },
+                                "content": {
+                                  "type": "number"
                                 }
                               },
                               "required": [
                                 "contest",
-                                "practice"
+                                "practice",
+                                "content"
                               ],
                               "additionalProperties": false
                             },
@@ -31098,16 +31103,48 @@
                                 },
                                 "practice": {
                                   "type": "number"
+                                },
+                                "content": {
+                                  "type": "number"
                                 }
                               },
                               "required": [
                                 "contest",
-                                "practice"
+                                "practice",
+                                "content"
                               ],
                               "additionalProperties": false
                             },
                             "refused": {
-                              "type": "number"
+                              "type": "number",
+                              "description": "Learners' programs turned away as busy."
+                            },
+                            "content": {
+                              "type": "object",
+                              "properties": {
+                                "concurrency": {
+                                  "type": "number"
+                                },
+                                "running": {
+                                  "type": "number"
+                                },
+                                "ownRunner": {
+                                  "type": "boolean",
+                                  "description": "Whether content gates run on a runner of their own (CONTENT_RUNNER_URL)."
+                                },
+                                "refused": {
+                                  "type": "number",
+                                  "description": "Content programs that found no room; the upload's worker tries them again."
+                                }
+                              },
+                              "required": [
+                                "concurrency",
+                                "running",
+                                "ownRunner",
+                                "refused"
+                              ],
+                              "additionalProperties": false,
+                              "description": "The content upload's gates (PLAN P16)."
                             }
                           },
                           "required": [
@@ -31115,7 +31152,8 @@
                             "running",
                             "waiting",
                             "served",
-                            "refused"
+                            "refused",
+                            "content"
                           ],
                           "additionalProperties": false
                         },
@@ -70050,7 +70088,7 @@
         "tags": [
           "Prep (staff)"
         ],
-        "description": "Once per site. Everything it adds is the site's own afterwards.",
+        "description": "Once per site. Everything it adds is the site's own afterwards, and shown to learners at once: it needs content:publish, so two-step sign-in.",
         "parameters": [
           {
             "schema": {
@@ -71878,7 +71916,7 @@
         "tags": [
           "Practice (staff)"
         ],
-        "description": "A bundle (docs/content/CONTENT-FORMAT.md): one JSON file, or a ZIP of a folder with manifest.json at its root. The schema, rules, version and duplicate checks run at once and are in the answer; the code runner's gates run after it, one item at a time: read the upload again until its state is done. Nothing is shown on Learn until it is published.",
+        "description": "A bundle (docs/content/CONTENT-FORMAT.md): one JSON file, or a ZIP of a folder with manifest.json at its root. The schema, rules, version and duplicate checks run at once and are in the answer; the code runner's gates run after it, a few items at a time in the judge's content lane: read the upload again until its state is done. Nothing is shown on Learn until it is published. Refused as busy (429) past 60 console uploads an hour for the organisation, or when it would leave more than 3000 of its items waiting for their checks (the repository import's included).",
         "requestBody": {
           "required": true,
           "content": {
@@ -72361,6 +72399,29 @@
             }
           },
           "422": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "429": {
             "description": "A failed request. `error` is a stable code; `message` is for people.",
             "content": {
               "application/json": {
@@ -73206,7 +73267,7 @@
         "tags": [
           "Practice (staff)"
         ],
-        "description": "The items named, or, without items, every item of the upload that passed. Each is published as the version that upload brought: written to the practice site's problems or lessons (a lesson's quiz and hands-on tasks as problems), placed in its track, and shown to learners. Projects and system design cases stay drafts: Learn has no page for them yet.",
+        "description": "The items named, or, without items, every item of the upload that passed. Each is published as the version that upload brought: written to the practice site's problems or lessons (a lesson's quiz and hands-on tasks as problems), placed in its track, and shown to learners. Projects and system design cases stay drafts: Learn has no page for them yet. An item is refused, with the reason, when it did not pass, a later upload changed it, it is live already, or the publish rules refuse it (`code`: needs_platform, a part Learn cannot show yet, such as pictures or a reserved flag; premium_unsupported, a premium problem, or a premium lesson with a quiz or hands-on tasks, before problems can be locked; placement_tier, a lesson whose tier disagrees with its place among the free modules); the others are published.",
         "requestBody": {
           "required": true,
           "content": {
@@ -73316,6 +73377,15 @@
                           },
                           "message": {
                             "type": "string"
+                          },
+                          "code": {
+                            "description": "When the publish rules refused it: needs_platform (Learn cannot show a part of it yet), premium_unsupported (a premium problem, or a premium lesson whose quiz and hands-on tasks would be problems: problems have no lock yet), placement_tier (a lesson's tier against its place in the track). Absent for the other reasons.",
+                            "type": "string",
+                            "enum": [
+                              "needs_platform",
+                              "premium_unsupported",
+                              "placement_tier"
+                            ]
                           }
                         },
                         "required": [
@@ -117910,7 +117980,9 @@
                             "reviewer",
                             "viewer",
                             "recruiter",
-                            "hiring_manager"
+                            "hiring_manager",
+                            "content_editor",
+                            "content_reviewer"
                           ]
                         },
                         "disabled": {
@@ -118343,7 +118415,9 @@
                         "reviewer",
                         "viewer",
                         "recruiter",
-                        "hiring_manager"
+                        "hiring_manager",
+                        "content_editor",
+                        "content_reviewer"
                       ]
                     },
                     "organisation": {
@@ -118386,6 +118460,26 @@
                         "type": "string"
                       }
                     },
+                    "waitingOnTwoFactor": {
+                      "readOnly": true,
+                      "description": "What this account's role gives it but waits on two-step sign-in: publishing, reviewing, deleting and exporting Learn content (D32). Empty once this session was opened with a code from the account's authenticator app.",
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "twoStepOn": {
+                      "type": "boolean",
+                      "description": "The account has two-step sign-in set up. With `waitingOnTwoFactor` not empty, this session was opened without a code: signing in again with one opens those steps."
+                    },
+                    "waitingOnEmail": {
+                      "readOnly": true,
+                      "description": "What this account's role gives it but waits on a confirmed email address (the owner who signed up): inviting, adding staff, keys, Hire's reach, and publishing, deleting and exporting Learn content.",
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
                     "emailVerified": {
                       "type": "boolean",
                       "description": "False for an owner who signed their institution up and has not opened the link sent to their address: until then they cannot invite candidates, add staff or issue API keys."
@@ -118404,6 +118498,9 @@
                     "organisation",
                     "operator",
                     "permissions",
+                    "waitingOnTwoFactor",
+                    "twoStepOn",
+                    "waitingOnEmail",
                     "emailVerified",
                     "mustEnrol2fa"
                   ],
@@ -118840,7 +118937,9 @@
                               "reviewer",
                               "viewer",
                               "recruiter",
-                              "hiring_manager"
+                              "hiring_manager",
+                              "content_editor",
+                              "content_reviewer"
                             ]
                           },
                           "disabled": {
@@ -119060,7 +119159,9 @@
                       "reviewer",
                       "viewer",
                       "recruiter",
-                      "hiring_manager"
+                      "hiring_manager",
+                      "content_editor",
+                      "content_reviewer"
                     ]
                   },
                   "password": {
@@ -119110,7 +119211,9 @@
                         "reviewer",
                         "viewer",
                         "recruiter",
-                        "hiring_manager"
+                        "hiring_manager",
+                        "content_editor",
+                        "content_reviewer"
                       ]
                     },
                     "disabled": {
@@ -119316,7 +119419,9 @@
                       "reviewer",
                       "viewer",
                       "recruiter",
-                      "hiring_manager"
+                      "hiring_manager",
+                      "content_editor",
+                      "content_reviewer"
                     ]
                   }
                 },
@@ -119773,7 +119878,8 @@
                               "invigilator",
                               "reviewer",
                               "viewer",
-                              "recruiter"
+                              "recruiter",
+                              "content_editor"
                             ]
                           },
                           "createdAt": {
@@ -119996,7 +120102,8 @@
                       "invigilator",
                       "reviewer",
                       "viewer",
-                      "recruiter"
+                      "recruiter",
+                      "content_editor"
                     ],
                     "description": "An API key cannot be an owner, and cannot void an attempt whatever its role."
                   }
@@ -129792,7 +129899,7 @@
         "tags": [
           "Account"
         ],
-        "description": "Returns ten one-time recovery codes. They are in this response and nowhere else.",
+        "description": "Returns ten one-time recovery codes. They are in this response and nowhere else. Given the password too, this session counts as signed in with both factors (publishing Learn content needs that); a wrong password turns nothing on.",
         "requestBody": {
           "required": true,
           "content": {
@@ -129804,6 +129911,11 @@
                     "type": "string",
                     "minLength": 6,
                     "maxLength": 32
+                  },
+                  "password": {
+                    "description": "The account's password. With it, this session has shown both factors, as a sign-in with a code does, and may publish Learn content at once (D32). Without it, the factor is on but this session stays one step: publishing waits for a sign-in with a code.",
+                    "type": "string",
+                    "minLength": 1
                   }
                 },
                 "required": [
@@ -131271,7 +131383,9 @@
                             "reviewer",
                             "viewer",
                             "recruiter",
-                            "hiring_manager"
+                            "hiring_manager",
+                            "content_editor",
+                            "content_reviewer"
                           ]
                         },
                         "disabled": {

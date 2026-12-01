@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { mkdir } from "node:fs/promises";
 import { cpus } from "node:os";
+import { explainSelfTest, sandboxSelfTest } from "./selftest.js";
 import { buildRunnerServer } from "./server.js";
 
 /**
@@ -9,8 +10,10 @@ import { buildRunnerServer } from "./server.js";
  * RUNNER_ISOLATION must say where it is running:
  *
  *   gvisor        the production setting. The runner checks that it really is
- *                 inside gVisor, that it has root to drop from, and refuses to
- *                 start otherwise.
+ *                 inside gVisor, that it has root to drop from, and that its
+ *                 sandbox can run a program (selftest.ts), and refuses to start
+ *                 otherwise: a runner that answers /health but fails every run
+ *                 is worse than one that is plainly down.
  *   unsafe-none   for a developer's machine. Candidate code runs with the
  *                 runner's own privileges and network. It says so, loudly.
  *
@@ -47,6 +50,21 @@ const count = Number(process.env["RUNNER_SLOTS"] ?? Math.max(1, cpus().length));
 const slots = isRoot ? Array.from({ length: count }, (_, i) => ({ uid: 61000 + i, gid: 61000 + i })) : [];
 const workRoot = process.env["RUNNER_WORKDIR"] ?? "/tmp/parikshaa-runs";
 await mkdir(workRoot, { recursive: true, mode: 0o711 });
+
+if (isolation === "gvisor") {
+  // One program through the very wrapper every run gets, from a directory of
+  // its own under the work root as a compiled program runs, before anything is
+  // served. If it cannot run, no run can (on staging, 1 Dec 2026: a missing
+  // capability failed all 888 DSA problems of an import while /health said ok).
+  // main.test.ts starts this file as root and checks it refuses.
+  const slot = slots[0] ?? fail("RUNNER_SLOTS must be a whole number, at least 1: under gVisor every run drops to a slot's uid.");
+  const result = await sandboxSelfTest(slot, workRoot);
+  if (!result.ok) fail(explainSelfTest(result, slot, workRoot));
+  process.stdout.write(
+    `sandbox self-test passed: a program ran from uid ${slot.uid}'s own directory under ${workRoot}, in fresh namespaces, ` +
+      "with no capabilities, no_new_privs, and no way to make a user namespace\n",
+  );
+}
 
 const app = buildRunnerServer({ token, workRoot, slots });
 const port = Number(process.env["PORT"] ?? "4000");

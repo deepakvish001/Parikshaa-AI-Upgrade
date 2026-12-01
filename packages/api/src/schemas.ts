@@ -689,8 +689,9 @@ export const candidateProbeParams = z.object({ probeId: z.string().min(1) });
 
 // --- accounts and administration --------------------------------------------
 
-const staffRole = z.enum(["owner", "author", "invigilator", "reviewer", "viewer", "recruiter", "hiring_manager"]);
-const apiKeyRole = z.enum(["author", "invigilator", "reviewer", "viewer", "recruiter"]);
+const staffRole = z.enum(["owner", "author", "invigilator", "reviewer", "viewer", "recruiter", "hiring_manager", "content_editor", "content_reviewer"]);
+// No key reviews or publishes Learn content: that is a person (D31).
+const apiKeyRole = z.enum(["author", "invigilator", "reviewer", "viewer", "recruiter", "content_editor"]);
 
 export const staffUser = z.object({
   id: z.string(),
@@ -726,6 +727,19 @@ export const whoAmIResponse = z.object({
   }),
   operator: z.boolean().describe("Parikshaa's own operator: may see and manage every organisation (GET /operator/companies)."),
   permissions: z.array(z.string()).readonly(),
+  waitingOnTwoFactor: z
+    .array(z.string())
+    .readonly()
+    .describe(
+      "What this account's role gives it but waits on two-step sign-in: publishing, reviewing, deleting and exporting Learn content (D32). Empty once this session was opened with a code from the account's authenticator app.",
+    ),
+  twoStepOn: z
+    .boolean()
+    .describe("The account has two-step sign-in set up. With `waitingOnTwoFactor` not empty, this session was opened without a code: signing in again with one opens those steps."),
+  waitingOnEmail: z
+    .array(z.string())
+    .readonly()
+    .describe("What this account's role gives it but waits on a confirmed email address (the owner who signed up): inviting, adding staff, keys, Hire's reach, and publishing, deleting and exporting Learn content."),
   emailVerified: z.boolean().describe("False for an owner who signed their institution up and has not opened the link sent to their address: until then they cannot invite candidates, add staff or issue API keys."),
   mustEnrol2fa: z
     .boolean()
@@ -863,7 +877,16 @@ export const twoFactorSetup = z.object({
   uri: z.string().describe("The `otpauth://` URI, to show as a QR code."),
 });
 
-export const twoFactorCode = z.object({ code: z.string().min(6).max(32) });
+export const twoFactorEnable = z.object({
+  code: z.string().min(6).max(32),
+  password: z
+    .string()
+    .min(1)
+    .optional()
+    .describe(
+      "The account's password. With it, this session has shown both factors, as a sign-in with a code does, and may publish Learn content at once (D32). Without it, the factor is on but this session stays one step: publishing waits for a sign-in with a code.",
+    ),
+});
 
 export const recoveryCodes = z.object({ recoveryCodes: z.array(z.string()).readonly() });
 

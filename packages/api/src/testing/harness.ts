@@ -99,6 +99,7 @@ import { ExamService } from "../service.js";
 import { StaffAuth, hashPassword } from "../staff-auth.js";
 import { StaffSecrets } from "../staff-secrets.js";
 import { StaffSecurity } from "../staff-security.js";
+import { stepAt, totpCode } from "../totp.js";
 import type { ItemHandler, Mailer, WhatsAppSender } from "../delivery.js";
 import type { AtsBaseUrls } from "../ats.js";
 
@@ -459,7 +460,8 @@ export async function wire(
     store: new ContentStore(sql),
     practice: new PracticeStore(sql),
     prep: new PrepStore(sql),
-    run: practice.judging ? (request) => practice.judgeRun(request) : null,
+    run: practice.contentJudging ? (request) => practice.judgeRun(request, "content") : null,
+    inFlight: practice.contentConcurrency,
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   const app = buildServer({
@@ -601,3 +603,19 @@ export async function signIn(app: FastifyInstance, email: string, password = PAS
 }
 
 export const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
+
+/**
+ * Turn on two-step sign-in for a signed-in member, as Account settings does,
+ * with the password, so `token`'s session has shown both factors: publishing,
+ * reviewing, deleting and exporting Learn content need that (D32). Returns
+ * the authenticator key, for later sign-ins. `now` is the server's clock when
+ * the test sets one.
+ */
+export async function enrolTotp(app: FastifyInstance, token: string, now = Date.now(), password = PASSWORD): Promise<string> {
+  const setup = await app.inject({ method: "POST", url: "/auth/2fa/setup", headers: bearer(token) });
+  if (setup.statusCode !== 200) throw new Error(`2fa setup failed: ${setup.statusCode} ${setup.payload}`);
+  const key = (setup.json() as { secret: string }).secret;
+  const enabled = await app.inject({ method: "POST", url: "/auth/2fa/enable", headers: bearer(token), payload: { code: totpCode(key, stepAt(now)), password } });
+  if (enabled.statusCode !== 200) throw new Error(`2fa enable failed: ${enabled.statusCode} ${enabled.payload}`);
+  return key;
+}

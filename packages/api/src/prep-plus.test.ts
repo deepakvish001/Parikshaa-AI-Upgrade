@@ -12,7 +12,7 @@ import { sahayakEvalReport } from "./prep-plus-routes.js";
 import { scoresOf } from "./testing/sahayak-eval/record-scores.js";
 import type { FakeRazorpay } from "./razorpay.js";
 import { TUTOR_CREDITS } from "./sahayak.js";
-import { addOrganisation, addStaff, bearer, freshDatabase, signIn, wire } from "./testing/harness.js";
+import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
  * Plus and the tutor (ROADMAP §16), through the HTTP API: a site sells Plus
@@ -91,6 +91,8 @@ beforeEach(async () => {
   await addStaff(identity, org, "author@nit.test", "author");
   await db.exec(`SET ROLE parikshaa_app`);
   owner = await signIn(app, "owner@nit.test");
+  // Publishing Learn content needs two-step sign-in (D32).
+  await enrolTotp(app, owner, clock);
   author = await signIn(app, "author@nit.test");
   await ok("PUT", owner, "/practice-admin/site", { slug: "nit-practice", title: "NIT Practice", welcome: "", open: true }, 200);
   const mcq = await ok("POST", owner, "/bank", { question: { kind: "mcq", stem: "Which sort is stable", maxScore: 1, rubric: [], options: ["quick", "merge"], correctIndex: 1 }, difficulty: "easy" });

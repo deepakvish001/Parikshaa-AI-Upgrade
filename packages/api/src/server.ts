@@ -111,7 +111,7 @@ import { AttemptTokens, type AttemptClaims } from "./auth.js";
 import { DEFAULT_LIMITS, RateLimiter, type RateLimit } from "./rate-limit.js";
 import * as S from "./schemas.js";
 import { AttemptError, ExamInvalidError, ExamService, Forbidden, SpendCapReached } from "./service.js";
-import { LoginThrottle, UNTIL_VERIFIED, WeakPassword, can, type Actor, type Permission, type StaffAuth } from "./staff-auth.js";
+import { LoginThrottle, WeakPassword, refusalOf, type Actor, type Permission, type StaffAuth } from "./staff-auth.js";
 
 export interface ServerOptions {
   readonly service: ExamService;
@@ -441,12 +441,13 @@ export function buildServer(options: ServerOptions): FastifyInstance {
    *
    * 401 when nobody is signed in, 403 when someone is but their role does not
    * allow this. The service checks the permission again; this check is what
-   * lets the route answer before doing any work.
+   * lets the route answer before doing any work. A route whose need depends
+   * on who asks (a person or an API key) passes a function of the actor.
    */
   const staff = async (
     request: FastifyRequest,
     reply: FastifyReply,
-    permission: Permission | null,
+    need: Permission | ((actor: Actor) => Permission) | null,
   ): Promise<Actor | null> => {
     const token = bearer(request);
     const actor = token === null ? null : await auth.resolve(token);
@@ -455,18 +456,18 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       return null;
     }
     request.orgId = actor.orgId;
+    const permission = typeof need === "function" ? need(actor) : need;
     // An owner their organisation requires to use a second factor, who has
     // none yet, may do nothing but set one up (routes that ask no permission).
     if (permission !== null && actor.kind === "user" && actor.mustEnrol2fa === true) {
       await reply.code(403).send({ error: "two_factor_required", message: "Set up a second factor before continuing" });
       return null;
     }
-    if (permission !== null && actor.kind === "user" && actor.emailUnverified === true && UNTIL_VERIFIED.has(permission)) {
-      await reply.code(403).send({ error: "email_unverified", message: "Confirm your email address first: open the link we sent to it" });
-      return null;
-    }
-    if (permission !== null && !can(actor, permission)) {
-      await reply.code(403).send({ error: "forbidden", message: `This account does not have ${permission}` });
+    // The role, then a confirmed address, then a second factor for Learn
+    // content's publishing steps (D32): the first that refuses says why.
+    const refusal = permission === null ? null : refusalOf(actor, permission);
+    if (refusal !== null) {
+      await reply.code(403).send(refusal);
       return null;
     }
     if (await limited(reply, "organisation", actor.orgId)) return null;
@@ -536,7 +537,9 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         too_new: 403,
         coupon_invalid: 422,
         too_large: 413,
+        busy: 429,
       }[error.code];
+      if (error.code === "busy") reply.header("retry-after", "600");
       return reply.code(status).send({ error: error.code, message: error.message });
     }
     if (error instanceof AttemptError) {

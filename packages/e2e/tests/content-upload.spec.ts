@@ -3,6 +3,7 @@ import { expect, test, type APIRequestContext, type Page } from "@playwright/tes
 // The password hash alone: the whole API would load Fastify into the test runner.
 import { hashPassword } from "@parikshaa/api/passwords";
 import { seedPrepOrganisation } from "../src/database.js";
+import { consoleSignIn, turnOnTwoStep } from "./support.js";
 // The API's own content fixtures: items that pass the format's schemas and rules, with real programs.
 import { bundleJson, dsaItem, lessonItem, MANIFEST, mcqItem, ORDERS, sqlItem, SUM } from "../../api/src/testing/content-fixtures.js";
 
@@ -33,16 +34,22 @@ async function seriousOrCritical(page: Page): Promise<string[]> {
     .map((v) => `${v.id} (${v.impact}): ${v.help} — ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }
 
-/** An organisation of this test's own, its owner, and its practice site open. */
-async function openSite(request: APIRequestContext): Promise<{ slug: string; email: string; password: string }> {
+/**
+ * An organisation of this test's own, its owner, and its practice site open.
+ * The owner turns on two-step sign-in, which publishing needs (P06, D32), and
+ * keeps a recovery code to sign in to the console with.
+ */
+async function openSite(request: APIRequestContext): Promise<{ slug: string; email: string; password: string; recoveryCode: string }> {
   const owner = await seedPrepOrganisation(hashPassword);
   const login = await request.post("/api/auth/login", { data: { email: owner.email, password: owner.password } });
   expect(login.status(), await login.text()).toBe(200);
-  const staff = { authorization: `Bearer ${(await login.json()).token as string}` };
+  const token = (await login.json()).token as string;
+  const staff = { authorization: `Bearer ${token}` };
   const slug = `content-${unique()}`;
   const site = await request.put("/api/practice-admin/site", { headers: staff, data: { slug, title: "Content College", welcome: "", open: true } });
   expect(site.status(), await site.text()).toBe(200);
-  return { slug, email: owner.email, password: owner.password };
+  const { recoveryCodes } = await turnOnTwoStep(request, token, owner.password);
+  return { slug, email: owner.email, password: owner.password, recoveryCode: recoveryCodes[0]! };
 }
 
 test("a bundle uploaded in the console is checked on the runner, published by a reviewer, and reaches Learn", async ({ page, request }) => {
@@ -51,10 +58,8 @@ test("a bundle uploaded in the console is checked on the runner, published by a 
   const site = await openSite(request);
   const api = (path: string) => `/api/practice/${site.slug}${path}`;
 
-  await page.goto("/console/");
-  await page.getByLabel("Email").fill(site.email);
-  await page.getByLabel("Password", { exact: true }).fill(site.password);
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  // Two-step sign-in is on: the console asks for a code after the password.
+  await consoleSignIn(page, site, site.recoveryCode);
   await page.getByRole("navigation", { name: "Account" }).getByRole("button", { name: "Practice", exact: true }).click();
   await page.getByRole("tab", { name: "Bulk upload", exact: true }).click();
   await expect(page.getByRole("region", { name: "Uploads" })).toContainText("No bundles uploaded yet");
