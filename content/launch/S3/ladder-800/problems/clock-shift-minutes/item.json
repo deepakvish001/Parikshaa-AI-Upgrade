@@ -1,0 +1,595 @@
+{
+ "schema": "parikshaa.content/dsa-problem@1",
+ "slug": "clock-shift-minutes",
+ "version": 1,
+ "title": "The junction clock test",
+ "text_language": "en",
+ "tier": "public",
+ "difficulty": "easy",
+ "level": "L1",
+ "tags": {
+  "topics": [
+   "mixed-practice"
+  ],
+  "patterns": [
+   "minutes-since-midnight",
+   "true-remainder"
+  ],
+  "extra": [
+   "cf-800",
+   "ladder-800",
+   "negative-modulo",
+   "64-bit",
+   "leading-zeros",
+   "bigint"
+  ]
+ },
+ "authoring": {
+  "author": "Parikshaa content team",
+  "generated_with": "ai+human",
+  "originality": "Written for Parikshaa: our own Itarsi junction clock story, statement, tests, solutions and editorial; clock arithmetic with a remainder is common knowledge, the words, examples and measurements are ours.",
+  "review": {
+   "state": "self-checked"
+  }
+ },
+ "placement": [
+  {
+   "track": "dsa-cp",
+   "module": "Think, read and your first contest",
+   "position": 618
+  }
+ ],
+ "statement": "Sunil is an engineer at Itarsi junction, and he is testing the new digital clock on platform 1. The clock uses the 24-hour system: it shows hours from 00 to 23 and minutes from 00 to 59, and after 23:59 it goes to 00:00. His test tool sends commands of the form \"the clock shows `HH:MM`, move it by `d` minutes\": forward when `d` is positive, backward when `d` is negative. The field for `d` is a 64-bit number, and the tool tries huge values on purpose, up to 10^18 minutes forward or backward. Each command starts from the time written in it.\n\n**For each of the `t` commands, print the time the clock shows after it is moved by `d` minutes, in the form `HH:MM`.**\n\nBoth the hour and the minute are printed with exactly 2 digits: 7 hours and 5 minutes is `07:05`, and midnight is `00:00`.",
+ "input_format": "The first line has 1 integer `t`: the number of commands.\n\nEach of the next `t` lines has the time `HH:MM` (2 digits, a colon, 2 digits) and, after 1 space, the integer `d`.",
+ "output_format": "Print `t` lines, 1 for each command in the input order: the new time as `HH:MM`, with 2 digits for the hour and 2 for the minute.",
+ "constraints": "- `1 ≤ t ≤ 10^4`\n- `00 ≤ HH ≤ 23`, `00 ≤ MM ≤ 59`, each written with 2 digits\n- `-10^18 ≤ d ≤ 10^18`",
+ "constraints_structured": [
+  {
+   "name": "t",
+   "type": "int",
+   "min": 1,
+   "max": 10000
+  },
+  {
+   "name": "HH",
+   "type": "int",
+   "min": 0,
+   "max": 23,
+   "note": "always written with 2 digits"
+  },
+  {
+   "name": "MM",
+   "type": "int",
+   "min": 0,
+   "max": 59,
+   "note": "always written with 2 digits"
+  },
+  {
+   "name": "d",
+   "type": "int64",
+   "min": -1000000000000000000,
+   "max": 1000000000000000000
+  }
+ ],
+ "statement_rules": {
+  "case": "The answer is digits and 1 colon only: exactly HH:MM, no spaces, no AM or PM, no seconds.",
+  "no_answer": "Every command has an answer: the clock always shows some time from 00:00 to 23:59. It never shows 24:00.",
+  "output_when_empty": "There is at least 1 command, and each command gets exactly 1 line."
+ },
+ "languages": [
+  "c",
+  "cpp",
+  "java",
+  "python",
+  "javascript"
+ ],
+ "starters": {
+  "python": {
+   "$file": "starters/starter.py"
+  },
+  "cpp": {
+   "$file": "starters/starter.cpp"
+  },
+  "java": {
+   "$file": "starters/starter.java"
+  },
+  "c": {
+   "$file": "starters/starter.c"
+  },
+  "javascript": {
+   "$file": "starters/starter.js"
+  }
+ },
+ "solutions": [
+  {
+   "role": "reference",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/reference.py"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/reference.cpp"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/reference.java"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "c",
+   "src": {
+    "$file": "solutions/reference.c"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "javascript",
+   "src": {
+    "$file": "solutions/reference.js"
+   }
+  },
+  {
+   "role": "brute",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/brute.py"
+   }
+  },
+  {
+   "role": "wrong",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/wrong-negative-mod.cpp"
+   },
+   "expect": "WA",
+   "why": "Prints (now + d) % 1440 without fixing the sign. In C++ the remainder of a negative number is negative, so 00:10 -20 prints 00:-10 instead of 23:50. No sample goes back past midnight, so all samples pass."
+  },
+  {
+   "role": "wrong",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/wrong-no-leading-zero.py"
+   },
+   "expect": "WA",
+   "why": "The right time in the wrong format: it prints the hour and the minute as plain numbers, so 07:05 comes out as 7:5 and 00:15 as 0:15 in sample 1."
+  },
+  {
+   "role": "wrong",
+   "lang": "javascript",
+   "src": {
+    "$file": "solutions/wrong-number-precision.js"
+   },
+   "expect": "WA",
+   "why": "Reads d with Number(). A Number is exact only up to about 9 · 10^15, so 1100 + 10^18 in sample 1 is rounded and the remainder by 1440 is wrong: 18:20 gives 05:52 instead of 05:00."
+  }
+ ],
+ "generators": [
+  {
+   "name": "gen",
+   "lang": "python",
+   "src": {
+    "$file": "gen.py"
+   },
+   "params": [
+    "seed",
+    "t",
+    "mode"
+   ]
+  }
+ ],
+ "validator": {
+  "lang": "python",
+  "src": {
+   "$file": "validator.py"
+  }
+ },
+ "test_plan": [
+  {
+   "group": "samples",
+   "hidden": false,
+   "tests": [
+    {
+     "input": "4\n10:00 -30\n23:45 30\n07:05 1440\n18:20 1000000000000000000\n",
+     "expected": "09:30\n00:15\n07:05\n05:00\n",
+     "explanation": "30 minutes before 10:00 is 09:30. 30 minutes after 23:45 the clock passes midnight: 00:15. 1440 minutes is 1 full day. 10^18 leaves 640 minutes after full days, and 18:20 plus 640 minutes is 05:00 the next day."
+    },
+    {
+     "input": "3\n00:10 125\n12:00 -720\n21:30 155\n",
+     "expected": "02:15\n00:00\n00:05\n",
+     "explanation": "125 minutes is 2 hours 5 minutes. 720 minutes back from noon is midnight, printed 00:00. 155 minutes after 21:30 is 00:05."
+    }
+   ]
+  },
+  {
+   "group": "minimal",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1\n00:00 0\n",
+     "note": "no move at all"
+    },
+    {
+     "input": "1\n00:00 -1\n",
+     "note": "the smallest step back past midnight"
+    }
+   ]
+  },
+  {
+   "group": "boundary",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "2\n00:00 -1000000000000000000\n23:59 1000000000000000000\n",
+     "note": "the most negative and the largest d"
+    },
+    {
+     "input": "2\n23:59 1\n00:00 1439\n",
+     "note": "the largest time, and a move to it"
+    }
+   ],
+   "gen": "gen",
+   "args": [
+    [
+     101,
+     10000,
+     "edge"
+    ],
+    [
+     102,
+     10000,
+     "huge"
+    ],
+    [
+     103,
+     1,
+     "edge"
+    ]
+   ]
+  },
+  {
+   "group": "edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1\n00:10 -20\n",
+     "note": "back past midnight: 23:50"
+    },
+    {
+     "input": "1\n00:30 -120\n",
+     "note": "back past midnight by more than 1 hour: 22:30"
+    },
+    {
+     "input": "1\n07:00 5\n",
+     "note": "the hour needs a leading zero"
+    },
+    {
+     "input": "1\n12:34 999999999999999999\n",
+     "note": "18 digits: a Number loses the last ones"
+    },
+    {
+     "input": "1\n05:00 -1440\n",
+     "note": "exactly 1 day back"
+    },
+    {
+     "input": "1\n00:00 -2880\n",
+     "note": "exactly 2 days back: 00:00, never 24:00"
+    },
+    {
+     "input": "3\n10:00 -600\n10:00 -601\n09:59 -599\n",
+     "note": "landing exactly on midnight, and 1 minute before it"
+    }
+   ]
+  },
+  {
+   "group": "random_small",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     1,
+     1,
+     "small"
+    ],
+    [
+     2,
+     2,
+     "small"
+    ],
+    [
+     3,
+     3,
+     "small"
+    ],
+    [
+     4,
+     5,
+     "small"
+    ],
+    [
+     5,
+     10,
+     "small"
+    ],
+    [
+     6,
+     20,
+     "small"
+    ],
+    [
+     7,
+     50,
+     "small"
+    ],
+    [
+     8,
+     100,
+     "small"
+    ],
+    [
+     9,
+     300,
+     "small"
+    ],
+    [
+     10,
+     1000,
+     "small"
+    ],
+    [
+     11,
+     3000,
+     "small"
+    ],
+    [
+     12,
+     10000,
+     "small"
+    ]
+   ]
+  },
+  {
+   "group": "random_large",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     201,
+     10000,
+     "mix"
+    ],
+    [
+     202,
+     10000,
+     "huge"
+    ],
+    [
+     203,
+     10000,
+     "days"
+    ]
+   ]
+  },
+  {
+   "group": "anti",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     301,
+     10000,
+     "neg"
+    ],
+    [
+     302,
+     3000,
+     "early"
+    ],
+    [
+     303,
+     1000,
+     "huge"
+    ]
+   ]
+  },
+  {
+   "group": "output_edge",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     401,
+     10000,
+     "early"
+    ],
+    [
+     402,
+     50,
+     "edge"
+    ]
+   ]
+  }
+ ],
+ "limits": {
+  "time_ms": {
+   "c": 1000,
+   "cpp": 1000,
+   "java": 2000,
+   "python": 3000,
+   "javascript": 3000
+  },
+  "memory_mb": 256
+ },
+ "hints": [
+  "Turn the time into 1 number: the minutes since midnight. Which number does 23:59 become, and what is the size of 1 full circle of the clock?",
+  "Moving by a full day changes nothing, so only the remainder of now + d by 1440 matters. Then the hour is that number divided by 60 and the minute is the rest.",
+  "In C++, Java and JavaScript a remainder keeps the sign of the left side: -10 % 1440 is -10. Use ((x % 1440) + 1440) % 1440 or Math.floorMod, keep d in a 64-bit type (BigInt in JavaScript), and print with 2 digits."
+ ],
+ "approaches": [
+  {
+   "name": "brute",
+   "time": "O(1440) per command",
+   "space": "O(1)",
+   "summary": "Replace d by d mod 1440, a number from 0 to 1439, and tick the clock forward 1 minute at a time, wrapping at 60 minutes and at 24 hours."
+  },
+  {
+   "name": "optimal",
+   "time": "O(1) per command",
+   "space": "O(1)",
+   "summary": "now = HH · 60 + MM; take the true remainder of now + d by 1440 (fix a negative C++ or Java remainder by adding 1440); print the hour and the minute with 2 digits each."
+  }
+ ],
+ "editorial": {
+  "$file": "editorial.md"
+ },
+ "editorial_length": {
+  "form": "standard",
+  "target_words": 2500
+ },
+ "visuals": [
+  {
+   "id": "clock-shift-dry-run",
+   "kind": "dry-run",
+   "alt": "Sample 1: the readings 570, 15, 425 and 300 become 09:30, 00:15, 07:05 and 05:00.",
+   "data": {
+    "schema": "parikshaa.visual/trace@1",
+    "input": {
+     "test": "samples-1"
+    },
+    "watch": [
+     "now",
+     "d",
+     "new",
+     "out"
+    ],
+    "steps": {
+     "shift": {
+      "caption": "Reading {now} moved by {d}: the remainder by 1440 is {new}.",
+      "focus": {
+       "layer": "vars",
+       "at": "new"
+      }
+     },
+     "answer": {
+      "caption": "{new} minutes after midnight is {out[-1]}.",
+      "focus": {
+       "layer": "printed",
+       "at": "len(out) - 1"
+      }
+     }
+    },
+    "end": {
+     "caption": "Printed 4 lines: 09:30, 00:15, 07:05 and 05:00."
+    },
+    "view": [
+     {
+      "id": "vars",
+      "layer": "vars",
+      "names": [
+       "now",
+       "d",
+       "new"
+      ]
+     },
+     {
+      "id": "printed",
+      "layer": "output"
+     }
+    ],
+    "frames": {
+     "min": 5,
+     "max": 12,
+     "sample": "spread"
+    },
+    "code_sync": [
+     "cpp",
+     "java",
+     "python"
+    ]
+   }
+  }
+ ],
+ "revision_card": {
+  "front": "Move a 24-hour clock HH:MM by d minutes, with |d| up to 10^18 and d possibly negative. What are the formula and the 2 traps?",
+  "back": "now = HH · 60 + MM, r = ((now + d) % 1440 + 1440) % 1440 (Math.floorMod in Java, plain % in Python), print r / 60 and r % 60 with 2 digits each. Traps: a negative % in C++ and Java gives 00:-10, and d needs 64 bits (BigInt in JavaScript)."
+ },
+ "related": [
+  "balance-sign-check",
+  "clock-wrap-modulo"
+ ],
+ "translations": {
+  "hi-Latn": {
+   "title": "Junction ki ghadi",
+   "statement": "Sunil Itarsi junction par engineer hai, aur wo platform 1 ki nayi digital ghadi test kar raha hai. Ghadi 24-hour system use karti hai: wo hours 00 se 23 aur minutes 00 se 59 tak dikhati hai, aur 23:59 ke baad 00:00 par jaati hai. Uska test tool is tarah ke commands bhejta hai: \"ghadi `HH:MM` dikha rahi hai, use `d` minutes se ghumao\": `d` positive ho to aage, `d` negative ho to peeche. `d` ka field 64-bit number hai, aur tool jaan-boojh kar bahut badi values try karta hai, 10^18 minutes tak aage ya peeche. Har command usme likhe time se shuru hota hai.\n\n**`t` commands me se har ek ke liye wo time print karo jo ghadi `d` minutes ghumane ke baad dikhati hai, `HH:MM` ke roop me.**\n\nHour aur minute dono theek 2 digits ke saath print hote hain: 7 ghante aur 5 minute `07:05` hai, aur midnight `00:00`.",
+   "input_format": "Pehli line me 1 integer `t`: commands ki ginti.\n\nAgli `t` lines me se har ek me time `HH:MM` (2 digits, ek colon, 2 digits) aur, 1 space ke baad, integer `d` hai.",
+   "output_format": "`t` lines print karo, har command ki 1, input ke order me: naya time `HH:MM` ki tarah, hour ke 2 digits aur minute ke 2.",
+   "constraints": "- `1 ≤ t ≤ 10^4`\n- `00 ≤ HH ≤ 23`, `00 ≤ MM ≤ 59`, har ek 2 digits me likha hai\n- `-10^18 ≤ d ≤ 10^18`",
+   "statement_rules": {
+    "case": "Jawab me sirf digits aur 1 colon hai: theek HH:MM, na spaces, na AM ya PM, na seconds.",
+    "no_answer": "Har command ka jawab hai: ghadi hamesha 00:00 se 23:59 tak koi time dikhati hai. Wo kabhi 24:00 nahi dikhati.",
+    "output_when_empty": "Kam se kam 1 command hai, aur har command ko theek 1 line milti hai."
+   },
+   "hints": [
+    "Time ko 1 number me badlo: midnight se minutes. 23:59 kaunsa number banta hai, aur ghadi ke 1 poore chakkar ka size kya hai?",
+    "Poore din se ghumane par kuch nahi badalta, to sirf now + d ka 1440 se remainder maayne rakhta hai. Phir hour us number ko 60 se divide karke aata hai aur minute bacha hua hissa hai.",
+    "C++, Java aur JavaScript me remainder left side ka sign rakhta hai: -10 % 1440 -10 hai. ((x % 1440) + 1440) % 1440 ya Math.floorMod use karo, d ko 64-bit type me rakho (JavaScript me BigInt), aur 2 digits ke saath print karo."
+   ],
+   "approaches": [
+    {
+     "name": "brute",
+     "summary": "d ko d mod 1440 se badlo, 0 se 1439 tak ka number, aur ghadi ko 1 minute karke aage tick karo, 60 minutes aur 24 hours par lautte hue."
+    },
+    {
+     "name": "optimal",
+     "summary": "now = HH · 60 + MM; now + d ka 1440 se sahi remainder lo (negative C++ ya Java remainder me 1440 jod kar theek karo); hour aur minute har ek ko 2 digits ke saath print karo."
+    }
+   ],
+   "editorial": {
+    "$file": "editorial.hg.md"
+   },
+   "test_plan": [
+    {
+     "group": "samples",
+     "tests": [
+      {
+       "explanation": "10:00 se 30 minutes pehle 09:30 hai. 23:45 ke 30 minutes baad ghadi midnight paar karti hai: 00:15. 1440 minutes 1 poora din hai. 10^18 poore dinon ke baad 640 minutes chhodta hai, aur 18:20 plus 640 minutes agle din ka 05:00 hai."
+      },
+      {
+       "explanation": "125 minutes 2 ghante 5 minute hain. Dopahar se 720 minutes peeche midnight hai, print 00:00. 21:30 ke 155 minutes baad 00:05 hai."
+      }
+     ]
+    }
+   ],
+   "visuals": [
+    {
+     "id": "clock-shift-dry-run",
+     "alt": "Sample 1: readings 570, 15, 425 aur 300 ban jaati hain 09:30, 00:15, 07:05 aur 05:00.",
+     "data": {
+      "steps": {
+       "shift": {
+        "caption": "Reading {now} ko {d} se ghumaya: 1440 se remainder {new} hai."
+       },
+       "answer": {
+        "caption": "Midnight ke {new} minutes baad {out[-1]} hai."
+       }
+      },
+      "end": {
+       "caption": "4 lines print hui: 09:30, 00:15, 07:05 aur 05:00."
+      }
+     }
+    }
+   ],
+   "revision_card": {
+    "front": "24-hour ghadi HH:MM ko d minutes se ghumao, |d| 10^18 tak aur d negative bhi. Formula aur 2 traps kya hain?",
+    "back": "now = HH · 60 + MM, r = ((now + d) % 1440 + 1440) % 1440 (Java me Math.floorMod, Python me saadha %), r / 60 aur r % 60 ko har ek 2 digits ke saath print karo. Traps: C++ aur Java me negative % 00:-10 deta hai, aur d ko 64 bits chahiye (JavaScript me BigInt)."
+   }
+  }
+ }
+}
