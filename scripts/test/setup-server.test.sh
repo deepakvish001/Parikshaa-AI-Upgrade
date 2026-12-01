@@ -65,6 +65,44 @@ check "two CPUs: the runner may use both, and no more" '[[ "$(get small RUNNER_C
 setup small PATH="$(machine 16)" DOMAIN=exam.college.in
 check "the same machine made larger: four, as before" '[[ "$(get small RUNNER_CPUS)" == 4 ]]'
 
+# --- the code runner: a setup (and so a deploy) fails when it is not up -------
+# The runner answers /health only after its sandbox ran a program; one that
+# exits at start (staging, 1 Dec 2026: no CAP_SYS_ADMIN) must stop the deploy.
+# This `docker` answers `compose … exec` as $FAKE_RUNNER says (up, or never)
+# and logs every call; `sleep` returns at once.
+mkdir -p "$work/fake"
+cat >"$work/fake/docker" <<'EOF'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >>"$FAKE_LOG"
+case " $* " in
+  *" exec "*) [[ "$FAKE_RUNNER" == up ]] ;;
+  *" logs "*) echo "The sandbox self-test failed at unshare: unshare: unshare failed: Operation not permitted" ;;
+  *) exit 0 ;;
+esac
+EOF
+printf '#!/bin/sh\n' >"$work/fake/sleep"
+chmod +x "$work/fake/docker" "$work/fake/sleep"
+runner() {
+  env -i PATH="$work/fake:$PATH" HOME="$work" ENV_FILE="$work/$1.env" FAKE_LOG="$work/$1-$2.calls" FAKE_RUNNER="$2" RUNNER_WAIT_TRIES=3 \
+    "$REPO/scripts/setup-server.sh" --check-runner >"$work/$1-$2.log" 2>&1
+}
+if runner split up; then pass "runner up: the check passes"; else fail "runner up: the check passes"; fi
+check "runner up: asked from the API's container, over the API's own address for it" \
+  'grep -q " exec -T api node -e .*process.env.RUNNER_URL + \"/health\"" "$work/split-up.calls"'
+check "runner up: with Supabase's compose file, as the setup starts it" 'grep -q "external-db.yml exec -T api" "$work/split-up.calls"'
+if runner one up; then
+  check "one machine: the same check, without that file" '! grep -q external-db "$work/one-up.calls" && grep -q " exec -T api " "$work/one-up.calls"'
+else fail "one machine: the same check, without that file"; fi
+if runner split down; then fail "runner down: the check fails"; else
+  check "runner down: the check fails after every try, with the runner's log and where to look" \
+    '[[ "$(grep -c " exec " "$work/split-down.calls")" == 3 ]] && grep -q "logs --tail 40 runner" "$work/split-down.calls" && grep -q "unshare failed" "$work/split-down.log" && grep -q "Code runner" "$work/split-down.log"'
+fi
+if env -i PATH="$work/fake:$PATH" ENV_FILE="$work/none.env" FAKE_LOG="$work/none.calls" "$REPO/scripts/setup-server.sh" --check-runner >"$work/none.log" 2>&1; then
+  fail "no settings file: nothing to check"
+else check "no settings file: nothing to check" 'grep -q "set the machine up first" "$work/none.log"'; fi
+check "the full setup checks the runner after the API, before it reports done" \
+  'awk "/^echo \"The API answers.\"/ { a = NR } /^check_runner\$/ { c = NR } /^say \"Done.\"/ { d = NR } END { exit !(a && c > a && d > c) }" "$REPO/scripts/setup-server.sh"'
+
 # --- refused ----------------------------------------------------------------
 if setup same DOMAIN=exam.example.in APP_DOMAIN=exam.example.in; then fail "the pages and the API on one name are refused"; else
   check "the pages and the API on one name are refused" 'grep -q "must differ" "$work/same.log"'
