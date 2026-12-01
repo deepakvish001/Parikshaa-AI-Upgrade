@@ -38,45 +38,71 @@ Track: slug `dsa-cp`, one module per curriculum module (title from `dsa-cp.json`
 `tracks[].translations`; when a stage is merged, the coordinating session copies each module's English title into
 `dsa-cp.json` as its `title_en`, so another stage's manifest can name it in `stages` and `checkpoints`), chapters in curriculum order, problems after their chapter's lesson (`placement.position`). Positions count across the whole module, never from 0 in each chapter: position = the chapter's index in its module (from 0, `dsa-cp.json` order) × 100 + n, the lesson at n = 0 and its problems at 1, 2, … Two items at one position in a module fail the validator and the upload.
 
-## 3. Format: CONTENT-FORMAT v1 plus the v1.1 additions as designed
+## 3. Format: CONTENT-FORMAT v1.1
 
 - Types and fields: [../CONTENT-FORMAT.md](../CONTENT-FORMAT.md) and `docs/content/schema/*.json`; quality:
   [../INSTRUCTIONS.md](../INSTRUCTIONS.md), [../../learn/PROBLEM-STANDARD.md](../../learn/PROBLEM-STANDARD.md),
   [../../learn/EDITORIAL-STYLE.md](../../learn/EDITORIAL-STYLE.md); prompts `docs/content/prompts/`.
-- **Two languages** exactly as [../../learn/launch/F1-bilingual.md](../../learn/launch/F1-bilingual.md) §3.2 defines
-  (it lands in the schemas in slice P02b): `text_language: "en"`, and `translations: {"hi-Latn": {...}}` mirroring
-  every learner-visible text key; long text as `x.md` + `x.hg.md`; code, tests, numbers and markers identical; numbers
-  as digits. English is **simple** (short sentences, everyday words, one idea per sentence); Hinglish is Roman Hindi
-  with technical terms in English, the way a good Indian teacher speaks.
+- **Two languages** exactly as [../../learn/launch/F1-bilingual.md](../../learn/launch/F1-bilingual.md) §3.2 defines,
+  in the schemas since slice P02b ([../CONTENT-FORMAT.md](../CONTENT-FORMAT.md) §2h; the validator and the upload
+  check the mirror): `text_language: "en"`, and `translations: {"hi-Latn": {...}}` mirroring every learner-visible
+  text key; long text as `x.md` + `x.hg.md`; code, tests, numbers and markers identical; numbers as digits. The
+  manifest says `"languages": ["en", "hi-Latn"]`. English is **simple** (short sentences, everyday words, one idea
+  per sentence); Hinglish is Roman Hindi with technical terms in English, the way a good Indian teacher speaks.
 - **Dry runs** exactly as [../../learn/launch/F2-dryrun.md](../../learn/launch/F2-dryrun.md) §3.2: a `dry-run` visual
   with `data.schema = "parikshaa.visual/trace@1"`, `# viz: <step>` markers in the Python reference and the same ids as
   `// viz: <step>` in the C++ and Java references, captions in both languages, 5–12 frames (hard max 20). Every DSA
   problem gets one in its editorial; lessons get one wherever a loop, recursion or data structure changes state.
 - **Pictures**: only when a problem cannot be understood without one (F3 design §3.2). In S0–S3 prefer text and dry
   runs; if a picture is truly needed, write its exact description in `LOG.md` under "Pictures needed" instead of
-  drawing it, so the picture pipeline (P18–P23) can make it.
+  drawing it, so the picture pipeline (P18–P23) can make it. (Publishing refuses an item with `media` until P20b,
+  and the upload refuses MCQ `images` until P18: CONTENT-FORMAT §2i.)
 - **Lessons**: the chapter's `reading.sections` from `dsa-cp.json`, in order, with `target_words` met in English
   (Hinglish mirrors it); every code block in **C++ and Java** (both, same program); worked examples as the curriculum
   says; the chapter's `quiz_mcq` count as the lesson quiz; one hands-on task where the chapter has one.
 - **Problems**: the chapter's `problems` counts per level, original stories and numbers, statements in both languages;
   references in Python, C++, Java, C and JavaScript (all pass); one brute force; at least 2 wrong solutions with their
   expected verdicts; a generator and an input validator; tests at least the PROBLEM-STANDARD minimum for the level
-  (L0 15, L1 20, L2 30, L3 40) in groups `samples`, `basic`, `edge`, `corner`, `hard`, `long` (inputs under 1 MiB until
-  slice P37 lands); editorial in both languages with the 5 headings, `[[code-tabs]]` and the `[[visual:<id>]]` dry run.
-  Editorial length (English): L0 1,000–1,500 words, L1 2,500, L2 3,500, L3 5,000 (INSTRUCTIONS §4, public standard);
-  depth, not filler.
+  (L0 15, L1 20, L2 30, L3 40), of every kind below (each test input and expected output under 1 MiB until slice P37
+  lands; the lanes keep them under 900 KB); editorial in both languages with the 5 headings, `[[code-tabs]]` and the
+  `[[visual:<id>]]` dry run. Java starters keep the input helper class (`In`) between a line `// fold:start In` and a
+  line `// fold:end`, so the editor can fold it (P46). Editorial length (English): L0 1,000–1,500 words, L1 2,500,
+  L2 3,500, L3 5,000 (INSTRUCTIONS §4, public standard); depth, not filler. L0 keeps the full 5-step shape with
+  `### Brute force` and `### Optimal` (`target_words: 1000`) until slice P03 lands its L0 rule (EDITORIAL-STYLE §2a:
+  `### Seedha tareeka`, 800 words).
+- **Kinds of test and the schema's groups.** This brief asks for basic, edge, corner, hard and long tests; the
+  `dsa-problem` schema and the validator know only the schema's group names, so every lane writes them in these
+  groups (lane C2's mapping, `content/launch/S2/LOG.md` decision 1, which lanes C4 and C5 keep too):
+
+  | Kind (this brief) | `test_plan` group(s) |
+  |---|---|
+  | basic | `minimal` + `random_small` |
+  | edge | `edge` |
+  | corner | `boundary` + `output_edge` |
+  | hard | `anti` |
+  | long | `random_large` |
+
+  plus `samples` (visible, with explanations). A lesson's hands-on tests carry their own `group` (`samples`,
+  `minimal`, `boundary`, `edge`, `random`; CONTENT-FORMAT §7).
 - **Originality**: our own stories, names, numbers and tests. Never copy or closely paraphrase Codeforces, LeetCode,
   AtCoder, CSES, GeeksforGeeks, HackerRank, books or courses; no links to them.
 
 ## 4. Checks before every push
 
-1. `npm ci && npm run build` once (the validator runs bundle code on the built runner).
-2. The validator does not know `translations` until P02b: check a copy with the `translations` key removed from every
-   item (`node scripts/content-validate.mjs <copy-folder>`): **every item PASS**.
-3. A parity check of your own (do not commit it): every `translations["hi-Latn"]` mirrors the item's text keys
-   (F1 §3.2 rules 1–5), fenced code byte-equal, the same digits, every `.hg.md` present.
-4. Viz markers: every `# viz:` id in the Python reference appears in the C++ and Java references and in the visual's
-   `steps`.
+1. `npm ci && npm run build` once (the validator runs the upload's own gates from `packages/api/dist/` and bundle
+   code on the built runner), and again after pulling a change to the rules.
+2. The validator takes v1.1 as it is (since LP-api, the launch preview's intake, 30 Nov 2026, and P02b): run it on
+   the **stage folder itself**, never on a copy with `translations`, `manifest.languages`, `text_language` or
+   `tracks[].translations` removed or `course: "dsa"` changed: `node scripts/content-validate.mjs content/launch/S<n>`:
+   **every item PASS**. It checks the language mirror too (CONTENT-FORMAT §2h: keys, list counts, code blocks,
+   markers, digits, Devanagari, the Hinglish editorial's headings and length). It runs bundle code only in a sandbox
+   (Docker); a lane container without Docker uses `--unsafe-local`, which is acceptable only there: a disposable
+   container, on the lane's own bundle.
+3. `node scripts/content-launch-dupes.mjs` (every slug and title once across all stages).
+4. A parity check of your own (do not commit it) for what the gate does not check yet (P03): length parity, the
+   Hinglish reads as Hinglish, every `.hg.md` present and not swapped.
+5. Viz markers: every `# viz:` id in the Python reference appears in the C++ and Java references and in the visual's
+   `steps` (the trace harness that checks this comes with P04).
 
 ## 5. Working rules
 
