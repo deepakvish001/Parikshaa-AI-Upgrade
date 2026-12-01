@@ -5,16 +5,17 @@
 Started 30 Nov 2026, 01:21 UTC; paused 30 Nov 03:40 UTC on the coordinator's request; resumed 1 Dec 01:15 UTC after
 the seven-day reset (claude/learn-v2 merged in first; PR #105 with chapters 1–3 was merged on 30 Nov).
 
-- Chapters done: 15 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
+- Chapters done: 19 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
   array-in-place-tricks, sliding-window-fixed, sliding-window-variable, matrix-patterns, dohraao-array-techniques;
   hashing-patterns, prefix-sum-with-hashmap, hash-set-tricks, string-interview-patterns) — modules "Array techniques"
   and "Hashing patterns" complete; module "Sorting thinking, binary search and the basics of greedy" 1 of 7
-  (elementary-sorts, counting-sort-and-sort-thinking: 2 of 7); next: binary-search-basics
-- Problems done: 228 of 446 (validated and pushed; chapters 1–14 merged via PRs #105, #107, #110, #113; chapter 15 in
-  a new PR)
+  (elementary-sorts, counting-sort-and-sort-thinking, binary-search-basics, binary-search-boundaries, greedy-basics,
+  binary-search-on-answer: 6 of 7); next: dohraao-hashing-and-search
+- Problems done: 305 of 446 (validated and pushed; chapters 1–16 merged via PRs #105, #107, #110, #113, #114, #116;
+  chapters 17–19 in PR #118)
 - Validator: from chapter 4 the real folder is validated directly (`node scripts/content-validate.mjs <folder>
   --unsafe-local`; v1.1 accepts translations and `course: "dsa"`; this container has no Docker). All 47 earlier items
-  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; string-interview-patterns 17/17 PASS; elementary-sorts 13/13 PASS; counting-sort-and-sort-thinking 15/15 PASS; all 243 S4 items pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
+  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; string-interview-patterns 17/17 PASS; elementary-sorts 13/13 PASS; counting-sort-and-sort-thinking 15/15 PASS; binary-search-basics 17/17 PASS; binary-search-boundaries 21/21 PASS; greedy-basics 19/19 PASS; binary-search-on-answer 24/24 PASS (no warnings); all 324 S4 items pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
   `node scripts/content-launch-dupes.mjs`: 0 duplicates across S0–S5.
 - Notes for the owner and the coordinating session: see "Decisions" and "For the reviewer" below; open owner
   decisions: mandi-best-trade vs S1 best-single-trade; move-zeros-keep-order and remove-repeat-tokens vs their S2
@@ -84,6 +85,10 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 | 13 | string-interview-patterns (module 2, index 3) | PASS (12 sections, 10 code blocks, 11-frame dry run, 7 quiz, 4 Q&A, hands-on 13 tests) | 16 / 16 (4 L1, 10 L2, 2 L3) | 17/17 PASS (direct); 35–50 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 14 | elementary-sorts (module 3, index 0) | PASS (11 sections, 10 code blocks, 8-frame dry run, 7 quiz, 4 Q&A, hands-on 13 tests) | 12 / 12 (6 L0, 6 L1) | 13/13 PASS (direct, no warnings); 31–38 tests each; 3 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 15 | counting-sort-and-sort-thinking (module 3, index 1) | PASS (12 sections, 10 code blocks, 11-frame dry run, 6 quiz, hands-on 12 tests) | 14 / 14 (8 L1, 6 L2) | 15/15 PASS (direct); 36–43 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 16 | binary-search-basics (module 3, index 2) | PASS (11 sections, 10 code blocks, 9-frame dry run, 8 quiz, 4 Q&A, hands-on 13 tests) | 16 / 16 (2 L0, 10 L1, 4 L2) | 17/17 PASS (direct); 33–43 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 17 | binary-search-boundaries (module 3, index 3) | PASS (14 sections, 12 code blocks, 11-frame dry run, 7 quiz, 4 Q&A, hands-on 15 tests) | 20 / 20 (4 L1, 13 L2, 3 L3) | 21/21 PASS (direct); 34–43 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 18 | greedy-basics (module 3, index 4) | PASS (13 sections, 12 code blocks, 10-frame dry run, 8 quiz, 4 Q&A, hands-on 23 tests) | 18 / 18 (8 L1, 9 L2, 1 L3) | 19/19 PASS (direct); 36–43 tests each; 3–5 wrong solutions caught each (each with a tempting wrong greedy); parity 0; viz 0; dupes 0 | done |
+| 19 | binary-search-on-answer (module 3, index 5) | PASS (14 sections, 10 code blocks, 7-frame dry run, 7 quiz, 4 Q&A, hands-on 24 tests) | 23 / 23 (3 L1, 15 L2, 5 L3) | 24/24 PASS (direct, no warnings); 35–45 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 
 ## Pictures needed
 
@@ -419,3 +424,105 @@ None so far (S4 uses text and dry runs).
 - Timing warnings (not errors): five C/C++ references at 251–287 ms on the largest tests (over a quarter of 1 s;
   input reading of 2·10^5 numbers).
 - Lesson: the pigeonhole largest gap is shown as a hand table (problem 109 has the code); hands-on n ≤ 10^4.
+
+### binary-search-basics (chapter 16; module 3, positions 200–216)
+
+- One template for the whole chapter (the lesson's): closed `lo..hi`, `while (lo <= hi)`, `mid = lo + (hi - lo) / 2`;
+  "first true" with an answer variable (`ans = mid; hi = mid - 1`), "last true" with `lo = mid + 1`. Every reference
+  in all 5 languages uses it (12 problems were rewritten to it after first drafts used the half-open form); each
+  editorial mentions the half-open `lo < hi` form once as an aside. The next chapter (binary-search-boundaries) should
+  keep this style.
+- Problems (position: slug): 201 roll-number-lookup (blank-file), 202 search-probe-count (L0; states the lesson's
+  exact template and probe count); 203 best-bid-under-budget, 204 first-faulty-bulb-batch, 205 nearest-bus-stop, 206
+  floor-square-root, 207 exact-cube-check, 208 first-second-crossing-target, 209 roll-matches-seat, 210
+  mountain-peak-index, 211 missing-roll-in-sequence, 212 next-letter-on-board (L1); 213 kth-of-two-sorted-lists, 214
+  rotated-shelf-search, 215 flattened-grid-search, 216 k-closest-stalls (L2).
+- Planned 203/204/208/209 were replaced before writing: S3 library-algorithms-and-utilities already has
+  insertion-point-queries, range-count-sorted, sorted-count-lookup and target-day-prefix.
+- Changes from the plan: kth-of-two-sorted-lists queries also give a, b (front parts of each list), because with two
+  fixed lists one merge answers everything; rotated-shelf-search and flattened-grid-search q ≤ 2·10^5 (at 10^5 the
+  per-query scan was only 3.4x); k-closest-stalls sum of k ≤ 10^5 (one boundary output is 890,910 bytes);
+  first-faulty-bulb-batch is multi-test (the editorial says reading is O(n) anyway and argues by the number of checks);
+  exact-cube-check sample 1 is 8 -8 7 (12 dry-run frames).
+- flattened-grid-search lists the staircase walk (a correct method) as a TLE wrong: on a 1-shelf rack it is a full
+  scan; drop it if a correct method must not be listed as wrong.
+- missing-roll-in-sequence: Java's 32-bit sum is right by luck for some n; only the n = 46341 / 65536 / 70000 tests
+  catch it (keep them).
+- Lesson: worked example 4 uses real main-office PIN codes (110001 New Delhi, 800001 Patna, …); please check. The dry
+  run's array frames carry `pointers` (lo, hi, mid), accepted by the validator but not deeply checked. The spec says
+  worked_examples 5; the lesson has 4 plus the dry-run program.
+- Timing warnings (not errors): three C references at 270–323 ms on the largest tests (over a quarter of 1 s).
+
+### binary-search-boundaries (chapter 17; module 3, positions 300–320)
+
+- Same single template as chapter 16 everywhere (closed `lo <= hi`, answer variable for first/last true); the
+  half-open form appears at most once per editorial as an aside.
+- Problems (position: slug): 301 first-and-last-roll-call (blank-file), 302 rotation-count-of-roster, 303
+  last-affordable-day, 304 doubling-search-probes (L1); 305 rotated-repeats-exist, 306 hill-road-milestone, 307
+  kth-missing-token, 308 rotated-floor-ceil, 309 wide-gap-pairs-count, 310 farthest-stop-on-pass, 311
+  register-span-between-names, 312 first-tall-enough-pole, 313 names-starting-with, 314 rate-card-on-date, 315
+  admission-cutoff-ties, 316 which-slot-is-booked, 317 cheapest-hall-for-guests (L2); 318
+  median-of-two-shelves-segments, 319 kth-across-three-counters, 320 hilltop-in-terrain-grid (L3).
+- **Please confirm (changed from the plan for depth or so the slow idea can TLE):** 318 also prints how many picked
+  packets have the median price; 319 queries take prefixes p1, p2, p3 of the three lists (with k-only queries one merge
+  answers everything); 320 answers q strips of columns (with one grid, reading is already O(nm)); 316 gives bookings as
+  start + length (so the scan can reach 3x under the cap).
+- Thin TLE margins (all ≥ 3x on the tests aimed at them): which-slot-is-booked 3.4x, first-tall-enough-pole 3.5x,
+  rate-card-on-date 3.7x (its random_large uses a "half" mode: half the asked days are 1..99). 306's 3x margin is on
+  the anti tests only (in-range tests 2.1x). kth-missing-token's TLE wrong counts up the number line (a per-query list
+  scan cannot reach 3x under the cap); its Java int wrong is RE (parseInt on 10^12), plus a WA edge test.
+- 302: the O(n) scan also passes (reading is O(n)); stated. 304's rating 1200 is for the exact probe counting (the
+  stopping line is looked at twice, on purpose, as the statement says). 309's interview follow-up points to
+  two-pointers' stall-pairs-far-apart (a different task: max matching, not counting).
+- Lesson: about 5,200 words against 2,450 (s09, the recap table, is the easiest cut); it teaches the ideas of 302, 305
+  and 318 on purpose; the hands-on (count of steps ≥ h in a bitonic array) is near 306's setting but asks a count.
+- Timing warnings (not errors): five C references at 257–363 ms on the largest tests.
+
+### greedy-basics (chapter 18; module 3, positions 400–418)
+
+- Every editorial breaks at least one tempting wrong greedy with a small counter-example and proves the right one
+  (exchange or "stays ahead"); every problem has that wrong greedy as a WA wrong solution. No heaps (S5 has them).
+- Problems (position: slug): 401 most-shows-one-hall (blank-file), 402 tempo-load-most-units, 403
+  cheapest-pairing-of-rates, 404 chai-stall-change, 405 stepping-stones-reach-end, 406 most-balanced-slices, 407
+  fuel-pump-round-trip, 408 diwali-sale-every-third-free (L1); 409 two-centre-exam-allotment, 410 fewest-hops-to-shore,
+  411 kabaddi-lineup-most-wins, 412 letter-boxes-split, 413 toffees-by-rank-in-line, 414 photo-line-from-notes, 415
+  zigzag-rally-longest, 416 distinct-count-sweets-box, 417 token-power-game (L2); 418 laundry-order-least-waiting (L3).
+- **Owner decision:** laundry-order-least-waiting's core (order jobs to minimise the sum of w × finish time) already
+  exists as S3 sorting-with-comparators/weighted-job-order (total mod 10^9+7) and S5
+  ladder-1200-1400/tailor-orders-least-fine. Ours adds the order with a dictionary-order tie rule, w = 0 and the exact
+  64-bit total. Keep as the chapter's L3, or replace?
+- most-shows-one-hall is activity selection with the chosen list printed (S5 intervals/cricket-nets-fewest-cancels
+  is the "fewest to cancel" count of the same idea); its editorial names "fewest clashes first" as wrong without a
+  counter-example (the lesson has one, the 11-talk case).
+- distinct-count-sweets-box takes n kind counts as numbers (up to 10^9) instead of a string's letter counts: with 26
+  letters the slow one-at-a-time idea cannot TLE; the string version is a follow-up in the editorial.
+- photo-line-from-notes: the intended answer is already O(n²) at n ≤ 2000, so its TLE wrong is the n! try-every-order
+  brute; it is near S3 insert-at-positions (a plain simulation in a photo line), but here the order is rebuilt
+  greedily. two-centre-exam-allotment has a real `### Better` (the DP); laundry-order-least-waiting too (O(n²) insertion).
+- Lesson: about 4,900 words against 2,400; section 6 shows pairing shapes near 403 and 411 (worked differently); coin
+  systems appear only as "where greedy fails" (S1 fewest-coins-greedy is the task).
+- Timing warning (not an error): one C reference at 427 ms on its largest test.
+
+### binary-search-on-answer (chapter 19; module 3, positions 500–523)
+
+- Same single template (closed `lo <= hi`, answer variable); every editorial states the decision question, proves
+  monotonicity, justifies lo/hi and gives log(range) × check. Each problem has a wrong with a bad lo/hi, an overflow in
+  the check or a wrong check, plus a "try every x" TLE wrong (L2/L3).
+- Problems (position: slug): 501 mango-eating-speed-for-guests (blank-file), 502 tempo-capacity-in-d-days, 503
+  ration-packet-size (L1); 504 chapter-split-for-k-readers, 505 stall-spacing-for-cows, 506 marigold-garlands-by-day,
+  507 kth-in-times-table, 508 kth-closest-height-gap, 509 equal-rope-pieces, 510 ladoo-batch-by-time, 511
+  raise-lowest-wall, 512 sweet-boxes-split-k-times, 513 local-train-speed-on-time, 514 new-poles-shortest-gap, 515
+  fair-share-of-chikki-bar, 516 nth-lucky-ticket-a-or-b, 517 level-the-grain-sacks, 518 kth-cheapest-combo-meal (L2);
+  519 raise-the-middle-marks, 520 kth-in-sorted-price-grid, 521 letters-erased-still-hidden, 522
+  torches-for-night-patrol, 523 p-pairs-closest-heights (L3).
+- **Please confirm (changes from the plan or overlaps):** 520's grid rows are given as formulas s[i] + (j−1)·d[i]
+  (an explicit grid under the 900 KB cap is small enough that sorting all cells passes); 518 is the same task as S5
+  canteen-kth-cheapest-combo (heap, k ≤ 2·10^5) but with k up to 10^10 (a heap cannot work) and a tie count; 523's plain
+  task is S3 cf-800-archetypes/sort-and-pair-heights, so only p of n are paired (choosing who stays out); 522 and 519
+  add q queries (O(log n) checks with prefix sums); 504 also prints the split with a tie rule; 503 adds -1 and 64-bit.
+- Pairs that share a check (by the plan): 501/503 (Σ ceil(a/s) ≤ budget) and 502/504 (minimise the largest block).
+- 513 reads H as text into whole hundredths (no floats); `constraints_structured` types it "float" with 2 decimals
+  enforced by the validator. 522 and 519 use bisect/lower_bound for the inner search in Python/C++ (the outer search
+  is the template); Java, C and JS write it by hand.
+- Editorials quote outputs of overflowing wrongs seen on this machine (C++ one is UB; the editorial says so).
+- Lesson: about 5,000 words against 2,400; its interview Q&As restate the ideas of 501, 504 and 505 without stories.

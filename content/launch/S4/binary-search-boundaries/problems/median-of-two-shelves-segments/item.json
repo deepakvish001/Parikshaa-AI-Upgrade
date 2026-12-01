@@ -1,0 +1,855 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "median-of-two-shelves-segments",
+  "version": 1,
+  "title": "Middle price across two shelf stretches",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "binary-search",
+      "arrays",
+      "sorting"
+    ],
+    "patterns": [
+      "partition-binary-search",
+      "first-true",
+      "lower-upper-bound"
+    ],
+    "extra": [
+      "median",
+      "kth-smallest",
+      "range-queries",
+      "stretch"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Indore kirana-shelf story, statement, tests, solutions and editorial; the median of 2 sorted arrays is a known idea, and its form here (stretches of each list per query, either one empty, plus the count of the middle price through boundary searches) with its proof and numbers is written in our own words.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Sorting thinking, binary search and the basics of greedy",
+      "position": 318
+    }
+  ],
+  "statement": "Sharma ji's kirana shop in Indore has 2 long shelves of masala packets. On each shelf the packets stand in order of price, from the cheapest on the left to the costliest on the right, so the prices never go down: shelf A holds `A[1] ≤ A[2] ≤ ... ≤ A[n]` and shelf B holds `B[1] ≤ B[2] ≤ ... ≤ B[m]`. 2 packets can have the same price.\n\nA wholesale buyer asks for a **stretch** of each shelf: every packet from place `l1` to place `r1` of shelf A, and every packet from place `l2` to place `r2` of shelf B. A stretch can be **empty**: it is written as `l = r + 1` (for example `4 3`). The 2 stretches are never both empty.\n\nThe buyer pays by the **middle price**. Put all picked packets in 1 row from the cheapest to the costliest, and say there are `t` of them. The middle packet is the one at place `(t + 1) / 2`, rounded down: for an odd `t` it is the exact middle, and for an even `t` it is the **lower** of the 2 middle packets.\n\nThere are `q` buyers. **For each buyer, print the middle price, and how many of the picked packets have exactly that price.**",
+  "input_format": "The first line has 3 integers `n`, `m` and `q`: the number of packets on shelf A, on shelf B, and the number of buyers.\n\nThe second line has `n` integers `A[1] A[2] ... A[n]`, in non-decreasing order.\n\nThe third line has `m` integers `B[1] B[2] ... B[m]`, in non-decreasing order.\n\nEach of the next `q` lines has 4 integers `l1 r1 l2 r2`: the stretch of shelf A and the stretch of shelf B for 1 buyer.",
+  "output_format": "Print `q` lines. Line `i` has 2 integers for buyer `i`: the middle price, and the number of picked packets (from both stretches) whose price equals it.",
+  "constraints": "- `1 ≤ n, m ≤ 10^5`\n- `1 ≤ q ≤ 10^5`\n- `1 ≤ A[i], B[j] ≤ 10^9`, each shelf in non-decreasing order\n- `1 ≤ l1 ≤ n + 1` and `l1 - 1 ≤ r1 ≤ n` (the stretch of A is empty when `r1 = l1 - 1`)\n- `1 ≤ l2 ≤ m + 1` and `l2 - 1 ≤ r2 ≤ m` (the stretch of B is empty when `r2 = l2 - 1`)\n- `(r1 - l1 + 1) + (r2 - l2 + 1) ≥ 1`: at least 1 packet is picked",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "packets on shelf A"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "packets on shelf B"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "buyers"
+    },
+    {
+      "name": "A[i]",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "non-decreasing"
+    },
+    {
+      "name": "B[j]",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "non-decreasing"
+    },
+    {
+      "name": "l1",
+      "type": "int",
+      "min": 1,
+      "max": 100001,
+      "note": "at most n + 1"
+    },
+    {
+      "name": "r1",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "l1 - 1 <= r1 <= n; r1 = l1 - 1 means an empty stretch"
+    },
+    {
+      "name": "l2",
+      "type": "int",
+      "min": 1,
+      "max": 100001,
+      "note": "at most m + 1"
+    },
+    {
+      "name": "r2",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "l2 - 1 <= r2 <= m; the 2 stretches together hold at least 1 packet"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "1 stretch can be empty; then the middle price comes from the other stretch alone. Both stretches are never empty, so every buyer has an answer.",
+    "ties": "For an even count of packets, the lower of the 2 middle packets is the middle one. Packets with equal prices are separate packets: they stand side by side in the row, and all of them are counted in the second number.",
+    "multiple_answers": "The middle price and its count are fixed numbers, so the output is unique."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-upper-middle.py"
+      },
+      "expect": "WA",
+      "why": "Uses k = t / 2 + 1, the upper of the 2 middle packets, so every buyer with an even count gets the wrong price when the 2 middle prices differ: 4 5 8 9 10 12 gives 9 instead of 8."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-shelf-start.java"
+      },
+      "expect": "WA",
+      "why": "Searches with A[i] and B[j - 1] as if both stretches started at place 1, forgetting the starts l1 - 1 and l2 - 1, so it splits the wrong packets whenever a stretch starts later."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-count-whole-shelf.cpp"
+      },
+      "expect": "WA",
+      "why": "Finds the right middle price but counts its copies on the whole shelves, so packets outside the 2 stretches with the same price are counted too."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-copy-and-sort.cpp"
+      },
+      "expect": "TLE",
+      "why": "Copies both stretches and sorts them for every buyer: about 2 · 10^4 sorts of 4 · 10^4 packets, roughly 10^10 steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "m",
+        "q",
+        "vmode",
+        "V",
+        "qmode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 5 3\n2 4 4 7 9 12\n1 4 5 8 10\n2 5 1 4\n5 6 2 5\n1 6 4 3\n",
+          "expected": "4 3\n8 1\n4 2\n",
+          "explanation": "Buyer 1 picks 4 4 7 9 from A and 1 4 5 8 from B: in 1 row 1 4 4 4 5 7 8 9, t = 8, so the middle is place 4: price 4, and 3 packets cost 4. Buyer 2 picks 9 12 and 4 5 8 10: 4 5 8 9 10 12, place 3 is 8 (the upper middle would be 9). Buyer 3 takes all of A and nothing of B (4 3 is empty): 2 4 4 7 9 12, place 3 is 4, which 2 packets have."
+        },
+        {
+          "input": "4 4 3\n3 3 3 8\n1 3 3 9\n1 4 1 4\n3 2 4 4\n2 2 2 1\n",
+          "expected": "3 5\n9 1\n3 1\n",
+          "explanation": "Buyer 1 takes both whole shelves: 1 3 3 3 3 3 8 9, place 4 is 3, and 5 packets cost 3 (3 from A, 2 from B). Buyer 2 has an empty A stretch (3 2) and only B[4] = 9. Buyer 3 has only A[2] = 3, because the B stretch 2 1 is empty."
+        },
+        {
+          "input": "1 1 2\n5\n5\n1 1 1 1\n1 0 1 1\n",
+          "expected": "5 2\n5 1\n",
+          "explanation": "Buyer 1 picks 1 packet from each shelf, both priced 5: t = 2, the lower middle is place 1, price 5, and both packets have it. Buyer 2 picks only the B packet."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n7\n3\n1 1 1 1\n",
+          "note": "2 packets, the lower middle is the B one"
+        },
+        {
+          "input": "1 1 2\n4\n9\n1 0 1 1\n1 1 2 1\n",
+          "note": "1 packet only, from B, then from A"
+        },
+        {
+          "input": "2 1 1\n1 2\n3\n1 2 2 1\n",
+          "note": "B stretch empty at l2 = m + 1"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          100000,
+          9000,
+          "rand",
+          99,
+          "rand"
+        ],
+        [
+          102,
+          9,
+          9,
+          100000,
+          "rand",
+          9,
+          "rand"
+        ],
+        [
+          103,
+          100000,
+          100000,
+          9000,
+          "same",
+          9,
+          "full"
+        ],
+        [
+          104,
+          100000,
+          100000,
+          9000,
+          "same",
+          1,
+          "big"
+        ],
+        [
+          105,
+          100000,
+          1,
+          9000,
+          "rand",
+          99,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 4\n1 2 3\n10 20 30\n1 3 1 3\n1 3 1 1\n1 1 1 3\n2 3 2 3\n",
+          "note": "every A price below every B price: the middle sits at the border"
+        },
+        {
+          "input": "3 3 3\n10 20 30\n1 2 3\n1 3 1 3\n1 1 1 3\n1 3 3 3\n",
+          "note": "every B price below every A price"
+        },
+        {
+          "input": "5 5 3\n1 3 5 7 9\n2 4 6 8 10\n1 5 1 5\n2 4 2 4\n5 5 1 1\n",
+          "note": "prices weave between the shelves"
+        },
+        {
+          "input": "6 6 3\n5 5 5 5 5 5\n5 5 5 5 5 5\n1 6 1 6\n3 2 2 5\n2 6 7 6\n",
+          "note": "every price equal: count is the whole pick"
+        },
+        {
+          "input": "4 4 3\n1 1 9 9\n1 1 9 9\n1 4 1 4\n3 4 1 2\n1 2 3 4\n",
+          "note": "even count with 2 different middle prices: lower one"
+        },
+        {
+          "input": "5 3 3\n2 4 6 8 10\n1 1 1\n6 5 1 3\n5 5 4 3\n3 4 1 3\n",
+          "note": "A stretch empty at l1 = n + 1, B stretch empty at l2 = m + 1"
+        },
+        {
+          "input": "7 2 2\n1 2 3 4 5 6 7\n100 200\n4 7 1 2\n1 7 1 2\n",
+          "note": "the stretch of A starts late: a search that forgets l1 reads the wrong packets"
+        },
+        {
+          "input": "3 6 2\n4 4 4\n1 4 4 4 4 9\n1 3 2 2\n2 2 1 6\n",
+          "note": "copies outside the stretches must not be counted"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          12,
+          60,
+          "dup",
+          10,
+          "even"
+        ],
+        [
+          12,
+          15,
+          4,
+          60,
+          "steps",
+          40,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          3,
+          30,
+          "rand",
+          5,
+          "rand"
+        ],
+        [
+          2,
+          5,
+          2,
+          30,
+          "rand",
+          9,
+          "even"
+        ],
+        [
+          3,
+          8,
+          8,
+          40,
+          "dup",
+          6,
+          "rand"
+        ],
+        [
+          4,
+          10,
+          6,
+          40,
+          "apart",
+          20,
+          "rand"
+        ],
+        [
+          5,
+          6,
+          10,
+          40,
+          "aboveA",
+          20,
+          "even"
+        ],
+        [
+          6,
+          12,
+          12,
+          50,
+          "weave",
+          30,
+          "rand"
+        ],
+        [
+          7,
+          20,
+          15,
+          60,
+          "steps",
+          50,
+          "rand"
+        ],
+        [
+          8,
+          30,
+          30,
+          80,
+          "rand",
+          1000000000,
+          "rand"
+        ],
+        [
+          9,
+          25,
+          40,
+          80,
+          "dup",
+          100,
+          "emptyA"
+        ],
+        [
+          10,
+          40,
+          25,
+          80,
+          "rand",
+          50,
+          "emptyB"
+        ],
+        [
+          13,
+          50,
+          50,
+          100,
+          "rand",
+          30,
+          "big"
+        ],
+        [
+          14,
+          60,
+          45,
+          100,
+          "steps",
+          200,
+          "even"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          30000,
+          30000,
+          21000,
+          "rand",
+          9999,
+          "big"
+        ],
+        [
+          202,
+          30000,
+          30000,
+          21000,
+          "dup",
+          9999,
+          "big"
+        ],
+        [
+          203,
+          30000,
+          30000,
+          21000,
+          "weave",
+          9999,
+          "rand"
+        ],
+        [
+          204,
+          30000,
+          30000,
+          21000,
+          "steps",
+          9999,
+          "even"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          30000,
+          30000,
+          21000,
+          "rand",
+          9999,
+          "full"
+        ],
+        [
+          302,
+          30000,
+          30000,
+          21000,
+          "apart",
+          4999,
+          "big"
+        ],
+        [
+          303,
+          30000,
+          30000,
+          21000,
+          "dup",
+          9999,
+          "even"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          400,
+          400,
+          300,
+          "same",
+          1000000000,
+          "full"
+        ],
+        [
+          402,
+          400,
+          400,
+          300,
+          "rand",
+          1000000000,
+          "big"
+        ],
+        [
+          403,
+          400,
+          400,
+          300,
+          "same",
+          1,
+          "rand"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Merging the 2 stretches for every buyer costs up to 2 · 10^5 steps per buyer. Instead, think of the middle packet as the k-th smallest with k = (t + 1) / 2. If you knew that i of the k smallest come from the A stretch, how would you check that guess using only 2 packets?",
+    "Guess i packets from the A stretch and j = k - i from the B stretch. The guess is big enough when the last B packet taken is not costlier than the next A packet left out. As i grows this only gets easier, so it is a first true search over i, but only from max(0, k - b) to min(a, k), where a and b are the 2 stretch lengths. Remember that A's stretch starts at index l1 - 1, not 0.",
+    "With the first good i, the middle price is the larger of the last A packet taken and the last B packet taken (only those that exist). For the count, run 2 more first true searches on each stretch: the first place with price ≥ the middle, and the first place with price > the middle; their difference is the number of copies there. Add the 2 stretches. All of it is O(log n + log m) per buyer."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · (n + m) log(n + m))",
+      "space": "O(n + m)",
+      "summary": "For each buyer, copy both stretches into 1 list, sort it, take the packet at place (t + 1) / 2 and count its copies. Correct, but 2 · 10^4 buyers with stretches of about 4 · 10^4 packets each is about 10^10 steps."
+    },
+    {
+      "name": "better",
+      "time": "O(q · (n + m))",
+      "space": "O(1)",
+      "summary": "Walk both stretches together like the merge step of merge sort, stop at the k-th packet, then count its copies with a scan. No sorting, but still up to 2 · 10^5 steps per buyer."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m + q · (log n + log m))",
+      "space": "O(n + m)",
+      "summary": "Partition binary search: first true over i, the number of the k smallest that come from the A stretch, in [max(0, k - b), min(a, k)], with the test B[s2 + k - i - 1] ≤ A[s1 + i]. The middle price is the larger of the 2 last packets taken; its copies in each stretch are counted with 2 boundary searches (first ≥ and first >)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 5000
+  },
+  "visuals": [
+    {
+      "id": "shelf-median-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1 with shelf A = 2 4 4 7 9 12 and shelf B = 1 4 5 8 10. Buyer 1 picks A from index 1 to 4 and B from index 0 to 3, so k = 4. The search tries i = 1: the last B taken is 5, more than the next A, 4, so i is too small. It tries i = 2: the last B taken is 4, at most the next A, 7, so 2 is good. The split is 2 from A and 2 from B, and the middle price is 4. Buyer 2 has stretches of 2 and 4 packets, k = 3: i = 0 is already good, because the last B taken, 8, is at most the next A, 9, so the middle price is 8. Buyer 3 has the whole of A and an empty B stretch, so i = 3 with no probe, and the middle price is 4. The boundary searches count 3, 1 and 2 copies, and the output is 4 3, 8 1 and 4 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "A",
+          "B",
+          "s1",
+          "s2",
+          "a",
+          "b",
+          "k",
+          "lo",
+          "hi",
+          "mid",
+          "j",
+          "med"
+        ],
+        "steps": {
+          "probe": {
+            "caption": "k = {k}: try i = {mid} packets from A and j = {j} from B. Is the last B taken, {B[s2 + j - 1]} at index {s2 + j - 1}, at most the next A, {A[s1 + mid]} at index {s1 + mid}?",
+            "focus": {
+              "layer": "A",
+              "at": "s1 + mid"
+            }
+          },
+          "answer": {
+            "caption": "Stretches of {a} and {b} packets, k = {k}: the middle price is {med}. Copies are counted with 2 boundary searches on each stretch.",
+            "focus": {
+              "layer": "B",
+              "at": "s2"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "a",
+              "b",
+              "k",
+              "lo",
+              "hi",
+              "mid",
+              "j",
+              "med"
+            ]
+          },
+          {
+            "id": "A",
+            "layer": "array",
+            "label": "A: shelf A prices",
+            "value": "A"
+          },
+          {
+            "id": "B",
+            "layer": "array",
+            "label": "B: shelf B prices",
+            "value": "B"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "2 sorted lists, q queries each naming a stretch of each list (either can be empty). Print the lower median of the 2 stretches together and how many copies of it they hold, in O(log) per query. What exactly do you binary search, over which range, and what are the 2 classic slips?",
+    "back": "k = (a + b + 1) / 2. First true over i (how many of the k smallest come from stretch A) in [max(0, k - b), min(a, k)], default ans = min(a, k), test B[s2 + k - i - 1] ≤ A[s1 + i]. Median = max of the last A taken and the last B taken. Copies = (first > med) - (first ≥ med) in each stretch. Slips: forgetting the starts s1 = l1 - 1, s2 = l2 - 1 (searching the whole shelf), and taking the upper middle (t / 2 + 1) for an even count."
+  },
+  "related": [
+    "kth-across-three-counters",
+    "first-and-last-roll-call",
+    "admission-cutoff-ties",
+    "register-span-between-names"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do shelf hisson ki beech wali keemat",
+      "statement": "Indore me Sharma ji ki kirana dukaan me masala packets ki 2 lambi shelves hain. Har shelf par packets keemat ke kram me khade hain, left me sabse sasta aur right me sabse mehenga, isliye keemat kabhi neeche nahi jaati: shelf A par `A[1] ≤ A[2] ≤ ... ≤ A[n]` hain aur shelf B par `B[1] ≤ B[2] ≤ ... ≤ B[m]`. 2 packets ki keemat same ho sakti hai.\n\nEk wholesale kharidaar har shelf ka ek **hissa** maangta hai: shelf A ki jagah `l1` se jagah `r1` tak ka har packet, aur shelf B ki jagah `l2` se jagah `r2` tak ka har packet. Hissa **khaali** bhi ho sakta hai: use `l = r + 1` likhte hain (jaise `4 3`). 2 hisse kabhi ek saath khaali nahi hote.\n\nKharidaar **beech wali keemat** se paise deta hai. Saare chune hue packets ko sabse saste se sabse mehenge tak 1 line me rakho, aur maan lo wo `t` hain. Beech wala packet jagah `(t + 1) / 2` par hai, neeche round karke: odd `t` ke liye ye theek beech hai, aur even `t` ke liye 2 beech wale packets me se **neeche wala**.\n\n`q` kharidaar hain. **Har kharidaar ke liye beech wali keemat print karo, aur ye ki chune hue packets me se kitno ki keemat theek utni hi hai.**",
+      "input_format": "Pehli line me 3 integers `n`, `m` aur `q`: shelf A ke packets, shelf B ke packets, aur kharidaaron ki ginti.\n\nDoosri line me `n` integers `A[1] A[2] ... A[n]`, non-decreasing kram me.\n\nTeesri line me `m` integers `B[1] B[2] ... B[m]`, non-decreasing kram me.\n\nAgli `q` lines me se har ek me 4 integers `l1 r1 l2 r2`: 1 kharidaar ke liye shelf A ka hissa aur shelf B ka hissa.",
+      "output_format": "`q` lines print karo. Line `i` me kharidaar `i` ke liye 2 integers: beech wali keemat, aur chune hue packets (dono hisson se) ki ginti jinki keemat usi ke barabar hai.",
+      "constraints": "- `1 ≤ n, m ≤ 10^5`\n- `1 ≤ q ≤ 10^5`\n- `1 ≤ A[i], B[j] ≤ 10^9`, har shelf non-decreasing kram me\n- `1 ≤ l1 ≤ n + 1` aur `l1 - 1 ≤ r1 ≤ n` (A ka hissa khaali hai jab `r1 = l1 - 1`)\n- `1 ≤ l2 ≤ m + 1` aur `l2 - 1 ≤ r2 ≤ m` (B ka hissa khaali hai jab `r2 = l2 - 1`)\n- `(r1 - l1 + 1) + (r2 - l2 + 1) ≥ 1`: kam se kam 1 packet chuna jaata hai",
+      "statement_rules": {
+        "output_when_empty": "1 hissa khaali ho sakta hai; tab beech wali keemat sirf doosre hisse se aati hai. Dono hisse kabhi khaali nahi hote, isliye har kharidaar ka jawab hai.",
+        "ties": "Packets ki even ginti me 2 beech wale packets me se neeche wala beech wala maana jaata hai. Same keemat wale packets alag packets hain: line me wo bagal bagal khade hote hain, aur sab doosre number me gine jaate hain.",
+        "multiple_answers": "Beech wali keemat aur uski ginti tay numbers hain, isliye output unique hai."
+      },
+      "hints": [
+        "Har kharidaar ke liye 2 hisson ko merge karna ek kharidaar par 2 · 10^5 kadam tak le sakta hai. Iske bajaye beech wale packet ko k-th sabse chhota socho, jahan k = (t + 1) / 2. Agar pata ho ki k sabse chhote me se i A ke hisse se aate hain, to us guess ko sirf 2 packets se kaise jaanchoge?",
+        "A ke hisse se i packets aur B ke hisse se j = k - i packets ka guess lo. Guess kaafi bada hai jab liya gaya aakhri B packet, chhoda gaya agla A packet se mehenga nahi hai. i badhne par ye sirf aasan hota hai, isliye ye i par first true search hai, par sirf max(0, k - b) se min(a, k) tak, jahan a aur b 2 hisson ki lambai hain. Yaad rakho ki A ka hissa index l1 - 1 se shuru hota hai, 0 se nahi.",
+        "Pehle achhe i ke saath beech wali keemat liye gaye aakhri A packet aur liye gaye aakhri B packet me se badi hai (sirf jo maujood hain). Ginti ke liye har hisse par 2 aur first true searches chalao: pehli jagah jahan keemat ≥ beech wali hai, aur pehli jagah jahan keemat > beech wali hai; unka fark wahan ki copies ki ginti hai. 2 hisson ko jodo. Ye sab ek kharidaar par O(log n + log m) hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har kharidaar ke liye dono hisse 1 list me copy karo, sort karo, jagah (t + 1) / 2 wala packet lo aur uski copies gino. Sahi hai, par 2 · 10^4 kharidaar aur har hissa lagbhag 4 · 10^4 packets ka ho to lagbhag 10^10 kadam."
+        },
+        {
+          "name": "better",
+          "summary": "Dono hisson par ek saath chalo jaise merge sort ka merge kadam, k-th packet par ruko, phir scan se uski copies gino. Sorting nahi, par phir bhi ek kharidaar par 2 · 10^5 kadam tak."
+        },
+        {
+          "name": "optimal",
+          "summary": "Partition binary search: i par first true, yaani k sabse chhote me se kitne A ke hisse se aate hain, range [max(0, k - b), min(a, k)] me, test B[s2 + k - i - 1] ≤ A[s1 + i] ke saath. Beech wali keemat liye gaye 2 aakhri packets me se badi hai; har hisse me uski copies 2 boundary searches (pehla ≥ aur pehla >) se gini jaati hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Kharidaar 1 A se 4 4 7 9 aur B se 1 4 5 8 leta hai: 1 line me 1 4 4 4 5 7 8 9, t = 8, to beech jagah 4 hai: keemat 4, aur 3 packets 4 ke hain. Kharidaar 2 9 12 aur 4 5 8 10 leta hai: 4 5 8 9 10 12, jagah 3 par 8 hai (upar wala beech 9 hota). Kharidaar 3 poora A leta hai aur B se kuch nahi (4 3 khaali hai): 2 4 4 7 9 12, jagah 3 par 4 hai, jo 2 packets ki keemat hai."
+            },
+            {
+              "explanation": "Kharidaar 1 dono poori shelves leta hai: 1 3 3 3 3 3 8 9, jagah 4 par 3 hai, aur 5 packets 3 ke hain (3 A se, 2 B se). Kharidaar 2 ka A hissa khaali hai (3 2) aur sirf B[4] = 9 hai. Kharidaar 3 ke paas sirf A[2] = 3 hai, kyunki B ka hissa 2 1 khaali hai."
+            },
+            {
+              "explanation": "Kharidaar 1 har shelf se 1 packet leta hai, dono 5 ke: t = 2, neeche wala beech jagah 1 hai, keemat 5, aur dono packets ki yahi keemat hai. Kharidaar 2 sirf B wala packet leta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "shelf-median-dry-run",
+          "alt": "Sample 1, shelf A = 2 4 4 7 9 12 aur shelf B = 1 4 5 8 10. Kharidaar 1 A ka index 1 se 4 tak aur B ka index 0 se 3 tak chunta hai, to k = 4. Search i = 1 aazmaati hai: liya gaya aakhri B 5 hai, agle A, 4, se zyada, to i chhota hai. Phir i = 2: liya gaya aakhri B 4 hai, agle A, 7, se zyada nahi, to 2 achha hai. Split A se 2 aur B se 2 hai, aur beech wali keemat 4 hai. Kharidaar 2 ke hisse 2 aur 4 packets ke hain, k = 3: i = 0 pehle se achha hai, kyunki liya gaya aakhri B, 8, agle A, 9, se zyada nahi, to beech wali keemat 8 hai. Kharidaar 3 ke paas poora A aur khaali B hissa hai, to bina probe ke i = 3, aur beech wali keemat 4 hai. Boundary searches 3, 1 aur 2 copies ginti hain, aur output 4 3, 8 1 aur 4 2 hai.",
+          "data": {
+            "steps": {
+              "probe": {
+                "caption": "k = {k}: A se i = {mid} packets aur B se j = {j} lo. Kya liya gaya aakhri B, index {s2 + j - 1} par {B[s2 + j - 1]}, agle A, index {s1 + mid} par {A[s1 + mid]}, se zyada nahi hai?"
+              },
+              "answer": {
+                "caption": "{a} aur {b} packets ke hisse, k = {k}: beech wali keemat {med} hai. Copies har hisse par 2 boundary searches se gini jaati hain."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua."
+            },
+            "view": [
+              {
+                "id": "A",
+                "label": "A: shelf A ki keematein"
+              },
+              {
+                "id": "B",
+                "label": "B: shelf B ki keematein"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "2 sorted lists, q queries, har query har list ka ek hissa batati hai (koi bhi khaali ho sakta hai). 2 hisson ka lower median aur usme uski kitni copies hain print karo, har query O(log) me. Theek kis cheez par binary search karte ho, kis range me, aur 2 classic galtiyan kya hain?",
+        "back": "k = (a + b + 1) / 2. i par first true (k sabse chhote me se kitne hissa A se aate hain) range [max(0, k - b), min(a, k)] me, default ans = min(a, k), test B[s2 + k - i - 1] ≤ A[s1 + i]. Median = liya gaya aakhri A aur liya gaya aakhri B me se bada. Copies = har hisse me (pehla > med) - (pehla ≥ med). Galtiyan: shuruaat s1 = l1 - 1, s2 = l2 - 1 bhool jaana (poori shelf par search), aur even ginti me upar wala beech (t / 2 + 1) le lena."
+      }
+    }
+  }
+}

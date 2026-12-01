@@ -1,0 +1,216 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fewest-hops-to-shore",
+  "version": 1,
+  "title": "Fewest hops to the far bank",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["greedy", "arrays"], "patterns": ["layer-by-layer-reach", "stays-ahead"], "extra": ["farthest-reach", "bfs-without-a-queue", "unreachable", "counter-example"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own river-crossing story at a village ghat, statement, tests, solutions and editorial; counting jumps layer by layer is common knowledge, the stones, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Sorting thinking, binary search and the basics of greedy", "position": 410 }],
+  "statement": "In the dry season, a line of `n` big stones crosses the river near the village ghat. Stone 1 is on this bank and stone `n` is on the far bank. Each stone has a number painted on it by the boatmen: from stone `i` you can hop forward to any stone `j` with `i < j ≤ i + a[i]`. A stone with `a[i] = 0` lets you go nowhere. You can never hop backward, and you cannot hop past stone `n`, but a stone with a big number can still take you straight to stone `n`.\n\nChhotu starts on stone 1. **Print the fewest hops he needs to reach stone `n`, or -1 if he cannot reach it at all.**",
+  "input_format": "The first line has 1 integer `n`, the number of stones.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`: the number painted on each stone.",
+  "output_format": "Print 1 integer: the fewest hops from stone 1 to stone `n`, or -1 if stone `n` cannot be reached. If `n = 1`, Chhotu is already there: print 0.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `0 ≤ a[i] ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "a[i]", "type": "int", "min": 0, "max": 1000000, "note": "a[n] is never used" }
+  ],
+  "statement_rules": {
+    "no_answer": "If no sequence of hops reaches stone n, print -1.",
+    "multiple_answers": "Several routes can use the fewest hops. Only the number of hops is printed, and it is unique.",
+    "output_when_empty": "If n = 1, no hop is needed: print 0, whatever a[1] is."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-farthest-jump.py" }, "expect": "WA", "why": "Always hops as far as the current stone allows; it can land on a 0 and give up, when a shorter hop reaches a stone that throws much farther." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-biggest-stone.cpp" }, "expect": "WA", "why": "Hops to the stone in reach with the biggest number a[j], the first one on a tie, instead of the stone that reaches farthest (the biggest j + a[j])." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-extra-last-jump.java" }, "expect": "WA", "why": "Runs the layer loop up to the last stone and does not stop once a layer reaches it, so a layer that ends exactly on stone n counts 1 hop too many (and n = 1 prints 1)." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-relax-every-jump.cpp" }, "expect": "TLE", "why": "Tries every hop length from every stone and lowers the count of the stone it lands on: correct, but about 7.7 · 10^9 steps on the largest test, where every stone throws across most of the river." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode", "maxv"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8\n2 3 0 1 4 0 0 1\n", "expected": "3\n", "explanation": "Hop from stone 1 to stone 2 (not to stone 3, which has a 0), then from stone 2 to stone 5, then from stone 5 (number 4) to stone 8. 2 hops are not enough: 1 hop reaches at most stone 3, and from stones 2 and 3 a second hop reaches at most stone 5." },
+        { "input": "5\n3 2 1 0 4\n", "expected": "-1\n", "explanation": "Stones 1, 2 and 3 all reach at most stone 4, and stone 4 has a 0. Nothing gets past stone 4, so stone 5 cannot be reached." },
+        { "input": "4\n2 1 1 0\n", "expected": "2\n", "explanation": "From stone 1 hop to stone 3, then to stone 4. Stones 2 and 3 have the same number, 1, but stone 3 is 1 stone farther, so it reaches 1 stone farther too. The last stone's 0 does not matter: Chhotu stops there." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "1 stone: Chhotu is already on the far bank, 0 hops" },
+        { "input": "1\n5\n", "note": "1 stone with a number: still 0 hops" },
+        { "input": "2\n0 7\n", "note": "the first stone has 0: -1" },
+        { "input": "2\n1 0\n", "note": "2 stones, 1 hop" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, "pos", 9], [102, 100000, "huge"], [103, 200000, "rand", 40]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n1 1 1 1 1\n", "note": "every layer ends exactly on the next stone, the last one on stone n: catches counting 1 hop too many" },
+        { "input": "6\n5 0 0 0 0 0\n", "note": "1 hop from stone 1 reaches the far bank; every other stone is 0" },
+        { "input": "6\n4 0 0 0 0 9\n", "note": "stone 1 reaches stone 5 at most, and stones 2 to 5 are all 0: -1" },
+        { "input": "8\n2 3 0 0 2 3 0 0\n", "note": "hopping as far as possible lands on a 0 at once" },
+        { "input": "4\n1 2 0 0\n", "note": "the only route uses a short hop, then a hop to the last stone" },
+        { "input": "3\n0 1 1\n", "note": "stuck on stone 1" },
+        { "input": "7\n6 1 1 1 1 1 0\n", "note": "1 big hop beats 6 small ones" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, "motif"], [12, 300, "ties"], [13, 300, "wall", 5]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "rand", 3], [2, 8, "rand", 3], [3, 10, "pos", 3], [4, 15, "rand", 4], [5, 20, "exact", 3], [6, 30, "pos", 5], [7, 50, "rand", 5], [8, 100, "exact", 4], [9, 200, "rand", 6], [10, 500, "pos", 10]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, "pos", 20], [202, 200000, "exact", 5], [203, 200000, "rand", 30], [204, 130000, "big"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 130000, "big"], [302, 200000, "motif"], [303, 200000, "ties"], [304, 200000, "gap"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 200000, "ones"], [402, 200000, "wall", 9]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Group the stones by the fewest hops that reach them: stone 1 needs 0 hops, then some stones need 1, then 2, ... Each group is a block of neighbouring stones. Why?",
+    "If the stones reachable with k hops are exactly 1..end, the stones reachable with k + 1 hops end at the biggest i + a[i] over i in 1..end. Walk the stones once and keep that biggest reach.",
+    "Keep end (the last stone of the current group) and far (the biggest i + a[i] seen so far). When i reaches end, add 1 hop and set end = far; if far ≤ i at that moment, nothing moves forward: print -1. Stop as soon as end reaches stone n, and print 0 when n = 1."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · max a)", "space": "O(n)", "summary": "Treat each hop as an edge and run a breadth-first search, or for every stone try every hop length and lower the count of the stone it lands on. Correct, but about 7.7 · 10^9 steps on the largest test, where every stone throws across most of the river." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1) extra", "summary": "The stones reachable in k hops form a block 1..end. Walk the stones once, keep far = the biggest i + a[i] so far; each time i reaches end, that is 1 more hop and the next block ends at far. If far does not pass i, stone n is out of reach." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "far-bank-dry-run",
+      "kind": "dry-run",
+      "alt": "Eight stones with numbers 2, 3, 0, 1, 4, 0, 0, 1. The walk keeps the farthest reach: 2, then 4, 4, 4, then 8. Each time the walk reaches the end of the current block, it adds 1 hop: the blocks end at stone index 2, then 4, then 8, which passes the last stone after 3 hops.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "n", "i", "far", "end", "jumps"],
+        "steps": {
+          "reach": { "caption": "Stone index {i} has the number {a[i]} and reaches index {i + a[i]}. The farthest reach so far is {far}.", "focus": { "layer": "a", "at": "i" } },
+          "jump": { "caption": "Index {i} ends block number {jumps - 1}. Taking hop number {jumps} reaches up to index {end}.", "focus": { "layer": "a", "at": "end" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "far", "end", "jumps"] },
+          { "id": "a", "layer": "array", "label": "a[i]: the number on stone index i (0-based)", "value": "a" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Stones 1..n, from stone i you may hop to any of i + 1..i + a[i]. Fewest hops to stone n, or -1. What do you keep while walking, when do you add a hop, and which 2 greedy rules fail?",
+    "back": "Keep end (last stone of the block reachable with the current hops) and far (biggest i + a[i] so far). At i = end: if far ≤ i print -1, else hops++ and end = far; stop once end ≥ n. n = 1 → 0. O(n). Proof: 'stays ahead' — the block after k hops is the farthest any k-hop route can be. Fails: always hop as far as possible; hop to the biggest a[j] instead of the biggest j + a[j]."
+  },
+  "related": ["stepping-stones-reach-end", "most-shows-one-hall", "two-centre-exam-allotment"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Paar wale kinare tak sabse kam chhalaang",
+      "statement": "Sookhe mausam me gaon ke ghat ke paas `n` bade pattharon ki ek line nadi paar karti hai. Patthar 1 is kinare par hai aur patthar `n` paar wale kinare par. Har patthar par naav walon ne ek number likha hai: patthar `i` se tum aage kisi bhi patthar `j` par chhalaang laga sakte ho jahan `i < j ≤ i + a[i]`. `a[i] = 0` wala patthar kahin nahi le jaata. Peeche chhalaang kabhi nahi laga sakte, aur patthar `n` ke aage bhi nahi, par bade number wala patthar phir bhi seedha patthar `n` tak le ja sakta hai.\n\nChhotu patthar 1 par shuru karta hai. **Patthar `n` tak pahunchne ke liye sabse kam chhalaangein print karo, ya -1 agar wo wahan bilkul nahi pahunch sakta.**",
+      "input_format": "Pehli line me 1 integer `n`, pattharon ki ginti.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`: har patthar par likha number.",
+      "output_format": "1 integer print karo: patthar 1 se patthar `n` tak sabse kam chhalaangein, ya -1 agar patthar `n` tak nahi pahuncha ja sakta. Agar `n = 1`, to Chhotu pehle se wahan hai: 0 print karo.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `0 ≤ a[i] ≤ 10^6`",
+      "statement_rules": {
+        "no_answer": "Agar chhalaangon ka koi bhi silsila patthar n tak nahi pahunchta, to -1 print karo.",
+        "multiple_answers": "Kai raaste sabse kam chhalaangein use kar sakte hain. Sirf chhalaangon ki ginti print hoti hai, aur wo unique hai.",
+        "output_when_empty": "Agar n = 1, to koi chhalaang nahi chahiye: 0 print karo, a[1] kuch bhi ho."
+      },
+      "hints": [
+        "Pattharon ko is hisaab se group karo ki unhe kitni kam se kam chhalaangein chahiye: patthar 1 ko 0, phir kuch pattharon ko 1, phir 2, ... Har group padosi pattharon ka ek block hai. Kyun?",
+        "Agar k chhalaangon se pahunchne wale patthar theek 1..end hain, to k + 1 chhalaangon se pahunchne wale patthar i ke 1..end me sabse bade i + a[i] par khatam hote hain. Pattharon par ek baar chalo aur wo sabse badi pahunch rakho.",
+        "end (current group ka aakhri patthar) aur far (ab tak ka sabse bada i + a[i]) rakho. Jab i end par pahunche, 1 chhalaang jodo aur end = far karo; agar us waqt far ≤ i hai, to kuch aage nahi badhta: -1 print karo. Jaise hi end patthar n tak pahunche ruk jao, aur n = 1 par 0 print karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har chhalaang ko ek edge maano aur breadth-first search chalao, ya har patthar se har chhalaang ki lambai try karo aur jis patthar par utro uski ginti kam karo. Sahi hai, par sabse bade test par, jahan har patthar nadi ka zyaadatar hissa paar karta hai, lagbhag 7.7 · 10^9 steps." },
+        { "name": "optimal", "summary": "k chhalaangon me pahunchne wale patthar ek block 1..end banate hain. Pattharon par ek baar chalo, far = ab tak ka sabse bada i + a[i] rakho; har baar jab i end par pahunche, wo 1 aur chhalaang hai aur agla block far par khatam hota hai. Agar far i ke aage nahi jaata, to patthar n pahunch se bahar hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Patthar 1 se patthar 2 par jao (patthar 3 par nahi, jis par 0 hai), phir patthar 2 se patthar 5, phir patthar 5 (number 4) se patthar 8. 2 chhalaangein kaafi nahi: 1 chhalaang zyada se zyada patthar 3 tak pahunchti hai, aur pattharon 2 aur 3 se doosri chhalaang zyada se zyada patthar 5 tak." },
+            { "explanation": "Patthar 1, 2 aur 3 sab zyada se zyada patthar 4 tak pahunchte hain, aur patthar 4 par 0 hai. Patthar 4 ke aage kuch nahi jaata, isliye patthar 5 tak nahi pahuncha ja sakta." },
+            { "explanation": "Patthar 1 se patthar 3 par jao, phir patthar 4 par. Pattharon 2 aur 3 par same number hai, 1, par patthar 3 1 patthar aage hai, to wo 1 patthar aage tak pahunchta bhi hai. Aakhri patthar ka 0 maayne nahi rakhta: Chhotu wahan ruk jaata hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "far-bank-dry-run",
+          "alt": "Aath patthar, numbers 2, 3, 0, 1, 4, 0, 0, 1. Walk sabse door ki pahunch rakhta hai: 2, phir 4, 4, 4, phir 8. Har baar jab walk current block ke end par pahunchta hai, 1 chhalaang judti hai: blocks stone index 2, phir 4, phir 8 par khatam hote hain, jo 3 chhalaangon ke baad aakhri patthar paar kar leta hai.",
+          "data": {
+            "steps": {
+              "reach": { "caption": "Stone index {i} par number {a[i]} hai aur wo index {i + a[i]} tak pahunchta hai. Ab tak ki sabse door pahunch {far} hai." },
+              "jump": { "caption": "Index {i} block number {jumps - 1} ka end hai. Chhalaang number {jumps} index {end} tak pahunchti hai." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "a", "label": "a[i]: stone index i (0-based) par number" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Patthar 1..n, patthar i se i + 1..i + a[i] me se kisi par bhi chhalaang. Patthar n tak sabse kam chhalaangein, ya -1. Chalte hue kya rakhte ho, chhalaang kab jodte ho, aur kaunse 2 greedy rules fail hote hain?",
+        "back": "end (current chhalaangon se pahunchne wale block ka aakhri patthar) aur far (ab tak ka sabse bada i + a[i]) rakho. i = end par: agar far ≤ i to -1 print karo, warna hops++ aur end = far; end ≥ n hote hi ruko. n = 1 → 0. O(n). Proof: 'stays ahead' — k chhalaangon ke baad ka block utna door hai jitna koi bhi k-chhalaang raasta. Fail: hamesha jitna ho sake utna door kudna; sabse bade j + a[j] ki jagah sabse bade a[j] par kudna."
+      }
+    }
+  }
+}

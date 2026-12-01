@@ -1,0 +1,694 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "farthest-stop-on-pass",
+  "version": 1,
+  "title": "How far the bus card goes",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "binary-search",
+      "prefix-sums"
+    ],
+    "patterns": [
+      "last-true-on-prefix-sums",
+      "range-budget-queries"
+    ],
+    "extra": [
+      "monotone-prefix",
+      "positive-values",
+      "64-bit",
+      "overflow",
+      "last-true-template"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own city bus card story, statement, tests, solutions and editorial; a binary search on prefix sums of positive values is common knowledge, the fares and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Sorting thinking, binary search and the basics of greedy",
+      "position": 310
+    }
+  ],
+  "statement": "A city bus in Pune runs along 1 straight route with `n` stops, numbered 1 to `n`. The fare from stop `i` to the next stop `i + 1` is `f[i]` rupees, and every fare is at least 1. A ride from stop `l` to a later stop `r` costs the fares of all the steps on the way: `f[l] + f[l + 1] + ... + f[r - 1]`. Staying at stop `l` costs 0.\n\nRiders pay with a prepaid bus card. The card can pay for a ride only if its balance covers the whole fare: a fare equal to the balance is fine. `q` riders ask the conductor the same kind of question. Rider `t` gets on at stop `l` with a balance of `B` rupees and only travels forward. **For each rider, print the farthest stop `r ≥ l` whose fare from stop `l` is at most `B`.**",
+  "input_format": "The first line has 2 integers `n` and `q`, the number of stops and the number of riders.\n\nThe second line has `n - 1` integers `f[1] f[2] ... f[n - 1]`, the fares between neighbouring stops.\n\nEach of the next `q` lines has 2 integers `l` and `B`: the stop where the rider gets on and the balance of the card.",
+  "output_format": "Print `q` lines. Line `t` has 1 integer: the farthest stop rider `t` can reach. It is between `l` and `n`.",
+  "constraints": "- `2 ≤ n ≤ 2 · 10^5`\n- `1 ≤ q ≤ 2 · 10^5`\n- `1 ≤ f[i] ≤ 10^9`\n- `1 ≤ l ≤ n`\n- `0 ≤ B ≤ 10^15`\n- A total fare can reach about `2 · 10^14`; use a 64-bit type.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 200000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "f[i]",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 200000,
+      "note": "at most n"
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000000000,
+      "note": "needs 64 bits"
+    }
+  ],
+  "statement_rules": {
+    "no_answer": "Every rider can at least stay at stop l, which costs 0, so every rider has an answer of at least l.",
+    "ties": "A ride whose fare is exactly B is allowed.",
+    "multiple_answers": "The farthest stop is a single stop, so the output is unique.",
+    "output_when_empty": "If the card cannot pay even the fare to stop l + 1 (for example B = 0), print l. A rider who gets on at stop n prints n."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-too-far.py"
+      },
+      "expect": "WA",
+      "why": "Searches for the first stop the card cannot pay for and prints it, 1 stop too far, instead of the stop just before it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-strict-budget.cpp"
+      },
+      "expect": "WA",
+      "why": "Accepts a ride only when its fare is less than B, so a ride that costs exactly B is refused and the answer stops 1 stop early."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-prefix.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the running fares in int; with fares up to 10^9 the total passes 2^31 - 1 after 3 steps and wraps around."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-walk-each-query.cpp"
+      },
+      "expect": "TLE",
+      "why": "Walks forward from stop l paying fare after fare for every rider: about 9 · 10^9 steps for 2 · 10^5 stops and 4.5 · 10^4 riders who reach the far end."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "q",
+        "fmode",
+        "qmode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 4\n10 20 5 15 30\n1 35\n2 24\n3 0\n4 100\n",
+          "expected": "4\n3\n3\n6\n",
+          "explanation": "From stop 1 the fares add up to 10, 30, 35, 50, 80. 35 rupees pay exactly for the ride to stop 4. From stop 2 the ride to stop 3 costs 20 and to stop 4 costs 25, more than 24: stop 3. A balance of 0 keeps the rider at stop 3. From stop 4, 100 rupees reach the last stop, 6 (fare 45)."
+        },
+        {
+          "input": "3 3\n1000000000 1000000000\n1 2000000000\n1 1999999999\n2 999999999\n",
+          "expected": "3\n2\n2\n",
+          "explanation": "The ride from stop 1 to stop 3 costs 2000000000, past the int limit, and the card pays it exactly. 1 rupee less stops the rider at stop 2. From stop 2 the next fare is 1000000000, 1 more than the balance, so the rider stays."
+        },
+        {
+          "input": "5 3\n4 4 4 4\n5 7\n1 8\n2 11\n",
+          "expected": "5\n3\n4\n",
+          "explanation": "A rider at the last stop, 5, can only stay there. From stop 1, 8 rupees pay for 2 steps of 4: stop 3. From stop 2, 11 rupees pay for 2 steps (8) but not 3 (12): stop 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n5\n1 4\n",
+          "note": "2 stops, the only fare is more than the balance"
+        },
+        {
+          "input": "2 2\n5\n1 5\n2 0\n",
+          "note": "2 stops: an exact balance, and a rider at the last stop"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          200000,
+          1000,
+          "digit",
+          "rand"
+        ],
+        [
+          102,
+          9,
+          200000,
+          "one",
+          "zero"
+        ],
+        [
+          103,
+          60000,
+          1000,
+          "max",
+          "huge"
+        ],
+        [
+          104,
+          200000,
+          1,
+          "digit",
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3\n3 1 4 1\n1 0\n3 0\n5 0\n",
+          "note": "B = 0: every rider stays where he gets on"
+        },
+        {
+          "input": "5 4\n3 1 4 1\n1 9\n1 8\n2 5\n4 1\n",
+          "note": "balances that pay exactly, and 1 less"
+        },
+        {
+          "input": "4 2\n7 1 1\n1 6\n2 2\n",
+          "note": "the very first fare is more than the balance, the later ones are small"
+        },
+        {
+          "input": "4 3\n1000000000 1000000000 1000000000\n1 3000000000\n1 2999999999\n2 1000000000000000\n",
+          "note": "the totals pass 2^31 - 1"
+        },
+        {
+          "input": "6 2\n1 1 1 1 1\n1 1000000000000000\n6 1000000000000000\n",
+          "note": "the largest balance reaches the last stop"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          300,
+          300,
+          "mix",
+          "exact"
+        ],
+        [
+          12,
+          300,
+          300,
+          "mix",
+          "below"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          5,
+          "digit",
+          "rand"
+        ],
+        [
+          2,
+          5,
+          10,
+          "one",
+          "exact"
+        ],
+        [
+          3,
+          8,
+          10,
+          "mix",
+          "below"
+        ],
+        [
+          4,
+          10,
+          20,
+          "digit",
+          "rand"
+        ],
+        [
+          5,
+          20,
+          30,
+          "big",
+          "rand"
+        ],
+        [
+          6,
+          30,
+          40,
+          "max",
+          "exact"
+        ],
+        [
+          7,
+          50,
+          50,
+          "mix",
+          "late"
+        ],
+        [
+          8,
+          100,
+          100,
+          "digit",
+          "far"
+        ],
+        [
+          9,
+          200,
+          200,
+          "big",
+          "below"
+        ],
+        [
+          10,
+          400,
+          300,
+          "mix",
+          "rand"
+        ],
+        [
+          13,
+          500,
+          400,
+          "one",
+          "huge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          200000,
+          45000,
+          "digit",
+          "far"
+        ],
+        [
+          202,
+          200000,
+          45000,
+          "digit",
+          "late"
+        ],
+        [
+          203,
+          200000,
+          45000,
+          "one",
+          "late"
+        ],
+        [
+          204,
+          200000,
+          45000,
+          "digit",
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          200000,
+          45000,
+          "one",
+          "far"
+        ],
+        [
+          302,
+          50000,
+          10000,
+          "max",
+          "exact"
+        ],
+        [
+          303,
+          50000,
+          10000,
+          "big",
+          "below"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          3000,
+          3000,
+          "digit",
+          "end"
+        ],
+        [
+          402,
+          3000,
+          3000,
+          "mix",
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down the fare from stop l to each later stop r. As r moves forward the fare only grows, because every fare is at least 1. So 'the card can pay for stop r' is true, true, ..., false, false.",
+    "Build p[i] = the fare from stop 1 to stop i (p[1] = 0). The ride from l to r costs p[r] - p[l]. Stop r is reachable when p[r] <= p[l] + B.",
+    "Run last true over r in l..n with the test p[r] <= p[l] + B and the default ans = l (r = l always works). Keep p and p[l] + B in 64 bits: they reach about 10^15."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "For each rider walk forward from stop l and pay fare after fare while the balance covers it. Correct, but about 9 · 10^9 steps for 2 · 10^5 stops and 4.5 · 10^4 riders who go far."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q log n)",
+      "space": "O(n)",
+      "summary": "Build the 64-bit prefix fares p once. For each rider, last true over r in l..n on p[r] <= p[l] + B finds the farthest stop in O(log n)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "bus-card-dry-run",
+      "kind": "dry-run",
+      "alt": "The fares are 10, 20, 5, 15, 30. The prefix fares from stop 1 become 0, 10, 30, 35, 50, 80. Then each rider: from stop 1 with 35 the farthest stop is 4, from stop 2 with 24 it is 3, from stop 3 with 0 it is 3, and from stop 4 with 100 it is 6.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "p",
+          "i",
+          "l",
+          "b",
+          "lim",
+          "ans"
+        ],
+        "steps": {
+          "prefix": {
+            "caption": "Stop {i}: the fare from stop 1 is p[{i}] = {p[i]}.",
+            "focus": {
+              "layer": "p",
+              "at": "i"
+            }
+          },
+          "rider": {
+            "caption": "Rider at stop {l} with {b} rupees: stop r is reachable when p[r] <= {p[l]} + {b} = {lim}. Last true: stop {ans}.",
+            "focus": {
+              "layer": "p",
+              "at": "ans"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "l",
+              "b",
+              "lim",
+              "ans"
+            ]
+          },
+          {
+            "id": "p",
+            "layer": "array",
+            "label": "p[i]: fare from stop 1 to stop i",
+            "value": "p"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Positive fares between stops; many riders (l, B): the farthest stop r >= l whose fare from l is at most B. What do you build, what do you search, and which traps?",
+    "back": "p[i] = fare from stop 1 to stop i (64-bit, p[1] = 0); fare(l, r) = p[r] - p[l], increasing in r because fares are positive. Last true over r in l..n on p[r] <= p[l] + B, default l. O(n + q log n). Traps: printing the first stop that is too far, < instead of <=, int prefix sums, walking per rider (TLE)."
+  },
+  "related": [
+    "wide-gap-pairs-count",
+    "last-affordable-day",
+    "kth-missing-token"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bus card kitni door le jaaye",
+      "statement": "Pune ki ek city bus 1 seedhe route par chalti hai jisme `n` stops hain, 1 se `n` tak numbered. Stop `i` se agle stop `i + 1` ka kiraya `f[i]` rupaye hai, aur har kiraya kam se kam 1 hai. Stop `l` se aage ke stop `r` tak ki sawaari raaste ke har kadam ka kiraya leti hai: `f[l] + f[l + 1] + ... + f[r - 1]`. Stop `l` par hi rukna 0 ka hai.\n\nSawaari prepaid bus card se pay karte hain. Card sawaari ka paisa tabhi de sakta hai jab balance poora kiraya cover kare: balance ke barabar kiraya theek hai. `q` sawaari conductor se ek hi tarah ka sawaal poochhte hain. Sawaari `t` stop `l` par `B` rupaye ke balance ke saath chadhta hai aur sirf aage jaata hai. **Har sawaari ke liye wo sabse door ka stop `r ≥ l` print karo jiska stop `l` se kiraya zyada se zyada `B` hai.**",
+      "input_format": "Pehli line me 2 integers `n` aur `q`, stops ki ginti aur sawaariyon ki ginti.\n\nDoosri line me `n - 1` integers `f[1] f[2] ... f[n - 1]`, padosi stops ke beech ke kiraye.\n\nAgli `q` lines me se har ek me 2 integers `l` aur `B`: wo stop jahan sawaari chadhta hai aur card ka balance.",
+      "output_format": "`q` lines print karo. Line `t` me 1 integer: sabse door ka stop jahan sawaari `t` pahunch sakta hai. Ye `l` aur `n` ke beech hai.",
+      "constraints": "- `2 ≤ n ≤ 2 · 10^5`\n- `1 ≤ q ≤ 2 · 10^5`\n- `1 ≤ f[i] ≤ 10^9`\n- `1 ≤ l ≤ n`\n- `0 ≤ B ≤ 10^15`\n- Kul kiraya lagbhag `2 · 10^14` tak ja sakta hai; 64-bit type use karo.",
+      "statement_rules": {
+        "no_answer": "Har sawaari kam se kam stop l par ruk sakta hai, jiska kharcha 0 hai, isliye har sawaari ka jawab kam se kam l hai.",
+        "ties": "Jis sawaari ka kiraya theek B hai wo allowed hai.",
+        "multiple_answers": "Sabse door ka stop ek hi stop hai, isliye output unique hai.",
+        "output_when_empty": "Agar card stop l + 1 tak ka kiraya bhi nahi de sakta (jaise B = 0), to l print karo. Stop n par chadhne wala sawaari n print karta hai."
+      },
+      "hints": [
+        "Stop l se har aage ke stop r tak ka kiraya likho. r aage badhne par kiraya sirf badhta hai, kyunki har kiraya kam se kam 1 hai. To 'card stop r tak pay kar sakta hai' true, true, ..., false, false hai.",
+        "p[i] = stop 1 se stop i tak ka kiraya banao (p[1] = 0). l se r ki sawaari p[r] - p[l] ki hai. Stop r tab pahunch me hai jab p[r] <= p[l] + B.",
+        "r in l..n par test p[r] <= p[l] + B aur default ans = l (r = l hamesha chalta hai) ke saath last true chalao. p aur p[l] + B ko 64 bits me rakho: wo lagbhag 10^15 tak jaate hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaari ke liye stop l se aage chalo aur jab tak balance cover kare kiraya pe kiraya do. Sahi hai, par 2 · 10^5 stops aur door jaane wale 4.5 · 10^4 sawaariyon ke liye lagbhag 9 · 10^9 steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "64-bit prefix kiraye p ek baar banao. Har sawaari ke liye r in l..n par p[r] <= p[l] + B ka last true O(log n) me sabse door ka stop deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Stop 1 se kiraye jud kar 10, 30, 35, 50, 80 bante hain. 35 rupaye stop 4 tak ki sawaari ka theek paisa hain. Stop 2 se stop 3 tak 20 lagte hain aur stop 4 tak 25, jo 24 se zyada hai: stop 3. 0 ka balance sawaari ko stop 3 par rakhta hai. Stop 4 se 100 rupaye aakhri stop, 6, tak pahunchate hain (kiraya 45)."
+            },
+            {
+              "explanation": "Stop 1 se stop 3 tak ki sawaari 2000000000 ki hai, int limit ke paar, aur card theek utna deta hai. 1 rupaya kam sawaari ko stop 2 par rok deta hai. Stop 2 se agla kiraya 1000000000 hai, balance se 1 zyada, to sawaari wahin rehta hai."
+            },
+            {
+              "explanation": "Aakhri stop, 5, par sawaari sirf wahin ruk sakta hai. Stop 1 se 8 rupaye 4 ke 2 kadam dete hain: stop 3. Stop 2 se 11 rupaye 2 kadam (8) dete hain par 3 nahi (12): stop 4."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "bus-card-dry-run",
+          "alt": "Kiraye 10, 20, 5, 15, 30 hain. Stop 1 se prefix kiraye 0, 10, 30, 35, 50, 80 bante hain. Phir har sawaari: stop 1 se 35 ke saath sabse door ka stop 4 hai, stop 2 se 24 ke saath 3, stop 3 se 0 ke saath 3, aur stop 4 se 100 ke saath 6.",
+          "data": {
+            "steps": {
+              "prefix": {
+                "caption": "Stop {i}: stop 1 se kiraya p[{i}] = {p[i]} hai."
+              },
+              "rider": {
+                "caption": "Stop {l} par {b} rupaye wala sawaari: stop r pahunch me hai jab p[r] <= {p[l]} + {b} = {lim}. Last true: stop {ans}."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua."
+            },
+            "view": [
+              {
+                "id": "p",
+                "label": "p[i]: stop 1 se stop i tak kiraya"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Stops ke beech positive kiraye; bahut se sawaari (l, B): sabse door ka stop r >= l jiska l se kiraya zyada se zyada B ho. Kya banaoge, kya dhundhoge, aur kaun se jaal?",
+        "back": "p[i] = stop 1 se stop i tak kiraya (64-bit, p[1] = 0); kiraya(l, r) = p[r] - p[l], r me badhta hua kyunki kiraye positive hain. r in l..n par p[r] <= p[l] + B ka last true, default l. O(n + q log n). Jaal: pehla zyada door wala stop print karna, <= ki jagah <, int prefix sums, har sawaari par chalna (TLE)."
+      }
+    }
+  }
+}

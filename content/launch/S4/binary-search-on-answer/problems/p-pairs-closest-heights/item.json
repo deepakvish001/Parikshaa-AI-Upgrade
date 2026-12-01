@@ -1,0 +1,726 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "p-pairs-closest-heights",
+  "version": 1,
+  "title": "Docking pairs in the space club game",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "binary-search",
+      "sorting",
+      "greedy"
+    ],
+    "patterns": [
+      "binary-search-on-answer",
+      "minimise-the-maximum",
+      "feasibility-check",
+      "greedy-check",
+      "exchange-argument"
+    ],
+    "extra": [
+      "choose-some-pairs",
+      "neighbours-after-sorting",
+      "stretch"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Sriharikota space-club docking story, numbers, statement, tests, solutions and editorial; choosing p disjoint pairs to minimise the largest difference is a known idea, and its form here (only some satellites are paired, the uncrossing and exchange proofs of the greedy check, the lo = 0 trap) is written in our own words.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Sorting thinking, binary search and the basics of greedy",
+      "position": 523
+    }
+  ],
+  "statement": "The space club of a school in Sriharikota plays a docking game on its computer. The game has `n` satellites, and satellite `i` flies at an altitude of `h[i]` metres. In a **docking test**, 2 satellites meet: the lower one climbs to the higher one. The climb of a test is the difference of the 2 altitudes; 2 satellites at the same altitude need a climb of 0.\n\nThis week the club runs exactly `p` docking tests at the same time, so **every satellite takes part in at most 1 test**. The other satellites take part in none.\n\nClub captain Revathi wants the hardest test to be as easy as possible. **Choose the `p` pairs so that the largest climb among them is as small as possible, and print that largest climb.**",
+  "input_format": "The first line has 2 integers `n` and `p`: the number of satellites and the number of tests.\n\nThe second line has `n` integers `h[1] h[2] ... h[n]`: the altitudes, in any order.",
+  "output_format": "Print 1 integer: the smallest possible value of the largest climb among the `p` pairs.",
+  "constraints": "- `2 ≤ n ≤ 10^5`\n- `1 ≤ p` and `2 · p ≤ n`\n- `1 ≤ h[i] ≤ 10^9`; altitudes can repeat",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 100000,
+      "note": "satellites"
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "tests; 2 * p <= n"
+    },
+    {
+      "name": "h[i]",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "altitude in metres; values can repeat"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Since `2 · p ≤ n`, `p` pairs can always be made, so there is always an answer. It is 0 when `p` pairs of equal altitudes exist.",
+    "ties": "2 satellites at the same altitude have a climb of 0, and they can be a pair.",
+    "multiple_answers": "Many choices of pairs can give the same largest climb. Print only that number, not the pairs."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-count-overlapping.py"
+      },
+      "expect": "WA",
+      "why": "Counts every neighbour gap that is at most x, so 1 satellite can sit in 2 pairs; in sample 1 the gaps 27-30 and 30-33 both count and it prints 5 instead of 7."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-pth-smallest-gap.java"
+      },
+      "expect": "WA",
+      "why": "Prints the p-th smallest neighbour gap, as if the p smallest gaps were always p separate pairs; they can share a satellite (sample 1: 5 instead of 7)."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-lo-starts-at-one.cpp"
+      },
+      "expect": "WA",
+      "why": "Starts the search at lo = 1, thinking a climb is never 0; with repeated altitudes the answer 0 is never tried (sample 2 prints 1)."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-try-every-x.cpp"
+      },
+      "expect": "TLE",
+      "why": "Tries x = 0, 1, 2, ... with the right greedy check; when the answer is near 10^9 (2 far groups of odd size) that is about 10^9 passes over 7 · 10^4 altitudes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "p",
+        "hmode",
+        "V",
+        "order"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8 3\n41 12 30 27 55 19 33 60\n",
+          "expected": "7\n",
+          "explanation": "Sorted: 12 19 27 30 33 41 55 60. With a largest climb of 7, the pairs 12-19, 27-30 and 55-60 work (climbs 7, 3 and 5). With 6, going up from 12: 12-19 is too far, 19-27 is too far, 27-30 pairs, 33-41 and 41-55 are too far, 55-60 pairs: only 2 pairs. The 2 smallest gaps, 27-30 and 30-33, share the satellite at 30, so they cannot both be used."
+        },
+        {
+          "input": "6 2\n5 9 5 1 9 7\n",
+          "expected": "0\n",
+          "explanation": "2 satellites fly at 5 and 2 at 9, so the pairs 5-5 and 9-9 both need a climb of 0. The answer 0 is possible whenever enough altitudes repeat."
+        },
+        {
+          "input": "5 2\n1 1000000000 3 999999990 999999999\n",
+          "expected": "2\n",
+          "explanation": "Sorted: 1 3 999999990 999999999 1000000000. The pairs 1-3 (climb 2) and 999999999-1000000000 (climb 1) leave 999999990 out. Pairing 999999990 with 999999999 instead would cost 9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n5 5\n",
+          "note": "2 satellites at the same altitude: 0"
+        },
+        {
+          "input": "2 1\n1 1000000000\n",
+          "note": "2 satellites, the largest possible climb"
+        },
+        {
+          "input": "3 1\n10 4 7\n",
+          "note": "3 satellites, 1 pair: the closer neighbours"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2\n1 2 3 50 60\n",
+          "note": "the 2 smallest gaps share the satellite at 2: the answer is 10, not 1"
+        },
+        {
+          "input": "4 2\n1 3 4 6\n",
+          "note": "taking the smallest gap 3-4 first leaves 1-6; the answer is 2"
+        },
+        {
+          "input": "5 2\n1 2 3 4 100\n",
+          "note": "the highest satellite is left out"
+        },
+        {
+          "input": "6 3\n1 2 3 4 5 6\n",
+          "note": "everyone is paired, all gaps 1"
+        },
+        {
+          "input": "6 3\n7 7 7 7 7 7\n",
+          "note": "all altitudes equal: 0"
+        },
+        {
+          "input": "7 3\n13 12 11 10 3 2 1\n",
+          "note": "input in falling order; the satellite at 3 is left out"
+        },
+        {
+          "input": "5 2\n1 10 11 20 21\n",
+          "note": "the lowest satellite is left out"
+        },
+        {
+          "input": "4 2\n1 2 1000000000 999999999\n",
+          "note": "2 pairs at the 2 ends of the range"
+        },
+        {
+          "input": "8 4\n1 1 2 2 2 3 3 3\n",
+          "note": "many repeats; 1 pair must cross 2 values: the answer is 1"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          10,
+          "max",
+          "split",
+          1000000000
+        ],
+        [
+          12,
+          12,
+          "quarter",
+          "dup",
+          30
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "one",
+          "rand",
+          10
+        ],
+        [
+          2,
+          4,
+          "max",
+          "rand",
+          20
+        ],
+        [
+          3,
+          5,
+          "rand",
+          "rand",
+          50
+        ],
+        [
+          4,
+          6,
+          "max",
+          "dup",
+          100
+        ],
+        [
+          5,
+          7,
+          "rand",
+          "clusters",
+          1000
+        ],
+        [
+          6,
+          8,
+          "max",
+          "bigfirst",
+          1000
+        ],
+        [
+          7,
+          9,
+          "quarter",
+          "rand",
+          1000000000
+        ],
+        [
+          8,
+          10,
+          "max",
+          "arith",
+          1000
+        ],
+        [
+          9,
+          11,
+          "rand",
+          "rand",
+          100
+        ],
+        [
+          10,
+          12,
+          "max",
+          "rand",
+          1000000000
+        ],
+        [
+          13,
+          12,
+          "rand",
+          "bigfirst",
+          100000
+        ],
+        [
+          14,
+          12,
+          "max",
+          "split",
+          1000000
+        ]
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          "max",
+          "rand",
+          1000000
+        ],
+        [
+          102,
+          70000,
+          "max",
+          "rand",
+          1000000000
+        ],
+        [
+          103,
+          100000,
+          "one",
+          "dup",
+          1000000
+        ],
+        [
+          104,
+          70000,
+          "max",
+          "split",
+          1000000000,
+          "sorted"
+        ],
+        [
+          105,
+          100000,
+          "50000",
+          "arith",
+          1000000,
+          "reverse"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          70000,
+          "max",
+          "rand",
+          1000000000
+        ],
+        [
+          202,
+          70000,
+          "rand",
+          "clusters",
+          1000000000
+        ],
+        [
+          203,
+          70000,
+          "max",
+          "bigfirst",
+          1000000000
+        ],
+        [
+          204,
+          70000,
+          "max",
+          "split",
+          1000000000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          70000,
+          "max",
+          "split",
+          1000000000
+        ],
+        [
+          302,
+          70000,
+          "quarter",
+          "bigfirst",
+          1000000000
+        ],
+        [
+          303,
+          100000,
+          "max",
+          "dup",
+          1000000
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          12,
+          "max",
+          "split",
+          1000000000
+        ],
+        [
+          402,
+          12,
+          "max",
+          "dup",
+          5
+        ],
+        [
+          403,
+          11,
+          "one",
+          "arith",
+          1000000000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Turn the question around. Fix a number x: can you decide whether there are p separate pairs whose climbs are all at most x? If x works, does x + 1 work?",
+    "Sort the altitudes. There is always a best choice in which every pair is 2 neighbours of the sorted list. So the check is a greedy walk up the sorted list: if the current satellite and the next one differ by at most x, pair them and skip both; otherwise skip the current one. Count the pairs.",
+    "Why the walk is right: the lowest satellite can only be paired with its next neighbour (any other partner is at least as far away), and if that pair is possible, taking it never hurts, because any plan that pairs the neighbour elsewhere can swap. Binary search the smallest x in 0..(highest - lowest), and start at lo = 0, because equal altitudes give 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n + A · n), A = the answer",
+      "space": "O(n)",
+      "summary": "Sort, then try x = 0, 1, 2, ... with the greedy check until it works. Correct, but the answer can be close to 10^9, so it may need about 10^9 passes over the list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n + n · log(range))",
+      "space": "O(n)",
+      "summary": "Sort once. The check \"p separate neighbour pairs with gap at most x\" is a greedy O(n) walk and is monotone in x, so binary search the smallest x in 0..(highest - lowest): about 30 checks."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 5000
+  },
+  "visuals": [
+    {
+      "id": "docking-pairs-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1: the sorted altitudes are 12, 19, 27, 30, 33, 41, 55, 60, and 3 pairs are needed. The search runs over 0 to 48. x = 24: the greedy walk finds 3 pairs, so 24 works and the search goes lower. x = 11: 3 pairs, works. x = 5: only 27-30 and 55-60, 2 pairs, fails. x = 8: works. x = 6: 2 pairs, fails. x = 7: 12-19, 27-30 and 55-60, works. The range is empty and the answer is 7.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "h",
+          "p",
+          "lo",
+          "hi",
+          "mid",
+          "cnt",
+          "ans"
+        ],
+        "steps": {
+          "check": {
+            "caption": "Range {lo}..{hi}, try x = {mid}: walking up the sorted list makes {cnt} pairs with gaps of at most {mid}; {p} are needed."
+          },
+          "answer": {
+            "caption": "The range is empty: the smallest largest climb is {ans}."
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "p",
+              "lo",
+              "hi",
+              "mid",
+              "cnt",
+              "ans"
+            ]
+          },
+          {
+            "id": "altitudes",
+            "layer": "array",
+            "label": "h: the altitudes, sorted",
+            "value": "h"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Choose p disjoint pairs from n numbers to minimise the largest difference inside a pair. What is the check for x, why may you pair only sorted neighbours, why is the left-to-right greedy right, and what are lo and hi?",
+    "back": "Sort. Check(x): walk up; if h[i + 1] - h[i] <= x, pair them and jump 2, else jump 1; count >= p? Neighbours suffice: 2 crossing or nested pairs a <= b <= c <= d can be rewired to (a, b) and (c, d) without a larger gap. Greedy is right: the lowest satellite's best partner is its neighbour, and if (h[0], h[1]) is allowed, any plan can swap h[1]'s partner for h[0] (or add the pair) without losing a pair. Monotone: a plan for x works for x + 1. lo = 0 (equal altitudes), hi = highest - lowest; first true; O(n log n + n log(range))."
+  },
+  "related": [
+    "kth-closest-height-gap",
+    "stall-spacing-for-cows",
+    "chapter-split-for-k-readers",
+    "torches-for-night-patrol"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Space club game ki docking jodiyaan",
+      "statement": "Sriharikota ke ek school ka space club apne computer par docking game khelta hai. Game me `n` satellites hain, aur satellite `i` `h[i]` metre ki altitude par udta hai. Ek **docking test** me 2 satellites milte hain: neeche wala upar wale tak chadhta hai. Test ki chadhaai 2 altitudes ka farak hai; same altitude wale 2 satellites ko 0 ki chadhaai chahiye.\n\nIs hafte club theek `p` docking tests ek saath chalata hai, isliye **har satellite zyada se zyada 1 test me hissa leta hai**. Baaki satellites kisi test me nahi hote.\n\nClub captain Revathi chahti hai ki sabse mushkil test jitna ho sake aasan ho. **`p` jodiyaan aise chuno ki unme sabse badi chadhaai jitni ho sake chhoti ho, aur wo sabse badi chadhaai print karo.**",
+      "input_format": "Pehli line me 2 integers `n` aur `p`: satellites ki ginti aur tests ki ginti.\n\nDoosri line me `n` integers `h[1] h[2] ... h[n]`: altitudes, kisi bhi kram me.",
+      "output_format": "1 integer print karo: `p` jodiyon me sabse badi chadhaai ki sabse chhoti mumkin value.",
+      "constraints": "- `2 ≤ n ≤ 10^5`\n- `1 ≤ p` aur `2 · p ≤ n`\n- `1 ≤ h[i] ≤ 10^9`; altitudes dohra sakti hain",
+      "statement_rules": {
+        "output_when_empty": "Kyunki `2 · p ≤ n`, `p` jodiyaan hamesha ban sakti hain, isliye jawab hamesha hai. Jab barabar altitudes ki `p` jodiyaan hon, jawab 0 hai.",
+        "ties": "Same altitude wale 2 satellites ki chadhaai 0 hai, aur wo jodi ban sakte hain.",
+        "multiple_answers": "Jodiyon ke kai chunaav same sabse badi chadhaai de sakte hain. Sirf wo number print karo, jodiyaan nahi."
+      },
+      "hints": [
+        "Sawaal ulta karo. Ek number x fix karo: kya tum tay kar sakte ho ki p alag jodiyaan hain jinki saari chadhaai zyada se zyada x hai? Agar x chalta hai, to kya x + 1 chalta hai?",
+        "Altitudes sort karo. Hamesha ek best chunaav hai jisme har jodi sorted list ke 2 padosi hain. To check sorted list par upar ki taraf ek greedy chaal hai: agar abhi wala satellite aur agla zyada se zyada x se alag hain, to unki jodi banao aur dono chhodo; warna abhi wala chhodo. Jodiyaan gino.",
+        "Chaal sahi kyun hai: sabse neeche wale satellite ki jodi sirf uske agle padosi se ho sakti hai (koi aur partner kam se kam utna hi door hai), aur agar wo jodi mumkin hai to use lena kabhi nuksaan nahi karta, kyunki jo plan padosi ko kahin aur jodta hai wo badal sakta hai. Sabse chhota x 0..(sabse ooncha - sabse neecha) me binary search karo, aur lo = 0 se shuru karo, kyunki barabar altitudes 0 deti hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sort karo, phir x = 0, 1, 2, ... greedy check ke saath tab tak aazmao jab tak wo chal na jaaye. Sahi hai, par jawab 10^9 ke paas ho sakta hai, to list par lagbhag 10^9 chakkar lag sakte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar sort karo. Check \"gap zyada se zyada x wali p alag padosi jodiyaan\" ek greedy O(n) chaal hai aur x me monotone hai, to sabse chhota x 0..(sabse ooncha - sabse neecha) me binary search karo: lagbhag 30 checks."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sorted: 12 19 27 30 33 41 55 60. Sabse badi chadhaai 7 ke saath jodiyaan 12-19, 27-30 aur 55-60 chalti hain (chadhaai 7, 3 aur 5). 6 ke saath, 12 se upar chalte hue: 12-19 bahut door, 19-27 bahut door, 27-30 jodi, 33-41 aur 41-55 bahut door, 55-60 jodi: sirf 2 jodiyaan. 2 sabse chhote gaps, 27-30 aur 30-33, 30 wala satellite share karte hain, isliye dono use nahi ho sakte."
+            },
+            {
+              "explanation": "2 satellites 5 par aur 2 9 par udte hain, to jodiyaan 5-5 aur 9-9 dono ko 0 ki chadhaai chahiye. Jab kaafi altitudes dohrayi jaayein, tab jawab 0 mumkin hai."
+            },
+            {
+              "explanation": "Sorted: 1 3 999999990 999999999 1000000000. Jodiyaan 1-3 (chadhaai 2) aur 999999999-1000000000 (chadhaai 1) 999999990 ko bahar chhodti hain. Iske bajaay 999999990 ko 999999999 ke saath jodna 9 ka padta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "docking-pairs-dry-run",
+          "alt": "Sample 1: sorted altitudes 12, 19, 27, 30, 33, 41, 55, 60 hain, aur 3 jodiyaan chahiye. Search 0 se 48 par chalti hai. x = 24: greedy chaal 3 jodiyaan paati hai, to 24 chalta hai aur search neeche jaati hai. x = 11: 3 jodiyaan, chalta hai. x = 5: sirf 27-30 aur 55-60, 2 jodiyaan, fail. x = 8: chalta hai. x = 6: 2 jodiyaan, fail. x = 7: 12-19, 27-30 aur 55-60, chalta hai. Range khaali hai aur jawab 7 hai.",
+          "data": {
+            "steps": {
+              "check": {
+                "caption": "Range {lo}..{hi}, x = {mid} aazmao: sorted list par upar chalne se {mid} tak ke gaps wali {cnt} jodiyaan banti hain; {p} chahiye."
+              },
+              "answer": {
+                "caption": "Range khaali hai: sabse chhoti sabse badi chadhaai {ans} hai."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua."
+            },
+            "view": [
+              {
+                "id": "altitudes",
+                "label": "h: altitudes, sorted"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n numbers me se p alag jodiyaan chuno taaki jodi ke andar sabse bada farak sabse chhota ho. x ka check kya hai, sirf sorted padosiyon ki jodi kyun bana sakte ho, left-to-right greedy sahi kyun hai, aur lo aur hi kya hain?",
+        "back": "Sort karo. Check(x): upar chalo; agar h[i + 1] - h[i] <= x, jodi banao aur 2 kudo, warna 1 kudo; ginti >= p? Padosi kaafi hain: 2 crossing ya nested jodiyaan a <= b <= c <= d ko bina bade gap ke (a, b) aur (c, d) me badla ja sakta hai. Greedy sahi hai: sabse neeche wale satellite ka best partner uska padosi hai, aur agar (h[0], h[1]) allowed hai, to koi bhi plan h[1] ke partner ko h[0] se badal sakta hai (ya jodi jod sakta hai) bina jodi khoye. Monotone: x ka plan x + 1 ke liye chalta hai. lo = 0 (barabar altitudes), hi = sabse ooncha - sabse neecha; first true; O(n log n + n log(range))."
+      }
+    }
+  }
+}
