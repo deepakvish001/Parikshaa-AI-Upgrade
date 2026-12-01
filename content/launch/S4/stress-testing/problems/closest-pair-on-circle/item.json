@@ -1,0 +1,671 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "closest-pair-on-circle",
+  "version": 1,
+  "title": "Closest 2 lamps around the temple tank",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "sorting",
+      "arrays",
+      "stress-testing"
+    ],
+    "patterns": [
+      "sort-then-scan-neighbours",
+      "circular-wrap-around"
+    ],
+    "extra": [
+      "duplicates",
+      "off-by-one",
+      "brute-vs-fast"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own temple tank and festival lamp story, statement, tests, solutions and editorial; sorting points on a circle and checking neighbours is common knowledge, the marks, numbers and stress-test runs are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Contest skills I and the S4 ladder",
+      "position": 6
+    }
+  ],
+  "statement": "A temple in Madurai has a big square tank with a walking path around it. The path is a closed loop of `L` metres. Its marks are numbered from the entrance gate: mark `x` is `x` metres from the gate, going clockwise, for `x = 0, 1, ..., L - 1`. After mark `L - 1`, 1 more metre brings you back to mark 0 at the gate.\n\nFor the festival of lamps, volunteers put `n` clay lamps on the path. Lamp `i` stands on mark `p[i]`. 2 lamps may stand on the same mark.\n\nThe distance between 2 lamps is the length of the **shorter way** between them along the path: you may walk clockwise or anticlockwise, and you may pass the gate. **Print the smallest distance between 2 different lamps.**",
+  "input_format": "The first line has 2 integers `n` and `L`, the number of lamps and the length of the path in metres.\n\nThe second line has `n` integers `p[1] p[2] ... p[n]`, the marks of the lamps, in any order.",
+  "output_format": "Print 1 integer: the smallest distance, in metres, between 2 different lamps along the path. It is 0 when 2 lamps share a mark.",
+  "constraints": "- `2 ≤ n ≤ 2 · 10^5`\n- `1 ≤ L ≤ 10^9`\n- `0 ≤ p[i] ≤ L - 1`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 200000
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "p[i]",
+      "type": "int",
+      "min": 0,
+      "max": 999999999,
+      "note": "0 ≤ p[i] ≤ L - 1; marks may repeat and come in any order"
+    }
+  ],
+  "statement_rules": {
+    "ties": "Only the distance is printed, so when several pairs share the smallest distance, the answer is the same.",
+    "no_answer": "There are always at least 2 lamps, so there is always an answer.",
+    "output_when_empty": "If 2 lamps stand on the same mark, the smallest distance is 0: print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-wrap.py"
+      },
+      "expect": "WA",
+      "why": "Takes only the gaps between sorted neighbours, as on a straight road, and forgets the arc across the gate from the last lamp to the first; in all 3 samples that arc is long, so they pass, and the stress run finds 2 lamps at 5 and 1 on a path of 7 (answer 3, it says 4)."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-wrap-minus-one.java"
+      },
+      "expect": "WA",
+      "why": "Counts the arc across the gate as (L - 1 - last) + first, 1 metre short; it passes the 3 samples because their wrap arcs are long, and the stress run finds 2 lamps at 5 and 1 on a path of 7 (answer 3, it says 2)."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-unique-marks.cpp"
+      },
+      "expect": "WA",
+      "why": "Sorts the marks through a std::set, which keeps a repeated mark once, so 2 lamps on 1 mark never give 0; no sample repeats a mark, so they pass, and the stress run's very first test, 2 lamps on mark 0 of a path of 3, fails (answer 0, it says 3)."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-all-pairs.cpp"
+      },
+      "expect": "TLE",
+      "why": "Checks every pair of lamps: about 5 · 10^9 pairs for 10^5 lamps and 2 · 10^10 for 2 · 10^5."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "L",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 20\n3 17 8 12 6\n",
+          "expected": "2\n",
+          "explanation": "Sorted, the marks are 3 6 8 12 17. The gaps between neighbours are 3, 2, 4 and 5, and the way from 17 across the gate to 3 is 20 - 17 + 3 = 6. The smallest is 2, between the lamps at 6 and 8."
+        },
+        {
+          "input": "2 100\n60 30\n",
+          "expected": "30\n",
+          "explanation": "The 2 lamps are 30 metres apart one way and 100 - 30 = 70 metres apart the other way, across the gate. The shorter way is 30."
+        },
+        {
+          "input": "3 1000000000\n750000000 250000007 250000000\n",
+          "expected": "7\n",
+          "explanation": "The lamps at 250000000 and 250000007 are 7 metres apart. The other arcs are 499999993 and 500000000 metres long."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n0 0\n",
+          "note": "a path of 1 metre: both lamps on mark 0"
+        },
+        {
+          "input": "2 2\n0 1\n",
+          "note": "both ways are 1 metre; the wrap arc counted 1 short gives 0"
+        },
+        {
+          "input": "2 10\n3 3\n",
+          "note": "2 lamps on 1 mark"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          200000,
+          1000,
+          "rand"
+        ],
+        [
+          102,
+          2,
+          1000000000,
+          "far2"
+        ],
+        [
+          103,
+          80000,
+          1000000000,
+          "wrap"
+        ],
+        [
+          104,
+          80000,
+          1000000000,
+          "distinct"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 100\n10 95 40 70\n",
+          "note": "the arc across the gate, 15, is the shortest"
+        },
+        {
+          "input": "3 12\n0 4 8\n",
+          "note": "every arc is 4, the wrap arc included"
+        },
+        {
+          "input": "5 50\n7 30 7 45 18\n",
+          "note": "2 lamps share mark 7"
+        },
+        {
+          "input": "2 1000000000\n0 999999999\n",
+          "note": "the 2 ends of the longest path, 1 metre apart across the gate"
+        },
+        {
+          "input": "4 10\n9 0 9 0\n",
+          "note": "repeats at both ends of the path"
+        },
+        {
+          "input": "3 7\n0 3 5\n",
+          "note": "the wrap arc ties with the shortest gap, 2"
+        },
+        {
+          "input": "2 7\n5 1\n",
+          "note": "the first failing test of the stress run for the forgotten and the short wrap arc"
+        },
+        {
+          "input": "2 3\n0 0\n",
+          "note": "the first failing test of the stress run for the set"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1000,
+          1000,
+          "even"
+        ],
+        [
+          12,
+          1000,
+          100000,
+          "wrap"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          6,
+          "rand"
+        ],
+        [
+          2,
+          3,
+          10,
+          "distinct"
+        ],
+        [
+          3,
+          4,
+          20,
+          "wrap"
+        ],
+        [
+          4,
+          5,
+          12,
+          "rand"
+        ],
+        [
+          5,
+          8,
+          1000,
+          "dup"
+        ],
+        [
+          6,
+          10,
+          40,
+          "even"
+        ],
+        [
+          7,
+          30,
+          100000,
+          "distinct"
+        ],
+        [
+          8,
+          100,
+          1000000,
+          "wrap"
+        ],
+        [
+          9,
+          500,
+          1000000000,
+          "distinct"
+        ],
+        [
+          10,
+          2000,
+          1000000000,
+          "dup"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          10000000,
+          "distinct"
+        ],
+        [
+          202,
+          100000,
+          10000000,
+          "wrap"
+        ],
+        [
+          203,
+          100000,
+          10000000,
+          "dup"
+        ],
+        [
+          204,
+          200000,
+          1000,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          10000000,
+          "wrap"
+        ],
+        [
+          302,
+          100000,
+          10000000,
+          "even"
+        ],
+        [
+          303,
+          110000,
+          1000000,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1000000000\n0 500000000\n",
+          "note": "the largest possible answer, L / 2"
+        },
+        {
+          "input": "2 999999999\n0 499999999\n",
+          "note": "odd L: the answer is (L - 1) / 2"
+        },
+        {
+          "input": "3 1000000000\n0 333333333 666666666\n",
+          "note": "3 lamps as far apart as possible"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          1000,
+          1000000,
+          "even"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Sort the marks. On a straight road the closest pair would be 2 neighbours in sorted order. What is different on a loop?",
+    "The lamps cut the loop into n arcs: the n - 1 gaps between sorted neighbours, and 1 more arc from the last lamp across the gate to the first. Any 2 lamps are at least the shortest of these arcs apart.",
+    "The answer is the smallest of p[i] - p[i - 1] for i = 1..n-1 and L - p[n - 1] + p[0] (0-based, after sorting). Keep repeated marks: they give gaps of 0. Test it against an all-pairs brute on small loops."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "For every pair, the distance is min(d, L - d) with d = |p[i] - p[j]|; keep the smallest. Correct, but about 2 · 10^10 pairs for 2 · 10^5 lamps."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort, take the smallest gap between neighbours and the wrap arc L - last + first. Repeated marks stay in the list and give 0."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "lamp-gaps-dry-run",
+      "kind": "dry-run",
+      "alt": "The marks 3 17 8 12 6 on a path of 20 metres are sorted to 3 6 8 12 17. The gaps between neighbours are 3, 2, 4 and 5, and the smallest so far drops to 2. The wrap arc from 17 across the gate to 3 is 6, so the answer stays 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "L",
+          "p",
+          "i",
+          "gap",
+          "wrap",
+          "ans"
+        ],
+        "steps": {
+          "gap": {
+            "caption": "Neighbours p[{i - 1}] = {p[i - 1]} and p[{i}] = {p[i]}: the gap is {gap}. Smallest so far: {ans}.",
+            "focus": {
+              "layer": "p",
+              "at": "i"
+            }
+          },
+          "wrap": {
+            "caption": "Across the gate: {L} - {p[len(p) - 1]} + {p[0]} = {wrap}. The answer is {ans}.",
+            "focus": {
+              "layer": "p",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "gap",
+              "wrap",
+              "ans"
+            ]
+          },
+          {
+            "id": "p",
+            "layer": "array",
+            "label": "p: the marks, sorted",
+            "value": "p"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n marks on a loop of length L (repeats allowed): the smallest distance between 2 of them. What do you compute, and which 3 traps hide behind passing samples?",
+    "back": "Sort; answer = min(p[i] - p[i - 1], and the wrap arc L - p[last] + p[0]). O(n log n). Traps: forgetting the wrap arc, counting it as L - 1 - last + first, and removing repeated marks (a set), which hides the answer 0. Stress-test against the all-pairs min(d, L - d) on small loops."
+  },
+  "related": [
+    "longest-stretch-sum-at-most-s",
+    "delete-one-strictly-increasing",
+    "compare-two-outputs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mandir ke talaab ke charon taraf sabse paas ke 2 diye",
+      "statement": "Madurai ke ek mandir me ek bada chaukor talaab hai jiske charon taraf chalne ka raasta hai. Raasta `L` metre ka ek band loop hai. Uske marks entrance gate se gine jaate hain: mark `x` gate se clockwise `x` metre door hai, `x = 0, 1, ..., L - 1` ke liye. Mark `L - 1` ke baad 1 aur metre aapko gate par mark 0 par wapas le aata hai.\n\nDiyon ke tyohaar ke liye volunteers raaste par `n` mitti ke diye rakhte hain. Diya `i` mark `p[i]` par hai. 2 diye ek hi mark par ho sakte hain.\n\n2 diyon ki doori raaste ke saath unke beech ke **chhote raaste** ki lambai hai: aap clockwise ya anticlockwise chal sakte ho, aur gate paar kar sakte ho. **2 alag diyon ke beech sabse chhoti doori print karo.**",
+      "input_format": "Pehli line me 2 integers `n` aur `L`, diyon ki ginti aur metre me raaste ki lambai.\n\nDoosri line me `n` integers `p[1] p[2] ... p[n]`, diyon ke marks, kisi bhi kram me.",
+      "output_format": "1 integer print karo: raaste ke saath 2 alag diyon ke beech metre me sabse chhoti doori. Jab 2 diye ek mark share karein to ye 0 hai.",
+      "constraints": "- `2 ≤ n ≤ 2 · 10^5`\n- `1 ≤ L ≤ 10^9`\n- `0 ≤ p[i] ≤ L - 1`",
+      "statement_rules": {
+        "ties": "Sirf doori print hoti hai, to jab kai jode sabse chhoti doori share karein, jawab wahi rehta hai.",
+        "no_answer": "Hamesha kam se kam 2 diye hain, to hamesha jawab hai.",
+        "output_when_empty": "Agar 2 diye ek hi mark par hain, to sabse chhoti doori 0 hai: 0 print karo."
+      },
+      "hints": [
+        "Marks sort karo. Seedhi sadak par sabse paas ka joda sorted kram ke 2 padosi hote. Loop par kya alag hai?",
+        "Diye loop ko n arcs me kaat dete hain: sorted padosiyon ke beech ke n - 1 gaps, aur aakhri diye se gate paar karke pehle tak 1 aur arc. Koi bhi 2 diye in arcs me se sabse chhote se kam door nahi.",
+        "Jawab hai i = 1..n-1 ke liye p[i] - p[i - 1] aur L - p[n - 1] + p[0] me se sabse chhota (0-based, sort ke baad). Repeated marks rakho: wo 0 ke gaps dete hain. Chhote loops par ise all-pairs brute se jaancho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jode ke liye doori min(d, L - d) hai jahan d = |p[i] - p[j]|; sabse chhota rakho. Sahi hai, par 2 · 10^5 diyon ke liye lagbhag 2 · 10^10 jode."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sort karo, padosiyon ke beech sabse chhota gap aur wrap arc L - last + first lo. Repeated marks list me rehte hain aur 0 dete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sort karne par marks 3 6 8 12 17 hain. Padosiyon ke beech ke gaps 3, 2, 4 aur 5 hain, aur 17 se gate paar karke 3 tak ka raasta 20 - 17 + 3 = 6 hai. Sabse chhota 2 hai, 6 aur 8 wale diyon ke beech."
+            },
+            {
+              "explanation": "2 diye ek taraf 30 metre door hain aur doosri taraf, gate paar karke, 100 - 30 = 70 metre. Chhota raasta 30 hai."
+            },
+            {
+              "explanation": "250000000 aur 250000007 wale diye 7 metre door hain. Baaki arcs 499999993 aur 500000000 metre lambe hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "lamp-gaps-dry-run",
+          "alt": "20 metre ke raaste par marks 3 17 8 12 6 sort hokar 3 6 8 12 17 bante hain. Padosiyon ke beech ke gaps 3, 2, 4 aur 5 hain, aur ab tak ka sabse chhota 2 tak girta hai. 17 se gate paar karke 3 tak ka wrap arc 6 hai, to jawab 2 rehta hai.",
+          "data": {
+            "steps": {
+              "gap": {
+                "caption": "Padosi p[{i - 1}] = {p[i - 1]} aur p[{i}] = {p[i]}: gap {gap} hai. Ab tak ka sabse chhota: {ans}."
+              },
+              "wrap": {
+                "caption": "Gate ke paar: {L} - {p[len(p) - 1]} + {p[0]} = {wrap}. Jawab {ans} hai."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua."
+            },
+            "view": [
+              {
+                "id": "p",
+                "label": "p: marks, sorted"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Lambai L ke loop par n marks (repeats ho sakte hain): unme se 2 ke beech sabse chhoti doori. Kya nikaaloge, aur pass hote samples ke peeche kaunse 3 jaal chhupe hain?",
+        "back": "Sort karo; jawab = min(p[i] - p[i - 1], aur wrap arc L - p[last] + p[0]). O(n log n). Jaal: wrap arc bhoolna, use L - 1 - last + first ginna, aur repeated marks hatana (set), jo jawab 0 chhupa deta hai. Chhote loops par all-pairs min(d, L - d) se stress-test karo."
+      }
+    }
+  }
+}

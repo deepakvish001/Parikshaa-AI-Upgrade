@@ -1,0 +1,682 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "delete-one-strictly-increasing",
+  "version": 1,
+  "title": "One reading out of the bus odometer log",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "arrays",
+      "greedy",
+      "stress-testing"
+    ],
+    "patterns": [
+      "first-bad-place",
+      "try-two-candidates"
+    ],
+    "extra": [
+      "strictly-increasing",
+      "ties-smallest-index",
+      "edge-positions",
+      "brute-vs-fast"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own night bus and odometer log story, statement, tests, solutions and editorial; checking 2 candidates at the first bad place is common knowledge, the readings, numbers and stress-test runs are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Contest skills I and the S4 ladder",
+      "position": 7
+    }
+  ],
+  "statement": "Gopal drives the night bus from Pune to Goa. At each of the `n` stops, the conductor writes the odometer reading of the bus, in metres, in the trip log: `a[1], a[2], ..., a[n]`. The bus only moves forward, so a correct log is **strictly increasing**: every reading is larger than the one before it. 2 equal readings in a row are not allowed.\n\nThe depot is copying the logs onto a new form with room for exactly `n - 1` readings, so **exactly 1 reading must be left out**, even from a log that is already correct. The depot wants the copied log to be strictly increasing.\n\n**Can leaving out exactly 1 reading make the log strictly increasing? If yes, print YES and the smallest position that works. If not, print NO.**",
+  "input_format": "The first line has 1 integer `n`, the number of readings.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, the readings in the order of the stops.",
+  "output_format": "Print 1 line: `YES k` if leaving out the reading at position `k` makes the log strictly increasing, with the smallest such `k`; otherwise `NO`.",
+  "constraints": "- `2 ≤ n ≤ 10^5`\n- `1 ≤ a[i] ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 100000
+    },
+    {
+      "name": "a[i]",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "readings may repeat"
+    }
+  ],
+  "statement_rules": {
+    "ties": "If several positions work, print the smallest one.",
+    "no_answer": "If no single reading can be left out to make the log strictly increasing, print NO.",
+    "multiple_answers": "The smallest working position is unique, so the output is unique.",
+    "output_when_empty": "1 reading is always left out, even from a correct log; then every position works and the answer is YES 1. A log of 2 readings always gives YES 1, because 1 reading alone is strictly increasing."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-delete-later.py"
+      },
+      "expect": "WA",
+      "why": "At the first bad place it only tries leaving out the later reading; in every sample with a bad place the later one is the right one, so they pass, but when the earlier reading is the problem, or both work, it fails: the stress run's very first test, 5 4, gets YES 2 instead of YES 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-count-bad-places.cpp"
+      },
+      "expect": "WA",
+      "why": "Says YES whenever there is at most 1 bad place, without checking that a removal fixes it; the samples have 0, 1 fixable or 2 bad places and pass, but the stress run's first test, 5 4, gets YES 2 instead of YES 1, and a hidden log like 5 6 1 2 has 1 bad place and no fix."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-not-strict.py"
+      },
+      "expect": "WA",
+      "why": "Treats a[i] > a[i + 1] as the only bad case, so 2 equal readings in a row pass as fine; no sample has equal readings, so they pass, and the stress run finds 5 1 1 (answer NO, it says YES 1)."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-ends-forgotten.java"
+      },
+      "expect": "WA",
+      "why": "Checks only the neighbours of the single bad place, but needs a reading on both sides, so it says NO when the fix is leaving out the first or the last reading; the samples never need that, and the stress run's first test, 5 4, gets NO instead of YES 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-try-every-removal.cpp"
+      },
+      "expect": "TLE",
+      "why": "Tries every position and scans the whole log again each time: about 10^10 steps when the only problem is near the end of 10^5 readings."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "mode",
+        "vals"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\n2 4 6 3 8 9 11\n",
+          "expected": "YES 4\n",
+          "explanation": "The first bad place is 6 then 3, at positions 3 and 4. Leaving out the 6 gives 2 4 3 ..., still bad. Leaving out the 3 gives 2 4 6 8 9 11, strictly increasing, so the answer is position 4."
+        },
+        {
+          "input": "5\n3 1 4 1 5\n",
+          "expected": "NO\n",
+          "explanation": "The log goes down twice: 3 then 1, and 4 then 1. 1 removal can fix only 1 of these places, so no position works."
+        },
+        {
+          "input": "4\n10 20 30 40\n",
+          "expected": "YES 1\n",
+          "explanation": "The log is already strictly increasing. 1 reading must still be left out, and any choice keeps it increasing, so the smallest position, 1, is printed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n5 5\n",
+          "note": "2 equal readings: either 1 left alone is fine"
+        },
+        {
+          "input": "2\n9 3\n",
+          "note": "2 readings going down: still YES 1"
+        },
+        {
+          "input": "2\n1 2\n",
+          "note": "the smallest correct log"
+        },
+        {
+          "input": "3\n3 3 3\n",
+          "note": "all equal: NO, but a non-strict check says YES 1"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          "inc",
+          "small"
+        ],
+        [
+          102,
+          70000,
+          "late",
+          "big"
+        ],
+        [
+          103,
+          100000,
+          "last",
+          "small"
+        ],
+        [
+          104,
+          70000,
+          "first",
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 5 3 4\n",
+          "note": "only leaving out the earlier reading, 5, works"
+        },
+        {
+          "input": "4\n5 6 1 2\n",
+          "note": "1 bad place, but no removal fixes it"
+        },
+        {
+          "input": "4\n1 3 3 5\n",
+          "note": "both removals work: the smaller position 2 is the answer"
+        },
+        {
+          "input": "4\n5 1 2 3\n",
+          "note": "the fix is leaving out the first reading"
+        },
+        {
+          "input": "4\n2 3 4 1\n",
+          "note": "the fix is leaving out the last reading"
+        },
+        {
+          "input": "5\n1 2 2 2 3\n",
+          "note": "3 equal readings in a row: NO"
+        },
+        {
+          "input": "3\n10 20 10\n",
+          "note": "leaving out the 20 leaves 10 10, so only the last works"
+        },
+        {
+          "input": "6\n1 2 3 10 4 5\n",
+          "note": "a reading that is far too large in the middle"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1000,
+          "both",
+          "small"
+        ],
+        [
+          12,
+          1000,
+          "drop",
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "rand",
+          "small"
+        ],
+        [
+          2,
+          4,
+          "rand",
+          "small"
+        ],
+        [
+          3,
+          5,
+          "rand",
+          "small"
+        ],
+        [
+          4,
+          6,
+          "earlier",
+          "small"
+        ],
+        [
+          5,
+          8,
+          "two",
+          "small"
+        ],
+        [
+          6,
+          10,
+          "later",
+          "small"
+        ],
+        [
+          7,
+          20,
+          "both",
+          "big"
+        ],
+        [
+          8,
+          50,
+          "drop",
+          "small"
+        ],
+        [
+          9,
+          200,
+          "earlier",
+          "big"
+        ],
+        [
+          10,
+          1000,
+          "late",
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          "late",
+          "small"
+        ],
+        [
+          202,
+          100000,
+          "twolate",
+          "small"
+        ],
+        [
+          203,
+          100000,
+          "drop",
+          "small"
+        ],
+        [
+          204,
+          100000,
+          "earlier",
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          "twolate",
+          "small"
+        ],
+        [
+          302,
+          70000,
+          "late",
+          "big"
+        ],
+        [
+          303,
+          70000,
+          "twolate",
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1000000000 1000000000\n",
+          "note": "the largest readings, equal"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          1000,
+          "last",
+          "small"
+        ],
+        [
+          402,
+          1000,
+          "two",
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Find the first place where the log stops increasing: the first i with a[i] ≥ a[i + 1]. If there is none, every position works. Which readings could you leave out to remove this bad pair?",
+    "Leaving out any reading other than a[i] or a[i + 1] keeps both of them, side by side, so the bad pair stays. So there are only 2 candidates. Do not guess which one: try both.",
+    "Try a[i] first (it has the smaller position), then a[i + 1]; for each, scan the whole log once, skipping that position, with ≤ as the failure test. 2 scans of O(n). Check the first and the last position, and equal readings, against a brute force on small random logs."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Leave out each position in turn, from the left, and check whether the rest is strictly increasing. Correct, but about 10^10 steps for 10^5 readings when the problem is near the end."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Find the first bad place i. If there is none, the answer is YES 1. Otherwise only positions i and i + 1 can work: check each with 1 scan, the smaller first."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "odometer-dry-run",
+      "kind": "dry-run",
+      "alt": "The log is 2 4 6 3 8 9 11. The scan compares 2 and 4, 4 and 6, then 6 and 3, the first bad place. Leaving out position 3 (the 6) still fails; leaving out position 4 (the 3) gives a strictly increasing log, so YES 4 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "i",
+          "ok",
+          "bad",
+          "j",
+          "pos",
+          "fine",
+          "ans"
+        ],
+        "steps": {
+          "pair": {
+            "caption": "Positions {i + 1} and {i + 2}: {a[i]} then {a[i + 1]}. Increasing here: {ok}.",
+            "focus": {
+              "layer": "a",
+              "at": "i + 1"
+            }
+          },
+          "try": {
+            "caption": "Leave out position {pos} (the {a[j]}): is the rest strictly increasing? {fine}.",
+            "focus": {
+              "layer": "a",
+              "at": "j"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "bad",
+              "pos",
+              "fine",
+              "ans"
+            ]
+          },
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "a: the odometer readings",
+            "value": "a"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Remove exactly 1 element to make the array strictly increasing; print the smallest working position or NO. Which positions can work, and which 4 shortcuts pass the samples but fail?",
+    "back": "Find the first i with a[i] ≥ a[i + 1]; none → YES 1. Else only i and i + 1 can work: check i first, then i + 1, each with a full O(n) scan using ≤ as failure. Shortcuts that fail: always removing the later one, 'at most 1 bad place means YES', > instead of ≥ (equal values), neighbour checks that forget the first and last position. Stress-test with an O(n^2) brute on small logs with repeats."
+  },
+  "related": [
+    "longest-stretch-sum-at-most-s",
+    "closest-pair-on-circle",
+    "compare-two-outputs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bus ke odometer log se ek reading bahar",
+      "statement": "Gopal Pune se Goa wali raat ki bus chalata hai. `n` stops me se har stop par conductor trip log me bus ki odometer reading, metre me, likhta hai: `a[1], a[2], ..., a[n]`. Bus sirf aage chalti hai, to sahi log **strictly increasing** hai: har reading apne se pehle wali se badi hai. Lagaatar 2 barabar readings allowed nahi.\n\nDepot logs ko ek naye form par copy kar raha hai jisme theek `n - 1` readings ki jagah hai, to **theek 1 reading chhodni hi padegi**, us log se bhi jo pehle se sahi hai. Depot chahta hai ki copy hua log strictly increasing ho.\n\n**Kya theek 1 reading chhodne se log strictly increasing ban sakta hai? Agar haan, to YES aur kaam karne wali sabse chhoti position print karo. Agar nahi, to NO print karo.**",
+      "input_format": "Pehli line me 1 integer `n`, readings ki ginti.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, stops ke kram me readings.",
+      "output_format": "1 line print karo: `YES k` agar position `k` ki reading chhodne se log strictly increasing ban jaata hai, sabse chhote aise `k` ke saath; warna `NO`.",
+      "constraints": "- `2 ≤ n ≤ 10^5`\n- `1 ≤ a[i] ≤ 10^9`",
+      "statement_rules": {
+        "ties": "Agar kai positions kaam karein, to sabse chhoti print karo.",
+        "no_answer": "Agar koi bhi akeli reading chhodkar log strictly increasing nahi banta, to NO print karo.",
+        "multiple_answers": "Kaam karne wali sabse chhoti position unique hai, to output unique hai.",
+        "output_when_empty": "1 reading hamesha chhodi jaati hai, sahi log se bhi; tab har position kaam karti hai aur jawab YES 1 hai. 2 readings ka log hamesha YES 1 deta hai, kyunki akeli 1 reading strictly increasing hai."
+      },
+      "hints": [
+        "Wo pehli jagah dhoondho jahan log badhna band karta hai: pehla i jahan a[i] ≥ a[i + 1]. Agar aisa koi nahi, to har position kaam karti hai. Ye bura joda hatane ke liye kaunsi readings chhod sakte ho?",
+        "a[i] ya a[i + 1] ke alaawa koi bhi reading chhodne par dono bagal-bagal rehti hain, to bura joda rehta hai. To sirf 2 candidates hain. Andaaza mat lagao kaunsa: dono aazmao.",
+        "Pehle a[i] aazmao (uski position chhoti hai), phir a[i + 1]; har ek ke liye poora log ek baar scan karo, wo position chhodkar, ≤ ko failure test maanke. O(n) ke 2 scans. Pehli aur aakhri position, aur barabar readings, chhote random logs par brute force se check karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Baayein se har position baari-baari chhodo aur check karo ki baaki strictly increasing hai ya nahi. Sahi hai, par jab dikkat ant ke paas ho to 10^5 readings ke liye lagbhag 10^10 steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehla bad place i dhoondho. Agar koi nahi, jawab YES 1 hai. Warna sirf positions i aur i + 1 kaam kar sakti hain: har ek ko 1 scan se check karo, chhoti pehle."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla bad place 6 phir 3 hai, positions 3 aur 4 par. 6 chhodne par 2 4 3 ... milta hai, ab bhi bura. 3 chhodne par 2 4 6 8 9 11 milta hai, strictly increasing, to jawab position 4 hai."
+            },
+            {
+              "explanation": "Log do baar neeche jaata hai: 3 phir 1, aur 4 phir 1. 1 removal in jagahon me se sirf 1 theek kar sakta hai, to koi position kaam nahi karti."
+            },
+            {
+              "explanation": "Log pehle se strictly increasing hai. 1 reading phir bhi chhodni hai, aur koi bhi chunaav ise increasing rakhta hai, to sabse chhoti position, 1, print hoti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "odometer-dry-run",
+          "alt": "Log 2 4 6 3 8 9 11 hai. Scan 2 aur 4, 4 aur 6, phir 6 aur 3 compare karta hai, pehla bad place. Position 3 (6) chhodna ab bhi fail hota hai; position 4 (3) chhodne se strictly increasing log milta hai, to YES 4 print hota hai.",
+          "data": {
+            "steps": {
+              "pair": {
+                "caption": "Positions {i + 1} aur {i + 2}: {a[i]} phir {a[i + 1]}. Yahan badh raha hai: {ok}."
+              },
+              "try": {
+                "caption": "Position {pos} ({a[j]}) chhodo: kya baaki strictly increasing hai? {fine}."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua."
+            },
+            "view": [
+              {
+                "id": "a",
+                "label": "a: odometer readings"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Array ko strictly increasing banaane ke liye theek 1 element hatao; kaam karne wali sabse chhoti position ya NO print karo. Kaunsi positions kaam kar sakti hain, aur kaunse 4 shortcuts samples pass karke fail hote hain?",
+        "back": "Pehla i dhoondho jahan a[i] ≥ a[i + 1]; koi nahi → YES 1. Warna sirf i aur i + 1 kaam kar sakte hain: pehle i, phir i + 1 check karo, har ek poore O(n) scan se jisme ≤ failure hai. Fail hone wale shortcuts: hamesha baad wali hatana, 'zyada se zyada 1 bad place matlab YES', ≥ ki jagah > (barabar values), aur padosi checks jo pehli aur aakhri position bhool jaate hain. Repeats wale chhote logs par O(n^2) brute se stress-test karo."
+      }
+    }
+  }
+}
