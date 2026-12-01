@@ -1,0 +1,294 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "abs-of-minimum",
+  "version": 1,
+  "title": "The strongest sensor spike",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["implementation", "math"],
+    "patterns": ["running-best", "tie-break-earliest"],
+    "extra": [
+      "abs-int-min",
+      "math-abs-overflow",
+      "widen-before-abs",
+      "llabs",
+      "integer-overflow",
+      "implementation-defined-conversion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Pune factory-sensor story, statement, tests, solutions and editorial; a running maximum is common knowledge, the words, examples and measurements are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [
+    {"track": "dsa-cp", "module": "Fast I/O and language traps", "position": 208}
+  ],
+  "statement": "Kiran checks a vibration sensor on a machine in a Pune factory. The sensor writes `n` raw readings, each a 32-bit signed integer: 0 means no vibration, and the further a reading is from 0, in either direction, the stronger the spike. When the sensor saturates it writes the most negative 32-bit value, -2147483648, so that value really appears. Kiran wants the strongest spike of the log. If several readings are equally far from 0, the earliest of them counts.\n\n**Print the position of the reading with the largest absolute value (the earliest one on a tie), the reading itself, and its absolute value.**",
+  "input_format": "The first line has the integer `n`.\n\nThe second line has `n` integers `a1, a2, ..., an`: the readings in order.",
+  "output_format": "Print 3 integers separated by 1 space: the position `i` (counting from 1) of the first reading with the largest absolute value, the reading `ai`, and `|ai|`.",
+  "constraints": "- `1 ≤ n ≤ 8 · 10^4`\n- `-2147483648 ≤ ai ≤ 2147483647` (any 32-bit signed integer)\n- `|ai|` can be 2147483648, which does not fit in a 32-bit signed integer",
+  "constraints_structured": [
+    {"name": "n", "type": "int", "min": 1, "max": 80000},
+    {"name": "a_i", "type": "int", "min": -2147483648, "max": 2147483647},
+    {"name": "abs_a_i", "type": "int64", "min": 0, "max": 2147483648}
+  ],
+  "statement_rules": {
+    "no_answer": "There is always at least 1 reading, so there is always a strongest one.",
+    "multiple_answers": "A tie goes to the smallest position, so exactly 1 reading is printed.",
+    "output_when_empty": "The output is always 1 line of 3 integers."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-math-abs.java"},
+      "expect": "WA",
+      "why": "Writes long a = Math.abs(x): the absolute value is taken on the int and only then widened. Math.abs(Integer.MIN_VALUE) is -2147483648, so that reading is never chosen: sample 2 prints 1 2147483647 2147483647."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-int-best.cpp"},
+      "expect": "WA",
+      "why": "Computes |x| in long long but keeps the best |x| in an int. 2147483648 is stored as -2147483648, so every later reading replaces the true best: sample 2 prints 4 -2147483647 2147483647."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-later-tie.cpp"},
+      "expect": "WA",
+      "why": "Every value is safe in long long, but the test is a >= best_abs, so a tie moves to the later reading: sample 1 prints 4 40 40 instead of 2 -40 40."
+    }
+  ],
+  "generators": [
+    {"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "n", "mode"]}
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {"$file": "validator.py"}
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n12 -40 7 40 -3 25\n",
+          "expected": "2 -40 40\n",
+          "explanation": "-40 and 40 are both 40 away from 0. -40 comes first, at position 2, so it wins the tie."
+        },
+        {
+          "input": "4\n2147483647 -2147483648 5 -2147483647\n",
+          "expected": "2 -2147483648 2147483648\n",
+          "explanation": "-2147483648 is 1 further from 0 than 2147483647. Its absolute value, 2147483648, does not fit in a 32-bit int."
+        },
+        {
+          "input": "5\n-9 4 9 -9 0\n",
+          "expected": "1 -9 9\n",
+          "explanation": "3 readings are 9 away from 0; the earliest is -9 at position 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n0\n", "note": "1 reading of 0"},
+        {"input": "1\n-2147483648\n", "note": "1 reading, the saturated value"}
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {"input": "2\n2147483647 -2147483647\n", "note": "the largest int and its negation tie"},
+        {"input": "2\n-2147483647 -2147483648\n", "note": "the 2 most negative values"}
+      ],
+      "gen": "gen",
+      "args": [[101, 80000, "edge"], [102, 80000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "3\n-2147483648 -2147483648 5\n", "note": "2 saturated readings: the first wins"},
+        {"input": "4\n0 0 0 0\n", "note": "all zero: position 1"},
+        {"input": "3\n-1 1 -1\n", "note": "the smallest possible tie"},
+        {"input": "2\n-128 128\n", "note": "a tie just past the byte range"},
+        {
+          "input": "4\n-2147483648 1 2 3\n",
+          "note": "the saturated reading first, then small ones that must not replace it"
+        },
+        {"input": "3\n2147483647 -2147483647 -2147483648\n", "note": "the saturated reading last"},
+        {"input": "5\n7 -7 7 -7 8\n", "note": "many ties, then a bigger value at the end"},
+        {"input": "3\n-5 -2147483648 2147483647\n", "note": "2147483647 after the saturated reading is 1 smaller"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 8, "small"], [2, 10, "min"], [3, 12, "edge"], [4, 15, "ties"], [5, 20, "late"], [6, 25, "minfirst"], [7, 30, "random"], [8, 40, "small"], [9, 50, "min"], [10, 60, "ties"], [11, 70, "edge"], [12, 80, "late"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 80000, "random"], [202, 80000, "min"], [203, 80000, "ties"], [204, 80000, "late"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 80000, "minfirst"], [302, 60000, "min"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {"input": "2\n-2147483648 2147483647\n", "note": "the printed absolute value 2147483648 needs 64 bits"}
+      ],
+      "gen": "gen",
+      "args": [[401, 50, "small"]]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {
+    "time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000},
+    "memory_mb": 256
+  },
+  "hints": [
+    "What is the absolute value of -2147483648? Does that number fit in a 32-bit int?",
+    "Widen first, then take the absolute value: llabs((long long)x) in C++, Math.abs((long) x) in Java. Keep the best absolute value in a 64-bit variable too.",
+    "Walk once and replace the best only when the new absolute value is strictly bigger, so a tie keeps the earlier reading."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Straight from the definition: reading i is the answer if no reading is further from 0 and no earlier reading is equally far. Compare distances as exact squares. Correct, but about 6.4 · 10^9 comparisons for 8 · 10^4 readings."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "1 pass with a running best. |x| is computed as a 64-bit value after widening the reading, the best |x| is 64-bit too, and the best moves only on a strictly bigger |x|."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "spike-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1. 12 becomes the first best with absolute value 12. -40 has absolute value 40 and becomes the best. 7 is smaller. 40 ties with 40 and does not replace -40. -3 and 25 are smaller. The answer is position 2, reading -40, absolute value 40.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["i", "x", "a", "best_i", "best", "best_abs"],
+        "steps": {
+          "look": {
+            "caption": "Reading {i + 1} is {x}; its absolute value is {a}. The best so far is {best_abs}.",
+            "focus": {"layer": "vars", "at": "a"}
+          },
+          "better": {
+            "caption": "{a} is strictly bigger, so reading {i + 1}, which is {x}, is the new best.",
+            "focus": {"layer": "vars", "at": "best_abs"}
+          }
+        },
+        "end": {"caption": "The answer is {best_i} {best} {best_abs}."},
+        "view": [
+          {"id": "vars", "layer": "vars", "names": ["i", "x", "a", "best_i", "best", "best_abs"]}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Find the reading with the largest |x| among 32-bit ints (ties: the earliest). Why can |x| not be an int, and what is the safe C++ and Java form?",
+    "back": "-2147483648 has |x| = 2147483648 = INT_MAX + 1. Java Math.abs(Integer.MIN_VALUE) returns -2147483648 and C++ abs(INT_MIN) is undefined. Widen first: llabs((long long)x), Math.abs((long) x); keep the best |x| in long long / long too. Replace only on a strictly bigger |x| so the earliest wins a tie. O(n)."
+  },
+  "related": ["product-limit-check", "safe-midpoint-search"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sensor ka sabse tez spike",
+      "statement": "Kiran Pune ki ek factory me ek machine ka vibration sensor check karti hai. Sensor `n` raw readings likhta hai, har ek 32-bit signed integer: 0 ka matlab koi vibration nahi, aur reading 0 se jitni door ho, kisi bhi disha me, spike utna tez. Jab sensor saturate hota hai to wo sabse negative 32-bit value, -2147483648, likhta hai, isliye wo value sach me aati hai. Kiran log ka sabse tez spike chahti hai. Agar kai readings 0 se barabar door hon, to unme se sabse pehli ginti hai.\n\n**Sabse badi absolute value wali reading ki position (tie par sabse pehli), khud reading, aur uski absolute value print karo.**",
+      "input_format": "Pehli line me integer `n`.\n\nDoosri line me `n` integers `a1, a2, ..., an`: order me readings.",
+      "output_format": "1 space se alag 3 integers print karo: sabse badi absolute value wali pehli reading ki position `i` (1 se ginti), reading `ai`, aur `|ai|`.",
+      "constraints": "- `1 ≤ n ≤ 8 · 10^4`\n- `-2147483648 ≤ ai ≤ 2147483647` (koi bhi 32-bit signed integer)\n- `|ai|` 2147483648 ho sakta hai, jo 32-bit signed integer me nahi aata",
+      "statement_rules": {
+        "no_answer": "Hamesha kam se kam 1 reading hai, isliye hamesha ek sabse tez reading hai.",
+        "multiple_answers": "Tie sabse chhoti position ko jaata hai, isliye theek 1 reading print hoti hai.",
+        "output_when_empty": "Output hamesha 3 integers ki 1 line hai."
+      },
+      "hints": [
+        "-2147483648 ki absolute value kya hai? Kya wo number 32-bit int me aata hai?",
+        "Pehle widen karo, phir absolute value lo: C++ me llabs((long long)x), Java me Math.abs((long) x). Best absolute value ko bhi 64-bit variable me rakho.",
+        "Ek baar chalo aur best sirf tab badlo jab nayi absolute value strictly badi ho, taaki tie pehli reading rakhe."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Seedha definition se: reading i jawab hai agar koi reading 0 se zyada door nahi aur koi pehle ki reading barabar door nahi. Distances ko exact squares ki tarah compare karo. Sahi hai, par 8 · 10^4 readings ke liye lagbhag 6.4 · 10^9 comparisons."
+        },
+        {
+          "name": "optimal",
+          "summary": "Running best ke saath 1 pass. |x| reading ko widen karne ke baad 64-bit value ki tarah nikalta hai, best |x| bhi 64-bit hai, aur best sirf strictly bade |x| par badalta hai."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "-40 aur 40 dono 0 se 40 door hain. -40 pehle aata hai, position 2 par, isliye wo tie jeetta hai."
+            },
+            {
+              "explanation": "-2147483648 0 se 2147483647 se 1 zyada door hai. Uski absolute value, 2147483648, 32-bit int me nahi aati."
+            },
+            {"explanation": "3 readings 0 se 9 door hain; sabse pehli position 1 par -9 hai."}
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "spike-dry-run",
+          "alt": "Sample 1. 12 absolute value 12 ke saath pehla best banta hai. -40 ki absolute value 40 hai aur wo best banta hai. 7 chhota hai. 40 40 se tie karta hai aur -40 ko nahi hataata. -3 aur 25 chhote hain. Jawab position 2, reading -40, absolute value 40 hai.",
+          "data": {
+            "steps": {
+              "look": {"caption": "Reading {i + 1} {x} hai; uski absolute value {a} hai. Ab tak ka best {best_abs} hai."},
+              "better": {"caption": "{a} strictly bada hai, isliye reading {i + 1}, jo {x} hai, naya best hai."}
+            },
+            "end": {"caption": "Jawab {best_i} {best} {best_abs} hai."}
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "32-bit ints me sabse bade |x| wali reading dhoondho (tie: sabse pehli). |x| int kyun nahi ho sakta, aur C++ aur Java ka safe form kya hai?",
+        "back": "-2147483648 ka |x| = 2147483648 = INT_MAX + 1. Java Math.abs(Integer.MIN_VALUE) -2147483648 return karta hai aur C++ abs(INT_MIN) undefined hai. Pehle widen karo: llabs((long long)x), Math.abs((long) x); best |x| ko bhi long long / long me rakho. Sirf strictly bade |x| par badlo taaki tie me sabse pehli jeete. O(n)."
+      }
+    }
+  }
+}

@@ -2,19 +2,17 @@
 
 ## Status (update at every stop)
 
-- Chapters done: 15 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
+- Chapters done: 16 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
   memory-stack-and-heap, classes-and-objects-for-dsa, generics-templates-and-boxing, containers-overview,
   sorting-with-comparators, hash-sets-and-maps, ordered-sets-and-maps, stack-queue-deque-pq-apis,
-  library-algorithms-and-utilities, dohraao-containers, local-setup-and-debugger, fast-io-and-template).
-  Next: language-pitfalls.
-- STOPPED 30 Nov 2026 03:40 UTC at the coordinating session's request (the owner wants the remaining weekly budget
-  for putting finished content live on staging); usage then: seven-day 0.84, five-hour 0.88. Resume scheduled for
-  2026-12-01T01:15Z (after the seven-day reset). Exact stop point: chapter 16 language-pitfalls has only its lesson
-  written, in the lane's staging folder (not in the repo; passes s3check and the validator alone). Its 12 problems
-  (L1 8 at positions 201–208, L2 4 at 209–212) are not started. Chapters 17–23 are not started.
-- Problems done: 174 of 290 (validated)
-- Validator (29–30 Nov 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9, chapter 6 7/7, chapter 7 17/17,
-  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14, chapter 13 13/13, chapter 14 7/7, chapter 15 9/9 PASS
+  library-algorithms-and-utilities, dohraao-containers, local-setup-and-debugger, fast-io-and-template,
+  language-pitfalls). Next: problem-solving-framework (in progress in the lane's staging folder).
+- Resumed 1 Dec 2026 01:15 UTC after the seven-day reset (paused 30 Nov 03:40 UTC for the staging rollout). PR #102
+  is merged; this branch continues in draft PR #106.
+- Problems done: 186 of 290 (validated)
+- Validator (29 Nov – 1 Dec 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9, chapter 6 7/7, chapter 7 17/17,
+  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14, chapter 13 13/13, chapter 14 7/7, chapter 15 9/9, chapter 16 13/13 PASS
+  (chapter 16 on the v1.1 validator with `--unsafe-local`)
 - Owner/reviewer: see "For the reviewer" below
 
 ## For the coordinating session (things this lane may not edit)
@@ -494,3 +492,38 @@ None so far.
   - names-after-count's dry run uses a `map` layer whose values are lists; check the player draws it.
   - The lane checked the sibling descriptions in the editorials and fixed three (they called big-table-output a
     "fast printing" problem and many-cases-template a large-output one), in both languages.
+
+### 16. language-pitfalls: done (1 Dec 2026)
+
+- Lesson: 15 sections, 2,748 English words (about 25% over the 2,200 target), 10 programs in C++ and Java with
+  identical output (the C++ also clean under ASan, UBSan and `_GLIBCXX_DEBUG`), 4 worked examples (total area overflow,
+  weekday negative mod, dropping failing scores while iterating, integer square root vs double precision), frames@1
+  dry run (`it = v.erase(it)` removing scores below 40 from `35 72 18 90 40`, 7 frames), 8 quiz MCQs, 4 interview Q&A,
+  a printable 15-row trap checklist, hands-on "big residues" (8 tests). Undefined-behaviour results appear only as
+  labelled text, never as lesson code. Java fixes use `Math.floorMod`.
+- Problems 12/12 (L1 8, L2 4): product-limit-check, empty-safe-neighbours, clock-wrap-modulo, boxed-score-equals,
+  purge-while-scanning, epsilon-price-match, lookup-without-insert, abs-of-minimum (L1); cents-not-floats,
+  circular-shift-queries, safe-midpoint-search, cascade-cleanup-stream (L2, 37–49 tests).
+- Validator (v1.1, `--unsafe-local`): 13/13 PASS (3 timing warnings). Own parity + viz check: 0 errors, 0 warnings.
+  `content-launch-dupes`: 968 items, 0 duplicates.
+- For the reviewer:
+  - The curriculum's `int(1e9) * 2` overflow example is wrong (2000000000 fits); the lesson says so and uses `* 3`
+    (noted for the coordinating session above).
+  - safe-midpoint-search allows e ∈ {1, 2, 3} and N up to 2^63 − 1 (the brief said e ∈ {2, 3}): with e ∈ {2, 3} a
+    simulation showed the `(lo + hi) / 2` overflow never gives a wrong answer; with e = 1 and N > 2^62,
+    `lo + hi + 1` wraps and the loop never ends (the TLE wrong).
+  - cascade-cleanup-stream's recursion wrong is in Python (RecursionError): Java runs with `-Xss64m` on the runner and
+    C++ recursion on a 10^5 chain survived the 8 MB stack. The references use their own stack.
+  - Some wrongs read outside an array (circular-shift-queries' C++ negative mod) or crash (empty-safe-neighbours'
+    `size() - 1`); the runner reports them as WA, and editorials quote only what was printed "on our machine".
+  - lookup-without-insert's statement rules out 0 points, so the C++ "0 means unknown" idiom answers every lookup
+    right and only corrupts the final size/top-k line.
+  - clock-wrap-modulo's `unsigned long long` wrong is only wrong when m does not divide 2^64; tests avoid powers of 2
+    except one deliberate edge test.
+  - cents-not-floats says an epsilon version gets 22,442 of 50,000 answers wrong on random_large test 201 (measured;
+    that version is not shipped). The v1.1 validator counts editorial words differently from before (it warned
+    circular-shift-queries at 3,479 < 3,500; about 300 words were added in both languages).
+  - Two English editorials (in purge-while-scanning's agent batch) have a loose list (a blank line before a late
+    bullet); number parity with the Hinglish is exact.
+  - The lane checked the sibling descriptions and fixed three (cents-not-floats on epsilon-price-match,
+    purge-while-scanning on cascade-cleanup-stream, empty-safe-neighbours on safe-midpoint-search), in both languages.

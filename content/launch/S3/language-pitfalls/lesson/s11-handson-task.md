@@ -1,0 +1,1 @@
+The 1st line holds `q` and `m` (1 ≤ q ≤ 2 · 10^5, 1 ≤ m ≤ 10^18). The 2nd line holds `q` integers a_1, ..., a_q (-10^18 ≤ a_i ≤ 10^18). Print `q + 1` lines: for each a_i, the number r_i with 0 ≤ r_i < m such that a_i - r_i is divisible by m; then the same for the sum a_1 + ... + a_q. For the input `5 7` and `-15 -7 -1 0 15`, print `6`, `0`, `6`, `0`, `1` and `6`.

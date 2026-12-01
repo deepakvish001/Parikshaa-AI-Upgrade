@@ -1,0 +1,8 @@
+- **"I store the result in `long long`, so it cannot overflow."** The right side is computed first, in the type of its parts. 2 `int`s multiply in `int`.
+- **"C++ wraps around like Java."** Sometimes it seems to. It is UB, and `-O2` may turn a check like `if (x + 1 < x)` into nothing.
+- **"`-1 < v.size()` is obviously true."** In C++ the -1 becomes a huge unsigned number, so it is false.
+- **"`%` gives the remainder, so it is never negative."** In both languages it keeps the sign of the left side.
+- **"`==` worked on my samples, so it works for `Integer`."** Only from -128 to 127, by the cache.
+- **"No exception means my loop removed correctly."** The Java loop may end early and skip the last element.
+- **"`sqrt` of an integer is exact."** For values near 10^18 it can be 1 off.
+- **"Reading `m[key]` is harmless."** In C++ it inserts the key.

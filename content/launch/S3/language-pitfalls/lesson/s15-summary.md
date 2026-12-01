@@ -1,0 +1,7 @@
+- **Overflow:** `int` ends at 2147483647. Widen before you multiply (`1LL * a * b`, `(long) a * b`), sum with `0LL`, take the middle with `l + (r - l) / 2`. C++ signed overflow is UB; Java wraps.
+- **Unsigned:** on an empty vector `v.size() - 1` is huge. Use `int n = (int) v.size();` and `i + 1 < n`.
+- **Negative mod:** `((a % m) + m) % m` or `Math.floorMod`.
+- **Equality:** Java `.equals` and `Arrays.equals`, not `==`; C++ `strcmp` for C strings.
+- **Changing while looping:** Java `it.remove()` or `removeIf`; C++ `it = v.erase(it)`, and index loops with `push_back`.
+- **Floating point:** no `==`; use `EPS`, prefer integers, print fixed decimals.
+- **C++ `map[]`** inserts a missing key: read with `count` or `find`.
