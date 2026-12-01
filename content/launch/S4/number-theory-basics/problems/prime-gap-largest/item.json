@@ -1,0 +1,633 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "prime-gap-largest",
+  "version": 1,
+  "title": "Longest drive between two dhabas",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "number-theory",
+      "sieve",
+      "prefix-sums"
+    ],
+    "patterns": [
+      "sieve-of-eratosthenes",
+      "prefix-maximum",
+      "offline-precompute"
+    ],
+    "extra": [
+      "many-queries",
+      "ties-earliest",
+      "no-answer-case"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own highway dhaba story, statement, numbers, tests, solutions and editorial; the sieve with a prefix maximum is a classic idea, the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Bits and the basics of maths",
+      "position": 210
+    }
+  ],
+  "statement": "On an old highway the km stones are numbered `1, 2, 3, ...`. A dhaba stands at every km stone whose number is a prime.\n\nBalwinder drives trucks on this highway, and every trip starts at km 1. For a trip that ends at km `n`, he cares only about the dhabas at km `n` or before. Between 2 neighbouring dhabas at km `p < r` (no dhaba in between) he drives `r - p` km without a break.\n\nHe asks `q` questions. **For each trip length `n`, print the longest drive between 2 neighbouring dhabas, both at km `n` or before, and the 2 dhabas.** If several pairs give the same longest drive, print the pair nearest to km 1 (the smallest `p`). If there are fewer than 2 dhabas at km `n` or before, print `-1`.",
+  "input_format": "The first line has 1 integer `q`, the number of questions.\n\nEach of the next `q` lines has 1 integer `n`, the km where a trip ends.",
+  "output_format": "For each question, in order, print 1 line: 3 integers `g p r` separated by spaces, where `p < r` are neighbouring primes, `r ≤ n` and `g = r - p` is the largest such gap; or `-1` if fewer than 2 primes are `≤ n`.",
+  "constraints": "- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ n ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "1 value per question"
+    }
+  ],
+  "statement_rules": {
+    "ties": "If several neighbouring pairs have the same largest gap, print the one with the smallest p.",
+    "no_answer": "For n = 1 and n = 2 there are fewer than 2 primes at most n, so print -1.",
+    "output_when_empty": "Every question prints exactly 1 line, either g p r or -1.",
+    "multiple_answers": "The smallest p breaks ties, so every line is unique."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-is-prime.cpp"
+      },
+      "expect": "WA",
+      "why": "Never marks 1 as not prime, so 1 and 2 look like the first pair: n = 2 prints 1 1 2 instead of -1, and n = 3 prints 1 1 2 instead of 1 2 3."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-tie.py"
+      },
+      "expect": "WA",
+      "why": "Replaces the record on >= instead of >, so on a tie it prints the last pair with the largest gap instead of the first."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-primes-below-n.java"
+      },
+      "expect": "WA",
+      "why": "Answers with the primes below n instead of at most n, so when n is a prime that closes a new record gap, that gap is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-count-between.py"
+      },
+      "expect": "WA",
+      "why": "Measures a gap as the count of numbers strictly between the 2 primes, r - p - 1, so every printed gap is 1 too small."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "q",
+        "maxn",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n10\n30\n3\n12\n",
+          "expected": "2 3 5\n6 23 29\n1 2 3\n4 7 11\n",
+          "explanation": "The primes up to 30 are 2 3 5 7 11 13 17 19 23 29, with gaps 1 2 2 4 2 4 2 4 6. Up to 10 the largest gap is 2, first at 3 and 5. Up to 30 it is 6, at 23 and 29. Up to 3 only 2 and 3 are primes. Up to 12 it is 4, at 7 and 11."
+        },
+        {
+          "input": "3\n1\n2\n100\n",
+          "expected": "-1\n-1\n8 89 97\n",
+          "explanation": "Up to 1 there is no prime and up to 2 only 1, so both print -1. Up to 100 the largest gap is 8, between 89 and 97."
+        },
+        {
+          "input": "2\n20\n1000000\n",
+          "expected": "4 7 11\n114 492113 492227\n",
+          "explanation": "Up to 20 the gap 4 appears at 7 and 11 and again at 13 and 17; the first pair is printed. Up to 10^6 the largest gap is 114, between 492113 and 492227."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n",
+          "note": "no prime at all: -1"
+        },
+        {
+          "input": "1\n2\n",
+          "note": "only 1 prime: -1"
+        },
+        {
+          "input": "1\n3\n",
+          "note": "the first pair, 2 and 3"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000\n",
+          "note": "the largest n"
+        },
+        {
+          "input": "2\n492227\n492226\n",
+          "note": "n on the end of the record gap 114, and 1 below it"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          50000,
+          1000000,
+          "max"
+        ],
+        [
+          102,
+          50000,
+          1000000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n4\n5\n6\n",
+          "note": "the first records: 1 at 2 3, then 2 at 3 5"
+        },
+        {
+          "input": "2\n11\n10\n",
+          "note": "n = 11 closes the gap 4; n = 10 does not"
+        },
+        {
+          "input": "2\n24\n28\n",
+          "note": "the gap 4 ties 3 times before 29"
+        },
+        {
+          "input": "2\n29\n97\n",
+          "note": "n is the right end of a record gap"
+        },
+        {
+          "input": "3\n96\n89\n90\n",
+          "note": "just before the gap 8 closes"
+        },
+        {
+          "input": "4\n2\n1\n2\n1\n",
+          "note": "repeated questions with no answer"
+        },
+        {
+          "input": "3\n127\n126\n113\n",
+          "note": "the gap 14 from 113 to 127"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          30,
+          "random"
+        ],
+        [
+          2,
+          8,
+          100,
+          "random"
+        ],
+        [
+          3,
+          10,
+          200,
+          "primes"
+        ],
+        [
+          4,
+          10,
+          500,
+          "records"
+        ],
+        [
+          5,
+          12,
+          6,
+          "tiny"
+        ],
+        [
+          6,
+          15,
+          1000,
+          "ties"
+        ],
+        [
+          7,
+          20,
+          300,
+          "random"
+        ],
+        [
+          8,
+          6,
+          2000,
+          "records"
+        ],
+        [
+          9,
+          10,
+          150,
+          "ties"
+        ],
+        [
+          10,
+          20,
+          50,
+          "primes"
+        ],
+        [
+          11,
+          4,
+          3000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          50000,
+          1000000,
+          "random"
+        ],
+        [
+          202,
+          50000,
+          1000000,
+          "primes"
+        ],
+        [
+          203,
+          50000,
+          300000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          50000,
+          1000000,
+          "records"
+        ],
+        [
+          302,
+          50000,
+          1000000,
+          "ties"
+        ],
+        [
+          303,
+          50000,
+          6,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          50000,
+          1000000,
+          "max"
+        ]
+      ],
+      "tests": [
+        {
+          "input": "3\n2\n1000000\n1\n",
+          "note": "the longest line between 2 lines of -1"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Checking primes for every question again is wasteful. What if you knew, for every km x up to 10^6, the answer for a trip that ends at x?",
+    "Sieve once up to the largest n. Walk x = 2, 3, ..., keeping the last prime seen and the best gap so far: when x is prime, its gap is x minus the last prime. Store the best gap and its pair for every x: a prefix maximum.",
+    "Replace the record only on a strictly larger gap, so ties keep the first pair. 1 is not a prime. The answer for n uses the primes at most n, so read the stored value at n itself, not at n - 1. A stored gap of 0 means -1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n log log n)",
+      "space": "O(n)",
+      "summary": "For every question, sieve up to n and scan the neighbouring primes. Correct, but 5 · 10^4 sieves of 10^6 are far too slow."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N log log N + q)",
+      "space": "O(N)",
+      "summary": "Sieve once up to N = the largest n. Walk x from 2 to N with the last prime and the best gap so far, and store the best gap and its pair at every x. Each question is then 1 lookup."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "dhaba-gap-dry-run",
+      "kind": "dry-run",
+      "alt": "The questions are 10, 30, 3 and 12. The walk up to 30 finds new record gaps at the pairs 2 3, 3 5, 7 11 and 23 29. Then each question reads the record stored at its n: 2 3 5, 6 23 29, 1 2 3 and 4 7 11.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "last",
+          "best",
+          "best_from",
+          "n",
+          "qs",
+          "gap_at",
+          "from_at"
+        ],
+        "steps": {
+          "record": {
+            "caption": "{x} is prime and {last} was the last prime: gap {best}, the largest so far, from {best_from} to {x}."
+          },
+          "answer": {
+            "caption": "Question n = {n}: the record stored at {n} is gap {gap_at[n]}, from {from_at[n]} to {from_at[n] + gap_at[n]}."
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: 1 line per question."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "last",
+              "best",
+              "best_from",
+              "n"
+            ]
+          },
+          {
+            "id": "qs",
+            "layer": "array",
+            "label": "questions",
+            "value": "qs"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Many questions n ≤ 10^6: the largest gap between neighbouring primes ≤ n, and its first pair (or -1). What do you precompute, and where are the off-by-ones?",
+    "back": "1 sieve up to max n. Walk x = 2..N with last prime and best gap; on a prime, gap = x - last, record only on >. Store best and its pair at every x (prefix maximum). Answer n = the value stored at n. Traps: 1 as prime, >= on ties, reading n - 1, r - p - 1."
+  },
+  "related": [
+    "prime-count-queries",
+    "segmented-prime-count",
+    "largest-common-step"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do dhabon ke beech sabse lamba safar",
+      "statement": "Ek purane highway par km stones `1, 2, 3, ...` number wale hain. Har us km stone par ek dhaba hai jiska number prime hai.\n\nBalwinder is highway par truck chalata hai, aur har trip km 1 se shuru hoti hai. Jo trip km `n` par khatam hoti hai, uske liye use sirf km `n` ya usse pehle ke dhabon se matlab hai. Km `p < r` ke 2 padosi dhabon ke beech (beech me koi dhaba nahi) wo bina break ke `r - p` km chalata hai.\n\nWo `q` sawaal poochhta hai. **Har trip length `n` ke liye, 2 padosi dhabon ke beech sabse lamba safar print karo, dono km `n` ya usse pehle, aur wo 2 dhabe.** Agar kai jodiyan same sabse lamba safar deti hain, to km 1 ke sabse paas wali jodi print karo (sabse chhota `p`). Agar km `n` ya usse pehle 2 se kam dhabe hain, to `-1` print karo.",
+      "input_format": "Pehli line me 1 integer `q`, sawaalon ki ginti.\n\nAgli `q` lines me se har ek me 1 integer `n`, wo km jahan trip khatam hoti hai.",
+      "output_format": "Har sawaal ke liye, order me, 1 line print karo: spaces se alag 3 integers `g p r`, jahan `p < r` padosi primes hain, `r ≤ n` aur `g = r - p` aisa sabse bada gap hai; ya `-1` agar `≤ n` wale primes 2 se kam hain.",
+      "constraints": "- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ n ≤ 10^6`",
+      "statement_rules": {
+        "ties": "Agar kai padosi jodiyon ka sabse bada gap same hai, to sabse chhote p wali jodi print karo.",
+        "no_answer": "n = 1 aur n = 2 par zyada se zyada n wale primes 2 se kam hain, to -1 print karo.",
+        "output_when_empty": "Har sawaal theek 1 line print karta hai, ya to g p r ya -1.",
+        "multiple_answers": "Sabse chhota p tie todta hai, isliye har line unique hai."
+      },
+      "hints": [
+        "Har sawaal ke liye primes phir se check karna bekaar mehnat hai. Agar tum 10^6 tak ke har km x ke liye x par khatam hone wali trip ka jawab jaante, to?",
+        "Sabse bade n tak ek baar sieve karo. x = 2, 3, ... par chalo, aakhri dekha prime aur ab tak ka best gap rakhte hue: jab x prime ho, uska gap x minus aakhri prime hai. Har x ke liye best gap aur uski jodi store karo: ek prefix maximum.",
+        "Record sirf strictly bade gap par badlo, taaki tie par pehli jodi rahe. 1 prime nahi hai. n ka jawab zyada se zyada n wale primes use karta hai, to stored value n par hi padho, n - 1 par nahi. Stored gap 0 matlab -1."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye n tak sieve karo aur padosi primes scan karo. Sahi hai, par 10^6 ki 5 · 10^4 sieves bahut slow hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "N = sabse bada n tak ek baar sieve karo. x ko 2 se N tak aakhri prime aur ab tak ke best gap ke saath chalao, aur har x par best gap aur uski jodi store karo. Har sawaal phir 1 lookup hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "30 tak ke primes 2 3 5 7 11 13 17 19 23 29 hain, gaps 1 2 2 4 2 4 2 4 6 ke saath. 10 tak sabse bada gap 2 hai, pehli baar 3 aur 5 par. 30 tak 6 hai, 23 aur 29 par. 3 tak sirf 2 aur 3 prime hain. 12 tak 4 hai, 7 aur 11 par."
+            },
+            {
+              "explanation": "1 tak koi prime nahi aur 2 tak sirf 1, to dono -1 print karte hain. 100 tak sabse bada gap 8 hai, 89 aur 97 ke beech."
+            },
+            {
+              "explanation": "20 tak gap 4, 7 aur 11 par aata hai aur phir 13 aur 17 par; pehli jodi print hoti hai. 10^6 tak sabse bada gap 114 hai, 492113 aur 492227 ke beech."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "dhaba-gap-dry-run",
+          "alt": "Sawaal 10, 30, 3 aur 12 hain. 30 tak ki walk jodiyon 2 3, 3 5, 7 11 aur 23 29 par naye record gaps paati hai. Phir har sawaal apne n par stored record padhta hai: 2 3 5, 6 23 29, 1 2 3 aur 4 7 11.",
+          "data": {
+            "steps": {
+              "record": {
+                "caption": "{x} prime hai aur {last} aakhri prime tha: gap {best}, ab tak ka sabse bada, {best_from} se {x} tak."
+              },
+              "answer": {
+                "caption": "Sawaal n = {n}: {n} par stored record gap {gap_at[n]} hai, {from_at[n]} se {from_at[n] + gap_at[n]} tak."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua: har sawaal ki 1 line."
+            },
+            "view": [
+              {
+                "id": "qs",
+                "label": "sawaal"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kai sawaal n ≤ 10^6: ≤ n wale padosi primes ke beech sabse bada gap, aur uski pehli jodi (ya -1). Kya precompute karte ho, aur off-by-ones kahan hain?",
+        "back": "Max n tak 1 sieve. x = 2..N par aakhri prime aur best gap ke saath chalo; prime par gap = x - last, record sirf > par. Har x par best aur uski jodi store karo (prefix maximum). n ka jawab = n par stored value. Jaal: 1 ko prime maanna, tie par >=, n - 1 padhna, r - p - 1."
+      }
+    }
+  }
+}
