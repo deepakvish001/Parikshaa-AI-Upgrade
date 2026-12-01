@@ -5,12 +5,13 @@
 Started 30 Nov 2026, 01:21 UTC; paused 30 Nov 03:40 UTC on the coordinator's request; resumed 1 Dec 01:15 UTC after
 the seven-day reset (claude/learn-v2 merged in first; PR #105 with chapters 1–3 was merged on 30 Nov).
 
-- Chapters done: 6 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
-  array-in-place-tricks, sliding-window-fixed)
-- Problems done: 94 of 446 (validated and pushed)
+- Chapters done: 7 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
+  array-in-place-tricks, sliding-window-fixed, sliding-window-variable) — the whole module "Array techniques" except
+  matrix-patterns and dohraao-array-techniques
+- Problems done: 116 of 446 (validated and pushed)
 - Validator: from chapter 4 the real folder is validated directly (`node scripts/content-validate.mjs <folder>
   --unsafe-local`; v1.1 accepts translations and `course: "dsa"`; this container has no Docker). All 47 earlier items
-  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; all 100 S4 items pass `--no-run`. Parity 0 errors, viz 0 errors;
+  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; all 123 S4 items pass `--no-run`. Parity 0 errors, viz 0 errors;
   `node scripts/content-launch-dupes.mjs`: 0 duplicates across S0–S5.
 - Notes for the owner and the coordinating session: see "Decisions" and "For the reviewer" below; open owner
   decisions: mandi-best-trade vs S1 best-single-trade; move-zeros-keep-order and remove-repeat-tokens vs their S2
@@ -71,6 +72,7 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 | 4 | two-pointers | PASS (12 code blocks, 7-frame dry run, 8 quiz, 4 Q&A, hands-on 11 tests) | 22 / 22 (10 L1, 10 L2, 2 L3) | 23/23 PASS (direct, v1.1); 35–42 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 5 | array-in-place-tricks | PASS (10 code blocks, 9-frame dry run, 7 quiz, 4 Q&A, hands-on 11 tests) | 14 / 14 (6 L1, 8 L2) | 15/15 PASS (direct); 33–44 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 6 | sliding-window-fixed | PASS (10 code blocks, 10-frame dry run, 6 quiz, 4 Q&A, hands-on 14 tests) | 14 / 14 (8 L1, 6 L2) | 15/15 PASS (direct); 38–42 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 7 | sliding-window-variable | PASS (12 code blocks, 10-frame dry run, 7 quiz, 4 Q&A, hands-on 13 tests) | 22 / 22 (8 L1, 12 L2, 2 L3) | 23/23 PASS (direct); 36–46 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 
 ## Pictures needed
 
@@ -201,3 +203,25 @@ None so far (S4 uses text and dry runs).
   limits reached under 900 KB). min-diff-k-students' O(n·k) TLE is about 4.3x (the thinnest in the chapter).
 - The lesson's dry run uses two `vars` layers (variables and the count table); if the trace gate wants a `map`
   layer for the table, change it there.
+
+### sliding-window-variable (chapter 7)
+
+- Problems (position: slug): 601 budget-longest-stretch (blank-file), 602 shortest-stretch-reach-target, 603
+  longest-ones-after-k-flips, 604 longest-at-most-two-kinds, 605 count-subarrays-product-below, 606
+  longest-k-distinct-letters, 607 count-subarrays-sum-at-most, 608 longest-same-after-k-replacements (L1); 609
+  exact-k-distinct-subarrays, 610 count-k-odd-subarrays, 611 count-substrings-all-three, 612 min-window-all-letters,
+  613 shortest-with-all-kinds, 614 shortest-k-ones-window, 615 longest-diff-at-most-k, 616 min-removals-ends-to-sum,
+  617 longest-ones-after-one-delete, 618 longest-subarray-sum-equals-nonneg, 619 subarrays-at-most-k-repeats, 620
+  max-score-unique-block (L2); 621 shortest-sum-at-least-with-negatives, 622 every-letter-at-least-k (L3 stretch).
+- Finding (two writers independently, stress-tested): for a LONGEST window, shrinking with a single `if` instead of
+  `while` is still correct (the window never shrinks, it slides), so it cannot be a wrong solution there; the
+  editorials explain the trick and use it as a teaching point, and the shortest-window problem shows where `if`
+  really breaks. longest-same-after-k-replacements keeps a top count that is never lowered; the editorial argues why
+  that is safe — worth a reviewer's check.
+- shortest-sum-at-least-with-negatives (L3) shows where the plain window fails on negatives and uses prefix sums +
+  a monotonic deque; the editorial forward-references S5 for the deque.
+- Limits for the 900 KB cap or the Python time: every-letter-at-least-k n ≤ 10^5 (Python O(26·n) under half its
+  limit); shortest-with-all-kinds n ≤ 10^5; shortest-k-ones-window k ≤ 100 (comparison cost ≤ k·n, proved);
+  count-subarrays-product-below K ≤ 10^6 with a[i] ≤ 1000 (window product below 10^9).
+- count-subarrays-sum-at-most's O(n^2) TLE wrong is only about 2x (L1; n is capped at 10^5 by the input size).
+- Several "forgets to erase at count 0" / "no guard" wrongs crash (Java RE) rather than WA; marked RE.
