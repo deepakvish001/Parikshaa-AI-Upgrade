@@ -1,0 +1,217 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "subarrays-at-most-k-repeats",
+  "version": 1,
+  "title": "Neat blocks on the bangle rod",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["sliding-window", "hashing"], "patterns": ["variable-window", "count-windows-ending-here"], "extra": ["frequency-map", "two-pointers", "64-bit", "overflow", "amortised-analysis"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own mela bangle stall story, statement, tests, solutions and editorial; counting windows with a frequency map is common knowledge, the colours, limits and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 619 }],
+  "statement": "Farida runs a bangle stall at the Pushkar mela. On a long rod she has `n` glass bangles in a row, numbered from 1. Bangle `i` has colour `c[i]`; a colour is written as a number, and the same number means the same colour.\n\nA customer always buys a **block**: 1 or more bangles that sit next to each other on the rod, taken off together. Farida calls a block **neat** if no colour appears in it more than `k` times. For example, with `k = 2` the block `4 7 4` is neat, but `4 4 9 4` is not, because colour 4 appears 3 times.\n\n**Count how many blocks of the rod are neat.** 2 blocks are different if they start or end at a different bangle, even when they hold the same colours.",
+  "input_format": "The first line has 2 integers `n` and `k`, the number of bangles and the most times a colour may appear in a neat block.\n\nThe second line has `n` integers `c[1] c[2] ... c[n]`, the colours of the bangles in order.",
+  "output_format": "Print 1 integer: the number of neat blocks.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ k ≤ n`\n- `1 ≤ c[i] ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "k", "type": "int", "min": 1, "max": 200000, "note": "k ≤ n" },
+    { "name": "c[i]", "type": "int", "min": 1, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "ties": "Blocks are told apart by their positions: 2 blocks with the same colours at different places on the rod are both counted.",
+    "multiple_answers": "The count is a single number, so the output is unique.",
+    "output_when_empty": "Every block of 1 bangle is neat, because k ≥ 1, so the answer is always at least n. It can be as large as n · (n + 1) / 2, about 2 · 10^10, so it needs a 64-bit type."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-if-shrink.py" }, "expect": "WA", "why": "Shrinks with an if instead of a while: it drops only 1 bangle, and when that bangle has another colour the new colour is still over k, so a block that is not neat gets counted." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-check-left-colour.cpp" }, "expect": "WA", "why": "The shrink loop tests the colour at the left end instead of the colour that just came in, so when those differ it never shrinks and counts a block with k + 1 bangles of one colour." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-count.java" }, "expect": "WA", "why": "Keeps the count in int; with 2 · 10^5 bangles there can be about 2 · 10^10 neat blocks, far over 2^31 - 1, and the count wraps around." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-every-start.cpp" }, "expect": "TLE", "why": "Builds a fresh colour count for every start and extends the block until a colour passes k: when k is large the blocks are long, about 2 · 10^10 map steps for 2 · 10^5 bangles." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "k", "cmode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "7 2\n4 7 4 4 9 7 4\n", "expected": "22\n", "explanation": "The rod has 28 blocks. 6 of them hold colour 4 three times: the blocks that start at bangle 1 and end at bangle 4 or later (4 blocks), and the blocks that start at bangle 2 or 3 and end at bangle 7 (2 blocks). The other 22 are neat." },
+        { "input": "5 1\n3 3 3 3 3\n", "expected": "5\n", "explanation": "All bangles have the same colour and k = 1, so only the 5 blocks of 1 bangle are neat." },
+        { "input": "4 2\n1000000000 5 1000000000 1000000000\n", "expected": "9\n", "explanation": "Colour 1000000000 appears 3 times only in the whole rod, bangles 1 to 4. Every other block of the 10 is neat, so the answer is 9." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n5\n", "note": "1 bangle: 1 neat block" },
+        { "input": "2 1\n8 8\n", "note": "2 bangles of 1 colour, k = 1: only the 2 single blocks" },
+        { "input": "2 2\n8 8\n", "note": "2 bangles of 1 colour, k = 2: all 3 blocks" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, 200000, "few"], [102, 80000, 2, "huge"], [103, 200000, 1, "one"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "6 1\n1 2 3 1 2 3\n", "note": "k = 1: the neat blocks are the blocks with all colours different" },
+        { "input": "5 5\n2 2 2 2 2\n", "note": "k = n: every one of the 15 blocks is neat" },
+        { "input": "6 2\n5 1 5 1 5 1\n", "note": "2 colours taking turns" },
+        { "input": "7 2\n1 2 3 4 1 1 1\n", "note": "the 3rd 1 forces 5 bangles of other colours out first: a single step is not enough" },
+        { "input": "4 1\n1000000000 1 1000000000 1\n", "note": "the largest colour id" },
+        { "input": "8 3\n9 9 9 9 9 9 9 9\n", "note": "1 colour, k = 3: each bangle ends 3 neat blocks once the window is full" },
+        { "input": "6 1\n9 4 5 6 4 8\n", "note": "the repeated colour 4 is not the colour at the left end, which is never over k" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, 2, "blocks"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 1, "few"], [2, 8, 2, "few"], [3, 10, 1, "mid"], [4, 12, 3, "blocks"], [5, 20, 2, "huge"], [6, 30, 1, "wide"], [7, 50, 4, "mid"], [8, 100, 3, "few"], [9, 200, 2, "blocks"], [10, 500, 20, "mid"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, 1000, "mid"], [202, 200000, 30, "blocks"], [203, 80000, 3, "huge"], [204, 200000, 5, "few"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, 200000, "few"], [302, 200000, 70000, "few"], [303, 80000, 1, "wide"], [304, 100000, 30000, "mid"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 2000, 2000, "mid"], [402, 2000, 1, "one"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "If a block is neat, is every smaller block inside it neat too? Then for each right end, the neat blocks ending there are all the blocks that start at or after some leftmost start.",
+    "Keep a window c[l..r] with a count of each colour in a hash map. Add c[r]. If its colour is now over k, drop bangles from the left until it is back to k. Then every block from l..r to r..r is neat: add r - l + 1.",
+    "Only the colour that just came in can be over k, so loop on cnt[c[r]] > k, with a while, not an if. The total reaches about 2 · 10^10, so keep it in long long (C++) or long (Java)."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "For every start, build a fresh colour count and extend the block to the right, counting it while no colour passes k. Correct, but about 2 · 10^10 steps when k is large and the blocks are long." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "One window with a colour count: add c[r], while cnt[c[r]] > k drop c[l], then add r - l + 1 to a 64-bit total. Each bangle enters and leaves the window once." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "bangle-rod-dry-run",
+      "kind": "dry-run",
+      "alt": "The colours are 4, 7, 4, 4, 9, 7, 4 and k = 2. The window grows; the 3rd bangle of colour 4 at index 3 pushes index 0 out. At index 6 colour 4 is over k again, and indexes 1 and 2 leave. Each step adds the window length r - l + 1: 1, 2, 3, 3, 4, 5, 4, for a total of 22.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["c", "k", "l", "r", "x", "cnt", "total"],
+        "steps": {
+          "shrink": { "caption": "Colour {x} appears {cnt[x]} times after dropping a bangle; the window now starts at {l}.", "focus": { "layer": "c", "at": "l" } },
+          "count": { "caption": "Index {r}, colour {x}: the window {l}..{r} is neat. Neat blocks ending here: {r - l + 1}. total = {total}.", "focus": { "layer": "c", "at": "r" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["k", "l", "r", "x", "total"] },
+          { "id": "c", "layer": "array", "label": "c: colour of each bangle (index from 0)", "value": "c" },
+          { "id": "cnt", "layer": "map", "label": "cnt: colour → bangles in the window", "value": "cnt", "sort": "key" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the blocks in which no value appears more than k times (values up to 10^9, n up to 2 · 10^5). What do you keep, what do you add for each right end, and which traps fail?",
+    "back": "Hash map of counts for the window [l, r]. Add c[r]; while cnt[c[r]] > k, drop c[l]; add r - l + 1. O(n) amortised. 64-bit total (up to about 2 · 10^10). Traps: if instead of while, checking cnt[c[l]] instead of the new colour, an int total, a fresh map for every start (O(n^2))."
+  },
+  "related": ["exact-k-distinct-subarrays", "longest-k-distinct-letters", "count-subarrays-product-below"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chooriyon ki rod par saaf blocks",
+      "statement": "Farida Pushkar mele me chooriyon ki dukaan chalati hai. Ek lambi rod par uske paas `n` kaanch ki chooriyan ek row me hain, 1 se numbered. Choori `i` ka rang `c[i]` hai; rang ek number ki tarah likha hai, aur same number ka matlab same rang.\n\nGraahak hamesha ek **block** khareedta hai: 1 ya zyada chooriyan jo rod par ek doosre ke bagal me hain, ek saath utaari hui. Farida ek block ko **saaf** kehti hai agar usme koi rang `k` se zyada baar nahi aata. Jaise, `k = 2` ke saath block `4 7 4` saaf hai, par `4 4 9 4` nahi, kyunki rang 4 3 baar aata hai.\n\n**Gino ki rod ke kitne blocks saaf hain.** 2 blocks alag hain agar wo alag choori par shuru ya khatam hote hain, chahe unme same rang hon.",
+      "input_format": "Pehli line me 2 integers `n` aur `k`, chooriyon ki ginti aur ek saaf block me ek rang zyada se zyada kitni baar aa sakta hai.\n\nDoosri line me `n` integers `c[1] c[2] ... c[n]`, order me chooriyon ke rang.",
+      "output_format": "1 integer print karo: saaf blocks ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ k ≤ n`\n- `1 ≤ c[i] ≤ 10^9`",
+      "statement_rules": {
+        "ties": "Blocks apni positions se pehchaane jaate hain: rod par alag jagah same rangon wale 2 blocks dono gine jaate hain.",
+        "multiple_answers": "Ginti ek hi number hai, to output unique hai.",
+        "output_when_empty": "1 choori ka har block saaf hai, kyunki k ≥ 1, to jawab hamesha kam se kam n hai. Ye n · (n + 1) / 2 jitna bada ho sakta hai, lagbhag 2 · 10^10, to isko 64-bit type chahiye."
+      },
+      "hints": [
+        "Agar ek block saaf hai, to kya uske andar ka har chhota block bhi saaf hai? Tab har right end ke liye, wahan khatam hone wale saaf blocks wo saare blocks hain jo kisi sabse left start par ya uske baad shuru hote hain.",
+        "Ek window c[l..r] rakho jisme hash map me har rang ki ginti ho. c[r] jodo. Agar uska rang ab k se upar hai, to left se chooriyan hatao jab tak wo wapas k par na aa jaaye. Tab l..r se r..r tak har block saaf hai: r - l + 1 jodo.",
+        "Sirf abhi aaya rang k se upar ho sakta hai, to cnt[c[r]] > k par loop chalao, while se, if se nahi. Total lagbhag 2 · 10^10 tak jaata hai, to use long long (C++) ya long (Java) me rakho."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har start ke liye rangon ki nayi ginti banao aur block ko right badhao, use tab tak gino jab tak koi rang k se aage na jaaye. Sahi hai, par jab k bada ho aur blocks lambe hon to lagbhag 2 · 10^10 steps." },
+        { "name": "optimal", "summary": "Rangon ki ginti ke saath ek window: c[r] jodo, jab tak cnt[c[r]] > k tab tak c[l] hatao, phir 64-bit total me r - l + 1 jodo. Har choori window me ek baar aati hai aur ek baar jaati hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Rod ke 28 blocks hain. Unme se 6 me rang 4 teen baar hai: choori 1 se shuru hokar choori 4 ya baad me khatam hone wale blocks (4 blocks), aur choori 2 ya 3 se shuru hokar choori 7 par khatam hone wale blocks (2 blocks). Baaki 22 saaf hain." },
+            { "explanation": "Saari chooriyon ka rang same hai aur k = 1, to sirf 1 choori wale 5 blocks saaf hain." },
+            { "explanation": "Rang 1000000000 3 baar sirf poori rod me aata hai, chooriyan 1 se 4. 10 me se baaki har block saaf hai, to jawab 9 hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "bangle-rod-dry-run",
+          "alt": "Rang 4, 7, 4, 4, 9, 7, 4 hain aur k = 2. Window badhti hai; index 3 par rang 4 ki 3rd choori index 0 ko bahar dhakelti hai. Index 6 par rang 4 phir k se upar hai, aur indexes 1 aur 2 nikal jaate hain. Har step window ki lambai r - l + 1 jodta hai: 1, 2, 3, 3, 4, 5, 4, kul 22.",
+          "data": {
+            "steps": {
+              "shrink": { "caption": "Ek choori hatane ke baad rang {x} {cnt[x]} baar aata hai; window ab {l} se shuru hoti hai." },
+              "count": { "caption": "Index {r}, rang {x}: window {l}..{r} saaf hai. Yahan khatam hone wale saaf blocks: {r - l + 1}. total = {total}." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "c", "label": "c: har choori ka rang (index 0 se)" }, { "id": "cnt", "label": "cnt: rang → window me chooriyan" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Wo blocks gino jinme koi value k se zyada baar nahi aati (values 10^9 tak, n 2 · 10^5 tak). Kya rakhoge, har right end ke liye kya jodoge, aur kaunse jaal fail hote hain?",
+        "back": "Window [l, r] ke counts ka hash map. c[r] jodo; jab tak cnt[c[r]] > k, c[l] hatao; r - l + 1 jodo. O(n) amortised. 64-bit total (lagbhag 2 · 10^10 tak). Jaal: while ki jagah if, naye rang ki jagah cnt[c[l]] check karna, int total, har start par naya map (O(n^2))."
+      }
+    }
+  }
+}
