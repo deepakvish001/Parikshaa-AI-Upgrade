@@ -789,6 +789,23 @@ export class ContentStore {
     }, staff(orgId));
   }
 
+  /**
+   * Which of these slugs are questions the uploads keep (a draft or published):
+   * a DSA or SQL problem or an MCQ, the types a manifest's checkpoint may name
+   * (v1.1, D20). A project, a system-design case, a lesson's quiz or hands-on
+   * problem and a problem made another way (a starter pack, the console) are not.
+   */
+  async keptQuestions(orgId: OrgId, slugs: readonly string[]): Promise<ReadonlySet<string>> {
+    if (slugs.length === 0) return new Set();
+    return this.#sql.transaction(async (tx) => {
+      const rows = await tx.query<{ slug: string }>(
+        `SELECT slug FROM content_items WHERE org_id = $1 AND namespace = 'problem' AND type = ANY($2) AND slug = ANY($3)`,
+        [orgId, ["dsa-problem", "sql-problem", "mcq"] satisfies ContentType[], [...new Set(slugs)]],
+      );
+      return new Set(rows.map((r) => r.slug));
+    }, staff(orgId));
+  }
+
   async item(orgId: OrgId, namespace: ContentNamespace, slug: string): Promise<ContentItem | null> {
     return this.#sql.transaction(async (tx) => {
       const rows = await tx.query<ItemRow>(`SELECT ${ITEM_COLUMNS} FROM content_items WHERE org_id = $1 AND namespace = $2 AND slug = $3`, [orgId, namespace, slug]);

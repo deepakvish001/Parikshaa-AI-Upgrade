@@ -5,6 +5,11 @@ export interface CurriculumModule {
   readonly slug: string;
   /** The module's title in the curriculum (Hinglish for dsa-cp): a manifest's translated module title names it. */
   readonly title: string;
+  /**
+   * Its English title, once its stage bundle is written: the base-language title that bundle's manifest gives it, so
+   * a stage or checkpoint in another stage's bundle may name it that way (plan P02b).
+   */
+  readonly title_en?: string;
   /** Its chapters' slugs, in order: a chapter's lesson has the chapter's slug. */
   readonly chapters: readonly string[];
 }
@@ -29,6 +34,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s0-welcome",
             "title": "Seekhna kaise hai",
+            "title_en": "How to learn",
             "chapters": [
               "how-to-learn-coding",
               "what-is-a-program"
@@ -37,6 +43,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s0-first-program",
             "title": "Pehla program aur pehli galtiyan",
+            "title_en": "First program and first mistakes",
             "chapters": [
               "hello-world-in-studio",
               "errors-are-friends",
@@ -52,6 +59,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s1-variables-io",
             "title": "Data rakhna, padhna, hisaab lagana",
+            "title_en": "Storing, reading and calculating data",
             "chapters": [
               "variables-and-data-types",
               "reading-input",
@@ -64,6 +72,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s1-decisions",
             "title": "Faisle lena: if-else",
+            "title_en": "Making decisions: if-else",
             "chapters": [
               "if-else-basics",
               "logical-operators",
@@ -74,6 +83,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s1-loops",
             "title": "Baar-baar karna: loops",
+            "title_en": "Doing things again and again: loops",
             "chapters": [
               "while-loop",
               "for-loop",
@@ -95,6 +105,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s2-functions",
             "title": "Functions: apna auzaar banao",
+            "title_en": "Functions: build your own tools",
             "chapters": [
               "functions-basics",
               "math-with-functions",
@@ -104,6 +115,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s2-arrays",
             "title": "Arrays: ek naam, bahut saare dabbe",
+            "title_en": "Arrays: one name, many boxes",
             "chapters": [
               "arrays-intro",
               "scope-and-parameter-passing",
@@ -120,6 +132,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s2-strings",
             "title": "Strings aur characters",
+            "title_en": "Strings and characters",
             "chapters": [
               "characters-and-ascii",
               "strings-basics",
@@ -131,6 +144,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s2-recursion-intro",
             "title": "Recursion ka pehla swaad aur neev ka dohraao",
+            "title_en": "A first taste of recursion, and the foundations revised",
             "chapters": [
               "recursion-intro",
               "recursion-arrays-strings",
@@ -146,6 +160,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s3-complexity",
             "title": "Kitna tez, kitni memory: complexity",
+            "title_en": "How fast, how much memory: complexity",
             "chapters": [
               "math-for-complexity",
               "time-complexity-big-o",
@@ -156,6 +171,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s3-oop-generics",
             "title": "Apna data type: class, object aur generics",
+            "title_en": "Your own data types: classes, objects and generics",
             "chapters": [
               "classes-and-objects-for-dsa",
               "generics-templates-and-boxing"
@@ -164,6 +180,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s3-containers",
             "title": "STL aur Collections: taiyar auzaar",
+            "title_en": "STL and Collections: ready-made tools",
             "chapters": [
               "containers-overview",
               "sorting-with-comparators",
@@ -177,6 +194,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s3-io-pitfalls",
             "title": "Tez I/O aur bhasha ke jaal",
+            "title_en": "Fast I/O and language traps",
             "chapters": [
               "local-setup-and-debugger",
               "fast-io-and-template",
@@ -186,6 +204,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s3-first-contest",
             "title": "Socho, padho aur pehla contest",
+            "title_en": "Think, read and your first contest",
             "chapters": [
               "problem-solving-framework",
               "interview-basics-and-mock-rubric",
@@ -205,6 +224,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s4-array-techniques",
             "title": "Arrays ki techniques",
+            "title_en": "Array techniques",
             "chapters": [
               "prefix-sums",
               "prefix-2d-and-difference-arrays",
@@ -220,6 +240,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s4-hashing",
             "title": "Hashing ke patterns",
+            "title_en": "Hashing patterns",
             "chapters": [
               "hashing-patterns",
               "prefix-sum-with-hashmap",
@@ -230,6 +251,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s4-sorting-search",
             "title": "Sorting ki soch, binary search aur greedy ki neev",
+            "title_en": "Sorting thinking, binary search and the basics of greedy",
             "chapters": [
               "elementary-sorts",
               "counting-sort-and-sort-thinking",
@@ -243,6 +265,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s4-bits-math",
             "title": "Bits aur maths ki neev",
+            "title_en": "Bits and the basics of maths",
             "chapters": [
               "bit-manipulation-basics",
               "bitmask-subsets-and-xor-tricks",
@@ -255,6 +278,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s4-contest-skills",
             "title": "Contest skills I aur S4 ka ladder",
+            "title_en": "Contest skills I and the S4 ladder",
             "chapters": [
               "stress-testing",
               "upsolving-and-practice-log",
@@ -270,6 +294,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s5-recursion",
             "title": "Recursion, backtracking aur divide-and-conquer",
+            "title_en": "Recursion, backtracking and divide and conquer",
             "chapters": [
               "recursion-tree-and-leap-of-faith",
               "subsets-and-subsequences",
@@ -283,6 +308,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s5-linked-lists",
             "title": "Linked lists",
+            "title_en": "Linked lists",
             "chapters": [
               "pointers-and-references",
               "linked-list-basics",
@@ -294,6 +320,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s5-stacks-queues",
             "title": "Stack, queue aur monotonic structures",
+            "title_en": "Stack, queue and monotonic structures",
             "chapters": [
               "stack-applications",
               "queue-deque-applications",
@@ -307,6 +334,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s5-heaps-greedy",
             "title": "Priority queue patterns aur greedy II",
+            "title_en": "Priority queue patterns and greedy II",
             "chapters": [
               "priority-queue-patterns",
               "intervals",
@@ -316,6 +344,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s5-review",
             "title": "S5 ka ladder",
+            "title_en": "The S5 ladder",
             "chapters": [
               "ladder-1200-1400"
             ]

@@ -2881,7 +2881,8 @@ export interface ContentUpload extends ContentUploadSummary {
 
 export interface ContentPublished {
   readonly published: readonly (ContentKey & { readonly version: number })[];
-  readonly refused: readonly (ContentKey & { readonly message: string })[];
+  /** `code` when the publish rules refused it: a part Learn cannot show yet, a premium problem, a lesson's tier against its place. */
+  readonly refused: readonly (ContentKey & { readonly message: string; readonly code?: "needs_platform" | "premium_unsupported" | "placement_tier" })[];
 }
 
 export interface StaffCompany {

@@ -70,7 +70,7 @@
           "lang": { "$ref": "common.schema.json#/$defs/run_language" },
           "starter": { "type": "string", "minLength": 1 },
           "solution": { "type": "string", "minLength": 1 },
-          "tests": { "type": "array", "minItems": 3, "items": { "$ref": "common.schema.json#/$defs/io_test" } },
+          "tests": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/hands_on_test" } },
           "checker": { "$ref": "common.schema.json#/$defs/checker" }
         }
       },
@@ -79,11 +79,32 @@
     "revision_card": { "$ref": "common.schema.json#/$defs/revision_card" },
     "next": { "type": "array", "maxItems": 4, "items": { "$ref": "common.schema.json#/$defs/slug" } },
     "video_url": { "type": "string", "pattern": "^https://", "x-db": "prep_lessons.video_url" },
+    "glossary": { "$ref": "common.schema.json#/$defs/glossary" },
+    "media": { "$ref": "common.schema.json#/$defs/media_list" },
     "translations": { "$ref": "common.schema.json#/$defs/translations", "additionalProperties": { "$ref": "#/$defs/text" } }
   },
   "$defs": {
+    "hands_on_test": {
+      "description": "A hands-on task's test: standard input and the exact standard output, with (v1.1, plan D20, VF29) the group it belongs to.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "input", "expected", "hidden"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,60}$" },
+        "input": { "type": "string" },
+        "expected": { "type": "string" },
+        "hidden": { "type": "boolean" },
+        "weight": { "type": "number", "minimum": 0 },
+        "milestone": { "type": "string" },
+        "note": { "type": "string" },
+        "group": {
+          "enum": ["samples", "minimal", "boundary", "edge", "random"],
+          "description": "v1.1: what the test is for. The hands-on rule (plan P03) wants each group; a DSA problem's test_plan has its own groups."
+        }
+      }
+    },
     "text": {
-      "description": "The learner-visible text of a lesson in another language (CONTENT-FORMAT v1.1 §2h). Sections, quiz and outcomes by position; hands_on by id.",
+      "description": "The learner-visible text of a lesson in another language (CONTENT-FORMAT v1.1 §2h). Sections, quiz and outcomes by position; hands_on by id; pictures (media) by key; glossary by term.",
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
@@ -110,7 +131,9 @@
           "x-match": "id",
           "items": { "type": "object", "additionalProperties": false, "required": ["id"], "properties": { "id": { "type": "string" }, "title": { "$ref": "common.schema.json#/$defs/text" }, "task": { "$ref": "common.schema.json#/$defs/text" } } }
         },
-        "revision_card": { "$ref": "common.schema.json#/$defs/text_revision_card" }
+        "revision_card": { "$ref": "common.schema.json#/$defs/text_revision_card" },
+        "glossary": { "type": "array", "x-match": "term", "items": { "$ref": "common.schema.json#/$defs/text_glossary" } },
+        "media": { "type": "array", "x-match": "key", "items": { "$ref": "common.schema.json#/$defs/text_media" } }
       }
     }
   }

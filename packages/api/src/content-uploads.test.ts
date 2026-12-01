@@ -1,10 +1,14 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
+import { readFileSync } from "node:fs";
 import type { FastifyInstance } from "fastify";
+import { strToU8, zipSync, type Zippable } from "fflate";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { pgliteExecutor } from "@parikshaa/store";
+import { checkpointSlugs } from "./content-bundle.js";
 import type { ContentUploads } from "./content-uploads.js";
 import { bundleJson, dsaItem, fakeRunner, lessonItem, MANIFEST, mcqItem, sqlItem } from "./testing/content-fixtures.js";
+import { DSA_CP_TRACK_V11, FIGURE_FILES, MANIFEST_CHECKPOINTS, pictureMcq } from "./testing/content-v11-fixtures.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
@@ -186,5 +190,116 @@ describe("a bulk upload", () => {
     const u = await upload([mcqItem()]);
     expect(u).toMatchObject({ source: "console", gates: "full" });
     expect((await call("GET", owner, "/practice-admin/content/uploads")).json().uploads[0]).toMatchObject({ source: "console", gates: "full" });
+  });
+});
+
+describe("v1.1 at intake and publish (plan P02b)", () => {
+  /** The checkpoint manifest without manifest.languages, so the fixtures' one-language items pass. */
+  const withCheckpoint = (sets: string[][]) => ({
+    ...MANIFEST_CHECKPOINTS,
+    languages: undefined,
+    tracks: [MANIFEST.tracks[0], { ...DSA_CP_TRACK_V11, checkpoints: [{ ...DSA_CP_TRACK_V11.checkpoints[0], sets }] }],
+  });
+
+  it("holds a checkpoint's slug on the site to the types it is held to in the bundle: a project or a lesson's task is no question", async () => {
+    const sample = JSON.parse(readFileSync(new URL("../../../content/samples/projects/proj-c-marks-report/item.json", import.meta.url), "utf8")) as Record<string, unknown>;
+    const { placement: _, ...project } = sample;
+    const refusal = (slug: string) => `manifest: tracks dsa-cp: checkpoints dsa-cp-s0-checkpoint: ${slug} is not a problem or MCQ of this bundle or one uploaded to the site already`;
+    // In the bundle, a project is refused; kept by an earlier upload, the same.
+    expect((await upload([dsaItem(), project], withCheckpoint([["list-total"], ["proj-c-marks-report"]]))).problems.map((p: { message: string }) => p.message)).toEqual([refusal("proj-c-marks-report")]);
+    expect(statuses(await upload([project]))).toEqual([["proj-c-marks-report", "passed"]]);
+    expect((await upload([dsaItem()], withCheckpoint([["list-total"], ["proj-c-marks-report"]]))).problems.map((p: { message: string }) => p.message)).toEqual([refusal("proj-c-marks-report")]);
+    // A published lesson's quiz and hands-on problems are on the site, but parts of the lesson.
+    const lesson = await upload([lessonItem()]);
+    expect((await call("POST", owner, "/practice-admin/content/publish", { upload: lesson.id })).json().published).toHaveLength(1);
+    expect((await call("GET", null, "/practice/learn/problems/os-what-a-process-is-add-two")).statusCode).toBe(200);
+    const tasks = await upload([dsaItem()], withCheckpoint([["list-total"], ["os-what-a-process-is-add-two", "os-what-a-process-is-q1"]]));
+    expect(tasks.problems.map((p: { message: string }) => p.message)).toEqual([refusal("os-what-a-process-is-add-two"), refusal("os-what-a-process-is-q1")]);
+  });
+
+  it("does not walk the checkpoints of a manifest its schema refuses, and walks a large one once", async () => {
+    // At the schema's limits: 60 checkpoints of 10 sets of 60 slugs, each slug in one set of its checkpoint.
+    const checkpoints = Array.from({ length: 60 }, (_, c) => ({
+      ...DSA_CP_TRACK_V11.checkpoints[0],
+      id: `cp-${c}`,
+      sets: Array.from({ length: 10 }, (_, s) => Array.from({ length: 60 }, (_, q) => `q-${c}-${s}-${q}`)),
+    }));
+    const manifest = { ...MANIFEST_CHECKPOINTS, languages: undefined, tracks: [MANIFEST.tracks[0], { ...DSA_CP_TRACK_V11, checkpoints, translations: undefined }] };
+    const started = Date.now();
+    expect(checkpointSlugs(manifest)).toHaveLength(36_000);
+    expect(Date.now() - started).toBeLessThan(1000);
+    // None of them is a question: the report names the first 20 and counts the rest.
+    const named = (await upload([dsaItem()], manifest)).problems.map((p: { message: string }) => p.message);
+    expect(named).toHaveLength(21);
+    expect(named[0]).toBe("manifest: tracks dsa-cp: checkpoints cp-0: q-0-0-0 is not a problem or MCQ of this bundle or one uploaded to the site already");
+    expect(named[20]).toBe("manifest: … and 35980 more checkpoint slugs like these");
+    // Past the schema's limits: refused for that alone, the checkpoints not walked.
+    const tooMany = { ...manifest, tracks: [MANIFEST.tracks[0], { ...DSA_CP_TRACK_V11, checkpoints: [...checkpoints, { ...checkpoints[0], id: "cp-60" }], translations: undefined }] };
+    expect((await upload([dsaItem()], tooMany)).problems.map((p: { message: string }) => p.message)).toEqual([expect.stringMatching(/tracks\[1\]\.checkpoints: must NOT have more than 60 items$/)]);
+    const tracks = { ...MANIFEST, tracks: Array.from({ length: 21 }, (_, i) => ({ ...MANIFEST.tracks[0], slug: `track-${i}` })) };
+    expect((await upload([dsaItem()], tracks)).problems.map((p: { message: string }) => p.message)).toEqual([expect.stringMatching(/tracks: must NOT have more than 20 items$/)]);
+  });
+
+  it("takes a checkpoint over the bundle's problems and the site's, and refuses one naming a problem neither has", async () => {
+    const lost = await upload([dsaItem()], withCheckpoint([["list-total"], ["nowhere-problem"]]));
+    expect(lost.problems).toEqual([{ gate: "manifest", message: "manifest: tracks dsa-cp: checkpoints dsa-cp-s0-checkpoint: nowhere-problem is not a problem or MCQ of this bundle or one uploaded to the site already" }]);
+    expect(statuses(lost)).toEqual([["list-total", "failed"]]);
+    // A lesson is not a question for a timed set.
+    const lesson = await upload([dsaItem(), lessonItem()], withCheckpoint([["list-total"], ["os-what-a-process-is"]]));
+    expect(lesson.problems.map((p: { message: string }) => p.message)).toEqual([expect.stringContaining("os-what-a-process-is is not a problem or MCQ")]);
+    // Kept on the site already (from an earlier upload), or in this bundle: taken.
+    await upload([mcqItem()]);
+    const ok = await upload([dsaItem()], withCheckpoint([["list-total"], ["apt-quant-two-numbers"]]));
+    expect(ok.problems).toEqual([]);
+    expect(statuses(ok)).toEqual([["list-total", "passed"]]);
+  });
+
+  it("refuses at publish what Learn cannot show yet and a premium problem, with a code each, and publishes the rest", async () => {
+    const u = await upload([pictureMcq("media"), mcqItem({ tier: "premium" }), dsaItem({ reserved: true }), sqlItem()]);
+    expect(statuses(u)).toEqual([
+      ["apt-logical-next-figure-media", "passed"],
+      ["apt-quant-two-numbers", "passed"],
+      ["list-total", "passed"],
+      ["sql-customer-totals", "passed"],
+    ]);
+    const res = await call("POST", owner, "/practice-admin/content/publish", { upload: u.id });
+    expect(res.statusCode, res.payload).toBe(200);
+    expect(res.json()).toEqual({
+      published: [{ namespace: "problem", slug: "sql-customer-totals", version: 1 }],
+      refused: [
+        { namespace: "problem", slug: "apt-logical-next-figure-media", code: "needs_platform", message: "this item has pictures (media); Learn cannot show it yet: publish it without them, or wait for the slice that shows them" },
+        { namespace: "problem", slug: "apt-quant-two-numbers", code: "premium_unsupported", message: "premium problems are not locked yet: publish it as public, or wait for the problem lock (P40)" },
+        { namespace: "problem", slug: "list-total", code: "needs_platform", message: "this item has a reserved flag (reserved: true, for checkpoints); Learn cannot show it yet: publish it without them, or wait for the slice that shows them" },
+      ],
+    });
+    expect((await call("GET", null, "/practice/learn/problems/list-total")).statusCode).toBe(404);
+    expect((await call("GET", null, "/practice/learn/problems/apt-logical-next-figure-media")).statusCode).toBe(404);
+    // A refusal for another reason has no code.
+    expect((await call("POST", owner, "/practice-admin/content/publish", { upload: u.id, items: [{ namespace: "problem", slug: "sql-customer-totals" }] })).json().refused).toEqual([
+      { namespace: "problem", slug: "sql-customer-totals", message: "Version 1 is published already" },
+    ]);
+  });
+
+  it("hashes each picture file into its item: the same JSON with another picture is new content, the same one is skipped", async () => {
+    const zip = (pictures: Record<string, Uint8Array>) =>
+      Buffer.from(
+        zipSync({
+          "bundle/manifest.json": strToU8(JSON.stringify({ schema: "parikshaa.content/bundle@1", manifest: MANIFEST })),
+          "bundle/aptitude/next.json": strToU8(JSON.stringify(pictureMcq("file"))),
+          ...Object.fromEntries(Object.entries(pictures).map(([p, b]) => [`bundle/aptitude/${p}`, b])),
+        } as Zippable),
+      ).toString("base64");
+    const put = async (pictures: Record<string, Uint8Array>) => {
+      const res = await call("POST", owner, "/practice-admin/content/uploads", { name: "figures.zip", file: zip(pictures) });
+      expect(res.statusCode, res.payload).toBe(201);
+      await uploads.idle("org-a" as never);
+      return (await call("GET", owner, `/practice-admin/content/uploads/${res.json().id}`)).json();
+    };
+    const first = await put(FIGURE_FILES);
+    expect(statuses(first)).toEqual([["apt-logical-next-figure-file", "passed"]]);
+    expect(statuses(await put(FIGURE_FILES))).toEqual([["apt-logical-next-figure-file", "skipped"]]);
+    const redrawn = await put({ ...FIGURE_FILES, "media/next-figure-opt-c.png": new Uint8Array([0x89, 0x50, 0x4e, 0x47, 42]) });
+    expect(statuses(redrawn)).toEqual([["apt-logical-next-figure-file", "passed"]]);
+    expect(redrawn.items[0].hash).not.toBe(first.items[0].hash);
   });
 });

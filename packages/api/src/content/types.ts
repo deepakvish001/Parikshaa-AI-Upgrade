@@ -1,13 +1,18 @@
+import type { TextLanguage } from "@parikshaa/core";
+
 /**
  * The content format's items as TypeScript reads them (docs/content/schema,
  * CONTENT-FORMAT.md). Only what the bulk upload's gates and its publishing
  * read is typed; the schema checks everything else. An item reaches these
  * types only after it has passed its schema.
+ *
+ * The language codes are `@parikshaa/core`'s (text-language.ts, plan D12),
+ * one type for the API, the web and the console.
  */
 
+export type { Bi, TextLanguage } from "@parikshaa/core";
 export type CodeLanguage = "c" | "cpp" | "java" | "python" | "javascript";
 export type RunLanguage = CodeLanguage | "sql";
-export type TextLanguage = "en" | "hi-Latn";
 export type Level = "L0" | "L1" | "L2" | "L3" | "L4";
 export type Difficulty = "easy" | "medium" | "hard";
 
@@ -55,6 +60,25 @@ export interface IoTest {
   readonly milestone?: string;
 }
 
+/** v1.1 (plan D20, VF29): what a lesson's hands-on test is for. A DSA problem's test_plan has its own groups. */
+export type HandsOnTestGroup = "samples" | "minimal" | "boundary" | "edge" | "random";
+
+/** v1.1 (F3 §3.2): a picture the item shows where its Markdown says `[[img:<key>]]`: a bundle file or a library picture. */
+export interface MediaRef {
+  readonly key: string;
+  readonly file?: string;
+  readonly media?: string;
+  readonly alt: string;
+  readonly caption?: string;
+  readonly brief?: string;
+}
+
+/** v1.1 (plan D20): a word a learner may not know yet, and its meaning. */
+export interface GlossaryEntry {
+  readonly term: string;
+  readonly meaning: string;
+}
+
 export interface RevisionCard {
   readonly front: string;
   readonly back: string;
@@ -71,6 +95,8 @@ interface Common {
   readonly placement?: readonly Placement[];
   readonly variants?: Variants;
   readonly revision_card?: RevisionCard;
+  /** v1.1: the item's text in the other language, under the same keys (content-text.ts holds the mirror). */
+  readonly translations?: Readonly<Partial<Record<TextLanguage, Readonly<Record<string, unknown>>>>>;
 }
 
 export interface DsaSolution {
@@ -113,6 +139,12 @@ export interface DsaItem extends Common {
   readonly editorial_length: EditorialLength;
   readonly visuals?: readonly Visual[];
   readonly related: readonly string[];
+  /** v1.1 (D20): which reference makes the expected outputs; the Python reference stays required. Used from P35g. */
+  readonly expected_from?: "python" | "cpp";
+  /** v1.1 (D20): kept out of practice lists, for checkpoints (P44). */
+  readonly reserved?: boolean;
+  readonly glossary?: readonly GlossaryEntry[];
+  readonly media?: readonly MediaRef[];
 }
 
 export interface SqlDataset {
@@ -140,6 +172,7 @@ export interface SqlItem extends Common {
   readonly editorial: string;
   readonly editorial_length: EditorialLength;
   readonly related?: readonly string[];
+  readonly media?: readonly MediaRef[];
 }
 
 export interface McqItem extends Common {
@@ -158,7 +191,11 @@ export interface McqItem extends Common {
   readonly distractors?: readonly { readonly option: number; readonly mistake: string }[];
   readonly time_target_sec: number;
   readonly solver?: string;
-  readonly images?: readonly { readonly file: string; readonly alt: string }[];
+  /** The figures under the stem: a bundle file or (v1.1) a library picture each, never both. */
+  readonly images?: readonly ({ readonly file: string; readonly media?: undefined; readonly alt: string } | { readonly file?: undefined; readonly media: string; readonly alt: string })[];
+  readonly reserved?: boolean;
+  readonly glossary?: readonly GlossaryEntry[];
+  readonly media?: readonly MediaRef[];
 }
 
 export interface CodeBlock {
@@ -193,7 +230,7 @@ export interface HandsOn {
   readonly lang: RunLanguage;
   readonly starter: string;
   readonly solution: string;
-  readonly tests: readonly IoTest[];
+  readonly tests: readonly (IoTest & { readonly group?: HandsOnTestGroup })[];
   readonly checker?: ContentChecker;
 }
 
@@ -206,6 +243,8 @@ export interface LessonItem extends Common {
   readonly quiz: readonly InlineMcq[];
   readonly hands_on?: readonly HandsOn[];
   readonly video_url?: string;
+  readonly glossary?: readonly GlossaryEntry[];
+  readonly media?: readonly MediaRef[];
 }
 
 export interface ContentFile {
@@ -244,4 +283,46 @@ export interface DesignItem extends Common {
   readonly patterns?: readonly unknown[];
   readonly kata?: { readonly implementations: readonly KataImplementation[]; readonly change_request?: { readonly tests?: readonly IoTest[] } };
   readonly concept_checks: readonly InlineMcq[];
+}
+
+// --- the bundle manifest's tracks (bundle.schema.json) ------------------------------------------
+
+/** v1.1 (D20): a stage of a track, naming its modules (P38 shows them). */
+export interface TrackStage {
+  readonly title: string;
+  readonly modules: readonly string[];
+}
+
+/** v1.1 (D20): a timed test after a module; sets[0] is the first try, the rest retakes (P44, P45). */
+export interface TrackCheckpoint {
+  readonly id: string;
+  readonly title: string;
+  readonly after_module: string;
+  readonly minutes: number;
+  readonly pass_percent: number;
+  readonly sets: readonly (readonly string[])[];
+}
+
+export interface ManifestTrack {
+  readonly slug: string;
+  readonly title: string;
+  readonly description: string;
+  readonly modules: readonly string[];
+  readonly free_modules?: number;
+  readonly stages?: readonly TrackStage[];
+  readonly checkpoints?: readonly TrackCheckpoint[];
+  readonly translations?: Readonly<
+    Partial<
+      Record<
+        TextLanguage,
+        {
+          readonly title?: string;
+          readonly description?: string;
+          readonly modules?: readonly string[];
+          readonly stages?: readonly string[];
+          readonly checkpoints?: readonly { readonly id: string; readonly title: string }[];
+        }
+      >
+    >
+  >;
 }
