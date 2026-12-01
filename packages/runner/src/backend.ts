@@ -50,7 +50,8 @@ export const CONTENT_RUNNER_TIMEOUT_MS = 150_000;
  *   `RUNNER_URL` (the one behind Judge0), in slots of its own; null when it is
  *   not set, and content gates have no runner.
  * - Otherwise `undefined`: content gates share the learners' runner (the
- *   in-house one, or none), behind every learner's program.
+ *   in-house one, or none), behind every learner's program, through a client
+ *   of their own (`sharedContentClientFromEnv`).
  */
 export function contentRunnerFromEnv(env: Readonly<Record<string, string | undefined>>): CodeRunner | null | undefined {
   const value = (name: string) => (env[name] === undefined || env[name] === "" ? undefined : env[name]);
@@ -63,6 +64,23 @@ export function contentRunnerFromEnv(env: Readonly<Record<string, string | undef
   if ((value("RUNNER_BACKEND") ?? "gvisor") !== "judge0") return undefined;
   const runnerUrl = value("RUNNER_URL");
   if (runnerUrl === undefined) return null;
+  const token = value("RUNNER_TOKEN");
+  if (token === undefined) throw new Error("Missing required environment variable: RUNNER_TOKEN");
+  return new HttpCodeRunner(runnerUrl, token, { timeoutMs: CONTENT_RUNNER_TIMEOUT_MS });
+}
+
+/**
+ * When content gates share the learners' in-house runner (`contentRunnerFromEnv`
+ * gave `undefined`, and `RUNNER_URL` is set): a client of content's own for
+ * it, with `CONTENT_RUNNER_TIMEOUT_MS`. The same runner and the same slots as
+ * the learners' (the judge counts them together); only the patience differs,
+ * as a content request can outlast a learner's 120 s. `undefined` otherwise.
+ */
+export function sharedContentClientFromEnv(env: Readonly<Record<string, string | undefined>>): CodeRunner | undefined {
+  const value = (name: string) => (env[name] === undefined || env[name] === "" ? undefined : env[name]);
+  if (value("CONTENT_RUNNER_URL") !== undefined || (value("RUNNER_BACKEND") ?? "gvisor") !== "gvisor") return undefined;
+  const runnerUrl = value("RUNNER_URL");
+  if (runnerUrl === undefined) return undefined;
   const token = value("RUNNER_TOKEN");
   if (token === undefined) throw new Error("Missing required environment variable: RUNNER_TOKEN");
   return new HttpCodeRunner(runnerUrl, token, { timeoutMs: CONTENT_RUNNER_TIMEOUT_MS });

@@ -203,6 +203,38 @@ describe("the content lane (P16)", () => {
     expect(judge.stats()).toMatchObject({ running: 0, content: { running: 0 }, served: { practice: 2, content: 3 } });
   });
 
+  it("shares the learners' runner one program at a time unless told otherwise, through content's own client, in the same slots", async () => {
+    const learners = heldRunner();
+    // Content's client for the same runner: its own timeout (sharedContentClientFromEnv), not its own slots.
+    const client = heldRunner();
+    const judge = new JudgeQueue(learners.runner, { concurrency: 2, content: { client: client.runner } });
+    expect(judge.contentConcurrency).toBe(CONTENT_LANE_DEFAULTS.sharedConcurrency);
+    const all = [judge.run(program("k1"), "content"), judge.run(program("k2"), "content")];
+    await settle();
+    // One content program at once, though a slot is free, and through content's client.
+    expect(client.started).toEqual(["k1"]);
+    expect(learners.started).toEqual([]);
+    all.push(judge.run(program("p1"), "practice"), judge.run(program("p2"), "practice"));
+    await settle();
+    // It holds one of the two slots: one learner runs, the other waits for it.
+    expect(learners.started).toEqual(["p1"]);
+    expect(judge.stats()).toMatchObject({ running: 2, waiting: { practice: 1, content: 1 }, content: { running: 1, ownRunner: false } });
+    client.finish("k1");
+    await settle();
+    expect(learners.started).toEqual(["p1", "p2"]);
+    expect(client.started).toEqual(["k1"]);
+    learners.finish("p1");
+    await settle();
+    expect(client.started).toEqual(["k1", "k2"]);
+    learners.finish("p2");
+    client.finish("k2");
+    await Promise.all(all);
+    expect(judge.stats()).toMatchObject({ running: 0, served: { practice: 2, content: 2 } });
+    // Two at once on a runner of its own; what CONTENT_GATE_CONCURRENCY says on either.
+    expect(new JudgeQueue(learners.runner, { content: { runner: client.runner } }).contentConcurrency).toBe(CONTENT_LANE_DEFAULTS.concurrency);
+    expect(new JudgeQueue(learners.runner, judgeSettingsFromEnv({ CONTENT_GATE_CONCURRENCY: "3" })).contentConcurrency).toBe(3);
+  });
+
   it("when it has no room, says so with ContentLaneBusy, never JudgeBusy, so the worker tries again", async () => {
     vi.useFakeTimers();
     const { runner, finish } = heldRunner();
@@ -240,7 +272,8 @@ describe("the queue's settings from the environment (main.ts)", () => {
     });
     // What the queue does with them: the content lane's concurrency is the worker's items in flight.
     expect(new JudgeQueue(heldRunner().runner, judgeSettingsFromEnv({ CONTENT_GATE_CONCURRENCY: "3" })).contentConcurrency).toBe(3);
-    expect(new JudgeQueue(heldRunner().runner, judgeSettingsFromEnv({})).contentConcurrency).toBe(CONTENT_LANE_DEFAULTS.concurrency);
+    // Unset, on the learners' runner: one at a time.
+    expect(new JudgeQueue(heldRunner().runner, judgeSettingsFromEnv({})).contentConcurrency).toBe(CONTENT_LANE_DEFAULTS.sharedConcurrency);
   });
 
   it("stops the server at boot on a value that is not a whole number, rather than leave the judge with no slots", () => {

@@ -1,9 +1,10 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
-import { contentRunnerFromEnv, runnerFromEnv } from "@parikshaa/runner";
+import { contentRunnerFromEnv, runnerFromEnv, sharedContentClientFromEnv } from "@parikshaa/runner";
 import { connect } from "@parikshaa/store";
 import { assemble } from "./assemble.js";
+import { STALE_MS } from "./content-uploads.js";
 import { CloudWhatsApp, Msg91Sender, SmtpMailer } from "./delivery.js";
 import { bankFromEnv, supplierFromEnv } from "./gst.js";
 import { judgeSettingsFromEnv } from "./judge-queue.js";
@@ -49,10 +50,15 @@ async function main(): Promise<void> {
   // The content upload's gates (P16, D26) go in their own lane: on
   // CONTENT_RUNNER_URL when it is set, else on the in-house runner (never
   // Judge0), CONTENT_GATE_CONCURRENCY programs at once, behind every learner's.
-  // All unset (staging today): the in-house runner, two at once.
+  // All unset (staging today): the in-house runner, one at a time, through a
+  // client of content's own with its longer timeout.
   const contentRunner = contentRunnerFromEnv(process.env);
+  const contentClient = contentRunner === undefined ? sharedContentClientFromEnv(process.env) : undefined;
   const settings = judgeSettingsFromEnv(process.env);
-  const judge = { ...settings, content: { ...settings.content, ...(contentRunner === undefined ? {} : { runner: contentRunner }) } };
+  const judge = {
+    ...settings,
+    content: { ...settings.content, ...(contentRunner !== undefined ? { runner: contentRunner } : contentClient !== undefined ? { client: contentClient } : {}) },
+  };
 
   // Built client bundles, when they are present beside the server. In
   // development the Vite dev servers proxy to this process instead.
@@ -116,7 +122,7 @@ async function main(): Promise<void> {
   const blobs = storageFromEnv(process.env);
   if (blobs !== null) await blobs.ensureBucket();
 
-  const { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates } = assemble({
+  const { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, contentUploads } = assemble({
     blobs,
     // Parikshaa's own operators, by address: they see and open every organisation (docs/STAGING.md).
     operators: (process.env["PARIKSHAA_OPERATORS"] ?? "").split(","),
@@ -265,6 +271,19 @@ async function main(): Promise<void> {
     setTimeout(remind, 150_000).unref();
   }
 
+  // The content upload's gates (P16): items left waiting by a restart, or put
+  // back by a worker while the runner was away, are taken up again every five
+  // minutes (and soon after boot), without anyone opening the upload. Claims
+  // keep several instances from checking an item twice.
+  const resume = () =>
+    identity
+      .organisationIds()
+      .then((orgs) => contentUploads.resume(orgs))
+      .then((woken) => (woken > 0 ? app.log.info({ woken }, "content checks resumed") : undefined))
+      .catch((error: unknown) => app.log.error({ err: { type: error instanceof Error ? error.name : typeof error } }, "resuming content checks failed"));
+  const resuming = setInterval(resume, STALE_MS);
+  setTimeout(resume, 30_000).unref();
+
   const port = Number.parseInt(process.env["PORT"] ?? "3000", 10);
   await app.listen({ port, host: "0.0.0.0" });
   app.log.info({ port }, "listening");
@@ -276,6 +295,7 @@ async function main(): Promise<void> {
       clearInterval(invoicing);
       clearInterval(reporting);
       clearInterval(reminding);
+      clearInterval(resuming);
       void app.close().then(() => sql.end()).then(() => process.exit(0));
     });
   }

@@ -20,7 +20,9 @@ import { RunnerUnavailable, type CodeRunner } from "@parikshaa/runner";
  * (`content.runner`, from `CONTENT_RUNNER_URL`) it has its own slots there.
  * Without one it shares the learners' runner, and takes a free slot only
  * while no contest or practice program is waiting for one: it never goes
- * ahead of either, and holds at most its own `concurrency` of their slots.
+ * ahead of either, and holds at most its own `concurrency` of their slots
+ * (one unless set: the runner's real slots may be fewer than this queue's
+ * `concurrency`, and a program the queue has let go waits inside the runner).
  *
  * The queue is in this process. Several API servers each keep their own, so
  * the runner sees at most `concurrency` (and the content lane's own) from each.
@@ -43,6 +45,12 @@ export interface ContentLaneOptions {
    * runner on this server.
    */
   readonly runner?: CodeRunner | null;
+  /**
+   * Sharing the learners' runner (no `runner`): the client content's programs
+   * reach it through, with content's longer timeout (sharedContentClientFromEnv).
+   * The same runner and slots; left out, the learners' own client.
+   */
+  readonly client?: CodeRunner;
 }
 
 export interface JudgeOptions {
@@ -61,8 +69,13 @@ export const CONTEST_SHARE = 4;
 
 export const JUDGE_DEFAULTS = { concurrency: 8, maxWaiting: 2000, waitMs: 60_000 } as const;
 
-/** The content lane's: two items' programs at once, a half-hour wait. */
-export const CONTENT_LANE_DEFAULTS = { concurrency: 2, maxWaiting: 200, waitMs: 30 * 60_000 } as const;
+/**
+ * The content lane's: two items' programs at once on a runner of its own, one
+ * on the learners' (whose slots are fewer than the queue's `concurrency` when
+ * that is left at its default: on a two-CPU VM the runner has two), and a
+ * half-hour wait.
+ */
+export const CONTENT_LANE_DEFAULTS = { concurrency: 2, sharedConcurrency: 1, maxWaiting: 200, waitMs: 30 * 60_000 } as const;
 
 /**
  * A whole-number setting from the environment: undefined when it is unset or
@@ -135,6 +148,8 @@ export class JudgeQueue {
   readonly #waitMs: number;
   /** The content lane's own runner; null when it shares the learners'. */
   readonly #contentRunner: CodeRunner | null;
+  /** Sharing the learners' runner: content's own client for it (a longer timeout), or theirs. */
+  readonly #contentClient: CodeRunner;
   readonly #contentNone: boolean;
   readonly #contentConcurrency: number;
   readonly #contentMaxWaiting: number;
@@ -155,8 +170,9 @@ export class JudgeQueue {
     this.#waitMs = Math.max(1, options.waitMs ?? JUDGE_DEFAULTS.waitMs);
     const content = options.content ?? {};
     this.#contentRunner = content.runner ?? null;
+    this.#contentClient = content.client ?? runner;
     this.#contentNone = content.runner === null;
-    this.#contentConcurrency = Math.max(1, Math.floor(content.concurrency ?? CONTENT_LANE_DEFAULTS.concurrency));
+    this.#contentConcurrency = Math.max(1, Math.floor(content.concurrency ?? (this.#contentRunner !== null ? CONTENT_LANE_DEFAULTS.concurrency : CONTENT_LANE_DEFAULTS.sharedConcurrency)));
     this.#contentMaxWaiting = Math.max(0, Math.floor(content.maxWaiting ?? CONTENT_LANE_DEFAULTS.maxWaiting));
     this.#contentWaitMs = Math.max(1, content.waitMs ?? CONTENT_LANE_DEFAULTS.waitMs);
   }
@@ -200,7 +216,7 @@ export class JudgeQueue {
     await this.#contentTurn();
     this.#served.content += 1;
     try {
-      return await (this.#contentRunner ?? this.#runner).run(request);
+      return await (this.#contentRunner ?? this.#contentClient).run(request);
     } finally {
       this.#contentRunning -= 1;
       if (this.#contentRunner === null) this.#running -= 1;

@@ -19,6 +19,19 @@ export class RunnerUnavailable extends Error {
   }
 }
 
+/**
+ * The runner did not answer within the client's timeout. Not the same as
+ * down or full: the runner may have the request and still be running it (it
+ * does not stop when the client goes), so sending the same work again at once
+ * only gives it a second copy to run.
+ */
+export class RunnerTimedOut extends RunnerUnavailable {
+  constructor(message: string) {
+    super(message);
+    this.name = "RunnerTimedOut";
+  }
+}
+
 export class HttpCodeRunner implements CodeRunner {
   readonly #url: string;
   readonly #token: string;
@@ -40,6 +53,10 @@ export class HttpCodeRunner implements CodeRunner {
         signal: AbortSignal.timeout(this.#timeoutMs),
       });
     } catch (error) {
+      if (error instanceof Error && error.name === "TimeoutError") {
+        const within = this.#timeoutMs >= 1000 ? `${Math.round(this.#timeoutMs / 1000)} s` : `${this.#timeoutMs} ms`;
+        throw new RunnerTimedOut(`The code runner did not answer within ${within}`);
+      }
       throw new RunnerUnavailable(`The code runner could not be reached: ${error instanceof Error ? error.message : String(error)}`);
     }
     if (!response.ok) throw new RunnerUnavailable(`The code runner answered ${response.status}`);

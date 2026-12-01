@@ -3,7 +3,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { orgId } from "@parikshaa/core";
-import { RunnerUnavailable, type RunRequest, type RunResult } from "@parikshaa/runner";
+import { RunnerTimedOut, RunnerUnavailable, type RunRequest, type RunResult } from "@parikshaa/runner";
 import { ContentStore, PracticeStore, PrepStore, pgliteExecutor, type SqlExecutor, type UploadDraft, type UploadItemDraft } from "@parikshaa/store";
 import { contentHash, readBundle } from "./content-bundle.js";
 import { ContentUploads, INTAKE_LIMITS, RETRY, STALE_MS } from "./content-uploads.js";
@@ -228,24 +228,177 @@ describe("the content lane's worker", () => {
     expect(release).not.toHaveBeenCalled();
     expect(await statuses(id)).toEqual(["passed"]);
 
-    // Down for good: every try, then the item waits for the next look, and this loop stops.
+    // Down for good: every try, then the item waits for the next look, and this loop stops, saying so.
     slept.length = 0;
     const down = async () => {
       throw new RunnerUnavailable("The code runner answered 502");
     };
     const second = await store.createUpload(A, draft([pending(mcq(2))]), at());
-    const stuck = workerFor(down, { sleep, inFlight: 1 });
+    const said: unknown[] = [];
+    const stuck = workerFor(down, { sleep, inFlight: 1, onError: (error) => said.push(error) });
     stuck.kick(A);
     await stuck.idle(A);
     expect(slept).toHaveLength(RETRY.attempts - 1);
     expect(slept.at(-1)).toBeLessThanOrEqual(RETRY.maxMs);
     expect(release).toHaveBeenCalledTimes(1);
     expect(await statuses(second)).toEqual(["pending"]);
+    expect(said).toHaveLength(1);
+    expect(said[0]).toMatchObject({ message: expect.stringContaining(`did not take apt-lane-2 (upload ${second}) after ${RETRY.attempts} tries`) });
     // The next look finds it, and a runner that is back checks it.
     const back = workerFor(fake.run);
     back.kick(A);
     await back.idle(A);
     expect(await statuses(second)).toEqual(["passed"]);
+  });
+
+  it("sends a request the runner did not answer in time again once only, then fails the item with a runner problem", async () => {
+    const slept: number[] = [];
+    const sleep = async (ms: number) => {
+      slept.push(ms);
+      clock += ms;
+    };
+    let sent = 0;
+    // The runner may still be running each one it did not answer: a third copy would only crowd it more.
+    const late = async (): Promise<RunResult> => {
+      sent++;
+      throw new RunnerTimedOut("The code runner did not answer within 150 s");
+    };
+    const release = vi.spyOn(store, "releaseItem");
+    const id = await store.createUpload(A, draft([pending(mcq(1))]), at());
+    const worker = workerFor(late, { sleep, inFlight: 1 });
+    worker.kick(A);
+    await worker.idle(A);
+    expect(sent).toBe(RETRY.timeouts + 1);
+    expect(slept).toEqual([RETRY.firstMs]);
+    expect(release).not.toHaveBeenCalled();
+    const item = (await store.upload(A, id))!.items[0]!;
+    expect(item.status).toBe("failed");
+    expect(item.problems).toEqual([{ gate: "runner", message: expect.stringContaining("did not answer within 150 s for one of this item's requests, 2 times") }]);
+    expect((await store.upload(A, id))!.state).toBe("done");
+  });
+
+  it("stops its heartbeat before it puts an item back, so a late one cannot leave the item 'checking'", async () => {
+    const sleep = async (ms: number) => {
+      clock += ms;
+    };
+    const down = async (): Promise<RunResult> => {
+      throw new RunnerUnavailable("The code runner answered 502");
+    };
+    const touches = vi.spyOn(store, "touchClaim");
+    const releaseItem = store.releaseItem.bind(store);
+    vi.spyOn(store, "releaseItem").mockImplementation(async (...args) => {
+      // Putting it back takes a moment, and time goes on: a heartbeat timer still running touches the claim meanwhile.
+      clock += 1000;
+      const before = touches.mock.calls.length;
+      for (let i = 0; i < 20 && touches.mock.calls.length === before; i++) await new Promise((r) => setTimeout(r, 5));
+      return releaseItem(...args);
+    });
+    const id = await store.createUpload(A, draft([pending(mcq(1))]), at());
+    // A short stale time: the heartbeat timer fires every few milliseconds.
+    const worker = workerFor(down, { sleep, inFlight: 1, staleMs: 50 });
+    worker.kick(A);
+    await worker.idle(A);
+    expect(await statuses(id)).toEqual(["pending"]);
+  });
+
+  it("keeps its claim by the timer alone while one request waits longer than the stale time (as in the content lane's half hour)", async () => {
+    const held = heldRunner();
+    const touches = vi.spyOn(store, "touchClaim");
+    const staleMs = 60;
+    const id = await store.createUpload(A, draft([pending(mcq(1))]), at());
+    const worker = workerFor(held.run, { staleMs, inFlight: 1 });
+    worker.kick(A);
+    await until(() => held.waiting.length === 1);
+    // The one request waits: ten stale times go by with no gate step between to say the worker is on it.
+    for (let i = 0; i < 10; i++) {
+      clock += staleMs;
+      const before = touches.mock.calls.length;
+      await until(() => touches.mock.calls.length > before);
+      // Another server looking for work finds the item taken.
+      expect(await store.claimNext(A, staleMs, at())).toBeNull();
+    }
+    await drainWith(worker, held);
+    expect(await statuses(id)).toEqual(["passed"]);
+  });
+
+  it("wakes the organisation's worker when it refuses an upload as busy: what waits is what must finish first", async () => {
+    const fake = fakeRunner();
+    const actor = { orgId: A, id: ME.id, name: ME.name };
+    const send = (worker: ContentUploads, n: number) => worker.upload(actor, { name: "bundle.json", bytes: Buffer.from(bundleJson([storyMcq(n)])) }).catch((e: unknown) => e);
+    // Two items wait and no worker is on them (the server restarted, or its loops gave up while the runner was away).
+    const waiting = await store.createUpload(A, draft([pending(mcq(1)), pending(mcq(2))]), at());
+    const full = workerFor(fake.run, { limits: { waiting: 2, uploadsPerHour: 60 } });
+    expect(await send(full, 0)).toMatchObject({ code: "busy", message: expect.stringContaining("at most 2 may wait") });
+    await full.idle(A);
+    expect(await statuses(waiting)).toEqual(["passed", "passed"]);
+    // So does the hourly cap's refusal.
+    const hour = await store.createUpload(A, draft([pending(mcq(3))]), at());
+    const hourly = workerFor(fake.run, { limits: { waiting: 100, uploadsPerHour: 2 } });
+    expect(await send(hourly, 1)).toMatchObject({ code: "busy", message: expect.stringContaining("2 an hour") });
+    await hourly.idle(A);
+    expect(await statuses(hour)).toEqual(["passed"]);
+  });
+
+  it("resumes, from the server's sweep, each organisation with an item to take, and only those", async () => {
+    const fake = fakeRunner();
+    const worker = workerFor(fake.run);
+    const B = orgId("org-b");
+    expect(await worker.resume([A, B])).toBe(0);
+    const id = await store.createUpload(A, draft([pending(mcq(1)), pending(mcq(2))]), at());
+    // A server holds the first, and is on it still.
+    await store.claimNext(A, STALE_MS, at());
+    expect(await worker.resume([A, B])).toBe(1);
+    await worker.idle(A);
+    expect(await statuses(id)).toEqual(["checking", "passed"]);
+    // Nothing to take until that server has been quiet for the stale time.
+    expect(await worker.resume([A])).toBe(0);
+    clock += STALE_MS + 1000;
+    expect(await worker.resume([A])).toBe(1);
+    await worker.idle(A);
+    expect(await statuses(id)).toEqual(["passed", "passed"]);
+    // A server without a runner wakes nothing, and fails nothing.
+    const later = await store.createUpload(A, draft([pending(mcq(3))]), at());
+    expect(await workerFor(fake.run, { run: null }).resume([A])).toBe(0);
+    expect(await statuses(later)).toEqual(["pending"]);
+  });
+
+  it("counts the caps again as it records an upload, so uploads sent together cannot pass them together", async () => {
+    const held = heldRunner();
+    const actor = { orgId: A, id: ME.id, name: ME.name };
+    const intake = store.intake.bind(store);
+    /** The next two uploads both read the intake before either is recorded. */
+    const together = () => {
+      let arrived = 0;
+      let go!: () => void;
+      const all = new Promise<void>((r) => (go = r));
+      return vi.spyOn(store, "intake").mockImplementation(async (orgId, since) => {
+        const counts = await intake(orgId, since);
+        if (++arrived === 2) go();
+        await all;
+        return counts;
+      });
+    };
+    const send = (worker: ContentUploads, stories: readonly number[]) =>
+      worker.upload(actor, { name: "bundle.json", bytes: Buffer.from(bundleJson(stories.map(storyMcq))) }).catch((e: unknown) => e);
+
+    // Two items each: one upload fits under three waiting, the two together do not.
+    const waitingCap = workerFor(held.run, { limits: { waiting: 3, uploadsPerHour: 60 } });
+    let spy = together();
+    const both = await Promise.all([send(waitingCap, [0, 1]), send(waitingCap, [2, 3])]);
+    spy.mockRestore();
+    expect(both.filter((r) => r instanceof PracticeError)).toEqual([expect.objectContaining({ code: "busy", message: expect.stringContaining("2 items are waiting for their checks already and this upload would add 2: at most 3 may wait") })]);
+    expect(await store.uploads(A)).toHaveLength(1);
+    expect((await store.intake(A, new Date(clock - 3_600_000))).waiting).toBe(2);
+    await drainWith(waitingCap, held);
+
+    // One console upload this hour already, two at most: one of the next two is refused.
+    const hourlyCap = workerFor(held.run, { limits: { waiting: 100, uploadsPerHour: 2 } });
+    spy = together();
+    const pair = await Promise.all([send(hourlyCap, [4]), send(hourlyCap, [5])]);
+    spy.mockRestore();
+    expect(pair.filter((r) => r instanceof PracticeError)).toEqual([expect.objectContaining({ code: "busy", message: expect.stringContaining("made 2 console uploads in the last hour") })]);
+    expect(await store.uploads(A)).toHaveLength(2);
+    await drainWith(hourlyCap, held);
   });
 
   it("refuses an upload as busy past the waiting cap or the hourly cap, keeping nothing of it", async () => {

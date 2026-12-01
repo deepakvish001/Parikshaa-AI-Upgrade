@@ -121,10 +121,14 @@ export interface ImportOptions {
   /**
    * While the runner is unreachable or full: how long to wait between looks
    * at the upload, and how many looks in a row without progress end the wait
-   * (default 15 s and 4). Each look waits first for the worker, which tries
-   * each item's runner request `RETRY.attempts` times over about two and a
-   * half minutes (content-uploads.ts) before it lets the item go: so about ten
-   * minutes without progress in all.
+   * (default 15 s and 4). Each look waits first for this process's worker,
+   * which tries each item's runner request `RETRY.attempts` times over about
+   * two and a half minutes (content-uploads.ts) before it lets the item go: so
+   * about ten minutes without progress in all. A look at which another worker
+   * is on one of the stage's items (the API's, woken by someone reading the
+   * upload in the console) is not counted: that worker is making progress,
+   * however long its lane makes it wait. One gone quiet stops counting after
+   * `STALE_MS`, and this worker takes its item back.
    */
   readonly wait?: { readonly ms: number; readonly tries: number };
   /** For tests: no real sleeping. */
@@ -149,7 +153,11 @@ async function idleWithProgress(o: ImportOptions, id: string): Promise<void> {
   }
 }
 
-/** Wait for the upload's runner gates, waking the worker again while the runner is away. */
+/**
+ * Wait for the upload's runner gates, waking the worker again while the
+ * runner is away. A look without progress counts towards the end of the wait
+ * only when no other worker is on one of the upload's items (see `wait`).
+ */
 async function checked(o: ImportOptions, id: string): Promise<UploadDetail> {
   const wait = o.wait ?? { ms: 15_000, tries: 4 };
   const sleep = o.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
@@ -160,10 +168,12 @@ async function checked(o: ImportOptions, id: string): Promise<UploadDetail> {
     const d = await o.uploads.detail(o.actor.orgId, id); // wakes the worker while it is checking
     if (d.state === "done") return d;
     const now = d.counts.pending + d.counts.checking;
-    idle = now === left ? idle + 1 : 0;
+    const elsewhere = await o.uploads.heldElsewhere(o.actor.orgId, id);
+    idle = now === left && elsewhere === 0 ? idle + 1 : 0;
     left = now;
     if (idle >= wait.tries) return d;
-    o.log?.(`  ${now} items still wait for the runner; trying again in ${Math.round(wait.ms / 1000)} s`);
+    const why = elsewhere > 0 ? `another server's worker is checking ${elsewhere} of them` : "the runner is away or full";
+    o.log?.(`  ${now} items still wait for the runner (${why}); looking again in ${Math.round(wait.ms / 1000)} s`);
     await sleep(wait.ms);
   }
 }
@@ -364,12 +374,15 @@ export interface ImportRunner {
  * with CONTENT_RUNNER_TOKEN (or RUNNER_TOKEN) when it is set, else the
  * in-house runner at RUNNER_URL with RUNNER_TOKEN. Never Judge0, whose Python
  * is another version: RUNNER_BACKEND and JUDGE0_URL are not read.
- * CONTENT_GATE_CONCURRENCY items at once (default 2), each one runner
- * request at a time.
+ * On content's own runner, CONTENT_GATE_CONCURRENCY items at once (default
+ * 2), each one runner request at a time.
  *
  * The import runs in its own process, outside the API's judge queue: on the
  * learners' runner its requests take slots beside theirs rather than wait
- * behind them. Run it at a quiet hour, or give content a runner of its own.
+ * behind them. So there it checks one item at a time, whatever
+ * CONTENT_GATE_CONCURRENCY says (the setting is for the API's content lane,
+ * which waits behind learners). Run it at a quiet hour, or give content a
+ * runner of its own.
  */
 export function importRunner(env: Readonly<Record<string, string | undefined>>): ImportRunner {
   const value = (name: string) => {
@@ -393,7 +406,7 @@ export function importRunner(env: Readonly<Record<string, string | undefined>>):
   if (url === undefined || token === undefined) {
     throw new ImportSetupError("RUNNER_URL and RUNNER_TOKEN are needed (or CONTENT_RUNNER_URL): the content gates run on the API's own runner (run this inside the API's container)");
   }
-  return { url, token, own: false, inFlight };
+  return { url, token, own: false, inFlight: 1 };
 }
 
 /** The command line's exit code for a report: 0 when nothing failed, 1 otherwise (2 is a usage or setup error). */

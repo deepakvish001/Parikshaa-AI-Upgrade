@@ -218,22 +218,32 @@ solutions, starters) learners ki `practice` lane me nahi chalte; unki apni `cont
   ke saath. Na ho to in-house runner (`RUNNER_URL`) par, learners ke khaali slot me, sirf tab jab koi contest ya
   practice program intezaar me na ho. Judge0 par kabhi nahi (Python version alag hai). Launch par: alag runner
   machine, taaki learners ka p95 na hile.
-- **Kitne ek saath:** `CONTENT_GATE_CONCURRENCY` (default 2); ek process utne hi item ek saath check karta hai.
-  Shared runner par ise `JUDGE_CONCURRENCY` se kaafi kam rakhein.
+- **Kitne ek saath:** `CONTENT_GATE_CONCURRENCY`; default apne runner par 2, learners ke runner par 1 (wahan
+  `JUDGE_CONCURRENCY` ka default 8 runner ke asli slot se zyada ho sakta hai: 2 CPU wale VM par runner ke 2 slot
+  hain). Ek process utne hi item ek saath check karta hai. Shared runner par ise `JUDGE_CONCURRENCY` se kaafi kam
+  rakhein, aur `JUDGE_CONCURRENCY` runner ke slot (VM ke CPU) jitna; `docker-compose.yml` ab teeno `JUDGE_*`
+  `/etc/parikshaa.env` se API ko deta hai. Content import (alag process, queue ke bahar) learners ke runner par
+  hamesha 1 item ek saath.
 - **Intezaar:** ek content program 30 minute tak line me ruk sakta hai, aur `JudgeBusy` (learner wala "judge busy")
   kabhi nahi milta. Runner down ya lane full ho to worker apna claim rakhta hai, 5 s se 2 min tak ruk kar 6 baar
-  koshish karta hai; tab bhi na chale to item wapas `pending`.
+  koshish karta hai; tab bhi na chale to item wapas `pending`, aur server log me likha jaata hai. Har 5 minute (aur
+  boot ke 30 s baad) API har org ke rukay hue item phir uthati hai, chahe koi upload na khole.
+- **Timeout:** shared runner par bhi content ka request apne client se jaata hai, 150 s timeout ke saath (learners
+  ka 120 s). Runner time par jawab na de to wahi request sirf ek baar dobara jaata hai (runner pehla wala chalata
+  rehta hai); doosri baar bhi na aaye to item `FAIL`, gate `runner`, "upload it again at a quieter time".
 - **Heartbeat:** har gate step ke beech, aur har minute jab step line me ho, worker claim taaza karta hai; 5 minute
-  chup item doosra server le leta hai.
+  chup item doosra server le leta hai. Item wapas rakhne se pehle heartbeat band hota hai.
 - **Intake ki seema:** console upload par: ek org ke 3,000 item intezaar me (import ke item bhi gine jaate hain), aur
-  ghante me 60 console upload; usse upar 429 `busy`. Repo ka content import (`content-import-cli.ts`) is seema me
+  ghante me 60 console upload; usse upar 429 `busy`. Dono upload record karte waqt usi transaction me, org ke lock
+  ke saath, dobara gine jaate hain, isliye ek saath bheje do upload milkar seema paar nahi kar sakte. 429 par bhi
+  worker jaagta hai. Repo ka content import (`content-import-cli.ts`) is seema me
   nahi: wo route nahi, operator ka command hai, ek stage ek baar me chalata hai aur jo stage runner poora na kare
   wahin ruk jaata hai, isliye S0-S12 (3,600+ item) ek run me aa sakte hain (STAGING.md §2a).
 - **Settings kahan se:** staging VM par `docker-compose.yml` teeno (`CONTENT_RUNNER_URL`, `CONTENT_RUNNER_TOKEN`,
   `CONTENT_GATE_CONCURRENCY`) `/etc/parikshaa.env` se API ko deta hai, aur content import ko bhi (wahi container).
   AWS par `settings` map me `CONTENT_RUNNER_URL` aur `CONTENT_GATE_CONCURRENCY` (token Secrets Manager wala
   `RUNNER_TOKEN`; `CONTENT_RUNNER_TOKEN` settings me mana hai). Kuch set na ho (aaj staging aur AWS dono): in-house
-  runner, 2 item ek saath, learners ke peeche; galat number (jaise `two`) par API boot par hi ruk jaati hai.
+  runner, 1 item ek saath, learners ke peeche; galat number (jaise `two`) par API boot par hi ruk jaati hai.
 
 **Naap (staging par baaki):** 50 item ka DSA bundle kitni der me poora hota hai, aur us dauraan learners ka verdict
 p95 badla ya nahi. Abhi koi naap nahi hua; staging par chalakar numbers yahan likhne hain.

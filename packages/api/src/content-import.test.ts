@@ -360,12 +360,133 @@ describe("every stage, whatever the console's intake caps (P16)", () => {
     expect(report.stages.map((s) => s.published)).toEqual([2, 2, 2]);
     expect(await content.uploads(ORG)).toHaveLength(4);
   });
+
+  /** The import's own worker with the test's clock, one item at a time; `first` runs as it sends its first request. */
+  const importer = (now: () => number, first: () => Promise<void>) => {
+    const fake = fakeRunner();
+    let started = false;
+    return new ContentUploads({
+      store: content,
+      practice,
+      prep,
+      now,
+      inFlight: 1,
+      run: async (request) => {
+        if (!started) {
+          started = true;
+          await first();
+        }
+        return fake.run(request);
+      },
+    });
+  };
+  /** The import's patience as it is by default, on the test's clock: 15 s between looks, 4 looks without progress. */
+  const patient = (onLook: (looks: number) => void, tick: (ms: number) => void) => {
+    let looks = 0;
+    return { wait: { ms: 15_000, tries: 4 }, sleep: async (ms: number) => (tick(ms), onLook(++looks)) };
+  };
+
+  it("waits for an item another server's worker is checking, past its own patience, and goes on to every later stage", { timeout: 120_000 }, async () => {
+    const start = Date.parse("2026-12-01T10:00:00Z");
+    let clock = start;
+    const now = () => clock;
+    const folders = [stageFolder("S0", [0, 1]), stageFolder("S1", [2]), stageFolder("S2", [3])];
+    // The API's worker, woken by someone reading the import's upload in the console: what it takes waits in its
+    // content lane (behind learners) until the test lets it go, and its claim stays fresh.
+    let letGo!: () => void;
+    const lane = new Promise<void>((r) => (letGo = r));
+    let apiTook = false;
+    const apiRunner = fakeRunner();
+    const api = new ContentUploads({
+      store: content,
+      practice,
+      prep,
+      now,
+      inFlight: 1,
+      run: async (request) => {
+        apiTook = true;
+        await lane;
+        return apiRunner.run(request);
+      },
+    });
+    // As the import's worker sends S0's first item, the API's worker takes the other.
+    const cli = importer(now, async () => {
+      api.kick(ORG);
+      for (let i = 0; i < 500 && !apiTook; i++) await new Promise((r) => setTimeout(r, 0));
+    });
+    // Two minutes of looks (eight), more than four without progress, then the API's lane gets to it.
+    const report = await importStages({ uploads: cli, actor, folders, publish: true, gates: "full", ...patient((looks) => looks === 8 && letGo(), (ms) => (clock += ms)) });
+    letGo();
+    await api.idle(ORG);
+    expect(apiTook).toBe(true);
+    expect(clock - start).toBeGreaterThan(4 * 15_000);
+    expect(report.stages.map((s) => [s.folder, s.problems, s.published])).toEqual([
+      ["S0", [], 2],
+      ["S1", [], 1],
+      ["S2", [], 1],
+    ]);
+    expect(report.ok).toBe(true);
+    expect(apiRunner.requests.length).toBeGreaterThan(0);
+  });
+
+  it("takes back an item whose other worker went quiet, once the stale time has passed, and goes on", { timeout: 120_000 }, async () => {
+    const start = Date.parse("2026-12-01T10:00:00Z");
+    let clock = start;
+    const now = () => clock;
+    const folders = [stageFolder("S0", [0, 1]), stageFolder("S1", [2]), stageFolder("S2", [3])];
+    // An API server takes S0's other item and is never heard from again (it restarted mid-item).
+    let dead: Awaited<ReturnType<ContentStore["claimNext"]>> = null;
+    const cli = importer(now, async () => {
+      dead = await content.claimNext(ORG, STALE_MS, new Date(clock));
+    });
+    const report = await importStages({ uploads: cli, actor, folders, publish: true, gates: "full", ...patient(() => undefined, (ms) => (clock += ms)) });
+    expect(dead).not.toBeNull();
+    expect(clock - start).toBeGreaterThan(STALE_MS);
+    expect(report.ok).toBe(true);
+    expect(report.stages.map((s) => s.published)).toEqual([2, 1, 1]);
+    // The quiet server's report, should it come, changes nothing.
+    expect(await content.finishItem(ORG, dead!, { problems: [{ gate: "solver", message: "late" }], warnings: [], draft: null }, new Date(clock))).toBe("lost");
+  });
+
+  it("still stops at a stage the runner did not finish while another worker's claim on it has gone quiet", { timeout: 120_000 }, async () => {
+    let clock = Date.parse("2026-12-01T10:00:00Z");
+    const now = () => clock;
+    const folders = [stageFolder("S0", [0, 1]), stageFolder("S1", [2])];
+    // The runner is down for the import, and an API server took one of S0's items and went quiet.
+    let grabbed = false;
+    const down = new ContentUploads({
+      store: content,
+      practice,
+      prep,
+      now,
+      inFlight: 1,
+      sleep: async () => undefined,
+      run: async () => {
+        if (!grabbed) {
+          grabbed = true;
+          await content.claimNext(ORG, STALE_MS, new Date(clock));
+        }
+        throw new RunnerUnavailable("The code runner answered 502");
+      },
+    });
+    const report = await importStages({ uploads: down, actor, folders, publish: true, gates: "full", ...patient(() => undefined, (ms) => (clock += ms)) });
+    await down.idle(ORG);
+    expect(grabbed).toBe(true);
+    expect(report.ok).toBe(false);
+    expect(report.stages.map((s) => [s.folder, s.problems])).toEqual([
+      ["S0", ["the runner did not take 2 items: they wait in the upload; run the import again later"]],
+      ["S1", ["not imported: the runner did not finish S0; run the import again later"]],
+    ]);
+  });
 });
 
 describe("the command line's runner (importRunner)", () => {
   it("is the API's content lane's: content's own runner when it is set, else the in-house one, never Judge0", () => {
     const judge0 = { RUNNER_BACKEND: "judge0", JUDGE0_URL: "http://judge0:2358", JUDGE0_TOKEN: "j" };
-    expect(importRunner({ ...judge0, RUNNER_URL: "http://runner:4000", RUNNER_TOKEN: "t" })).toEqual({ url: "http://runner:4000", token: "t", own: false, inFlight: 2 });
+    // On the learners' runner, outside the API's queue: one item at a time, whatever CONTENT_GATE_CONCURRENCY says.
+    expect(importRunner({ ...judge0, RUNNER_URL: "http://runner:4000", RUNNER_TOKEN: "t" })).toEqual({ url: "http://runner:4000", token: "t", own: false, inFlight: 1 });
+    expect(importRunner({ RUNNER_URL: "http://runner:4000", RUNNER_TOKEN: "t", CONTENT_GATE_CONCURRENCY: "4" })).toMatchObject({ own: false, inFlight: 1 });
+    expect(importRunner({ CONTENT_RUNNER_URL: "http://gates:4000", RUNNER_TOKEN: "t" })).toMatchObject({ own: true, inFlight: 2 });
     expect(importRunner({ RUNNER_URL: "http://runner:4000", RUNNER_TOKEN: "t", CONTENT_RUNNER_URL: "http://gates:4000", CONTENT_RUNNER_TOKEN: "c", CONTENT_GATE_CONCURRENCY: "4" })).toEqual({
       url: "http://gates:4000",
       token: "c",
@@ -374,7 +495,7 @@ describe("the command line's runner (importRunner)", () => {
     });
     expect(importRunner({ CONTENT_RUNNER_URL: "http://gates:4000", RUNNER_TOKEN: "t" })).toMatchObject({ url: "http://gates:4000", token: "t", own: true });
     // Empty is unset, as in docker-compose.yml's ${CONTENT_RUNNER_URL:-}.
-    expect(importRunner({ RUNNER_URL: "http://runner:4000", RUNNER_TOKEN: "t", CONTENT_RUNNER_URL: "", CONTENT_RUNNER_TOKEN: "", CONTENT_GATE_CONCURRENCY: "" })).toMatchObject({ own: false, inFlight: 2 });
+    expect(importRunner({ RUNNER_URL: "http://runner:4000", RUNNER_TOKEN: "t", CONTENT_RUNNER_URL: "", CONTENT_RUNNER_TOKEN: "", CONTENT_GATE_CONCURRENCY: "" })).toMatchObject({ own: false, inFlight: 1 });
   });
 
   it("refuses, as a setup error, what it cannot run on", () => {

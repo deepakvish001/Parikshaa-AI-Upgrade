@@ -5,8 +5,8 @@ import { join } from "node:path";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { contentRunnerFromEnv, runnerFromEnv } from "./backend.js";
-import { HttpCodeRunner, RunnerUnavailable, type CodeRunner } from "./client.js";
+import { CONTENT_RUNNER_TIMEOUT_MS, contentRunnerFromEnv, runnerFromEnv, sharedContentClientFromEnv } from "./backend.js";
+import { HttpCodeRunner, RunnerTimedOut, RunnerUnavailable, type CodeRunner } from "./client.js";
 import type { RunRequest, RunResult } from "./execute.js";
 import { CHECKER_WRAPPER, FallbackCodeRunner, Judge0CodeRunner, mapLanguages, sqlProgram } from "./judge0.js";
 
@@ -331,6 +331,30 @@ describe("falling back to the in-house runner", () => {
   });
 });
 
+describe("the in-house runner's client", () => {
+  it("tells a request the runner did not answer in time (it may still run it) from a runner it could not reach", async () => {
+    // A runner that takes the request and never answers.
+    const silent = createServer(() => undefined);
+    open.push(silent);
+    await new Promise<void>((resolve) => silent.listen(0, "127.0.0.1", resolve));
+    const slow = new HttpCodeRunner(`http://127.0.0.1:${(silent.address() as AddressInfo).port}`, "t", { timeoutMs: 50 });
+    const late = await slow.run(sum).catch((e: unknown) => e);
+    expect(late).toBeInstanceOf(RunnerTimedOut);
+    expect(late).toBeInstanceOf(RunnerUnavailable);
+    expect(late).toMatchObject({ name: "RunnerTimedOut", message: "The code runner did not answer within 50 ms" });
+    silent.closeAllConnections();
+
+    // Nothing listening: unavailable, not timed out.
+    const gone = createServer(() => undefined);
+    await new Promise<void>((resolve) => gone.listen(0, "127.0.0.1", resolve));
+    const port = (gone.address() as AddressInfo).port;
+    await new Promise((resolve) => gone.close(resolve));
+    const refused = await new HttpCodeRunner(`http://127.0.0.1:${port}`, "t", { timeoutMs: 5_000 }).run(sum).catch((e: unknown) => e);
+    expect(refused).toBeInstanceOf(RunnerUnavailable);
+    expect(refused).not.toBeInstanceOf(RunnerTimedOut);
+  });
+});
+
 describe("choosing the backend from the environment", () => {
   it("is the in-house runner by default, or none without RUNNER_URL", () => {
     expect(runnerFromEnv({})).toBeUndefined();
@@ -358,6 +382,19 @@ describe("choosing the backend from the environment", () => {
     expect(behind).toBeInstanceOf(HttpCodeRunner);
     expect(behind).not.toBeInstanceOf(FallbackCodeRunner);
     expect(contentRunnerFromEnv({ RUNNER_BACKEND: "judge0", JUDGE0_URL: "http://j", JUDGE0_TOKEN: "t" })).toBeNull();
+  });
+
+  it("gives content a client of its own for the learners' runner when it shares it, and only then", () => {
+    // Shared (contentRunnerFromEnv gives undefined): the in-house runner, through content's own client (its longer timeout).
+    const shared = sharedContentClientFromEnv({ RUNNER_URL: "http://runner:8080", RUNNER_TOKEN: "t" });
+    expect(shared).toBeInstanceOf(HttpCodeRunner);
+    expect(sharedContentClientFromEnv({ RUNNER_URL: "http://runner:8080", RUNNER_TOKEN: "t", RUNNER_BACKEND: "gvisor", CONTENT_RUNNER_URL: "" })).toBeInstanceOf(HttpCodeRunner);
+    expect(() => sharedContentClientFromEnv({ RUNNER_URL: "http://runner:8080" })).toThrow("RUNNER_TOKEN");
+    // Not shared: a runner of its own, the one behind Judge0, or no runner at all.
+    expect(sharedContentClientFromEnv({ RUNNER_URL: "http://runner:8080", RUNNER_TOKEN: "t", CONTENT_RUNNER_URL: "http://gates:8080" })).toBeUndefined();
+    expect(sharedContentClientFromEnv({ RUNNER_BACKEND: "judge0", JUDGE0_URL: "http://j", JUDGE0_TOKEN: "t", RUNNER_URL: "http://r", RUNNER_TOKEN: "t" })).toBeUndefined();
+    expect(sharedContentClientFromEnv({})).toBeUndefined();
+    expect(CONTENT_RUNNER_TIMEOUT_MS).toBeGreaterThan(120_000);
   });
 });
 
