@@ -1,17 +1,25 @@
-# Content format v1: what a bulk upload contains (17 Nov 2026)
+# Content format v1.1: what a bulk upload contains (17 Nov 2026; v1.1 on 1 Dec 2026)
 
-Tracker plan row 141, part A. The owner's team writes the Learn launch content with another AI, from the prompts in
-[prompts/](prompts/) and the steps in [INSTRUCTIONS.md](INSTRUCTIONS.md), and uploads it through the console's bulk
-upload (part B). This file is the contract between the three: what the AI must output, what the validator
-(`scripts/content-validate.mjs`) checks, and what the importer stores.
+Tracker plan row 141, part A; v1.1 is plan row 142, slices P02b (the format and its checks) and P02c (these docs). The
+owner's team writes the Learn launch content with another AI, from the prompts in [prompts/](prompts/) and the steps
+in [INSTRUCTIONS.md](INSTRUCTIONS.md), and uploads it through the console's bulk upload (part B). This file is the
+contract between the three: what the AI must output, what the validator (`scripts/content-validate.mjs`) checks, and
+what the importer stores.
 
 The machine-readable form is [schema/](schema/), one JSON Schema per type. Where this file and a schema differ, the
 schema wins and this file is fixed. Every rule here comes from [PROBLEM-STANDARD.md](../learn/PROBLEM-STANDARD.md)
-(problems, tests, gates) and [EDITORIAL-STYLE.md](../learn/EDITORIAL-STYLE.md) (how we write). Ten samples of each
-type, all passing the validator, are in [content/samples/](../../content/samples/).
+(problems, tests, gates) and [EDITORIAL-STYLE.md](../learn/EDITORIAL-STYLE.md) (how we write). Samples of each type,
+all passing the validator, are in [content/samples/](../../content/samples/).
+
+**v1.1 is additive.** Every `schema` value is still `…@1`: a v1 item is a valid v1.1 item. v1.1 adds two languages
+(§2h), pictures (§2i), the curriculum's fields (glossary, reserved questions, `expected_from`, stages, checkpoints,
+`lesson.course: dsa`, a group on each hands-on test; plan D20) and the rules on what may be published yet (§12). The
+validator and the upload both take v1.1 items as they are: no field needs removing before a check.
 
 Schema keys starting `x-` are notes for the importer: `x-db` says where a value is stored today, `x-needs-platform`
-what the platform must add before the value is used. Section 12 lists all of the second kind in one place.
+what the platform must add before the value is used. Section 12 lists all of the second kind in one place. A rule
+marked **(P03)**, **(P04)**, **(P05)** and so on is designed but not in the gate yet: that slice of
+[the launch plan](../learn/launch/PLAN.md) §5 adds it. Write content that meets it already.
 
 ---
 
@@ -22,12 +30,16 @@ what the platform must add before the value is used. Section 12 lists all of the
 | DSA problem | `parikshaa.content/dsa-problem@1` | [dsa-problem](schema/dsa-problem.schema.json) | `practice_problems` (kind `code`, stdin) | 1,000, public and premium |
 | SQL problem | `parikshaa.content/sql-problem@1` | [sql-problem](schema/sql-problem.schema.json) | `practice_problems` (kind `code`, language `sql`) | 300 |
 | MCQ / numeric | `parikshaa.content/mcq@1` | [mcq](schema/mcq.schema.json) | `practice_problems` (kind `mcq` or `numeric`) | aptitude 1,000 (quant, logical, verbal); CS and language quizzes |
-| Lesson | `parikshaa.content/lesson@1` | [lesson](schema/lesson.schema.json) | `prep_lessons` + quiz (`prep_lesson_quiz`) + hands-on problems | CN, OS, DBMS, LLD, OOD tracks; C, C++, Python, Java, JS courses |
+| Lesson | `parikshaa.content/lesson@1` | [lesson](schema/lesson.schema.json) | `prep_lessons` + quiz (`prep_lesson_quiz`) + hands-on problems | CN, OS, DBMS, LLD, OOD tracks; C, C++, Python, Java, JS courses; the DSA + CP curriculum (`course: dsa`) |
 | Project | `parikshaa.content/project@1` | [project](schema/project.schema.json) | needs platform support (section 12) | projects per language, system design projects |
 | System design | `parikshaa.content/system-design@1` | [system-design](schema/system-design.schema.json) | needs platform support; estimates and concept checks map to `practice_problems` | HLD + LLD |
 | Bundle | `parikshaa.content/bundle@1` | [bundle](schema/bundle.schema.json) | one upload | |
 
-Shared pieces (slug, tier, tags, authoring, variants, tests, files, visuals) are in
+The four types Learn shows (DSA, SQL, MCQ, lesson) are the **Learn types**: only they take `translations`, `media` and
+the other v1.1 item fields. Project and system-design items stay as in v1 (one language, no pictures) until Learn has
+pages for them.
+
+Shared pieces (slug, tier, tags, authoring, variants, tests, files, visuals, pictures, glossary) are in
 [common.schema.json](schema/common.schema.json).
 
 ## 2. Rules every item follows
@@ -36,8 +48,10 @@ Shared pieces (slug, tier, tags, authoring, variants, tests, files, visuals) are
 
 - **`slug`** is the item's stable address: lowercase letters, digits and `-`, 2–80 characters
   (`^[a-z0-9][a-z0-9-]{0,78}[a-z0-9]$`, the DB's own check). It never changes after the first upload. Problems
-  (DSA, SQL, MCQ, project, system design) share one namespace; lessons have their own. Use a prefix per type so slugs
-  never collide: `sql-`, `apt-` (aptitude), `cs-` (CS quiz), `proj-`, `hld-`, `lld-`; DSA and lessons need none.
+  (DSA, SQL, MCQ, project, system design) share one namespace; lessons have their own. A lesson's quiz questions and
+  hands-on tasks become problems too (`<lesson>-q<n>`, `<lesson>-<id>`), in the problems' namespace. Use a prefix per
+  type so slugs never collide: `sql-`, `apt-` (aptitude), `cs-` (CS quiz), `proj-`, `hld-`, `lld-`; DSA and lessons
+  need none.
 - **`version`** starts at 1 and goes up by one on every change. On upload (owner's decision, PREP-TRACKER "Faisle"):
   - a new slug is created as a draft;
   - the same slug with a **higher** version becomes the new draft (the published version stays live until the new
@@ -48,19 +62,29 @@ Shared pieces (slug, tier, tags, authoring, variants, tests, files, visuals) are
     refused with "raise the version";
   - a **lower** version is refused.
   A slug that belongs to a problem or lesson not made by an upload (the starter pack, one made by hand) is refused.
-- **Content hash:** the importer hashes the item after `$file` references are resolved (SHA-256 of the canonical
-  JSON: keys sorted, no spaces) and keeps it with the version.
+- **Content hash:** the importer hashes the item after `$file` references are resolved: SHA-256 of the canonical JSON
+  (keys sorted, no spaces), kept with the version (`contentHash`, `packages/api/src/content-bundle.ts`).
+  **v1.1, pictures:** when the item has a `media[]` entry or an MCQ `images[]` entry with a `file`, each such entry
+  first gets `source_sha256`, the SHA-256 of that file's bytes as uploaded (the path read relative to the item's JSON
+  file, as `$file` is; `null` when the bundle has no such file). So a new picture under the same JSON is new content
+  and the version rule above applies to it. A picture from the library (`media: <reference>`) adds nothing: its
+  reference is in the JSON already. An item with no picture `file` hashes exactly as in v1, so no v1 hash changed.
 
 ### 2b. Tier, tags, text language
 
 - **`tier`**: `public` (free) or `premium` (Plus). Premium items are reviewed in full before publish; public ones are
-  sampled (section 11).
+  sampled (section 11). **Until the problem lock (P40), publishing refuses a premium DSA, SQL or MCQ item, and a
+  premium lesson** (§12, `premium_unsupported`): a lesson's quiz questions and hands-on tasks are published as
+  practice problems that nothing locks yet, and every lesson has a quiz. Write launch content as `public` unless the
+  owner says otherwise; a public lesson can still need Plus on Learn by its place in the track (§2g).
 - **`difficulty`** is the DB's `easy | medium | hard`. Problems also carry **`level`** L0–L4
   ([PROBLEM-STANDARD.md](../learn/PROBLEM-STANDARD.md) §2): L0/L1 go with easy, L2 with medium, L3/L4 with hard.
 - **`tags`**: `topics` (at least one), `patterns`, `extra` (all lowercase labels such as `prefix-sum`,
   `sliding-window`, `time-and-work`), and `companies`. A company is listed only with `verified: true` and a `source`
   we can show (our interview-experience id or a public report). No guessed "asked at" claims.
-- **`text_language`**: `en` (English) or `hi-Latn` (Hinglish). Both follow EDITORIAL-STYLE §3.
+- **`text_language`** is the item's **base language**: `en` (simple English) or `hi-Latn` (Hinglish: Hindi in Latin
+  script). Every field of the item is in it; the other language goes in `translations` (§2h). Launch content is
+  written `en` with `translations["hi-Latn"]`. Both follow EDITORIAL-STYLE §3.
 
 ### 2c. Authoring and originality
 
@@ -72,29 +96,154 @@ statement for the whole batch and says what was done to check it.
 ### 2d. Markdown
 
 Text fields are CommonMark with GitHub tables. Code in fenced blocks with a language (` ```python `). Maths as plain
-text or `10^5`, `2·10^5`, `≤` (no LaTeX: the renderer has none). Callouts as `> **Note:**`. Two markers the renderer
+text or `10^5`, `2·10^5`, `≤` (no LaTeX: the renderer has none). Callouts as `> **Note:**`. Three markers the renderer
 replaces:
 
 - `[[code-tabs]]`: the item's reference solutions, one tab per language (DSA, SQL).
-- `[[visual:<id>]]`: the visual with that id from the item's `visuals`.
+- `[[visual:<id>]]`: the visual with that id from the item's `visuals` (or a lesson section's `visual`).
+- `[[img:<key>]]` (v1.1): the picture with that key from the item's `media` (§2i).
+
+An `[[img:…]]` inside a code span or a fenced block is literal text, not a picture. Numbers are written as digits
+("3 students", not "three students") in every language, so the two languages can be compared (§2h).
+
+**Links.** Never to another problem or course site: gate 2 fails an item that has the address of one anywhere, in
+any field and language ("links to another problem site"; the list is `PROBLEM_SITES` in `content-rules.ts`:
+leetcode.com, geeksforgeeks.org, interviewbit.com, hackerrank.com, codeforces.com, codechef.com, hackerearth.com,
+indiabix.com, takeuforward.org, naukri.com/code360, codingninjas.com, spoj.com, atcoder.jp, algoexpert.io,
+educative.io, neetcode.io); use our own slugs in `related`. **(P03, rule L15)** Every Markdown link in learner text,
+in every language, points to a host on the allowed list (`LINK_HOSTS`: `cppreference.com`, `en.cppreference.com`,
+`docs.oracle.com`, `docs.python.org`, `developer.mozilla.org`, `www.postgresql.org`, `cp-algorithms.com`; the owner
+may add hosts); a link to any other host is an error.
 
 ### 2e. `$file` (folder and ZIP bundles only)
 
 Any string value may instead be `{"$file": "relative/path"}`: the file's text (UTF-8), relative to the item's JSON
 file. Long editorials, solutions and generators live as their own `.md`, `.py`, `.cpp` files next to the item, which
 is easier to write, review and diff. A single-file JSON bundle has everything inline; `content-validate.mjs --pack`
-makes one from a folder.
+makes one from a folder. For a translation, the convention is the base file's name with `.hg` before the extension:
+`editorial.md` and `editorial.hg.md`, `statement.hg.md`, `explanation.hg.md` (`.en.md` when the base is Hinglish).
+**(P03, rule L13)** a `*.hg.md` file under the base, or a `*.en.md` file under `translations["hi-Latn"]`, is a
+warning (the files were swapped).
 
 ### 2f. Placeholders and variants
 
 `variants` gives per-learner variants (anti-cheat): `params` names the parameters, `sets` lists their values, at
-least two sets. Every string in the item may contain `{{name}}`. `sets[0]` is the default: the item as written,
-checked and shown in the console. Section 10 has the rules.
+least two sets. Every string in the item may contain `{{name}}`, its translations too (the same placeholders, field
+by field). `sets[0]` is the default: the item as written, checked and shown in the console. Section 10 has the rules.
 
 ### 2g. Placement
 
 `placement` puts the item in a track: `{track, module, position}`. The track (slug, title, description, modules in
-order, free modules) is declared once in the bundle manifest's `tracks`.
+order, free modules, and in v1.1 stages, checkpoints and translations) is declared once in the bundle manifest's
+`tracks` (§3); an item placed in a track the manifest does not declare fails. `module` names the module by its
+base-language title. Each item has its own `position` in its module: two items of one bundle at one position of a
+module fail the upload and the validator ("give each item its own position"). On Learn, when the site sells Plus, a
+lesson in a track's first modules is open to every learner and one after them needs Plus. How many modules are free
+is the site's Plus setting today; the manifest's `free_modules` is kept for the placement rule, and becomes the
+track's own number with P38 (§12).
+
+### 2h. Two languages (v1.1)
+
+Design: [F1-bilingual.md](../learn/launch/F1-bilingual.md) §3.2–§3.3, §3.6 and its amendments F1-A1 to F1-A3. Checks:
+`packages/api/src/content-text.ts`. An item's own fields are in its base language (`text_language`). The other
+language sits in `translations[<lang>]`: `"en"` or `"hi-Latn"`, never the item's own `text_language`.
+
+**The mirror.**
+
+1. A translation holds only learner-visible text, under the same keys and nesting as the item. The keys are those of
+   the type schema's `$defs/text` (table below); any other key is a schema error.
+2. A list is matched by the key the schema names in `x-match`; a list without one is matched by position, and then it
+   has the same number of entries, in the same order.
+3. Code is never translated: `src`, `starters`, `solutions`, `schema_sql`, datasets, `stdin`, `expected_output`, test
+   inputs and outputs, slugs, tags, numbers held as data, `{{name}}` placeholders. A fenced block inside Markdown is
+   byte-for-byte the item's.
+4. `> **Note:**`, `[[code-tabs]]`, `[[visual:<id>]]` and `[[img:<key>]]` stay as they are. Editorial and aptitude
+   headings use the translation language's own set (§4, §6).
+5. Numbers are digits in both languages ("3 log", never "teen log").
+
+| Type | Text keys in a translation (`→` = what a list is matched by) |
+|---|---|
+| `dsa-problem` | `title`, `statement`, `input_format`, `output_format`, `constraints`, `statement_rules.{case, ties, no_answer, multiple_answers, output_when_empty, floating}`, `hints[]` (by position), `approaches[]` (→ `name`: `summary`), `editorial`, `test_plan[]` (→ `group`: `tests[].explanation`, by position), `visuals[]` (→ `id`: `alt`, the kind's text keys in `data`), `revision_card.{front, back}`, `glossary[]` (→ `term`: `meaning`), `media[]` (→ `key`: `alt`, `caption`) |
+| `sql-problem` | `title`, `stem`, `hints[]`, `approaches[]` (→ `name`: `summary`), `editorial`, `revision_card`, `media[]` (→ `key`) |
+| `mcq` | `title`, `stem`, `passage.{title, text}` (`id` unchanged), `options[]` (by position, the same count), `unit`, `explanation`, `distractors[]` (→ `option`: `mistake`), `shortcut`, `images[]` (→ `file` or `media`: `alt`), `revision_card`, `glossary[]` (→ `term`), `media[]` (→ `key`) |
+| `lesson` | `title`, `outcomes[]`, `sections[]` (by position: `heading`, `body`, `code[].caption`, `visual.{alt, data}`, `qa[].{q, a}`), `quiz[]` (by position: `stem`, `options[]`, `explanation`), `hands_on[]` (→ `id`: `title`, `task`), `revision_card`, `glossary[]` (→ `term`), `media[]` (→ `key`) |
+| `project`, `system-design` | none: not on Learn yet (F1-A1). A `translations` key is a schema error; a manifest that asks for two languages gives these items the warning "not on Learn: language not required" |
+
+A picture is shared by every language: a translation gives its `alt` and `caption`, never a `file` or `media` of its
+own (§2i). An MCQ answer key is the base option's text; the translation has the same options in the same order, so
+the key holds in both.
+
+**The manifest** (§3) says which languages every item of the bundle must have: `languages: ["en", "hi-Latn"]` (the
+base and the translations together). Its `text_language` is the language of the tracks' own titles, descriptions and
+module names (default `en`), and `tracks[].translations["hi-Latn"]` gives them in the other language: `title`,
+`description`, `modules` (the same count, in the same order), `stages` (stage titles, the same count) and
+`checkpoints` (`{id, title}`, by id). Every launch bundle declares both languages.
+
+**What gate 2 checks now** (report gate `rules` today; plan D16 names the language rules' gate `language`, from
+P03):
+
+| Rule | What fails | Error or warning |
+|---|---|---|
+| L1 | A Learn item without every language of `manifest.languages`: "translations.hi-Latn missing: this bundle's manifest asks for en and hi-Latn" | error (project, system-design: warning) |
+| L2 | A translation in the item's own language: "the item is written in en already" | error |
+| L3 | A text key the item has (not empty) missing from a translation; a key the item lacks; a list entry with no match key, a match key twice, or no entry in the item with that key; a list matched by position with another count; a non-text value that differs ("only text is translated") | error |
+| L4, L5 | Fenced code blocks not the item's, byte for byte; other `[[…]]` markers or `{{placeholders}}`; other numbers | error; numbers are an error in `statement`, `input_format`, `output_format`, `constraints`, `statement_rules`, `hints`, `stem`, `options` and `quiz`, a warning elsewhere |
+| L4 | A DSA or SQL editorial in a translation is checked as an editorial in that language: its own `##` headings, Notes, "Why this example?" (Hinglish: "Kyun ye example?"), `[[code-tabs]]`, visual markers, time complexity ("samay" in Hinglish), and `editorial_length.target_words` (below 85% fails) | error |
+| L8 | Prose that reads the same as the item's (word 3-gram similarity ≥ 0.85): "is it translated?" | warning |
+| L9 | Devanagari letters in `hi-Latn` text: "Hinglish is written in Latin script" | error |
+| — | A glossary term twice in one item (case ignored) | error |
+| — | A track translation in the tracks' own language; a track translation with another number of module or stage titles, or a checkpoint the track has not | error (gate `manifest`) |
+
+**Designed, not in the gate yet (P03)**: L6 length parity (a translation between 0.75 and 1.6 times the base's words;
+under 0.5 "looks cut short" is an error), L7 the lesson 800-word floor in each language, L10 Hinglish that reads as
+Hinglish (common Hindi words), L11 simple English (short sentences, plain words), L13 swapped `$file` names (§2e),
+L14 the duplicate check in each language, L15 link hosts (§2d), and F1-A2: a new version of an item published with
+fewer languages needs at least the published languages (a missing new language is a warning, an error when the base
+text changed by more than 20%). The server's own required languages (`REQUIRED_TEXT_LANGUAGES`) stay empty until P43;
+until then a bundle asks for its languages through `manifest.languages`.
+
+**Publishing.** An item with translations publishes (launch preview, 30 Nov 2026: `V11_PUBLISH_READY.translations` is
+on); Learn shows its base language, and the translation is kept with the item until the Hinglish slices show it
+(P19, the reading switch P24).
+
+### 2i. Pictures (v1.1)
+
+Design: [F3-media.md](../learn/launch/F3-media.md) §3.2–§3.3. Checks: `packages/api/src/content-media-refs.ts`.
+
+**When.** Only when words, a table or a dry run cannot do the job: a figure series, a chart an aptitude question reads,
+a shape. A step-by-step trace is a dry-run visual (§4), never a picture. No words inside a picture: words go in its
+`caption`, which is translated. Our own drawings or exports only: no screenshots of other sites, books or apps, no
+real company logos. A light background. The `alt` says what the question needs from the picture ("four squares in a
+row; the dot moves one corner clockwise each time"), never the answer.
+
+**Format.**
+
+- **`media[]`** (dsa-problem, sql-problem, mcq, lesson; at most 20 per item, each `key` once): `{key, file | media,
+  alt, caption?, brief?}`. `key` is `^[a-z0-9-]{1,40}$`. `file` is a PNG, JPEG, WebP or GIF in the bundle, relative to
+  the item's JSON file (like `$file`; no leading `/`, no `..`); `media` is a picture already in the site's library, by
+  its 64-hex reference; one of the two, never both. `alt` 15–300 characters; `caption` 2–300, inline Markdown only;
+  `brief` (up to 1,000 characters) tells the illustrator what to draw and is never shown to learners.
+- **`[[img:<key>]]`** puts the picture in any Markdown text of the item (statement, formats, hints, editorial, a
+  sample's explanation; SQL stem and editorial; MCQ stem, passage, each option, explanation, shortcut; lesson section
+  bodies, answers, quiz, hands-on task). Alone in its paragraph it is a figure; inside text (an option, a table cell)
+  it is an inline picture. An option that is only `[[img:opt-b]]` is a picture option.
+- **MCQ `images[]`** (at most 4): the figures under the stem, `{file | media, alt}`, stored as `question.images` so the
+  exam app and the console preview keep working. A picture inside an option or the stem goes in `media`.
+- **Translations** mirror `media[]` by `key` (`alt`, `caption`) and `images[]` by `file` or `media` (`alt`).
+- **Hash:** a picture file's own SHA-256 is part of the item's hash (§2a).
+
+**What the checks do now.** Gate 2: every `[[img:key]]` outside code names a key of the item's `media` ("names no
+picture in media"), and a key twice is an error. Any MCQ `images[]` entry fails gate 2: the upload cannot store a
+bundle's pictures yet ("images: pictures in an upload are not taken yet", `MCQ_IMAGES_PASS`, until P18). Publishing
+refuses an item with `media`, or an MCQ whose `images` come from the library (`needs_platform`, until P20b, milestone
+M2b). So the launch content uses no pictures yet: a lane writes the picture it needs, in words, under "Pictures
+needed" in its `LOG.md`, for the picture slices (P18–P23) to make.
+
+**Designed, not in the gate yet (P05, gate `media`, at intake)**: the file is in the bundle and is a PNG, JPEG, WebP
+or GIF by its bytes (not SVG, HTML or PDF); at most **5 MB** a picture, **300** pictures and **18 MiB** of picture
+bytes a bundle (more go through the console's media library); each side 16–8000 px, at most 24 megapixels, not longer
+than 6:1; not animated; alt in every required language, not the file name, without `[[`, `](`, URLs or backticks; a
+`media` entry no marker uses is a warning; a library reference that the library does not have is an error.
 
 ## 3. Bundle
 
@@ -103,14 +252,36 @@ Two shapes, the same content:
 1. **One JSON file**: `{"schema": "parikshaa.content/bundle@1", "manifest": {...}, "items": [...]}`, all inline.
 2. **A folder or a ZIP of it**: `manifest.json` at the root holds `{"schema": "parikshaa.content/bundle@1",
    "manifest": {...}}`. Every other `*.json` below it whose top level has a `schema` starting `parikshaa.content/` is
-   an item. Items may use `$file`. Images for MCQs sit in the folder and are named by `images[].file`.
+   an item. Items may use `$file`. Pictures sit in the folder too, named by `media[].file` or `images[].file`
+   relative to the item's JSON file. A ZIP is refused whole for a path outside its folder (`..`, a leading `/`), two
+   files of one name, a file name with a control or text-direction character, or two `manifest.json` at one level;
+   hidden files and `__MACOSX` are skipped. Size limits are in §13.
 
 The **manifest** ([bundle.schema.json](schema/bundle.schema.json)): `bundle_id` (stable batch name), `version`,
 `title`, `author`, `created_on`, `generated_with`, `licence` (`owner`, `terms`), `originality` (`statement`, `checks`),
-`tracks`, `notes`.
+`tracks`, `notes`; v1.1 adds `languages`, `text_language` (§2h) and, on each track, `stages`, `checkpoints` and
+`translations`.
+
+A **track** is `{slug, title, description, modules, free_modules?, stages?, checkpoints?, translations?}`: `modules`
+are the module titles in order; `free_modules` (0–60) how many of the first are free (kept for the placement rule;
+Learn's lock uses the site's Plus setting until P38).
+
+- **`stages`** (v1.1, plan D20; at most 20): `[{title, modules: [names]}]`, in order, each title once. A module is
+  named as this manifest's track names it (its title or a translated title) or, for a curriculum track
+  ([curriculum/](curriculum/): `dsa-cp`), as the curriculum names it (its English title `title_en`, its Hinglish
+  title or its slug), so a stage bundle can name modules another stage's bundle brings. A module is in one stage at
+  most, once. Kept with the upload's manifest until stages show on Learn (P38).
+- **`checkpoints`** (v1.1, plan D20; at most 60 a track): timed tests after a module, `{id, title, after_module,
+  minutes, pass_percent, sets}`. `id` is a slug, once in the manifest (the schema asks for once in the organisation);
+  `after_module` names a module as a stage does; `minutes` 5–600; `pass_percent` 1–100; `sets` has 2–10 sets of 1–60
+  problem or MCQ slugs: `sets[0]` is the first try and each later set a retake, so a slug is in one set only. Every
+  slug is a problem or MCQ of this bundle or one uploaded to the site already: the upload refuses the bundle
+  otherwise; the offline validator, which cannot see the site, warns. A checkpoint's questions are `reserved: true`
+  (§4, §6). Kept with the manifest until checkpoints and timed attempts exist (P44, P45).
 
 One bundle should hold one batch of one type (20–50 items): small enough to review in a sitting, large enough to be
-worth an upload.
+worth an upload. The DSA + CP curriculum is the exception: one bundle per stage, lessons and problems together
+([curriculum/FACTORY.md](curriculum/FACTORY.md) §2).
 
 ## 4. DSA problem (`dsa-problem@1`)
 
@@ -124,18 +295,22 @@ input/output harness in the starter). PROBLEM-STANDARD package v2 in JSON.
 | `constraints_structured` | `{name, type, min, max}` per variable | The validator's constraint gate; `int64` where a value passes 2^31 |
 | `statement_rules` | `case`, `ties`, `no_answer`, `multiple_answers`, `output_when_empty`, `floating` | Each also said in the statement |
 | `languages` | `c, cpp, java, python, javascript` | All five |
-| `starters` | Per language | Function stub + fast I/O (C++ `ios::sync_with_stdio(false)`, Java `BufferedReader`/`StreamTokenizer`, never `Scanner`), right integer width; must compile and must **not** pass |
+| `starters` | Per language | Function stub + fast I/O (C++ `ios::sync_with_stdio(false)`, Java `BufferedReader`/`StreamTokenizer`, never `Scanner`), right integer width; must compile and must **not** pass. Java: put the input helper class (`In`) between a line `// fold:start In` and a line `// fold:end`, so the editor folds it away (P46, DSA-CP §16 #16; until then the two lines are plain comments) |
 | `solutions` | `{role, lang, src, expect?, why?}` | A `reference` in every language; one `brute` (any language, usually Python); at least two `wrong` with `expect` (`WA`, `TLE`, `RE`, `MLE`, `FAIL`) and `why` |
 | `generators` | Python 3, reads one line of space-separated args, prints one input | Deterministic (seed from args); no files, no network |
-| `validator` | Optional Python 3: input on stdin, exit 0 if valid | Gate 1. Without it, the validator checks `constraints_structured` on the first line of numbers only |
-| `test_plan` | Groups (below), each `hidden`, with literal `tests` and/or `gen` + `args` | Literal tests small (≤ 2 KB); big ones from generators |
+| `validator` | Optional Python 3: input on stdin, exit 0 if valid | Gate 3. Without it the test inputs are not checked against the constraints, and the report warns |
+| `test_plan` | Groups (below), each `hidden`, with literal `tests` and/or `gen` + `args` | Literal tests small (over 2 KB is a warning); big ones from generators |
 | `checker` | `exact` (default), `tokens`, `numbers` (tolerance), `unordered`, `custom` (Python) | |
-| `limits` | `time_ms` per language, `memory_mb` | Python about 3× C++; Java about 2× |
+| `limits` | `time_ms` per language, `memory_mb` | Python about 3× C++; Java about 2×. A reference over 25% (C, C++) or 50% (others) of its limit on its slowest test is a warning |
 | `hints` | 3 rungs, no code | `hints[0]` is the static rung 1 |
 | `approaches` | `brute`, `better` (if any), `optimal`: `time`, `space`, `summary` | The editorial's tabs |
 | `editorial`, `editorial_length` | 4-step editorial (below) | `form` `long` or `standard`, `target_words` |
-| `visuals` | `dry-run` frames, arrays, grids | Each with `alt`; at least one `dry-run` |
+| `visuals` | `dry-run` frames, arrays, grids | Each with `alt`; at least one `dry-run`, and the editorial shows one with `[[visual:<id>]]`. The traced dry run (`data.schema: "parikshaa.visual/trace@1"`, the references marked with `# viz:` / `// viz:`) is specified with its gate in P04 |
 | `revision_card`, `related` | Card text; 2+ of our own slugs | Never another site's link |
+| `expected_from` (v1.1) | `python` (default) or `cpp` | `cpp` for an L3/L4 problem whose Python reference cannot finish the large tests in time. The Python reference stays required. Accepted and kept, not used yet: until the time-limit slice (P35g) the Python reference makes every expected output, and the report says so |
+| `reserved` (v1.1) | `true` keeps the problem out of practice lists, for a checkpoint's sets (§3) | Publishing refuses a reserved item until the reserved pool exists (P44) |
+| `glossary` (v1.1) | `[{term, meaning}]`, at most 30 | Words a learner may not know yet, the meaning in the item's language (term 1–60 characters, meaning 3–400), each term once; for the statement's glossary toggle (P46); kept with the item until then |
+| `media`, `translations` (v1.1) | Pictures (§2i), the other language (§2h) | |
 
 **Test groups** (PROBLEM-STANDARD §4a), each `{"group", "hidden", "tests"?, "gen"?, "args"?}`:
 
@@ -150,13 +325,17 @@ input/output harness in the starter). PROBLEM-STANDARD package v2 in JSON.
 | `anti` | 1 per wrong solution whose `expect` is `TLE`, and the overflow case | no |
 | `output_edge` | when it applies (0, -1, empty, 64-bit) | yes |
 
-Totals at least L0 15 · L1 20 · L2 30 · L3 40 · L4 50. A group may set `"brute": false` (or true) to change the
-default. Expected outputs come from the Python reference (it is required); every other reference, in every language,
-must then pass every test on the runner, so the five agree.
+Totals at least L0 15 · L1 20 · L2 30 · L3 40 · L4 50, and at most 400. A group may set `"brute": false` (or true) to
+change the default. Expected outputs come from the Python reference (it is required); every other reference, in
+every language, must then pass every test on the runner, so the five agree. The curriculum's lanes name their tests
+`basic`, `edge`, `corner`, `hard`, `long`; those are mapped onto these groups ([curriculum/FACTORY.md](curriculum/FACTORY.md)
+§3), and the JSON carries only the names above.
 
-**Runner limits** (packages/runner): a test's input and expected output at most **1 MiB each**; a source at most
+**Runner limits** (packages/runner): a test's input and expected output at most **1 MiB each until P37** (large tests
+by hash from storage; the gate says "test x is 2.3 MiB; the runner takes at most 1 MiB until P37"); a source at most
 256 KB; time limit at most 10 s. Pick the maximum constraints so the largest test fits (for example `n ≤ 10^5` with
-values up to `10^6`, not `2·10^5` values up to `10^9`).
+values up to `10^6`, not `2·10^5` values up to `10^9`). A run whose output and error output together pass 1 MiB is an
+output-limit verdict, so the lanes keep each test under 900 KB.
 
 **Editorial** (EDITORIAL-STYLE §1–§3, §6). Markdown with these `##` headings, in this order:
 
@@ -169,10 +348,14 @@ values up to `10^6`, not `2·10^5` values up to `10^9`).
 5. `## Testing / Reflection` (dry run with `[[visual:...]]`, time and space, 3+ observations, related problems,
    common mistakes, interview follow-ups, last line bold)
 
-In Hinglish (`hi-Latn`) the headings are `## Samasya`, `## Samasya samjho`, `## Hal tak pahuncho`, `## Code likho`,
-`## Jaancho aur seekho`. At least three `> **Note:**` callouts. Length: `editorial_length.form` is `long` or
-`standard` and `target_words` the owner's target for that tier and difficulty ([INSTRUCTIONS.md](INSTRUCTIONS.md) §4);
-the gate fails below 85% of it.
+In Hinglish (`hi-Latn`, as the base or in `translations`) the headings are `## Samasya`, `## Samasya samjho`,
+`## Hal tak pahuncho`, `## Code likho`, `## Jaancho aur seekho`, and "Why this example?" is "Kyun ye example?". Notes:
+at least three `> **Note:**` callouts in a `long` editorial, at least one in a `standard` one (and as many "Why this
+example?"). Length: `editorial_length.form` is `long` or `standard` and `target_words` the owner's target for that
+tier and difficulty ([INSTRUCTIONS.md](INSTRUCTIONS.md) §4); the gate fails below 85% of it, in each language.
+**L0 (P03):** an L0 editorial has its own, shorter shape (EDITORIAL-STYLE §2a: one approach under
+`### Seedha tareeka`, 800 words); until P03 is merged the gate holds L0 to the shape above, `### Brute force` and
+`### Optimal` included.
 
 **Stored as** a `practice_problems` row: `question` = `{kind: "code", stem, language: "python", languages, starters,
 inputFormat, outputFormat, constraints, tests, checker, limits: {timeMs, memoryMb}}`; tests are materialised from
@@ -194,9 +377,11 @@ reference query's rows: one row to a line, columns separated by a tab, `NULL` fo
 | `reference`, `alternatives` | Every one gives the same rows on every dataset |
 | `wrong` | 2+ plausible wrong queries with `why`; each fails at least one dataset |
 | `starter`, `hints`, `approaches`, `editorial`, `editorial_length` | As DSA, shorter (`standard`) |
+| `media`, `translations` (v1.1) | Pictures (§2i), the other language (§2h): the schema, datasets and queries are never translated |
 
 No `RIGHT JOIN`/`FULL JOIN` (older SQLite), no vendor functions SQLite lacks (`DATEDIFF`, `IFNULL` is fine, `ISNULL`
-is not). Dates as ISO text (`'2026-11-17'`) and SQLite's `date()`/`julianday()`.
+is not). Dates as ISO text (`'2026-11-17'`) and SQLite's `date()`/`julianday()`. A dataset's rows, like a DSA test,
+stay within the runner's 1 MiB until P37.
 
 ## 6. MCQ / numeric (`mcq@1`)
 
@@ -207,30 +392,39 @@ Aptitude (quant, logical, verbal), CS quizzes (CN, OS, DBMS, OOP, LLD), language
 | `kind` | `mcq` (4–5 `options`, `correct` index) or `numeric` (`answer`, `tolerance`, `unit`) |
 | `section`, `topic` | e.g. `aptitude-quant` / `time-and-work` |
 | `stem`, `passage` | Passage for reading comprehension or data sets several questions share (same `id`) |
-| `explanation` | EDITORIAL-STYLE §5 aptitude: `### Understand`, `### Plan`, `### Solve`, `### Check` (why each wrong option is wrong) |
+| `explanation` | EDITORIAL-STYLE §5 aptitude: `### Understand`, `### Plan`, `### Solve`, `### Check` (why each wrong option is wrong); in Hinglish `### Samjho`, `### Plan`, `### Hal`, `### Jaancho` (checked on the base language today) |
 | `distractors` | For each wrong option, the mistake that leads to it |
 | `solver` | Python 3: reads a JSON object of parameter values (`{}` without variants), prints `{"answer": ..., "values": {...}}`: `values` are derived numbers that the stem, options or explanation show as `{{name}}` (so a variant's options and worked solution are its own). **Required for quant and for logical items that can be computed** (LEARN-V2 §3a: every quant item has a solver); the gate holds the key to it |
 | `time_target_sec` | What a prepared learner needs |
-| `images` | `{file, alt}`; alt says what matters in the picture |
+| `images` | `{file \| media, alt}`, at most 4: the figures under the stem (§2i). Any `images` entry fails gate 2 until the upload stores pictures (P18) |
+| `media` (v1.1) | Pictures in the stem, the options or the explanation, named by `[[img:<key>]]` (§2i) |
+| `reserved` (v1.1) | `true` keeps the question out of practice lists, for a checkpoint's sets; publishing refuses it until P44 |
+| `glossary`, `translations` (v1.1) | As DSA (§4); the other language (§2h) |
 
 The explanation opens after a right answer or three wrong ones (Faisle, K2-8).
 
 ## 7. Lesson (`lesson@1`)
 
-CN, OS, DBMS, LLD, OOD tracks and the C, C++, Python, Java, JavaScript courses (CONTENT-CATALOG §3b,
-EDITORIAL-STYLE §5: why → concept with a diagram → example → misconception → interview questions → quiz → revision
-card).
+CN, OS, DBMS, LLD, OOD tracks, the C, C++, Python, Java, JavaScript courses and the DSA + CP curriculum
+(CONTENT-CATALOG §3b, EDITORIAL-STYLE §5: why → concept with a diagram → example → misconception → interview
+questions → quiz → revision card).
 
 | Field | Rule |
 |---|---|
-| `course` | `cn, os, dbms, lld, ood, lang-c, lang-cpp, lang-python, lang-java, lang-javascript, sql, hld` |
-| `est_minutes`, `outcomes`, `prerequisites`, `next` | 8–15 minutes, 1,200–2,500 words of body |
-| `sections` | In order, `kind` one of `why, concept, example, misconception, interview, summary, note`; must include `why`, `concept`, `misconception`, `interview` (with `qa`), `summary` |
-| `sections[].code` | `{lang, src, runnable, stdin?, expected_output?}`; every block with `expected_output` is run on the runner and must print exactly that. Language lessons: every example runs |
-| `sections[].visual` | Diagrams (`mermaid`, `table`, `timeline`, ...), with `alt` |
+| `course` | `cn, os, dbms, lld, ood, lang-c, lang-cpp, lang-python, lang-java, lang-javascript, sql, hld`, and (v1.1) `dsa`: the DSA + CP curriculum ([curriculum/DSA-CP.md](curriculum/DSA-CP.md)), whose lessons may teach without runnable code or a hands-on task (S0's first chapters) |
+| `est_minutes`, `outcomes`, `prerequisites`, `next` | 8–15 minutes, 1,200–2,500 words of body (below 800 fails, below 1,200 is a warning) |
+| `sections` | In order, `kind` one of `why, concept, example, misconception, interview, summary, note`; must include `why` (first), `concept`, `misconception`, `interview` (with 2+ `qa`), `summary`; 5–20 sections |
+| `sections[].code` | `{lang, src, runnable, stdin?, expected_output?}`, at most 6 a section; every block with `expected_output` is run on the runner and must print exactly that. Language lessons (`lang-*`): at least one runnable example, every example runs |
+| `sections[].visual` | Diagrams (`mermaid`, `table`, `timeline`, ...) and dry runs, with `alt` (15+ characters) |
 | `quiz` | 3–10 inline MCQs with explanations |
-| `hands_on` | "Khud karo": `{lang, task, starter, solution, tests}`; solution passes, starter fails. Required for language lessons |
+| `hands_on` | "Khud karo", at most 3: `{id, title, task, lang, starter, solution, tests, checker?}`; solution passes, starter compiles and fails; visible and hidden tests (3 at least). Required for language lessons (`lang-*`) |
+| `hands_on[].tests[].group` (v1.1) | `samples`, `minimal`, `boundary`, `edge` or `random`: what the test is for. **(P03)** a task has at least 8 tests, at least 2 in each of `samples`, `minimal`, `boundary`, `edge`, and at least one hidden; the report names the missing group. A warning until the samples are rewritten (P07, `HANDS_ON_TESTS_REQUIRED`), then an error |
 | `revision_card` | Front and back |
+| `glossary`, `media`, `translations` (v1.1) | As DSA (§4), pictures (§2i), the other language (§2h) |
+
+A lesson's code input and expected output, and each hands-on test's input and expected output, stay within the
+runner's 1 MiB (checked in every gate mode, since nothing has to run to see it). A premium lesson is refused at
+publish until P40 (§2b).
 
 **Stored as** a `prep_lessons` row (`body` = the sections rendered to Markdown: `## heading`, body, fenced code,
 visual alt text, Q&A as `**Q:**`/`**A:**`), quiz items as `practice_problems` (kind `mcq`, slug
@@ -282,7 +476,8 @@ EDITORIAL-STYLE §5), `concept_checks` (3+ MCQs), `follow_ups`, `revision_card`.
 - `sets[0]` is the default. For each set the validator substitutes `{{name}}` everywhere and runs the full gates:
   DSA and SQL recompute every expected output from the reference for that set (literal `expected` values are checked
   for `sets[0]` only); an MCQ's `solver` runs for each set; its `values` fill the remaining `{{name}}` in the stem, options and
-  explanation; the options must stay distinct and the keyed one must equal the solver's answer, in every set.
+  explanation; the options must stay distinct and the keyed one must equal the solver's answer, in every set. The
+  upload's runner gates check only `sets[0]` of a DSA or SQL item for now, and the report says so.
 - The editorial is written for `sets[0]` and shown with the learner's own values substituted. In an MCQ, write every
   number that changes as a placeholder (a parameter, or a value the solver prints); in a DSA or SQL editorial, keep
   worked numbers to the example of `sets[0]` and say so.
@@ -291,43 +486,93 @@ EDITORIAL-STYLE §5), `concept_checks` (3+ MCQs), `follow_ups`, `revision_card`.
 
 ## 11. Gates and the upload flow (for part B)
 
-`node scripts/content-validate.mjs <bundle-or-folder>` runs these; the console's bulk upload runs the same.
+`node scripts/content-validate.mjs <bundle-or-folder>` runs these; the console's bulk upload runs the same (gates 1
+and 2 are the upload's own code, from `packages/api/dist/`). Each problem in a report names its gate; the console
+shows the gate's name in words (`GATE_WORDS`, `BulkUpload.tsx`). The names in the third column are the ones a report
+uses (plan D16).
 
-| # | Gate | Types |
-|---|---|---|
-| 1 | Schema (the files in [schema/](schema/)) | all |
-| 2 | Semantics: slug unique in the bundle, difficulty matches level, required test groups and totals, references in every language, editorial headings, word count ≥ 85% of target, at least 3 Notes, `[[code-tabs]]` and every `[[visual:id]]` present, no links to other problem sites, rubric weights sum to 100, MCQ options distinct and the key in range | all |
-| 3 | Constraints: every test input passes the item's `validator` | DSA |
-| 4 | References agree: the Python reference makes the expected outputs; every reference in every language passes every test on the runner | DSA, SQL |
-| 5 | Brute agrees on the groups it is held to | DSA |
-| 6 | Wrong solutions fail, with their `expect` verdict | DSA, SQL |
-| 7 | Starters compile and do not pass | DSA, project, LLD, hands-on |
-| 8 | Runnable code prints its `expected_output`; hands-on and project solutions pass | lesson, project, LLD |
-| 9 | Solver matches the key (each variant set) | MCQ, HLD estimates |
-| 10 | Mutation (optional `--mutate`): the Python reference's small mutants are killed by the tests; ≥ 95% is the goal, equivalent mutants are marked by the reviewer | DSA |
-| 11 | Duplicate check: title and statement similarity against the bundle (and, in the console, the bank) | all |
+| # | Gate | Report names it | Types |
+|---|---|---|---|
+| — | Reading the bundle: the ZIP, `$file`, the manifest's schema and its stages, checkpoints and track translations | `file`, `manifest` | all |
+| 1 | Schema (the files in [schema/](schema/)) | `schema` | all |
+| 2 | Semantics: slug unique in the bundle, difficulty matches level, required test groups and totals, references in every language, editorial headings, word count ≥ 85% of target, the Notes, `[[code-tabs]]` and every `[[visual:id]]` present, no links to other problem sites, rubric weights sum to 100, MCQ options distinct and the key in range, the track declared and each position free; v1.1: the language mirror (§2h), every `[[img:key]]` named in `media` (§2i), each glossary term once | `rules`, `duplicate` (a slug or title twice in the bundle); the L-rules become `language` with P03 | all |
+| — | Version rule (§2a) | `version` | all |
+| 3 | Constraints: every test input passes the item's `validator` | `constraints` (`generator` when a generator fails or makes a test over 1 MiB) | DSA |
+| 4 | References agree: the Python reference makes the expected outputs; every reference in every language passes every test on the runner | `reference` | DSA, SQL |
+| 5 | Brute agrees on the groups it is held to | `brute` | DSA |
+| 6 | Wrong solutions fail, with their `expect` verdict | `wrong` | DSA, SQL |
+| 7 | Starters compile and do not pass | `starter`, `hands-on` | DSA, SQL, hands-on (project and LLD: not run yet) |
+| 8 | Runnable code prints its `expected_output`; hands-on solutions pass | `code`, `hands-on` | lesson (project and LLD: not run yet) |
+| 9 | Solver matches the key (each variant set) | `solver` | MCQ, HLD estimates |
+| 10 | Mutation: the Python reference's small mutants are killed by the tests; ≥ 95% is the goal, equivalent mutants are marked by the reviewer. Offline only today (`--mutate`); in the upload from P36 | `mutation` | DSA |
+| 11 | Duplicate check: title and statement similarity against the bundle and, in the console, the bank (0.85 and over fails, 0.6 and over is a warning); per language from P03 (L14) | `duplicate` | all |
+| 12 | **(P04)** Traced dry run: the harness runs the Python reference on the visual's input and builds its frames | `visual` | DSA, lesson |
+| 13 | **(P05)** Pictures, at intake (§2i) | `media` | Learn types |
+| — | **(P35g)** Time limits against the references' timings (today a warning per slow reference, §4) | `time-limit` | DSA |
+| — | The runner could not be reached or did not answer; the item could not be saved; the check itself failed | `runner`, `store`, `internal` | all |
 
-**Upload flow:** file (JSON or ZIP) → gates 1–2 for every item (fast; the report lists every problem) → gates 3–11
-on the runner → each item that passes goes in as a **draft** (published false) with its version, hash and report;
-items that fail are not stored and the report says why → a reviewer reads and presses **Publish**; then Learn shows
-it. Review rule (owner, F6): every **premium** item is read in full before publish; **public** items are sampled
-(at least 1 in 10 per bundle, and every item of a new author's first bundle); the A2Z path is read in full.
+What the upload's runner gates do not check yet is said in every report it applies to: mutation, the time-limit
+gate, variant sets after the first (DSA, SQL), and the runner gates of projects and LLD katas.
+
+**Upload flow:** file (JSON or ZIP) → gates 1–2 and the version rule for every item, while the request waits (fast;
+the report lists every problem) → gates 3–11 on the runner, outside the request, in the judge's own **content lane**
+(behind every learner's run, on our own runner, never Judge0; plan P16) → each item that passes goes in as a
+**draft** (published false) with its version, hash and report; items that fail are not stored and the report says
+why → a reviewer reads and presses **Publish**; then Learn shows it.
+
+- **Intake caps (console uploads, plan P16):** an organisation may have at most **3,000 items waiting** for their runner
+  gates, this upload's included, and make at most **60 console uploads an hour**. Past either the upload is refused
+  as busy (HTTP 429) and nothing of it is kept: try again later, or when some have finished. The repository's
+  content import (`npm run import-content -w @parikshaa/api`, the "Content import (VM)" workflow, docs/STAGING.md §2a)
+  is not held to the caps: it runs on the server, one stage folder at a time, each waiting for its runner gates
+  before the next; its waiting items still count against the console's waiting cap.
+- **Who publishes (plan P06):** the Owner or a **Content reviewer**, signed in with a second factor (TOTP) in that
+  session; without it publishing answers 403 `two_factor_required`. A **Content editor** (person or API key) uploads
+  and edits drafts only.
+- **What publishing refuses** although every gate passed: section 12, "Publish refusals".
+- **Review rule** (owner, F6): every **premium** item is read in full before publish; **public** items are sampled (at
+  least 1 in 10 per bundle, and every item of a new author's first bundle); the A2Z path is read in full.
 
 ## 12. Needs platform support (part B)
 
-What the DB and API do not have today, by field. Until it exists the importer keeps the value with the item's
-version (suggested: one `content_items` table: `slug`, `type`, `version`, `hash`, `bundle_id`, `item jsonb`,
-`review_state`, `report jsonb`) and does what the last column says.
+What the DB and API do not have today, by field. The upload keeps every value with the item's version (the
+`content_items` table: slug, type, version, hash, bundle, the item's JSON, review state, report) and does what the
+last column says.
+
+**Publish refusals** (`packages/api/src/content-publish-rules.ts`): an item that passed every gate is still refused at
+**Publish** when Learn cannot show part of it yet. The publish answer lists it under `refused[]` with its `code` and a
+message; the rest of the selection publishes.
+
+| Code | When | Until |
+|---|---|---|
+| `needs_platform` | The item has pictures (`media`, or MCQ `images` from the library) | P20b (pictures on Learn; milestone M2b) |
+| `needs_platform` | The item is `reserved: true` | P44 (the reserved pool) |
+| `premium_unsupported` | A `tier: premium` DSA, SQL or MCQ item: "premium problems are not locked yet: publish it as public, or wait for the problem lock (P40)" | P40 |
+| `premium_unsupported` | A `tier: premium` lesson with quiz questions or hands-on tasks (every lesson has a quiz): they would be published as practice problems any learner can open | P40 |
+| `placement_tier` | A premium lesson inside its track's free modules, or a public lesson after them. **Off today** (`PLACEMENT_TIER_ENFORCED`): `free_modules` is per stage bundle, so nothing is refused for placement | P38 (one `free_modules` for the whole track) |
+
+Translations and traced dry runs **publish** (launch preview, owner 30 Nov 2026: `V11_PUBLISH_READY.translations` and
+`traceVisuals` are on): Learn shows the base language, and a traced dry run's alt text in its place, until P19/P24
+and P20a.
 
 | Need | Fields | Until then |
 |---|---|---|
-| Item versions, hash, source bundle, review state | `version`, `authoring`, manifest | Keep in `content_items`; `practice_problems`/`prep_lessons` hold the published projection |
-| Per-item Plus lock | `tier: premium` | Problems are not locked today (only lessons past a track's free modules): place premium lessons after `free_modules`; premium problems wait for the lock |
+| Item versions, hash, source bundle, review state | `version`, `authoring`, manifest | Kept in `content_items`; `practice_problems`/`prep_lessons` hold the published projection |
+| Per-item Plus lock | `tier: premium` | Lessons are locked by their place (after the site's free modules, its Plus setting); problems have no lock, so premium problems and premium lessons are refused at publish (above) until P40 |
+| A track's own free modules | manifest `tracks[].free_modules` | Kept for the placement rule (off); Learn uses the site's Plus setting until P38 |
+| Two languages on Learn | `translations`, `manifest.languages`, `tracks[].translations` | Kept with the item and the upload; Learn shows the base language until P19 (and the reading switch, P24) |
+| Traced dry runs | `visuals` with `trace@1` / `frames@1` | Kept; the harness and gate 12 come with P04, the player with P20a |
 | Per-language time limits | `limits.time_ms` | Store the largest as `limits.timeMs` |
 | Static hint rungs 2–3 | `hints[1..]` | `hints[0]` goes to `hint`; the rest stay in `content_items` |
 | Brute, wrong solutions, generators, validator, test plan, structured constraints | DSA | Kept for the gates; tests materialised into `question.tests` |
-| Large tests in object storage | DSA `random_large`, `anti` | Inline in `question.tests` (each ≤ 1 MiB); move to storage with a hash later (PROBLEM-STANDARD §3 `tests_uri`) |
+| Large tests in object storage | DSA `random_large`, `anti` | Inline in `question.tests`, each input and expected output ≤ 1 MiB until P37 (tests over 64 KB by hash from a private bucket, the runner up to 16 MiB; plan D25) |
+| Expected outputs from C++ | `expected_from: cpp` | Accepted and kept; the Python reference makes them until P35g |
 | Code tabs and visuals renderer | `[[code-tabs]]`, `[[visual:id]]` | Replace `[[code-tabs]]` with one fenced block per reference; replace a visual with its alt text (dry-run: a table of frames) |
+| Pictures from a bundle, pictures on Learn | `media`, `[[img:key]]`, MCQ `images` | MCQ `images` fail gate 2 until P18; an item with pictures is refused at publish until P20b; picture checks at intake in P05 |
+| Glossary toggle | `glossary` | Kept with the item; the statement's "Shabdkosh" toggle comes with P46 |
+| Java starter fold | `// fold:start In` … `// fold:end` in a Java starter | Plain comments; the editor folds them from P46 |
+| Stages on Learn | manifest `tracks[].stages` | Kept with the upload's manifest; Learn takes its stages from the curriculum map until P38 |
+| Reserved pool, checkpoints, timed attempts | `reserved`, manifest `tracks[].checkpoints` | Checkpoints kept with the manifest; reserved items refused at publish until P44; timed attempts P45 |
 | Revision card text | `revision_card` | Keep; cards today come from wrong answers |
 | Related links | `related` | Resolve to links at publish; missing slugs are a warning |
 | Variants | `variants` | Materialise one copy per set; assign per learner (section 10) |
@@ -336,19 +581,29 @@ version (suggested: one `content_items` table: `slug`, `type`, `version`, `hash`
 | HLD case page, rubric review | `system-design` (hld) | Estimates as `numeric` problems, concept checks as `mcq` problems |
 | Lesson sections as structured blocks | `lesson.sections` | Render to Markdown in `prep_lessons.body` |
 | Hands-on tasks after a lesson | `lesson.hands_on` | `practice_problems` placed after the lesson in its module |
-| MCQ images in a ZIP | `mcq.images` | Upload to `/api/media` and store the hash in `question.images` |
 
 ## 13. Quick reference: limits
 
 | Limit | Value | From |
 |---|---|---|
 | Slug | `^[a-z0-9][a-z0-9-]{0,78}[a-z0-9]$` | DB check |
-| Title | 1–160 characters | DB check |
+| Title | 1–160 characters (the schemas ask for 3 at least) | DB check |
 | Lesson body | ≤ 200,000 characters | DB check |
-| Test input, expected output | ≤ 1 MiB each | runner |
+| Bundle file | ≤ 20 MiB as uploaded; a ZIP ≤ 60 MiB unpacked and ≤ 2,000 files | `BUNDLE_LIMITS`, content-bundle.ts |
+| Items in one bundle | ≤ 600 | `BUNDLE_LIMITS` |
+| Console uploads | ≤ 60 an hour and ≤ 3,000 items waiting per organisation, else 429 busy (the repository import is exempt) | `INTAKE_LIMITS`, content-uploads.ts |
+| Test input, expected output | ≤ 1 MiB each until P37 (lanes: ≤ 900 KB) | runner, `RUNNER_TEST_BYTES` |
+| Literal test in a test plan | over 2 KB is a warning: use a generator | gate 2 |
+| Tests per DSA problem | L0 15 · L1 20 · L2 30 · L3 40 · L4 50 at least, 400 at most | gate 2 |
 | Tests per run request | 100 (the validator batches) | runner |
 | Source | ≤ 256 KB | runner |
 | Time limit | ≤ 10,000 ms | runner |
 | Memory | 32–1,024 MB | runner |
-| Lesson quiz | ≤ 10 questions | `prep_lesson_quiz` |
+| Lesson | 5–20 sections, ≤ 6 code blocks a section, 3–10 quiz questions, ≤ 3 hands-on tasks with ≥ 3 tests each (P03: ≥ 8, by group) | lesson schema, `prep_lesson_quiz` |
+| Pictures | ≤ 20 `media` an item, ≤ 4 MCQ `images`; alt 15–300 characters, caption 2–300, brief ≤ 1,000. From P05: ≤ 5 MB a picture, ≤ 300 pictures and ≤ 18 MiB of pictures a bundle | schemas; F3 §3.3 |
+| Glossary | ≤ 30 terms an item; term 1–60 characters, meaning 3–400 | common schema |
+| Tracks | ≤ 20 a manifest; `free_modules` 0–60 | bundle schema |
+| Stages | ≤ 20 a track, ≤ 60 modules a stage, title ≤ 80 characters | bundle schema |
+| Checkpoints | ≤ 60 a track; 2–10 sets of 1–60 slugs; `minutes` 5–600; `pass_percent` 1–100 | bundle schema |
 | Languages | `c` (gcc C17), `cpp` (g++ C++17), `java` (class `Main`), `python` (3), `javascript` (Node), `sql` (SQLite 3) | `packages/runner/src/languages.ts` |
+| Text languages | `en`, `hi-Latn` | `packages/core/src/text-language.ts` |

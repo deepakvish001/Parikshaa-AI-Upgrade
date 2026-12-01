@@ -100,6 +100,27 @@ Learner pehle sirf kadam 1 khol sakta hai, phir 2 ka pehla hissa, aur aage. Saha
 - **Parikshaa ka jod:** revision card (3 line + complexity), edge cases jo judge me test hain, aam galtiyan, interview
   follow-ups.
 
+## 2a. L0 editorial ka chhota roop (slice P03 ka niyam; abhi gate me nahi)
+
+**Ye P03 ka niyam hai, aaj ka nahi.** [Launch plan](launch/PLAN.md) ka slice P03 ise gate me laata hai
+(`content-rules.ts` ka `checkEditorial`, `level: L0` par, plan D20). Jab tak P03 merge nahi hota, gate har DSA
+editorial me, L0 samet, kadam 2 me `### Brute force` aur `### Optimal` dono maangta hai, aur `approaches` me `brute` aur
+`optimal`; isliye abhi har L0 editorial upar wale poore dhaanche me likho (lanes yahi karti hain:
+`content/launch/S2/LOG.md` ka faisla 3, `target_words: 1000`).
+
+Kyun: [DSA-CP.md](../content/curriculum/DSA-CP.md) §5d aur §16 #15. L0 ke sawaal (curriculum me lagbhag 625)
+itne seedhe hain ki brute → better → optimal ka safar natak lagta hai. P03 ke baad L0 editorial ka roop:
+
+- Wahi 5 `##` headings, isi kram me (Hinglish me `## Samasya` … `## Jaancho aur seekho`).
+- Kadam 2 me **ek hi approach**, heading `### Seedha tareeka` ke neeche; `### Brute force`, `### Better`,
+  `### Optimal` nahi. Examples, "Kyun ye example?", index 0 se chalna aur pseudocode wahi.
+- **Lambai 800 shabd:** `editorial_length: {"form": "standard", "target_words": 800}` (gate 85% se neeche fail).
+- Dry-run visual rehta hai (kadam 4 me `[[visual:<id>]]`), `[[code-tabs]]` aur kam se kam ek `> **Note:**` bhi.
+
+P03 ke saath tay hona baaki: English base ka heading (DSA-CP sirf Hinglish naam `Seedha tareeka` deta hai), aur
+`approaches` list (schema me abhi kam se kam 2). P03 ka commit ye do baatein yahan likhega. Owner ki haan bhi chahiye
+(DSA-CP §15 kadam 1, §19 Q10).
+
 ## 3. Awaaz aur likhne ke niyam
 
 - **Mentor jaisa, "hum" aur "chalo":** "Let's start…", "Cool. We sorted the array, but what does that give us?"
@@ -110,7 +131,10 @@ Learner pehle sirf kadam 1 khol sakta hai, phir 2 ka pehla hissa, aur aage. Saha
   content me wo rahega. **AI se bane content me koi niji kissa nahi banega**; tip seedhi likhenge.
 - **Bahar ke problem links nahi:** source me ~120 LeetCode links hain; hamare editorial sirf **apne bank** ke problems
   se judte hain.
-- **Lambai:** Easy ~1,800–2,500 shabd, Medium ~2,500–3,500, Hard ~3,500–5,000 (source: 2,000–3,450).
+- **Lambai:** Easy ~1,800–2,500 shabd, Medium ~2,500–3,500, Hard ~3,500–5,000 (source: 2,000–3,450). L0: §2a.
+- **Do bhasha** ([CONTENT-FORMAT.md](../content/CONTENT-FORMAT.md) §2h): item pehle simple English me (chhote vaakya,
+  roz ke shabd, ek vaakya me ek baat), phir uska Hinglish translation (Roman script, technical shabd English me).
+  Dono me wahi code, wahi markers, aur numbers digits me ("3 log", "teen log" nahi).
 - Code: saaf naam (`numberOne`, `numberTwo`), example usage ke saath, comments kam aur kaam ke.
 
 ## 4. Visuals (source me images thin; hum code se banayenge)
