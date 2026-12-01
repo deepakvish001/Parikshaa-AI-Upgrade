@@ -1,0 +1,690 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "target-sum-rectangles",
+  "version": 1,
+  "title": "Vineyard blocks with an exact profit",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "hashing",
+      "prefix-sums",
+      "matrix"
+    ],
+    "patterns": [
+      "prefix-sum-hashmap",
+      "fix-two-rows"
+    ],
+    "extra": [
+      "count-subarrays",
+      "2d-to-1d",
+      "negative-values",
+      "64-bit"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Nashik vineyard story, statement, tests, solutions and editorial; fixing 2 rows and counting with a prefix-sum hash map is common knowledge, the map, numbers and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hashing patterns",
+      "position": 110
+    }
+  ],
+  "statement": "Sunanda's family grows grapes near Nashik. The vineyard map has `n` rows of vines (numbered from 1 to `n`, top to bottom) and `m` sections along each row (numbered from 1 to `m`, left to right). The plot in row `i` and section `j` made a net profit of `a[i][j]` rupees this season. A negative number is a loss: rain spoiled that plot.\n\nA wine maker wants to lease 1 **block**: all the plots in rows `r1` to `r2` and sections `c1` to `c2`, for some `1 ≤ r1 ≤ r2 ≤ n` and `1 ≤ c1 ≤ c2 ≤ m`. The total of a block is the sum of the profits of all its plots. Sunanda will offer only blocks whose total is exactly `k` rupees, the price the wine maker agreed to.\n\n**Count the blocks whose total profit is exactly `k`.**",
+  "input_format": "The first line has 3 integers `n`, `m` and `k`.\n\nEach of the next `n` lines has `m` integers: line `i` holds `a[i][1] a[i][2] ... a[i][m]`.",
+  "output_format": "Print 1 integer: the number of blocks `(r1, r2, c1, c2)` whose total is exactly `k`. It can be 0, and it can be larger than 2^31 − 1.",
+  "constraints": "- `1 ≤ n ≤ 30`\n- `1 ≤ m ≤ 5000`\n- `-10^5 ≤ a[i][j] ≤ 10^5`\n- `-1.5 · 10^10 ≤ k ≤ 1.5 · 10^10`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "a[i][j]",
+      "type": "int",
+      "min": -100000,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": -15000000000,
+      "max": 15000000000,
+      "note": "needs 64 bits"
+    }
+  ],
+  "statement_rules": {
+    "ties": "2 blocks are different when any of r1, r2, c1, c2 differs, even if they cover plots with the same profits. Count each one.",
+    "no_answer": "If no block has the total k, print 0.",
+    "output_when_empty": "Print exactly 1 number. A block always has at least 1 plot, so the empty block is never counted, even when k = 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-empty-prefix.py"
+      },
+      "expect": "WA",
+      "why": "Starts the map of each pair of rows empty instead of {0: 1}, so every block that starts at section 1 is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-skip-single-row.cpp"
+      },
+      "expect": "WA",
+      "why": "Reads \"a pair of rows\" as 2 different rows and starts the bottom row at top + 1, so blocks of 1 row are never counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-prefix.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the running total in int because 1 plot fits in an int; a total over 2000 sections of 30 rows of 10^5 reaches 6 · 10^9 and wraps around."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-all-rectangles.cpp"
+      },
+      "expect": "TLE",
+      "why": "Checks every block with a 2D prefix table: about n^2 · m^2 / 4, almost 6 · 10^9 blocks for 30 rows and 5000 sections."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "m",
+        "vmode",
+        "kmode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3 2\n1 -1 2\n0 3 -2\n",
+          "expected": "4\n",
+          "explanation": "The 4 blocks with total 2 are: row 1, sections 1 to 3 (1 - 1 + 2); row 1, section 3 alone (2); rows 1 to 2, section 2 (-1 + 3); and rows 1 to 2, sections 2 to 3 (-1 + 2 + 3 - 2)."
+        },
+        {
+          "input": "2 2 0\n0 0\n0 0\n",
+          "expected": "9\n",
+          "explanation": "Every plot is 0, so every block has total 0. A 2 by 2 map has 3 choices of rows and 3 choices of sections: 3 · 3 = 9 blocks."
+        },
+        {
+          "input": "2 2 -3\n-1 -2\n2 -1\n",
+          "expected": "2\n",
+          "explanation": "k can be negative. Row 1 gives -1 - 2 = -3, and section 2 gives -2 - 1 = -3. No other block has the total -3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 5\n5\n",
+          "note": "1 plot equal to k"
+        },
+        {
+          "input": "1 1 0\n-3\n",
+          "note": "1 plot, k = 0: the empty block does not count, so the answer is 0"
+        },
+        {
+          "input": "1 1 -100000\n-100000\n",
+          "note": "1 plot at the smallest profit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          30,
+          5000,
+          "digit",
+          "hit"
+        ],
+        [
+          102,
+          30,
+          2000,
+          "big",
+          "hit"
+        ],
+        [
+          103,
+          1,
+          5000,
+          "small",
+          "zero"
+        ],
+        [
+          104,
+          30,
+          1,
+          "small",
+          "zero"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1 0\n1\n-1\n0\n",
+          "note": "1 section: blocks are stretches of rows"
+        },
+        {
+          "input": "1 5 3\n1 2 0 3 -3\n",
+          "note": "1 row: blocks are stretches of sections"
+        },
+        {
+          "input": "2 2 4\n1 1\n1 1\n",
+          "note": "only the whole map reaches k"
+        },
+        {
+          "input": "2 3 0\n1 -1 1\n-1 1 -1\n",
+          "note": "a checkerboard of 1 and -1: many blocks total 0"
+        },
+        {
+          "input": "3 3 100000\n100000 0 0\n0 0 0\n0 0 0\n",
+          "note": "every block that holds the top left plot matches: 9"
+        },
+        {
+          "input": "2 4 5\n5 0 0 5\n-5 0 0 0\n",
+          "note": "zeros extend the matches; 2 rows cancel to 0"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          5,
+          30,
+          "small",
+          "zero"
+        ],
+        [
+          12,
+          4,
+          50,
+          "bin",
+          "first"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          3,
+          "digit",
+          "hit"
+        ],
+        [
+          2,
+          3,
+          3,
+          "small",
+          "zero"
+        ],
+        [
+          3,
+          3,
+          5,
+          "digit",
+          "first"
+        ],
+        [
+          4,
+          4,
+          4,
+          "bin",
+          "rand"
+        ],
+        [
+          5,
+          5,
+          6,
+          "big",
+          "hit"
+        ],
+        [
+          6,
+          6,
+          10,
+          "small",
+          "rand"
+        ],
+        [
+          7,
+          8,
+          12,
+          "digit",
+          "first"
+        ],
+        [
+          8,
+          10,
+          20,
+          "pos",
+          "hit"
+        ],
+        [
+          9,
+          7,
+          40,
+          "small",
+          "zero"
+        ],
+        [
+          10,
+          10,
+          60,
+          "digit",
+          "hit"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          30,
+          5000,
+          "small",
+          "rand"
+        ],
+        [
+          202,
+          30,
+          5000,
+          "digit",
+          "zero"
+        ],
+        [
+          203,
+          30,
+          5000,
+          "pos",
+          "hit"
+        ],
+        [
+          204,
+          30,
+          2000,
+          "big",
+          "first"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          30,
+          5000,
+          "bin",
+          "first"
+        ],
+        [
+          302,
+          30,
+          2000,
+          "max",
+          "full"
+        ],
+        [
+          303,
+          30,
+          2000,
+          "min",
+          "hit"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          30,
+          5000,
+          "zero",
+          "zero"
+        ],
+        [
+          402,
+          30,
+          5000,
+          "pos",
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First solve the problem for 1 row: count the stretches of sections whose total is k. With negative profits a sliding window does not work, but a prefix total and a hash map do.",
+    "A block is a choice of rows top..bot plus a stretch of sections. Fix top and bot. Add up each section over those rows into col[c]; now every block between top and bot is a stretch of col. Count those stretches with the 1-row method.",
+    "Loop top from 1 to n and bot from top to n (bot = top is a 1-row block), update col by adding row bot, and for each pair run the prefix map from {0: 1}, adding map[pre - k] before storing pre. 465 pairs · 5000 sections is about 2.3 · 10^6 steps. Totals and the count need 64 bits."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 · m^2)",
+      "space": "O(n · m)",
+      "summary": "Build a 2D prefix table and check every block (r1, r2, c1, c2) with 4 lookups. Correct, but almost 6 · 10^9 blocks for 30 rows and 5000 sections."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 · m)",
+      "space": "O(m)",
+      "summary": "Fix the top and bottom rows. Keep col[c], the total of section c over those rows, adding 1 row at a time. Count the stretches of col with total k by a prefix total and a hash map started at {0: 1}. 64-bit totals and count."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "rectangles-dry-run",
+      "kind": "dry-run",
+      "alt": "The map is 1 -1 2 over 0 3 -2 and k = 2. For row 1 alone the column totals are 1 -1 2, the prefixes 1 0 2, and the lookups find 2 blocks. For rows 1 to 2 the column totals are 1 2 0, the prefixes 1 3 3, and 2 more blocks are found. For row 2 alone the column totals are 0 3 -2 and none is found. The answer is 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "k",
+          "top",
+          "bot",
+          "c",
+          "col",
+          "pre",
+          "ans",
+          "seen"
+        ],
+        "steps": {
+          "col": {
+            "caption": "Rows {top + 1} to {bot + 1}, section {c + 1}: column total {col[c]}, prefix {pre}. A block of these rows ending here has total {k} when it starts after a prefix equal to {pre - k}. Count so far: {ans}.",
+            "focus": {
+              "layer": "col",
+              "at": "c"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the number of blocks with total {k}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "top",
+              "bot",
+              "c",
+              "pre",
+              "ans"
+            ]
+          },
+          {
+            "id": "col",
+            "layer": "array",
+            "label": "col: each section's total over rows top..bot (0-based)",
+            "value": "col"
+          },
+          {
+            "id": "seen",
+            "layer": "map",
+            "label": "seen: prefix total -> how many times",
+            "value": "seen"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the sub-rectangles of an n by m grid (negatives allowed, n small) whose total is exactly k. How do you turn it into a 1D problem, and what does it cost?",
+    "back": "Fix top and bot rows (bot from top, so 1-row blocks count). col[c] += row bot. Then count stretches of col with total k: prefix pre, map {0: 1}, add map[pre - k], then store pre. O(n^2 · m) with n the smaller side. 64-bit totals and count. Traps: missing {0: 1}, skipping bot = top, int totals, the O(n^2 · m^2) check of every block."
+  },
+  "related": [
+    "stretches-divisible-by-k",
+    "longest-target-stretch-signed",
+    "xor-target-stretches"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Exact munafe wale angoor ke bagh ke blocks",
+      "statement": "Sunanda ka parivaar Nashik ke paas angoor ugata hai. Bagh ke map me bel ki `n` rows hain (1 se `n` tak numbered, upar se neeche) aur har row me `m` sections (1 se `m` tak numbered, baayen se daayen). Row `i` aur section `j` wale plot ne is season `a[i][j]` rupees ka net munafa kamaya. Negative number nuksaan hai: baarish ne wo plot kharab kar diya.\n\nEk wine maker 1 **block** lease par lena chahta hai: rows `r1` se `r2` aur sections `c1` se `c2` ke saare plots, kisi `1 ≤ r1 ≤ r2 ≤ n` aur `1 ≤ c1 ≤ c2 ≤ m` ke liye. Block ka total uske saare plots ke munafe ka jod hai. Sunanda sirf wahi blocks offer karegi jinka total theek `k` rupees hai, wo price jis par wine maker raazi hua.\n\n**Wo blocks gino jinka total munafa theek `k` hai.**",
+      "input_format": "Pehli line me 3 integers `n`, `m` aur `k`.\n\nAgli `n` lines me se har ek me `m` integers: line `i` me `a[i][1] a[i][2] ... a[i][m]` hain.",
+      "output_format": "1 integer print karo: un blocks `(r1, r2, c1, c2)` ki ginti jinka total theek `k` hai. Ye 0 ho sakta hai, aur 2^31 − 1 se bada bhi.",
+      "constraints": "- `1 ≤ n ≤ 30`\n- `1 ≤ m ≤ 5000`\n- `-10^5 ≤ a[i][j] ≤ 10^5`\n- `-1.5 · 10^10 ≤ k ≤ 1.5 · 10^10`",
+      "statement_rules": {
+        "ties": "2 blocks alag hain jab r1, r2, c1, c2 me se koi bhi alag ho, chahe unke plots ka munafa same ho. Har ek ko gino.",
+        "no_answer": "Agar kisi block ka total k nahi, to 0 print karo.",
+        "output_when_empty": "Theek 1 number print karo. Block me hamesha kam se kam 1 plot hota hai, to khaali block kabhi nahi ginta, k = 0 hone par bhi."
+      },
+      "hints": [
+        "Pehle problem ko 1 row ke liye hal karo: sections ke wo stretches gino jinka total k hai. Negative munafe ke saath sliding window kaam nahi karti, par prefix total aur hash map karte hain.",
+        "Block rows top..bot ka chunaav plus sections ka ek stretch hai. top aur bot fix karo. Har section ko un rows par jod kar col[c] me rakho; ab top aur bot ke beech ka har block col ka ek stretch hai. Un stretches ko 1-row wale tareeke se gino.",
+        "top ko 1 se n aur bot ko top se n tak chalao (bot = top 1 row ka block hai), row bot jod kar col update karo, aur har pair ke liye {0: 1} se prefix map chalao, pre store karne se pehle map[pre - k] jodo. 465 pairs · 5000 sections lagbhag 2.3 · 10^6 steps hain. Totals aur ginti ko 64 bits chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "2D prefix table banao aur har block (r1, r2, c1, c2) ko 4 lookups se check karo. Sahi hai, par 30 rows aur 5000 sections ke liye lagbhag 6 · 10^9 blocks."
+        },
+        {
+          "name": "optimal",
+          "summary": "Upar aur neeche ki rows fix karo. col[c] rakho, un rows par section c ka total, ek baar me 1 row jodte hue. col ke total k wale stretches prefix total aur {0: 1} se shuru hash map se gino. Totals aur ginti 64-bit."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Total 2 wale 4 blocks hain: row 1, sections 1 se 3 (1 - 1 + 2); row 1, akela section 3 (2); rows 1 se 2, section 2 (-1 + 3); aur rows 1 se 2, sections 2 se 3 (-1 + 2 + 3 - 2)."
+            },
+            {
+              "explanation": "Har plot 0 hai, to har block ka total 0 hai. 2 by 2 map me rows ke 3 chunaav aur sections ke 3 chunaav hain: 3 · 3 = 9 blocks."
+            },
+            {
+              "explanation": "k negative ho sakta hai. Row 1 deti hai -1 - 2 = -3, aur section 2 deta hai -2 - 1 = -3. Kisi aur block ka total -3 nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "rectangles-dry-run",
+          "alt": "Map 1 -1 2 ke neeche 0 3 -2 hai aur k = 2. Akeli row 1 ke liye column totals 1 -1 2 hain, prefixes 1 0 2, aur lookups 2 blocks paate hain. Rows 1 se 2 ke liye column totals 1 2 0 hain, prefixes 1 3 3, aur 2 aur blocks milte hain. Akeli row 2 ke liye column totals 0 3 -2 hain aur koi nahi milta. Answer 4 hai.",
+          "data": {
+            "steps": {
+              "col": {
+                "caption": "Rows {top + 1} se {bot + 1}, section {c + 1}: column total {col[c]}, prefix {pre}. In rows ka yahan khatam hone wala block total {k} tab deta hai jab wo {pre - k} ke barabar wale prefix ke baad shuru ho. Ab tak ginti: {ans}."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua: total {k} wale blocks ki ginti."
+            },
+            "view": [
+              {
+                "id": "col",
+                "label": "col: rows top..bot par har section ka total (0-based)"
+              },
+              {
+                "id": "seen",
+                "label": "seen: prefix total -> kitni baar"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n by m grid (negatives allowed, n chhota) ke wo sub-rectangles gino jinka total theek k hai. Ise 1D problem kaise banaoge, aur kitna kharcha hai?",
+        "back": "top aur bot rows fix karo (bot top se, taaki 1-row blocks ginein). col[c] += row bot. Phir col ke total k wale stretches gino: prefix pre, map {0: 1}, map[pre - k] jodo, phir pre store karo. O(n^2 · m), n chhoti side. Totals aur ginti 64-bit. Jaal: {0: 1} bhoolna, bot = top chhodna, int totals, har block ka O(n^2 · m^2) check."
+      }
+    }
+  }
+}
