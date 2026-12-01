@@ -498,12 +498,26 @@ describe("the command line's runner (importRunner)", () => {
     expect(importRunner({ RUNNER_URL: "http://runner:4000", RUNNER_TOKEN: "t", CONTENT_RUNNER_URL: "", CONTENT_RUNNER_TOKEN: "", CONTENT_GATE_CONCURRENCY: "" })).toMatchObject({ own: false, inFlight: 1 });
   });
 
+  it("takes one run's own choice (IMPORT_CONCURRENCY, content-import.yml's concurrency input) on either runner", () => {
+    // The learners' runner: the operator asked for it, at a quiet hour; CONTENT_GATE_CONCURRENCY still does not count there.
+    expect(importRunner({ RUNNER_URL: "http://runner:4000", RUNNER_TOKEN: "t", IMPORT_CONCURRENCY: "2" })).toEqual({ url: "http://runner:4000", token: "t", own: false, inFlight: 2 });
+    expect(importRunner({ RUNNER_URL: "http://runner:4000", RUNNER_TOKEN: "t", CONTENT_GATE_CONCURRENCY: "4", IMPORT_CONCURRENCY: "3" })).toMatchObject({ own: false, inFlight: 3 });
+    // Content's own runner: the run's choice over the lane's setting, either way.
+    expect(importRunner({ CONTENT_RUNNER_URL: "http://gates:4000", RUNNER_TOKEN: "t", CONTENT_GATE_CONCURRENCY: "4", IMPORT_CONCURRENCY: "1" })).toMatchObject({ own: true, inFlight: 1 });
+    expect(importRunner({ CONTENT_RUNNER_URL: "http://gates:4000", RUNNER_TOKEN: "t", IMPORT_CONCURRENCY: "4" })).toMatchObject({ own: true, inFlight: 4 });
+    // Unset or empty: the settings stand.
+    expect(importRunner({ RUNNER_URL: "http://runner:4000", RUNNER_TOKEN: "t", IMPORT_CONCURRENCY: "" })).toMatchObject({ own: false, inFlight: 1 });
+    expect(importRunner({ CONTENT_RUNNER_URL: "http://gates:4000", RUNNER_TOKEN: "t", IMPORT_CONCURRENCY: " " })).toMatchObject({ own: true, inFlight: 2 });
+  });
+
   it("refuses, as a setup error, what it cannot run on", () => {
     expect(() => importRunner(judge0Only())).toThrow(/^RUNNER_URL and RUNNER_TOKEN are needed/);
     expect(() => importRunner({ RUNNER_URL: "http://runner:4000" })).toThrow(ImportSetupError);
     expect(() => importRunner({ CONTENT_RUNNER_URL: "http://gates:4000" })).toThrow("CONTENT_RUNNER_URL needs CONTENT_RUNNER_TOKEN (or RUNNER_TOKEN)");
     expect(() => importRunner({ RUNNER_URL: "http://runner:4000", RUNNER_TOKEN: "t", CONTENT_GATE_CONCURRENCY: "two" })).toThrow(/^CONTENT_GATE_CONCURRENCY must be a whole number/);
     expect(() => importRunner({ RUNNER_URL: "http://runner:4000", RUNNER_TOKEN: "t", CONTENT_GATE_CONCURRENCY: "0" })).toThrow(ImportSetupError);
+    expect(() => importRunner({ RUNNER_URL: "http://runner:4000", RUNNER_TOKEN: "t", IMPORT_CONCURRENCY: "0" })).toThrow(/^IMPORT_CONCURRENCY must be a whole number of at least 1/);
+    expect(() => importRunner({ RUNNER_URL: "http://runner:4000", RUNNER_TOKEN: "t", IMPORT_CONCURRENCY: "2; reboot" })).toThrow(ImportSetupError);
   });
 });
 
