@@ -1,0 +1,224 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "longest-diff-at-most-k",
+  "version": 1,
+  "title": "Steadiest minutes in the mushroom shed",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": { "topics": ["sliding-window", "arrays", "deque"], "patterns": ["variable-size-window", "longest-valid-window", "monotonic-deque", "window-max-min"], "extra": ["multiset", "treemap", "spread", "amortised"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own mushroom shed and temperature sensor story, statement, tests, solutions and editorial; a window kept valid with 2 monotonic deques is common knowledge, the shed, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 615 }],
+  "statement": "Neha grows button mushrooms in a shed near Solan. A sensor in the shed takes 1 temperature reading every minute. It reports each reading as a whole number `t[i]` on its own scale: a higher number means warmer air. Readings can be negative.\n\nMushrooms grow best in steady air. A stretch of minutes standing next to each other is **steady** if its highest reading minus its lowest reading is at most `k`. A stretch of 1 minute is always steady.\n\n**Print the length of the longest steady stretch: the most minutes in a row whose highest and lowest readings differ by at most `k`.**",
+  "input_format": "The first line has 2 integers `n` and `k`: the number of minutes and the largest allowed spread.\n\nThe second line has `n` integers `t[1] t[2] ... t[n]`, the readings in order.",
+  "output_format": "Print 1 integer: the length of the longest stretch of minutes in a row with highest reading minus lowest reading at most `k`.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `0 ≤ k ≤ 10^5`\n- `-5 · 10^4 ≤ t[i] ≤ 5 · 10^4`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "k", "type": "int", "min": 0, "max": 100000 },
+    { "name": "t[i]", "type": "int", "min": -50000, "max": 50000 }
+  ],
+  "statement_rules": {
+    "no_answer": "A single minute has spread 0, which is at most k, so there is always a steady stretch and the answer is at least 1.",
+    "multiple_answers": "Several stretches may share the longest length; only the length is printed, so the output is unique.",
+    "ties": "The rule is 'at most k': a stretch whose spread is exactly k is steady.",
+    "output_when_empty": "There are always n ≥ 1 readings, so the output is never empty. With k = 0 the answer is the longest run of equal readings; with k at least the spread of all readings, it is n."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-ends-only.py" }, "expect": "WA", "why": "Checks only the 2 ends of the window, |t[right] - t[left]| ≤ k, so a hot or cold minute in the middle of the window goes unseen." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-restart-window.java" }, "expect": "WA", "why": "Keeps the highest and lowest reading in 2 variables and, when the rule breaks, starts a fresh window at the new reading, losing steady stretches that began inside the old window." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-erase-all-copies.cpp" }, "expect": "WA", "why": "Removes the leaving reading from the multiset with ms.erase(value), which erases every copy of that value, including copies still in the window." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-extend-each-start.cpp" }, "expect": "TLE", "why": "Walks right from every start minute keeping the highest and lowest reading: about n^2 / 2 = 2 · 10^10 steps when the readings drift slowly." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "vmode", "k", "R"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8 4\n12 15 11 13 14 18 16 15\n", "expected": "5\n", "explanation": "Minutes 1 to 5 read 12 15 11 13 14: highest 15, lowest 11, spread 4, which is allowed. Adding minute 6 (18) makes the spread 7. Minutes 5 to 8 read 14 18 16 15, spread 4, but that is only 4 minutes." },
+        { "input": "6 0\n20 20 21 21 21 20\n", "expected": "3\n", "explanation": "With k = 0 every reading in the stretch must be equal. The longest run of equal readings is 21 21 21, minutes 3 to 5." },
+        { "input": "5 100\n-3 5 0 2 -1\n", "expected": "5\n", "explanation": "The highest reading is 5 and the lowest is -3, a spread of 8, far below 100. The whole record is steady, so the answer is 5." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 0\n7\n", "note": "1 minute is always steady" },
+        { "input": "2 0\n5 6\n", "note": "2 different readings with k = 0" },
+        { "input": "2 1\n5 6\n", "note": "spread exactly k is allowed" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, "walk", 30, 99], [102, 200000, "rand", 60, 99], [103, 3000, "big", 100000], [104, 3000, "big", 0]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5 0\n4 4 4 4 4\n", "note": "all readings equal with k = 0" },
+        { "input": "6 2\n1 9 1 9 1 9\n", "note": "every pair breaks the rule: 1" },
+        { "input": "7 3\n10 11 30 12 13 11 12\n", "note": "1 hot spike splits 2 steady stretches" },
+        { "input": "6 5\n0 5 10 15 20 25\n", "note": "a staircase: each step is exactly k" },
+        { "input": "8 2\n5 3 4 5 4 3 9 9\n", "note": "the longest stretch is at the start" },
+        { "input": "6 3\n0 3 3 3 5 4\n", "note": "the best stretch starts inside an earlier broken window" },
+        { "input": "5 100000\n-50000 50000 0 -50000 50000\n", "note": "the largest spread equals k" },
+        { "input": "4 0\n-50000 -50000 50000 50000\n", "note": "extreme readings with k = 0" },
+        { "input": "9 4\n10 14 12 10 14 6 7 6 6\n", "note": "repeated highest and lowest readings inside the window" }
+      ],
+      "gen": "gen",
+      "args": [[11, 2000, "spike", 10], [12, 2000, "steps", 5]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "rand", 2, 5], [2, 8, "rand", 3, 9], [3, 10, "walk", 2, 9], [4, 12, "steps", 0, 5], [5, 20, "spike", 5], [6, 30, "big", 20000], [7, 50, "walk", 5, 30], [8, 100, "rand", 10, 20], [9, 200, "saw", 7, 20], [10, 500, "steps", 3, 20], [13, 1000, "walk", 10, 99], [14, 2000, "drift", 5, 99], [15, 2000, "rand", 40, 99]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, "drift", 30, 99], [202, 200000, "drift", 40, 99], [203, 200000, "walk", 95, 99], [204, 200000, "steps", 97, 99]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, "rand", 99, 99], [302, 200000, "const", 0, 7], [303, 200000, "spike", 6, 99]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 2000, "rand", 99, 99], [402, 2000, "alt", 0, 1], [403, 2000, "extreme", 99999]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "If a stretch is steady, every shorter stretch inside it is steady too. So the longest-window template works: grow right, and move left while the window is not steady.",
+    "The hard part is knowing the highest and lowest reading of the window after left moves. A multiset (C++) or TreeMap of counts (Java) gives both in O(log n).",
+    "For O(n), keep 2 deques of positions: one with readings going down (its front is the maximum), one with readings going up (its front is the minimum). Push right after popping worse readings from the back; when left passes a front position, pop it."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(1)", "summary": "From every start minute walk right, keeping the highest and lowest reading, until the spread passes k. Correct, but about 2 · 10^10 steps for 2 · 10^5 minutes when the readings drift slowly." },
+    { "name": "better", "time": "O(n log n)", "space": "O(n)", "summary": "Sliding window with the window's readings in a multiset (C++) or a TreeMap of counts (Java): the first and last keys are the minimum and maximum. Remove exactly 1 copy when a reading leaves." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "Sliding window with 2 monotonic deques of positions, one for the maximum and one for the minimum. Each position is pushed and popped at most once per deque, so the whole pass is linear." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "mushroom-shed-dry-run",
+      "kind": "dry-run",
+      "alt": "The readings are 12 15 11 13 14 18 16 15 and k = 4. The window grows over minutes 1 to 5 with highest 15 and lowest 11, so best = 5. Minute 6 reads 18 and the spread becomes 7, so left moves until the window is minutes 5 to 6. Later windows grow back to 4 minutes, not more, so 5 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["t", "k", "right", "left", "maxd", "mind", "best"],
+        "steps": {
+          "grow": { "caption": "Minute {right + 1} reads {t[right]}. Minutes {left + 1} to {right + 1}: highest {t[maxd[0]]}, lowest {t[mind[0]]}, spread {t[maxd[0]] - t[mind[0]]} ≤ {k}. best = {best}.", "focus": { "layer": "t", "at": "right" } },
+          "shrink": { "caption": "Spread {t[maxd[0]] - t[mind[0]]} is over {k}, so minute {left} leaves the window.", "focus": { "layer": "t", "at": "left - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the longest steady stretch." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["right", "left", "best"] },
+          { "id": "t", "layer": "array", "label": "t[i]: reading at minute i + 1", "value": "t" },
+          { "id": "maxd", "layer": "array", "label": "maxd: positions, readings going down", "value": "maxd" },
+          { "id": "mind", "layer": "array", "label": "mind: positions, readings going up", "value": "mind" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Longest subarray with max - min ≤ k. Why does a window work, how do you know the max and min after left moves, and what is the C++ multiset trap?",
+    "back": "Sub-windows of a valid window are valid, so grow right and shrink left while max - min > k. Max and min: 2 monotonic deques of positions (O(n)) or a multiset / TreeMap of counts (O(n log n)). Erase 1 copy: ms.erase(ms.find(v)), never ms.erase(v). Traps: comparing only the ends, restarting the window, O(n^2) walks."
+  },
+  "related": ["longest-at-most-two-kinds", "budget-longest-stretch", "longest-k-distinct-letters"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mushroom shed ke sabse sthir minute",
+      "statement": "Neha Solan ke paas ek shed me button mushroom ugaati hai. Shed me ek sensor har minute 1 temperature reading leta hai. Wo har reading ko apne scale par ek poore number `t[i]` ki tarah batata hai: bada number matlab garam hawa. Readings negative ho sakti hain.\n\nMushroom sthir hawa me sabse achhe ugte hain. Paas-paas khade minutes ka ek stretch **sthir** hai agar uski sabse oonchi reading minus sabse neechi reading zyada se zyada `k` ho. 1 minute ka stretch hamesha sthir hai.\n\n**Sabse lambe sthir stretch ki lambai print karo: line me sabse zyada minute jinki sabse oonchi aur sabse neechi reading me zyada se zyada `k` ka farak ho.**",
+      "input_format": "Pehli line me 2 integers `n` aur `k`: minutes ki ginti aur sabse bada allowed farak.\n\nDoosri line me `n` integers `t[1] t[2] ... t[n]`, kram me readings.",
+      "output_format": "1 integer print karo: line me minutes ke us sabse lambe stretch ki lambai jisme sabse oonchi reading minus sabse neechi reading zyada se zyada `k` ho.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `0 ≤ k ≤ 10^5`\n- `-5 · 10^4 ≤ t[i] ≤ 5 · 10^4`",
+      "statement_rules": {
+        "no_answer": "Akele minute ka farak 0 hai, jo zyada se zyada k hai, to sthir stretch hamesha hota hai aur jawab kam se kam 1 hai.",
+        "multiple_answers": "Kai stretch sabse lambi lambai baant sakte hain; sirf lambai print hoti hai, isliye output unique hai.",
+        "ties": "Niyam 'zyada se zyada k' hai: jis stretch ka farak theek k hai wo sthir hai.",
+        "output_when_empty": "Hamesha n ≥ 1 readings hain, to output kabhi khaali nahi. k = 0 par jawab barabar readings ki sabse lambi line hai; k agar saari readings ke farak jitna ya zyada ho, to n."
+      },
+      "hints": [
+        "Agar ek stretch sthir hai, to uske andar ka har chhota stretch bhi sthir hai. To longest-window template chalta hai: right badhao, aur jab tak window sthir nahi, left badhao.",
+        "Mushkil hissa hai left khiskne ke baad window ki sabse oonchi aur sabse neechi reading jaanna. Ek multiset (C++) ya counts ka TreeMap (Java) dono O(log n) me deta hai.",
+        "O(n) ke liye positions ki 2 deques rakho: ek me readings neeche jaati hain (uska front maximum hai), ek me upar (uska front minimum hai). Peeche se kharab readings pop karke right push karo; jab left kisi front position ke paar jaaye, use pop karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har shuruaati minute se right chalo, sabse oonchi aur sabse neechi reading rakhte hue, jab tak farak k ke paar na jaaye. Sahi hai, par jab readings dheere-dheere khiskein to 2 · 10^5 minutes ke liye lagbhag 2 · 10^10 steps." },
+        { "name": "better", "summary": "Window ki readings multiset (C++) ya counts ke TreeMap (Java) me rakh kar sliding window: pehli aur aakhri key minimum aur maximum hain. Reading jaaye to theek 1 copy hatao." },
+        { "name": "optimal", "summary": "Positions ki 2 monotonic deques ke saath sliding window, ek maximum ke liye aur ek minimum ke liye. Har position har deque me zyada se zyada ek baar push aur pop hoti hai, to poora pass linear hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Minute 1 se 5 12 15 11 13 14 padhte hain: sabse oonchi 15, sabse neechi 11, farak 4, jo allowed hai. Minute 6 (18) jodne se farak 7 ho jaata hai. Minute 5 se 8 14 18 16 15 padhte hain, farak 4, par wo sirf 4 minute hain." },
+            { "explanation": "k = 0 ke saath stretch ki har reading barabar honi chahiye. Barabar readings ki sabse lambi line 21 21 21 hai, minute 3 se 5." },
+            { "explanation": "Sabse oonchi reading 5 aur sabse neechi -3 hai, farak 8, 100 se bahut neeche. Poora record sthir hai, to jawab 5 hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "mushroom-shed-dry-run",
+          "alt": "Readings 12 15 11 13 14 18 16 15 hain aur k = 4. Window minute 1 se 5 tak sabse oonchi 15 aur sabse neechi 11 ke saath badhta hai, to best = 5. Minute 6 18 padhta hai aur farak 7 ho jaata hai, to left tab tak khiskta hai jab tak window minute 5 se 6 na ho jaaye. Baad ke windows wapas 4 minute tak badhte hain, zyada nahi, to 5 print hota hai.",
+          "data": {
+            "steps": {
+              "grow": { "caption": "Minute {right + 1} {t[right]} padhta hai. Minute {left + 1} se {right + 1}: sabse oonchi {t[maxd[0]]}, sabse neechi {t[mind[0]]}, farak {t[maxd[0]] - t[mind[0]]} ≤ {k}. best = {best}." },
+              "shrink": { "caption": "Farak {t[maxd[0]] - t[mind[0]]} {k} se zyada hai, to minute {left} window se nikalta hai." }
+            },
+            "end": { "caption": "{join($out)} print hua: sabse lamba sthir stretch." },
+            "view": [{ "id": "t", "label": "t[i]: minute i + 1 ki reading" }, { "id": "maxd", "label": "maxd: positions, readings neeche jaati hain" }, { "id": "mind", "label": "mind: positions, readings upar jaati hain" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "max - min ≤ k wala sabse lamba subarray. Window kyun chalta hai, left khiskne ke baad max aur min kaise pata chalte hain, aur C++ multiset ka jaal kya hai?",
+        "back": "Valid window ke sub-windows valid hain, to right badhao aur jab tak max - min > k left sikodo. Max aur min: positions ki 2 monotonic deques (O(n)) ya multiset / counts ka TreeMap (O(n log n)). 1 copy hatao: ms.erase(ms.find(v)), kabhi ms.erase(v) nahi. Jaal: sirf sire compare karna, window dobara shuru karna, O(n^2) walks."
+      }
+    }
+  }
+}
