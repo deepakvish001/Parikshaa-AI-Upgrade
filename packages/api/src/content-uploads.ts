@@ -18,9 +18,10 @@ import {
   type UploadSource,
   type UploadSummary,
 } from "@parikshaa/store";
-import { BundleRefused, contentHash, type Bundle, contentTypeOf, manifestLanguages, readBundle, schemaProblems } from "./content-bundle.js";
+import { BundleRefused, checkpointSlugs, contentHash, type Bundle, contentTypeOf, manifestLanguages, readBundle, schemaProblems, unknownCheckpointSlug } from "./content-bundle.js";
 import { runGates, type Built, type Run } from "./content-gates.js";
 import { childSlug, project, projectionProblems, type ProblemProjection, type Projection } from "./content-publish.js";
+import { publishRefusal, type PublishRefusalCode } from "./content-publish-rules.js";
 import { CURRICULA } from "./content/curricula.js";
 import { DUPLICATE_AT, mainText, ruleProblems, shingles, TextIndex } from "./content-rules.js";
 import type { Placement } from "./content/types.js";
@@ -53,7 +54,8 @@ export interface ContentActor {
 
 export interface PublishResult {
   readonly published: readonly { readonly namespace: ContentNamespace; readonly slug: string; readonly version: number }[];
-  readonly refused: readonly { readonly namespace: ContentNamespace; readonly slug: string; readonly message: string }[];
+  /** With a code when the publish rules refused it (content-publish-rules.ts); without one for the rest (not passed, changed since, live already). */
+  readonly refused: readonly { readonly namespace: ContentNamespace; readonly slug: string; readonly message: string; readonly code?: PublishRefusalCode }[];
 }
 
 /** How long a worker may go without reporting on an item before another takes it. */
@@ -151,7 +153,7 @@ export class ContentUploads {
         slug,
         type: type ?? (typeof it.schema === "string" ? it.schema.slice(0, 40) : "(unknown)"),
         version: typeof it.version === "number" && Number.isInteger(it.version) && it.version >= 1 ? it.version : 0,
-        hash: contentHash(b.item),
+        hash: contentHash(b.item, { assets: bundle.assets, file: b.file }),
         title: typeof it.title === "string" ? it.title.slice(0, 200) : "",
         item: null,
       };
@@ -236,6 +238,15 @@ export class ContentUploads {
       const decision = versionDecision(now, d);
       if (decision.action === "skip") Object.assign(d, { status: "skipped", item: null, warnings: [...d.warnings, `version ${d.version} with the same content is kept already: nothing to check`] });
       else if (decision.action === "refuse") fail(d, "version", decision.reason);
+    }
+    // v1.1 (D20): each slug a checkpoint names is a problem or MCQ of this bundle, or one the site has already.
+    const named = checkpointSlugs(manifest);
+    if (named.length > 0) {
+      const questions: readonly (ContentType | null)[] = ["dsa-problem", "sql-problem", "mcq"];
+      const inBundle = new Set(bundle.items.flatMap((b) => (questions.includes(contentTypeOf(b.item)) && isObject(b.item) && typeof b.item.slug === "string" ? [b.item.slug] : [])));
+      const ask = [...new Set(named.map((n) => n.slug).filter((s) => !inBundle.has(s)))];
+      const onSite = await this.#store.standing(actor.orgId, ask.map((slug) => ({ namespace: "problem" as const, slug })));
+      for (const n of named) if (!inBundle.has(n.slug) && !onSite.has(`problem:${n.slug}`)) problems.push({ gate: "manifest", message: unknownCheckpointSlug(n, true) });
     }
     // A bundle-level problem stops every item: nothing goes to the runner.
     if (problems.length > 0) for (const d of drafts) if (d.status === "pending") fail(d, "manifest", "the bundle's manifest has problems (above); fix them and upload again");
@@ -353,10 +364,10 @@ export class ContentUploads {
         ? upload.items.filter((i) => i.status === "passed")
         : only.map((k) => upload.items.find((i) => i.namespace === k.namespace && i.slug === k.slug) ?? { ...k, status: "missing" as const, version: 0, hash: "" });
     const published: { namespace: ContentNamespace; slug: string; version: number }[] = [];
-    const refused: { namespace: ContentNamespace; slug: string; message: string }[] = [];
+    const refused: { namespace: ContentNamespace; slug: string; message: string; code?: PublishRefusalCode }[] = [];
     const site = new SiteWriter(actor.orgId, this.#practice, this.#prep, this.#store);
     for (const want of wanted) {
-      const refuse = (message: string) => refused.push({ namespace: want.namespace, slug: want.slug, message });
+      const refuse = (message: string, code?: PublishRefusalCode) => refused.push({ namespace: want.namespace, slug: want.slug, message, ...(code === undefined ? {} : { code }) });
       if (want.status !== "passed") {
         refuse(want.status === "missing" ? "This upload has no such item" : `Only an item that passed its checks can be published; this one is ${want.status}`);
         continue;
@@ -373,6 +384,12 @@ export class ContentUploads {
       const projection = project(kept.type, kept.item, kept.built as Built);
       if (projection.kind === "none") {
         refuse(projection.reason);
+        continue;
+      }
+      // What Learn cannot show yet, premium problems, a lesson's tier against its place (plan D30).
+      const rule = publishRefusal(kept.type, kept.item, { manifest: upload.manifest });
+      if (rule !== null) {
+        refuse(rule.message, rule.code);
         continue;
       }
       try {
