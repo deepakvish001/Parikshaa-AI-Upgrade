@@ -5,13 +5,13 @@
 Started 30 Nov 2026, 01:21 UTC; paused 30 Nov 03:40 UTC on the coordinator's request; resumed 1 Dec 01:15 UTC after
 the seven-day reset (claude/learn-v2 merged in first; PR #105 with chapters 1–3 was merged on 30 Nov).
 
-- Chapters done: 7 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
-  array-in-place-tricks, sliding-window-fixed, sliding-window-variable) — the whole module "Array techniques" except
-  matrix-patterns and dohraao-array-techniques
-- Problems done: 116 of 446 (validated and pushed)
+- Chapters done: 8 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
+  array-in-place-tricks, sliding-window-fixed, sliding-window-variable, matrix-patterns) — the whole module "Array
+  techniques" except dohraao-array-techniques
+- Problems done: 130 of 446 (validated and pushed)
 - Validator: from chapter 4 the real folder is validated directly (`node scripts/content-validate.mjs <folder>
   --unsafe-local`; v1.1 accepts translations and `course: "dsa"`; this container has no Docker). All 47 earlier items
-  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; all 123 S4 items pass `--no-run`. Parity 0 errors, viz 0 errors;
+  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; all 138 S4 items pass `--no-run`. Parity 0 errors, viz 0 errors;
   `node scripts/content-launch-dupes.mjs`: 0 duplicates across S0–S5.
 - Notes for the owner and the coordinating session: see "Decisions" and "For the reviewer" below; open owner
   decisions: mandi-best-trade vs S1 best-single-trade; move-zeros-keep-order and remove-repeat-tokens vs their S2
@@ -73,6 +73,7 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 | 5 | array-in-place-tricks | PASS (10 code blocks, 9-frame dry run, 7 quiz, 4 Q&A, hands-on 11 tests) | 14 / 14 (6 L1, 8 L2) | 15/15 PASS (direct); 33–44 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 6 | sliding-window-fixed | PASS (10 code blocks, 10-frame dry run, 6 quiz, 4 Q&A, hands-on 14 tests) | 14 / 14 (8 L1, 6 L2) | 15/15 PASS (direct); 38–42 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 7 | sliding-window-variable | PASS (12 code blocks, 10-frame dry run, 7 quiz, 4 Q&A, hands-on 13 tests) | 22 / 22 (8 L1, 12 L2, 2 L3) | 23/23 PASS (direct); 36–46 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 8 | matrix-patterns | PASS (12 sections, grid dry run, 7 quiz, hands-on task) | 14 / 14 (8 L1, 6 L2) | 15/15 PASS (direct); 31–45 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 
 ## Pictures needed
 
@@ -225,3 +226,28 @@ None so far (S4 uses text and dry runs).
   count-subarrays-product-below K ≤ 10^6 with a[i] ≤ 1000 (window product below 10^9).
 - count-subarrays-sum-at-most's O(n^2) TLE wrong is only about 2x (L1; n is capped at 10^5 by the input size).
 - Several "forgets to erase at count 0" / "no guard" wrongs crash (Java RE) rather than WA; marked RE.
+
+### matrix-patterns (chapter 8)
+
+- Problems (position: slug): 701 spiral-kth-cell (blank-file), 702 rotate-anticlockwise-in-place, 703
+  zigzag-diagonal-print, 704 sorted-grid-search-steps, 705 zero-rows-cols-marking, 706 layer-sums-rings, 707
+  rotation-match-check, 708 count-negatives-sorted-grid (L1); 709 rotate-layer-k-steps, 710 life-step-in-place, 711
+  diagonal-sort-matrix, 712 spiral-cell-value-query, 713 count-sorted-grid-at-most, 714 saddle-points-grid (L2).
+- The lesson's dry run uses a grid `path` field whose shorthand is a guess (F2 has no grid path yet); please check
+  when the trace harness lands. zero-rows-cols-marking and layer-sums-rings use step `when` conditions.
+- spiral-kth-cell prints -1 when k > n·m, so the no-guard wrong fails. rotate-anticlockwise-in-place has edge tests the
+  double-swap and transpose-only wrongs pass on purpose (other tests catch them).
+- life-step-in-place uses our own rule (lit stays with 2–4 lit neighbours, dark lights with exactly 3), n, m ≤ 300 for
+  Python speed.
+- TLE wrongs: diagonal-sort-matrix uses a scan-per-slant brute (bubble sort cannot TLE at these sizes);
+  count-sorted-grid-at-most and sorted-grid-search-steps are Java (g++ vectorises the C++ count loop; about 2.7–3.9x);
+  saddle-points-grid's rescan brute TLEs only on thin grids (square grids are fast; the editorial explains the shape
+  effect). count-negatives-sorted-grid and rotation-match-check (L1) have brutes that are fast enough, stated in the
+  editorials.
+- spiral-cell-value-query: the brute uses a ring-count method for huge boards (checked against a full fill on small
+  boards); the Java int overflow comes from the offsets (up to about 4·10^9), not from n+m.
+- sorted-grid-search-steps: the Python reference caches answers by x; a plain Python walk also passes (worst about
+  1.9 s of 3 s), so two big tests were cut to q = 2·10^4.
+- Validator timing warnings (not errors): the C/C++ references of rotate-anticlockwise-in-place and
+  zigzag-diagonal-print take 255–269 ms on the largest test, just over a quarter of the 1 s limit; the time is input
+  reading and output of 10^5-cell grids.
