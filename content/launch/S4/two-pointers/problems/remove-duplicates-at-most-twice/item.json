@@ -1,0 +1,216 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "remove-duplicates-at-most-twice",
+  "version": 1,
+  "title": "2 collections per ration card",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": { "topics": ["two-pointers", "arrays"], "patterns": ["slow-fast-pointers", "in-place-compaction"], "extra": ["sorted-input", "duplicates", "keep-at-most-k", "overwrite-trap"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own ration shop register story, statement, tests, solutions and editorial; keeping each value at most twice in a sorted array is common knowledge, the card numbers, examples and tests are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 319 }],
+  "statement": "Sunita keeps the register of a fair-price ration shop in Kolhapur. Every time a family collects its monthly ration, she writes the family's ration card number in the register. At the end of the month the register is sorted by card number, so all the entries of 1 card stand together.\n\nThis month the rule is: **at most 2 collections per card**. Every entry after the second one of the same card must be struck off. Sunita has no spare paper, so she rewrites the register **in place**: she walks down the list and copies each entry she keeps to the next free line from the top, in the same order.\n\nThe register has `n` entries `c[1] ≤ c[2] ≤ ... ≤ c[n]`. **Keep each card number at most 2 times, in the original order. Print `k`, the number of entries kept, and then the first `k` lines of the rewritten register.**",
+  "input_format": "The first line has 1 integer `n`, the number of entries.\n\nThe second line has `n` integers `c[1] c[2] ... c[n]`, the card numbers, sorted from smallest to largest.",
+  "output_format": "Print 2 lines. The first line has `k`, the number of entries kept. The second line has the `k` kept card numbers in order, separated by single spaces.",
+  "constraints": "- `1 ≤ n ≤ 4 · 10^5`\n- `1 ≤ c[i] ≤ 10^9`\n- `c[1] ≤ c[2] ≤ ... ≤ c[n]`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 400000 },
+    { "name": "c[i]", "type": "int", "min": 1, "max": 1000000000, "note": "sorted, non-decreasing; repeats allowed" }
+  ],
+  "statement_rules": {
+    "no_answer": "Every card keeps its first entry, so at least 1 entry is always kept and k ≥ 1.",
+    "multiple_answers": "The kept entries are the first 1 or 2 entries of each card, in order, so the output is unique.",
+    "ties": "When a card has 3 or more entries, the first 2 are kept and the rest are struck off; all copies are the same number, so it does not matter which 2 you think of as kept.",
+    "output_when_empty": "If no card appears more than 2 times, nothing is struck off: print n and the whole list unchanged."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-compare-original.cpp" }, "expect": "WA", "why": "Compares c[i] with c[i - 2] of the array that is being overwritten from the front, so c[i - 2] may already hold a newly written entry and a second copy of a card is struck off by mistake." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-keep-one.py" }, "expect": "WA", "why": "Compares with the last kept entry only, so it keeps each card once instead of up to 2 times." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-keep-three.java" }, "expect": "WA", "why": "Compares with the entry written 3 places back instead of 2, so it keeps up to 3 copies of each card." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-erase-shift.cpp" }, "expect": "TLE", "why": "Erases every extra entry from the vector, and each erase shifts everything after it: about 8 · 10^10 moves for 4 · 10^5 entries of 1 card." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "lo", "hi", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "9\n2041 2041 2041 2055 2055 2063 2063 2063 2063\n", "expected": "6\n2041 2041 2055 2055 2063 2063\n", "explanation": "Card 2041 has 3 entries: the third is struck off. Card 2055 has exactly 2 and keeps both. Card 2063 has 4: the last 2 are struck off. 9 - 1 - 2 = 6 entries stay." },
+        { "input": "4\n15 16 17 18\n", "expected": "4\n15 16 17 18\n", "explanation": "Every card appears once, so nothing is struck off and the register is unchanged." },
+        { "input": "5\n7 7 7 7 7\n", "expected": "2\n7 7\n", "explanation": "1 card collected 5 times. Only its first 2 entries stay." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5\n", "note": "1 entry" },
+        { "input": "2\n9 9\n", "note": "2 equal entries: both stay" },
+        { "input": "3\n9 9 9\n", "note": "the smallest case with 1 entry struck off" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 400000, 1, 9, "rand"], [102, 70000, 1, 1000000000, "distinct"], [103, 400000, 7, 7, "equal"], [104, 70000, 999000000, 1000000000, "triples"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "6\n1 1 1 2 2 3\n", "note": "a run of 3 then a run of 2: the second 2 must stay" },
+        { "input": "6\n4 4 5 5 6 6\n", "note": "every card exactly twice: nothing struck off" },
+        { "input": "7\n1 2 2 2 3 3 3\n", "note": "a single entry first, then 2 runs of 3" },
+        { "input": "4\n1000000000 1000000000 1000000000 1000000000\n", "note": "the largest card number, 4 times" },
+        { "input": "5\n1 2 3 3 3\n", "note": "the only long run is at the end" },
+        { "input": "8\n5 5 5 6 6 6 7 7\n", "note": "2 runs of 3 then a run of 2" }
+      ],
+      "gen": "gen",
+      "args": [[11, 2000, 1, 100000, "mix"], [12, 3000, 1, 300, "rand"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 1, 3, "rand"], [2, 8, 1, 100, "runs"], [3, 10, 1, 1000, "mix"], [4, 12, 1, 4, "rand"], [5, 20, 1, 1000, "triples"], [6, 30, 1, 1000, "pairs"], [7, 50, 1, 1000000000, "runs"], [8, 100, 1, 20, "rand"], [9, 200, 1, 1000, "mix"], [10, 500, 1, 1000000000, "runs"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, 1, 999, "rand"], [202, 70000, 1, 1000000000, "pairs"], [203, 70000, 1, 1000000000, "runs"], [204, 70000, 1, 1000000000, "mix"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 400000, 5, 5, "equal"], [302, 200000, 1, 300, "rand"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 70000, 1, 1000000000, "distinct"], [402, 400000, 1, 1, "equal"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Use 2 pointers that move the same way: a fast one i that reads every entry, and a slow one w that marks the next free line. Entries before w are the rewritten register.",
+    "The list is sorted, so the copies of a card are together. When should c[i] be struck off? When the 2 lines written just before w already hold this card.",
+    "Keep c[i] when w < 2 or c[i] != c[w - 2]; then c[w] = c[i] and w++. Compare with the WRITTEN line c[w - 2], not with the input c[i - 2], which may already be overwritten."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(1)", "summary": "Walk the list and erase every entry that is a third (or later) copy; each erase shifts all later entries 1 place left. Correct, but about 8 · 10^10 moves when 4 · 10^5 entries are of 1 card." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1)", "summary": "Fast pointer i reads, slow pointer w writes. Keep c[i] when w < 2 or c[i] != c[w - 2]: copy it to c[w] and move w. At the end w is k." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "at-most-twice-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1: the fast pointer reads 9 entries. It keeps both 2041s and strikes off the third, keeps both 2055s, keeps 2 of the 4 2063s and strikes off the last 2. The slow pointer w ends at 6, and the first 6 lines read 2041 2041 2055 2055 2063 2063.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["c", "i", "w", "dropped"],
+        "steps": {
+          "keep": { "caption": "Entry {i}, card {c[w - 1]}: kept and written to line {w - 1}. Lines kept so far: {w}.", "focus": { "layer": "c", "at": "i" } },
+          "drop": { "caption": "Entry {i}, card {c[i]}: lines {w - 2} and {w - 1} already hold this card, so it is struck off. Struck off so far: {dropped}.", "focus": { "layer": "c", "at": "i" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "w", "dropped"] },
+          { "id": "c", "layer": "array", "label": "c: the register, rewritten from the top", "value": "c" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A sorted array: keep each value at most 2 times, in place and in order, and return k. What do the 2 pointers do, and what exactly do you compare c[i] with?",
+    "back": "Fast i reads, slow w writes. Keep c[i] if w < 2 or c[i] != c[w - 2] (the WRITTEN line 2 back); then c[w] = c[i], w++. O(n), O(1) extra. For at most m copies compare with c[w - m]. Traps: comparing with the input c[i - 2] after it was overwritten, keeping 1 or 3 copies, erasing in a loop (O(n^2))."
+  },
+  "related": ["remove-repeat-tokens", "move-zeros-keep-order", "pair-difference-count"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har ration card par 2 collections",
+      "statement": "Sunita Kolhapur ki ek fair-price ration dukaan ka register rakhti hai. Jab bhi koi parivaar apna mahine ka ration leta hai, wo register me parivaar ka ration card number likhti hai. Mahine ke ant me register card number se sorted hota hai, to 1 card ki saari entries saath khadi hoti hain.\n\nIs mahine niyam hai: **har card par zyada se zyada 2 collections**. Same card ki doosri entry ke baad ki har entry kaatni hai. Sunita ke paas extra kaagaz nahi, to wo register **usi jagah** dobara likhti hai: wo list par neeche chalti hai aur jo entry rakhti hai use upar se agli khaali line par copy karti hai, usi order me.\n\nRegister me `n` entries hain `c[1] ≤ c[2] ≤ ... ≤ c[n]`. **Har card number ko zyada se zyada 2 baar rakho, asli order me. `k`, rakhi gayi entries ki ginti, print karo aur phir dobara likhe register ki pehli `k` lines.**",
+      "input_format": "Pehli line me 1 integer `n`, entries ki ginti.\n\nDoosri line me `n` integers `c[1] c[2] ... c[n]`, card numbers, chhote se bade tak sorted.",
+      "output_format": "2 lines print karo. Pehli line me `k`, rakhi gayi entries ki ginti. Doosri line me `k` rakhe gaye card numbers order me, single spaces se alag.",
+      "constraints": "- `1 ≤ n ≤ 4 · 10^5`\n- `1 ≤ c[i] ≤ 10^9`\n- `c[1] ≤ c[2] ≤ ... ≤ c[n]`",
+      "statement_rules": {
+        "no_answer": "Har card apni pehli entry rakhta hai, to kam se kam 1 entry hamesha rehti hai aur k ≥ 1.",
+        "multiple_answers": "Rakhi gayi entries har card ki pehli 1 ya 2 entries hain, order me, to output unique hai.",
+        "ties": "Jab kisi card ki 3 ya zyada entries hon, to pehli 2 rehti hain aur baaki kat jaati hain; saari copies same number hain, to isse fark nahi padta ki tum kaunsi 2 ko rakhi hui maano.",
+        "output_when_empty": "Agar koi card 2 se zyada baar nahi aata, to kuch nahi katta: n aur poori list bina badle print karo."
+      },
+      "hints": [
+        "Ek hi disha me chalne wale 2 pointers use karo: ek tez i jo har entry padhta hai, aur ek dheema w jo agli khaali line mark karta hai. w se pehle ki entries dobara likha register hain.",
+        "List sorted hai, to ek card ki copies saath hain. c[i] kab katni chahiye? Jab w se theek pehle likhi 2 lines me pehle se yahi card ho.",
+        "c[i] rakho jab w < 2 ya c[i] != c[w - 2]; phir c[w] = c[i] aur w++. LIKHI hui line c[w - 2] se compare karo, input c[i - 2] se nahi, jo shayad overwrite ho chuki hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "List par chalo aur har wo entry erase karo jo teesri (ya baad ki) copy hai; har erase baad ki saari entries ko 1 jagah baayein khiskaata hai. Sahi hai, par jab 4 · 10^5 entries 1 card ki hon to lagbhag 8 · 10^10 moves." },
+        { "name": "optimal", "summary": "Tez pointer i padhta hai, dheema pointer w likhta hai. c[i] rakho jab w < 2 ya c[i] != c[w - 2]: use c[w] par copy karo aur w aage badhao. Ant me w hi k hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Card 2041 ki 3 entries hain: teesri katti hai. Card 2055 ki theek 2 hain aur dono rehti hain. Card 2063 ki 4 hain: aakhri 2 katti hain. 9 - 1 - 2 = 6 entries rehti hain." },
+            { "explanation": "Har card ek baar aata hai, to kuch nahi katta aur register waisa hi rehta hai." },
+            { "explanation": "1 card ne 5 baar ration liya. Sirf uski pehli 2 entries rehti hain." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "at-most-twice-dry-run",
+          "alt": "Sample 1: tez pointer 9 entries padhta hai. Wo dono 2041 rakhta hai aur teesri kaat deta hai, dono 2055 rakhta hai, 4 me se 2 2063 rakhta hai aur aakhri 2 kaat deta hai. Dheema pointer w 6 par rukta hai, aur pehli 6 lines 2041 2041 2055 2055 2063 2063 padhti hain.",
+          "data": {
+            "steps": {
+              "keep": { "caption": "Entry {i}, card {c[w - 1]}: rakhi gayi aur line {w - 1} par likhi gayi. Ab tak rakhi lines: {w}." },
+              "drop": { "caption": "Entry {i}, card {c[i]}: lines {w - 2} aur {w - 1} me pehle se yahi card hai, to ye kat gayi. Ab tak kati: {dropped}." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "c", "label": "c: register, upar se dobara likha" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek sorted array: har value zyada se zyada 2 baar rakho, usi jagah aur order me, aur k lautao. 2 pointers kya karte hain, aur c[i] ko theek kisse compare karte ho?",
+        "back": "Tez i padhta hai, dheema w likhta hai. c[i] rakho agar w < 2 ya c[i] != c[w - 2] (2 peeche ki LIKHI line); phir c[w] = c[i], w++. O(n), O(1) extra. Zyada se zyada m copies ke liye c[w - m] se compare karo. Jaal: overwrite ho chuke input c[i - 2] se compare karna, 1 ya 3 copies rakhna, loop me erase karna (O(n^2))."
+      }
+    }
+  }
+}

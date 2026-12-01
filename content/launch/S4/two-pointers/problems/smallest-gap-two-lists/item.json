@@ -1,0 +1,714 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "smallest-gap-two-lists",
+  "version": 1,
+  "title": "Closest buses at the chowk",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "two-pointers",
+      "arrays"
+    ],
+    "patterns": [
+      "two-sequence-pointers",
+      "merge-like-walk",
+      "min-difference"
+    ],
+    "extra": [
+      "sorted-input",
+      "absolute-difference",
+      "early-stop-proof"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own bus timetable at a city chowk, statement, tests, solutions and editorial; the smallest difference between 2 sorted lists is common knowledge, the times, numbers and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Array techniques",
+      "position": 318
+    }
+  ],
+  "statement": "2 city bus routes, route A and route B, both stop at Shivaji Chowk in Pune. The timetable gives the time each bus reaches the chowk, in seconds after the depot opens. Route A has `n` buses at times `a[1] ≤ a[2] ≤ ... ≤ a[n]`, and route B has `m` buses at times `b[1] ≤ b[2] ≤ ... ≤ b[m]`. Both lists are already sorted, and 2 buses of the same route can arrive at the same second.\n\nThe traffic police want to know how close a bus of route A and a bus of route B ever come at the chowk. **Print the smallest value of `|a[i] - b[j]|` over all `i` and `j`.** If some bus of A and some bus of B arrive at the same second, the answer is 0.",
+  "input_format": "The first line has 2 integers `n` and `m`: the number of buses of route A and of route B.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, sorted from earliest to latest.\n\nThe third line has `m` integers `b[1] b[2] ... b[m]`, sorted from earliest to latest.",
+  "output_format": "Print 1 integer: the smallest `|a[i] - b[j]|`.",
+  "constraints": "- `1 ≤ n, m ≤ 10^5`\n- `0 ≤ a[i], b[j] ≤ 10^9`\n- `a[1] ≤ a[2] ≤ ... ≤ a[n]` and `b[1] ≤ b[2] ≤ ... ≤ b[m]`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "a[i]",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000,
+      "note": "sorted, non-decreasing"
+    },
+    {
+      "name": "b[j]",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000,
+      "note": "sorted, non-decreasing"
+    }
+  ],
+  "statement_rules": {
+    "no_answer": "Each route has at least 1 bus, so there is always at least 1 pair and always an answer.",
+    "multiple_answers": "Only the smallest gap is printed, not which buses give it, so the output is unique even when several pairs tie.",
+    "ties": "If several pairs of buses have the same smallest gap, print that gap once.",
+    "output_when_empty": "When a bus of A and a bus of B arrive at the same second the gap is 0: print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-index.py"
+      },
+      "expect": "WA",
+      "why": "Compares only a[i] with b[i] at the same position, as if the 2 timetables were matched bus by bus."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-next-only.cpp"
+      },
+      "expect": "WA",
+      "why": "For each bus of A looks only at the first bus of B at the same time or later, and forgets the B bus just before it, which can be closer."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-move-larger.java"
+      },
+      "expect": "WA",
+      "why": "Moves the pointer of the later bus instead of the earlier one, so it throws away a bus that could still be the closest partner."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-all-pairs.cpp"
+      },
+      "expect": "TLE",
+      "why": "Compares every bus of A with every bus of B: 10^10 comparisons for 10^5 buses on each route."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "m",
+        "lo",
+        "hi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 4\n30 95 180 260\n60 150 170 300\n",
+          "expected": "10\n",
+          "explanation": "The closest pair is the A bus at 180 and the B bus at 170: |180 - 170| = 10. The next best are 30 and 60, and 150 and 180, both 30 apart."
+        },
+        {
+          "input": "2 3\n100 200\n50 200 400\n",
+          "expected": "0\n",
+          "explanation": "A bus of each route reaches the chowk at second 200, so the gap is 0."
+        },
+        {
+          "input": "3 1\n10 20 30\n1000\n",
+          "expected": "970\n",
+          "explanation": "Route B has 1 bus, later than every bus of A. The closest A bus is the last one, at 30: 1000 - 30 = 970."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n0\n0\n",
+          "note": "1 bus each, at the same second: 0"
+        },
+        {
+          "input": "1 1\n7\n3\n",
+          "note": "1 bus each, B first: 4"
+        },
+        {
+          "input": "1 2\n5\n5 5\n",
+          "note": "repeated time in B, equal to A"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          100000,
+          0,
+          999,
+          "parity"
+        ],
+        [
+          102,
+          35000,
+          35000,
+          0,
+          1000000000,
+          "rand"
+        ],
+        [
+          103,
+          100000,
+          1,
+          0,
+          999,
+          "rand"
+        ],
+        [
+          104,
+          1,
+          70000,
+          0,
+          1000000000,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 1\n1 2 3 4 5\n3\n",
+          "note": "1 B bus in the middle of A, at the same time as an A bus"
+        },
+        {
+          "input": "3 3\n1 2 3\n10 11 12\n",
+          "note": "every A bus before every B bus: 10 - 3 = 7"
+        },
+        {
+          "input": "3 3\n10 11 12\n1 2 3\n",
+          "note": "every B bus before every A bus: 10 - 3 = 7"
+        },
+        {
+          "input": "4 4\n5 5 5 5\n9 9 9 9\n",
+          "note": "all A buses at 1 time, all B buses at another"
+        },
+        {
+          "input": "3 2\n10 20 30\n19 31\n",
+          "note": "the closest partner of 20 is the B bus just before it"
+        },
+        {
+          "input": "2 4\n100 500\n1 2 3 499\n",
+          "note": "the best pair is found as B runs out"
+        },
+        {
+          "input": "1 5\n50\n10 20 49 51 90\n",
+          "note": "1 A bus between 2 close B buses"
+        },
+        {
+          "input": "3 3\n0 0 1000000000\n1000000000 1000000000 1000000000\n",
+          "note": "the largest time on both routes: 0"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          1500,
+          0,
+          100000,
+          "pred"
+        ],
+        [
+          12,
+          1000,
+          1000,
+          0,
+          50,
+          "dup"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          4,
+          0,
+          20,
+          "rand"
+        ],
+        [
+          2,
+          5,
+          5,
+          0,
+          100,
+          "parity"
+        ],
+        [
+          3,
+          8,
+          6,
+          0,
+          1000,
+          "apart"
+        ],
+        [
+          4,
+          10,
+          10,
+          0,
+          1000,
+          "apartb"
+        ],
+        [
+          5,
+          20,
+          15,
+          0,
+          500,
+          "pred"
+        ],
+        [
+          6,
+          30,
+          30,
+          0,
+          1000000000,
+          "rand"
+        ],
+        [
+          7,
+          50,
+          40,
+          0,
+          60,
+          "dup"
+        ],
+        [
+          8,
+          100,
+          100,
+          0,
+          100000,
+          "pred"
+        ],
+        [
+          9,
+          200,
+          150,
+          0,
+          1000000000,
+          "rand"
+        ],
+        [
+          10,
+          500,
+          400,
+          0,
+          10000000,
+          "pred"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          100000,
+          0,
+          999,
+          "parity"
+        ],
+        [
+          202,
+          100000,
+          100000,
+          0,
+          999,
+          "apart"
+        ],
+        [
+          203,
+          100000,
+          100000,
+          0,
+          999,
+          "apartb"
+        ],
+        [
+          204,
+          35000,
+          35000,
+          0,
+          1000000000,
+          "pred"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          100000,
+          100,
+          999,
+          "apart"
+        ],
+        [
+          302,
+          30000,
+          30000,
+          0,
+          1000000000,
+          "pred"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n0\n1000000000\n",
+          "note": "the largest possible answer, 10^9"
+        },
+        {
+          "input": "2 2\n1000000000 1000000000\n0 0\n",
+          "note": "the largest answer with B first"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          1000,
+          1000,
+          0,
+          1000000000,
+          "apart"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Both lists are sorted. Put 1 finger on the first bus of A and 1 on the first bus of B. Which finger is safe to move, so that no better pair is lost?",
+    "Look at a[i] and b[j] with a[i] < b[j]. Every later B bus is even further from a[i] than b[j] is. So a[i] has met its best partner from j on: move i. In the same way, when b[j] ≤ a[i], move j.",
+    "Keep best = min(best, |a[i] - b[j]|) at every step, and stop when either list runs out: the buses left in the other list are all later than everything already passed, so they cannot do better. O(n + m)."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(n + m)",
+      "summary": "Compare every bus of A with every bus of B and keep the smallest gap. Correct, but 10^10 comparisons for 10^5 buses on each route."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "summary": "Walk both sorted lists with 1 pointer each, like a merge: update the best gap, then move the pointer of the earlier bus. Stop when either list ends."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "smallest-gap-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1: route A at 30, 95, 180, 260 and route B at 60, 150, 170, 300. The 2 pointers compare 30 and 60, 95 and 60, 95 and 150, 180 and 150, 180 and 170, 180 and 300, 260 and 300, always moving the earlier bus. The best gap falls from 30 to 10 at the pair 180 and 170.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "b",
+          "i",
+          "j",
+          "best"
+        ],
+        "steps": {
+          "compare": {
+            "caption": "Compare A bus {a[i]} with B bus {b[j]}: the gap is {abs(a[i] - b[j])}, so the best gap is {best}.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "j",
+              "best"
+            ]
+          },
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "a[i]: route A times",
+            "value": "a"
+          },
+          {
+            "id": "b",
+            "layer": "array",
+            "label": "b[j]: route B times",
+            "value": "b"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "2 sorted lists a and b: the smallest |a[i] - b[j]|. How do the 2 pointers move, why is it safe, and when may you stop?",
+    "back": "i = j = 0; best = min(best, |a[i] - b[j]|); move the pointer of the smaller value (the earlier bus): every later value of the other list is even further from it. Stop when either list ends: the rest of the other list is later than all passed values. O(n + m). Traps: comparing a[i] with b[i] only, looking only at the next b and not the one before, moving the larger pointer, O(n · m)."
+  },
+  "related": [
+    "common-in-two-sorted",
+    "pair-difference-count",
+    "three-shops-closest-prices"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chowk par sabse kareeb buses",
+      "statement": "Shahar ke 2 bus routes, route A aur route B, dono Pune ke Shivaji Chowk par rukte hain. Timetable batata hai ki har bus chowk par kab pahunchti hai, depot khulne ke baad ke seconds me. Route A ki `n` buses times `a[1] ≤ a[2] ≤ ... ≤ a[n]` par aati hain, aur route B ki `m` buses times `b[1] ≤ b[2] ≤ ... ≤ b[m]` par. Dono lists pehle se sorted hain, aur ek hi route ki 2 buses same second par aa sakti hain.\n\nTraffic police jaanna chahti hai ki route A ki koi bus aur route B ki koi bus chowk par kabhi kitni kareeb aati hain. **Saare `i` aur `j` par `|a[i] - b[j]|` ki sabse chhoti value print karo.** Agar A ki koi bus aur B ki koi bus same second par aati hain, to jawab 0 hai.",
+      "input_format": "Pehli line me 2 integers `n` aur `m`: route A aur route B ki buses ki ginti.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, sabse pehle se sabse baad tak sorted.\n\nTeesri line me `m` integers `b[1] b[2] ... b[m]`, sabse pehle se sabse baad tak sorted.",
+      "output_format": "1 integer print karo: sabse chhota `|a[i] - b[j]|`.",
+      "constraints": "- `1 ≤ n, m ≤ 10^5`\n- `0 ≤ a[i], b[j] ≤ 10^9`\n- `a[1] ≤ a[2] ≤ ... ≤ a[n]` aur `b[1] ≤ b[2] ≤ ... ≤ b[m]`",
+      "statement_rules": {
+        "no_answer": "Har route me kam se kam 1 bus hai, to hamesha kam se kam 1 pair aur hamesha ek jawab hai.",
+        "multiple_answers": "Sirf sabse chhota gap print hota hai, ye nahi ki kaunsi buses use deti hain, to output unique hai chahe kai pairs barabar hon.",
+        "ties": "Agar buses ke kai pairs ka sabse chhota gap same hai, to wo gap ek baar print karo.",
+        "output_when_empty": "Jab A ki koi bus aur B ki koi bus same second par aati hain to gap 0 hai: 0 print karo."
+      },
+      "hints": [
+        "Dono lists sorted hain. 1 ungli A ki pehli bus par rakho aur 1 B ki pehli bus par. Kaunsi ungli khiskaana surakshit hai, taaki koi behtar pair na chhoote?",
+        "a[i] aur b[j] dekho jahan a[i] < b[j]. Har baad wali B bus a[i] se b[j] se bhi zyada door hai. To a[i] ko j ke aage se apna best partner mil chuka: i khiskao. Isi tarah, jab b[j] ≤ a[i], to j khiskao.",
+        "Har step par best = min(best, |a[i] - b[j]|) rakho, aur jab koi bhi list khatam ho to ruk jao: doosri list ki bachi buses pehle paar ki gayi har cheez se baad me hain, to wo behtar nahi kar saktin. O(n + m)."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "A ki har bus ko B ki har bus se compare karo aur sabse chhota gap rakho. Sahi hai, par har route par 10^5 buses ke liye 10^10 comparisons."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono sorted lists par chalo, har ek par 1 pointer, merge ki tarah: best gap update karo, phir pehle aane wali bus ka pointer khiskao. Jab koi bhi list khatam ho, ruk jao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sabse kareeb pair 180 wali A bus aur 170 wali B bus hai: |180 - 170| = 10. Uske baad sabse achhe 30 aur 60, aur 150 aur 180 hain, dono 30 ki doori par."
+            },
+            {
+              "explanation": "Har route ki ek bus second 200 par chowk pahunchti hai, to gap 0 hai."
+            },
+            {
+              "explanation": "Route B ki 1 bus hai, A ki har bus se baad me. Sabse kareeb A bus aakhri wali hai, 30 par: 1000 - 30 = 970."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "smallest-gap-dry-run",
+          "alt": "Sample 1: route A 30, 95, 180, 260 par aur route B 60, 150, 170, 300 par. 2 pointers 30 aur 60, 95 aur 60, 95 aur 150, 180 aur 150, 180 aur 170, 180 aur 300, 260 aur 300 compare karte hain, hamesha pehle aane wali bus khiskaakar. Best gap 180 aur 170 ke pair par 30 se 10 par girta hai.",
+          "data": {
+            "steps": {
+              "compare": {
+                "caption": "A bus {a[i]} ko B bus {b[j]} se compare karo: gap {abs(a[i] - b[j])} hai, to best gap {best} hai."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua."
+            },
+            "view": [
+              {
+                "id": "a",
+                "label": "a[i]: route A ke times"
+              },
+              {
+                "id": "b",
+                "label": "b[j]: route B ke times"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "2 sorted lists a aur b: sabse chhota |a[i] - b[j]|. 2 pointers kaise chalte hain, ye surakshit kyun hai, aur kab ruk sakte ho?",
+        "back": "i = j = 0; best = min(best, |a[i] - b[j]|); chhoti value (pehle aane wali bus) ka pointer khiskao: doosri list ki har baad wali value usse aur door hai. Jab koi bhi list khatam ho, ruko: doosri list ka baaki hissa paar ki gayi saari values se baad me hai. O(n + m). Jaal: sirf a[i] ko b[i] se compare karna, sirf agli b dekhna aur pichhli nahi, badi value ka pointer khiskaana, O(n · m)."
+      }
+    }
+  }
+}
