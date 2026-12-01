@@ -1,0 +1,221 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "handshake-count",
+  "version": 1,
+  "title": "Handshakes at the reunion",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": { "topics": ["math", "counting"], "patterns": ["closed-form"], "extra": ["64-bit", "overflow", "problem-solving-steps"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own reunion story, statement, tests, solutions and editorial; counting pairs is common knowledge, the words and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Think, read and your first contest", "position": 1 }],
+  "statement": "The old students of a school in Kanpur hold reunions in the school hall. At a reunion, every 2 people in the hall shake hands exactly once, and nobody shakes their own hand.\n\nThe organisers have the guest counts of `t` reunions. **For each reunion with `n` people, print the total number of handshakes.**\n\nSome reunions are huge: check how big the answer can get before you choose a type.",
+  "input_format": "The first line has one integer `t`, the number of reunions.\n\nEach of the next `t` lines has one integer `n`, the number of people at that reunion.",
+  "output_format": "Print `t` lines. Line `i` is the number of handshakes at reunion `i`.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 2 · 10^9`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "n", "type": "int", "min": 1, "max": 2000000000 },
+    { "name": "answer", "type": "int64", "min": 0, "max": 1999999999000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every reunion has an answer; a reunion of 1 person has 0 handshakes.",
+    "multiple_answers": "Each reunion has exactly one answer.",
+    "output_when_empty": "There is always at least 1 reunion, so the output is never empty."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-int-product.cpp" }, "expect": "WA", "why": "Reads n into an int, so n * (n - 1) is computed in 32 bits and wraps from n = 46342 on, even though the result is stored in a long long: the second sample prints -897508648 for n = 50000." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-every-pair.py" }, "expect": "TLE", "why": "Counts the handshakes pair by pair, O(n^2) per reunion: about 1.25 · 10^9 steps for n = 50000 and about 2 · 10^18 for n = 2 · 10^9." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-square-half.java" }, "expect": "WA", "why": "Prints n * n / 2, which also counts each person greeting themselves: 8 instead of 6 for n = 4." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n1\n4\n7\n", "expected": "0\n6\n21\n", "explanation": "1 person shakes no hands. 4 people make 6 pairs: AB, AC, AD, BC, BD and CD. 7 people make 7 · 6 / 2 = 21 pairs." },
+        { "input": "2\n50000\n100000\n", "expected": "1249975000\n4999950000\n", "explanation": "50000 · 49999 / 2 = 1249975000 fits in a 32-bit int, but the product 2499950000 does not. For 100000 people even the answer 4999950000 needs 64 bits." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n", "note": "1 person, 0 handshakes" },
+        { "input": "1\n2\n", "note": "2 people, 1 handshake" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n2000000000\n", "note": "largest n" },
+        { "input": "2\n1\n2000000000\n", "note": "smallest and largest n together" }
+      ],
+      "gen": "gen",
+      "args": [[101, 10000, "max"], [102, 10000, "random"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n46341\n46342\n46343\n", "note": "n * (n - 1) leaves int at 46342" },
+        { "input": "2\n65536\n65537\n", "note": "the answer itself leaves int at 65537" },
+        { "input": "2\n3\n3\n", "note": "the same reunion twice" },
+        { "input": "4\n10\n9\n8\n7\n", "note": "falling sizes" },
+        { "input": "5\n1\n2\n3\n4\n5\n", "note": "the first 5 sizes" },
+        { "input": "3\n99999\n100000\n1\n", "note": "odd and even n near 10^5, then 1" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "small"], [3, 10, "small"], [4, 6, "border"], [5, 10, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 10000, "random"], [202, 10000, "max"], [203, 10000, "border"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1000000\n", "note": "one reunion of 10^6 people: about 5 · 10^11 pairs for the pair-by-pair loop" }
+      ],
+      "gen": "gen",
+      "args": [[301, 10000, "max"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        { "input": "2\n2000000000\n1\n", "note": "largest and smallest answers" }
+      ]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000 }, "memory_mb": 256 },
+  "hints": [
+    "Write down the answer for 1, 2, 3, 4 and 5 people. How many new handshakes does each new arrival add?",
+    "The answer is 0 + 1 + 2 + … + (n − 1). Pair the first term with the last one: what does each pair add up to, and how many pairs are there?",
+    "The answer is n · (n − 1) / 2. With n up to 2 · 10^9 the product is about 4 · 10^18: do the multiplication in long long (C++) or long (Java), not in int."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2) per reunion", "space": "O(1)", "summary": "Number the people and count every pair a < b with 2 nested loops. Correct, but about 2 · 10^18 steps for the largest n." },
+    { "name": "optimal", "time": "O(1) per reunion", "space": "O(1)", "summary": "Each of the n people shakes n − 1 hands and every handshake is counted twice, so the answer is n · (n − 1) / 2, computed in a 64-bit type." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 1000 },
+  "visuals": [
+    {
+      "id": "handshake-dry-run",
+      "kind": "dry-run",
+      "alt": "3 reunions with 1, 4 and 5 people. For each one the code multiplies n by n − 1, halves the product, and prints 0, 6 and 10.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "stdin": "3\n1\n4\n5\n" },
+        "watch": ["n", "product", "ans", "out"],
+        "steps": {
+          "read": { "caption": "Reunion {i + 1}: n = {n}.", "focus": { "layer": "vars", "at": "n" } },
+          "product": { "caption": "Each of the {n} people shakes {n - 1} hands: product = {product}.", "focus": { "layer": "vars", "at": "product" } },
+          "half": { "caption": "Every handshake was counted twice: ans = {product} / 2 = {ans}.", "focus": { "layer": "vars", "at": "ans" } },
+          "answer": { "caption": "Answer for n = {n}: {out[-1]} handshakes.", "focus": { "layer": "out", "at": "len(out) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}: one line per reunion." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["n", "product", "ans"] },
+          { "id": "out", "layer": "array", "label": "answers so far", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n people, every 2 shake hands once. How many handshakes, why, and which type for n up to 2 · 10^9?",
+    "back": "n · (n − 1) / 2: each person shakes n − 1 hands and each handshake is counted twice. The product reaches 4 · 10^18, so compute it in long long / long (1LL * n * (n - 1) / 2), never in int."
+  },
+  "related": ["chocolate-break-count", "alternate-sign-total"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Reunion ke handshakes",
+      "statement": "Kanpur ke ek school ke purane students school hall me reunion karte hain. Reunion me hall ke har 2 log aapas me theek ek baar haath milate hain, aur koi apne aap se haath nahi milata.\n\nOrganisers ke paas `t` reunions ke mehmanon ki ginti hai. **Har reunion ke liye, jisme `n` log hain, kul handshakes ki ginti print karo.**\n\nKuch reunions bahut bade hain: type chunne se pehle dekho jawab kitna bada ho sakta hai.",
+      "input_format": "Pehli line me ek integer `t`, reunions ki ginti.\n\nAgli `t` lines me har line me ek integer `n`, us reunion me logon ki ginti.",
+      "output_format": "`t` lines print karo. Line `i` me reunion `i` ke handshakes ki ginti.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 2 · 10^9`",
+      "statement_rules": {
+        "no_answer": "Har reunion ka jawab hai; 1 insaan wale reunion me 0 handshakes hain.",
+        "multiple_answers": "Har reunion ka theek ek jawab hai.",
+        "output_when_empty": "Kam se kam 1 reunion hamesha hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "1, 2, 3, 4 aur 5 logon ke jawab likho. Har naya aane wala kitne naye handshakes jodta hai?",
+        "Jawab hai 0 + 1 + 2 + … + (n − 1). Pehle term ki jodi aakhri term se banao: har jodi ka jod kitna hai, aur jodiyan kitni hain?",
+        "Jawab hai n · (n − 1) / 2. n 2 · 10^9 tak ho to product lagbhag 4 · 10^18 hai: guna long long (C++) ya long (Java) me karo, int me nahi."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Logon ko number do aur 2 nested loops se har jodi a < b gino. Sahi hai, par sabse bade n par lagbhag 2 · 10^18 steps." },
+        { "name": "optimal", "summary": "n me se har insaan n − 1 haath milata hai aur har handshake do baar gina jaata hai, to jawab n · (n − 1) / 2, 64-bit type me." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "1 insaan koi haath nahi milata. 4 log 6 jodiyan banate hain: AB, AC, AD, BC, BD aur CD. 7 log 7 · 6 / 2 = 21 jodiyan banate hain." },
+            { "explanation": "50000 · 49999 / 2 = 1249975000 32-bit int me aata hai, par product 2499950000 nahi aata. 100000 logon ke liye to jawab 4999950000 ko bhi 64 bit chahiye." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "handshake-dry-run",
+          "alt": "3 reunions jinme 1, 4 aur 5 log hain. Har ek ke liye code n ko n − 1 se guna karta hai, product ko aadha karta hai, aur 0, 6 aur 10 print karta hai.",
+          "data": {
+            "steps": {
+              "read": { "caption": "Reunion {i + 1}: n = {n}." },
+              "product": { "caption": "{n} me se har insaan {n - 1} haath milata hai: product = {product}." },
+              "half": { "caption": "Har handshake do baar gina gaya: ans = {product} / 2 = {ans}." },
+              "answer": { "caption": "n = {n} ka jawab: {out[-1]} handshakes." }
+            },
+            "end": { "caption": "Print hua {join($out)}: har reunion ki ek line." },
+            "view": [{ "id": "out", "label": "ab tak ke jawab" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n log, har 2 ek baar haath milate hain. Kitne handshakes, kyun, aur n 2 · 10^9 tak ho to kaunsa type?",
+        "back": "n · (n − 1) / 2: har insaan n − 1 haath milata hai aur har handshake do baar gina jaata hai. Product 4 · 10^18 tak jaata hai, to ise long long / long me nikaalo (1LL * n * (n - 1) / 2), int me kabhi nahi."
+      }
+    }
+  }
+}

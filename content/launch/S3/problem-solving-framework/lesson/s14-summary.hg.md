@@ -1,0 +1,6 @@
+- **Kadam 1, samjho:** input, output aur constraints apne shabdon me kaho; sample haath se nikaalo; limits padh kar complexity aur integer type chuno.
+- **Kadam 2, plan:** chhote examples, edge cases, pehle brute force, phir ek observation: jawab kis par tika hai, aur kya baar-baar nikaala ja raha hai?
+- **Kadam 3, code:** pseudocode, phir saaf naamon wale helper functions; brute ko file me rakho.
+- **Kadam 4, jaancho aur seekho:** samples, edge cases, chhote random inputs par brute ke khilaaf stress test, sabse bada input ek baar; jo seekha wo likho.
+- **Interview:** bol kar socho, poochho, trade-offs samjhao. **Contest:** speed aur chupchaap sahi hona.
+- **Limits:** lagbhag 10^8 steps per second; n ≤ 5000 O(n²) ki izaazat deta hai, n ≤ 2 · 10^5 ko O(n log n) ya O(n) chahiye.

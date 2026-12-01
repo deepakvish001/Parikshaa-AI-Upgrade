@@ -2,20 +2,24 @@
 
 ## Status (update at every stop)
 
-- Chapters done: 16 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
+- Chapters done: 17 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
   memory-stack-and-heap, classes-and-objects-for-dsa, generics-templates-and-boxing, containers-overview,
   sorting-with-comparators, hash-sets-and-maps, ordered-sets-and-maps, stack-queue-deque-pq-apis,
   library-algorithms-and-utilities, dohraao-containers, local-setup-and-debugger, fast-io-and-template,
-  language-pitfalls). Next: problem-solving-framework (in progress in the lane's staging folder).
+  language-pitfalls, problem-solving-framework). Next: interview-basics-and-mock-rubric (in progress in the lane's
+  staging folder).
 - Resumed 1 Dec 2026 01:15 UTC after the seven-day reset (paused 30 Nov 03:40 UTC for the staging rollout). PR #102
   is merged; this branch continues in draft PR #106.
-- Problems done: 186 of 290 (validated)
+- Problems done: 200 of 290 (validated)
 - Validator (29 Nov – 1 Dec 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9, chapter 6 7/7, chapter 7 17/17,
-  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14, chapter 13 13/13, chapter 14 7/7, chapter 15 9/9, chapter 16 13/13 PASS
+  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14, chapter 13 13/13, chapter 14 7/7, chapter 15 9/9, chapter 16 13/13, chapter 17 15/15 PASS
   (chapter 16 on the v1.1 validator with `--unsafe-local`)
 - Owner/reviewer: see "For the reviewer" below
 
 ## For the coordinating session (things this lane may not edit)
+
+- The v1.1 validator's visual (dry-run) gate does not run traces (a problem agent found it an empty function), so
+  trace@1 captions and marker ids are still checked only by this lane's own tools and agents' tracers.
 
 - `docs/content/curriculum/dsa-cp.json`, chapter `language-pitfalls`, `cpp_notes` says `int(1e9) * 2` overflows. It
   does not: 2000000000 fits in an `int` (2147483647 is the top). The S3 lesson says it "just fits" and uses
@@ -527,3 +531,31 @@ None so far.
     bullet); number parity with the Hinglish is exact.
   - The lane checked the sibling descriptions and fixed three (cents-not-floats on epsilon-price-match,
     purge-while-scanning on cascade-cleanup-stream, empty-safe-neighbours on safe-midpoint-search), in both languages.
+
+### 17. problem-solving-framework: done (1 Dec 2026)
+
+- First chapter of the module "Think, read and your first contest" (positions 0–14).
+- Lesson: 14 sections, 2,734 English words (24% over the 2,200 target), 6 programs in C++ and Java with identical
+  output, 4 original worked problems each taken from a brute force to a better method (even-sum pairs through all 4
+  steps; multiples of 3 or 5 up to 10^18; range sums with prefix sums; buy once, sell once), a full fixed-seed stress
+  test (1000 cases), frames@1 dry run (the stress loop catching a planted `x % 2 == 1` bug on a negative value,
+  7 frames), 7 quiz MCQs, 4 interview Q&A, hands-on "pairs with a sum divisible by 3" (8 tests). George Pólya is named;
+  the Hinglish title keeps the curriculum's spelling "Polya".
+- Problems 14/14 (L0 4, L1 10): handshake-count, smallest-missing-roll, alternate-sign-total, longest-flat-stretch
+  (L0); equalise-by-increments, fair-split-point, chocolate-break-count, best-trade-days, fewest-notes-change,
+  triangle-from-sticks, digit-root-steps, mirror-string-fix, second-best-score, window-of-k-sum (L1). Every editorial
+  walks Pólya's 4 steps by name, from a brute force through a stated observation, and shows a small stress test.
+- Validator (v1.1, `--unsafe-local`): 15/15 PASS, no warnings. Own parity + viz check: 0 errors, 0 warnings.
+  `content-launch-dupes`: 0 duplicates.
+- For the reviewer:
+  - `best-trade-days` was planned as `best-single-trade`, which S1 (`for-loop`) already uses; the S3 version adds a
+    tie rule (earliest buy, then earliest sell; no profit prints `0 0 0`). The lesson's 4th worked example (buy once,
+    sell once) covers the same idea at a simpler level.
+  - chocolate-break-count's twist: each box arrives already broken into k pieces; the fewest and the most breaks are
+    both S − k, and the brute computes the two separately so it does not assume they are equal.
+  - fewest-notes-change uses exactly 2000, 500, 200, 100, 50, 20, 10, 5, 2, 1; the editorial proves greedy with an
+    exchange table, checked by a DP for every amount up to 30000; it shows {1, 3, 4} where greedy fails.
+  - Some groups set `"brute": false` (samples or output_edge with values near 10^9–10^18 the O(n) brute cannot
+    handle); the brute still checks minimal, edge and random_small.
+  - digit-root-steps' C reference ran at 22–23% of its 1000 ms limit in agent runs (25% warns), even with `fread`.
+  - The lane fixed one sibling description (digit-root-steps on mirror-string-fix), in both languages.
