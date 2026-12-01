@@ -57,7 +57,9 @@ Track: slug `dsa-cp`, one module per curriculum module (title from `dsa-cp.json`
   drawing it, so the picture pipeline (P18–P23) can make it.
 - **Lessons**: the chapter's `reading.sections` from `dsa-cp.json`, in order, with `target_words` met in English
   (Hinglish mirrors it); every code block in **C++ and Java** (both, same program); worked examples as the curriculum
-  says; the chapter's `quiz_mcq` count as the lesson quiz; one hands-on task where the chapter has one.
+  says; the chapter's `quiz_mcq` count as the lesson quiz; one hands-on task where the chapter has one. A section about
+  one language names it in its heading ("C++ templates", "Java: reading an exception"), and Learn's single-language
+  courses leave it out of the other language's course; a section naming both, or neither, is for every learner.
 - **Problems**: the chapter's `problems` counts per level, original stories and numbers, statements in both languages;
   references in Python, C++, Java, C and JavaScript (all pass); one brute force; at least 2 wrong solutions with their
   expected verdicts; a generator and an input validator; tests at least the PROBLEM-STANDARD minimum for the level
