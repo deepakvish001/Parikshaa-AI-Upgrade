@@ -17,10 +17,10 @@ position another item of the bundle holds in the same module, so run it on the w
 Resumed 1 Dec 2026, 01:15 UTC (after the seven-day reset); `claude/learn-v2` merged in (positions renumbered by the
 integrator; validator v1.1 runs on this folder directly).
 
-- Chapters done: 6 of 23: `backtracking-with-pruning` (lesson + 16), `recursion-tree-and-leap-of-faith` (lesson + 14), `subsets-and-subsequences` (lesson + 12),
+- Chapters done: 7 of 23: `dohraao-recursion-and-backtracking` (lesson + 12), `backtracking-with-pruning` (lesson + 16), `recursion-tree-and-leap-of-faith` (lesson + 14), `subsets-and-subsequences` (lesson + 12),
   `permutations-and-combinations` (lesson + 11), `merge-sort-and-inversions` (lesson + 11),
   `quick-sort-and-quickselect` (lesson + 9)
-- Problems done: 73 of 306 (validated; chapters 1-3 merged, the rest pushed on this branch, PR #108)
+- Problems done: 91 of 306 (also 6 of chapter 8's 12 problems; module 1 is complete) (validated; chapters 1-3 merged, the rest pushed on this branch, PR #108)
 - Lessons also done and PASS: `dohraao-recursion-and-backtracking` (600) and the module 2 lesson
   `pointers-and-references` (Linked lists, position 0); their problems are being written
 - Validator: `node scripts/content-validate.mjs --unsafe-local <item>` one item at a time (no Docker in this cloud
@@ -76,8 +76,9 @@ behaviour as `FAIL`, Java `In` class). New in S5:
 | 4 | backtracking-with-pruning | written, PASS | 16 / 16 | lesson PASS (20 code blocks, 2 hands-on, 7 quiz; 4,533 words against 2,400: s04, s06, s10 could be trimmed); 3 L1 + 10 L2 + 3 L3 PASS; parity 0 errors; viz OK | done |
 | 5 | merge-sort-and-inversions | written, PASS | 11 / 11 | lesson PASS (18 code blocks); 11 problems PASS (3 L1, 7 L2, 1 L3); parity 0 errors; viz OK | done |
 | 6 | quick-sort-and-quickselect | written, PASS | 9 / 9 | lesson PASS (18 code blocks); 9 problems PASS (3 L1, 6 L2); parity 0 errors; viz OK | done |
-| 7 | dohraao-recursion-and-backtracking | written, PASS | 0 / 12 | lesson PASS (10 code blocks) | problems being written |
-| 8 | pointers-and-references | written, PASS | 0 / 12 | lesson PASS (12 code blocks, 8 quiz; about 3,500 words against 2,200) | problems being written |
+| 7 | dohraao-recursion-and-backtracking | written, PASS | 12 / 12 | lesson PASS (10 code blocks); 12 problems PASS (4 L1, 8 L2); parity 0 errors; viz OK | done |
+| 8 | pointers-and-references | written, PASS | 6 / 12 | lesson PASS (12 code blocks, 8 quiz; about 3,500 words against 2,200) | 6 L0 PASS; 6 L1 being written |
+| 9 | linked-list-basics | written, PASS | 0 / 12 | lesson PASS (16 code blocks) | problems being written |
 
 ## Pictures needed
 
@@ -177,6 +178,18 @@ Chapter 6 (`quick-sort-and-quickselect`):
 - kth-smallest-mark and median-of-hostel-heights overlap (the median is the k-th smallest); the editorials say so.
 - Python references in three problems use a fixed-seed random generator (stable dry-run frames); the others seed
   from the clock.
+
+Chapter 7 (`dohraao-recursion-and-backtracking`) problems:
+
+- weights-on-the-tarazu: n ≤ 24 (three choices per weight; 3^12 sums per half).
+- exam-days-timetable is NP-hard in general; the reference is fast on the generated tests (unique timetables, chains,
+  repeated blocks) and the editorial says so; its approaches.optimal.time is a sentence, not a big-O.
+- downhill-water-reach: the Java "no big-stack thread" mistake cannot be caught on our runner (-Xss64m), so the
+  crash-on-deep-recursion wrong solution is in JavaScript.
+- mithai-tray-totals and cash-box-never-short promise a bound on the search (checked by the validator), as earlier
+  chapters do.
+- `related` in this revision chapter points to earlier chapters' problems (AUTHORING says the same chapter): the
+  owner decides which rule wins.
 
 Chapter 7 lesson: about 470 KB item.json because one hands-on test has 70000 numbers (so an int count overflows).
 
