@@ -1,0 +1,10 @@
+- **No stop checks in the spiral.** One row or one column left gets printed twice. Test a 1 × 4, a 4 × 1 and a 3 × 4 grid.
+- **A transpose over every `j`.** Each pair swaps twice, and nothing changes. Start at `j = i + 1`.
+- **The wrong reverse.** Reversing each row gives clockwise. Reversing the row order gives anticlockwise. Check where corner 1 lands.
+- **Turning a grid that is not square in place.** An n × m grid becomes m × n. Use a new array.
+- **Searching from the top-left corner.** Both neighbours are bigger, so you cannot choose. Start top-right or bottom-left.
+- **Zeros written during the scan.** New zeros look like old ones, and they spread. Find first, then clear.
+- **Clearing row 0 or column 0 too early.** They hold the flags. Clear them last.
+- **One boolean for the corner.** `a[0][0]` cannot stand for both row 0 and column 0. Keep 2 booleans.
+- **"`i - j` is a fine index."** It can be negative. Add m - 1 first.
+- **"Loops inside a loop make the spiral slow."** Each cell is taken once: O(nm) in total.
