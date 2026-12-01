@@ -1,0 +1,632 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "seeded-generator-stats",
+  "version": 1,
+  "title": "The lucky draw machine's seed",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "math",
+      "simulation",
+      "stress-testing"
+    ],
+    "patterns": [
+      "linear-congruential-generator",
+      "running-min-max-sum"
+    ],
+    "extra": [
+      "64-bit",
+      "overflow",
+      "off-by-one",
+      "seeded-random"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own mela lucky draw story, statement, numbers, tests, solutions and editorial; the linear congruential generator is a classic formula, the task and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Contest skills I and the S4 ladder",
+      "position": 4
+    }
+  ],
+  "statement": "At the Pushkar mela, the lucky draw stall shows numbers on a screen. The machine is not magic: it uses a fixed formula, so the same start value, called the **seed**, always gives the same numbers. With `M = 2^31 - 1 = 2147483647`, it starts from `x[0]` and computes\n\n`x[i] = (A · x[i-1] + C) mod M` for `i = 1, 2, ..., n`,\n\nand shows the value `v[i] = lo + (x[i] mod (hi - lo + 1))`, which is always between `lo` and `hi`. The seed `x[0]` itself is never shown; the first value shown comes from `x[1]`.\n\nThe stall owner wants to check a run of `n` values without printing them all. **Print the smallest value, the largest value and the sum of `v[1], v[2], ..., v[n]`.**",
+  "input_format": "1 line with 6 integers: `n A C x0 lo hi`, where `x0` is the seed `x[0]`.",
+  "output_format": "Print 3 integers on 1 line, separated by spaces: the smallest of the `n` values, the largest, and their sum.",
+  "constraints": "- `1 ≤ n ≤ 10^6`\n- `0 ≤ A, C, x0 < M = 2^31 - 1`\n- `-10^9 ≤ lo ≤ hi ≤ 10^9`\n- `A · x[i-1]` can be close to `2^62`, and the sum can reach `10^15` in size: use 64-bit integers.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "A",
+      "type": "int",
+      "min": 0,
+      "max": 2147483646
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 0,
+      "max": 2147483646
+    },
+    {
+      "name": "x0",
+      "type": "int",
+      "min": 0,
+      "max": 2147483646
+    },
+    {
+      "name": "lo",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    },
+    {
+      "name": "hi",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000,
+      "note": "lo ≤ hi"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "n ≥ 1, so at least 1 value is shown and all 3 numbers exist. If lo = hi, every value is lo.",
+    "no_answer": "There is always an answer.",
+    "ties": "Only the values matter, not where they appear, so ties do not change the output.",
+    "multiple_answers": "The output is unique: the formula fixes every value."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-unsigned-product.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps x and A in unsigned 32-bit ints, which is exact on all 3 samples (there A · x + C stays below 2^32) but loses the high bits of A · x as soon as it passes 2^32."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-state.java"
+      },
+      "expect": "WA",
+      "why": "Computes A · x in a Java int, which is exact on all 3 samples (A · x + C stays below 2^31) but wraps to a negative x for large products, and then lo + x % width falls below lo."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-starts-at-seed.py"
+      },
+      "expect": "WA",
+      "why": "Shows x[0] .. x[n-1] instead of x[1] .. x[n]; on all 3 samples the values from x[0] and x[n] happen to be equal, so the stats match, but on most inputs they differ."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-sum.java"
+      },
+      "expect": "WA",
+      "why": "Adds the values into an int, which is fine for the small sample sums but wraps around when 10^6 values near 10^9 add up to 10^15."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9 5 24 31 -9 9\n",
+          "expected": "-7 7 -2\n",
+          "explanation": "x goes 31, 179, 919, 4619, ... The 9 shown values are -1, -2, -7, 6, -5, -3, 7, 0 and 3: the smallest is -7, the largest 7, and they add up to -2."
+        },
+        {
+          "input": "6 13 49 60 1 6\n",
+          "expected": "1 6 21\n",
+          "explanation": "A dice: lo = 1, hi = 6. The 6 values are 2, 3, 4, 5, 6 and 1, so the stats are 1, 6 and 21."
+        },
+        {
+          "input": "6 19 51 23 10 99\n",
+          "expected": "18 93 333\n",
+          "explanation": "Values from 10 to 99. The 6 values are 48, 63, 78, 93, 18 and 33: the smallest 18, the largest 93, the sum 333."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 0 0 0 0\n",
+          "note": "1 value, everything 0"
+        },
+        {
+          "input": "1 1 1 0 -1000000000 -1000000000\n",
+          "note": "1 value, lo = hi = -10^9"
+        },
+        {
+          "input": "2 0 5 7 0 9\n",
+          "note": "A = 0: every x is C"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000000 2147483646 2147483646 2147483646 -1000000000 1000000000\n",
+          "note": "the largest n, A, C and seed, the widest range"
+        },
+        {
+          "input": "1000000 48271 0 1 1 1000000000\n",
+          "note": "a well-known multiplier, values up to 10^9: the sum passes 2^31"
+        },
+        {
+          "input": "1000000 7 3 5 1000000000 1000000000\n",
+          "note": "lo = hi = 10^9: the sum is exactly 10^15"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          1000000,
+          "wide"
+        ],
+        [
+          102,
+          1000000,
+          "bigA"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 1 1 0 0 100\n",
+          "note": "A = 1, C = 1: x counts 1, 2, 3, 4, 5"
+        },
+        {
+          "input": "5 0 0 0 -5 5\n",
+          "note": "x stays 0: every value is lo"
+        },
+        {
+          "input": "4 1 0 2147483646 -1000000000 1000000000\n",
+          "note": "A = 1, C = 0: the seed M - 1 repeats, M - 1 is larger than the width"
+        },
+        {
+          "input": "6 2 0 1 -1000000000 1000000000\n",
+          "note": "x doubles 2, 4, ..., 64, all below the widest width: v = lo + x"
+        },
+        {
+          "input": "8 3 7 2 -10 -3\n",
+          "note": "a range of only negative values"
+        },
+        {
+          "input": "6 1000000 0 5000 -3 3\n",
+          "note": "A · x passes 2^32 already at step 1"
+        },
+        {
+          "input": "10 2 1 0 7 7\n",
+          "note": "lo = hi: every value is 7"
+        },
+        {
+          "input": "7 65539 0 1 0 1\n",
+          "note": "a coin: values 0 and 1 only"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "random"
+        ],
+        [
+          2,
+          10,
+          "small"
+        ],
+        [
+          3,
+          20,
+          "tinyA"
+        ],
+        [
+          4,
+          30,
+          "bigA"
+        ],
+        [
+          5,
+          40,
+          "wide"
+        ],
+        [
+          6,
+          50,
+          "small"
+        ],
+        [
+          7,
+          100,
+          "random"
+        ],
+        [
+          8,
+          200,
+          "tinyA"
+        ],
+        [
+          9,
+          500,
+          "top"
+        ],
+        [
+          10,
+          1000,
+          "bottom"
+        ],
+        [
+          11,
+          3000,
+          "bigA"
+        ],
+        [
+          12,
+          5000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          1000000,
+          "random"
+        ],
+        [
+          202,
+          1000000,
+          "small"
+        ],
+        [
+          203,
+          999999,
+          "bigA"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          1000000,
+          "top"
+        ],
+        [
+          302,
+          1000000,
+          "tinyA"
+        ],
+        [
+          303,
+          500000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000000 5 1 2 -1000000000 -1000000000\n",
+          "note": "the smallest possible sum, -10^15"
+        },
+        {
+          "input": "3 2147483646 0 1 -1000000000 1000000000\n",
+          "note": "x alternates between M - 1 and 1: the stats of 3 far-apart values"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You do not need to store the n values: keep a running smallest, largest and sum while you generate them. Which steps can pass 2^31?",
+    "A · x can be close to (2^31)^2 = 2^62, which fits in a signed 64-bit integer but not in 32 bits; the width hi - lo + 1 and the sum also need 64 bits. Be careful which x is the first one shown.",
+    "Start from x = x0. Repeat n times: x = (A · x + C) mod M in 64 bits, then v = lo + x mod (hi - lo + 1); update min, max and sum. Do not use x0 itself as a value."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Generate all n values into a list with Python's exact big integers, then take min, max and sum of the list. Plainly right, and a good partner for a stress test."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Run the formula n times in 64-bit integers and keep a running min, max and sum, so no list is needed. The only traps are the integer sizes and which x is the first value."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "seed-dry-run",
+      "kind": "dry-run",
+      "alt": "From the seed 31 with A = 5 and C = 24, x goes 179, 919, 4619, 23119 and so on. Each x mod 19, plus -9, gives a value between -9 and 9: -1, -2, -7, 6, -5, -3, 7, 0, 3. The running min ends at -7, the max at 7, the sum at -2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "x",
+          "width",
+          "v",
+          "mn",
+          "mx",
+          "s"
+        ],
+        "steps": {
+          "step": {
+            "caption": "Value {i}: x = {x}, and {x} mod {width} = {x % width}, so v = {v}. Now min {mn}, max {mx}, sum {s}."
+          },
+          "done": {
+            "caption": "All {i} values done: min {mn}, max {mx}, sum {s}."
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the smallest value, the largest and the sum."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "x",
+              "v",
+              "mn",
+              "mx",
+              "s"
+            ]
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "x[i] = (A · x[i-1] + C) mod (2^31 - 1), v[i] = lo + x[i] mod (hi - lo + 1), i = 1..n. Min, max, sum of v: which sizes, and which x comes first?",
+    "back": "64-bit everywhere: A · x < 2^62, width up to 2 · 10^9 + 1, sum up to 10^15. Update x first, then use it: x[0] is never shown. Running min/max/sum, O(n) time, O(1) space. Traps: unsigned or int product, negative x after an int wrap, int sum, starting at x[0]."
+  },
+  "related": [
+    "coin-greedy-counterexample",
+    "compare-two-outputs",
+    "floor-and-ceil-mean"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lucky draw machine ka seed",
+      "statement": "Pushkar mele me lucky draw wala stall screen par numbers dikhata hai. Machine jaadu nahi hai: wo ek fixed formula use karti hai, to same shuruaati value, jise **seed** kehte hain, hamesha same numbers deti hai. `M = 2^31 - 1 = 2147483647` ke saath, wo `x[0]` se shuru karti hai aur nikaalti hai\n\n`x[i] = (A · x[i-1] + C) mod M` jahan `i = 1, 2, ..., n`,\n\naur value `v[i] = lo + (x[i] mod (hi - lo + 1))` dikhati hai, jo hamesha `lo` aur `hi` ke beech hoti hai. Seed `x[0]` khud kabhi nahi dikhaya jaata; pehli dikhaayi gayi value `x[1]` se aati hai.\n\nStall ka maalik `n` values ki ek run check karna chahta hai bina sab print kiye. **`v[1], v[2], ..., v[n]` ki sabse chhoti value, sabse badi value aur sum print karo.**",
+      "input_format": "6 integers wali 1 line: `n A C x0 lo hi`, jahan `x0` seed `x[0]` hai.",
+      "output_format": "1 line par 3 integers print karo, spaces se alag: `n` values me sabse chhoti, sabse badi, aur unka sum.",
+      "constraints": "- `1 ≤ n ≤ 10^6`\n- `0 ≤ A, C, x0 < M = 2^31 - 1`\n- `-10^9 ≤ lo ≤ hi ≤ 10^9`\n- `A · x[i-1]` `2^62` ke kareeb ho sakta hai, aur sum size me `10^15` tak ja sakta hai: 64-bit integers use karo.",
+      "statement_rules": {
+        "output_when_empty": "n ≥ 1, to kam se kam 1 value dikhti hai aur teeno numbers, saare 3, maujood hain. Agar lo = hi, to har value lo hai.",
+        "no_answer": "Jawab hamesha hai.",
+        "ties": "Sirf values maayne rakhti hain, wo kahan aati hain ye nahi, to ties output nahi badalte.",
+        "multiple_answers": "Output unique hai: formula har value tay karta hai."
+      },
+      "hints": [
+        "n values store karne ki zaroorat nahi: generate karte waqt chalti hui sabse chhoti, sabse badi aur sum rakho. Kaun se kadam 2^31 paar kar sakte hain?",
+        "A · x (2^31)^2 = 2^62 ke kareeb ho sakta hai, jo signed 64-bit integer me fit hai par 32 bits me nahi; width hi - lo + 1 aur sum ko bhi 64 bits chahiye. Dhyan do ki pehla dikhaya gaya x kaunsa hai.",
+        "x = x0 se shuru karo. n baar dohraao: 64 bits me x = (A · x + C) mod M, phir v = lo + x mod (hi - lo + 1); min, max aur sum update karo. x0 ko khud value ki tarah use mat karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Python ke exact big integers ke saath saari n values ek list me generate karo, phir list ka min, max aur sum lo. Saaf taur par sahi, aur stress test ka accha saathi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Formula ko 64-bit integers me n baar chalao aur chalta hua min, max aur sum rakho, to koi list nahi chahiye. Sirf jaal integer sizes aur ye hain ki pehli value kaunsa x hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "x 31, 179, 919, 4619, ... chalta hai. 9 dikhaayi gayi values -1, -2, -7, 6, -5, -3, 7, 0 aur 3 hain: sabse chhoti -7, sabse badi 7, aur unka jod -2."
+            },
+            {
+              "explanation": "Ek dice: lo = 1, hi = 6. 6 values 2, 3, 4, 5, 6 aur 1 hain, to stats 1, 6 aur 21 hain."
+            },
+            {
+              "explanation": "10 se 99 tak ki values. 6 values 48, 63, 78, 93, 18 aur 33 hain: sabse chhoti 18, sabse badi 93, sum 333."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "seed-dry-run",
+          "alt": "Seed 31 se A = 5 aur C = 24 ke saath, x 179, 919, 4619, 23119 wagairah chalta hai. Har x mod 19, plus -9, -9 aur 9 ke beech ki value deta hai: -1, -2, -7, 6, -5, -3, 7, 0, 3. Chalta min -7 par, max 7 par, sum -2 par khatam hota hai.",
+          "data": {
+            "steps": {
+              "step": {
+                "caption": "Value {i}: x = {x}, aur {x} mod {width} = {x % width}, to v = {v}. Ab min {mn}, max {mx}, sum {s}."
+              },
+              "done": {
+                "caption": "Saari {i} values ho gayi: min {mn}, max {mx}, sum {s}."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua: sabse chhoti value, sabse badi aur sum."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "x[i] = (A · x[i-1] + C) mod (2^31 - 1), v[i] = lo + x[i] mod (hi - lo + 1), i = 1..n. v ka min, max, sum: kaunse sizes, aur pehle kaunsa x aata hai?",
+        "back": "Har jagah 64-bit: A · x < 2^62, width 2 · 10^9 + 1 tak, sum 10^15 tak. Pehle x update karo, phir use karo: x[0] kabhi nahi dikhta. Chalta min/max/sum, O(n) time, O(1) space. Jaal: unsigned ya int product, int wrap ke baad negative x, int sum, x[0] se shuru karna."
+      }
+    }
+  }
+}
