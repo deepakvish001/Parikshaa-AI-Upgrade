@@ -1,0 +1,607 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "signed-pattern-reader",
+  "version": 1,
+  "title": "Raw bit patterns of the Leh logger",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "bit-manipulation"
+    ],
+    "patterns": [
+      "twos-complement",
+      "bit-mask"
+    ],
+    "extra": [
+      "64-bit",
+      "shift-literal",
+      "sign-bit"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Leh weather logger story, statement, numbers, tests, solutions and editorial; reading two's complement is a standard idea, the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Bits and the basics of maths",
+      "position": 9
+    }
+  ],
+  "statement": "The weather station at Leh has a small logger. It saves every reading as a raw pattern of `w` bits, where `w` is 8, 16 or 32. The pattern arrives as an unsigned number `u` from 0 to `2^w - 1`. Bits are numbered from 0 (the lowest bit) to `w - 1` (the highest bit).\n\nThe logger stores signed numbers in **two's complement**. Bit `i` is worth `2^i`, except the highest bit, bit `w - 1`, which is worth `-2^(w - 1)`. So if bit `w - 1` of `u` is 0, the signed value is `u` itself, and if it is 1, the signed value is `u - 2^w`.\n\nThe logger also keeps a check copy of every reading: the pattern `~u`, where each of the `w` bits is flipped (0 becomes 1, 1 becomes 0). Only those `w` bits exist; there are no bits above `w - 1`.\n\n**For each reading, print its signed value, and the check copy `~u` read as an unsigned `w`-bit number.**",
+  "input_format": "The first line has 1 integer `q`, the number of readings.\n\nEach of the next `q` lines has 2 integers `w` and `u`: the width of the pattern and the pattern as an unsigned number.",
+  "output_format": "Print `q` lines, one per reading, in the input order. Each line has 2 integers separated by a space: the signed value of `u`, then the unsigned value of `~u` kept to `w` bits.",
+  "constraints": "- `1 ≤ q ≤ 3 · 10^4`\n- `w` is 8, 16 or 32\n- `0 ≤ u ≤ 2^w - 1` (up to 4294967295 when `w = 32`)\n- With `w = 32`, `2^32` does not fit in a 32-bit `int`: build it as `1LL << 32` in C++ and `1L << 32` in Java.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 8,
+      "max": 32,
+      "note": "only 8, 16 or 32"
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 0,
+      "max": 4294967295,
+      "note": "at most 2^w - 1"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least 1 reading. The value 0 is printed as 0; a flipped pattern of all zeros is printed as 0.",
+    "multiple_answers": "Each reading has exactly 1 signed value and 1 flipped value, so the output is unique."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-sign.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that the highest bit is the sign and prints u as it is, so 8 200 gives 200 instead of -56."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-shift.java"
+      },
+      "expect": "WA",
+      "why": "Builds 2^w with the int shift 1 << w; Java keeps only the low 5 bits of the count, so with w = 32 the shift gives 1 and every 32-bit reading is wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-strict-half.cpp"
+      },
+      "expect": "WA",
+      "why": "Tests the sign with u > 2^(w - 1) instead of >=, so the pattern with only the sign bit set (128 for w = 8) prints 128 instead of -128."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "q",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n8 200\n8 127\n16 65535\n32 2147483648\n",
+          "expected": "-56 55\n127 128\n-1 0\n-2147483648 2147483647\n",
+          "explanation": "200 is 11001000: bit 7 is 1, so the value is 200 - 256 = -56, and the flipped 00110111 is 55. 127 has bit 7 clear, so it stays 127; flipped it is 128. 16 ones are -1, flipped 0. 2^31 with only bit 31 set is the most negative 32-bit value."
+        },
+        {
+          "input": "3\n8 0\n8 128\n32 4294967295\n",
+          "expected": "0 255\n-128 127\n-1 0\n",
+          "explanation": "0 stays 0 and flips to 8 ones, 255. 128 has only the sign bit: 128 - 256 = -128, flipped 127. 32 ones are -1, and flipping them leaves 0."
+        },
+        {
+          "input": "3\n8 255\n16 255\n32 255\n",
+          "expected": "-1 0\n255 65280\n255 4294967040\n",
+          "explanation": "The same number 255 means different things. In 8 bits it is all ones, so -1. In 16 or 32 bits the sign bit is 0, so it is 255, and the flip turns the high zeros into ones: 65280 and 4294967040."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 0\n",
+          "note": "1 reading, the zero pattern"
+        },
+        {
+          "input": "1\n8 255\n",
+          "note": "1 reading, 8 ones: -1 and 0"
+        },
+        {
+          "input": "1\n32 0\n",
+          "note": "32-bit zero: the flip is 4294967295"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n32 2147483648\n",
+          "note": "the most negative 32-bit value"
+        },
+        {
+          "input": "1\n32 2147483647\n",
+          "note": "the largest positive 32-bit value"
+        },
+        {
+          "input": "2\n16 32768\n16 32767\n",
+          "note": "both sides of the 16-bit sign boundary"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          30000,
+          "w32"
+        ],
+        [
+          102,
+          30000,
+          "edges"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 128\n",
+          "note": "only the sign bit: -128, catches u > half"
+        },
+        {
+          "input": "1\n16 32768\n",
+          "note": "only the 16-bit sign bit: -32768"
+        },
+        {
+          "input": "1\n32 4294967295\n",
+          "note": "32 ones: -1 and 0, catches an int shift"
+        },
+        {
+          "input": "3\n8 1\n16 1\n32 1\n",
+          "note": "the pattern 1 in every width"
+        },
+        {
+          "input": "3\n8 129\n16 32769\n32 2147483649\n",
+          "note": "the sign bit and bit 0"
+        },
+        {
+          "input": "2\n16 0\n16 65534\n",
+          "note": "0 and -2 in 16 bits"
+        },
+        {
+          "input": "4\n32 2147483648\n8 128\n16 32768\n32 3000000000\n",
+          "note": "the 3 most negative values and a large 32-bit pattern"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "random"
+        ],
+        [
+          2,
+          8,
+          "neg"
+        ],
+        [
+          3,
+          10,
+          "pos"
+        ],
+        [
+          4,
+          12,
+          "edges"
+        ],
+        [
+          5,
+          15,
+          "half"
+        ],
+        [
+          6,
+          20,
+          "small"
+        ],
+        [
+          7,
+          30,
+          "w8"
+        ],
+        [
+          8,
+          40,
+          "w16"
+        ],
+        [
+          9,
+          60,
+          "w32"
+        ],
+        [
+          10,
+          100,
+          "random"
+        ],
+        [
+          11,
+          200,
+          "edges"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          30000,
+          "random"
+        ],
+        [
+          202,
+          30000,
+          "neg"
+        ],
+        [
+          203,
+          30000,
+          "w8"
+        ],
+        [
+          204,
+          30000,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          30000,
+          "half"
+        ],
+        [
+          302,
+          30000,
+          "w32"
+        ],
+        [
+          303,
+          30000,
+          "pos"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n32 2147483648\n",
+          "note": "the longest line: -2147483648 2147483647"
+        },
+        {
+          "input": "3\n8 255\n16 65535\n32 4294967295\n",
+          "note": "every width all ones: -1 0 three times"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          30000,
+          "minval"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The highest bit, bit w - 1, decides the sign. How do you check one bit of u?",
+    "If (u >> (w - 1)) & 1 is 1, the signed value is u - 2^w; otherwise it is u. For the flip, XOR u with a mask of w ones, (2^w) - 1.",
+    "Do not use ~u directly: in a 64-bit type it flips 64 bits, not w. And build 2^32 with 1LL << 32 (C++) or 1L << 32 (Java), never the int 1 << 32."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · w)",
+      "space": "O(w)",
+      "summary": "Write out the w bits of u one by one, add their weights with the top bit counted as -2^(w - 1), and add 2^i for every bit that is 0 to get the flip."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Check the sign bit with (u >> (w - 1)) & 1 and subtract 2^w when it is set; get the flip as u ^ ((1 << w) - 1), with a 64-bit shift."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "signed-dry-run",
+      "kind": "dry-run",
+      "alt": "4 readings. 8 200 has bit 7 set, so it becomes 200 - 256 = -56, and its flip is 55. 8 127 has bit 7 clear, so it stays 127, flip 128. 16 65535 becomes -1, flip 0. 32 2147483648 becomes -2147483648, flip 2147483647.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "w",
+          "u",
+          "full",
+          "s",
+          "v"
+        ],
+        "steps": {
+          "neg": {
+            "caption": "Width {w}: bit {w - 1} of {u} is 1, the sign bit. So the value is {u} - {full + 1} = {s}."
+          },
+          "pos": {
+            "caption": "Width {w}: bit {w - 1} of {u} is 0. The sign bit is clear, so the value is just {s}."
+          },
+          "flip": {
+            "caption": "Flip the {w} bits: {u} XOR {full} = {v}."
+          }
+        },
+        "end": {
+          "caption": "Printed {len($out)} lines. The last one, {$out[len($out) - 1]}, is the most negative 32-bit value and its flip."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "w",
+              "u",
+              "full",
+              "s",
+              "v"
+            ]
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A w-bit pattern u (w = 8, 16 or 32): how do you get its two's-complement value and the value of ~u in w bits, and which shift literal do you need for w = 32?",
+    "back": "Sign bit = (u >> (w - 1)) & 1; value = u - 2^w if it is 1, else u. Flip = u ^ ((1 << w) - 1), not ~u. Build 2^w as 1LL << w (C++) / 1L << w (Java). O(1) per reading. Traps: forgetting the sign, u > half instead of >=, int shift at w = 32."
+  },
+  "related": [
+    "lamp-row-toggle",
+    "highest-bit-of-ids",
+    "swap-neighbour-bits",
+    "mirror-32-bit-code"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Leh logger ke kachche bit patterns",
+      "statement": "Leh ke weather station me ek chhota logger hai. Wo har reading ko `w` bits ke ek kachche pattern ki tarah save karta hai, jahan `w` 8, 16 ya 32 hai. Pattern ek unsigned number `u` ki tarah aata hai, 0 se `2^w - 1` tak. Bits 0 se gine jaate hain (sabse neeche wala bit) `w - 1` tak (sabse upar wala bit).\n\nLogger signed numbers ko **two's complement** me rakhta hai. Bit `i` ki keemat `2^i` hai, sirf sabse upar wale bit, bit `w - 1`, ki keemat `-2^(w - 1)` hai. To agar `u` ka bit `w - 1` 0 hai, to signed value khud `u` hai, aur agar 1 hai, to signed value `u - 2^w` hai.\n\nLogger har reading ki ek check copy bhi rakhta hai: pattern `~u`, jisme `w` bits me se har ek palat jaata hai (0 ka 1, 1 ka 0). Sirf wahi `w` bits hain; `w - 1` ke upar koi bit nahi.\n\n**Har reading ke liye uski signed value print karo, aur check copy `~u` ko unsigned `w`-bit number ki tarah padh kar print karo.**",
+      "input_format": "Pehli line me 1 integer `q`, readings ki ginti.\n\nAgli `q` lines me se har ek me 2 integers `w` aur `u`: pattern ki chaudai aur pattern ek unsigned number ki tarah.",
+      "output_format": "`q` lines print karo, har reading ki ek, input ke kram me. Har line me 2 integers space se alag: `u` ki signed value, phir `w` bits tak rakhe `~u` ki unsigned value.",
+      "constraints": "- `1 ≤ q ≤ 3 · 10^4`\n- `w` 8, 16 ya 32 hai\n- `0 ≤ u ≤ 2^w - 1` (`w = 32` par 4294967295 tak)\n- `w = 32` par `2^32` ek 32-bit `int` me nahi aata: use C++ me `1LL << 32` aur Java me `1L << 32` se banao.",
+      "statement_rules": {
+        "output_when_empty": "Hamesha kam se kam 1 reading hai. Value 0 ko 0 print karo; saare zero wale palte pattern ko bhi 0 print karo.",
+        "multiple_answers": "Har reading ki theek 1 signed value aur 1 palti value hai, isliye output unique hai."
+      },
+      "hints": [
+        "Sabse upar wala bit, bit w - 1, sign tay karta hai. u ka ek bit kaise check karte ho?",
+        "Agar (u >> (w - 1)) & 1 ka jawab 1 hai, to signed value u - 2^w hai; warna u. Palat ke liye u ko w ones ke mask, (2^w) - 1, se XOR karo.",
+        "~u seedha use mat karo: 64-bit type me wo 64 bits palatta hai, w nahi. Aur 2^32 ko 1LL << 32 (C++) ya 1L << 32 (Java) se banao, kabhi int wala 1 << 32 nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "u ke w bits ek-ek karke likho, unki keemat jodo jisme upar wala bit -2^(w - 1) gina jaaye, aur palat ke liye har 0 wale bit ka 2^i jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sign bit ko (u >> (w - 1)) & 1 se check karo aur set ho to 2^w ghataao; palat u ^ ((1 << w) - 1) hai, 64-bit shift ke saath."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "200 ka pattern 11001000 hai: bit 7 ki value 1 hai, to value 200 - 256 = -56 hai, aur palta hua 00110111 55 hai. 127 ka bit 7 khaali hai, to wo 127 hi rehta hai; palta hua 128. 16 ones -1 hain, palat 0. 2^31, jisme sirf bit 31 set hai, sabse negative 32-bit value hai."
+            },
+            {
+              "explanation": "0, 0 hi rehta hai aur palat kar 8 ones, 255, banta hai. 128 me sirf sign bit hai: 128 - 256 = -128, palat 127. 32 ones -1 hain, aur unhe palatne par 0 bachta hai."
+            },
+            {
+              "explanation": "Ek hi number 255 alag cheezein batata hai. 8 bits me wo saare ones hai, to -1. 16 ya 32 bits me sign bit 0 hai, to wo 255 hai, aur palat upar ke zeros ko ones bana deta hai: 65280 aur 4294967040."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "signed-dry-run",
+          "alt": "4 readings. 8 200 me bit 7 set hai, to wo 200 - 256 = -56 banta hai, aur uski palat 55 hai. 8 127 me bit 7 khaali hai, to wo 127 hi rehta hai, palat 128. 16 65535 -1 banta hai, palat 0. 32 2147483648 -2147483648 banta hai, palat 2147483647.",
+          "data": {
+            "steps": {
+              "neg": {
+                "caption": "Chaudai {w}: {u} ka bit {w - 1} ek hai, yahi sign bit hai. To value {u} - {full + 1} = {s} hai."
+              },
+              "pos": {
+                "caption": "Chaudai {w}: {u} ka bit {w - 1} zero hai. Sign bit khaali hai, to value seedhe {s} hai."
+              },
+              "flip": {
+                "caption": "{w} bits palto: {u} XOR {full} = {v}."
+              }
+            },
+            "end": {
+              "caption": "{len($out)} lines print huin. Aakhri line, {$out[len($out) - 1]}, sabse negative 32-bit value aur uski palat hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek w-bit pattern u (w = 8, 16 ya 32): uski two's-complement value aur w bits me ~u ki value kaise nikaaloge, aur w = 32 ke liye kaunsa shift literal chahiye?",
+        "back": "Sign bit = (u >> (w - 1)) & 1; agar 1 to value = u - 2^w, warna u. Palat = u ^ ((1 << w) - 1), ~u nahi. 2^w ko 1LL << w (C++) / 1L << w (Java) se banao. Har reading O(1). Jaal: sign bhoolna, >= ki jagah u > half, w = 32 par int shift."
+      }
+    }
+  }
+}
